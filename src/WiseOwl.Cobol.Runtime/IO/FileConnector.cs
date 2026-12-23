@@ -218,6 +218,25 @@ public abstract class FileConnector
     /// statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
+    /// <summary>⛔ THE FILE PHRASE'S IMPLICIT RECORD, as the program sent it: identifier-1 or the runtime representation of literal-1
+    /// (ISO §2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9), or null when the statement about to execute names a record of the file. TWO SIZES
+    /// RULE A STATEMENT WITH THE FILE PHRASE, EACH BY ITS OWN RULE. The number of bytes in the record written is the content of
+    /// the DEPENDING ON item when the file has one (§2023:13.18.43.4 GR13 a)), and GR14 bounds that number. The size rules of the
+    /// statements measure the OPERAND: §2023:14.9.51.4 GR14 and §2023:14.9.35.4 GR20 keep "the number of bytes in the runtime
+    /// representation of literal-1, the data item referenced by identifier-1" within the RECORD IS VARYING range, §2023:14.9.35.4
+    /// GR16 requires it equal to that of the record being replaced, GR17 b) not greater. No RECORD rule changes the size of
+    /// identifier-1 or of a literal, so a DEPENDING ON item that holds a legal size does not make an operand of another size legal:
+    /// a statement judged by the item alone would cut a longer operand to it with status '00'. The same rules stand at
+    /// §2002:14.8.47.3 GR14, §2002:14.8.33.3 GR16 and GR19, §2014:14.9.47.3 GR15 and §2014:14.9.33.3 GR16 and GR19. Set by the
+    /// registry around the statement and cleared when it ends, like <see cref="CommitGate"/>.</summary>
+    internal string? ImplicitRecord { get; set; }
+
+    /// <summary>Is a record of <paramref name="length"/> bytes, or the implicit record it is sent from (<see cref="ImplicitRecord"/>), outside
+    /// the RECORD clause's range in <paramref name="area"/>: the '44' of §2023:14.9.51.4 GR14, §2023:14.9.35.4 GR20 and
+    /// §2023:13.18.43.4 GR14 a) (§2023:9.1.13.7 item 4 a))?</summary>
+    private protected bool RecordOutsideRange(RecordArea area, int length) =>
+        area.OutsideRange(length) || ImplicitRecord is { } sent && area.OutsideRange(sent.Length);
+
     /// <summary>The key of the operand entry the READ, WRITE or REWRITE about to execute names (<see cref="FileRegistry.NameOperandEntry"/>), for a file with
     /// a FORMAT clause (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c) or a CODE-SET clause (§2023:13.18.13.4 GR4) and no record description entry, or null. The program names it just before the statement,
     /// and the governed statement clears it when it ends, whatever its outcome.</summary>

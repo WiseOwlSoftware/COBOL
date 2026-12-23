@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.24.2-1",
+ "rule-digest": "3074e0101284",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveOperandClassChecks; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#SenderClassRefusal",
+ "test-ref": "conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-1; conformance:cases/13.18.60-USAGE/pb423-move-pointer-sender; conformance:cases/13.18.60-USAGE/pb423-move-pointer-receiver; conformance:cases/13.16.58@2002-USAGE-CLAUSE/2002-SR-13_16_58_2-9; conformance:cases/8.5.2.8-Index-category/l1c04-implicit-index-move-target; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-1-2",
+ "notes": "§2014:14.9.24.2 SR1. An object reference as sender only and as receiver only is refused COBOL0809 (two drafts, control compiles). Suite arms: pointer sender and receiver (pb423), index sender and receiver (2002-SR-13_16_58_2-9, l1c04-implicit-index-move-target). Draft: drafts/same-055/2014-SR-14.9.24.2-1/object-sender.cob."
+}

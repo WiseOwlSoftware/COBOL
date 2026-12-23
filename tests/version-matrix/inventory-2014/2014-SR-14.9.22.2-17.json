@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-17",
+ "rule-digest": "1df3c80f845e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/pb1137-invoke-zero-length-literal; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-17",
+ "notes": "§2014:14.9.22.2 SR17. One arm: a zero-length literal-2 refused (COBOL2454); non-empty literals pass (SR-3-17 output, header needs widening from 2023)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-15",
+ "rule-digest": "1873cbd9c233",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#Capacity; src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#RegisterOf; src/WiseOwl.Cobol.Compiler/Binding/DescriptionDemand.cs#CapacityRegisterNamed; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#LengthOperandItem",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_capacity_register_set_and_read; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-15; conformance:cases/13.18.38-OCCURS/l1c20-capacity-register-move-receiver; conformance:cases/13.18.38-OCCURS/pb7862_capacity_register_occurs_depending; conformance:cases/13.18.38-OCCURS/pb7862_capacity_register_linage; conformance:cases/13.18.38-OCCURS/pb7862_capacity_register_report_occurs; conformance:cases/13.18.38-OCCURS/pb7862_capacity_register_report_sum; conformance:cases/13.18.38-OCCURS/pb7863_constant_length_of_capacity_register",
+ "notes": "§2014:13.18.38.3 GR15. The register holds the current capacity and is a numeric data item to every reader: statements, OCCURS DEPENDING ON, LINAGE and SUM (kb/Work PB7862), a constant entry's length phrases (kb/Work PB7863). A receiving reference is refused, in a statement and in the clauses that store into their operand."
+}

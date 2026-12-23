@@ -631,7 +631,7 @@ it at one of two timings. IDENTIFIED AS IT IS STORED (`Receive` opens the bracke
 it just after): the arithmetic statements (§2023:14.7.7 GR4b, through `SizeErrorScope.GuardedStore`, skipping the SET for a
 receiver whose store raised a size error), every MOVE built by `MoveBinder.BindMoveOf` — the written MOVE and the implicit
 moves of READ / RETURN … INTO, ACCEPT FROM, UNSTRING INTO / DELIMITER IN and INITIALIZE (§2023:14.9.25.4 GR1) — SET Format 1
-(§2023:14.9.39.4 GR2), a PERFORM VARYING induction variable at each setting and augmenting store (§2023:14.9.28.4 GR12; the UNTIL
+(§2023:14.9.39.4 GR2) and the pointer formats 7 to 10 (GR12, GR14, GR16, GR20), a PERFORM VARYING induction variable at each setting and augmenting store (§2023:14.9.28.4 GR12; the UNTIL
 condition's next evaluation reads the new value) and the SEARCH VARYING item at each increment (§2023:14.9.37.4 GR3b).
 IDENTIFIED AT THE STATEMENT'S START and SET with its store (`Identify` opens the brackets as the statement's first operation,
 §2023:14.6.4 GR7; `Receive` or `Settle` closes each): STRING (INTO, POINTER), UNSTRING (every INTO / DELIMITER IN / COUNT IN,

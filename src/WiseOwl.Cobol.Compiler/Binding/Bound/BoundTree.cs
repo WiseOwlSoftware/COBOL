@@ -2048,8 +2048,8 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
     public static BoundStatement Of(IReadOnlyList<BoundStatement> members) =>
         members.Count == 1 ? members[0] : new BoundImplicitSeries(members);
 
-    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) to a
-    /// statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
+    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) of an operand no implicit statement owns
+    /// (one that owns its operands is bound through <c>StatementBinder.ImplicitStatement</c>) to a statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
     /// on the FIRST implicit statement, which is where the hoisted operands are evaluated and therefore which
     /// implicit statement they belong to; wrapping the series itself would put the boundary back inside a single
     /// site and silently skip the later operands for exactly the statements that carry a function-identifier or
@@ -2721,7 +2721,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
-///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), the INTO phrase of READ and RETURN
+///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), §2023:14.9.39.4 GR2, GR8, GR12, GR14, GR16 and GR20 (SET), the INTO phrase of READ and RETURN
 ///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
 /// </list></summary>

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.24.2-12",
+ "rule-digest": "1ff4f360fe37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckCorrespondingGroupOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-12; conformance:cases/14.9.25-MOVE/pb390-move-corr-elementary-operand; conformance:cases/14.9.25-MOVE/pb390-move-corr-reference-modified; conformance:cases/VI.6.19@1985-MOVE-STATEMENT/1985-SR-VI_6_19_3-3; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-12-2; conformance:cases/14.9.24@2014-MOVE-statement/2014-SR-14_9_24_2-12-legal",
+ "notes": "§2014:14.9.24.2 SR12. identifier-4 elementary and reference-modified refused COBOL1757 (drafts, control accepted). Suite arms: identifier-3 elementary and reference-modified (pb390 cases), identifier-4 elementary (1985-SR-VI_6_19_3-3). Draft: drafts/same-056/2014-SR-14.9.24.2-12-id4-refmod.cob."
+}

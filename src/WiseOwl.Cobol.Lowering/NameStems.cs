@@ -137,7 +137,6 @@ internal static class NameStems
     public static readonly NameStem ReleasedRecord = new("__rel", NameSequence.Keyed);
     public static readonly NameStem WriteStatus = new("__wst", NameSequence.Keyed);
     public static readonly NameStem RewriteStatus = new("__rwst", NameSequence.Keyed);
-    public static readonly NameStem RewriteImplicitRecord = new("__rwimp", NameSequence.Keyed);
 
     // ── INVOKE ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem InvokeArgument = new("__iv", NameSequence.Invoke, Indices: 1);

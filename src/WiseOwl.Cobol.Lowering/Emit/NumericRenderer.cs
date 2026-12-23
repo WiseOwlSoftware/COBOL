@@ -1734,7 +1734,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     /// <summary>The GR5 numeric interpretation of a status operand. A NUMERIC operand (an integer literal-1, a
-    /// numeric identifier-1) renders through the ordinary numeric channel; a NON-NUMERIC literal-1 of ANY form
+    /// numeric identifier-1) renders through the ordinary numeric channel; a NON-NUMERIC literal-1 of ANY form, and a
+    /// boolean identifier-1 (usage display or national, §2023:14.9.42.3 SR2), whose characters are '0' and '1' (kb/Work PB8137),
     /// is interpreted through its CHARACTERS — docs/CONFORMANCE.md item 192's published determination, "its
     /// digit characters decode as an unsigned integer, a non-digit position contributing no digit"
     /// (<c>CobolNum.FromAlphanumeric</c>), the same decode <see cref="ReadOf"/> gives an alphanumeric or
@@ -1753,6 +1754,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// the NEXT literal form automatic; <c>NumericRendererStatusOperandTests</c> holds that true.</para></summary>
     private NumX StatusNum(BoundOperand v) =>
         v is BoundStringLiteral or BoundFigurative or BoundAllLiteral
+            or BoundFieldOperand { Place.Item.Pic.Category: PicCategory.Boolean }
             // sending: false — the STOP status slot is not a MOVE into a numeric receiver; its numeric
             // interpretation is CONFORMANCE.md item 192's own determination, and §2023:14.9.25.4 GR6d 1's
             // condition has no scope over it.

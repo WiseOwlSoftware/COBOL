@@ -1,17 +1,18 @@
-- **D-IO-STATUS-04 — I-O status '04' (record-length mismatch, §2023:14.9.30.4 GR14 / §2023:9.1.13.2 GR3)**: **emitted** on a
+- **D-IO-STATUS-04 — I-O status '04' (record-length mismatch, §2023:14.9.30.4 GR14 / §2023:9.1.13.2 GR3,
+  §2014:14.9.29.3 GR14 / §2014:9.1.12.1 GR3)**: **emitted** on a
   record-sequential READ (and a relative or indexed READ) whose physical record is outside the reading connector's min/max record size (fixed leg: shorter than
   the record width; varying leg: outside [VaryMin, VaryMax]) — the READ is successful, the record is delivered,
   status '04' (VCR 21; golden `2002/io_status_04`). Line-sequential is excluded (§2023:14.9.30.4 GR15 pads short records
   with trailing spaces — its '06' write path remains unimplemented). The value is version-invariant — the E.2
   item 15 2023 delta only clarifies *when* it is set.
   ⚖ **THE MEASURE IS THE FILE'S FIXED ATTRIBUTES, NOT THE READING PROGRAM'S DESCRIPTIONS** (a determination). §2023:14.9.30.4 GR14
-  (and §1985:VII.4.4.4 GR13, §1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18) state the conflict as a record shorter or longer than "the
-  minimum/maximum size specified by the record description entries", while §2023:9.1.13.2 GR3 and §1985:VIII.1.3.4 GRL2.1b define
+  (and §2014:14.9.29.3 GR14, §1985:VII.4.4.4 GR13, §1985:VIII.4.5.4 GR16, §1985:IX.4.5.4 GR18) state the conflict as a record shorter or longer than "the
+  minimum/maximum size specified by the record description entries", while §2023:9.1.13.2 GR3, §2014:9.1.12.1 GR3 and §1985:VIII.1.3.4 GRL2.1b define
   '04' as a record outside "the fixed file attributes", and §2023:9.1.6 makes "the minimum and maximum logical record size" such an
   attribute; §2023:14.9.30.4 NOTE 2 adds that the condition "will occur only when the operating environment does not check either the
   minimum or maximum record length as a fixed file attribute during OPEN processing or when a specific physical record within a
   physical file violates the fixed file attributes for that physical file". The two statements are reconciled by reading "the record description entries" as the file's minimum and
-  maximum record size, the quantity §2023:13.18.43.4 GR9/GR10 take from the descriptions when the RECORD clause omits integer-2 or
+  maximum record size, the quantity §2023:13.18.43.4 GR9/GR10 and §2014:13.18.43.3 GR9/GR10 take from the descriptions when the RECORD clause omits integer-2 or
   integer-3 and the RECORD clause states when it does (`RecordArea.VaryMin`/`VaryMax`). The other reading, a record measured
   against the smallest and largest description of the program that READs it, would answer '04' for every short record of the idiom
   `RECORD VARYING 1 TO 80 DEPENDING ON n` over one `PIC X(80)`, and make the clause's integer-2 and integer-3 mean nothing to a READ; it

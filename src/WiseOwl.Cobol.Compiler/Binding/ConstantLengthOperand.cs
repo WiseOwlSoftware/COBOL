@@ -108,6 +108,9 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // exemptions. `CONSTANT AS LENGTH OF PLAIN (1)` over a non-table item compiled and yielded 7.
         // From 2014 the subscripts are literals (SR3), so they are only counted; at 2002 they are ordinary subscripts and the one
         // reading (names, index-names, association, arity) takes them.
+        // A CAPACITY register takes no subscript at all (§2023:13.18.38.3 SR31).
+        bool isRegister = owner.Demand.IsRegisterAhead(item);
+        if (isRegister && resolver.RegisterLengthOperandRefused(dref, item, w.SubscriptGroup is not null)) return null;
         if (LiteralSubscriptsRequired || w.SubscriptGroup is null)
         {
             if (resolver.Subscripts.ScreenSubscriptArity(dref, item, subscripts)) return null;
@@ -197,7 +200,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // §2023:13.10.4 GR5/GR6 measure the item AS DESCRIBED — its implied PICTURE, TYPE / SAME AS composition, group USAGE
         // and group SIGN applied — and the pipeline that applies them has not run yet: the operand's
         // description is completed now, by the same passes, before anything below reads it.
-        owner.Demand.CompleteDescriptionAhead(item);
+        if (!isRegister) owner.Demand.CompleteDescriptionAhead(item);
         if (item.IsAnyLength)
         {
             owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: the {phrase} operand shall not be "
@@ -274,8 +277,14 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // A subordinate a TYPE or SAME AS clause supplies exists once its subject is composed:
         // `M OF V` with `01 V TYPE T.` names T's M, copied under V only when V's clause is expanded.
         var reference = WrittenQualifiedName.Of(dref);
-        DataItem? FindComposed() => reference is not { } named ? null
-            : resolver.Names.DataItemNamed(named) ?? (owner.Demand.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
+        bool ambiguousRegister = false;
+        DataItem? FindComposed()
+        {
+            if (reference is not { } named) return null;
+            var data = resolver.Names.DataItemNamed(named) ?? (owner.Demand.ComposePendingSubjectsAhead() ? resolver.Names.DataItemNamed(named) : null);
+            // data-name-3 of an OCCURS DYNAMIC table is a data item too (§2023:13.18.38.4 GR15), described by the table's entry.
+            return owner.Demand.CapacityRegisterNamed(named, data, out ambiguousRegister) ?? data;
+        }
         DataItem? item = FindComposed();
         if (item is null && owner.Symbols.Identify(dref, NameClasses.ReportEntry, report: true)?.Symbol
                 is { } reportEntries)
@@ -285,7 +294,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
         // A container's GLOBAL item already visible (InheritContainerGlobalDataAhead) is hidden by this element's own declaration
         // of the spelling, still to come (§2023:8.4.6.2.1 GR3), so it is asked as no item found.
         string[] words = [baseName, .. qualifiers];
-        bool unresolvedHere() => item is null || owner.State.Forest.DeclaringDepth(item) > 0;
+        bool unresolvedHere() => item is null || owner.IsDescribedInContainer(item);
         string? laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
         if (laterWord is not null)
         {
@@ -297,6 +306,13 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 bound |= owner.Demand.BindLaterRecords(word) | owner.Demand.BindLaterEntriesOfOpenRecord(word);
             if (bound) item = FindComposed();
             laterWord = unresolvedHere() ? words.FirstOrDefault(owner.Demand.IsDescribedLater) : null;
+        }
+        if (item is not null && ambiguousRegister)
+        {
+            owner.Edition.Error(DiagnosticCatalog.ConstantEntryRule, $"{where}: {phrase} '{written}' — '{baseName}' names the CAPACITY "
+                + "registers of more than one copy of its table; a data-name shall be qualified until it is unique ("
+                + owner.Edition.Edition.CiteRule("§2023:8.4.2.2.3 SR1", "§2023:8.4.2.2.3 SR1", y2002: "§2002:8.4.1.1.2 SR1", y2014: "§2014:8.4.1.1.2 SR1") + ")");
+            return null;
         }
         // A group an earlier constant bound ahead ALONE is completed before it is measured.
         if (item is not null) owner.Demand.CompletePreboundGroup(item);

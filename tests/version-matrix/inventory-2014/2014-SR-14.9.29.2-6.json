@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-6",
+ "rule-digest": "ddf6eb4f81d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead",
+ "test-ref": "conformance:cases/14.9.30-READ/SR-14_9_30_3-8; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb140_read_gate; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-24",
+ "notes": "§2014:14.9.29.2 SR6: with neither NEXT nor PREVIOUS a sequentially accessed READ delivers the next record. Sequential file: SR-14_9_30_3-8; relative file, sequential access: pb140_read_gate; indexed file, ACCESS MODE SEQUENTIAL: 2002-GR-14_8_29_3-24 (a random read would repeat the first record)."
+}

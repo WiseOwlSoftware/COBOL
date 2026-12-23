@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.27.3-9",
+ "rule-digest": "01107cbd3836",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Varying",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-GR-14_9_27_3-9; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf21_varying_sequence; conformance:cases/14.9.28-PERFORM/pb436_varying_after_from_outer; conformance:cases/14.9.28-PERFORM/pb5386_perform_varying_identified_as_set; conformance:cases/14.9.28-PERFORM/pb437_varying_operand_windows; conformance:cases/14.9.28-PERFORM/SR-14_9_28_3-5",
+ "notes": "§2014:14.9.27.3 GR9. b) to e), BY omitted, negative augment, immediate effect on induction and augment variables: g2prf21_varying_sequence; AFTER FROM naming the outer variable: pb436_varying_after_from_outer and pb5386_perform_varying_identified_as_set; identifier-4 and identifier-6 identified at each use: pb437_varying_operand_windows; index-name in FROM: SR-14_9_28_3-5; a FROM item the statements change that is no induction variable: draft."
+}

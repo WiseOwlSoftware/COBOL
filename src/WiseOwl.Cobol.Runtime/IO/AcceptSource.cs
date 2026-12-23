@@ -104,17 +104,26 @@ public static class AcceptSource
         var sb = new StringBuilder(Math.Max(width, RecordSize));
         while (sb.Length < width)
         {
-            string? line = Console.In.ReadLine();
-            if (line is null) break;                                       // EOF — the tail space-fills (GR4a)
-            // GR2: one transfer is this line, a whole number of 80-character card-image records. A shorter
-            // line pads to the record; a LONGER line is CONSECUTIVE records, each padded (the old whole-line
-            // append put line characters 81+ where record 2's padding belongs). The transfer's characters
-            // beyond the receiver's remaining need, its later records included, are ignored (GR4b).
-            int records = Math.Max(1, (line.Length + RecordSize - 1) / RecordSize);
-            for (int r = 0; r < records && sb.Length < width; r++)
-                sb.Append(line.Substring(r * RecordSize, Math.Min(RecordSize, line.Length - r * RecordSize)).PadRight(RecordSize));
+            string transfer = DeviceTransfer();
+            if (transfer.Length == 0) break;                               // end of input: the tail space-fills (GR4a)
+            sb.Append(transfer);   // the transfer's characters beyond the receiver's remaining need are ignored below (GR4b)
         }
         return sb.Length >= width ? sb.ToString(0, width) : sb.ToString().PadRight(width);
+    }
+
+    /// <summary>
+    /// ONE Format 1 device transfer (ISO §2023:14.9.1.4 GR2, docs/conformance DOC-A.1-5): the next line of standard input, padded with
+    /// spaces to a whole number of 80-character card-image records, at least one; the empty string at the end of the input, where nothing
+    /// is transferred. <see cref="Device"/> repeats it until a receiver of fixed size is full (GR4a). A dynamic-length receiver takes one
+    /// transfer as its new content, and its length is that content's (§2023:8.5.1.10.4), so it never requests a second (D-DL2).
+    /// </summary>
+    [GeneratedCodeCallable]
+    public static string DeviceTransfer()
+    {
+        string? line = Console.In.ReadLine();
+        if (line is null) return "";
+        int records = Math.Max(1, (line.Length + RecordSize - 1) / RecordSize);
+        return line.PadRight(records * RecordSize);
     }
 
     /// <summary>The Format 1 device transfer into a FIXED-POINT numeric receiver under the DECIMAL device form

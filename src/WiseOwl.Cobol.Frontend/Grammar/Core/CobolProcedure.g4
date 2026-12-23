@@ -507,7 +507,7 @@ roundingModeName
 // literal-2} GIVING …` (only the word TO optional: without it the last sendingOperand is identifier-2) and Format 3
 // CORRESPONDING. ArithmeticBinder narrows the union per format, and refuses a Format 2 of one addend (kb/Work PB5203).
 addStatement
-    : ADD (CORRESPONDING | CORR) refDataReference1=dataReference TO receivingIdentifier roundedPhrase? conditionalPhrases END_ADD?
+    : ADD (CORRESPONDING | CORR) sendingIdentifier TO receivingIdentifier roundedPhrase? conditionalPhrases END_ADD?
     | ADD sendingOperand+ addToPhrase? arithmeticGivingPhrase? conditionalPhrases END_ADD?
     ;
 
@@ -523,7 +523,7 @@ subtractStatement
     // Every §2023:14.9.44.2 format prints FROM; `subtractFromPhrase?` lets the binder name the omission (COBOL1689), and
     // the grammar audit reads the next line and reports FROM as DECIDED (kb/Work PB2024):
     // audit:required-word FROM decided-by ArithmeticBinder.BindSubtract
-    : SUBTRACT (CORRESPONDING | CORR) refDataReference1=dataReference FROM receivingIdentifier roundedPhrase? conditionalPhrases END_SUBTRACT?
+    : SUBTRACT (CORRESPONDING | CORR) sendingIdentifier FROM receivingIdentifier roundedPhrase? conditionalPhrases END_SUBTRACT?
     | SUBTRACT sendingOperand+ subtractFromPhrase? arithmeticGivingPhrase? conditionalPhrases END_SUBTRACT?
     ;
 
@@ -578,7 +578,7 @@ computeStore
 // ==========================================
 
 moveStatement
-    : MOVE (CORRESPONDING | CORR) refDataReference1=dataReference TO receivingIdentifier
+    : MOVE (CORRESPONDING | CORR) sendingIdentifier TO receivingIdentifier
     | MOVE sendingOperand moveReceivingPhrase
     ;
 

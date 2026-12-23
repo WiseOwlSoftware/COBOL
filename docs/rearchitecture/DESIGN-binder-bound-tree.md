@@ -713,11 +713,16 @@ them as the receiver's IDENTIFICATION BRACKET (`ReceiverBracket` keyed `WrittenR
 `ProcedureBindState.ReceiverIdentifications`, wrapped by `BindStatement` into the statement's `BoundReceiverBrackets`),
 which `ReceiverBracketEmitter.Receive` opens immediately before that receiver's store. Every statement
 whose rules identify a receiver as it is stored resolves it that way: MOVE (§1985:VI.6.19.4 GR2), the arithmetic
-statements (§2023:14.7.7 GR4b, DIVIDE's REMAINDER §1985:VI.6.11.4 GR4), SET's identifier-1 (§2023:14.9.39.4 GR2), the PERFORM
+statements (§2023:14.7.7 GR4b, DIVIDE's REMAINDER §1985:VI.6.11.4 GR4, the boolean COMPUTE's receivers among them), SET's identifier-1
+(§2023:14.9.39.4 GR2), the receivers of its pointer formats 7 to 10 (GR12, GR14, GR16, GR20) and the conditional variable of each condition-name of
+Format 4 (GR8: a separate SET statement each; `IdentifiedAtStore`), the PERFORM
 VARYING induction variable (§2023:14.9.28.4 GR12) and the INTO phrase of READ and RETURN, whose identifier-1 is identified
 "after the record has been read" (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b). Before that, the
 pre-ops were hoisted before the statement, so `MOVE 2 TO I, WE (I)` stored into WE (1) and `RETURN SF INTO WE (SEQ)` stored
-each record where the previous one's SEQ pointed. The bracket opens before the store's sending value is evaluated, so
+each record where the previous one's SEQ pointed. A statement that is several implicit ones (INITIALIZE §2023:14.9.20.4 GR3, FREE §2023:14.9.15.4 GR2,
+VALIDATE §2023:14.9.50.4 GR3, OPEN §2023:14.9.27.4 GR20, DELETE FILE §2023:14.9.10.4 GR12) needs no bracket: each identifier is bound through
+`StatementBinder.ImplicitStatement`, which gives its implicit statement its own operand steps, and an operand the statement names once for all of
+them (INITIALIZE's identifier-2, OPEN's RETRY expression) is evaluated by each. The bracket opens before the store's sending value is evaluated, so
 when a receiver has one and the sender identifies at run time `MoveBinder.BindMoveOf` freezes the sender at N = 1 as
 well (`MoveBinder.ReceiverOpensAtRunTime` asks both bracket kinds). An OBJECT-PROPERTY receiver is the same arm in another form: its identifier-3's pre-ops move into its accessor
 bracket (`OoPendingPropertyOp.Prelude`), which `ReceiverBracketEmitter.Receive` opens just before the store, together

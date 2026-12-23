@@ -2,8 +2,8 @@
  "rule-id": "GR-14.9.10.4-12",
  "rule-digest": "47cef6217cb5",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDeleteFile",
- "test-ref": "conformance:cases/14.9.10-DELETE/pb134_delete_file_format2",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDeleteFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb134_delete_file_format2; conformance:cases/14.9.10-DELETE/pb8121_delete_file_retry_order",
  "editions": "2023",
- "notes": "LANDED (kb/Work PB134): multiple file-names execute exactly as the rule states - the binder builds one BoundKeyedDeleteFile per name, in source order, each re-binding the phrase blocks (the textual as-if-separate semantics), wrapped in a BoundSequence. The golden deletes two absent files in one statement (each a GR14 '05' success)."
+ "notes": "kb/Work PB8121: each operand is bound as an implicit statement of its own (StatementBinder.ImplicitStatement), so what identifies a later one is evaluated after the earlier one is processed. LANDED (kb/Work PB134): multiple file-names execute exactly as the rule states - the binder builds one BoundKeyedDeleteFile per name, in source order, each re-binding the phrase blocks (the textual as-if-separate semantics), wrapped in a BoundSequence. The golden deletes two absent files in one statement (each a GR14 '05' success)."
 }

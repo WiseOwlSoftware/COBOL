@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-28",
+ "rule-digest": "f414a9331a35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference",
+ "notes": "READ KEY IS the alternate then READ NEXT walks alternate order; keeping the prime key would give another record. §2014:14.9.29.3 GR28."
+}
