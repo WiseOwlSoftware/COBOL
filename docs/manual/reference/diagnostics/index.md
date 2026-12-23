@@ -729,7 +729,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5995](cobol5995/) | error | A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with… |
 | [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more… |
 | [COBOL5998](cobol5998/) | error | A WHEN phrase of an exception-checking PERFORM names a file the program does not define. |
-| [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58). |
+| [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57… |
 | [COBOL6000](cobol6000/) | error | A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean… |
 | [COBOL6001](cobol6001/) | error | The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a receiving operand other than of a… |
 | [COBOL6002](cobol6002/) | error | SELF or SUPER stands where it has no object to reference: outside a method definition, or SUPER in a class that… |

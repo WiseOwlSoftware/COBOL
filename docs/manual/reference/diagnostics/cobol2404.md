@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.16.3 SR5](../../../standard/2023/clause-13-16/#13-16-3-sr5)/SR6/SR7 · [§2023:13.18.22.3 SR1](../../../standard/2023/clause-13-18-22/#13-18-22-3-sr1) · [§2023:13.18.27.3 SR1](../../../standard/2023/clause-13-18-27/#13-18-27-3-sr1) b) · [§2023:13.18.38.3 SR1](../../../standard/2023/clause-13-18-38/#13-18-38-3-sr1) a)
 - **At `--std 85`:** [§1985:VI.5.10.3 SR1](../../../standard/1985/section-vi-5/#vi-5-10-3-sr1) / [§1985:VI.5.3.4 GR1](../../../standard/1985/section-vi-5/#vi-5-3-4-gr1) / [§1985:VI.5.8.3 SR1](../../../standard/1985/section-vi-5/#vi-5-8-3-sr1) / [§1985:X.4.3.3 SR2](../../../standard/1985/section-x/#x-4-3-3-sr2) / [§1985:X.4.3.3 SR3](../../../standard/1985/section-x/#x-4-3-3-sr3) / [§1985:X.4.3.3 SR5](../../../standard/1985/section-x/#x-4-3-3-sr5) / [§1985:X.4.6.3 SR1](../../../standard/1985/section-x/#x-4-6-3-sr1)
 
-An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections that admit it, on an entry without a data-name, or (EXTERNAL) in the same entry as REDEFINES or BASED; or an OCCURS clause was specified on an entry whose level-number is 01 or 77.
+An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections that admit it, on an entry without a data-name, or (EXTERNAL) in the same entry as REDEFINES or BASED; or a TYPE or SAME AS clause brings the EXTERNAL clause of an external type declaration into such an entry ([§2023:13.18.22.4 GR3](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr3)); or an OCCURS clause was specified on an entry whose level-number is 01 or 77.
 <!-- /generated:summary -->
 
 ## Cause and fix
