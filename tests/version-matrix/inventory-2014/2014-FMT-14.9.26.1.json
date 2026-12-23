@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.26.1",
+ "rule-digest": "7fca349f0e43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#openStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
+ "test-ref": "conformance:cases/14.9.26@2014-OPEN-statement/2014-FMT-14_9_26_1; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing; conformance:cases/14.9.27-OPEN/pb316_open_group_scope; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_norewind_input_output; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-FMT-14_8_26_1; conformance:cases/14.9.27-OPEN/open-reversed; conformance:cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85",
+ "notes": "§2014:14.9.26.1. INPUT, OUTPUT, I-O, EXTEND, SHARING WITH ALL OTHER, NO OTHER and READ ONLY, retry-phrase, several groups and files, WITH NO REWIND: g2opn-format-io-extend-sharing, pb316_open_group_scope, g2002_open_norewind_input_output; NO REWIND without WITH: pb7031; SHARING without WITH, NO and ALL without OTHER: the draft; OPEN with no mode refused: 2002-FMT-14_8_26_1; REVERSED refused: open-reversed."
+}

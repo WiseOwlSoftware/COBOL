@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7235-default-read-in-table-all
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.17.4-3,
-      *>    GR-14.9.50.4-6, GR-13.18.31.4-3]
+      *>    GR-14.9.50.4-6, GR-13.18.31.4-3, 2014-FMT-15.81.1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

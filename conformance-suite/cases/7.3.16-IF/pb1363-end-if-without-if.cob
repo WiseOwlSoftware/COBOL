@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-end-if-without-if
-*> rules: [FMT-7.3.16.2]
+*> rules: [FMT-7.3.16.2, 2014-FMT-7.3.14.1]
 *> source-format: free
 *> portable: unverified
 *>---

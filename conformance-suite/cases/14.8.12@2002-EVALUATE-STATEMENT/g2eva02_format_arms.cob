@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2eva02_format_arms
-      *> rules: [2002-FMT-14.8.12.1, 2014-GR-14.9.12.3-4]
+      *> rules: [2002-FMT-14.8.12.1, 2014-GR-14.9.12.3-4,
+      *>    2014-FMT-14.9.12.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

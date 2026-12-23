@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.8.1",
+ "rule-digest": "a2ce25c33c05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#blankWhenZeroClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#ZERO; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#FigurativeSpellingMessage",
+ "test-ref": "conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb510-blank-when-zeros",
+ "notes": "Arms: WHEN written and omitted (pb510_figurative_keyword_spellings, the field prints blank); ZEROS or ZEROES in place of ZERO refused (pb510-blank-when-zeros)."
+}

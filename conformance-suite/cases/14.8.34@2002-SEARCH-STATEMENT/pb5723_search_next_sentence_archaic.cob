@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5723_search_next_sentence_archaic
-      *> rules: [2002-FMT-14.8.34.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.34.1, 2014-FMT-14.9.34.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.34.1 Format 1 allows NEXT SENTENCE in place of

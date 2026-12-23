@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2exi01_exit_simple_perform_procedure
-      *> rules: [2002-FMT-14.8.13.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.13.1, 2014-FMT-14.9.13.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.1 - the formats of the EXIT statement that need no

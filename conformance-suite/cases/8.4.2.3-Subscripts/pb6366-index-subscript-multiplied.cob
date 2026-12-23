@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6366-index-subscript-multiplied
-*> rules: [FMT-8.4.2.3.2]
+*> rules: [FMT-8.4.2.3.2, 2014-FMT-8.4.1.2.1]
 *> source-format: free
 *> portable: unverified
 *>---

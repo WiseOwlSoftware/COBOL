@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c10-file-control-no-period
-      *> rules: [FMT-12.4.4.2]
+      *> rules: [FMT-12.4.4.2, 2014-FMT-12.4.3.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb492_national_edited_2014
 *> rules: [GR-13.18.40.4-10, 2014-GR-13.18.40.3-10,
-*>    2014-GR-13.18.40.4-2]
+*>    2014-GR-13.18.40.4-2, 2014-FMT-14.9.18.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

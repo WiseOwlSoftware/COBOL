@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7726-initial-and-recursive
-      *> rules: [2002-FMT-11.9.1, FMT-11.10.2]
+      *> rules: [2002-FMT-11.9.1, FMT-11.10.2, 2014-FMT-11.10.1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7726_conforming_twins
       *> source-format: fixed

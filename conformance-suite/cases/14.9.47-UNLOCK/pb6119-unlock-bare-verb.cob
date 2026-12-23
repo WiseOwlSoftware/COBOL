@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6119-unlock-bare-verb
-*> rules: [FMT-14.9.47.2]
+*> rules: [FMT-14.9.47.2, 2014-FMT-14.9.43.1]
 *> source-format: free
 *> portable: unverified
 *>---

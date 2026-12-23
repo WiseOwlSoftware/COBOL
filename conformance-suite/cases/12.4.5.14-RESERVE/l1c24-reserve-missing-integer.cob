@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24-reserve-missing-integer
-      *> rules: [FMT-12.4.5.14.2]
+      *> rules: [FMT-12.4.5.14.2, 2014-FMT-12.4.4.13.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

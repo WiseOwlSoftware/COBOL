@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7806-contained-program-without-end-marker
       *> rules: [SR-10.7.3-1, 2002-SR-10.6.2-1, 2014-SR-10.7.2-1,
-      *>    1985-GR-X.2.5.4-1, 2014-GR-10.3-p1]
+      *>    1985-GR-X.2.5.4-1, 2014-GR-10.3-p1, 2014-FMT-10.6.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

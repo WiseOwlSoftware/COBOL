@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb332-use-format1-needs-exception-or-error
-      *> rules: [FMT-14.9.49.2]
+      *> rules: [FMT-14.9.49.2, 2014-FMT-14.9.45.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2prf21_varying_sequence
       *> rules: [2002-GR-14.8.27.3-9, 2014-GR-14.6.3-1,
-      *>    2014-GR-14.9.27.3-9]
+      *>    2014-GR-14.9.27.3-9, 2014-FMT-14.9.27.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

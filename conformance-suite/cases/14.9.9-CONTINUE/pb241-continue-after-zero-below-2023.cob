@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb241-continue-after-zero-below-2023
-      *> rules: [SR-14.9.9.3-2]
+      *> rules: [SR-14.9.9.3-2, 2014-FMT-14.9.8.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

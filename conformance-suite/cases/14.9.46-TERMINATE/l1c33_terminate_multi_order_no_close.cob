@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c33_terminate_multi_order_no_close
       *> rules: [GR-14.9.46.4-4, GR-14.9.46.4-6, FMT-14.9.46.2,
-      *>    2014-GR-14.9.42.3-4, 2014-GR-14.9.42.3-6]
+      *>    2014-GR-14.9.42.3-4, 2014-GR-14.9.42.3-6,
+      *>    2014-FMT-14.9.42.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

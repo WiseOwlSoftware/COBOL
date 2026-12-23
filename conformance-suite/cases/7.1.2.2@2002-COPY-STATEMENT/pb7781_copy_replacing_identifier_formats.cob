@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7781_copy_replacing_identifier_formats
-      *> rules: [2002-SR-7.1.2.2-9, 2014-SR-7.2.2.2-9]
+      *> rules: [2002-SR-7.1.2.2-9, 2014-SR-7.2.2.2-9,
+      *>    2014-FMT-8.4.2.15.1]
       *> files: [PB7781K.cpy]
       *> accept: [2002, 2014]
       *> source-format: fixed

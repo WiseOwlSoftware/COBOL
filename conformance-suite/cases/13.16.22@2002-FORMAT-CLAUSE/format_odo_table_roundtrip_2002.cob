@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: format_odo_table_roundtrip_2002
 *> rules: [2002-GR-13.16.22.3-3, 2002-GR-13.16.22.3-9, 2002-GR-13.16.22.3-11,
-*>    2014-GR-13.18.24.3-3]
+*>    2014-GR-13.18.24.3-3, 2014-FMT-13.18.24.1]
 *> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
 *> source-format: free

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.28-p2",
+ "rule-digest": "8addd57813fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_26-p1; conformance:cases/15.26@2002-EXCEPTION-LOCATION-N-function/2002-RV-15_26_2-2",
+ "notes": "National: MOVE of FUNCTION EXCEPTION-LOCATION-N to PIC X refused COBOL0819 (refuse-at includes 2014), and 2002-RV-15_26_2-2 accepts it through DISPLAY-OF, which needs national."
+}

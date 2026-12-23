@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c29_sort_through_thru_equivalent
       *> rules: [SR-14.9.40.3-7, 1985-SR-XI.4.4.3-5,
-      *>    2014-SR-14.9.36.2-7]
+      *>    2014-SR-14.9.36.2-7, 2014-FMT-14.9.36.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

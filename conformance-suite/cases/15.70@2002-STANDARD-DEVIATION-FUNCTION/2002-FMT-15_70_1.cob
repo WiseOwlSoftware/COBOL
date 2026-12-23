@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_70_1
-      *> rules: [2002-FMT-15.70.1]
+      *> rules: [2002-FMT-15.70.1, 2014-FMT-15.80.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.42-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntegerViolation",
+ "test-ref": "conformance:cases/A.2.16@1985-INTEGER-OF-DATE-FUNCTION/1989-GR-A_2_16_1-p1",
+ "notes": "§2014:15.2 GR5 integer function; §2014:8.4.2.2.2 SR11 bars a numeric function where an integer operand is required, so the case's use as MOD argument of FUNCTION INTEGER-OF-DATE would be refused if the compiler typed it numeric or non-numeric. MATCH at --std 2014. One arm."
+}

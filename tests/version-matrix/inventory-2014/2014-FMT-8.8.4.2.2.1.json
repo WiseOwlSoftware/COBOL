@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.2.2.1",
+ "rule-digest": "a571aa64b835",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
+ "test-ref": "conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/g2_combined_and_or; conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/2002-FMT-8_8_4_2_2_1",
+ "notes": "§2014:8.8.4.2.2.1 condition-1 {AND|OR} condition-2 ... . Arms: AND, OR, repetition and mixed chains (g2_combined_and_or, 2002-FMT-8_8_4_2_2_1)."
+}

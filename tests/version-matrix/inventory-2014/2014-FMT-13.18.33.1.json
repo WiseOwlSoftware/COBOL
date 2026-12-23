@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.33.1",
+ "rule-digest": "7450378d05c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#OnLevelNumber",
+ "test-ref": "conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-20; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-18-legal; conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-1; conformance:cases/13.18.33-Level-number/pb1246-level-number-three-digits",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: levels 01 to 49, 66: 2002-SR-13_14_2-20; 77 and 88: 2002-SR-13_14_2-18-legal; 00 refused: 2014-SR-13_16_2-1; three digits refused: pb1246-level-number-three-digits."
+}

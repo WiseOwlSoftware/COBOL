@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.30-p2",
+ "rule-digest": "9604cfcb1d6c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/2002-GR-14_1_3-12-2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_28-p2",
+ "notes": "EXCEPTION-STATUS alphanumeric: 2002-GR-14_1_3-12-2 MOVEs it to a PIC X item (a national result would be refused) and 2002-RV-15_28-p2 refuses COMPUTE of it (COBOL0844, numeric arm). MATCH and same refusal at 2014."
+}

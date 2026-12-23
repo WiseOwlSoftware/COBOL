@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_16_3-1-2
       *> rules: [2002-GR-13.16.16.3-1, 2014-FMT-13.16.1,
-      *>    2014-GR-13.18.17.3-1]
+      *>    2014-GR-13.18.17.3-1, 2014-FMT-13.18.29.1,
+      *>    2014-FMT-13.18.18.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

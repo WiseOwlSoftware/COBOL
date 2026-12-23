@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7993_statement_operands_left_to_right
-      *> rules: [GR-14.6.4-7, GR-8.4.3.2.4-1, 2014-GR-14.6.4-p2]
+      *> rules: [GR-14.6.4-7, GR-8.4.3.2.4-1, 2014-GR-14.6.4-p2,
+      *>    2014-FMT-14.9.44.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

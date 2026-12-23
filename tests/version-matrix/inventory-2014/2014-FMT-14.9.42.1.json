@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.42.1",
+ "rule-digest": "65b27eda1505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#terminateStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
+ "test-ref": "conformance:cases/14.9.42@2014-TERMINATE-statement/2014-FMT-14_9_42_1; conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close",
+ "notes": "§2014:14.9.42.1. One and two report names: l1c33_terminate_multi_order_no_close; TERMINATE with no name refused: the draft."
+}

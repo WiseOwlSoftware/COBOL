@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830-read-at-end-beside-invalid-key
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, 2014-FMT-14.9.29.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c08-entry-name-qualified
       *> rules: [SR-13.18.20.3-1, GR-13.18.20.1-p1,
-      *>    2014-SR-13.18.20.2-1]
+      *>    2014-SR-13.18.20.2-1, 2014-FMT-13.18.20.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

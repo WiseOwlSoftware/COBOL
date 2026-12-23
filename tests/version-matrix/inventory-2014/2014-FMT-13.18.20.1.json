@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.20.1",
+ "rule-digest": "c18c9d868c2a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.16.18@2002-ENTRY-NAME-CLAUSE/2002-FMT-13_16_18_1; conformance:cases/13.16.18@2002-ENTRY-NAME-CLAUSE/2002-SR-13_16_18_2-1; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4; conformance:cases/13.18.20-Entry-name/l1c08-entry-name-qualified; conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: data-name-1, FILLER, omitted clause: 2002-FMT-13_16_18_1 and pb229; screen-name-1 refused with the screen section (A.4.1 item 11, not claimed): a42-screen-section; a form outside (a qualified name) refused: l1c08-entry-name-qualified."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5600-flag-native-arithmetic-option-word
-*> rules: [2002-FMT-7.2.12.1, 2002-SR-7.2.2-4]
+*> rules: [2002-FMT-7.2.12.1, 2002-SR-7.2.2-4, 2014-FMT-7.3.13.1]
 *> source-format: free
 *> portable: unverified
 *>---

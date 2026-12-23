@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb396-evaluate-when-other-repeated
-*> rules: [FMT-14.9.13.2]
+*> rules: [FMT-14.9.13.2, 2014-FMT-14.9.12.1]
 *> source-format: free
 *> portable: unverified
 *>---

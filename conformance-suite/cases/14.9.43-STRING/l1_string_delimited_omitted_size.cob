@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_string_delimited_omitted_size
-      *> rules: [SR-14.9.43.3-9, 2014-SR-14.9.39.2-9]
+      *> rules: [SR-14.9.43.3-9, 2014-SR-14.9.39.2-9,
+      *>    2014-FMT-14.9.39.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

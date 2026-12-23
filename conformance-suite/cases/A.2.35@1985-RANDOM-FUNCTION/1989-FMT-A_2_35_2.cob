@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-FMT-A_2_35_2
-      *> rules: [1989-FMT-A.2.35.2]
+      *> rules: [1989-FMT-A.2.35.2, 2014-FMT-15.70.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

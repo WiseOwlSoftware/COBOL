@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5601_define_boolean_expression
-      *> rules: [SR-7.3.11.3-4, GR-7.3.11.4-7, 2014-SR-7.3.6-p1]
+      *> rules: [SR-7.3.11.3-4, GR-7.3.11.4-7, 2014-SR-7.3.6-p1,
+      *>    2014-FMT-7.3.9.1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

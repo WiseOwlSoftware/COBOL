@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7653-folded-numeric-function-integer-arg
-      *> rules: [SR-8.4.3.2.3-11, RV-15.43.1-T1.1]
+      *> rules: [SR-8.4.3.2.3-11, RV-15.43.1-T1.1, 2014-RV-15.39-T1.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

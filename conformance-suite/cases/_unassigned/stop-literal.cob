@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: stop-literal
-*> rules: []
+*> rules: [2014-FMT-14.9.38.1]
 *> source-format: free
 *> portable: unverified
 *>---

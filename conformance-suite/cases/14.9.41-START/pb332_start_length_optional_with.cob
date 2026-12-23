@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb332_start_length_optional_with
-*> rules: [FMT-14.9.41.2]
-*> accept: [2002]
+*> rules: [FMT-14.9.41.2, 2014-FMT-14.9.37.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

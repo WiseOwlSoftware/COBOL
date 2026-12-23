@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb758-invoke-end-invoke-after-returning
-*> rules: []
+*> rules: [2014-FMT-14.9.22.1]
 *> source-format: free
 *> portable: unverified
 *>---

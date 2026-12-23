@@ -2,7 +2,8 @@
       *> id: pb7031_statement_optional_words_omitted_85
       *> rules: [1985-FMT-VII.4.2.2, 1985-FMT-VII.4.3.2,
       *>     1985-FMT-VII.4.4.2, 1985-FMT-VII.4.6.2,
-      *>     1985-FMT-VII.4.7.2, 2014-FMT-14.9.47.1]
+      *>     1985-FMT-VII.4.7.2, 2014-FMT-14.9.47.1, 2014-FMT-14.9.29.1,
+      *>    2014-FMT-14.9.26.1]
       *> accept: [85, 2014]
       *> source-format: fixed
       *>---

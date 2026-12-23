@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.10.1",
+ "rule-digest": "34fcb50207f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#predefinedNull; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NULL_",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1427_null_operand_model",
+ "notes": "§2014:8.4.2.10.1 NULL (address pointer), one word. Arm: NULL as a pointer operand (pb1427_null_operand_model)."
+}

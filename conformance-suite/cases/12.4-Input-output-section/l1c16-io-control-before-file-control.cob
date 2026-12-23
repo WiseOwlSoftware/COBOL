@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c16-io-control-before-file-control
-      *> rules: [FMT-12.4.2]
+      *> rules: [FMT-12.4.2, 2014-FMT-12.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb431-inline-head-two-control-phrases
-*> rules: [FMT-14.9.28.2]
+*> rules: [FMT-14.9.28.2, 2014-FMT-14.9.27.1]
 *> source-format: free
 *> portable: unverified
 *>---

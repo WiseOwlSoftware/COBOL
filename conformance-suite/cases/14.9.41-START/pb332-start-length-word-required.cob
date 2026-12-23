@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb332-start-length-word-required
-*> rules: [FMT-14.9.41.2]
+*> rules: [FMT-14.9.41.2, 2014-FMT-14.9.37.1]
 *> source-format: free
 *> portable: unverified
 *>---

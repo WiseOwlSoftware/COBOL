@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb483-control-final-placement
-*> rules: [GR-13.18.16.4-2, FMT-13.18.16.2]
+*> rules: [GR-13.18.16.4-2, FMT-13.18.16.2, 2014-FMT-13.14.1]
 *> source-format: free
 *> portable: unverified
 *>---

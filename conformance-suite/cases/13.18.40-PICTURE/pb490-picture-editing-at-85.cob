@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb490-picture-editing-at-85
-*> rules: [GR-13.18.40.4-7]
+*> rules: [GR-13.18.40.4-7, 2014-FMT-13.18.40.1]
 *> source-format: free
 *> portable: unverified
 *>---

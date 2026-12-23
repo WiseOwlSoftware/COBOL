@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.3.1",
+ "rule-digest": "dd5726ed841b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder.ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SetAlterBinder.SwitchCondOf",
+ "test-ref": "conformance:cases/8.4.4-Condition-name/pb390_procedure_and_condition_operands; conformance:cases/8.4.3@2002-CONDITION-NAME/2002-FMT-8_4_3_1",
+ "notes": "§2014:8.4.3.1. Arms: switch-status condition-name (pb390_procedure_and_condition_operands, SWITCH=ON); qualified and subscripted condition-name (2002-FMT-8_4_3_1)."
+}

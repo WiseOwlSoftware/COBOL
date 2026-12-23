@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb688-line-sequential-below-2023
-      *> rules: [GR-12.4.5.10.3-2, FMT-12.4.5.10.2]
+      *> rules: [GR-12.4.5.10.3-2, FMT-12.4.5.10.2, 2014-FMT-12.4.4.9.1]
       *> source-format: fixed
       *> portable: unverified
       *>---
