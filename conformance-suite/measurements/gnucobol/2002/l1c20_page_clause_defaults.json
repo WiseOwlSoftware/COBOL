@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.39-PAGE"}}, "judged": {"output: 13.18.39-PAGE": {"cause": "unclassified"}}}

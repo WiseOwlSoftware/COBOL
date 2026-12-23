@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IX.2.3@1985-FILE-CONTROL-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IX.2.3@1985-FILE-CONTROL-ENTRY"}}}
+{"verdict": "FAIL", "bucket": "output: IX.2.3@1985-FILE-CONTROL-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.1 GR2c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IX.2.3@1985-FILE-CONTROL-ENTRY"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

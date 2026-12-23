@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT"}}}
+{"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.24@2002-MOVE-STATEMENT"}}}
