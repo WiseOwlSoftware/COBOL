@@ -908,7 +908,7 @@ It completes each type declaration as a declaration (`ExpandTemplate`, with its 
 (`ExpandType`, `ExpandSameAs`, `CloneItem`, `CloneConditionOnto`, `CloneRenamesOnto`) and holds the composed subject to
 the restrictions the two clauses share through one screen each (`CompositionClause`;
 `ScreenComposedBased`, `ScreenExternalRecordTypes`). It composes over the forest its binder owns, so it takes the binder as
-`LinkageBinder` does; the description copy itself (`CopyEntryDescription`, which the compiler temporaries share), the
+`LinkageBinder` does; the description copy itself (`DescriptionCopier`, which the compiler temporaries share), the
 clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
 `InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`.
 *`DescriptionInheritance` (as built).* `Binding/DescriptionInheritance.cs`, reached as `DataBinder.Inheritance`,

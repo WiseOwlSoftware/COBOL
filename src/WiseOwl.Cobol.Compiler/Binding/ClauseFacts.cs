@@ -113,27 +113,14 @@ internal sealed record ContentValidationEntry(Condition88 Values, bool Valid, Co
 /// <see cref="DataBindState"/> whose one writer is the data binder's entry walk (<c>BindEntries</c>, the clause-operand
 /// capture), and which the screening passes only read (the §2023:8.4.2.2.1 SR4 lapsed type-declaration members it once held
 /// are the symbol table's, <c>TypeNames.IndexLapsedTypeMembers</c>). Each fact is a question the post-forest passes cannot re-derive from the tree they hold: the
-/// source order of a level-88, whether an entry WROTE a clause or only acquired it, which operand a capture already refused.
+/// source order of a level-88, which operand a capture already refused. Which clauses an entry WROTE is the item's own
+/// <see cref="DataItem.Written"/>.
 /// </summary>
 public sealed class ClauseFacts
 {
-    private readonly HashSet<DataItem> _signClauseWritten = [];
-    private readonly Dictionary<DataItem, CobolParserCore.DataReferenceContext> _sameAsWritten = new(ReferenceEqualityComparer.Instance);
-    private readonly HashSet<DataItem> _valueClauseWritten = [];
     private readonly HashSet<string> _refusedClauseOperands = new(StringComparer.Ordinal);
     private readonly List<ConditionAssociation> _conditionAssociations = [];
     private readonly Dictionary<DataItem, ValidationClauses> _validationClauses = new(ReferenceEqualityComparer.Instance);
-
-    /// <summary>The data description entries whose OWN source wrote a SIGN clause — the subjects §2023:13.18.52.3 SR1/SR2 speak
-    /// about (a copy through a TYPE clause or a GR5-assumed ancestor clause is not one, so it is screened once where it is
-    /// declared). Filled at entry bind; read once by <see cref="Passes.CheckSignClausesPass.Run"/>.</summary>
-    internal IReadOnlySet<DataItem> SignClauseWritten => _signClauseWritten;
-
-    /// <summary>The entries that WROTE a VALUE clause (data-item formats 1 and 2) — the subject of §2023:13.16.3 SR10, "The VALUE
-    /// clause shall not be specified for data items of class index, message-tag, object, or pointer". Kept apart from
-    /// <see cref="DataItem.RawValue"/> because a refused operand (`VALUE NULL`, COBOL2576) stores no value while the clause is
-    /// still specified, and the acquired-usage arm is asked after the forest is built.</summary>
-    internal IReadOnlySet<DataItem> ValueClauseWritten => _valueClauseWritten;
 
     /// <summary>Clause operands whose written shape <c>DataBinder.ScreenDataNameShape</c> already refused, keyed by their
     /// source text — read by the clause-operand resolvers so one fault draws one verdict. A written reference always contains a
@@ -144,17 +131,6 @@ public sealed class ClauseFacts
     /// <see cref="Passes.CheckConditionNameAssociationsPass.Run"/>.</summary>
     internal IReadOnlyList<ConditionAssociation> ConditionAssociations => _conditionAssociations;
 
-    internal void RecordSignClauseWritten(DataItem item) => _signClauseWritten.Add(item);
-
-    /// <summary>The SAME AS data-name-1 each entry wrote, as written: its COBOL-2002 subscripts, which any subscript form may write
-    /// (<see cref="SubscriptedClauseOperand.DescribesOnly"/>), are screened by <c>TypeExpansion.ExpandSameAs</c> once data-name-1
-    /// resolves. Filled at entry bind.</summary>
-    internal void RecordSameAsWritten(DataItem item, CobolParserCore.DataReferenceContext written) => _sameAsWritten[item] = written;
-
-    /// <summary>The SAME AS data-name-1 <paramref name="item"/> wrote (<see cref="RecordSameAsWritten"/>); null for an entry whose SAME AS
-    /// clause was not written in its own declaration.</summary>
-    internal CobolParserCore.DataReferenceContext? SameAsWritten(DataItem item) => _sameAsWritten.GetValueOrDefault(item);
-    internal void RecordValueClauseWritten(DataItem item) => _valueClauseWritten.Add(item);
     internal void RecordRefusedClauseOperand(string written) => _refusedClauseOperands.Add(written);
     internal void RecordConditionAssociation(ConditionAssociation association) => _conditionAssociations.Add(association);
 
