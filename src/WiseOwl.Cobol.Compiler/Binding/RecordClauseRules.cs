@@ -113,7 +113,7 @@ internal sealed record RecordClauseRule(
     /// <summary>Whether this row screens a <paramref name="subject"/> of a clause written in <paramref name="clause"/>'s
     /// format at the targeted edition: the format and subject match and the edition has the rule (<see cref="Since"/>).</summary>
     internal bool AppliesAt(RecordClauseFacts clause, EditionContext edition, RecordRuleSubject subject) =>
-        Format == clause.Format && Subject == subject && edition.DialectLevel >= Since;
+        Format == clause.Format && Subject == subject && new EditionWindow(Since).IsInForceAt(edition.DialectLevel);
 }
 
 /// <summary>
@@ -311,7 +311,7 @@ internal static class RecordClauseRules
     /// clause is bound (<c>FileControlBinder.BindBlockContainsClause</c>; kb/Work PB7375).</summary>
     private static void ScreenFormat3Bounds1985(FileModel file, RecordClauseFacts clause, EditionContext edition)
     {
-        if (edition.DialectLevel >= 2002 || clause is not { Format: RecordClauseFormat.FixedOrVariable, Lower: { } lo, Upper: { } hi }
+        if (!edition.Edition.RecordRangeIsAGeneralRule || clause is not { Format: RecordClauseFormat.FixedOrVariable, Lower: { } lo, Upper: { } hi }
             || hi >= lo) return;
         edition.Error(DiagnosticCatalog.FileClauseSizeRange, $"{file.EntryFace} '{file.DisplayName}': the RECORD CONTAINS clause states "
             + $"{lo} TO {hi}; integer-4 and integer-5 are the minimum number of characters in the smallest size data record and the "

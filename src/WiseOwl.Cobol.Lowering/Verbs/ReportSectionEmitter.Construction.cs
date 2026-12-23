@@ -82,7 +82,13 @@ internal sealed partial class ReportSectionEmitter
         if (code.Literal is { } literal)
             return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), Getter([], b.Constant(Str, literal), isStatic: true))), "CODE literal-1 (§2023:13.18.12.4 GR1)");
         if (code.Value is { } codePlace)   // a function-bearing subscript's store runs at each read
-            return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), Getter(Steps(code.Steps), calls.BoundaryImage(codePlace)))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
+        {
+            int evaluated = ecState.ArgumentEvaluations;
+            var read = new List<EmitStmt>(Steps(code.Steps));
+            read.Add(b.Return(calls.BoundaryImage(codePlace)));
+            read = WithoutValue(evaluated, read, CodeWithoutValue, b.Return(b.Call(RuntimeRefs.CobolReport.CodeInForce, Engine(r), I(code.Length))));
+            return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), b.Lambda(null, [], b.Block([.. read]), ReadImage, isStatic: false))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
+        }
         return EmitText.LoudStmt(b, $"report {r.Name}: CODE identifier '{code.Written}' does not resolve to a place this backend can read (ISO §2023:13.18.12.4 GR3)");
     }
 
@@ -335,7 +341,7 @@ internal sealed partial class ReportSectionEmitter
                     : local.Count > 0 ? b.ArrayInit(Str, [.. local.Select(d => (EmitExpr)b.Constant(Str, d.Detail!.Name!))])
                     : null;
                 if (filter is null) continue;
-                var addend = SumAddition(r, sum, driven.Select(a => a.Value), $"report {r.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
+                var addend = SumAddition(r, sum, driven.Select(a => new SumOperand(a.Value, sum.CountersNamedBy(a))), $"report {r.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
                 yield return b.Do(b.Call(RuntimeRefs.CobolReport.AddSumTerm, Engine(r), I(sum.Id), addend, filter));
             }
         }
@@ -353,11 +359,14 @@ internal sealed partial class ReportSectionEmitter
     /// <para>The combination is the final transfer into the counter (<c>outermost</c>), so under ARITHMETIC IS STANDARD, whose techniques "used in handling … the SUM
     /// clause" are standard arithmetic's (§2002:11.8.4.2 GR2), the standard intermediate data item is rounded to 31 digits as an ADD statement's is
     /// (§2002:8.8.1.3.1.3 situation 3).</para>
+    /// <para>⛔ AN ADDEND WITHOUT A VALUE LEAVES THE OTHERS (GR9: "the result is the same as when all the addends were summed separately according to the above rules and the results
+    /// added together"). No condition leaves the closure as a whole: each addend is evaluated in its own window (<see cref="Addend"/>), and so is each VARYING counter
+    /// (<see cref="VaryingCounters"/>), whose failure is passed on to the addends that name it and to no other.</para>
     /// <para>⛔ A ROLLED ADDEND'S OWN VARYING COUNTERS (§2023:13.18.64.4 GR3): the SOURCE operand of the entry a rolled total (<paramref name="source"/>)
     /// adds may name a VARYING counter in scope at that entry, whose value is the entry's own occurrence's — a compose-local when the entry PRINTS. The
     /// addition runs when the entry's group is processed, so it declares the same locals for the occurrence it adds, by the ONE emission the compose uses
     /// (<see cref="VaryingCounters"/>), before the addends that read them.</para></summary>
-    private EmitExpr SumAddition(ReportModel r, ReportSumModel sum, IEnumerable<BoundExpr?> addends, string rejected, ReportItemOccurrence? source = null)
+    private EmitExpr SumAddition(ReportModel r, ReportSumModel sum, IEnumerable<SumOperand> addends, string rejected, ReportItemOccurrence? source = null)
     {
         var b = B;
         var family = sum.Family;
@@ -368,20 +377,53 @@ internal sealed partial class ReportSectionEmitter
         var list = addends.ToList();
         var counter = b.NewLocal("__c", Wide);
         var body = new List<EmitStmt>();
-        if (source is { VaryingDependent: true })
-            body.AddRange(VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0));
+        var valued = new CounterValues();
+        // The counters an addend names stand at the occurrence whose value it is: a rolled addend's source entry's, or, for an addend
+        // read at a GENERATE, this sum counter's own (§2023:13.18.64.4 GR3, GR4; §2023:13.18.54.4 GR1).
+        if (list.Any(a => a.Counters.Count > 0))
+            body.AddRange(source is null ? VaryingCounters(r, sum.Varyings, 0, valued)
+                : VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0, valued));
         // An addend's operand-evaluation steps run inside the closure, before the addition reads it,
         // in addend order: the addition IS the addends' evaluation (GR3's ADD / COMPUTE).
-        foreach (var a in list) body.AddRange(Steps(StepsOf(a)));
-        var addendExprs = list.OfType<BoundExpr>().Select(a => InnerOf(a)).ToList();
-        var apply = list.Any(a => a is null)
+        var values = new List<NumX>();
+        foreach (var a in list)
+            if (a.Value is { } value) values.Add(Addend(value, valued.Of(a.Counters), rcv, body));
+        var apply = list.Any(a => a.Value is null)
             ? K.Loud(Wide, rejected)
-            : addendExprs.Count == 0
+            : values.Count == 0
                 ? Read(counter)
-                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.Sum(addendExprs, rcv, binaryResultants: false), rcv),
+                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.SumOf(values, rcv), rcv),
                     family.Scale, Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
         body.Add(b.Return(apply));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);
+    }
+
+    /// <summary>An addend of one addition: its value, null when it was refused at bind, and the VARYING counters it names.</summary>
+    private readonly record struct SumOperand(BoundExpr? Value, IReadOnlyList<ReportVaryingModel> Counters);
+
+    /// <summary>One addend of a SUM clause as an operand of the addition, its operand-evaluation steps added to <paramref name="body"/>. An addend that evaluates a function's arguments can
+    /// be left without a value (<see cref="WithoutValue"/>), and so can one that names a VARYING counter that can be (<paramref name="counters"/>, the answers of those): it is held in a
+    /// local that adds nothing until the evaluation has given it a value, and the other addends are added (§2023:13.18.54.4 GR9).</summary>
+    private NumX Addend(BoundExpr addend, ImmutableArray<Local> counters, in ReceiverContext rcv, List<EmitStmt> body)
+    {
+        var b = B;
+        int evaluated = ecState.ArgumentEvaluations;
+        var evaluation = new List<EmitStmt>(Steps(StepsOf(addend)));
+        var value = num.Sum([InnerOf(addend)], rcv, binaryResultants: false);
+        if (counters.IsEmpty && ecState.ArgumentEvaluations == evaluated)
+        {
+            body.AddRange(evaluation);
+            return value;
+        }
+        var held = value.Held(b, node =>
+        {
+            var local = b.NewLocal(ctx.Names.Next(NameStems.IntermediateEntry), node.Type);
+            body.Add(b.LocalDecl(local, b.Default(node.Type)));
+            evaluation.Add(b.Do(b.Store(b.LocalAt(local), node)));
+            return Read(local);
+        });
+        body.AddRange(WhereValued(counters, WithoutValue(evaluated, evaluation, AddendWithoutValue)));
+        return held;
     }
 
     /// <summary>⛔ THE ADDITIONS A COUNTER RECEIVES FROM SOMETHING THAT IS NOT ITS OWN REPORT'S GENERATE LOOP, registered
@@ -410,7 +452,7 @@ internal sealed partial class ReportSectionEmitter
                     var driven = term.Addends.Where(a => !a.Rolled).ToList();
                     var remote = term.Upon.Where(d => d.Detail is not null && !ReferenceEquals(d.Owner, target)).ToList();
                     if (driven.Count == 0 || remote.Count == 0) continue;
-                    var addend = SumAddition(target, sum, driven.Select(a => a.Value), $"report {target.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
+                    var addend = SumAddition(target, sum, driven.Select(a => new SumOperand(a.Value, sum.CountersNamedBy(a))), $"report {target.Name}: SUM addend was rejected at bind (ISO §2023:13.18.54.3 SR5)");
                     foreach (var d in remote)
                         yield return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.AddGenerateTrigger, Engine(d.Owner!), b.Constant(Str, d.Detail!.Name!), Engine(target),
                             I(sum.Id), addend)), $"UPON a detail of report {d.Owner!.Name} (ISO §2023:13.18.54.4 GR7c.2)");
@@ -503,12 +545,12 @@ internal sealed partial class ReportSectionEmitter
             ? PresencePlan.SlotOf(PlanOf(sourceReport, counter.PrintedIn).Sums, counter)
             : PresencePlan.SlotOf(PlanOf(sourceReport, o.Family.Group).Items, o);
         int slot = SlotOf(source);
-        if (sources.Count > 1 && sources.Any(o => SlotOf(o) != -1 || o.VaryingDependent))
+        if (sources.Count > 1 && sources.Any(o => SlotOf(o) != -1 || o.CountersNamed().Count > 0))
             throw new InvalidOperationException($"report {rolledTarget.Name}: a crossfoot of several addends into one counter "
                 + "(§1985:XIII.3.19.4 GR9a) names an addend whose presence is conditional or whose value depends on a VARYING "
                 + "counter, which no 1985 report group can have");
         string names = string.Join(", ", sources.Select(o => $"'{o.Family.Name}'"));
-        var addend = SumAddition(rolledTarget, rolledSum, [.. sources.Select(o => o.Value)],
+        var addend = SumAddition(rolledTarget, rolledSum, sources.Select(o => new SumOperand(o.Value, o.CountersNamed())),
             $"report {rolledTarget.Name}: the value of data-name-1 {names} is not a number a sum counter can add (ISO §2023:13.18.54.4 GR6)",
             sources.Count == 1 ? source : null);
         // The group's OWN counter arithmetic (roll forward: the addend is a counter; crossfoot: the counter is the group's

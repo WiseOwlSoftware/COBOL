@@ -1,0 +1,85 @@
+*>--- conformance-case
+*> id: pb8441_boolean_argument_length
+*> rules: [GR-14.2.3-9, 2014-GR-14.2.3-9, 2002-GR-14.1.3-9,
+*>    GR-8.8.2-9, GR-8.8.2-10, 2014-GR-8.8.2-7, 2014-GR-8.8.2-8,
+*>    2002-GR-8.8.2-7, 2002-GR-8.8.2-8]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> A boolean expression passed by content to a function, a method and
+*> a nested program. §2023:14.2.3 GR9: with an ANY LENGTH formal the
+*> record is "a data item of the same category, usage, and length as
+*> the argument"; otherwise the argument is the sending operand of a
+*> MOVE. The argument's value and length are §2023:8.8.2's: rule 9,
+*> the shorter operand is "extended on the right by a sufficient
+*> number of boolean zeros to make the operands of equal length", and
+*> rule 10, the length is "the number of boolean positions of the
+*> larger item referenced in that operation". The narrower length of
+*> §2023:14.9.8.4 GR3 is a rule of the COMPUTE statement.
+*> DERIVATION. P2 is 01. P2 B-OR B"10100" is 01000 or 10100 = 11100,
+*> five positions; its B-NOT is 00011. Into PIC 1(8) the MOVE fills
+*> with boolean zeros, 11100000; into PIC X(8) with spaces. As an
+*> integer 11100 is 28. HELD: the second argument is a function too,
+*> so the first is evaluated before it, with the same value.
+*> WHY IT CAN FAIL. A length that counts the data items only gives 11,
+*> two positions (kb/Work PB8441).
+FUNCTION-ID. P8441L.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1 ANY LENGTH. 01 R PIC 9(2).
+PROCEDURE DIVISION USING BY REFERENCE A RETURNING R.
+    DISPLAY "FUNCTION [" A "]".
+    COMPUTE R = FUNCTION LENGTH(A).
+END FUNCTION P8441L.
+FUNCTION-ID. P8441F.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1(8). 01 R PIC X(8).
+PROCEDURE DIVISION USING BY REFERENCE A RETURNING R.
+    MOVE A TO R.
+END FUNCTION P8441F.
+FUNCTION-ID. P8441H.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1 ANY LENGTH. 01 B PIC 9(2). 01 R PIC 9(2).
+PROCEDURE DIVISION USING BY REFERENCE A B RETURNING R.
+    DISPLAY "HELD [" A "]".
+    COMPUTE R = FUNCTION LENGTH(A) + B.
+END FUNCTION P8441H.
+CLASS-ID. P8441C INHERITS BASE.
+ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS BASE.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. AL.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1 ANY LENGTH.
+PROCEDURE DIVISION USING A.
+    DISPLAY "INVOKE [" A "] " FUNCTION LENGTH(A).
+END METHOD AL.
+METHOD-ID. FX.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1(8). 01 X PIC X(8).
+PROCEDURE DIVISION USING A X.
+    DISPLAY "INVOKE [" A "] [" X "]".
+END METHOD FX.
+END OBJECT.
+END CLASS P8441C.
+PROGRAM-ID. P8441M.
+ENVIRONMENT DIVISION. CONFIGURATION SECTION.
+REPOSITORY. FUNCTION P8441L FUNCTION P8441F FUNCTION P8441H CLASS P8441C.
+DATA DIVISION. WORKING-STORAGE SECTION.
+01 P2 PIC 1(2) VALUE B"01".
+01 O OBJECT REFERENCE P8441C.
+01 N PIC 9(3).
+PROCEDURE DIVISION.
+    INVOKE P8441C "NEW" RETURNING O.
+    MOVE P8441L(P2 B-OR B"10100") TO N. DISPLAY "LENGTH " N.
+    MOVE P8441L(B"10100" B-OR P2) TO N. DISPLAY "LENGTH " N.
+    MOVE P8441L(B-NOT (P2 B-OR B"10100")) TO N. DISPLAY "LENGTH " N.
+    DISPLAY "FIXED [" P8441F(P2 B-OR B"10100") "]".
+    MOVE P8441H(P2 B-OR B"10100" P8441L(B"1")) TO N. DISPLAY "LENGTH " N.
+    INVOKE O "AL" USING BY CONTENT P2 B-OR B"10100".
+    INVOKE O "FX" USING BY CONTENT P2 B-OR B"10100" BY CONTENT B"10100" B-OR P2.
+    CALL "P8441N" AS NESTED USING BY CONTENT P2 B-OR B"10100" BY CONTENT B"10100" B-OR P2.
+    MOVE FUNCTION INTEGER-OF-BOOLEAN(P2 B-OR B"10100") TO N. DISPLAY "INTEGER " N.
+    STOP RUN.
+PROGRAM-ID. P8441N.
+DATA DIVISION. LINKAGE SECTION. 01 A PIC 1 ANY LENGTH. 01 B PIC 1(8).
+PROCEDURE DIVISION USING A B.
+    DISPLAY "CALL [" A "] " FUNCTION LENGTH(A) " [" B "]".
+    GOBACK.
+END PROGRAM P8441N.
+END PROGRAM P8441M.

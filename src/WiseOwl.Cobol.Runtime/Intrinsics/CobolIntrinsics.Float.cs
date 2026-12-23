@@ -65,7 +65,7 @@ public static partial class CobolIntrinsics
 
     /// <summary>The SAME screen as <see cref="DomainDec"/> — one predicate, <see cref="AdmitsDec"/> — for a body
     /// that takes its argument on the SDIDI carrier UNNARROWED (the renderer's
-    /// <c>IntrinsicRenderer.WholeRangeBodies</c>). It returns the admitted value itself rather than its binary64,
+    /// <c>Binary64Intake</c>). It returns the admitted value itself rather than its binary64,
     /// because the SDIDI reaches 10^±6144 and binary64 does not: <c>DomainDec</c>'s <c>ToDouble</c> turned the
     /// LEGAL argument 10^−400 into +0.0, and LOG10 of it into −∞ where §2023:15.56.4 RV1 requires −400. A rejected
     /// argument raises exactly as <c>DomainDec</c> does and comes back <c>null</c> — the carrier's NaN — which the
@@ -185,7 +185,7 @@ public static partial class CobolIntrinsics
     // (|x| ≤ π/4 for the periodic trio, |x − 1| ≥ ½ for LOG, |x| ≤ ½ for ACOS / ASIN, |x| &lt; 1 for EXP), and where x is
     // exactly a binary64 (IsBinary64: narrowing loses nothing), the overload IS the double body above, ulp for ulp. Not members, each because its condition number is bounded by
     // a constant on the whole domain: ATAN (≤ 1) and SQRT inside binary64's range (½; SQRT takes an SDIDI only, for
-    // the range). IntrinsicRenderer.WholeRangeBodies is the renderer's half of this set.
+    // the range). The renderer's half of this set is each recipe's Binary64Intake.
 
     /// <summary>§2023:15.55 LOG of an exact argument: ln(Sig·10^Exp) = ln Sig + Exp·ln 10 off the normal binary64 range
     /// (|result| ≥ ~700 there, so the sum loses nothing to cancellation), and ln(1 + u) of the EXACT u = x − 1 near 1

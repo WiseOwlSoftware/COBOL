@@ -3,6 +3,6 @@
  "rule-digest": "10e9296750cf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs",
- "test-ref": "conformance:cases/14.6.4-Item-identification/pb7993_statement_operands_left_to_right; conformance:cases/14.6.4-Item-identification/pb7993_object_operands_left_to_right; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p2",
+ "test-ref": "conformance:cases/14.6.4-Item-identification/pb7993_statement_operands_left_to_right; conformance:cases/14.6.4-Item-identification/pb7993_object_operands_left_to_right; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p2; conformance:cases/14.6.4-Item-identification/pb8290_bounds_are_tested_at_identification; conformance:cases/14.6.4-Item-identification/pb8293_allocate_size_before_returning",
  "notes": "§2014:14.6.4. Identification first and left to right per statement: the pb7993 cases print other values under any other order (DISPLAY, STRING, INSPECT, arithmetic, CALL, conditions, EVALUATE, INITIALIZE, object forms); 2002-GR-14_5_4-p2 (STRING pointer)."
 }

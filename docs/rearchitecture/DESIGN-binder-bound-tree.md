@@ -949,7 +949,7 @@ in range by construction.
 
 `PositionOffset` is the ONE structured form of every address the place model computes from subscripts: an origin plus
 Σ (index − 1) × stride, outermost level first. A Tier-B view's byte offset (`ClassOffset + Σ (index − 1) × level
-width`, ISO §2023:13.18.44), its bit twin (`8 × (displacement) + ClassBitOffset + Σ (index − 1) × stride bits`), a cell
+width`, ISO §2023:13.18.44), its bit twin (`displacement in bits + ClassBitOffset + Σ (index − 1) × stride bits`), a cell
 component ordinal (`ClassDynOrdinal + Σ (index − 1) × components per occurrence`) and the ADDRESS OF displacement are all
 this node. The ORIGIN is any position: the static in-class offset or ordinal (a `PositionConstant`), that constant
 displaced by a BASED pointer (`PositionPointerOffset + c`), or an enclosing window's own offset — so a member window a
@@ -1033,8 +1033,9 @@ once per occurrence by the `ViewCursor` that INITIALIZE, VALIDATE, the group MOV
 walk (its `Base` and its `WindowScope`), and CORRESPONDING too: its pair items are that cursor walked from the group's
 anchor, re-based on the statement-start hoisted local (`CorrespondingBinder.CorrOperand`). The ADDRESS OF
 displacement takes `FixedLevelTerm`; the cell walk of `IntrinsicBinder`'s length composer builds its own origins. Every view window is built by
-`RedefViewPlace.For` from a byte `Position`, a runtime displacement `Position?` and the bit terms (`WindowScope.ViewOf` for
-the walk and the cursor).
+`RedefViewPlace.For` from a byte `Position`, a runtime displacement in bits (`Position?`) and the bit terms (`WindowScope.ViewOf` for
+the walk and the cursor). A cursor entered at a bit window takes that displacement from the window's own first bit
+(`RedefViewPlace.FirstBit`), because the byte offset strides whole bytes per occurrence.
 
 #### 3.9.3 The lowering builds positions; identification hoists nodes
 
@@ -1089,6 +1090,15 @@ their own: MOVE in COBOL-85, where "any length evaluation or subscripting associ
 before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), and INITIALIZE's implicit statement per identifier-1
 (§2023:14.9.20.4 GR3; at 85 §1985:VI.6.17.4 GR2, "as if a series of MOVE statements had been written", with §1985:VI.6.19.4 GR2, the
 "otherwise specified" of §1985:IV.4.3.8: docs/conformance/3/D-INIT85.md).
+
+**The tests of an operand's bounds are part of its identification.** The step holds them beside the fragments
+(`OperandIdentification.Test`, `IdentifiedFragment.WhenChecked`): each subscript against its table (§2023:8.4.2.3.4 GR2), the reference
+modification (§2023:8.4.3.3.4 GR5c), the occurs-depending bounds (§2023:13.18.38.4 GR7), so the statement stores nothing before one fails. An
+operand that is identified and not held (a receiving one, an argument that crosses BY REFERENCE) has its tests made where it is written when a
+later operand activates something (`OperandOrder.Sequence.Identified`), so nothing after it is activated either. A function or an expression has
+no place the step could hold: written before an operand whose bounds the step tests, its value is taken before the step, where it is written
+(`OperandOrder.LastEvaluatedBeforeATest`), so its own condition comes first. A test is emitted where the
+statement checks its condition, and a compilation group that enables none of the three states none (`UnitChecking.OperandBoundsChecking`).
 
 **The value of a sending operand is part of its evaluation.** §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose value is passed)
 apart from "item identification is done" (identifier-3, passed by reference), and a function's value "is determined when the function is

@@ -5,6 +5,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
 using WiseOwl.Cobol.Runtime.Exceptions;
@@ -65,9 +66,11 @@ internal sealed partial class EcEmitter
         body.AddRange(PendingStatusStores(b));
         var selected = DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""));
         // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
-        // procedure in the unit it still ends an arithmetic statement whose operand raised it (§2023:14.7.5 p2).
+        // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
         if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
-            selected = b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
+            selected = dispatch.InArgumentEvaluation
+                ? b.Call(RuntimeRefs.ExceptionState.ArgumentOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false))
+                : b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
         body.Add(b.LocalDecl(r, selected));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
@@ -85,9 +88,57 @@ internal sealed partial class EcEmitter
         return body.ToImmutable();
     }
 
-    /// <summary>True while an operand of an arithmetic statement with a SIZE ERROR phrase is evaluated: a condition processed there ends the statement
-    /// (<c>ExceptionState.IdentificationEndsStatement</c>).</summary>
-    public bool EndsIdentification => dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true };
+    /// <summary>True while a step is evaluated whose condition, once processed, ends the statement: an operand of a statement that a condition of its identification ends
+    /// (<see cref="IdentificationRule"/>, <c>ExceptionState.IdentificationEndsStatement</c>), or an argument of a function or a method, which is not activated
+    /// (<see cref="BoundStatement.ArgumentEvaluation"/>).</summary>
+    public bool EndsIdentification => dispatch.InOperandEvaluation && (dispatch.InArgumentEvaluation || ecState.Info is { IdentificationEndsStatement: true });
+
+    /// <summary>The outcome of an exception object's selection where <see cref="EndsIdentification"/> holds: an object a declarative took is a processed condition of the operand's
+    /// evaluation, as a named one is (<see cref="Select"/>). Elsewhere the selection stands.</summary>
+    public EmitExpr ObjectOutcome(EmitExpr selected) =>
+        !EndsIdentification ? selected
+        : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionState.ArgumentObjectOutcomeOf, null, selected)
+        : B.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, selected);
+
+    /// <summary>The statements that stand after the activation of an element: a condition from here on is no condition of the element's arguments. For a CALL or an INVOKE it is none of
+    /// the statement's operands either, so it does not end the statement (<see cref="IdentificationRule.NothingActivated"/>); for a function or a method in an operand the evaluation of
+    /// its arguments closes (<see cref="OperandStep"/>).</summary>
+    public ImmutableArray<EmitStmt> ElementReturned()
+    {
+        if (dispatch.ArgumentsBegun is { } outer)
+        {
+            dispatch.ArgumentsBegun = null;
+            return [new ArgumentConditions(ctx, ecState).End(outer)];
+        }
+        return ecState.Active && !dispatch.InOperandEvaluation && ecState.Info is { Identification: IdentificationRule.NothingActivated }
+            ? [B.Do(B.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, B.Constant(BoolT, false)))]
+            : [];
+    }
+
+    /// <summary>⛔ ONE OPERAND-EVALUATION STEP, lowered by <paramref name="lower"/>, with what the run time needs to know of the arguments it evaluates (<see cref="ArgumentConditions"/>):
+    /// the step is itself part of an argument (<see cref="BoundStatement.ArgumentEvaluation"/>), or it activates a function or a method and evaluates that element's arguments first,
+    /// until <see cref="ElementReturned"/>.</summary>
+    public Lowered OperandStep(BoundStatement step, Func<Lowered> lower)
+    {
+        var conditions = new ArgumentConditions(ctx, ecState);
+        if (step.ArgumentEvaluation) ecState.ArgumentEvaluations++;
+        var part = step.ArgumentEvaluation ? conditions.Begin() : null;
+        var own = step is IProfiledStatement ? conditions.Begin() : null;
+        var enclosing = dispatch.ArgumentsBegun;
+        dispatch.ArgumentsBegun = own?.Outer;
+        var lowered = lower();
+        var unreturned = dispatch.ArgumentsBegun;
+        dispatch.ArgumentsBegun = enclosing;
+        if (part is null && own is null) return lowered;
+        return lowered with
+        {
+            Statements =
+            [
+                .. part is { } p ? [p.Begin] : (EmitStmt[])[], .. own is { } o ? [o.Begin] : (EmitStmt[])[], .. lowered.Statements,
+                .. unreturned is { } u ? [conditions.End(u)] : (EmitStmt[])[], .. part is { } q ? [conditions.End(q.Outer)] : (EmitStmt[])[],
+            ],
+        };
+    }
 
     /// <summary><paramref name="build"/>'s statements as an operand-evaluation step of the statement being lowered: a RESUME among them unwinds to the statement's landing
     /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
@@ -199,10 +250,22 @@ internal sealed partial class EcEmitter
     /// (GR3); RESUME AT NEXT STATEMENT falls out after the statement (GR2).
     /// <para>Only a unit whose selection machinery can return a RESUME emits the landing, the same zero-scaffolding reasoning as the nonfatal-gate landing in <see cref="EmitGatesOrInner"/>:
     /// one with a Format-3 or Format-4 selector, or a presenting statement whose USE BEFORE REPORTING selector runs a declarative of a unit with a RESUME statement
-    /// (<see cref="PresentsResumableDeclarative"/>).</para></summary>
+    /// (<see cref="PresentsResumableDeclarative"/>). A site that evaluates an argument of a function or a method, in the statement or in a clause, emits it in every unit: a condition
+    /// there ends the statement whether or not a procedure takes it (<see cref="BoundStatement.ArgumentEvaluation"/>).</para></summary>
     public Lowered EmitActivationSite(BoundActivationSite site)
     {
-        if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner)))
+        // What an activation propagates is no name the statement declares, so the statement may have no guard: its own facts for such a condition are set here.
+        bool goesOn = UnitHasDispatchFunnel && !ecState.GoesOnStanding && GoesOnAfterNonfatal(site.Inner);
+        if (!ecState.Active || site.CheckingProfile.IsEmpty || !(site.EvaluatesClauses || goesOn)) return EmitActivationLanding(site);
+        return Lowered.Through(GateScope(goesOn ? [nameof(ExceptionState.NonfatalGoesOnChecking)] : [], () => EmitActivationLanding(site).Statements,
+            site.EvaluatesClauses ? site.CheckingProfile : null));
+    }
+
+    /// <summary>The statement of <see cref="EmitActivationSite"/> inside the landing of a RESUME.</summary>
+    private Lowered EmitActivationLanding(BoundActivationSite site)
+    {
+        bool resumes = UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner);
+        if (!ecState.Active || !(resumes || site.EvaluatesArguments || site.EvaluatesClauses))
             return statements.EmitStatement(site.Inner);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
@@ -211,7 +274,9 @@ internal sealed partial class EcEmitter
         var inner = (ecState.StatusStores?.Operation is null ? WithStatusStores(site.Inner, () => statements.EmitStatement(site.Inner)) : statements.EmitStatement(site.Inner)).Statements;
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom. Through, conservatively: a RESUME may continue after a statement that
         // otherwise transfers.
-        return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
+        return Lowered.Through([b.Try(b.Block(inner), [resumes
+            ? ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")
+            : b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())])]);   // no RESUME can come: a function of the statement was not activated, and the next statement follows
     }
 
     /// <summary>Does <paramref name="inner"/> — a GENERATE or TERMINATE — hand the report engine a USE BEFORE REPORTING selector
@@ -372,16 +437,26 @@ internal sealed partial class EcEmitter
     /// (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) and VALIDATE (§2023:14.9.50.4 GR6)?</summary>
     private static bool GoesOnAfterNonfatal(EcStatementInfo statement) => statement.StatementName.TrimEnd() is "GENERATE" or "TERMINATE" or "VALIDATE";
 
+    /// <summary><see cref="GoesOnAfterNonfatal(EcStatementInfo)"/> of a statement no guard of its own wraps.</summary>
+    private static bool GoesOnAfterNonfatal(BoundStatement statement) => statement switch
+    {
+        BoundGenerate or BoundTerminate or BoundValidate => true,
+        BoundActivationSite site => GoesOnAfterNonfatal(site.Inner),
+        BoundSequence sequence => sequence.Steps.Any(GoesOnAfterNonfatal),
+        _ => false,
+    };
+
     /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
         List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
-        // An arithmetic statement with a SIZE ERROR phrase ends where a condition of its operands' identification was processed (EcStatementInfo): the same scope and landing.
+        // A statement with that rule of its own ends where a condition of its operands' identification was processed (EcStatementInfo.Identification): the same scope and landing.
         // A group with no EC feature raises nothing: its activations have no pickup either.
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
         if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
         bool raises = flags.Count > 0;
-        if (UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info)) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
+        bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
+        if (goesOn) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
         if (flags.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
@@ -389,13 +464,19 @@ internal sealed partial class EcEmitter
         return Lowered.Through(GateScope(flags, () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
+            bool enclosing = ecState.GoesOnStanding;
+            ecState.GoesOnStanding = goesOn;
+            int evaluated = ecState.ArgumentEvaluations;
             var inner = EmitArgOrPlain(ec).Statements;
+            ecState.GoesOnStanding = enclosing;
+            // A condition the run time raises in an argument leaves the statement without a procedure too (ArgumentConditions).
+            bool leaves = ends || ecState.ArgumentEvaluations > evaluated;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.
             ImmutableArray<CatchClause> catches = raises && UnitHasDispatchFunnel || ends && ctx.Element.UnitHasF4
                 ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)", PendingStatusStores(b))]
-                : ends ? [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())] : [];   // no RESUME can come: the statement ended, and the next one follows
+                : leaves ? [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())] : [];   // no RESUME can come: the statement ended, and the next one follows
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
             return catches.IsEmpty ? inner : [b.Try(b.Block(inner), catches)];
         }));
@@ -551,9 +632,12 @@ internal sealed partial class EcEmitter
     /// nothing): the body's statements come back as they are. The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement
     /// executed while an ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
     /// (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the exception condition will not be raised"; the converse holds for an enabled one).</summary>
-    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body)
+    /// <param name="flags">The flags to set.</param>
+    /// <param name="body">Lowers the guarded statements.</param>
+    /// <param name="clauses">The checking state the statement hands the activations its clauses make (<c>ExceptionState.ClauseChecking</c>), or null.</param>
+    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body, EcCheckingProfile? clauses = null)
     {
-        if (flags.Count == 0) return body();
+        if (flags.Count == 0 && clauses is null) return body();
         var b = B;
         var opening = ImmutableArray.CreateBuilder<EmitStmt>();
         Local saved;
@@ -562,6 +646,7 @@ internal sealed partial class EcEmitter
             saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
             opening.Add(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
             foreach (var f in flags) opening.Add(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
+            if (clauses is not null) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.ClauseChecking.Setter!, null, b.Constant(StrT, clauses.Encoded))));
         }
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;

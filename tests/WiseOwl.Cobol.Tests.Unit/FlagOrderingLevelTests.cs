@@ -62,7 +62,7 @@ public sealed class FlagOrderingLevelTests : WiseOwlCobolTestBase
     public void AWrittenArgument_IsAskedAtItsPositionOfTheFormat(int written, int count, bool arithmetic)
     {
         Assert.True(IntrinsicCatalog.TryGet("STANDARD-COMPARE", out var function));
-        Assert.Equal(arithmetic, IntrinsicArgumentRules.FlagsAsArithmetic(function, written, count));
+        Assert.Equal(arithmetic, IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, written, count));
     }
 
     private CompilerDriver.Result Compile(string source, int year)

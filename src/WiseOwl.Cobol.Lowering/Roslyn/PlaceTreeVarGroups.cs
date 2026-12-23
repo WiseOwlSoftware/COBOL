@@ -25,26 +25,32 @@ internal sealed partial class PlaceTree
     /// <summary>⛔ A VARIABLE-LENGTH GROUP OPERAND'S §2023:8.5.1.12 CARRIER AT ITS CURRENT EXTENT: a statement's operand (a MOVE's sender, a comparison), an OCCURS DEPENDING table
     /// it holds contributing its CURRENT count (§2023:13.18.38.4 GR8), and a LINKAGE dynamic-length member asked to agree with its clause (§2023:14.6.13.2 GR5, the struct's
     /// <c>__agree</c>). <paramref name="context"/> names the operation in the Tier-C island's message.</summary>
-    public EmitExpr VarGroupImage(Place group, string context = "variable-length group image of") => VarGroupCarrier(group, context, maximum: false, byReference: false);
+    public EmitExpr VarGroupImage(Place group, string context = "variable-length group image of") => VarGroupCarrier(group, context, VarGroupUse.Operand, agree: true, byReference: false);
 
-    /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CARRIER AT AN ACTIVATION BOUNDARY (a CALL or INVOKE argument, a LINKAGE formal's copy-out, a RETURNING item): an OCCURS DEPENDING table it
+    /// <summary>⛔ A VARIABLE-LENGTH GROUP ARGUMENT PASSED BY CONTENT OR BY VALUE: a sending operand, whose OCCURS DEPENDING table is at its CURRENT count (§2023:14.8.2.2 "the length
+    /// of the argument is determined by the rules of the OCCURS clause for a sending data item"), stated on the carrier where the image does not tell it.</summary>
+    public EmitExpr VarGroupContentImage(Place group, string context) =>
+        VarGroupCarrier(group, context, VarGroupUse.Operand, agree: false, byReference: false) is var carrier && VariableLengthCompatibility.GroupAtoms(group.Item) is { } shape
+            ? Counted(group, shape, carrier) : carrier;
+
+    /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CARRIER AT AN ACTIVATION BOUNDARY (a BY REFERENCE argument, a LINKAGE formal's copy-out, a RETURNING item): an OCCURS DEPENDING table it
     /// holds crosses at its MAXIMUM ("the maximum length is used", §2023:14.8.2.2), as a fixed-length group crosses through its image. <paramref name="byReference"/> asks for the
     /// carrier a BY REFERENCE crossing reads and stores back over, the argument's storage a formal occupies (§2023:14.2.3 GR8), which states the element each of its dynamic-capacity
     /// tables creates; every other crossing takes a value.</summary>
     public EmitExpr VarGroupBoundaryImage(Place group, string context = "activation-boundary image of", bool byReference = false) =>
-        VarGroupCarrier(group, context, maximum: true, byReference);
+        VarGroupCarrier(group, context, VarGroupUse.Boundary, agree: false, byReference);
 
-    private EmitExpr VarGroupCarrier(Place group, string context, bool maximum, bool byReference) =>
-        ComposeVarGroup(group, maximum ? VarGroupUse.Boundary : VarGroupUse.Operand) switch
+    private EmitExpr VarGroupCarrier(Place group, string context, VarGroupUse use, bool agree, bool byReference) =>
+        ComposeVarGroup(group, use) switch
         {
             // the cell's window holds the OCCURS DEPENDING table at its maximum as the trailing storage of its run (SR22); the count cuts the carrier's run to the extent
             VarGroupComposition.Cell { View: var v, Window: var g, Count: var count } => _b.Call(RuntimeRefs.StorageCell.VarGroupAt, Value(Walk(g.Cell, AccessDir.Sending)),
                 Int32Of(v.Offset), _b.Constant(Int, v.Width), Int32Of(g.DynBase), CellLayoutNodes.Span(_b, g.DynFixedAt), CellLayoutNodes.Span(_b, g.DynTable), CellLayoutNodes.OdoTail(_b, g.Odo), CellCount(count), CellLayoutNodes.Shapes(_b, g.DynElem),
                 _b.Constant(Bool, byReference)),
             VarGroupComposition.Loud { Item: var item } => Loud(RuntimeRefs.Types.CobolVarGroup, TierCIsland.Reason(item, context)),
-            // a statement's read asks a LINKAGE dynamic-length member to agree with its clause; the boundary's own copy-out references nothing
+            // a statement's read asks a LINKAGE dynamic-length member to agree with its clause (agree); the boundary's own copy-out references nothing
             VarGroupComposition.Struct { Inner: var inner, Odo: var odo } => StructCall(inner, AccessDir.Sending, t => RecordStructMembers.AsVarImage(t, odo is not OdoCount.NoTable),
-                [.. StructCount(odo), _b.Constant(Bool, !maximum), _b.Constant(Bool, byReference)]),
+                [.. StructCount(odo), _b.Constant(Bool, agree), _b.Constant(Bool, byReference)]),
         };
 
     /// <summary>⛔ A VARIABLE-LENGTH GROUP'S CONTIGUOUS IMAGE AT ITS CURRENT EXTENT (§2023:8.5.1.11.2: "a variable-length data item behaves in all respects as though it were in
@@ -162,16 +168,30 @@ internal sealed partial class PlaceTree
     {
         if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
         if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (VarGroupImage(group, variableContext), shape) : null;
+            return group.Item.CurrentExtentImageCapable ? (Counted(group, shape, VarGroupImage(group, variableContext)), shape) : null;
         return group.ImageCapable
-            ? (_b.New(RuntimeRefs.CobolVarGroup.New, SendingGroupImage(group, transfer: false, fixedContext), _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)), shape)
+            ? (FixedGroupCarrier(group, shape, SendingGroupImage(group, transfer: false, fixedContext)), shape)
             : null;
     }
 
-    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when the shapes are the same, else
+    /// <summary>The carrier of a FIXED-length group in its own shape: its record image <paramref name="image"/> at the current extent, no component, and the occurrences in use
+    /// where the image does not tell them (<see cref="OccurrencesInUse"/>).</summary>
+    public EmitExpr FixedGroupCarrier(Place group, GroupAtom[] shape, EmitExpr image) =>
+        Counted(group, shape, _b.New(RuntimeRefs.CobolVarGroup.New, image, _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)));
+
+    private EmitExpr Counted(Place group, GroupAtom[] shape, EmitExpr carrier) =>
+        OccurrencesInUse(group, shape) is { } count ? _b.Call(RuntimeRefs.CobolVarGroup.WithOccurrences, carrier, count) : carrier;
+
+    /// <summary>The value of the DEPENDING operand of a group whose table packs its occurrences into shared bytes, because the length of the group's image does not tell how many
+    /// are in use (§2023:14.6.9.1, §2023:8.5.1.12.3); null for every other group. A statement's operand states it on its carrier, a CALL's BY CONTENT argument on
+    /// <c>CobolArg.Occurrences</c>.</summary>
+    public EmitExpr? OccurrencesInUse(Place group, GroupAtom[] shape) =>
+        group is OdoGroupPlace odo && Array.Exists(shape, static a => a is { Packed: true, Kind: GroupAtomKind.OdoTable }) ? CurrentCount(odo) : null;
+
+    /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when it is one of the other shape as it stands, else
     /// <c>VarGroupConversion.Reshape</c> over the two shapes' atom tables.</summary>
     public EmitExpr VarGroupInShape(EmitExpr carrier, GroupAtom[] from, GroupAtom[] to, GroupAtomTable atoms) =>
-        GroupCompatibility.SameShape(from, to) ? carrier : _b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, atoms.RefNode(_b, from), atoms.RefNode(_b, to));
+        GroupCompatibility.CarriedAlike(from, to) ? carrier : _b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, atoms.RefNode(_b, from), atoms.RefNode(_b, to));
 
     /// <summary>An occurs-depending group's current occurrence count (§2023:13.18.38.4 GR8): <c>CobolTable.OdoExtent</c> of data-name-1 clamped to the table's bounds (GR7), the count a
     /// variable-length group's generated methods and its cell's helpers take.</summary>

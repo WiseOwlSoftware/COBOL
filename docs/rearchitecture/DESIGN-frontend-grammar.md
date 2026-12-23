@@ -268,7 +268,7 @@ Key decisions, each expanded below:
   so a gating/stamping predicate mis-attributes constructs). The pass reads the annotation (or a
   self-identifying bound node) and gates via `ConstructRegistry.Check`. No signature table, no
   reverse-signature recogniser — `ReservedWordEditionHints` does not exist in the end state. The two
-  load-bearing forward-detects survive: the `openClause` `{is2002() || retryPhraseAhead()}?` and the
+  load-bearing forward-detects survive: the `openClause` `{editionHasRetryPhrase() || retryPhraseAhead()}?` and the
   `boolExprAhead()`-based boolean-condition ENTRY (§3.2).
 - **D4. Move the canonical edition registry to a shared lowest assembly** (`WiseOwl.Cobol.Editions`) both the
   frontend and compiler reference, deleting the frontend's + preprocessor's metadata/severity copies. (Owned
@@ -367,14 +367,14 @@ signature step).
 **The two load-bearing forward-detects.** Exactly two semantic predicates survive in the grammar, and both
 are *disambiguation* devices (choosing between two parses that are each legal somewhere), not edition gates:
 
-1. **`openClause` — `{is2002() || retryPhraseAhead()}?`.** `retryPhraseAhead()` is true iff, with `RETRY` at
+1. **`openClause` — `{editionHasRetryPhrase() || retryPhraseAhead()}?`.** `retryPhraseAhead()` is true iff, with `RETRY` at
    the lookahead in the OPEN-clause position, the following tokens form a complete retry tail
    (arithmetic-expression `TIMES` | `FOR?` arithmetic-expression `SECONDS` | `FOREVER`) AND at least one
    further candidate file-name token remains before the sentence terminator (`openFileSpec+` must stay
    satisfiable). Consequences: `OPEN INPUT RETRY FOREVER.` (no trailing name) stays a two-file-name list at
    85; `OPEN INPUT RETRY 5 TIMES F.` forward-detects (an integer can never be a file name); the genuinely
    ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (`RETRY` is a legal §2023:8.9 user
-   word there) and to the phrase at ≥2002 (`is2002()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
+   word there) and to the phrase at ≥2002 (`editionHasRetryPhrase()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
    missed real gate degrades to a neutral parse error, never a wrong edition claim.
 2. **The boolean-expression ENTRY — `boolExprAhead()`** (one operand: a COMPUTE Format 2 source, a selection operand, an
    argument, a compile-time operand) **and `boolRelationAhead()`** (the operands of one relation or simple condition),
@@ -385,7 +385,8 @@ are *disambiguation* devices (choosing between two parses that are each legal so
    Legality of the boolean operators themselves is decided by the pass
    (`Check(BooleanOperators2002)`).
 
-No other `is85()/is2002()/is2014()/is2023()` predicate survives in the grammar.
+The one other edition predicate of the grammar is `performLocationPhrase`'s `{editionHasExceptionCheckingPerform()}? LOCATION`: a bare
+`PERFORM LOCATION` performs a procedure of that name below 2023. Each asks a construct row; none compares a year.
 
 ### 3.3 Lexer & token organization — one word source, shared literal fragments
 
@@ -2227,7 +2228,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   NoViableAlt at that token when its predicate fails (`05 Y` would draw one). The parse layer refuses `1,5` instead:
   the 0g arm's after-period exclusion spares a token that heads a longer literal
   (`CobolParserCoreBase.NumericLiteralWidth`, the one reading of a literal's extent, shared with
-  `numericLiteralIsLeftOperand`), and the refusal quotes the literal whole. The tail is the `literal` rule
+  `numericExpressionAhead`), and the refusal quotes the literal whole. The tail is the `literal` rule
   less its reserved words: a figurative constant (and NULL) is a reserved word, and in the run it read
   `OBJECT-COMPUTER. XYZ ZERO.` as the run `XYZ ZERO`; every other literal shape stays, so a sign-led numeric
   literal, a DECIMAL-POINT IS COMMA literal and a concatenation (whose `&` continues the run) never end the run at a

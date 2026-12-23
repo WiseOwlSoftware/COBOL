@@ -65,7 +65,7 @@ internal static class FixedFormLayout
             // A token longer than a line is a literal: fill the line to margin R and continue it with the FLOATING
             // literal continuation indicator — the opening quotation symbol and a hyphen end the line (§2023:6.2.3.1, §2023:6.5
             // 4)), and the next line begins with the quotation symbol (§2023:6.2.3.2 SR6, §2023:6.5 GR8). It is the one form that
-            // continues EVERY literal kind: a national literal may be continued only so (§2023:6.3.5 SR2), and the fixed
+            // continues EVERY literal kind: a national literal may be continued only so (§2023:6.3.5 p5), and the fixed
             // indicator is obsolete at 2023 (Annex F.2 item 4). A continued line never ends in content that is a
             // quotation symbol, which would read as the first half of a doubled one.
             char quote = token[token.IndexOfAny(['"', '\''])];

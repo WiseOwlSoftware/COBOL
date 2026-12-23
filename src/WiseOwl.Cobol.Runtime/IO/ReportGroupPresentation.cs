@@ -44,6 +44,10 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// (<see cref="EvaluateCode"/>); until the first evaluation the code is empty.</summary>
     internal void SetCode(Func<string> read) => _codeRead = read;
 
+    /// <summary>The characters in force: what an evaluation of identifier-1 that gave no value leaves (§2023:13.18.12.4 GR3). Before any evaluation has given one they are spaces,
+    /// <paramref name="positions"/> of them, because the characters of the code "are included in the logical record size" (GR2) whatever they are.</summary>
+    internal string CodeInForce(int positions) => _code.Length > 0 ? _code : new string(' ', positions);
+
     /// <summary>⛔ THE ONE EVALUATION OF THE CODE CLAUSE (§2023:13.18.12.4 GR3 — "If identifier-1 is specified, it is evaluated
     /// at the start of the processing for each body group, either during page advance processing, as detailed in the
     /// GENERATE statement, or whenever page advance processing is not performed. The resultant value is used until the

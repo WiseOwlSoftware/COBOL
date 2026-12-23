@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Backend.CSharp;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -50,7 +51,7 @@ public sealed class TestNumvalCCitationTests : WiseOwlCobolTestBase
     [Fact]
     public void ARuleThe2002TextStatesForNumvalCAlone_IsCitedThroughTheReturnedValueRule()
         => Assert.Equal("§2002:15.76.3 RV1a → §2002:15.55.2 AR4",
-            IntrinsicCitations.Clause(EditionInfo.Of(2002), "TEST-NUMVAL-C", "§2023:15.94.3 AR1 → §2023:15.68.3 AR3"));
+            IntrinsicCitations.Clause(EditionInfo.Of(2002), IntrinsicFunction.TestNumvalC, "§2023:15.94.3 AR1 → §2023:15.68.3 AR3"));
 
     private CompilerDriver.Result Compile(string source, int year)
     {

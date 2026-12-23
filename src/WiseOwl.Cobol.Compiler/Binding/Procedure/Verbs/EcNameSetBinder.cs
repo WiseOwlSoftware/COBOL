@@ -38,7 +38,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             BoundReceiverBrackets brackets => brackets.Mapped(st => StampActivators(st, profile)),
             BoundImplicitSeries ser =>
                 new BoundImplicitSeries([.. ser.Members.Select(st => StampActivators(st, profile))]),
-            BoundActivationSite site => new BoundActivationSite(StampActivators(site.Inner, profile)),
+            BoundActivationSite site => site with { Inner = StampActivators(site.Inner, profile), CheckingProfile = profile },
             IProfiledStatement a => a.WithCheckingProfile(profile),
             _ => node,
         };
@@ -48,15 +48,14 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     /// untouched — the zero-scaffolding gate. The relevant set is the statement kind's raise points
     /// (the implemented families; names this implementation does not yet raise bind no wrapper — the
     /// §2023:14.6.13.1.1 unimplemented-element license, recorded in the deep-dive).
-    /// <para>One statement is wrapped with no name enabled: an arithmetic statement with a SIZE ERROR phrase whose operands activate a runtime element. An exception object
+    /// <para>One statement is wrapped with no name enabled: one that a condition of its operands' identification ends (<see cref="IdentificationRuleOf"/>) and whose operands activate a runtime element. An exception object
     /// needs no TURN (§2023:14.6.13.1.5), so what an activation propagates can end that statement (<see cref="EcStatementInfo.IdentificationEndsStatement"/>) in a source
     /// that enables nothing; a group with no EC feature emits nothing for the wrapper.</para></summary>
     public BoundStatement EcWrap(Core.StatementContext s, BoundStatement bound)
     {
-        bool identificationEnds = HasSizeErrorPhrase(bound)
-            && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Edition.Edition.Year);
+        var identification = IdentificationRuleOf(bound);
         // A condition an activation propagates into the statement is no name the statement declares, so such a statement needs its landing without one.
-        bool activationEnds = identificationEnds && Activates(bound);
+        bool activationEnds = identification is not IdentificationRule.StatementGoesOn && OperandActivates(bound);
         if (!ctx.EcState.Turn.AnyEnabled && !activationEnds) return bound;
         int line = s.Start.Line;
         // §2023:14.9.18.4 GR1b — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
@@ -99,7 +98,7 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
                 ctx.EcState.Turn.WithLocation(e.Ec, e.File, line)))],
             Table12StatementNames.NameOf(s), EcLocation(line))
         {
-            IdentificationEndsStatement = identificationEnds,
+            Identification = identification,
         };
         // ⛔ THE WRAPPER DISTRIBUTES OVER AN IMPLICIT-STATEMENT SERIES, IT DOES NOT ENCLOSE IT. A multi-operand
         // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
@@ -116,21 +115,29 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             : new BoundEcChecked(bound, info);
     }
 
-    /// <summary>Is <paramref name="bound"/>, inside the wrappers its operands' evaluation steps give it, an arithmetic statement with a SIZE ERROR phrase? No step is one.</summary>
-    private static bool HasSizeErrorPhrase(BoundStatement bound) => bound switch
+    /// <summary>The rule the statement <paramref name="bound"/>, inside the wrappers its operands' evaluation steps give it, has of its own for a condition of its operands'
+    /// identification. A step of an operand's evaluation is not the statement: the activation of a function in an operand is no CALL.</summary>
+    private IdentificationRule IdentificationRuleOf(BoundStatement bound) => bound switch
     {
-        IArithmeticStatement arithmetic => arithmetic.SizeError is not null,
-        BoundSequence sequence => sequence.Steps.Any(HasSizeErrorPhrase),
-        BoundActivationSite site => HasSizeErrorPhrase(site.Inner),
-        BoundReceiverBrackets brackets => HasSizeErrorPhrase(brackets.Inner),
-        _ => false,
+        { OperandEvaluation: true } => IdentificationRule.StatementGoesOn,
+        IArithmeticStatement { SizeError: not null }
+            when DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Edition.Edition.Year) => IdentificationRule.ArithmeticCeases,
+        // an activation with no operand identifies nothing
+        BoundCallProgram { DynamicName: null, Args.Count: 0, Returning: null } or BoundInvoke { Receiver: null, Args: null or { Count: 0 }, Returning: null } => IdentificationRule.StatementGoesOn,
+        BoundCallProgram or BoundInvoke or BoundInvokeUniversal => IdentificationRule.NothingActivated,
+        BoundSequence sequence => sequence.Steps.Select(IdentificationRuleOf).FirstOrDefault(static rule => rule is not IdentificationRule.StatementGoesOn),
+        BoundActivationSite site => IdentificationRuleOf(site.Inner),
+        BoundReceiverBrackets brackets => IdentificationRuleOf(brackets.Inner),
+        _ => IdentificationRule.StatementGoesOn,
     };
 
-    /// <summary>Does evaluating <paramref name="bound"/>'s operands activate a function, a method or a property accessor?</summary>
-    private static bool Activates(BoundStatement bound) => bound switch
+    /// <summary>Does evaluating <paramref name="bound"/>'s operands activate a function, a method or a property accessor? Such an activation is a step of the sequence around
+    /// the statement, or in the bracket of the receiver it identifies.</summary>
+    private static bool OperandActivates(BoundStatement bound) => bound switch
     {
-        IProfiledStatement or BoundActivationSite or BoundReceiverBrackets => true,
-        BoundSequence sequence => sequence.Steps.Any(Activates),
+        IProfiledStatement => bound.OperandEvaluation,
+        BoundActivationSite or BoundReceiverBrackets => true,
+        BoundSequence sequence => sequence.Steps.Any(OperandActivates),
         _ => false,
     };
 

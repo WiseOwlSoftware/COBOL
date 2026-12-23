@@ -406,8 +406,9 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                         columns.Count > 0);
                     // This counter's occurrence of a multiple COLUMN entry: its own entry's VARYING counter stands at
                     // occurrence c (§2023:13.18.64.4 GR3), fixed here rather than per placement.
-                    st.Present(sum, ownCond,
-                        [.. ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st).Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u)]);
+                    sum.Varyings.AddRange(ReportGroupBuild.VaryingUsesOf(ge, columns.Count, st)
+                        .Select(u => u.PerPlacement ? u with { Ordinal = u.Ordinal + c, PerPlacement = false } : u));
+                    st.Present(sum, ownCond, sum.Varyings);
                     sums.Add(sum);
                     // §2023:13.18.54.4 GR6 — the counter occurrence is what a SUM clause's data-name-1 adds when it names
                     // this entry; its presence chain IS the counter's.
@@ -696,7 +697,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
     /// COBOL-85's report group description entries have no such clause, which the edition gate reports.</summary>
     private void ScreenSubscriptsRequired(ReportOccursSpec? ownOccurs, int columns, ReportModel model, string? entryName, ReportGroupBuild st)
     {
-        if (Edition.DialectLevel < 2002 || (ownOccurs is null && columns <= 1)) return;
+        if (!ConstructRegistry.IsAvailable(Edition.Edition, Constructs.ReportOccurs2002) || (ownOccurs is null && columns <= 1)) return;
         if (!SubscriptLimit.FirstBeyond(ReportEntryFamily.LevelsOf(st.Repetitions.Select(f => f.Spec), columns).Count)) return;
         Edition.Error(DiagnosticCatalog.TableNestingTooDeep, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}': the entry repeats within "
             + "seven other levels of repetition (OCCURS, multiple LINE and multiple COLUMN clauses), so a reference to an item it describes needs eight subscripts, and "

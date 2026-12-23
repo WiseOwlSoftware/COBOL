@@ -97,6 +97,40 @@ internal static class ItemIdentification
         _ => false,
     };
 
+    /// <summary>One test an operand's identification makes of its bounds: a subscript of one of its tables, or the bounds of the place itself
+    /// (<see cref="TestsBounds"/>).</summary>
+    /// <param name="Condition">The exception condition the test sets.</param>
+    /// <param name="Subscript">The subscript, against <paramref name="Highest"/> (null: a dynamic-capacity table, whose receiving reference has no
+    /// upper bound, §2023:8.5.1.9.3) and with the occurs-depending bound <paramref name="Odo"/> of its table; null for the place's own bounds.</param>
+    internal readonly record struct BoundsTest(string Condition, Position? Subscript, int? Highest, OdoReferenceCheck? Odo, Place Place);
+
+    /// <summary>The tests of <paramref name="place"/>'s bounds that can fail when the program runs, in the order of its identification
+    /// (§2023:14.6.4: each subscript, then the length, then the reference modifier). A subscript evaluated into a local by a view's window offset
+    /// was tested where the offset was (<see cref="OffsetTerm.Bound"/>), so an identified view has none left.</summary>
+    internal static IEnumerable<BoundsTest> BoundsTests(Place place) => place switch
+    {
+        MemberPlace m => PathTests(m.Path, place),
+        DynTablePlace d => PathTests(d.Path, place),
+        RedefViewPlace v => PathTests(v.Backing, place).Concat(v.Offset is PositionOffset offset
+            ? offset.Terms.Where(t => t.Bound is not null).SelectMany(t => SubscriptTests(t.Index, t.Bound!.Highest, t.Bound.Odo, place)) : []),
+        RefModPlace or OdoGroupPlace => BoundsTests(((PlaceDecorator)place).Inner).Concat(TestsBounds(place)
+            ? [new BoundsTest(place is RefModPlace ? "EC-BOUND-REF-MOD" : "EC-BOUND-ODO", null, null, null, place)] : Enumerable.Empty<BoundsTest>()),
+        TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
+            => BoundsTests(((PlaceDecorator)place).Inner),
+        RenamesPlace or CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => [],
+    };
+
+    private static IEnumerable<BoundsTest> PathTests(AccessPath path, Place place) => path.Segments.SelectMany(s => s switch
+    {
+        FixedTableSegment f => SubscriptTests(f.OneBasedIndex, f.Highest, f.Odo, place),
+        DynTableSegment d => SubscriptTests(d.OneBasedIndex, null, null, place),
+        _ => [],
+    });
+
+    private static IEnumerable<BoundsTest> SubscriptTests(Position subscript, int? highest, OdoReferenceCheck? odo, Place place) =>
+        odo is null && subscript.Int32Literal is >= 1 and var written && !(written > highest) ? []
+            : [new BoundsTest(odo is null ? "EC-BOUND-SUBSCRIPT" : "EC-BOUND-ODO", subscript, highest, odo, place)];
+
     /// <summary>The place with every run-time address fragment hoisted through <paramref name="hoist"/>, which returns what the
     /// frozen place reads in the fragment's stead (a local of the back end's own).</summary>
     public static Place Freeze(Place place, IIdentificationHoist hoist) => place switch
@@ -169,18 +203,15 @@ internal static class ItemIdentification
 
     /// <summary>A cell window's own address fragments: the cell path — which, inside a
     /// dynamic-capacity table's element, carries that table's subscript — and the component ordinal, which carries a
-    /// subscript term per enclosing fixed table.
-    /// <para>A <see cref="BitWindow"/>'s offset is not hoisted, because no verb that identifies its operands here can
-    /// receive a USAGE BIT item with a run-time subscript: a BY REFERENCE bit argument's subscripts "consist of only
-    /// fixed-point numeric literals or arithmetic expressions … in which all operands are numeric literals" (ISO
-    /// §2023:14.9.4.3 SR6, COBOL1683; INVOKE's twin is §2023:14.9.23.3 SR12), and INSPECT, STRING and UNSTRING take only
-    /// usage display or national operands (§2023:14.9.22.3 SR1, §2023:14.9.43.3 SR1, §2023:14.9.48.3 SR4). The view's byte <see cref="RedefViewPlace.Offset"/>, which every other coding reads, is
-    /// hoisted above.</para></summary>
+    /// subscript term per enclosing fixed table. A <see cref="BitWindow"/>'s position is hoisted like the byte <see cref="RedefViewPlace.Offset"/>
+    /// every other coding reads: a bit group with a run-time subscript is an operand of MOVE CORRESPONDING, whose pairs all lie in the
+    /// occurrence identified when the statement starts (§2023:14.7.6).</summary>
     private static WindowCoding? FreezeCoding(WindowCoding? coding, IIdentificationHoist hoist) => coding switch
     {
         SlotWindow s => s with { Cell = FreezePath(s.Cell, hoist) },
         DynSlotWindow d => d with { Cell = FreezePath(d.Cell, hoist), Ordinal = Hoist(d.Ordinal, hoist) },
         VarGroupWindow g => g with { Cell = FreezePath(g.Cell, hoist), DynBase = Hoist(g.DynBase, hoist) },
+        BitWindow b => b with { Offset = Hoist(b.Offset, hoist) },
         _ => coding,
     };
 

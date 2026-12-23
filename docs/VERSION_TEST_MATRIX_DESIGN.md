@@ -335,7 +335,7 @@ the edition in force has no such rule, the message cites the edition where the r
   has): the message is not that edition's to report, a behavior question decided by the edition's text and filed as its own note,
   never answered by citing the later rule. (d) The rule exists with other words or another number: the arm cites and quotes that
   edition's own rule. A site never spells its own `DialectLevel < 2002 ? …` between two
-  texts. THE BUILD REFUSES IT: `EditionCiteAnalyzer` (`src/WiseOwl.Cobol.Analyzers`, a Roslyn analyzer every `src/` project but the
+  texts (nor any other comparison of the year: WOCA0010, `DESIGN-version-conformance-pipeline.md` §2.4.3). THE BUILD REFUSES IT: `EditionCiteAnalyzer` (`src/WiseOwl.Cobol.Analyzers`, a Roslyn analyzer every `src/` project but the
   analyzer project itself loads through `src/Directory.Build.props`, that one named by its path) runs over the REAL compilation MSBuild builds (its sources,
   every generator's output, the SDK's included, its references), and its finding is a build error, `WOCA0001`. (A Unit test that rebuilt each compilation by hand
   would break on every change to how main builds: project paths, a new project, the System.Text.Json generator.) With the semantic model it computes the EDITION-DERIVED values as a fixed point across the

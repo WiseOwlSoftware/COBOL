@@ -37,7 +37,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // the accessors read the identification from inside their lambdas, so its locals are the variables of the statement's closure environment
         return PlaceIdentification.InCaptureFrame(ctx, tree, () =>
         {
-            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify);
+            var declared = PlaceIdentification.Declare(ctx, EmitFamily.InterProgramCommunication, identify, ecState);
             return Lowered.Through([.. declared, .. Activation(c)]);
         });
     }
@@ -73,6 +73,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
             stmts.Add(invocation);
+            stmts.AddRange(ElementReturned());
             stmts.AddRange(brackets.Settle(receivers));
             stmts.AddRange(EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
             if (c.NotOnException is { } notBare)
@@ -102,6 +103,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
                 "§2023:14.9.4.4 GR3h item 1 (checking not enabled → no status is set) / GR3i"))));
         }
         stmts.Add(b.Try(body, catches.ToImmutable()));
+        stmts.AddRange(ElementReturned());
         if (called is not null)
             stmts.Add(b.If(b.Load(b.LocalAt(called)), b.Block(brackets.Settle(receivers))));
         else
@@ -257,6 +259,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
 
     private EmitExpr NotTransferred(Local failed) => B.Unary(UnaryOp.Not, B.Call(RuntimeRefs.CobolCallException.get_ControlTransferred, B.Load(B.LocalAt(failed))));
 
+    /// <inheritdoc cref="EcEmitter.ElementReturned"/>
+    public ImmutableArray<EmitStmt> ElementReturned() => ec.ElementReturned();
+
     // ── The activating statement's tail ────────────────────────────────────────────────────────
 
     /// <summary>⛔ THE ACTIVATING STATEMENT'S TAIL, ONCE FOR EVERY ACTIVATION: what the activator does when the activation has returned and its RETURNING item is delivered, in
@@ -312,8 +317,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            // An object a declarative took is a processed condition of the operand's evaluation, as a named one is (EcEmitter.Select): the landing ends the statement.
-            var taken = ec.EndsIdentification ? b.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, ec.ObjectDispatch(Obj())) : ec.ObjectDispatch(Obj());
+            var taken = ec.ObjectOutcome(ec.ObjectDispatch(Obj()));   // the landing ends the statement where the outcome says so
             arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
@@ -380,12 +384,12 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// §1985:X.5.2.4 GR3; for a program already active §1985:X.5.2.4 GR15. COBOL-2002 and COBOL-2014 state the names in CALL GR3 b, c and e, COBOL-2023 in GR3b, GR3c and GR3f.</summary>
     private static string NotFoundRule(Editions.EditionInfo edition) =>
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND",
-            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-NOT-FOUND");
+            y2002: "§2002:14.8.4.3 GR3b — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3b — EC-PROGRAM-NOT-FOUND");
 
     /// <summary>The citation for a CALL through a program-pointer holding NULL (<see cref="NotFoundRule"/>), at <paramref name="edition"/>; COBOL-85 has no program-pointer.</summary>
     private static string PointerNullRule(Editions.EditionInfo edition) =>
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL",
-            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-PTR-NULL");
+            y2002: "§2002:14.8.4.3 GR3b — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3b — EC-PROGRAM-PTR-NULL");
 
     /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK:
     /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group

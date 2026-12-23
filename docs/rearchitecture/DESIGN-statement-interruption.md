@@ -16,8 +16,8 @@ things, in this order:
    (identifying its operands, or operating), the handler's answer, and the edition. `NonfatalOutcome` is that function; the types of its inputs are still to
    change (section 7.2).
 2. **An interruption matrix as a test**: statement form x interruption point x handler x edition x back end, generated,
-   with the expected trace computed from a declared step list for each form. Section 4 is its prototype: 28 forms, three
-   editions, three back ends, built and run in under a minute, and it found two wrong answers the suites do not have.
+   with the expected trace computed from a declared step list for each form. It is
+   `tests/WiseOwl.Cobol.Tests.Conformance/Interruption/` (section 4.1). Section 4 describes the hand-checked sweep it grew from.
 3. **An interruption profile on every bound statement**, a required member of the closed `BoundStatement` hierarchy: its
    phrases, its own completion rule, and its ordered steps (identify an operand, store into a receiver, perform the
    operation, set a status). A statement kind that states none does not build. The compiler derives from it the parts
@@ -68,6 +68,9 @@ means the statement goes on from the point of the interruption as if the conditi
 | Enabled, no phrase and no procedure | "Execution of the statement continues as specified in the rules for that statement" (item 3) | the same (item 3) | the same (item 4) |
 | An exception object from EXIT or GOBACK, a USE procedure of the activating element completes normally | not checked | "execution continues as specified in the activating statement for normal execution" (§2014:14.6.12.1.4) | the same words: the activating statement finishes (§2023:14.6.13.1.5) |
 | Any condition while an arithmetic statement with a SIZE ERROR phrase identifies its operands | it is processed as its own rule says "and execution of the arithmetic statement ceases" (§2002:14.6.4) | the same (§2014:14.7.4) | the same (§2023:14.7.5) |
+| Any condition while the arguments of a CALL or INVOKE are evaluated, handled or not | "no program is called" (§2002:14.8.4.3 GR3a); "no method is invoked" (§2002:14.8.22.3 GR7a) | the same (§2014:14.9.4.3 GR3a, §2014:14.9.22.3 GR7a) | the same (§2023:14.9.4.4 GR3a, §2023:14.9.23.4 GR7a) |
+| Any condition while the arguments of a function or of an inline method invocation are evaluated, handled or not | "no function is activated" (§2002:8.4.2.2.3 GR5a), so the reference has no value and the statement is **left** (D-FUNCTION-NOT-ACTIVATED) | the same (§2014:8.4.2.2.3 GR6a) | the same (§2023:8.4.3.2.4 GR6a) |
+| The same in a clause of a report, during a GENERATE or TERMINATE | the statement goes on with "the next report item, line, or report group" (§2002:14.8.15.3 GR8, §2002:14.8.42.3 GR5): the item, the conditional entry or the addend without a value is left out | the same (§2014:14.9.15.3 GR8, §2014:14.9.42.3 GR5) | the same (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) |
 | The condition's or the statement's own rule says what follows (EC-BOUND-OVERFLOW after RESUME AT NEXT STATEMENT, EC-BOUND-SET, SET SIZE, an empty THROUGH range, GENERATE, TERMINATE, VALIDATE) | — | not checked | that rule wins: §2023:8.5.1.9.6 GR1 checked; the others are listed in determination D-NONFATAL-PROCEDURE-COMPLETION and were not re-read here |
 
 ### 2.3 A fatal condition (2023; §2023:14.6.13.1.3, items in order)
@@ -130,7 +133,8 @@ is a lower bound and says so.
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `EcEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
 | Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the private enum `AfterProcedure` (4 members, passed by 5 raise helpers), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
-| The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase` | the same function; the flag is a fourth route to it |
+| The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase`; `ArgumentOutcomeOf` and `ArgumentObjectOutcomeOf` for a step of an argument of a function or an inline method invocation (`BoundStatement.ArgumentEvaluation`), known where the pickup is emitted; the count `ArgumentDepth` for EC-DATA-CONVERSION of a content an argument reads, kept by `ArgumentConditions` | the same function; the flag and the count are a fourth and a fifth route to it |
+| What goes on without the value | every raise site answers `DispatchResult.NoValue`; a statement's landing falls through to the next statement, and `ReportSectionEmitter.WithoutValue` leaves the placement, the PRESENT WHEN condition, the SUM addend or the CODE evaluation | one answer, decided where the value is asked for |
 | The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
 | The SIZE ERROR phrase | `SizeErrorScope` (331 lines; 8 uses in 6 files) | the arithmetic family |
 | The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `StatementRaiseDeclarations.IoOperation` | shared for the statement kinds that function lists |
@@ -175,19 +179,47 @@ a missing program, STRING overflow with each phrase, and a WHEN phrase for a fat
 
 Result:
 
-- Disposition: right in every cell. Left at 2023, finished at 2002 and 2014, left after RESUME and after a fatal
-  condition at each; the WHEN phrase and the USE procedure agree in all 60 cells compared; the NOT phrase is skipped
+- Disposition: as the general rule says in every cell. Left at 2023, finished at 2002 and 2014, left after RESUME and after a
+  fatal condition at each; CALL and INVOKE have a rule of their own, which the sweep did not apply (section 4.1); the WHEN phrase and the USE procedure agree in all 60 cells compared; the NOT phrase is skipped
   wherever one was written.
-- Two wrong answers, both in the **order of identification**, both at 2002, 2014 and 2023:
+- Two places where an emitter that identifies an operand where it uses it gives a wrong answer, both in the **order of
+  identification**, both at 2002, 2014 and 2023:
 
-| | Program | Observed | Expected | Citation |
+| | Program | Identified where it is used | Expected | Citation |
 |---|---|---|---|---|
 | W1 | `UNSTRING U DELIMITED BY "," INTO X(TR(1)) X(TR(2)) X(TR(3)) ...`, the second subscript out of range | all three functions run, the first field is transferred, then the fatal procedure | two functions run, nothing is transferred | §2023:14.6.4, §2023:8.4.2.3.4 GR2, §2023:14.6.13.1.3 |
 | W1 | the same deferred check in `ADD CORRESPONDING G1(TR(1)) TO G2(TR(2))`, `INSPECT ... TALLYING B(TR(1)) ... B(TR(2))`, `STRING ... INTO X(TR(1)) WITH POINTER B(TR(2))` | the later function runs before the fatal procedure | it does not run | the same; §2023:14.9.22.4 GR6 for INSPECT |
 | W2 | `COMPUTE A B(TR(2)) = 100 / Z ON SIZE ERROR ...` with Z zero; the same without the phrase under EC-SIZE checking; `DIVIDE 100 BY Z GIVING A B(TR(2))` | the receiver's function runs, then the phrase or the fatal procedure | the receiver is never accessed, so its function does not run (with one receiver the compiler is right) | §2023:14.7.7 rule 4, §2014:14.7.6, §2002:14.6.6 |
 
 W1's reading that the range check belongs to the subscript step of §2023:14.6.4 is this document's; the transferred
-field does not depend on it. Neither defect is fixed or filed; the notes file has programs and outputs.
+field does not depend on it. The identification step holds the tests of the operands' bounds (W1, `OperandIdentification.Test`), and an
+arithmetic statement's initial evaluation is complete before a receiver is identified (W2, `ArithmeticEmitter`).
+
+### 4.1 The matrix
+
+`StatementForms.cs` declares each form: its COBOL text and its steps, each step with the rule that places it.
+`TraceInterpreter.cs` cuts the steps at the interruption and applies the edition's rules for the handler. `InterruptionRules.cs`
+holds the rules, each cited and quoted from each edition's own text. `InterruptionProgram.cs` packs the cells of an edition into
+one compilation group, `InterruptionRun.cs` compiles and runs it once per back end, and `KnownFailures.cs` lists the cells an open
+note explains. A listed cell must fail, so an entry whose defect is fixed fails the test until it is removed.
+
+The points are: each operand raises a nonfatal condition; each subscript is out of range (fatal); the statement's own operation
+meets its condition (size error, overflow, a missing program, at end, invalid key, a failed OPEN or CLOSE). The handlers are none, checking not
+enabled, a USE procedure that completes normally, that executes RESUME AT NEXT STATEMENT or RESUME AT a procedure-name, and at
+2023 a WHEN phrase. A fatal condition that ends the run unit is a run of its own, one for each form.
+
+The rules it applies beyond the general one: CALL and INVOKE activate nothing when a condition exists in an argument (§2023:14.9.4.4 GR3a,
+§2023:14.9.23.4 GR7a); a function or an inline method invocation whose argument meets a condition is not activated, and the statement is left (§2023:8.4.3.2.4 GR6a,
+D-FUNCTION-NOT-ACTIVATED), whether a function in the argument raised the condition or the argument's own content did (EC-DATA-CONVERSION, a condition of the
+statement's operation in the matrix); a report entry whose PRESENT WHEN condition has no value is absent and a SUM addend without one adds nothing (§2023:14.9.16.4 GR8,
+§2023:13.18.54.4 GR9); ALLOCATE evaluates the number of characters before its RETURNING item (§2023:14.6.4 GR7); the checking of a condition a SOURCE
+clause's operand raises is the GENERATE or TERMINATE statement's (§2023:7.3.25.4 GR6); RESUME AT NEXT STATEMENT in a procedure of a SORT leaves the SORT
+(§2023:14.9.40.4 GR17). No cell is a known failure. The three back ends agree in every cell.
+
+Results the text leaves open are declared with the form and not asserted: a condition-name series of SET when a member is left; the output
+of WRITE, REWRITE and RELEASE FROM when the implicit MOVE is left; an arithmetic statement with a SIZE ERROR phrase when nothing
+takes the condition; CALL, INVOKE and the activation of a function when checking is not enabled; whether the arguments after the interrupted one are evaluated;
+RESUME AT NEXT STATEMENT and a WHEN phrase in a GENERATE or TERMINATE; whether a report item is presented whose operand's outermost function met the condition; a FREE operand interrupted with no handler at 2023.
 
 ## 5. Seventeen defects, by structural cause
 
@@ -415,7 +447,7 @@ Steps: `I(F(1))`, `Op(evaluate)`, `Each[ I(receiver) S(receiver) ]`. `Positive =
 `Completion = IdentificationCeases`. Phase: `Identifying` during every `I`, `Operating` during `Op` and `S`.
 
 - F(1) raises a nonfatal condition, handled: ceases at every edition; nothing stored, neither phrase.
-- The division in `Op` is by zero: no receiver is identified (W2 is the emitter doing `I(B(F(2)))` early), no store,
+- The division in `Op` is by zero: no receiver is identified (`I(B(F(2)))` belongs to `Each`), no store,
   the SIZE ERROR phrase, no WHEN and no declarative.
 - F(2) raises after A is stored: A keeps its value, the statement ceases, C is not stored, neither phrase runs.
 - A overflows, C fits: A unchanged, C stored, then the phrase.
@@ -427,8 +459,8 @@ The matrix computes each expected trace by cutting the step list at the interrup
 `UNSTRING U DELIMITED BY D(F(1)) INTO X(F(2)) DELIMITER IN Y(F(3)) COUNT IN N(F(4)) X(F(5)) WITH POINTER P TALLYING T`
 
 Steps: `I(U) I(D) I(X1) I(Y1) I(N1) I(X2) I(P) I(T)`, then `Each[ S(X) S(Y) S(N) ]`, `S(P) S(T)`. Every `I` is at
-`StatementStart`: no edition read has another rule. W1 is the range check of `I(X2)` being emitted inside the second
-iteration of `Each`. With the frame emitting `I` complete, the check is in the first eight steps and no `S` precedes it.
+`StatementStart`: no edition read has another rule. Each `I` is complete, the
+range check of its subscripts included, so the check of `I(X2)` is in the first eight steps and no `S` precedes it (W1).
 
 ### 8.3 CALL with ON EXCEPTION and an argument that raises
 
@@ -436,8 +468,8 @@ iteration of `Each`. With the frame emitting `I` complete, the check is in the f
 
 Steps: `I(E) I(B)` (B has role `Receiving`: the identification references the element, PB8040), `Op(activate)`.
 `Positive = Exception` claims the activation's own conditions (EC-PROGRAM-NOT-FOUND and its siblings) and not the
-arguments'. F(2) raises a nonfatal condition, handled: at 2023 the CALL is left and P is not called; at 2002 and 2014
-P is called and NOT ON EXCEPTION is skipped. A condition P propagates is raised in `Op`: the applicable statement is the
+arguments'. F(2) raises a nonfatal condition: P is not called at any edition, handled or not, and both phrases are skipped
+(§2023:14.9.4.4 GR3a, §2014:14.9.4.3 GR3a, §2002:14.8.4.3 GR3a), so the completion of `I` in a CALL is "ends the statement", as it is with a SIZE ERROR phrase. A condition P propagates is raised in `Op`: the applicable statement is the
 CALL (§2023:14.9.33.4 GR2).
 
 ### 8.4 READ INTO with INVALID KEY and a USE procedure
@@ -498,11 +530,11 @@ One chunk branch. Each step is separately landable and behavior-neutral unless i
 | Step | What | Proof | Size | Model |
 |---|---|---|---|---|
 | S1 | The disposition function of section 7.2: `ConditionCompletion` in the catalog, `StatementCompletion` and `StatementPhase` in the statement context, in place of `AfterProcedure`, `NonfatalGoesOnChecking` and `IdentificationEndsStatement` | the PB8012, PB8013 and PB8201 conformance cases at each edition, `ExceptionRaiseHelperDriftTests` | 8 files, about 250 lines | Opus |
-| S2 | The interruption matrix: a table of statement forms with tracing operands, a generator, a small interpreter that cuts a form's step list at the interruption to give the expected trace, run at 2002, 2014, 2023 on three back ends; I-O rows at 1985 for the phrases and USE AFTER ERROR. The step lists live in the test project at this step. W1 and W2 are filed as notes and listed as known failures | the test itself; the prototype's 28 forms must reproduce `probes/p1.cmp.txt` | 6 files, about 1,000 lines for 120 forms | Sonnet for the forms, Opus for the interpreter |
+| S2 | The interruption matrix: a table of statement forms with tracing operands, a generator, a small interpreter that cuts a form's step list at the interruption to give the expected trace, run at 2002, 2014, 2023 on three back ends (section 4.1). The step lists live in the test project at this step. Rows at 1985 for the phrases and USE AFTER ERROR are not part of it | the test itself; the prototype's 28 forms must reproduce `probes/p1.cmp.txt` | 6 files, about 1,000 lines for 120 forms | Sonnet for the forms, Opus for the interpreter |
 | | **Smallest prefix worth doing alone: S1 and S2.** | | | |
 | S3 | `InterruptionProfile` as the required member of `BoundStatement`; the phrases and completion parts are read by the guard (the name list and the flags of section 7.6 go); the step lists move from the test project to the binders, and the matrix reads them from the bound tree | emitted C# byte-identical for the conformance population except the removed flag writes; the matrix | about 30 files, about 700 lines | Opus |
-| S4 | Fix W2 in `ArithmeticEmitter`: a receiver is identified when it is accessed | the W2 matrix cells; a conformance case under 14.7.7 at each edition | 3 files, about 120 lines | Opus |
-| S5 | `StatementFrame` emits identification from the step list for the arithmetic and string-handling families (COMPUTE, ADD, SUBTRACT, MULTIPLY, DIVIDE, CORRESPONDING, STRING, UNSTRING, INSPECT); the range check is part of the identification. Fixes W1 | the W1 cells; emitted C# identical for a program with no subscripted operand in those statements | about 15 files, about 900 lines | Opus |
+| S4 | An arithmetic statement identifies a receiver after its initial evaluation (W2), in `ArithmeticEmitter` | the W2 matrix cells; `pb8291_receiver_after_a_size_error_of_the_initial_evaluation` | done | Opus |
+| S5 | The range check is part of the identification (W1): the binder's identification step holds the tests of its operands' bounds and places them where each operand is written (`OperandIdentification.Test`, `OperandOrder.Sequence.Identified`). The generated form, `StatementFrame` emitting identification from the step list, stands on the evidence of section 10.2 | the W1 cells; `pb8290_bounds_are_tested_at_identification`; emitted C# identical for a compilation group that enables none of the three conditions | done, in the binder | Opus |
 | | **Stop here unless the matrix or a new defect shows a wrong order in another family.** | | | |
 | S6 | The other families, one commit each: MOVE, SET and INITIALIZE; input-output with the status step and the NOT gate; CALL and INVOKE; control statements | emitted C# identical per family, or the named defect | about 40 files, about 2,000 lines | Sonnet, reviewed by Opus |
 | S7 | Remove what S5 and S6 leave unused (section 7.6) | build; the matrix | about 20 files, about 300 lines removed | Sonnet |
@@ -527,8 +559,8 @@ Order: S1, S2, S3, S4, S5; then S6 and S7 only on evidence. S4 can precede S3.
 
 ### 10.2 Evidence that would show it wrong
 
-- After S2 at 120 forms the matrix finds no order defect beyond W1 and W2: then S5 is not worth its size. Fix W1 where
-  the binder stages the subscript's function (put the check with it) and stop after S4.
+- The matrix finds no order defect that the binder's identification step cannot state: then the generated form of S5 is
+  not worth its size. That is the case: W1 is stated by the step itself and ALLOCATE's order by `OperandOrder.Sequence`.
 - More than 30 statement kinds need `Opaque`: the step list is too weak a description, and the profile should shrink to
   phrases and completion (S3 without step lists), with the matrix expectations written by hand for the rest.
 - A statement whose order differs by edition in a way a builder parameter cannot say.
@@ -575,18 +607,17 @@ as the matrix's oracle. Generated identification (S5, S6) stands only on evidenc
 - `DESIGN-architecture-review.md`: nothing replaced.
 - Determinations `D-NONFATAL-PROCEDURE-COMPLETION`, `D-SIZE-ERROR-IN-IDENTIFICATION` and `D-IO-EVALUATED-CONDITION`
   stand. S1 limits the second to 2002 and 2014 where the handoff says so. Two readings of this document want a
-  determination when their steps are done: the range check as part of the subscript step (W1), and which statement
-  RESUME AT NEXT STATEMENT follows when one operand of an INITIALIZE, FREE or VALIDATE series is interrupted.
+  determination when their steps are done: the range check as part of the subscript step (W1), and what a condition-name
+  series of SET does after a member is left. For INITIALIZE, FREE, OPEN and CLOSE the rule itself says that execution
+  resumes at the next member.
 
 ## 12. Not checked
 
 - 1985: no clause was read for this document. COBOL-85 has no checking to turn on; its USE AFTER ERROR procedures, AT
   END, INVALID KEY, SIZE ERROR, OVERFLOW and ON EXCEPTION phrases are in scope and were neither read nor probed.
 - 2002 and 2014 cells marked "not checked" in section 2; the 2014 and 2002 fatal lists were read, not cite-checked.
-- Probes: INVOKE, ALLOCATE, FREE, GENERATE, TERMINATE, VALIDATE, MERGE, table SORT, REWRITE, DELETE, START, OPEN,
-  CLOSE, screen ACCEPT and DISPLAY, SEND, RECEIVE, propagation across a CALL, exception objects, GLOBAL declaratives,
-  EC-DATA-CONVERSION, EC-BOUND-OVERFLOW; the file probe at 2002 and 2014; the cecil and srm back ends beyond two
-  programs; the Debug configuration.
+- Forms the matrix does not have: VALIDATE, screen ACCEPT and DISPLAY, SEND, RECEIVE, propagation across a CALL, exception objects,
+  GLOBAL declaratives, EC-DATA-CONVERSION, EC-BOUND-OVERFLOW, indexed files.
 - Observed and not adjudicated: with EC-SIZE checked and no phrase, `COMPUTE A C3 = 100` stores C3 and then runs the
   fatal procedure for A (§2023:14.7.7 rule 4 b against §2023:14.6.13.1.3); a WRITE whose FROM identifier raises leaves
   the FILE STATUS item untouched.

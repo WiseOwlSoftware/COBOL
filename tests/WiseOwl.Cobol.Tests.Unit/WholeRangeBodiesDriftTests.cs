@@ -171,7 +171,7 @@ public sealed class WholeRangeBodiesDriftTests
     {
         "Exp" => (CobolIntrinsics.Exp, CobolIntrinsics.Exp, CobolIntrinsics.ExpWide, CobolIntrinsics.Exp),
         "Exp10" => (CobolIntrinsics.Exp10, CobolIntrinsics.Exp10, CobolIntrinsics.Exp10Wide, CobolIntrinsics.Exp10),
-        // A wide or run-time-formed argument of these two is narrowed (IntrinsicRenderer.WholeRangeBodies).
+        // A wide or run-time-formed argument of these two is narrowed (their recipes: Binary64Intake.SdidiLead and Doubles).
         "Sqrt" => (CobolIntrinsics.Sqrt, x => CobolIntrinsics.Sqrt(x), (x, s) => CobolIntrinsics.Sqrt(x.ToDec(s)), x => CobolIntrinsics.Sqrt(x.Image)),
         "Atan" => (CobolIntrinsics.Atan, x => CobolIntrinsics.Atan(x.ToDouble()), (x, s) => CobolIntrinsics.Atan(x.ToDouble(s)), x => CobolIntrinsics.Atan(x.ToDouble())),
         "Sin" => (CobolIntrinsics.Sin, CobolIntrinsics.Sin, CobolIntrinsics.SinWide, CobolIntrinsics.Sin),

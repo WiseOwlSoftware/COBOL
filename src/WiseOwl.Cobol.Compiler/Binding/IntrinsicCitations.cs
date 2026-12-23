@@ -3,6 +3,7 @@
 using System.Collections.Frozen;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -25,13 +26,13 @@ internal static partial class IntrinsicCitations
     /// <paramref name="clause2023"/> (<c>§2023:15.84.3 AR1</c>) at COBOL-2023, the same rule under the function's own clause of ISO/IEC 1989:2002
     /// or 1989:2014 at those editions (<c>§2002:15.68.2 AR1</c>; <see cref="Edition2002"/> and <see cref="Edition2014"/>), and at COBOL-85
     /// the "Arguments" subclause of the function's own paragraph in the 1989 module (<c>§1989:A.2.40.3</c>).</summary>
-    public static string Clause(EditionInfo edition, string function, string clause2023) =>
+    public static string Clause(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
         edition.Cite(Clause1985(edition, function, clause2023), clause2023,
             OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
     /// <summary>The clause of an argument rule the 1989 module lacks (a zero-length-literal rule, NUMVAL-C's currency-string content
     /// rule): <see cref="Clause"/> at COBOL-2002 and later, and at COBOL-85, which has no such rule to cite, the 2023 clause unchanged.</summary>
-    public static string ClauseSince2002(EditionInfo edition, string function, string clause2023) =>
+    public static string ClauseSince2002(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
         edition.Cite(clause2023, clause2023, OfEdition(edition, 2002, function, clause2023), OfEdition(edition, 2014, function, clause2023));
 
     /// <summary>The argument-domain rule of a catalog row (<see cref="IntrinsicSig.Domain"/>) as the run-time screen's message prints it:
@@ -43,30 +44,27 @@ internal static partial class IntrinsicCitations
     public static string DomainRule(EditionInfo edition, IntrinsicSig sig)
     {
         string rule2023 = sig.DomainRule ?? throw new InvalidOperationException($"FUNCTION {sig.Name} has no argument-domain rule");
-        string rule1985 = IntrinsicCatalog.Paragraph1989(sig.Name) is { } paragraph && sig.DomainRule1989 is { } number
+        string rule1985 = IntrinsicCatalog.Paragraph1989(sig.Id) is { } paragraph && sig.DomainRule1989 is { } number
             ? $"§1989:A.2.{paragraph}.3 AR{number}"
-            : NotInEdition(edition, sig.Name, rule2023);
-        return edition.CiteRule(rule1985, rule2023, OfEdition(edition, 2002, sig.Name, rule2023), OfEdition(edition, 2014, sig.Name, rule2023));
+            : NotInEdition(edition, sig.Id, rule2023);
+        return edition.CiteRule(rule1985, rule2023, OfEdition(edition, 2002, sig.Id, rule2023), OfEdition(edition, 2014, sig.Id, rule2023));
     }
 
     /// <summary>The clause that prints <paramref name="function"/>'s general format in the edition in force: §2023:15.n.2, §2002:15.m.1, §2014:15.m.1, and at
     /// COBOL-85 the "Format" subclause of the function's paragraph in the 1989 module (<c>§1989:A.2.n.2</c>).</summary>
-    public static string GeneralFormat(EditionInfo edition, string function)
+    public static string GeneralFormat(EditionInfo edition, IntrinsicFunction function)
     {
         string format2023 = $"§2023:15.{IntrinsicCatalog.Paragraph(2023, function)}.2";
         string format1989 = IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.2" : NotInEdition(edition, function, format2023);
         return edition.Cite(format1989, format2023, OfEdition(edition, 2002, function, format2023), OfEdition(edition, 2014, function, format2023));
     }
 
-    private static string Clause1985(EditionInfo edition, string function, string clause2023) =>
+    private static string Clause1985(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
         IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.3" : NotInEdition(edition, function, clause2023);
 
     /// <summary>The clause of a function the edition lacks: the 2023 clause with the edition gate's own phrase.</summary>
-    private static string NotInEdition(EditionInfo edition, string function, string clause2023)
-    {
-        int introduced = IntrinsicCatalog.TryGet(function, out var sig) ? sig.IntroducedIn : 2002;
-        return $"{clause2023}; FUNCTION {function} begins in COBOL-{introduced} (targeting COBOL-{edition.Year})";
-    }
+    private static string NotInEdition(EditionInfo edition, IntrinsicFunction function, string clause2023) =>
+        $"{clause2023}; FUNCTION {IntrinsicFunctionNames.NameOf(function)} begins in COBOL-{IntrinsicFunctionNames.WindowOf(function).IntroducedIn} (targeting COBOL-{edition.Year})";
 
     /// <summary>A 2023 argument-rule citation inside a clause: the function's clause, the subclause (<c>.2</c> general format, <c>.3</c> argument
     /// rules) and the rules written as <c>AR n</c>, <c>rule n</c> or <c>r n</c> (<c>AR1/AR3</c> for several), with an optional sub-item letter.</summary>
@@ -85,28 +83,26 @@ internal static partial class IntrinsicCitations
     /// subclause. A sub-item letter is dropped: 2002 prints a rule's sub-items as dashes. A function the edition lacks gives the clause
     /// with the edition gate's phrase (<see cref="NotInEdition"/>). A text with no such citation throws, so a rule written in a form this does
     /// not read fails the drift test at once instead of citing 2023 at 2002.</summary>
-    private static string? OfEdition(EditionInfo edition, int year, string function, string clause2023)
+    private static string? OfEdition(EditionInfo edition, int year, IntrinsicFunction function, string clause2023)
     {
-        if (edition.Year != year) return null;
+        var numbering = edition.Choose(Unnumbered, Unnumbered, y2002: Numbering2002, y2014: Numbering2014);
+        if (numbering.Year != year) return null;   // the edition in force is another: its own argument of the Cite answers
         if (!Citation2023().IsMatch(clause2023)) throw new ArgumentException($"'{clause2023}' cites no §2023:15.n.2 or §2023:15.n.3 clause", nameof(clause2023));
-        if (year == 2002 && function == TestNumvalC) return OwnRuleOfTestNumvalC(clause2023);
-        var counterparts = year == 2002 ? Edition2002 : Edition2014;
+        if (numbering == Numbering2002 && function == IntrinsicFunction.TestNumvalC) return OwnRuleOfTestNumvalC(clause2023);
         bool lacksAFunction = false;
         string clause = Citation2023().Replace(clause2023, m =>
         {
-            string? named = IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture));
-            if (named is null || IntrinsicCatalog.Paragraph(year, named) is not { } number) { lacksAFunction = true; return m.Value; }
+            var named = IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture));
+            if (named is not { } cited || IntrinsicCatalog.Paragraph(year, cited) is not { } number) { lacksAFunction = true; return m.Value; }
             string subclause = $"§{year}:15.{number}.{(m.Groups["sub"].Value == "2" ? 1 : 2)}";
             if (!m.Groups["rules"].Success) return subclause;
             var rules = RuleOrdinal().Matches(m.Groups["rules"].Value).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture))
-                .Select(o => counterparts.TryGetValue((named, o), out var other) ? other : o)
+                .Select(o => numbering.Counterparts.TryGetValue((cited, o), out var other) ? other : o)
                 .Where(o => o is not null).Select(o => o!.Value).ToArray();
             return rules.Length == 0 ? subclause : $"{subclause} AR{string.Join("/AR", rules)}";
         });
         return lacksAFunction ? NotInEdition(edition, function, clause2023) : clause;
     }
-
-    private const string TestNumvalC = "TEST-NUMVAL-C";
 
     /// <summary>The 2023 rules of NUMVAL-C (§2023:15.68.3) that COBOL-2002 states for TEST-NUMVAL-C itself: AR1 the class of argument-1,
     /// AR2 the class of argument-2, AR5a locale-name-1, which are §2002:15.76.2 AR1, AR2 and AR3.</summary>
@@ -120,40 +116,48 @@ internal static partial class IntrinsicCitations
     private static string OwnRuleOfTestNumvalC(string clause2023)
     {
         var imported = Citation2023().Matches(clause2023)
-            .Where(m => IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture)) == "NUMVAL-C" && m.Groups["sub"].Value == "3")
+            .Where(m => IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture)) == IntrinsicFunction.NumvalC && m.Groups["sub"].Value == "3")
             .SelectMany(m => RuleOrdinal().Matches(m.Groups["rules"].Value)).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture)).ToArray();
-        string own = $"§2002:15.{IntrinsicCatalog.Paragraph(2002, TestNumvalC)}";
+        string own = $"§2002:15.{IntrinsicCatalog.Paragraph(2002, IntrinsicFunction.TestNumvalC)}";
         if (imported.Length == 0) return own + ".2";
         if (imported.All(TestNumvalC2002.ContainsKey)) return $"{own}.2 AR{string.Join("/AR", imported.Select(o => TestNumvalC2002[o]))}";
-        var numvalC = imported.Select(o => Edition2002.TryGetValue(("NUMVAL-C", o), out var other) ? other : o).Where(o => o is not null);
-        return $"{own}.3 RV1a → §2002:15.{IntrinsicCatalog.Paragraph(2002, "NUMVAL-C")}.2 AR{string.Join("/AR", numvalC)}";
+        var numvalC = imported.Select(o => Edition2002.TryGetValue((IntrinsicFunction.NumvalC, o), out var other) ? other : o).Where(o => o is not null);
+        return $"{own}.3 RV1a → §2002:15.{IntrinsicCatalog.Paragraph(2002, IntrinsicFunction.NumvalC)}.2 AR{string.Join("/AR", numvalC)}";
     }
 
     /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks: (function, 2023's rule) to the
     /// ordinal in <c>§2002:15.n.2</c>, null where 2002 has no such rule. A rule absent here is the same rule under the same ordinal. Each pair
     /// was found by matching the 2023 rule's text against the 2002 clause's rules and read; <c>IntrinsicEditionClausesDriftTests</c> holds every
     /// ordinal to the rules the 2002 text prints.</summary>
-    internal static readonly IReadOnlyDictionary<(string Function, int Rule), int?> Edition2002 = new Dictionary<(string, int), int?>
+    internal static readonly IReadOnlyDictionary<(IntrinsicFunction Function, int Rule), int?> Edition2002 = new Dictionary<(IntrinsicFunction, int), int?>
     {
-        [("EXCEPTION-FILE", 1)] = null, [("EXCEPTION-FILE-N", 1)] = null,   // 2023 added the optional file-connector argument
-        [("HIGHEST-ALGEBRAIC", 2)] = null, [("HIGHEST-ALGEBRAIC", 3)] = null, [("LOWEST-ALGEBRAIC", 2)] = null, [("LOWEST-ALGEBRAIC", 3)] = null,
-        [("MAX", 3)] = null, [("MIN", 3)] = null, [("NATIONAL-OF", 3)] = null,   // the zero-length literal rule is 2023's
-        [("NUMVAL", 2)] = null, [("NUMVAL", 3)] = 2, [("NUMVAL", 4)] = null, [("NUMVAL", 5)] = 3,
-        [("NUMVAL-C", 3)] = 4, [("NUMVAL-C", 4)] = 5, [("NUMVAL-C", 5)] = 6, [("NUMVAL-C", 6)] = 7, [("NUMVAL-C", 7)] = null,
-        [("NUMVAL-F", 3)] = null, [("NUMVAL-F", 4)] = 3, [("NUMVAL-F", 5)] = null,
-        [("ORD-MAX", 2)] = null, [("ORD-MAX", 3)] = 2, [("ORD-MIN", 2)] = null, [("ORD-MIN", 3)] = 2,
-        [("STANDARD-COMPARE", 4)] = null, [("STANDARD-COMPARE", 5)] = 4, [("STANDARD-COMPARE", 6)] = 5,
-        [("TEST-NUMVAL-C", 1)] = null,   // 2023 refers to NUMVAL-C's rules; 2002 states its own
+        [(IntrinsicFunction.ExceptionFile, 1)] = null, [(IntrinsicFunction.ExceptionFileN, 1)] = null,   // 2023 added the optional file-connector argument
+        [(IntrinsicFunction.HighestAlgebraic, 2)] = null, [(IntrinsicFunction.HighestAlgebraic, 3)] = null, [(IntrinsicFunction.LowestAlgebraic, 2)] = null, [(IntrinsicFunction.LowestAlgebraic, 3)] = null,
+        [(IntrinsicFunction.Max, 3)] = null, [(IntrinsicFunction.Min, 3)] = null, [(IntrinsicFunction.NationalOf, 3)] = null,   // the zero-length literal rule is 2023's
+        [(IntrinsicFunction.Numval, 2)] = null, [(IntrinsicFunction.Numval, 3)] = 2, [(IntrinsicFunction.Numval, 4)] = null, [(IntrinsicFunction.Numval, 5)] = 3,
+        [(IntrinsicFunction.NumvalC, 3)] = 4, [(IntrinsicFunction.NumvalC, 4)] = 5, [(IntrinsicFunction.NumvalC, 5)] = 6, [(IntrinsicFunction.NumvalC, 6)] = 7, [(IntrinsicFunction.NumvalC, 7)] = null,
+        [(IntrinsicFunction.NumvalF, 3)] = null, [(IntrinsicFunction.NumvalF, 4)] = 3, [(IntrinsicFunction.NumvalF, 5)] = null,
+        [(IntrinsicFunction.OrdMax, 2)] = null, [(IntrinsicFunction.OrdMax, 3)] = 2, [(IntrinsicFunction.OrdMin, 2)] = null, [(IntrinsicFunction.OrdMin, 3)] = 2,
+        [(IntrinsicFunction.StandardCompare, 4)] = null, [(IntrinsicFunction.StandardCompare, 5)] = 4, [(IntrinsicFunction.StandardCompare, 6)] = 5,
+        [(IntrinsicFunction.TestNumvalC, 1)] = null,   // 2023 refers to NUMVAL-C's rules; 2002 states its own
     };
 
     /// <summary>The argument rules COBOL-2014 numbers differently from COBOL-2023 or lacks: as <see cref="Edition2002"/>, for <c>§2014:15.n.2</c>.</summary>
-    internal static readonly IReadOnlyDictionary<(string Function, int Rule), int?> Edition2014 = new Dictionary<(string, int), int?>
+    internal static readonly IReadOnlyDictionary<(IntrinsicFunction Function, int Rule), int?> Edition2014 = new Dictionary<(IntrinsicFunction, int), int?>
     {
-        [("EXCEPTION-FILE", 1)] = null, [("EXCEPTION-FILE-N", 1)] = null,
-        [("HIGHEST-ALGEBRAIC", 2)] = 3, [("HIGHEST-ALGEBRAIC", 3)] = 4, [("LOWEST-ALGEBRAIC", 2)] = 3, [("LOWEST-ALGEBRAIC", 3)] = 4,
-        [("NUMVAL-C", 3)] = 4, [("NUMVAL-C", 4)] = 5, [("NUMVAL-C", 5)] = 6, [("NUMVAL-C", 6)] = 7, [("NUMVAL-C", 7)] = 8,
-        [("TRIM", 2)] = null, [("TRIM", 3)] = null,   // 2014's TRIM has no argument-2
+        [(IntrinsicFunction.ExceptionFile, 1)] = null, [(IntrinsicFunction.ExceptionFileN, 1)] = null,
+        [(IntrinsicFunction.HighestAlgebraic, 2)] = 3, [(IntrinsicFunction.HighestAlgebraic, 3)] = 4, [(IntrinsicFunction.LowestAlgebraic, 2)] = 3, [(IntrinsicFunction.LowestAlgebraic, 3)] = 4,
+        [(IntrinsicFunction.NumvalC, 3)] = 4, [(IntrinsicFunction.NumvalC, 4)] = 5, [(IntrinsicFunction.NumvalC, 5)] = 6, [(IntrinsicFunction.NumvalC, 6)] = 7, [(IntrinsicFunction.NumvalC, 7)] = 8,
+        [(IntrinsicFunction.Trim, 2)] = null, [(IntrinsicFunction.Trim, 3)] = null,   // 2014's TRIM has no argument-2
     };
+
+    /// <summary>How an edition numbers the argument rules of COBOL-2023: its year and the rules it numbers differently or lacks.</summary>
+    private sealed record RuleNumbering(int Year, IReadOnlyDictionary<(IntrinsicFunction Function, int Rule), int?> Counterparts);
+
+    private static readonly RuleNumbering Numbering2002 = new(2002, Edition2002), Numbering2014 = new(2014, Edition2014);
+
+    /// <summary>COBOL-85, whose rules the 1989 module's paragraph numbers, and COBOL-2023, whose citation is the given one.</summary>
+    private static readonly RuleNumbering Unnumbered = new(0, FrozenDictionary<(IntrinsicFunction Function, int Rule), int?>.Empty);
 
     /// <summary>⛔ A §2023:15 CITATION A MESSAGE SPELLS, AS THE EDITION IN FORCE PRINTS IT (kb/Work PB4950): the citation
     /// <paramref name="cite2023"/> (one, <c>§2023:15.19.3 AR3</c>; the legacy spellings <c>r3</c> and <c>rule 3</c> are read as the

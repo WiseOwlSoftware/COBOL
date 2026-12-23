@@ -82,6 +82,15 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void Received(long at, int width) => _received?.Mark([], at, width);
 
+    /// <summary><see cref="Received(long, int)"/> of a bit item: the <paramref name="bits"/> bits from bit <paramref name="at"/> of the area, for the
+    /// items of its byte that the store did not reach were not referenced (§2023:8.5.1.6.3).</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(long at, int bits) => _received?.MarkBits([], at, bits);
+
+    /// <summary><see cref="ReceivedBits(long, int)"/> in the element cell <paramref name="path"/> reaches.</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(ReadOnlySpan<long> path, long at, int bits) => _received?.MarkBits(path, at, bits);
+
     /// <summary>⛔ A STORE THROUGH A VIEW OF AN OCCURRENCE OF ONE OF THIS CELL'S DYNAMIC-CAPACITY TABLES:
     /// <see cref="Received(long, int)"/> in the element cell <paramref name="path"/> reaches (pairs of component ordinal and
     /// one-based occurrence number, outermost first, each ordinal in its own scope: an element cell numbers its components
@@ -290,13 +299,13 @@ public sealed class StorageCell
     };
 
     /// <summary>The current content of component <paramref name="ordinal"/>: a dynamic-length item's content, or a
-    /// table's occurrences at its current capacity (<paramref name="tableWidth"/> &gt; 0 is its element width) —
+    /// table's occurrences at its current capacity (<paramref name="tableWidth"/> is its element width, <see cref="CellGroupShape.DynamicLengthItem"/> for an item) —
     /// §2023:14.9.11.4 GR7's "every occurrence at its current capacity", the declared group's <c>CurrentImage</c> arm.
     /// A table whose ELEMENTS are variable-length groups (<paramref name="element"/>) contributes each
     /// occurrence at ITS current extent - the element cell composed with the element's own shape, exactly the
     /// declared table's <c>CurrentImage(static __e =&gt; __e.CurrentImage())</c>.</summary>
     private string ComponentAt(int ordinal, int tableWidth, CellGroupShape? element = null) =>
-        tableWidth > 0
+        CellGroupShape.IsTable(tableWidth)
             ? DynTableAt(ordinal, 0, tableWidth).CurrentImage(element is null ? ElementImage : e => e.ContiguousAt(element))
             : DynAt(ordinal);
 
@@ -318,7 +327,7 @@ public sealed class StorageCell
     private void StoreComponentAt(int ordinal, int tableWidth, int max, int layout, CobolVarGroup v, int k,
                                   CellGroupShape? element = null, bool storage = false)
     {
-        if (tableWidth == 0)
+        if (!CellGroupShape.IsTable(tableWidth))
         {
             SetDynAt(ordinal, v.ReceivedDyn(k, max, storage));
             return;
@@ -346,7 +355,7 @@ public sealed class StorageCell
     /// <paramref name="width"/> positions of <see cref="Ref"/> from <paramref name="fixedAt"/>, each table's
     /// reservation cut out) and its components from ordinal <paramref name="dynBase"/>, sitting at
     /// <paramref name="dynFixedAt"/> (relative to the group; <paramref name="dynTable"/> is each one's table element
-    /// width, 0 for a dynamic-length item) — the same carrier a declared group's generated <c>AsVarImage()</c>
+    /// width, <see cref="CellGroupShape.DynamicLengthItem"/> for a dynamic-length item) — the same carrier a declared group's generated <c>AsVarImage()</c>
     /// builds. A group that holds an OCCURS DEPENDING table (<paramref name="tail"/>) has it cut to
     /// <paramref name="count"/> occurrences: the table is the run's trailing storage (§2023:13.18.38.3 SR22), and the
     /// activation boundary passes the table's maximum count (§2023:14.8.2.2); the other helpers below take the same pair.
@@ -372,7 +381,7 @@ public sealed class StorageCell
             // Storage states the element each INITIALIZED table creates: what a BY REFERENCE view shows
             // past the capacity, and what a store there creates (VarGroupConversion.Reshape / Overlay; ISO §2023:8.5.1.9.5). A table
             // without the phrase states none (CobolDynTable.CreatedAs), and then nothing is allocated for it.
-            if (byReference && dynTable[k] > 0
+            if (byReference && CellGroupShape.IsTable(dynTable[k])
                 && DynTableAt(dynBase + k, 0, dynTable[k])
                     .CreatedAs(elems?[k] is { } es ? ElementCarrier(es, byReference: true) : FixedElementCarrier) is { } creation)
                 components[k] = components[k] with { Created = creation };
@@ -473,7 +482,7 @@ public sealed class StorageCell
     /// <paramref name="dynStructure"/> are the constant data the compiler read off the same items.</summary>
     private static CobolContiguousLayout LayoutOf(int width, ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynMax,
                                                   ReadOnlySpan<int> dynStructure, ReadOnlySpan<int> dynTable, OdoTail tail) =>
-        CobolContiguousLayout.Of(width - Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
+        CobolContiguousLayout.Of(width - VarGroupRunCodec.Reserved(dynTable), RunPositions(dynFixedAt, dynTable), dynMax, dynStructure, dynTable, tail);
 
     /// <summary>Make a contiguous image the group's content — the inverse of <see cref="ContiguousAt"/>, through the
     /// ONE decomposition (<see cref="CobolContiguousLayout.Decompose"/>, determination D-FRA): by the image's own
@@ -495,14 +504,6 @@ public sealed class StorageCell
         return layout.StatesCount(image, extents, fixedForm);
     }
 
-    /// <summary>The positions the tables reserve in a group's window — the window width less its fixed run.</summary>
-    private static int Reserved(ReadOnlySpan<int> dynTable)
-    {
-        int sum = 0;
-        foreach (int w in dynTable) sum += w;
-        return sum;
-    }
-
     /// <summary>Each component's position in the group's FIXED RUN: its position in the window less the
     /// reservations of the tables before it.</summary>
     private static int[] RunPositions(ReadOnlySpan<int> dynFixedAt, ReadOnlySpan<int> dynTable)
@@ -512,7 +513,7 @@ public sealed class StorageCell
         for (int k = 0; k < pos.Length; k++)
         {
             pos[k] = dynFixedAt[k] - cut;
-            cut += dynTable[k];
+            cut += CellGroupShape.Reserved(dynTable[k]);
         }
         return pos;
     }

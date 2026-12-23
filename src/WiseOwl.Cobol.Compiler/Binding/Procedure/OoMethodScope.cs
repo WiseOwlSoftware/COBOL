@@ -22,4 +22,7 @@ internal sealed class OoMethodScope
     /// in the source element in which this condition is specified") resolves against inside a method body.
     /// Empty for a method with no USING phrase.</summary>
     public IReadOnlyList<OoFormal> Formals = [];
+    /// <summary>Where the compiler temporaries of the method's statements go (<see cref="OoMethodBinding.Temporaries"/>), the
+    /// <see cref="ProcedureBindState.TemporaryOwner"/> while its statements bind.</summary>
+    public List<DataItem>? Temporaries;
 }

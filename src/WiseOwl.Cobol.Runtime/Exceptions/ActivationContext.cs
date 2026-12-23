@@ -34,7 +34,7 @@ public readonly record struct ActivationContext(INonfatalSelector? Selector, int
     /// <summary>The activated element is a COBOL-85 element. Outside every activation of a run unit whose main program has not
     /// started, <see cref="Edition"/> is 0 and this is false.</summary>
     [EditionDerived]
-    public bool IsCobol85 => Edition == 85;
+    public bool IsCobol85 => DialectBehaviors.HasNoExceptionConditions(Edition);
 
     /// <summary>How many nonfatal conditions of this activation's statements a USE procedure or a WHEN phrase has handled so far
     /// (<see cref="ExceptionEngine.HandledNonfatals"/>). A statement compares it with the value it had when the statement began:

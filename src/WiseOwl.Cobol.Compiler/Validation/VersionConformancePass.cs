@@ -198,8 +198,8 @@ internal sealed class VersionConformancePass
                 WalkStatement(stmt);
         // The SORT / MERGE / COMMIT / ROLLBACK placement syntax rules are COBOL-2023's (ProcedureRangeRules.GateSortMergeProcedures); the
         // two range rules are COBOL-85's, replaced from COBOL-2002 by the run-time EC-SORT-MERGE-RELEASE / -RETURN and EC-FLOW-REPORT.
-        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.Year >= 2023);
-        if (_edition.Year < 2002)
+        _procedureRanges.GateSortMergeProcedures(prog, placementRulesApply: _edition.SortMergePlacementIsRestricted);
+        if (_edition.ProcedureRangesAreCheckedAtCompileTime)
         {
             _procedureRanges.GateReleaseReturnRange(prog);
             _procedureRanges.GateBeforeReportingPerformRange(prog);
@@ -240,7 +240,7 @@ internal sealed class VersionConformancePass
             case BoundSetObjectRef:
                 Check(Constructs.SetObjectReference2002, "the SET … TO object-reference statement (Format 5)"); break;
             case BoundSetPointerUpDown:
-                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35.1 Format 10")})"); break;
+                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35 Format 10")})"); break;
             // SET Format 8 (function-pointer-assignment, §2023:14.9.39.2) — a 2014 introduction.
             // BOUND arm for the SetObjectReference2002 reason: the PLAIN form has no grammar rule of its own.
             // `SET fp1 TO fp2` and `SET fp TO NULL` parse as setToStatement, the shape every SET … TO format shares,
@@ -2143,8 +2143,8 @@ internal sealed class VersionConformancePass
         {
             bool save = ctx.setLocaleSource() is null;   // F12 has no Format-11 TO operand
             Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
-                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35.1 Format 12")})"
-                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
+                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35 Format 12")})"
+                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35 Format 11")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2232,7 +2232,7 @@ internal sealed class VersionConformancePass
         /// §2023:8.3.2.3.1 keep the disjointness for device-name, feature-name and switch-name, and computer-name is not among them.</summary>
         private void GateComputerName(CobolParserCore.ComputerNameContext? name, string paragraph)
         {
-            if (_p._edition.Year >= 2002 || name is null) return;
+            if (!_p._edition.ComputerNameIsInADisjointSet || name is null) return;
             string word = name.GetText();
             if (ImplementorNameRegistry.Lookup(word) is not { } row) return;
             using var _ = Sink.At(name);
@@ -2430,7 +2430,7 @@ internal sealed class VersionConformancePass
         /// Format 7.</summary>
         public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
         {
-            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
+            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35 Format 7")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2954,7 +2954,7 @@ internal sealed class VersionConformancePass
 
         /// <summary>The RETRY phrase (ISO §2023:14.7.9) on OPEN/READ/WRITE/REWRITE/DELETE/DELETE-FILE — a COBOL-2002
         /// introduction. ONE grammar rule at six sites → one override; the phrase's very EXISTENCE is already
-        /// governed by the grammar (the OPEN site's <c>{is2002()||retryPhraseAhead()}?</c> forward-detect only
+        /// governed by the grammar (the OPEN site's <c>{editionHasRetryPhrase() || retryPhraseAhead()}?</c> forward-detect only
         /// enters the phrase on an unambiguous numeric tail), so presence IS the gate — matching the former
         /// GateRetryIntro (once per phrase).</summary>
         public override object? VisitRetryPhrase(CobolParserCore.RetryPhraseContext ctx)

@@ -63,7 +63,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
         {
             Occurrences = occurrences,
             Terms = [.. Terms, FixedLevelTerm(level, index, bound)],
-            BitTerms = [.. BitTerms, new OffsetTerm(index, BitLayout.StrideBits(level), bound)],
+            BitTerms = [.. BitTerms, FixedLevelBitTerm(level, index, bound)],
             OrdinalTerms = Cell is null ? OrdinalTerms : [.. OrdinalTerms, new OffsetTerm(index, CellComponents.PerOccurrence(level), bound)],
         };
     }
@@ -76,6 +76,9 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// <summary>The in-scope static byte offset of <paramref name="item"/>: zero for the scope's own table (its element at
     /// offset zero of the element cell), else the item's <see cref="DataItem.ClassOffset"/>.</summary>
     public int StaticOffsetOf(DataItem item) => ReferenceEquals(item, ScopeTable) ? 0 : item.ClassOffset;
+
+    /// <summary>The in-scope static bit offset of <paramref name="item"/>: the bit twin of <see cref="StaticOffsetOf"/>.</summary>
+    public int StaticBitOffsetOf(DataItem item) => ReferenceEquals(item, ScopeTable) ? 0 : item.ClassBitOffset;
 
     /// <summary>The in-scope static component ordinal of <paramref name="item"/>: zero for the scope's own table, else the
     /// item's <see cref="DataItem.ClassDynOrdinal"/> — the ordinal twin of <see cref="StaticOffsetOf"/>.</summary>
@@ -96,10 +99,10 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     }
 
     /// <summary>The window of <paramref name="item"/> in the scope at <paramref name="byteOffset"/> (its offset displaced by
-    /// <see cref="Terms"/>), <paramref name="runtimeByteDisplacement"/> being the run-time part a BIT member's window needs
+    /// <see cref="Terms"/>), <paramref name="runtimeBitDisplacement"/> being the run-time part a BIT member's window needs
     /// (<see cref="RedefViewPlace.For"/>).</summary>
-    public RedefViewPlace ViewOf(DataItem item, Position byteOffset, Position? runtimeByteDisplacement) =>
-        RedefViewPlace.For(Backing, item, byteOffset, runtimeByteDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item))
+    public RedefViewPlace ViewOf(DataItem item, Position byteOffset, Position? runtimeBitDisplacement) =>
+        RedefViewPlace.For(Backing, item, byteOffset, runtimeBitDisplacement, BitTerms, Cell, Cell is null ? null : OrdinalOf(item))
             with { Occurrences = Occurrences };
 
     /// <summary>⛔ THE ONE DISPLACEMENT TERM OF A FIXED OCCURS LEVEL: <c>(index − 1) ×</c> the
@@ -110,6 +113,12 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// their displacement from here, so a stride fix cannot be made in one of them only.</summary>
     public static OffsetTerm FixedLevelTerm(DataItem level, Position index, OccurrenceBound? bound) =>
         new(index, level.ByteWidth, bound);
+
+    /// <summary><see cref="FixedLevelTerm"/> in bits, the term of a level on the path of a BIT item: its occurrences follow one another at
+    /// the next bit position (§2023:8.5.1.6.3), so <c>PIC 1(4) USAGE BIT OCCURS 4</c> strides 4 bits, where the byte term would give each
+    /// occurrence a byte (<see cref="BitLayout.StrideBits"/>). A Tier-B bit window and the address of a bit item take it.</summary>
+    public static OffsetTerm FixedLevelBitTerm(DataItem level, Position index, OccurrenceBound? bound) =>
+        new(index, BitLayout.StrideBits(level), bound);
 }
 
 /// <summary>The component ordinal a group cursor entered a cell-backed window at: the window's run-time

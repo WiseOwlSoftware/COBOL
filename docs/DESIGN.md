@@ -107,7 +107,7 @@ word that is a user-defined word in an earlier edition is reserved here, which n
 parse itself depends on it: `reservedHere`, `facilityWord`, `screenPositionAhead`, `entryNameHere`, `procedureHeaderHere`, `setLocaleAhead`
 (LOCALE and USER-DEFAULT are 1985 user words), the `gatedDeclaration` action, the `NoteGatedOffender` listener call and the error strategy's
 `ReservedUserWordViolation` report, the `keywordContinuesHere` loop-body predicates of the grammar, and
-two `{isXXXX()}?` spellings (bare LOCATION in PERFORM, OPEN's RETRY phrase). The lexer and the retype stage read it
+the predicates `editionHasExceptionCheckingPerform` (bare LOCATION in PERFORM) and `editionHasRetryPhrase` (OPEN's RETRY phrase). The lexer and the retype stage read it
 too, as word status: the Annex C spelling a word has at the edition (`ApplyEditionSpelling`) and whether the edition
 reserves a subscript trigger (`PreviousTokenCouldBeDataName`, primed by `TokenRetypes.ReservedNonDataNames`). **A
 CONSTRUCT GATE at parse time is a D7 defect**, and none remains: a
@@ -624,7 +624,7 @@ kb/Work R51/R52, FILES_DESIGN D29) — a CROSS-SUBSYSTEM constant shared with wh
 
 ### 5.1 The dispatcher shape (authoritative; pipeline's `goto case` shape is the loser — §14.6)
 
-One C# method per program unit:
+One C# method per program unit (statements of a body too large for one method move to further methods, `docs/CONTROL_FLOW_DESIGN.md` D21):
 
 ```csharp
 private const int N = /* paragraph count */;
@@ -1205,7 +1205,8 @@ single reflection-free home for universal/dynamic dispatch, NULL/`IS class` sema
 
 OBJECT-para WORKING-STORAGE → **INSTANCE** fields; METHOD WORKING-STORAGE → **STATIC** fields (ISO §2023:11.7.4 GR5/§2023:11.8:
 method WS persists across activations, shared across instances — NOT per-instance); METHOD LOCAL-STORAGE → C# locals
-(re-init each call); LINKAGE → method parameters; a method-local name SHADOWS object data. FACTORY → static
+(re-init each call), and so is every compiler temporary of a method's statements (`OoMethodBinding.Temporaries`), because a method is always recursive
+(ISO §2023:9.3.4) and its object's members are shared by the activations; LINKAGE → method parameters; a method-local name SHADOWS object data. FACTORY → static
 members/methods + static data.
 
 ### 10.3 INVOKE + attributes
@@ -1550,7 +1551,9 @@ READ/RETURN distribution, SORT/MERGE key decode, the Tier-B REDEFINES backing �
 a binary leaf's sign is in its bytes, so `SignKind` (a DISPLAY concern) is not consulted. **THE SORT/MERGE KEY
 CONSEQUENCE (the one statement; §8.2 and FILES D7 point here):** a numeric key's compile-time descriptor carries the key
 LEAF (`BoundSortMergeKey.Item`, bound in `SortBinder`) and the runtime decodes the key's BYTE window through that
-leaf's own profile (`CobolSort.Key.Profile` → `CobolNum.ParseImage`, in `SortKeyColumns`), so a signed COMP / COMP-3 key
+leaf's own profile (`CobolSort.Key.Profile` → `CobolNum.ParseImage`, in `SortKeyColumns`), after the window's bytes are read as the
+characters of the key's USAGE (`CobolSort.Key.Unit`, `NationalImage.Characters`: a profile describes characters, and a
+national one is two bytes whatever the key's class), so a signed COMP / COMP-3 key
 orders ALGEBRAICALLY — §2023:14.9.40.4 GR8 and §2023:14.9.24.4 GR3 a)/b), both through §2023:8.8.4.2.4 — and the MERGE sequence check
 (§2023:14.9.24.4 GR6, EC-SORT-MERGE-SEQUENCE) judges on that same order. The failure mode of any other decode is SILENT:
 everything sorts, but a byte-wise compare orders a negative COMP key (two's complement, high bit set) after every

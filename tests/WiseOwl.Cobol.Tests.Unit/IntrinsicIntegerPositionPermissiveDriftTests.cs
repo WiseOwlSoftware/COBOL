@@ -88,13 +88,11 @@ public sealed class IntrinsicIntegerPositionPermissiveDriftTests : WiseOwlCobolT
         var keys = new List<string>();
         foreach (var (key, schema) in IntrinsicArgumentRules.Verified)
         {
-            string name = key.Word;
-            Assert.True(IntrinsicCatalog.TryGet(name, out var sig),
-                $"IntrinsicArgumentRules.Verified names '{name}', which the catalog does not — a schema nothing can call.");
+            var sig = IntrinsicCatalog.Of(key);
             int positions = Math.Min(sig.MaxArgs, IntrinsicFloatLaneArgumentRunDriftTests.PastEveryDeclaredPosition);
             for (int i = 0; i < positions; i++)
                 if (schema.At(i) is { Class: ArgClass.Integer })
-                    keys.Add($"{name}#{i + 1}");
+                    keys.Add($"{sig.Name}#{i + 1}");
         }
         return keys;
     }
