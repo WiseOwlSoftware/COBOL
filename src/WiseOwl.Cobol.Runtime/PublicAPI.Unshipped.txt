@@ -1682,8 +1682,8 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.FractionPartExact(WiseOwl.Cobol.Run
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.FractionPartU(System.UInt128 v, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.FractionPartWide(WiseOwl.Cobol.Runtime.CobolWide v, int scale) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgExact(WiseOwl.Cobol.Runtime.CobolExact v) -> WiseOwl.Cobol.Runtime.CobolExact
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgSaturatingDec(WiseOwl.Cobol.Runtime.CobolDec v) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgSaturatingReal(double v) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgSaturatingDec(WiseOwl.Cobol.Runtime.CobolDec v, long refused) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgSaturatingReal(double v, long refused) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgUnboundedDec(WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWide(WiseOwl.Cobol.Runtime.CobolWide v, int scale) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerOfBooleanDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, string! boolean) -> WiseOwl.Cobol.Runtime.CobolDec

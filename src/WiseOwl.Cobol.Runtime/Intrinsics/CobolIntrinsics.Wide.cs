@@ -54,15 +54,22 @@ public static partial class CobolIntrinsics
     /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
     /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
     /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it. An infinity or a
-    /// NaN is no integer: the floating-point intake's rule (<see cref="IntegerArgWideReal"/>).</remarks>
+    /// NaN is no integer (<see cref="NoInteger"/>): it is refused and handed on as it is, since this form can hold it, and each body
+    /// that takes an integer on this form gives its documented result for it.</remarks>
     [GeneratedCodeCallable]
     public static CobolExact IntegerArgExact(CobolExact v) =>
-        v.IsNonFinite(out double nonFinite) ? CobolExact.From(IntegerArgWideReal(nonFinite), 0)
+        v.IsNonFinite(out double nonFinite) ? RefusedExact(v, nonFinite)
         : v.Scale <= 0 ? v.WithPrecision(0)
         : v.TryWide(out CobolWide wide, out int scale)
             ? CobolExact.FromWide(IntegerArgWide(wide, scale), 0)
             : v.IsBig ? BigIntegerArg(v)
             : CobolExact.FromDec(IntegerArgUnboundedDec(v.Image), 0);
+
+    private static CobolExact RefusedExact(CobolExact v, double nonFinite)
+    {
+        NoInteger(nonFinite, 0);
+        return v;
+    }
 
     /// <summary>§2023:15.3 type 6 on a value past the wide form: its integer on the arbitrary-precision form behind the same
     /// integrality test, so <c>MOD (P * P + 1, 1000)</c> of a 39-digit P sees all 78 digits of its dividend.</summary>
