@@ -409,7 +409,7 @@ alignedClause
 // reference: two record description entries may each have a level-88 of one name, told apart by the record (kb/Work PB8210).
 // What the reference may carry (no reference modifier) is DataBinder.ScreenDataNameShape's, as for every data-name-n of a clause.
 selectWhenClause
-    : SELECT WHEN (nnOther1=OTHER | refDataReference1=dataReference)
+    : SELECT WHEN (OTHER | refDataReference1=dataReference)
     ;
 
 // GROUP-USAGE clause (COBOL-2002 §2023:13.18.29): the group item is treated as an elementary item of usage bit /
