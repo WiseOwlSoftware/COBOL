@@ -205,6 +205,9 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgScaled(Int128.Parse("20000000000000001"), 16));
             Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgDec(new CobolDec(1, -50)));
             Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(35, -1)));
+            // The integer of a binary64 past Int128 is an integer: every digit of its exact expansion (MOD (1.0E+39, 7) is 5).
+            Assert.Equal("999999999999999939709166371603178586112", CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(1.0E+39)).MagnitudeDigits());
+            Assert.Throws<CobolFatalException>(() => CobolIntrinsics.IntegerArgExact(CobolExact.FromBinary64(2.5)));
             // The SDIDI integer the position keeps ON the SDIDI (IntrinsicRenderer.RawArg) is past Int128 and raises
             // nothing even under checking: 10^40 is an integer (MOD(10 ** 40, 3)).
             Assert.Equal(new CobolDec(1, 40), CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(1, 40)));
