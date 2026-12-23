@@ -474,6 +474,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.SearchAllKeySubscriptSentences = 35 -> Wis
 WiseOwl.Cobol.Runtime.DialectBehavior.SearchIndexBelowTableUnsuccessful = 6 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SelectWhenOnlyForFilePhraseStatements = 23 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SetContentSignOfUnsignedAdmitted = 96 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.SizeErrorPhraseExcludesItemIdentification = 97 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SetIndexOutsideTableStored = 80 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SortMergeStatementDisposesItsFatalConditions = 77 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.SumAdditionsInDependencyOrder = 31 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -2141,3 +2142,17 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.Exceptions.CheckingFlags.IdentificationEndsStatement -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IdentificationEndsStatement.get -> bool
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.IdentificationEndsStatement.set -> void
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndIdentifyingStatement() -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.get -> bool
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.IdentificationEndsStatement.set -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndIdentifyingStatement() -> void
+*REMOVED*override WiseOwl.Cobol.Runtime.BASE.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+*REMOVED*override WiseOwl.Cobol.Runtime.__FACTORY_BASE.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+*REMOVED*virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+override WiseOwl.Cobol.Runtime.BASE.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+override WiseOwl.Cobol.Runtime.__FACTORY_BASE.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+virtual WiseOwl.Cobol.Runtime.CobolObject.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
+const WiseOwl.Cobol.Runtime.ActivationCategory.MessageTag = "message-tag" -> string!

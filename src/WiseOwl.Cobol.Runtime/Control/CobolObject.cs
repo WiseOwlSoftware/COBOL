@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Runtime.Exceptions;
+using System.Reflection;
 using WiseOwl.Cobol.Runtime.IO;
+using WiseOwl.Cobol.Runtime.Repository;
 
 namespace WiseOwl.Cobol.Runtime;
 
@@ -33,20 +35,35 @@ public abstract class CobolObject
     /// <see cref="CobolInvokeArg"/>'s descriptor); a method that does not match hands the search to its base, and
     /// only a BOUND method's residual violation is §2023:14.9.23.4 GR7c's EC-OO-UNIVERSAL. Reaching THIS root means no
     /// class in the hierarchy declares a MATCHING method of that name → EC-OO-METHOD (§2023:9.3.6 6); GR7b).
-    /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING.</summary>
+    /// <paramref name="returning"/> is null exactly when the INVOKE had no RETURNING. <paramref name="name"/> is the key the search goes by
+    /// (<see cref="NormalizeMethodName"/>), <paramref name="written"/> the method-name as the INVOKE wrote it or identifier-2 holds it, which only a message shows.</summary>
     /// <para>EC-OO-METHOD is raised when checking for it is enabled at the INVOKE; unchecked, the run unit terminates with no
     /// condition raised (<see cref="ExceptionEngine.OoMethodViolation"/>).</para>
     /// <para>COBOL-2002 resolves by the method-name alone (<see cref="DialectBehavior.MethodResolutionBySignatureMatch"/>), so
     /// there reaching this root means no class of the hierarchy defines a method of that name at all (§2002:9.3.5 GRL2.2;
     /// §2002:14.8.22.3 GR7b); the run-time class's <see cref="__Edition"/> says which rule the message names.</para>
     [GeneratedCodeCallable]
-    public virtual void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
+    public virtual void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning) =>
         throw ExceptionState.OoMethodViolation(
             DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, __Edition)
-                ? $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' that matches "
+                ? $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' that matches "
                   + "the invocation (ISO §2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b)"
-                : $"INVOKE: the runtime class '{GetType().Name}' implements no method named '{name}' "
+                : $"INVOKE: {ClassOf(this)} implements no method named '{written.Trim()}' "
                   + "(ISO §2002:9.3.5 GRL2.2; §2002:14.8.22.3 GR7b)");
+
+    /// <summary>The class of <paramref name="value"/> as a message names it: the class-name its source declares (<see cref="CobolUnitAttribute.Name"/>), and for a factory
+    /// object the class it is the factory object of. No message shows a generated type's name.</summary>
+    internal static string ClassOf(object value) =>
+        value is CobolObject { __InstanceClassType: { } instance } ? $"the factory object of class '{DeclaredName(instance)}'"
+        : value is __FACTORY_BASE ? $"the factory object of class '{nameof(BASE)}'"
+        : $"class '{DeclaredName(value.GetType())}'";
+
+    /// <summary>The class or interface a type stands for, by its declared word; a factory type states its class in its own name.</summary>
+    private static string DeclaredName(Type type) =>
+        type.GetCustomAttribute<CobolUnitAttribute>()?.Name
+        ?? (type.Name.StartsWith(FactoryPrefix, StringComparison.Ordinal) ? $"{type.Name[FactoryPrefix.Length..]} FACTORY" : type.Name);
+
+    private const string FactoryPrefix = "__FACTORY_";
 
     /// <summary>The ISO edition (85, 2002, 2014 or 2023: the year <see cref="DialectBehaviors.IsActive"/> takes) the object's
     /// RUN-TIME class was compiled for — overridden by both halves of every emitted class, so the most-derived override is
@@ -169,8 +186,8 @@ public abstract class CobolObject
     public static T? NarrowUniversal<T>(object? value, string what, string rule) where T : class
     {
         if (value is null or T) return (T?)value;
-        string detail = $"{what}: the object delivered is of class '{value.GetType().Name}', which does not conform "
-            + $"to the receiving item's class '{typeof(T).Name}' ({rule})";
+        string detail = $"{what}: the object delivered is {ClassOf(value)}, which does not conform "
+            + $"to the receiving item's class '{DeclaredName(typeof(T))}' ({rule})";
         if (ExceptionState.OoUniversalChecking) throw new CobolFatalException("EC-OO-UNIVERSAL", detail);
         throw new CobolImplementorFatalException(detail);
     }
@@ -191,8 +208,8 @@ public abstract class CobolObject
     {
         if (value is null) return null;
         if (value is T conforming && (!exactClass || value.GetType() == typeof(T))) return conforming;
-        string detail = $"{what}: the object referenced is of class '{value.GetType().Name}', which does not conform to "
-            + $"the object-view's description ('{typeof(T).Name}'{(exactClass ? " ONLY" : "")}) (ISO §2023:8.4.3.5.4)";
+        string detail = $"{what}: the object referenced is {ClassOf(value)}, which does not conform to "
+            + $"the object-view's description ('{DeclaredName(typeof(T))}'{(exactClass ? " ONLY" : "")}) (ISO §2023:8.4.3.5.4)";
         ExceptionState.OoConformanceError(detail);
         if (value is T lenient) return lenient;
         throw new CobolImplementorFatalException(detail);

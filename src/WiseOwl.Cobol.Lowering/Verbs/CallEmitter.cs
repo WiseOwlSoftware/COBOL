@@ -316,6 +316,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             // reported) only by the named arm's activator-checking gate.
             var noHandler = b.Constant(Int, WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoHandler);
             if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
+            // An exception object a declarative took is a processed condition of the operand's evaluation, as a named one is (EcEmitter.Select).
+            if (dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true })
+                arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.EndIdentifyingStatement, null)))));
             var unhandled = ImmutableArray.CreateBuilder<EmitStmt>();
             // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what follows is item 4.
             if (ec.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));

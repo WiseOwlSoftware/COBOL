@@ -455,6 +455,11 @@
       "changedIn": 2014
     },
     {
+      "id": "size-error-phrase-excludes-item-identification",
+      "vcrRow": "7.153",
+      "changedIn": 2002
+    },
+    {
       "id": "sort-merge-disposes-its-fatal-conditions",
       "vcrRow": "7.133",
       "changedIn": 2023

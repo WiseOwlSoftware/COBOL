@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb4623_function_overflow_alone_and_beside_operator
-      *> rules: [GR-14.7.5-5, GR-14.7.5-L2.1, GR-14.7.5-L3.3,
-      *>    2014-RV-15.31.3-1, 2014-RV-15.32.3-1]
+      *> rules: [GR-14.7.5-5, GR-14.7.5-L3.3, GR-14.7.5-p2,
+      *>     2002-GR-14.6.4-p2, 2014-RV-15.31.3-1, 2014-RV-15.32.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
@@ -15,9 +15,12 @@
       *> is) and no-phrase rule 3 name EC-SIZE-OVERFLOW. FUNCTION EXP10
       *> (-400) is nonzero and nearer to zero than allowed: the same
       *> rules, EC-SIZE-UNDERFLOW. Alone (COMPUTE R = F) and beside an
-      *> operator (COMPUTE R = 0 + F) must agree: with the phrase R
-      *> keeps its value (phrase rule 1), and under EC-SIZE checking
-      *> the USE declarative sees the same name both ways.
+      *> operator (COMPUTE R = 0 + F) must agree: R keeps its value and
+      *> the USE declarative sees the same name both ways. The phrase
+      *> changes nothing: function evaluation is item identification
+      *> (14.6.4), and 14.7.5 p2 processes an EC-SIZE condition raised
+      *> there "as defined for that exception condition and execution of
+      *> the arithmetic statement ceases" (kb/Work PB8201).
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4623FNOVF.
@@ -35,26 +38,34 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
+           DISPLAY "ALONE OVF"
            COMPUTE R = FUNCTION EXP10 (400)
-               ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "ALONE OVF SIZE ERROR R=" R-E
+               ON SIZE ERROR DISPLAY "  SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "  NOT ON SIZE ERROR"
            END-COMPUTE
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
+           DISPLAY "BESIDE OVF"
            COMPUTE R = 0 + FUNCTION EXP10 (400)
-               ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "BESIDE OVF SIZE ERROR R=" R-E
+               ON SIZE ERROR DISPLAY "  SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "  NOT ON SIZE ERROR"
            END-COMPUTE
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
+           DISPLAY "ALONE UNF"
            COMPUTE R = FUNCTION EXP10 (-400)
-               ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "ALONE UNF SIZE ERROR R=" R-E
+               ON SIZE ERROR DISPLAY "  SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "  NOT ON SIZE ERROR"
            END-COMPUTE
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
+           DISPLAY "BESIDE UNF"
            COMPUTE R = 0 + FUNCTION EXP10 (-400)
-               ON SIZE ERROR
-               MOVE R TO R-E
-               DISPLAY "BESIDE UNF SIZE ERROR R=" R-E
+               ON SIZE ERROR DISPLAY "  SIZE ERROR"
+               NOT ON SIZE ERROR DISPLAY "  NOT ON SIZE ERROR"
            END-COMPUTE
+           MOVE R TO R-E
+           DISPLAY "R=" R-E
            DISPLAY "NO PHRASE ALONE"
            COMPUTE R = FUNCTION EXP10 (400)
            MOVE R TO R-E

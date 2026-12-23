@@ -92,6 +92,8 @@ public static class ActivationCategory
     public const string FunctionPointer = "function-pointer";
     /// <summary>Class and category index (a USAGE INDEX item).</summary>
     public const string Index = "index";
+    /// <summary>Category message-tag (§2023:8.5.2.1 Table 2).</summary>
+    public const string MessageTag = "message-tag";
     /// <summary>Class and category numeric: the sending operand a COMPUTE takes (§2023:8.8.1.1; §2023:14.8.2.3.3 rule 2 a)).</summary>
     public const string Numeric = "numeric";
     /// <summary>A figurative constant other than ZERO, or an ALL literal with a character that is not a boolean character

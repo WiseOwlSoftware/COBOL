@@ -35,6 +35,11 @@ internal readonly record struct NumValue(EmitExpr Unscaled, int Scale)
         _ => null,
     };
 
+    /// <summary>The node a local that holds <paramref name="value"/> is given, total over the carriers: a float value is a double, a scaled one an <c>Int128</c> (the
+    /// unsigned-wide one a <c>UInt128</c>).</summary>
+    public static EmitExpr Held(EmitBuilder b, NumX value) =>
+        value.Wide || value.Exact || value.Dec || value.Real || value.U ? value.Node : Widened(b, value.Node) ?? value.Node;
+
     /// <summary>The most digits a fixed-point value held in a native <c>long</c> has: <see cref="NarrowedCarrier"/>'s bound, and the bound of a fill's <c>long</c>
     /// constant (<c>ElementaryMoveConverter.AllLiteralNumber</c>, <c>NumericMove</c>).</summary>
     public const int LongDigits = 18;

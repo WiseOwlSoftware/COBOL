@@ -199,6 +199,10 @@ internal sealed partial class CallEmitter
             // MOVE of it to the group stores it (docs/CONFORMANCE.md D-B4).
             case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
                 return NewArg(a.Mode, Cell(Text, GroupMoveSender(n)));
+            // The greatest or lowest value of a floating-point item (BoundNumLiteral.Carrier) is that binary value, not the decimal its text shows, so it crosses as the
+            // function's value it is.
+            case BoundNumericLiteral { Carrier: { } carrier } extreme:
+                return ComputedArg(a, new BoundComputedOperand(new BoundNumLiteral(extreme.Text, carrier)), ref approximateReal);
             case BoundNumericLiteral n:
                 return NumericLiteralArg(a.Mode, n.Text);
             // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL: §2023:15.4 puts the returned value in "a temporary elementary data item" of the

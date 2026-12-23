@@ -601,10 +601,10 @@ internal static class NumericMove
     /// <summary>The text of a sender that is a numeric literal: one the source wrote, or a value the binder computed and holds as a literal, an operand wrapping a
     /// <see cref="BoundNumLiteral"/> with no floating-point carrier (the extreme a SET CONTENT stores, §2023:14.9.39.4 GR32 and GR36, which <c>SetContentBinder</c> binds as
     /// the MOVE's sender). <c>NumericRenderer</c> renders both through its one literal rendering, <c>LiteralNum</c>; a literal that denotes a binary float carrier's value
-    /// (<see cref="BoundNumLiteral.Carrier"/>) renders on the binary64 lane for a floating-point resultant and is not one. Null for every other sender.</summary>
+    /// (<see cref="BoundNumLiteral.Carrier"/>) is that value on the binary64 lane and is not one. Null for every other sender.</summary>
     private static string? LiteralText(BoundOperand sender) => sender switch
     {
-        BoundNumericLiteral literal => literal.Text,
+        BoundNumericLiteral { Carrier: null } literal => literal.Text,
         BoundComputedOperand { Expr: BoundNumLiteral { Carrier: null } computed } => computed.Text,
         _ => null,
     };
