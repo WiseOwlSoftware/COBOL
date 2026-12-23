@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5833-all-refmod-alphanumeric-max-min
-      *> rules: [AR-15.59.3-2, AR-15.63.3-2]
+      *> rules: [AR-15.59.3-2, AR-15.63.3-2, 2014-AR-15.59.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

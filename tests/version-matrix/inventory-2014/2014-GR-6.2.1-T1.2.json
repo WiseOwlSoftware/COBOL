@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.2.1-T1.2",
+ "rule-digest": "062a40b2a609",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter; src/WiseOwl.Cobol.Listing/Text/PageComposer.cs#PageComposer",
+ "test-ref": "conformance:cases/6.1@2002-Indicators/2002-SR-6_1_1-p1; conformance-test:Listing2014Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor",
+ "notes": "§2014:6.2.1 Table 1 row 2. Arms: '/' is a comment line (WRONG-SLASH would print); page ejection (Listing2014Tests, run and passed on the pinned build)."
+}

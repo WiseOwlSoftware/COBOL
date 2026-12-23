@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.2.2-p1",
+ "rule-digest": "7323172f7abc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Classify",
+ "test-ref": "conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
+ "notes": "§2014:6.2.2 p1. Arms: the floating comment indicator *> in fixed form (pb1493 [A*>B  ] and inline comments); the floating literal continuation indicator with a quotation mark and an apostrophe, free and fixed form (pb1359: ABCDEF, IT'S OK); the compiler directive indicator >> in free form (pb1359 free, SOURCE FORMAT line) and in fixed form from column 8 (pb1067: SOURCE FORMAT directives switch library and main text)."
+}

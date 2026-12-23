@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.62.2-2",
+ "rule-digest": "ffa39eff9e5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.62@2014-NUMVAL-function/2014-AR-15_62_2-2; conformance:cases/15.67-NUMVAL/numval_argument_formats",
+ "notes": "§2014:15.62.2 AR2. Arms: leading, trailing and pre-digit spaces ignored (numval_argument_formats V1, V2, V4; draft first line); a space after the first digit, including before the period, raises EC-ARGUMENT-FUNCTION (draft)."
+}

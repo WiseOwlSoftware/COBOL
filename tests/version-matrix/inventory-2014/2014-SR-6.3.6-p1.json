@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.6-p1",
+ "rule-digest": "427cd3f60274",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_6-p1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1",
+ "notes": "§2014:6.3.6 p1. Comment text with quotes and punctuation is inert (OK)."
+}

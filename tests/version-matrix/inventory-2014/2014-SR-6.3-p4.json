@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3-p4",
+ "rule-digest": "ba5e120b3c2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.ProgramTextStart; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.IsAreaAOffset",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_2-p4",
+ "notes": "§2014:6.3 p4. Margin A between columns 7 and 8: text starts in column 8; otherwise the first letter is lost."
+}

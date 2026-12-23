@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-p2",
+ "rule-digest": "c9556eda83e8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnWordContinuation",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p2; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-1",
+ "notes": "§2014:6.3.4 p2. Arms: word, PICTURE and numeric literal broken (1234, 2468); several continuation lines (W-D); alphanumeric literal."
+}

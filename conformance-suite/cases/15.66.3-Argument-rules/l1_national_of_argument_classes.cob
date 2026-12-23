@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_national_of_argument_classes
-*> rules: [AR-15.66.3-1, 2014-RV-15.6-T22.55]
+*> rules: [AR-15.66.3-1, 2014-RV-15.6-T22.55, 2014-AR-15.61.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

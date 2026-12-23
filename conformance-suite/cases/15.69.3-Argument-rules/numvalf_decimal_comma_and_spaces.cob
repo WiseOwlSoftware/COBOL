@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: numvalf_decimal_comma_and_spaces
 *> rules: [AR-15.69.3-4, AR-15.69.3-5, RV-15.69.4-1, FMT-15.69.2,
-*>    2014-AR-15.64.2-1]
+*>    2014-AR-15.64.2-1, 2014-RV-15.64.3-1, 2014-AR-15.64.2-4,
+*>    2014-AR-15.64.2-5]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

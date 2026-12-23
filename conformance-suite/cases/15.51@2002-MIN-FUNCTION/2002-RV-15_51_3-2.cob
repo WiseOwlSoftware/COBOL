@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_51_3-2
-      *> rules: [2002-RV-15.51.3-2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.51.3-2, 2014-RV-15.59.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.51.3 RV2 (MIN function). An output test: the program

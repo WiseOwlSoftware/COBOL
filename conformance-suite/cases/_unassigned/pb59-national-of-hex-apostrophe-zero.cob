@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-national-of-hex-apostrophe-zero
-*> rules: []
+*> rules: [2014-AR-15.61.2-3]
 *> source-format: free
 *> portable: unverified
 *>---
