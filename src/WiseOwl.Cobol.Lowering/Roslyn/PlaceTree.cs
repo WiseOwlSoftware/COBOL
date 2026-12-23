@@ -38,8 +38,8 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
     private static readonly MethodRef Window = RuntimeRefs.CobolString.Window;
     private static readonly MethodRef WindowInto = RuntimeRefs.CobolString.WindowInto;
-    private static readonly MethodRef Subscript = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64;
-    private static readonly MethodRef SubscriptOdo = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32;
+    private static readonly MethodRef Displacement = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64;
+    private static readonly MethodRef DisplacementOdo = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64_Occurrence_Int32_Int32;
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
     private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
@@ -421,14 +421,23 @@ internal sealed partial class PlaceTree
     private EmitExpr BitPositionOf(Position position)
     {
         var at = PositionOf(position);
-        return at is Constant || IsInt(at) ? ToInt32(at) : _b.Call(Position32, null, WideOf(at));
+        return IsFixed(at) || IsInt(at) ? ToInt32(at) : _b.Call(Position32, null, WideOf(at));
     }
 
-    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, a constant narrowed, and any
-    /// other by <c>CobolTable.WindowPosition</c>, which keeps a position <c>int</c> cannot hold outside the record.</summary>
+    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, one of
+    /// constants alone narrowed, and any other by <c>CobolTable.WindowPosition</c>, which keeps a position <c>int</c> cannot hold outside the record.</summary>
     private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e
-        : e is Constant ? _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked)
+        : IsFixed(e) ? _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked)
         : _b.Call(RuntimeRefs.CobolTable.WindowPosition, null, ToLong(e));
+
+    /// <summary>Whether <paramref name="e"/> is made of constants alone: a position the layout fixes, inside its record.</summary>
+    private static bool IsFixed(EmitExpr e) => e switch
+    {
+        Constant => true,
+        Conversion c => IsFixed(c.Operand),
+        Binary b => IsFixed(b.Left) && IsFixed(b.Right),
+        _ => false,
+    };
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
@@ -1074,8 +1083,7 @@ internal sealed partial class PlaceTree
             ?? throw new UnbuiltPlaceException("a clause operand's evaluated subscript where no member can evaluate it"),
         // origin + Σ (index − 1) × stride, outermost level first: the one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
         // C# promotes it (an int loop counter's term stays an int until it meets a long)
-        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,
-            Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, TermIndex(t), LongConstant(1)), LongConstant(t.Stride)))),
+        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at, TermDisplacement(t))),
         // a pointer's displacement is its long offset into the cell storage it addresses (CobolPtr.OffsetOf)
         PositionPointerOffset ptr => _b.Call(RuntimeRefs.CobolPtr.OffsetOf, null, Pointer(ptr.PointerField)),
         // the component ordinal base is the runtime's int: it stays an int where it meets an int (Arithmetic), as C# promotes it
@@ -1085,14 +1093,14 @@ internal sealed partial class PlaceTree
     /// <summary>The tree of <paramref name="p"/> as a <c>long</c>: an <see cref="Occurrence"/> position goes through its implicit conversion, as a numeric value reads it.</summary>
     public EmitExpr LongPositionOf(Position p) => ToLong(PositionOf(p));
 
-    /// <summary>A subscript term's one-based index, tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
-    /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Subscript</c>, the window's twin of the <c>CobolTable.At</c> a table step
+    /// <summary>A subscript term's displacement, (index − 1) × stride, its one-based index tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
+    /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Displacement</c>, the window's twin of the <c>CobolTable.At</c> a table step
     /// calls.</summary>
-    private EmitExpr TermIndex(OffsetTerm t) => t.Bound switch
+    private EmitExpr TermDisplacement(OffsetTerm t) => t.Bound switch
     {
-        null => PositionOf(t.Index),
-        { Odo: null } b => _b.Call(Subscript, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest)),
-        { Odo: { } odo } b => _b.Call(SubscriptOdo, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest),
+        null => Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, PositionOf(t.Index), LongConstant(1)), LongConstant(t.Stride)),
+        { Odo: null } b => _b.Call(Displacement, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest), LongConstant(t.Stride)),
+        { Odo: { } odo } b => _b.Call(DisplacementOdo, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest), LongConstant(t.Stride),
             ToOccurrence(CountRead(odo.Depending)), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs)),
     };
 
