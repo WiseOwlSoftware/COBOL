@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.81-T1.2",
+ "rule-digest": "14a4c9e70184",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_81-T1_2",
+ "notes": "§2014:15.81 table row Numeric (some arguments may be integer), type numeric. Arms: not integer: this case (SUM of an integer and a PIC 9V9 item refused as the argument of FACTORIAL); numeric value: its control prints 5.5."
+}

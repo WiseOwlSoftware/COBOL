@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-38",
+ "rule-digest": "20bdfd2f8d70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/Store/PagedFile.cs#FormatPages; src/WiseOwl.Cobol.Runtime/IO/Store/HandlePageMedium.cs#Write; src/WiseOwl.Cobol.Runtime/IO/Store/PagedFile.cs#Reserve; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#RecordWriteFailed; src/WiseOwl.Cobol.Runtime/IO/Store/PageIo.cs#TryWrite; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsFileSizeLimit",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-38; conformance:cases/14.9.51-WRITE/GR-14_9_51_4-42; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1c01_alt_key_equality_collating; unit:FileBoundaryTests.IndexedWrite_TheHostsRefusalIsAtTheStatement_24ForTooLarge_30ForFull",
+ "notes": "§2014:14.9.47.3 GR38. a) 21, GR-14_9_51_4-42 S2. b) 22 prime key, c) 22 alternate key (GR-14_9_51_4-42 R2, R3 and the placed case). d) 24 at the host boundary, unit FileBoundaryTests (at 2014). Equality by the collating sequence: l1c01_alt_key_equality_collating. Locks ignored for b) and c): the placed case."
+}

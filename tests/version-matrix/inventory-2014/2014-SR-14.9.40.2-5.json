@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.40.2-5",
+ "rule-digest": "3a0f6596d08c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindSubtractCorresponding",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1_subtract_corr_word_equivalence",
+ "notes": "§2014:14.9.40.2 SR5. A CORR spelling that behaved differently from CORRESPONDING would make the two result lines differ."
+}

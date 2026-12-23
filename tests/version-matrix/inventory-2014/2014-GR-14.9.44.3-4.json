@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-4",
+ "rule-digest": "3393f71c9567",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national; conformance:cases/14.9.48-UNSTRING/GR-14_9_48_4-4; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal",
+ "notes": "§2014:14.9.44.3 GR4. COUNT IN is the examined count without delimiter characters (C=02 for 'PQ,' would become 03)."
+}

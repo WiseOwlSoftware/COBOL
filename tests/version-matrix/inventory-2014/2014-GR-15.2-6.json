@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.2-6",
+ "rule-digest": "918b2664200e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOf1",
+ "test-ref": "conformance:cases/15.2-Types-of-functions/pb124_index_function; conformance:cases/15.2-Types-of-functions/pb124-sqrt-index-function; conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-6-2",
+ "notes": "Arms: an index result compares with index items (REL, MIN, SUB OK); it is not numeric (SQRT and arithmetic use refused). Widen all three to 2014 (refuse-at for the two refusals)."
+}

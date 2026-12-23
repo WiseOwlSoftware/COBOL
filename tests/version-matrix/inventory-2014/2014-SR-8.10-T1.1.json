@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.1",
+ "rule-digest": "f8a6c377c9dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#arithmeticClause; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_1",
+ "notes": "§2014:8.10. Reserving ARITHMETIC everywhere, or not recognizing it in the OPTIONS paragraph, would refuse T1_1. Arms: keyword in the OPTIONS paragraph: T1_1; user-defined word elsewhere: T1_1."
+}

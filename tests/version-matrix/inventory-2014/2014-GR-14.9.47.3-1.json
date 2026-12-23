@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-1",
+ "rule-digest": "89606a4a9a76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_open_mode_48; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-1; conformance:cases/14.9.27-OPEN/l1_open_not_open_statements",
+ "notes": "Arms: sequential access output/extend 00, input and I-O 48; otherwise I-O and output 00, input 48 (relative dynamic, indexed random); not open 48. A wrong admitted mode changes a status line. Widen 2002-GR-14_8_47_3-1."
+}

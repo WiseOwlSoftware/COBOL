@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-8",
+ "rule-digest": "d6d62157f88f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Rewrite",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-8; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-9; conformance:cases/14.9.32-RELEASE/pb348-rewrite-from-integer-function",
+ "notes": "§2014:14.9.33.2 SR8. With record-name-1 a function as identifier-1 is alphanumeric, boolean or national. Arms: boolean and national accepted: this case; alphanumeric accepted: SR-14_9_35_3-9; numeric refused: pb348-rewrite-from-integer-function."
+}

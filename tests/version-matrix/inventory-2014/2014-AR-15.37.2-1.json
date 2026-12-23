@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.37.2-1",
+ "rule-digest": "264922500198",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.41.3-Argument-rules/l1-formatted-time-format-not-literal; conformance:cases/15.41.3-Argument-rules/l1-formatted-time-format-boolean-literal",
+ "notes": "§2014:15.37.2 AR1. Alphanumeric and national literals (ANU-* and NAT-* lines), non-literal (COBOL1517), other class (COBOL1627)."
+}

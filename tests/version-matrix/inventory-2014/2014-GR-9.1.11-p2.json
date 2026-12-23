@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.11-p2",
+ "rule-digest": "0acfb894f83f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadSequential",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_11-p2; conformance:cases/9.1@2002-Files/2002-GR-9_1_11-p1; conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46",
+ "notes": "§2014:9.1.11 p2. Arms: relative record number (CCCC, 3); sequential record (READ2 B); indexed key within the key of reference (DYN ALT C03, then NEXT follows the alternate key); no valid position, optional file absent and no next record (REL-AFTER-START=46, SEQ-ABSENT R1=10 R2=46, SEQ-PRESENT R3=46)."
+}

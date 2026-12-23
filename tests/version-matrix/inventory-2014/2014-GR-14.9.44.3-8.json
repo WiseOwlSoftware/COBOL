@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-8",
+ "rule-digest": "cc26704cdf5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-GR-14_9_44_3-8; conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size",
+ "notes": "§2014:14.9.44.3 GR8. Contiguous delimiters fill the receiver by its category: alphanumeric spaces and numeric zeros (pb979_unstring_receiver_size A3, N3), alphabetic and national receivers (this draft)."
+}

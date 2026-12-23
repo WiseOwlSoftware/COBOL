@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.2-p1",
+ "rule-digest": "4d8a2b805c9b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.Write; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_2-p1",
+ "notes": "§2014:9.1.7.2 p1: store and retrieve by relative record number (keys 5,1,2,3 give CCCCC, AAAAA, NONE, BBBBB; access by order of writing would differ). The mass-storage association has no program-visible effect."
+}

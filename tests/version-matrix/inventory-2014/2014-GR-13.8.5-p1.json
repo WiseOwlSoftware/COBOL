@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8.5-p1",
+ "rule-digest": "af06a9c662f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#PageAdvance",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1; conformance:cases/13.7.5@2002-Report-subdivisions/2002-GR-13_7_5_2-p1; conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page",
+ "notes": "§2014:13.8.5 p1. Physical (pages), logical (control groups) and their interaction: pb1298 reprints the control heading after a page advance inside the group."
+}

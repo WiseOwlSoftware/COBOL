@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1.24-p1",
+ "rule-digest": "9fb684ff7ebe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#DataNames",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-SR-8_3_1_1_1_24-p1",
+ "notes": "§2014:8.3.1.1.1.24 p1: Arms: identifies a record; allowed where a data-name is (MOVE and DISPLAY operands, ABCDEF and DEF). Formats that disallow it carry their own rules."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p1",
+ "rule-digest": "a28a73dc1de9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p1",
+ "notes": "§2014:14.6.3. STEP 1..4 in written order except where GO TO overrides (SKIPPED would print)."
+}

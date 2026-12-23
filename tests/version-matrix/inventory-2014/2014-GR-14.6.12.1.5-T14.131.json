@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.131",
+ "rule-digest": "3ee83812cad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_120",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 131. NF: 'DECLARATIVE ENTERED' would not print if unraised, 'AFTER VALIDATE' if fatal."
+}

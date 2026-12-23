@@ -41,11 +41,16 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
 {
     private string CompileOnly(string source, int dialectLevel = 2002)
     {
+        var result = Compile(source, EditionInfo.Of(dialectLevel));
+        return result.Success ? "" : string.Join("\n", result.Errors);
+    }
+
+    private CompilerDriver.Result Compile(string source, EditionInfo edition)
+    {
         string srcPath = Path.Combine(TempDir, "dnu.cob");
         File.WriteAllText(srcPath, source);
-        var result = CompilerDriver.Compile(new CompilerDriver.Options(
-            srcPath, EditionInfo.Of(dialectLevel), Path.Combine(TempDir, "dnu.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
-        return result.Success ? "" : string.Join("\n", result.Errors);
+        return CompilerDriver.Compile(new CompilerDriver.Options(
+            srcPath, edition, Path.Combine(TempDir, "dnu.dll"), CheckOnly: true, SourceFormat: TestSourceFormat.Inline), new RoslynBackend());
     }
 
     // ── REJECT ────────────────────────────────────────────────────────────────────────────────────────────
@@ -167,6 +172,84 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
                    """);
         Assert.Contains("COBOL0820", errors);
         Assert.DoesNotContain("COBOL2213", errors);
+    }
+
+    /// <summary>One class DNUK with one member, beside the source units <paramref name="others"/>.</summary>
+    private static string ClassWith(string member, string others, string objectData = "") => $"""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. DNUK INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        {objectData}
+        PROCEDURE DIVISION.
+        {member}
+        END OBJECT.
+        END CLASS DNUK.
+        {others}
+
+        """;
+
+    private static string Method(string word, string phrase = "") => $"METHOD-ID. {word}{phrase}.\nPROCEDURE DIVISION.\nM1. GOBACK.\nEND METHOD {word}.";
+
+    private static string Program(string id) => $"IDENTIFICATION DIVISION.\nPROGRAM-ID. {id}.\nPROCEDURE DIVISION.\nP1. GOBACK.\nEND PROGRAM {id}.";
+
+    /// <summary>§2023:8.3.2.2, the CROSS-KIND sentence for the two member names, which the exception of the next sentence does not
+    /// touch: a method-name or a property-name equal to the externalized name of another kind is refused, each named to the user
+    /// once, at every edition with classes.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:8.3.1.1.1")]
+    [InlineData(2014, "§2014:8.3.1.1.1")]
+    [InlineData(2023, "§2023:8.3.2.2")]
+    public void AMethodNamedLikeAProgramIsRefusedByTheRuleOfItsEdition(int year, string rule)
+    {
+        string errors = CompileOnly(ClassWith(Method("DNUX"), Program("DNUX")), year);
+        Assert.Contains("METHOD-ID 'DNUX' of class 'DNUK' and PROGRAM-ID 'DNUX' both externalize the name 'DNUX'", errors);
+        Assert.Contains("a method and a program are not the same kind of entity or item (" + rule, errors);
+        Assert.Single(errors.Split('\n'), l => l.Contains("COBOL2213", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("the class itself", "DNUK", "", "")]
+    [InlineData("the literal of an AS phrase", "DNUW", " AS \"dnux\"", "DNUX")]
+    public void AMethodOfAnotherExternalizedNameIsRefused(string why, string word, string phrase, string program)
+        => Assert.True(CompileOnly(ClassWith(Method(word, phrase), program.Length == 0 ? "" : Program(program))).Contains("COBOL2213", StringComparison.Ordinal), why);
+
+    /// <summary>The word of a method with an AS phrase is not externalized (§2023:11.7.4 GR1b), nor is the name of a contained program, so
+    /// neither is an instance of the other's name.</summary>
+    [Fact]
+    public void AMethodWhoseLiteralDiffersMayShareItsWordWithAProgram()
+        => Assert.Equal("", CompileOnly(ClassWith(Method("DNUX", " AS \"DNUX-RUN\""), Program("DNUX"))));
+
+    [Fact]
+    public void APropertyClauseNamedLikeAProgramIsRefused()
+        => Assert.Contains("property 'DNUX' of class 'DNUK' and PROGRAM-ID 'DNUX'", CompileOnly(ClassWith("", Program("DNUX"),
+            "DATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DNUX PIC X PROPERTY.")));
+
+    /// <summary>One EXTERNAL record that is a property is one item, not two.</summary>
+    [Fact]
+    public void AnExternalRecordThatIsAPropertyIsOneItem()
+        => Assert.Equal("", CompileOnly(ClassWith("", "", "DATA DIVISION.\nWORKING-STORAGE SECTION.\n01 DNUX PIC X EXTERNAL PROPERTY.")));
+
+    /// <summary>The methods of the standard class BASE are no words of the program, so a program may be named NEW or FACTORYOBJECT
+    /// (docs/conformance/3/D-EXTERNALIZED-KINDS.md).</summary>
+    [Theory]
+    [InlineData("NEW")]
+    [InlineData("FACTORYOBJECT")]
+    public void AProgramMayBeNamedLikeAMethodOfTheStandardClass(string program)
+        => Assert.Equal("", CompileOnly(ClassWith(Method("DNUM"), Program(program))));
+
+    /// <summary><c>--permissive</c> accepts the pair with a warning when a method or a property takes part, and no other pair.</summary>
+    [Fact]
+    public void UnderPermissive_AMethodNamedLikeAProgramIsAWarning()
+    {
+        var member = Compile(ClassWith(Method("DNUX"), Program("DNUX")), EditionInfo.Of(2023) with { Permissive = true });
+        Assert.True(member.Success, string.Join("\n", member.Errors));
+        Assert.Contains(member.Warnings, w => w.Contains("COBOL2213", StringComparison.Ordinal));
+        Assert.False(Compile(ClassWith(Method("DNUM"), Program("DNUK")), EditionInfo.Of(2023) with { Permissive = true }).Success);
     }
 
     // ── ACCEPT (the complement — legal source a wider check would refuse) ──────────────────────────────────

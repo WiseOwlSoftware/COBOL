@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-15",
+ "rule-digest": "b380778b49e5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/conformance/12/2014-DOC-A.1-155.md; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#FunctionAddressOf",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-15",
+ "notes": "§2014:14.9.35.3 GR15. The effect of SET on the function's state is implementor defined and documented as none (2014-DOC-A.1-155): a function that counts its activations answers 1 and then 2 across the SET."
+}

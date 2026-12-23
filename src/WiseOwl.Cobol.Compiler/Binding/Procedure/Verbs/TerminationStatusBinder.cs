@@ -152,7 +152,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
                 break;
             // SR3/SR7 — a NUMERIC literal-1 shall be an integer. (A non-numeric literal-1 is unconstrained here;
             // SR4/SR8 bars only the zero-length one.)
-            case BoundNumericLiteral { FunctionValue: false } num when !IsIntegerLiteralText(num.Text):
+            case BoundNumericLiteral num when !IsIntegerLiteralText(num.Text):
                 StatusError($"the numeric status literal '{text}' shall be an integer", "SR3", "SR7");
                 break;
             // SR4/SR8 — literal-1 shall not be a zero-length literal (alphanumeric, national or boolean alike).
@@ -164,9 +164,6 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
             // it (COBOL2576) and handed back a BoundOperandError.
             // SR2/SR6 — an integer data item, OR a data item with usage display or usage national.
             case BoundFieldOperand { Place: var place } when !AdmittedStatusItem(place):
-            // …and an operand that references a temporary item without storage: an intrinsic function's value, a counter register, an
-            // address-identifier.
-            case BoundComputedOperand or BoundNumericLiteral { FunctionValue: true } or BoundAddressOperand when !AdmittedStatusValue(op):
                 StatusError($"the status operand '{text}' shall reference an integer data item or a data "
                     + "item with usage display or usage national", "SR2", "SR6");
                 break;
@@ -221,15 +218,6 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         // makes `WS-CODE PIC X(3)` legal, and the one the arithmetic funnel could not express).
         return usage is Usage.Display or Usage.National;
     }
-
-    /// <summary>§2023:14.9.42.3 SR2 / §2023:14.9.18.3 SR6 of a temporary item that has no storage: an integer function's value or a counter
-    /// register is an integer data item (the ONE integer classifier); an alphanumeric function has "an implicit usage display" and a national
-    /// one "an implicit usage national" (§2023:15.2). A numeric function is neither: "A numeric function shall not be specified where an
-    /// integer operand is required" (§2023:8.4.3.2.3 SR11), and §2023:15.2 gives it no usage. A boolean function's usage is bit, and an
-    /// address-identifier is of class pointer.</summary>
-    private static bool AdmittedStatusValue(BoundOperand value) =>
-        IntrinsicResultType.IsIntegerOperand(value)
-        || IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric or PicCategory.National;
 
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by

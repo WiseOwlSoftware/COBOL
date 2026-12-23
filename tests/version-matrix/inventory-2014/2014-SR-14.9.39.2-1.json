@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-1",
+ "rule-digest": "d4fa8a36ed9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr1Offence",
+ "test-ref": "conformance:cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-1; conformance:cases/14.8.39@2002-STRING-STATEMENT/g2str04-national-with-alphanumeric; conformance:cases/14.8.39@2002-STRING-STATEMENT/g2str05-numeric-national-with-national; conformance:cases/14.9.43-STRING/pb664-string-national-mix; conformance:cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-1-2; conformance:cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-1-3",
+ "notes": "§2014:14.9.39.2 SR1. Second sentence (one national operand requires all): literal-2, identifier-2 and identifier-3 as the only national or only non-national operand, one refusal each (COBOL2306) with its control; literal-1 and identifier-1 in g2str04 and pb664-string-national-mix, numeric national in g2str05. First sentence: pb664 (numeric literal, usage, pointer)."
+}

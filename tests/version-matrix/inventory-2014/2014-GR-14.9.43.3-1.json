@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.43.3-1",
+ "rule-digest": "3e704920da1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Unlock",
+ "test-ref": "conformance:cases/14.9.43@2014-UNLOCK-statement/2014-GR-14_9_43_3-1; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:cases/14.8.43@2002-UNLOCK-statement/2002-GR-14_8_43_3-1",
+ "notes": "§2014:14.9.43.3 GR1. UNLOCK releases every record lock of the file connector: several locks released while another connector keeps its own (draft); one lock (pb322_clauseless_reader_sees_record_lock); success with no lock (2002-GR-14_8_43_3-1)."
+}

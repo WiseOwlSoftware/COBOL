@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.79.2-3",
+ "rule-digest": "54b51afd91a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#StandardCompare",
+ "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-argument-classes; conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-3; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-3",
+ "notes": "A refusal of mixed classes would stop these compiling. Arms: alphabetic with alphanumeric (AR-15_85_3-3 R1/R2); national with alphanumeric, alphabetic, numeric-edited (g2-stdcmp-argument-classes R3 lines)."
+}

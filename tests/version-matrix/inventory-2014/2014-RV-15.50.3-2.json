@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.50.3-2",
+ "rule-digest": "9d7e4aa66fd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/TimeFacts.cs#FormatTime; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#TimeFormat; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#TimeFromSeconds",
+ "test-ref": "conformance:cases/_unassigned/pb2764_locale_text_normalized; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
+ "notes": "§2014:15.50.3 RV2. Arms: hours, minutes and seconds in the locale's t_fmt, SEC, SEC-FRAC and SEC-FR of pb64t4_locale_functions; a 12-hour t_fmt with its day-period mark, pb2764 ES-FRAC, which a fixed HH:mm:ss pattern would change."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.6-p1",
+ "rule-digest": "28e9ebc361db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#ExceptionNameRule; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_6-p1-2; conformance:cases/7.3.25-TURN/pb5703_turn_exception_name_2014_set; conformance:cases/7.3.25-TURN/pb2740-omitted-branch-turn-unknown-name; conformance:cases/7.3.25-TURN/pb2740-omitted-branch-turn-name-below-2023",
+ "notes": "§2014:8.3.1.1.6 p1. Arms: the name identifies its condition (the declarative line is lost otherwise); 2014 list names (EC-FUNCTION, EC-BOUND-SET) accepted; an unknown name refused COBOL0711; EC-EXTERNAL-FORMAT-CONFLICT, a name only a later list holds, is refused COBOL0878."
+}

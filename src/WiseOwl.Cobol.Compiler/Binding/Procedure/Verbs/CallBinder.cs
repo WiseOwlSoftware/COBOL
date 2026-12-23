@@ -292,11 +292,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (args.Count > stated)
             {
                 int at = stated++;
-                order.Bound(beforeArg, args[at].Mode is CobolPassMode.Reference ? null : h => args[at] = args[at] with
+                order.Bound(beforeArg, args[at].Mode is CobolPassMode.Reference ? null : h =>
                 {
-                    Place = args[at].Place is { } place ? h.Item(place) : null,
-                    Value = args[at].Value is { } value ? h.Operand(value) : null,
-                    ContentBool = args[at].ContentBool is { } boolean ? h.Boolean(boolean) : null,
+                    var written = args[at];
+                    args[at] = written.Value is { } value
+                        ? written.Holding(h.Operand(value))
+                        : written with
+                        {
+                            Place = written.Place is { } place ? h.Item(place) : null,
+                            ContentBool = written.ContentBool is { } boolean ? h.Boolean(boolean) : null,
+                        };
                 });
             }
             beforeArg = host.Window.Mark;

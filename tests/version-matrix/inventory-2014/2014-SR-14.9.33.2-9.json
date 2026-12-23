@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-9",
+ "rule-digest": "a027179e6f5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFilePhraseRecord",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-9; conformance:cases/14.9.35-REWRITE/pb5579-rewrite-file-no-from; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-9-2; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-9-3; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-9-4",
+ "notes": "§2014:14.9.33.2 SR9. FROM is required with FILE, identifier-1 is valid as a MOVE sender and literal-1 is alphanumeric, boolean or national and not figurative. Arms: boolean and national literals accepted, numeric literal, figurative constant and index sender refused: the drafted cases; no FROM: pb5579-rewrite-file-no-from; alphanumeric literal: pb5579_rewrite_file."
+}

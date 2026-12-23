@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.59-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_2-2",
+ "notes": "§2014:15.59 table: alphanumeric arguments give an alphanumeric function. 51-T1_2 moves MIN to PIC X(5) ([ABC  ]); 51-T1_2-2 passes it to NATIONAL-OF (ADD), which refuses a national argument."
+}

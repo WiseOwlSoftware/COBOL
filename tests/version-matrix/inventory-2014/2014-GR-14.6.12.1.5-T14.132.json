@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.132",
+ "rule-digest": "142000bae5ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#FormatEc",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_121-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 132. NF: 'FORMAT ERROR' would not print if unraised, 'AFTER VALIDATE' if fatal."
+}

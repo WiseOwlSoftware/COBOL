@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-6",
+ "rule-digest": "a16dd230bb2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-6; conformance:cases/13.18.63-VALUE/pb455_set_false_group_length; conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-6-2",
+ "notes": "§2014:14.9.35.3 GR6. SET TO TRUE stores the first VALUE literal; a zero-length conditional variable (a group whose only content is a table with no occurrences) is unchanged. Arms: national and bit groups: the tables case; a dynamic-length item of length zero takes the literal, its length being set by the store: the dynamic case; the empty ODO group: pb455_set_false_group_length."
+}

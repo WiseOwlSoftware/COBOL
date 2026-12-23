@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p12",
+ "rule-digest": "9e6376bc1121",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#LocaleCollationResolver",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_8-p2",
+ "notes": "§2014:8.2 p12: Arm: an alphanumeric operand converted to national in locale-based comparison: line LESS AN becomes NOT LESS AN under code order or a wrong correspondence for Z. WiseOwl locales define one collation for both classes, so the correspondence is the identity on the display characters."
+}

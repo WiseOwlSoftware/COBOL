@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.119",
+ "rule-digest": "d4e4dfeb2a4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_108-2; conformance:cases/14.9.40-SORT/pb5612_sort_file_open_fatal_by_edition; conformance:cases/14.9.24-MERGE/pb5612_merge_file_open_fatal_by_edition; conformance:cases/14.8.23@2002-MERGE-STATEMENT/pb5612_merge_giving_open_fatal_2002",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 119. Fatal (§2014:14.6.12.1.2): Arms: SORT USING open (T14_108-2), SORT GIVING open (pb5612 sort, 2014.out: 'AFTER-SORT' would print if nonfatal), MERGE USING open (pb5612 merge, 2014.out: 'AFTER MERGE' would print)."
+}

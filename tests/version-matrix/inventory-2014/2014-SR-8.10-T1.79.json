@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.79",
+ "rule-digest": "566da211e693",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword; src/WiseOwl.Cobol.Frontend/Parsing/SourceTextClassifier.cs#SourceTextClassifier.WordClass",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_57",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 YYYYDDD holds the value); keyword in ACCEPT FROM DAY YYYYDDD (prints OK)."
+}

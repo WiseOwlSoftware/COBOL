@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.4.1-1",
+ "rule-digest": "ce769789f5fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct",
+ "notes": "A positive offset renders \"+\" (OFF-MAX=+2359) and a UTC rendering adjusts downward (UTC-P300 shows 07:34:56); flipping either changes those lines."
+}

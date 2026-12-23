@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.2.4-p2",
+ "rule-digest": "0f19d1a98bb5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal",
+ "notes": "§2014:A.4.1 item 21 (Screens, 9.2) is an optional element and not claimed (docs/conformance/4/SCREEN.md). Cursor during a screen DISPLAY; DISPLAY format 2 refused with COBOL1707."
+}

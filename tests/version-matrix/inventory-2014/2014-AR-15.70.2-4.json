@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.70.2-4",
+ "rule-digest": "0225aa1e4349",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#RandomSequence; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Begin",
+ "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference; conformance:cases/A.1-Implementor-defined-language-element-list/l1_random_seed_determination",
+ "notes": "§2014:15.70.2 AR4: the first unseeded reference answers in range and the sequence advances; the seed is documented (2014-DOC-A.1-125). PASS at 2014; widen."
+}

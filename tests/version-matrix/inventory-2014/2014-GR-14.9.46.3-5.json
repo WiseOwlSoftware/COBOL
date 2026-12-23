@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.46.3-5",
+ "rule-digest": "ce6bbca68c95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Flag; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-5; conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-after-content-function; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages",
+ "notes": "§2014:14.9.46.3 GR5. An indicator overwritten by a later stage, or shared between occurrences, changes the check lines, F/V letters or status string. Arms: the statement continues and content is unchanged (format-stage); invalid on format takes no content check (content-stage); invalid on format takes no relation check (relation-stage); invalid on content takes no relation check (relation-after-content-function run 3: only E(1) is checked); per occurrence, reset at each statement, and not processed (status-stages)."
+}

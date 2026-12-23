@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.7.2-T1.3",
+ "rule-digest": "1041e3065cf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/BooleanExpressionResolver.cs#BooleanExpressionResolver; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BooleanExpressionBinder.MakeBoolBinary; src/WiseOwl.Cobol.Lowering/Emit/BooleanRenderer.cs#BooleanRenderer",
+ "test-ref": "conformance:cases/8.7@2002-Operators/2002-GR-8_7_2-T1_3",
+ "notes": "§2014:8.7.2. B-XOR is exclusive: 0110; OR would give 1110."
+}

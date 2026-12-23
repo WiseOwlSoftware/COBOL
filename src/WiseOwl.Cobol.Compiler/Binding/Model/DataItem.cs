@@ -1344,6 +1344,16 @@ public sealed class DataItem
         "a synthesized-temp discrimination (kb/Work PB7740), set on the materialized temp, not a data description clause")]
     public bool HoldsNativeArithmeticValue { get; internal set; }
 
+    /// <summary>⛔ THIS TEMPORARY HOLDS ITS NUMERIC VALUE WITH EVERY DIGIT, AT THE SCALE THE VALUE HAS, on the run-time-scaled exact carrier
+    /// (<see cref="CarrierKind.ExactValue"/>): the intermediate an EVALUATE subject or a frozen function argument is held in
+    /// (<c>SendingValueTemp</c>) when no 38-digit scaled item is known to hold the value. Its <see cref="Pic"/> says only that the
+    /// value is numeric and whether it is an integer (scale 0); no store edits or cuts it to those digits, and no read scales it by
+    /// them. A comparison with it is the comparison with the subject written (§2023:14.9.13.4 GR3c, GR4). Read by
+    /// <see cref="Carrier"/>, the lane walk (<c>NumericLanes.LaneOf</c>), <c>NumericRenderer</c>'s field read and the MOVE that stores it.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a synthesized-temp discrimination (kb/Work PB8143), set on the materialized temp, not a data description clause")]
+    public bool HoldsExactValue { get; internal set; }
+
     /// <summary>True for a group item (has children, no PICTURE).
     /// <para>⛔ THIS IS THE COMPLETED FORM. Entry bind synthesizes a picture-less usage's profile onto an entry before its
     /// subordinates are parsed (<see cref="PicIsUsageSynthesized"/>), so `01 G USAGE BINARY-LONG. 05 A.` holds a PICTURE
@@ -1876,9 +1886,9 @@ public sealed class DataItem
     public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
 
     /// <summary>The carrier of a single occurrence of this ELEMENTARY item (kb/Work PB6849): <see cref="CarrierKind.String"/> for an
-    /// <see cref="IsStringCarrier"/> leaf, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
+    /// <see cref="IsStringCarrier"/> leaf, <see cref="CarrierKind.ExactValue"/> for an intermediate that <see cref="HoldsExactValue"/>, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
     /// its record struct, <see cref="StructName"/>) and for a description with no picture.</summary>
-    public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
+    public Carrier Carrier => IsGroup ? Carrier.Unstored : HoldsExactValue ? Carrier.ExactValue : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
     /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
     /// name, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table

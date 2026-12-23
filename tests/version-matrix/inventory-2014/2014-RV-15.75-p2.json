@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.75-p2",
+ "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_75-p2",
+ "notes": "§2014:15.75 p2: SECONDS-PAST-MIDNIGHT is a numeric function. Arms: not integer: this case refuses it as the argument of FACTORIAL (COBOL1627) and its control uses it in arithmetic."
+}

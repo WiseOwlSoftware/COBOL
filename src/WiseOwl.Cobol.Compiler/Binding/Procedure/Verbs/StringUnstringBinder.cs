@@ -252,7 +252,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
                 // the same clause. The sweep that screened only the sender left a numeric or edited DELIMITED BY
                 // operand binding clean, and the literal arms were never asked at all.
                 if (UnstringSenderCategory(v) is { } badDelim)
-                    return Reject(v is BoundFieldOperand or BoundAddressOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }   // a folded function is an identifier (SR2), not a literal
+                    return Reject(v is BoundFieldOperand or BoundComputedOperand or BoundNumericLiteral { FunctionValue: true }   // a folded function is an identifier (SR2), not a literal
                         ? $"UNSTRING delimiter '{delimText}' is category {badDelim} (identifier-2 and identifier-3 shall "
                           + $"reference data items of category alphanumeric or national, {ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.48.3 SR2", y2002: "§2002:14.8.44.2 SR2", y2014: "§2014:14.9.44.2 SR2")})"
                         : $"UNSTRING delimiter '{delimText}' is a {badDelim} literal (literal-1 and literal-2 shall be "
@@ -544,9 +544,6 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         BoundComputedOperand { Expr: var register } when AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false =>
             $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, "
             + "which has no character image; " + UsageRequirement(edition),
-        // An address-identifier "creates a unique data item of class pointer" (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1).
-        BoundAddressOperand address => $"is an address-identifier, a data item of category {ItemCategory.CategoryName(address.Category)}, "
-            + "which has no character image; " + UsageRequirement(edition),
         _ => null,
     };
 
@@ -610,7 +607,6 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         // category numeric, and its callers word it so. They fell to `_ => null` because this arm was written for
         // the IDENTIFIER positions of SR2 only, so `DELIMITED BY 5` split the sender on the digit.
         BoundNumericLiteral => "numeric",
-        BoundAddressOperand address => ItemCategory.CategoryName(address.Category),   // identifier Format 9
         // The literal's category is asked of the ONE operand classifier, which answers none for a literal its edition gate
         // refuses (a B"…" below COBOL-2002 is its gate's alone; kb/Work PB7431).
         BoundStringLiteral or BoundAllLiteral when IntrinsicResultType.OperandCategory(source) is PicCategory.Boolean => "boolean",

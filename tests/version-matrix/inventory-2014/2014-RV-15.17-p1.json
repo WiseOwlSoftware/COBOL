@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.17-p1",
+ "rule-digest": "4b664fc3ac69",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Cos",
+ "test-ref": "conformance:cases/15.20-COS-function/AR-15_20_3-1; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range; conformance:cases/15.8.4-Returned-value-rule/pb1041_trig_log_arc_exact_argument",
+ "notes": "Cosine of an angle in radians: AR-15_20_3-1 tests COS(0) near 1 and COS(pi) below -0.99 (degrees would not give it)."
+}

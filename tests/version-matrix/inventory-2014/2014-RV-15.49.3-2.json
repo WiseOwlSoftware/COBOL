@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.49.3-2",
+ "rule-digest": "9d7e4aa66fd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/TimeFacts.cs#FormatTime; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#TimeFormat; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#FormatTime",
+ "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
+ "notes": "§2014:15.49.3 RV2: t_fmt of the locale: TIME-US=[1:05:09 PM] against TIME-DE=[13:05:09] would change under a fixed format; hours, minutes and seconds all shown."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.1-p1",
+ "rule-digest": "94372b746a3b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Write",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_1-p1; conformance:cases/14.9.30-READ/pb6527_read_previous_after_start_seq",
+ "notes": "§2014:9.1.7.1 p1. Arms: successor order is write order and grows only at the end (BRAVO ALPHA CHARL DELTA); unique predecessor (PREV R5, PREV R4)."
+}

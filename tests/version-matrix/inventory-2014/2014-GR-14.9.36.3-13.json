@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-13",
+ "rule-digest": "4c4c6e20da78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Init",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-13; conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-12; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-13-2",
+ "notes": "§2014:14.9.36.3 GR13. The output procedure, with the declaratives it runs, executes no SORT, MERGE or RELEASE. Arms: MERGE, and a declarative executed from it: the drafted cases; SORT and RELEASE: pb1571_sort_merge_active_vs_flow; RELEASE through a performed section: 2002-GR-14_8_36_3-12."
+}

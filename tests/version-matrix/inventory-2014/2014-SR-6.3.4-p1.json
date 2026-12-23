@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-p1",
+ "rule-digest": "3f4d49b348f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p1; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/7.1.3@2002-REPLACE-STATEMENT/g2-replace-pseudo-text-continuation",
+ "notes": "§2014:6.3.4 p1. Arms: an entry and a statement split over lines (2002-SR-6_2_4-p1 HELLO WORLD); a picture character-string on a later line than PIC (pb1493 W-P, [PQRS]); pseudo-text continued on the next line (pb1359 fixed [HELLO-WORLD]; g2-replace-pseudo-text-continuation REPLACED)."
+}

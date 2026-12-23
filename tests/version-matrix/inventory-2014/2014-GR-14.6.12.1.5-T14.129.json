@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.129",
+ "rule-digest": "d42c1db346e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#TryGet",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_118-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 129. NF level-3 user name: the declarative completes without RESUME and 'AFTER' prints; fatal treatment would drop it."
+}

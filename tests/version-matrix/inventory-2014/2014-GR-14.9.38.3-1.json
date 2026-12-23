@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.38.3-1",
+ "rule-digest": "0863f2e9661f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "conformance-test:RunUnitTermination2002Tests.AStopRunAndAnAbnormalEnd_BothCloseTheOpenFile_BeforeTheNextRunUnitOpensIt",
+ "notes": "The unit test has a 2014 row: without the implicit CLOSE of §2014:14.6.10 the next run unit OPEN would not be 00 and the record would be missing. Release of storage, objects and dynamic items is not observable after the process ends."
+}

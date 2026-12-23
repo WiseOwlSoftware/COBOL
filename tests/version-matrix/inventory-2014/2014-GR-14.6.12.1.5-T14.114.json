@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.114",
+ "rule-digest": "39a59c884512",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_103-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 114. Fatal (§2014:14.6.12.1.2): the declarative completes and the run ends; 'CONTINUED' would print if nonfatal, 'TRUNCATED' would not if unraised."
+}

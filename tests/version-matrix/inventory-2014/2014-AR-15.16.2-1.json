@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.16.2-1",
+ "rule-digest": "e1c6d1c58e90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CombinedDatetimeOutOfRange",
+ "test-ref": "conformance:cases/15.16@2014-COMBINED-DATETIME-function/2014-AR-15_16_2-1; conformance:cases/15.16@2014-COMBINED-DATETIME-function/2014-AR-15_16_2-1-2",
+ "notes": "§2014:15.16.2 AR1. Bounds 1 and 3067671 evaluate; 0 and 3067672 raise EC-ARGUMENT-FUNCTION (placed output case); a fraction item is refused at compile time (placed refusal)."
+}

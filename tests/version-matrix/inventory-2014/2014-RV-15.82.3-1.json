@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.82.3-1",
+ "rule-digest": "aae9e187b859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Tan",
+ "test-ref": "conformance:cases/15.89.3-Argument-rule/l1_tan_format; conformance:cases/15.89.4-Returned-value-rule/pb253_prose_float_sdidi_container_2014; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_72-p1",
+ "notes": "A wrong tangent would change EIGHTH=+1.000000 and NEIGHTH=-1.000000."
+}

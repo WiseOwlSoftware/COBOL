@@ -135,30 +135,21 @@ internal sealed class PointerStoreScreen(BinderContext ctx, StatementBinder host
     /// program-pointer and function-pointer arms are <see cref="PointerAssignmentReason"/>, the Format-8/9 routes'; the
     /// object-reference arm is <c>OoBinder.ScreenObjectRefAssignment</c>, the Format-5 route's.
     /// ⛔ ALL FOUR ARMS NAME THE STATEMENT AND THE RECEIVER the same way (<paramref name="statement"/> up to the word BY and
-    /// <paramref name="written"/>, identifier-2 as the source writes it, then
+    /// identifier-2 as the source writes it, then
     /// "the implicit SET 'receiver' TO 'sender' (ISO §2023:14.9.20.4 GR4)"), because the receiver is a SUBORDINATE of the
     /// INITIALIZE operand the user wrote and is otherwise unfindable.
     /// A NULL sender never reaches here (it is a <c>BoundPredefinedNull</c>, not a place). True when the store is valid;
     /// otherwise the error is reported and false returned.</summary>
-    internal bool ScreenImplicitSet(Place receiver, BoundOperand sender, string written, string statement)
+    internal bool ScreenImplicitSet(Place receiver, DataItem sender, InitializeReplacingItem replacement, string statement)
     {
-        string recvName = receiver.Item.DisplayName;
-        var address = sender as BoundAddressOperand;
-        var item = (sender as BoundFieldOperand)?.Place.Item;
-        // An address-identifier of another category than the receiver's was refused at the phrase (SR4's category agreement).
-        if (address is not null && address.Category != receiver.Item.Pic?.Category) return false;
-        string named = address is null ? $"'{written}'" : written;   // a data item is quoted, an address-identifier begins with its own words
-        string implicitSet = $"{statement} {named} — the implicit SET '{recvName}' TO {named} ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
+        string recvName = receiver.Item.DisplayName, written = replacement.Written;
+        string implicitSet = $"{statement} '{written}' — the implicit SET '{recvName}' TO '{written}' ({ctx.Edition.Edition.CiteRule("§2023:14.9.20.4 GR4", "§2023:14.9.20.4 GR4", y2002: "§2002:14.8.19.3 GR4", y2014: "§2014:14.9.19.3 GR4")})";
         if (receiver.Item.Pic?.Category is PicCategory.Pointer)
-            return ScreenPointerReceiverRestriction(receiver, recvName,
-                address?.Data is { } data ? StrongTypeModel.AddressOfRestriction(data.Item) : StrongTypeModel.PointerRestriction(item!),
-                (address?.Data?.Item ?? item!).DisplayName, addressSender: address is not null, implicitSet);
-        if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic
-            && item?.Pic is { Category: PicCategory.ObjectReference } spic)
+            return ScreenPointerReceiverRestriction(receiver, recvName, StrongTypeModel.PointerRestriction(sender),
+                replacement.AddressOf ?? written, addressSender: replacement.AddressOf is not null, implicitSet);
+        if (receiver.Item.Pic is { Category: PicCategory.ObjectReference } rpic && sender.Pic is { Category: PicCategory.ObjectReference } spic)
             return host.Oo.ScreenObjectRefAssignment(spic, rpic, implicitSet);
-        string? fault = address?.Program is { } program
-            ? ProgramPointerAssignmentReason(receiver.Item, program.Prototype, ctx.Symbols.Prototypes.ProgramSignatureOf(program))
-            : PointerAssignmentReason(receiver.Item, item!);
+        string? fault = PointerAssignmentReason(receiver.Item, sender);
         if (fault is not { } why) return true;
         ctx.Edition.Error(DiagnosticCatalog.PrototypePointerSignature, $"{implicitSet}: {why}");
         return false;

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-p6",
+ "rule-digest": "5f3c5fee9654",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/suite02-relation-of-two-literals-control; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/suite02-relation-of-two-literals-flagged; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1-p6-fig; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1-p6-constant; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1-p6-evaluate",
+ "notes": "§2014:8.8.4.1.1 p6: at least one reference to an operand that is not a literal. Recorded latitude D-RELLITERAL: warning COBOL3146 and the condition is evaluated as written. suite02-relation-of-two-literals-flagged draws COBOL3146 and the control does not; pb1470 shows only the evaluation of figurative, symbolic-character and abbreviated shapes. The warning for the figurative, constant-name and EVALUATE shapes is shown by the three 2014-SR-8_8_4_1_1-p6 warn-at cases, each with one such condition."
+}

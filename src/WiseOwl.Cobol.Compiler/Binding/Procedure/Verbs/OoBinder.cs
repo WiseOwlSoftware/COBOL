@@ -344,15 +344,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     "INVOKE: identifier-2 (a method name held in a data item) is permitted only when "
                     + "identifier-1 is a UNIVERSAL object reference (ISO §2023:14.9.23.3 SR7)");
             }
-            // identifier-2 may reference a temporary item: a function's or a method's result that holds the name, evaluated at the beginning of
-            // the statement (§2023:14.9.23.4 GR7a). One of class object or pointer holds none, which SR8 refuses.
+            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
+            // a second "not resolvable to storage" error on top named no rule.
+            // identifier-2 may reference a temporary item: a function's or a method's result that holds the name.
             var temporary = host.SendingId.Temporary(identifier2, "INVOKE");
             if (temporary is BoundOperandError || temporary is null && methodRef is null) return BoundRejected.Reported(ctx.Edition);
             string? computedName = null;
             Place? msrc = null;
             if (temporary is not null) (computedName, msrc) = host.SendingId.NameOf(temporary, "invokename");
-            // The resolver reported (or, for a deferred shape, PlaceOrReported reported) why it did not resolve —
-            // a second "not resolvable to storage" error on top named no rule.
             else if ((msrc = host.Expr.ResolveSending(methodRef!).PlaceOrReported(ctx.Edition)) is null)
                 return BoundRejected.Reported(ctx.Edition);
             // §2023:14.9.23.3 SR8: "Identifier-2 shall reference an alphanumeric or national data item" — a CATEGORY

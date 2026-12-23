@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.1.1-p3",
+ "rule-digest": "d7cff7d37878",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.InlineCommentAt; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-SR-8_1_1-p3-2; conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "notes": "§2014:8.1.1 p3. Arms: fixed * and / comment lines and inline comments with arbitrary characters and unbalanced quotes (OK, OK2); free-form comments."
+}

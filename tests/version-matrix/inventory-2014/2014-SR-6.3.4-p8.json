@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-p8",
+ "rule-digest": "b7dfa4925fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
+ "test-ref": "conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p8",
+ "notes": "§2014:6.3.4 p8. Arms: comment and blank lines among literal parts, fixed and floating continuation ([BRAVO ... ZULU], IT'S OK)."
+}

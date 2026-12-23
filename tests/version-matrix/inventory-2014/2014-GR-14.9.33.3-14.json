@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-14",
+ "rule-digest": "98fb4dbdf3bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/l1m8_rewrite_unsuccessful_no_update; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file_exceptions; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-10",
+ "notes": "§2014:14.9.33.3 GR14. An unsuccessful REWRITE leaves the record area and the file unchanged. Arms by I-O status: 49, 43, 23, 21, 22: l1m8_rewrite_unsuccessful_no_update; 44: l1c26_rewrite_relative_invalid_key (C5 record area, C6R file) and pb5579_rewrite_file_exceptions; 51: 2002-GR-14_8_33_3-10 (R2 line)."
+}

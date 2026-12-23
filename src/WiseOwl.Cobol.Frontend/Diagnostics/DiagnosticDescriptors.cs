@@ -112,6 +112,10 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL1719 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ExpressionFormationPair.Code, "{0}");
 
+    // COBOL9590: an address-identifier where the grammar takes no operand of class pointer (MisplacedAddressIdentifier).
+    public static readonly DiagnosticDescriptor COBOL9590 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.AddressIdentifierMisplaced.Code, "{0}");
+
     // COBOL1543: a condition written as a function's argument, the parse-layer twin of the argument list's other rules.
     public static readonly DiagnosticDescriptor COBOL1543 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.FunctionKeywordOrArgumentListForm.Code, "{0}");

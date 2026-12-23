@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.50-p2",
+ "rule-digest": "4a0a0c66f970",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/15.54-LOCALE-TIME-FROM-SECONDS-function/AR-15_54_3-1",
+ "notes": "§2014:15.50: LOCALE-TIME-FROM-SECONDS is alphanumeric. pb64t4 moves the result of a numeric argument to PIC X(20) (SEC=[13:05:09]); a national-typed function would be refused there and a numeric one would not print the time."
+}

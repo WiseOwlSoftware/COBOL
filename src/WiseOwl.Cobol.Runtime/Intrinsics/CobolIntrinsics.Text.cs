@@ -818,18 +818,44 @@ public static partial class CobolIntrinsics
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="ReturnedValueMaximum"/>, the carrier ceiling (docs/CONFORMANCE.md row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
-    /// <remarks>⛔ THE VALUE CARRIER IS Int128, AND THE BIT WALK COVERS IT.
-    /// §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a mathematical bit configuration
-    /// (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer — a <c>long</c> carrier
-    /// would silently zero every bit from 2⁶³ up (the intake bridge would EC the value to the checking-off default 0,
-    /// and the walk itself would stop at bit 62), so <c>BOOLEAN-OF-INTEGER(2⁶³, 70)</c> would return seventy zeros.
-    /// Every legal fixed-point argument value rides the Int128 lane exactly (§2023:13.18.40.3 SR14 caps a PICTURE
-    /// at 31 digits &lt; 2¹²⁷); bit 127 is the sign bit and a negative value never reaches the walk, so
-    /// <c>i &lt; 127</c> covers the whole carrier. This is INTEGER-OF-BOOLEAN's widening (below), mirrored
-    /// onto the argument side.</remarks>
+    /// <remarks>⛔ THE VALUE IS NOT LIMITED BY A CARRIER. §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a
+    /// mathematical bit configuration (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer. This body takes a value on the
+    /// <see cref="Int128"/> lane; <see cref="BooleanOfIntegerExact"/> takes any other integer.</remarks>
     [GeneratedCodeCallable]
     public static string BooleanOfInteger(Int128 value, long length)
     {
+        if (BooleanLengthRefused(length, out string refused)) return refused;
+        if (value < 0) return NegativeBooleanValue(value.ToString(System.Globalization.CultureInfo.InvariantCulture), length);
+        Span<byte> bytes = stackalloc byte[16];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt128LittleEndian(bytes, value);
+        return BitConfiguration(bytes, length);
+    }
+
+    /// <summary><see cref="BooleanOfInteger"/> for an integer past the <see cref="Int128"/> carrier (an arithmetic expression, a function's
+    /// value, an unsigned 16-byte item): every bit of the value, so BOOLEAN-OF-INTEGER (INTEGER-OF-BOOLEAN (B), n) of an n-position B is B.</summary>
+    [GeneratedCodeCallable]
+    public static string BooleanOfIntegerExact(CobolExact value, long length)
+    {
+        if (BooleanLengthRefused(length, out string refused)) return refused;
+        return value.Sign < 0
+            ? NegativeBooleanValue($"-{value.MagnitudeDigits()}", length)
+            : BitConfiguration(value.IntegerMagnitudeBytes(), length);
+    }
+
+    /// <summary>The low-order <paramref name="length"/> bits of a little-endian magnitude, the rightmost position the low-order digit
+    /// (§2023:15.13.4 RV1).</summary>
+    private static string BitConfiguration(ReadOnlySpan<byte> magnitude, long length)
+    {
+        var chars = new char[length];
+        for (int i = 0; i < length; i++)
+            chars[length - 1 - i] = i >> 3 is var at && at < magnitude.Length && ((magnitude[at] >> (i & 7)) & 1) != 0 ? '1' : '0';
+        return new string(chars);
+    }
+
+    /// <summary>The rejections of argument-2, made before the value is looked at.</summary>
+    private static bool BooleanLengthRefused(long length, out string result)
+    {
+        result = "";
         // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition. The three rejections below
         // have different OWNERS and, because §2023:15.13.4 RV1 makes the returned LENGTH argument-2 itself, two
         // different documented substituted results. A single `length < 1 || length > 8191` arm answering "0"
@@ -840,59 +866,71 @@ public static partial class CobolIntrinsics
         // all: docs/CONFORMANCE.md row DOC-A.1-90's zero-length class (§2023:15.3 AR14), the same answer its
         // FORMATTED-DATE / FORMATTED-DATETIME / FORMATTED-TIME / BASECONVERT siblings give.
         if (length < 1)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+        {
+            result = Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"FUNCTION BOOLEAN-OF-INTEGER argument-2 {length} shall be a positive nonzero integer (§2023:15.13.3 AR2)");
+            return true;
+        }
 
         // ── §2023:15.4 — a RETURNED-VALUE-LENGTH rule, NOT an argument rule. Any length past the maximum *is* a
         // positive nonzero integer, so §2023:15.13.3 AR2 is satisfied; what is violated is "the maximum length specified
         // by the implementor for a returned value", docs/CONFORMANCE.md row DOC-A.1-93's ReturnedValueMaximum.
         // Row 93's documented result is likewise a zero-length value, asked through the one §2023:15.4 guard BEFORE
         // the value is allocated.
-        if (ReturnedValueOverMaximum("BOOLEAN-OF-INTEGER", length) is { } over) return over;
+        if (ReturnedValueOverMaximum("BOOLEAN-OF-INTEGER", length) is not { } over) return false;
+        result = over;
+        return true;
+    }
 
+    /// <summary>The answer for a negative argument-1.</summary>
+    private static string NegativeBooleanValue(string value, long length)
+    {
         // ── §2023:15.13.3 AR1 — an ARGUMENT rule about argument-1. ⚠ THE SUBSTITUTE IS DELIBERATELY NOT ZERO
         // LENGTH: argument-2 is valid here, so the returned length is fully determined and row DOC-A.1-90's
         // general clause applies instead of its zero-length class — "the zero value of the type the function
         // returns", which for the §2023:15.13.4 RV1 boolean item of argument-2 positions is that many '0' positions.
         // This arm is the discriminator the two above are measured against; do not merge it with them.
-        if (value < 0)
-        {
-            Exceptions.ExceptionState.ArgumentError(
-                $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
-            return new string('0', (int)length);
-        }
-        var chars = new char[length];
-        for (int i = 0; i < length; i++)   // the rightmost position is the low-order digit (§2023:15.13.4 RV1)
-            chars[length - 1 - i] = i < 127 && ((value >> i) & 1) != 0 ? '1' : '0';
-        return new string(chars);
+        Exceptions.ExceptionState.ArgumentError(
+            $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
+        return new string('0', (int)length);
     }
 
     /// <summary>INTEGER-OF-BOOLEAN (ISO §2023:15.45.4 RV1): the unsigned binary value of argument-1's bit
-    /// configuration, most-significant bit first, over a temporary boolean item sized to argument-1 (r1a/r1b).
-    /// The value rides the exact Int128 carrier; a configuration whose value exceeds the documented D1
-    /// intermediate takes the size-error escape below — LOUD, never a silent cap (§2023:15.45 itself sets no cap).
-    /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0 —
-    /// the natural reading of an empty configuration (no explicit rule; flagged in the P11 scout notes).</summary>
+    /// configuration, most-significant bit first, over a temporary boolean item sized to argument-1 (r1a/r1b), for an argument of at
+    /// most <see cref="ScaledBooleanPositions"/> positions, whose value the <see cref="Int128"/> carrier always holds. An argument that
+    /// may be longer takes <see cref="IntegerOfBooleanExact"/> (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>).
+    /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0,
+    /// the natural reading of an empty configuration (no explicit rule).</summary>
     [GeneratedCodeCallable]
     public static Int128 IntegerOfBoolean(string boolean)
     {
-        // ⛔ THE ACCUMULATOR IS THE EXACT Int128 CARRIER: §2023:15.45.4 RV1b is "the unsigned
-        // binary value represented by the same bit configuration" — a mathematical value, and a
-        // signed-long accumulator would inherit a 63-bit maximum from its carrier (a 64-one-bit item would silently
-        // return the EC default under the OFF checking default). 126 bits ride Int128 exactly; past that
-        // the value exceeds the D1 intermediate — the size-error condition at the escape boundary, LOUD,
-        // exactly as the alignment escape behaves.
+        if (!IsBooleanImage(boolean)) return NotOfClassBoolean();
+        if (boolean.Length > ScaledBooleanPositions)
+            throw new ArgumentException($"a boolean value of {boolean.Length} positions has no Int128 form (IntegerOfBooleanExact)", nameof(boolean));
         Int128 v = 0;
-        foreach (char c in boolean)
-        {
-            if (c is not ('0' or '1'))
-                return Exceptions.ExceptionState.ArgumentError(
-                    "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
-            if (v > Int128.MaxValue >> 1)
-                throw CobolSizeError.Overflow("FUNCTION INTEGER-OF-BOOLEAN: the unsigned binary value exceeds "
-                    + "the Int128 intermediate (the D1 escape boundary — EC-SIZE-OVERFLOW)");
-            v = (v << 1) | (uint)(c - '0');
-        }
+        foreach (char c in boolean) v = (v << 1) | (uint)(c - '0');
         return v;
     }
+
+    /// <summary>The positions of the longest boolean value whose unsigned binary value every <see cref="Int128"/> holds: 2^127 - 1.</summary>
+    public const int ScaledBooleanPositions = 127;
+
+    /// <summary>⛔ INTEGER-OF-BOOLEAN OF ANY LENGTH, UNDER NATIVE ARITHMETIC: "the unsigned binary value represented by the same bit
+    /// configuration" (§2023:15.45.4 RV1b) whatever its size, since the rule sets no limit on the positions. The value is exact, as
+    /// every native integer is (docs/conformance DOC-A.1-123), within the published range |value| &lt; 10^6145 (DOC-A.1-179).</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact IntegerOfBooleanExact(string boolean) =>
+        IsBooleanImage(boolean) ? CobolExact.OfBits(boolean) : CobolExact.From(NotOfClassBoolean(), 0);
+
+    /// <summary>INTEGER-OF-BOOLEAN under a standard arithmetic mode: the exact value contained in the mode's intermediate
+    /// (§2023:15.4.1; §2002:15.3.1), so it is rounded once to the intermediate's digits when it has more: 34 under STANDARD-DECIMAL
+    /// (§2023:8.8.1.5.2 GR1), 32 under ARITHMETIC IS STANDARD (§2002:8.8.1.3.1.1).</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec IntegerOfBooleanDec(DecArithmetic ar, string boolean) =>
+        ar.Item(IntegerOfBooleanExact(boolean).ToDecRounded(ar.Mode));
+
+    private static bool IsBooleanImage(string boolean) => boolean.AsSpan().IndexOfAnyExcept('0', '1') < 0;
+
+    private static long NotOfClassBoolean() => Exceptions.ExceptionState.ArgumentError(
+        "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
 }

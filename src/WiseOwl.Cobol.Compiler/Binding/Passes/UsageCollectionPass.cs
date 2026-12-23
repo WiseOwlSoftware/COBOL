@@ -392,9 +392,8 @@ internal static class UsageCollectionPass
         public bool Visit(InitializeStore x) { P(x.Target); Op(x.Source); SignStores(x.Move); return false; }
         public bool Visit(InitializeStoreValue x) { P(x.Target); return false; }
         public bool Visit(InitializeSetNull x) { P(x.Target); return false; }
-        // §2023:14.9.20.4 GR4/GR6b's implicit SET: the receiver, and identifier-2 when it is a data reference (an
-        // address-identifier reads no storage).
-        public bool Visit(InitializeSetFrom x) { P(x.Target); Op(x.Source); return false; }
+        // §2023:14.9.20.4 GR4/GR6b's implicit SET: the receiver, and identifier-2's item.
+        public bool Visit(InitializeSetFrom x) { P(x.Target); P(x.Source); return false; }
         // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
         // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
         // a dynamic table's capacity register), which P() ignores by construction.

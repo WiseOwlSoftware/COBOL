@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.3-p1",
+ "rule-digest": "f688517b6c4f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#FollowsANondeclarativeUnit",
+ "test-ref": "conformance:cases/14@2014-Procedure-division/2014-SR-14_3-p1",
+ "notes": "§2014:14.3. Arms: declarative sections executed on an exception (2002-SR-14_2-p1) and on a condition (pb154_cancel_active); grouped first (pb5987-declaratives-after-section, pb1146-second-declaratives); the DECLARATIVES keyword (pb361-use-outside-declaratives); END DECLARATIVES omitted is refused (this case, COBOL5506 at the end marker)."
+}

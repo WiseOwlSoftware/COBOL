@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.5-p1",
+ "rule-digest": "bb9ceb59b9a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_4-p1; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/2002-GR-11_9_3-3",
+ "notes": "§2014:13.5 p1. Static data: 1 then 2 across CALLs; initial data: the INITIAL program prints SUB 1 twice. Uniformly static or automatic storage changes one output."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5-p2",
+ "rule-digest": "dccaad245130",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#ConditionalStatements.IsConditional; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p2; conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p3",
+ "notes": "§2014:14.5. Declarative statements: 2002-GR-14_4-p3 (DECLARATIVE STATUS 10 would be lost); imperative and conditional: 2002-GR-14_4-p2 (NOT SHOWN would print)."
+}

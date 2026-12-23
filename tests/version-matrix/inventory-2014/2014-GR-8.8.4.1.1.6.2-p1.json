@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6.2-p1",
+ "rule-digest": "3896ac33a436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p2; conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_2-p2",
+ "notes": "§2014:8.8.4.1.1.6.2 p1. Arms: trailing spaces truncated (6_2-p2: PIC A(3) = X(4) \"ABC \" prints EQUAL); all spaces becomes one space, not empty (6-p2: SPACES EQUAL, EMPTY NOT EQUAL SPACES, EMPTY LESS)."
+}

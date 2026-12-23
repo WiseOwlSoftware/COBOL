@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.5-p6",
  "rule-digest": "1790ab3c3e28",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
- "notes": "§2014:13.18.40.5 p6. The two rows of a floating symbol are taken from its side of the decimal point position, 'V' included: $$V$ (kb/Work PB7860)."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#DecimalPointPosition",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p6; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p1; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-6; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-7; conformance:cases/13.18.40-PICTURE/SR-13_18_40_3-29",
+ "notes": "§2014:13.18.40.5 p6. The two rows of a floating symbol are taken from its side of the decimal point position, 'V' included: $$V$ (kb/Work PB7860). §2014:13.18.40.5 p6. Both sides of the point: P (VPP9, 9PP), Z (ZZ.ZZ, ZZ,ZZ9), * (***.**, **,**9), floating + and - (++++9, +++.++, ---.--), floating cs ($$$9.99-, $$$.$$). A one-sided reading refuses one of them."
 }

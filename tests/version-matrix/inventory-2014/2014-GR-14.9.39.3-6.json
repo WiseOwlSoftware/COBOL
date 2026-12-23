@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.39.3-6",
+ "rule-digest": "377ab2dad190",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb664_string_operand_screen; conformance:cases/14.9.43-STRING/pb1179_string_receiver_arms; conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver",
+ "notes": "§2014:14.9.39.3 GR6. A pointer not advanced per character would change pb664 L1 (3) and pb1179 A (04). Arms: position designated by identifier-4: pb1179 C; increase per character and at end: pb664 L1; no move past the length: pb1179 A, D; changed by nothing else: pb1179 B (00), D (04). Widen pb664 and the national receiver case to 2014."
+}

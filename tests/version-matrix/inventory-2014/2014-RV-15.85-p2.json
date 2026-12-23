@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.85-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_85-p2",
+ "notes": "§2014:15.85 p2: TEST-FORMATTED-DATETIME is an integer function. It is the argument of FACTORIAL, which would refuse a numeric function (§2014:8.4.2.2.2 SR11), and prints 720; the reference-modification line shows the value 0 of a valid argument."
+}

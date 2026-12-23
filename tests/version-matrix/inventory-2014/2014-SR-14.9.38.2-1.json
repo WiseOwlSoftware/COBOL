@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.38.2-1",
+ "rule-digest": "97efd82e38f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementPosition.cs#RefusedOutOfSequence",
+ "test-ref": "conformance:cases/14.9.42-STOP/pb397-stop-not-last; conformance:cases/14.8.38@2002-STOP-STATEMENT/g2-stop-last-before-conditional",
+ "notes": "STOP RUN followed by a statement in one phrase is refused COBOL2968 (one violation); STOP last before a conditional is accepted. A probe at 2014 refused the plain-sentence form too. §2014:14.9.38.2 SR1."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.4-p3",
+ "rule-digest": "ec1c0771cd1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr; src/WiseOwl.Cobol.Runtime/Control/StorageEnd.cs#StorageEnd",
+ "test-ref": "conformance:cases/8.6@2014-Scope-and-life-cycle-of-data/2014-GR-8_6_4-p3; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p3; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial",
+ "notes": "§2014:8.6.4 p3. Arms: set to another value (p3: A stays AAA); LOCAL-STORAGE entry ends with the activation (w67q LB NULL on the 2nd CALL); WORKING-STORAGE entry ends at CANCEL and otherwise persists (this draft SUB NULL, HELD, NULL; pb154 ADDR=NULL, w67q WB HELD) and ends at each return of an initial program (this draft INIT NULL twice); LINKAGE entry ends with the element (w67q KB NULL)."
+}

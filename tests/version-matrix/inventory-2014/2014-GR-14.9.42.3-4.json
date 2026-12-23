@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.42.3-4",
+ "rule-digest": "075a352448fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitTerminate",
+ "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close; conformance:cases/14.9.46-TERMINATE/l1c33_terminate_resume_next_implicit",
+ "notes": "§2014:14.9.42.3 GR4. Arms: separate TERMINATEs in written order: multi_order; RESUME NEXT STATEMENT resumes at the next implicit TERMINATE: resume_next_implicit (the later report still terminates)."
+}

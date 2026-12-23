@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.70",
+ "rule-digest": "ed40609d3d20",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#CallBinder; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#DirectiveCovers",
+ "test-ref": "conformance:cases/14.9.4-CALL/call_by_reference_formal_passed_on; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_59; conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects_2002",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 70. Level-2: TURN EC-PROGRAM enables EC-PROGRAM-RESOURCES (call_by_reference_formal_passed_on: the DECL EC-PROGRAM-RESOURCES lines would not print); USE EC-PROGRAM selects the program conditions (doc_a1_17_call_other_effects_2002); the name accepted (T14_59)."
+}

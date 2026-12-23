@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.13-p1",
+ "rule-digest": "f7b3d2c0ae92",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#KeyedIoEmitter",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_13-p1-2",
+ "notes": "§2014:9.1.13 p1. Arms: WRITE, REWRITE, DELETE, START, READ each raise invalid key (its INVALID line would become OK); the file is not affected (REC1 ONE, REC5 ABSENT, REC6 ABSENT would change)."
+}

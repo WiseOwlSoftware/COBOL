@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-9",
+ "rule-digest": "32ceb1556cc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15-Intrinsic-functions/AR-15_3-10; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/15.3-Arguments/pb1-numeric-arg-alphanumeric",
+ "notes": "Arms: arithmetic expression and numeric item accepted with the expression value used (AR-15_3-10 prints 10, 3, 2, 3); non-numeric refused."
+}

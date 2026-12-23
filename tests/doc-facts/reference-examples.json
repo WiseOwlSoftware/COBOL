@@ -9314,6 +9314,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONEMS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CONTINUE AFTER 0.001 SECONDS\n           DISPLAY \"CONTINUED\"\n           STOP RUN.\n",
       "expected": "CONTINUED\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9590_1",
+      "page": "docs/manual/reference/diagnostics/cobol9590.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADDRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(4) VALUE 25.\n       01  TOTAL           PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL = AMOUNT + 1\n           DISPLAY TOTAL\n           STOP RUN.\n       END PROGRAM ADDRDEMO.\n",
+      "expected": "0026\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20580,6 +20589,19 @@
         {
           "code": "COBOL9540",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9590_0",
+      "page": "docs/manual/reference/diagnostics/cobol9590.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADDRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(4) VALUE 25.\n       01  TOTAL           PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL = ADDRESS OF AMOUNT + 1\n           DISPLAY TOTAL\n           STOP RUN.\n       END PROGRAM ADDRDEMO.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9590",
+          "severity": "error"
         }
       ]
     }

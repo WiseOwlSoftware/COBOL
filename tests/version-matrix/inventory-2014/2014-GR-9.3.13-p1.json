@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.13-p1",
+ "rule-digest": "2c46e8680f91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p1; conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-8-legal",
+ "notes": "Arms: class-name actual (9_3_13-p1 SHOWN), interface-name actual (9_3_13-p2 EXPANDED), several formal parameters (12_3_7_3-8-legal ALPHA/BRAVO); the expansion is implemented and invoked as an ordinary interface."
+}

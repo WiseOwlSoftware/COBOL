@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.46.2-1",
+ "rule-digest": "550d7eb23f9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-SR-14_8_46_2-1; conformance:cases/14.9.50-VALIDATE/pb3568-validate-ref-modified-operand; conformance:cases/14.9.50-VALIDATE/pb4948-validate-qualified-ref-modified-operand; conformance:cases/14.9.50-VALIDATE/pb6395-validate-special-register-operand; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-8; conformance:cases/13.18.17-DEFAULT/pb7235-validate-run-time-occurrence-storage-forms; conformance:cases/13.18.18-DESTINATION/pb5577-destination-method-scope",
+ "notes": "§2014:14.9.46.2 SR1. Dropping either refusal would remove COBOL4777. Arms: file (2002-GR-8), linkage (storage-forms KENT), local-storage (method-scope), working-storage (2002-SR-1); outside those sections (pb6395); reference-modified (pb3568, pb4948). The screen section is not claimed and cannot supply an operand."
+}

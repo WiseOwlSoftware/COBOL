@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.63",
+ "rule-digest": "ae9185bd58dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_63; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_52",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 63, level-2: TURN and USE of EC-ORDER enable and select EC-ORDER-NOT-SUPPORTED (this case); the name accepted in TURN (T14_52)."
+}

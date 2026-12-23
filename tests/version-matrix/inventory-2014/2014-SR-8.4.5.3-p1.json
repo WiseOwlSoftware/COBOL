@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.3-p1",
+ "rule-digest": "ca0b8880426b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1-2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p5; conformance:cases/14.9.23-INVOKE/oo_factory",
+ "notes": "§2014:8.4.5.3 p1. Arms: a class not in REPOSITORY refused COBOL0813; a REPOSITORY entry of a containing element runs; the containing class definition's own name needs no entry (oo_factory: method MAKE of class FANI describes OBJECT REFERENCE FANI)."
+}

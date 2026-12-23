@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.1-p4",
+ "rule-digest": "b7dfa4925fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p4; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.4.1 p4. Comment and blank line between literal parts (HELLO, WORLD)."
+}

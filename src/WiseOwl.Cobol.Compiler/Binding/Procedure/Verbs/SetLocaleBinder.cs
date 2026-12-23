@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -111,9 +112,11 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         if (host.SendingId.Temporary(identifier, "SET LOCALE") is { } temporary)
         {
             if (temporary is BoundOperandError) return BoundRejected.Reported(ctx.Edition);
-            if (temporary is BoundFieldOperand { Place: { Item.Pic.Category: PicCategory.Pointer } saved })
-                return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, saved);
-            return NotADataPointer(toTextWritten, temporary is BoundFieldOperand { Place.Item: var item } ? CategoryOf(item) : "no data pointer");
+            if (temporary is not BoundFieldOperand { Place: var item })   // the value of an intrinsic function, or a counter register
+                return NotADataPointer(toTextWritten, to?.Register() is not (null or SpecialRegister.None) ? "a counter register" : "an intrinsic function");
+            return item.Item.Pic?.Category is PicCategory.Pointer
+                ? new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, item)
+                : NotADataPointer(toTextWritten, CategoryOf(item.Item));
         }
         if (to is null) return BoundRejected.Reported(ctx.Edition);   // a syntax error inside the identifier, reported by the parser
         if (ctx.Refs.Probe(to) is { } probe)

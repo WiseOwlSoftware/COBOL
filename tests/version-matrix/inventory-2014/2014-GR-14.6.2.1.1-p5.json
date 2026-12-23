@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.1-p5",
+ "rule-digest": "f85b6aba8ae2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Produce",
+ "test-ref": "conformance:cases/14.6.2.1@2014-State-of-a-function-method-or/2014-GR-14_6_2_1_1-p5; conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p5; conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p5-2; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-10; conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer",
+ "notes": "§2014:14.6.2.1.1. Arms: PERFORM controls reset for a program (2002-GR-14_5_2_1_1-p5), a function and a method (2002-GR-14_8_27_3-10); initial collating sequence of a program (2002-GR-14_5_2_1_1-p5-2), of a method (pb111_class_object_computer) and of a function (this case; the activator keeps its own)."
+}

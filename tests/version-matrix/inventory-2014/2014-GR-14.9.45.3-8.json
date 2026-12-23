@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-8",
+ "rule-digest": "fe4c0afca299",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#RunBeforeReporting; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#EmitBeforeReportingSelectors",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-9; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-groups-print-in-generate-terminate; conformance:cases/14.8.41@2002-SUPPRESS-STATEMENT/g2-suppress-in-use-before-reporting",
+ "notes": "§2014:14.9.45.3 GR8. A declarative run after the group was produced would read LINE-COUNTER 01 instead of 00 on the line DE 1 01 00 of 2002-GR-14_8_45_3-9. Arms: just before production, that case (and g2-suppress, where SUPPRESS would be too late); named group, each group of g2-type-groups (RH, PH, CH, DE, CF, PF, RF) displays only its own name."
+}

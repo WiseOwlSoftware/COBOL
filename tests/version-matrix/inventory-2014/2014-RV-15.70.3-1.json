@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.70.3-1",
+ "rule-digest": "6284cbd577f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/RandomSequence.cs#Restart; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "test-ref": "conformance:cases/15.75.3-Argument-rules/pb636_random_total_seed; conformance:cases/15.10.4-Returned-value-rule/pb65_bounded_returned_value_landing",
+ "notes": "§2014:15.70.3 RV1: T1, T3, T4 and T6 check 0 <= value < 1 over small and very large seeds; the bounded-landing case draws many values with none reaching 1. PASS at 2014."
+}

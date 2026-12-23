@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-p9",
+ "rule-digest": "7527feb91f21",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames",
+ "test-ref": "conformance:cases/8.3.1.1@2014-COBOL-words/2014-GR-8_3_1_1_1-p9; conformance:cases/11.8.5@2002-ENTRY-CONVENTION-CLAUSE/g2002_entry_convention_default_names; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p15-2; conformance:cases/13.18.22-EXTERNAL/pb1236-externalized-name-differs-only-in-case",
+ "notes": "§2014:8.3.1.1.1 p9. Arms: the documented mapping (the spelling without regard to case) for a program-name (g2002_entry_convention_default_names), a method-name (p15-2), an EXTERNAL data-name and file-name in two spellings (draft: ABC, FIL), and two EXTERNAL data items differing only in case refused as one name (pb1236)."
+}

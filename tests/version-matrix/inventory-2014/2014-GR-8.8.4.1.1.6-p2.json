@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6-p2",
+ "rule-digest": "a4b059277593",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#UsesStandardComparison; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p2; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p1",
+ "notes": "§2014:8.8.4.1.1.6 p2. Arms: locale-based when the sequence is locale based (6-p2: EMPTY NOT EQUAL SPACES, which space padding would reverse); standard otherwise (6-p1: A AFTER B under a literal-phrase alphabet, which a locale collation would not give)."
+}

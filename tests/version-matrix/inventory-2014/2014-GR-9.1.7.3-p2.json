@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.3-p2",
+ "rule-digest": "eb6e5ad5694a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p2; conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p2-2; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key",
+ "notes": "§2014:9.1.7.3 p2. Arms: unique on insert (DUP 002); delete by prime key (GONE 001); change located by prime key (D1 ST=23 for an unknown key); key not changed on update (CHANGED KEY 21)."
+}

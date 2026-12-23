@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.54-T1.4",
+ "rule-digest": "16962f8bd332",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.NumericFunctionResult",
+ "test-ref": "conformance:cases/15.58.3-Argument-rules/l1_lowest_algebraic_value_rule; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_46-T1_4-refuse",
+ "notes": "§2014:15.54 table: a numeric argument gives a numeric function. Arms: numeric value, FB64-NATIVE=OK (compared with a numeric literal); not integer, 46-T1_4-refuse (PIC 99V9) is refused COBOL1627 at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.73",
+ "rule-digest": "e5957d72c0a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_62",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 73. Raised by CANCEL of an active program: 'CANCEL-ACTIVE' would not print. Fatal (§2014:14.6.12.1.2 GR2): 'NOT-RAISED' would print if nonfatal."
+}

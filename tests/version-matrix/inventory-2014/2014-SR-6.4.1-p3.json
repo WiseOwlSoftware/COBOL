@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.1-p3",
+ "rule-digest": "d994da07df5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
+ "test-ref": "conformance:cases/6.4@2014-Free-form-reference-format/2014-SR-6_4_1-p3; conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_1-p3-2; conformance:cases/6.4@2014-Free-form-reference-format/2014-SR-6_4_1-p3-2; conformance:cases/6.4@2014-Free-form-reference-format/2014-SR-6_4_1-p3-3",
+ "notes": "§2014:6.4.1 p3. Arms: split '==' separator refused (2002-SR-6_3_1-p3-2); quotation-symbol pair whole on the continued line accepted (draft, AB\"CD); pair split refused (refusal draft, COBOL5563); floating indicator *> split refused in free form (refusal draft)."
+}

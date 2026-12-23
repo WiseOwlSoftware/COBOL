@@ -207,9 +207,9 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <c>ReceiverContext.WorkingScale</c> keep) but never below the 17 fraction digits that item holds, and the
     /// fraction takes what the integer part leaves — so <c>PIC 9V9(19)</c> times <c>PIC 9V9(19)</c> (bound 2 + 38) is
     /// S9(2)V9(36) and holds 12 whole, where cutting the integer part to keep all 38 fraction digits would hold 2. A value
-    /// that really has more digits than the carrier holds is cut, as every fixed-point intermediate is.</para>
-    /// Any other value (an expression with a quotient, a power or a function in it, a function value itself) keeps
-    /// <see cref="ValueOperandPic"/>, the widest scaled item with the returned-value item's 21 integer digits.</summary>
+    /// this item is not known to hold is held with every digit instead (<see cref="MayPassTheScaledItem"/>); the item then states its scale.</para>
+    /// Any other value (an expression with a quotient, a power or a function in it, a function value itself) has
+    /// <see cref="ValueOperandPic"/>, the widest scaled item with the returned-value item's 21 integer digits, for its description.</summary>
     private static PicInfo ValueOperandPicOf(BoundOperand c)
     {
         if (c is not BoundComputedOperand { Expr: var expression and not BoundIntrinsicCall }
@@ -229,6 +229,22 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         }
         int digits = integer + scale;
         return new PicInfo(PicCategory.Numeric, Usage.Display, Length: digits, Digits: digits, Scale: scale, Signed: true);
+    }
+
+    /// <summary>⛔ MAY THE VALUE OF <paramref name="c"/> HAVE DIGITS NO 38-DIGIT SCALED ITEM IS KNOWN TO HOLD (the intermediate then holds it with every
+    /// digit, <see cref="DataItem.HoldsExactValue"/>)? The held value is compared, and passed on, as the value the written operand has (§2023:14.9.13.4
+    /// GR3c and GR4 a) 6.; §2023:8.4.3.2.4 GR2), so a carrier that cuts it answers another number: <c>EVALUATE FUNCTION INTEGER-OF-BOOLEAN (B128) WHEN
+    /// 5 WHEN 2 ** 127</c> took WHEN OTHER. An integer function's value stays on the scaled item when its lane is the Int128 one
+    /// (<see cref="NumericLanes.LaneOf(BoundExpr, LaneContext)"/>); an arithmetic expression when its extent is stated and fits
+    /// (<see cref="ValueOperandPicOf"/>). An expression on the binary64 lane has no exact decimal value to keep and stays there too.</summary>
+    private bool MayPassTheScaledItem(BoundComputedOperand c)
+    {
+        var arithmetic = c.Expr.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Options.Arithmetic;
+        var lanes = NumericLanes.LaneOf(c.Expr, LaneContext.Argument(arithmetic)).Lanes;
+        if (lanes.Any(NumericLanes.IsBinary64)) return false;
+        return ExpressionExtent.Of(c.Expr) is { } extent
+            ? Math.Max(extent.IntegerDigits, 1) + extent.Scale > PicInfo.ScaledCarrierDigits
+            : !IntrinsicResultType.IsIntegerOperand(c) || lanes.Any(lane => lane is not NumericLane.Scaled);
     }
 
     /// <summary>True when <paramref name="c"/> is a function whose returned value the renderer produces as a binary64
@@ -287,7 +303,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// value-operand item. The decimal floating-point item holds every value the exact
     /// lanes produce (an SDIDI's 34 digits, NUMVAL's 31) whole, so each receiver's store from it is the one conversion its
     /// single-receiver MOVE makes; an exact value of 37 or 38 significant digits, which only the <c>Int128</c> scaled
-    /// lane carries, is cut to 36 — the carrier limit.</summary>
+    /// lane carries, or more, is held with every digit instead (<see cref="MayPassTheScaledItem"/>).</summary>
     private static bool FloatingPointNumericSet(IReadOnlyList<Place>? receivers) =>
         receivers is { Count: > 0 }
         && receivers.All(r => r.DenotedItem is not null
@@ -471,6 +487,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         temp.FunctionDeviceDigits = model.DeviceDigits;   // DATE-OF-INTEGER's fixed digits, kept by a held argument
         temp.HoldsApproximation = model.Approximation;   // every read of it is the returned value's read
         temp.HoldsNativeArithmeticValue = model.NativeArithmetic;   // a comparison with it is the written operand's
+        temp.HoldsExactValue = model.ExactValue;   // the run-time-scaled exact carrier, whatever digits the description states
         if (temp.IsDynamicLength) temp.DynMaxSize = model.DynLimit;
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
         // The store is a plain BoundMove, NOT a re-entry into MoveBinder.BindMoveOf: the statement's own syntax
@@ -736,9 +753,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <paramref name="Approximation"/> marks the binary64 intermediate of a float-family value
     /// (<see cref="DataItem.HoldsApproximation"/>); <paramref name="DeviceDigits"/> the fixed digits of a <c>FixedDigits</c> function's
     /// item (<see cref="DataItem.FunctionDeviceDigits"/>); <paramref name="NativeArithmetic"/> the intermediate of an expression or
-    /// function native arithmetic evaluates under ARITHMETIC IS STANDARD (<see cref="DataItem.HoldsNativeArithmeticValue"/>).</summary>
+    /// function native arithmetic evaluates under ARITHMETIC IS STANDARD (<see cref="DataItem.HoldsNativeArithmeticValue"/>);
+    /// <paramref name="ExactValue"/> the intermediate that holds its value with every digit (<see cref="DataItem.HoldsExactValue"/>).</summary>
     private readonly record struct TempModel(DataItem Item, int DynLimit, bool FunctionValue = false, bool Approximation = false, int? DeviceDigits = null,
-        bool NativeArithmetic = false);
+        bool NativeArithmetic = false, bool ExactValue = false);
 
     /// <summary>⛔ THE ONE description derivation — every <see cref="BoundOperand"/> leaf is named, so a leaf
     /// added tomorrow is a COMPILE error here rather than a silent fall-through to "no hoist" (the
@@ -846,12 +864,16 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         if (cat is PicCategory.Numeric)
         {
             var pic = IntermediatePic(c, use);
+            // the description carries the class and the scale-0 fact; the value is held with every digit where the description is not known to hold it: an
+            // integer function's, a value operand's, and the one several numeric receivers with a floating-point one among them share (WidestFloatEditedPic)
+            bool exact = (ReferenceEquals(pic, IntegerIntermediatePic) || pic.IsFloatEdited || use is { Receivers: not { Count: > 0 }, AsText: false } && !pic.IsFloat) && MayPassTheScaledItem(c);
+            if (exact && pic.IsFloatEdited) pic = ValueOperandPic;   // held as the number itself, never as an edited image
             return new TempModel(
                 new DataItem { Level = 1, CobolName = "__SENDVAL-FN", ClrName = "__sendvalFn", Pic = pic },
                 DynLimit: 0, FunctionValue: true, Approximation: pic.IsFloat && ReturnsApproximationValue(c),
                 DeviceDigits: c.Expr is BoundIntrinsicCall { Sig.DeviceForm: FunctionDeviceForm.FixedDigits } fixedDigits
                     ? fixedDigits.Sig.DeviceDigits : null,
-                NativeArithmetic: c.Expr.NativeArithmeticOperation is true);
+                NativeArithmetic: c.Expr.NativeArithmeticOperation is true, ExactValue: exact);
         }
         return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CharacterUsage(cat), FunctionTextLimit);
     }

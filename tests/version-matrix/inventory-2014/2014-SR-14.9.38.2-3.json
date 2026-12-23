@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.38.2-3",
+ "rule-digest": "7232679be301",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#ScreenStatusOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#IsIntegerLiteralText",
+ "test-ref": "conformance:cases/5.5-Integer-operands/pb169-status-non-integer-numeric-literal; conformance:cases/14.9.42-STOP/SR-14_9_42_3-3; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode",
+ "notes": "Numeric literal 1.5 refused; integer literal accepted; a non-numeric literal is untouched by the condition (unit test at 2014). §2014:14.9.38.2 SR3."
+}

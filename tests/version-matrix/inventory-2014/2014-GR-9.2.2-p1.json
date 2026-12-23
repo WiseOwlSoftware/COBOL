@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.2.2-p1",
+ "rule-digest": "662bc59e1119",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
+ "notes": "§2014:A.4.1 item 21 (Screens, 9.2) is an optional element and not claimed (docs/conformance/4/SCREEN.md). The function key number reaches a program through CRT STATUS after a screen ACCEPT; both refused (COBOL1560, COBOL1707)."
+}

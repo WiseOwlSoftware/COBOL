@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.39",
+ "rule-digest": "2edc5c5ca9a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#CharacterWithoutByteImage",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_29-2",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-I-O-IMP. 9x raises it (DECL line, status 91); category Imp, this implementation makes 91 fatal."
+}

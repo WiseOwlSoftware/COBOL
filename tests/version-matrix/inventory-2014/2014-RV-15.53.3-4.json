@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.53.3-4",
+ "rule-digest": "1af630ef3213",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#LowerCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#LowerCase; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+ "test-ref": "conformance:cases/15.45@2002-LOWER-CASE-FUNCTION/g2lwr01-no-correspondence-unchanged",
+ "notes": "§2014:15.53.3 RV4. With no locale in effect the implementor's correspondence applies (docs/conformance/3/D-CASE-MAPPING.md): g2lwr01 NONE-3=00121 is mapped, NONE-1 and NONE-2 have no lowercase letter and are unchanged."
+}

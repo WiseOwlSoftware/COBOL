@@ -49,6 +49,7 @@ internal static class InheritStep
             // …and its files' names (§2023:13.18.27.4 GR1): the data division's own resolutions ask whether a name that is no
             // data item IS a visible file-name.
             data.Symbols.Files.InheritFiles(binders.Of(anc).Data.State.Files.Declared, binders.Of(anc).Data.Linkage.GlobalRoots, depth);
+            inherited.NoteContainerReports(binders.Of(anc).Data.State.Reports.Declared);
         }
         // The member names every container's GLOBAL root will occupy in this unit's class: the bridges are
         // emitted for every global root (Merge), so a LOCAL root spelled like one (the §2023:8.4.6.2.1 GR3a shadowing case)
