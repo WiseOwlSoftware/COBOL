@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7949_paragraph_name_of_32_digits
-      *> rules: [2002-SR-8.3.1.1-p1]
-      *> flag: {kind: syntax, at: [2002], why: "the length of a
+      *> rules: [2002-SR-8.3.1.1-p1, 2014-SR-8.3.1.1-p1]
+      *> flag: {kind: syntax, at: [2002, 2014], why: "the length of a
       *>     word is read in the text"}
       *> control: pb7949_procedure_name_of_31_digits
       *> source-format: fixed

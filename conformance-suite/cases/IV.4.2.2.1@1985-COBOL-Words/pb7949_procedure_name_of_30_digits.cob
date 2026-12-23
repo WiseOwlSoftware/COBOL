@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7949_procedure_name_of_30_digits
-      *> rules: [1985-SR-IV.4.2.2.1-p1]
-      *> accept: [85]
+      *> rules: [1985-SR-IV.4.2.2.1-p1, 2002-SR-8.3.1.1-p1,
+      *>    2014-SR-8.3.1.1-p1, SR-8.3.2.1-p1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB7949 - 8.3.2.1: "A COBOL word is a character-string
