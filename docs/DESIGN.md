@@ -859,6 +859,8 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   `StringEmitter` stores the working image into identifier-3 and reads a sender or an identifier delimiter
   again when its transfer begins (a function-identifier is a temporary item, evaluated once up front, D-STR4), but only where `StorageOverlap.MayShareStorage` cannot prove it disjoint
   from identifier-3 and only for a sending after the first; the POINTER is read once and stored last.
+  The content of a sending operand is checked (§2023:14.6.13.2) at its own turn and only when a character of it can be moved
+  (`CobolStringOps.StringAccepts`, GR8); its identification stays at the start of the statement (§2023:14.6.4 GR7).
 - **UNSTRING** uses a per-INTO `UnstringExtract` (earliest delimiter wins, tie→first-listed, one occurrence consumed,
   the matched delimiter's list position returned; two contiguous delimiters → empty extract → space/zero fill via
   `CobolString.Store`/`CobolNum.Store`) and, for an ALL delimiter, a `UnstringSkipRun` after that INTO store that
