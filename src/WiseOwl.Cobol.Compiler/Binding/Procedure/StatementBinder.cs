@@ -411,6 +411,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             using var methodState = table.ParaMethods[i] is { } method ? enterMethod?.Invoke(method) : null;
             _inDebuggingSection = table.ParaSections[i] is { IsDebugging: true };
             var sentences = new List<IReadOnlyList<BoundStatement>>();
+            foreach (var sentence in table.Paragraphs[i].Sentences) Intrinsic.ReadListsByDefinition(sentence);
             foreach (var sentence in table.Paragraphs[i].Sentences)
                 sentences.Add(sentence.statement().Select(BindStatement).ToList());
             int lastLine = table.Paragraphs[i].Sentences
