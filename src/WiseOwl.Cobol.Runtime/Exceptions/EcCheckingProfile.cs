@@ -40,6 +40,11 @@ public sealed class EcCheckingProfile
     /// <summary>No directive governs the site — every query is disabled (the §2023:7.3.25.4 GR1 default).</summary>
     public static readonly EcCheckingProfile None = new("", 0, []);
 
+    /// <summary>The profile of an activation written in no statement: a report clause's, or a file or occurs-depending clause's subscript. A TURN directive governs procedure
+    /// division statements (§2023:7.3.25.4 GR6), so the state that applies is the one of the statement that evaluates the clause, which it leaves in
+    /// <see cref="ExceptionEngine.ClauseChecking"/>. Asked for a name itself it enables none.</summary>
+    public static readonly EcCheckingProfile OfEvaluatingStatement = new("*", 0, []);
+
     private static readonly ConcurrentDictionary<string, EcCheckingProfile> Cache = new(StringComparer.Ordinal);
 
     private readonly (string Ec, bool On)[] _events;

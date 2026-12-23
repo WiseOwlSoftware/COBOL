@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Symbols;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 
@@ -9,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// entry holds the word, and the table reads it in the scope of the element whose entry writes it.</summary>
 internal enum TypeNameCarried
 {
-    /// <summary>The TYPE clause as written (<see cref="DataItem.WrittenTypeName"/>, §2023:13.18.57).</summary>
+    /// <summary>The TYPE clause as written (<see cref="WrittenTypeClause"/>, §2023:13.18.57).</summary>
     TypeClause,
     /// <summary>The type the entry is typed by once its TYPE clause is expanded, which a copy of the entry keeps
     /// (<see cref="DataItem.TypeName"/>).</summary>
@@ -75,7 +76,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     {
         foreach (var (name, declaration) in container._ownTypeNames)
         {
-            if (!declaration.HasGlobalClause) continue;
+            if (!declaration.Writes(DataClauseKind.Global)) continue;
             _inheritedTypeNames.TryAdd(name, declaration);
             _inheritedDeclarations.Add(declaration);
             foreach (var item in DataItem.SelfAndDescendantsOf(declaration)) forest.Inherit(item, depth);
@@ -89,7 +90,7 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     internal DataItem? TypeDeclarationOf(DataItem carrier, TypeNameCarried which) =>
         (which switch
         {
-            TypeNameCarried.TypeClause => carrier.WrittenTypeName,
+            TypeNameCarried.TypeClause => carrier.Written?.Get<WrittenTypeClause>()?.TypeName,
             TypeNameCarried.Typed => carrier.TypeName,
             TypeNameCarried.RestrictedPointer => carrier.Pic?.RestrictedTypeName,
             _ => throw new ArgumentOutOfRangeException(nameof(which), which, "a type-name an entry carries"),

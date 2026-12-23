@@ -152,13 +152,17 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
             debugLine = [.. _dispatchState.DebugLineNodes(_ctx.Element, b, _ctx.Tree?.Self, s.DebugLine)];
         }
         Lowered lowered;
-        if (!s.OperandEvaluation || _dispatchState.InOperandEvaluation) lowered = s.Accept(this);
+        bool argument = _dispatchState.InArgumentEvaluation;
+        _dispatchState.InArgumentEvaluation |= s.ArgumentEvaluation;
+        if (_dispatchState.InOperandEvaluation) lowered = _ecEmit.OperandStep(s, () => s.Accept(this));
+        else if (!s.OperandEvaluation) lowered = s.Accept(this);
         else
         {
             bool saved = _dispatchState.EnterOperandEvaluation();
-            try { lowered = s.Accept(this); }
+            try { lowered = _ecEmit.OperandStep(s, () => s.Accept(this)); }
             finally { _dispatchState.ExitOperandEvaluation(saved); }
         }
+        _dispatchState.InArgumentEvaluation = argument;
         return debugLine.IsEmpty ? lowered : lowered with { Statements = [.. debugLine, .. lowered.Statements] };
     }
 
@@ -268,7 +272,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundComputeBoolean n) => Lowered.Through(_arith.EmitComputeBoolean(n));
     public Lowered Visit(BoundPositionValue n) => Lowered.Through(_arith.EmitPositionValue(n));
     public Lowered Visit(BoundHoldValue n) => Lowered.Through([_num.Hold(n.Held)]);
-    public Lowered Visit(BoundIdentify n) => Lowered.Through(PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n));
+    public Lowered Visit(BoundIdentify n) => Lowered.Through(PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n, _u.EcState));
 
     // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────
     public Lowered Visit(BoundIf n) => Lowered.Through(_controlFlow.EmitIf(n));

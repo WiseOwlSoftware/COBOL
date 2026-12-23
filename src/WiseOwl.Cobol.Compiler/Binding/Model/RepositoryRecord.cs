@@ -150,8 +150,7 @@ internal sealed record PrototypeRecord(int Index, RepositoryUnitKind Kind, strin
 /// <summary>
 /// One data description entry of a formal, a returning item or a type declaration, with its subordinate entries in
 /// declaration order (§2023:6.1, §2023:6.3). Every member of <c>DataItem</c> that a comparator or a derived quantity reads, and that
-/// the data-description copy carries (<c>DescriptionCopyKind</c> Clause, MemberOnly, Alignment, CopyWritten and the
-/// description half of EntryOnly), has a field here; the converse drift test holds that true.
+/// a reproduced subordinate has (<c>DescriptionRuleSet</c>), has a field here; the converse drift test holds that true.
 /// </summary>
 /// <param name="Level">The level-number.</param>
 /// <param name="Name">The data-name as written (null for FILLER): diagnostics, the host surface and the REDEFINES / OCCURS

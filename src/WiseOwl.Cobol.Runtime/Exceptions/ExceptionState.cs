@@ -416,6 +416,7 @@ public sealed class ExceptionEngine
         fatal = false;
         if (_propagated is not { } p || !IsForThisActivation(p.For)) return false;   // not staged for THIS activation
         _propagated = null;
+        if (activatorChecking == EcCheckingProfile.OfEvaluatingStatement.Encoded) activatorChecking = ClauseChecking;
         if (!EcCheckingProfile.Of(activatorChecking).Enabled(p.Name)) return false;   // GR1b — not raised here
         if (p is { File: { } file, IoStatus: { } ioStatus }) SetIo(p.Name, p.Fatal, file, ioStatus, p.Statement, p.Location);
         else Set(p.Name, p.Fatal, p.Statement, p.Location);
@@ -558,13 +559,14 @@ public sealed class ExceptionEngine
     /// <summary>⛔ WHERE CONTROL GOES AFTER A NONFATAL CONDITION WAS PROCESSED, THE ONE RULE, read by every raise site: the emitted
     /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="NonfatalIfEnabled"/>). <paramref name="selected"/> is the
     /// selection's result; the answer is <see cref="DispatchResult.ResumeNext"/> where the statement is left, as RESUME AT NEXT STATEMENT
-    /// leaves it, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
+    /// leaves it, <see cref="DispatchResult.NoValue"/> where the operand being evaluated has no value, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
     /// <list type="bullet">
     /// <item>RESUME AT NEXT STATEMENT leaves the statement, unless the condition's rule lets the operation continue after it
     /// (<paramref name="after"/>).</item>
     /// <item>Under <see cref="IdentificationEndsStatement"/> "execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2;
-    /// §2002:14.6.4 p2), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
-    /// resumes as indicated for that exception condition".</item>
+    /// §2002:14.6.4 p2), "no program is called" (§2023:14.9.4.4 GR3a) and "no method is invoked" (§2023:14.9.23.4 GR7a), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
+    /// resumes as indicated for that exception condition". While an argument is evaluated (<see cref="BeginArguments"/>, <see cref="ArgumentOutcomeOf"/>) "no function is
+    /// activated" in the same way (§2023:8.4.3.2.4 GR6a). The answer is then <see cref="DispatchResult.NoValue"/>.</item>
     /// <item>COBOL-2023, a procedure that completed (<see cref="DispatchResult.Normal"/>, or <see cref="DispatchResult.NotNormal"/>, which no
     /// rule of an interrupted statement keys on): "If the exception condition is not fatal, control is returned to an implicit CONTINUE statement following the
     /// statement whose execution caused the exception" (§2023:14.9.49.4 GR13 a), of a USE procedure; §2023:14.9.28.4 GR20 says the same
@@ -575,14 +577,20 @@ public sealed class ExceptionEngine
     /// </list>
     /// After a procedure the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
     /// <see cref="ActivationContext.HandledNonfatals"/> tells it.</summary>
-    private int NonfatalOutcome(int selected, AfterProcedure after)
+    private int NonfatalOutcome(int selected, AfterProcedure after) => NonfatalOutcome(selected, after, IdentificationEndsStatement || _checking.ArgumentDepth > 0);
+
+    /// <summary><inheritdoc cref="NonfatalOutcome(int, AfterProcedure)"/></summary>
+    /// <param name="selected">The selection's result.</param>
+    /// <param name="after">What the condition's own rule says.</param>
+    /// <param name="ends">Whether the condition ends what is being evaluated: the statement's identification, or an argument.</param>
+    private int NonfatalOutcome(int selected, AfterProcedure after, bool ends)
     {
         if (DispatchResult.IsTransfer(selected)) return selected;
         bool continuesAfterResumeNext = after is AfterProcedure.GoesOnAfterResumeNext or AfterProcedure.GoesOnEitherWay;
         if (selected == DispatchResult.ResumeNext && !continuesAfterResumeNext) return selected;
         if (selected != DispatchResult.NoHandler) NoteHandledNonfatal();
         if (selected == DispatchResult.ResumeNext) return DispatchResult.Normal;
-        if (IdentificationEndsStatement && !continuesAfterResumeNext) return DispatchResult.ResumeNext;
+        if (ends && !continuesAfterResumeNext) return WithoutValue();
         bool goesOn = selected == DispatchResult.NoHandler || after is AfterProcedure.GoesOn or AfterProcedure.GoesOnEitherWay || NonfatalGoesOnChecking
             || !DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
         return goesOn ? selected : DispatchResult.ResumeNext;
@@ -592,21 +600,62 @@ public sealed class ExceptionEngine
     /// element propagated, or a message control statement set, is fatal, which is known at run time only; its result stands.</summary>
     public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement);
 
+    /// <summary>⛔ THE OUTCOME OF A NONFATAL CONDITION RAISED WHILE AN ARGUMENT OF A FUNCTION OR OF AN INLINE METHOD INVOCATION IS EVALUATED: "no function is activated and execution
+    /// proceeds as specified in General rule 6f" (§2023:8.4.3.2.4 GR6a; §2014:8.4.2.2.3 GR6a; §2002:8.4.2.2.3 GR5a, 5f). The function-identifier references "a temporary data item
+    /// whose value is determined when the function is referenced" (GR1), which then has no value, and no statement has a rule for an operand without one: the statement is left, whether
+    /// or not a procedure ran (determination D-FUNCTION-NOT-ACTIVATED). The emitted raise site of a condition that an activation propagates into an argument asks it; a condition
+    /// the run time raises there is known by <see cref="BeginArguments"/>. <paramref name="fatal"/> as in <see cref="NonfatalOutcomeOf"/>.</summary>
+    public int ArgumentOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement, ends: true);
+
+    /// <summary><see cref="ArgumentOutcomeOf"/> for an exception object (<see cref="ObjectOutcomeOf"/>).</summary>
+    public int ArgumentObjectOutcomeOf(int selected) => DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? WithoutValue() : selected;
+
+    /// <summary>The answer for an operand that has no value. The evaluation of every argument it stands in is over with it.</summary>
+    private int WithoutValue()
+    {
+        _checking.ArgumentDepth = 0;
+        return DispatchResult.NoValue;
+    }
+
+    /// <summary>⛔ THE ARGUMENTS OF A FUNCTION OR A METHOD ARE EVALUATED FROM HERE to <see cref="EndArguments"/>: a nonfatal condition the run time raises meanwhile, which is
+    /// EC-DATA-CONVERSION of a content an argument reads (docs/CONFORMANCE.md DOC-A.1-31), keeps the element from being activated (<see cref="ArgumentOutcomeOf"/>). It is the
+    /// only nonfatal condition of an operand's evaluation the run time raises itself, so nothing is counted while it is not checked. A condition that leaves the evaluation leaves
+    /// the count to the statement's checking scope, which restores it, and to <see cref="WithoutValue"/>.</summary>
+    /// <returns>The state <see cref="EndArguments"/> takes back.</returns>
+    public int BeginArguments()
+    {
+        int outer = _checking.ArgumentDepth;
+        if (_checking.DataConversion) _checking.ArgumentDepth = outer + 1;
+        return outer;
+    }
+
+    /// <summary>The arguments are evaluated and the element is activated, or has returned (<see cref="BeginArguments"/>).</summary>
+    public void EndArguments(int outer) => _checking.ArgumentDepth = outer;
+
     /// <summary>The result of the selection for an exception object an activation propagated to the evaluation of an operand. An object is not one of the conditions
     /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
-    /// (§2023:14.6.13.1.5), except that an arithmetic statement which was identifying its operands ceases (<see cref="IdentificationEndsStatement"/>). One no
+    /// (§2023:14.6.13.1.5), except that a statement which such a condition ends while it identifies its operands is left (<see cref="IdentificationEndsStatement"/>). One no
     /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
     public int ObjectOutcomeOf(int selected) =>
-        IdentificationEndsStatement && DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? DispatchResult.ResumeNext : selected;
+        IdentificationEndsStatement ? ArgumentObjectOutcomeOf(selected) : selected;
 
-    /// <summary>True while an arithmetic statement with a SIZE ERROR phrase runs: a condition raised while it identifies its operands is processed and then "execution of the
-    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2; <see cref="NonfatalOutcome(int, AfterProcedure)"/>). Every nonfatal condition such a statement can raise is one of its operands'
-    /// identification (its own arithmetic raises the EC-SIZE names, which are fatal), so the whole statement stands under it; the statements of its phrases do not
-    /// (<see cref="PushAllCheckingOff"/>).</summary>
+    /// <summary>True while a statement runs whose own rule ends it when a condition was raised while its operands were identified (<see cref="NonfatalOutcome(int, AfterProcedure)"/>):
+    /// an arithmetic statement with a SIZE ERROR phrase, of which "execution … ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2), and a CALL or INVOKE statement until
+    /// its element returns, for "If an exception condition exists, no program is called" (§2023:14.9.4.4 GR3a; §2014:14.9.4.3 GR3a; §2002:14.8.4.3 GR3a; INVOKE §2023:14.9.23.4
+    /// GR7a). Every nonfatal condition such an arithmetic statement can raise is one of its operands' identification (its own arithmetic raises the EC-SIZE names, which are
+    /// fatal), so the whole statement stands under it. The statements of a phrase do not, nor does the activated element (<see cref="PushAllCheckingOff"/>).</summary>
     public bool IdentificationEndsStatement
     {
         get => _checking.IdentificationEndsStatement;
         set => _checking.IdentificationEndsStatement = value;
+    }
+
+    /// <summary>The checking state (<see cref="EcCheckingProfile.Encoded"/>) of the statement whose execution evaluates the activations written in clauses
+    /// (<see cref="EcCheckingProfile.OfEvaluatingStatement"/>); empty when it enables nothing.</summary>
+    public string ClauseChecking
+    {
+        get => _checking.ClauseChecking ?? "";
+        set => _checking.ClauseChecking = value;
     }
 
     /// <summary>The result the input-output check hands a SUCCESSFUL statement after it selected over a warning
@@ -796,6 +845,16 @@ public sealed class ExceptionEngine
     /// <see cref="RaiseResumeSignal"/>, as one that completes does at COBOL-2023 (<see cref="NonfatalOutcome(int, AfterProcedure)"/>). When the raise
     /// returns, the caller applies the substitution character.</summary>
     public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
+
+    /// <summary><see cref="DataConversionError"/> of the value an intrinsic function returns (CONVERT, §2023:15.19.4). The function is activated and its value stands, with the
+    /// substitution character, so the condition is none of its own arguments': it is one of the argument the function itself is part of, or of the statement's operand.</summary>
+    internal void ReturnedValueConversionError(string detail)
+    {
+        int depth = _checking.ArgumentDepth;
+        _checking.ArgumentDepth = Math.Max(depth - 1, 0);
+        DataConversionError(detail);
+        _checking.ArgumentDepth = depth;
+    }
 
     // ── EC-BOUND-OVERFLOW ambient statement gate (OCCURS DYNAMIC implicit growth past expected capacity) ───────
 
@@ -2761,6 +2820,9 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.DataConversionError"/>
     public static void DataConversionError(string detail) => E.DataConversionError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.ReturnedValueConversionError"/>
+    internal static void ReturnedValueConversionError(string detail) => E.ReturnedValueConversionError(detail);
+
     /// <inheritdoc cref="ExceptionEngine.BoundOverflowChecking"/>
     [GeneratedCodeCallable]
     public static bool BoundOverflowChecking
@@ -2833,9 +2895,42 @@ public static class ExceptionState
         set => E.IdentificationEndsStatement = value;
     }
 
+    /// <inheritdoc cref="ExceptionEngine.ClauseChecking"/>
+    [GeneratedCodeCallable]
+    public static string ClauseChecking
+    {
+        get => E.ClauseChecking;
+        set => E.ClauseChecking = value;
+    }
+
     /// <inheritdoc cref="ExceptionEngine.ObjectOutcomeOf"/>
     [GeneratedCodeCallable]
     public static int ObjectOutcomeOf(int selected) => E.ObjectOutcomeOf(selected);
+
+    /// <inheritdoc cref="ExceptionEngine.ArgumentOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int ArgumentOutcomeOf(int selected, bool fatal) => E.ArgumentOutcomeOf(selected, fatal);
+
+    /// <inheritdoc cref="ExceptionEngine.ArgumentObjectOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int ArgumentObjectOutcomeOf(int selected) => E.ArgumentObjectOutcomeOf(selected);
+
+    /// <inheritdoc cref="ExceptionEngine.BeginArguments"/>
+    [GeneratedCodeCallable]
+    public static int BeginArguments() => E.BeginArguments();
+
+    /// <inheritdoc cref="ExceptionEngine.EndArguments"/>
+    [GeneratedCodeCallable]
+    public static void EndArguments(int outer) => E.EndArguments(outer);
+
+    /// <summary>The value of an intrinsic function whose evaluation began at <see cref="BeginArguments"/>, which answered <paramref name="outer"/>. The call reads its arguments
+    /// inside one expression, so the two calls stand in that expression round it.</summary>
+    [GeneratedCodeCallable]
+    public static T ArgumentsEvaluated<T>(int outer, T value)
+    {
+        E.EndArguments(outer);
+        return value;
+    }
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     [GeneratedCodeCallable]

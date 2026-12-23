@@ -1573,7 +1573,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
     }
 
     /// <summary><c>variable++</c> (ECMA-334 12.8.16), its old value kept on the stack (<paramref name="keep"/>) or, as a statement, not kept, as Roslyn writes a discarded increment.
-    /// The variable is read once and written once: a local of this body by <c>ldloc</c> and <c>stloc</c>; a variable that is a field (a captured variable of a closure environment,
+    /// The variable is read once and written once: a local of this body by <c>ldloc</c> and <c>stloc</c>, a parameter by its argument or through its address; a variable that is a field (a captured variable of a closure environment,
     /// <see cref="CapturedPlace"/>, or a local a local function's frame holds, this body's or the class frame a lambda reaches) through its instance, pushed once and <c>dup</c>ed for the <c>ldfld</c> and the <c>stfld</c>. The
     /// addition is unchecked, C#'s default context, which the C# back end compiles under.</summary>
     private void Increment(PostIncrement n, bool keep)
@@ -1585,6 +1585,25 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             if (keep) _il.Emit(IlOp.Dup);
             AddOne();
             _il.Emit(IlOp.Stloc, local);
+            return;
+        }
+        IlLocal? old = null;
+        if (n.Place is ParamPlace parameter && HeldParameter(parameter) is null)
+        {
+            // a by-reference parameter is written through the address pushed first, so the old value waits in a temporary; a by-value one is as a local is
+            bool byRef = IsByRef(parameter);
+            _il.EmitArgument(IlOp.Ldarg, Argument(parameter));
+            if (byRef)
+            {
+                _il.Emit(IlOp.Dup);
+                LoadIndirect(parameter.Type);
+                KeepOld();
+            }
+            else if (keep) _il.Emit(IlOp.Dup);
+            AddOne();
+            if (byRef) StoreIndirect(parameter.Type);
+            else _il.EmitArgument(IlOp.Starg, Argument(parameter));
+            if (old is not null) _il.Emit(IlOp.Ldloc, old);
             return;
         }
         IlFieldDef field;
@@ -1599,21 +1618,27 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
                 PushEnvironment(captured.EnvironmentId);
                 field = CapturedField(captured);
                 break;
+            case ParamPlace when HeldParameter(n.Place) is { } inFrame:
+                FrameAddress();
+                field = inFrame;
+                break;
             default:
-                throw new IlModelException($"an increment of a {n.Place.GetType().Name}, which is no local or captured variable");
+                throw new IlModelException($"an increment of a {n.Place.GetType().Name}, which is no local, parameter or captured variable");
         }
         _il.Emit(IlOp.Dup);
         _il.Emit(IlOp.Ldfld, field);
-        IlLocal? old = null;
-        if (keep)
+        KeepOld();
+        AddOne();
+        _il.Emit(IlOp.Stfld, field);
+        if (old is not null) _il.Emit(IlOp.Ldloc, old);
+
+        void KeepOld()
         {
+            if (!keep) return;
             old = _il.DeclareLocal(_refs.Type(n.Type));
             _il.Emit(IlOp.Dup);
             _il.Emit(IlOp.Stloc, old);
         }
-        AddOne();
-        _il.Emit(IlOp.Stfld, field);
-        if (old is not null) _il.Emit(IlOp.Ldloc, old);
 
         void AddOne()
         {

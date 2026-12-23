@@ -30,6 +30,8 @@ internal static class CheckingFold
             ArgMismatchChecking: turn.EnabledAtHeader("EC-PROGRAM-ARG-MISMATCH", unit.procedureDivision(), int.MaxValue),
             ExternalDescribe: ExternalDescribe(turn),
             OdoReferenceChecking: OdoReferenceChecking(turn),
+            OperandBoundsChecking: OperandBoundsChecking(turn),
+            DataConversionChecking: DataConversionChecking(turn),
             // §2023:7.3.21.4 GR1/GR3, folded at the unit's first line (§2023:7.3.21.3 SR1: never inside a compilation unit, so a
             // contained program folds to its container's state). Its IDENTIFICATION DIVISION is the first line: a
             // CONTAINED unit's context is the synthetic one BinderDriver.Reparent builds, whose own Start is null.
@@ -43,6 +45,8 @@ internal static class CheckingFold
     {
         ExternalDescribe = ExternalDescribe(turn),
         OdoReferenceChecking = OdoReferenceChecking(turn),
+        OperandBoundsChecking = OperandBoundsChecking(turn),
+        DataConversionChecking = DataConversionChecking(turn),
     };
 
     /// <summary>The checking slice of the method <paramref name="method"/> of the class definition <paramref name="cls"/>.
@@ -82,4 +86,12 @@ internal static class CheckingFold
 
     /// <summary>Any EC-BOUND-ODO enabling event anywhere in the group (§2023:13.18.38.4 GR7).</summary>
     private static bool OdoReferenceChecking(TurnState turn) => turn.AnyEnabledFor("EC-BOUND-ODO");
+
+    /// <summary>Any EC-DATA-CONVERSION enabling event anywhere in the group (docs/CONFORMANCE.md DOC-A.1-31).</summary>
+    private static bool DataConversionChecking(TurnState turn) => turn.AnyEnabledFor("EC-DATA-CONVERSION");
+
+    /// <summary>Any enabling event anywhere in the group for a condition the bounds of an operand set: its subscripts (§2023:8.4.2.3.4 GR2), its
+    /// reference modification (§2023:8.4.3.3.4 GR5c), its occurs-depending table (§2023:13.18.38.4 GR7).</summary>
+    private static bool OperandBoundsChecking(TurnState turn) =>
+        OdoReferenceChecking(turn) || turn.AnyEnabledFor("EC-BOUND-SUBSCRIPT") || turn.AnyEnabledFor("EC-BOUND-REF-MOD");
 }

@@ -306,7 +306,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.ClauseOccurrences.Any(o => o.Evaluates)
             || file.Records.Any(r => data.EvaluatedOdoItems.Contains(r) || data.IsUnderContainerTableEvaluatedAtReference(r)))
-            data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current + 1);
+            data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current.PlusClause());
     }
 
     /// <summary>⛔ THE IMPLICIT REFERENCES AN INPUT-OUTPUT STATEMENT MAKES THROUGH ITS FILE'S CLAUSES. Every statement that names the
@@ -912,7 +912,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (operand.DenotedItem?.Renames is not null) return "is described with level-number 66";
         // The operand's OWN entry only: a group-level USAGE "applies to each elementary item in the
         // group" (§1985:VI.5.14.4 GR1), not to a subordinate group, whose own entry carries no USAGE clause.
-        if (operand.Item.OwnUsage is Usage.Index) return "is described with the USAGE IS INDEX clause";
+        if (operand.Item.Written?.Get<WrittenUsageClause>()?.Usage is Usage.Index) return "is described with the USAGE IS INDEX clause";
         return null;
     }
 

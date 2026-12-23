@@ -18,12 +18,19 @@ public abstract class TreePrinterBackend : CodeGenBackend
     /// oracle's CIL census sets it; the product never does, and an unset observer costs nothing (the coverage is not computed).</summary>
     public Action<LoweredProgram>? Lowered { get; init; }
 
+    /// <summary>The weight past which a method body is divided (<see cref="Tree.BodyDivision"/>), for a test that runs a small program divided; null for the bound in force.</summary>
+    internal int? BodyBound { get; init; }
+
+    /// <summary>The back end, and the bound on a body where a test has replaced it: the same source is then other methods.</summary>
+    public override string Composition =>
+        (BodyBound ?? Tree.BodyDivision.Bound) is var bound && bound != Tree.BodyDivision.DefaultBound ? $"{base.Composition} body bound {bound}" : base.Composition;
+
     /// <inheritdoc/>
     internal sealed override BackendArtifact Emit(BoundCompilation program, BackendOptions options)
     {
         EmitModule module;
         using (PhaseTimings.Begin(CompilePhase.Lower))
-            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs);
+            module = Lowerer.Lower(program, options.AssemblyName, options.Inputs, BodyBound);
         Lowered?.Invoke(new LoweredProgram(module, MoveStores.Of(program), StatementReachability.AfterUnconditionalEnd(program),
             StatementReachability.EndsBeforeUnreachable(program)));
         return Print(module, program, options);

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -36,6 +37,11 @@ internal sealed partial class ReportSectionEmitter(
     private static readonly EmitType WriteImage = new GenericInstance(RuntimeRefs.Types.Action_1, [Str]);
     private static readonly EmitType ImagesEqual = new GenericInstance(RuntimeRefs.Types.Func_3, [Str, Str, Bool]);
     private static readonly ArrayType Names = new(Str);
+
+    private const string ItemWithoutValue = "no function was activated, so the item has no value: the next report item (§2023:14.9.16.4 GR8)";
+    private const string EntryWithoutValue = "no function was activated, so the condition has no value: the entry is absent (§2023:14.9.16.4 GR8)";
+    private const string AddendWithoutValue = "no function was activated, so the addend has no value and adds nothing (§2023:14.9.16.4 GR8, §2023:13.18.54.4 GR9)";
+    private const string CodeWithoutValue = "no function was activated, so the evaluation gives no value: the one in force stays (§2023:13.18.12.4 GR3)";
 
     /// <summary>The DATA DIVISION emitter of THIS unit, built once on first use — the report lane reaches it for exactly one thing:
     /// <see cref="DataEmitter.ValueOf"/>, the ONE §2023:13.18.63 VALUE recipe a format-4 operand is initialized by. Lazy and cached because a compose method asks once per
@@ -189,6 +195,8 @@ internal sealed partial class ReportSectionEmitter(
     /// function or a method and a second activation is a second effect. A clause that names a VARYING counter has one evaluation per occurrence of the counters it names
     /// (§2023:13.18.38.4 GR11). A slot is then the entry's presence as ONE boolean: every condition of its chain true (GR2b: an absent ancestor absents every subordinate),
     /// and each enclosing repetition's OCCURS … DEPENDING test (<see cref="RepetitionTest"/>), the two suppressors of §2023:13.18.63.4 GR22 that are conditions.</para></summary>
+    /// <remarks>An entry whose condition has no value is absent (<see cref="WithoutValue"/>): what follows the entry in logical order is what the GENERATE goes on with, and the conditions of
+    /// the other entries are evaluated.</remarks>
     private MethodDecl? PresenceProbe(ReportModel r, ReportGroupModel group, int gi)
     {
         var plan = PlanOf(r, group);
@@ -211,7 +219,14 @@ internal sealed partial class ReportSectionEmitter(
                 if (!answered.TryGetValue(occurrence, out var answer))
                 {
                     answered[occurrence] = answer = b.NewLocal($"__present_{answers++}", Bool);
-                    if (named.Count == 0) body.Add(b.LocalDecl(answer, PresentTest(condition)));
+                    int before = ecState.ArgumentEvaluations;
+                    if (named.Count == 0)
+                    {
+                        var test = PresentTest(condition);
+                        bool canBeLeft = ecState.ArgumentEvaluations > before;
+                        body.Add(b.LocalDecl(answer, canBeLeft ? b.Constant(Bool, false) : test));
+                        if (canBeLeft) body.AddRange(WithoutValue(before, [b.Do(b.Store(b.LocalAt(answer), test))], EntryWithoutValue));
+                    }
                     else
                     {
                         // The clause names a VARYING counter: evaluate it with the counters at the occurrence the entry stands in, the same compose-locals a placement
@@ -219,6 +234,7 @@ internal sealed partial class ReportSectionEmitter(
                         body.Add(b.LocalDecl(answer, b.Constant(Bool, false)));
                         var at = VaryingCounters(r, entry.PresentCounters, rep);
                         at.Add(b.Do(b.Store(b.LocalAt(answer), PresentTest(condition))));
+                        at = WithoutValue(before, at, EntryWithoutValue);
                         body.Add(b.Commented(b.Block(Closures.Convert(b, [.. at])), $"VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)", CommentPlacement.OwnLine));
                     }
                 }
@@ -314,10 +330,11 @@ internal sealed partial class ReportSectionEmitter(
         int width = f.PrintItem.DisplayTextWidth;
         if (locals.HorizontalCounter is null && f.Columns.Count == 1 && presentSlot < 0 && !f.GroupIndicate && f.Varyings.Count == 0)
         {
+            int before = ecState.ArgumentEvaluations;
             var single = new List<EmitStmt>();
             var image = FieldImage(r, f, 0, single);
             single.Add(Place(r, locals, I(f.Columns[0].AbsoluteLeftmost(width)), image));
-            return single;
+            return WithoutValue(before, single, ItemWithoutValue);
         }
         // The placement's presence — ALL THREE suppressors §2023:13.18.63.4 GR22 names ("a GROUP INDICATE, PRESENT
         // WHEN, or OCCURS clause with the DEPENDING phrase may suppress the appearance of the item"), in one test:
@@ -354,12 +371,20 @@ internal sealed partial class ReportSectionEmitter(
             if (rep > 0 && spec.Kind == ReportColumnKindModel.AnchorSeed)
                 guarded.Add(Assign(locals.Anchors[spec.AnchorId], Plus(Read(locals.Hc), spec.Value),
                     "§2023:13.18.14.4 GR8 — the live counter, an absent earlier operand left it in place"));
+            int evaluated = ecState.ArgumentEvaluations;
             var occurrence = VaryingCounters(r, f.Varyings, rep);
             var placement = new List<EmitStmt>();
             // The operand this repetition takes (§2023:13.18.63.4 GR23 / §2023:13.18.53.4 GR4 — the ONE cycling reader is
             // ReportFieldModel.SourceAt). The index is the repetition ORDINAL, so a PRESENT WHEN that suppresses
             // the item does not shift the assignment (GR23's last sentence).
             var image = FieldImage(r, f, rep, placement);
+            if (ecState.ArgumentEvaluations > evaluated)
+            {
+                // an item without a value leaves the horizontal counter where it was, as an absent one does (§2023:13.18.41.4 GR2b), so the value is formed before the counter moves
+                var formed = b.NewLocal(ctx.Names.Next(NameStems.ReportImage), Str);
+                placement.Add(b.LocalDecl(formed, image));
+                image = Read(formed);
+            }
             switch (spec.Kind)
             {
                 case ReportColumnKindModel.Absolute:
@@ -394,6 +419,7 @@ internal sealed partial class ReportSectionEmitter(
                 occurrence.Add(b.Commented(b.If(IsPresent(presentSlot + rep), b.Block([.. placement])),
                     $"presence at placement {rep + 1} (§2023:13.18.41.4 GR2b)"));
             else occurrence.AddRange(placement);
+            occurrence = WithoutValue(evaluated, occurrence, ItemWithoutValue);
             if (f.Varyings.Count > 0)
                 guarded.Add(b.Commented(b.Block(Closures.Convert(b, [.. occurrence])), $"VARYING counters at placement {rep + 1} (§2023:13.18.64.4 GR3)", CommentPlacement.OwnLine));
             else guarded.AddRange(occurrence);
@@ -578,6 +604,25 @@ internal sealed partial class ReportSectionEmitter(
     /// <see cref="InnerOf"/>); a SOURCE operand and a CODE place beside the value. Every site that evaluates one places
     /// its steps immediately before, through the ONE statement emitter (<see cref="ConditionRenderer.Steps"/>).</summary>
     private ImmutableArray<EmitStmt> Steps(IReadOnlyList<BoundStatement>? steps) => steps is null ? [] : cond.Steps(steps);
+
+    /// <summary>⛔ WHAT A REPORT DOES WITHOUT A VALUE ONE OF ITS CLAUSES ASKS FOR. An exception condition in an argument activates no function (§2023:8.4.3.2.4 GR6a), and "execution resumes
+    /// at the next report item, line, or report group, whichever follows in logical order" (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5; §2014:14.9.15.3 GR8; §2002:14.8.15.3 GR8). The run
+    /// time answers such a condition <c>DispatchResult.NoValue</c> wherever it arises, and the clause's evaluation, <paramref name="evaluation"/>, is left here and nowhere else:
+    /// <list type="bullet">
+    /// <item>a printable item's placement (SOURCE, VARYING): the item is not placed (<see cref="FieldPlacements"/>);</item>
+    /// <item>a PRESENT WHEN condition: the entry is absent, and the group's other conditions are evaluated (<see cref="PresenceProbe"/>);</item>
+    /// <item>a SUM addend: it adds nothing, and the other addends are added (<see cref="Addend"/>);</item>
+    /// <item>the CODE identifier: the value in force stays (<see cref="Code"/>), which <paramref name="otherwise"/> answers.</item>
+    /// </list>
+    /// An evaluation with no argument in it comes back as it is; <paramref name="evaluated"/> is <see cref="EcState.ArgumentEvaluations"/> before it was lowered.</summary>
+    private List<EmitStmt> WithoutValue(int evaluated, List<EmitStmt> evaluation, string comment, params ImmutableArray<EmitStmt> otherwise)
+    {
+        if (!ecState.Active || ecState.ArgumentEvaluations == evaluated) return evaluation;
+        var b = B;
+        var signal = b.NewLocal(ctx.Names.Next(NameStems.ActivationResume), RuntimeRefs.Types.RaiseResumeSignal);
+        var noValue = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, Read(signal)), I(DispatchResult.NoValue));
+        return [b.Commented(b.Try(b.Block(Closures.Convert(b, [.. evaluation])), [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, noValue, b.Block(otherwise))]), comment)];
+    }
 
     /// <summary>The steps an expression carrier holds (<see cref="Steps"/>), or null.</summary>
     private static IReadOnlyList<BoundStatement>? StepsOf(BoundExpr? e) => (e as BoundUdfEvaluatedExpr)?.Activations;

@@ -665,6 +665,8 @@ WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Packed.get -> bool
 WiseOwl.Cobol.Runtime.CobolVarGroup.WithOccurrences(int occurrences) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.National.get -> bool
 WiseOwl.Cobol.Runtime.GroupAtom.National.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int
@@ -2235,5 +2237,26 @@ static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationBits(double v, int 
 static WiseOwl.Cobol.Runtime.CobolTable.Empty<T>() -> T
 static WiseOwl.Cobol.Runtime.CobolTable.EmptyOccurrences<T>(int count) -> T[]!
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.WithoutOccurrences() -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.get -> string!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.set -> void
 WiseOwl.Cobol.Runtime.IOccurrenceRecord
 WiseOwl.Cobol.Runtime.IOccurrenceRecord.FormEmpty() -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.Int128 divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.UInt128 divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolExact divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolWide divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.Runtime.Occurrence occurrence) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
+static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoValue = -6 -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BeginArguments() -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndArguments(int outer) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int outer, T value) -> T
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!

@@ -96,7 +96,7 @@ internal sealed class ProcedureBindState
     /// <c>StatementBinder.BindStatement</c> uses to wrap that statement in its <c>BoundActivationSite</c>. Entered at zero
     /// around each statement, so a nested statement's activations count toward the nested statement only (§2023:14.9.33.4 GR2
     /// a) 3.: "the lowest level statement, not the containing statement").</summary>
-    public Cursor<int> OperandEvaluations { get; } = new(0);
+    public Cursor<OperandEvaluationCount> OperandEvaluations { get; } = new(default);
 
     /// <summary>The name scope of the method whose statements are CURRENTLY being bound — entered per procedure-table entry
     /// by <c>BinderContext.EnterMethodScope</c>; null while binding program-, object- or factory-level code. A data-name
@@ -123,4 +123,21 @@ internal sealed class ProcedureBindState
                 foreach (var op in PropertyOps.Since(0))
                     if (ReferenceEquals(op.Temp, receiver.Item)) { op.Interleaved = true; break; }
     }
+}
+
+/// <summary>What a statement's operands evaluate (<see cref="ProcedureBindState.OperandEvaluations"/>).</summary>
+/// <param name="Steps">How many operand-evaluation steps.</param>
+/// <param name="OfClauses">Whether some are written in a clause of an item, file or report the statement refers to, and so carry no checking state of their own
+/// (<see cref="Bound.BoundActivationSite.EvaluatesClauses"/>).</param>
+/// <param name="OfArguments">Whether one of them evaluates an argument (<see cref="Bound.BoundActivationSite.EvaluatesArguments"/>).</param>
+public readonly record struct OperandEvaluationCount(int Steps, bool OfClauses, bool OfArguments)
+{
+    /// <summary>The count with <paramref name="steps"/> more steps of the statement's own operands.</summary>
+    public OperandEvaluationCount Plus(int steps) => this with { Steps = Steps + steps };
+
+    /// <summary>The count with <paramref name="step"/> more.</summary>
+    public OperandEvaluationCount Plus(Bound.BoundStatement step) => this with { Steps = Steps + 1, OfArguments = OfArguments || step.ArgumentEvaluation };
+
+    /// <summary>The count with the steps of one clause more.</summary>
+    public OperandEvaluationCount PlusClause() => this with { Steps = Steps + 1, OfClauses = true };
 }

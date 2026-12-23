@@ -291,6 +291,9 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
         // VersionConformancePass parse-arm (VisitAllocateStatement, Step 14h.2) — so a below-2002 ALLOCATE is an
         // edition violation even when its RETURNING fails to resolve (SR3/0869), which a bound-arm gate lost when
         // binding errored to a BoundNop before a BoundAllocate was produced (the DEVLOG-724 CI-red finding).
+        // The size is written before data-name-2 and is evaluated before it (§2023:14.6.4 GR7).
+        var order = host.OperandOrder.Operands();
+        var size = al.arithmeticExpression() is { } written ? order.Expr(() => host.Expr.BindExpr(written)) : null;
         Place? returning = null;
         Core.DataReferenceContext? returningRef = null;
         if (al.receivingIdentifier() is { } returningId)
@@ -302,7 +305,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                 _ = host.Expr.ResolveReceiving(returningId);
                 return BoundRejected.Reported(ctx.Edition);
             }
-            if (PtrResolvePointer(returningRef, "ALLOCATE RETURNING (ISO §2023:14.9.3.3 SR3 — category data-pointer)", PointerOperandRole.Receiving) is not { } rp)
+            if (order.Receiving(() => PtrResolvePointer(returningRef, "ALLOCATE RETURNING (ISO §2023:14.9.3.3 SR3 — category data-pointer)", PointerOperandRole.Receiving)) is not { } rp)
                 return BoundRejected.Reported(ctx.Edition);
             returning = rp;
         }
@@ -328,7 +331,7 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
                     + "(ISO §2023:14.9.3.3 SR4)");
                 return BoundRejected.Reported(ctx.Edition);
             }
-            return new BoundAllocate(null, host.Expr.BindExpr(al.arithmeticExpression()), al.INITIALIZED() is not null, returning);
+            return new BoundAllocate(null, order.Of(size), al.INITIALIZED() is not null, returning);
         }
 
         // Form 2: ALLOCATE based-item [INITIALIZED] [RETURNING pointer].

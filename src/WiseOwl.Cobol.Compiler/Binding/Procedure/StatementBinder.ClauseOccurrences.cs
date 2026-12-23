@@ -33,35 +33,28 @@ public sealed partial class StatementBinder
     private void BindClauseOccurrences()
     {
         var data = Ctx.Data;
-        int savedLine = StatementLine;
         var global = GlobalClauseOccurrences.Of(data.State.Files.Declared, data.State.Forest.Roots).ToHashSet<ClauseOccurrence>(ReferenceEqualityComparer.Instance);
-        try
+        foreach (var pending in data.TakeRunTimeOccurrences())
         {
-            foreach (var pending in data.TakeRunTimeOccurrences())
+            using var at = data.Edition.At(pending.At);
+            // the operand names what the element that writes the clause sees (§2023:11.7.4 GR5), whichever unit's phase reads it
+            using var scope = data.EnterScopeOf(pending.Table ?? pending.Item);
+            using var evaluations = data.Procedure.OperandEvaluations.Enter(default);
+            var mark = Window.Mark;
+            var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
+                out var positions);
+            var steps = Window.DrainPerEvaluation(mark);
+            if (failure is null)
             {
-                using var at = data.Edition.At(pending.At);
-                // the operand names what the element that writes the clause sees (§2023:11.7.4 GR5), whichever unit's phase reads it
-                using var scope = data.EnterScopeOf(pending.Table ?? pending.Item);
-                // the steps' checking profile is the one in force where the clause is written (§2023:14.9.18.4 GR1b, OperandEvaluationWindow.OperandSteps)
-                StatementLine = pending.Written.Start.Line;
-                using var evaluations = data.Procedure.OperandEvaluations.Enter(0);
-                var mark = Window.Mark;
-                var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
-                    out var positions);
-                var steps = Window.DrainPerEvaluation(mark);
-                if (failure is null)
-                {
-                    var evaluated = Evaluated(positions, steps);
-                    pending.Occurrence.Rebind(pending.Occurrence.ReadByProcedurePhase && global.Contains(pending.Occurrence) ? ByMember(evaluated) : evaluated);
-                }
-                else if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
-                if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;
-                if (pending.Table is { } table) MarkEvaluatedOdo(table);
-                // a GENERATE or TERMINATE of the report runs the steps (ReportWriterBinder.Presenting)
-                if (pending.Report is { } report) report.EvaluatesOperandSteps = true;
+                var evaluated = Evaluated(positions, steps);
+                pending.Occurrence.Rebind(pending.Occurrence.ReadByProcedurePhase && global.Contains(pending.Occurrence) ? ByMember(evaluated) : evaluated);
             }
+            else if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
+            if (pending.Occurrence is not { IsPending: false, Evaluates: true }) continue;
+            if (pending.Table is { } table) MarkEvaluatedOdo(table);
+            // a GENERATE or TERMINATE of the report runs the steps (ReportWriterBinder.Presenting)
+            if (pending.Report is { } report) report.EvaluatesOperandSteps = true;
         }
-        finally { StatementLine = savedLine; }
     }
 
     /// <summary>⛔ EACH STEP GOES WITH THE POSITION IT COMPUTES. The subscripts are read in written order, and a position the direct walk
