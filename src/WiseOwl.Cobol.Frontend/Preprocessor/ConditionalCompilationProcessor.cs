@@ -818,7 +818,7 @@ public static partial class ConditionalCompilationProcessor
     /// OVERRIDE a trailing phrase; OFF and PARAMETER are the two operand-less alternatives.</summary>
     /// <remarks><paramref name="define"/>.Name is "" until the first word is a valid
     /// compilation-variable-name, and set on EVERY return after that, a refusal included: the refused directive still names the variable.</remarks>
-    private static bool TrySplitDefine(string rest, out (string Name, DefineKind Kind, string Operand, bool Override) define,
+    private static bool TrySplitDefine(string rest, EditionInfo edition, out (string Name, DefineKind Kind, string Operand, bool Override) define,
         out string complaint)
     {
         define = ("", DefineKind.Value, "", false);
@@ -832,7 +832,11 @@ public static partial class ConditionalCompilationProcessor
         if (!IsCompilationVariableNameShape(name))
         {
             // A word that breaks the position rule is named by it, not by "no word at all".
-            complaint = (CobolCharacterRepertoire.SeparatorPositionViolation(name, 2023) ?? $"'{name}' is not a COBOL word")
+            complaint = (CobolCharacterRepertoire.SeparatorPositionViolation(name, 2023)
+                    ?? (CobolCharacterRepertoire.IsWordShape(name)
+                        ? $"'{name}' holds no letter, and a user-defined word that is no paragraph-name, section-name or level-number shall hold at least one ("
+                            + edition.CiteRuleFrom2002("§2002:8.3.1.1.1 p5", "§2023:8.3.2.2 p5", y2014: "§2014:8.3.1.1.1 p5") + ")"
+                        : $"'{name}' is not a COBOL word"))
                 + ", so it cannot be compilation-variable-name-1";
             return false;
         }
@@ -869,8 +873,8 @@ public static partial class ConditionalCompilationProcessor
 
     /// <summary>A compilation-variable-name is a COBOL user-defined word (§2023:8.3.2.1): word characters — basic letters,
     /// digits, hyphen, underscore and the extended letters — neither beginning nor ending with a
-    /// hyphen or underscore. Which extended characters the edition permits is <see cref="CobolWordRule"/>'s.</summary>
-    private static bool IsCompilationVariableNameShape(string w) => CobolCharacterRepertoire.IsWordShape(w);
+    /// hyphen or underscore, at least one of them a letter (§2023:8.3.2.2). Which extended characters the edition permits is <see cref="CobolWordRule"/>'s.</summary>
+    private static bool IsCompilationVariableNameShape(string w) => CobolCharacterRepertoire.IsLetteredWordShape(w);
 
     /// <summary>Check one <c>&gt;&gt;DEFINE</c> against its general format and, when <paramref name="apply"/> (the
     /// directive is in a compiled branch), apply it to <paramref name="defines"/>. Returns the <see cref="DefineEffect"/>
@@ -886,7 +890,7 @@ public static partial class ConditionalCompilationProcessor
         // here, so it is returned as a refusal and a later operand that names the variable fails silently
         // (CompileTimeExpressionEvaluator's isRefusedName; CobolWordsDirectiveProcessor.Literal) instead of saying
         // that nobody ever wrote the name. A directive in an omitted branch is not applied, so it refuses nothing.
-        if (!TrySplitDefine(rest, out var define, out string complaint))
+        if (!TrySplitDefine(rest, diag.Edition, out var define, out string complaint))
         {
             diag.DefineMalformed(complaint);
             return define.Name.Length > 0 && apply ? DefineEffect.RefusalOf(define.Name) : null;
@@ -1350,8 +1354,10 @@ public static partial class ConditionalCompilationProcessor
         /// <summary>COBOL2651 — a DEFINE directive that does not match its general format.</summary>
         public void DefineMalformed(string complaint) =>
             Emit(Editions.Diagnostics.DiagnosticCatalog.DefineDirectiveMalformed.Code,
-                $">>DEFINE is malformed: {complaint} — the general format is "
-                + ">>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression | boolean-expression | literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2023:7.3.11.2)");
+                $">>DEFINE is malformed: {complaint} — the general format is >>DEFINE compilation-variable-name-1 [AS] {{ {{ arithmetic-expression | "
+                + edition.CiteFrom2002("literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2002:7.2.9.1)",
+                    "boolean-expression | literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2023:7.3.11.2)",
+                    y2014: "literal | PARAMETER } [OVERRIDE] | OFF } (ISO §2014:7.3.9.1)"));
 
         /// <summary>COBOL2698 — a DISPLAY directive's UPON phrase names no available compile-time device, or breaks the
         /// choice-indicator discipline of its format.</summary>

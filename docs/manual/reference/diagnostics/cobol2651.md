@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:7.3.11.2](../../../standard/2023/clause-7/#7-3-11-2)
 - **At `--std 85`:** ANSI X3.23-1985 has no compiler directive written with the &gt;&gt; indicator (&gt;&gt;DEFINE, &gt;&gt;IF, &gt;&gt;TURN, &gt;&gt;FLAG-..., &gt;&gt;COBOL-WORDS, &gt;&gt;DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs.
 
-A &gt;&gt;DEFINE directive does not match its general format (ISO [§2023:7.3.11.2](../../../standard/2023/clause-7/#7-3-11-2)): &gt;&gt;DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 \| boolean-expression-1 \| literal-1 \| PARAMETER } [OVERRIDE] \| OFF }. OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the violated part.
+A &gt;&gt;DEFINE directive does not match its general format (ISO [§2023:7.3.11.2](../../../standard/2023/clause-7/#7-3-11-2)): &gt;&gt;DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 \| boolean-expression-1 \| literal-1 \| PARAMETER } [OVERRIDE] \| OFF }. The name is a user-defined word, so it holds at least one letter (ISO [§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)). OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the violated part.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -31,7 +31,9 @@ A DEFINE directive does not follow its general format
 >>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }
 ```
 
-The usual faults are a name with no value after it, and OVERRIDE written after OFF. OVERRIDE belongs to the value
+The usual faults are a name with no value after it, and OVERRIDE written after OFF. A name without a letter, such as
+`1-2`, is refused too: a compilation-variable-name is a user-defined word, and "each user-defined word shall contain at
+least one basic letter or extended letter" ([§2023:8.3.2.2](../../../standard/2023/clause-8-3/#8-3-2-2)). OVERRIDE belongs to the value
 alternative: it lets the directive give a new value to a variable that is already defined. OFF is an alternative of its
 own, and it makes the variable undefined whatever its earlier value, so it takes no OVERRIDE. The message names the part
 at fault.
