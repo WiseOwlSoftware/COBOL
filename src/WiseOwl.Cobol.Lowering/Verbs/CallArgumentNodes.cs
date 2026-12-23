@@ -33,6 +33,7 @@ internal sealed partial class CallEmitter
     private static readonly EmitType NullableArg = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.CobolArg]);
     private static readonly EmitType NullableSending = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.MoveSending]);
     private static readonly EmitType NullableReal = new GenericInstance(RuntimeRefs.Types.Nullable_1, [new PrimitiveType(Primitive.Double)]);
+    private static readonly EmitType DeEditFunction = new GenericInstance(RuntimeRefs.Types.Func_2, [new PrimitiveType(Primitive.String), RuntimeRefs.Types.CobolDec]);
     private static readonly EmitType AtomArray = new ArrayType(RuntimeRefs.Types.GroupAtom);
     private static readonly EmitType VarGroup = RuntimeRefs.Types.CobolVarGroup;
 
@@ -537,8 +538,8 @@ internal sealed partial class CallEmitter
         return ctx.Element.WholeFormalProbe(p) is { } probe ? b.Conditional(Omitted(probe), b.Constant(NullableSending, null), sending) : sending;
     }
 
-    /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric or numeric-edited one (§2023:14.9.25.4 GR5's de-editing is the numeric read's
-    /// own); a sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
+    /// <summary>An elementary sender's characters as a MOVE sends them and the value of a numeric one; a numeric-edited one states its de-edit, which the record performs where
+    /// §2023:14.9.25.4 GR5 has it take place (<see cref="DeEditOf"/>). A sender of usage national or bit states its representation beside its characters (<see cref="StorageImage.IfDiffers"/>). ⛔ A NUMERIC FUNCTION THE BINDER FOLDED TO
     /// A LITERAL (FUNCTION LENGTH) is still a function's returned value (§2023:15.4.1), so it is marked computed.</summary>
     private EmitExpr ElementarySending(BoundOperand op)
     {
@@ -548,9 +549,12 @@ internal sealed partial class CallEmitter
         bool numeric = op switch
         {
             BoundNumericLiteral => true,
-            BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric or PicCategory.NumericEdited,
+            BoundFieldOperand f => f.Place.DescribedItem?.Pic?.Category is PicCategory.Numeric,
             _ => false,
         };
+        if (op is BoundFieldOperand { Place.DescribedItem: { Pic: { Category: PicCategory.NumericEdited } edited } item }
+            && (edited.LocaleEdit is not null || edited.EditMask is not null))
+            return NewSending(chars, image, deEdit: DeEditOf(item));
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
         NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
@@ -559,17 +563,28 @@ internal sealed partial class CallEmitter
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
 
-    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup)</c>, every argument stated, as a
-    /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
-    private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
-        EmitExpr? real = null, bool computed = false, bool nationalGroup = false)
+    /// <summary>A numeric-edited sender's de-edit, <c>static __e => value</c> over the characters it sends (§2023:14.9.25.4 GR5; <see cref="NumValue.DeEditedExact"/>, which holds
+    /// the §2023:14.6.13.2 GR4 test).</summary>
+    private EmitExpr DeEditOf(DataItem item)
     {
         var b = B;
-        bool numeric = value is not null || real is not null;
+        using var family = b.Family(EmitFamily.EditedData);
+        var parameter = b.Stamp(new ParameterDecl("__e", Text, Nullability.Oblivious, null));
+        return b.Lambda(null, [parameter], b.Block(b.Return(NumValue.DeEditedExact(b, b.Load(b.ParamAt(0, "__e", Text)), item))), DeEditFunction, isStatic: true);
+    }
+
+    /// <summary><c>new MoveSending(characters, Group, Fill, Numeric, Unscaled, Scale, Real, StorageImage, Approximate, Computed, NationalGroup, DeEdit)</c>, every argument stated, as a
+    /// <c>MoveSending?</c> (the argument's <c>Sending</c>).</summary>
+    private EmitExpr NewSending(EmitExpr characters, EmitExpr? image, bool group = false, bool fill = false, (EmitExpr Unscaled, int Scale)? value = null,
+        EmitExpr? real = null, bool computed = false, bool nationalGroup = false, EmitExpr? deEdit = null)
+    {
+        var b = B;
+        bool numeric = value is not null || real is not null || deEdit is not null;
         var sending = b.New(RuntimeRefs.MoveSending.New, characters, b.Constant(Bool, group), b.Constant(Bool, fill), b.Constant(Bool, numeric),
             value is { } v ? v.Unscaled : b.Default(Wide), b.Constant(Int, value?.Scale ?? 0),
             real is null ? b.Constant(NullableReal, null) : b.New(RuntimeRefs.Nullable_1.New.On(Real), real),
-            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup));
+            image ?? b.Constant(Text, null), b.Constant(Bool, false), b.Constant(Bool, computed), b.Constant(Bool, nationalGroup),
+            deEdit ?? b.Constant(DeEditFunction, null));
         return b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.MoveSending), sending);
     }
 

@@ -82,7 +82,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
                 : NumericText(x.Node, p.Item, deviceComma, unsignedWide: x.U);
         }
         if (deSign && p.Item.Pic is { Category: PicCategory.Numeric, Signed: true } signed)
-            return PExpand(b.Call(sending.FixedPointChecked() ? RuntimeRefs.CobolNum.DeSignImageSending : RuntimeRefs.CobolNum.DeSignImage, null,
+            return PExpand(b.Call(sending.FixedPointChecked(signed) ? RuntimeRefs.CobolNum.DeSignImageSending : RuntimeRefs.CobolNum.DeSignImage, null,
                 image, places.Profile(p.Item), b.Constant(Int, signed.Digits)), signed);
         var verbatim = Verbatim(p.Item.Pic?.Category, p, image, sending);
         if (deviceComma is { } comma && p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false })
@@ -93,15 +93,13 @@ internal sealed class FieldCharacters(TreeEmission tree)
 
     /// <summary>⛔ THE VERBATIM CHARACTER READ of a place whose stored image is its value, checked by §2023:14.6.13.2 for the item's category: a numeric window by rule 2
     /// (<c>CobolNum.SendingImage</c>, the window passed on verbatim), a boolean item by rule 1 (<c>CobolBool.Sending</c>); an alphanumeric, numeric-edited or national item is no
-    /// subject of the clause and reads raw. An exempt context (<see cref="SendingRefRules.FixedPointChecked"/>) reads raw.</summary>
-    private EmitExpr Verbatim(PicCategory? category, Place p, EmitExpr read, SendingRef sending) =>
-        !sending.FixedPointChecked() ? read
-        : category switch
-        {
-            PicCategory.Numeric => B.Call(RuntimeRefs.CobolNum.SendingImage, null, read, Places.Profile(p.Item)),
-            PicCategory.Boolean => B.Call(RuntimeRefs.CobolBool.Sending, null, read),
-            _ => read,
-        };
+    /// subject of the clause and reads raw. An exempt context (<see cref="SendingRefRules.FixedPointChecked"/>, <see cref="SendingRefRules.BooleanChecked"/>) reads raw.</summary>
+    private EmitExpr Verbatim(PicCategory? category, Place p, EmitExpr read, SendingRef sending) => category switch
+    {
+        PicCategory.Numeric when sending.FixedPointChecked(p.Item.Pic!) => B.Call(RuntimeRefs.CobolNum.SendingImage, null, read, Places.Profile(p.Item)),
+        PicCategory.Boolean when sending.BooleanChecked() => B.Call(RuntimeRefs.CobolBool.Sending, null, read),
+        _ => read,
+    };
 
     /// <summary>⛔ THE ONE PLACE A FIXED-POINT NUMERIC ITEM'S VALUE BECOMES CHARACTERS FOR A READER, in its consumer's form: the digit image <c>CobolNum.FormatDisplay</c> writes (MOVE's,
     /// a comparison's, every character use §2023:14.9.25.4 GR6 fixes), or with <paramref name="deviceComma"/> set DISPLAY's decimal device form (<c>CobolNum.DisplayDecimal</c>).

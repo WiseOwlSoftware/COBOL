@@ -384,7 +384,9 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
     /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
     /// <item>a declined SCREEN SECTION; a property method symbol.</item>
-    /// </list></summary>
+    /// </list>
+    /// A data item whose DESCRIPTION is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
+    /// the record, through every copy of the description (<see cref="IsEntryRefusalReported"/>).</summary>
     private readonly HashSet<object> _entryRefusalsReported = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Record that <paramref name="entry"/> was refused and the refusal REPORTED by the <see cref="Error(string, string)"/>
@@ -410,9 +412,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <summary><see cref="NoteCauseReportedAtEntry(IEnumerable{object})"/> for one entry; false for none.</summary>
     internal bool NoteCauseReportedAtEntry(object? entry) => entry is not null && NoteCauseReportedAtEntry([entry]);
 
-    /// <summary>Whether <paramref name="entry"/>'s refusal was reported (<see cref="NoteEntryRefusalReported"/>), asked WITHOUT
-    /// answering for anything: the question a probe asks (R30 purity — a probe records nothing).</summary>
-    internal bool IsEntryRefusalReported(object entry) => _entryRefusalsReported.Contains(entry);
+    /// <summary>Whether <paramref name="entry"/>'s refusal was reported, asked WITHOUT
+    /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
+    /// (<see cref="NoteEntryRefusalReported"/>), and the marker of a refused description on the item itself, which the end of the group
+    /// bind holds to a report (<c>BinderDriver.Bind</c>). ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
+    /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
+    internal bool IsEntryRefusalReported(object entry) =>
+        _entryRefusalsReported.Contains(entry) || entry is Model.DataItem { Pic.IsRecovery: true };
 
     private readonly List<string> _unbuilt = [];
 

@@ -322,16 +322,24 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
 /// <param name="NationalGroup">The sender is a national group item: an elementary national sender (§2023:14.9.25.4 GR4) that no
 /// receiver edits, "no editing or de-editing takes place" (GR6).</param>
+/// <param name="DeEdit">A numeric-edited sender's exact value, established from its <paramref name="Characters"/> by the record that
+/// reads it. "De-editing takes place only when the sending operand is a numeric-edited data item and the receiving item is a
+/// numeric or a numeric-edited data item" (§2023:14.9.25.4 GR5), and content that is not an editing result is
+/// EC-DATA-INCOMPATIBLE only there (§2023:14.6.13.2 GR4), so the activating element, which does not see the formal, states the
+/// conversion and does not perform it. Null for every other sender, whose value <paramref name="Unscaled"/> or
+/// <paramref name="Real"/> states.</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
     [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
-    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false)
+    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false,
+    [property: GeneratedCodeCallable] Func<string, CobolDec>? DeEdit = null)
 {
     /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
     [GeneratedCodeCallable]
-    public Int128 AtScale(int scale) => Real is { } r
+    public Int128 AtScale(int scale) => DeEdit is { } deEdit ? deEdit(Characters).ToUnscaled(scale, CobolRounding.Truncation)
+        : Real is { } r
         ? (Approximate ? CobolFloat.ToScaledApproximationUnchecked(r, scale, CobolRounding.Truncation)
                        : CobolFloat.ToScaledUnchecked(r, scale, CobolRounding.Truncation))
         : CobolNum.Rescale(Unscaled, Scale, scale, CobolRounding.Truncation);
@@ -342,7 +350,8 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     /// (§2023:14.6.8.4 GR1: "the algebraic value of the sending operand"). It is never routed through binary64: the fixed
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]
-    public CobolDec ExactValue => Real is not { } r ? CobolDec.From(Unscaled, Scale)
+    public CobolDec ExactValue => DeEdit is { } deEdit ? deEdit(Characters)
+        : Real is not { } r ? CobolDec.From(Unscaled, Scale)
         : Approximate ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }
 
