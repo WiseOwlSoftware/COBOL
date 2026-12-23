@@ -316,7 +316,7 @@ public static class CobolWordsDirectiveProcessor
     /// compiler.)</summary>
     private static bool UserWord(string word, DiagnosticBag diag, SourceLocation loc)
     {
-        bool ok = CobolCharacterRepertoire.IsWordShape(word) && word.Any(CobolCharacterRepertoire.IsLetter);
+        bool ok = CobolCharacterRepertoire.IsLetteredWordShape(word);
         if (!ok)
         {
             Invalid(diag, loc, CobolCharacterRepertoire.SeparatorPositionViolation(word, 2023) is { } position

@@ -195,9 +195,12 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-64 conformance-suite test(s) name a rule of this entry in their header:
+67 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
+- `conformance-suite/cases/8.3.2.1-General/pb7949_paragraph_name_of_31_digits`
+- `conformance-suite/cases/8.3.2.1-General/pb7949_procedure_name_of_30_digits`
+- `conformance-suite/cases/8.3.2.1-General/pb7949_section_name_of_31_digits`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_1-p3`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_2-p1`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-SR-IV_4_2_2_1_1_3-p1`

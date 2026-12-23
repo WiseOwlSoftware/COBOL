@@ -231,6 +231,41 @@ public sealed class ExternalRepositoryCheckTests
             "the interface R7689I", "the RETURNING item's description of the method \"TOTAL\"");
     }
 
+    private static string OfKind(string kind) => kind switch
+    {
+        "program" => Program("9(4)").Replace("R7689P", "R7947X", StringComparison.Ordinal),
+        "function" => Function("9(4)", prototype: false).Replace("R7689F", "R7947X", StringComparison.Ordinal),
+        "function prototype" => Function("9(4)", prototype: true).Replace("R7689F", "R7947X", StringComparison.Ordinal),
+        "class" => Class("9(4)").Replace("R7689K", "R7947X", StringComparison.Ordinal),
+        _ => Interface("9(4)").Replace("R7689I", "R7947X", StringComparison.Ordinal),
+    };
+
+    /// <summary>"The type of the source unit - program, function, class, or interface" is information the repository holds (§2002:8.13,
+    /// §2014:8.13, §2023:8.13), so a unit of one kind under the name an entry gives another is flagged (kb/Work PB7947).</summary>
+    [Theory]
+    [InlineData(2002, "program", "function prototype")]
+    [InlineData(2002, "function", "program")]
+    [InlineData(2002, "program", "class")]
+    [InlineData(2002, "class", "interface")]
+    [InlineData(2014, "program", "function prototype")]
+    [InlineData(2014, "function", "program")]
+    [InlineData(2014, "program", "class")]
+    [InlineData(2014, "class", "interface")]
+    [InlineData(2023, "program", "function prototype")]
+    [InlineData(2023, "function", "program")]
+    [InlineData(2023, "program", "class")]
+    [InlineData(2023, "class", "interface")]
+    public void AUnitOfAnotherKindThanTheEntryOfItsName_IsFlagged(int edition, string published, string changed)
+    {
+        CheckEverySearchPlace(edition, OfKind(published), OfKind(published), OfKind(changed), $"the {changed} R7947X", "the type of the source unit");
+        WithDirectory("repo-check-kind", dir =>
+        {
+            Compile(dir, "R7947", OfKind(published), edition);
+            AssertFlagged(Compile(dir, "R7947", OfKind(changed), edition), "the previous build", $"the {changed} R7947X", "the type of the source unit");
+            AssertSilent(Compile(dir, "R7947", OfKind(changed), edition));
+        });
+    }
+
     /// <summary>The previous build of the output holds the group's classes too.</summary>
     [Theory]
     [InlineData(2002)]

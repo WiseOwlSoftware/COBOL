@@ -758,7 +758,8 @@ public static class DiagnosticCatalog
         "COBOL5969", "repository-signature-differs", DiagnosticSeverity.Warning,
         "A program or function this compilation group defines or prototypes, or a class or interface it defines, differs in "
         + "signature from the information the external repository holds for it: the previous build of this output, or an entry of "
-        + "the same name in a repository directory or a referenced assembly. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
+        + "the same name in a repository directory or a referenced assembly. An entry of the same name that is another type of source unit "
+        + "(a program where this group has a function, a class or an interface) differs too. ISO §2023:8.13: \"The implementor shall provide a mechanism that allows the user to specify whether to "
         + "flag differences in prototypes and definitions in the compilation group from the information in the external "
         + "repository\" — WiseOwl COBOL's is --repository-check on (the default) and off. Callers compiled against that entry "
         + "are checked at run time by ISO §2023:14.9.4.4 GR3d when checking is enabled in both, and adopt the arguments "
@@ -1934,12 +1935,13 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Directive);
 
     /// <summary>COBOL2651 — a DEFINE directive does not match its general format: no
-    /// compilation-variable-name, a name that is not a COBOL word, no operand, OVERRIDE attached to OFF, or words after
+    /// compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after
     /// OFF. The DEFINE arm of <c>ConditionalCompilationProcessor</c> is its only reporter.</summary>
     public static readonly DiagnosticDescriptor DefineDirectiveMalformed = new(
         "COBOL2651", "define-directive-malformed", DiagnosticSeverity.Error,
         "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 "
         + "[AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }. "
+        + "The name is a user-defined word, so it holds at least one letter (ISO §2023:8.3.2.2). "
         + "OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the "
         + "violated part.", "ISO §2023:7.3.11.2",
         No1985Rule: No1985Directive);
@@ -3739,11 +3741,12 @@ public static class DiagnosticCatalog
         No1985Rule: "COBOL-85 has one form of literal continuation, the hyphen in the indicator area (\"A hyphen in the indicator area of a line indicates ...\", §1985:IV.7.2.2), so a literal cannot be continued by two forms; the floating literal continuation indicator is construct row floating-literal-continuation-2002 (COBOL0900).");
 
     /// <summary>COBOL2688 — a fixed-form continuation line that completes a multiple-character separator or
-    /// invocation operator (<c>==</c>, <c>::</c>) begun at the end of the line it continues. The
+    /// invocation operator (<c>==</c>, <c>::</c>, an opening delimiter such as <c>X"</c>) begun at the end of the line it continues. The
     /// floating INDICATORS <c>*&gt;</c> and <c>&gt;&gt;</c> keep <see cref="FloatingIndicatorSplit"/>.</summary>
     public static readonly DiagnosticDescriptor MultipleCharacterTokenSplit = new(
         "COBOL2688", "multiple-character-token-split", DiagnosticSeverity.Error,
-        "A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the "
+        "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a "
+        + "literal such as X\" or NX\", which ISO §2023:8.3.5 SR5 lists among the separators) begun at the end of the "
         + "line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or "
         + "multiple-character indicator shall be specified on the same line. All characters forming an invocation "
         + "operator shall be specified on the same line.\" Write all its characters on one line.", "ISO §2023:6.3.5 2)",

@@ -328,6 +328,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             using (Edition.At(definition))
                 data.Words.DeclareUserWord(m.PropertyName ?? m.Name,
                     m.PropertyName is null ? UserWordKind.MethodName : UserWordKind.PropertyName);
+            var tier = data.Symbols.MethodTiers.Of(m.DataScope);
+            if (m.PropertyName is null) tier.ElementName = (NameKeys.Key(m.Name), definition.Start.Line);
+            tier.ProcedureHeaders.Read(definition.procedureDivision());
             // The method's constant entries are declared before its OPTIONS paragraph and its sections bind, so one may be
             // referenced before the entry that defines it; BindRemainingConstants below binds what
             // nothing needed.

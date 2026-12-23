@@ -2651,7 +2651,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the one referenced), which is why the guard resolves the data-name first — in the statement's
     /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5).</summary>
     private DataItem? TypeNameArgument(Core.FunctionArgumentContext a) =>
-        KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
+        KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.TryResolveUnqualified(w, ctx.ActiveScope)
             && ctx.Symbols.Identify(KeywordWordContext(a)!, NameClasses.TypeName, report: true) is { Symbol: var t } ? t : null;
 
     /// <summary>

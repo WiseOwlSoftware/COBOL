@@ -1601,9 +1601,10 @@ entry convention, DECIMAL-POINT IS COMMA, the currency symbols and their strings
 FINAL phrase, superclasses and interfaces (its record against the record the group would publish, decoded alike; the CLR names
 are not compared), against (a) the
 PREVIOUS BUILD OF THIS OUTPUT (the file callers were compiled against; one prefetched read before the rename) and (b)
-every entry in the search space that publishes the same `kind:name` as a prototype or a definition (a definition that
+every entry in the search space that publishes the name of a prototype or a definition (a definition that
 differs from a published prototype, a prototype that differs from a published definition), whether or not a specifier of the
-group names it: a group whose own prototype answers its specifiers asks the resolver nothing (`RepositoryIndexCache.Publishing`).
+group names it. "The type of the source unit - program, function, class, or interface" is information of §2023:8.13 too, so an
+entry of the same externalized name and another kind is a difference by itself, whatever else it records. A group whose own prototype answers its specifiers asks the resolver nothing (`RepositoryIndexCache.Publishing`).
 The same two comparisons hold a prototype and its definition in one group to §2023:10.6.2 SR2 / SR3 (COBOL1513). A parameterized definition is compared through its expansions' keys (§10.5). The check runs over the finished bind; a
 group with an error compares the signatures of its programs and functions only, because no record is encoded over a tree the
 binder refused. It runs at every edition: 1985 has no repository, and a program compiled there is a legal callee of a later
