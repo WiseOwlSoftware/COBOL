@@ -467,6 +467,31 @@ internal sealed class VersionConformancePass
         if (id is { } gate) Check(gate, where);
     }
 
+    /// <summary>True when <paramref name="ctx"/> stands where its format takes a SYSTEM-NAME (§2023:8.3.2.3.1): computer-name,
+    /// entry-convention-name, the device-, feature- or switch-name of a SPECIAL-NAMES entry, code-name, external-locale-name,
+    /// physical-structure-name, the device-name of ASSIGN, the feature-name of RECORD DELIMITER, and the 1985 implementor-name of
+    /// VALUE OF and RERUN. A word of a <c>&gt;&gt;COBOL-WORDS RESERVE</c> may stand there: "the content of literal-6 shall not be used as a
+    /// user-defined word" (§2023:7.3.10.4 GR5) bars it from no system-name, and §2023:7.3.10.1 tells the prohibition of a user-defined
+    /// name from the change of the reserved words. A word §2023:8.9 reserves, and a synonym of one (GR2, GR4), may not
+    /// (§2023:8.3.2.1 SR1).
+    /// <para>Two of the positions take a user-defined word too: a constant-name in the ALPHABET clause (§2023:13.10.3 SR2) and a
+    /// file-name in RERUN ON. The word is then refused where the program defines it. The other two system-names, text-name and library-name, reach no tree and are not asked of the directive
+    /// (<see cref="FlagCopyNameReservedWords"/>, GR6); the CALL-CONVENTION directive's call-convention-name is not either.</para></summary>
+    internal static bool IsSystemNamePosition(CobolParserCore.CobolWordContext ctx) => ctx.Parent switch
+    {
+        CobolParserCore.ComputerNameContext or CobolParserCore.EntryConventionNameContext
+            or CobolParserCore.AssignTargetContext or CobolParserCore.RecordDelimiterClauseContext
+            or CobolParserCore.DynamicLengthLayoutContext
+            or CobolParserCore.ValueOfEntryContext or CobolParserCore.RerunClauseContext => true,
+        // code-name-1 is an entry's first word; the word after THROUGH or ALSO is a constant-name.
+        CobolParserCore.AlphabetEntryContext entry => entry.refCobolWord1 == ctx,
+        // The entry's other words are the mnemonic-name and, below their own rules, the condition-names: user-defined words.
+        CobolParserCore.ImplementorSwitchEntryContext entry => entry.nnCobolWord1 == ctx,
+        // LOCALE locale-name-1 IS external-locale-name-1: the first is a user-defined word.
+        CobolParserCore.LocaleClauseContext clause => clause.nnCobolWord1 == ctx,
+        _ => false,
+    };
+
     /// <summary>
     /// Whether this <c>cobolWord</c> occurrence sits in a grammar position that is UNAMBIGUOUSLY a
     /// user-defined-word use (ISO §2023:8.3.2.2), so a context-keyword token there is provably the program NAMING
@@ -3527,6 +3552,8 @@ internal sealed class VersionConformancePass
                 for (Antlr4.Runtime.RuleContext? a = ctx.Parent; a is not null; a = a.Parent)
                     if (a is CobolParserCore.StatementContext)
                         return base.VisitChildren(ctx);
+            // A RESERVE's word is barred from the user-defined words alone (§2023:7.3.10.4 GR5), so a system-name may be it.
+            if (IsSystemNamePosition(ctx) && _cobolWords.Reserved.Contains(word)) return base.VisitChildren(ctx);
             FlagReservedUserWord(word, ctx.Start);
             return base.VisitChildren(ctx);
         }
