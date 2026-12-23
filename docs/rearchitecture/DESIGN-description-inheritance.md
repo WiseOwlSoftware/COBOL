@@ -139,7 +139,7 @@ in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `
 | SIGN | own; group; type; SAME AS and its GR5 | `BindEntry`; `DescriptionCopier`; `ExpandSameAsEntry`; `CheckSignClausesPass`; `InheritSignWalk` (into `Pic`) | 18 references to `OwnSign` in 9 files; `Pic.SignKind` | W: `CheckSignClausesPass`. E: the rest |
 | PICTURE | own; implied by VALUE; implied by a picture-less USAGE; type; SAME AS | `BindEntry`; `SynthesizeImpliedPicturesPass`; `DescriptionCopier`; the usage walk; `CheckPictureRequiredPass` | `Pic` (480), `PictureText` (9) | W: "PICTURE shall not be specified" (§2023:13.16.3 SR8), the size rules of a written string. E: the rest |
 | VALUE | own; type; SAME AS; a group VALUE above | `BindEntry`; `DescriptionCopier`; the usage walk and `ExpandType` (dropped after a refusal) | `RawValue` 22 references in 15 files, `TableValues` 20 in 11 | W: placement rules of the clause. E: initial values, the literal screens |
-| SYNCHRONIZED, ALIGNED | own; group (2023); type members; SAME AS; not onto a TYPE subject | `BindEntry`; `DescriptionCopier`; `InheritSynchronized`; `CheckClauseSubjectsPass` | 26 and 14 references | W: the group gate, the subject rules. E: layout |
+| SYNCHRONIZED, ALIGNED | own; group (2023); type members; SAME AS; not onto a TYPE subject | `BindEntry`; `DescriptionCopier`; `CompleteSynchronized`, `InheritSynchronizedFromGroups`; `CheckClauseSubjectsPass` | 26 and 14 references | W: the group gate, the subject rules. E: layout |
 | JUSTIFIED, BLANK WHEN ZERO | own; type; SAME AS | `BindEntry`; `DescriptionCopier` | 40 and 43 references | E (W in the entry's own rules) |
 | BASED, ANY LENGTH, DYNAMIC LENGTH | own; type; SAME AS | `BindEntry`; `DescriptionCopier`; placement sweeps that clear the flag | 28, 46 and 69 references | E |
 | EXTERNAL | own; file; type (GR3); SAME AS of an item whose type is external | `BindEntry`; `AcquireExternalFromType`; the importer (`IsImportedExternal`) | `Writes(External)` 7, `ExternalFromType` 20 | W: the rules of the clause's own entry. E: is the record external |
@@ -460,11 +460,14 @@ means a behavior test of this design catches it. "Not affected" means the design
 | PB7928 | The "no VALUE for class index, pointer, object" rule (§2023:13.16.3 SR10) existed on two of three routes by which a usage arrives | Impossible: one rule over `ElementaryDescription`, whatever the origin |
 | PB7927 | The rules of EXTERNAL were asked of the written clause, not of a record made external by its type | Impossible for rules typed on `Effective<bool> External`; the placement rows must take that type (step 5) |
 | PB819 | A rule keyed on the analyzed profile missed the spelling where the clause is in the entry and no profile exists | Impossible: every elementary item has a description with a usage |
-| PB1312 (open) | The usage walk judges a PICTURE implied by VALUE as though written, and a category changed before inheritance | Impossible: "shall not be specified" takes `WrittenEntry`; the origin of the picture is `Implied` |
+| PB1312 | The usage walk judged a PICTURE implied by VALUE as though written, and a category changed before inheritance | Impossible: "shall not be specified" takes `WrittenEntry`; the origin of the picture is `Implied` |
 | PB3682 | GROUP-USAGE rules ran over storage roots only, so a type declaration was not screened | Impossible: a declaration is described like any tree; which trees a rule visits is not chosen per rule |
 | PB7895 (the half "a TYPE clause brings it") | A rule of the composed entry was asked of written entries only | Impossible: the rule takes the placed item; §4.5 decides who reports |
 | PB7895 (the other half), PB7896 | The check looked for condition-names and missed level 88 entries without one | Not affected |
 | PB889 | A rule names three clauses and the walk tested two | Not affected by the types. The set is written once, as a `DataClauseKind` set beside its citation, instead of twice |
+| PB8431 | The two readers that ask for one description early (a constant's length phrase, SAME AS) ran before the walk that hands SYNCHRONIZED down | Impossible: a description is computed when asked for, with its `GroupContext` |
+| PB8433 | The literal screen ran at entry bind, before a group's picture-less usage gave the item a description | Impossible: the screen takes the effective description |
+| PB8430 | A temporary dropped the REDEFINES clause of a subordinate and kept the subordinate | Not affected: REDEFINES is structure (§6) |
 | PB836 | A REDEFINES clause the compiler supplied was judged by the syntax rules of a written one | Impossible in kind: a syntax rule takes a `WrittenClause`, which only a written entry has |
 | PB8190 | The type comparison read no OCCURS | Not affected: the comparison walks structure. The rule set makes the question visible, no more |
 | PB7957 | The external record's key was the type-name, not the declaration | Not affected |
@@ -574,7 +577,7 @@ What it does not give:
 - A view over a mutable object is a promise, not a fact. Any code that holds the `DataItem` reads the field. Making
   the fields private to force the views touches the same readers the recommendation touches.
 - `Pic` is still analyzed with the written usage and then brought up to date by three functions that must do what the
-  analysis would have done. PB7929, PB570, PB819 and PB1312 come from that.
+  analysis would have done. PB7929, PB570, PB819, PB1312 and PB8433 come from that.
 - The completion ahead of the pipeline stays, with its snapshot table and the walks that skip what was completed.
 - The walks must still give the same result over their own output (a GLOBAL declaration copied in a contained
   program).
@@ -599,7 +602,7 @@ to fix or a defect to name in the step.
 | 2 (done) | `DescriptionRuleSet` with the exhaustive switches, and `DescriptionCopier`, which it drives: one copier for each clause. The two structure cloners share `NewMember` | 2 new files, 13 changed, about 400 lines | Opus | no |
 | 3 | `EntrySource` and `ClauseOrigin` on the item; `DescriptionDiagnostics.Report`. `ClonedFrom`, `IsCompilerTemp`, `IsImported`, `ValueCopiedFrom` and `ExternalFromType` become projections of `Source` and of origins. The copy tests of §4.5 move to the one function | 3 new files, about 25 changed, 800 to 1,000 lines | Opus | only where a copy's diagnostic is reported twice or at the wrong entry; each such case is named |
 | 4a | `GroupContext`, `EffectiveDescription`, the `Describer` for USAGE, GROUP-USAGE, SIGN and PICTURE, computed beside the passes. A checking build compares, for every elementary item of the population, the `Describer`'s `Profile` with the `Pic` the passes left, and the set of diagnostics | 8 new files, about 1,500 new lines, 5 changed | Opus | no (the comparison is the proof) |
-| 4b | Readers move to `Effective`. `Pic` becomes a projection. The three completion passes, `DescriptionInheritance.cs`, the bringing-up-to-date functions, `PicPending`, the two `PicIs...` flags and the completion half of `DescriptionDemand` go. Entry bind stops analyzing | about 40 changed, 2,000 to 2,500 lines, net shorter | Opus | fixes PB1312 |
+| 4b | Readers move to `Effective`. `Pic` becomes a projection. The three completion passes, `DescriptionInheritance.cs`, the bringing-up-to-date functions, `PicPending`, the two `PicIs...` flags and the completion half of `DescriptionDemand` go. Entry bind stops analyzing | about 40 changed, 2,000 to 2,500 lines, net shorter | Opus | no |
 | 5a | VALUE: own, composed, the group VALUE in the context; `RawValue` and `TableValues` become projections | about 20 changed, 700 lines | Opus | no |
 | 5b | SYNCHRONIZED, ALIGNED, level-one alignment | about 15 changed, 400 lines | Sonnet | no |
 | 5c | EXTERNAL, GLOBAL and BASED as `Effective<bool>`; `ClausePlacementRules` takes them | about 15 changed, 600 lines | Opus | no |
@@ -624,8 +627,8 @@ about the same; what changes is the kind of code.
 ## 9. Risks, and what would show the design wrong
 
 - **The code gives right answers today.** Every hard case of §6 was run on the pinned compiler and is right. The
-  design buys a lower rate of new defects and cheaper changes, not a fix for standing wrong answers (one open note,
-  PB1312). This is the strongest argument against it: step 4 moves about forty diagnostics and the whole
+  design buys a lower rate of new defects and cheaper changes, not a fix for standing wrong answers: no note of these
+  kinds is open. (Steps 1 and 2 found PB8430 to PB8433 by asking what each receiver does with each clause.) This is the strongest argument against it: step 4 moves about forty diagnostics and the whole
   representation of four finished editions for no visible change. If the notes of the next months show no new defect
   of the kinds in §5's "impossible" rows, stop after step 2.
 - **Step 4a's comparison may show differences that are not defects of the passes.** A few are expected (an order of
