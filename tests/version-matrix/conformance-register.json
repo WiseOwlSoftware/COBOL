@@ -7903,6 +7903,20 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-8.5.1.6.3-p2",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.7.2-p1",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-8.5.1.8-p1",
    "arm": "informative",
    "names": "describes the standard's term variable-length data item: \"refers to either a dynamic-capacity table or a dynamic-length elementary item\"",

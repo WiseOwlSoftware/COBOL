@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-25",
  "rule-digest": "63ad78148031",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-25",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-25; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#DeleteShared",
  "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record",
  "notes": "§2014:A.3 item 25. The DELETE statement of a record: pb144 changes if the record were not removed."
 }

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-27",
  "rule-digest": "0837362cc233",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-27",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-27; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.NoRewindPhraseEffect",
  "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
  "notes": "§2014:A.3 item 27. OPEN WITH NO REWIND gives status 07: the IN-NOREW and OUT-NOREW lines of pb317."
 }
