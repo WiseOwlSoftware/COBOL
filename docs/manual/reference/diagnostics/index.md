@@ -727,7 +727,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5993](cobol5993/) | error | A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose locking is automatic. |
 | [COBOL5994](cobol5994/) | error | An OPEN statement shares a file with all others although the file has no LOCK MODE clause. |
 | [COBOL5995](cobol5995/) | error | A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with… |
-| [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more… |
+| [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause… |
 | [COBOL5998](cobol5998/) | error | A WHEN phrase of an exception-checking PERFORM names a file the program does not define. |
 | [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58). |
 | [COBOL6000](cobol6000/) | error | A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean… |
