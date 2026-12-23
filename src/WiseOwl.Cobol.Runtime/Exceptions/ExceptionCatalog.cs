@@ -423,12 +423,29 @@ public static class ExceptionCatalog
         IoLinage, IoEop, IoEopOverflow,
     ];
 
-    /// <summary>The mask bit of a connector-raisable EC-I-O name (0 for a name outside the mask set).</summary>
+    /// <summary>⛔ THE CONDITIONS OUTSIDE EC-I-O THAT AN INPUT-OUTPUT STATEMENT SETS TO EXIST BY ITSELF: the ones the use of a
+    /// key's locale-based collating sequence sets (§2023:8.2.1's EC-LOCALE-MISSING at the OPEN; §2023:8.8.4.2.11's
+    /// EC-LOCALE-INCOMPATIBLE at a comparison of keys). The connector reports each like a rule-named EC-I-O condition, an
+    /// unsuccessful I-O status with the name beside it, so <c>__IoCheckEc</c> needs a mask bit for it, in a range of
+    /// its own (append-only, as <see cref="IoMaskNames"/> is). Declared for a statement only when its file has a
+    /// locale-based key sequence (<c>StatementRaiseDeclarations.KeySequenceRaise</c>).</summary>
+    public static readonly string[] KeySequenceMaskNames = ["EC-LOCALE-MISSING", "EC-LOCALE-INCOMPATIBLE"];
+
+    /// <summary>Is <paramref name="ecName"/> one of <see cref="KeySequenceMaskNames"/>?</summary>
+    internal static bool IsKeySequenceName(string ecName) => KeySequenceMaskNames.Any(n => CobolNames.Same(n, ecName));
+
+    /// <summary>The first mask bit of <see cref="KeySequenceMaskNames"/>, above the ones <see cref="IoMaskNames"/> appends into.</summary>
+    private const int KeySequenceMaskBase = 24;
+
+    /// <summary>The mask bit of a name a file connector can report (<see cref="IoMaskNames"/> or
+    /// <see cref="KeySequenceMaskNames"/>); 0 for any other.</summary>
     [GeneratedCodeCallable]
     public static int IoBit(string ecName)
     {
         for (int i = 0; i < IoMaskNames.Length; i++)
             if (CobolNames.Same(IoMaskNames[i], ecName)) return 1 << i;
+        for (int i = 0; i < KeySequenceMaskNames.Length; i++)
+            if (CobolNames.Same(KeySequenceMaskNames[i], ecName)) return 1 << (KeySequenceMaskBase + i);
         return 0;
     }
 }

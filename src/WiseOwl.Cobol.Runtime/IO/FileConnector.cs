@@ -657,6 +657,22 @@ public abstract class FileConnector
     /// ordered by a collating sequence.</summary>
     private protected virtual void FreezeOpenSequences() { }
 
+    /// <summary>⛔ THE OPEN IS THE OPERATION THAT REQUIRES THE LOCALE OF A KEY'S COLLATING SEQUENCE (ISO §2023:8.2.1: <i>"If the
+    /// locale is not found during an operation requiring a locale, the EC-LOCALE-MISSING exception condition is set to
+    /// exist and the operation is unsuccessful"</i>): the sequence is a fixed file attribute (§2023:12.4.5.7.4 GR1) that a creating
+    /// OPEN sets and every other OPEN of a present file compares (§2023:14.9.27.4 GR10). Resolves every frozen sequence, asked
+    /// before either happens; the condition it throws makes the OPEN unsuccessful with I-O status '30' and its own name
+    /// (<see cref="SetIoCondition"/>), and later statements use the collators it settled, so none of them can raise it.
+    /// An OPEN that neither creates a file nor finds one ('35', or an absent OPTIONAL file opened INPUT) requires no locale.
+    /// The base does nothing: only an indexed file has key sequences.</summary>
+    private protected virtual void RequireOpenSequences() { }
+
+    /// <summary>Is <paramref name="condition"/> one that the use of a key's collating sequence sets to exist
+    /// (<see cref="Exceptions.ExceptionCatalog.KeySequenceMaskNames"/>)? It then belongs to the input-output statement, which answers
+    /// it with an unsuccessful I-O status and the condition's name before any procedure runs (ISO §2023:9.1.13.1).</summary>
+    private protected static bool IsKeySequenceCondition(Exceptions.CobolFatalException condition) =>
+        !condition.Dispatched && Exceptions.ExceptionCatalog.IsKeySequenceName(condition.EcName);
+
     /// <summary>⛔ THE OPEN MODE (ISO §2023:9.1.4) — whether the connector is open, the mode it is open in or an OPEN
     /// attempts, the USE-declarative statement mode — and the §2023:9.1.13.7 logic-error table every verb's open-mode
     /// precondition asks (<see cref="OpenModeMachine.Transition"/>). <see cref="Open"/> and
@@ -1243,6 +1259,7 @@ public abstract class FileConnector
         // the connector is not open and nothing below reads it.
         var presence = FilePresence.Absent;
         string s;
+        string? named = null;   // the condition a rule names for this OPEN's outcome (RequireOpenSequences)
         try
         {
             presence = HostFile.Probe(HostPath);
@@ -1272,6 +1289,8 @@ public abstract class FileConnector
             // was removed or renamed away outside the run unit) or none. The kept state is not ended with it: the physical file
             // still exists unless it was removed, and the COMMIT still reaches what the run unit changed in it.
             if (presence is FilePresence.Present or FilePresence.Absent) RetireWhatWasKeptOfAnotherFile(presence);
+            if (presence is FilePresence.Present || mode is FileOpenMode.Output || mode is not FileOpenMode.Input && IsOptional)
+                RequireOpenSequences();
             // §2023:14.9.27.4 GR10 — the fixed-file-attribute comparison, BEFORE any organization work: "During the
             // execution of the OPEN statement when the file connector is matched with the file and the file
             // exists, the attributes of the file connector as specified in the file control paragraph and the
@@ -1376,6 +1395,8 @@ public abstract class FileConnector
         // outcomes, so an allocation the runtime cannot make is §2023:9.1.13.6 GR1's '30' like any other permanent
         // failure, never an OutOfMemoryException killing the run unit (the CobolDynTable precedent).
         catch (OutOfMemoryException) { s = FileStatusCode.PermanentError; }
+        // §2023:9.1.13.6 GR1's '30' with the condition §2023:8.2.1 names (EC-LOCALE-MISSING), before any file was touched.
+        catch (Exceptions.CobolFatalException e) when (IsKeySequenceCondition(e)) { (s, named) = (FileStatusCode.PermanentError, e.EcName); }
         Modes.Settle(s[0] == '0');   // a success-family OPEN ('00'/'05'/'07') puts the connector in its open mode; a failed one leaves it in none
         // §2023:9.1.15 — "The SUCCESSFUL opening of a file establishes a file lock": an unsuccessful one establishes
         // none, and §2023:14.9.27.4 GR25 leaves the file unaffected. Any handle the body took on its way to failing
@@ -1415,7 +1436,7 @@ public abstract class FileConnector
         // that records none. So the establishment rides the format instead of a second step beside it, which is
         // what "no sidecar of any type" means and what removes the failure mode the second step had: a catalog
         // this process could not write left the PREVIOUS file's attributes in force.
-        return Status = s;
+        return named is null ? Status = s : SetIoCondition(s, named);
     }
 
     /// <summary>⛔ §2023:14.9.27.4 GR10's PER-ORGANIZATION ANSWER: does THIS organization's physical format record a

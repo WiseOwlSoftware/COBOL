@@ -480,6 +480,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void BindDeclarations(Core.ProgramUnitContext program)
     {
         Words.DeclareCopyWords();
+        Symbols.Procedures.Headers.Read(program.procedureDivision());
 
         // Every constant entry and every data description entry's place is DECLARED before anything binds, so a
         // reference may name a constant entry that follows it — in SPECIAL-NAMES, in an earlier section, or earlier in
@@ -627,10 +628,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ⛔ A specifier that names THIS unit is IGNORED (§2023:12.3.8.3 SR11 for a function-specifier, SR15 for a
         // program-specifier — "references … are to the named … definition and this … specifier is ignored"), so it
         // declares nothing: the unit's own PROGRAM-ID / FUNCTION-ID word is the one declaration of that name
-        // (declaring both would make one word a program-prototype-name AND a program-name).
+        // (declaring both would make one word a program-prototype-name AND a program-name). SR11 is of the FUNCTION definition
+        // and SR15 of the PROGRAM definition, so a function-specifier spelled like the program is a second type of the one word
+        // (§2023:8.3.2.2), as a class-specifier so spelled is.
         foreach (var (at, word, kind) in specifierWords)
         {
-            if (kind is UserWordKind.ProgramPrototypeName or UserWordKind.FunctionPrototypeName && Symbols.Prototypes.NamesOwnUnit(word)) continue;
+            if (Symbols.Prototypes.SpecifierNamesOwnUnit(word, kind)) continue;
             using (Edition.At(at)) Words.DeclareUserWord(word, kind);
         }
         Words.DeclareUnitName(program);

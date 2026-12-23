@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.5-p6",
  "rule-digest": "67398c4da5d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ContinuedCharacterString.cs#ContinuedCharacterString.At; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnBrokenElement",
+ "test-ref": "conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_split; conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_on_one_line; conformance:cases/6.3.5-Continuation-of-lines/pb1492-pseudo-text-delimiter-split",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.3.5 p6. kb/Work PB7946: every multiple-character separator is refused when a hyphen continuation breaks it (COBOL2688), the opening delimiters X\", N\", B\", BX\" and NX\" of §2023:8.3.5 SR5 included, with == and ::; a broken *> or >> is COBOL2496. The control writes the delimiter whole. COBOL-85 has only the rule for == (§1985:IV.7.2.2).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

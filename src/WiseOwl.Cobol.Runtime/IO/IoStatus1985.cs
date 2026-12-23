@@ -39,12 +39,14 @@ internal static class IoStatus1985
     /// <summary>⛔ THE 9x VALUES THIS IMPLEMENTATION DEFINES (§1985:C.2 item 48), each with the condition it names and
     /// whether it is critical — §1985:VII.1.3.5: "any that begin with the digit 9 that the implementor defines as critical".
     /// A 9x is critical exactly when the condition it reports is fatal at the later editions (a '4x' or '7x'), so the
-    /// projection keeps the criticality of every value. One value per condition; '90' and '91' are the runtime's own
-    /// (<see cref="FileStatusCode.LinageValueViolation"/>, <see cref="FileStatusCode.CharacterWithoutByteImage"/>).</summary>
+    /// projection keeps the criticality of every value. One value per condition; '90', '91' and '9A' are the runtime's own
+    /// (<see cref="FileStatusCode.LinageValueViolation"/>, <see cref="FileStatusCode.CharacterWithoutByteImage"/>,
+    /// <see cref="FileStatusCode.KeyOutsideLocaleSequence"/>).</summary>
     internal static readonly FrozenDictionary<string, bool> Defined9x = new Dictionary<string, bool>(StringComparer.Ordinal)
     {
         [FileStatusCode.LinageValueViolation] = true,           // '90' the LINAGE value rules (DOC-A.1-110)
         [FileStatusCode.CharacterWithoutByteImage] = true,      // '91' a character with no byte image (DOC-A.1-110)
+        [FileStatusCode.KeyOutsideLocaleSequence] = true,       // '9A' a key the locale's sequence does not order (DOC-A.1-110); no COBOL-85 source reaches it
         ["92"] = true,    // '45' the record identification failure (FORMAT / SELECT WHEN)
         ["93"] = false,   // '51' a record locked by another file connector
         ["94"] = false,   // '52' the implementor-detected deadlock

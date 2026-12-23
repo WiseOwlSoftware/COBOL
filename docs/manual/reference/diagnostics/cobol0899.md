@@ -67,7 +67,7 @@ An operand names a declared item in a reference shape WiseOwl COBOL does not yet
 - **Rule:** ISO [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A relation between strongly-typed group items reaches a member this implementation cannot yet compare element by element (ISO [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12) — "each elementary item of the first operand is compared with the corresponding elementary item of the second operand"): a dynamic-capacity table (whose occurrences are a run-time count per operand), an OCCURS DEPENDING ON object that is itself inside a table, or a member in a REDEFINES storage tier the element walk has no access path to.
+A relation between strongly-typed group items reaches a member this implementation cannot yet compare element by element (ISO [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12) — "each elementary item of the first operand is compared with the corresponding elementary item of the second operand"): an OCCURS DEPENDING ON object that is itself inside a table, or a member in a storage form the element walk has no access path to. No program that the rules of the data division accept is known to hold such a member.
 
 ### `usage-keyword-unmapped-internal`
 
@@ -90,65 +90,22 @@ construct and the rule it comes under; the program itself is not in error.
 The shapes reported today are:
 
 - a relation between strongly-typed group items that reaches a member the compiler cannot yet compare element by
-  element, such as a dynamic-capacity table. [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12): "each elementary item of the first operand is
+  element. [§2023:8.8.4.2.12](../../../standard/2023/clause-8-8/#8-8-4-2-12): "each elementary item of the first operand is
   compared with the corresponding elementary item of the second operand";
 - a file, sort-merge or EXTERNAL record, or the shared record area of one file description or SAME RECORD AREA clause,
   that holds an item of a usage WiseOwl COBOL does not yet lay out in a record;
 - an operand, or a receiving operand, written in a reference shape the compiler does not yet implement in that
   position.
 
-To fix it, write the same work in a shape that is implemented: compare the members of the groups one by one, give the
-table a fixed number of occurrences, move the item out of the record, or rewrite the reference.
+No program that the rules of the standard accept is known to draw it. If a program does, write the same work in a shape
+that is implemented: compare the members of the groups one by one, move the item out of the record, or rewrite the
+reference; and report the program.
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program compares two strongly-typed groups that hold a dynamic-capacity table:
+<!-- example: none: no source known to the project's tests draws it (kb/Work PB7914 built the last known shape) -->
 
-```cobol edition=2023 format=fixed expect=COBOL0899
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. STRONGCMP.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  ORDER-T IS TYPEDEF STRONG.
-           05  LINE-COUNT      PIC 9(2).
-           05  ORDER-LINE      PIC X(4)
-                               OCCURS DYNAMIC CAPACITY IN LINE-CAP.
-       01  FIRST-ORDER         TYPE ORDER-T.
-       01  SECOND-ORDER        TYPE ORDER-T.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           IF FIRST-ORDER = SECOND-ORDER
-               DISPLAY "SAME"
-           END-IF
-           STOP RUN.
-```
-
-The corrected program gives the table three fixed occurrences. INITIALIZE sets the numeric member of both groups to
-zero and the alphanumeric members to spaces, so each elementary item of one group equals the corresponding item of the
-other:
-
-```cobol edition=2023 format=fixed
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. STRONGCMP.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  ORDER-T IS TYPEDEF STRONG.
-           05  LINE-COUNT      PIC 9(2).
-           05  ORDER-LINE      PIC X(4) OCCURS 3 TIMES.
-       01  FIRST-ORDER         TYPE ORDER-T.
-       01  SECOND-ORDER        TYPE ORDER-T.
-       PROCEDURE DIVISION.
-       MAIN-PARAGRAPH.
-           INITIALIZE FIRST-ORDER SECOND-ORDER
-           IF FIRST-ORDER = SECOND-ORDER
-               DISPLAY "SAME"
-           END-IF
-           STOP RUN.
-```
-
-```text title="Output"
-SAME
-```
+The page shows no program: no program is known that draws this code.
 <!-- /hand:example -->

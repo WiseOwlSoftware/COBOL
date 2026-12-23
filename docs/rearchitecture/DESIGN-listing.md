@@ -1658,7 +1658,7 @@ guarantees of review rounds 2 to 4. Each is an invariant of the table, held by a
     - *The §2023:8.3.2.2 census is a table of the element's names, so it is a type of the table's namespace.* `UserWordCensus` (a top-level type of `Binding.NameTables` since DESIGN-architecture-review section 8.3 (10) step 5), keyed by
       `CobolName`, made per element as before (`SourceElementScopes.CensusOf`); the declaration funnel's once-per-word refusals (a letterless
       word, a REPOSITORY intrinsic, §2023:8.3.2.1 SR5) are `DeclarationRefusals.FirstRefusal`, one per binder as before; a specifier that
-      names this unit is `PrototypeNames.NamesOwnUnit`, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
+      names this unit is `PrototypeNames.SpecifierNamesOwnUnit`, of the specifier's own kind, read off the program entry `DeclareProgram` makes (§2023:12.3.8.3 SR11, SR15).
     - *A declaration question of the data division's own entries is the table's.* The screen-names' distinct first spellings
       (`DeclareScreenNames` answers them), the 1985 index-name uniqueness (`IndexNames.RepeatedIndexNames`, §1985:VI.5.8.3 SR14), a
       file-name described twice (`DeclareFileDescriptions`, `DescribedEarlier`), a SAME clause's distinct file-names
