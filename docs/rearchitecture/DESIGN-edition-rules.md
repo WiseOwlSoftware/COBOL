@@ -48,10 +48,10 @@ text says so.
 |---|---|---|---|---|
 | Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 347 rows; 53 `ConstructRegistry.Check` sites in 29 files; 102 availability questions in 55 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose (PB787) |
 | `EditionWindow` in other catalogs | `IntrinsicSig.Window`, `EcInfo.IntroducedIn` (through `ExceptionNameRule.Window`) | 2 catalogs | the window of a function, of an exception-name | one type, `EditionWindow.VerdictAt` |
-| `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | 99 members; 135 `IsActive` sites in 77 files, 36 of them within six lines of a report | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
-| Named `EditionInfo` predicate | `EditionInfo.cs` | about 20 `bool` properties | a year comparison with a name | nothing |
-| Raw year comparison | binder, front end, lowering | 48 `DialectLevel` comparisons in 36 files, 59 `Year` comparisons in 22 files (`EditionInfo.cs` among them), 29 `.Has(year)` in 18 files | a condition | `DESIGN-version-conformance-pipeline.md` §2.4.3 forbids it; nothing enforces that |
-| Grammar predicate | `Grammar/Core/*.g4` | 8 uses of `is2002()`, `is2014()`, `is2023()` | a parse that depends on the edition | the ledger in `DESIGN-version-conformance-pipeline.md` §2.3 |
+| `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | 106 members; 144 `IsActive` sites in 86 files, 36 of them within six lines of a report | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
+| Named `EditionInfo` predicate | `EditionInfo.cs` and its files by area, `EditionInfo.Source.cs`, `.DataDivision.cs`, `.Files.cs`, `.Procedure.cs` | 78 `bool` properties | a year comparison with a name, the text of each side cited in the comment | nothing |
+| Raw year comparison | nowhere outside `WiseOwl.Cobol.Editions` and the run time's `DialectBehaviors` and `IsoCitations` | none | a condition | `EditionComparisonAnalyzer` (WOCA0010) refuses one |
+| Grammar predicate | `Grammar/Core/*.g4` | 2 uses: `editionHasRetryPhrase()`, `editionHasExceptionCheckingPerform()` | a parse that depends on the edition, by construct row | the ledger in `DESIGN-version-conformance-pipeline.md` §2.3 |
 | `EditionPlace` | `Frontend/Parsing/EditionPlace.cs` | 34 rows | a place (rule, token) where the edition's format prints no such word, by construct | the construct id is a generated constant; the place is written by hand (PB7959) |
 | Word tables | `reserved-words.json`, `context-sensitive-words.json`, `cobol-words.json`, generated into `ReservedWords.Table.cs` and others | 459 reserved words with one column per edition; 91 context-sensitive words with one `introduced` year | whether a word is reserved or context-sensitive in an edition | generated from the JSON; the two tables are separate files joined by spelling |
 | Citation chosen at the site | `EditionInfo.Cite`, `CiteRule`, `CiteFrom2002`, `CiteRuleFrom2002`, `CiteFrom2014`, `CiteRuleFrom2014`, `CiteByChain`, `CiteRuleByChain`, `CiteRemoved2014`, `CiteRuleRemoved2014` | 1,686 calls in 245 files (1,524 in the compiler, 146 in the front end) | up to four citation strings, by position | `EditionCiteAnalyzer` (a string chosen by edition goes through `Cite`); `EditionCiteSlotAnalyzer` (a `§2002:` string sits in the slot 2002 reads); `audit_code_citations.py` (each citation names a clause that exists). Nothing checks that the four name the same rule |
@@ -393,9 +393,10 @@ Changes to the registers that stay:
   `IsActive` sites that guard a refusal become rule entries with two forms; a member with no site left is deleted.
 - The word tables merge into one row per word with a standing per edition (`reserved`, `context-sensitive` with
   its context, `free`), so a word that changed standing is one row.
-- A year comparison (`Year`, `DialectLevel`, `Has`) outside `WiseOwl.Cobol.Editions` and generated code is an
-  analyzer error. A named `bool` property of `EditionInfo` stays legal for a fact that is none of the rows above
-  (`MaxDigits`), and the analyzer lists them so that their number is watched.
+- A year comparison (`Year`, `DialectLevel`) outside `WiseOwl.Cobol.Editions` and generated code is an
+  analyzer error (WOCA0010). The run time, which cannot reference `Editions`, compares a year in `DialectBehaviors` and `IsoCitations`
+  alone. A named `bool` property of `EditionInfo` states a fact that is none of the rows above (`MaxDigits`), and, until the rule store
+  has its entry, a rule that differs by edition.
 
 ### 6.6 Inventories
 
@@ -561,7 +562,7 @@ Each step lands alone. A step is behaviour-neutral unless it names what it fixes
 | # | Step | Proof | Size | Model |
 |---|---|---|---|---|
 | 1 | **Citation agreement check.** `audit_code_citations.py` gains the comparison of `harvest.py`: a Cite-family call whose 2002 or 2014 slot differs from the same-words chain, and a 2023 rule whose sites disagree, fail unless listed with a reason. Adjudicate the 26 present cases; fix D1 (§5.3) | the check; a case for each citation corrected | 3 files, 250 lines, plus the fixes | Sonnet |
-| 2 | **No year comparison outside `Editions`.** The analyzer, and the 136 sites moved to a construct question, a behaviour or a named property with the same threshold | the solution builds with the analyzer at error; the conformance suite unchanged | 60 files, 600 lines | Opus |
+| 2 | **No year comparison outside `Editions`.** Done: `EditionComparisonAnalyzer`, and each site a construct question, a behaviour or a named property | the solution builds with the analyzer at error; the conformance suite unchanged | 60 files, 600 lines | Opus |
 | 3 | **The store, the generator, the types, `Refuse`, and a pilot.** The preprocessor and compiler directives (45 report sites, with every hard case of the TURN directive). Messages keep their present text through a `text` field per form that the pilot allows in place of `words` | the pilot's cases unchanged; unit tests of the generator against invalid entries; `rule_store.py --check` in the gate | 40 files, 2,500 lines | Opus |
 | 4 | **Register citations.** Construct rows and `DialectBehavior` rows cite through the store's shape. Fixes PB787 | `VersionMatrixTests`; the COBOL0900 messages compared before and after by script | 350 row files by tool, 10 source files, 400 lines | Sonnet |
 | 5 | **Convert the sites, citations first**, one chunk per area: data description; file and report; procedure statements (two chunks); object orientation and repository; intrinsic functions; parser and syntax errors. A tool writes entries from the existing tuples; each site becomes `Refuse`. `text` keeps the message | expected output of the suite unchanged; the `§` analyzer at error for the converted projects' directories | about 1,400 sites, 245 files, seven chunks of about 3,000 lines | Sonnet, Opus for entries with several forms |
