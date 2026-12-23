@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-day-to-yyyyddd-default-window
       *> rules: [2002-AR-15.20.2-3, 2014-AR-15.22.2-2,
-      *>    2014-AR-15.22.2-3]
+      *>    2014-AR-15.22.2-3, 2014-FMT-15.22.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

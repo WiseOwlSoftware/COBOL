@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb60-numvalc-anycase-position
-*> rules: []
+*> rules: [2014-FMT-15.63.1]
 *> source-format: free
 *> portable: unverified
 *>---

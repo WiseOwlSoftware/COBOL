@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.65.1",
+ "rule-digest": "3d1a9dd7987b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/ca26_char_unicode_pcs; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.65.1. FUNCTION ORD, the printed format. Suite cases run at 2014: one argument: its ordinal lines change [ca26_char_unicode_pcs]. The unit test's ORD row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
+}

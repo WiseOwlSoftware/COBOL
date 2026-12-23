@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-day-of-integer-julian-form
       *> rules: [2002-RV-15.19.3-2, 2014-RV-15.21.3-1,
-      *>    2014-RV-15.21.3-2]
+      *>    2014-RV-15.21.3-2, 2014-FMT-15.21.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

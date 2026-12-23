@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_f38_03
-      *> rules: [1989-FMT-A.2.28.2]
+      *> rules: [1989-FMT-A.2.28.2, 2014-FMT-15.60.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

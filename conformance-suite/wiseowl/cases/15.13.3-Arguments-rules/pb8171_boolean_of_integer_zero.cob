@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8171_boolean_of_integer_zero
       *> rules: [AR-15.13.3-1, AR-15.13.3-2, RV-15.13.4-1,
-      *>     2002-AR-15.11.2-1, 2002-AR-15.11.2-2]
+      *>     2002-AR-15.11.2-1, 2002-AR-15.11.2-2, 2014-FMT-15.12.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

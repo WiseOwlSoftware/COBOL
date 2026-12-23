@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb60_currency_sign_bare_implied_dollar
 *> rules: [SR-12.3.7.3-22, SR-12.3.7.3-25, AR-15.68.3-3,
-*>    2014-SR-12.3.6.2-22, 2014-SR-12.3.6.2-25]
+*>    2014-SR-12.3.6.2-22, 2014-SR-12.3.6.2-25, 2014-FMT-15.63.1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

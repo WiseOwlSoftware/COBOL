@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.67.1",
+ "rule-digest": "9acbfd39320e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.75.3-Argument-rules/pb1_intrinsic_formats; conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-class-and-position; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.67.1. FUNCTION ORD-MIN, the printed format. Suite cases run at 2014: several arguments: the ORD-MIN(3 9 1) line changes [pb1_intrinsic_formats]; one argument, ORD-MIN(5) [g2-ord-min-class-and-position]. The unit test's ORD-MIN row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name); the format repeats its last argument, so there is no upper bound."
+}

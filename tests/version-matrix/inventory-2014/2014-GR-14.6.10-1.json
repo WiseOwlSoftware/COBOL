@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.10-1",
+ "rule-digest": "22ed7800a404",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAll",
+ "test-ref": "unit:RunUnitImplicitCloseProgramTests.AFailingImplicitCloseOfA2014Program_ExecutesNoDeclarative_AndEveryOtherFileIsClosed; conformance:cases/14.5@2002-Execution/2002-GR-14_5_10-1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_10-1-implicit-close; unit:RunUnitImplicitCloseDriftTests.AFailingImplicitClose_StillClosesEveryOtherOpenFile_AndIsNotSwallowed",
+ "notes": "§2014:14.6.10 GR1. A program compiled at 2014 by each back end ends by STOP RUN with three files open, on a host medium that refuses every write to the second. Arms: every open file is closed (the first and the third hold their record and open for exclusive use in the next run unit; the suite cases read their files back); also when one CLOSE fails (the third file; a walk that stopped at the failure lost it in a trial change); no declarative is executed (the same refusal prints \"DECLARATIVE 30\" for an explicit CLOSE and must print nothing at the implicit one)."
+}
