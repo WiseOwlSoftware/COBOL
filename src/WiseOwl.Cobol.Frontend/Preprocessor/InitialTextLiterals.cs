@@ -21,8 +21,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <item>the literals a replacing action of COPY or REPLACE changes, or whose neighbour it changes
 /// (<see cref="ReportReplaced"/>): the rule is asked of the text before the action.</item>
 /// </list>
-/// COBOL-85 has no such sentence: "Except for COPY and REPLACE statements, the syntactic correctness of the entire COBOL source program
-/// cannot be determined until all COPY and REPLACE statements have been completely processed", so there only the statements' own
+/// COBOL-85 has no such sentence: "Except for COPY and REPLACE statements, the syntactic correctness of the source program text cannot
+/// be determined until after all COPY and REPLACE statements have been completely processed" (§1985:XII.3.4 GR9), so there only the statements' own
 /// literals are judged.
 /// </summary>
 internal static class InitialTextLiterals

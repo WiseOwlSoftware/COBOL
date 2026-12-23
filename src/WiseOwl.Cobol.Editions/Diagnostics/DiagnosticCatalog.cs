@@ -3679,7 +3679,8 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor LiteralContinuationQuote = new(
         "COBOL2684", "literal-continuation-quote", DiagnosticSeverity.Error,
         "The first nonblank character of a continuation line of a literal is not the quotation symbol used in the "
-        + "literal's opening delimiter. ISO §2023:6.2.3.2 SR6: \"the first nonblank character of each continuation line "
+        + "literal's opening delimiter, or the line has none: a hyphen in column 7 with nothing after it is a "
+        + "continuation line, not a blank line. ISO §2023:6.2.3.2 SR6: \"the first nonblank character of each continuation line "
         + "shall be the quotation symbol used in the opening delimiter of the literal\". Begin the continuation "
         + "line with the same quotation symbol (a quotation mark for a literal opened with one, an apostrophe for "
         + "one opened with an apostrophe).", "ISO §2023:6.2.3.2 SR6 / §2023:6.3.5 2) / §2023:6.4.2",
@@ -3739,12 +3740,12 @@ public static class DiagnosticCatalog
         No1985Rule: "COBOL-85 has one form of literal continuation, the hyphen in the indicator area (\"A hyphen in the indicator area of a line indicates ...\", §1985:IV.7.2.2), so a literal cannot be continued by two forms; the floating literal continuation indicator is construct row floating-literal-continuation-2002 (COBOL0900).");
 
     /// <summary>COBOL2688 — a fixed-form continuation line that completes a multiple-character separator or
-    /// invocation operator (<c>==</c>, <c>::</c>) begun at the end of the line it continues. The
+    /// invocation operator (<c>==</c>, a literal's opening delimiter such as <c>N"</c>, <c>::</c>) begun at the end of the line it continues. The
     /// floating INDICATORS <c>*&gt;</c> and <c>&gt;&gt;</c> keep <see cref="FloatingIndicatorSplit"/>.</summary>
     public static readonly DiagnosticDescriptor MultipleCharacterTokenSplit = new(
         "COBOL2688", "multiple-character-token-split", DiagnosticSeverity.Error,
-        "A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the "
-        + "line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or "
+        "A continuation line completes a multiple-character separator or operator (==, the opening delimiter of a "
+        + "literal such as N\" or BX\", or ::) begun at the end of the line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or "
         + "multiple-character indicator shall be specified on the same line. All characters forming an invocation "
         + "operator shall be specified on the same line.\" Write all its characters on one line.", "ISO §2023:6.3.5 2)",
         Rule1985: "§1985:IV.7.2.2");
@@ -3937,7 +3938,8 @@ public static class DiagnosticCatalog
     /// section-names, paragraph-names, and level-numbers, each user-defined word shall contain at least one basic
     /// letter or extended letter." The lexer must admit a letterless token (<c>1-2</c> is a legal paragraph-name), so
     /// the rule is asked at the ONE declaration funnel (<c>UserWordDeclarations.DeclareUserWord</c>), for every type but
-    /// those three.</summary>
+    /// those three, and of the user-defined words of a compiler directive, which declares none there; its one body is
+    /// <c>CobolWordRule.LetterViolation</c>.</summary>
     public static readonly DiagnosticDescriptor UserWordWithoutLetter = new(
         "COBOL2693", "user-word-without-letter", DiagnosticSeverity.Error,
         "A user-defined word that is not a section-name, paragraph-name or level-number contains no letter — for "
@@ -8142,8 +8144,9 @@ public static class DiagnosticCatalog
     /// <summary>COBOL2633 — a literal whose opening or closing delimiter is not separated as §2023:8.3.5 SR5 requires:
     /// "The opening delimiter shall be immediately preceded by a space, left parenthesis, or opening
     /// pseudo-text delimiter. The closing delimiter shall be immediately followed by one of the separators space,
-    /// comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter." Decided post-lex by
-    /// <c>SeparatorRule</c>, over every literal token of either lexer mode.</summary>
+    /// comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter." Decided by <c>SeparatorRule</c>, post-lex
+    /// over every literal token of either lexer mode, and by <c>InitialTextLiterals</c> over the literals text manipulation takes
+    /// away before the lexer.</summary>
     public static readonly DiagnosticDescriptor SeparatorLiteralDelimiter = new(
         "COBOL2633", "separator-literal-delimiter", DiagnosticSeverity.Error,
         "A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening "
