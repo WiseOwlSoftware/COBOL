@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.7-p3",
+ "rule-digest": "df6ac2cb01bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
+ "test-ref": "conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera; conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_extended_time_refused; conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_basic_time_control",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.7. A basic date with an extended time is refused (basic_date_with_extended_time_refused)."
+}

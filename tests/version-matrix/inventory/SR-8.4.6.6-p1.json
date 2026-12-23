@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.4.6.6-p1",
+ "rule-digest": "4307011cabc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindFunctionResult; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.DeclaresFunctionPrototype",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_5-p1; conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-11; conformance:cases/_unassigned/udf_recursion",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.6 p1. REPOSITORY arm and its refusal (COBOL1501); a function references its own name without REPOSITORY (udf_recursion). add 2023 to 2002-SR-8_4_5_5-p1, 2002-SR-8_4_5_5-p1-legal, udf_recursion (run at 2023: passes).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.59",
+ "rule-digest": "1b43e532caf5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-I-O-RECORD-OPERATION NF: table13-nonfatal prints 'I-O EC-I-O-RECORD-OPERATION' with 'AFTER' under it, so execution continues."
+}

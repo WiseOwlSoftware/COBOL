@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p8",
+ "rule-digest": "d83d4d2e65e1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-12",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler",
+ "editions": "2002,2014,2023",
+ "notes": "DOC-A.1-12: eight bits; the case (run at 2023: MATCH) pins PIC 1(8) as one byte and 1(12) as two."
+}

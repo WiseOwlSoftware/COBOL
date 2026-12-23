@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.3.1-T1.3",
+ "rule-digest": "b4b3a023306e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinuationIndicatorEnds; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ScanProgramText",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-4; conformance:cases/6.2.3-Floating-indicators/pb1492-continuation-other-quotation-symbol; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/8.3.5-Separators/w73a-literal-delimiter-not-separated",
+ "editions": "2002,2014,2023",
+ "notes": "Arms: \"- continues an unterminated literal (SR-6_2_3_2-4); '- continues an apostrophe literal (pb1359 free, W-B); only with the opening quotation symbol (pb1492: a continuation line opening with the other symbol is refused); a closed literal with text directly after it is no continuation indicator and is refused as a delimiter not separated (w73a, COBOL2633, §2023:8.3.5 rule 5)."
+}

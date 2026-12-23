@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.5-p1",
+ "rule-digest": "2d693bfa7cff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance:wiseowl/cases/8.3.2.3-System-names/GR-8_3_2_3_5-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.3.5. A device-name identifies a device: DISPLAY (l1_display_standard_device) and ACCEPT from the input device (GR-8_3_2_3_5-p1)."
+}

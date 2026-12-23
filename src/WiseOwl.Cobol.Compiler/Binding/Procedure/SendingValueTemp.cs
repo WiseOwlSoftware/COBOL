@@ -550,7 +550,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <para>User-defined-function activations inside the condition stay on the pending list AHEAD of this
     /// store (they registered while the condition bound), so the statement hoist runs each of them once, before
     /// the truth value is computed from their temps — the exact §2023:8.4.3.2.4 GR1 cardinality for a window evaluated
-    /// once per statement. A non-first AND/OR operand's activations were already attached per evaluation by
+    /// once per statement. A non-first AND, OR or XOR operand's activations were already attached per evaluation by
     /// <c>ConditionBinder.BindFlatSequence</c> and travel INSIDE the stored condition (§2023:8.8.4.13 GR2).</para>
     /// <para>An already-diagnosed <see cref="BoundConditionError"/> is returned as it stands.</para>
     /// </summary>
@@ -823,6 +823,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// arguments') and takes the §2023:8.5.1.10.4 carrier.</summary>
     private TempModel? OfComputed(BoundComputedOperand c, ValueUse use)
     {
+        // A counter register is the unsigned integer data item §2023:8.4.3.14.4 GR1 and §2023:8.4.3.15.4 GR1 describe, so its intermediate has
+        // that description and moves its digits, never a function value's literal form.
+        if (AlgebraicRanges.CounterRegisterDescription(c.Expr) is { } counter)
+            return new TempModel(new DataItem { Level = 1, CobolName = "__SENDVAL-COUNTER", ClrName = "__sendvalCounter", Pic = counter }, DynLimit: 0);
         // §2023:15.2 classifies every function; the bound node carries the call's RESOLVED category
         // (BoundIntrinsicCall.ResultCategory — never the declared column, for the twenty argument-typed rows).
         // A folded arithmetic sum (FUNCTION LENGTH of a variable-length group, §2023:15.50.4 RV7) and every other

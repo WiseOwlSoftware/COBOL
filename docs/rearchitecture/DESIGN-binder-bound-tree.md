@@ -559,7 +559,7 @@ identifier (§2023:8.4.3.1.2 Format 1) that references a temporary elementary it
 classes it by its RESULT — the ONE integer classifier (`IntrinsicResultType.IsIntegerOperand`) and the ONE operand
 category reader — rather than refusing it as "not a data item": an integer function meets "an integer data item",
 a numeric one is refused under §2023:8.4.3.2.3 SR11 (the sending rows GO TO DEPENDING and WRITE
-ADVANCING parse `functionCall | inlineMethodInvocation | dataReference`). Positions whose rule also admits a LITERAL or a function
+ADVANCING parse `sendingIdentifier`, bound by `SendingIdentifierBinder`). Positions whose rule also admits a LITERAL or a function
 (PERFORM … TIMES, the STOP/GOBACK status) keep their bound-shape screens above; an arithmetic-expression position
 is §2023:8.8.1.1's.
 
@@ -867,10 +867,10 @@ three shapes never reached.
 §2023:8.4.3.13.3 SR1 print the same sentence — "Identifier-1 shall be of category alphanumeric or national" — and
 `AddressIdentifierBinder.ScreenAddressName` asks it of the data item, through `ItemCategory.IsAlphanumericOrNational(Place, EditionInfo)` (the
 `Place` form reads a reference-modified view's §2023:8.4.3.3.4 GR6 category). Neither site tests the raw
-`Item.Pic?.Category`, which is null for a GROUP and alphanumeric for a PIC A item. Identifier-1 is any identifier format too, so both grammar rules take `functionCall | inlineMethodInvocation
-| dataReference` (`functionAddressIdentifier` is its own rule, as `programAddressIdentifier` is);
-`AddressNameOfIdentifier` binds such an operand once and yields its returned temporary (an intrinsic's character result
-is materialized by `SendingValueTemp`; one folded to a literal is the compile-time name). The emitter reads every such
+`Item.Pic?.Category`, which is null for a GROUP and alphanumeric for a PIC A item. Identifier-1 is any identifier format too, so both grammar rules take `sendingIdentifier` (DESIGN-frontend-grammar.md §3.15; `functionAddressIdentifier` is its own rule, as `programAddressIdentifier` is);
+`SendingIdentifierBinder.NameOf` yields the returned temporary of such an operand (an intrinsic's character result
+is materialized by `SendingValueTemp`; one folded to a literal is the compile-time name), for these two and for INVOKE's
+identifier-2 and the report CODE clause. The emitter reads every such
 name through `PtrEmitter.NameImage`, the operand's character image, because a group's `Read` is its record struct.
 
 **A strongly-typed group's class is its type-name outside a function argument.**
@@ -1130,10 +1130,13 @@ statement, expression and relation that has a list of sending operands therefore
 (`host.OperandOrder.Operands()`): it notes where each operand's pre-ops end, and an operand that a later operand's pre-ops would overtake is
 held in an intermediate result item stored at that place (item by item in an expression; a function by holding its arguments, and by its value
 when it reads the clock, the random sequence or the current locale). A list whose operands activate nothing holds nothing. The binder asks
-its operand rules of the operands as written and builds its node from the held ones (`Sequence.Of`). A receiving operand and a BY REFERENCE
+its operand rules of the operands as written and builds its node from the held ones (`Sequence.Of`). What is bound inside the sequence is
+`SendingIdentifierBinder`'s (DESIGN-frontend-grammar.md §3.15): the sequence orders operands and never reads the format one is written in. A receiving operand and a BY REFERENCE
 argument are identified and not held; the second and later operands of AND and OR keep their own evaluation window (§2023:8.8.4.13 GR2);
 an arithmetic receiver is identified at its store. A property that an invocation, an object view or a computed position reads is fetched
-immediately ahead of that step (`OperandEvaluationWindow.PlacePropertyGetsAtArgument`), so it moves with the operand.
+immediately ahead of that step (`OperandEvaluationWindow.PlacePropertyGetsAtArgument`), so it moves with the operand. EVALUATE assigns its
+subjects' values itself (§2023:14.9.13.4 GR3, `EvaluateSubjectBinder`), left to right by the same rule: a property that a subject after the first
+reads is fetched ahead of that subject's store.
 
 **One mechanism, in the bound tree.** An identification point is two bound facts and nothing rendered:
 

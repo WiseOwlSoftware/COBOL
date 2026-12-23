@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.1-p4",
+ "rule-digest": "988bd55267c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "test-ref": "conformance:cases/13.16-Data-description/SR-13_16_3-7",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.1: one run-unit storage area intercommunicates two programs (EXTERNAL WS-E prints 123 in the callee)."
+}

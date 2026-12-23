@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.8.1-p1",
+ "rule-digest": "224b5ad12fe3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format",
+ "test-ref": "conformance:cases/14.6.8-Alignment-and-transfer-of-data-into/GR-14_6_8_2-3; conformance:cases/14.6.8-Alignment-and-transfer-of-data-into/GR-14_6_8_2-5",
+ "editions": "2014,2023",
+ "notes": "Lead-in (§2023:14.6.8.1 p1 \"aligned and transferred into receiving data items in a manner dependent\"); the rules of 14.6.8.2 to 14.6.8.6 carry the effect."
+}

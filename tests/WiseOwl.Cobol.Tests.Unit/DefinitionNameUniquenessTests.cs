@@ -236,6 +236,43 @@ public sealed class DefinitionNameUniquenessTests : WiseOwlCobolTestBase
         Assert.Equal("W-ONE\r\nW-TWO", stdout);
     }
 
+    /// <summary>The clash stands at the word that names the later definition, for every kind: a CLASS-ID's, and an expansion's in the
+    /// REPOSITORY entry that makes it, never the parameterized definition's IDENTIFICATION DIVISION (kb/Work PB7958).</summary>
+    [Fact]
+    public void AClassNameClashIsReportedAtTheWordThatNamesTheClass()
+    {
+        string errors = CompileOnly("""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. DNUA AS "DNUX".
+            END CLASS DNUA.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. DNUB AS "DNUX".
+            END CLASS DNUB.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. DNUBOX USING T.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS T.
+            END CLASS DNUBOX.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. DNUMAIN.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS DNUA AS "DNUX"
+                CLASS DNUBOX
+                CLASS DNUC AS "DNUX" EXPANDS DNUBOX USING DNUA.
+            PROCEDURE DIVISION.
+            M1. GOBACK.
+            END PROGRAM DNUMAIN.
+            """);
+        string[] clashes = [.. errors.Split('\n').Where(e => e.Contains("COBOL2213", StringComparison.Ordinal))];
+        Assert.Equal(2, clashes.Length);
+        Assert.Contains("(5,11)", clashes[0], StringComparison.Ordinal);
+        Assert.Contains("(21,11)", clashes[1], StringComparison.Ordinal);
+    }
+
     /// <summary>A PROTOTYPE beside its same-name definition is the INTENDED shape, not a duplicate: §2023:10.6.2
     /// SR3 legislates FOR it: "If a compilation group contains both a function definition and a function
     /// prototype definition with the same externalized name, the signatures of these two compilation units

@@ -106,6 +106,7 @@ public static class Constructs
     public const string FileOrganizationRecordSequential2023 = "file-organization-record-sequential-2023";
     public const string FileSharingClause2002 = "file-sharing-clause-2002";
     public const string FixedFormAreaAItemOutsideAreaA2002 = "fixed-form-area-a-item-outside-area-a-2002";
+    public const string FixedFormNumericOrPictureContinuationRemoved2023 = "fixed-form-numeric-or-picture-continuation-removed-2023";
     public const string FixedFormTextInAreaA2002 = "fixed-form-text-in-area-a-2002";
     public const string FixedFormWordContinuationRemoved2023 = "fixed-form-word-continuation-removed-2023";
     public const string Flag02Directive2014 = "flag-02-directive-2014";

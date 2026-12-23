@@ -1420,6 +1420,21 @@ _PLANTED_ISO = """## 9.9 Planted statement
 ### 9.9.4 General rules
 
 1\\) The planted general rule governs everything in this planted clause.
+
+A paragraph printed at the margin after the planted rule stays in its text.
+
+### 9.9.5 Planted prose
+
+The first planted paragraph is a row of its own.
+
+The second planted paragraph awaits its disposition.
+
+Table 3 - Planted table
+
+| Name | Kind |
+|---|---|
+| ALPHA-WORD | Compilation |
+| BETA-WORD | A longer planted row of several words |
 """
 _PLANTED_ROWS = [
     {"id": "SR-9.9.3-1", "section": "9.9.3", "kind": "SR", "ordinal": 1, "sublist": 1,
@@ -1428,8 +1443,37 @@ _PLANTED_ROWS = [
      "text": "The second planted syntax rule says another thing: a) its first planted item reads like this one; "
              "b) its second planted item reads like that one."},
     {"id": "GR-9.9.4-1", "section": "9.9.4", "kind": "GR", "ordinal": 1, "sublist": 1,
-     "text": "The planted general rule governs everything in this planted clause."},
+     "text": "The planted general rule governs everything in this planted clause. "
+             "A paragraph printed at the margin after the planted rule stays in its text."},
+    {"id": "2002-GR-9.9.5-p1", "section": "9.9.5", "kind": "GR", "ordinal": 1, "sublist": 1, "shape": "paragraph",
+     "text": "The first planted paragraph is a row of its own."},
 ]
+#: The planted edition's units of unnumbered text, by clause: one is a row and every other is pending. The committed
+#: manifests cannot hold these cases: an edition's units leave `pending` as its dispositions are written.
+_PLANTED_UNITS = {
+    "9.9.4": [("p1", "A paragraph printed at the margin after the planted rule stays in its text.", "pending")],
+    "9.9.5": [("p1", "The first planted paragraph is a row of its own.", "GR"),
+              ("p2", "The second planted paragraph awaits its disposition.", "pending"),
+              ("T3.1", "ALPHA-WORD Compilation", "pending"),
+              ("T3.2", "BETA-WORD A longer planted row of several words", "pending")],
+}
+
+
+def _plant_units(repo: pathlib.Path) -> None:
+    """Write the planted 2002 edition's content-keyed manifest (`_PLANTED_UNITS`) and its margin-level data, which
+    records the paragraph after 9.9.4's rule at the block's margin, into the tree at `repo`."""
+    erc, _rc85 = _extractors()
+    import measure_margin_levels  # noqa: PLC0415  (it reads this module: imported where it is used, never at the top)
+    digest = erc.text_units.digest
+    blocks = {clause: {"title": "Planted", "units": [{"unit": u, "digest": digest(t), "order": 0, "disposition": d}
+                                                     for u, t, d in units]} for clause, units in _PLANTED_UNITS.items()}
+    after = _PLANTED_UNITS["9.9.4"][0][1]
+    level = {"clause": "9.9.4", "follows": "GR1", "digest": digest(after), "order": 0, "page": 1, "level": 0, "text": after}
+    for path, doc in ((erc.UNHARVESTED_OF[2002], {"blocks": {}, erc.PARAGRAPH_BLOCKS: blocks}),
+                      (measure_margin_levels.data_path(2002), {"paragraphs": [level]})):
+        at = repo / path.relative_to(spec_pdf.REPO)
+        at.parent.mkdir(parents=True, exist_ok=True)
+        at.write_text(json.dumps(doc), encoding="utf-8", newline="\n")
 
 
 def _refused(text: str) -> bool:
@@ -1531,6 +1575,7 @@ def self_test() -> int:
         drifted = planted / "drifted-2002.json"
         drifted.write_text(json.dumps({"rules": [dict(_PLANTED_ROWS[0], text="A row the transcription does not carry.")]}),
                            encoding="utf-8", newline="\n")
+        _plant_units(planted)
         pc = {"repo": planted, "catalog": cat}
         pl = {"repo": planted, "catalog": False}
         planted_cases = [
@@ -1556,6 +1601,25 @@ def self_test() -> int:
              and fails("§2002:9.9.4 GR99", None, "no-ordinal", **pl)),
             ("reads the transcription of the edition the citation names (2002), not 2023's",
              check(c("§2002:9.9.4"), "The planted general rule governs everything", repo=planted, catalog=cat)[0] == 0),
+            # Unnumbered text no row holds yet (planted: `_PLANTED_UNITS`). It answers pending and names no rule, it is
+            # cited by its own designator, and a pending paragraph a rule's row still holds answers as that rule's text.
+            ("prose in no row answers pending and names no rule",
+             (got := v("§2002:9.9.5", "The second planted paragraph awaits its disposition", **pc)).ok
+             and PENDING_MARK in got.message and "lies in" not in got.message),
+            ("a pending unit and a pending table row are cited by their designators",
+             v("§2002:9.9.5 p2", "The second planted paragraph awaits its disposition", **pc).message.endswith(
+                 f"the text is in p2 {PENDING_MARK}")
+             and v("§2002:9.9.5 Table 3 row 2", "A longer planted row of several words", **pc).message.endswith(
+                 f"the text is in Table 3 row 2 {PENDING_MARK}")
+             and PENDING_MARK not in v("§2002:9.9.5 p1", "The first planted paragraph is a row", **pc).message
+             and fails("§2002:9.9.5 p1", "The second planted paragraph awaits", "text-not-in-rule", **pc)),
+            ("a whole short row of a pending table passes, marked pending (kb/Work PB6803)",
+             v("§2002:9.9.5 Table 3 row 1", "ALPHA-WORD | Compilation", **pc).message.endswith(
+                 f"the text is the whole of Table 3 row 1 {PENDING_MARK}")
+             and fails("§2002:9.9.5 Table 3 row 1", "ALPHA-WORD", "quote-too-short", **pc)),
+            ("a quotation inside a row's text answers with its rule, though the clause holds a pending unit of it",
+             v("§2002:9.9.4 GR1", "A paragraph printed at the margin after the planted rule", **pc).message.endswith(
+                 "the text is in GR1")),
         ]
         try:
             load(1985, planted)
@@ -1696,7 +1760,7 @@ def self_test() -> int:
          and v("§2002:7 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
              "the text is the whole of Table 2 row 1")
          and v("§2023:7.1 Table 2 row 1", "CALL-CONVENTION | Compilation").message.endswith(
-             "the text is the whole of Table 2 row 1 (unnumbered prose, pending)")),
+             "the text is the whole of Table 2 row 1")),
         ("a whole short rule passes, its printed label optional (kb/Work PB6803)",
          v("§2023:6.3.4 SR3", "All spaces.").ok and v("§1985:II.6.5.1 GR1", "A GO TO statement.").ok
          and v("§1985:II.6.5.1 GR1", "(1) A GO TO statement.").ok),
@@ -1743,12 +1807,8 @@ def self_test() -> int:
          "§1985 page (kb/Work PB5059)",
          (got := find_printed("each table element associated with that subscript position were specified", 1985))[0] == 0
          and any(o.startswith("§1989:") for o in got[1]) and not any(o.startswith("§1985:p.A-") for o in got[1])),  # citation-audit: example
-        # unnumbered text. Prose in no row answers pending and names no rule; a
-        # paragraph row is cited `p<n>`, a pending unit by its designator too, and a unit the clause lacks fails; a
-        # quotation inside a row's text answers as it did (the glued GR13 stays until the 2023 mint carves it).
-        ("prose in no row answers pending and names no rule",
-         (got := v("§2023:8.4.2.1", "The same name shall not be used both as the name of an external record")).ok
-         and PENDING_MARK in got.message and "lies in" not in got.message),
+        # unnumbered text (the pending units' cases are planted, above): a paragraph row is cited `p<n>`, and a unit the
+        # clause lacks fails.
         # 1985 has no pending unit: the lead-in the 85w mint disposed answers in its clause, its
         # designator resolving, with no pending mark.
         ("a disposed 1985 unit with no row answers in its own lines, never pending",
@@ -1819,14 +1879,8 @@ def self_test() -> int:
          _planted_two_tables_reads() == ("ok", "text-not-in-rule", "ok", "ok")),
         ("a paragraph row is cited p<n>", v("§2023:9.1.16 p6", "the LOCK clause and the UNLOCK statement shall not be "
                                                              "specified").message.endswith("the text is in p6")),
-        ("a pending unit and a pending table row are cited by their designators",
-         PENDING_MARK in v("§2023:8.4.2.1 p3", "The same name shall not be used both as the name").message
-         and PENDING_MARK in v("§2023:14.5.1 Table 12 row 2", "ADD [NOT] ON SIZE ERROR END-ADD").message),
         ("fires on a unit the clause lacks",  # citation-audit: example
          fails("§2023:8.4.2.1 p9", "The same name shall not be used both", "no-unit")),  # citation-audit: example
-        ("a quotation inside a row's text answers as before",
-         v("§2023:8.8.4.2.1 GR13", "For comparison, an alphanumeric group item shall be treated as an elementary "
-                                   "alphanumeric data item").ok),
     ]
     for name, ok in cases:
         print(f"{'PASS' if ok else 'FAIL'}  {name}")

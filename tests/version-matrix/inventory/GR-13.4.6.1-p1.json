@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.4.6.1-p1",
+ "rule-digest": "73fbe0ce3fc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sortMergeDescriptionEntry",
+ "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1; conformance:cases/13.4.6-Sort-merge-file-description/SR-13_4_6_3-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.4.6.1. Arms: sizes of the records (GR-13_4_6_4-1, varying lengths 7 and 5 returned); names of the records (SR-13_4_6_3-2 RELEASEs through both 01 names and returns AAA BBB CCC). Storage is left to SORT/MERGE."
+}

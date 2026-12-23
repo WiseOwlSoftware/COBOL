@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p5",
+ "rule-digest": "1e491275b06d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EndInitialActivation",
+ "test-ref": "conformance:cases/13.5-Working-storage-section/GR-13_5_4-1; conformance:cases/11.10-PROGRAM-ID/GR-11_10_4-3; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_file_connector_persists",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.6.4 p5: an INITIAL program reinitializes its data and closes its file connectors at each activation."
+}

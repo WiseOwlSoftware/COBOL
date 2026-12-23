@@ -1,0 +1,3 @@
+---
+cells: ["DOC-A.3-7", "The devices which allow commit and rollback", "9.1.18.2", "**Claimed**", "Every device the host presents as a file system. The transaction of a RELATIVE or INDEXED file is kept in the file itself by the keyed store engine; the transaction of a SEQUENTIAL or LINE SEQUENTIAL file, and the replacement, removal or creation of a keyed file, is kept in a transaction journal of transient files in the file's lock directory (`docs/rearchitecture/DESIGN-runtime-library.md` 2.2.2, 2.2.2.14), and the file is byte-identical to one written without transactions. Where this process may not write that directory, the first change of a covered file is unsuccessful with I-O status '30' (A.1 item 75)"]
+---

@@ -21,7 +21,10 @@ public sealed class OoInterfaceSymbol
     /// every lookup resolves by. A diagnostic prints <see cref="DisplayName"/>.</summary>
     public string Name { get; }
 
-    /// <summary><see cref="Name"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
+    /// <summary>The interface twin of <see cref="OoClassSymbol.DeclaredName"/>.</summary>
+    public string DeclaredName { get => field ?? Name; init; }
+
+    /// <summary><see cref="DeclaredName"/> as the declaring token wrote it (<c>CobolWordRule.WrittenSpelling</c>) for a definition of this group; null
     /// for an imported interface, which no word of this group declares; for a standard one the name ISO §2023:16.2 prints.</summary>
     public string? WrittenName { get; init; }
 
@@ -50,8 +53,8 @@ public sealed class OoInterfaceSymbol
     public ImportedFrom? Imported { get; init; }
 
     /// <summary>The CLR type name an object-reference description of this interface carries (<see cref="ObjectRefDescriptor.ClrName"/>):
-    /// null for one of the group, whose type name is its word's.</summary>
-    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source ? null : ClrName;
+    /// null for one of the group whose type name is the one its table name gives, which an expansion's need not be.</summary>
+    internal string? DescribedClrName => Origin is OoSymbolOrigin.Source && ClrName == DataItem.WordIdentifier(Name) ? null : ClrName;
 
     public List<OoInterfaceSymbol> Inherits { get; } = [];
 

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.160",
+ "rule-digest": "33d06cd7b957",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-VALIDATE-VARYING Fatal: table13-fatal prints the name and no 'NOT FATAL' line."
+}

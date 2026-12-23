@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.1.12-2",
- "rule-digest": "14a7b0ec289f",
+ "rule-digest": "5975606051b9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc",
  "test-ref": "conformance:cases/9.1.12-Input-output-exception-processing/pb344_use_f3_perform_preempt",

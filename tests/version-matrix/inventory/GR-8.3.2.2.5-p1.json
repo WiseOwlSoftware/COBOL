@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.5-p1",
+ "rule-digest": "c19bae2ead27",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#DeclareConstant",
+ "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.5 p1. A constant-name stands for its value (GR-13_10_4-2)."
+}

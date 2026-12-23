@@ -238,9 +238,8 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
         return new PerformOnce();
     }
 
-    /// <summary>The TIMES count (§2023:14.9.28.2 Format 2 — <c>{identifier-1 | integer-1}</c>): an integer literal, a
-    /// function-identifier (§2023:8.4.3.2.4 GR1 — the FUNCTION spelling, or the keyword-omitted form under FUNCTION ALL
-    /// INTRINSIC, which <see cref="ExpressionBinder.FieldOperand"/> already resolves), or a data reference. §2023:14.9.28.3
+    /// <summary>The TIMES count (§2023:14.9.28.2 Format 2 — <c>{identifier-1 | integer-1}</c>): an integer literal, or an
+    /// identifier in any format (<see cref="SendingIdentifierBinder"/>). §2023:14.9.28.3
     /// SR2 "Identifier-1 shall be an integer" is enforced HERE for every shape through the ONE integer classifier
     /// (<see cref="IntrinsicResultType.IsIntegerOperand"/>): a scale-0 numeric elementary item that is not USAGE
     /// INDEX, or a function whose resolved type is integer (§2023:15.2 type 5). Accepting a non-integer item would
@@ -249,16 +248,12 @@ internal sealed class PerformBinder(BinderContext ctx, StatementBinder host)
     {
         BoundOperand op =
             t.integerLiteral() is { } lit ? new BoundNumericLiteral(lit.Digits())
-            : t.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
-            // §2023:14.9.28.2 Format 2's `{identifier-1 | integer-1} TIMES`.
-            : t.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
-            : t.dataReference() is { } d ? host.Expr.FieldOperand(d)
-            : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "PERFORM TIMES count shape (ISO §2023:14.9.28.2 Format 2)");
+            : host.SendingId.Bind(t.sendingIdentifier(), "PERFORM TIMES count");
         // A count whose description was refused at its entry has no category to ask SR2 of (kb/Work PB7383).
         if (op is not BoundOperandError and not BoundFieldOperand { Place.DenotedItem.Pic.IsRecovery: true }
             && !IntrinsicResultType.IsIntegerOperand(op))
             ctx.Edition.Error(DiagnosticCatalog.PerformTimesCountNotInteger,
-                $"PERFORM TIMES count '{WrittenSource.Of(t.functionCall() ?? (Antlr4.Runtime.ParserRuleContext?)t.dataReference(), "")}' "
+                $"PERFORM TIMES count '{WrittenSource.Of(t.sendingIdentifier(), "")}' "
                 + $"shall be an integer ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.28.3 SR2", y2002: "§2002:14.8.27.2 SR2", y2014: "§2014:14.9.27.2 SR2")}) — an integer data item, an integer literal, or an "
                 + "integer-type function-identifier (§2023:15.2 type 5)");
         return op;

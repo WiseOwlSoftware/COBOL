@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.14.2-p2",
+ "rule-digest": "3f21c1507cad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#OoEmitter",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.14.2: a factory object is deleted after it is last referenced by a run unit. pb1086 reads CNT=102 after separate INVOKEs; a factory object deleted between references would show 100 or 101."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.77",
+ "rule-digest": "d0243effe762",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsNormalTermination",
+ "test-ref": "unit:MessagingProcessTests.AServerThatEndsNormallyWithoutReplying_AnswersEcMcsNormalTerminationOfSpaces; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-MCS-NORMAL-TERMINATION NF: table13-nonfatal prints 'MCS EC-MCS-NORMAL-TERMINATION' and 'AFTER', so execution continues; the MessagingProcessTests test sets the condition."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.10-p2",
+ "rule-digest": "e58794bc2e25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#EmitElementMoves",
+ "test-ref": "conformance:cases/14.6-Execution/GR-14_6_10-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "A permission: results among overlapping receiving operands may be unexpected, so it obliges nothing. The obliging overlap rules are items 1 and 2 of the same clause (§2023:14.6.10 'there may be unexpected results among those receiving operands')."
+}

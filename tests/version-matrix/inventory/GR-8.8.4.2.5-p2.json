@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.5-p2",
+ "rule-digest": "f083dff2edfc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_function_operands; conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_national_function_controls; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_5-p2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.2.5. The length of an integer operand is its digit count."
+}

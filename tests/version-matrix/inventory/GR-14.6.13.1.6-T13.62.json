@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.62",
+ "rule-digest": "e91ffe577901",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#TryGet; src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#TryGet",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-raise; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-turn; conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/pb1531-ec-imp-suffix-use",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-IMP-suffix: the implementor specifies the suffixes and this implementation defines none (DOC-A.1-99). The pb1531-ec-imp-suffix cases are refused at 2023 (suite headers: refuse-at 2002, 2014, 2023)."
+}

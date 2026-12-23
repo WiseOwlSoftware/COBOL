@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-9.3.6-L2.6",
- "rule-digest": "592f5d37449f",
+ "rule-digest": "75698d6bf067",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#__CobolInvoke; src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ReturningMatches; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#UniversalStop; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeCase",
  "test-ref": "conformance:cases/9.3.6-Method-invocation/w67q_pb1500_universal_no_match; conformance:cases/8.3.2.2-User-defined-words/w67q-pb1500-universal-invoke-at-85; conformance-test:OoSpineTests.Universal_ArityMismatch_NoMatch_EcOoMethod; conformance-test:OoSpineTests.Universal_ReturningPresenceMismatch_NoMatch_EcOoMethod; conformance-test:OoSpineTests.Universal_WrongShapedArg_NoMatch_EcOoMethod; conformance-test:OoSpineTests.Universal_ReturningReferenceClassMismatch_NoMatch_EcOoMethod; conformance-test:OoSpineTests.Universal_ReturningDescriptionMismatch_Bound_EcOoUniversal; conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match; conformance:cases/9.3.6-Method-invocation/pb7812_interface_method_of_other_kind",

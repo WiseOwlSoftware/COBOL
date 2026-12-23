@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.12-p4",
+ "rule-digest": "55c6dec372fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ExpansionNames.cs#GroupNameOf",
+ "test-ref": "conformance:cases/9.3.12-Parameterized-classes/pb7958_expansion_is_its_externalized_name; conformance:cases/9.3.12-Parameterized-classes/pb7958-one-externalized-class-two-actuals",
+ "editions": "2002,2014,2023",
+ "notes": "One externalized name under two words, in one paragraph and in two programs, with one actual under two words: one factory object, whose counter continues. One word for two externalized names in two programs, and a word a class definition has: classes of their own. One externalized name with two actuals is refused (COBOL2240). Across separately compiled groups: ExternalRepositoryExpansionTests.ASecondGroupGivingTheExpansionAnotherWord_ImportsIt. kb/Work PB7958."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.14.2-p1",
+ "rule-digest": "327a1081c859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#OoClassMembers.FactoryInstance; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance:cases/9.3-Objects/GR-9_3_6-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.14.2. No statement creates COUNTER, yet the first INVOKE finds its factory with CNT at VALUE 0 and the second sees the same object (FACTORY 1, FACTORY 2)."
+}

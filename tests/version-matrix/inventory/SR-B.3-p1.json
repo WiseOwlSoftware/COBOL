@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-B.3-p1",
+ "rule-digest": "8264e72ac796",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#IsWordCharacter",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_1_characters; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 1 permits the characters anywhere in a word: the program writes them as the first and as the last character of its data-names; its output line \"Basic Digits\" is missing or the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. The basic digits are word characters of the lexer (IsWordCharacter); the position table is not asked below U+0080.",
+ "restricts": "no",
+ "identified-as": "other"
+}

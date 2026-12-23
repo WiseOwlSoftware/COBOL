@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.20",
+ "rule-digest": "00113985bf94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:wiseowl/cases/14.6.13.1.6-Exception-names/table13-implementor-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-DATA-IMP Imp: table13-implementor-fatal prints 'DATA EC-DATA-IMP' and no 'NOT FATAL' line; the category is the implementor's and DOC-A.1-100 says fatal."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.2-p1",
+ "rule-digest": "3a8c7c3ca95c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter",
+ "test-ref": "conformance:cases/12.4-Input-output-section/SR-12_4_3-1; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.2: AT END / NOT AT END and [NOT] ON SIZE ERROR / OVERFLOW act on the condition's truth value; the wrong branch changes the output."
+}

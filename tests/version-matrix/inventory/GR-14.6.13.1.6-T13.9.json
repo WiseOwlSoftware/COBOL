@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.9",
+ "rule-digest": "cebdcccccd19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-BOUND-OVERFLOW NF: the program names it, the condition is raised and reported, and output lines follow the raise without RESUME (a fatal category would end the run first)."
+}

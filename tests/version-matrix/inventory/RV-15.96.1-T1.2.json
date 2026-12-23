@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.96.1-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindTrim; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.96.4-Returned-value-rules/l1_trim_leading_trailing_multi_arg2",
+ "editions": "2014,2023",
+ "notes": "§2023:15.96.1: every MOVE FUNCTION TRIM(S1..S3) TO R (PIC X(8)) of an alphanumeric argument is accepted and its lines (L1 OK..L4 OK) show the value; a national-typed result is refused at those MOVEs.",
+ "facility": "function:TRIM"
+}

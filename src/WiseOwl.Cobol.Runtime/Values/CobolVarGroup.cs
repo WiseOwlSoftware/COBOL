@@ -67,7 +67,7 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// whereas a table whose SENDER carried a zero-capacity table is recreated at capacity zero by §2023:14.6.9.2's
     /// "recreates or overwrites the receiving table with a copy of the sending table". Both arrive as a
     /// zero-length component string; only this tells them apart.</summary>
-    public bool HasDyn(int i) => (uint)i < (uint)Components.Length;
+    public bool HasDyn(int i) => (uint)i < (uint)Components.Length && !Components[i].Absent;
 
     /// <summary>Component <paramref name="i"/>'s occurrence carriers when it is a NESTED component — a carried
     /// dynamic-capacity table of variable-length group elements — else null.</summary>

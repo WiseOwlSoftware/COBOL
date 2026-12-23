@@ -12,37 +12,42 @@ apart (the 1985 transcription keeps no indentation at all), so the answer is the
 
 ONE MECHANISM FOR EVERY EDITION. The candidates are the edition's reader's (`READERS`: the paragraphs after a rule, and
 the block lead-ins that calibrate, each a text_units.BlockParagraph), each with its key (clause, digest of its text,
-order among equal digests: the key a unit's disposition has) and the PDF page its text starts on. 1985's reader is
-rule_catalog_1985.block_paragraphs; an ISO edition's is its extraction (extract_rule_catalog.iso_reading: the rule scan
-holds each rule's lines), for every ISO edition whose `IsoEdition.margins_measured` is set. Each is found on its page
-and the next by its opening words (fuzzily: the 1985 text layer is OCR; 2002's is the typeset text),
-in the edition's body band (`BAND_OF`), and the x of its first printed line is set against the block's margin, read
-as the edition's PDF is made (`MARGIN_OF`): a scan's from each page (the leftmost left edge its long lines share), a
-typeset PDF's from its layout (the left edge of its rule labels on the pages of one parity). Level 0 is CALIBRATED on the lead-ins, which print at the block's margin by
-definition: their median offset (1985 indents every paragraph's first line, 17.8 pt; 2002 indents none), each level
-`LEVEL_PT` (17.5 pt) deeper. A paragraph whose best matches print at more than one level, or not found, is read on the
-rendered page (`scripts/render-spec-page.py <page>`) and the reading recorded by hand, with the page and what was seen,
-in `scripts/spec/data/margin-readings-<year>.json` (`readings`); `--write` records each reading's level in the data
+order among equal digests: the key a unit's disposition has) and the PDF page its text starts on, where the
+transcription keeps its pages. 1985's reader is rule_catalog_1985.block_paragraphs; an ISO edition's is its extraction
+(extract_rule_catalog.iso_reading: the rule scan holds each rule's lines), for every ISO edition whose
+`IsoEdition.margins_measured` is set.
+
+THE PRINTED LINE. Each paragraph is found on its page and the next by its opening words (`offsets`; fuzzily: the 1985
+text layer is OCR, the ISO editions' is the typeset text). 2023's transcription keeps no pages, so there the page is
+found from the text too (`found_in_text`): in the clause's printed extent, from its heading to the next, the line its
+opening words start on. The x of that line, in the edition's body band (`BAND_OF`), is set against the block's margin,
+read as the edition's PDF is made (`MARGIN_OF`): a scan's from each page (the leftmost left edge its long lines share), a
+typeset PDF's from its layout (the left edge of its rule labels on the pages of one parity). Level 0 is CALIBRATED on
+the lead-ins, which print at the block's margin by definition: their median offset (1985 indents every paragraph's first
+line, 17.8 pt; the ISO editions indent none), each level `LEVEL_PT` (17.5 pt) deeper.
+
+THE READINGS. A paragraph whose best matches print at more than one level, or not found, is read on the rendered page
+(`scripts/render-spec-page.py <page>`) and the reading recorded by hand, with the page and what was seen, in
+`scripts/spec/data/margin-readings-<year>.json` (`readings`); `--write` records each reading's level in the data
 (`level` 0, or `READ_CONTINUES`, with `read_on_page`). A paragraph neither measured nor read stays `ambiguous` or `not
-found`, and in its rule's text; a reading whose paragraph is gone, or is now measured, is refused.
+found`, and in its rule's text. A reading may also correct a level the page shows to be wrong; one that says what the
+measurement says (`redundant`), or whose paragraph is gone, is refused.
 
 `--write` records the measurement in `scripts/spec/data/margin-levels-<year>.json`, committed so the catalog
 regeneration (`extract_rule_catalog.py`) and its `--check` read it without the licensed PDF: a candidate the data does
 not record, or a record no candidate has, is a finding of the edition's catalog (`refusals`), and a level-0 paragraph is
 a unit of the content-keyed manifest's `paragraph-blocks` (`at_margin`).
 
-    python scripts/spec/measure_margin_levels.py --edition {1985,2002} [--private <dir holding the PDFs>]   # report
-    python scripts/spec/measure_margin_levels.py --edition {1985,2002} --write                             # record it
-    python scripts/spec/measure_margin_levels.py --edition {1985,2002} --check                             # no PDF
-
-2023 is not measured yet: its reader is built (the ISO extraction's, 445
-paragraphs after a rule), and what it lacks is the 2023 PDF's measurement, its readings and its `margins_measured`.
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002,2014,2023} [--private <dir>]  # report
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002,2014,2023} --write            # record it
+    python scripts/spec/measure_margin_levels.py --edition {1985,2002,2014,2023} --check            # no PDF
 """
 from __future__ import annotations
 
 import argparse
 import collections
 import difflib
+import html
 import json
 import pathlib
 import re
@@ -68,6 +73,11 @@ READ_LEVELS = {"level 0": 0, "continues the rule": READ_CONTINUES}
 #: A printed line matches its paragraph when its opening is within this difflib ratio of the paragraph's (an OCR text
 #: layer misreads a few characters a line), over at most `MATCH_CHARS` characters, and holds at least `MIN_CHARS`.
 FUZZ, MATCH_CHARS, MIN_CHARS = 0.9, 60, 20
+#: How much of a paragraph's text is its opening words where its page is found from them (`found_in_text`): two printed
+#: lines or so, long enough that two paragraphs of a clause seldom share it.
+OPENING_CHARS = 150
+#: The space of no width a transcription writes inside a long number, which the page does not print.
+ZERO_WIDTH = "\u200b"
 #: The left-edge bin, in points, in which lines share an edge.
 MARGIN_BIN = 4
 #: How many long lines must share a left edge for it to be the margin (`_margin_of`).
@@ -76,13 +86,13 @@ MARGIN_LINES = 2
 #: footer. The 1985 scan prints a page's first body line as high as 41 pt and its running head above 40 pt: a band top of 60 pt
 #: would drop the first line of a page (pages 161, 247, 249, 267, 325, 347, 419 and 614). The 2002 PDF prints its running head down to 55 pt and its footer (the copyright
 #: line and the folio) from 755 pt, on a 792 pt page; the 2014 PDF is set on the same layout.
-BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750), 2014: (60, 750)}
+BAND_OF = {1985: (40, FOOT_Y), 2002: (60, 750), 2014: (60, 750), 2023: (60, 740)}
 #: How each edition's block margin is read (`margins`). "page": the 1985 scan sits differently on every page, so each
 #: page's own margin (`_margin_of`). "layout": a typeset PDF prints every page of one parity on one text block, so the
 #: margin is the layout's (`layout_margins`); a page's own leftmost shared edge is no margin there, since a page of rule
 #: text prints no line at the block's margin at all (§2002:13.16.38.3 GR13's symbols, page 339: every line at the rule's
 #: indent) and a table or its legend prints left of it (§2002:12.2.6.3's Table 7, page 222).
-MARGIN_OF = {1985: "page", 2002: "layout", 2014: "layout"}
+MARGIN_OF = {1985: "page", 2002: "layout", 2014: "layout", 2023: "layout"}
 #: A rule label at the block's margin, the line `layout_margins` reads the margin from: ISO's `1)`.
 RULE_LABEL = re.compile(r"^\d{1,3}\) ")
 
@@ -253,12 +263,72 @@ def offsets(doc, paragraphs: list, band: tuple[float, float], margin_of) -> list
     return out
 
 
+def opening(p) -> tuple[str, bool]:
+    """The opening words the page prints of paragraph `p` (`cite.norm`, at most `OPENING_CHARS`), and whether they are
+    its whole text: a transcription's character entities read as their characters, its escapes and zero-width spaces
+    dropped."""
+    words = norm(html.unescape(p.unit.text).replace(ZERO_WIDTH, "").replace("\\", ""))
+    return words[:OPENING_CHARS], len(words) <= OPENING_CHARS
+
+
+def extents(doc, band: tuple[float, float]) -> dict[str, list[tuple[int, float, float]]]:
+    """Each numbered clause's printed extent, from its heading to the next (`clause_page.index`, reading order): its
+    PDF pages, each with the (top, bottom) of the body `band` that is the clause's own, the headings excluded."""
+    import clause_page  # noqa: PLC0415
+    heads = clause_page.index(doc)
+    out: dict[str, list[tuple[int, float, float]]] = {}
+    for h, after in zip(heads, heads[1:] + [clause_page.Heading("", "", doc.page_count, band[1] + 1)]):
+        out.setdefault(h.clause, [(pg, h.y + 1 if pg == h.page else band[0], after.y - 1 if pg == after.page else band[1])
+                                  for pg in range(h.page, after.page + 1)])
+    return out
+
+
+def found_in_text(doc, paragraphs: list, of_clause: dict[str, list[tuple[int, float, float]]], margin_of) -> list[list[Match]]:
+    """`offsets` for a transcription that keeps no pages (2023: `BlockParagraph.page` is 0), whose paragraphs' pages are
+    found from the text. A paragraph opens on a printed line of its clause's extent (`extents`), and the words from that
+    line on are its opening words exactly (`opening`; a paragraph shorter than that also ends where a line does). Of
+    several such lines the paragraph's is the first after the one the clause's paragraph before it opens on, since both
+    run in the text's order; but when they print at different levels ALL are returned, so `level_of` answers AMBIGUOUS
+    and the page is read. No such line: no match, and the page is read."""
+    out: dict[int, list[Match]] = {}
+    by_clause: dict[str, list] = {}
+    for p in paragraphs:
+        by_clause.setdefault(p.clause, []).append(p)
+    for clause, ps in by_clause.items():
+        lines: list[tuple[int, float]] = []          # each printed line's page and offset from its margin
+        text, starts = "", {}                         # the extent's words, and the line that starts at each position
+        for pg, top, bottom in of_clause.get(clause, []):
+            vis = _visual_lines(doc[pg - 1], top, bottom)
+            margin = margin_of(pg, vis)
+            for x0, line in vis:
+                if words := norm(line):
+                    starts[len(text)] = len(lines)
+                    lines.append((pg, round(x0 - margin, 1)))
+                    text += words + " "
+        last = -1
+        for p in sorted(ps, key=lambda p: p.unit.line):
+            want, whole = opening(p)
+            at = [i for pos, i in starts.items() if want and text.startswith(want + " " if whole else want, pos)
+                  and (not whole or pos + len(want) + 1 in starts or pos + len(want) + 1 == len(text))]
+            if len({round(lines[i][1] / LEVEL_PT) for i in at}) == 1 and (later := [i for i in at if i > last]):
+                at = [last := later[0]]
+            out[id(p)] = [(*lines[i], 1.0, len(want)) for i in at]
+    return [out[id(p)] for p in paragraphs]
+
+
 def best(found: list[Match]) -> list[Match]:
     """The matches that match best (`Match`: the highest ratio, then the most characters compared). A paragraph whose
     opening is a near copy of a sibling's (§1985:VI.6.23.4's "If index-name-2 is specified" beside rule (2)'s "If
     index-name-1 is specified", page 360) matches the sibling's line too, but less well than its own."""
     top = max(((r, n) for *_, r, n in found), default=None)
     return [m for m in found if (m[2], m[3]) == top]
+
+
+def redundant(measured: int | str, read: str) -> bool:
+    """Does the measured level already say what the reading `read` (`READ_LEVELS`) says of its paragraph: at the margin,
+    or not? A reading is of a paragraph the measurement cannot place, or CORRECTS one it places wrongly: the last cell of
+    §2023:14.9.13.3's Table 15 starts 0.3 pt from the block's margin (page 650) and is no margin paragraph."""
+    return measured not in (AMBIGUOUS, NOT_FOUND) and (measured == 0) == (READ_LEVELS[read] == 0)
 
 
 def level_of(found: list[Match], base: float) -> int | str:
@@ -276,21 +346,24 @@ def measure(year: int, private: pathlib.Path) -> dict:
     leads, after = READERS[year]()
     with pymupdf.open(spec_pdf.require(year, private)) as doc:
         margin_of = margins(year, doc, BAND_OF[year])
-        lead_found = offsets(doc, leads, BAND_OF[year], margin_of)
-        after_found = offsets(doc, after, BAND_OF[year], margin_of)
+        # A transcription that keeps its pages gives each paragraph's; one that keeps none has them found in the text.
+        found = (offsets(doc, leads + after, BAND_OF[year], margin_of) if any(p.page for p in after) else
+                 found_in_text(doc, leads + after, extents(doc, BAND_OF[year]), margin_of))
+        lead_found, after_found = found[:len(leads)], found[len(leads):]
     first = [f[0][1] for f in lead_found if len({round(m[1] / LEVEL_PT) for m in f}) == 1]
     base = statistics.median(first)
     lead_levels = collections.Counter(str(level_of(f, base)) for f in lead_found)
     read = readings(year)
-    paragraphs, measured_read = [], []
+    paragraphs, measured_read = [], []           # measured_read: the readings that say what the measurement says
     for p, f in zip(after, after_found):
-        entry = {"clause": p.clause, "follows": p.follows, "digest": p.unit.digest, "order": p.order, "page": p.page,
+        entry = {"clause": p.clause, "follows": p.follows, "digest": p.unit.digest, "order": p.order,
+                 "page": p.page or (best(f)[0][0] if f else 0),
                  "level": level_of(f, base), "x_offset_pt": best(f)[0][1] if f else None,
                  "text": re.sub(r"\s+", " ", p.unit.text)[:80]}
         if (r := read.get(p.key)) is not None:
-            if entry["level"] not in (AMBIGUOUS, NOT_FOUND):
+            if redundant(entry["level"], r["read"]):
                 measured_read.append(f"{p.clause} {p.follows} (page {r['page']}): measured at level {entry['level']}")
-            entry |= {"level": READ_LEVELS[r["read"]], "read_on_page": r["page"]}
+            entry |= {"page": p.page or r["page"], "level": READ_LEVELS[r["read"]], "read_on_page": r["page"]}
         paragraphs.append(entry)
     gone = sorted(read.keys() - {p.key for p in after})
     if measured_read or gone:

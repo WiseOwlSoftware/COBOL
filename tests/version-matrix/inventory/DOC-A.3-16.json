@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-16",
+ "rule-digest": "088afb928f6e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-16; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/13.18.60-USAGE/GR-13_18_60_4-12; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-21",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 16. Claimed. The four usages, signed and unsigned, hold their range ends.",
+ "enumerates": "none"
+}

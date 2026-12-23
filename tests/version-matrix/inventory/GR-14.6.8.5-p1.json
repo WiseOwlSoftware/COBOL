@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.8.5-p1",
+ "rule-digest": "9dc8f09a9dde",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
+ "test-ref": "conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1; conformance:cases/14.6.8.5-Receiving-data-items-of-categories-alphabetic/GR-14_6_8_5-p1-national",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.8.5 p1: alphanumeric and alphabetic receivers are left aligned, space filled and truncated (p1); national, edited and JUSTIFIED receivers (p1-national). The zero-length sentence is a NOTE."
+}

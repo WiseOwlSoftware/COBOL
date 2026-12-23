@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.21.1-p1",
+ "rule-digest": "9cd73cf3a85d",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.18.21.1. ERASE is a screen clause of the unclaimed facility (docs/conformance/5/A.4.2.md); refused at 2023 with COBOL1560 naming ERASE."
+}

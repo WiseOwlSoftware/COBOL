@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.4.3-p1",
+ "rule-digest": "3dbe7994b400",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.3 p1. W-B of pb1359 free has a zero-length line inside a continued literal. A line of spaces alone is probe only.",
+ "restricts": "no",
+ "identified-as": "other"
+}

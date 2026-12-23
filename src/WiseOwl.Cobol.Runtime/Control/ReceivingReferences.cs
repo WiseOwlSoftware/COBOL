@@ -57,6 +57,16 @@ public sealed class ReceivingReferences
     /// fixed-length tables or table elements, whose own storage starts there (fixed material: no component of its own).</summary>
     public ReceivingReferences From(int offset) => offset == 0 ? this : new(_scope, _base + offset, NoComponents);
 
+    /// <summary>This record from storage position <paramref name="offset"/> and component <paramref name="component"/> of the
+    /// formal on: a fixed table, or one occurrence of it, whose elements hold components of the formal.</summary>
+    internal ReceivingReferences From(int offset, int component) => component < 0 || _dynBase == NoComponents ? From(offset)
+        : new(_scope, _base + offset, _dynBase + component);
+
+    /// <summary>True when an occurrence of a dynamic-capacity table among this record's first
+    /// <paramref name="components"/> components was referenced as a receiving item.</summary>
+    internal bool AnyElement(int components) =>
+        _dynBase != NoComponents && _scope.AnyElementOf(_dynBase, _dynBase + components);
+
     /// <summary>The record of occurrence <paramref name="occurrence"/> (one-based) of the formal's dynamic-capacity table
     /// that is its component <paramref name="component"/>: that element's own scope, or null when the activated element
     /// referenced nothing in it.</summary>
@@ -103,6 +113,13 @@ public sealed class ReceivingReferences
         {
             int lo = Math.Max(0, from), hi = Math.Min(_marks.Length, to);
             return lo < hi && _marks.AsSpan(lo, hi - lo).Contains(true);
+        }
+
+        internal bool AnyElementOf(int from, int to)
+        {
+            foreach (var (ordinal, _) in _elements?.Keys ?? Enumerable.Empty<(long, long)>())
+                if (ordinal >= from && ordinal < to) return true;
+            return false;
         }
 
         internal Scope? ElementOf(long ordinal, long occurrence) =>

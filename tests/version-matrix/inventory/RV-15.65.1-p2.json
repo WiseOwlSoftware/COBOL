@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.65.1-p2",
+ "rule-digest": "327acfafb145",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.65.4-Returned-value-rules/module_name",
+ "editions": "2023",
+ "notes": "§2023:15.65.1. MOVE of MODULE-NAME to PIC X(20) is accepted and displayed; a national result is refused there.",
+ "facility": "function:MODULE-NAME"
+}

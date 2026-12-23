@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2-p2",
+ "rule-digest": "bbe3ed5a3e35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb990_user_word_types_one_per_word; conformance:cases/8.3.2.2-User-defined-words/pb1403_letterless_words_by_type",
+ "editions": "85,2002,2014,2023",
+ "notes": "The list of user-defined word types obliges nothing alone; its effect is in the one-type-per-word rule and the letter rule of §2023:8.3.2.2 (cases pb990, pb1403; duplicate names of the declared types probed refused). (§2023:8.3.2.2 \"shall contain at least one basic letter or extended letter\")"
+}

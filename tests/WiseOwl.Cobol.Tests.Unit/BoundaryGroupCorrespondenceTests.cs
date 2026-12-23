@@ -548,6 +548,30 @@ public sealed class BoundaryGroupCorrespondenceTests
         }
     }
 
+    /// <summary>A table is a variable-length data item only when it is a dynamic-capacity one (§2023:8.5.1.11.1), whatever its elements hold:
+    /// a fixed or OCCURS DEPENDING table of variable-length elements is compatible with a dynamic-capacity table
+    /// (§2023:8.5.1.12.3) and no conforming counterpart of it. Opposite its own occurrences' items it conforms: each of them is
+    /// opposite one.</summary>
+    [Theory]
+    [InlineData(GroupAtomKind.Table)]
+    [InlineData(GroupAtomKind.OdoTable)]
+    public void ADynamicTableOppositeATableOfVariableElements_IsCompatible_AndNoConformingPair(GroupAtomKind kind)
+    {
+        GroupAtom[] element = [Fx(1), DynItem];
+        GroupAtom[] dynamic = [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1, element)];
+        GroupAtom[] table = [Fx(2), new(kind, 2, 2, 1, 1, element) { Occurs = 2 }];
+        GroupAtom[] written = [Fx(2), .. element, .. element];
+        foreach (var (a, b) in new[] { (dynamic, table), (table, dynamic) })
+        {
+            Assert.Null(GroupCompatibility.Walk(a, b));
+            string? why = ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023);
+            Assert.Contains("dynamic-capacity table at relative byte position 2", why);
+            Assert.Contains("§2023:9.3.8.2.3", why);
+        }
+        foreach (var (a, b) in new[] { (written, table), (table, written), (table, table), (dynamic, dynamic) })
+            Assert.Null(ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023));
+    }
+
     [Fact]
     public void TheArgumentView_KeepsTheWholeLastRun_WhichTheFormalsShapeCuts()
     {

@@ -149,7 +149,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **28-30** (Annex A.3, processor-dependent): No reel/unit device is provided
+- **DOC-A.3-28** (Annex A.3, processor-dependent): REEL/UNIT phrase of the CLOSE statement
 - **DOC-A.1-24** (Annex A.1, implementor-defined): CLOSE statement (closing operations)
 <!-- /generated:specifics -->
 

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.3.1-p1",
+ "rule-digest": "cef20eff9fe3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationSection; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9; conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-1; conformance:cases/_unassigned/pb1628_currency_sign_symbolic_operand; conformance:cases/8.3.3.6-Figurative-constant-values/GR-8_3_3_6_4-10; conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-1; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-1; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:12.3.1. Arms: SOURCE-COMPUTER (pb5795), OBJECT-COMPUTER (GR-12_3_7_4-9, Q), currency sign (pb1628, US$), decimal point and class-name (GR-12_3_7_4-1), symbolic-characters (GR-8_3_3_6_4-10), mnemonic-names (l1_display_standard_device), alphabet-name (GR-12_3_7_4-9), REPOSITORY external name (GR-11_6_4-1) and intrinsic names (SR-12_3_8_3-1, UPPER-CASE without FUNCTION)."
+}

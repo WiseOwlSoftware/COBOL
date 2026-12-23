@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.4.6.2.1-p1",
+ "rule-digest": "ef5c520ce9fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/13.10-Constant/pb7498_constant_length_of_container_local_refused; conformance:cases/13.18.58-TYPEDEF/pb1303-local-typedef-not-inherited",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.2.1 p1. The contained program does not see the middle program's local WS-X: it prints the outer GLOBAL value. add 2023 to 2002-SR-8_4_5_1-p1 (run at 2023: passes).",
+ "restricts": "yes",
+ "restricts-by": "may be referenced only",
+ "identified-as": "syntax-rule"
+}

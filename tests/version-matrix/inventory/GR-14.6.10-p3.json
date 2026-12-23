@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.10-p3",
+ "rule-digest": "02f47ab7ba6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveOverlap.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageExtent.cs#Of; src/WiseOwl.Cobol.Runtime/Values/Numeric/OverlappingMove.cs#DisplayToPacked; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs",
+ "test-ref": "conformance:cases/14.6.10-Overlapping-operands/GR-14_6_10-p1",
+ "editions": "2002,2014,2023",
+ "notes": "Says a reference-modified item is never the same data description entry, so such an overlap falls under rule 1 (§2023:14.6.10 p3 \"the results of the operation are undefined\"); an undefined result obliges nothing (GR-14.6.10-1)."
+}

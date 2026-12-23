@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.3.5-p8",
+ "rule-digest": "e868bc1337ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb4729_sum_whose_alignment_leaves_the_integer_lane; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.5 p8. pb4729 ends END-IF in column 72 with STOP RUN on the next line: without the implied space it reads END-IFSTOP. SR-6_3_4-3 shows blank lines in entries and statements."
+}

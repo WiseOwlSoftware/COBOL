@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.1-p2",
+ "rule-digest": "cbe58458deee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConcatFolder.cs#ConcatFolder",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/da3_hex_literal_operand; conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size",
+ "editions": "2002,2014,2023",
+ "notes": "The hexadecimal formats give the bit pattern (da3 CMP= and MOV= lines). The compile-time and runtime coded character sets are one (UTF-16 code units), so the conversion arm does not arise. Probe: X, BX and NX literals give the stated bits."
+}

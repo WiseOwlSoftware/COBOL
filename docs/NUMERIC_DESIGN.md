@@ -162,12 +162,14 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   so an EXCEPTION-STATUS / USE / PERFORM-WHEN selection sees the right condition. An Int128 significand represents every
 >   decimal128 value's 34-digit significand exactly; only the rejection of `decimal` (96-bit/28-digit) stands.
 > - **Intrinsic functions under the standard modes (§2023:15.4.1 r1):** a function WITH an equivalent arithmetic
->   expression must return exactly the SDIDI-evaluated EAE value. The exact-Int128 family (MOD/REM/MAX/MIN/
+>   expression must return exactly the SDIDI-evaluated EAE value. The exact-Int128 family (MAX/MIN/
 >   RANGE/SUM/MEDIAN/MIDRANGE/ABS/SIGN/INTEGER…) satisfies it **for an argument list that is entirely
 >   fixed-point** — every EAE step is exact in both engines
 >   (the documented-equivalence header of `CobolIntrinsics.Exact.cs`; the one recorded residue: an exact result
 >   past 34 digits — FACTORIAL 31–33, a >34-digit SUM chain — keeps MORE precision than the per-op-rounded
->   SDIDI would). ⛔ **The word "satisfies" holds only while the argument's lift is EXACT (D27):**
+>   SDIDI would). MOD and REM are not of that family: their expression rounds a quotient and a product, so
+>   `ModDec` and `RemDec` evaluate it operation by operation for integers as for fractions (MOD (10^37, 7) is 0, not the
+>   integer remainder 3). ⛔ **The word "satisfies" holds only while the argument's lift is EXACT (D27):**
 >   for ABS / SIGN / INTEGER-PART / FRACTION-PART — the unary functions with an equivalent arithmetic expression — an
 >   argument whose digit bound is past the SDIDI's 34 (a 16-byte binary container, an unknown bound) is ROUNDED by
 >   §2023:8.8.1.5.2 GR1, so those calls take the SDIDI body; INTEGER and the selection functions have no expression and stay exact.
@@ -203,7 +205,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     inapplicable to their siblings.
 >   MEAN's one inexact division evaluates in SDIDI form in EVERY mode (IntrinsicRenderer; native arithmetic too,
   `IntrinsicCarrierRules.SdidiQuotientFunctions`, so the quotient is never cut at a receiver's scale), making the spec's
->   §2023:15.4.1 NOTE-2 relation `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
+>   §2023:15.4.1 RV1 relation (its NOTE 2) `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
 >   log/E/PI) has no EAE, so its VALUE is implementor-defined in every mode (§2023:15.4.1 last ¶) — but never its
 >   CONTAINER: under a standard mode the returned value **is itself contained in an SDIDI** (§2023:15.4.1: "the
 >   returned value for numeric and integer functions is contained in a temporary standard data item in the
@@ -275,7 +277,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   item (`DecArithmetic.Standard`, each operation cut by `ToSidi`), and `IntrinsicRenderer.RenderDec` takes every such
 >   call under ARITHMETIC IS STANDARD (the exact family's digit-identity with the SDIDI is a 34-digit one). FUNCTION PI
 >   and FUNCTION E are their equivalent expressions' 32-digit constants, EXP is `E ** argument-1` over that E, SQRT is the
->   exact root truncated to 32 digits (§2002:15.68.3 RV2), and MOD and REM never take the exact-integer remainder there.
+>   exact root truncated to 32 digits (§2002:15.68.3 RV2), and MOD and REM are their expressions there as under STANDARD-DECIMAL.
 >   The FUNCTION INTEGER that MOD's, REM's (through INTEGER-PART), INTEGER-PART's and FRACTION-PART's expressions name is
 >   `DecArithmetic.Integer` / `IntegerPart`: at 2014 its argument is rounded to 31 digits as a written INTEGER argument is
 >   (`DecArithmetic.Standard`'s second parameter, from `NumericRenderer.DecArithmetic`), so INTEGER-PART
@@ -1074,7 +1076,7 @@ and `A ** 3 / A ** 2 * 1` is A. The consumers follow: a relation compares the ex
 (`CobolWide.Compare`, `CobolExact.Compare`); a NATIVE arithmetic operation with an exact operand stays exact
 (`CombineCore`'s exact arm — and with an SDIDI-carried one it evaluates on the SDIDI; the float lane keeps precedence when a
 float operand or receiver is present); an intrinsic takes the exact argument (`IntrinsicRenderer.RenderWide`, the
-`…Exact` bodies — MOD/REM keep exact integers exact); an integer argument lands at scale 0 directly (`IntArg` reads the RAW
+`…Exact` and `…Whole` bodies); an integer argument lands at scale 0 directly (`IntArg` reads the RAW
 operand — the working-scale landing ate the headroom of a 33-digit power); and every landing of a value into the Int128
 carrier that cannot hold it — an argument, an aligned operand, a subscript — raises **EC-SIZE-OVERFLOW**
 (`CobolDec.ToUnscaledIntermediate`, `CobolExact.ToUnscaled`; §2023:14.7.5 case 5, A.1 item 179 "checked") instead of
@@ -1366,9 +1368,11 @@ and `MoveAlphanumericSenderTests`.
    the list is routed too, as `CombineAdditive`'s exact additive takes the same operands; with no shift
    the alignment is the identity and the native arm keeps the list; a WHOLE-VALUE argument (a nested call of this family, `NumX.Exact`) is such an operand of unknown bound
    and run-time scale, read unlowered by `IntrinsicRenderer.AlignedOperands` (`AlignedOperand.RunTimeScaled`) so `SUM (SUM (A B) Z) ROUNDED` stores `.00` too, where the lowered 34-digit image
-   read as an SDIDI operand and stored `.01`; an even MEDIAN with a binary64 MIDDLE value is the binary64 mean on every channel, DISPLAY included, decided at run time from each middle value's own binary64 mark (`CobolExact.TryBinary64`, carried whole through a nested selection and a negation; `CobolIntrinsics.MedianExact`; SUM, MEAN, MIDRANGE and RANGE read the same mark (`CobolIntrinsics.TryBinary64Body`) and return `CobolExact`, as do VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE and ANNUITY (`VarianceExact`, `StdDevExact`, `PresentValueExact`, `AnnuityExact`: the binary64 body when an argument is binary64, always an approximation, else the exact value rounded once; the subsidiary quotient of a native `DIVIDE ... REMAINDER` reads it in `CobolExact.SubsidiaryQuotient`), and the exact operations `Add`, `Sub`, `Mul`, `DivTruncated`, `DivToOdd`, `QuotientAtScale` and `Pow` evaluate in binary64 when an operand is a float item's content (`CobolExact.TryBinary64Operands`)) (MOD / REM are deliberately NOT routed: their value is a difference of nearly equal magnitudes — MOD(9E30,
-   0.12345678) needs 39 digits of the dividend — so the 34-digit SDIDI body would answer an approximation silently where
-   the native arm refuses loudly). ⚠ The note's first proposal — align to the RECEIVER's scale, as MAX/MIN do — is unsound for arithmetic
+   read as an SDIDI operand and stored `.01`; an even MEDIAN with a binary64 MIDDLE value is the binary64 mean on every channel, DISPLAY included, decided at run time from each middle value's own binary64 mark (`CobolExact.TryBinary64`, carried whole through a nested selection and a negation; `CobolIntrinsics.MedianExact`; SUM, MEAN, MIDRANGE and RANGE read the same mark (`CobolIntrinsics.TryBinary64Body`) and return `CobolExact`, as do VARIANCE, STANDARD-DEVIATION, PRESENT-VALUE and ANNUITY (`VarianceExact`, `StdDevExact`, `PresentValueExact`, `AnnuityExact`: the binary64 body when an argument is binary64, always an approximation, else the exact value rounded once; the subsidiary quotient of a native `DIVIDE ... REMAINDER` reads it in `CobolExact.SubsidiaryQuotient`), and the exact operations `Add`, `Sub`, `Mul`, `DivTruncated`, `DivToOdd`, `QuotientAtScale` and `Pow` evaluate in binary64 when an operand is a float item's content (`CobolExact.TryBinary64Operands`)) (MOD / REM and MAX / MIN are routed by the same rule, `IntrinsicCarrierRules.ValueStandsAtTheCommonScale`: a
+   remainder is a difference of nearly equal magnitudes — REM(9E30 + 1, 1.00000001) needs 39 digits of the dividend — so it is
+   formed on the exact values, `ModWhole` / `RemWhole`, never on the 34-digit SDIDI, and a selection returns the selected
+   exact value, `MaxExact` / `MinExact`; REM, MAX and MIN add nothing, so a list whose arguments all have one scale stays
+   on the Int128 arm). ⚠ The note's first proposal — align to the RECEIVER's scale, as MAX/MIN do — is unsound for arithmetic
    (RANGE(0.6, −0.5) into a scale-0 receiver is 1.1 → 1, but arguments cut to scale 0 first give 0 − 0): the arguments keep
    their own digits and the CARRIER is what changes. The DIVIDE kernel's radix alignment (`CobolNum.Divide`) never wraps for the
    same reason: a dividend that scales up past the carrier is the exact 256-bit numerator, divided by the 128-bit divisor

@@ -354,7 +354,7 @@ internal sealed partial class OoBinder
         var roster = target.inlineMethodInvocation() is { } chain ? ProbedResultRoster(chain) : ProbedRoster(target.objectReferenceAtom()!);
         var written = inv.invokeMethodName();
         return roster is { } r
-               && ProbedMethodName(written.dataReference() is { } word ? host.Expr.LiteralAliasOf(word) : null, written.literal()) is { } name
+               && ProbedMethodName(written.sendingIdentifier()?.dataReference() is { } word ? host.Expr.LiteralAliasOf(word) : null, written.literal()) is { } name
             ? r.Find(new ExternalizedMethodName(name))
             : null;
     }
@@ -462,12 +462,4 @@ internal sealed partial class OoBinder
             + $"{InvokeGeneralRule("GR7c")} dynamic path carries the runtime conformance check");
         return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation through a universal object reference");
     }
-
-    /// <summary>The operand form of <see cref="OoBindInlineInvocation"/> — the MOVE/DISPLAY/INSPECT/FROM
-    /// chokepoints take a <see cref="BoundOperand"/>, and <c>IntrinsicBinder.OperandOf</c> is the ONE
-    /// expression→operand mapping (a <see cref="BoundNumRef"/> over the temp becomes a
-    /// <see cref="BoundFieldOperand"/>, carrying the cloned category into Table-16 legality, the relation
-    /// class dispatch and the LENGTH fold).</summary>
-    public BoundOperand OoInlineInvocationOperand(Core.InlineMethodInvocationContext imi) =>
-        IntrinsicBinder.OperandOf(OoBindInlineInvocation(imi), functionValue: false);
 }

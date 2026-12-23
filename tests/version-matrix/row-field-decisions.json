@@ -44,6 +44,14 @@
    "sets-exception-by": "the same as those specified in 15.68",
    "why": "the NUMVAL-C argument rules it takes include argument-2's content (at least one non-space character, no digit), a run-time value; argument-1's content is what the function reports, not an argument error"
   },
+  "SR-10.2-p3": {
+   "identified-as": "other",
+   "why": "stated under 'Compilation units', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-10.4-p4": {
+   "identified-as": "other",
+   "why": "stated under 'Contained source units', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-12.3.5.3-1": {
    "restricts": "yes",
    "restricts-by": "the second period in the general format may be omitted",
@@ -87,6 +95,66 @@
    "restricts": "no",
    "why": "PB4688's reviewer decision over the seed, upheld by the refuter: defines what a repetition count is and how it is counted toward the maximum 13.18.40.3-4 states; that rule restricts"
   },
+  "SR-13.18.40.6-T11.1": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-T11.2": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-T11.3": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-T11.4": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-T11.5": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p10": {
+   "identified-as": "syntax-rule",
+   "restricts": "yes",
+   "restricts-by": "an 'x' at an intersection indicates that",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; an order of symbols the table does not mark is refused, which a processor checks without running the program"
+  },
+  "SR-13.18.40.6-p2": {
+   "identified-as": "syntax-rule",
+   "restricts": "yes",
+   "restricts-by": "an 'x' at an intersection indicates that",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; an order of symbols the table does not mark is refused, which a processor checks without running the program"
+  },
+  "SR-13.18.40.6-p3": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p4": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p5": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p6": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p7": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-13.18.40.6-p9": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence rules', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-13.18.57.3-16": {
    "restricts": "yes",
    "restricts-by": "need not contain a detail",
@@ -102,6 +170,14 @@
    "restricts-by": "may be specified in a program definition, function definition, method definition",
    "why": "an enumerated permission of the contexts the item may appear in: any other context is not permitted, which a processor checks without running the program"
   },
+  "SR-13.8.4-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Report description entry', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-13.8.5-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Report group description entry', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-13.8.6.2.3-1": {
    "identified-as": "other",
    "why": "stated under 'Report Items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
@@ -110,14 +186,50 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'Report Items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-13.8.6.2.3-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Report Items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-14.2.2-4": {
    "restricts": "yes",
    "restricts-by": "may be specified in a method definition, a program definition, or a program prototype",
    "why": "an enumerated permission of the contexts the item may appear in: any other context is not permitted, which a processor checks without running the program"
   },
+  "SR-14.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Declaratives', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.4.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.5.1-p6": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-14.5.1-p7": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-14.5.3.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Explicit scope termination', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-14.6.13.1.1-p8": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-14.7.7-2": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Arithmetic statements', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-14.8.2.2-1": {
    "identified-as": "syntax-rule",
@@ -126,6 +238,58 @@
   "SR-14.8.2.2-2": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.2-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.2-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.3.2-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items passed by reference', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.3.2-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items passed by reference', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.3.2-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items passed by reference', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.2.3.3-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items passed by content or by value', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.2-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.2-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.2-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Group items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.2-p4": {
+   "identified-as": "other",
+   "why": "stated under 'Group items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-14.8.3.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-14.8.3.3-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Elementary items', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
   "SR-14.9.13.3-6": {
    "restricts": "no",
@@ -168,6 +332,50 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-6.2.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Fixed indicators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.2.3.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p3": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p4": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p5": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p6": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p7": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.1-p8": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Sequence number area', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-6.3.4-1": {
    "identified-as": "other",
    "why": "stated under 'Program-text area', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
@@ -188,10 +396,510 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-6.3.5-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.5-p4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.3.5-p5": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.3.5-p6": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.3.5-p7": {
+   "identified-as": "other",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.6-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'Blank lines', not a Syntax rules heading; a definition of a blank line, and no program is refused by it"
+  },
+  "SR-6.3.7.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.7.1-p3": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.7.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Comment lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.3.7.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Inline comments', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.4.1-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'General', not a Syntax rules heading; a permission; its exceptions are rules of their own, and no program is refused by it"
+  },
+  "SR-6.4.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.2-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.4.2-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-6.4.2-p4": {
+   "identified-as": "other",
+   "why": "stated under 'Continuation of lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.3-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Blank lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.4.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.4.1-p2": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'General', not a Syntax rules heading; a permission; its exceptions are rules of their own, and no program is refused by it"
+  },
+  "SR-6.4.4.1-p4": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.4.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Comment lines', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-6.4.4.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Inline comments', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-7.2.1-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-7.2.1-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-7.2.1-p4": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-7.2.2.4-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Pseudo-text', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-7.2.2.4-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Pseudo-text', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-7.3.3-5": {
    "restricts": "yes",
    "restricts-by": "is composed of",
    "why": "the composition is a form the directive must have; the seed cited `shall` from `shall be treated as though`, a definition, not the restriction"
+  },
+  "SR-7.3.6.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-7.3.7.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.1.2-p3": {
+   "identified-as": "other",
+   "why": "stated under \"Computer's coded character set\", not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.1.3.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.1": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.10": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.11": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.12": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.13": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.14": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.15": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.16": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.17": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.18": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.19": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.2": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.20": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.21": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.22": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.23": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.24": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.25": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.26": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.27": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.3": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.4": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.5": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.6": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.7": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.8": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T1.9": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.1": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.10": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.11": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.12": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.13": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.14": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.15": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.16": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.17": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.18": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.19": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.2": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.20": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.21": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.22": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.23": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.24": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.25": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.26": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.27": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.28": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.29": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.3": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.30": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.4": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.5": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.6": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.7": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.8": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T2.9": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.1": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.10": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.11": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.12": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.13": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.14": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.15": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.16": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.17": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.18": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.19": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.2": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; `ONLY` is the listed word itself, and no program is refused by it"
+  },
+  "SR-8.10-T3.20": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.21": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.22": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.23": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.24": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.25": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.26": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.27": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.28": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.29": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.3": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.30": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.31": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.4": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.5": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.6": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.7": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.8": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T3.9": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T4.1": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T4.2": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-T4.3": {
+   "identified-as": "other",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.10-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.12-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Compiler-directive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.12-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Compiler-directive words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-8.3.2.1-1": {
    "identified-as": "syntax-rule",
@@ -213,6 +921,14 @@
   "SR-8.3.2.1-5": {
    "identified-as": "syntax-rule",
    "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-8.3.2.2-1": {
    "identified-as": "other",
@@ -250,6 +966,44 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-8.3.2.2-p12": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-p13": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-p5": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.2-p7": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'User-defined words', not a Syntax rules heading; it obliges the implementor, not a program, and no program is refused by it"
+  },
+  "SR-8.3.2.2.13-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Level-number', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.2.25-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'Record-name', not a Syntax rules heading; a permission; `is allowed` names where it applies, and no program is refused by it"
+  },
+  "SR-8.3.2.3.1-p1": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.4.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-8.3.2.4.2-1": {
    "identified-as": "other",
    "why": "stated under 'Required words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
@@ -257,6 +1011,27 @@
   "SR-8.3.2.4.2-2": {
    "identified-as": "other",
    "why": "stated under 'Required words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.4.2-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Required words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.2.4.3-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Optional words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.2.5-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'Context-sensitive words', not a Syntax rules heading; a definition; `only` names where the word is reserved, and no program is refused by it"
+  },
+  "SR-8.3.3.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.3.3.1-p3": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-8.3.3.3.2-1": {
    "identified-as": "syntax-rule",
@@ -269,6 +1044,14 @@
   "SR-8.3.3.3.2-3": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.2-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.3.3.3.2-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Fixed-point numeric literals', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-8.3.3.3.3-1": {
    "restricts": "yes",
@@ -330,6 +1113,19 @@
    "identified-as": "other",
    "why": "a space after the opening delimiter of a literal is part of the literal (its second sentence): no program is refused by this rule, which says what a space is, so it restricts nothing; stated under 'Separators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
+  "SR-8.3.5-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'Separators', not a Syntax rules heading; a definition; `except` names where a separator is none, and no program is refused by it"
+  },
+  "SR-8.4.2.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.2.1-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-8.4.2.2.1-1": {
    "identified-as": "other",
    "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
@@ -354,10 +1150,42 @@
    "identified-as": "other",
    "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
+  "SR-8.4.2.2.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-8.4.3.8.3-6": {
    "restricts": "yes",
    "restricts-by": "specifies only one object-class-name, object-class-name-1 may be specified",
    "why": "PB4688's reviewer decided no, and the refuter overturns it: a conditional permission: the clause, phrase or form is legal only where the condition holds, so a program that uses it elsewhere is one a processor refuses"
+  },
+  "SR-8.4.6.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.6.1-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.1-p4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.10-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of parameter-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.11-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of property-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.2.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.2.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
   "SR-8.4.6.3-1": {
    "identified-as": "syntax-rule",
@@ -371,7 +1199,107 @@
    "identified-as": "other",
    "why": "stated under 'Scope of program-names', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
+  "SR-8.4.6.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of program-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.4-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of object-class-names and interface-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.4-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of object-class-names and interface-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.4-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of object-class-names and interface-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.4-p4": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of object-class-names and interface-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.4-p5": {
+   "identified-as": "other",
+   "why": "stated under 'Scope of object-class-names and interface-names', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.6.5-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of method-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.5-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of method-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.5-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of method-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.6-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of function-prototype-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.7-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Scope of user-function-names', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.4.6.8-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Scope of program-prototype-names', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.4.6.9-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Scope of compilation-variable-names', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.5.1.11.3-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Availability and persistence of variable-length data items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.5.1.12.1-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.5.1.3.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Level-numbers', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.5.1.3.2-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Level-numbers', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-8.5.1.9.1-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.5.1.9.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Operations on a single element', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.5.3.2-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Weakly-typed items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.6.3-p6": {
+   "identified-as": "other",
+   "why": "stated under 'External and internal items', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.7.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Arithmetic operators', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.7.3-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Concatenation operator', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.7.4-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Invocation operator', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.7.6-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Logical operators', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.1.1-p1": {
    "identified-as": "syntax-rule",
    "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
@@ -399,6 +1327,38 @@
    "identified-as": "syntax-rule",
    "why": "stated under 'Boolean expressions', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
   },
+  "SR-8.8.2-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Boolean expressions', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.3-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Concatenation expressions', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-T5.1": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-T5.2": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-T5.3": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-T5.4": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-T5.5": {
+   "identified-as": "other",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.11.3-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Precedence of logical operators and the use of parentheses', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
   "SR-8.8.4.12.1-1": {
    "identified-as": "other",
    "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
@@ -407,6 +1367,26 @@
    "identified-as": "other",
    "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   },
+  "SR-8.8.4.12.1-p2": {
+   "identified-as": "other",
+   "why": "stated under 'General', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-8.8.4.2.1-p7": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.4.2.5-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Comparison of a numeric integer operand with an operand of class alphanumeric or national', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.8.4.6.1-p1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'General', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-8.9-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Reserved words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
   "SR-9.1.16-p6": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Record locking', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
@@ -414,6 +1394,1068 @@
   "SR-9.1.18.6-p1": {
    "identified-as": "syntax-rule",
    "why": "stated under 'Object orientation', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-9.1.19-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Sort file', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-9.1.20-p2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Merge file', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-9.3.9-p3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Class inheritance', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-9.3.9-p5": {
+   "identified-as": "other",
+   "why": "stated under 'Class inheritance', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.1-p1": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'General', not a Syntax rules heading; a definition of the repertoire, and no program is refused by it"
+  },
+  "SR-B.1-p2": {
+   "identified-as": "other",
+   "restricts": "no",
+   "why": "stated under 'General', not a Syntax rules heading; a definition of the repertoire, and no program is refused by it"
+  },
+  "SR-B.3-1": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-B.3-2": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-B.3-3": {
+   "identified-as": "syntax-rule",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it restricts what the source may contain and a processor checks it without running the program, so it is a rule of syntax"
+  },
+  "SR-B.3-p1": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p10": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p100": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p101": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p102": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p103": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p104": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p105": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p106": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p107": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p108": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p109": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p11": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p110": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p111": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p112": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p113": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p114": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p115": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p116": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p117": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p118": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p119": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p12": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p120": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p121": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p122": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p123": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p124": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p125": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p126": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p127": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p128": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p129": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p13": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p130": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p131": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p132": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p133": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p134": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p135": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p136": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p137": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p138": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p139": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p14": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p140": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p141": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p142": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p143": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p144": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p145": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p146": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p147": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p148": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p149": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p15": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p150": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p151": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p152": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p153": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p154": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p155": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p156": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p157": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p158": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p159": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p16": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p160": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p161": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p162": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p163": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p164": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p165": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p166": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p167": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p168": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p169": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p17": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p170": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p171": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p172": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p173": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p174": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p175": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p176": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p177": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p178": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p179": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p18": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p180": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p181": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p182": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p183": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p184": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p185": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p186": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p187": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p188": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p189": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p19": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p190": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p191": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p192": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p193": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p194": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p195": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p196": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p197": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p198": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p199": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p2": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p20": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p200": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p201": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p202": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p203": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p204": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p205": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p206": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p207": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p208": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p209": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p21": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p210": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p211": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p212": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p213": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p214": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p215": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p216": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p217": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p218": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p219": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p22": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p220": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p221": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p222": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p223": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p224": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p225": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p226": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p227": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p228": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p229": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p23": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p230": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p231": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p232": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p233": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p234": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p235": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p236": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p237": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p238": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p239": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p24": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p240": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p241": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p242": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p243": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p244": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p245": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p246": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p247": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p248": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p249": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p25": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p250": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p251": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p252": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p253": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p254": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p255": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p256": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p26": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p27": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p28": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p29": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p3": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p30": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p31": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p32": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p33": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p34": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p35": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p36": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p37": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p38": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p39": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p4": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p40": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p41": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p42": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p43": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p44": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p45": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p46": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p47": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p48": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p49": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p5": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p50": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p51": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p52": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p53": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p54": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p55": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p56": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p57": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p58": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p59": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p6": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p60": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p61": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p62": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p63": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p64": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p65": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p66": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p67": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p68": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p69": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p7": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p70": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p71": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p72": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p73": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p74": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p75": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p76": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p77": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p78": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p79": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p8": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p80": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p81": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p82": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p83": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p84": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p85": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p86": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p87": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p88": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p89": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p9": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p90": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p91": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p92": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p93": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p94": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p95": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p96": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p97": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p98": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
+  },
+  "SR-B.3-p99": {
+   "identified-as": "other",
+   "why": "stated under 'Repertoire of characters permitted in user-defined words', not a Syntax rules heading; it defines, lists a condition of another rule, permits or describes, and no program is refused by it"
   }
  }
 }

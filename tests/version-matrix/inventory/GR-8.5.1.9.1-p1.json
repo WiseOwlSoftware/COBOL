@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.1-p1",
+ "rule-digest": "8991152ef575",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/DynamicResolvePass.cs#DynamicResolvePass; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_1-1; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_1-2; conformance:cases/8.5.1.9-Dynamic-capacity-tables/l1c06_dyn_table_unlimited_capacity; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1411_dyn_vargroup_element_receiver; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1629-type-dynamic-table-in-file-section",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.9.1. Dynamic-capacity tables and their capacity."
+}

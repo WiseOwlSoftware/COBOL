@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.6.2.4-p1",
+ "rule-digest": "fe698c0d6d19",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep.Seed",
+ "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_4-p1; conformance:wiseowl/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_4-p1-local",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.2.4. A contained program reads by the record-key-name of a GLOBAL file; one of a local file is refused."
+}

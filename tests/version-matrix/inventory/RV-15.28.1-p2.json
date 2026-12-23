@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.28.1-p2",
+ "rule-digest": "17426bc510cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExceptionFile",
+ "test-ref": "conformance:cases/15.28.4-Returned-value-rules/exception_file_arg; conformance:cases/15.3-Arguments/pb63_exception_file_select_names; conformance:cases/15.28.1-EXCEPTION-FILE-function/RV-15_28_1-p2",
+ "editions": "2023",
+ "notes": "§2023:15.28.1. INF=[10INF] and EFC=[42Closed] / EFR=[47Readf] give status and file-name of the named connector. The compiler returns the connector's current I-O status, which §2023:15.28.4 RV2 b requires (it names no exception condition); \"last exception status for that file-name\" is not otherwise a defined state. The current status, read after a later operation on the connector, is shown by the placed case.",
+ "facility": "function:EXCEPTION-FILE"
+}

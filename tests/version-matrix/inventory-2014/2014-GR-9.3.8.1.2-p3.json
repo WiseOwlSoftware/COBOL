@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.2-p3",
+ "rule-digest": "d70839b81462",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#InterfaceDifference",
+ "test-ref": "conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760-implements-returning-table-of-one-occurrence; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760-override-table-beyond-end; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760-override-table-in-element; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760-override-table-of-one-occurrence; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7760_variable_length_group_lengths",
+ "notes": "Groups of four lengths with every variable-length item opposite one conform, between a superclass, an override, an interface and a universal reference. A table of one occurrence, a table inside an element and one beyond the other group's end opposite a dynamic-capacity table are compatible and refused (COBOL0829, COBOL0841): they are no variable-length data items. kb/Work PB7760."
+}

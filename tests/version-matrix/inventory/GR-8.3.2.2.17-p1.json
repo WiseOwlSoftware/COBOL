@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.17-p1",
+ "rule-digest": "11f08fd8f282",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckDefinitionNameUniqueness",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p2; conformance:cases/8.4.6.4-Scope-of-user-defined-words/SR-8_4_6_4-p5",
+ "editions": "2002,2014,2023",
+ "notes": "Defines object-class-name; its effect is carried by the scope rules of §2023:8.4.6.4 (rows SR-8.4.6.4-p1, p2, p5): an undeclared class-name and a duplicated one are refused."
+}

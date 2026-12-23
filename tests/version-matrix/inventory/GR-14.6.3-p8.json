@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p8",
+ "rule-digest": "96e370ca74e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "unit:TransferOfControlFatalDeclarativeTests.FatalDeclarative_OnMainLine_TerminatesAbnormally; unit:TransferOfControlFatalDeclarativeTests.FatalDeclarative_UnderAnActivePerformFromAnotherSection_TerminatesAbnormally",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.3: both arms (not under another statement; in an active PERFORM from another section) end abnormally after 'DECL-RAN'. Probe: PERFORM of a declarative paragraph from nondeclaratives returns normally when no fatal condition exists. SORT and MERGE are carried by the §2023:14.6.13.1.3 rows."
+}

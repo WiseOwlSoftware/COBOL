@@ -1128,9 +1128,20 @@ Pipeline/TextStages.cs`):
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → NormalizeToFreeFormMapped (§2023:6.5, main source)
   → ConditionalCompilationProcessor.Manipulate, INTERLEAVED with CopyProcessor (§2023:7.2.1; library text normalized by
-    the same §2023:6.5 walker) → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
+    the same §2023:6.5 walker; for each text: select the lines, then COPY's REPLACING, and REPLACE last over the whole)
+  → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
   → PropagateDirectiveProcessor → RefModZeroLengthDirectiveProcessor → FlagDirectiveProcessor → COBOL-WORDS / LEAP-SECOND
 ```
+
+**One mechanism selects the lines, and it runs before either replacing step** (kb/Work PB7902; determination
+D-FALSE-PATH-NOT-COMPARED). `ConditionalCompilationProcessor.Run.Render` omits the lines of every false path; what it returns
+for a library text is what the COPY statement's REPLACING phrase then compares (`Run.RenderCopybook` →
+`CopyProcessor.Replace`), and what it returns for the compilation group is what the REPLACE statements compare. Neither
+replacing step has a filter of its own, and a line of a false path takes part in neither. A consumed directive line and an
+omitted line stay a line of their own in the text (`LineOrigin.StandsAlone`), so `ReplacingMatcher.ApplyReplacements` writes
+one that lies inside a match back on its own line after the replacement: a DEFINE line keeps standing between the text before
+it and the text after it, and the listing still knows each omitted line. COBOL-85 has no conditional compilation, so there
+the library text is replaced first and read as the text it then is.
 
 Every stage after the COPY/conditional-compilation merge is line-count preserving (asserted). The three `{ ON | OFF }`
 toggle stages (PROPAGATE, REF-MOD-ZERO-LENGTH, LEAP-SECOND) share ONE collection loop, `OnOffDirectiveStage.Collect`,
@@ -1511,7 +1522,8 @@ reference formats, and the only place source comments are recognized. Its model:
   `ReferenceFormatDiagnostics.ReportSurvivingFloatingComments` skips them; the compiler's own note for a
   COPY that brought in no text is `*>` + U+FDD2, `TextCarrier.CopyNote`, which no text reader takes for source),
   `debugging-line-removed-2014`,
-  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023` and `fixed-form-word-continuation-removed-2023` — and the syntax-rule diagnostics
+  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023`, `fixed-form-word-continuation-removed-2023` and
+  `fixed-form-numeric-or-picture-continuation-removed-2023` (the last two by the element the break stands in, which `ContinuedCharacterString` reads) — and the syntax-rule diagnostics
   above, plus SR2 (a `*>` not preceded by a separator space — COBOL2495; the text after it is still the comment) and
   SR3 (a continuation line completing a `*>` or `>>` begun at the end of the line it continues — COBOL2496).
 
@@ -1586,8 +1598,9 @@ code:
     recovered tree places ops the pass did not run with (the bootstrap below). Only the
     converged pass's diagnostics are reported. The encounter lines are exact across COPY (the driver tracks the
     output-frame line at which each copybook's expansion is spliced — `ExpandCopiesOneLevel` hands the splice
-    offset to the callback) and across REPLACE (`ReplaceStatementProcessor.ReplaceLineMap` runs the REPLACE pass over
-    line-index origins; a line REPLACE removed or joined maps to where that text now starts).
+    offset to the callback), across a COPY statement's REPLACING phrase (`Run.ReplaceSelected`) and across REPLACE
+    (`ReplaceStatementProcessor.ReplaceLineMap`): both ask `ReplacingMatcher.LineMap`, which runs the replacing pass over
+    line-index origins; a line a replacement removed or joined maps to where that text now starts.
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
     order with the format as state. The same fixed point covers it, keyed in the normalizer's own frame:
@@ -2727,7 +2740,7 @@ lowercase with Annex C. Three pieces, each in one place:
   except the noncharacters the text stages use as markers. It is a SUPERSET of Annex B on purpose: the lexer reads
   UTF-16 code units (a supplementary letter is two surrogates, both in the class), it has no edition, and a character
   outside Annex B must be NAMED rather than end the word with "unexpected". Every text-stage word scanner (the
-  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form word-continuation test) asks the same
+  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form reading of what a continuation breaks) asks the same
   predicate, so all stages agree where a word ends. The lexer also takes a word that STARTS or ENDS on an underscore
   (`_A`, `A_`, `_`) whole, as an ill-formed IDENTIFIER (the last two `NAME_BODY` alternatives), so that
   §2023:8.3.2.1's "The hyphen or underscore shall not appear as the first or last character" is named by the legality
@@ -2956,7 +2969,8 @@ its own generated accessors.
 
 | Rule | Shape | Positions | Bound by |
 |---|---|---|---|
-| `sendingOperand` | `literal \| functionCall \| inlineMethodInvocation \| dataReference`: a SENDING `{identifier-n \| literal-n}` (§2023:8.4.3.1.2 Formats 1 and 4 are identifiers) | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1 | `MoveBinder.SendingOperand` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
+| `sendingIdentifier` | `addressIdentifier \| functionCall \| inlineMethodInvocation \| dataReference \| objectView \| selfAndSuper`: a SENDING `identifier-n`, which is "any of the formats for an identifier" (§2023:8.4.3.1.3 SR1) | PERFORM TIMES, GO TO DEPENDING, WRITE ADVANCING, STRING and UNSTRING senders, INSPECT's identifier-1, INVOKE's identifier-2, SET LOCALE, SEND, the operand of ADDRESS OF PROGRAM and ADDRESS OF FUNCTION, and `sendingOperand` | `SendingIdentifierBinder` |
+| `sendingOperand` | `literal \| sendingIdentifier`: a SENDING `{identifier-n \| literal-n}` | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1, the CALL and CANCEL target, the STOP / GOBACK status, the report CODE clause, DEFAULT, VALIDATE-STATUS, ENABLE / DISABLE KEY | `SendingIdentifierBinder` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
 | `arithmeticPhraseOperand` (written `+` at every position) | Format 1's receivers `{identifier [rounded-phrase]} …` or a GIVING form's one sending operand, every shape with an optional ROUNDED | ADD TO, SUBTRACT FROM, MULTIPLY BY, DIVIDE INTO, DIVIDE BY | `ArithmeticBinder.Format1Receivers` / `GivingSendingOperand`, through `ArithmeticOperandRole` |
 | `arithmeticGivingPhrase` | `GIVING {identifier [rounded-phrase]} …` | ADD, SUBTRACT, MULTIPLY, DIVIDE | `ArithmeticBinder` |
 
@@ -2966,14 +2980,29 @@ must reach `ArithmeticBinder` at every verb and draw the one COBOL1689 refusal t
 own wider rule and ADD / SUBTRACT / DIVIDE INTO a narrower one, the same error was a named refusal at MULTIPLY and
 a parse error (COBOL2269) at the other three, and DIVIDE's REMAINDER formats bound the INTO phrase whole, so `INTO
 B C` compiled clean; DIVIDE's BY phrase, which prints the same sending operand in Formats 3–5, wrote
-`sendingOperand` and parse-errored on both shapes. The fold only widens what parses; the four verbs' refusal goldens show it. A position whose printed shape differs is not a copy: an identifier only (INSPECT's identifier-1, GO TO
-DEPENDING, STRING / UNSTRING's sender), an identifier or an integer (PERFORM TIMES, WRITE ADVANCING), and the
-argument forms of CALL and INVOKE. DISPLAY's `{identifier-1 | literal-1} …` IS this shape but still writes the set
+`sendingOperand` and parse-errored on both shapes. The fold only widens what parses; the four verbs' refusal goldens show it. A position whose printed shape differs is not a copy, but its identifier is still the one rule: an identifier only
+(INSPECT's identifier-1, GO TO DEPENDING, STRING / UNSTRING's sender) is `sendingIdentifier`, an identifier or an integer
+(PERFORM TIMES, WRITE ADVANCING) is `integerLiteral | sendingIdentifier`, and the argument forms of CALL and INVOKE have
+their own shapes. DISPLAY's `{identifier-1 | literal-1} …` IS this shape but still writes the set
 inline: naming the rule parses every legal DISPLAY identically and moves the error-recovery boundary, so `DISPLAY
 COLUMN.` (a data item named by a reserved word) counts more syntax errors on its way to the §2023:8.9 funnel's named
 diagnostic.  It stays inline until that recovery is settled.
 
-  No rule other than `sendingOperand` offers its four shapes as sibling alternatives. 
+**A sending identifier is parsed by format and judged by its position.** `sendingIdentifier` lists the formats of
+§2023:8.4.3.1.2 once, and no position lists formats of its own, so a format is never a parse error at one statement
+and legal at the next. `SendingIdentifierBinder` resolves the format once: a function-identifier written with or without the word
+FUNCTION (§2023:8.4.3.2.3 SR2; without it the word parses as a `dataReference`), an inline method invocation, an
+object-view, SELF, an address-identifier, a counter register, or a reference to a declared item. The class, category or integer a
+position asks for is a syntax rule of its statement; the statement asks it of the BOUND operand and refuses it with its own
+message and citation. A position whose rules give a bare word another meaning first (CALL's program-prototype-name, SET
+LOCALE's locale-name, INSPECT's receiving identifier-1) asks `SendingIdentifierBinder.Temporary`, which answers only an
+identifier that references a temporary item. `SendingIdentifierPositionTests` states the answer of every position for every
+format at every edition from COBOL-2002.
+
+Five rules list formats of an identifier themselves, each because its shape is not a sending identifier:
+`primaryExpression` (an address-identifier is no operand of an expression, and an expression follows), `objectReferenceTerm`
+and `propertyObject` (an object reference), `arithmeticPhraseOperand` (a receiver and a sender in one slot) and
+`displayStatement` (below). `SendingOperandDriftTests` fails on a sixth.
 
 A literal position admits a constant-name too: "constant-name-1 may be used anywhere that a format specifies a literal
 of the class and category of constant-name-1" (§2023:13.10.3 SR2). So a slot that prints `literal-n` writes

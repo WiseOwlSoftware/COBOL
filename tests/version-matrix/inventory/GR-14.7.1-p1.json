@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.1-p1",
+ "rule-digest": "a381768dbb66",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.34-RETURN/SR-14_9_34_3-1",
+ "editions": "2002,2014,2023",
+ "notes": "Introduces clause 14.7 and obliges nothing; the effects are carried by the rows of 14.7.2 to 14.7.9 (for example GR-14.7.2-p1 and GR-14.7.6-p3, §2023:14.7.1)."
+}

@@ -47,6 +47,13 @@ internal enum DeclarationKind
     /// <summary>The named CAPACITY register of an OCCURS DYNAMIC table (ISO §2023:13.18.38.3 SR30). Like <see cref="DataItem"/>, the
     /// class of a hiding declaration only: the register has its own one lookup (<c>ReferenceResolver.CapacityRegisterFor</c>).</summary>
     CapacityRegister,
+    /// <summary>A record-key-name: the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause of this source element, or of a
+    /// GLOBAL file of a containing one (ISO §2023:8.4.6.2.4).</summary>
+    RecordKeyName,
+    /// <summary>A paragraph-name or section-name of this source element (ISO §2023:8.4.6.1).</summary>
+    ProcedureName,
+    /// <summary>This source element's own name: the program-name, user-function-name or method-name its identification division gives it.</summary>
+    ElementName,
 }
 
 /// <summary>A declaration that gives a name although it declares no data item: its kind, for a type declaration's
@@ -76,7 +83,8 @@ internal readonly record struct DeclarationFact(
         DeclarationKind.ScreenEntry => "is declared as a SCREEN SECTION entry, not as a data item",
         DeclarationKind.AlphabetName => "is declared as an alphabet-name in the SPECIAL-NAMES paragraph, not as a data item",
         DeclarationKind.ConstantName or DeclarationKind.IndexName or DeclarationKind.ConditionName
-            or DeclarationKind.FileName or DeclarationKind.CdName or DeclarationKind.ReportName => $"is declared as {ClassPhrase(edition)}, not as a data item",
+            or DeclarationKind.FileName or DeclarationKind.CdName or DeclarationKind.ReportName or DeclarationKind.RecordKeyName
+            or DeclarationKind.ProcedureName or DeclarationKind.ElementName => $"is declared as {ClassPhrase(edition)}, not as a data item",
         DeclarationKind.TypeName => "is declared as a type-name (a TYPEDEF entry), not as a data item: a type "
             + $"declaration has no storage associated with it ({TypedefRule(edition, 2)})",
         DeclarationKind.TypeDeclarationMember =>
@@ -111,6 +119,9 @@ internal readonly record struct DeclarationFact(
         DeclarationKind.ConditionName => "a condition-name (a level-88 entry)",
         DeclarationKind.FileName => "a file-name (a file control entry, "
             + edition.CiteRule("§1985:VII.2.3", "§2023:12.4.5", y2002: "§2002:12.3.4", y2014: "§2014:12.4.4") + ")",
+        // The SOURCE phrase begins in COBOL-2002; its edition gate refuses it before, so the COBOL-85 arm is never printed.
+        DeclarationKind.RecordKeyName => "a record-key-name (the SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause, "
+            + edition.CiteRuleFrom2002("§2002:12.3.4.12; §2002:12.3.4.5", "§2023:12.4.5.12; §2023:12.4.5.6", "§2014:12.4.4.11; §2014:12.4.4.5") + ")",
         // COBOL-2014 removed the communication facility; COBOL-2002 still prints it, in its normative Annex A.
         DeclarationKind.CdName => "a cd-name (a communication description entry, "
             + edition.Cite("§1985:XIV.2.2", "ISO/IEC 1989:2002 A.1.2", y2002: "ISO §2002:A.1.2", y2014: "ISO/IEC 1989:2002 A.1.2") + ")",
@@ -122,6 +133,12 @@ internal readonly record struct DeclarationFact(
             + edition.CiteRule("§1985:XIII.3.19", "§2023:13.18.54.4 GR5", y2002: "§2002:13.16.52.3 GR5", y2014: "§2014:13.18.54.3 GR5")
             + ")",
         DeclarationKind.DataItem => "a data item",
+        // A TYPEDEF entry begins in COBOL-2002; its edition gate refuses it before, so the COBOL-85 arm is never printed.
+        DeclarationKind.TypeName => "a type-name (a TYPEDEF entry, "
+            + edition.CiteRuleFrom2002("§2002:13.16.56", "§2023:13.18.58", "§2014:13.18.58") + ")",
+        DeclarationKind.ProcedureName => "a procedure-name (a paragraph-name or section-name of this source element, "
+            + edition.CiteRule("§1985:IV.6.4.1.2", "§2023:14.4.1", y2002: "§2002:14.3", y2014: "§2014:14.4") + ")",
+        DeclarationKind.ElementName => "the name its own identification division gives this source element",
         // OCCURS DYNAMIC begins in COBOL-2014; its edition gate refuses it before, so the earlier arms are never printed.
         DeclarationKind.CapacityRegister => "the CAPACITY register of an OCCURS DYNAMIC table (a CAPACITY IN phrase, "
             + edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30") + ")",

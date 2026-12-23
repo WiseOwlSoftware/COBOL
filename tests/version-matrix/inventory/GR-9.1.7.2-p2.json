@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.2-p2",
+ "rule-digest": "6f81bae515f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1168_rs_rewrite_size_gr16; conformance:cases/14.9.35-REWRITE/pb1168_ls_rewrite_gr17",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.7.2 p2: REWRITE updates in place; a different size on a record sequential file is 44 (R1-ON-20=44) and the same size succeeds. Line sequential: the 14.9.35.4 GR17 padding keeps the physical size."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.24",
+ "rule-digest": "7608b57763d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_25-p2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Arms: location text - B=[PB63LOC; IN-PARA OF ONLY-SECT; 50]; type alphanumeric - probe only."
+}
