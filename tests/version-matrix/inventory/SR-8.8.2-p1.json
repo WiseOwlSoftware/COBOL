@@ -2,7 +2,7 @@
  "rule-id": "SR-8.8.2-p1",
  "rule-digest": "aec111f0d831",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSoleBooleanOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Temporary",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSoleBooleanOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Temporary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind",
  "test-ref": "conformance:cases/8.8.2-Boolean-expressions/pb7922-inline-invocation-boolean-operand; conformance:cases/8.8.2-Boolean-expressions/pb7922-inline-invocation-alphanumeric-operand; conformance-test:SendingIdentifierPositionTests.EveryPosition_JudgesAnIdentifierByWhatItReferences_InEveryFormat",
  "editions": "2002,2014,2023",
  "notes": "kb/Work PB7922. The identifier of the first dash is any format of an identifier (8.4.3.1.3 SR1): a declared item, a table element, a reference modification, a function-identifier with and without the word FUNCTION, an inline method invocation and an object property, each asked whether it references a boolean item (COBOL1511 in a boolean expression, COBOL2318 as a condition, COBOL1634 as a WHEN object of TRUE).",

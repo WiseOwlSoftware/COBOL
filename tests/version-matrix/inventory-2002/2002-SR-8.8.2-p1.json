@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.8.2-p1",
  "rule-digest": "9f6eb942ecf2",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolOperandValue",
- "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-p1; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-4",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolOperandValue; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#Bind",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-p1; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-4; conformance:cases/8.8.2-Boolean-expressions/pb7922-inline-invocation-alphanumeric-operand; conformance:cases/8.8.2-Boolean-expressions/pb7922-inline-invocation-boolean-operand; conformance-test:SendingIdentifierPositionTests.EveryPosition_JudgesAnIdentifierByWhatItReferences_InEveryFormat",
  "notes": "§2002:8.8.2 p1 lists identifier, boolean literal, ZERO, 'the figurative constant ALL literal, where literal is a boolean literal', unary, binary and parenthesized forms. 2002-SR-8_8_2-p1 exercises identifiers, the literal B\"1111\", ZERO, B-NOT, binary operators and parentheses (1000/0001/0011/0000). 2002-SR-8_8_2-4 exercises ALL B\"1\" and ALL B\"0\" as operands (R1 0101, R3 1010). Both pass at --std 2002. The grammar tiers booleanExpression..booleanFactor admit exactly these forms. BindBoolOperandValue admits a boolean literal, ZERO, an ALL boolean literal and category-boolean items, and refuses others (COBOL1511)."
 }

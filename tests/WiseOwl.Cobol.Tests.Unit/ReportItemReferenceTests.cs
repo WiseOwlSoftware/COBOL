@@ -329,10 +329,11 @@ public sealed class ReportItemReferenceTests
     /// <summary>The other report-section clauses that name a report entry: an RD CODE clause's
     /// identifier-1 draws the one report-item refusal under §2023:13.15.3 SR7 (not "does not resolve to a data item" AND a
     /// second COBOL5092 from the procedure phase), and a PRESENT WHEN condition draws §2023:13.15.3 SR16's COBOL1559 alone (the
-    /// procedure phase added COBOL5092 under §2023:13.8.6.2.3). An undeclared CODE operand keeps its one COBOL2713.</summary>
+    /// procedure phase added COBOL5092 under §2023:13.8.6.2.3). An undeclared CODE operand is COBOL1639
+    /// alone (§2023:8.4.2.1), as in every sending position.</summary>
     [Theory]
     [InlineData("RD  RR CODE IS PV.", "", ReportItemCode)]
-    [InlineData("RD  RR CODE IS XQ.", "", "COBOL2713")]
+    [InlineData("RD  RR CODE IS XQ.", "", "COBOL1639")]
     [InlineData("RD  RR.", "           05  COLUMN 20 PIC 9 VALUE 1 PRESENT WHEN PN = 5.", "COBOL1559")]
     public void AReportSectionClauseNamingAReportEntry_DrawsOneVerdict(string rd, string reportExtra, string code)
     {
