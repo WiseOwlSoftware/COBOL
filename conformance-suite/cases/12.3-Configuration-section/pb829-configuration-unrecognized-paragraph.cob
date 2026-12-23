@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb829-configuration-unrecognized-paragraph
-*> rules: [FMT-12.3.2]
+*> rules: [FMT-12.3.2, 2014-FMT-12.3.1]
 *> source-format: free
 *> portable: unverified
 *>---

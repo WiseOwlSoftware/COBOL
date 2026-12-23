@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.8.1",
+ "rule-digest": "16b51be7b2cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#constantEntry",
+ "test-ref": "conformance:cases/13.2@2014-Data-division-structure/2014-FMT-13_2_1; conformance:cases/13.8-Report-section/FMT-13_8_2; conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group; conformance:cases/13.2-Data-division-structure/pb1226-rd-constant-entry-only; conformance:cases/13.18.12-CODE/SR-13_18_12_3-3",
+ "notes": "Arms: empty section (2014-FMT-13_2_1), constant entry and report groups after an RD (FMT-13_8_2), several RD (SR-13_18_12_3-3); an RD needs a following report group (the pb1226 refusals). Probe only: a constant entry before the first RD is refused."
+}

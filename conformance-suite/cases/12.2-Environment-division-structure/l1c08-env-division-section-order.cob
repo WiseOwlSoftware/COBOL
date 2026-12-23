@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c08-env-division-section-order
-      *> rules: [FMT-12.2.1]
+      *> rules: [FMT-12.2.1, 2014-FMT-12.2.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

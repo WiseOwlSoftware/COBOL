@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.16.1",
+ "rule-digest": "d38e8d866fdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.2.15@2002-LISTING-directive/2002-GR-7_2_15_2-5; conformance:cases/7.3.18-LISTING/pb725_directive_facility; conformance:cases/_unassigned/pb1363-omitted-listing-operand-malformed",
+ "notes": "§2014:7.3.16.1 [ON|OFF]. Arms: bare, OFF, ON (2002-GR-7_2_15_2-5; pb725_directive_facility writes ON); any other word refused COBOL1911 (pb1363-omitted-listing-operand-malformed). The listing effect is shown by unit tests; the program cases show acceptance."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb483-report-format-element-repeated
-*> rules: [SR-13.14.3-2, 2014-FMT-13.18.39.1]
+*> rules: [SR-13.14.3-2, 2014-FMT-13.18.39.1, 2014-FMT-13.14.1]
 *> source-format: free
 *> portable: unverified
 *>---

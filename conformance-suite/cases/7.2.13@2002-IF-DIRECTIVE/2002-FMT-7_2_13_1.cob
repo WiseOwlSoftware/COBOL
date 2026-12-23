@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-7_2_13_1
-      *> rules: [2002-FMT-7.2.13.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-7.2.13.1, 2014-FMT-7.3.14.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.13.1 (IF directive). An output test: the program must

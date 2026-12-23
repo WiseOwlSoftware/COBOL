@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb510_figurative_keyword_spellings
-      *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2, 2014-FMT-13.18.8.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB510 - ZERO, ZEROS and ZEROES (and SPACE/SPACES, QUOTE/QUOTES ...) are DISTINCT

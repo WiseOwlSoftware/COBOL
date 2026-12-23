@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.4.5.1",
+ "rule-digest": "ed16fc099cd5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#ResolveFiles; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#AlternateRegistrations; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AddAlternateKey; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitAlternateKeySuppressWhen",
+ "test-ref": "conformance:cases/12.4.4.5@2014-ALTERNATE-RECORD-KEY-clause/2014-FMT-12_4_4_5_1; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb756_alternate_record_key_spellings; conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-5; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb756-alternate-record-omitted",
+ "notes": "§2014:12.4.4.5.1. data-name form and KEY/IS omitted: pb756_alternate_record_key_spellings, g85_bf21_07; SOURCE with several names, SOURCE IS omitted, WITH DUPLICATES: pb1099_record_key_source; DUPLICATES without WITH: g85_bf21_07; RECORD required: 2014-FMT-12_4_4_1-5, pb756-alternate-record-omitted; SUPPRESS WHEN, which the 2014 format does not have, refused: the draft (COBOL0900)."
+}

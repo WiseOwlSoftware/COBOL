@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-subscript-all-function-and-sort
       *> rules: [2002-SR-8.4.1.2.2-6, 2014-AR-15.3-p8,
-      *>    2014-SR-8.4.1.2.2-6]
+      *>    2014-SR-8.4.1.2.2-6, 2014-FMT-8.4.1.2.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1508-configuration-paragraph-out-of-order
-*> rules: [FMT-12.3.2]
+*> rules: [FMT-12.3.2, 2014-FMT-12.3.1]
 *> source-format: free
 *> portable: unverified
 *>---

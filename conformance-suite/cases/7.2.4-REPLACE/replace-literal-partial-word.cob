@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: replace-literal-partial-word
-*> rules: [SR-7.2.4.3-7, 2014-SR-7.2-p3]
+*> rules: [SR-7.2.4.3-7, 2014-SR-7.2-p3, 2014-FMT-7.2.3.1]
 *> source-format: free
 *> portable: unverified
 *>---

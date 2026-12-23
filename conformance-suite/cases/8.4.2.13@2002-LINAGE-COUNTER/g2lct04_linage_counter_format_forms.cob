@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2lct04_linage_counter_format_forms
       *> rules: [2002-FMT-8.4.2.13.1, 2002-SR-8.4.2.13.2-3,
-      *>    2014-SR-8.4.2.14.2-3]
+      *>    2014-SR-8.4.2.14.2-3, 2014-FMT-8.4.2.14.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
