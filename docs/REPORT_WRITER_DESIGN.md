@@ -294,7 +294,9 @@ off-by-one through every later counter check.
     carries one — and `ReportGroupBuild.Varying` is the scope stack of the entries whose subtree is being bound
     (the declaring entry, its counters, and the repetition frame whose ordinal is the occurrence in hand). Each
     printable field snapshots the counters in scope as `ReportVaryingUse`s (counter + the occurrence of its DECLARING
-    entry the placement lies in). GR3's "first occurrence" restarts with every occurrence of an enclosing
+    entry the placement lies in), and so do the occurrences of an entry with no COLUMN clause and each sum counter
+    (`ReportSumModel.Varyings`); `ReportWriterBinder.BindCounters` binds a counter's FROM and BY for whichever of them, or
+    PRESENT WHEN chain, reads it first. GR3's "first occurrence" restarts with every occurrence of an enclosing
     repeating entry, because the counter is a new instance there. `ScreenReportVaryingClauses` asks SR1/SR2/SR3 once
     per WRITTEN entry over the flat entry array (so a replay cannot multiply them); the arm of SR2 that asks what ELSE
     defines the name runs in `ResolveReports`, over `ReportModel.VaryingNames`, once the whole source element is
@@ -619,7 +621,10 @@ off-by-one through every later counter check.
   "separately according to the above rules"); the UPON phrase is refused with data-name-1 (SR4 a)). A SOURCE operand
   that names a VARYING counter (§2023:13.18.64.4 GR3) is that occurrence's value, a compose-local when the entry prints,
   so such an addition's closure is a BLOCK that declares the same counter locals for the occurrence it adds, by the
-  one `EmitVaryingCounters` the compose uses (`ReportItemOccurrence.VaryingDependent`).
+  one `EmitVaryingCounters` the compose uses (`ReportItemOccurrence.VaryingDependent`). An identifier-1 addend may be
+  SUBSCRIPTED by a counter (§2023:13.18.54.3 SR5 asks only that the item itself be outside the report section; an addend that is
+  the counter breaks SR5, an expression with it SR6): each occurrence of the SUM entry has its own sum counter (GR1), so its
+  GENERATE-driven addition declares the counters at that occurrence (`ReportSumModel.VaryingDependent`).
 - **The FD side**: `FileModel.ReportNames` (the §2023:13.18.46 REPORT clause, captured in `BindFileSection`);
   a report file is an FD with a non-empty list — legally record-less (§2023:9.1.22). `FileModel.RecordClause.Upper`
   is the record's size in ANY of the three RECORD formats (integer-1, integer-3, integer-5; §2023:13.18.43.4 GR6, GR7,
