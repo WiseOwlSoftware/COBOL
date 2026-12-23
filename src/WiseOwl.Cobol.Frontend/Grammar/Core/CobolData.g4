@@ -69,19 +69,22 @@ fileDescriptionClauses
 // RECORDS, VALUE OF) which are superset-parsed and removal-gated post-bind. The last alternative is the error
 // production, NOT a vendor hook — see CobolExpressions.g4#unrecognizedDataClause (the form a level-number may
 // follow).
-// ⚠ The first five alternatives are the FILE CONTROL ENTRY's clauses (§2023:12.4.5.1), which no FD format contains.
+// ⚠ The five alternatives after recordClause are the FILE CONTROL ENTRY's clauses (§2023:12.4.5.1), which no FD format contains.
 // They are SUPERSET-PARSED here so the binder can refuse them BY NAME ("a clause of the file control entry —
 // write it in the SELECT entry", COBOL2604) instead of a token error; and which of the three formats an entry
 // is — and so which of the other clauses it admits — is decided in ONE place, Binding/FileDescriptionFormats.cs
 // (kb/Work PB1238), whose table FileDescriptionFormatDriftTests holds total over this rule's alternatives.
+// ⚠ recordClause STANDS BEFORE recordKeyClause: `RECORD K1` satisfies both (CONTAINS, CHARACTERS and KEY are optional words, and an
+// integer constant-name may stand for integer-1, §2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2), and the clause of a file
+// description entry is the RECORD clause. `RECORD KEY K` and `RECORD IS K` are the file control entry's clause alone (kb/Work PB8211).
 fileDescriptionClause
-    : organizationClause
+    : recordClause
+    | organizationClause
     | accessModeClause
     | recordKeyClause
     | alternateKeyClause
     | fileStatusClause
     | blockContainsClause
-    | recordClause
     | codeSetClause
     | formatClause
     | labelRecordsClause

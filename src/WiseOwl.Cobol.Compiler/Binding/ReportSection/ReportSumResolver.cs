@@ -290,7 +290,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         }
         // SR4 — "If it is associated with an OCCURS clause, it shall be specified without the subscripting normally
         // required": the reference names the WHOLE repeating item, and GR8 says how its occurrences are added.
-        if (addend.Reference is { } reference && RefModBinder.ReadOperandSuffixes(reference).Subscripts > 0)
+        if (addend.Reference is { } reference && RefModBinder.SuffixParts(reference).Subscripts.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is subscripted: if data-name-1 is associated with an "
                 + $"OCCURS clause, it shall be specified without the subscripting normally required ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")}) — "
