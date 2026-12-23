@@ -220,6 +220,7 @@ internal static class NameStems
     /// <summary>Not the program arm's <c>__lnk</c> member stem: that carrier is a class member the binder names.</summary>
     public static readonly NameStem MethodFormalCarrier = new("__mlnk", NameSequence.Bound);
     public static readonly NameStem IdentifiedOperand = new("__idn", NameSequence.Bound);
+    public static readonly NameStem HandledBefore = new("__hnb", NameSequence.Exception);
     public static readonly NameStem HandlerExitSignal = new("__eps", NameSequence.Exception);
     public static readonly NameStem ExceptionPerformFinally = new("__f3fin", NameSequence.Bound);
     public static readonly NameStem ExceptionPerformEnd = new("__f3end", NameSequence.Bound);

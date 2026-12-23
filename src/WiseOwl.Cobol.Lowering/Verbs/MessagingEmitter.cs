@@ -151,12 +151,6 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
     private ImmutableArray<EmitStmt> EmitOutcome(EmitBuilder b, Local m, IReadOnlyList<BoundStatement>? onException, IReadOnlyList<BoundStatement>? notOnException)
     {
         var outcome = ImmutableArray.CreateBuilder<EmitStmt>();
-        // §2023:14.6.13.1.4 GR3: a nonfatal condition a USE declarative or WHEN handled on a statement that then completes does not run its NOT phrase - the statement's
-        // selection result decides, as SequentialIoEmitter.EmitNotPhrase's gate does for the I-O statements.
-        // Only the selection below can handle a condition, and it runs only when the statement has no ON EXCEPTION phrase.
-        bool gated = ecState.Active && notOnException is not null && onException is null;
-        var handled = b.NewLocal($"{m.Name}handled", Flag);
-        if (gated) outcome.Add(b.LocalDecl(handled, b.Constant(Flag, false)));
         if (ecState.Active)
         {
             // §2023:14.6.13.1.3 GR1 / §2023:14.6.13.1.4 GR1: a conditional phrase without the NOT phrase takes the condition; otherwise the selection runs over the
@@ -168,13 +162,12 @@ internal sealed class MessagingEmitter(EmitContext ctx, NumericRenderer num, EcS
                 EmitExpr Name() => b.Load(b.LocalAt(name));
                 body.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Coalesce(Read(b, RuntimeRefs.MessageOutcome.get_Detail, m),
                         b.Concat(Name(), b.Constant(Str, " was set to exist by a message control statement and not resumed (ISO §2023:14.6.13.1.3 GR5/GR7)")))),
-                    out Local r, () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
-                if (gated) body.Add(b.Do(b.Store(b.LocalAt(handled), b.Call(RuntimeRefs.DispatchResult.RanAHandler, null, b.Load(b.LocalAt(r))))));
+                    out _, fatal: () => Read(b, RuntimeRefs.MessageOutcome.get_RaisedFatal, m)));
             }
             // else: the statement's ON EXCEPTION phrase takes the condition (§2023:14.6.13.1.3 1); §2023:14.6.13.1.4 1))
             outcome.Add(b.If(b.IsPattern(Read(b, RuntimeRefs.MessageOutcome.get_Raised, m), b.PropertyPattern(), name), b.Block(body.ToImmutable())));
         }
-        var notPhrase = new NotPhraseNodes(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), ComplementsPhrase: true, gated ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(handled))) : null);
+        var notPhrase = new NotPhraseNodes(Read(b, RuntimeRefs.MessageOutcome.get_Successful, m), ComplementsPhrase: true, Gate: null);
         outcome.AddRange(ConditionalPhrase.Pair(b, statements, b.Unary(UnaryOp.Not, Read(b, RuntimeRefs.MessageOutcome.get_Successful, m)), onException, notOnException, notPhrase));
         return outcome.ToImmutable();
     }

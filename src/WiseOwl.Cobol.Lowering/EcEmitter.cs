@@ -493,7 +493,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), b.Call(RuntimeRefs.ExceptionCatalog.IsEndOfPage, null, Ec())), b.Block(ReturnNormal())),
                 "GR27 b) — the END-OF-PAGE phrase takes it"),
             SelectWarning(),
-            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
+            b.Commented(b.Return(b.Call(RuntimeRefs.ExceptionState.HandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), IoStatusClass.AtEnd(b, St())), b.Block(ReturnNormal())),
             "the statement's AT END phrase covers the family (§2023:9.1.13.1)"));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", flag), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),

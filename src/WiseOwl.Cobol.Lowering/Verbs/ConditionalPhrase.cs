@@ -7,7 +7,7 @@ using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>⛔ When a statement's NOT phrase runs (<see cref="ConditionalPhrase.Pair"/>): three facts, each a boolean expression: <paramref name="Success"/> (null when reaching the NOT phrase is the success), whether it <paramref name="ComplementsPhrase"/>, and the
-/// <paramref name="Gate"/> of §2023:14.6.13.1.4 GR3.</summary>
+/// verb's own <paramref name="Gate"/>, a CALL's propagated condition (§2023:14.9.4.4 GR3 i)); the gate of §2023:14.6.13.1.4 3) is added by <see cref="ConditionalPhrase"/>.</summary>
 internal readonly record struct NotPhraseNodes(EmitExpr? Success, bool ComplementsPhrase, EmitExpr? Gate)
 {
     /// <summary>The NOT phrase's whole test, or null when it runs unconditionally.</summary>
@@ -42,6 +42,7 @@ internal static class ConditionalPhrase
         if (phrase is null) return notPhrase is null ? [] : Not(b, statements, notPhrase, not);
         var then = b.Block(Imperative(statements, phrase));
         if (notPhrase is null) return [b.If(phraseCond, then)];
+        not = Gated(b, statements, not);
         if (not is { ComplementsPhrase: true, Gate: null })
             return [b.If(phraseCond, then, b.Block(Imperative(statements, notPhrase)))];
         if (not.Test(b) is not { } test)
@@ -51,20 +52,22 @@ internal static class ConditionalPhrase
 
     /// <summary>A NOT phrase alone as nodes: its body under its test, or bare when the test is empty, so a statement nothing can interrupt has no branch.</summary>
     public static ImmutableArray<EmitStmt> Not(EmitBuilder b, IStatementSink statements, IReadOnlyList<BoundStatement> notPhrase, NotPhraseNodes not) =>
-        not.Test(b) is not { } test
+        Gated(b, statements, not).Test(b) is not { } test
             ? Imperative(statements, notPhrase)
             : [b.If(test, b.Block(Imperative(statements, notPhrase)))];
+
+    /// <summary>⛔ §2023:14.6.13.1.4 3) FOR EVERY STATEMENT: <paramref name="not"/> behind the test that no nonfatal condition of the statement, of an operand it evaluated or of
+    /// its own operation, has been handled by a procedure (<see cref="IStatementSink.NothingHandled"/>). Added here, where every NOT phrase is rendered, so no verb can omit it.</summary>
+    private static NotPhraseNodes Gated(EmitBuilder b, IStatementSink statements, NotPhraseNodes not) =>
+        statements.NothingHandled() is not { } nothingHandled ? not
+        : not with { Gate = not.Gate is { } gate ? b.Logical(LogicalOp.AndAlso, gate, nothingHandled) : nothingHandled };
 
     private static ImmutableArray<EmitStmt> Imperative(IStatementSink statements, IReadOnlyList<BoundStatement> list) => statements.EmitStatementList(list).Statements;
 
     /// <summary>⛔ THE PAIR AS NODES, for a statement whose NOT phrase runs exactly when its conditional phrase does not (STRING and UNSTRING ON OVERFLOW,
-    /// <see cref="NotPhraseNodes.ComplementsPhrase"/> with no gate): <c>if (flag) { phrase } else { notPhrase }</c>, or <c>if (!flag) { notPhrase }</c> with no conditional phrase, none
-    /// when both are absent. The phrases' statements are the ones the statement sink lowers. <paramref name="b"/> stands in a family scope.</summary>
-    public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, IStatementSink statements, EmitExpr flag,
-        IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase)
-    {
-        Block? Body(IReadOnlyList<BoundStatement>? list) => list is null ? null : b.Block(statements.EmitStatementList(list).Statements);
-        if (phrase is null) return Body(notPhrase) is { } onlyNot ? [b.If(b.Unary(UnaryOp.Not, flag), onlyNot)] : [];
-        return [b.If(flag, Body(phrase)!, Body(notPhrase))];
-    }
+    /// <see cref="NotPhraseNodes.ComplementsPhrase"/>): <see cref="Pair"/> with the complement of <paramref name="flag"/> as the NOT phrase's test. <paramref name="b"/> stands in
+    /// a family scope.</summary>
+    public static ImmutableArray<EmitStmt> ComplementaryPair(EmitBuilder b, IStatementSink statements, Func<EmitExpr> flag,
+        IReadOnlyList<BoundStatement>? phrase, IReadOnlyList<BoundStatement>? notPhrase) =>
+        Pair(b, statements, flag(), phrase, notPhrase, new NotPhraseNodes(b.Unary(UnaryOp.Not, flag()), ComplementsPhrase: true, Gate: null));
 }

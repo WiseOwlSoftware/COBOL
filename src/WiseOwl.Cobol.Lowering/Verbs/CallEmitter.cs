@@ -338,7 +338,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         EmitExpr Name() => b.Load(b.LocalAt(name));
         // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
         namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
-            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatalWhen: () => b.Load(b.LocalAt(fatal)),
+            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatal: () => b.Load(b.LocalAt(fatal)),
             file: () => b.Call(RuntimeRefs.ExceptionState.AssociatedFile, null)));
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
                 b.AddressOf(b.LocalAt(name), EmitRefKind.Out), b.AddressOf(b.LocalAt(fatal), EmitRefKind.Out)), b.Block(namedArm.ToImmutable())),

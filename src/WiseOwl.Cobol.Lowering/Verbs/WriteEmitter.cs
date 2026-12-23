@@ -105,14 +105,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             var success = IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!)));
             var atEnd = b.Block(wr.AtEop is { } at ? statements.EmitStatementList(at).Statements : []);
             var notEnd = wr.NotAtEop is { } not
-                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, false, hook.NotPhraseGate)))))
+                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, false, null)))))
                 : null;
             body.Add(b.If(b.Logical(LogicalOp.AndAlso, success, b.Call(RuntimeRefs.CobolFile.EndOfPage, null, name)), atEnd, notEnd));
         }
         // The forbidden-but-tolerated INVALID KEY pair, through THE ONE §2023:9.1.14 renderer the keyed arm uses.
         // Last, after the END-OF-PAGE branches: both are end-of-statement phrase transfers, and GR27b's EOP
         // imperative belongs to the WRITE's own general rules while §2023:9.1.14 is the outer transfer contract.
-        if (wst is not null) body.AddRange(io.InvalidPhrase(b, wst, wr.InvalidKey, hook));
+        if (wst is not null) body.AddRange(io.InvalidPhrase(b, wst, wr.InvalidKey));
         return body.ToImmutable();
     }
 
@@ -223,7 +223,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         }
         if (io.EmitStoreFileStatus(rw.File) is { } statusStore) body.Add(statusStore);
         body.AddRange(io.EmitUseHook(rw.File, "REWRITE", out var hook));   // invalidKeyHandled stays false: no '2x' status is reachable here (§2023:9.1.13.5)
-        if (rst is not null) body.AddRange(io.InvalidPhrase(b, rst, rw.InvalidKey, hook));
+        if (rst is not null) body.AddRange(io.InvalidPhrase(b, rst, rw.InvalidKey));
         return body.ToImmutable();
     }
 

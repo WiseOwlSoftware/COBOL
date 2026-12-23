@@ -499,6 +499,10 @@ internal sealed class StatusStores
     /// <summary>A condition was selected inside the statement or can be caught around it, so the counts are read.</summary>
     public bool Read { get; set; }
 
+    /// <summary>The local that holds the activation's count of handled nonfatal conditions where the statement begins, or null when no NOT phrase of the statement asked
+    /// (<c>EcEmitter.NothingHandled</c>).</summary>
+    public Tree.Local? HandledBefore { get; set; }
+
     public Entry Add(FileModel file, Func<Tree.Local> before, Func<Func<Tree.EmitStmt>?> store)
     {
         if (_entries.Find(e => ReferenceEquals(e.File, file)) is { } known) return known;
