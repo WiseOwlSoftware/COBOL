@@ -29,7 +29,7 @@ internal static class FloatUnderflow
     public static bool IsSizeError(EmitContext ctx, PicInfo? receiver, bool phrase)
     {
         int edition = ctx.Data.DialectLevel;
-        if (receiver is not { } pic || !(pic.IsFloat || pic.IsFloatEdited)
+        if (receiver is not { } pic || !pic.IsFloatingPointReceiver
             || !DialectBehaviors.IsActive(DialectBehavior.FloatUnderflowIsSizeError, edition))
             return false;
         if (DialectBehaviors.IsActive(DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase, edition)) return phrase;

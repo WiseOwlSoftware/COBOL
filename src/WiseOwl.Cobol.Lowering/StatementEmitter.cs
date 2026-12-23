@@ -152,6 +152,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
             debugLine = [.. _dispatchState.DebugLineNodes(_ctx.Element, b, _ctx.Tree?.Self, s.DebugLine)];
         }
         Lowered lowered;
+        bool argument = _dispatchState.InArgumentEvaluation;
+        _dispatchState.InArgumentEvaluation |= s.ArgumentEvaluation;
         if (!s.OperandEvaluation || _dispatchState.InOperandEvaluation) lowered = s.Accept(this);
         else
         {
@@ -159,6 +161,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
             try { lowered = s.Accept(this); }
             finally { _dispatchState.ExitOperandEvaluation(saved); }
         }
+        _dispatchState.InArgumentEvaluation = argument;
         return debugLine.IsEmpty ? lowered : lowered with { Statements = [.. debugLine, .. lowered.Statements] };
     }
 

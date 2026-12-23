@@ -151,6 +151,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-FUNCTION-NOT-ACTIVATED** (determination): a function or a method in line that a condition in one of its arguments keeps from being activated ends the statement it is written in (COBOL-2002 and later)
 - **D-OO-EXCEPTION-PROPAGATED** (determination): An exception object converted to EC-OO-EXCEPTION is "propagated" (CALL / INVOKE NOT ON EXCEPTION) only when it is RAISED in the activator ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3), [§2023:14.6.13.1.5](../../../../standard/2023/clause-14-6/#14-6-13-1-5) items 1 and 4, spec…
 - **D-PROPAGATED-NOT-ON-EXCEPTION** (determination): A condition PROPAGATED from a called program versus the CALL's NOT ON EXCEPTION phrase ([§2023:14.9.4.4 GR3i](../../../../standard/2023/clause-14-9-4/#14-9-4-4-gr3) — "If an exception condition is propagated from the called program, execution continues as…
 - **RETURNING-MISMATCH** (documented non-support): a RETURNING result whose description does not conform, with EC-PROGRAM-ARG-MISMATCH checking &gt; off in either element

@@ -76,6 +76,9 @@ internal enum StatementRule
     /// <summary>INVOKE: a condition while its arguments are evaluated means that no method is invoked.</summary>
     Invoke,
 
+    /// <summary>A function or an inline method invocation, in any statement: a condition while its arguments are evaluated means that it is not activated and has no value.</summary>
+    Argument,
+
     /// <summary>GENERATE: the statement goes on with the next report item.</summary>
     Generate,
 
@@ -111,7 +114,11 @@ internal abstract record Step
     private Step() { }
 
     /// <summary>The identifier that holds <c>TR (Position)</c> is identified. When the function is a subscript the range check is part of the step.</summary>
-    public sealed record Identify(int Position, bool Subscript, Rule Rule) : Step;
+    /// <param name="Position">The position.</param>
+    /// <param name="Subscript">Whether the function is a subscript.</param>
+    /// <param name="Rule">The rule for when the identifier is identified.</param>
+    /// <param name="Argument">Whether it is an argument of a function or of an inline method invocation, which is activated by a later step.</param>
+    public sealed record Identify(int Position, bool Subscript, Rule Rule, bool Argument = false) : Step;
 
     /// <summary>A store, a transfer or an input-output operation: an effect that a later interruption does not undo.</summary>
     public sealed record Do(Action<World> Effect) : Step;
