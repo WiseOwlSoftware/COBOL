@@ -290,6 +290,19 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.
         data.State.ActivationSites.Add(dref);
 
+        // The general format prints OF between the property-name and its object, and no other word: IN stands for OF in a qualification
+        // alone, where the text says "The words IN and OF are equivalent" (§2002:8.4.1.1.2 SR3, §2014:8.4.1.1.2 SR3, §2023:8.4.2.2.3 SR3).
+        // `qualification` reads both words, and only the declared names tell a property from a qualified data name, so it is refused here.
+        if (objRef is not null && dref.dataReferenceSuffix().First(static s => s.qualification() is not null).qualification().IN() is not null)
+        {
+            if (refs.ReportOnce(dref))
+                data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
+                    $"'{WrittenSource.Of(dref)}': an object property is written '{name} OF {objWritten}'. Its general format prints OF ("
+                    + $"{data.Edition.Edition.CiteFrom2002("§2002:8.4.2.9.1", "§2023:8.4.3.9.2", y2014: "§2014:8.4.2.9.1")}), and IN is another word for OF "
+                    + $"only in a qualified name ({data.Edition.Edition.CiteFrom2002("§2002:8.4.1.1.2 SR3", "§2023:8.4.2.2.3 SR3", y2014: "§2014:8.4.1.1.2 SR3")})");
+            return (null, Refusal());
+        }
+
         if (!data.Symbols.Properties.DeclaresPropertySpecifier(name))
             data.Edition.Error(DiagnosticCatalog.ObjectPropertyReferenceRule,
                 $"the object-property reference '{name}' OF '{objWritten}' requires a PROPERTY specifier in the "
