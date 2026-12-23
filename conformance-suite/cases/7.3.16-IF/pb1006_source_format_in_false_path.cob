@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb1006_source_format_in_false_path
-*> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3]
-*> accept: [2002]
+*> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3, GR-7.2.1-p7, GR-7.2.1-p8,
+*>    GR-7.1-T2.17, 2014-GR-7.2-p6, 2014-GR-7.3.14.3-2,
+*>    2014-GR-7.3.14.3-3]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1006 (DISCHARGED) - a SOURCE FORMAT directive written in the

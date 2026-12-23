@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb256_test_numval_standard_decimal
-*> rules: [RV-15.93.4-1, RV-15.95.4-1]
+*> rules: [RV-15.93.4-1, RV-15.95.4-1, 2014-RV-15.86.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

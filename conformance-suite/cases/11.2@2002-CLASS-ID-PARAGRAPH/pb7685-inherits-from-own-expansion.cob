@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7685-inherits-from-own-expansion
-      *> rules: [2002-SR-11.2.2-4, SR-11.3.3-3]
+      *> rules: [2002-SR-11.2.2-4, SR-11.3.3-3, 2014-SR-11.3.2-3]
       *> source-format: fixed
       *>---
       *> kb/Work PB7685 - the parameterized class PB7685P inherits from

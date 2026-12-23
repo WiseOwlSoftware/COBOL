@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-ord-min-class-and-position
       *> rules: [2002-AR-15.59.2-2, 2002-RV-15.59.3-1,
-      *>    2002-RV-15.59.3-3]
-      *> accept: [2002]
+      *>    2002-RV-15.59.3-3, 2014-RV-15.6-T22.61]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -137,7 +137,7 @@ public abstract class FileConnector
             // '34') can forget to start it. Only an OPEN connector keeps one: a failed OPEN leaves the connector
             // closed, which already is the corrected state (docs/CONFORMANCE.md DOC-A.1-105).
             if (value.Length > 0 && value[0] == '3' && Modes.IsOpen) _permanentError = value;
-            IoStatusTrace.Status(this);   // the implementor's I-O status trace, off unless WISEOWL_COBOL_IO_TRACE names a file
+            if (!_outsideTheProgram) IoStatusTrace.Status(this);   // the implementor's I-O status trace, off unless WISEOWL_COBOL_IO_TRACE names a file
         }
     }
     private string _status = FileStatusCode.Success;
@@ -196,7 +196,7 @@ public abstract class FileConnector
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
     /// <summary>The key of the operand entry the READ, WRITE or REWRITE about to execute names (<see cref="FileRegistry.NameOperandEntry"/>), for a file with
-    /// a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c), or null. The program names it just before the statement,
+    /// a FORMAT clause (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c) or a CODE-SET clause (§2023:13.18.13.4 GR4) and no record description entry, or null. The program names it just before the statement,
     /// and the governed statement clears it when it ends, whatever its outcome.</summary>
     internal string? NamedOperandEntry { get; set; }
 
@@ -450,30 +450,10 @@ public abstract class FileConnector
     /// (<see cref="TakeRunUnitFileLock"/>).</summary>
     private bool _runUnitLockWasKept;
 
-    /// <summary>⛔ THE RUN UNIT'S ROLLBACK REMOVED THE FILE A CREATION SINCE THE LAST COMMIT MADE, AND THIS CONNECTOR STAYED OPEN
-    /// (§2023:14.9.36.4 GR3, <i>"restored to the state they were in at the execution of the last COMMIT statement or the start of the
-    /// run unit"</i>, a state with no file; DESIGN-runtime-library.md 2.2.2.14): ONE state for every
-    /// organization under commit control. The connector keeps its open mode on no file; its next WRITE creates the
-    /// file again, as its OPEN did, beginning a new transaction with no file at its start (the organization's
-    /// <c>CreateTheFileAgain</c>), and what a READ, START, REWRITE or DELETE meets meanwhile is the organization's: an absent
-    /// OPTIONAL file's AT END, invalid key and '43'. Set by <see cref="NoteFileRemovedByRollback"/>; cleared by the organization's
-    /// OPEN, CLOSE and successful re-creation.</summary>
-    private protected bool FileRemovedByRollback { get; set; }
-
-    /// <summary>⛔ THE OPEN CONNECTOR'S FILE LOCK WHILE ITS FILE IS NOT THERE (DESIGN-runtime-library.md 2.2.2.14):
-    /// the ROLLBACK is about to remove the file under this connector (<see cref="FileRemovedByRollback"/>), so the column
-    /// the OPEN published is given back for the removal (<see cref="RunUnitFileLock.Suspend"/>: on a host that publishes it through a
-    /// handle on the file, that handle refuses the removal), and published again when the connector's next WRITE creates the file
-    /// again (<see cref="ResumeRunUnitFileLock"/>).</summary>
-    private protected void NoteFileRemovedByRollback()
-    {
-        FileRemovedByRollback = true;
-        _runUnitLock?.Suspend();
-    }
-
-    /// <summary>Publish again the column <see cref="NoteFileRemovedByRollback"/> gave back, the file being there again; false when the
-    /// host cannot.</summary>
-    private protected bool ResumeRunUnitFileLock() => _runUnitLock?.Resume() ?? true;
+    /// <summary>⛔ GIVE THE OPEN CONNECTOR'S TABLE 19 COLUMN BACK, the ROLLBACK being about to remove the file under it
+    /// (<see cref="KeyedConnector.LeaveTheRemovedFile"/>): on a host that publishes it through a handle on the file, that handle
+    /// refuses the removal (<see cref="RunUnitFileLock.Suspend"/>). The CLOSE gives the lock itself back.</summary>
+    private protected void SuspendRunUnitFileLock() => _runUnitLock?.Suspend();
 
     /// <summary>The unsuccessful OPEN gives its file lock back (§2023:9.1.15: only a SUCCESSFUL opening establishes one) — or, when
     /// it is the kept lock this OPEN amended, returns it to the organization's kept state as the CLOSE left it
@@ -1091,6 +1071,87 @@ public abstract class FileConnector
     /// <summary>The run unit's host medium (<see cref="IHostMedium"/>): every handle the journal opens is the medium's.</summary>
     private protected IHostMedium Medium => Transactions.Medium;
 
+    // ── The open state a ROLLBACK restores (DESIGN-runtime-library.md 2.2.2.7) ──
+
+    /// <summary>Which OPEN of the run unit put the connector in its open mode, in the order they were executed (the registry's
+    /// count); it stays after the CLOSE.</summary>
+    internal long OpenNumber { get; set; }
+
+    /// <summary>The connector's state at the last COMMIT, while it is under commit control (<see cref="CommittedState"/>).</summary>
+    internal CommittedState? Committed { get; private set; }
+
+    /// <summary>⛔ NOTE THE STATE A ROLLBACK RESTORES: the connector's own now, at a COMMIT or when an APPLY COMMIT clause puts it
+    /// under commit control. <paramref name="closedWithLock"/> is the registry's (<c>FileRegistry.CloseWithLock</c>).</summary>
+    internal void NoteCommitted(bool closedWithLock) => Committed = new CommittedState(closedWithLock, Modes.IsOpen
+        ? new CommittedOpen(OpenNumber, HostPath, Modes.Mode, HostSharing, OptionalAbsent, LastReadUnsuccessful, SaveOrganizationState())
+        : null);
+
+    /// <summary>The connector is no longer under commit control: no ROLLBACK restores it.</summary>
+    internal void ForgetCommitted() => Committed = null;
+
+    /// <summary>The file is open by an OPEN the last COMMIT did not see, so a ROLLBACK closes it: it was not open then, or was closed
+    /// and opened again since.</summary>
+    internal bool OpenedSinceTheCommit => CommitControlled && Modes.IsOpen && Committed?.Open?.Number != OpenNumber;
+
+    /// <summary>The OPEN that stood at the last COMMIT when the file is not open now, which a ROLLBACK opens again.</summary>
+    internal CommittedOpen? ClosedSinceTheCommit => CommitControlled && !Modes.IsOpen ? Committed?.Open : null;
+
+    /// <summary>Whether what the last CLOSE under commit control kept is what the OPEN that stood at the last COMMIT held: the
+    /// ROLLBACK's OPEN takes it over, so the file lock never leaves the run unit.</summary>
+    internal bool KeptIsTheCommitsOwn => ClosedSinceTheCommit is { } open && open.Number == OpenNumber;
+
+    /// <summary>Associate the connector with the physical file of the OPEN a ROLLBACK makes again.</summary>
+    internal void AssociateAsCommitted(CommittedOpen open) => HostPath = open.HostPath;
+
+    /// <summary>⛔ THE OPEN A ROLLBACK MADE AGAIN IS THE ONE THAT STOOD AT THE COMMIT: its mode (an OUTPUT file is opened as EXTEND opens
+    /// it, which keeps the committed records), whether the file was there, and the organization's position and WRITE anchor. The
+    /// position is the COMMIT's (§2023:14.9.36.4 GR3): the CLOSE ended the later one, and no OPEN statement was executed to set another
+    /// (§2023:9.1.11). The '43' gate stays down: the last statement on the file was no READ.</summary>
+    internal void ResumeAsCommitted(CommittedOpen open)
+    {
+        Modes.Attempt(open.Mode);
+        (OpenNumber, OptionalAbsent, LastReadUnsuccessful) = (open.Number, open.NotPresent, open.LastReadUnsuccessful);
+        RestoreOrganizationState(open.Organization);
+    }
+
+    /// <summary>The connector stayed open across the ROLLBACK: the records it released since the COMMIT are gone, so where its next
+    /// WRITE goes is where it went then. Its file position indicator is untouched (§2023:9.1.11, <i>"affected only by the CLOSE, OPEN,
+    /// READ, and START statements"</i>).</summary>
+    internal void RestoreWriteAnchor()
+    {
+        if (CommitControlled && Modes.IsOpen && Committed?.Open is { } open && open.Number == OpenNumber) RestoreWriteAnchor(open.Organization);
+    }
+
+    /// <summary>The organization's half of <see cref="NoteCommitted"/>.</summary>
+    private protected abstract OrganizationState SaveOrganizationState();
+
+    /// <summary>The organization's half of <see cref="ResumeAsCommitted"/>: the position and the WRITE anchor.</summary>
+    private protected abstract void RestoreOrganizationState(OrganizationState state);
+
+    /// <summary>The organization's half of <see cref="RestoreWriteAnchor()"/>.</summary>
+    private protected abstract void RestoreWriteAnchor(OrganizationState state);
+
+    /// <summary>⛔ A CLOSE OR OPEN THE ROLLBACK MAKES IS NO STATEMENT OF THE PROGRAM (§2023:14.9.36.4 GR3 restores a state): the connector's
+    /// I-O status, the condition it names and the I-O status trace stay the last statement's. Returns the status
+    /// <paramref name="statement"/> left.</summary>
+    internal string OutsideTheProgram(Action statement)
+    {
+        var (status, condition) = (_status, IoConditionName);
+        _outsideTheProgram = true;
+        try
+        {
+            statement();
+            return _status;
+        }
+        finally
+        {
+            _outsideTheProgram = false;
+            (_status, IoConditionName) = (status, condition);
+        }
+    }
+
+    private bool _outsideTheProgram;
+
     /// <summary>The run unit's open transaction journal on this connector's physical file, while it is under commit control.</summary>
     private protected SequentialJournal? Journal => CommitControlled ? Transactions.Of(HostPath) : null;
 
@@ -1605,7 +1666,11 @@ public abstract class FileConnector
     /// one byte per character position under the storage-byte law (ISO/IEC 8859-1, HIGH-VALUE the byte 0xFF —
     /// DOC-A.1-31). Derived, never stored, so it cannot disagree with the two facts it is made of.</summary>
     public MediumEncoding MediumEncoding =>
-        CodeSet is not null ? MediumEncoding.CodeSet : LineSequential ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
+        CodeSet is not null ? MediumEncoding.CodeSet : LineSequential && !RecordsAreMediumBytes ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
+
+    /// <summary>True for a file whose records reach this boundary already in the coded character set of its CODE-SET clause, one character for each byte: the
+    /// clause converted them item by item (§2023:13.18.13.4 GR4; <see cref="RecordFormat"/>), so no other encoding applies to them.</summary>
+    private protected virtual bool RecordsAreMediumBytes => false;
 
     /// <summary>⛔ GR6 a — the NATIVE form of a record image just taken off the storage medium, decoded by the file's
     /// <see cref="MediumEncoding"/>. Every physical read of record data passes through here; see

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-25",
+ "rule-digest": "94295967908d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-25; conformance:cases/13.18.38-OCCURS/pb565-report-line-step-required; conformance:cases/13.18.38-OCCURS/pb565-report-occurs-step-required; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-25; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-25-2; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-25-legal; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-25-legal-2",
+ "notes": "§2014:13.18.38.2 SR25. STEP is required for a) an entry with an absolute LINE (pb565-report-line-step-required), b) a subordinate absolute LINE (placed case), c) pb565-report-occurs-step-required and d) under a LINE entry with a subordinate absolute COLUMN (placed case); otherwise it is optional (SR-13_18_38_3-25 and the two placed controls)."
+}

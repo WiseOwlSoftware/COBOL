@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.14.3-2",
+ "rule-digest": "7aec0c7be706",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render",
+ "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/7.3.16-IF/conditional_compilation; conformance:cases/7.3.16-IF/l1c13_if_directive_multiline_texts",
+ "notes": "§2014:7.3.14.3 GR2: a TRUE condition includes text-1 and omits text-2 (L1 TEXT-1, DEBUG-ON; the omitted text would print L1 TEXT-2 or BAD-B). Widen l1c13 to 2014."
+}

@@ -11,9 +11,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// <item><see cref="Compare(string?,string?)"/> / <see cref="Root"/> — the CLDR root order (tertiary, non-ignorable),
 /// the order ICU gives an untailored locale.</item>
 /// <item><see cref="Standard"/> — the ISO/IEC 14651-style four-level ordering STANDARD-COMPARE's default table
-/// "ISO 14651_2020_TABLE1" names: variable characters ignored through level 3 and weighted at level 4
-/// (<see cref="AlternateHandling.Shifted"/>, <see cref="CollationStrength.Quaternary"/>); <see cref="Standard"/>
-/// with an explicit level for its ordering-level argument.</item>
+/// "ISO 14651_2020_TABLE1" names: spaces, punctuation and symbols other than currency signs ignored through level 3 and
+/// weighted at level 4 (<see cref="CollationOptions.Standard"/>); <see cref="OrderingAtLevel"/> is the same ordering at
+/// STANDARD-COMPARE's ordering-level argument.</item>
 /// <item><see cref="For"/> — any table at full settings, cached per (table, options); a locale's table and settings
 /// come from the locale resolver (<c>Locale.LocaleCollationResolver</c>), which sits above this core.</item>
 /// </list>
@@ -23,7 +23,7 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 public static class CollationEngine
 {
     private static readonly Lazy<Collator> s_standard = new(
-        () => new Collator(CollationTable.Root, CollationStrength.Quaternary, AlternateHandling.Shifted),
+        () => new Collator(CollationTable.Root, CollationOptions.Standard),
         LazyThreadSafetyMode.ExecutionAndPublication);
     private static readonly ConcurrentDictionary<(CollationTable Table, CollationOptions Options), Collator> s_collators = new();
 
@@ -34,7 +34,7 @@ public static class CollationEngine
     /// <summary>The CLDR root default — root table, tertiary strength, non-ignorable variables.</summary>
     public static Collator Root => Collator.Root;
 
-    /// <summary>The ISO/IEC 14651-style default: root table, all four levels, variables shifted to level 4.</summary>
+    /// <summary>The ISO/IEC 14651-style default: root table, all four levels, <see cref="CollationOptions.Standard"/>.</summary>
     public static Collator Standard => s_standard.Value;
 
     /// <summary>Compare two texts under the CLDR root default: &lt;0, 0, &gt;0.</summary>
@@ -52,7 +52,8 @@ public static class CollationEngine
         ArgumentNullException.ThrowIfNull(table);
         if (level is < 1 or > 4) throw new ArgumentOutOfRangeException(nameof(level), level, "ordering level must be 1..4");
         return s_orderingLevels.GetOrAdd((table, level),
-            static k => Cached(k.Table, (CollationStrength)k.Level, AlternateHandling.Shifted));
+            static k => ReferenceEquals(k.Table, CollationTable.Root) && k.Level == (int)CollationStrength.Quaternary ? Standard
+                : For(k.Table, CollationOptions.Standard with { Strength = (CollationStrength)k.Level }));
     }
 
     /// <summary>The cached collator for a table and full settings.</summary>
@@ -67,11 +68,8 @@ public static class CollationEngine
 
     private static Collator Cached(CollationTable table, CollationStrength strength, AlternateHandling alternate)
     {
-        if (ReferenceEquals(table, CollationTable.Root))
-        {
-            if (strength == CollationStrength.Tertiary && alternate == AlternateHandling.NonIgnorable) return Collator.Root;
-            if (strength == CollationStrength.Quaternary && alternate == AlternateHandling.Shifted) return Standard;
-        }
+        if (ReferenceEquals(table, CollationTable.Root) && strength == CollationStrength.Tertiary && alternate == AlternateHandling.NonIgnorable)
+            return Collator.Root;
         return s_collators.GetOrAdd((table, new CollationOptions(strength, alternate)), static k => new Collator(k.Table, k.Options));
     }
 }

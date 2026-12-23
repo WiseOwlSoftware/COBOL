@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.46.3-2",
+ "rule-digest": "c96f77fb34c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#OpenCloseEmitter.EmitClose; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#CobolReport",
+ "test-ref": "conformance:cases/13.18.46-REPORT/pb1050_close_with_active_report_of_two; conformance:cases/14.9.6-CLOSE/pb893_close_report_completes",
+ "notes": "§2014:13.18.46.3 GR2. The CLOSE arm has a stated result (§2014:14.9.6.3 GR5): closing with a report still active raises EC-REPORT-NOT-TERMINATED (pb1050_close_with_active_report_of_two; pb893_close_report_completes with one report and a declarative). The OPEN arm states a condition on the program with no status or exception of its own: an OPEN of an already open file gives 41 from the open mode alone (§2014:9.1.12.6 GR1), so no case can show it."
+}

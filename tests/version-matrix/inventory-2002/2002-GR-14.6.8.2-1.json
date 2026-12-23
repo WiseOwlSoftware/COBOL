@@ -3,6 +3,6 @@
  "rule-digest": "029a3fe314e0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RetryLoop; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#Retry; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#AlignRoundedUpNode",
- "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp; unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes",
- "notes": "§2002:14.6.8.2 GR1: the count is the attempts \"after the initial failure\", rounded up to a whole number. A program compiled at --std 2002 opens a file another run unit holds. 3, 1.5, 0.5, 5 / 2 and 5 - 3 TIMES make 3, 2, 1, 3 and 2 further attempts and end 61; a holder that lets go before the last attempt gives 00. The interval is 100 ms (2002-DOC-B.1-132). Code: AlignRoundedUpNode rounds up; RetryLoop makes n further attempts."
+ "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp; unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
+ "notes": "§2002:14.6.8.2 GR1: the count is the attempts \"after the initial failure\", rounded up to a whole number. A program compiled at --std 2002 opens a file another run unit holds. 3, 1.5, 0.5, 5 / 2 and 5 - 3 TIMES make 3, 2, 1, 3 and 2 further attempts and end 61; a holder that lets go before the last attempt gives 00. The interval is 100 ms (2002-DOC-B.1-132). Code: AlignRoundedUpNode rounds up; RetryLoop makes n further attempts. retired-witness: unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes (renamed: the test runs at more than the 2002 edition now)"
 }

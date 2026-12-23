@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4610-value-oversize-national-edited
-*> rules: [SR-13.18.63.3-5]
+*> rules: [SR-13.18.63.3-5, 2014-SR-13.18.63.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

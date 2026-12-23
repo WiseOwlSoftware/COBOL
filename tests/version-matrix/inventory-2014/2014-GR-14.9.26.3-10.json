@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-10",
+ "rule-digest": "743a07d2d53a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Category; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.NoRewindPhraseEffect",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.26.3-10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-14.9.26.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only if the storage medium permits rewinding (§2014:14.9.26.3 GR10); no supported medium does, and OPEN WITH NO REWIND is ignored with status 07 under 2014-GR-14.9.26.3-9. The position after OPEN is carried by 2014-GR-14.9.26.3-12."
+}

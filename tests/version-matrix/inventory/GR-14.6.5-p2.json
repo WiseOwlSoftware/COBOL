@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.5-p2",
+ "rule-digest": "fd1248eb0c2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ReturningDelivery; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn",
+ "test-ref": "conformance:cases/14.6-Execution/GR-14_6_4-3; conformance:cases/14.6.5-Results-of-runtime-element-execution/GR-14_6_5-p2; conformance:cases/14.6.5-Results-of-runtime-element-execution/GR-14_6_5-p1-program; conformance:cases/14.6.5-Results-of-runtime-element-execution/GR-14_6_5-p1-function; conformance:cases/14.6.5-Results-of-runtime-element-execution/GR-14_6_5-p1-method",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.5 p2: the arms are CALL (p2 and p1-program), function-identifier (p1-function), property method (p1-method) and inline method invocation (GR-14_6_4-3 prints 43 from TWICE)."
+}

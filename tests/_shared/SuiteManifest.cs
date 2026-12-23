@@ -21,7 +21,7 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// <param name="Control">A flagged test's control: the accepted twin with the violation removed.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>
 /// <param name="Options">A WiseOwl test's WiseOwl compile options (<c>conformance-suite/wiseowl/options/</c>), by
-/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>listing</c>; empty for every other test.</param>
+/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-definitions</c>, <c>listing</c>; empty for every other test.</param>
 /// <param name="Build">A multi-unit WiseOwl test's compilation steps in order (the test's own source among them, where its
 /// header's <c>build</c> puts it); null for a test that is one compilation (DESIGN-external-repository §17.1).</param>
 /// <param name="Servers">A WiseOwl test's message servers in the header's order: the run units the runner starts, each serving its name, before
@@ -109,7 +109,7 @@ internal static class SuiteManifest
     /// <summary>The generator's output for this test process: <c>wiseowl/manifest.json</c> and the per-edition suites
     /// (<c>&lt;edition&gt;/manifest.json</c>) that <c>run.py</c> runs, generated once and kept until the test host
     /// ends, which removes it (<see cref="ScratchDirectory"/>). Every test that reads the manifest or runs
-    /// <c>run.py</c> over the suites, whatever its partition, shares the one generation (about 13 s) instead of making
+    /// <c>run.py</c> over the suites, whatever its partition, shares the one generation (over a minute) instead of making
     /// its own.</summary>
     internal static string Generated => s_generated.Value;
 
@@ -121,7 +121,9 @@ internal static class SuiteManifest
     private static string GenerateOnce()
     {
         string dir = ScratchDirectory.Create("WiseOwlCobol_Suite_");
-        ProcessObservation r = PythonInstrument.Run(ObservationBudget.OneProcess, Generator, "--out", dir);
+        int tests = Directory.EnumerateFiles(Root, "*.cob", SearchOption.AllDirectories).Count();
+        ProcessObservation r = PythonInstrument.Run(ObservationBudget.ForSources(tests, "generate.py over the suite's tests"),
+            Generator, "--out", dir);
         if (r.ExitCode != 0)
             throw new InvalidOperationException(
                 $"conformance-suite/harness/generate.py refused the suite (exit {r.ExitCode}), so no manifest exists "

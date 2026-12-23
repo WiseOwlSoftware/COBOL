@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb237-call-prototype-argument-count
-*> rules: [GR-14.9.4.4-7]
+*> rules: [GR-14.9.4.4-7, 2014-GR-14.9.4.3-7, 2014-SR-14.9.4.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

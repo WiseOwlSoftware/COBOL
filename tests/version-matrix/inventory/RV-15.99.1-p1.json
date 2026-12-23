@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.99.1-p1",
  "rule-digest": "65fd65a1e5c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#ProgramEmitter; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#CompilationInputs",
+ "test-ref": "unit:WhenCompiledStampTests.WhenCompiled_StampIsPerCompilation_NotPerProcess; conformance:cases/15.99-WHEN-COMPILED-function/RV-15_99_3-2; conformance-test:Listing2023Tests.WhenCompiled_DenotesTheInstantTheListingCarries",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.99.1 p1: the unit test injects the compile clock and finds that instant, one per compilation, in the program; the listing test reads the real clock around a compilation; RV-15_99_3-2 runs the function.",
  "facility": "function:WHEN-COMPILED"
 }

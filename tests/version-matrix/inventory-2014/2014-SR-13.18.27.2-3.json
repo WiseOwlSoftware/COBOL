@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.27.2-3",
+ "rule-digest": "6ba5d327bc54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.ResolveRecordName",
+ "test-ref": "conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3; conformance:cases/13.18.27-GLOBAL/pb1193-write-global-record-local-fd; conformance:cases/13.18.27-GLOBAL/pb1193-rewrite-global-record-local-fd; conformance:cases/14.9.16-GENERATE/pb369-contained-report-file-not-global; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3-2; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3-3; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3-4; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3-5",
+ "notes": "§2014:13.18.27.2 SR3. Indirect references through a GLOBAL record (pb1193-write-global-record-local-fd, pb1193-rewrite-global-record-local-fd, pb369-contained-report-file-not-global); a contained program naming a non-GLOBAL file in OPEN, READ, CLOSE, USE or SORT USING refused (the placed programs)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: alphabet-ucs4-for-alphanumeric
-*> rules: []
+*> rules: [2014-FMT-12.3.6.1]
 *> source-format: free
 *> portable: unverified
 *>---

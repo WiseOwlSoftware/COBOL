@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: SR-13_18_27_3-3
-      *> rules: [SR-13.18.27.3-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.27.3-3, 2014-FMT-13.4.4.1,
+      *>    2014-GR-13.18.27.3-1, 2014-GR-13.18.27.3-2,
+      *>    2014-SR-13.18.27.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.27.3 SR3 (GLOBAL clause). An output test: the

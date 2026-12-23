@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_12_3-1
-      *> rules: [2002-GR-12.3.4.12.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.12.3-1, 2014-GR-12.4.4.11.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.12.3 GR1 (RECORD KEY clause). An output test: the

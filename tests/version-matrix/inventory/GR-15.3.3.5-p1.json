@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.5-p1",
+ "rule-digest": "f5290f7b8516",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.5. T-UTC=010000Z and R1-UTC-UNDER=[23:00:00Z]."
+}

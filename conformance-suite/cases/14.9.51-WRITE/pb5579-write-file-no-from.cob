@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5579-write-file-no-from
-      *> rules: [SR-14.9.51.3-7, 2002-SR-14.8.47.2-7]
+      *> rules: [SR-14.9.51.3-7, 2002-SR-14.8.47.2-7,
+      *>    2014-FMT-14.9.47.1, 2014-SR-13.4.4.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_property_explicit_ref
-*> rules: [SR-8.4.3.9.3-5, SR-8.4.3.9.3-7, GR-11.7.4-6, GR-11.7.4-7]
-*> accept: [2002]
+*> rules: [SR-8.4.3.9.3-5, SR-8.4.3.9.3-7, GR-11.7.4-6, GR-11.7.4-7,
+*>    2014-GR-11.7.3-6, 2014-GR-11.7.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

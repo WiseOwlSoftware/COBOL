@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3512_signed_sender_refmod_receiver
-      *> rules: [GR-14.9.25.4-6]
+      *> rules: [GR-14.9.25.4-6, 2014-GR-8.4.2.3.3-6]
       *> accept: {from: 85}
       *> requires: [A.3-23]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb131_gr5_transitivity
-      *> rules: [GR-14.9.4.4-5, 1985-GR-X.5.2.4-12]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.4.4-5, 1985-GR-X.5.2.4-12, 2014-GR-14.9.4.3-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB131 - ISO 14.9.4.4 GR5 (FORMAT 1): BY CONTENT and BY REFERENCE are TRANSITIVE across

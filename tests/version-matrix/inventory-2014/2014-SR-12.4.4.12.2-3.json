@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.12.2-3",
+ "rule-digest": "807b77371859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules; src/WiseOwl.Cobol.Compiler/Binding/Model/FileKeyMatching.cs#IsInRecordOfFile",
+ "test-ref": "conformance:cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-in-record-entry-only; conformance:cases/12.4.5.13-RELATIVE-KEY/SR-12_4_5_13_3-3",
+ "notes": "§2014:12.4.4.12.2 SR3. Refused inside a record description of the file (one COBOL0863); accepted outside it (SR-12_4_5_13_3-3)."
+}

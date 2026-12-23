@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pic-n-usage-display
-*> rules: [SR-13.18.60.3-20]
+*> rules: [SR-13.18.60.3-20, 2014-SR-13.18.60.2-20]
 *> source-format: free
 *> portable: unverified
 *>---

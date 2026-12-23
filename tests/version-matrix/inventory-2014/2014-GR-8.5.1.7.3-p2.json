@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7.3-p2",
+ "rule-digest": "ef53de4235a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/GR-13_18_19_4-1; conformance:cases/14.9.25-MOVE/dynamic_length_figurative",
+ "notes": "New content sets the length, a zero-length sender gives 0 and a figurative constant gives 1 (§2014:8.5.1.7.3); the SP=, ZE= and EM= lines would change otherwise."
+}

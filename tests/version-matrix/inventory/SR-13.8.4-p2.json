@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.8.4-p2",
  "rule-digest": "12d03d788024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+ "test-ref": "conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group; conformance:cases/14.9.16-GENERATE/pb326_ec_report_active_inactive; conformance:cases/14.9.21-INITIATE/pb326_ec_report_file_mode; conformance:cases/13.8-Report-section/report_stays_active_until_terminate",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.8.4. CLOSE leaves the report active (report_stays_active_until_terminate).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

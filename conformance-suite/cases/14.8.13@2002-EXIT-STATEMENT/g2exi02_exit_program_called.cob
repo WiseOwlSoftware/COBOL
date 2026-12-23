@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2exi02_exit_program_called
-      *> rules: [2002-GR-14.8.13.3-6, 2002-FMT-14.8.13.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.13.3-6, 2002-FMT-14.8.13.1,
+      *>    2014-GR-14.9.13.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.3 GR6 - "The execution of an EXIT PROGRAM statement

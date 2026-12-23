@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: open_fixed_attribute_conflict_ix
       *> rules: [GR-9.1.13.6-7, GR-12.4.5.6.4-3, GR-12.4.5.12.4-3,
-      *>    GR-14.9.27.4-10, DOC-A.1-129]
-      *> accept: {from: 2023}
+      *>    GR-14.9.27.4-10, DOC-A.1-129, GR-9.1.6-p1, GR-9.1.7.4-p4,
+      *>    2014-GR-9.1.6-p1, 2014-DOC-A.1-118, 2014-GR-12.4.4.11.3-3,
+      *>    2014-GR-12.4.4.5.3-3, 2002-GR-12.3.4.5.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
       *> NOT PORTABLE: expects 39 for key-window and key-count
       *> mismatches; which fixed file attributes OPEN validates is the
-      *> implementor's (§2023:14.9.27.4 GR10).
+      *> implementor's (§2023:14.9.27.4 GR10; §2002:14.8.26.3 GR8).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNFATIX.
       *> ISO/IEC 1989:2023 §2023:14.9.27.4 GR10 — the INDEXED half of the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-7",
+ "rule-digest": "5ac6dee8a0e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.Analyze; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#FormatSimpleInsertion",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_3-7; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_3-7",
+ "notes": "§2014:13.18.40.3 GR7. Arms: X with B, 0 or / makes an alphanumeric-edited item (2002-GR-13_16_38_3-7); A without X, with B, with 0 and with /, is alphanumeric-edited too (the placed program: the edited lines and the INITIALIZE ALPHANUMERIC-EDITED line, which fails if AABAA is taken for alphabetic)."
+}

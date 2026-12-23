@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-178",
+ "rule-digest": "006331569e76",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-178; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#Synchronized; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#syncClause",
+ "test-ref": "conformance:wiseowl/cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_196_sync_file_record_stream",
+ "notes": "§2014:A.1 item 178. An aligned record would change the case's byte lines. MATCH at 2014."
+}

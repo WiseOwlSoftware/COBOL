@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1363_omitted_branch_directives_legal
-*> rules: [FMT-7.3.13.2, FMT-7.3.16.2]
-*> accept: [2002]
+*> rules: [FMT-7.3.13.2, FMT-7.3.16.2, 2014-FMT-7.3.10.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 7.2.1 (kb/Work PB1363): compiler directives shall be syntactically correct in the initial source

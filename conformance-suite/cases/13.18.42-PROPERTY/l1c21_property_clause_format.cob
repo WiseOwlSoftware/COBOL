@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c21_property_clause_format
-      *> rules: [FMT-13.18.42.2]
-      *> accept: [2002]
+      *> rules: [FMT-13.18.42.2, 2014-FMT-13.16.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

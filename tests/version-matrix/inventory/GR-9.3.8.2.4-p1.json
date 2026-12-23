@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.2.4-p1",
+ "rule-digest": "8281d0e2b477",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-5; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-4",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.8.2.4. Actual classes are substituted for the parameter in a class (APPLE / PEAR) and an actual interface in a parameterized interface (SHOW:ELEM)."
+}

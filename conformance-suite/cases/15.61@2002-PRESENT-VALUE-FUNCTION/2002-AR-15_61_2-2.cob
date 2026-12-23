@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_61_2-2
-      *> rules: [2002-AR-15.61.2-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.61.2-2, 2014-RV-15.69.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.61.2 AR2 (PRESENT-VALUE function). An output test: the

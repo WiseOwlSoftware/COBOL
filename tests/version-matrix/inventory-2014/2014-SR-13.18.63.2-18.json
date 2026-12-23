@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-18",
+ "rule-digest": "cd2275685bb7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/TableValuePlan.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#ScreenTableValueGeometry",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr17-count-ws; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr17-max-ws; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr17-back-ws; conformance:cases/13.18.63-VALUE/pb505_table_value_geometry; conformance:cases/13.10-Constant/pb780_constant_names_literal_operands",
+ "notes": "§2014:13.18.63.2 SR18. Arms: one subscript-2 per OCCURS (count-ws, COBOL1945), not over the maximum (max-ws, COBOL1587), not before subscript-1 (back-ws, COBOL1587), successive occurrences in odometer order accepted (geometry lines 2 and 3). Probe only: inner-dimension maximum; subscript-2 equal to subscript-1 (the same occurrence) accepted."
+}

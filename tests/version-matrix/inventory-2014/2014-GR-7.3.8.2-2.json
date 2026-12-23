@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.8.2-2",
+ "rule-digest": "fda05450e30d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckWords; src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#ExternalizedName",
+ "test-ref": "conformance:cases/7.3.8@2014-CALL-CONVENTION-directive/2014-GR-7_3_8_2-2; conformance:cases/7.2.8@2002-CALL-CONVENTION-DIRECTIVE/g2cc01_default_cobol_on_overflow; conformance:cases/7.3.9-CALL-CONVENTION/pb1383_call_convention_cobol; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name; conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-L4_1; conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L4_1",
+ "notes": "§2014:7.3.8.2 GR2. a) CALL, CANCEL and program-address-identifier map as COBOL words (g2cc01); INVOKE method-name (2002-GR-8_3_1_1_1-L4_1, GR-8_3_2_2-L4_1); an explicit >>CALL-CONVENTION COBOL applies to what follows (pb1383_call_convention_cobol); inline method invocation with the name in another case: the placed program (HI). b) no other call-convention-name is defined: pb1383-call-convention-undefined-name (COBOL1911)."
+}

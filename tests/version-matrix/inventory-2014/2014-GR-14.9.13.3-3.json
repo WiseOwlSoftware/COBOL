@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-3",
+ "rule-digest": "6ee1c255c62c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetPropagatingLast",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi04_exit_raising_each_format; conformance:cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary; conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_4-L2_1",
+ "notes": "§2014:14.9.13.3 GR3. Arms: checking enabled or not in the activator (AFTER-PD without DECL-PD-WRONG); a) name (DECL-PA, MA, FA); b) object (DECL-OBJ-E); c1) LAST (DECL-PL) and unlisted EC-USER (DECL-RNS); c2) no exception (N-DECL-PERFORMED, no DECL-PN-WRONG); result returned (W=, V=)."
+}

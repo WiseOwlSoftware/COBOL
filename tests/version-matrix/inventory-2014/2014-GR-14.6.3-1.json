@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-1",
+ "rule-digest": "e5009c8788d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ExplicitTransferOutNodes",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb1148_perform_exit_paragraph_go_to_next; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-3; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf21_varying_sequence",
+ "notes": "§2014:14.6.3 rule 1. Arms: PERFORM returns after the last paragraph (pb1148 A-BACK); SORT / MERGE procedure ends at its last paragraph (pb3511); USE declarative returns (2002-..-3 'AFTER READ2 1'); iterative PERFORM passes between its control mechanism and the first paragraph on every iteration (g2prf21 D1 [12] C=2). MATCH at 2014."
+}

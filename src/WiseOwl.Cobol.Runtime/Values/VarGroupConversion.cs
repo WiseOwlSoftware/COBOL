@@ -106,7 +106,34 @@ public static class VarGroupConversion
     /// (<see cref="ArgumentConformance.ParameterViolation"/>) refused it first — so one is an internal fault, raised
     /// loudly.</summary>
     [GeneratedCodeCallable]
-    public static CobolVarGroup Reshape(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to)
+    public static CobolVarGroup Reshape(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to) => Rebuilt(v, from, to, wholeTail: false);
+
+    /// <summary>⛔ AN INVOKE ARGUMENT IN THE SHAPE OF THE FORMAL THE COMPILER SEES: <see cref="Reshape"/> with the whole of the
+    /// argument's fixed material after the last corresponding item, never cut at that formal's length. The method the invocation runs
+    /// may be an override or an implementation whose group is longer there (§2023:9.3.8.2.3: "Variable-length groups conform if they
+    /// are compatible groups"), and its formal "occupies the same storage area as the argument" (§2023:14.2.3 GR8), so what it may
+    /// read of the argument is the argument's to give. The method fits the run to its own description when it copies the carrier in,
+    /// and <see cref="StoreBack"/> keeps what it does not describe.</summary>
+    [GeneratedCodeCallable]
+    public static CobolVarGroup ArgumentView(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to) => Rebuilt(v, from, to, wholeTail: true);
+
+    /// <summary><see cref="ArgumentView"/> of a FIXED-length group argument, by its record image (<see cref="FromImage"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolVarGroup ArgumentImageView(string image, GroupAtom[] imageShape, GroupAtom[] to) =>
+        Rebuilt(CobolVarGroup.OfImage(image), imageShape, to, wholeTail: true);
+
+    /// <summary>⛔ A METHOD'S VARIABLE-LENGTH GROUP FORMAL STORED BACK THROUGH ITS CARRIER (§2023:14.2.3 GR8). The carrier is of the shape
+    /// the INVOKING element saw, whose fixed material after the last variable-length item may be longer or shorter than this method's
+    /// (<see cref="ArgumentView"/>): the method's <paramref name="view"/> replaces the positions it describes, the carrier's others
+    /// survive, and what the carrier has no position for is not stored. The components correspond one for one (§2023:9.3.8.2.3).</summary>
+    [GeneratedCodeCallable]
+    public static void StoreBack(ManagedPointer<CobolVarGroup> carrier, CobolVarGroup view)
+    {
+        string was = carrier.Value.Fixed;
+        carrier.Value = view.Fixed.Length == was.Length ? view : view with { Fixed = Overlaid(was, view.Fixed) };
+    }
+
+    private static CobolVarGroup Rebuilt(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to, bool wholeTail)
     {
         if (GroupCompatibility.SameShape(from, to)) return v;
         (from, to, var pairs) = VarGroupGeometry.Correspondence(from, to);
@@ -118,7 +145,9 @@ public static class VarGroupConversion
         for (int k = 0; k <= pairs.Count; k++)
         {
             (int pa, int pb) = k < pairs.Count ? pairs[k] : (from.Length, to.Length);
-            fixedRun.Append(CobolString.Store(src.FixedSlice(v, prevA, pa), dst.FixedChars(prevB, pb)));
+            string run = k < pairs.Count ? src.FixedSlice(v, prevA, pa) : src.FixedTail(v, prevA);
+            int width = dst.FixedChars(prevB, pb);
+            fixedRun.Append(CobolString.Store(run, k == pairs.Count && wholeTail ? Math.Max(width, run.Length) : width));
             if (k == pairs.Count) break;
             GroupAtom a = from[pa], b = to[pb];
             // A view of STORAGE shows a fixed table's occurrences past the dynamic table's capacity as it would create them.
@@ -137,11 +166,11 @@ public static class VarGroupConversion
                 }
                 else if (!b.IsComponent)
                 {
-                    var run = new System.Text.StringBuilder(moved is null ? "" : FixedImages(moved), b.Chars);
+                    var table = new System.Text.StringBuilder(moved is null ? "" : FixedImages(moved), b.Chars);
                     if (create is not null && moved is not null && b.ElementChars > 0)
-                        for (int n = moved.Length + 1; run.Length + b.ElementChars <= b.Chars; n++)
-                            run.Append(Reshape(create(n), VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)).Fixed);
-                    fixedRun.Append(CobolString.Store(run.ToString(), b.Chars));
+                        for (int n = moved.Length + 1; table.Length + b.ElementChars <= b.Chars; n++)
+                            table.Append(Reshape(create(n), VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)).Fixed);
+                    fixedRun.Append(CobolString.Store(table.ToString(), b.Chars));
                 }
                 else if (moved is not null)
                 {
@@ -251,7 +280,8 @@ public static class VarGroupConversion
         for (int k = 0; k <= pairs.Count; k++)
         {
             (int pa, int pb) = k < pairs.Count ? pairs[k] : (currentShape.Length, viewShape.Length);
-            fixedRun.Append(Overlaid(arg.FixedSlice(current, prevA, pa), formal.FixedSlice(view, prevB, pb)));
+            fixedRun.Append(Overlaid(arg.FixedSlice(current, prevA, pa),
+                k < pairs.Count ? formal.FixedSlice(view, prevB, pb) : formal.FixedTail(view, prevB)));
             if (k == pairs.Count) break;
             GroupAtom a = currentShape[pa], b = viewShape[pb];
             int ord = arg.Ordinal[pa];

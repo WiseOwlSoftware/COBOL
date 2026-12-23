@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124-convert-type-argument
-*> rules: [AR-15.3-14]
+*> rules: [AR-15.3-14, RV-15.6-T21.13]
 *> source-format: free
 *> portable: unverified
 *>---

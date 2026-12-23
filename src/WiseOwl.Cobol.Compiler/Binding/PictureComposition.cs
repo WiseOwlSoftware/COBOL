@@ -242,8 +242,8 @@ internal static class PictureComposition
 
         PictureShape? Fail(DiagnosticDescriptor code, string why)
         {
-            string shown = expanded.Equals(picture.ToUpperInvariant().Replace(" ", ""), StringComparison.Ordinal)
-                ? $"PICTURE {picture}" : $"PICTURE {picture} (expanded: {expanded})";
+            // Only a repetition factor makes the expansion longer to read than the string as written.
+            string shown = picture.Contains('(') ? $"PICTURE {picture} (expanded: {expanded})" : $"PICTURE {picture}";
             edition.Error(code, $"invalid {shown} — {where}: {why}");
             return null;
         }
@@ -599,7 +599,8 @@ internal static class PictureComposition
     /// insertion editing symbols. Any of the simple insertion editing symbols embedded in this string or to the
     /// immediate right of this string are part of the string" — and rule 6 b) lets the string span the decimal
     /// point ("The second way is to represent ALL of the numeric character positions by the same insertion
-    /// symbol"), so the decimal separator continues a run as well. Floating-ness is therefore an ADJACENCY
+    /// symbol"), so what states the point, the decimal separator or the symbol 'V', continues a run as well:
+    /// <c>PIC $$V$</c> is one string, as <c>PIC $$.$</c> is. Floating-ness is therefore an ADJACENCY
     /// property, never a bare occurrence count: <c>PIC +999+</c>, <c>PIC $999$</c> and <c>PIC L999L</c> hold two
     /// FIXED occurrences each (rule 5), which SR24 bounds to one for '+', '-' and the currency symbol.
     /// </summary>
@@ -610,7 +611,7 @@ internal static class PictureComposition
         var floating = new bool[n];
         // "Any of the SIMPLE INSERTION editing symbols embedded in this string or to the immediate right of this
         // string are part of the string" (ISO §2023:13.18.40.5 GR6), plus — by rule 6 b), which represents ALL the
-        // numeric character positions — the decimal point. The simple-insertion SET is CobolEdit's, read and not
+        // numeric character positions — the decimal point, written or implied ('V'). The simple-insertion SET is CobolEdit's, read and not
         // re-spelled (a copy written out at several sites would drift, for instance to {',', 'B'}).
         // A PICTURE EDITING character-1 stays transparent to this walk in EITHER form, for the reason the role map
         // below records: it constrains no neighbour, and breaking a floating run on one would answer a Table-10
@@ -643,10 +644,10 @@ internal static class PictureComposition
     }
 
     /// <summary>Does <paramref name="c"/> continue a floating insertion string it stands inside or to the immediate right
-    /// of — a simple insertion symbol, the decimal point, or a PICTURE character-1 (§2023:13.18.40.5 GR6; see
+    /// of — a simple insertion symbol, the decimal separator, the symbol 'V', or a PICTURE character-1 (§2023:13.18.40.5 GR6; see
     /// <see cref="MarkFloating"/>)?</summary>
     private static bool IsEmbedded(char c, IReadOnlySet<char> char1, char decimalSep, char grouping) =>
-        WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(c, grouping) || c == decimalSep || char1.Contains(c);
+        WiseOwl.Cobol.Runtime.CobolEdit.IsSimpleInsertionSymbol(c, grouping) || c is 'V' || c == decimalSep || char1.Contains(c);
 
     /// <summary>Does run <paramref name="at"/> continue the floating string of the nearest earlier run of its own kind:
     /// is every run between the two floating-string-transparent (<see cref="IsEmbedded"/>)?</summary>

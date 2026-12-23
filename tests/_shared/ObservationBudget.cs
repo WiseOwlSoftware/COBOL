@@ -61,6 +61,16 @@ internal sealed class ObservationBudget
     public static ObservationBudget ForChildren(int children, int parallel, string work) =>
         For(UnitMs, children, parallel, work);
 
+    /// <summary>The sources one unit reads in <see cref="ForSources"/>: the suite generator reads and lints about 300 tests a second
+    /// on a quiet host, so a unit carries about 5 times the time its sources take.</summary>
+    private const int SourcesPerUnit = 7_500;
+
+    /// <summary>A process that reads <paramref name="sources"/> source files itself, one after another
+    /// (<c>conformance-suite/harness/generate.py</c>): one unit, plus one for each <see cref="SourcesPerUnit"/> of them, so the
+    /// budget grows as the suite does.</summary>
+    public static ObservationBudget ForSources(int sources, string work) =>
+        For(UnitMs, children: (sources + SourcesPerUnit - 1) / SourcesPerUnit, parallel: 1, work);
+
     /// <summary>⛔ A SUPERVISOR of slot holders: a process (<c>conformance-suite/harness/run.py</c>) that runs
     /// <paramref name="children"/> child processes, at most <paramref name="parallel"/> at a time, each of which holds a slot of
     /// the host-wide child budget (<see cref="ChildSlotPool"/>). The same units as <see cref="ForChildren"/>; the supervisor holds

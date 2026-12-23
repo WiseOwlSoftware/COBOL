@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c08_end_marker_closes_unit
-      *> rules: [GR-10.7.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-10.7.4-1, 2014-GR-10.7.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:10.7.4 GR1 — each END PROGRAM marker ends ITS source unit

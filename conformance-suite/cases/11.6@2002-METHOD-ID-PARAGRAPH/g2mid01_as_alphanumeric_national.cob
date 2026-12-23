@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2mid01_as_alphanumeric_national
-      *> rules: [2002-SR-11.6.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.6.2 SR1 - 'Literal-1 shall be an alphanumeric literal

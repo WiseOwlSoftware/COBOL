@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.4.4-p1",
+ "rule-digest": "29ecd02134cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check",
+ "test-ref": "conformance:wiseowl/cases/12.4.5-File-control/w68r_pb1079_external_entry_identity",
+ "editions": "2023",
+ "notes": "A pointer: §2023:12.4.5.3 GR1 (row GR-12.4.5.3-1) carries it. (§2023:14.8.4.4 'For each external file connector, the rules specified in')"
+}

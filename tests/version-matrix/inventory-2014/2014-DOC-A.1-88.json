@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-88",
+ "rule-digest": "793264048566",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-88; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#DecodeHexGroups",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/l1c12_hex_national_no_character",
+ "notes": "§2014:A.1 item 88. Surrogate and noncharacter groups are stored verbatim; a substitution changes the ORD lines."
+}

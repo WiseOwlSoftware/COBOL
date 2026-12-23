@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb232_entry_convention_cobol
 *> rules: [SR-11.9.7.3-1, GR-11.9.7.4-1, GR-11.9.7.4-2, GR-14.9.4.4-10,
-*>    FMT-11.9.7.2, DOC-A.1-64]
+*>    FMT-11.9.7.2, DOC-A.1-64, 2014-GR-11.9.6.3-1, 2014-DOC-A.1-56,
+*>    2014-FMT-11.9.1, 2014-GR-11.9.6.3-2, 2014-GR-11.9.6.3-3,
+*>    2014-SR-11.9.6.2-1, 2014-GR-14.9.4.3-10]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

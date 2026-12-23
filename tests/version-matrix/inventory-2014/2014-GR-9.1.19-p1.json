@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.19-p1",
+ "rule-digest": "387769a778ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.19-p1",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-9.1.19-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence defines 'report file'; the requirements on such a file are carried by 2014-SR-13.4.4.2-6 to -8 (format, organization, statements), 2014-SR-13.18.46.2-3 and 2014-SR-14.9.26.2-1 (open modes) (§2014:9.1.19 p1)."
+}

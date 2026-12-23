@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb403-exit-program-in-function
-*> rules: [SR-14.9.14.3-7]
+*> rules: [SR-14.9.14.3-7, 2014-SR-14.9.13.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

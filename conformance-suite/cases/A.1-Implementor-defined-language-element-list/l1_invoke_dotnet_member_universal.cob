@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_invoke_dotnet_member_universal
-      *> rules: [DOC-A.1-101, GR-14.9.23.4-2]
-      *> accept: [2002]
+      *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.23.4 GR2b — a non-COBOL method is never invoked:

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.12.3-5",
+ "rule-digest": "17ed415e17f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagState.cs#FlagState",
+ "test-ref": "conformance:wiseowl/cases/7.3.12@2014-FLAG-85-directive/2014-GR-7_3_12_3-5",
+ "notes": "§2014:7.3.12.3 GR5 \"If the FLAG-85 directive is not specified, the default\". Nothing is flagged before a directive, and an option the directive does not name stays off. The other options one by one: Flag85DirectiveTests.Flag85_EachOption_FlagsItsConstruct_AndOnlyThat (compiles at 2002)."
+}

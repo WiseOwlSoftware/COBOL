@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb556-value-when-set-false-at-non-88
-*> rules: [SR-13.18.63.3-33]
+*> rules: [SR-13.18.63.3-33, 2014-SR-13.18.63.2-28]
 *> source-format: free
 *> portable: unverified
 *>---

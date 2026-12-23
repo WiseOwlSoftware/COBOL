@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb640_call_argument_landing_legs_2014
-*> rules: [GR-14.2.3-9]
+*> rules: [GR-14.2.3-9, 2014-GR-14.2.3-9]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

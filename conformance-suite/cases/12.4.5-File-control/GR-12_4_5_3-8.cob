@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_3-8
-      *> rules: [GR-12.4.5.3-8]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.3-8, 2014-GR-12.4.4.3-8]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.3 GR8 (File control entry). An output test: the

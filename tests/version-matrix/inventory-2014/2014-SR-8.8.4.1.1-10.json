@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-10",
+ "rule-digest": "58c9d1ef0342",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckFormat3Relation; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.1@2014-Simple-conditions/2014-SR-8_8_4_1_1-10; conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-10; conformance:cases/13.18.60-USAGE/program_pointer; conformance:cases/14.9.39-SET/SR-14_9_39_3-21; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-26; conformance:cases/8.8.4.2-Simple-relation-conditions/pb399-pointer-relation-category-mix",
+ "notes": "§2014:8.8.4.1.1 SR10. Pointer operands of the same category compare: data-pointers (2002-SR-8_8_4_1_1-10), function-pointers (GR-13_18_60_4-26), program-pointers (program_pointer, SR-14_9_39_3-21, and the placed program, which also has an unequal pair). Unlike categories refused: pb399-pointer-relation-category-mix."
+}

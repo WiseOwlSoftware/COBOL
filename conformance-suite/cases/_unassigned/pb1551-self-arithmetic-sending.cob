@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1551-self-arithmetic-sending
-*> rules: []
+*> rules: [2014-SR-14.9.2.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

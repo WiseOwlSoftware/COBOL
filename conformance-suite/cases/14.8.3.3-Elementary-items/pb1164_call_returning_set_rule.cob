@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1164_call_returning_set_rule
-*> rules: [GR-14.8.3.3-1]
-*> accept: [2002]
+*> rules: [GR-14.8.3.3-1, 2014-SR-14.8.2.2-1, GR-14.8.3.1-p2]
+*> accept: [2002, 2014, 2023]
 *> source-format: free
 *>---
       *> ISO 14.8.3.3 rule 1: "If the returning item in the activated element is not described with an

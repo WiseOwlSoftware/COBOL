@@ -40831,7 +40831,7 @@
    "ordinal": 2,
    "sublist": 1,
    "subject": "E function",
-   "text": "If standard arithmetic is in effect, the equivalent arithmetic expression is (2 + 0.7182818284590452353602974713526).",
+   "text": "If standard arithmetic is in effect, the equivalent arithmetic expression is (2 + 0.7182818284590452353602874713526).",
    "page": 683,
    "status": "normal"
   },
@@ -58952,7 +58952,7 @@
    "sublist": 1,
    "subject": "Intrinsic functions",
    "shape": "table-row",
-   "text": "LOCAL-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2",
+   "text": "LOCALE-TIME-FROM-SECONDS | Num1, Loc2 | Anum | A character-string containing a time specified by argument-1, in a format specified by a locale identified by argument-2",
    "page": 662,
    "status": "normal"
   },
@@ -61617,7 +61617,7 @@
    "sublist": 1,
    "subject": "?",
    "shape": "item",
-   "text": "10\\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-EXTENDED are dependent on the capabilities of the processor.",
+   "text": "10\\) The usages BINARY-CHAR, BINARY-SHORT, BINARY-LONG, and BINARY-DOUBLE are dependent on the capabilities of the processor.",
    "page": 782,
    "status": "normal"
   },

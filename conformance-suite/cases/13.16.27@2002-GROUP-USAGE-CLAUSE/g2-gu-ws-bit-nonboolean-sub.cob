@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-gu-ws-bit-nonboolean-sub
-      *> rules: [2002-SR-13.16.27.2-2]
+      *> rules: [2002-SR-13.16.27.2-2, 2014-SR-13.18.29.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_varying_same_table_index
-      *> rules: [GR-14.9.37.4-3]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.37.4-3, 2014-GR-14.9.34.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.37.4 GR3c 1 — "If index-name-1 is specified in the

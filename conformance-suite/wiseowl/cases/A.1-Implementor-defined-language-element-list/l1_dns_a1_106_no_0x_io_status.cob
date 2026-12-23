@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_dns_a1_106_no_0x_io_status
-      *> rules: [DOC-A.1-106]
-      *> accept: {from: 2023}
+      *> rules: [DOC-A.1-106, 2014-DOC-A.1-97]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified
       *>---

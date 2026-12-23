@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-currency-sign-n-flagged
-      *> rules: [2002-SR-12.2.6.2-19]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-12.2.6.2-19, 2014-SR-12.3.6.2-22]
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: suite02-currency-sign-n-control
       *> source-format: fixed
       *>---

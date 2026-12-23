@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.8.2-7",
+ "rule-digest": "ec8e1219657a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.OoIdentifier.cs#OoBindSelfOperand; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForSelf; src/WiseOwl.Cobol.Frontend/Expressions/SoleOperand.cs#OoIdentifier; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitSelfReference",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1425_predefined_object_operands; conformance:cases/8.4.3.1-Identifier/pb1425_qualified_super",
+ "notes": "§2014:8.4.2.8.2 SR7. SELF as relation operand and argument (class object), and inline invocation through SELF and through SUPER, which §2014:8.4.2.4.2 SR2 would refuse for a universal reference (SELF :: \"ISME\", PB1425B OF SUPER :: \"NAME\"). Both run at 2014."
+}

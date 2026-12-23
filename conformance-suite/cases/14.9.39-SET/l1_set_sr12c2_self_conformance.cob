@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_set_sr12c2_self_conformance
-*> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
-*> accept: [2002]
+*> rules: [SR-14.9.39.3-12, 2002-SR-14.8.35.2-12, 2014-SR-14.9.35.2-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 SR12c.2. — SET format 5 with the predefined

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.13.3-3",
+ "rule-digest": "499c8859348e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetProgramAddress; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#RestrictedReceiverNeedsPrototype",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1m7_program_address_prototype_restricted; conformance:cases/8.4.3.13-Program-address-identifier/l1m7-program-address-prototype-signature",
+ "notes": "§2014:8.4.2.13.3 GR3. The same prototype is accepted by a restricted pointer (l1m7_program_address_prototype_restricted); a different signature is refused COBOL1959."
+}

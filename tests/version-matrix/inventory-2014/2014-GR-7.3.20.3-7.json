@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.20.3-7",
+ "rule-digest": "0a593cb19461",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#EnabledAtHeader; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
+ "test-ref": "conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms; conformance:cases/7.3.25-TURN/pb1381_turn_at_procedure_header",
+ "notes": "Arms: OFF for one file-name (pb963 phases 3 and 4), OFF without a file-name (phase 7), OFF before a procedure division header (pb1381 'B OK'), ON again after OFF (phase 5). Both cases already list 2014."
+}

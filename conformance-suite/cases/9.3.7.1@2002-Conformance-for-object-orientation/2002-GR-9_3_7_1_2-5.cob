@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_3_7_1_2-5
-      *> rules: [2002-GR-9.3.7.1.2-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-9.3.7.1.2-5, 2014-GR-9.3.8.1.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:9.3.7.1.2 GR5 (Conformance for object orientation). An

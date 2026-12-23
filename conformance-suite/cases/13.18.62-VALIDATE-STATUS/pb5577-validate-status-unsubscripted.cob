@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-status-unsubscripted
-      *> rules: [SR-13.18.62.3-7]
+      *> rules: [SR-13.18.62.3-7, 2014-SR-13.18.62.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

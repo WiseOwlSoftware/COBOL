@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1246-level-number-three-digits
-*> rules: [FMT-13.18.33.2]
+*> rules: [FMT-13.18.33.2, SR-8.3.2.2.13-p1]
 *> source-format: free
 *> portable: unverified
 *>---

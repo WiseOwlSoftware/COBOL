@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-5",
+ "rule-digest": "7ed59c1086a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchBindSet; docs/CONFORMANCE.md#DOC-A.1-191; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
+ "test-ref": "conformance:cases/14.9.39-SET/pb454-set-option2-switch-name",
+ "notes": "§2014:14.9.35.2 SR5: a switch-name is not a mnemonic-name (COBOL1757 at 2014); a break would run SET SWITCH-1 TO ON. A probe also refused a device mnemonic and ran a switch mnemonic. The settable switches are the implementor's list, recorded in the DOC-A.1-191 entry."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-12",
+ "rule-digest": "3d59615d3e5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb1288-report-source-no-picture; conformance:cases/13.15-Report-group-description/pb1288-report-sum-no-picture; conformance:cases/13.15-Report-group-description/SR-13_15_3-12",
+ "notes": "§2014:13.15.2 SR12. Arms: SOURCE without PICTURE and SUM without PICTURE refused (each COBOL2247 would go); with PICTURE accepted (SR-13_15_3-12 output)."
+}

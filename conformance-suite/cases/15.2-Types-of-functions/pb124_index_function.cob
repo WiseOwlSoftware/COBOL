@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124_index_function
-*> rules: [GR-15.2-6, AR-15.3-5]
+*> rules: [GR-15.2-6, AR-15.3-5, RV-15.6-T21.53, RV-15.6-T21.57]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

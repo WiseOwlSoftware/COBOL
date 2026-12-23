@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.3.2-1",
+ "rule-digest": "0b06a11cbd28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/StatementCursor.cs#FindStatementKeyword; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/pb1358_replace_anywhere; conformance:cases/7@2002-Compiler-directing-facility/2002-SR-7_1-p3",
+ "notes": "§2014:7.2.3.2 SR1. Arms: anywhere in source text, mid-line and mid-statement (pb1358_replace_anywhere: [AAA] and [B-C] change); in library text (2002-SR-7_1-p3 copies REPL.cpy, which holds the REPLACE: HELLO changes). Both pass at --std 2014."
+}

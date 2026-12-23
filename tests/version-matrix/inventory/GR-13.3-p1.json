@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.3-p1",
+ "rule-digest": "cec0859f5041",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/13.18.52-SIGN/GR-13_18_52_4-2; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-2; conformance:cases/13.3-Implicit-and-explicit-attributes/implicit_attributes_2023",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.3: an implicit attribute is treated as explicit: an omitted USAGE behaves as USAGE DISPLAY (implicit_attributes_2023: 123ABC, 6, SAME), and group SIGN and USAGE apply to the subordinate items."
+}

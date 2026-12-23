@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5920-source-computer-literal-name
-      *> rules: [FMT-12.3.5.2, 1985-SR-VI.4.3.3-1]
+      *> rules: [FMT-12.3.5.2, 1985-SR-VI.4.3.3-1, 2014-FMT-12.3.4.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

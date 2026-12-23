@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb124_alphabetic_class
-*> rules: [AR-15.3-1]
+*> rules: [AR-15.3-1, RV-15.6-T21.53, RV-15.6-T21.64, RV-15.6-T21.90,
+*>    RV-15.6-T21.91]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

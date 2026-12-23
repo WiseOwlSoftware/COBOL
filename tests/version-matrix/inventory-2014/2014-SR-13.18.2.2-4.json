@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.2.2-4",
+ "rule-digest": "b36b98ef8c87",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#SweepAnyLength",
+ "test-ref": "conformance:cases/13.18.2-ANY-LENGTH/SR-13_18_2_3-4; conformance:cases/13.18.2-ANY-LENGTH/l1-any-length-function-unreferenced; conformance:cases/13.18.2-ANY-LENGTH/l1-any-length-function-returning",
+ "notes": "Arms: BY REFERENCE formal of a function accepted (SR-13_18_2_3-4); unreferenced item refused (l1-any-length-function-unreferenced); returning item refused (l1-any-length-function-returning); accepting either loses the pinned diagnostic. A BY VALUE formal cannot be of class alphanumeric, boolean or national, so it is not separately observable."
+}

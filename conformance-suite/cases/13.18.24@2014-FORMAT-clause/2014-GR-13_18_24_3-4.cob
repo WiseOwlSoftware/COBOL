@@ -1,0 +1,68 @@
+      *>--- conformance-case
+      *> id: 2014-GR-13_18_24_3-4
+      *> rules: [2014-GR-13.18.24.3-4]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:13.18.24.3 GR4 (FORMAT clause). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r11 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> CHARACTER alone selects each class of the list: the medium,
+      *> read without the FORMAT clause, holds the formatted text; a
+      *> READ with the clause restores every item.
+      *> portable: unverified
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. D4CLS.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN TO "d4cls.dat" ORGANIZATION SEQUENTIAL.
+           SELECT G ASSIGN TO "d4cls.dat" ORGANIZATION SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F RECORD VARYING FROM 1 TO 80 CHARACTERS
+           FORMAT CHARACTER DATA.
+       01  F-REC.
+           05 F-ALPHA PIC A(3).
+           05 F-ALNUM PIC X(3).
+           05 F-BOOL  PIC 1(4) USAGE DISPLAY.
+           05 F-NEG   PIC S9(3).
+           05 F-POS   PIC S9(3).
+           05 F-NAT   PIC N(2).
+           05 F-NNUM  PIC S9(3) USAGE NATIONAL.
+       FD  G RECORD VARYING FROM 1 TO 80 CHARACTERS.
+       01  G-REC.
+           05 G-TEXT  PIC X(18).
+           05 G-NAT   PIC N(6).
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT F
+           MOVE "ABC" TO F-ALPHA
+           MOVE "X1-" TO F-ALNUM
+           MOVE B"1010" TO F-BOOL
+           MOVE -12 TO F-NEG
+           MOVE 34 TO F-POS
+           MOVE N"no" TO F-NAT
+           MOVE -56 TO F-NNUM
+           WRITE F-REC
+           CLOSE F
+           OPEN INPUT G
+           READ G
+           DISPLAY "[" G-TEXT "]"
+           DISPLAY "[" G-NAT "]"
+           CLOSE G
+           INITIALIZE F-REC
+           OPEN INPUT F
+           READ F
+           IF F-ALPHA = "ABC" AND F-ALNUM = "X1-"
+                   AND F-BOOL = B"1010" AND F-NEG = -12
+                   AND F-POS = 34 AND F-NAT = N"no" AND F-NNUM = -56
+               DISPLAY "RESTORED"
+           ELSE
+               DISPLAY "WRONG"
+           END-IF
+           CLOSE F
+           STOP RUN.

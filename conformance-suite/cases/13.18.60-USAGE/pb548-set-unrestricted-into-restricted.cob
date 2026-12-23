@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb548-set-unrestricted-into-restricted
-*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19]
+*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-SR-14.9.35.2-19,
+*>    2014-GR-13.18.60.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

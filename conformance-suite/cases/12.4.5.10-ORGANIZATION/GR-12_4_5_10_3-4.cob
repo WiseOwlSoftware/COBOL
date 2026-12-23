@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_10_3-4
-      *> rules: [GR-12.4.5.10.3-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.10.3-4, 2014-GR-12.4.4.9.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.10.3 GR4 (ORGANIZATION clause). An output test:

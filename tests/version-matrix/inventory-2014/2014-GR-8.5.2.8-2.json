@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.8-2",
+ "rule-digest": "1387e2c64cee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/Passes/SynthesizeImpliedPicturesPass.cs#SynthesizeImpliedPicturesPass",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_7-2; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_10-2",
+ "notes": "§2014:8.5.2.8 GR2. VALUE N\"AB\" with no PICTURE has 2 national positions; MOVE N\"XYZ\" truncates to N\"XY\"."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1090_empty_special_names_two_periods
-      *> rules: [SR-12.3.7.3-31]
-      *> accept: [2002]
+      *> rules: [SR-12.3.7.3-31, 2014-SR-12.3.6.2-31]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> PB1090 - ISO 12.3.7.2 prints "SPECIAL-NAMES. [clauses] ." and

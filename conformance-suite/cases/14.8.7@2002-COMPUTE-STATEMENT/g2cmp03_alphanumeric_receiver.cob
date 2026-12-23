@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2cmp03_alphanumeric_receiver
-      *> rules: [2002-SR-14.8.7.2-1]
+      *> rules: [2002-SR-14.8.7.2-1, 2014-SR-14.9.7.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

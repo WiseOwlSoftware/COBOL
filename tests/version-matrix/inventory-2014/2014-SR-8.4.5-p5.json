@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5-p5",
+ "rule-digest": "bcbe50e34855",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#ConfigurationStep",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p5; conformance:cases/8.4@2002-References/2002-SR-8_4_5-p5-2; conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance; conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/8.4.2.2-Qualification/pb3347_inherited_switch_condition_name_yields",
+ "notes": "§2014:8.4.5 p5. Arms: a contained element may reference class-name (p5, W1 HEX), switch mnemonic and condition-name (pb60 SW=ON; pb3347), dynamic-length-structure (pb829 CONTAINED line), locale (pb64t1); a program outside the containing element may not: class-name (p5-2, COBOL1639). Probe only: alphabet, symbolic-character, ordering-name and device mnemonic used from a contained program (accepted); sibling-program refusal of the other word types (refused)."
+}

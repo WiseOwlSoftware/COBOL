@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb519-external-redefines
-*> rules: [SR-13.16.3-5]
+*> rules: [SR-13.16.3-5, 2014-SR-13.16.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

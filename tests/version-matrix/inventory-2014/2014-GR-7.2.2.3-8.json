@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-8",
+ "rule-digest": "80b27b2ea907",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-replacing-text-word-literal; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/g2-copy-replacing-word-operands; conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-resultant-spacing",
+ "notes": "§2014:7.2.2.3 GR8. Arms: text-1, word-1 and literal-3 replaced (g2-copy-replacing-text-word-literal: [cba|ywx2|R1l1|h] changes; g2-copy-replacing-word-operands: N=6 changes); pseudo-text and partial-word (g2-copy-resultant-spacing: B=007, P=WXYZ, S=42 change). All pass at --std 2014."
+}

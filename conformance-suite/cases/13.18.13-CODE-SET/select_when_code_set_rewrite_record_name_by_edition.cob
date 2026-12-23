@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_code_set_rewrite_record_name_by_edition
-*> rules: [GR-13.18.13.4-4, GR-13.18.51.4-2]
+*> rules: [GR-13.18.13.4-4, GR-13.18.51.4-2, 2014-GR-13.18.51.3-2]
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> requires: [A.3-27, A.3-32, A.3-35, A.4.8]

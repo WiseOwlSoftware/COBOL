@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p1",
+ "rule-digest": "4f81401b2859",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The two sentences say what a locale is and introduce the category table (§2014:8.2 p1); the behaviour is required by the table rows 2014-GR-8.2-T1.1 to T1.7 and the locale rules of §2014:14.6.6."
+}

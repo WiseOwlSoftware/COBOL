@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5996-external-record-size-disagrees
-      *> rules: [1985-GR-X.4.5.4-2]
+      *> rules: [1985-GR-X.4.5.4-2, 2014-GR-13.18.22.3-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: numval_argument_formats
-*> rules: [FMT-15.67.2]
-*> accept: [2002, 2023]
+*> rules: [FMT-15.67.2, RV-15.6-T21.61, 2014-AR-15.62.2-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:15.67 NUMVAL — the general format (§2023:15.67.2): FUNCTION NUMVAL ( argument-1 ), across the

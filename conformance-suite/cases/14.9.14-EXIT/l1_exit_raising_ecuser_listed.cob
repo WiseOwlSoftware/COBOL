@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_exit_raising_ecuser_listed
-      *> rules: [SR-14.9.14.3-3]
+      *> rules: [SR-14.9.14.3-3, SR-8.10-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -58,6 +58,7 @@ import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass, field, replace
+from functools import cached_property
 from pathlib import Path
 from typing import Any, Callable, Iterable
 
@@ -75,6 +76,7 @@ import config  # noqa: E402  (this directory's: the harness's adapter, profile a
 import obligations  # noqa: E402  (this directory's: the held editions' row obligations and witnesses, kb/Work PB6048)
 import completeness  # noqa: E402  (this directory's: the completeness report, kb/Work PB4688)
 import measurements  # noqa: E402  (this directory's: the second compiler's recorded verdicts, kb/Work PB6054)
+import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
@@ -101,12 +103,13 @@ Problem = tuple[str, str]
 #: A `build` step's output base name: the assembly's file name without `.dll`.
 OUTPUT_BASE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]*$")
 #: wiseowl/options/ (§4): the WiseOwl compile options a WiseOwl test may need, and each one's values (the `cobol`
-#: command's --sign-encoding, --numeric-display, --flag-extensions, --repository-update, --conformance-checking and --listing). Only a test of the
-#: wiseowl tree may name one. `listing` writes the program's text listing beside its assembly in the run directory
+#: command's --sign-encoding, --numeric-display, --flag-extensions, --repository-update, --repository-definitions,
+#: --conformance-checking and --listing). Only a test of the wiseowl tree may name one. `listing` writes the program's text listing beside its assembly in the run directory
 #: (`<id>.lst`, the listing's default destination), where the program may read it (kb/Work PB5926: a WHEN-COMPILED value
 #: compared with the instant its listing's heading prints, §1989:A.2.46.3 RV3).
 WISEOWL_OPTIONS = {"sign-encoding": ("ibm", "ascii"), "numeric-display": ("decimal", "digits"), "flag-extensions": ("on", "off"),
-                   "repository-update": ("on", "off"), "conformance-checking": ("on", "off"), "listing": ("on", "off")}
+                   "repository-update": ("on", "off"), "repository-definitions": ("on", "off"),
+                   "conformance-checking": ("on", "off"), "listing": ("on", "off")}
 #: The option a build STEP alone may name (the `cobol` command's --std): the edition that unit is compiled at, where the test's
 #: own edition is the one every other unit and the test's source compile at. Its values are the schema's editions. A whole
 #: test never names it: the test runs once per `accept` edition, and an edition fixed for it would contradict that list.
@@ -172,8 +175,7 @@ FIRST_RUN_TIME = "2002"
 #: §3.2: the fixed-form marked line carries `<<` at the start of its sequence number area, which "may consist of
 #: any character in the computer's coded character set" at every edition (ISO 6.3.2); a free-form line ends with the
 #: floating comment `*> <<`.
-FIXED_MARK = "<<"
-FREE_MARK = re.compile(r"\*>\s*<<\s*$")
+FIXED_MARK, FREE_MARK = program_reading.FIXED_MARK, program_reading.FREE_MARK
 OUTPUT_PART = re.compile(r"^(?P<item>[0-9]+)=(?P<value>[a-z0-9]+(?:-[a-z0-9]+)*)$")
 REQUIRES = re.compile(r"^(?:A\.4\.(?P<module>[0-9]+)|A\.3-(?P<element>[0-9]+))$")
 
@@ -348,10 +350,33 @@ class Inputs:
             return lineage.spanned(ed, self.schema) if credited else [ed.spelling]
         return self.schema.split(self.rows[rule_id].get("editions", ""), self.schema.editions_sep)
 
+    def absent_at(self, rules: list[str], editions: Iterable[str], partly: bool = False,
+                  refused: Iterable[str] = ()) -> list[tuple[str, str]]:
+        """The (edition, rule) pairs that a test of `rules` judged at `editions` may not have. A test that several editions
+        print in the same words names each edition's rule: every edition has one of the test's rules, and every rule has one
+        of the test's editions. A rule speaks for its band; one of the newest edition's catalog may be absent at an edition
+        only where an older edition's own rule speaks for it (else the test dates the rule wrongly). `refused` are the
+        editions whose text refuses the program (its `wiseowl/diagnostics/` entry): a rule may have one of those as its
+        edition. In `_unassigned/` (`partly`) an edition may have no rule: its rule is not assigned yet."""
+        judged = list(editions)
+        reached = set(judged) | set(refused)
+        out = []
+        for e in judged:
+            absent = [r for r in rules if e not in self.band(r)]
+            spoken_for = partly or len(absent) < len(rules)
+            by_older = any(r in self.older and e in self.band(r) for r in rules)
+            out += [(e, r) for r in absent
+                    if not ((spoken_for if r in self.older else by_older) and reached & set(self.band(r)))]
+        return out
+
     def read_credited(self) -> frozenset[str]:
         """The rules of the older edition some upheld SAME read pairs a newer rule with (`read_credit`): the one set `band` and the
         obligations' continuation (`obligations.continuation`) both read."""
-        return frozenset(x for xs in self.read_credit.values() for x in xs)
+        return self._read_credited
+
+    @cached_property
+    def _read_credited(self) -> frozenset[str]:
+        return frozenset(x for xs in self.read_credit.values() for x in xs)   # once: `band` asks for every rule of every test
 
     def year_of(self, rule_id: str) -> int | None:
         """The year of the older held edition whose rule this is, or None for a rule of the newest edition."""
@@ -520,6 +545,8 @@ class Reader:
         self.stale: list[Refusal] = []   # a record naming a test no longer held: reported, never a reason to write nothing
         self.cases: list[Case] = []
         self.sources: dict[str, str] = {}
+        #: The host's kept readings, for the repository's own suite; a planted tree is always read.
+        self.store = program_reading.Store(program_reading.store_path()) if root == SUITE else None
 
     def refuse(self, path: Path | str, line: int, message: str) -> None:
         self.refusals.append(Refusal(str(path).replace("\\", "/"), line, message))
@@ -890,112 +917,24 @@ class Reader:
     # ── the refusals that read the program text ──
 
     def _check_program(self, case: Case, h: Header, text: str) -> None:
-        rel = case.path
-        lines = cobol_text.read_lines(text, case.source_format)
-        tokens = cobol_text.tokenize(lines)
-        # The marked line (§3.2).
-        marks = []
-        for number, raw in enumerate(text.split("\n"), start=1):
-            raw = raw.rstrip("\r")
-            if number <= h.end_line:
-                continue
-            if (case.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
-                    case.source_format == "free" and FREE_MARK.search(raw)):
-                marks.append(number)
-        if case.flag is not None:
-            if len(marks) != 1:
-                how = ("`<<` opening the sequence number area (columns 1-6)" if case.source_format == "fixed"
-                       else "a closing floating comment `*> <<`")
-                self.refuse(rel, h.lines["flag"], f"a flagged test marks exactly one line, with {how}; it marks "
-                                                  f"{len(marks)} (§3.2)")
-            else:
-                case.marked_line = marks[0]
-        elif marks:
-            self.refuse(rel, marks[0], "a marked line `<<` in a test that is not flagged")
-        # COPY of an undeclared copybook (§4). A test that is neither accepted nor flagged is one WiseOwl only refuses
-        # (wiseowl/diagnostics/): it never runs, and a library text that is not available can be what it
-        # witnesses (ISO 7.2.3.4 GR 2: library-name-1 "names a resource that shall be available to the compiler").
-        declared = set(case.files)
-        copies = self._all_copies(case, tokens)
-        for stmt in copies if case.accept or case.flag is not None else ():
-            if not any(self._names_text(f, stmt) for f in declared):
-                where = f"library {stmt.library}" if stmt.library else "the default library"
-                self.refuse(stmt.source or rel, stmt.line, f"COPY {stmt.name}: the text is not a declared file of {where} "
-                                                           f"(`files` for the default library, `libraries` for a named one, §3.1)")
-        # A run-time expectation at 85 (§3.2), in the program or in the library text it copies.
-        copied = cobol_text.expand_copies(tokens, lambda name: self._library(case, name))
-        expanded = cobol_text.apply_replace_statements(copied)
-        case.words = frozenset(t.text.upper() for t in expanded
-                               if t.kind == cobol_text.WORD and any(ch.isalpha() for ch in t.text))
-        case.defined = frozenset(cobol.defined_names(expanded))
-        case.stream = reach.stream(expanded)
-        case.written = reach.stream(copied)
-        observed = cobol.observes_exception(expanded)
-        case.observes_at = (observed.source or rel, observed.line) if observed is not None else None
-        reading = cobol.device_accepts(expanded)
-        case.device_accept_at = (reading[0].source or rel, reading[0].line) if reading else None
+        """What the text of the test states (`program_reading.read`), and every refusal it draws."""
+        files = []
+        for name in case.files:
+            path = case.path.parent / name
+            on_disk = self.root / path
+            files.append(program_reading.Declared(name, _posix(path), on_disk.read_bytes() if on_disk.is_file() else None))
+        program = program_reading.Program(
+            path=_posix(case.path), text=text, source_format=case.source_format, header_end=h.end_line,
+            flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept), in_suite=case.in_suite,
+            files=tuple(files))
+        r = self.store.reading(program) if self.store is not None else program_reading.read(program)
+        for path, line, message in r.refusals:
+            self.refuse(path, line, message)
+        case.marked_line = r.marked_line
+        case.words, case.defined = frozenset(r.words), frozenset(r.defined)
+        case.stream, case.written = r.stream, r.written
+        case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
         case.format_line = h.lines.get("source-format", 1)
-        # The portability lint (§3.3), for a test the suites carry: on the program text the compiler reads, the
-        # test's own and every library text it copies.
-        if case.in_suite:
-            if case.source_format == "fixed":
-                texts = [(rel, text)] + [t for t in (self._library_text(case, n) for n in
-                                                     dict.fromkeys(s.name for s in copies)) if t is not None]
-                for path, program_text in texts:
-                    for number in cobol_text.program_text_past_margin(program_text):
-                        self.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
-                                                  f"implementor-defined (ISO 6.3.1)")
-            for issue in cobol.display_issues(expanded):
-                self.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
-                                                             f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
-                                                             f"form the implementor's)")
-            for issue in (cobol.usage_issues(expanded, case.accept) + cobol.storage_issues(expanded)
-                          + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded)
-                          + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, case.accept)
-                          + cobol.relation_of_literals_issues(expanded, case.accept)):
-                self.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
-
-    @staticmethod
-    def _names_text(declared: str, stmt: cobol.CopyStatement) -> bool:
-        """Is the declared file `declared` (a file beside the test, or `<library>/<file>`) the text the COPY statement names: the
-        text-name as the file's name or stem, in the library the statement's OF or IN phrase names, or in the default library
-        (a file beside the test) when it has none (§1985:XII.2.3 SR1)?"""
-        library, _, base = declared.rpartition("/")
-        return (library or None) == stmt.library and (base == stmt.name or Path(base).stem == stmt.name)
-
-    def _library_text(self, case: Case, name: str) -> tuple[Path, str] | None:
-        """The declared library text `name` names (a file of `files`, by its name or its stem): its path relative to
-        the tree and its text, or None when no declared file is there."""
-        for f in case.files:
-            if f == name or Path(f).stem == name:
-                rel = case.path.parent / f
-                path = self.root / rel
-                return (rel, cobol_text.decode(path.read_bytes())) if path.is_file() else None
-        return None
-
-    def _library(self, case: Case, name: str) -> list[cobol_text.Token] | None:
-        found = self._library_text(case, name)
-        if found is None:
-            return None
-        rel, text = found
-        return cobol_text.tokenize(cobol_text.read_lines(text, case.source_format), _posix(rel))
-
-    def _all_copies(self, case: Case, tokens: list[cobol_text.Token]) -> list[cobol_text.CopyStatement]:
-        """The COPY statements of the program and, recursively, of the declared library texts it copies."""
-        found = list(cobol_text.copy_statements(tokens))
-        seen: set[str] = set()
-        queue = [s.name for s in found]
-        while queue:
-            name = queue.pop()
-            if name in seen:
-                continue
-            seen.add(name)
-            included = self._library(case, name)
-            if included is not None:
-                nested = cobol_text.copy_statements(included)
-                found.extend(nested)
-                queue.extend(s.name for s in nested)
-        return found
 
     # ── a folder ──
 
@@ -1017,6 +956,8 @@ class Reader:
                                                f"{UNASSIGNED}, not {folder.name!r} (§4)")
                     continue
                 self._read_folder(tree, folder)
+        if self.store is not None:
+            self.store.close()
 
     def _read_folder(self, tree: str, folder: Path) -> None:
         cases = []
@@ -1025,18 +966,20 @@ class Reader:
             if case is not None:
                 cases.append(case)
         claimed: set[str] = set()
+        listing = sorted(folder.iterdir())
+        outputs = self._outputs_by_prefix(listing)
         for case in cases:
             claimed.add(case.path.name)
             claimed.update(case.files)
             claimed.update(self._run_file_names(case))
-            self._outputs(case, folder)
+            self._outputs(case, outputs)
             claimed.update(p.name for p in case.outputs.values())
         # A WiseOwl test may declare library text in a LIBRARY folder beside it (`<library>/<file>`): where a
         # library-name's text is found is the implementor's (ISO 7.2.3.4 GR 2-3), so no suite test can depend on it.
         declared_libraries = {name for case in cases for name in case.library_files}
         libraries = {name.split("/")[0] for name in claimed
                      if name.count("/") == 1 and (tree == "wiseowl" or name in declared_libraries)}
-        for f in sorted(folder.iterdir()):
+        for f in listing:
             rel = f.relative_to(self.root)
             if f.is_dir() and f.name in libraries:
                 for inner in sorted(f.iterdir()):
@@ -1077,9 +1020,21 @@ class Reader:
         if case.output_file is not None and not (folder / case.output_file[1]).is_file():
             self.refuse(case.path, 1, f"output-file expected names {case.output_file[1]!r}, which is not beside the test")
 
-    def _outputs(self, case: Case, folder: Path) -> None:
+    @staticmethod
+    def _outputs_by_prefix(listing: list[Path]) -> dict[str, list[Path]]:
+        """The `.out` files of a folder's sorted `listing`, under each part of their name that ends before a dot: a test's outputs are
+        those under its id."""
+        found: dict[str, list[Path]] = {}
+        for p in listing:
+            if p.name.endswith(".out"):
+                name = os.path.normcase(p.name)
+                for i in (i for i, ch in enumerate(name) if ch == "."):
+                    found.setdefault(name[:i], []).append(p)
+        return found
+
+    def _outputs(self, case: Case, by_prefix: dict[str, list[Path]]) -> None:
         """The expected-output files `<id>[.<edition>][.<item>=<value>...].out` (§3.1, §3.3)."""
-        for out in sorted(folder.glob(case.test_id + ".*out")):
+        for out in by_prefix.get(os.path.normcase(case.test_id), ()):
             parts = out.name[len(case.test_id):-len(".out")]
             if not out.name.endswith(".out") or not (parts == "" or parts.startswith(".")):
                 continue
@@ -1151,11 +1106,9 @@ def check_cases(reader: Reader) -> None:
                 where = f"{m.group('clause')} of {year}" if year else m.group("clause")
                 reader.refuse(rel, 1, f"filed under clause {where}, which none of its rules belongs to (move it to the "
                                       f"clause of its rules; an older edition's rule to its own clause, `<clause>@<year>`)")
-        for e in case.accept:
-            for r in known:
-                if e not in inputs.band(r):
-                    reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is "
-                                          f"{','.join(inputs.band(r))})")
+        refused_at = inputs.diagnostics.get(case.test_id, {}).get("refuse-at", ())
+        for e, r in inputs.absent_at(known, case.accept, partly=case.folder == UNASSIGNED, refused=refused_at):
+            reader.refuse(rel, 1, f"accepted at {e}, where {r} does not exist (its band is {','.join(inputs.band(r))})")
         # The construct registry: f(case, V) of VERSION_TEST_MATRIX_DESIGN.md §2.
         # The facilities it stands on (§3.5): the construct rows it declares and the facility of each rule it witnesses.
         for problem in placement.refusals(case.accept, case.constructs, known, inputs.rows, inputs.facilities):
@@ -1345,13 +1298,16 @@ def _check_band_against_constructs(reader: Reader, case: Case, known: list[str],
     START FIRST/LAST on a RELATIVE file was dated 2014 and its INDEXED and SEQUENTIAL twins 2002, one registry row
     for all three). A band that begins later than EVERY construct the test names is a conservative guess nothing had
     contradicted, or a rule that really arrived later than its construct; the row's `notes` name the construct when
-    it is the second, which is the stated difference this check accepts.
+    it is the second, which is the stated difference this check accepts. An older edition's rule dates nothing: its band is
+    its own edition, whichever edition introduced what it says.
     """
     inputs = reader.inputs
     if not windows:
         return
     latest = placement.introduced(windows, inputs.facilities)
     for r in known:
+        if r in inputs.older:
+            continue
         band = inputs.band(r)
         if not band or int(band[0]) <= latest:
             continue
@@ -1381,16 +1337,11 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
             elif kind not in SYNTAX_RULE_KINDS + ("GR",):
                 reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats are "
                                       f"syntax violations (§3.2)")
-    # Each edition it is flagged at: inside every rule's band, or outside a construct's window (the construct does
-    # not exist there, so using it is the violation: f(case, V) = REJECT).
-    for e in flag.at:
-        outside = [c for c, w in windows.items() if e not in w]
-        if outside:
-            continue
-        for r in known:
-            if e not in inputs.band(r):
-                reader.refuse(rel, 1, f"flagged at {e}, where {r} does not exist (its band is "
-                                      f"{','.join(inputs.band(r))}) and none of its constructs is absent")
+    # Each edition it is flagged at: inside the band of its rules (`Inputs.absent_at`), or outside a construct's window (the
+    # construct does not exist there, so using it is the violation: f(case, V) = REJECT).
+    for e, r in inputs.absent_at(known, [e for e in flag.at if all(e in w for w in windows.values())]):
+        reader.refuse(rel, 1, f"flagged at {e}, where {r} does not exist (its band is "
+                              f"{','.join(inputs.band(r))}) and none of its constructs is absent")
     # Every flagged test has a control, accepted at every edition it is flagged at (§3.2, §9).
     if case.control is None:
         reader.refuse(rel, 1, "a flagged test names its control, the same program with the violation removed (§3.2)")
@@ -2546,6 +2497,10 @@ def self_test() -> int:
                        _fixed(["id: older-band", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85, 2002]",
                                "source-format: fixed"], _PROGRAM),
                        "accepted at 2002, where 1985-GR-VI.1.1.4-1 does not exist (its band is 85)"),
+        "an older rule at none of its editions": (
+            "cases/VI.1.1@1985-Rule/older-absent.cob",
+            _fixed(["id: older-absent", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"],
+                   _PROGRAM), "accepted at 2002, where 1985-GR-VI.1.1.4-1 does not exist (its band is 85)"),
         "older rule, newer folder": ("cases/1.1.1-Rule/older-here.cob",
                                      _fixed(["id: older-here", "rules: [1985-GR-VI.1.1.4-1]", "accept: [85]",
                                              "source-format: fixed"], _PROGRAM),
@@ -2844,11 +2799,22 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"
+    base["cases/VI.1.1@1985-Rule/two-editions.cob"] = _fixed(
+        ["id: two-editions", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/two-editions.out"] = "OK ABC  0\n"
+    # A rule of the newest catalog that begins later, where the older edition's own rule speaks for the older edition; and an
+    # older edition's rule whose edition refuses the program (its diagnostics entry), which is what witnesses it.
+    base["cases/VI.1.1@1985-Rule/later-rule.cob"] = _fixed(
+        ["id: later-rule", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-2]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/later-rule.out"] = "OK ABC  0\n"
+    base["cases/VI.1.1@1985-Rule/refused-there.cob"] = _fixed(
+        ["id: refused-there", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [2002]", "source-format: fixed"], _PROGRAM)
+    base["cases/VI.1.1@1985-Rule/refused-there.out"] = "OK ABC  0\n"
     base["cases/1.1.1@2002-Rule/qualified-ok.cob"] = _fixed(
         ["id: qualified-ok", "rules: [GR-1.1.1-7@2002]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1@2002-Rule/qualified-ok.out"] = "OK ABC  0\n"
     diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in (
-        "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl")}
+        "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
@@ -2869,6 +2835,9 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
+        for ok in ("two-editions", "later-rule", "refused-there"):
+            check(f"arm: {ok}, which names the rule of each of its editions, is not refused",
+                  not any(f"/{ok}.cob" in r for r in refused), [r for r in refused if ok in r][:3])
         check("arm: a wiseowl/diagnostics/ file naming no test is refused",
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",

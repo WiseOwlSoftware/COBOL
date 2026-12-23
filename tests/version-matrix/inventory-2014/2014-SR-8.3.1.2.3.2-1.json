@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.3.2-1",
+ "rule-digest": "b40cdd5515b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.LengthViolation",
+ "test-ref": "conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-SR-8_3_1_2_3_2-1; conformance:cases/8.3.3.4-Boolean-literals/SR-8_3_3_4_3-1; conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-SR-8_3_1_2_3_2-1-legal; conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-SR-8_3_1_2_3_2-1-2; conformance:cases/8.3.1.2.3@2014-Boolean-literals/2014-SR-8_3_1_2_3_2-1-legal-2",
+ "notes": "§2014:8.3.1.2.3.2. A boolean literal is at most 8,191 positions, in every format: a short literal is accepted (SR-8_3_3_4_3-1); 8,191 accepted and 8,192 refused (COBOL0814), and in BX form 2,047 digits accepted and 2,048 (8,192 positions) refused: the four placed programs."
+}

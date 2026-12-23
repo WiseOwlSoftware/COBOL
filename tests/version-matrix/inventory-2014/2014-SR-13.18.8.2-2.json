@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.8.2-2",
+ "rule-digest": "29e38e8869e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass; src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation",
+ "test-ref": "conformance:cases/13.18.8@2014-BLANK-WHEN-ZERO-clause/2014-SR-13_18_8_2-2; conformance:cases/13.18.8-BLANK-WHEN-ZERO/SR-13_18_8_3-2; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb508_blank_when_zero_national; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb507-blank-when-zero-binary",
+ "notes": "§2014:13.18.8.2 SR2. Implicit and explicit usage display accepted (SR-13_18_8_3-2), explicit national accepted (pb508_blank_when_zero_national), usage national implied by a group USAGE clause accepted (the placed program prints blanks, then 005), other usage refused (pb507-blank-when-zero-binary)."
+}

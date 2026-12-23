@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.1-p2",
+ "rule-digest": "6ac5405779b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/8.5.1.8@2014-Variable-length-data-items/2014-GR-8_5_1_8_1-p2; conformance:cases/14.9.11-DISPLAY/pb164_vlg_display",
+ "notes": "§2014:8.5.1.8.1 p2. The addresses of the fixed neighbours are unchanged after the table grows to 50, and a based item set before the growth sees the later store: this case. pb164 shows the values."
+}

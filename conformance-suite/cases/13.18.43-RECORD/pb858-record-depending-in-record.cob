@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb858-record-depending-in-record
-*> rules: [SR-13.18.43.3-6]
+*> rules: [SR-13.18.43.3-6, 2014-SR-13.18.43.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

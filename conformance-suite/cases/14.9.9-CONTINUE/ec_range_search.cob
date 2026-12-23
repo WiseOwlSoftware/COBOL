@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: ec_range_search
-*> rules: [SR-14.9.9.3-1, SR-14.9.9.3-2, GR-14.9.37.4-4, GR-14.9.37.4-9]
-*> accept: [2002, 2023]
+*> rules: [SR-14.9.9.3-1, SR-14.9.9.3-2, GR-14.9.37.4-4, GR-14.9.37.4-9,
+*>    2014-GR-14.9.34.3-4, 2014-GR-14.9.34.3-9,
+*>    2014-GR-14.6.12.1.5-T14.89, 2014-GR-14.6.12.1.5-T14.90,
+*>    GR-14.6.13.1.6-T13.107, GR-14.6.13.1.6-T13.114,
+*>    GR-14.6.13.1.6-T13.115]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> EC-RANGE-SEARCH-INDEX / EC-RANGE-SEARCH-NO-MATCH (ISO §2023:14.9.37.4 GR4 and GR9; §2023:14.6.13.1.6 Nonfatal). A serial

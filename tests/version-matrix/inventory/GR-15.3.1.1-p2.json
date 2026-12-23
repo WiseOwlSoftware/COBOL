@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.1-p2",
+ "rule-digest": "71e07838a05c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#Classify",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "editions": "2014,2023",
+ "notes": "Defines subfield; the permissible-value clauses such as 15.3.1.3 carry its effect; §2023:15.3.1.2 \"The basic calendar date format contains eight characters\"."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.20.3-2",
+ "rule-digest": "1b379aad4c5f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportActiveError",
+ "test-ref": "conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2_initiate_active_state",
+ "notes": "Arms: EC-REPORT-ACTIVE set (HANDLED line); no other effect (S=4 and LINE-COUNTER kept)."
+}

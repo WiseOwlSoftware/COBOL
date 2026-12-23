@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf09_02
-      *> rules: [1985-GR-VI.5.5.4-1]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.5.5.4-1, 2014-GR-14.7.5-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.5.4 GR1 - an entry with no data-name-1 or FILLER

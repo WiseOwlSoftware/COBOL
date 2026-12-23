@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb843_evaluate_symbol_decided_objects
-*> rules: [SR-14.9.13.3-3, SR-14.9.13.3-5, 2002-SR-14.8.12.2-5]
-*> accept: [2002]
+*> rules: [SR-14.9.13.3-3, SR-14.9.13.3-5, 2002-SR-14.8.12.2-5,
+*>    2014-SR-14.9.12.2-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB843 - two EVALUATE selection-object shapes the GRAMMAR cannot decide, decided by the

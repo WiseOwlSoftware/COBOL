@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_entry_convention_default_names
-      *> rules: [2002-GR-11.8.5.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.8.5.3-2, 2014-GR-11.9.6.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.8.5.3 GR2 - with no ENTRY-CONVENTION clause the entry

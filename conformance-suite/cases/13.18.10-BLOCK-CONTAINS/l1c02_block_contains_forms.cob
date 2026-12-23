@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c02_block_contains_forms
       *> rules: [GR-13.18.10.4-1, GR-13.18.10.4-2, FMT-13.18.10.2,
-      *>    2002-GR-13.16.10.3-1]
-      *> accept: [2002]
+      *>    2002-GR-13.16.10.3-1, 2014-FMT-13.4.4.1,
+      *>    2014-GR-13.18.10.3-1, 2014-GR-13.18.10.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.10.2 FMT + §2023:13.18.10.4 GR1/GR2 — every BLOCK

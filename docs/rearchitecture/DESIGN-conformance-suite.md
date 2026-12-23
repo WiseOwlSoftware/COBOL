@@ -733,7 +733,10 @@ catalog of their own (DESIGN-spec-conformance-review.md §10.2), so a test of on
 band is 1985 and, where its change record is chained (KEPT), every edition that record bridges (the generator's `Inputs.band`
 reads `lineage.spanned`, the band rule of DESIGN-spec-conformance-review.md section 10.2: 85 and 2002 and 2014), and it is filed in the folder of the clause that holds its rule
 block, qualified by the year, `cases/<clause>@1985-<Name>/` (`VI.6.18@1985-INSPECT-STATEMENT`), so the 1985 numbering
-is never read as 2023's. The completeness report counts the newest edition's rows; an older edition's rules and GAP are
+is never read as 2023's. An older rule speaks for its own band only: a test whose requirement several editions print in the same words
+is one program that names each edition's rule (`rules: [2002-SR-14.8.35.2-19, 2014-SR-14.9.35.2-19]`, `accept: [2002, 2014]`). Every
+edition it is judged at has one of its rules, and every rule has one of its editions (`Inputs.absent_at`): an edition at which the program is judged, or one whose text refuses it (its `wiseowl/diagnostics/` entry), where the refusal is
+what witnesses that edition's rule. A 2023 rule may be absent at an edition only where that edition's own rule is named beside it. The completeness report counts the newest edition's rows; an older edition's rules and GAP are
 its own view's (`inventory_view.py --summary`). The 1985 audit's checked drafts are placed by one script,
 `scripts/spec/place_witnesses.py`, from the confirmation pass's records: each judged again on the build through the
 harness, an output draft an accepted test at 85 and a refused draft a WiseOwl refusal recording the code the compiler
@@ -1007,6 +1010,15 @@ tests/nist/crosswalk/<program>.json    each NIST-85 program's units and disposit
   A sibling's cases are a case file under `harness/selftests/` (scripts/selftest_layout.py); `generate.py --self-test`
   runs its own cases and then every case file, and the Unit assembly's `HarnessSelfTestDriftTests` runs it, so CI and
   build-local hold every sibling to its cases (kb/Work PB7497).
+- **A program is read once.** What the text of one test states (its words, its word stream, its marked line, the lint's
+  refusals) is `harness/program_reading.py`'s `read`, a function of one value, `Program`, and of the readers' code: it opens no
+  file and reads no inventory. `Store` keeps each reading in one file of the user's cache directory, under the digest of that value
+  and of the readers' source, so an unchanged test costs a lookup in every worktree and test process of the host, and a changed test,
+  library text, header fact or reader has another key: nothing is invalidated, and no stale reading can be found. The generator reads
+  the repository's own suite through the store and a planted tree without it; an unusable store is reported and costs time only.
+  A fact that is not of the text alone (the inventory, the registries, a relation between tests) is `generate.py`'s and is computed
+  on every run. A variant's token trigger states the words its matches begin with (`reach.first_words`), so a program is searched
+  only for the triggers whose first word it writes.
 - **The refusals.** Every "refuses" in §3 and §6.3 is a generator refusal. Besides them it refuses: a syntax flag on a
   row neither FMT- nor identified-as a syntax rule; a conformance flag outside 14.8.2, 14.8.3 and 9.3.8.2.3; a test
   accepted and flagged at one edition whose kind does not allow it; an `id` shared or equal to a file's name; a file of

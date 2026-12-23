@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-12",
+ "rule-digest": "d48e2a77b2fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKind; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#DeclareUserWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#RepositoryIntrinsicSpecifier; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#DeclareUnitName; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#DeclareParameterNames",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/pb65-repository-intrinsic-name-as-data-name; conformance:cases/12.3.8-REPOSITORY/pb1083-contained-program-intrinsic-name; conformance:cases/12.3.8-REPOSITORY/pb1083-special-names-intrinsic-words; conformance:cases/12.3.8-REPOSITORY/pb1744-parameter-name-intrinsic",
+ "notes": "§2014:12.3.7.2 SR12. A named intrinsic declared as data-name is refused (pb65, one violation); the scope reaches a contained program name, SPECIAL-NAMES words and parameter-names; all COBOL1649 at 2014."
+}

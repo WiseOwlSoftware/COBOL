@@ -118,7 +118,7 @@ public static class CobolLocaleEdit
 
         if (blankWhenZero && storesZero) return new string(' ', size);      // r10 — before any locale consult
 
-        var facts = MonetaryFacts.Require(localeTag, "PICTURE format 2 locale editing", "ISO §2023:13.18.40.5 GR9/r11");
+        var facts = MonetaryFacts.Require(localeTag, "PICTURE LOCALE editing", "ISO §2023:13.18.40.5 GR9/GR11");
 
         if (p.AllZ && storesZero) return new string(' ', size);             // r15 b) — "all character positions
                                                                             //  of the ITEM" are spaces
@@ -180,7 +180,7 @@ public static class CobolLocaleEdit
             if (!(h[i] == '0' || suppressed[i]))
             {
                 ExceptionState.LocaleSizeError(
-                    $"PICTURE format 2: editing produced {h.Length} character positions and the item's SIZE is "
+                    $"PICTURE LOCALE editing: the edit produced {h.Length} character positions and the item's SIZE is "
                     + $"{size}; the truncated character '{h[i]}' is neither a zero nor a space caused by a "
                     + "suppressed zero (ISO §2023:13.18.40.5 GR14b)");
                 break;                                                      // checking off: store the remainder
@@ -270,12 +270,12 @@ public static class CobolLocaleEdit
         if (allSpace)
         {
             if (blankWhenZero || p.AllZ) return 0;                          // r10 / r15 b) — possible results
-            incompatible = "PICTURE format 2 de-editing: the item is all spaces, which is not a possible result for any "
-                + "editing operation in that data item (ISO §2023:14.6.13.2 r4)";
+            incompatible = "PICTURE LOCALE de-editing: the item is all spaces, which is not a possible result for any "
+                + "editing operation in that data item (ISO §2023:14.6.13.2 GR4)";
             return 0;
         }
 
-        var facts = MonetaryFacts.Require(localeTag, "PICTURE format 2 locale de-editing", "ISO §2023:13.18.40.5 GR11");
+        var facts = MonetaryFacts.Require(localeTag, "PICTURE LOCALE de-editing", "ISO §2023:13.18.40.5 GR11");
         string t = s.TrimStart(' ');                                        // undo r14 a)'s left space fill
 
         // Undo the layout: try the conventions Format could have written, negative first (an empty positive
@@ -361,6 +361,6 @@ public static class CobolLocaleEdit
     }
 
     private static string Incompatible(string content) =>
-        $"PICTURE format 2 de-editing: the item's content \"{content}\" is not a possible result for any "
-        + "editing operation in that data item under the locale in effect (ISO §2023:14.6.13.2 r4)";
+        $"PICTURE LOCALE de-editing: the item's content \"{content}\" is not a possible result for any "
+        + "editing operation in that data item under the locale in effect (ISO §2023:14.6.13.2 GR4)";
 }

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb109_class_condition_alphabet
-*> rules: [GR-8.8.4.4.4-3, DOC-A.1-187]
-*> accept: {from: 2023}
+*> rules: [GR-8.8.4.4.4-3, DOC-A.1-187, 2014-GR-8.8.4.1.3.3-3,
+*>    2014-DOC-A.1-167]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO 8.8.4.4.4 GR3 a (kb/Work PB109 - it was a loud staged value): "If alphabet-name-1 is specified, the

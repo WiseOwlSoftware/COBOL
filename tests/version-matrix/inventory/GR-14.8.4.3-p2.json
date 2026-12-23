@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.4.3-p2",
+ "rule-digest": "541b281de148",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs",
+ "test-ref": "conformance:cases/14.8.4-External-items/external_type_rules_2023",
+ "editions": "2023",
+ "notes": "A pointer: the §2023:8.5.3 and §2023:13.18.57 rows (GR-8.5.3.1-1, GR-13.18.57.4-1) carry it. (§2023:14.8.4.3 'For external type declarations and their use')"
+}

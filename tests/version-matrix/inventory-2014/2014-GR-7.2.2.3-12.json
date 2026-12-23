@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-12",
+ "rule-digest": "112c9a08f5dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.1.2.3@2002-COPY-STATEMENT-GENERAL-RULES/g2-copy-resultant-spacing; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-12; conformance:cases/7.2.3-COPY/gl2m2_copy_resultant_spacing",
+ "notes": "§2014:7.2.2.3 GR12. Arms: resultant text in free form (2002-GR-7_1_2_3-12: a replacement past column 72 would be truncated); no space introduced between text-words (g2-copy-resultant-spacing and gl2m2: the PIC X(G2N) and ==2== joins would not compile with added spaces). All pass at --std 2014."
+}

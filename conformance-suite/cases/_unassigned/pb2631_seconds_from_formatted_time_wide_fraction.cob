@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2631_seconds_from_formatted_time_wide_fraction
-*> rules: []
+*> rules: [2014-RV-15.6-T22.68]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

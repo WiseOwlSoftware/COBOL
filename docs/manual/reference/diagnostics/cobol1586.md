@@ -28,7 +28,8 @@ A table VALUE clause (Format 2) writes a FROM subscript larger than the number o
 [§2023:13.18.63.3 SR20](../../../standard/2023/clause-13-18-63/#13-18-63-3-sr20): "Each instance of subscript-1 shall not exceed the maximum
 number of occurrences specified in the OCCURS clause associated with that instance." The first value would go to an
 element the table does not have. For a table of more than one dimension, each subscript is checked against the OCCURS
-clause of its own dimension.
+clause of its own dimension. The TO phrase of an OCCURS DYNAMIC clause gives an expected capacity, not a maximum, so a FROM
+subscript above it is accepted.
 
 To fix it, make each FROM subscript name an occurrence the table has, counting from 1. If the table needs more
 occurrences, raise the OCCURS integer.

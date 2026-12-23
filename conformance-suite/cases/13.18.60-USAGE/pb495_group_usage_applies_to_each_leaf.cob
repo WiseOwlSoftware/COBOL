@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb495_group_usage_applies_to_each_leaf
 *> rules: [SR-13.18.60.3-13, GR-13.18.60.4-1, GR-13.18.60.4-12,
-*>    GR-13.18.60.4-13, GR-13.18.60.4-21]
-*> accept: [2002]
+*>    GR-13.18.60.4-13, GR-13.18.60.4-21, 2014-SR-13.18.60.2-13,
+*>    2014-GR-13.18.60.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

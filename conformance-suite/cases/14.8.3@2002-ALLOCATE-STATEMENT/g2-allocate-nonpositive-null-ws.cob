@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-allocate-nonpositive-null-ws
-      *> rules: [2002-GR-14.8.3.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.3.3-2, 2014-GR-14.9.3.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> Derived from g2-allocate-nonpositive-null: its entries and

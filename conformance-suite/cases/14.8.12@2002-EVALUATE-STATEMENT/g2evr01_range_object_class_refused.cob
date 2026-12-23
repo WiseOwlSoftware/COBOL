@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2evr01_range_object_class_refused
-      *> rules: [2002-SR-14.8.12.2-4]
+      *> rules: [2002-SR-14.8.12.2-4, 2014-SR-14.9.12.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

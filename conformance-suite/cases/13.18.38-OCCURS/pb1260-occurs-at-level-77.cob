@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1260-occurs-at-level-77
-*> rules: [SR-13.18.38.3-1]
+*> rules: [SR-13.18.38.3-1, 2014-SR-13.18.38.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

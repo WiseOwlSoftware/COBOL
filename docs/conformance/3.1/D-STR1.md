@@ -19,7 +19,9 @@
   and this build agree): `STRING "XY" R1(1:2) R1(3:2) INTO R1` over `R1 = "ABCDEFGHIJKL"` gives `XYXYXYGHIJKL` (the
   earlier behavior gave `XYABCDGHIJKL`), a table element sender `T(1)` after `"123"` filled `T(1)` gives `123123ZZZ`, a
   numeric DISPLAY item as its own sender (`"99"` then `N` over 123456) gives `999934` with the overflow of GR8, a group
-  sender that contains its receiver (`"ab"` then `G` into `G`'s first four bytes) gives `ababBBBB`. **Not an overlap
+  sender that contains its receiver (`"ab"` then `G` into `G`'s first four bytes) gives `ababBBBB`. **A data item to
+  the left of a user-defined function's reference** has its value taken before that function runs (§2023:14.6.4 GR7), into an item of its
+  own that no transfer reaches (`OperandOrder.Sequence`), so it is not read again. **Not an overlap
   effect and unchanged:** ONE sender whose own transfer overlaps the positions it writes (`STRING R(1:6) INTO R WITH
   POINTER 3`): libcob calls `memcpy` over overlapping storage, which the C standard leaves undefined, and glibc moves
   the sender as it stood when that transfer began (`ABABCDEFIJKL`; a character-at-a-time smear, GR6 read literally,

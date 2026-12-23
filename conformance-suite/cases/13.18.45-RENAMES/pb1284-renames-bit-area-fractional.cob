@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1284-renames-bit-area-fractional
-*> rules: [SR-13.18.45.3-10]
+*> rules: [SR-13.18.45.3-10, 2014-SR-13.18.45.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.2-p1",
+ "rule-digest": "ff0451e07d17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:wiseowl/cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_2-p1-2",
+ "notes": "§2014:8.5.1.5.2 p1: the length 6 of a group of bit, national, bit, national becomes 5 if a national item starts inside a byte, or 8 if it is padded to an even byte (every byte is a natural national boundary, docs/conformance). Run at 2014: match. Arms: PIC N after a bit item (that case); numeric item of USAGE NATIONAL after a bit item (probe only: the draft prints 6, matching)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.15.2-2",
+ "rule-digest": "62d0fd99e80e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#RefExpr; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85; conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression; conformance:cases/8.4.2.2-Qualification/pb1049-unqualified-counter-two-reports; conformance:cases/8.4.2.2-Qualification/pb1456-counter-qualified-by-report-group",
+ "notes": "§2014:8.4.2.15.2 SR2 defers to §2014:8.4.1.1 (SR9, SR10 of §2014:8.4.1.1.2). Arms: unqualified counter in the report section is the enclosing report's (pb1456_other_report_counters_85 line '[01 00]' would change); another report's counter is qualified by report-name (same case, LINE-COUNTER OF R2); unqualified in the procedure division with two reports is refused (pb1049, COBOL2729); only a report-name qualifies (pb1456-counter-qualified-by-report-group)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb399-search-when-pointer-ordering
-*> rules: []
+*> rules: [2014-FMT-8.8.4.1.1.1]
 *> source-format: free
 *> portable: unverified
 *>---

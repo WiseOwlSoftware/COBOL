@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-1",
+ "rule-digest": "76c97ae15248",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#CheckEntryFormat",
+ "test-ref": "conformance:cases/13.16@2014-Data-description-entry/2014-SR-13_16_2-1; conformance:cases/13.18.33-Level-number/pb1246_level_hierarchy_legal; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1; conformance:cases/13.16-Data-description/pb485-level-78-working-storage",
+ "notes": "§2014:13.16.2 SR1. Format 1 level-numbers are 77 or 1 through 49: 77 and 49 accepted (pb1246_level_hierarchy_legal); 50 refused (2002-SR-13_14_2-1), 78 refused (pb485-level-78-working-storage), 0 refused (the placed refusal, COBOL1746)."
+}

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.8.3.2-p1",
  "rule-digest": "de3b04ad5cb1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/_unassigned/pb1040_returning_length_conformance; conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p1-category; conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p1-length; conformance:cases/14.8.3-Returning-items/SR-14_8_3_2-p1-elementary",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.8.3.2: a group on one side takes a group or alphanumeric item of the same length: numeric refused (category), unequal length refused (length; pb1040 at run time), elementary alphanumeric accepted.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime.Exceptions;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -27,7 +29,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// that expression"). For that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and GnuCOBOL 3.2.0 evaluates these from the
 /// exact values (<c>cob_decimal</c>, an arbitrary-precision integer at a scale) at every size. The SDIDI took each wide value as its
 /// 34-digit image and rounded every step: <c>VARIANCE (P, P - 1)</c> of a 39-digit P answered 10^10 where the value is 0.25, and
-/// <c>(P*1.0E0) ** 2 / P - P</c> left the 34-digit residue of P² (99001 for 0).</para>
+/// <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> left the 34-digit residue of P² (99001 for 0).</para>
 /// <para>⛔ THREE FORMS, TRIED IN ORDER, AND THE THIRD ONLY WHERE THE FIRST FAILS (the owner's decision lifting the
 /// arbitrary-precision ban for this one fallback; DESIGN §1.2 invariant 2). The work is tried on the 256-bit form
 /// (<see cref="TryAt"/> and the <c>Try…</c> operations of <see cref="CobolWide"/>) and, where a step leaves its range, formed
@@ -85,7 +87,7 @@ public readonly struct CobolExact
     internal CobolExact Working() => new(AsBig().AsWorking(), _precision);
 
     /// <summary>This value on the arbitrary-precision form, at its own scale.</summary>
-    private CobolBig AsBig() => _isBig ? _big : _sdidi ? CobolBig.FromDec(_dec) : CobolBig.From(_wide, _scale);
+    private CobolBig AsBig() => IsNaN ? throw NoExactValue() : _isBig ? _big : _sdidi ? CobolBig.FromDec(_dec) : CobolBig.From(_wide, _scale);
 
     /// <summary>A scaled <see cref="Int128"/> value (the native lane's exact carrier) at its scale; <paramref name="precision"/> the
     /// fraction digits its operands carry when they are not the scale (a nested quotient's guard digits are not among them).</summary>
@@ -106,23 +108,72 @@ public readonly struct CobolExact
     /// <summary>An SDIDI value exactly: its significand at its own exponent, nothing rounded; its precision the compiler's when it
     /// knows one, else the fraction digits the value is held at (<see cref="CobolDecWithPrecision.Own"/>).</summary>
     [GeneratedCodeCallable]
-    public static CobolExact FromDec(CobolDec value, int? precision = null) => new(value, precision ?? CobolDec.FractionDigits(value));
+    public static CobolExact FromDec(CobolDec value, int? precision = null)
+    {
+        return value.IsNaN ? NaN : new(value, precision ?? CobolDec.FractionDigits(value));
+    }
 
     /// <summary>An SDIDI value whose precision only the run time knows, in the spelling that carries it.</summary>
     [GeneratedCodeCallable]
-    public static CobolExact FromDec(CobolDecWithPrecision value) => new(value.Value, value.Precision);
+    public static CobolExact FromDec(CobolDecWithPrecision value) => FromDec(value.Value, value.Precision);
 
     /// <summary>⛔ A FLOAT ITEM'S CONTENT, EXACTLY: the binary64's own value <c>m × 2^e</c> written out in full — 0.1 is
     /// its 55-place expansion, DP = 2.5E+40 the 41-digit integer 25000000000000000155002161260194579873792 — not the SDIDI's 34-digit
     /// rounding of it (§2023:8.8.1.5.1 leaves that conversion to the implementor). MAX, MIN and an odd MEDIAN return "the content of the
     /// argument" (§2023:15.59.4 RV1, §2023:15.63.4 RV1, §2023:15.61.1), and a list that mixes a float item with a fixed-point one selects among exact
-    /// values. A NaN is the IEC 60559 invalid-operation state and an infinity exceeds the range, as <see cref="CobolDec.FromBinary64"/>
-    /// reports them.</summary>
+    /// values. An infinity exceeds the range, as <see cref="CobolDec.FromBinary64"/> reports it, and a NaN is <see cref="NaN"/>.</summary>
     [GeneratedCodeCallable]
     public static CobolExact FromBinary64(double value)
     {
-        CobolDec.RejectNonFinite(value);
+        if (double.IsNaN(value)) return NaN;
+        CobolDec.RejectInfinity(value);
         return new(Expansion(value), value);
+    }
+
+    /// <summary>⛔ A STANDARD FLOATING-POINT ITEM AS AN OPERAND OF AN EXACT SUM (docs/conformance/7/DOC-A.1-123.md): ADD and SUBTRACT carry "enough
+    /// places … so as not to lose any significant digits" unless an operand has one of the usages §2023:14.9.2.4 GR4 lists, and
+    /// FLOAT-BINARY-32 and FLOAT-BINARY-64 are not among them. The value is the item's exact expansion as <see cref="FromBinary64"/> gives it,
+    /// but a plain exact value: it does not own the operation, so the sum is formed from every digit and never in binary64. A NaN or an
+    /// infinity has no digits to keep; it stays the binary64 it is and the sum over it is the binary64 one
+    /// (<see cref="IsNonFinite"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact FromStandardFloat(double value) => double.IsFinite(value) ? Expansion(value) : NonFinite(value);
+
+    /// <summary>⛔ A FUNCTION'S VALUE AS AN OPERAND OF AN EXACT SUM. A function has no usage, so §2023:14.9.2.4 GR4 applies to it whatever its
+    /// arguments are: a selection that returned a float item's content (MAX, MIN, an odd MEDIAN) is that content's exact expansion
+    /// (<see cref="FromStandardFloat"/>). An engine's approximation is the shortest decimal it already is, or the expansion of its binary64
+    /// when the sum goes into binary floating-point resultants alone (<paramref name="binaryResultants"/>): there the binary64 is the value
+    /// the receiver can hold, and its decimal, truncated, sits one binary64 below it.</summary>
+    [GeneratedCodeCallable]
+    public CobolExact AsSumOperand(bool binaryResultants) =>
+        _isFloatContent || (_isApproximation && binaryResultants) ? FromStandardFloat(_binary64) : this;
+
+    /// <summary>Is this the NaN or the infinity a floating-point item holds? It has no exact form, and a sum, a transfer or a conversion of it
+    /// is the binary64's own.</summary>
+    internal bool IsNonFinite(out double binary64)
+    {
+        binary64 = _binary64;
+        return _isFloatContent && !double.IsFinite(_binary64);
+    }
+
+    private static CobolExact NonFinite(double value) => new(new CobolExact(CobolDec.NaN, 0), value);
+
+    /// <summary>A float item's NaN: the content of a binary64 (so every operation over it is a binary64 one and gives a NaN,
+    /// <see cref="TryBinary64Operands"/>) whose image is the SDIDI's quiet NaN. It has no exact form (<see cref="AsBig"/>).</summary>
+    private static CobolExact NaN => NonFinite(double.NaN);
+
+    /// <summary>Has this value no exact form: the <see cref="NaN"/> or the infinity (<see cref="IsNonFinite"/>) of a float item, or the
+    /// approximation a function's NaN is?</summary>
+    internal bool IsNaN => _sdidi && _dec.IsNaN;
+
+    /// <summary>A NaN where a body forms its value from exact ones: EC-DATA-INCOMPATIBLE, a fatal condition and no size error, so a SIZE
+    /// ERROR phrase does not take it; with checking for it off the run unit ends (§2023:14.6.13.1.3 GR8: the implementor defines
+    /// whether execution continues).</summary>
+    private static Exception NoExactValue()
+    {
+        const string detail = "a NaN floating-point operand where an exact numeric value is needed (ISO §2023:14.6.13.2)";
+        ExceptionState.DataIncompatibleError(detail);
+        return new CobolImplementorFatalException(detail);
     }
 
     /// <summary>The exact expansion <c>m × 2^e</c> of a finite binary64, unmarked (<see cref="FromBinary64"/> marks it).</summary>
@@ -212,6 +263,10 @@ public readonly struct CobolExact
     /// <summary>The exact magnitude's binary64-rounding questions (<see cref="FloatResultant.FromExact"/>), on the arbitrary-precision form.</summary>
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
 
+    /// <summary>The value in the arbitrary-precision form, every digit of it, for a consumer that rounds it itself
+    /// (<c>CobolEdit.FormatFloatStoreExact</c>).</summary>
+    internal CobolBig EveryDigit => AsBig();
+
     /// <summary>The algebraic sign: −1, 0 or +1.</summary>
     internal int Sign => _isBig ? _big.Sign : _sdidi ? Int128.Sign(_dec.Sig) : _wide.Sign;
 
@@ -223,7 +278,7 @@ public readonly struct CobolExact
     /// boundary: the lowering of an exact value a consumer with no exact form takes (<c>NumericRenderer.LowerWide</c>) and the operand
     /// of an SDIDI body.</summary>
     [GeneratedCodeCallable]
-    public CobolDec Image => _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _sdidi ? _dec : _wide.ToDec(_scale);
+    public CobolDec Image => IsNonFinite(out double binary64) ? CobolDec.FromBinary64(binary64, CobolRounding.Truncation) : _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _sdidi ? _dec : _wide.ToDec(_scale);
 
     /// <summary><see cref="Image"/> with the precision this value carries: the dividend or divisor of a nested native quotient
     /// (<c>CobolDecWithPrecision.DivTruncatedToOdd</c>), whose working scale is read from it.</summary>
@@ -232,7 +287,7 @@ public readonly struct CobolExact
 
     /// <summary>The value as binary64, through <see cref="Image"/> (as every exact value reaches the float lane).</summary>
     [GeneratedCodeCallable, CorrectlyRounded]
-    public double ToDouble() => Image.ToDouble();
+    public double ToDouble() => IsNonFinite(out double binary64) ? binary64 : Image.ToDouble();
 
     /// <summary>⛔ THE NATIVE SUM: exact on the wide form at the operands' common scale (the larger of the scales
     /// each is exact at, <see cref="TryAt"/>), else exact on the arbitrary-precision form (<see cref="CobolBig.Add"/>) — never the
@@ -247,7 +302,11 @@ public readonly struct CobolExact
 
     private static CobolExact Additive(CobolExact a, CobolExact b, bool subtract)
     {
-        if (TryBinary64Operands(a, b, out double x, out double y)) return FromBinary64(subtract ? x - y : x + y);
+        if (TryBinary64Operands(a, b, out double x, out double y))
+        {
+            double result = subtract ? x - y : x + y;
+            return a.IsNonFinite(out _) || b.IsNonFinite(out _) ? NonFinite(result) : FromBinary64(result);
+        }
         int precision = Math.Max(a._precision, b._precision);
         int scale = Math.Max(a.Scale, b.Scale);
         if (a.TryAt(scale, out CobolWide left) && b.TryAt(scale, out CobolWide right)
@@ -504,7 +563,9 @@ public readonly struct CobolExact
     /// GnuCOBOL does.</summary>
     [GeneratedCodeCallable]
     public Int128 ToUnscaled(int toScale, CobolRounding mode, bool checkedTransfer) =>
-        _isBig ? _big.ToUnscaled(toScale, mode, checkedTransfer)
+        IsNonFinite(out double binary64) ? (checkedTransfer
+            ? CobolFloat.ToScaled(binary64, toScale, mode) : CobolFloat.ToScaledUnchecked(binary64, toScale, mode))
+        : _isBig ? _big.ToUnscaled(toScale, mode, checkedTransfer)
         : _sdidi ? CobolWide.From(_dec.Sig).ToUnscaled(-_dec.Exp, toScale, mode, checkedTransfer)
         : _wide.ToUnscaled(_scale, toScale, mode, checkedTransfer);
 
@@ -530,7 +591,7 @@ public readonly struct CobolExact
     {
         aligned = default;
         int own = Scale;
-        return !_isBig && scale >= own && CobolWide.TryUp(Significand, scale - own, out aligned);
+        return !_isBig && !IsNaN && scale >= own && CobolWide.TryUp(Significand, scale - own, out aligned);
     }
 
     /// <summary>⛔ EVERY VALUE OF <paramref name="xs"/> ON THE WIDE FORM AT THEIR COMMON SCALE (the largest of their scales, at which
@@ -556,6 +617,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static int Compare(CobolExact a, CobolExact b)
     {
+        if (a.IsNaN || b.IsNaN) return CobolDec.Compare(a.Image, b.Image);   // below every value
         if (a._isBig || b._isBig) return CobolBig.Compare(a.AsBig(), b.AsBig());
         if (a._sdidi && b._sdidi) return CobolDec.Compare(a._dec, b._dec);
         if (!a._sdidi && !b._sdidi) return CobolWide.Compare(a._wide, a._scale, b._wide, b._scale);

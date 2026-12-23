@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb140-close-norewind-indexed
-*> rules: [SR-14.9.6.3-1]
+*> rules: [SR-14.9.6.3-1, 2014-SR-14.9.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

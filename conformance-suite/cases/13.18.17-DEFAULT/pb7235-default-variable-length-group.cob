@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7235-default-variable-length-group
-      *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.17.4-3, GR-13.18.17.4-4, GR-13.18.18.4-3]
+      *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.17.4-3, GR-13.18.17.4-4, GR-13.18.18.4-3,
+      *>    SR-8.10-T2.29]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

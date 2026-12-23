@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1941_constant_length_inside_open_record
-*> rules: [SR-13.10.3-4]
-*> accept: [2002]
+*> rules: [SR-13.10.3-4, 2014-SR-13.10.2-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

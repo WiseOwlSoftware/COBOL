@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5189_sync_index_item_2002
-      *> rules: [SR-13.18.55.3-1]
+      *> rules: [SR-13.18.55.3-1, 2014-FMT-13.18.60.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

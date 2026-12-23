@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3542_item8_asked_at_the_raise
-*> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8]
+*> rules: [GR-14.6.13.1.3-3, GR-14.6.13.1.3-8, GR-14.9.36.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
@@ -19,6 +19,9 @@
       *> the fatal condition the READ raised. Expected: WS-COUNT and FS back to the 0001 and '00'
       *> the COMMIT saved, and record 2, written after the COMMIT, gone. The defect asked the file's
       *> status after the procedure, found the CLOSE's '00' and rolled nothing back.
+      *> RELF was open OUTPUT at the COMMIT, so 14.9.36.4 GR3 ("restored to the state they were in
+      *> at the execution of the last COMMIT statement") undoes the declarative's CLOSE too: RELF is
+      *> open again, and the CLOSE after it is successful, '00' (kb/Work PB7903).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3542AR.
        ENVIRONMENT DIVISION.
@@ -62,6 +65,8 @@
            ADD 1 TO WS-COUNT
            READ RELF
            DISPLAY "AFTER READ COUNT=" WS-COUNT " FS=" FS
+           CLOSE RELF
+           DISPLAY "CLOSE AFTER ROLLBACK FS=" FS
            OPEN INPUT RELF
            MOVE 2 TO RK
            READ RELF

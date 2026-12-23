@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb451_set_format5_self_sender
-*> rules: [GR-11.4.4-2, GR-11.8.4-2, SR-14.9.39.3-10, SR-14.9.39.3-12, 2002-SR-14.8.35.2-12]
-*> accept: [2002]
+*> rules: [GR-11.4.4-2, GR-11.8.4-2, SR-14.9.39.3-10, SR-14.9.39.3-12, 2002-SR-14.8.35.2-12,
+*>    2014-GR-11.4.3-2, 2014-GR-13.18.60.3-21]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.39.3 — SET format 5 with the predefined object reference SELF as the sender.

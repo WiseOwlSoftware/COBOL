@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2533-sd-reserved-word-clause
-*> rules: [FMT-13.4.6.2]
+*> rules: [FMT-13.4.6.2, 2014-FMT-13.4.5.1, 2014-SR-13.18.27.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

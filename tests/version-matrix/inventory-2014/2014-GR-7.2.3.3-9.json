@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-9",
+ "rule-digest": "dd64d9a5e61c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#HoldsComment; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ForbiddenIn; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-GR-7_2_3_3-9; conformance:cases/7.2.4-REPLACE/pb1356-replace-produces-replace; conformance:cases/7.2.4-REPLACE/pb1356-replace-produces-comment; conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-9; conformance:cases/7.2.3@2014-REPLACE-statement/2014-GR-7_2_3_3-9-2",
+ "notes": "§2014:7.2.3.3 GR9. The replaced text produces no REPLACE statement (pb1356-replace-produces-replace), no comment (pb1356-replace-produces-comment), no COPY statement and no SOURCE FORMAT directive (the placed refusals), all COBOL2574. A literal holding those words is allowed: GR-7_2_4_4-9. No program can observe a blank line introduced into text after logical conversion."
+}

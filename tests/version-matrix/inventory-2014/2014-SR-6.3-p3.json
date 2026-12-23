@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3-p3",
+ "rule-digest": "ee92e303635a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.IndicatorColumn; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_4-p5; conformance:cases/6@2002-Reference-format/2002-GR-6-1",
+ "notes": "§2014:6.3 p3. Margin C lies between positions 6 and 7. 2002-GR-6_2_4-p5 has '*' and '-' in position 7 and fails to compile if the indicator area moves; 2002-GR-6-1 has sequence numbers in positions 1-6 that would be read as indicator or text if margin C moved left. Both MATCH at --std 2014. The twin's case (D line) is removed at 2014 and does not serve."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4174-context-words-rounded-mode-2014
-      *> rules: [SR-8.3.2.1-1]
+      *> rules: [SR-8.3.2.1-1, 2014-FMT-14.7.3.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

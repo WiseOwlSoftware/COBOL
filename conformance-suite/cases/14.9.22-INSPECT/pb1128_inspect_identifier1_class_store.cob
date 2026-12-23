@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1128_inspect_identifier1_class_store
 *> rules: [GR-14.9.22.4-4, GR-14.9.22.4-14, GR-14.9.22.4-20, GR-14.9.22.4-22, 2002-GR-14.8.21.3-13,
-*>    2002-GR-14.8.21.3-21]
-*> accept: [2002]
+*>    2002-GR-14.8.21.3-21, 2014-GR-14.9.21.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

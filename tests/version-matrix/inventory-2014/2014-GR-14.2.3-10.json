@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.2.3-10",
+ "rule-digest": "9a3c84cc24eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#SlotValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#NumValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#CarrierLanding; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#LandArguments; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing; conformance:cases/14.2-Procedure-division-structure/pb663_linkage_managed_formal_carrier; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value",
+ "notes": "2014 lists COMPUTE (numeric) and SET (object, pointer) only. Arms: same description and COMPUTE without ROUNDED (pb288 VAL rows), SET pointer (VAL=SET, AFTER-VAL=SET) and object (OTH KEPT), callee access to the record."
+}

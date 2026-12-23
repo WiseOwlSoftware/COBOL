@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.7.3-p1",
  "rule-digest": "45668226ba7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#ReferenceFormatDiagnostics.OnCommentAfterFloatingContinuation",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1; conformance:cases/_unassigned/pb1359-floating-continuation-inline-comment; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_7_3-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.3.7.3 p1. Inline comment accepted: SR-6_2_3_2-1. On a floating-continuation line refused COBOL2689: pb1359-floating-continuation-inline-comment (free form), SR-6_3_7_3-1 (fixed form).",
  "restricts": "yes",
  "restricts-by": "except",
  "identified-as": "syntax-rule"

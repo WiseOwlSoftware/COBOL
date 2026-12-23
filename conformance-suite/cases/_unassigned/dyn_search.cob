@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: dyn_search
-*> rules: []
+*> rules: [2014-DOC-A.4.3-1, 2014-FMT-13.18.38.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

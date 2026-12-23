@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb157-compute-group-receiver
-      *> rules: []
+      *> rules: [2014-SR-14.9.7.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

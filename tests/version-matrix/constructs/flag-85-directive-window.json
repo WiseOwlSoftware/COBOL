@@ -22,6 +22,7 @@
  "directivePlacement": {
   "rule": "betweenClauses",
   "citation": "§2002:7.2.11.2 SR1",
+  "citation2014": "§2014:7.3.12.2 SR1",
   "text": "The FLAG-85 directive may be specified only between clauses in divisions other than the procedure division and only between statements in the procedure division"
  }
 }

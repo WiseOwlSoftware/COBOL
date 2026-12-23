@@ -975,6 +975,7 @@ internal sealed partial class PlaceTree
         PositionNegate n => _b.Unary(UnaryOp.Negate, ToLong(PositionOf(n.Operand))),
         // A written parenthesis keeps the source's order of evaluation: the tree states the structure, and the printer parenthesizes where the structure needs it.
         PositionGroup g => PositionOf(g.Inner),
+        PositionLiteralExpression e => PositionOf(e.Value),
         // a clause operand's subscript whose steps run each time its clause reads it: the call of the member that runs them (ClauseSubscriptMembers)
         PositionEvaluated e => EvaluatedPosition?.Invoke(e)
             ?? throw new UnbuiltPlaceException("a clause operand's evaluated subscript where no member can evaluate it"),

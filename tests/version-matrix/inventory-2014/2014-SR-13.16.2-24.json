@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-24",
+ "rule-digest": "8d7c3c98f919",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConditionNameAssociationsPass.cs#Sr24Exclusions",
+ "test-ref": "conformance:cases/13.16-Data-description/pb488_condition_name_associations_ok; conformance:cases/13.16-Data-description/pb488-cond-var-after-constant-entry; conformance:cases/13.16-Data-description/pb488-cond-var-none; conformance:cases/13.16-Data-description/pb488-cond-var-level-66; conformance:cases/13.16-Data-description/pb488-cond-var-alphanumeric-group-usage; conformance:cases/13.16-Data-description/pb488-cond-var-group-justified; conformance:cases/13.16-Data-description/pb488-cond-var-group-synchronized-member; conformance:cases/13.16-Data-description/pb488-cond-var-class-index; conformance:cases/13.16-Data-description/pb488-cond-var-class-object; conformance:cases/13.16-Data-description/pb488-cond-var-class-pointer; conformance:cases/13.16-Data-description/pb488-cond-var-any-length; conformance:cases/13.16-Data-description/pb488-cond-var-strong-typedef; conformance:cases/13.16-Data-description/pb488-cond-var-strong-typedef-subordinate-group; conformance:cases/13.16-Data-description/pb488-cond-var-variable-length-group-dynamic-capacity; conformance:cases/13.16-Data-description/pb849-condition-name-entry-filler",
+ "notes": "If an exclusion broke, its pb488-cond-var case would compile. Arms b) to h) have a case each; a) a level 88 following a level 88 associates with the same conditional variable and has no separate refusal."
+}

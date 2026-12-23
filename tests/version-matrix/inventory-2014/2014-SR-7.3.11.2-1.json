@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.11.2-1",
+ "rule-digest": "7bef74ce85be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/DirectivePlacementPass.cs#DirectivePlacementPass.Run",
+ "test-ref": "conformance:wiseowl/cases/7.3.11@2014-FLAG-02-directive/2014-SR-7_3_11_2-1",
+ "notes": "§2014:7.3.11.2 SR1 \"The FLAG-02 directive may be specified only between clauses\". A directive inside a clause and inside a statement is warned (COBOL2344); between clauses, entries and statements it is not: the case prints the warned lines."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-3",
+ "rule-digest": "699e8f90c7d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinagePage.cs#LinagePage; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EvaluateLinage",
+ "test-ref": "conformance:cases/13.18.34@2014-LINAGE-clause/2014-GR-13_18_34_3-3; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34@2014-LINAGE-clause/2014-GR-13_18_34_3-3-2",
+ "notes": "§2014:13.18.34.3 GR3. The footing area starts at integer-2 or data-name-2 and includes both ends (pb686); a zero footing value raises status 90 (pb526); a data-name-2 footing greater than the page size raises it too (placed case; status 90 is the implementor's value), the control giving 00."
+}

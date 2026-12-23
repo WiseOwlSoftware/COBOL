@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb390-set-switch-status-condition-name
-*> rules: [SR-14.9.39.3-6]
+*> rules: [SR-14.9.39.3-6, GR-8.4.4.1-p3, 2014-SR-14.9.35.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

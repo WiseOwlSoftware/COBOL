@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2mov17_alphabetic_to_numeric
-      *> rules: [2002-SR-14.8.24.2-8]
+      *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

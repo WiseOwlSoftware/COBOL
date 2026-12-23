@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// SDIDI significand at its exponent (<see cref="CobolExact"/>); the value a step of the work leaves those forms is THIS: its exact
 /// integer and the scale it is written at, nothing rounded. GnuCOBOL 3.2's <c>cob_decimal</c> sum, difference, product, truncated
 /// quotient and integer power are exact over an arbitrary-precision integer at any size (CLAUDE.md rule 1 sends the latitude of
-/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 to it), and so is this form: <c>(P*1.0E0) ** 2 / P - P</c> of a 39-digit P is 0, where the 34-digit
+/// ISO §2023:8.8.1.3 and §2023:11.9.11.2 GR1 to it), and so is this form: <c>(P * FUNCTION NUMVAL ("1")) ** 2 / P - P</c> of a 39-digit P is 0, where the 34-digit
 /// image of the 78-digit P² left 99001.
 /// <para>THE PUBLISHED BOUND (§2023:14.7.5 5): "if native arithmetic is in effect and the implementor defines that the range of values allowed
 /// for the intermediate data item is to be checked" — the range is the SDIDI's: <c>|value| &lt; 10^6145</c> (<see cref="MaxIntegerDigits"/>;
@@ -57,13 +57,13 @@ internal readonly struct CobolBig
     // ── construction ────────────────────────────────────────────────────────────────────────────────────────
 
     private static CobolSizeError Overflow() => CobolSizeError.Overflow("a native intermediate exceeds the exact range "
-        + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 case 5 — the implementor-defined intermediate range is checked, "
-        + "A.1 item 179: EC-SIZE-OVERFLOW)");
+        + "(|value| >= 10^6145 or an integer past 2^22 bits; ISO §2023:14.7.5 GR5 — the implementor-defined intermediate range is checked, "
+        + "CONFORMANCE.md DOC-A.1-179: EC-SIZE-OVERFLOW)");
 
     /// <summary>A power of a base below one in magnitude whose integer would pass the working cap: far below the decimal128 range's
     /// smallest magnitude, 10^-6176 (ISO §2023:8.8.1.5.2 GR2: a nonzero value too small to be contained is EC-SIZE-UNDERFLOW).</summary>
     private static CobolSizeError Underflow() => CobolSizeError.Underflow("a native power is too small to be contained "
-        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 r2, §2023:14.7.5 case 5: EC-SIZE-UNDERFLOW)");
+        + "(|value| below 10^-6176; ISO §2023:8.8.1.5.2 GR2, §2023:14.7.5 GR5: EC-SIZE-UNDERFLOW)");
 
     /// <summary>The value <c>value × 10^-scale</c>, range-checked: EC-SIZE-OVERFLOW past <see cref="MaxIntegerDigits"/> integer digits (a
     /// <paramref name="working"/> value is exempt) or <see cref="MaxBits"/> bits.</summary>

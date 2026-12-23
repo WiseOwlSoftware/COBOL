@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-19",
+ "rule-digest": "f4ed5c663337",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport",
+ "notes": "§2014:13.18.60.3 GR19. The standard decimal floating-point usages are processor-dependent non-support (docs/conformance section 2); a decimal usage with an encoding phrase is refused at 2014 with COBOL1564."
+}

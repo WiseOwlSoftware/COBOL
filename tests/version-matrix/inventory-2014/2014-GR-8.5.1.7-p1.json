@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7-p1",
+ "rule-digest": "ecec69f57e0e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_dynamic_length",
+ "notes": "The length follows the content (2, 14, 10, 0) and a national dynamic item works (§2014:8.5.1.7): a fixed allocation would change every LEN line."
+}

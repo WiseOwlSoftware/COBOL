@@ -1,7 +1,11 @@
       *>--- conformance-case
       *> id: pb174-float-decimal-encoding-nonsupport
       *> rules: [GR-13.18.60.4-16, GR-13.18.60.4-17, GR-13.18.60.4-18,
-      *>    GR-13.18.60.4-20, DOC-A.1-47, DOC-A.1-48]
+      *>    GR-13.18.60.4-20, DOC-A.1-47, DOC-A.1-48, SR-8.10-T1.12,
+      *>    2014-GR-13.18.60.3-16, 2014-GR-13.18.60.3-19,
+      *>    2014-DOC-A.3-13, 2014-DOC-A.3-14, 2014-DOC-A.1-44,
+      *>    2014-FMT-13.18.60.1, 2014-GR-8.5.2.10-2,
+      *>    2014-GR-13.18.60.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

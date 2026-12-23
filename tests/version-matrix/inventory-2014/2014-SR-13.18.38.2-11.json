@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-11",
+ "rule-digest": "ebcbb1db20d9",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs",
+ "notes": "Screen handling is an optional element of §2014:A.4.1 that is not claimed (docs/CONFORMANCE.md rows 2014-DOC-A.4.1-*), so it is refused at --std 2014. a42-screen-occurs draws COBOL1560 on the OCCURS clause of a screen description entry."
+}

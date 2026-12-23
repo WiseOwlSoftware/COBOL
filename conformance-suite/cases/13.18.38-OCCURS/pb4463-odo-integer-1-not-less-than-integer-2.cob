@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4463-odo-integer-1-not-less-than-integer-2
-*> rules: [SR-13.18.38.3-16]
+*> rules: [SR-13.18.38.3-16, 2014-SR-13.18.38.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

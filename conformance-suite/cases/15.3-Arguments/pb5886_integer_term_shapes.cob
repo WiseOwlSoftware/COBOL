@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5886_integer_term_shapes
-      *> rules: [AR-15.3-6]
+      *> rules: [AR-15.3-6, RV-15.64.1-p2]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

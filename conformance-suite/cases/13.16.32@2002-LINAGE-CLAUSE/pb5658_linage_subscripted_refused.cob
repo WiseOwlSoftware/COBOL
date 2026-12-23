@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5658_linage_subscripted_refused
-      *> rules: [2002-SR-13.16.32.2-1]
+      *> rules: [2002-SR-13.16.32.2-1, 2014-SR-13.18.34.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

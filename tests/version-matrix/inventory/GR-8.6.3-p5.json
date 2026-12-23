@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.3-p5",
+ "rule-digest": "fff1c71fabc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p5; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_3-p4; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_3-p5",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.3. Cases run at 2023. Local-storage: 2002-GR-8_6_2-p5 (EXTERNAL refused, COBOL2404) and 2002-GR-8_6_3-p4 (LS=1 on both calls). No EXTERNAL in linkage, report or screen entries: probe only (all refused; report and screen with a generic COBOL0001)."
+}

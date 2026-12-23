@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-13_14_4-1
-      *> rules: [GR-13.14.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.14.4-1, GR-13.8.4-p1, DOC-A.4.11-4,
+      *>    GR-13.14.1-p1, GR-13.4.5.1-p2, GR-13.8.5-p1, SR-13.8.5-p2,
+      *>    2014-FMT-8.4.1.1.1, 2014-GR-13.14.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.14.4 GR1 (Report description entry). An output test:

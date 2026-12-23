@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: strong_group_element_order
-*> rules: [GR-8.8.4.2.1-12, GR-8.8.4.2.12-p2]
-*> accept: [2002]
+*> rules: [GR-8.8.4.2.1-12, GR-8.8.4.2.12-p2, GR-8.8.4.2.12-p3,
+*>    2014-SR-8.8.4.1.1-11, 2014-GR-13.18.38.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 8.8.4.2.12 (kb/Work PB1469): two strongly-typed group items compare ELEMENT BY ELEMENT - "each

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.1.2-1",
+ "rule-digest": "18516ff67973",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckAlignedClausesPass.cs#CheckAlignedClausesPass",
+ "test-ref": "conformance:cases/13.18.1@2014-ALIGNED-clause/2014-SR-13_18_1_2-1; conformance:cases/13.18.1-ALIGNED/pb487_aligned_bit_layout; conformance:cases/13.18.1-ALIGNED/pb487-aligned-non-bit-subject; conformance:cases/13.18.1-ALIGNED/pb1654-aligned-numeric-edited; conformance:cases/13.18.1-ALIGNED/pb1654-aligned-object-reference; conformance:cases/13.18.1-ALIGNED/pb1654-aligned-strong-typedef; conformance:cases/13.18.1-ALIGNED/pb1654-aligned-variable-length-group; conformance:cases/13.18.1-ALIGNED/pb4603-aligned-national-boolean",
+ "notes": "§2014:13.18.1.2 SR1. ALIGNED on an elementary bit item (pb487_aligned_bit_layout) or a bit group item (the placed program); refused on other subjects (pb487-aligned-non-bit-subject, the four pb1654 cases, pb4603-aligned-national-boolean)."
+}

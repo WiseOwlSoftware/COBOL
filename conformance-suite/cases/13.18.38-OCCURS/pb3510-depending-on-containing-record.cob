@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3510-depending-on-containing-record
-      *> rules: [SR-13.18.38.3-17, SR-13.18.38.3-20]
+      *> rules: [SR-13.18.38.3-17, SR-13.18.38.3-20,
+      *>    2014-SR-13.18.38.2-20]
       *> source-format: fixed
       *> portable: unverified
       *>---

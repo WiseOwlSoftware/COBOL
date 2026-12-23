@@ -44,6 +44,20 @@ internal static partial class NumericLanes
         return NumericLane.Scaled;
     }
 
+    /// <summary>⛔ THE LANE OF ONE ADDITION OR SUBTRACTION OF AN ADD OR SUBTRACT STATEMENT UNDER NATIVE ARITHMETIC
+    /// (<c>NumericRenderer.SumCore</c>), which is not <see cref="Combine"/>, the operation of an arithmetic expression: §2023:14.9.2.4 GR4 and
+    /// §2023:14.9.44.4 GR4 require "enough places … so as not to lose any significant digits" unless an operand has a usage they list.
+    /// <see cref="NumericLane.Binary64"/> here is an item of a listed floating-point usage, and <paramref name="listedFloatReceiver"/> says that
+    /// every resultant is floating-point and none of a standard floating-point usage; the sum is then binary64 (D16). Two scaled or wide
+    /// operands keep the form the digit law gives them (<see cref="Additive"/>), and every other pair, a standard floating-point item's or a
+    /// function's value among them, is the run-time-scaled exact value.</summary>
+    internal static NumericLane Sum(NumericLane left, NumericLane right, bool listedFloatReceiver)
+    {
+        if (listedFloatReceiver || left == NumericLane.Binary64 || right == NumericLane.Binary64) return NumericLane.Binary64;
+        return left is NumericLane.Scaled or NumericLane.Wide && right is NumericLane.Scaled or NumericLane.Wide
+            ? NumericLane.Scaled : NumericLane.Exact;
+    }
+
     /// <summary>The lane of a power (<c>NumericRenderer.Power</c> dispatches on it and the bound lane walk's <c>PowerLane</c> reads it): the SDIDI under a decimal engine (§2023:8.8.1.5.4); natively an exponent that is an integer BY VALUE
     /// (<see cref="IsIntegerByValue"/>) over a base that is no binary64 is the EXACT power, whose compile-time
     /// form for a literal exponent is <see cref="LiteralPower"/>'s; every other power is the engine's binary64, a float item's content
@@ -77,12 +91,21 @@ internal static partial class NumericLanes
     internal static bool QuotientIsFinal(bool floatEditedReceiver, bool keepsSignificance, bool divisorTerminates) =>
         floatEditedReceiver || (keepsSignificance && !divisorTerminates);
 
-    /// <summary>Is <paramref name="divisor"/> a fixed-point literal whose reciprocal terminates within the nested quotient's guard digits
+    /// <summary>⛔ DOES THIS LITERAL'S EXPONENT PLACE IT PAST THE Int128 LANE? A numeric literal of either notation is its unscaled digits at a
+    /// scale (<see cref="NumericLiteral.TryUnscaledParts"/>), so <c>1.5E+3</c> is held as <c>1500</c> is and a significand of 36 digits
+    /// (§2023:8.3.3.3.3 SR2) keeps every one. Written out in fixed-point notation, a floating-point literal may take more digit positions than the
+    /// lane's 38: its scale is past them, or negative (an integer the carrier cannot hold written out). Every kernel of the lane rescales by a power
+    /// of ten within them, so such a literal is the run-time-scaled exact value (<see cref="NumericLane.Exact"/>). <c>NumericRenderer.LiteralNum</c>,
+    /// <c>NumericMove</c> and the bound lane walk ask it here; a fixed-point literal never leaves the lane.</summary>
+    internal static bool LiteralLeavesScaledLane(string text, int scale) =>
+        scale is < 0 or > PicInfo.ScaledCarrierDigits && NumericLiteral.IsFloatingPointForm(text);
+
+    /// <summary>Is <paramref name="divisor"/> a literal whose reciprocal terminates within the nested quotient's guard digits
     /// (<see cref="CobolNum.NestedQuotientGuardDigits"/>): its unscaled digits are 2^a 5^b with a and b at most the guard? A quotient by it
     /// is then exact at the nested working scale (which keeps the operands' fraction digits beside the guard).</summary>
     internal static bool TerminatesWithinGuardDigits(BoundExpr divisor)
     {
-        if (divisor is not BoundNumLiteral l || NumericLiteral.IsFloatingPointForm(l.Text)
+        if (divisor is not BoundNumLiteral l
             || !NumericLiteral.TryUnscaledParts(l.Text, out string digits, out _)
             || !System.Numerics.BigInteger.TryParse(digits.TrimStart('-', '+'), out var m) || m.IsZero) return false;
         int twos = 0, fives = 0;

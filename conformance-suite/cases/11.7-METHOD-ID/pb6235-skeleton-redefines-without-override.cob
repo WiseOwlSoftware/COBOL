@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6235-skeleton-redefines-without-override
-      *> rules: [SR-11.7.3-4]
+      *> rules: [SR-11.7.3-4, 2014-SR-11.7.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

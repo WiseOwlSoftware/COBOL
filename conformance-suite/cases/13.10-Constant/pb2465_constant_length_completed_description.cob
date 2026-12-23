@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb2465_constant_length_completed_description
-*> rules: [GR-13.10.4-5, GR-13.10.4-6]
-*> accept: [2002]
+*> rules: [GR-13.10.4-5, GR-13.10.4-6, 2014-GR-13.10.3-3,
+*>    2014-GR-13.10.3-5, 2014-GR-13.10.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

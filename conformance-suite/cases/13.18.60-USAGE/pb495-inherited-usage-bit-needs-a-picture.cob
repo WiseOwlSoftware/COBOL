@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb495-inherited-usage-bit-needs-a-picture
-*> rules: [SR-13.18.60.3-5]
+*> rules: [SR-13.18.60.3-5, 2014-SR-13.18.60.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

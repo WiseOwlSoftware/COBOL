@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.49.3-4",
+ "rule-digest": "59dc6b360994",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandSameAs",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-13.18.49.3-4",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-13.18.49.3-4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. GR4 needs data-name-1 to be subordinate to a group item while the subject is a group (§2014:13.18.49.3 GR4). SR7 limits data-name-1 to an elementary item or a level 1 group (§2014:13.18.49.2 SR7), so no program reaches the antecedent."
+}

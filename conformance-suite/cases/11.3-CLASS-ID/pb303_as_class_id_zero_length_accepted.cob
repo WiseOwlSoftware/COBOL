@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb303_as_class_id_zero_length_accepted
-*> rules: [SR-11.3.3-1, GR-11.3.4-1]
-*> accept: {from: 2023}
+*> rules: [SR-11.3.3-1, GR-11.3.4-1, 2014-SR-11.3.2-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
        *> kb/Work PB303 - the deliberate asymmetry of ISO 11.3.3 syntax rule 1.

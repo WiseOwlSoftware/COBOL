@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5608-replace-partial-word-2-one-text-word-accepted
-      *> rules: [2002-SR-7.1.3.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1.3.2-6, 2014-SR-7.2.3.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

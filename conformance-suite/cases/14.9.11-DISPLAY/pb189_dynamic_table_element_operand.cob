@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb189_dynamic_table_element_operand
-      *> rules: [GR-14.9.11.4-4]
+      *> rules: [GR-14.9.11.4-4, 2014-GR-8.5.1.8.2-p1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

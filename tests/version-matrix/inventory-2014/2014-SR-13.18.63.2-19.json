@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-19",
+ "rule-digest": "817385a720ec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#ScreenTableValueGeometry",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-19; conformance:cases/13.18.63-VALUE/pb505-table-value-subordinate-dynamic-no-to",
+ "notes": "§2014:13.18.63.2 SR19. A format 2 VALUE without TO subordinate to an OCCURS DYNAMIC without TO refused: pb505-table-value-subordinate-dynamic-no-to. In the same entry as the OCCURS DYNAMIC clause: the placed program."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.5.3-7",
+ "rule-digest": "82095da4c5b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.ObjectView.cs#OoBindObjectView; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#ObjectView; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#ForObjectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectView; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReferenceAtom; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitObjectView",
+ "test-ref": "conformance:cases/8.4.3.5-Object-view/GR-8_4_3_5_4-7; conformance:cases/8.4.3.1-Identifier/pb1425_object_view",
+ "notes": "§2014:8.4.2.5.3 GR7. Described universal: INVOKE R AS UNIVERSAL \"GETVAL\" on a reference typed BASE, which has no GETVAL, is refused if the view kept the description (GR-8_4_3_5_4-7 prints NO EXCEPTION and 42); pb1425_object_view uses further universal views. A universal view cannot provoke EC-OO-CONFORMANCE. Both run at 2014."
+}

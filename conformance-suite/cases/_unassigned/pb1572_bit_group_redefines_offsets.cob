@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1572_bit_group_redefines_offsets
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-GR-13.18.29.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_5_3-2
-      *> rules: [SR-8.4.3.5.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.5.3-2, 2014-SR-8.4.2.5.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.5.3 SR2 (Object-view). An output test: the program

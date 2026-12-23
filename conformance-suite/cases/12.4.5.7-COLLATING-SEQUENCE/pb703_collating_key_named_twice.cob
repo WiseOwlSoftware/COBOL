@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb703_collating_key_named_twice
-*> rules: [SR-12.4.5.7.3-8, GR-12.4.5.7.4-6, 2002-GR-12.3.4.6.3-6]
-*> accept: [2002]
+*> rules: [SR-12.4.5.7.3-8, GR-12.4.5.7.4-6, 2002-GR-12.3.4.6.3-6,
+*>    2014-GR-12.4.4.6.3-6, 2014-SR-12.4.4.6.2-8]
+*> accept: [2002, 2014]
 *> requires: [A.3-41]
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: ca3_figurative_display_pcs
-      *> rules: [GR-14.9.11.4-3, GR-14.9.11.4-6]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.11.4-3, GR-14.9.11.4-6, 2014-GR-14.9.10.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> CA3 (CONFORMANCE-FIX-QUEUE): when HIGH-VALUE / LOW-VALUE is referenced at runtime (DISPLAY included, ISO

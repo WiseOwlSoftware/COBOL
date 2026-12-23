@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-124",
+ "rule-digest": "03f6538ea2ec",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-124; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#EntryOf",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
+ "notes": "§2014:A.1 item 124. w59h MATCHes at 2014; a formation rule that reached a non-COBOL module would change its lines."
+}

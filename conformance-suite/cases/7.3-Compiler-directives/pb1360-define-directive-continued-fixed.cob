@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1360-define-directive-continued-fixed
-      *> rules: [SR-7.3.3-1]
+      *> rules: [SR-7.3.3-1, 2014-SR-7.3.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

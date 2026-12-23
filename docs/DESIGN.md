@@ -527,8 +527,8 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   state: it is removed in the change set that implements the rule, never left standing beside it.
 - **`ByName` becomes a MULTIMAP** (`Dictionary<string,List<DataItem>>`) — COBOL permits duplicate names disambiguated
   only by qualification; the current single-value Dictionary silently overwrites (latent wrong-item bug).
-- **SYNCHRONIZED is a no-op for in-memory typed data** (the CLR aligns a `long` naturally); honored only at the
-  byte-serialization boundary (files / REDEFINES Tier-C). **JUSTIFIED RIGHT** and **BLANK WHEN ZERO** are
+- **SYNCHRONIZED is a no-op for an item of whole bytes** (every byte is a natural boundary); a usage bit item it describes
+  has its bytes to itself (`BitLayout`, docs/conformance DOC-A.1-195). **JUSTIFIED RIGHT** and **BLANK WHEN ZERO** are
   display/store-time rules on `PicInfo`. (`DataItem` must gain `IsJustifiedRight`, `IsSynchronized`, `BlankWhenZero`,
   `RedefinesName`, `RenamesInfo`, `WidePrecision`, the 88 value-set, and figurative/ALL-pattern fields.)
 
@@ -1090,8 +1090,8 @@ the run-unit registry by `FileRegistryKey.ExternalFileBand` (`::EXT::`) + extern
 existing `::EXT::` key — a later describer's activation never clobbers the live connector; CANCEL's `CloseFiles`
 skips external connectors, §2023:14.9.5.4 GR8/GR9), and the record area re-bases onto ONE run-unit `ExternalStore` cell
 keyed `"FD::" + externalized-name` via the same Tier-B string-canonical machinery WS EXTERNAL 01s use
-(`LinkageBinder.cs::CallBindExternalAndGlobal`); FILE STATUS items stay per-program; the GR6 same-byte-count
-cross-describer check is §2023:14.8.4 EC-band work (documented-deferred). GLOBAL FD inheritance — **IMPLEMENTED
+(`LinkageBinder.cs::CallBindExternalAndGlobal`); FILE STATUS items stay per-program; the GR6
+cross-describer check compares each record under its own name (`ExternalRecordDescription.DescribedBy`, INTERPROGRAM_DESIGN). GLOBAL FD inheritance — **IMPLEMENTED
 (IC233A/IC234A; §2023:13.18.27.4 GR1)**: ancestors' GLOBAL FileModels merge into a contained unit's `FilesByName`
 ONLY (never `Files` — no re-registration/re-qualification/CANCEL-close; the shared FileModel reference keys the
 child's verbs to the owner's connector), the GLOBAL FD's records join `LinkageBinder.GlobalRoots` (record-names are global
@@ -1215,8 +1215,9 @@ Instance methods are `virtual` by default (COBOL forbids implicit hiding, §2023
 same class/category — so `ref` is conformant); RETURNING → C# return value. **Parametric polymorphism is DECLINED, not
 merely deferred** — an OPTIONAL element (ISO **§2023:9.3.5.3**, rule 7 "Parametric polymorphism is an optional feature in
 this Working Draft International Standard"; Annex **A.4.10 item 3**) whose support WiseOwl COBOL does not claim: a duplicate
-method name is refused BY NAME with `COBOL0822`, naming the facility and its A.4.10 item. (`PIC 9(4)`/`PIC 9(8)`
-both map to `long`, so a signature-keyed resolution would collide in the emitted type anyway.) This paragraph and the
+method name in one class is refused BY NAME with `COBOL0822`, naming the facility and its A.4.10 item. (`PIC 9(4)`/`PIC 9(8)`
+both map to `long`, so two methods of one class would collide in the emitted type anyway.) Two methods of one name in different
+classes of a lineage are not the option: docs/OO_DESIGN.md "Method resolution". This paragraph and the
 two `COBOL0822` emit sites cite the `cite.py --check`ed §2023:9.3.5.3.
 
 ### 10.4 The correctness blocker (resolved)

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-1",
+ "rule-digest": "e7310a9407f5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-1; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-positioned; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-exception",
+ "notes": "§2014:A.4.1 item 1. Run at 2014: each refused with COBOL1707 naming screen format 3; if the compiler accepted it that line would disappear. Arms: bare (minimal); positioned (positioned); exception phrases (exception). Screen handling is not claimed (conformance statement section 5 row A.4.2 and section 4 item 4; the 2014 list is Annex A.4.1); no 2014 register row exists, so no register anchor is owed."
+}

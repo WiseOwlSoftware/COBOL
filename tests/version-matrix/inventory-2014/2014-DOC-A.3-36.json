@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-36",
+ "rule-digest": "ea5defa488f4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-36",
+ "test-ref": "conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence",
+ "notes": "§2014:A.3 item 36. Cultural order, keys of one file ordered differently, and an order different from the primary key: the read orders of the named cases."
+}

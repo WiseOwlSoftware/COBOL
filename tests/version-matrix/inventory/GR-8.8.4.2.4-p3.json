@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.4-p3",
+ "rule-digest": "9cb6ce689b7a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; unit:ArithmeticModeScreenDriftTests.StandardBinary_IsDeclinedInEveryUnitKind_PinnedToSpec",
+ "editions": "2014,2023",
+ "notes": "docs/conformance/2/2.md: STANDARD-BINARY not claimed (§2023:A.3 item 2, §2023:4.2.6). COBOL0806 at 2023."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c19_native_collating_default
-      *> rules: [GR-12.3.6.4-10]
-      *> accept: [2002]
+      *> rules: [GR-12.3.6.4-10, 2014-GR-12.3.5.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

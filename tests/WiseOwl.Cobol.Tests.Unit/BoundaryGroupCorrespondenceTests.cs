@@ -516,4 +516,68 @@ public sealed class BoundaryGroupCorrespondenceTests
         CobolArgAdapt.StoreReturn(new CobolArg(CobolPassMode.Reference, cell, null), 1.5);
         Assert.Equal(1.5, cell.Value);
     }
+
+    // ---- the interface rule: every variable-length data item opposite one, and no length (§2023:9.3.8.2.3) ----------
+
+    private static ActivationDescription VarGroup(params GroupAtom[] atoms) =>
+        new() { Shape = ActivationShape.VariableLengthGroup, Atoms = atoms };
+
+    private static readonly GroupAtom DynItem = new(GroupAtomKind.DynamicLength, 0, 0);
+
+    [Fact]
+    public void AnInterfacePair_ConformsWhateverTheFixedLengths_AndADescriptionPairDoesNot()
+    {
+        var five = VarGroup(DynItem, Fx(5));
+        var nine = VarGroup(DynItem, Fx(9));
+        Assert.Null(ActivationSignature.InterfaceDifference(five, nine, ConformanceClauses.Iso2014));
+        Assert.Null(ActivationSignature.InterfaceDifference(nine, five, ConformanceClauses.Iso2023));
+        Assert.NotNull(ActivationSignature.SignatureDifference(five, nine, ConformanceClauses.Iso2023));
+    }
+
+    [Fact]
+    public void ADynamicTableOppositeAFixedOne_IsCompatible_AndNoConformingPair()
+    {
+        GroupAtom[] dynamic = [DynItem, new(GroupAtomKind.DynamicTable, 2, 2, 1, 1)];
+        GroupAtom[] one = [DynItem, new(GroupAtomKind.Table, 2, 2, 1, 1)];
+        Assert.Null(GroupCompatibility.Walk(dynamic, one));
+        foreach (var (a, b) in new[] { (dynamic, one), (one, dynamic) })
+        {
+            string? why = ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2014);
+            Assert.Contains("§2014:9.3.8.1.2", why);
+            Assert.NotNull(ActivationSignature.SignatureDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023));
+        }
+    }
+
+    /// <summary>A table is a variable-length data item only when it is a dynamic-capacity one (§2023:8.5.1.11.1), whatever its elements hold:
+    /// a fixed or OCCURS DEPENDING table of variable-length elements is compatible with a dynamic-capacity table
+    /// (§2023:8.5.1.12.3) and no conforming counterpart of it. Opposite its own occurrences' items it conforms: each of them is
+    /// opposite one.</summary>
+    [Theory]
+    [InlineData(GroupAtomKind.Table)]
+    [InlineData(GroupAtomKind.OdoTable)]
+    public void ADynamicTableOppositeATableOfVariableElements_IsCompatible_AndNoConformingPair(GroupAtomKind kind)
+    {
+        GroupAtom[] element = [Fx(1), DynItem];
+        GroupAtom[] dynamic = [Fx(2), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1, element)];
+        GroupAtom[] table = [Fx(2), new(kind, 2, 2, 1, 1, element) { Occurs = 2 }];
+        GroupAtom[] written = [Fx(2), .. element, .. element];
+        foreach (var (a, b) in new[] { (dynamic, table), (table, dynamic) })
+        {
+            Assert.Null(GroupCompatibility.Walk(a, b));
+            string? why = ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023);
+            Assert.Contains("dynamic-capacity table at relative byte position 2", why);
+            Assert.Contains("§2023:9.3.8.2.3", why);
+        }
+        foreach (var (a, b) in new[] { (written, table), (table, written), (table, table), (dynamic, dynamic) })
+            Assert.Null(ActivationSignature.InterfaceDifference(VarGroup(a), VarGroup(b), ConformanceClauses.Iso2023));
+    }
+
+    [Fact]
+    public void TheArgumentView_KeepsTheWholeLastRun_WhichTheFormalsShapeCuts()
+    {
+        GroupAtom[] five = [DynItem, Fx(5)], nine = [DynItem, Fx(9)];
+        var argument = new CobolVarGroup("123456789", ["dyn"]);
+        Assert.Equal("123456789", VarGroupConversion.ArgumentView(argument, nine, five).Fixed);
+        Assert.Equal("12345", VarGroupConversion.Reshape(argument, nine, five).Fixed);
+    }
 }

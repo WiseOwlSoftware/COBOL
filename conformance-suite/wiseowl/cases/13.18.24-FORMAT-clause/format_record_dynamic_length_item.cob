@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: format_record_dynamic_length_item
-*> rules: [GR-13.18.24.4-2, GR-13.18.24.4-4, GR-13.18.24.4-10, GR-13.18.24.4-11]
+*> rules: [GR-13.18.24.4-2, GR-13.18.24.4-4, GR-13.18.24.4-10, GR-13.18.24.4-11,
+*>    2014-GR-13.18.24.3-11]
 *> accept: {from: 2014}
 *> constructs: [format-clause-2002, dynamic-length-item-2014]
 *> source-format: free

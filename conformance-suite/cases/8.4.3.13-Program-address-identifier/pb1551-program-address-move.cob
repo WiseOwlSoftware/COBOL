@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1551-program-address-move
-*> rules: [SR-8.4.3.13.3-4]
+*> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

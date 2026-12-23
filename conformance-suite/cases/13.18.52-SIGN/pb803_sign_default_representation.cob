@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb803_sign_default_representation
-*> rules: [GR-13.18.52.4-4, DOC-A.1-177]
-*> accept: {from: 2023}
+*> rules: [GR-13.18.52.4-4, DOC-A.1-177, GR-8.5.1.5-p1,
+*>    2014-DOC-A.1-158, 2014-GR-13.18.52.3-4, 2014-GR-13.18.52.3-5]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

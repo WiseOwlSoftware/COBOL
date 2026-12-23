@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb530-picture-floating-left-of-point
-*> rules: [SR-13.18.40.3-29]
+*> rules: [SR-13.18.40.3-29, SR-13.18.40.6-p1, 2014-SR-13.18.40.2-27]
 *> source-format: free
 *> portable: unverified
 *>---

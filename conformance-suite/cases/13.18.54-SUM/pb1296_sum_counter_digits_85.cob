@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1296_sum_counter_digits_85
-      *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-4, 2014-GR-13.18.54.3-1,
+      *>    2014-GR-13.18.54.3-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1296 - a sum counter's capacity is the digit count of

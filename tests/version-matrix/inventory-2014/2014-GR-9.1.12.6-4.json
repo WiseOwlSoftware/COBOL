@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-4",
+ "rule-digest": "227a7ffef937",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.RewriteFramedRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.AdmitWrite",
+ "test-ref": "conformance:cases/9.1.12@2014-I-O-status/2014-GR-9_1_12_6-4; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-4; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-4-2; conformance:cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/13.18.43-RECORD/pb5197_record_contains_range_binds_2002; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key",
+ "notes": "§2014:9.1.12.6 GR4 \"A boundary violation exists because: a) an\". a) VARYING bounds, WRITE larger and smaller (pb1190 AFTER-VL9=44, BEFORE-VL2=44), REWRITE larger (l1c23 RW 44) and smaller (l1c26 C5 ST=44). b) sequential REWRITE of another size (GR-9_1_12_6-4-2 DIFF=44). c) RECORD CONTAINS range: WRITE (pb5197, 2 and 6 give 44) and REWRITE (the placed program on a relative file, so arm b cannot answer: 2 and 6 under 3 TO 5 give 44, record unchanged)."
+}

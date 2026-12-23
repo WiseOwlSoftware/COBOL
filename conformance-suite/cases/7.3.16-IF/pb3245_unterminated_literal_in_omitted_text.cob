@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3245_unterminated_literal_in_omitted_text
-*> rules: [GR-7.3.16.4-3]
+*> rules: [GR-7.3.16.4-3, SR-7.2.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

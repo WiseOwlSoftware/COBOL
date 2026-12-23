@@ -1,6 +1,6 @@
 ---
 title: "COBOL0843"
-description: "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property specified in the REPOSITORY paragraph\"; SR3, as…"
+description: "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property specified in the REPOSITORY paragraph\"; SR2…"
 sidebar:
   order: 63
 ---
@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `object-property-reference-rule`
-- **Rule:** ISO [§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1), SR3, SR4
+- **Rule:** ISO [§2023:8.4.3.9.3 SR1](../../../standard/2023/clause-8-4/#8-4-3-9-3-sr1), SR2, SR3, SR4
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-An object-property reference breaks a rule of [§2023:8.4.3.9.3](../../../standard/2023/clause-8-4/#8-4-3-9-3): SR1 "Property-name-1 shall be an object property specified in the REPOSITORY paragraph"; SR3, as a sending item, needs a get property method; SR4: "If the object property is used as a receiving item, a set property method shall exist for property-name-1".
+An object-property reference breaks a rule of [§2023:8.4.3.9.3](../../../standard/2023/clause-8-4/#8-4-3-9-3): SR1 "Property-name-1 shall be an object property specified in the REPOSITORY paragraph"; SR2: "Identifier-1 shall be an object reference"; SR3, as a sending item, needs a get property method; SR4: "If the object property is used as a receiving item, a set property method shall exist for property-name-1".
 <!-- /generated:summary -->
 
 ## Cause and fix

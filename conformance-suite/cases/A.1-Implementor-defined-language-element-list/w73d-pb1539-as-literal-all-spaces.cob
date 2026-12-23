@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w73d-pb1539-as-literal-all-spaces
-*> rules: [DOC-A.1-68]
+*> rules: [DOC-A.1-68, 2014-DOC-A.1-61]
 *> source-format: free
 *> portable: unverified
 *>---

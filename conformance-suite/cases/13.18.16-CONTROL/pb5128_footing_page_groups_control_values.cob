@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb5128_footing_page_groups_control_values
-      *> rules: [GR-13.18.16.4-4]
+      *> rules: [GR-13.18.16.4-4, GR-13.8.6.1-p1, 2014-DOC-A.4.10-3,
+      *>    2014-DOC-A.4.10-8, 2014-DOC-A.4.10-18, 2014-DOC-A.4.10-21,
+      *>    2014-DOC-A.4.10-22, 2014-GR-13.18.16.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

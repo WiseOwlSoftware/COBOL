@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c06_define_override_rebinds
-      *> rules: [GR-7.3.11.4-3]
-      *> accept: [2002]
+      *> rules: [GR-7.3.11.4-3, 2014-GR-7.3.9.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.11.4 GR3 DEFINE directive — OVERRIDE unconditionally

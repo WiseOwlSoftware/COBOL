@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_exit_raising_last_in_declarative
-      *> rules: [2002-SR-14.8.13.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.13.2-6, 2014-SR-14.9.13.2-2,
+      *>    2014-SR-14.9.13.2-6, 2014-GR-14.6.12.1.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1445_signed_literal_leftmost_sign
-      *> rules: [SR-8.3.3.3.2-2, 1985-SR-IV.4.2.2.2.2-2]
-      *> accept: [85, 2002]
+      *> rules: [SR-8.3.3.3.2-2, 1985-SR-IV.4.2.2.2.2-2,
+      *>    2014-SR-8.3.1.2.2.1-3, 2014-SR-8.3.1.2.2.1-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO 8.3.3.3.2 2): "A literal shall not contain more than one sign character. If a sign is

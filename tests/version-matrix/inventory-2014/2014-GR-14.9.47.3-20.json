@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-20",
+ "rule-digest": "d50788039873",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#IsMediumBoundary; src/WiseOwl.Cobol.Runtime/IO/HostFaultClassifier.cs#WriteStatus",
+ "test-ref": "conformance-test:SequentialWriteBoundaryTests.AWriteBeyondTheBoundary_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone",
+ "notes": "§2014:14.9.47.3 GR20. A WRITE past the externally defined boundary of the file sets the boundary status, runs the USE declarative and leaves the record area alone. The test writes to /dev/full, which only Linux has."
+}

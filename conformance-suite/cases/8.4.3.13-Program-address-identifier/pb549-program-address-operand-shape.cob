@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb549-program-address-operand-shape
-*> rules: [SR-8.4.3.13.3-1, GR-13.18.60.4-24]
+*> rules: [SR-8.4.3.13.3-1, GR-13.18.60.4-24, 2014-SR-8.4.2.13.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

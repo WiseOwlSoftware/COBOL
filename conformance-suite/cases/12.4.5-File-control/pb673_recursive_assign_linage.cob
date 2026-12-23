@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb673_recursive_assign_linage
-*> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26]
-*> accept: {from: 2023}
+*> rules: [GR-12.4.5.3-3, GR-14.9.27.4-26, 2014-GR-14.9.26.3-26,
+*>    2014-GR-12.4.4.3-3]
+*> accept: {from: 2014}
 *> requires: [A.3-37, A.4.11]
 *> source-format: free
 *>---

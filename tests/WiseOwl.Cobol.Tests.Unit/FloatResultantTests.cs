@@ -43,6 +43,34 @@ public sealed class FloatResultantTests
             }, Single));
     }
 
+    /// <summary>§2023:14.7.5 case 4, "nearer to zero than permitted for the associated resultant data item": a nonzero value the mode rounds to zero
+    /// is refused exactly when the caller's edition makes it a size error, and stores the zero otherwise. The smallest binary32 value is
+    /// 2^-149, about 1.4E-45, so 1.0E-60 lies between zero and it; 1.0E-45 is above half of it.</summary>
+    [Theory]
+    [InlineData(-60, CobolRounding.Truncation, true, 0.0)]
+    [InlineData(-60, CobolRounding.NearestEven, true, 0.0)]
+    [InlineData(-60, CobolRounding.AwayFromZero, false, 1.401298464324817E-45)]
+    [InlineData(-45, CobolRounding.NearestAwayFromZero, false, 1.401298464324817E-45)]
+    [InlineData(-45, CobolRounding.Truncation, true, 0.0)]
+    public void Binary32_AValueRoundedToZeroIsTheUnderflow(int exponent, CobolRounding mode, bool underflow, double stored)
+    {
+        var value = new CobolDec(1, exponent);
+        Assert.Equal(!underflow, FloatResultant.TryFromDec(value, mode, Single, underflowIsSizeError: true, out _));
+        Assert.True(FloatResultant.TryFromDec(value, mode, Single, underflowIsSizeError: false, out double landed));
+        Assert.Equal(stored, landed);
+        Assert.Equal(!underflow, FloatResultant.TryFromReal(double.Parse($"1E{exponent}", System.Globalization.CultureInfo.InvariantCulture), mode, Single, underflowIsSizeError: true, out _));
+    }
+
+    /// <summary>A result that IS zero is not "the nonzero result" of case 4, and a subnormal is a value the format holds.</summary>
+    [Fact]
+    public void Binary32_ZeroAndASubnormalAreNoUnderflow()
+    {
+        Assert.True(FloatResultant.TryFromScaled(0, 3, CobolRounding.Truncation, Single, underflowIsSizeError: true, out double zero));
+        Assert.Equal(0.0, zero);
+        Assert.True(FloatResultant.TryFromDec(new CobolDec(1, -40), CobolRounding.Truncation, Single, underflowIsSizeError: true, out double tiny));
+        Assert.InRange(tiny, 9.9E-41, 1.0E-40);
+    }
+
     [Theory]
     // 16777217 = 2^24 + 1 is the exact midpoint of 16777216 (significand even) and 16777218 (odd).
     [InlineData(16777217L, CobolRounding.NearestAwayFromZero, 16777218.0)]   // r4 — tie away from zero
@@ -69,14 +97,14 @@ public sealed class FloatResultantTests
     [Fact]
     public void Prohibited_IsAnExactnessTest()
     {
-        Assert.False(FloatResultant.TryFromScaled(16777217, 0, CobolRounding.Prohibited, Single, out _));
-        Assert.True(FloatResultant.TryFromScaled(16777216, 0, CobolRounding.Prohibited, Single, out double exact));
+        Assert.False(FloatResultant.TryFromScaled(16777217, 0, CobolRounding.Prohibited, Single, false, out _));
+        Assert.True(FloatResultant.TryFromScaled(16777216, 0, CobolRounding.Prohibited, Single, false, out double exact));
         Assert.Equal(16777216.0, exact);
-        Assert.False(FloatResultant.TryFromScaled(1, 1, CobolRounding.Prohibited, Binary64, out _));   // 0.1
-        Assert.True(FloatResultant.TryFromScaled(5, 1, CobolRounding.Prohibited, Binary64, out double half));
+        Assert.False(FloatResultant.TryFromScaled(1, 1, CobolRounding.Prohibited, Binary64, false, out _));   // 0.1
+        Assert.True(FloatResultant.TryFromScaled(5, 1, CobolRounding.Prohibited, Binary64, false, out double half));
         Assert.Equal(0.5, half);
-        Assert.True(FloatResultant.TryFromReal(0.1, CobolRounding.Prohibited, Binary64, out _));     // a binary64 IS one
-        Assert.False(FloatResultant.TryFromReal(0.1, CobolRounding.Prohibited, Single, out _));
+        Assert.True(FloatResultant.TryFromReal(0.1, CobolRounding.Prohibited, Binary64, false, out _));     // a binary64 IS one
+        Assert.False(FloatResultant.TryFromReal(0.1, CobolRounding.Prohibited, Single, false, out _));
         // Unchecked, the inexact PROHIBITED value raises rule 7's condition — the resultant is unchanged whether or not
         // checking is enabled (it does not land TRUNCATED) — and an exact one lands.
         Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromScaled(1, 1, CobolRounding.Prohibited, Single)).IsProhibitedInexact);
@@ -86,7 +114,7 @@ public sealed class FloatResultantTests
         Assert.Equal(0.5, FloatResultant.FromScaled(5, 1, CobolRounding.Prohibited, Single));
         Assert.Equal(0.1, FloatResultant.FromReal(0.1, CobolRounding.Prohibited, Binary64));
         // Checked, every other mode commits an inexact value.
-        Assert.True(FloatResultant.TryFromScaled(1, 1, CobolRounding.Truncation, Single, out double t));
+        Assert.True(FloatResultant.TryFromScaled(1, 1, CobolRounding.Truncation, Single, false, out double t));
         Assert.Equal(TenthDown32, t);
     }
 
@@ -122,20 +150,20 @@ public sealed class FloatResultantTests
     public void Overflow_IsAfterTheModesRounding()
     {
         // 4E+38 is past binary32's 2^128: every mode overflows; unchecked lands ISO/IEC 60559's result.
-        Assert.False(FloatResultant.TryFromScaled(4, -38, CobolRounding.Truncation, Single, out _));
+        Assert.False(FloatResultant.TryFromScaled(4, -38, CobolRounding.Truncation, Single, false, out _));
         Assert.Equal(float.MaxValue, FloatResultant.FromScaled(4, -38, CobolRounding.Truncation, Single));
         Assert.Equal(double.PositiveInfinity, FloatResultant.FromScaled(4, -38, CobolRounding.NearestEven, Single));
         // float.MaxValue + 1 is below 2^128: TRUNCATION takes MaxValue (fits), AWAY-FROM-ZERO takes 2^128 (overflow).
         UInt128 justPast = UInt128.Parse("340282346638528859811704183484516925441");
-        Assert.True(FloatResultant.TryFromUnsignedScaled(justPast, 0, CobolRounding.Truncation, Single, out double max));
+        Assert.True(FloatResultant.TryFromUnsignedScaled(justPast, 0, CobolRounding.Truncation, Single, false, out double max));
         Assert.Equal(float.MaxValue, max);
-        Assert.False(FloatResultant.TryFromUnsignedScaled(justPast, 0, CobolRounding.AwayFromZero, Single, out _));
+        Assert.False(FloatResultant.TryFromUnsignedScaled(justPast, 0, CobolRounding.AwayFromZero, Single, false, out _));
         // Binary64: 1.79769313486231585E+308 is past MaxValue + ½ulp but below 2^1024.
         var nearTop = new CobolDec(Int128.Parse("179769313486231585"), 291);
-        Assert.True(FloatResultant.TryFromDec(nearTop, CobolRounding.Truncation, Binary64, out double m64));
+        Assert.True(FloatResultant.TryFromDec(nearTop, CobolRounding.Truncation, Binary64, false, out double m64));
         Assert.Equal(double.MaxValue, m64);
-        Assert.False(FloatResultant.TryFromDec(nearTop, CobolRounding.NearestEven, Binary64, out _));
-        Assert.False(FloatResultant.TryFromDec(new CobolDec(2, 308), CobolRounding.Truncation, Binary64, out _));
+        Assert.False(FloatResultant.TryFromDec(nearTop, CobolRounding.NearestEven, Binary64, false, out _));
+        Assert.False(FloatResultant.TryFromDec(new CobolDec(2, 308), CobolRounding.Truncation, Binary64, false, out _));
         Assert.Equal(-double.MaxValue, FloatResultant.FromDec(new CobolDec(-2, 308), CobolRounding.Truncation, Binary64));
     }
 
@@ -149,7 +177,7 @@ public sealed class FloatResultantTests
         Assert.Equal(Math.BitDecrement(top), FloatResultant.FromUnsignedScaled(UInt128.MaxValue, 0, CobolRounding.Truncation, Binary64));
         // Into binary32 it lies between MaxValue and 2^128 and nearer the latter: overflow unless the mode truncates.
         Assert.Equal(float.MaxValue, FloatResultant.FromUnsignedScaled(UInt128.MaxValue, 0, CobolRounding.Truncation, Single));
-        Assert.False(FloatResultant.TryFromUnsignedScaled(UInt128.MaxValue, 0, CobolRounding.NearestEven, Single, out _));
+        Assert.False(FloatResultant.TryFromUnsignedScaled(UInt128.MaxValue, 0, CobolRounding.NearestEven, Single, false, out _));
     }
 
     [Fact]
@@ -158,14 +186,14 @@ public sealed class FloatResultantTests
         Assert.Equal(0.0, FloatResultant.FromScaled(1, 50, CobolRounding.Truncation, Single));
         Assert.Equal(float.Epsilon, FloatResultant.FromScaled(1, 50, CobolRounding.AwayFromZero, Single));
         Assert.Equal(0.0, FloatResultant.FromScaled(1, 50, CobolRounding.NearestEven, Single));
-        Assert.False(FloatResultant.TryFromScaled(1, 50, CobolRounding.Prohibited, Single, out _));
+        Assert.False(FloatResultant.TryFromScaled(1, 50, CobolRounding.Prohibited, Single, false, out _));
         Assert.Equal(double.Epsilon, FloatResultant.FromDec(new CobolDec(1, -400), CobolRounding.TowardGreater, Binary64));
     }
 
     [Fact]
     public void NonFiniteValues_TransferUnchanged()
     {
-        Assert.True(FloatResultant.TryFromReal(double.PositiveInfinity, CobolRounding.Prohibited, Single, out double inf));
+        Assert.True(FloatResultant.TryFromReal(double.PositiveInfinity, CobolRounding.Prohibited, Single, false, out double inf));
         Assert.Equal(double.PositiveInfinity, inf);
         Assert.True(double.IsNaN(FloatResultant.FromReal(double.NaN, CobolRounding.Truncation, Single)));
     }

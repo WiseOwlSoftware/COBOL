@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.90",
+ "rule-digest": "5d3e00bb6252",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SearchEmitter",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/ca36_search_range_dispatch; conformance:cases/14.9.9-CONTINUE/ec_range_search",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 90. ca36 would lose DECL-RAN (not raised) or AFTER-SEARCH (made fatal); ec_range_search shows the serial and SEARCH ALL forms."
+}

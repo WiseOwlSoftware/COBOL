@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c22-factory-pd-not-format3
-      *> rules: [SR-14.2.2-13]
+      *> rules: [SR-14.2.2-13, GR-14.1-p2, 2014-SR-14.2.2-10,
+      *>    2014-SR-14.2.2-13]
       *> source-format: fixed
       *> portable: unverified
       *>---

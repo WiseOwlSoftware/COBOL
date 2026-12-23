@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.2.2-p1",
  "rule-digest": "9eff749a3608",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#ConvertLine",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2; conformance:cases/6.3.4-Program-text-area/pb1494-indicator-not-fixed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.2.2 fixed indicators in column 7: SR-6_3_4-1 (* and /), SR-6_3_5-2 (* and -), pb1494 (a character outside the table is refused, COBOL2616; also probed with $ and U+FF0A).",
  "restricts": "no",
  "identified-as": "other"
 }

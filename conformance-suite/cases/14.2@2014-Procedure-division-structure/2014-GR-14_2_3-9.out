@@ -1,0 +1,12 @@
+A[abcdefg]
+OG=1234567
+A[abcd   ]
+OG=abcdefg
+I[2abcde]
+I[2ab   ]
+D1[2ab]
+D5[5ab   ]
+IG=5abcde
+D1[2ab]
+D5[5abcde]
+IG=5abcde

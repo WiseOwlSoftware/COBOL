@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c13-if-directive-text1-same-line
-      *> rules: [SR-7.3.16.3-2]
+      *> rules: [SR-7.3.16.3-2, 2014-SR-7.3.14.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

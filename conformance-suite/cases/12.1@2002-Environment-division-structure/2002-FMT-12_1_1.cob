@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-12_1_1
-      *> rules: [2002-FMT-12.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-12.1.1, 2014-FMT-12.3.4.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.1.1 (Environment division structure). An output test:

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-5",
+ "rule-digest": "d95f25db99d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-SR-13_18_43_2-5; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4; conformance:cases/13.18.43-RECORD/pb858-record-depending-in-record; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2-record-contains-odo-maximum; conformance:cases/13.18.43@2014-RECORD-clause/2014-SR-13_18_43_2-5-2; conformance:cases/13.18.43@2014-RECORD-clause/2014-SR-13_18_43_2-5-legal; conformance:cases/13.18.43@2014-RECORD-clause/2014-SR-13_18_43_2-5-legal-2",
+ "notes": "§2014:13.18.43.2 SR5. Arms: a group refused and a decimal item refused (the first two placed programs, each breaking only its arm); signed refused (1985-SR-VII_3_8_3-4); the file section refused (pb858-record-depending-in-record); working-storage accepted (g2-record-contains-odo-maximum); linkage and local-storage accepted (the last two placed programs)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.2-p1",
+ "rule-digest": "b5390e39293e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/FMT-10_6_1; conformance:cases/10.6-COBOL-compilation-group/pb7690_prototype_signature_same; conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-1; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.2: every unit kind compiles in a group: programs, one nested (FMT-10_6_1), program prototype (pb7690), function prototype and function (SR-10_6_2-1), interface and class (GR-11_6_4-2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-13",
+ "rule-digest": "0fc30f67cb09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryPlacement.cs#Render",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-GR-13_18_40_4-13; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/pb5650-locale-no-currency-symbol-no-space; conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules",
+ "notes": "§2014:13.18.40.4 GR13. With + specified the sign representation and position come from the locale: a leading sign (pb5650-locale-no-currency-symbol-no-space, pb64t6_locale_edit_rules), and a sign that follows the currency symbol under one locale and precedes it under another (the placed program: de-CH after, en-US before), which a fixed leading sign fails. The spacing is the locale data of the implementor."
+}

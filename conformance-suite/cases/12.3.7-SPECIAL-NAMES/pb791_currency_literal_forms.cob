@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb791_currency_literal_forms
-*> rules: [SR-12.3.7.3-18, SR-12.3.7.3-19, SR-12.3.7.3-23]
+*> rules: [SR-12.3.7.3-18, SR-12.3.7.3-19, SR-12.3.7.3-23,
+*>    2014-SR-12.3.6.2-19, 2014-SR-12.3.6.2-23, 2014-FMT-12.3.6.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

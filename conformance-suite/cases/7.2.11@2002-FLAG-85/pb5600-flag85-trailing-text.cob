@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5600-flag85-trailing-text
-*> rules: [2002-FMT-7.2.11.1, 2002-SR-7.2.2-4]
+*> rules: [2002-FMT-7.2.11.1, 2002-SR-7.2.2-4, 2014-SR-7.3.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

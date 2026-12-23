@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-value-sr16-max-ws
-      *> rules: [2002-SR-13.16.61.2-16]
+      *> rules: [2002-SR-13.16.61.2-16, 2014-SR-13.18.63.2-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

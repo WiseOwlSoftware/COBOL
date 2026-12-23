@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c27-same-as-file-objref-elementary
-      *> rules: [SR-13.18.49.3-6]
+      *> rules: [SR-13.18.49.3-6, 2014-SR-13.18.49.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

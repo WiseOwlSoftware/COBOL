@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.2.2.1-4",
+ "rule-digest": "f002b9f6303f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ScanProgramText; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFloating",
+ "test-ref": "conformance:cases/6.2.2@2014-Floating-indicators/2014-SR-6_2_2_1-4; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6.2.3-Floating-indicators/pb1359-literal-two-continuation-forms; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-4",
+ "notes": "§2014:6.2.2.1 SR4. Alphanumeric and national literals continued with the floating indicator: the pb1359 fixed and free outputs. Boolean literals: the placed program (B and BX literals continued; 11000011 / 10100101). One form per literal: pb1359-literal-two-continuation-forms and SR-6_2_3_2-4 (COBOL2687). 'Only for those literals' has no expressible violation: every quoted literal is one of the three kinds."
+}

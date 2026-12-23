@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2cce08_boolean_condition_length_refused
-      *> rules: [2002-SR-7.2.7.1-1]
+      *> rules: [2002-SR-7.2.7.1-1, 2014-SR-7.3.7.1-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

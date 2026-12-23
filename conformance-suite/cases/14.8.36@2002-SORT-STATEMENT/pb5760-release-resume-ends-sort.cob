@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5760-release-resume-ends-sort
-      *> rules: [2002-GR-14.8.36.3-16, 2002-GR-13.16.41.3-14]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.36.3-16, 2002-GR-13.16.41.3-14,
+      *>    2014-GR-13.18.43.3-14]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        >>TURN EC-SORT-MERGE CHECKING ON

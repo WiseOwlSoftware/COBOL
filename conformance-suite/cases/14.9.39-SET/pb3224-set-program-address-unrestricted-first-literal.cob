@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3224-set-program-address-unrestricted-first-literal
-*> rules: [SR-14.9.39.3-22]
+*> rules: [SR-14.9.39.3-22, 2014-GR-13.18.60.3-24]
 *> source-format: free
 *> portable: unverified
 *>---

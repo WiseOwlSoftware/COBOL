@@ -2,8 +2,10 @@
       *> id: pb1087_same_clauses_legal
       *> rules: [SR-12.4.6.4.3-1, SR-12.4.6.4.3-5, SR-12.4.6.4.3-6,
       *>    SR-12.4.6.4.3-7, SR-12.4.6.4.3-8, SR-12.4.6.4.3-9,
-      *>    SR-12.4.6.4.3-10, FMT-12.4.6.4.2]
-      *> accept: [85, 2002]
+      *>    SR-12.4.6.4.3-10, FMT-12.4.6.4.2, 2014-SR-12.4.6.2-1,
+      *>    2014-SR-12.4.6.2-5, 2014-SR-12.4.6.2-7, 2014-SR-12.4.6.2-8,
+      *>    2014-SR-12.4.6.2-9, 2014-SR-12.4.6.2-6, 2014-SR-12.4.6.2-10]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1087 - THE LEGAL SPELLINGS NEXT TO THE SAME-CLAUSE RULES (negatives pb1087-same-*, pb1242-same-*).

@@ -1,0 +1,6 @@
+ROLLBACK LC= 2
+W3 FS=00 LC= 3
+R 1=[    ]
+R 2=[    ]
+R 3=[AAAA]
+R 4=[CCCC]

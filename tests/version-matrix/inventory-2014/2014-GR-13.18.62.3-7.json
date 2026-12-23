@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-7",
+ "rule-digest": "d2f93ab8db27",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Effect",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-7-2; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages",
+ "notes": "A not-processed item (PRESENT WHEN false, or beyond the DEPENDING count) is neither valid nor invalid and the status item is initialized (A=[ ] would read V or E)."
+}

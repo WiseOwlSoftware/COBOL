@@ -43,6 +43,9 @@ public sealed class IntrinsicResultLengthTests
     public void A1989SelectingFunction_StatesNoLength(string name)
     {
         Assert.True(IntrinsicCatalog.TryGet(name, out var sig));
-        Assert.Equal(default, sig.Length);
+        // The returned value is the content of one argument, so only the longest argument bounds it.
+        Assert.Equal(IntrinsicResultLength.OfOneArgument, sig.Length);
+        Assert.Null(sig.Length.Positions);
+        Assert.False(sig.Length.OfArgument1);
     }
 }

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-locale-time-function
-      *> rules: [2002-AR-15.42.2-2, 2002-AR-15.42.2-3, 2002-AR-15.42.2-4, 2002-RV-15.42.3-1, 2002-RV-15.42.3-2, 2002-RV-15.42.3-3]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.42.2-2, 2002-AR-15.42.2-3, 2002-AR-15.42.2-4, 2002-RV-15.42.3-1, 2002-RV-15.42.3-2, 2002-RV-15.42.3-3,
+      *>    2014-RV-15.6-T22.43]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.42.2 AR4 - locale-name-1 is associated with a locale in

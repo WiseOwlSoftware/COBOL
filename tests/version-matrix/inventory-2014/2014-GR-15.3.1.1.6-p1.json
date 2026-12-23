@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.1.6-p1",
+ "rule-digest": "6d2acd617114",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate",
+ "test-ref": "conformance:cases/15.3.1.1@2014-Date-formats/2014-GR-15_3_1_1_2-p3",
+ "notes": "§2014:15.3.1.1.6 p1. Week-date year greater than 1600: wk 1600W011 and 1601W011. The arm is in this case."
+}

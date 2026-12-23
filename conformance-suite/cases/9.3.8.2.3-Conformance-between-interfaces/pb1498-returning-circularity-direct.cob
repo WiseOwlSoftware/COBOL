@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1498-returning-circularity-direct
-*> rules: [GR-9.3.8.2.3-5]
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

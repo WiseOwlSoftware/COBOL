@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-12",
+ "rule-digest": "54732cc17abf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ClassifyRedefinesClassesPass.cs#Sr12Sr14Violation",
+ "test-ref": "conformance:wiseowl/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-12-object; conformance:wiseowl/cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-12-strong; conformance:cases/13.18.44-REDEFINES/pb179-redefines-pointer-subject; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-12",
+ "notes": "§2014:13.18.44.2 SR12. Arms: a data-pointer subject refused (pb179-redefines-pointer-subject); a class object subject refused (first placed program); a strongly-typed group subject refused (second placed program, pinned by the words of the message because the rule on data-name-2 refuses it under the same code); legal subjects accepted (SR-13_18_44_3-12)."
+}

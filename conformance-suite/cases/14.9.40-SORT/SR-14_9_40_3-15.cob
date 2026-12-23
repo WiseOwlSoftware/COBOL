@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_40_3-15
-      *> rules: [SR-14.9.40.3-15]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.40.3-15, 2014-FMT-13.18.38.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.3 SR15 (SORT statement). An output test: the

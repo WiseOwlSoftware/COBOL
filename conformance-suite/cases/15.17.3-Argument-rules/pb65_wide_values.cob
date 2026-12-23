@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb65_wide_values
-*> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.45.4-1, RV-15.79.4-1]
-*> accept: {from: 2023}
+*> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.45.4-1, RV-15.79.4-1,
+*>    RV-15.6-T21.39, RV-15.17.1-p2, RV-15.6-T21.73,
+*>    2014-RV-15.6-T22.35]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.45.4, §2023:15.17.3, §2023:15.79.4 — the wide-value members (fix-queue PB65).

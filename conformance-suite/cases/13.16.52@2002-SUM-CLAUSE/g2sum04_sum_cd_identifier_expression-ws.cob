@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2sum04_sum_cd_identifier_expression-ws
-      *> rules: [2002-SR-13.16.52.2-4, 2002-SR-13.16.52.2-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.52.2-4, 2002-SR-13.16.52.2-5,
+      *>    2014-SR-13.18.54.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

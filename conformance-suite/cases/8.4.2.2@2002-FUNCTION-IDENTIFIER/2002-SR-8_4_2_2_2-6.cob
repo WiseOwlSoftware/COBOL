@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_2_2-6
-      *> rules: [2002-SR-8.4.2.2.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.2.2 SR6 (Function-identifier). An output test: the

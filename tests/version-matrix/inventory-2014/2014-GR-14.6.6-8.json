@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-8",
+ "rule-digest": "cedf54f451a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Facts",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-8-2",
+ "notes": "§2014:14.6.6 rule 8. Arms: LOCALE-DATE and LOCALE-TIME with a locale argument (DATE-FR, TIME-US; DATE ARG WINS) and with the current LC_TIME after SET (2002-..-8-2 DATE CURRENT=DE, TIME CURRENT=DE / US). MATCH at 2014."
+}

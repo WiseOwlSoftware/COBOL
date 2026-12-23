@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c03_file_collating_native_default
-      *> rules: [GR-12.4.5.7.4-4, 2002-GR-12.3.4.6.3-4]
-      *> accept: [2002]
+      *> rules: [GR-12.4.5.7.4-4, 2002-GR-12.3.4.6.3-4,
+      *>    2014-GR-12.4.4.6.3-4]
+      *> accept: [2002, 2014]
       *> requires: [A.3-41]
       *> source-format: fixed
       *>---

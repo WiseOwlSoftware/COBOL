@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1m7_program_address_prototype_restricted
-*> rules: [GR-8.4.3.13.4-3, 2002-GR-8.4.2.12.3-3]
-*> accept: [2002]
+*> rules: [GR-8.4.3.13.4-3, 2002-GR-8.4.2.12.3-3, 2014-GR-8.4.2.13.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:8.4.3.13.4 GR3 — ADDRESS OF PROGRAM program-prototype-name-1 has the characteristics of a

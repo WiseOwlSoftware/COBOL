@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
+from functools import cached_property
 from typing import Callable, Iterable
 
 #: The last column of the fixed-form program-text area this reader uses (the 85 margin R; §2023:6.3.1 makes it the
@@ -40,8 +41,9 @@ class Token:
     line: int
     source: str | None = None
 
-    @property
+    @cached_property
     def upper(self) -> str:
+        """The text in upper case, computed once: every reader asks it of every token, many times over."""
         return self.text.upper()
 
 
@@ -90,6 +92,8 @@ def _strip_floating(text: str, quote: str | None) -> tuple[str, str | None]:
     """`text` up to a floating comment indicator outside a literal, and the quote still open at its end (or None).
 
     `quote` is the literal open when the text begins (a fixed-form continuation of a literal)."""
+    if quote is None and '"' not in text and "'" not in text:   # most lines: no literal to hide an indicator in
+        return text.partition("*>")[0], None
     out = []
     i = 0
     while i < len(text):

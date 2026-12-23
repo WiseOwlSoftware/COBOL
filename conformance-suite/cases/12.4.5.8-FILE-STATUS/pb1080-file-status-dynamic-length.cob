@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1080-file-status-dynamic-length
-      *> rules: [SR-12.4.5.8.3-3]
+      *> rules: [SR-12.4.5.8.3-3, 2014-SR-12.4.4.7.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

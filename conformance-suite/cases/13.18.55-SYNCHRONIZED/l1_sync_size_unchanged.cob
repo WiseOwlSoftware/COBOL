@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_sync_size_unchanged
-*> rules: [GR-13.18.55.4-6]
-*> accept: [2002, 2023]
+*> rules: [GR-13.18.55.4-6, 2014-GR-13.18.55.3-2, 2014-GR-13.18.55.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:13.18.55.4 GR6 — any storage-position adjustment the

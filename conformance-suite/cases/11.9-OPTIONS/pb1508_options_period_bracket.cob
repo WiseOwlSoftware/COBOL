@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1508_options_period_bracket
-*> rules: [SR-11.9.3-1, FMT-11.9.2]
-*> accept: [2002]
+*> rules: [SR-11.9.3-1, FMT-11.9.2, 2014-FMT-11.9.1, 2014-SR-11.9.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 11.9.2 (kb/Work PB1508): the OPTIONS paragraph's general format prints `OPTIONS.`, seven

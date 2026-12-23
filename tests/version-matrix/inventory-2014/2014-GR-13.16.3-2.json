@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.16.3-2",
+ "rule-digest": "01d6762c6a87",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CopyEntryDescription; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass",
+ "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-2",
+ "notes": "§2014:13.16.3 GR2. A subordinate group of a national group is a national group (pb79: M2-LEN= 2 would be 4; pb522 NG1 length)."
+}

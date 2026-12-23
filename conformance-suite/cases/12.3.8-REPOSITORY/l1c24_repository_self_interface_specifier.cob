@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c24_repository_self_interface_specifier
-      *> rules: [SR-12.3.8.3-8]
-      *> accept: [2002]
+      *> rules: [SR-12.3.8.3-8, 2014-SR-12.3.7.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.3.8.3 SR8 — an interface-specifier naming its own

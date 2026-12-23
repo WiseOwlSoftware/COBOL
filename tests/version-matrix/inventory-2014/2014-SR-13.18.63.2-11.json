@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-11",
+ "rule-digest": "8feffabc975f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckValuePlacementPass.cs#ScreenItemValue",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb550-value-in-redefining-entry; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-f2-ws; conformance:cases/13.18.63-VALUE/pb550_redefines_value_placement; conformance:cases/13.18.63-VALUE/pb7891-value-of-a-type-below-redefines; conformance:cases/13.18.63-VALUE/pb7891-value-of-same-as-below-redefines; conformance:cases/13.18.63-VALUE/pb7891-table-value-of-a-type-below-redefines; conformance:cases/13.18.63-VALUE/pb7891_type_and_same_as_below_redefines",
+ "notes": "§2014:13.18.63.2 SR11. Arms: VALUE in the redefining entry; in a subordinate entry, formats 1 and 2; brought there by TYPE and SAME AS (pb7891); VALUE in the redefined entry and a condition-name below REDEFINES accepted."
+}

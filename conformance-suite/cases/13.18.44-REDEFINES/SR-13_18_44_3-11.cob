@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-13_18_44_3-11
-      *> rules: [SR-13.18.44.3-11]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.44.3-11, 2014-SR-13.18.44.2-11,
+      *>    2014-GR-13.18.44.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.44.3 SR11 (REDEFINES clause). An output test: the

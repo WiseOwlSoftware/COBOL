@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: io_status_04
-*> rules: [GR-9.1.13.2-3, GR-14.9.30.4-14, DOC-A.1-146]
-*> accept: [2002]
+*> rules: [GR-9.1.13.2-3, GR-14.9.30.4-14, DOC-A.1-146,
+*>    2014-GR-9.1.12.1-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

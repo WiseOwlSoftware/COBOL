@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb850-assign-using-alphanumeric-edited
-*> rules: [SR-12.4.5.2-7]
+*> rules: [SR-12.4.5.2-7, 2014-SR-12.4.4.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

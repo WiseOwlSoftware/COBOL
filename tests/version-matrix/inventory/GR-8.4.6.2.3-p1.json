@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.6.2.3-p1",
+ "rule-digest": "faa70e3797e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
+ "test-ref": "conformance:wiseowl/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1; conformance:cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.2.3. A GLOBAL index-name, constant-name and type-name reach a contained program; a local index-name does not (COBOL1639)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_sr6_other_last
-*> rules: [SR-13.18.51.3-6, 2002-SR-13.16.49.2-6]
+*> rules: [SR-13.18.51.3-6, 2002-SR-13.16.49.2-6, 2014-SR-13.18.51.2-6]
 *> constructs: [select-when-clause-2002]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb400_evaluate_signed_literal_operand
-      *> rules: [GR-14.9.13.4-1, GR-14.9.13.4-4]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.13.4-1, GR-14.9.13.4-4, 2014-GR-14.9.12.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.13.4 GR1 — "If an operand of the EVALUATE statement consists of a

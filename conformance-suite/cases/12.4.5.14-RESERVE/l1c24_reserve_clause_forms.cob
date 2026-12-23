@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c24_reserve_clause_forms
       *> rules: [FMT-12.4.5.14.2, 1985-FMT-VII.2.9.2,
-      *>    1985-GR-VIII.2.3.4-5, 1985-GR-IX.2.3.4-6]
-      *> accept: [85, 2002]
+      *>    1985-GR-VIII.2.3.4-5, 1985-GR-IX.2.3.4-6, 2014-FMT-12.4.4.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.14.2 format — RESERVE integer-1 [AREA | AREAS]

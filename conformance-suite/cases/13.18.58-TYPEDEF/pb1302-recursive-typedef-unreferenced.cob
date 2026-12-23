@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1302-recursive-typedef-unreferenced
-*> rules: [SR-13.18.58.3-2]
+*> rules: [SR-13.18.58.3-2, 2014-SR-13.18.58.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

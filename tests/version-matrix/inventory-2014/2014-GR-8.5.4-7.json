@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.4-7",
+ "rule-digest": "002cb6727862",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumLengthIsZero; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#MinimumOccurrences",
+ "test-ref": "conformance:cases/8.5-Data-description-and-representation/GR-8_5_4-7; conformance:cases/8.5@2014-Data-description-and-representation/2014-GR-8_5_4-p1",
+ "notes": "§2014:8.5.4 GR7. One dynamic-capacity table at capacity zero makes a zero-length group: GR-8_5_4-7 (LEN 0). Several tables, each at capacity zero: 2014-GR-8_5_4-p1 (the G7 lines). The complement, one table not at zero, is seen only in the group's length: probe only."
+}

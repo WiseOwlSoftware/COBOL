@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb2763_locale_modifier_availability
-*> rules: [GR-12.3.7.4-5, GR-14.9.39.4-24, RV-15.51.4-3]
-*> accept: [2002]
+*> rules: [GR-12.3.7.4-5, GR-14.9.39.4-24, RV-15.51.4-3,
+*>    GR-8.3.2.2.14-p1, 2014-DOC-A.1-108]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB2763. ISO §2023:12.3.7.4 GR5 — "The implementor specifies the allowable external-locale-names

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_80_3-2
-      *> rules: [RV-15.80.3-2]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.80.3-2, 2014-RV-15.6-T22.69]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.80.3 RV2 (SECONDS-PAST-MIDNIGHT function). An output

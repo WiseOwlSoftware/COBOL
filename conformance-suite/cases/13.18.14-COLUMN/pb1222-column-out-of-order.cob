@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1222-column-out-of-order
-*> rules: [SR-13.18.14.3-7]
+*> rules: [SR-13.18.14.3-7, 2014-SR-13.18.14.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

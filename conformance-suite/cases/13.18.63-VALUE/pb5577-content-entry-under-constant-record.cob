@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5577-content-entry-under-constant-record
-*> rules: [SR-13.18.63.3-25]
+*> rules: [SR-13.18.63.3-25, 2014-SR-13.18.63.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

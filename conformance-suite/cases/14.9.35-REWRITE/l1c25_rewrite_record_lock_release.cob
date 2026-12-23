@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c25_rewrite_record_lock_release
-      *> rules: [GR-14.9.35.4-12]
-      *> accept: [2002]
+      *> rules: [GR-14.9.35.4-12, 2014-GR-12.4.4.8.3-7,
+      *>    2014-GR-12.4.4.8.3-5, 2014-GR-12.4.4.8.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

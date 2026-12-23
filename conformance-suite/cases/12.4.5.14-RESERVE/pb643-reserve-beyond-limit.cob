@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb643-reserve-beyond-limit
-      *> rules: [GR-12.4.5.14.3-1]
+      *> rules: [GR-12.4.5.14.3-1, 2014-GR-12.4.4.13.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

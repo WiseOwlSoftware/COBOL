@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_move_implied_point
-      *> rules: [GR-14.6.8.2-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.6.8.2-3, 2014-GR-14.6.8.1-3, 2014-GR-14.6.8.1-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.8.2 GR3 — a receiver with no decimal point

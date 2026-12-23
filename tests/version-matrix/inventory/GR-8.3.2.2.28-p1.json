@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.28-p1",
+ "rule-digest": "a5c50ee8e809",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNames.ProcedureNamed; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ProcedureNames.cs#ProcedureNames.DeclareSection",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_1-6; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-7",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.28. PERFORM of section-names and PARA OF S2."
+}

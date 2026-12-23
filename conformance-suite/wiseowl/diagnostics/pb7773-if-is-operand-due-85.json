@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL5506: cannot parse construct near '.'. The separator period ends the IF statement where an operand is still due: expected a user-defined word, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, NEGATIVE, NUMERIC, POSITIVE, the figurative constant ZERO or a relational operator (§1985:IV.2.1.4)"}

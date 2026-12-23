@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb393-move-varlen-position-mismatch
-*> rules: [SR-14.9.25.3-9]
+*> rules: [SR-14.9.25.3-9, 2014-GR-8.5.1.9-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-8",
+ "rule-digest": "428c714a3fbc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass.ScreenRedefinesEntry; src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass.StorageBitsOf",
+ "test-ref": "conformance:cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-8; conformance:cases/13.18.44-REDEFINES/pb1280-redefines-bits-larger; conformance:cases/13.18.44-REDEFINES/pb1280-redefines-external-larger; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-8; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-SR-13_16_42_2-9",
+ "notes": "§2014:13.18.44.2 SR8. Arms: a larger subject below level 1 refused (pb1280-redefines-bits-larger, 2002-SR-13_16_42_2-9); a level 1 EXTERNAL data-name-2 refused (pb1280-redefines-external-larger); level 1 without EXTERNAL accepted (SR-13_18_44_3-8); level 77 is not level 1 (the placed program)."
+}

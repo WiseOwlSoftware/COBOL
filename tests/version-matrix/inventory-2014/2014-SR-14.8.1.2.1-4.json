@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.1-4",
+ "rule-digest": "b255668c6144",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ActiveClassFormalViolation",
+ "test-ref": "conformance:cases/14.8.1.2@2014-Elementary-items/2014-SR-14_8_1_2_1-4; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-4-legal; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112-active-class-ref-invocation; conformance:cases/13.18.60-USAGE/pb496_active_class_positions",
+ "notes": "§2014:14.8.1.2.1 SR4. a) accepted: pb496_active_class_positions; b) accepted: 2002-SR-14_7_1_2_1-4-legal. b) without ONLY refused: 2002-SR-14_7_1_2_1-4. a) invoked through a plain class reference refused: pb1112-active-class-ref-invocation. FACTORY presence differing refused: the draft (COBOL0828)."
+}

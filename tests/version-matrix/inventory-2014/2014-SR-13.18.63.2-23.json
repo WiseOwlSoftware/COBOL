@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-23",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueClauseRange",
+ "test-ref": "conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_thru_through_equivalent; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20",
+ "notes": "§2014:13.18.63.2 SR23. Format 3: both spellings give the same membership (l1_value_thru_through_equivalent); format 5: 2002-SR-20 writes THRU and THROUGH (lines A7 E, B8 E)."
+}

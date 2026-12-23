@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w59h-vlg-override-fixed-group
-*> rules: [GR-9.3.5.3-7]
+*> rules: [GR-9.3.5.3-7, 2014-GR-9.3.5.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

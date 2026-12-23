@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb502-value-range-alphabet-numeric-operands
-*> rules: [GR-13.18.63.4-18]
+*> rules: [GR-13.18.63.4-18, 2014-SR-13.18.63.2-26]
 *> source-format: free
 *> portable: unverified
 *>---

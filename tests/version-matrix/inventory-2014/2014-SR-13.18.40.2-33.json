@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-33",
+ "rule-digest": "d08e2d136a7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-33; conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-33-2",
+ "notes": "§2014:13.18.40.2 SR33. Arms: the currency symbol and + left of the point accepted (pb64t6_locale_edit_rules, the +$ pictures); the currency symbol right of the point refused and + right of the point refused (the two placed programs, COBOL1673). Table 12 of §2014:13.18.40.5 forbids the same strings, so no string breaks SR33 alone."
+}

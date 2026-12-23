@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: FMT-13_18_55_2
-      *> rules: [FMT-13.18.55.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.18.55.2, 2014-FMT-13.16.1, 2014-SR-13.18.55.2-1,
+      *>    2014-SR-13.18.55.2-2, 2014-GR-13.18.55.3-3,
+      *>    2014-GR-13.18.55.3-4, 2014-GR-13.18.55.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.55.2 (SYNCHRONIZED clause). An output test: the

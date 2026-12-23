@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.14-6",
  "rule-digest": "37448989356c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.14; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-annex-example",
+ "editions": "2014,2023",
+ "notes": "VALIDATE-STATUS: the stored status literals change if stage five does not run. docs/CONFORMANCE.md A.4.14 claims every element of the module (§2023:4.2.7).",
  "enumerates": "none"
 }

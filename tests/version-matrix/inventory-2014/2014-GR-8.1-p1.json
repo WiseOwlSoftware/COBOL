@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1-p1",
+ "rule-digest": "963c7702afec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.1-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the three character set concepts (§2014:8.1 p1); their requirements are the rows of 8.1.1 and 8.1.2 and the alphabet rules."
+}

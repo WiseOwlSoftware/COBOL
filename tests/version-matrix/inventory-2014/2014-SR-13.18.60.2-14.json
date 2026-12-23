@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-14",
+ "rule-digest": "8a854c4c3f10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#Sr14PermittedLevel",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-pointer-in-group; conformance:cases/13.18.60-USAGE/pb183-usage-objref-in-group; conformance:cases/13.18.60-USAGE/pb183-usage-progptr-in-group; conformance:cases/13.18.60-USAGE/pb183-usage-pointer-in-weak-typedef; conformance:cases/13.18.60-USAGE/pb183_usage_pointer_placement_ok",
+ "notes": "§2014:13.18.60.2 SR14. POINTER, OBJECT REFERENCE, PROGRAM-POINTER in an ordinary group and POINTER in a weak type refused; level 1 and STRONG type accepted (placement_ok). FUNCTION-POINTER in a group: probe only (COBOL1724). Level 77 is accepted as level 1 by the derivation recorded in CheckUsageDeclarationsPass."
+}

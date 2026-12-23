@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb485-level-66-not-renames
-*> rules: [SR-13.16.3-1, GR-13.18.33.4-2]
+*> rules: [SR-13.16.3-1, GR-13.18.33.4-2, 2014-GR-13.18.33.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

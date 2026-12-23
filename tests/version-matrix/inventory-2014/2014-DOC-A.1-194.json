@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-194",
+ "rule-digest": "874918129378",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-194; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ByteWidth",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb164_index_group_image",
+ "notes": "§2014:A.1 item 194. Another image of an index item changes the group image lines. MATCH at 2014."
+}

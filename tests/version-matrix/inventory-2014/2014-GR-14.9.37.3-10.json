@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-10",
+ "rule-digest": "e4b3f376f574",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#KeyedIoBinder.BindStart; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.Start",
+ "test-ref": "conformance:cases/14.9.41-START/l1_start_relative_key_item",
+ "notes": "S1 and S3 differ only in the RELATIVE KEY content, so comparing any other item changes their lines."
+}

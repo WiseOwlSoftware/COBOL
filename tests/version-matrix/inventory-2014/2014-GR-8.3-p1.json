@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3-p1",
+ "rule-digest": "26908f8a5398",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#IDENTIFIER",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence classifies the lexical elements (§2014:8.3 p1); the requirements are 2014-GR-8.3.1-p1 for character-strings and the rows of 8.3.2 for separators."
+}

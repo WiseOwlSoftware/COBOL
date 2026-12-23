@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1280-redefines-level-01-file-section
-      *> rules: [SR-13.18.44.3-3]
+      *> rules: [SR-13.18.44.3-3, 2014-SR-13.18.44.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

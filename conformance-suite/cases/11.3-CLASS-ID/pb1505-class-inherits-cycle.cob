@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1505-class-inherits-cycle
-*> rules: [SR-11.3.3-4]
+*> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

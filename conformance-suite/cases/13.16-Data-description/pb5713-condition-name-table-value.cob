@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5713-condition-name-table-value
-*> rules: [FMT-13.16.2, SR-13.16.3-24]
+*> rules: [FMT-13.16.2, SR-13.16.3-24, 2014-SR-13.18.63.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

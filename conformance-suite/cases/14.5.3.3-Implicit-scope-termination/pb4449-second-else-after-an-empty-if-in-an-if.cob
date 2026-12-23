@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4449-second-else-after-an-empty-if-in-an-if
-*> rules: [GR-14.5.3.3-4]
+*> rules: [GR-14.5.3.3-4, GR-14.5.3.3-p2]
 *> source-format: free
 *> portable: unverified
 *>---

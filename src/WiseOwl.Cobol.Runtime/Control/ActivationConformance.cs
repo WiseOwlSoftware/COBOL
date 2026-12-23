@@ -52,6 +52,19 @@ internal static class ActivationConformance
                         + $"and the corresponding formal parameter ({formals[i].Describe()}) do not conform: {why} — "
                         + "ISO §2023:14.8.2 via §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",
                         "EC-PROGRAM-ARG-MISMATCH");
+        // §2023:14.8.3.1 via §2023:14.9.4.4 GR3d: "A returning item shall be specified in the activating statement if and only if a
+        // returning item is specified in the procedure division header of the activated element" (§2002:14.7.2 and §2014:14.8.2 the
+        // same), asked before the two descriptions are compared. A unit registers a RETURNING item it has even when that item states
+        // nothing to compare, so a null registration is a header with none. A function is always activated with a returning item
+        // ("implicitly specified ... when a function ... is referenced"), and its header always has one. Unchecked, the call proceeds:
+        // a result nobody receives is dropped, and a receiver nothing is delivered to keeps its content.
+        if (mismatchChecked && returning is null != n.Returning is null)
+            throw new CobolCallException(
+                $"CALL '{n.Name}': "
+                + (returning is null ? "the called program's procedure division header specifies a RETURNING item and the activating statement specifies none"
+                    : "the activating statement specifies a RETURNING item and the called program's procedure division header specifies none")
+                + " — ISO §2023:14.8.3.1 via §2023:14.9.4.4 GR3d (§2014:14.8.2 via §2014:14.9.4.3 GR3d, §2002:14.7.2 via §2002:14.8.4.3 GR3d) — EC-PROGRAM-ARG-MISMATCH",
+                "EC-PROGRAM-ARG-MISMATCH");
         // §2023:14.8.3 via §2023:14.9.4.4 GR3d: the RETURNING items' conformance, the same check at the same
         // point — "the program call is not successful", so the callee never runs. §2023:14.8.3 does not split on the
         // program-specifier, so every lane asks the whole rule over the two descriptions (BoundaryItem.ReturningViolation

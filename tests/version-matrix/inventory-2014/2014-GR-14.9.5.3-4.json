@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-4",
+ "rule-digest": "b320a1c22b30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws; conformance:cases/14.9.5-CANCEL/pb5847_cancel_implicit_close_status; conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/X.5.3@1985-CANCEL-STATEMENT/g85_f02_07; unit:CancelCascadeOrderTests.Cancel_CascadesOverContainees_InReverseSourceOrder_BeforeTheContainer",
+ "notes": "§2014:14.9.5.3 GR4. Contained programs canceled with their container: the static items of a recursive container's contained program (pb1133_recursive_container_static_ws) and the implicit CLOSE in a contained program (pb5847_cancel_implicit_close_status); the implicit CANCEL of an INITIAL program's contained program (pb154_cancel_cascade); an explicit CANCEL with ordinary contained programs (g85_f02_07). Reverse source order has no output a program can show: the unit test on the runtime's ProgramTable, which has no edition branch for the order."
+}

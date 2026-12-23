@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124_boolean_argument_boundary
-*> rules: [AR-15.3-3]
+*> rules: [AR-15.3-3, RV-15.6-T21.12]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3829_float_edited_small_magnitude
 *> rules: [GR-14.6.8.4-1, GR-14.6.8.4-2, GR-14.7.4.3-2, GR-14.7.4.3-4,
-*>    GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.9.8.4-2, RV-15.69.4-2]
+*>    GR-14.7.4.3-8, GR-14.7.4.3-9, GR-14.9.8.4-2, RV-15.69.4-2,
+*>    2014-FMT-14.7.3.1, 2014-GR-14.6.8.3-1, 2014-GR-14.6.8.3-2]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

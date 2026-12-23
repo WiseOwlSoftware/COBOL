@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24-redefines-any-length-target
-      *> rules: [SR-13.18.44.3-16]
+      *> rules: [SR-13.18.44.3-16, 2014-SR-13.18.44.2-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

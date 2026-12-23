@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_62_2-3
-      *> rules: [2002-SR-13.16.62.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.62.2-3, 2014-SR-13.18.64.2-1,
+      *>    2014-SR-13.18.64.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.2 SR3 (VARYING clause). An output test: the

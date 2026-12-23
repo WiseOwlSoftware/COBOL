@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-DOC-B_1-136
-      *> rules: [2002-DOC-B.1-136]
-      *> accept: [2002]
+      *> rules: [2002-DOC-B.1-136, 2014-DOC-A.1-150]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.6.3 GR3b with docs/conformance 2002-DOC-B.1-136:

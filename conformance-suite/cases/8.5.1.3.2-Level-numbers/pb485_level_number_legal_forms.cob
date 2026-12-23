@@ -2,8 +2,8 @@
       *> id: pb485_level_number_legal_forms
       *> rules: [GR-8.5.1.3.2-1, SR-13.18.33.3-3, SR-13.18.33.3-5,
       *>    1985-GR-IV.4.3.2.1-1, 1985-SR-VI.5.7.3-3,
-      *>    1985-GR-VI.5.7.4-1]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.5.7.4-1, 2014-SR-13.18.33.2-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO 13.18.33.3 SR3/SR5 and 13.18.33.4 GR2 -- the OVER-REJECTION

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3682-typedef-group-usage-national-over-bit
-*> rules: [SR-13.18.29.3-3]
+*> rules: [SR-13.18.29.3-3, 2014-SR-13.18.29.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.1-p1",
+ "rule-digest": "4947bdf7e858",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationUnit",
+ "test-ref": "conformance:wiseowl/cases/10@2002-Structured-compilation-group/2002-GR-10-p1-2; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier",
+ "notes": "§2014:10.1 p1: the case's build step compiles a group of zero units (comments, >>DEFINE and a false >>IF); a compiler requiring one unit would fail that step. zerounit.cbl compiled at 2014 (exit 0) and the main program matched. Arms: zero units (that case); several units, function, classes and program in one group (pb1425_object_property_identifier, matched at 2014); text manipulation directives have no effect on compilation (the zero-unit step); the sentence on other directives is a permission carried by the clause 7 rules."
+}

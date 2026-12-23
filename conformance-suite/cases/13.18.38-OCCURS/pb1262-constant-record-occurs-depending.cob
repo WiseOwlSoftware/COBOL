@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1262-constant-record-occurs-depending
-*> rules: [SR-13.18.38.3-19, SR-13.18.38.3-23]
+*> rules: [SR-13.18.38.3-19, SR-13.18.38.3-23, 2014-SR-13.18.38.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

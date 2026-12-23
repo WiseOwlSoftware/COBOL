@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7483_inherited_prototypes_override_2023
-      *> rules: [SR-11.7.3-9]
+      *> rules: [SR-11.7.3-9, SR-9.3.9-p3, GR-14.1-p2, SR-8.4.6.4-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
@@ -11,7 +11,11 @@
       *> (§2023:9.3.9): A inherits M from B (RETURNING an X) and from C
       *> (RETURNING a Y), and its own M RETURNING a Z that inherits X
       *> and Y conforms to each (§2023:11.7.3 SR9, rule 5 of
-      *> §2023:9.3.8.2.3). The factories do the same with F.
+      *> §2023:9.3.8.2.3). Its returning item is described by another
+      *> USAGE clause than either's, so no superclass has a method
+      *> of its method resolution signature and it is declared without
+      *> OVERRIDE (§2023:11.7.3 SR3, SR4 a)). The factories do the
+      *> same with F.
       *> §2023:9.3.6: "it is the class of the actual object referenced
       *> at runtime that is used in resolving a method invocation", so
       *> every invocation of M or F below, through a reference of A, B
@@ -161,7 +165,7 @@
        FACTORY.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
-       METHOD-ID. F OVERRIDE.
+       METHOD-ID. F.
        DATA DIVISION.
        LINKAGE SECTION.
        01  R USAGE OBJECT REFERENCE Q7483Z.
@@ -182,7 +186,7 @@
        OBJECT.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
-       METHOD-ID. M OVERRIDE.
+       METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
        01  R USAGE OBJECT REFERENCE Q7483Z.

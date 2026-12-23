@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_6_2-3
-      *> rules: [2002-SR-13.6.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.6.2-3, 2014-SR-13.7.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.6.2 SR3 (Linkage section). An output test: the program

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9-2",
+ "rule-digest": "da9a751f088e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Walk",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-element-width; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1.9@2014-Variable-length-groups/2014-GR-8_5_1_9_2-p2",
+ "notes": "§2014:8.5.1.9 GR2. Each corresponding pair matches: unequal element lengths refused (pb204-nested-vlg-element-width), incompatible elements refused (2014-GR-8_5_1_9_2-p2), matching pair accepted and moved (pb204_vlg_boundary S1 line)."
+}

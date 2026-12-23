@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.13.2-4",
+ "rule-digest": "f54f33436164",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder.EcBindRaising; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#EcBindRaising",
+ "test-ref": "conformance:cases/14.8.13@2002-EXIT-STATEMENT/2002-SR-14_8_13_2-4-2; conformance:cases/14.6.13.1.5-Exception-objects/l1_exit_raising_object_sending",
+ "notes": "§2014:14.9.13.2 SR4. Sending operand: a property identifier is fetched by GET with no SET method (GET-ERRX); the object reaches the activator."
+}

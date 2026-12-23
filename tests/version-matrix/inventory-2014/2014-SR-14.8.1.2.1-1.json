@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.1-1",
+ "rule-digest": "40f69e865688",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ByReferenceViolation",
+ "test-ref": "conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-1-2; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_1-1",
+ "notes": "§2014:14.8.1.2.1 SR1. Universal formal with an ACTIVE-CLASS argument is refused COBOL2470 (only this rule reaches it); universal with universal passes. A universal argument with a described formal is also refused by SR2 or SR3."
+}

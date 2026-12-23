@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.9.2-3",
+ "rule-digest": "256afe0c9dde",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/GR-12_4_5_10_3-4",
+ "notes": "§2014:12.4.4.9.2 GR3. Ordinal positions from 1 upward (KEY 1 AAA, KEY 3 CCC, NO 0002 would change if records were packed)."
+}

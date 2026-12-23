@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1418-function-arg-bit-unaligned
-*> rules: [SR-8.4.3.2.3-14]
+*> rules: [SR-8.4.3.2.3-14, 2014-SR-8.4.2.2.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

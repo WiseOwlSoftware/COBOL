@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-12_3_7_4-18
-      *> rules: [GR-12.3.7.4-18]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.3.7.4-18, GR-12.3.7.1-p1, SR-8.10-T3.4,
+      *>    SR-8.10-T3.14, SR-8.10-T3.22, SR-8.10-T3.15,
+      *>    2014-GR-12.3.6.3-18, 2014-FMT-13.18.19.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.3.7.4 GR18 (SPECIAL-NAMES paragraph). An output test:

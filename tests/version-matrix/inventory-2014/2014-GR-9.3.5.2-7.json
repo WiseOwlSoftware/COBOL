@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.5.2-7",
+ "rule-digest": "8bafde49e8f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#SignatureDifference; src/WiseOwl.Cobol.Runtime/Control/ActivationSignature.cs#SignatureDifference",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/w59h_vlg_override_signature; conformance:cases/9.3.5.3-Parametric-polymorphism/w59h-vlg-override-fixed-group",
+ "notes": "§2014:9.3.5.2 GR7: the variable-length-group component of the signature is compared when OVERRIDE repeats it. A collapsed width would accept the fixed-group case (refused COBOL0829) or refuse the matching one."
+}

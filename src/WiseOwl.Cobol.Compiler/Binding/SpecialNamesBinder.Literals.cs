@@ -283,8 +283,9 @@ public sealed partial class SpecialNamesBinder
                 }
                 Edition.Error(r.Code, $"{r.What}: {w.GetText()} is not a literal — each operand shall be a numeric "
                     + $"literal, {(r.National ? "a NATIONAL" : "an alphanumeric")} literal, a figurative constant or a "
-                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; §2023:12.3.7.4 GR10; "
-                    + "§2023:13.10.3 SR2)");
+                    + $"constant-name standing for a literal ({r.DesignatedCitation(Edition.Edition, r.ClassItem)}; "
+                    + $"{Edition.Edition.CiteFrom2002("§2002:12.2.6.3 GR10", "§2023:12.3.7.4 GR10", y2014: "§2014:12.3.6.3 GR10")}; "
+                    + $"{Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
                 return null;
         }
         return null;
@@ -561,9 +562,11 @@ public sealed partial class SpecialNamesBinder
                     + "16-bit code units), so it has no position in "
                     + (through
                         ? "the run of native characters a THROUGH phrase expands "
-                          + $"(ISO §2023:12.3.7.4 {(r.RuleNumber == "SR17" ? "GR12" : "GR7 k5")}"
+                          + "(" + (r.RuleNumber == "SR17"
+                              ? Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR12", "§2023:12.3.7.4 GR12", y2014: "§2014:12.3.6.3 GR12")
+                              : Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.5", "§2023:12.3.7.4 GR7k.5", y2014: "§2014:12.3.6.3 GR7k.5"))
                         : "the native character set whose characters an ALSO phrase gives one shared ordinal position "
-                          + "(ISO §2023:12.3.7.4 GR7 k6")
+                          + "(" + Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR7k.6", "§2023:12.3.7.4 GR7k.6", y2014: "§2014:12.3.6.3 GR7k.6"))
                     + "; the native set is the 65,536 UTF-16 code units — WiseOwl COBOL's conformance statement, DOC-A.1-188)");
                 ok = false;
                 continue;

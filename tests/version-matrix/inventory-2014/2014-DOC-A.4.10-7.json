@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-7",
+ "rule-digest": "71084a8b8158",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-7; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportColumnClauses",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment",
+ "notes": "§2014:A.4.10 item 7. Claimed. COLUMN clause, report-writer format: the bracketed column positions of pb1220 shift."
+}

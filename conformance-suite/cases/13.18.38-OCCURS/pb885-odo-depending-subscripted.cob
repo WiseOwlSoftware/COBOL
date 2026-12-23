@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb885-odo-depending-subscripted
-*> rules: [SR-13.18.38.3-2]
+*> rules: [SR-13.18.38.3-2, 2014-SR-13.18.38.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

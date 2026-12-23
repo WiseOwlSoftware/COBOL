@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-5",
+ "rule-digest": "0c1b21b3f058",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/RepositoryScope.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-5; conformance:cases/12.3.8-REPOSITORY/l1c24_repository_self_class_specifier",
+ "notes": "§2014:12.3.7.2 SR5 \"If the specified class-name-1 is the name of the\". References are to that class definition (l1c24_repository_self_class_specifier prints another line if the self specifier's AS literal were honoured); the specifier is ignored: a literal naming no class draws no SR6 refusal (the placed case prints SELF)."
+}

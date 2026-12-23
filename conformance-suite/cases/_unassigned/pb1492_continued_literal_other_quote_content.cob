@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1492_continued_literal_other_quote_content
-      *> rules: []
-      *> accept: [85, 2002]
+      *> rules: [2014-SR-6.2.2.1-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1492 - the cross-line literal scan ends a literal

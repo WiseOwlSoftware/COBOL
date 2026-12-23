@@ -1,0 +1,5 @@
+WRITE 00
+READ 00 [ABC   ]
+M 194
+M 195
+M 196

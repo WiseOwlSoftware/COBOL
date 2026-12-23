@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1246-subdivided-level-77
-*> rules: [GR-8.5.1.3.2-2, GR-8.5.1.3.2-3]
+*> rules: [GR-8.5.1.3.2-2, GR-8.5.1.3.2-3, GR-8.5.1.3.2-p5,
+*>    2014-GR-13.18.33.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb324-assign-using-in-own-record
-*> rules: [SR-12.4.5.2-7, GR-14.9.27.4-26]
+*> rules: [SR-12.4.5.2-7, GR-14.9.27.4-26, 2014-SR-12.4.4.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

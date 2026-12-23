@@ -29,8 +29,11 @@ public sealed record CollationOptions(
     /// <summary>The CLDR default: tertiary, non-ignorable, maxVariable punct, caseFirst off, forward secondaries.</summary>
     public static CollationOptions Default { get; } = new();
 
-    /// <summary>The ISO/IEC 14651-style default STANDARD-COMPARE uses: four levels, variables shifted.</summary>
-    public static CollationOptions Standard { get; } = new(CollationStrength.Quaternary, AlternateHandling.Shifted);
+    /// <summary>The ISO/IEC 14651-style default STANDARD-COMPARE uses: four levels, variables shifted, and the variables are the
+    /// DUCET's: the spaces, the punctuation and the symbols other than currency signs. ISO's table gives each of those no
+    /// weight at the first three levels (<c>+</c> as <c>-</c>) and a currency sign a primary weight; the CLDR root's own
+    /// marking (<see cref="MaxVariable.Punct"/>) leaves the symbols out.</summary>
+    public static CollationOptions Standard { get; } = new(CollationStrength.Quaternary, AlternateHandling.Shifted, MaxVariable.Ducet);
 
     /// <summary>True when only <see cref="Strength"/> and <see cref="Alternate"/> may differ from the defaults —
     /// the configurations the fast paths and the shared caches are keyed on.</summary>
@@ -447,6 +450,9 @@ public sealed class Collator
             _ => [],
         };
         var ranges = new List<(int, int)>();
+        if (maxVariable == MaxVariable.Ducet)
+            foreach (var g in table.ReorderGroups)
+                if (g.LastDucetVariable != 0) ranges.Add((g.FirstPrimary, g.LastDucetVariable));
         foreach (string code in wanted)
             if (table.TryGetReorderGroup(code, out var g)) ranges.Add((g.FirstPrimary, g.LastPrimary));
         return ranges.ToArray();

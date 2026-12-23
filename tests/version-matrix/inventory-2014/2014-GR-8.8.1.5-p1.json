@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5-p1",
+ "rule-digest": "86506bdf8093",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb228_add_standard_decimal; conformance:cases/11.9.5-ARITHMETIC/pb1509_sum_counter_wide_standard_decimal; conformance:cases/15.4.1-Numeric-and-integer-functions/pb252_mod_rem_standard_decimal; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_trunc",
+ "notes": "§2014:8.8.1.5. If the phrase did not put decimal128 arithmetic in effect, pb228's GIV-1 line (1E30+.0004-1E30 gives 0) would change. Arms: arithmetic statement: pb228; arithmetic expression: pb145_round_trunc; SUM clause: pb1509; functions: pb252."
+}

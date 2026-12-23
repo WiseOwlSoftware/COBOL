@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_random_lock_phrase_manual
-      *> rules: [2002-SR-14.8.47.2-21]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.47.2-21, 2014-FMT-14.9.47.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.2 SR21 - "If automatic locking has been specified

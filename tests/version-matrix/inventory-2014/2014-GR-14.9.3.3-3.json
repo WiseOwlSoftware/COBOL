@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.3.3-3",
+ "rule-digest": "880701466958",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitAllocate; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ByteWindowResidueOf",
+ "test-ref": "conformance:cases/14.8.3@2002-ALLOCATE-STATEMENT/2002-GR-14_8_3_3-3; conformance:cases/13.18.38-OCCURS/pb80_based_odo_group; conformance:cases/14.9.3-ALLOCATE/pb231_based_bit_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_national_leaf; conformance:cases/14.9.3-ALLOCATE/pb231_based_pointer_leaf; conformance:cases/14.9.3-ALLOCATE/stepd_based_comp_leaf",
+ "notes": "§2014:14.9.3.3 GR3. Arms: the size of the description (the pb231 and stepd cases write and read bit, national, pointer and binary leaves inside it, which fails on a short cell); ODO at its maximum (2002-GR-14_8_3_3-3 fills ten occurrences while the count was 1; a short allocation ends the run). All passed when run at 2014."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1-4",
+ "rule-digest": "0e02cee76306",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#WithLapsedTypeMembers; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#WithLapsedTypeConditions; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#WithLapsedTypeIndexes; src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#TryResolve; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_1-4; conformance:cases/8.4.1@2002-Uniqueness-of-reference/2002-SR-8_4_1_1-4-legal; conformance:cases/8.4.2.2-Qualification/pb1476-type-member-lapse; conformance:cases/8.4.2.2-Qualification/pb1476-type-condition-and-index-lapse; conformance:cases/8.4.2.2-Qualification/pb7704-type-referenced-in-contained-program; conformance:cases/8.4.2.2-Qualification/pb7704_type_reference_scope",
+ "notes": "§2014:8.4.1.1 SR4. Members of an unreferenced type declaration are no other definition: SR-8_4_2_2_1-4 and the legal case would fail to compile; referenced in the source element: pb1476-type-member-lapse (COBOL1639 would vanish); referenced only in a contained source unit: pb7704-type-referenced-in-contained-program (would compile); condition-name and index-name members: pb1476-type-condition-and-index-lapse; a contained program's own type does not count: pb7704_type_reference_scope."
+}

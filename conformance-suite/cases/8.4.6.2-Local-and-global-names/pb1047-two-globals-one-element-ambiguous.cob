@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1047-two-globals-one-element-ambiguous
-      *> rules: [GR-8.4.6.2.1-3]
+      *> rules: [GR-8.4.6.2.1-3, GR-8.4.6.2.1-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

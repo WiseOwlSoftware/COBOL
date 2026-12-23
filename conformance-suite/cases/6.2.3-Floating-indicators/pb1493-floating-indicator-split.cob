@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1493-floating-indicator-split
-      *> rules: [SR-6.2.3.2-3]
+      *> rules: [SR-6.2.3.2-3, 2014-SR-6.2.2.1-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

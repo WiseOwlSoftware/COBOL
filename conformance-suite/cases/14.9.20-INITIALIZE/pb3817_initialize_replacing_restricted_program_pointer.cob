@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3817_initialize_replacing_restricted_program_pointer
-*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-14.9.20.4-6, GR-13.18.60.4-25, SR-14.9.39.3-22]
-*> accept: [2002]
+*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-14.9.20.4-6, GR-13.18.60.4-25, SR-14.9.39.3-22,
+*>    2014-FMT-14.9.19.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> INITIALIZE ... REPLACING PROGRAM-POINTER DATA BY identifier-2 stores identifier-2 into every

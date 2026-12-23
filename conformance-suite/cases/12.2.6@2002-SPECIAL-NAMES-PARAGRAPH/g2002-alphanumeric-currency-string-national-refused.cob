@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-alphanumeric-currency-string-national-refused
-      *> rules: [2002-SR-12.2.6.2-24]
+      *> rules: [2002-SR-12.2.6.2-24, 2014-SR-12.3.6.2-28]
       *> source-format: fixed
       *>---
       *> §2002:12.2.6.2 SR24 - "If literal-7 is of class alphanumeric,

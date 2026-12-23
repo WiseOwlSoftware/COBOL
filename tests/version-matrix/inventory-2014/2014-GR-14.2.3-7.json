@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.2.3-7",
+ "rule-digest": "e64492710e2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ReturningDelivery",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.2.3-7",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.2.3-7 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. No content is required before the activated element stores into the returning item, so no program output can contradict the rule (§2014:14.2.3 GR7)."
+}

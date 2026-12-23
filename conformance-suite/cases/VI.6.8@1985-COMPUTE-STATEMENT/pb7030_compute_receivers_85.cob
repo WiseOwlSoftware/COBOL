@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_compute_receivers_85
-      *> rules: [1985-SR-VI.6.8.3-1, 1985-FMT-VI.6.8.2]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.8.3-1, 1985-FMT-VI.6.8.2,
+      *>    2014-FMT-14.9.7.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.8.3 SR1 - identifier-1 is an elementary numeric

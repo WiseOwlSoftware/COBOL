@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3441_dynamic_length_structure_national_member
-*> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, DOC-A.1-63]
+*> rules: [GR-12.3.7.4-18, GR-12.3.7.4-19, DOC-A.1-63,
+*>    2014-FMT-12.3.6.1, 2014-GR-12.3.6.3-19]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

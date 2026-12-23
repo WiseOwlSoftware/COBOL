@@ -68,6 +68,10 @@ internal enum SendingRef
     /// MOVE itself and by every statement whose own rules transfer "according to the rules for the MOVE
     /// statement" with such a receiver (§2023:14.9.48.4 GR11c — UNSTRING INTO).</summary>
     MoveToNumeric,
+
+    /// <summary>The identifier-1 of a GO TO … DEPENDING. Exempt from nothing, and the one reference whose result §2023:14.6.13.2 does not leave undefined when checking for
+    /// EC-DATA-INCOMPATIBLE is off: §2023:14.9.17.4 GR2 states it ("no transfer occurs"; <see cref="SendingRefRules.IncompatibleSelectsNothing"/>).</summary>
+    GoToSelector,
 }
 
 /// <summary>The per-rule readings of <see cref="SendingRef"/> — each one IS its rule's exemption list, written
@@ -78,6 +82,10 @@ internal static class SendingRefRules
     /// sending operand? Exempt in a class condition and in VALIDATE — and in nothing else.</summary>
     public static bool FixedPointChecked(this SendingRef r) =>
         r is not (SendingRef.ClassCondition or SendingRef.Validate);
+
+    /// <summary>§2023:14.9.17.4 <b>GR2</b> (§2002:14.8.16.3 GR2 and §2014:14.9.16.3 GR2 the same): does unchecked content that is not numeric read as a value that selects no
+    /// procedure-name, rather than as the tolerant decode the "undefined" of §2023:14.6.13.2 GR2 permits? True for the selector of a GO TO … DEPENDING only.</summary>
+    public static bool IncompatibleSelectsNothing(this SendingRef r) => r is SendingRef.GoToSelector;
 
     /// <summary>§2023:14.6.13.2 <b>rule 3</b>: emit the EC-DATA-NOT-FINITE checked read of a STANDARD-FLOAT sending
     /// operand? Exempt in a class condition, a sign condition, a same-usage MOVE and VALIDATE — and in nothing

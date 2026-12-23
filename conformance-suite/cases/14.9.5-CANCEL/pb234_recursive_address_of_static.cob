@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb234_recursive_address_of_static
-*> rules: [GR-14.9.5.4-3]
-*> accept: [2002]
+*> rules: [GR-14.9.5.4-3, 2014-GR-14.9.5.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB234 - ADDRESS OF a static WORKING-STORAGE item of a

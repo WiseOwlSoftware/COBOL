@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-104",
+ "rule-digest": "b63d4284e93d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-104; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#EnqueueInstanceClose",
+ "test-ref": "unit:InstanceFileFinalizerTests.AnUnreachableObjectsFile_IsClosedInItsOwnRunUnit_BeforeTheNextOpen; conformance-test:RunUnitScopeHostTests.AnObjectWithNoReferenceLeft_IsDestroyedByTheCollector_AndItsFileIsClosed",
+ "notes": "§2014:A.1 item 104. Runtime finalizer with no edition arm; the unit test passed from the pinned build."
+}

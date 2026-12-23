@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.64.3-3",
+ "rule-digest": "9898a0b538e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalFDec",
+ "test-ref": "conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-RV-15_56_3-2; conformance:cases/15.56@2002-NUMVAL-F-FUNCTION/2002-RV-15_56_3-2-2; conformance:cases/15.4.1-Numeric-and-integer-functions/pb60_numval_standard_decimal",
+ "notes": "Returning a binary approximation changes the 20-place and 1E+40 lines. Arms: standard: the 2002-RV-15_56_3-2 cases; standard-decimal: pb60 RAWF and F40."
+}

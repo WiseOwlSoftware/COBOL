@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-p3",
+ "rule-digest": "ba9c0ff3a9ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.49-USE/pb367b_use_selection_tiers; conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.13.1.6 p3: under a level-2 declarative the category is that of the raised level-3 condition: fatal (table13-fatal) and nonfatal (pb367b continues)."
+}

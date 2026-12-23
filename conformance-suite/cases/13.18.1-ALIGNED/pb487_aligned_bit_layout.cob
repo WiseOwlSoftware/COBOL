@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb487_aligned_bit_layout
 *> rules: [GR-13.18.1.4-1, GR-13.18.1.4-2, GR-13.18.1.4-3, FMT-13.16.2,
-*>    FMT-13.18.1.2, GR-13.18.60.4-5]
-*> accept: [2002]
+*>    FMT-13.18.1.2, GR-13.18.60.4-5, GR-8.5.1.6.3-p1,
+*>    2014-GR-13.18.1.3-3, 2014-GR-13.18.1.3-1, 2014-GR-13.18.1.3-2,
+*>    2014-SR-13.18.1.2-1, 2014-GR-13.18.60.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

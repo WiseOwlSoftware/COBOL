@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb780-constant-as-constant-cycle
-*> rules: [SR-13.10.3-2]
+*> rules: [SR-13.10.3-2, 2014-SR-13.10.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

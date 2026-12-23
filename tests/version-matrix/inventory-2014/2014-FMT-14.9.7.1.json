@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.7.1",
+ "rule-digest": "036da2c031f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#computeStatement",
+ "test-ref": "conformance:cases/14.9.7@2014-COMPUTE-statement/2014-FMT-14_9_7_1; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/g2cmp04_format_phrases; conformance:cases/VI.6.8@1985-COMPUTE-STATEMENT/pb7030_compute_receivers_85; conformance:cases/15.9-ANNUITY-function/FMT-15_9_2; conformance:cases/14.9.8-COMPUTE/pb157_compute_multi_sizeerr; conformance:cases/14.9.8-COMPUTE/pb157_compute_bit_group; conformance:cases/8.8-Expressions/SR-8_8_2-4; conformance:cases/_unassigned/ec_size_truncation_prohibited; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_compute_zero_size_error; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830-compute-boolean-size-error",
+ "notes": "§2014:14.9.7.1 general format. Arms by suite case: g2cmp04_format_phrases [F1 one, F1 multi, F1 rounded 2nd, F1 bare, F1 ON SIZE, F1 NOT ON, F1 NOT then ON, F1 END, F2 one, F2 multi, F2 END]; pb7030_compute_receivers_85 [F1 rounded, F1 SIZE, F1 NOT SIZE]. Refusal cases: pb3830-compute-boolean-size-error (COBOL2269). Further cases kept: FMT-15_9_2, pb157_compute_multi_sizeerr, pb157_compute_bit_group, SR-8_8_2-4, ec_size_truncation_prohibited, pb3830_compute_zero_size_error. Arms by placed program: 14.9.7.1-equal-for-equals-sign-refused (refused, COBOL0001) [EQUAL for =]."
+}

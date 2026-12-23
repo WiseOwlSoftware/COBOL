@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_24_3-1
-      *> rules: [GR-7.3.24.3-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.24.3-1, 2014-GR-7.3.19.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.24.3 GR1 (SOURCE FORMAT directive). An output test:

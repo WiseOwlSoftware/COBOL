@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1231-constant-direct-cycle
-*> rules: [SR-13.10.3-5]
+*> rules: [SR-13.10.3-5, 2014-SR-13.10.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

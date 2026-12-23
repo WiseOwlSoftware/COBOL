@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c04-constant-record-linkage
-      *> rules: [SR-13.18.15.3-1]
+      *> rules: [SR-13.18.15.3-1, 2014-SR-13.18.15.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

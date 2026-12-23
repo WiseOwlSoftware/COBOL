@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.18.3-3",
+ "rule-digest": "80a264c689f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.DefaultApplies; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.TryHoldDefault",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-3; conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination; conformance:cases/13.18.17-DEFAULT/pb7235-default-names-earlier-element; conformance:cases/13.18.17-DEFAULT/pb7606-default-all-spaces-edited-and-mixed-group",
+ "notes": "§2014:13.18.18.3 GR3. Arms: literal default (2002-GR-13_16_17_3-3 prints 123); identifier default (pb7235-default-names-earlier-element line 2 DEF); no DEFAULT clause, the implicit INITIALIZE value (pb5577-validate-default-destination: invalid 12A gives 000); all-spaces edited and group items (pb7606). Moving the content would change each line."
+}

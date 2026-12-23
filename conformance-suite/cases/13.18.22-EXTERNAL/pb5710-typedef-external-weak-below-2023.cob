@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5710-typedef-external-weak-below-2023
-*> rules: [SR-13.18.22.3-1]
+*> rules: [SR-13.18.22.3-1, 2014-SR-13.16.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

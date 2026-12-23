@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.6-p3",
+ "rule-digest": "0a614ff083f0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-15.6-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-15.6-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence is the key to the abbreviations in the table; what each type admits is items 1 to 13 of §2014:15.3 (§2014:15.6 p3)."
+}

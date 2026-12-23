@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-13.18.40.6-p9",
  "rule-digest": "1b5a234b609a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb530_picture_editing_order_2023; conformance:cases/13.18.40-PICTURE/pb855-picture-editing-es-mid-string",
+ "editions": "2023",
+ "notes": "E04 9999L (es as trailing cs) and E01 (es leading) render; 99L99 is refused (COBOL1935). §2023:13.18.40.6.",
  "restricts": "no",
  "identified-as": "other"
 }

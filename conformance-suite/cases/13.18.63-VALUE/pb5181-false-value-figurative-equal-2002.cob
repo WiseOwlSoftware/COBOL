@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5181-false-value-figurative-equal-2002
-      *> rules: [SR-13.18.63.3-27]
+      *> rules: [SR-13.18.63.3-27, 2014-SR-13.18.63.2-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

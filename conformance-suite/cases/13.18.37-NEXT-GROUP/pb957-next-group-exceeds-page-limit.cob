@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb957-next-group-exceeds-page-limit
-*> rules: [SR-13.18.37.3-1]
+*> rules: [SR-13.18.37.3-1, 2014-SR-13.18.37.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

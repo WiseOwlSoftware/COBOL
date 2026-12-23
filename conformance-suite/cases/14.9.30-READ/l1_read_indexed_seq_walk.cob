@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_read_indexed_seq_walk
-      *> rules: [GR-14.9.30.4-21]
+      *> rules: [GR-14.9.30.4-21, GR-14.9.30.1-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-39]
       *> source-format: fixed

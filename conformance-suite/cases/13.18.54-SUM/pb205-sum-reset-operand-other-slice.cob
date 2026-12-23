@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb205-sum-reset-operand-other-slice
-*> rules: [SR-13.18.54.3-8]
+*> rules: [SR-13.18.54.3-8, 2014-SR-13.18.54.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

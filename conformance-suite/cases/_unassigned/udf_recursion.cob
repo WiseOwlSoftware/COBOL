@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: udf_recursion
-*> rules: []
-*> accept: [2002]
+*> rules: [SR-8.4.6.6-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---

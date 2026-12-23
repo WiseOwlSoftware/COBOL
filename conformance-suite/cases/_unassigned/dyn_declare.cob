@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: dyn_declare
-*> rules: []
+*> rules: [2014-FMT-13.18.38.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

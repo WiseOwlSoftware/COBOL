@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-170",
+ "rule-digest": "3e3608e8165f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-170; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames",
+ "test-ref": "conformance:wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-unavailable-device-name",
+ "notes": "§2014:A.1 item 170. Another C01 or CSP positioning changes the written file lines. MATCH at 2014."
+}

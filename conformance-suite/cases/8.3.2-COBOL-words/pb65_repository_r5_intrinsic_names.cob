@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb65_repository_r5_intrinsic_names
-*> rules: [SR-8.3.2.1-5, FMT-15.43.2, FMT-15.58.2]
+*> rules: [SR-8.3.2.1-5, FMT-15.43.2, FMT-15.58.2, GR-8.3.2.6-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

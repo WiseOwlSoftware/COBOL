@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_4_3_11_3-1
-      *> rules: [SR-8.4.3.11.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.4.3.11.3-1, 2014-SR-8.4.2.11.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.11.3 SR1 (Data-address-identifier). An output test:

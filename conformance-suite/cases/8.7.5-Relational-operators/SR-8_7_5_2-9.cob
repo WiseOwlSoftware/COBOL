@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-8_7_5_2-9
-      *> rules: [SR-8.7.5.2-9]
-      *> accept: {from: 2023}
+      *> rules: [SR-8.7.5.2-9, 2014-SR-8.7.5.2-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.7.5.2 SR9 (Relational operators). An output test: the

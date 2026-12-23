@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1941-constant-length-cycle-open-entry
-*> rules: []
+*> rules: [2014-SR-13.10.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

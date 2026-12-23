@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2ins41-sr3-cd-figurative-class-ws
-      *> rules: [2002-SR-14.8.21.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.21.2-3, 2014-SR-14.9.21.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-numval-numeric
-*> rules: []
+*> rules: [RV-15.6-T21.61]
 *> source-format: free
 *> portable: unverified
 *>---

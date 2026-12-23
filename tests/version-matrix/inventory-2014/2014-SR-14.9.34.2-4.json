@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-4",
+ "rule-digest": "39301996432a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs",
+ "test-ref": "conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms; conformance:cases/8.8.4.3-Simple-boolean-condition/l1_search_when_boolean_omitted",
+ "notes": "§2014:14.9.34.2 SR4 admits every §2014:8.8.4 conditional expression in WHEN. Refusing or misevaluating a form would change the found occurrence or stop the compile."
+}

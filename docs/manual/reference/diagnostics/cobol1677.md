@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.4.3 SR3](../../../standard/2023/clause-14-9-4/#14-9-4-3-sr3)/SR7
 - **At `--std 85`:** [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3)
 
-A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section — ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rule 3 for an argument, rule 7 for the RETURNING item. A SCREEN SECTION entry is not such an item (and the SCREEN SECTION is an unsupported optional facility — COBOL1560). At COBOL-85 the rule is [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3) (File, Working-Storage, Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.
+A CALL operand shall reference a data item defined in the file, working-storage, local-storage, or linkage section — ISO [§2023:14.9.4.3](../../../standard/2023/clause-14-9-4/#14-9-4-3) syntax rule 3 for an argument, rule 7 for the RETURNING item. A function-identifier, an inline method invocation, SELF, EXCEPTION-OBJECT and a report or LINAGE counter reference no such item, BY CONTENT or BY REFERENCE, in a CALL that names no program prototype (rule 3 has no BY phrase as its condition); the program-prototype CALL passes their value BY CONTENT. A SCREEN SECTION entry is not such an item (and the SCREEN SECTION is an unsupported optional facility — COBOL1560). At COBOL-85 the rule is [§1985:X.5.2.3 SR3](../../../standard/1985/section-x/#x-5-2-3-sr3) (File, Working-Storage, Communication or Linkage Section), which refuses the DEBUG-ITEM register's subordinates alike.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -33,7 +33,14 @@ they cannot be passed. From COBOL-2002 the rule is
 the file, working-storage, local-storage or linkage section. A SCREEN SECTION entry is not such an item; WiseOwl COBOL
 does not support the SCREEN SECTION, so that program also draws [COBOL1560](../cobol1560/).
 
-To fix it, move the value into a working-storage item and pass that item.
+SR3 has no BY phrase as its condition. In a CALL that names no program prototype, an argument BY CONTENT has to be such an item too,
+so `CALL "S" USING BY CONTENT FUNCTION UPPER-CASE (X)` is refused: a function-identifier
+"[references a temporary data item](../../../standard/2023/clause-8-4/#8-4-3-2-4-gr1)". An inline method invocation, SELF,
+EXCEPTION-OBJECT, LINE-COUNTER, PAGE-COUNTER and LINAGE-COUNTER are refused for the same reason. With `--permissive`, the
+function-identifier is a warning and its value is passed.
+
+To fix it, move the value into a working-storage item and pass that item. A CALL that names the program's prototype, or that is
+written `AS NESTED` for a contained program, passes such a value BY CONTENT.
 <!-- /hand:cause -->
 
 ## Example

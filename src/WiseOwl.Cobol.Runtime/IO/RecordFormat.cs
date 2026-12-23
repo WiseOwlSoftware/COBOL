@@ -196,7 +196,8 @@ public sealed class RecordFormat
         _codeSet = codeSetToNative is null ? null : new CodeSetConversion(codeSetToNative);
     }
 
-    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2c): the
+    /// <summary>The record format of a file with a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2 c; §2023:13.18.24.4 GR2c), and the
+    /// list of the FROM operands' entries of a file with a CODE-SET clause alone (<see cref="OnlyConverts"/>; §2023:13.18.13.4 GR4): the
     /// entry a record is translated by is the data description entry of the READ INTO or WRITE FROM operand of the statement, so each statement names its entry
     /// (<see cref="FileRegistry.NameOperandEntry"/>) and the file has no SELECT WHEN selector. A statement names its entry by the key of the entry's plan, never by
     /// its place in one program's list: an EXTERNAL file's connector is one object for the run unit (§2023:13.18.22.4 GR4a), every program that describes the file
@@ -230,6 +231,60 @@ public sealed class RecordFormat
         if (_operandPlans is null || registered._operandPlans is null)
             throw new InvalidOperationException("only a file with no record description entry takes another program's operand plans");
         foreach (var (key, plan) in registered._operandPlans) _operandPlans[key] = plan;
+    }
+
+    /// <summary>Whether this is the entry list of a file with a CODE-SET clause, no FORMAT clause and no record description entry: no item is formatted, and
+    /// the named entry only says which characters of the record the alphabet converts (<see cref="ItemsToMedium"/>).</summary>
+    internal bool OnlyConverts => ByStatement && _kinds is RecordFormatKinds.None;
+
+    // ── CODE-SET without FORMAT and without a record description entry (§2023:13.18.13.4 GR4) ────────────────────────
+
+    /// <summary>The storage-medium form of a record the FROM operand of a WRITE or REWRITE statement describes (ISO §2023:13.18.13.4 GR4: "the record description used for
+    /// conversion is the description of the identifier or literal specified in the FROM phrase"): "Alphabet-name-1 is used for code-set conversion of each data item
+    /// described with usage display", so the characters of every other item, and the bytes between items, reach the medium as they are ("There is no conversion of
+    /// data items described with other usages unless a FORMAT clause applies"). Alphabet-name-2 is the identity over the national positions
+    /// (<see cref="RecordStepKind.Raw"/>). Every step keeps its width, so the record's length, fill and framing are the caller's, taken before the conversion.</summary>
+    /// <param name="operandEntry">The key of the FROM operand's entry (<see cref="ByStatementOperand"/>).</param>
+    /// <param name="record">The record's characters in the native set, at the length it has on the medium.</param>
+    /// <param name="national">The record is described as national: the spaces that fill it past the operand are national too, and no alphabet converts them.</param>
+    /// <param name="codeSet">The file's alphanumeric alphabet.</param>
+    internal string ItemsToMedium(string operandEntry, string record, bool national, CodeSetConversion codeSet)
+    {
+        var medium = new StringBuilder(record.Length);
+        foreach (var (start, length, converted) in ConvertedWindows(OperandPlan(operandEntry), record.Length, national))
+            medium.Append(FileCharacterSet.ToChannel(record.Substring(start, length), converted ? codeSet : null));
+        return medium.ToString();
+    }
+
+    /// <summary>Whether <paramref name="record"/> holds a character with no image on the medium: none in the alphabet for an item it converts
+    /// (§2023:13.18.13.4 GR6b), no byte in the file character set for every other one.</summary>
+    internal bool ItemsHoldCharacterWithoutImage(string operandEntry, ReadOnlySpan<char> record, bool national, CodeSetConversion codeSet)
+    {
+        foreach (var (start, length, converted) in ConvertedWindows(OperandPlan(operandEntry), record.Length, national))
+        {
+            var window = record.Slice(start, length);
+            if (converted ? codeSet.HasCharacterWithoutImage(window) : FileCharacterSet.HasCharacterWithoutByteImage(window)) return true;
+        }
+        return false;
+    }
+
+    /// <summary>The first <paramref name="length"/> characters of a record as windows the alphabet converts and windows it does not: the plan's steps, then the fill
+    /// past the operand. An OCCURS DEPENDING ON table is planned at its maximum, and the record holds as much of it as its length reaches.</summary>
+    private static IEnumerable<(int Start, int Length, bool Converted)> ConvertedWindows(RecordPlan plan, int length, bool national)
+    {
+        if (plan.WholeItem)
+        {
+            yield return (0, length, plan.Steps[0].Kind is not RecordStepKind.Raw);
+            yield break;
+        }
+        int at = 0;
+        foreach (var step in plan.Steps)
+        {
+            if (step.Offset >= length) break;
+            at = Math.Min(step.Offset + step.Length, length);
+            yield return (step.Offset, at - step.Offset, step.Kind is RecordStepKind.Display or RecordStepKind.Zoned);
+        }
+        if (at < length) yield return (at, length - at, !national);
     }
 
     /// <summary>The plan of the operand entry <paramref name="operandEntry"/> names. A key no registration declared is a compiler defect: the program that
@@ -273,10 +328,15 @@ public sealed class RecordFormat
     public string PadToWidth(string external, int width, bool national)
     {
         if (external.Length >= width) return external;
-        if (national) return RecordFill.Fit(external, width, national: true);
-        if (!Converted(" ", out string space)) space = " ";   // an alphabet with no space cannot have written the record (the statement refused it)
-        return external.PadRight(width, space[0]);
+        return national ? RecordFill.Fit(external, width, national: true) : external.PadRight(width, MediumSpace);
     }
+
+    /// <summary>The CODE-SET alphabet of the file, or null.</summary>
+    internal CodeSetConversion? CodeSet => _codeSet;
+
+    /// <summary>The alphanumeric space character as this file's records hold it on the medium: the CODE-SET alphabet's (§2023:13.18.13.4 GR6b), the native one without
+    /// a CODE-SET clause. An alphabet with no space cannot have written a record that ends in one: the statement refused it.</summary>
+    internal char MediumSpace => Converted(" ", out string space) ? space[0] : ' ';
 
     // ── Internal → external (WRITE, REWRITE) ─────────────────────────────────────────────────────────────────────────
 
@@ -476,7 +536,7 @@ public sealed class RecordFormat
             end = step.Offset + step.Length;
             int width = ExternalWidth(step);
             string text = at >= external.Length ? "" : external.Substring(at, Math.Min(width, external.Length - at));
-            if (text.Length < width) text = text.PadRight(width);   // a trailing run of spaces a line sequential record lost
+            if (text.Length < width) text = text.PadRight(width, MediumSpace);   // a trailing run of spaces a line sequential record lost
             at += width;
             string bytes = DecodeStep(step, text, image);
             if (bytes.Length > 0) bytes.CopyTo(0, image, step.Offset, bytes.Length);

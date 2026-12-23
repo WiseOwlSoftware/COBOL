@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02-column-past-page-width-control
-      *> rules: [2002-SR-13.16.14.2-6, 2002-GR-13.16.37.3-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.14.2-6, 2002-GR-13.16.37.3-5,
+      *>    2014-GR-13.18.39.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> The control of suite02-column-past-page-width-flagged: the

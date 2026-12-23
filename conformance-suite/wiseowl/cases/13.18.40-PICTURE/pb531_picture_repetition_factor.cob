@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb531_picture_repetition_factor
-*> rules: [SR-13.18.40.3-4, SR-13.18.40.3-6]
-*> accept: [85, 2002]
+*> rules: [SR-13.18.40.3-4, SR-13.18.40.3-6, 2014-SR-13.18.40.2-6]
+*> accept: [85, 2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

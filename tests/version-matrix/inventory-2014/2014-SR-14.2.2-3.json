@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-3",
+ "rule-digest": "8361b9b5c686",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#FunctionIdReturningRequired",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-3; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/2002-SR-14_1_2-3-2; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-3",
+ "notes": "§2014:14.2.2 SR3. Function definition without RETURNING refused: 2002-SR-14_1_2-3-2. Function prototype definition without RETURNING refused: the draft. With RETURNING accepted: SR-14_2_2-3 and the control."
+}

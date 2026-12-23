@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.52.3-6",
+ "rule-digest": "f77413f92113",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#CobolNum; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/13.16.50@2002-SIGN-CLAUSE/2002-GR-13_16_50_3-6; conformance:cases/13.18.52-SIGN/pb188_table_value_image_width; conformance:cases/13.18.52-SIGN/l1_sign_signed_item_conversion",
+ "notes": "§2014:13.18.52.3 GR6. A sign kept in a digit position changes -123 / 045+. Arms: a) leading and trailing, one added position; b) '+' and '-' (2002-GR-13_16_50_3-6 shows all four)."
+}

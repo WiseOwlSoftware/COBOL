@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.4-1",
+ "rule-digest": "692513ceb590",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_4-1; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-1",
+ "notes": "§2014:8.5.2.4 GR1. PIC 1(n) compares with boolean literals and zero-fills on a short MOVE; another category would change the output."
+}

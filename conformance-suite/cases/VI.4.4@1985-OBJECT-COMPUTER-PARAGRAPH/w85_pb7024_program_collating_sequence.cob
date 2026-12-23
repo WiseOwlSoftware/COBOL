@@ -2,8 +2,8 @@
       *> id: w85_pb7024_program_collating_sequence
       *> rules: [1985-GR-VI.4.4.4-2, 1985-GR-VI.4.4.4-5,
       *>    1985-SR-VI.4.5.3-3, 1985-SR-VI.4.5.3-4, 1985-SR-VI.4.5.3-6,
-      *>    1985-GR-VI.4.5.4-4]
-      *> accept: [85]
+      *>    1985-GR-VI.4.5.4-4, 2014-FMT-12.3.6.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024: the portable witness of the program collating

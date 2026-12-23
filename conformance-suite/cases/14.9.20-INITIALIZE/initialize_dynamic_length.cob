@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: initialize_dynamic_length
-*> rules: [GR-14.9.20.4-7]
-*> accept: [2014]
+*> rules: [GR-14.9.20.4-7, SR-8.5.1.11.3-p1, 2014-DOC-A.4.4-1,
+*>    2014-FMT-13.18.19.1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

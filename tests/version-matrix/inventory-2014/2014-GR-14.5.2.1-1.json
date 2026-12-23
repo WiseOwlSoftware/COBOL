@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.2.1-1",
+ "rule-digest": "3b121c04bafc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readStatement; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#COBOL0306; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#addStatement",
+ "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match",
+ "notes": "§2014:14.5.2.1 GR1. One arm: the terminator binds the most recent unterminated statement of its name (END-IF bound to the outer IF would drop S2-OUTER-TAIL). MATCH at 2014."
+}

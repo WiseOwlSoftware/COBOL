@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.2-p1",
+ "rule-digest": "f8e10492d719",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb228_add_standard_decimal; conformance:cases/14.9.44-SUBTRACT/pb228_subtract_standard_decimal_order; conformance:cases/14.9.26-MULTIPLY/l1c19_multiply_standard_decimal; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_standard_decimal",
+ "notes": "§2014:8.8.1.5.2. A wrong operation changes the case that uses it (pb228 GIV lines; l1c19 P1; the quotient lines). Arms: addition: pb228_add; subtraction: pb228_subtract; multiplication: l1c19; division: l1_divide; unary plus and minus: probe only (sd-unary matches)."
+}

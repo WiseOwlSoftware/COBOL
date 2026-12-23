@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ec_flow_search_set_capacity
-*> rules: [GR-14.9.39.4-31]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.39.4-31, DOC-A.4.4-1, DOC-A.4.4-2, DOC-A.4.4-3,
+*>    2014-GR-14.6.12.1.5-T14.28]
+*> accept: {from: 2014}
 *> requires: [A.4.4, A.4.12]
 *> source-format: free
 *>---

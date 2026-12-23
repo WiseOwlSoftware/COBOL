@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6754-source-counter-of-other-report
-      *> rules: [1985-SR-XIII.3.18.3-1]
+      *> rules: [1985-SR-XIII.3.18.3-1, 2014-SR-13.18.53.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.18.1-p1",
+ "rule-digest": "5a5e68a0704c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#ProfileAt",
+ "test-ref": "conformance:cases/14.9.18-GOBACK/GR-14_9_18_4-1; conformance:cases/14.9.18-GOBACK/GR-14_9_18_4-5; conformance:cases/14.9.18-GOBACK/goback_status",
+ "editions": "2002,2014,2023",
+ "notes": "The logical end of function, method and program is carried by 14.9.18.4; §2023:14.9.18.4 GR1 \"If a GOBACK statement is executed in a\". The program, method and function cases are §2023:14.9.18.4 GR2, GR4 and GR5."
+}

@@ -222,6 +222,7 @@ internal sealed partial class OoBinder
         // The INTRODUCTION gate fires on RECOGNITION in the VersionConformancePass parse arm
         // (VisitInlineMethodInvocation → Check(InlineMethodInvocation2002)), never here: a below-2002 inline
         // invocation is an edition violation independent of whether its method resolves.
+        var beforeInvocation = host.Window.Mark;
         var target = imi.objectReferenceAtom();
         // The plain term; null for an object-view receiver (§2023:8.4.3.1.4 GR1c applies the view first), which is bound
         // below as a computed receiver — its SR2 screens are the view's own (§2023:8.4.3.5.3), asked of its description.
@@ -294,6 +295,9 @@ internal sealed partial class OoBinder
                 // Every failure path already reported (the receiver, roster, arity and conformance
                 // diagnostics are the INVOKE binder's own, re-worded by InvocationSite.Verb).
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"inline method invocation of \"{methodName}\"");
+            // A property that is this invocation's identifier-1 or an argument has its value before the method runs (§2023:8.4.3.1.4 GR1d
+            // before GR1e); wherever the statement places the invocation, the GET stands ahead of it.
+            host.Window.PlacePropertyGetsAtArgument(beforeInvocation);
             ctx.Data.Procedure.PendingPreOps.Add(activation);
             chained = result;
         }
@@ -309,6 +313,7 @@ internal sealed partial class OoBinder
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "reference-modified inline method invocation");
             place = modified;
         }
+        ctx.Data.State.ResolvedOperands.RecordResult(imi, place.Item);
         return new BoundNumRef(place);
     }
 
@@ -357,9 +362,13 @@ internal sealed partial class OoBinder
     /// <summary>The roster an inline invocation's RESULT selects when it is itself a receiver (<c>INVOKE A :: "M" "N"</c>):
     /// its last method's RETURNING item's (§2023:8.4.3.4.4 GR1b), only when every segment was selected.</summary>
     private MethodRoster? ProbedResultRoster(Core.InlineMethodInvocationContext imi) =>
+        InvocationResultOf(imi) is { } returned ? ProbedRoster(returned) : null;
+
+    /// <summary>The RETURNING item of the method an inline invocation's last segment activates, which describes its value
+    /// (§2023:8.4.3.4.4 GR1b), or null when the probe cannot select every segment's method (<see cref="InvokedMethodsOf"/>).</summary>
+    internal DataItem? InvocationResultOf(Core.InlineMethodInvocationContext imi) =>
         InvokedMethodsOf(imi) is var methods && methods.Count == imi.inlineInvocationSegment().Length
-        && methods[^1].Binding?.Returning is { } returned
-            ? ProbedRoster(returned)
+            ? methods[^1].Binding?.Returning
             : null;
 
     /// <summary>The roster a written receiver selects, read without binding it, in <see cref="OoBindByReceiver"/>'s order:

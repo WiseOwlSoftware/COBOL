@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1093_alphabet_high_value_tail
-*> rules: [GR-12.3.7.4-8, GR-12.3.7.4-10]
-*> accept: [2002, 2023]
+*> rules: [GR-12.3.7.4-8, GR-12.3.7.4-10, 2014-GR-12.3.6.3-8,
+*>    2014-GR-12.3.6.3-10, 2014-GR-8.3.1.2.5.3-6, 2014-GR-8.3.1.2.5.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

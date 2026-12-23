@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb830-source-computer-unrecognized-clause
-*> rules: [FMT-12.3.5.2]
+*> rules: [FMT-12.3.5.2, 2014-FMT-12.3.4.1]
 *> source-format: free
 *> portable: unverified
 *>---

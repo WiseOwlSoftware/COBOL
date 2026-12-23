@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb848_pointer_usage_to_optional
-*> rules: [FMT-13.18.60.2]
+*> rules: [FMT-13.18.60.2, 2014-FMT-13.18.60.1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

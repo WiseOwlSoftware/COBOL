@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1216_ls_and_cancel_pointer_lifetime
-*> rules: [GR-13.18.5.4-4]
-*> accept: [2002]
+*> rules: [GR-13.18.5.4-4, 2014-GR-13.18.5.3-4, GR-8.6.5-p3]
+*> accept: [2002, 2014, 2023]
 *> source-format: free
 *>---
       *> kb/Work PB1216 - a data pointer into storage whose life has

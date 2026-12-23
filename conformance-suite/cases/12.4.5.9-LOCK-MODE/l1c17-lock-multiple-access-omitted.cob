@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c17-lock-multiple-access-omitted
-      *> rules: [SR-12.4.5.9.3-2]
+      *> rules: [SR-12.4.5.9.3-2, 2014-SR-12.4.4.8.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

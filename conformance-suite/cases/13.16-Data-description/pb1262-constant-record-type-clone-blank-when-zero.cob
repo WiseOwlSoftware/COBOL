@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1262-constant-record-type-clone-blank-when-zero
-*> rules: [SR-13.16.3-13]
+*> rules: [SR-13.16.3-13, 2014-SR-13.16.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

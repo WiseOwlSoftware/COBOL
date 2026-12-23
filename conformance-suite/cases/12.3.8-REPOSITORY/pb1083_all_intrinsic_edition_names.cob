@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1083_all_intrinsic_edition_names
-      *> rules: [SR-12.3.8.3-13, GR-12.3.8.4-14]
+      *> rules: [SR-12.3.8.3-13, GR-12.3.8.4-14, 2014-GR-12.3.7.3-14,
+      *>    2014-SR-12.3.7.2-13]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

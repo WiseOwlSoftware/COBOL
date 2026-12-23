@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1113-content-noninteger-into-any-length-national
-*> rules: [GR-14.8.2.3.3-L2.2]
+*> rules: [GR-14.8.2.3.3-L2.2, 2014-SR-14.8.1.2.2-L2.2]
 *> source-format: free
 *> portable: unverified
 *>---

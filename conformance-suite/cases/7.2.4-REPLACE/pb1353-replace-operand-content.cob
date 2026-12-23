@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1353-replace-operand-content
-      *> rules: [SR-7.2.4.3-3]
+      *> rules: [SR-7.2.4.3-3, 2014-SR-7.2.3.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

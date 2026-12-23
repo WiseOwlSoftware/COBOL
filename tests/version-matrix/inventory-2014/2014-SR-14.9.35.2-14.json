@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-14",
+ "rule-digest": "14d7ba990464",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectReferenceUsage",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-14; conformance:cases/13.18.60-USAGE/pb451-active-class-receiver-in-factory-method; conformance:cases/13.18.60-USAGE/pb451-active-class-factory-receiver-in-instance-method; conformance:cases/14.9.39-SET/SR-14_9_39_3-14; conformance:cases/13.18.60-USAGE/pb496_active_class_positions",
+ "notes": "§2014:14.9.35.2 SR14. a) FACTORY mismatch: this refusal (COBOL0867). b) refusals: SR-14_9_39_3-14 and the pb451 and pb496 cases. Class-typed, universal and interface senders refused: probe only."
+}

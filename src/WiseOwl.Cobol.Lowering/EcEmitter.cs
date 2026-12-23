@@ -465,6 +465,13 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.LocalDecl(wlLocal, Enabled(5, "__locMask")),
             b.If(En(), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.SetIo, null, Ec(), Fatal(), File(), St(), Location(6, "__stmt"), Location(7, "__loc"))))),
         };
+        // ⛔ A DELETE FILE THAT WRITES AN ON EXCEPTION PHRASE SELECTS NO OTHER PROCEDURE, WHATEVER ITS STATUS. §2023:9.1.13.1: "If the
+        // statement is a DELETE FILE statement with the ON EXCEPTION phrase specified, then the only exception processing statements to
+        // be executed are those specified within the ON EXCEPTION phrase." The rule speaks of every value that raises an EC-I-O condition,
+        // the successful '05' (EC-I-O-WARNING) included, so it stands above both the successful and the unsuccessful arm: no WHEN and no
+        // USE declarative is selected, and a '05' goes on to NOT ON EXCEPTION (§2023:14.9.10.4 GR21 b). The level-3 EC is ALREADY set
+        // above (GR20 b), so EXCEPTION-STATUS is current inside either phrase.
+        body.Add(b.If(Param(3, "__onExc", flag), b.Block(ReturnNormal())));
         // A successful completion: '00' raises nothing; '0x' (x≠0) is EC-I-O-WARNING — F3 may select it
         // (no F1: those fire on unsuccessful execution only, §2023:14.9.49.4 GR6). Nonfatal — never terminates.
         // With an exception-checking PERFORM active, a matching WHEN preempts (and ignores) the USE (GR17).
@@ -486,13 +493,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), b.Call(RuntimeRefs.ExceptionCatalog.IsEndOfPage, null, Ec())), b.Block(ReturnNormal())),
                 "GR27 b) — the END-OF-PAGE phrase takes it"),
             SelectWarning(),
-            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 2)/3): no NOT phrase"))));
-        // The statement's ON EXCEPTION phrase is its own handler for EVERY unsuccessful family (§2023:14.9.10.4
-        // GR20c — DELETE FILE): the level-3 EC is ALREADY set above (GR20b), so EXCEPTION-STATUS is
-        // current inside imperative-statement-3, and
-        // only the declarative dispatch and the fatal default are suppressed, exactly like the AT END /
-        // INVALID KEY suppressions below.
-        body.Add(b.If(Param(3, "__onExc", flag), b.Block(ReturnNormal())));
+            b.Commented(b.Return(b.Call(RuntimeRefs.DispatchResult.ForHandledWarning, null, b.Load(b.LocalAt(warning)))), "handled → §2023:14.6.13.1.4 GR2/GR3: no NOT phrase"))));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(1, "__atEnd", flag), IoStatusClass.AtEnd(b, St())), b.Block(ReturnNormal())),
             "the statement's AT END phrase covers the family (§2023:9.1.13.1)"));
         body.Add(b.Commented(b.If(b.Logical(LogicalOp.AndAlso, Param(2, "__invKey", flag), IoStatusClass.InvalidKey(b, St())), b.Block(ReturnNormal())),
@@ -557,7 +558,7 @@ internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, Dispat
             b.Conditional(b.IsNull(stmt), b.Constant(str, ""), b.Concat(b.Constant(str, " ("), Param(6, "__stmt", str), b.Constant(str, ")"))));
         var fatal = b.ObjectInit(b.New(RuntimeRefs.CobolFatalException.New, Ec(), detail), b.PropertyInit(RuntimeRefs.CobolFatalException.Dispatched, b.Constant(flag, true)));
         body.Add(b.If(b.Logical(LogicalOp.AndAlso, b.Logical(LogicalOp.AndAlso, En(), NotVerbRule()), Fatal()),
-            b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 #5/#7 (dispatched above)"))));
+            b.Block(b.Commented(b.Throw(fatal), "§2023:9.1.13.1 fatal classes; §2023:14.6.13.1.3 GR5/#7 (dispatched above)"))));
         // Normal = a qualifying procedure ran and completed normally; NoHandler = none qualified (HookNoProcedure). The two
         // are the same to every explicit I-O statement (both fall through) but not to the SORT/MERGE implicit
         // transfers, whose rules turn on "an applicable USE procedure that completes normally" (§2023:14.9.24.4

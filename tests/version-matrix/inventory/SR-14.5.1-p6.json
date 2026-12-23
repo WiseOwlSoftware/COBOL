@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-14.5.1-p6",
  "rule-digest": "e02ef65b9f43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#MissingPeriod",
+ "test-ref": "conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_3-1; conformance:cases/14.9.25-MOVE/pb6114-move-corr-then-section-header",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.1: a sentence whose last statement has no separator period before the next section header is refused COBOL0307 (pb6114).",
  "restricts": "no",
  "identified-as": "other"
 }

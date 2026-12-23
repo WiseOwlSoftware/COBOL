@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-24",
+ "rule-digest": "73c4a76a1221",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb728-cond-name-bit-group-through; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-21-2",
+ "notes": "§2014:13.18.63.2 SR24. Arms: a bit group conditional variable (pb728) and an elementary boolean one (2002-SR-21-2), COBOL5983. Probe only: the content-validation format."
+}

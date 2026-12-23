@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6266_combined_datetime_unsigned_wide_comp5
-      *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.17.4-1]
+      *> rules: [AR-15.17.3-1, AR-15.17.3-2, RV-15.17.4-1,
+      *>    2014-FMT-15.16.1]
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed

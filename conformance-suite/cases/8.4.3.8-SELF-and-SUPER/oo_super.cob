@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_super
-*> rules: [SR-8.4.3.8.3-6, 2002-SR-8.4.2.8.2-6]
-*> accept: [2002]
+*> rules: [SR-8.4.3.8.3-6, 2002-SR-8.4.2.8.2-6, 2014-SR-8.4.2.8.2-3,
+*>    2014-SR-8.4.2.8.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:8.4.3.8 (SUPER) — an override calls the base class's version via INVOKE SUPER. DOG.SPEAK

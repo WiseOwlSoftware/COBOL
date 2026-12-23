@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.5-p2",
+ "rule-digest": "25a065b84231",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.1-Format-arguments-to-international-date-and/GR-15_3_1_5-p2",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.5: the day-of-year subfield runs from 001 to 365, or 366 in a leap year."
+}

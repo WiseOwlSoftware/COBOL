@@ -220,14 +220,14 @@ SECOND FILE
 - [COBOL1970](../../../../reference/diagnostics/cobol1970/) (error): A word in this entry is not a clause of the ISO general format named in the message, whose printed syntax diagram is a…
 - [COBOL1971](../../../../reference/diagnostics/cobol1971/) (error): A paragraph header here is not one of the paragraphs the enclosing ISO general format lists, and that list is CLOSED.
 - [COBOL2738](../../../../reference/diagnostics/cobol2738/) (error): A SAME clause of the I-O-CONTROL paragraph violates one of its syntax rules.
-- [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph.
+- [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an…
 - [COBOL3408](../../../../reference/diagnostics/cobol3408/) (error): An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without…
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -237,6 +237,7 @@ SECOND FILE
 - `conformance-suite/cases/IX.2.8@1985-I-O-CONTROL-PARAGRAPH/pb7032_indexed_io_control_rerun_only_85`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VII_2_10_4-1`
+- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/pb7770_io_control_lone_period_85`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VIII_2_6_2`

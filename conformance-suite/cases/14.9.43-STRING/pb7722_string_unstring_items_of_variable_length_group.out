@@ -1,0 +1,4 @@
+SENDERS [abq   ]
+DELIMITER [x     ]
+UNSTRING [x     ]
+DELIMITER IN [xab   ][, ]

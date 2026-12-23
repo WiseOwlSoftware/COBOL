@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3510_depending_counters_admitted
-      *> rules: [SR-13.18.38.3-17, SR-13.18.38.3-20, GR-13.18.38.4-8]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.38.3-17, SR-13.18.38.3-20, GR-13.18.38.4-8,
+      *>    2014-SR-13.18.38.2-20]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB3510 - the OCCURS DEPENDING ON objects ISO 13.18.38.3

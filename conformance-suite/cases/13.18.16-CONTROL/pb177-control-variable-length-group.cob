@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb177-control-variable-length-group
-*> rules: [SR-13.18.16.3-7]
+*> rules: [SR-13.18.16.3-7, 2014-SR-13.18.16.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

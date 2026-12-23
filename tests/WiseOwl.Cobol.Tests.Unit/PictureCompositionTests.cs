@@ -62,6 +62,10 @@ public sealed class PictureCompositionTests
     [InlineData("9$9")]
     [InlineData("++$$$")]
     [InlineData("99VPP")]
+    // a floating string across the implied point represents EVERY numeric position (kb/Work PB7860)
+    [InlineData("$$V$9")]
+    [InlineData("$$9V$")]
+    [InlineData("++V++$")]
     public void APrecedenceViolation_IsCOBOL1935(string picture)
         => Assert.Contains(Diagnose(picture), d => d.Contains("COBOL1935"));
 
@@ -139,6 +143,9 @@ public sealed class PictureCompositionTests
     [Theory]
     [InlineData("$$.$$")] [InlineData("$$.99")] [InlineData("$$$$")] [InlineData("$$V99")]
     [InlineData("++.++")] [InlineData("$$$$PP")] [InlineData(".ZZ")] [InlineData(".99")]
+    // the string across the IMPLIED point, one symbol right of it (kb/Work PB7860)
+    [InlineData("$$V$")] [InlineData("--V-")] [InlineData("++V+")] [InlineData("$,$V$")] [InlineData("$V$")]
+    [InlineData("$$V$$")] [InlineData("$$V$,$")] [InlineData("+$$V$")] [InlineData("$$V$CR")] [InlineData("$$.$")]
     public void AFloatingStringAnchoredLeftOfThePoint_IsAccepted(string picture)
         => Assert.DoesNotContain(Diagnose(picture),
             d => d.Contains("COBOL1934") || d.Contains("COBOL1935") || d.Contains("COBOL0808"));
@@ -263,6 +270,8 @@ public sealed class PictureCompositionTests
     [InlineData("LLLL9.99F", true)]
     [InlineData("LL,LL9", true)]
     [InlineData("LLL.LL", true)]
+    [InlineData("LLLVLL", true)]
+    [InlineData("LLVL", true)]
     public void ASecondExtendedFloatingString_IsRefusedBySR27(string picture, bool legal)
     {
         var ed = new EditionContext(2023);

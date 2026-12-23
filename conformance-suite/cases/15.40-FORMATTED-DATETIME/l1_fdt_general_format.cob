@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_fdt_general_format
-*> rules: [FMT-15.40.2]
-*> accept: {from: 2023}
+*> rules: [FMT-15.40.2, RV-15.6-T21.34, RV-15.40.1-T1.1,
+*>    2014-FMT-15.36.1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO §2023:15.40.2 general format - FUNCTION FORMATTED-DATETIME

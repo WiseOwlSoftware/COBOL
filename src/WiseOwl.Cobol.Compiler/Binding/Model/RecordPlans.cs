@@ -51,13 +51,23 @@ internal static class RecordPlans
     public static string? UnplannableReason(DataItem record, FileModel file)
     {
         if (IsWholeItem(record)) return null;
-        if (RecordLayout.IsVariableLengthRecord(record)
-            || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
-            return "holds a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record";
+        if (UnplaceableReason(record) is { } unplaceable) return unplaceable;
         foreach (var table in DataItem.SelfAndDescendantsOf(record).Where(d => d.OccursSpec is { DependingOperand: not null }))
             if (OdoRefusal(record, table, file) is { } why) return why;
         return null;
     }
+
+    /// <summary>Why the entry's items have no fixed place in its image, or null when they have: the one shape a conversion that changes no width cannot be planned over
+    /// (<see cref="FileModel.ConvertsByStatementOperand"/>). An OCCURS DEPENDING ON table keeps the places of its maximum, so it is no reason.</summary>
+    public static string? UnplaceableReason(DataItem record) =>
+        !IsWholeItem(record) && (RecordLayout.IsVariableLengthRecord(record)
+            || DataItem.SelfAndDescendantsOf(record).Any(d => d.OccursSpec is { IsDynamic: true } || d.IsDynamicTable))
+            ? "holds a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record" : null;
+
+    /// <summary>Whether every elementary item of the entry is described with usage display, so that an alphabet converting "each data item described with
+    /// usage display" (§2023:13.18.13.4 GR4) converts the record whole.</summary>
+    public static bool HoldsOnlyDisplayItems(DataItem entry) =>
+        DataItem.SelfAndDescendantsOf(entry).Where(d => d.IsElementary).All(d => KindOf(d) is RecordStepKind.Display or RecordStepKind.Zoned);
 
     /// <summary>Whether the entry is one elementary item of usage display or national whose length is decided at run time: a dynamic-length item (§2023:13.18.19), or
     /// the unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6, held as one: <c>SequentialIoBinder.FormatEntryOf</c>). It has no items but itself.

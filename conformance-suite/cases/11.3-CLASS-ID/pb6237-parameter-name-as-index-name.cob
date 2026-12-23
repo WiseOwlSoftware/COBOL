@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6237-parameter-name-as-index-name
-      *> rules: [GR-11.3.4-6]
+      *> rules: [GR-11.3.4-6, 2014-GR-11.3.3-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_no_at_end_no_checking_2002
-      *> rules: []
-      *> accept: [2002]
+      *> rules: [2014-GR-14.9.34.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

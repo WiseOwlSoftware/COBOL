@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-8",
+ "rule-digest": "48247b24383f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#Partition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#raisingTarget",
+ "test-ref": "conformance:cases/14.2@2014-Procedure-division-structure/2014-SR-14_2_2-8; conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface",
+ "notes": "§2014:14.2.2 SR8. A class named in REPOSITORY accepted: pb815_raising_factory_interface and the control. A defined class REPOSITORY does not specify refused: the draft (COBOL0858)."
+}

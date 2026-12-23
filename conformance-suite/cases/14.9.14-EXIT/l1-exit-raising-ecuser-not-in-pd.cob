@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-exit-raising-ecuser-not-in-pd
-      *> rules: [SR-14.9.14.3-3]
+      *> rules: [SR-14.9.14.3-3, 2014-SR-14.9.13.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

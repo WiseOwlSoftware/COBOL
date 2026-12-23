@@ -229,6 +229,19 @@ public static class MoveClassifier
             _ => null,
         }) is { } send && IsVariableLengthGroupMove(send, target) ? send : null;
 
+    /// <summary>⛔ A NATIONAL GROUP SENDER, WHICH NO RECEIVER EDITS. ISO §2023:14.9.25.4 GR6: "When a national group item is referenced in a MOVE statement, no editing or
+    /// de-editing takes place" (§2002:14.8.24.3 GR4, §2014:14.9.24.3 GR6 in the same words). The group is otherwise an elementary national sender (GR4), so a
+    /// national-edited receiver takes its characters aligned and space-filled (GR6a) with no insertion character. A reference-modified slice of the group is an
+    /// elementary data item of its own (§2023:8.4.3.3.4 GR6) and a zero-length one is as if a literal were written (GR1), so neither is this sender. A numeric-edited receiver
+    /// is D-NATIONAL-GROUP-TO-NUMERIC-EDITED's.</summary>
+    public static bool IsNationalGroupSender(BoundOperand source) =>
+        (source switch
+        {
+            BoundFieldOperand { Place.DenotedItem: not null } f => f.Place.Item,
+            BoundCurrentRecord { AlphanumericGroupMove: false, Area.DenotedItem: not null } cr => cr.Area.Item,
+            _ => null,
+        }) is { IsAsIfElementary: true, OperandPic.Category: PicCategory.National };
+
     /// <summary>The figurative constant GR1's route substitutes for a zero-length SENDING ITEM — GR2's SPACE for
     /// an alphanumeric or national item, GR3's ZERO for a boolean one, read off the sending item's own category
     /// exactly as <see cref="Sender"/> reads it off the literal's (one rule, one two-armed answer).</summary>

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ca26_char_unicode_pcs
-*> rules: [GR-12.3.7.4-7, RV-15.15.4-1, RV-15.70.4-1, FMT-15.70.2, 2002-RV-15.13.3-1]
-*> accept: [2002]
+*> rules: [GR-12.3.7.4-7, RV-15.15.4-1, RV-15.70.4-1, FMT-15.70.2, 2002-RV-15.13.3-1,
+*>    2014-GR-12.3.6.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

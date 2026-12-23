@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_6_8_2-5
-      *> rules: [GR-14.6.8.2-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.8.2-5, 2014-GR-14.6.8.1-5, GR-14.6.8.1-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.8.2 GR5 (Alignment and transfer of data into data

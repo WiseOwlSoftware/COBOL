@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb535-picture-no-category
-*> rules: [SR-13.18.40.3-14, GR-13.18.40.4-3, GR-13.18.40.4-11]
+*> rules: [SR-13.18.40.3-14, GR-13.18.40.4-3, GR-13.18.40.4-11,
+*>    2014-GR-13.18.40.3-11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.44.3-1",
+ "rule-digest": "042580633b30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#PlaceForItem; src/WiseOwl.Cobol.Compiler/Binding/Model/PlaceBuilder.cs#BuildBackingPath",
+ "test-ref": "conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/2002-GR-13_16_42_3-1; conformance:cases/_unassigned/pb3166_redefines_bit_item_in_shared_byte; conformance:cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs",
+ "notes": "§2014:13.18.44.3 GR1. First bit: RB2 REDEFINES RB starting at bit 2 prints 10 (a byte-start overlay prints the neighbour bits). Larger subject: B PIC X(6) over level-01 A PIC X(3) holds ABCDEF. Size of data-name-2 unchanged: A still prints 3 characters. Occurrence-relative start: pb1279."
+}

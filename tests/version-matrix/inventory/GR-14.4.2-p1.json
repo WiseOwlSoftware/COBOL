@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.4.2-p1",
+ "rule-digest": "ad0308d57a3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectSectionBody",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.2-Procedure-division-structure/pb4305_declarative_sentence_before_first_paragraph_2002",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.4.2: a section with zero paragraphs (S3) performs as empty and ends before S4; a declarative section ends at END DECLARATIVES."
+}

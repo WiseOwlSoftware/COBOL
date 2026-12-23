@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL9097: 'S' (in the description 'R2' copies through its TYPE or SAME AS clause) has a VALIDATE-STATUS clause whose FOR phrase names 'VN'; no VALIDATE statement"}

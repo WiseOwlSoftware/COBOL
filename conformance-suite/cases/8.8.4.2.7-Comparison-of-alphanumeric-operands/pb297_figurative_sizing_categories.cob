@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb297_figurative_sizing_categories
-      *> rules: [GR-8.8.4.2.7-1]
-      *> accept: [2002]
+      *> rules: [GR-8.8.4.2.7-1, 2014-GR-8.8.4.1.1.6.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

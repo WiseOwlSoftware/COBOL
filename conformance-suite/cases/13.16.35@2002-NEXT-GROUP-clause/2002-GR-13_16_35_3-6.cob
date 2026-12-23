@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_35_3-6
-      *> rules: [2002-GR-13.16.35.3-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.35.3-6, 2014-GR-13.18.37.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.35.3 GR6 (NEXT GROUP clause). An output test: the

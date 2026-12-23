@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.4-p1",
+ "rule-digest": "896b8bb5ca2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#ReportSectionBinder",
+ "test-ref": "conformance:cases/13.14-Report-description/GR-13_14_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes the RD entry; naming and subdivision effects are carried by the report description and report group rules (§2023:13.14.4 \"report-name-1 and all its constituent report groups\")."
+}

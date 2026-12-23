@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb528_picture_composition_comma_85
-      *> rules: [SR-13.18.40.3-13]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.40.3-13, 2014-SR-13.18.40.2-10]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB528 - the POSITIVE half of ISO 1989:2023 13.18.40.3 SR13, "When the DECIMAL-POINT IS COMMA

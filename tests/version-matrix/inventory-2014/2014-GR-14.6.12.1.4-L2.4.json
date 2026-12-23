@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.4-L2.4",
+ "rule-digest": "3eaa9534c424",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ConvertObjectPropagationToNamed",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_4; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-L2_4",
+ "notes": "§2014:14.6.12.1.4 (EXIT or GOBACK list) rule 4. No USE and no PROPAGATE ON in the activator: the EC-OO-EXCEPTION declarative runs and the text after the CALL does not."
+}

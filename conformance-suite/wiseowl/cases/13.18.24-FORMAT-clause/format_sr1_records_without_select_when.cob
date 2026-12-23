@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_sr1_records_without_select_when
-*> rules: [SR-13.18.24.3-1, 2002-SR-13.16.22.2-1]
+*> rules: [SR-13.18.24.3-1, 2002-SR-13.16.22.2-1, 2014-SR-13.18.24.2-1]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

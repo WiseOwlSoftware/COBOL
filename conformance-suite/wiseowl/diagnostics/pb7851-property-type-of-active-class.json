@@ -1,0 +1,1 @@
+{"refuse-at": ["2014", "2023"], "expect": "COBOL2563: class 'R11PRP11C': property subject 'O': it is an object reference described with the ACTIVE-CLASS phrase"}

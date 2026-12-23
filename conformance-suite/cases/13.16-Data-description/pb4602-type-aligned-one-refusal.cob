@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4602-type-aligned-one-refusal
-*> rules: [SR-13.16.3-14]
+*> rules: [SR-13.16.3-14, 2014-SR-13.16.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

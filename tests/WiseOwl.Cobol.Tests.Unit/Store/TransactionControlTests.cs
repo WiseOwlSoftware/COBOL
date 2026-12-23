@@ -730,6 +730,11 @@ public sealed class TransactionControlTests
         Assert.False(r.Reg.IsCommitControlled("F"));
         Assert.True(r.Reg.IsCommitControlled("G"));
         Assert.True(r.Txn.AnyActive);
+        if (!byCommit)                                       // GR3: opened since the start of the run unit, so the ROLLBACK closed both
+        {
+            r.OpenIO("F");
+            r.OpenIO("G");
+        }
         Change(r);                                           // F's changes, made after the deactivation
         Assert.Equal("00", r.Write(8, "A008", "G"));         // G's change, under its active clause
         kept.Item = "CHANGED";

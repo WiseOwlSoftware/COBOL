@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1167_any_length_returning_zero_length
-*> rules: [GR-8.5.4-3, GR-13.18.2.4-1, GR-14.8.3.3-L3.5]
+*> rules: [GR-8.5.4-3, GR-13.18.2.4-1, GR-14.8.3.3-L3.5,
+*>    2014-GR-8.5.4-3, 2014-GR-13.18.2.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

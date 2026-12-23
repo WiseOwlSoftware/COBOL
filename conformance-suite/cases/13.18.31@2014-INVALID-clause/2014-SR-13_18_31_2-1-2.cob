@@ -1,0 +1,19 @@
+      *>--- conformance-case
+      *> id: 2014-SR-13_18_31_2-1-2
+      *> rules: [2014-SR-13.18.31.2-1]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:13.18.31.2 SR1 (INVALID clause). A refusal: the rule
+      *> forbids line 6 of the program below, and WiseOwl refuses it at
+      *> 2014 with COBOL9097 there; a compiler that accepts it fails.
+      *> Placed from written and run by inventory-2014 r11 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Refused: the subject is of class object.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. D1.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE INVALID WHEN 1 = 2.
+       PROCEDURE DIVISION.
+           STOP RUN.

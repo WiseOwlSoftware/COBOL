@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: w59h-imp-directive-undefined
-*> rules: [SR-7.3.3-9, DOC-A.1-30]
+*> rules: [SR-7.3.3-9, DOC-A.1-30, GR-7.1-T2.9, 2014-SR-7.3.2-9,
+*>    2014-DOC-A.1-28]
 *> source-format: free
 *> portable: unverified
 *>---

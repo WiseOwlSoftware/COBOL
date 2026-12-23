@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.3-5",
+ "rule-digest": "5516ba3558da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#RegisterIndexed; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.4.5-File-control/GR-12_4_5_3-5; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/2002-GR-12_3_4_3-5; conformance:wiseowl/cases/12.4.5-File-control/pb742_legal_entry_formats_85",
+ "notes": "§2014:12.4.4.3 GR5. An arrival-order connector would change pb742's PRIME WALK key-order lines."
+}

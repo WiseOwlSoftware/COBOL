@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb590-boolean-class-numeric-operand
-*> rules: [SR-8.8.4.4.3-5]
+*> rules: [SR-8.8.4.4.3-5, 2014-SR-8.8.4.1.3.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

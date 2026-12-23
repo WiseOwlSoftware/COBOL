@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-13",
+ "rule-digest": "fbcaf116bf53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceElementary; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ApplyEffectiveUsage",
+ "test-ref": "conformance:cases/13.18.60-USAGE/SR-13_18_60_3-13; conformance:cases/13.18.40-PICTURE/national_data; conformance:cases/13.16-Data-description/pb504_value_implied_picture; conformance:cases/13.18.60-USAGE/pb495_group_usage_applies_to_each_leaf",
+ "notes": "N in an explicit or implicit picture implies NATIONAL and otherwise DISPLAY; implying the other changes LENGTH or refuses the program."
+}

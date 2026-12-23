@@ -20,7 +20,8 @@ namespace WiseOwl.Cobol.Analyzers;
 /// that says edition, level or year with an edition) is derived too: a method only when every parameter carries an edition
 /// (<c>Is85(EditionInfo e)</c>, <c>Printed(int edition)</c>), since one that also takes the program's data answers a question about
 /// the program. The derivation repeats until nothing changes, across the files of the compilation. <c>EditionInfo</c>'s own file is
-/// the decider: it is neither scanned nor derived from (its <c>bool</c> properties are named rule facts).</para>
+/// the decider: it is neither scanned nor derived from (its <c>bool</c> properties are named rule facts). The run time, which cannot
+/// reference it, has the decider of its own messages, <c>IsoCitations</c>, whose file is not scanned either.</para>
 /// <para><b>ACROSS ASSEMBLIES, BY ATTRIBUTE.</b> An analyzer sees one compilation, and a referenced assembly is metadata with no bodies to
 /// derive from. So a derived member another assembly can read (public or protected all the way out, or internal in an assembly that
 /// grants <c>InternalsVisibleTo</c> to an assembly that is not a test, read from the compilation's own attributes) must carry <c>[EditionDerived]</c> (<see cref="UnmarkedId"/>, an error where it is
@@ -45,6 +46,9 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
 
     /// <summary>The decider's type, by metadata name.</summary>
     public const string EditionInfoName = "WiseOwl.Cobol.Editions.EditionInfo";
+
+    /// <summary>The run time's decider of the citations its messages print, by metadata name (kb/Work PB7733).</summary>
+    public const string RunTimeDeciderName = "WiseOwl.Cobol.Runtime.Exceptions.IsoCitations";
 
     /// <summary>The cross-assembly mark, by type name.</summary>
     public const string AttributeName = "EditionDerivedAttribute";
@@ -79,6 +83,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
         context.RegisterCompilationStartAction(start =>
         {
             var state = new State(start.Compilation.GetTypeByMetadataName(EditionInfoName),
+                start.Compilation.GetTypeByMetadataName(RunTimeDeciderName),
                 InternalsReachAnotherProduct(start.Compilation.Assembly), OursIn(start.Compilation));
             start.RegisterSemanticModelAction(sm => state.Collect(sm.SemanticModel, sm.CancellationToken));
             start.RegisterCompilationEndAction(state.Report);
@@ -154,7 +159,7 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
         public bool DerivedOnly { get; } = derivedOnly;
     }
 
-    private sealed class State(INamedTypeSymbol? editionInfo, bool internalsReachAnotherProduct, Func<IAssemblySymbol?, bool> ours)
+    private sealed class State(INamedTypeSymbol? editionInfo, INamedTypeSymbol? runTimeDecider, bool internalsReachAnotherProduct, Func<IAssemblySymbol?, bool> ours)
     {
         private readonly HashSet<string> _seedNames = SeedNames(editionInfo);
         private readonly ConcurrentBag<Declaration> _declarations = [];
@@ -220,10 +225,13 @@ public sealed class EditionCiteAnalyzer : DiagnosticAnalyzer
             _ => false,
         };
 
+        private static bool IsDeciderFile(INamedTypeSymbol? decider, SyntaxTree tree) =>
+            decider is not null && decider.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == tree);
+
         public void Collect(SemanticModel model, CancellationToken cancel)
         {
             var tree = model.SyntaxTree;
-            if (editionInfo is not null && editionInfo.DeclaringSyntaxReferences.Any(r => r.SyntaxTree == tree)) return;   // the decider
+            if (IsDeciderFile(editionInfo, tree) || IsDeciderFile(runTimeDecider, tree)) return;
             var root = tree.GetRoot(cancel);
 
             // ── The declarations that can carry an edition-derived value ──

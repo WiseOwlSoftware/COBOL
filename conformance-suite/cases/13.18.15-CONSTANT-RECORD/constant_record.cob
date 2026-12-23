@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: constant_record
-      *> rules: [FMT-13.18.15.2]
+      *> rules: [FMT-13.18.15.2, GR-13.11.1-p1, 2014-GR-8.6.3-p13,
+      *>    2014-GR-13.18.15-p1, 2014-SR-13.16.2-6, GR-8.6.4-p13]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

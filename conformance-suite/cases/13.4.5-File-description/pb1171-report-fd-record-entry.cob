@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1171-report-fd-record-entry
-*> rules: [SR-13.4.5.3-8, SR-14.9.51.3-12]
+*> rules: [SR-13.4.5.3-8, SR-14.9.51.3-12, 2014-SR-13.4.4.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7.3-p1",
+ "rule-digest": "d2a86bc431ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/8.5.1.7@2014-Dynamic-length-elementary-items/2014-GR-8_5_1_7_3-p1; conformance:cases/13.18.19-DYNAMIC-LENGTH/GR-13_18_19_4-1; conformance:cases/_unassigned/pb3261_sender_first_runtime_length",
+ "notes": "§2014:8.5.1.7.3 p1. Reference-modified receiver keeps the current length: this case. Sending operand: GR-13_18_19_4-1. Reference modification past the current length raises EC-BOUND-REF-MOD: pb3261."
+}

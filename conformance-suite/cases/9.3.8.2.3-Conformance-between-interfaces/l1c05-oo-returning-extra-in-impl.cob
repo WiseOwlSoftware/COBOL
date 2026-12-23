@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-oo-returning-extra-in-impl
-      *> rules: [GR-9.3.8.2.3-4]
+      *> rules: [GR-9.3.8.2.3-4, 2014-GR-9.3.8.1.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

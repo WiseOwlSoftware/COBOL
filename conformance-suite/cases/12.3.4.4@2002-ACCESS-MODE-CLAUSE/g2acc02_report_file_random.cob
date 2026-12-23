@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2acc02_report_file_random
-      *> rules: [2002-SR-12.3.4.4.2-2]
+      *> rules: [2002-SR-12.3.4.4.2-2, 2014-SR-12.4.4.4.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

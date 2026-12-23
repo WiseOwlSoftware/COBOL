@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_3_3-11
-      *> rules: [SR-7.2.3.3-11]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.2.3.3-11, 2014-SR-7.2.2.2-13]
+      *> accept: {from: 2014}
       *> files: [REC.cpy]
       *> source-format: fixed
       *> portable: unverified

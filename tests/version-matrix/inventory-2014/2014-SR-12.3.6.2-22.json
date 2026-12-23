@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-22",
+ "rule-digest": "18cf96a7cfbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#ValidateCurrencyChar",
+ "test-ref": "conformance:cases/_unassigned/currency-sign-r22-bare-multichar; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/suite02-currency-sign-e-flagged; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/suite02-currency-sign-n-flagged; conformance:cases/12.3.7-SPECIAL-NAMES/pb60_currency_sign_bare_implied_dollar",
+ "notes": "§2014:12.3.6.2 SR22: a two-character literal and the letters E and N are refused and '#' edits (run at 2014). A character sweep at 2014 refused exactly the digits, the listed letters in both cases, space and the listed specials."
+}

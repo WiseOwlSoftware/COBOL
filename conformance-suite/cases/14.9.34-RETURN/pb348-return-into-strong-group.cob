@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348-return-into-strong-group
-*> rules: [SR-14.9.34.3-3, GR-14.9.34.4-5]
+*> rules: [SR-14.9.34.3-3, GR-14.9.34.4-5, 2014-SR-14.9.32.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

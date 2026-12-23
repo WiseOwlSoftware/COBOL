@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.2-p1",
+ "rule-digest": "6c243b223140",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Read",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_2-p1; conformance:cases/9.1-Files/files_9_1_2-p1-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.2 p1. Input: the record is in the area after each READ. I-O: after READ, then REWRITE (p1-2). An unsuccessful REWRITE leaves it available (l1c26 C1 REC=XXXXXXXXXX; a probe shows the same for a duplicate-key WRITE). Availability ending at a successful WRITE obliges no destruction of the data. The NOTE (implicit redefinition) is carried by §2023:13.18.33 GR3. The 2002 cases pass at 2023."
+}

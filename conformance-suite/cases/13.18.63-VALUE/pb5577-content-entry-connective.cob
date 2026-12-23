@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-content-entry-connective
-      *> rules: [SR-13.18.63.3-39]
+      *> rules: [SR-13.18.63.3-39, 2014-SR-13.18.63.2-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

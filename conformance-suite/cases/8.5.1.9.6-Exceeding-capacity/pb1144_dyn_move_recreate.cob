@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: pb1144_dyn_move_recreate
-*> rules: [GR-8.5.1.9.6-1, GR-14.6.9.2-2, DOC-A.1-61]
+*> rules: [GR-8.5.1.9.6-1, GR-14.6.9.2-2, DOC-A.1-61,
+*>    2014-GR-8.5.1.6.3.5.1-p1, 2014-GR-8.5.1.6.3.5.1-p3,
+*>    2014-DOC-A.1-53]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

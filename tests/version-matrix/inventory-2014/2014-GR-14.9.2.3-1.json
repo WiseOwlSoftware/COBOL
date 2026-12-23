@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.2.3-1",
+ "rule-digest": "9e06bcccfc69",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitInPlace",
+ "test-ref": "conformance:cases/14.6.10-Overlapping-operands/l1c09_overlap_same_entry; conformance:cases/14.9.2-ADD/pb228_add_standard_decimal; conformance:cases/14.8.2@2002-ADD-STATEMENT/2002-GR-14_8_2_3-1",
+ "notes": "§2014:14.9.2.3 GR1. Storing after each addend would print N=80 in l1c09. Arms: native sum then add: l1c09; standard-decimal: pb228; standard arithmetic partial sums: 2002 case."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.5.3-2",
+ "rule-digest": "4c876f33408e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#UnitStaticWs; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb154_cancel_cascade; conformance:cases/11.10-PROGRAM-ID/l1c21_initial_program_state",
+ "notes": "§2014:13.5.3 GR2. INITIAL program's storage is fresh on the second call (pb154 'W=   1' twice)."
+}

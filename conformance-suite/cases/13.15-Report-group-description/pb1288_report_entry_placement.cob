@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1288_report_entry_placement
       *> rules: [SR-13.15.3-5, SR-13.15.3-9, SR-13.15.3-12,
-      *>    GR-13.15.4-2, SR-13.18.14.3-3]
-      *> accept: [85, 2002]
+      *>    GR-13.15.4-2, SR-13.18.14.3-3, 2014-SR-13.15.2-5,
+      *>    2014-SR-13.15.2-9, 2014-GR-13.18.8.3-1,
+      *>    2014-SR-13.18.14.2-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1288 + PB1224 - the LEGAL side of ISO 13.15.3 SR5, SR9 and SR12 and of 13.15.4 GR2's BLANK WHEN ZERO and

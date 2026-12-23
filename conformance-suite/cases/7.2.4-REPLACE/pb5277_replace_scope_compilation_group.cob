@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5277_replace_scope_compilation_group
-      *> rules: [GR-7.2.4.4-5]
+      *> rules: [GR-7.2.4.4-5, 2014-GR-7.2.3.3-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5079-reset-higher-control
-      *> rules: [SR-13.18.54.3-8]
+      *> rules: [SR-13.18.54.3-8, 2014-FMT-13.18.54.1,
+      *>    2014-SR-13.18.54.2-8]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

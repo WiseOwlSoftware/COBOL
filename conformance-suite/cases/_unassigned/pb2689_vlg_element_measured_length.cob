@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2689_vlg_element_measured_length
-*> rules: []
+*> rules: [2014-GR-8.5.1.6.3.5.2-p1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-linkage-section-placement
-      *> rules: [2002-SR-13.6.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.6.2-1, 2014-SR-13.7.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.6.2 SR1 - "The linkage section may be specified in a

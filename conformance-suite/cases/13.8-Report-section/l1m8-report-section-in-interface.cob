@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1m8-report-section-in-interface
-*> rules: [SR-13.8.3-1]
+*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

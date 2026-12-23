@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_7_1-T1_2
-      *> rules: [2002-GR-8.7.1-T1.2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.7.1-T1.2, 2014-GR-8.7.1-T1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.7.1 Table 1 row 2 (Operators). An output test: the

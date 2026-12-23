@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb157_compute_sdidi_sole
-      *> rules: [GR-14.9.8.4-1]
+      *> rules: [GR-14.9.8.4-1, 2014-GR-14.9.7.3-1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

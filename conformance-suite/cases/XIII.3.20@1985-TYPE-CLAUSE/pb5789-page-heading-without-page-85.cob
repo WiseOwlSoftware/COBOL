@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5789-page-heading-without-page-85
-      *> rules: [1985-SR-XIII.3.20.3-3]
+      *> rules: [1985-SR-XIII.3.20.3-3, 2014-SR-13.18.57.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

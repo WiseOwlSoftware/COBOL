@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w67q_pb1064_invoke_character_channel
-*> rules: [GR-14.2.3-8]
-*> accept: [2002]
+*> rules: [GR-14.2.3-8, 2014-GR-14.2.3-8]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

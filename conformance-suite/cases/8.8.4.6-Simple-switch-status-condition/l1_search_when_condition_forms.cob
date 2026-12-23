@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: l1_search_when_condition_forms
-      *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2,
+      *>    SR-8.8.4.6.1-p1, GR-8.8.4.1-p1, GR-8.8.4.2.1-p2,
+      *>    GR-8.8.4.9-T1.1, GR-8.8.4.9-T1.3, GR-8.8.4.9-T1.4,
+      *>    2014-SR-14.9.34.2-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---

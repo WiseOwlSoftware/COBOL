@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_3_3-1
-      *> rules: [SR-7.2.3.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-7.2.3.3-1, 2014-SR-7.2.2.2-1]
+      *> accept: {from: 2014}
       *> files: [ADDEND.cpy, MSGLIT.cpy]
       *> source-format: fixed
       *>---

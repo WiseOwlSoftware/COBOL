@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1890_position_expression_exact
-*> rules: [GR-5.5-3, DOC-A.1-124]
-*> accept: {from: 2023}
+*> rules: [GR-5.5-3, DOC-A.1-124, 2014-DOC-A.1-113, 2014-GR-5.5-3]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified

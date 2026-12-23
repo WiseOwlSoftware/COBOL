@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb487-aligned-non-bit-subject
-*> rules: [SR-13.18.1.3-1, FMT-13.18.1.2]
+*> rules: [SR-13.18.1.3-1, FMT-13.18.1.2, 2014-SR-13.18.1.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

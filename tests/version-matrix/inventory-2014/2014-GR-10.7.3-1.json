@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.7.3-1",
+ "rule-digest": "dc7f88d18ec1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition",
+ "test-ref": "conformance:cases/10.7-End-markers/GR-10_7_4-1; conformance:cases/10.7-End-markers/l1c08_end_marker_closes_unit; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.7.3 GR1. Arms: the end marker closes a program, and a contained one (l1c08_end_marker_closes_unit, GR-10_7_4-1: the output changes if the following text stayed in the unit); it closes function, class, method and interface units (pb988_end_markers). Widen to 2014: l1c08."
+}

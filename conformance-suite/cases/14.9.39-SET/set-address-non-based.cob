@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: set-address-non-based
-*> rules: [SR-14.9.39.3-18, GR-14.9.39.4-13]
+*> rules: [SR-14.9.39.3-18, GR-14.9.39.4-13, 2014-SR-14.9.35.2-18]
 *> source-format: free
 *> portable: unverified
 *>---

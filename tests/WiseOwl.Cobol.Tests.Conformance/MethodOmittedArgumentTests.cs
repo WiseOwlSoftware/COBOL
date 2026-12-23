@@ -155,9 +155,12 @@ public sealed class MethodOmittedArgumentTests
             """), "is not OPTIONAL");
 
     /// <summary>§2023:9.3.8.2.3 GR8: "The presence or absence of the OPTIONAL phrase is the same for corresponding
-    /// parameters" — an IMPLEMENTS whose method drops the prototype's OPTIONAL does not conform (0841).</summary>
-    [Fact]
-    public void Implements_OptionalPresenceDiffers_0841()
+    /// parameters" — an IMPLEMENTS whose method drops the prototype's OPTIONAL does not conform (0841), cited as each
+    /// edition numbers it: §2002:9.3.7.1.2 GR8 and §2014:9.3.8.1.2 GR8.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:9.3.7.1.2 GR8")]
+    [InlineData(2014, "§2014:9.3.8.1.2 GR8")]
+    public void Implements_OptionalPresenceDiffers_0841(int edition, string citation)
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""
             IDENTIFICATION DIVISION.
             INTERFACE-ID. IMOA4.
@@ -187,14 +190,14 @@ public sealed class MethodOmittedArgumentTests
             END METHOD M1.
             END OBJECT.
             END CLASS CMOA4.
-            """), "§2002:9.3.7.1.2 GR8");
+            """, edition), citation);
 
     /// <summary>§2023:11.7.3 SR9 holds an overriding method's parameter declarations to §2023:9.3.8.2.3 — GR8 included
     /// (0829), cited as each edition numbers it: "The presence or absence of the OPTIONAL phrase is the same for corresponding
-    /// parameters" is §2002:9.3.7.1.2 GR8, §2014:9.3.8.1.2 item 8 and §2023:9.3.8.2.3 GR8.</summary>
+    /// parameters" is §2002:9.3.7.1.2 GR8, §2014:9.3.8.1.2 GR8 and §2023:9.3.8.2.3 GR8.</summary>
     [Theory]
     [InlineData(2002, "§2002:9.3.7.1.2 GR8")]
-    [InlineData(2014, "§2014:9.3.8.1.2 item 8")]
+    [InlineData(2014, "§2014:9.3.8.1.2 GR8")]
     [InlineData(2023, "§2023:9.3.8.2.3 GR8")]
     public void Override_OptionalPresenceDiffers_0829(int edition, string citation)
         => EditionHarness.AssertHasDiagnostic(ErrorsOf("""

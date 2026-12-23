@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb842_evaluate_condition_subject
-      *> rules: [GR-14.9.13.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.13.4-3, 2014-SR-14.9.12.2-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB842 - AN EVALUATE SELECTION SUBJECT MAY BE ANY CONDITION (condition-1), NOT ONLY A CLASS TEST.

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb971_program_arg_omitted
-*> rules: [GR-14.9.4.4-12]
-*> accept: [2002]
+*> rules: [GR-14.9.4.4-12, 2014-GR-14.9.4.3-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

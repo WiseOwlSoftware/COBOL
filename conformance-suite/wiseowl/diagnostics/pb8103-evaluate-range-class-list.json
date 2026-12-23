@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014"], "expect": "excludes class boolean, object and pointer from a range-expression"}

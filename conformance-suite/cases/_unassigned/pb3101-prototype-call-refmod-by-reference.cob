@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3101-prototype-call-refmod-by-reference
-*> rules: []
+*> rules: [2014-SR-14.9.4.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

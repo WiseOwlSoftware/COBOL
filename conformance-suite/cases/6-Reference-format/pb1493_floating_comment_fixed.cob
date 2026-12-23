@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1493_floating_comment_fixed
       *> rules: [GR-6.1-2, SR-6.2.3.2-1, SR-6.3.4-1, GR-6.5-2, GR-6.5-3,
-      *>    SR-8.3.2.4.2-2]
-      *> accept: [2002]
+      *>    SR-8.3.2.4.2-2, SR-6.3.5-p1, SR-6.3.7.1-p1, SR-6.3.7.2-p1,
+      *>    2014-SR-6.2.2.1-1, 2014-SR-6.2.2.1-2, 2014-SR-6.3.3-2,
+      *>    2014-GR-6.5-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB1493 (+ PB1491 rule 3) - the floating comment

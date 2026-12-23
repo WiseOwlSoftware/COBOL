@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-9",
+ "rule-digest": "d7c03492728d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf",
+ "test-ref": "conformance:cases/8.4.1.1@2014-Qualification/2014-SR-8_4_1_1_2-9; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-9; conformance:cases/8.4.2.2-Qualification/pb1456_other_report_counters_85",
+ "notes": "§2014:8.4.1.1.2 SR9. Unqualified LINE-COUNTER in the procedure division with two reports: the placed refusal (COBOL2729). Qualified references: SR-8_4_2_2_3-9. Implicit qualification in the report section and another report's counter named: pb1456_other_report_counters_85."
+}

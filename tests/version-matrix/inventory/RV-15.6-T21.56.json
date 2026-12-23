@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.56",
+ "rule-digest": "bcf5752a6281",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.62-MIDRANGE-function/AR-15_62_3-1; conformance:cases/15.62.3-Argument-rule/stat-midrange-arg-class-numeric; conformance:cases/15.62-MIDRANGE-function/rv_midrange_is_no_integer_operand",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Value: lines 5.5 and 3.0. Alphanumeric argument refused."
+}

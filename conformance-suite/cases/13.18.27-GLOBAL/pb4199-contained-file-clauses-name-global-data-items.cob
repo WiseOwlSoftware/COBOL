@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4199-contained-file-clauses-name-global-data-items
-      *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2, SR-12.4.5.8.3-2]
+      *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-2, SR-12.4.5.8.3-2,
+      *>    GR-8.4.5-p5]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

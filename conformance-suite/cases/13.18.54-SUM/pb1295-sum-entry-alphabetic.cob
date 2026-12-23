@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1295-sum-entry-alphabetic
-*> rules: [SR-13.18.54.3-2]
+*> rules: [SR-13.18.54.3-2, 2014-SR-13.18.54.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

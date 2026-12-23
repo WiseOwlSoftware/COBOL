@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_3_8_3-7
-      *> rules: [SR-12.3.8.3-7]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.3.8.3-7, 2014-SR-11.6.2-4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.3.8.3 SR7 (REPOSITORY paragraph). An output test: the

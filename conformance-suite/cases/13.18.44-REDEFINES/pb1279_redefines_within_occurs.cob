@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1279_redefines_within_occurs
-      *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, 1985-GR-VI.5.10.4-2]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.18.44.4-1, GR-13.18.44.4-2, 1985-GR-VI.5.10.4-2,
+      *>    2014-SR-8.4.1.2.2-5, 2014-GR-13.18.44.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB6904: L7 expected GA(1,1), a Working-Storage item with no

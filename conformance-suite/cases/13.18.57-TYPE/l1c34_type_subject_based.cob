@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c34_type_subject_based
-      *> rules: [GR-13.18.57.4-4]
-      *> accept: [2002]
+      *> rules: [GR-13.18.57.4-4, 2014-GR-13.18.57.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

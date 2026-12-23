@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb646-numeric-edited-value-national-class
-*> rules: [SR-13.18.63.3-7]
+*> rules: [SR-13.18.63.3-7, 2014-SR-13.18.63.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

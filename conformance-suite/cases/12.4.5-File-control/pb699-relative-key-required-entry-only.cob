@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb699-relative-key-required-entry-only
-*> rules: [SR-12.4.5.2-10]
+*> rules: [SR-12.4.5.2-10, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

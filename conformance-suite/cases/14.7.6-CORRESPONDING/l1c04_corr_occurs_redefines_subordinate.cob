@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_corr_occurs_redefines_subordinate
-      *> rules: [GR-14.7.6-5, GR-14.9.2.4-5]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.7.6-5, GR-14.9.2.4-5, 2014-GR-14.7.5-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.7.6 GR5 — no pair under an OCCURS or REDEFINES

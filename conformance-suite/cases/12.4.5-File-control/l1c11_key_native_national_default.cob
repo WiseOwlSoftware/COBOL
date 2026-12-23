@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c11_key_native_national_default
-      *> rules: [GR-12.4.5.3-6]
-      *> accept: [2002]
+      *> rules: [GR-12.4.5.3-6, 2014-GR-12.4.4.6.3-5,
+      *>    2014-GR-12.4.4.3-6, 2014-SR-12.4.4.5.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

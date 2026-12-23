@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2548-template-dynamic-from-to
-*> rules: []
+*> rules: [2014-SR-13.18.38.2-28]
 *> source-format: free
 *> portable: unverified
 *>---

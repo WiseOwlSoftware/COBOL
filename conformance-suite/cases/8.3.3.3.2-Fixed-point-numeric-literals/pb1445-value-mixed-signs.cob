@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1445-value-mixed-signs
-*> rules: [SR-8.3.3.3.2-2]
+*> rules: [SR-8.3.3.3.2-2, 2014-SR-8.3.1.2.2.1-2]
 *> source-format: free
 *> portable: unverified
 *>---

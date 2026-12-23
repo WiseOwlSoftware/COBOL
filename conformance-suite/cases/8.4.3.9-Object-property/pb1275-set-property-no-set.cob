@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1275-set-property-no-set
-*> rules: [SR-8.4.3.9.3-6]
+*> rules: [SR-8.4.3.9.3-6, 2014-SR-8.4.2.9.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

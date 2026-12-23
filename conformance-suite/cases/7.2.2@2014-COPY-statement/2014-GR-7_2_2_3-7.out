@@ -1,0 +1,7 @@
+new
+Mixed  Case, a==b; COPY Q. AAA
+say "hi" 'x' *> kept   end
+old
+Mixed  Case, a==b; COPY Q. AAA
+say "hi" 'x' *> kept   end
+END

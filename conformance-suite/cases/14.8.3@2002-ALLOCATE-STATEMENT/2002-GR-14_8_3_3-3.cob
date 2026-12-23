@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_3_3-3
-      *> rules: [2002-GR-14.8.3.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.3.3-3, 2014-GR-14.9.3.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.3.3 GR3 (ALLOCATE statement). An output test: the

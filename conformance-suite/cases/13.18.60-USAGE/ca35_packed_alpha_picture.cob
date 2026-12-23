@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: ca35_packed_alpha_picture
-      *> rules: [SR-13.18.60.3-3]
+      *> rules: [SR-13.18.60.3-3, 2014-SR-13.18.60.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

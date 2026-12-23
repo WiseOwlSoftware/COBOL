@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb957-next-group-not-level-1
-*> rules: [SR-13.15.3-6]
+*> rules: [SR-13.15.3-6, 2014-SR-13.15.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

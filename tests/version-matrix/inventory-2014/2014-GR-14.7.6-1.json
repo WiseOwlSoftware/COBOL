@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.6-1",
+ "rule-digest": "70b771d75a91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_7-1",
+ "notes": "§2014:14.7.6 GR1. Operands of different usage, scale and sign: each printed sum or product would change if conversion or decimal alignment failed. Both passed at 2014."
+}

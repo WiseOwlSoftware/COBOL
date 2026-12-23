@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: numvalf_decimal_comma_and_spaces
-*> rules: [AR-15.69.3-4, AR-15.69.3-5, RV-15.69.4-1, FMT-15.69.2]
-*> accept: [2002, 2023]
+*> rules: [AR-15.69.3-4, AR-15.69.3-5, RV-15.69.4-1, FMT-15.69.2,
+*>    RV-15.6-T21.63, 2014-AR-15.64.2-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:15.69 NUMVAL-F — two argument-side rules that need DISTINCT source units:

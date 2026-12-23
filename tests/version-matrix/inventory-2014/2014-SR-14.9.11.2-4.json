@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.11.2-4",
+ "rule-digest": "f55d2640e0ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/pb155-divide-composite-edited; conformance:cases/14.9.2-ADD/pb155_composite_edges; conformance:cases/14.9.11@2014-DIVIDE-statement/2014-GR-14_9_11_3-7",
+ "notes": "§2014:14.9.11.2 SR4. Arms: all operands including edited receivers count (pb155-divide-composite-edited, COBOL0805 would vanish); the REMAINDER item is excluded (pb155_composite_edges would draw COBOL0805); the limit applies to native arithmetic only (2014-GR-14_9_11_3-7 divides operands with a composite over 31 digits under STANDARD-DECIMAL and would be refused)."
+}

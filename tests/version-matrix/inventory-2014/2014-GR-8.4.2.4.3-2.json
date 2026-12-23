@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.4.3-2",
+ "rule-digest": "c31972258b46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBindInlineInvocation; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/2002-GR-8_4_2_4_3-2; conformance:cases/8.4.3.4-Inline-method-invocation/pb892_inline_invocation_resume",
+ "notes": "§2014:8.4.2.4.3 GR2. An exception raised inside the invoked method resumes after the containing statement: 2002-GR-8_4_2_4_3-2 (START, CAUGHT, AFTER) and pb892 (hoisted COMPUTE, PERFORM UNTIL); resuming elsewhere changes those lines. Both run at 2014."
+}

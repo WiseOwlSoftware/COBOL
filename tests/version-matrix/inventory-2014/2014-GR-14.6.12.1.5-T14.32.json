@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.32",
+ "rule-digest": "50ebda09c5a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#FunctionAddressOf; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_function_address_runtime",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 32. Witness: SET of a pointer restricted to one signature to a function of another raises EC-FUNCTION-PTR-INVALID and keeps the old value (PI-RAISED, C-KEPT). Fatal category: probe only."
+}

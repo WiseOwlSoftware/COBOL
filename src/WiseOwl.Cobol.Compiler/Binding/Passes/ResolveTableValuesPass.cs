@@ -127,7 +127,8 @@ internal sealed class ResolveTableValuesPass : IBindPass
     /// §2023:13.18.63.3 SR20 names, "the same order as a subscripted reference to the subject of the entry would be
     /// specified". A dimension's ceiling is §2023:13.18.63.4 GR12's "the maximum number of occurrences, or, in the
     /// case of a dynamic-capacity table, the expected number of occurrences, specified by its corresponding
-    /// OCCURS clause" — <see cref="DataItem.Occurs"/> for a fixed or occurs-depending table (§2023:8.5.1.8 allocates
+    /// OCCURS clause" (the number the fill carries at; the one a subscript may not exceed is
+    /// <see cref="TableValueDim.Ceiling"/>) — <see cref="DataItem.Occurs"/> for a fixed or occurs-depending table (§2023:8.5.1.8 allocates
     /// the maximum), the OCCURS TO capacity for a dynamic one, and null when a dynamic table declares none.</summary>
     /// <para>The levels are SR3's own (<see cref="DataItem.SubscriptLevels"/>, the one walk): SR20 states the
     /// dimension order as "the same order as a subscripted reference to the subject of the entry would be specified".</para>
@@ -180,7 +181,10 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
         // ── SR20 sentence 2 — "Each instance of subscript-1 shall not exceed the maximum number of occurrences
         //    specified in the OCCURS clause associated with that instance." (An occurrence number below 1
-        //    identifies no table element at all, so the same code answers for it.)
+        //    identifies no table element at all, so the same code answers for it.) A dynamic-capacity table's OCCURS
+        //    clause specifies no such maximum, only an expected capacity, so its ceiling is the implementor's
+        //    (TableValueDim.Ceiling): subscript-1 has the words of subscript-2, for which §2023:13.18.63.4 GR16 a)
+        //    states the effect of a value above the expected capacity.
         for (int k = 0; k < dims.Count; k++)
         {
             if (spec.From[k] >= 1 && spec.From[k] <= dims[k].Ceiling) continue;
@@ -232,6 +236,21 @@ internal sealed class ResolveTableValuesPass : IBindPass
                     + $"OCCURS clause shall be equal ({edition.CiteRuleFrom2014("§2014:13.18.63.2 SR20", "§2023:13.18.63.3 SR23")})");
             }
         }
+        // ── GR14 with SR21 sentence 3 — without the TO phrase "it is as if the TO phrase were specified with each
+        //    subscript-2 as the maximum number of occurrences, or, in the case of a dynamic-capacity table, the
+        //    expected number of occurrences", so a subscript-1 above every element that phrase would name breaks
+        //    SR21's order. Only an expected capacity can be below a subscript-1 SR20 admits.
+        else if (TableValueOdometer.DefaultTo(dims) is { } implied)
+        {
+            if (Enumerable.Range(0, dims.Count).All(k => spec.From[k] >= 1 && spec.From[k] <= dims[k].Ceiling)
+                && Subscripts.Compare(implied, new Subscripts([.. spec.From])) < 0)
+                binder.Edition.Error(DiagnosticCatalog.TableValueToSubscriptInvalid, $"{phrase}: the FROM subscripts identify a table element "
+                    + "above the expected capacity, and without the TO phrase it is as if TO "
+                    + $"({string.Join(" ", Enumerable.Range(0, dims.Count).Select(k => implied[k]))}) were specified "
+                    + $"({edition.CiteRuleFrom2014("§2014:13.18.63.3 GR14", "§2023:13.18.63.4 GR14")}), a table element PRECEDING it — "
+                    + "subscript-2 shall be the same occurrence or a successive occurrence of the table element associated with the "
+                    + $"corresponding subscript-1 ({toRule})");
+        }
         // ── SR22 — "A VALUE clause without the TO phrase shall not be specified in the same entry as an OCCURS
         //    clause with a DYNAMIC phrase but no TO phrase, OR IN ANY ENTRY SUBORDINATE TO SUCH AN OCCURS
         //    CLAUSE." Both arms, because every dimension in the list is the subject's own OCCURS or one
@@ -245,9 +264,9 @@ internal sealed class ResolveTableValuesPass : IBindPass
 
     /// <summary>Says so IN THE MESSAGE when the ceiling a subscript was measured against is this implementation's
     /// rather than the program's: a number the source never wrote must never look like one it did.</summary>
-    private static string CeilingProvenance(TableValueDim dim, EditionInfo edition) => dim.Max is null
-        ? $"; the ceiling is this implementation's {edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")} maximum capacity — the OCCURS DYNAMIC clause "
-          + "specifies no TO (expected) capacity, so the standard specifies no maximum for this dimension"
+    private static string CeilingProvenance(TableValueDim dim, EditionInfo edition) => dim.Dynamic
+        ? "; the ceiling is this implementation's: the highest permissible occurrence number of a dynamic-capacity table is "
+          + $"implementor-defined ({edition.CiteRuleFrom2014("§2014:8.4.1.2.3 GR2", "§2023:8.4.2.3.4 GR2")})"
         : "";
 
     private static string DimensionName(IReadOnlyList<TableValueDim> dims, int k) =>

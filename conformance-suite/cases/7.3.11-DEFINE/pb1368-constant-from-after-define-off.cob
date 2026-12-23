@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1368-constant-from-after-define-off
-*> rules: [GR-7.3.11.4-2, SR-13.10.3-8]
+*> rules: [GR-7.3.11.4-2, SR-13.10.3-8, 2014-GR-7.3.9.3-2,
+*>    2014-SR-13.10.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

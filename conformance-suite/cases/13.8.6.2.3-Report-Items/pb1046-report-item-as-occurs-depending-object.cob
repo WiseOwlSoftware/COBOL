@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1046-report-item-as-occurs-depending-object
-      *> rules: [SR-13.15.3-7, SR-13.8.6.2.3-1]
+      *> rules: [SR-13.15.3-7, SR-13.8.6.2.3-1, 2014-SR-13.15.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-3",
+ "rule-digest": "0985e8ed4597",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-3; conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-absolute-unpaged; conformance:cases/13.18.37-NEXT-GROUP/SR-13_18_37_3-3; conformance:cases/13.18.37@2014-NEXT-GROUP-clause/2014-SR-13_18_37_2-3-legal",
+ "notes": "§2014:13.18.37.2 SR3. In an unpaged report the absolute form (pb957-next-group-absolute-unpaged) and NEXT PAGE (placed case) are refused; the relative form is accepted (SR-13_18_37_3-3, to be widened, and the placed control)."
+}

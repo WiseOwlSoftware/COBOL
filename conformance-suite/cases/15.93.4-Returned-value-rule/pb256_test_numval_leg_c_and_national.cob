@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb256_test_numval_leg_c_and_national
-*> rules: [RV-15.93.4-1, RV-15.95.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.93.4-1, RV-15.95.4-1, RV-15.6-T21.87, RV-15.6-T21.89,
+*>    2014-RV-15.86.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB256 — §2023:15.93.4 RV1c / §2023:15.95.4 RV1c, the THIRD leg of the returned value, with its NOTE's

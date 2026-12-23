@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-35",
+ "rule-digest": "b478738bf363",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-35",
+ "test-ref": "conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence",
+ "notes": "§2014:A.3 item 35. Keys ordered by literal and LOCALE alphabets: the read orders of g2col01, pb3331 and pb7695."
+}

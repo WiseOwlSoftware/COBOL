@@ -138,7 +138,7 @@ internal sealed class ConstantLengthOperand(DataBinder owner)
                 {
                     case Core.FNARG_LPAREN:
                         var enclosing = frames.Count != 0 ? frames.Peek().Function : null;
-                        string? called = i >= 2 && written2[i - 2].Type is Core.FUNCTION ? written2[i - 1].Text.ToUpperInvariant() : null;
+                        string? called = i >= 2 && written2[i - 2].Type is Core.FUNCTION ? CobolNames.UpperFold(written2[i - 1].Text) : null;
                         frames.Push(new SubscriptFrame(called, Own: true, TopLevel: enclosing is null));
                         if (called is not null && enclosing is null && FunctionResultIsNotNumeric(called))
                         {

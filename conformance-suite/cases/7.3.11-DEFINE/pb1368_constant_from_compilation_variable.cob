@@ -1,7 +1,10 @@
 *>--- conformance-case
 *> id: pb1368_constant_from_compilation_variable
-*> rules: [GR-7.3.11.4-1, SR-8.3.2.2-1, GR-13.10.4-1, GR-13.10.4-2, FMT-13.10.2, 2002-GR-7.2.9.3-1]
-*> accept: [2002]
+*> rules: [GR-7.3.11.4-1, SR-8.3.2.2-1, GR-13.10.4-1, GR-13.10.4-2, FMT-13.10.2, 2002-GR-7.2.9.3-1,
+*>    2014-GR-7.1-p7, 2014-GR-7.2-p7, 2014-GR-7.3.4-p1,
+*>    2014-GR-8.1.2-T2.3, 2014-GR-7.3.9.3-1, 2014-SR-8.3.1.1.1-1,
+*>    2014-GR-13.10.3-1, 2014-GR-13.10.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---
