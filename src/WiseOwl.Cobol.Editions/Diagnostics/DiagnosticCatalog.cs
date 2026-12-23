@@ -11263,6 +11263,16 @@ public static class DiagnosticCatalog
         No1985Rule: "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3).");
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
+    /// <summary>COBOL9680 — partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal
+    /// (<c>ReplacingOperandReader</c>).</summary>
+    public static readonly DiagnosticDescriptor CopyPartialWordNotPseudoText = new(
+        "COBOL9680", "copy-partial-word-not-pseudo-text", DiagnosticSeverity.Error,
+        "The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. The general format "
+        + "prints LEADING or TRAILING, then == partial-word-1 == BY == partial-word-2 ==, and no other form (§2023:7.2.3.2). The identifier, "
+        + "literal and word operands of COBOL-2002 and COBOL-2014 belong to the REPLACING phrase without LEADING and TRAILING.",
+        "ISO §2023:7.2.3.2",
+        No1985Rule: "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).");
+
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
         .GetFields(BindingFlags.Public | BindingFlags.Static)

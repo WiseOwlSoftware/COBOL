@@ -840,3 +840,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9540](cobol9540/) | warning | The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. |
 | [COBOL9590](cobol9590/) | error | An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of… |
 | [COBOL9600](cobol9600/) | error | A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword. |
+| [COBOL9680](cobol9680/) | error | The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. |
