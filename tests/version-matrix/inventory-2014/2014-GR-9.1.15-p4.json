@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.15-p4",
+ "rule-digest": "a4dd8f50577c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#HolderOf; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared",
+ "test-ref": "unit:CrossRunUnitSequentialLockDriftTests.AnotherRunUnitsRecordLock_Answers51_AndItsRewriteIsReadFromTheFile; unit:CrossRunUnitKeyedStoreDriftTests.AnotherRunUnitsRecordLock_Answers51_AndItsUpdatesSurviveTheFirstClose; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/9.1@2002-Files/2002-GR-9_1_15-p4; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock",
+ "notes": "§2014:9.1.15 p4. Arms: a connector in a different run unit is refused with 51 (READ WITH LOCK for each organization, REWRITE and DELETE for relative and indexed; the unit tests, with connectors declared at 2014); one in the same run unit (file_sharing_mutate, file_sharing_seq, pb322); READ with IGNORING LOCK reads the record (unit tests, pb322); the connector that holds the lock re-accesses it (the unit tests read or rewrite it again with 00; 2002-GR-9_1_15-p4)."
+}

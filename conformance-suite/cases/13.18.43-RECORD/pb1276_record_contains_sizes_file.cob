@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1276_record_contains_sizes_file
       *> rules: [GR-13.18.43.4-1, GR-13.18.43.4-2, GR-13.18.43.4-6,
-      *>    DOC-A.1-146, 2014-GR-13.18.43.3-2, 2014-GR-13.18.43.3-6]
+      *>    DOC-A.1-146, 2014-GR-13.18.43.3-2, 2014-GR-13.18.43.3-6,
+      *>    2014-DOC-A.1-127]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

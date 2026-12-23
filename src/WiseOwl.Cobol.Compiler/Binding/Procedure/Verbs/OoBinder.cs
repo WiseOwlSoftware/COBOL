@@ -93,7 +93,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             var receiver = op.Receiver;
             if (needSet && op.IdentifiedReceiver is { Item.Pic.ObjectRef: { } described } written)
             {
-                var identified = ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForIdentifiedObject(described))!;
+                var identified = ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForIdentifiedObject(described, op.ReceiverName))!;
                 open.Add(new BoundSetObjectRef([identified], written, SourceIsNull: false, SourceIsSelf: false));
                 receiver = identified;
             }
@@ -918,7 +918,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         Place ret;
         if (site.ReturningImplicit)
         {
-            if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocationObject(result)) is not { } tempPlace)
+            if (ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocationObject(result, site.Written)) is not { } tempPlace)
                 return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
             ret = tempPlace;
@@ -971,7 +971,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private BoundStatement OoBindInstanceInvoke(InvocationSite site, Place receiver, string method,
                                                 string? written = null)
     {
-        string? recvName = written ?? receiver.Item.CobolName;
+        string? recvName = written ?? receiver.Item.DisplayName;
         // The written name FORMED (DOC-A.1-68, as OoBindByReceiver does): this path is also entered directly — by a
         // receiver that is a function-identifier or an inline invocation, and by each chained `::` segment, whose
         // receiver is the previous segment's temporary — so `A :: "ME" :: " GET "` names the method GET too.
@@ -1184,7 +1184,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     $"the inline method invocation of \"{m.DisplayName}\": the invoked method's RETURNING item is "
                     + $"described with the ACTIVE-CLASS phrase ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.4.2 SR4", "§2023:8.4.3.4.3 SR4")})");
             }
-            var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name);
+            var temp = ctx.Data.Temps.ForInvocation(retModel, m.Name, site.Written);
             if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
                 return new BoundUnsupported($"the inline method invocation of \"{m.DisplayName}\" (result temporary)");
             site.ImplicitReturningPlace = tempPlace;
@@ -1232,7 +1232,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // so every nonconforming elementary pair is delivered that way. A reference-modified receiver is an elementary item whatever it windows.
             if (rerr is not null && (returningNoMatch is null || !matches) && !m.Binding!.Returning!.IsGroup && (rp is RefModPlace || !rp.Item.IsGroup)
                 && m.Binding!.Returning!.Pic is not { Category: PicCategory.ObjectReference }
-                && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name)) is { } via)
+                && ctx.Refs.Places.ResolveItem(ctx.Data.Temps.ForInvocation(m.Binding!.Returning!, m.Name, m.Binding!.Returning!.DisplayName)) is { } via)
                 returningVia = via;
         }
         return Identified(new BoundInvoke(form, null, order.Of(receiver), m.ClrName, retPlace, args, m.Binding!.Returning, m.ProfileOwnerClrName, m)
@@ -2022,9 +2022,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        // GR2a/§2023:8.3.2.2: the selector is a user-defined word — normalize the LITERAL at bind time through the SAME
+        // GR2a/§2023:8.3.2.2: the selector is a user-defined word — the lowering normalizes the LITERAL through the SAME
         // mapping the identifier-2 value takes at run time and every case label is built from (OoMethodSymbol.DispatchKey).
-        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), order.Of(methodSource),
+        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral, order.Of(methodSource),
             args, retPlace, retDesc));
     }
 

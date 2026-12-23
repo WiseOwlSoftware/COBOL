@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb660-class-and-program-one-name
-*> rules: []
+*> rules: [2014-GR-8.3.1.1.1-p10]
 *> source-format: free
 *> portable: unverified
 *>---

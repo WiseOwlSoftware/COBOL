@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb130_call_format2_bare
-*> rules: [SR-14.9.4.3-2, GR-14.9.4.4-9, GR-14.9.23.4-6, FMT-14.9.4.2]
-*> accept: {from: 2023}
+*> rules: [SR-14.9.4.3-2, GR-14.9.4.4-9, GR-14.9.23.4-6, FMT-14.9.4.2,
+*>    2014-FMT-14.2.1]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB130 / PB1135 — CALL Format 2's keyword-less and BY-less argument forms, pinned from the legal

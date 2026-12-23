@@ -1,0 +1,89 @@
+*>--- conformance-case
+*> id: file_phrase_operand_condition_leaves_status
+*> rules: [GR-14.9.51.4-8, 2014-GR-14.9.47.3-6, 2002-GR-14.8.47.3-5,
+*>    GR-14.9.35.4-9, 2014-GR-14.9.33.3-8, 2002-GR-14.8.33.3-8]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> WRITE FILE and REWRITE FILE with FROM identifier-1 stand for a MOVE of
+*> identifier-1 and then the statement on the record (2023:14.9.51.4 GR8,
+*> 14.9.35.4 GR9). A condition of the MOVE's operand, its subscript or
+*> its content, is met before the WRITE or REWRITE begins, so the I-O
+*> status keeps the value it had, as with the record-name form, and the
+*> record the READ made available can still be replaced. Why it can fail:
+*> the operand is evaluated as part of the WRITE.
+>>TURN EC-BOUND-SUBSCRIPT EC-DATA-INCOMPATIBLE CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FPOCLS.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "FPOCLS.DAT" ORGANIZATION IS SEQUENTIAL
+        FILE STATUS IS FS.
+    SELECT R ASSIGN TO "FPOCLR.DAT" ORGANIZATION IS RELATIVE
+        ACCESS MODE IS DYNAMIC RELATIVE KEY IS RK FILE STATUS IS FS.
+DATA DIVISION.
+FILE SECTION.
+FD F.
+01 FR PIC X(3).
+FD R.
+01 RR PIC X(3).
+WORKING-STORAGE SECTION.
+01 FS PIC XX.
+01 RK PIC 9(2) VALUE 1.
+01 I PIC 99 VALUE 9.
+01 N-GROUP.
+   05 N PIC 9(3).
+01 T-GROUP.
+   05 T PIC X(3) OCCURS 3.
+PROCEDURE DIVISION.
+DECLARATIVES.
+C-SECTION SECTION.
+    USE AFTER EXCEPTION CONDITION EC-DATA-INCOMPATIBLE EC-BOUND-SUBSCRIPT.
+C-PARAGRAPH.
+    DISPLAY "  RAISED, STATUS " FS.
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN-SECTION SECTION.
+MAIN-PARAGRAPH.
+    MOVE "A B" TO N-GROUP.
+    MOVE "abcdefghi" TO T-GROUP.
+    OPEN OUTPUT F.
+    MOVE "zz" TO FS.
+    DISPLAY "WRITE RECORD SUBSCRIPT".
+    WRITE FR FROM T (I).
+    DISPLAY "WRITE FILE SUBSCRIPT".
+    WRITE FILE F FROM T (I).
+    DISPLAY "WRITE FILE CONTENT".
+    WRITE FILE F FROM N.
+    MOVE 2 TO I.
+    WRITE FILE F FROM T (I).
+    DISPLAY "WRITE FILE VALID " FS.
+    CLOSE F.
+    OPEN I-O F.
+    READ F.
+    DISPLAY "READ " FS " [" FR "]".
+    MOVE 9 TO I.
+    MOVE "zz" TO FS.
+    DISPLAY "REWRITE FILE SUBSCRIPT".
+    REWRITE FILE F FROM T (I).
+    MOVE 3 TO I.
+    REWRITE FILE F FROM T (I).
+    DISPLAY "REWRITE FILE VALID " FS.
+    CLOSE F.
+    OPEN INPUT F.
+    READ F.
+    DISPLAY "READ " FS " [" FR "]".
+    CLOSE F.
+    OPEN OUTPUT R.
+    MOVE 9 TO I.
+    MOVE "zz" TO FS.
+    DISPLAY "RELATIVE WRITE FILE SUBSCRIPT".
+    WRITE FILE R FROM T (I).
+    MOVE 1 TO I.
+    WRITE FILE R FROM T (I).
+    DISPLAY "RELATIVE WRITE FILE VALID " FS.
+    CLOSE R.
+    STOP RUN.
+END PROGRAM FPOCLS.

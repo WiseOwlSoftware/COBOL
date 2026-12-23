@@ -2,7 +2,7 @@
 *> id: pb1456_counter_in_source_expression
 *> rules: [SR-8.4.2.2.3-10, SR-8.4.3.15.3-2, FMT-8.4.3.15.2,
 *>    2014-FMT-8.4.2.1.1, 2014-SR-8.4.1.1.2-10, 2014-SR-8.4.2.15.2-2,
-*>    2014-SR-13.18.53.2-4]
+*>    2014-SR-13.18.53.2-4, 2014-FMT-8.4.2.15.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

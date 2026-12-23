@@ -683,6 +683,9 @@ public sealed record PicInfo(
     /// operation on such an operand is decided on a bound like every other.</summary>
     public const int CarrierDigitBound = 39;
 
+    /// <summary>The most decimal digits the value of a <see cref="long"/> holds: 2^63 is about 9.2x10^18, a 19-digit number.</summary>
+    public const int LongDigitBound = 19;
+
     /// <summary>
     /// ⛔ THE ONE "is this the description of an INTEGER DATA ITEM?" primitive (ISO §2023:5.5 2)b)2.).
     /// The standard's own definition of the term is a CONJUNCTION of three conditions, and every screen in this
@@ -797,6 +800,10 @@ public sealed record PicInfo(
     /// (every <c>ulong</c> value fits), cast at the read site.</summary>
     public bool IsUnsignedLongBinary => Category is PicCategory.Numeric && !Signed
         && Truncation == NumericTruncation.BinaryCapacity && StorageWidth == 8;
+
+    /// <summary>The bits of a native binary item's container (COMP-5, BINARY-CHAR … -DOUBLE), whose unchecked store keeps the low-order BITS of a value past
+    /// it (DOC-A.1-70), or 0 for an item whose store keeps low-order digits.</summary>
+    public int NativeBinaryBits => Category is PicCategory.Numeric && !IsFloat && Truncation == NumericTruncation.BinaryCapacity ? 8 * StorageWidth : 0;
 
     /// <summary>⛔ AN UPPER BOUND ON THE DECIMAL DIGITS OF THIS ITEM'S UNSCALED VALUE — the fact the native renderer's
     /// carrier decisions are made on (<c>NumX.Digits</c>). A DISPLAY / PACKED / plain
@@ -1275,16 +1282,26 @@ public sealed record PicInfo(
     /// every init member of <c>NumProfile</c> to this list.</summary>
     public IEnumerable<(string Member, object Value)> ProfileValues(SignEncoding signEncoding)
     {
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Digits), Digits);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FractionDigits), Scale);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Signed), Signed);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignKind), SignKind);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Truncation), Truncation);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm), ByteForm);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength), StorageWidth);
-        if (FloatLittleEndian) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian), true);
-        if (signEncoding is not SignEncoding.Ibm) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding), signEncoding);
+        var p = Profile(signEncoding);
+        yield return (nameof(p.Digits), p.Digits);
+        yield return (nameof(p.FractionDigits), p.FractionDigits);
+        yield return (nameof(p.Signed), p.Signed);
+        yield return (nameof(p.SignKind), p.SignKind);
+        yield return (nameof(p.Truncation), p.Truncation);
+        yield return (nameof(p.ByteForm), p.ByteForm);
+        yield return (nameof(p.StorageLength), p.StorageLength);
+        if (p.FloatLittleEndian) yield return (nameof(p.FloatLittleEndian), true);
+        if (p.SignEncoding is not SignEncoding.Ibm) yield return (nameof(p.SignEncoding), p.SignEncoding);
     }
+
+    /// <summary>The runtime profile itself, for the binder to ask at compile time what a typed field would hold
+    /// (<see cref="GroupValueLeaves"/>). <see cref="ProfileValues"/> states this value member by member for the back ends, so the two
+    /// cannot differ.</summary>
+    public WiseOwl.Cobol.Runtime.NumProfile Profile(SignEncoding signEncoding) => new()
+    {
+        Digits = Digits, FractionDigits = Scale, Signed = Signed, SignKind = SignKind, Truncation = Truncation, ByteForm = ByteForm,
+        StorageLength = StorageWidth, FloatLittleEndian = FloatLittleEndian, SignEncoding = signEncoding,
+    };
 
     /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under

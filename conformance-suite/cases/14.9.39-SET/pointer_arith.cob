@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pointer_arith
 *> rules: [SR-14.9.39.3-23, GR-14.9.39.4-20, 2014-FMT-14.9.35.1,
-*>    2014-SR-14.9.35.2-23]
+*>    2014-SR-14.9.35.2-23, 2014-GR-14.9.35.3-20]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2727-repository-period-missing
-*> rules: [FMT-12.3.8.2]
+*> rules: [FMT-12.3.8.2, 2014-FMT-12.3.7.1]
 *> source-format: free
 *> portable: unverified
 *>---

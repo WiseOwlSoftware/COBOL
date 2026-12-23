@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5700-copy-replacing-subscript-offset-accepted
-      *> rules: [2002-SR-7.1.2.2-9]
+      *> rules: [2002-SR-7.1.2.2-9, 2014-SR-7.2.2.2-9]
       *> files: [PB5700S.cpy]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.1.2.2 SR9 - "If subscripting is specified, it shall not

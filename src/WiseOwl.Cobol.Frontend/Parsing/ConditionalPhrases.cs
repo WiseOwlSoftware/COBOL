@@ -136,7 +136,8 @@ public static class ConditionalPhrases
 /// it belongs to one of the statement's printed general formats TOGETHER WITH everything the statement already wrote
 /// — the phrases (READ's AT END and INVALID KEY are two formats, §2023:14.9.30.2) AND the other syntax elements that only
 /// some of its formats print (<see cref="Selector"/>: READ NEXT, PREVIOUS or ADVANCING ON LOCK is Format 1 only and
-/// KEY IS Format 2 only, §2023:14.9.30.2; WRITE ADVANCING is Format 1 only, §2023:14.9.51.2; a COMPUTE boolean-expression that
+/// KEY IS Format 2 only, §2023:14.9.30.2; WRITE ADVANCING is Format 1 only, §2023:14.9.51.2; a CALL that names a program prototype is
+/// the program-prototype format, which prints no ON OVERFLOW, §2014:14.9.4.1; a COMPUTE boolean-expression that
 /// is no arithmetic expression is Format 2, which prints no SIZE ERROR phrase, §2023:14.9.8.2) — and is not one of the
 /// phrases already written.
 /// <see cref="Owners"/> holds the general formats, one row per owning grammar rule. (kb/Work PB3830: a
@@ -234,6 +235,17 @@ public static class ConditionalPhraseAssociation
     {
         AlsoPrinted = static (e, edition) => ComputeFormats.IsFormat1((Core.BooleanExpressionContext)e, edition),
     };
+    // The two spellings of the program-prototype CALL (§2023:14.9.4.2 Format 2): the AS phrase, and program-prototype-name-1 alone in the
+    // place of the target. Below COBOL-2002 neither exists: the AS phrase is refused by its own gate, and the word is identifier-1.
+    private static readonly Selector CallAs = new(Core.RULE_callAsPhrase, "the AS phrase")
+    {
+        AlsoPrinted = static (_, edition) => !ConstructRegistry.IsAvailable(edition, Constructs.CallAsPhrase2002),
+    };
+    private static readonly Selector CallPrototype = new(Core.RULE_callTarget, "a program-prototype-name")
+    {
+        AlsoPrinted = static (e, edition) => !ConstructRegistry.IsAvailable(edition, Constructs.ProgramPrototypeName2002)
+            || !ProgramPrototypeCall.NamesAPrototype((Core.CallTargetContext)e),
+    };
     // ACCEPT Format 3 / DISPLAY Format 2 (screen) against the device formats (§2023:14.9.1.2, §2023:14.9.11.2). The screen format
     // writes ONE operand, screen-name-1 — a word, never a literal, a function-identifier or an inline invocation — and
     // none of FROM, UPON or NO ADVANCING, which only Format 1 prints; the positioning phrase only the screen format prints.
@@ -278,11 +290,13 @@ public static class ConditionalPhraseAssociation
         // by the receiver's class, naming the phrase COBOL1511 when the statement proves to be Format 2.
         [Core.RULE_computeStatement] = [Pair(ConditionalPhraseFamily.SizeError) with { Unprinted = [BooleanCompute] }],
         // §2023:14.9.4.2 Formats 1 and 2: [| ON EXCEPTION | NOT ON EXCEPTION |]; the 85–2014 format's [ ON OVERFLOW ] alone
-        // (ISO/IEC 1989:2002 §2002:14.8.4.1 Format 1 — no NOT ON OVERFLOW at any edition), removed at 2023 (Annex E.2 1c).
+        // (§1985:X.5.2.2 Format 1; §2002:14.8.4.1 and §2014:14.9.4.1 Format 1: no NOT ON OVERFLOW at any edition), removed at 2023
+        // (Annex E.2 1c). That format prints { identifier-1 | literal-1 } and no AS: the program-prototype format (Format 3 at 2002 and 2014)
+        // prints the EXCEPTION phrases only.
         [Core.RULE_callStatement] =
         [
             Pair(ConditionalPhraseFamily.Exception),
-            Positive(ConditionalPhraseFamily.Overflow, Constructs.CallOnOverflowRemoved2023),
+            Positive(ConditionalPhraseFamily.Overflow, Constructs.CallOnOverflowRemoved2023) with { Unprinted = [CallAs, CallPrototype] },
         ],
         // §2023:14.9.31.2, §2023:14.9.38.2, §2023:14.9.10.2 Format 2 (file).
         [Core.RULE_messagingReceiveStatement] = [Pair(ConditionalPhraseFamily.Exception)],
@@ -495,6 +509,38 @@ public static class ConditionalPhraseAssociation
                 "A phrase is the next phrase of the most-recently preceding unterminated statement with which it may be "
                 + "syntactically associated (ISO §2014:14.5.2.2)")
             + ", and its imperative-statement ends at the next phrase of any containing statement.";
+    }
+
+    /// <summary>The conditional phrase (§2023:14.5.1 Table 12) that the token at <paramref name="index"/> begins, as the standard prints
+    /// it: the [NOT] phrases, ELSE, and WHEN; or null.</summary>
+    internal static string? PhraseAt(ITokenStream stream, int index) => stream.Get(index).Type switch
+    {
+        CobolLexer.ELSE => "ELSE",
+        CobolLexer.WHEN => "WHEN",
+        _ => KindAt(stream, index)?.Words,
+    };
+
+    /// <summary>The verb of the last statement that ended before <paramref name="token"/>, where the parse at <paramref name="context"/>
+    /// stands, and whose general formats print <paramref name="phrase"/> (<see cref="PhraseAt"/>), or null: the statement the phrase
+    /// would continue.</summary>
+    internal static string? EndedStatementPrinting(ParserRuleContext? context, IToken token, string phrase)
+    {
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+        {
+            string? last = null;
+            for (var d = ParseTreeTail.LastRuleChildBefore(c, token); d is not null; d = ParseTreeTail.LastRuleChildBefore(d, token))
+                if (Prints(d, phrase)) last = d.Start.Text.ToUpperInvariant();
+            if (last is not null) return last;
+        }
+        return null;
+
+        static bool Prints(ParserRuleContext node, string phrase) => phrase switch
+        {
+            "ELSE" => node is Core.IfStatementContext,
+            "WHEN" => node is Core.EvaluateStatementContext or Core.SearchStatementContext or Core.SearchAllStatementContext,
+            _ => node.GetRuleContexts<Core.ConditionalPhrasesContext>() is [_, ..]
+                && FormatsOf(node.RuleIndex).Any(f => f.Phrases.Any(k => k.Words == phrase)),
+        };
     }
 
     /// <summary>The statements a phrase written at a syntax error could be a phrase of: those still open at <paramref name="context"/>

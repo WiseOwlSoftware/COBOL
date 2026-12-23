@@ -78,51 +78,57 @@ public static partial class CobolEdit
             return counted with { DigitSymbols = digits, FloatingChar1 = floatingChar1 };
         }
 
-        /// <summary>The mask's fraction scale — digit positions right of the point (<c>V</c> or <c>.</c>), the
-        /// negative P-run scale of a trailing P, or P-count plus digit positions for a leading P. A FLOATING
-        /// extended editing sign control symbol is a digit position on exactly the same footing as a floating
-        /// currency symbol (rule 6 lists both among the floating insertion symbols), and §2023:13.18.40.3 SR29 lets a
-        /// floating string reach past the decimal point, so it counts in both branches.
-        /// <paramref name="picture"/> is dot-canonical and still holds V and P.</summary>
-        public int FractionDigits(string picture)
+        /// <summary>⭐ WHERE THE DECIMAL POINT STANDS, decided ONCE for every way a picture says it: <paramref name="At"/>
+        /// is the index in the OUTPUT PATTERN (the mask without V and P, which hold no character position,
+        /// §2023:13.18.40.4 GR14) of the first symbol at or right of the point, the pattern's length when there is none,
+        /// and <paramref name="Scale"/> is the mask's fraction scale. The scale alignment, the end of the suppression
+        /// walk and the end of a floating string's landing (§2023:13.18.40.5 GR6a and GR7a, "the decimal point
+        /// position") are all read from this one answer, so they cannot place the point differently.</summary>
+        public readonly record struct DecimalPoint(int At, int Scale);
+
+        /// <summary>The decimal point position of <paramref name="picture"/>, which is dot-canonical (a comma-mode mask
+        /// already swapped) and still holds V and P. §2023:13.18.40.4 GR14:
+        /// <list type="bullet">
+        ///   <item><c>.</c> "indicates the decimal point position for alignment purposes": the point is at the symbol.</item>
+        ///   <item><c>V</c> "indicates the position of the assumed decimal point for alignment purposes".</item>
+        ///   <item><c>P</c> "implies an assumed decimal point" left of the string of P if "they indicate the leftmost
+        ///     digit positions", right of it if they indicate the rightmost; a V beside it says the same place again
+        ///     (§2023:13.18.40.3 SR19). Leading P are digit positions right of the point, so the scale is the P count
+        ///     plus the digit positions; trailing P make the value a multiple of 10^P, a NEGATIVE scale. Leftmost is
+        ///     asked of EVERY digit position, a floating string's members included (§2023:13.18.40.6 Table 10 admits a
+        ///     trailing P after a floating string): <c>$$$$PP</c> holds no 9, Z or *, and its P are the rightmost. A
+        ///     FIXED <c>+ - cs</c> is no digit position: the P of <c>+PZZ</c> are leftmost, those of <c>99PPCR</c>
+        ///     rightmost.</item>
+        ///   <item>None of them: the point is right of the rightmost digit position, scale 0.</item>
+        /// </list>
+        /// A FLOATING extended editing sign control symbol is a digit position on the footing of a floating currency
+        /// symbol (§2023:13.18.40.5 GR6). A floating string may reach past the point, so its members right of it count
+        /// in the scale, all but the string's leftmost, which is the symbol's own position (as in
+        /// <see cref="Capacity"/>).</summary>
+        public DecimalPoint PointOf(string picture)
         {
-            // PICTURE P scaling positions (§2023:13.18.40.3): trailing P → a NEGATIVE mask scale (the value is a multiple
-            // of 10^P — PIC ZZZPP aligns 900 to unscaled 9, NC124A PICTURE-TEST-30); leading P → every digit position
-            // is fractional (scale = P-count + digit positions). P never coexists with V-fraction digits.
-            // ⛔ The leading/trailing split anchors on EVERY digit position — 9/Z/* AND a FLOATING string's member
-            // occurrences (§2023:13.18.40.6 Table 10 puts 'P (left of decimal point)' beside floating cs and +/−) — never
-            // on only the literal 9/Z/* (`PIC $$$$PP` has no 9/Z/* at all, so its rightmost P run
-            // read as LEADING and the mask scale came out +2 where the value is a multiple of 10^2, scale −2).
-            // A FIXED single +/−/cs is not a digit position and must not anchor (a trailing fixed sign sits right
-            // of a trailing P run: 99PPCR).
-            int pCount = 0;
-            foreach (char raw in picture) if (char.ToUpperInvariant(raw) == 'P') pCount++;
-            if (pCount > 0)
+            int at = -1, position = 0, digitsLeft = 0, digitsRight = 0, scaling = 0;
+            bool inFloating = false;   // the floating string's leftmost symbol has been seen
+            foreach (char c in picture)
             {
-                string up = picture.ToUpperInvariant();
-                int lastDigitPos = -1, digitPositions = 0;
-                bool sawFloating = false;
-                for (int i = 0; i < up.Length; i++)
-                    if (IsDigitPosition(up[i]))
-                    {
-                        lastDigitPos = i;
-                        // the LEFTMOST occurrence of a floating string is the sign/currency itself, not a digit
-                        if (up[i] is not ('9' or 'Z' or '*') && !sawFloating) { sawFloating = true; continue; }
-                        digitPositions++;
-                    }
-                if (lastDigitPos >= 0 && up.IndexOf('P', lastDigitPos) > lastDigitPos) return -pCount;
-                return pCount + digitPositions;
+                if (c == 'P')
+                {
+                    if (scaling++ == 0 || digitsLeft > 0) at = position;   // left of a leftmost run, right of a rightmost one
+                    continue;
+                }
+                if (c is 'V' or '.') at = position;
+                if (c == 'V') continue;
+                if (IsDigitPosition(c))
+                {
+                    bool symbolItself = c is not ('9' or 'Z' or '*') && !inFloating;
+                    if (symbolItself) inFloating = true;
+                    if (at < 0) digitsLeft++;
+                    else if (!symbolItself) digitsRight++;
+                }
+                position++;
             }
-            int point = picture.IndexOf('V');
-            if (point < 0) point = picture.IndexOf('.');
-            if (point < 0) return 0;
-            int n = 0;
-            for (int i = point + 1; i < picture.Length; i++)
-            {
-                if (IsDigitPosition(picture[i])) n++;
-                else if (char.ToUpperInvariant(picture[i]) is 'C' or 'D') break;   // CR/DB
-            }
-            return n;
+            if (at < 0) return new DecimalPoint(position, 0);
+            return new DecimalPoint(at, digitsLeft > 0 && scaling > 0 ? -scaling : scaling + digitsRight);
         }
     }
 }

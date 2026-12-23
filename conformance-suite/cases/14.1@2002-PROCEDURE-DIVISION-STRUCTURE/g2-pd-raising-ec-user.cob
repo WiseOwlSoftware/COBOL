@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-pd-raising-ec-user
-      *> rules: [2002-SR-14.1.2-7, 2014-SR-14.2.2-7]
+      *> rules: [2002-SR-14.1.2-7, 2014-SR-14.2.2-7, 2014-FMT-14.2.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

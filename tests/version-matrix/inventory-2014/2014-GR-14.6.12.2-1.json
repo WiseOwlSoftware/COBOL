@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.6.12.2-1",
  "rule-digest": "1e3750d1c39f",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Lowering/Emit/BooleanRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#FixedPointChecked; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#CountRead",
- "test-ref": "conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-1; conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_boolean_sending; conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending; src/WiseOwl.Cobol.Runtime/Values/CobolPosition.cs#Read; src/WiseOwl.Cobol.Lowering/Emit/BooleanRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/Emit/SendingRef.cs#FixedPointChecked; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionRead; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#CountRead; src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs#Of",
+ "test-ref": "conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-1; conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_boolean_sending; conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible; conformance:cases/14.9.22-INSPECT/pb8183_inspect_operand_content; conformance:cases/14.6.13.2-Incompatible-data/pb8186_boolean_reference_modified_content",
  "notes": "§2014:14.6.12.2 GR1. Raising in the class test, or not raising on the boolean MOVE, would change the output of GR-14_6_13_2-1. Arms: sending reference raises: pb230; class condition exempt: GR-14_6_13_2-1 (NOT RAISED line); item identification inside a class condition raises: w70c; VALIDATE processes the item without raising: probe only."
 }

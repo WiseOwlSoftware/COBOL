@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1367-define-off-override
-*> rules: [FMT-7.3.11.2]
+*> rules: [FMT-7.3.11.2, 2014-FMT-7.3.9.1]
 *> source-format: free
 *> portable: unverified
 *>---

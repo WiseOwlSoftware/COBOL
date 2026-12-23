@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.1.5.1",
+ "rule-digest": "311962fb5450",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAlterBinder.cs#SwitchCondOf; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundAlterSwitches.cs#BoundSwitchCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#AnalyzeBareOperand",
+ "test-ref": "conformance:cases/8.8.4.1.5@2002-Switch-status-condition/2002-FMT-8_8_4_1_5_1; conformance:cases/8.8.4.6-Simple-switch-status-condition/pb400_evaluate_condition_subject_forms",
+ "notes": "§2014:8.8.4.1.5.1 switch-status condition-name-1. Arm: the name alone as a condition (2002-FMT-8_8_4_1_5_1, pb400_evaluate_condition_subject_forms)."
+}

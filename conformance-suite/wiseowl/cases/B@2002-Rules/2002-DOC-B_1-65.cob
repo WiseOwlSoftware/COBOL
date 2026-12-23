@@ -4,9 +4,10 @@
 *> accept: [2002]
 *> source-format: free
 *>---
-*> ISO/IEC 1989:2002 13.16.22.3 rule 11 and DOC-A.1-85: the two exclusions from restoring the
-*> same internal representation are the filler bit (restored as zero) and a signed zero
-*> (restored positive). Both items are set to the excluded representation before the WRITE.
+*> ISO/IEC 1989:2002 13.16.22.3 rule 11 and DOC-A.1-85: an exclusion from restoring the
+*> same internal representation is the filler bit, restored as zero. The zero with a negative
+*> sign that MOVE -100 leaves in PIC S99 at 2002 is no exclusion: it is restored negative.
+*> The filler bit is set to one and the sign to negative before the WRITE.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. D2002B165.
 ENVIRONMENT DIVISION.
@@ -36,6 +37,7 @@ MAIN.
     OPEN INPUT F.
     READ F AT END DISPLAY "UNEXPECTED END OF FILE" END-READ.
     IF F-BITS = X"AC" DISPLAY "FILLER ZERO AFTER" ELSE DISPLAY "FILLER KEPT" END-IF.
-    IF F-N(1:2) = "0{" DISPLAY "POSITIVE ZERO AFTER" ELSE DISPLAY "NEGATIVE ZERO KEPT" END-IF.
+    IF F-N(1:2) = "0{" DISPLAY "POSITIVE ZERO AFTER" END-IF.
+    IF F-N(1:2) = "0}" DISPLAY "NEGATIVE ZERO AFTER" END-IF.
     CLOSE F.
     STOP RUN.

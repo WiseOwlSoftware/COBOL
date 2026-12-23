@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7249-validate-default-is-counter
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-4, GR-13.18.17.4-2,
-      *>    2014-GR-13.18.17.3-2, 2014-GR-13.18.64.3-4]
+      *>    2014-GR-13.18.17.3-2, 2014-GR-13.18.64.3-4,
+      *>    2014-FMT-13.18.64.1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

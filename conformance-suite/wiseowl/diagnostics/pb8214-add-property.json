@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL0844: item 'A-PROP OF O' of category alphanumeric is not a numeric operand"}

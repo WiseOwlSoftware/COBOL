@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb4517-report-clause-functions
 *> rules: [FMT-13.18.41.2, GR-13.18.41.4-2, GR-13.18.53.4-1, GR-13.18.53.4-2,
-*>    GR-13.18.54.4-6, GR-13.18.64.4-3, GR-13.18.12.4-3, GR-8.4.3.2.4-1]
-*> accept: [2002]
+*>    GR-13.18.54.4-6, GR-13.18.64.4-3, GR-13.18.12.4-3, GR-8.4.3.2.4-1,
+*>    2014-FMT-13.18.16.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

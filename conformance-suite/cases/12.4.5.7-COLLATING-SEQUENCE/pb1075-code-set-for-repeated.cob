@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1075-code-set-for-repeated
-*> rules: [FMT-12.4.5.7.2]
+*> rules: [FMT-12.4.5.7.2, 2014-FMT-13.18.13.1]
 *> source-format: free
 *> portable: unverified
 *>---

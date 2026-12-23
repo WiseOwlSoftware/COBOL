@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_12_3-3
-      *> rules: [2002-GR-13.16.12.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.12.3-3, 2014-FMT-13.18.12.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.12.3 GR3 (CODE clause). An output test: the program

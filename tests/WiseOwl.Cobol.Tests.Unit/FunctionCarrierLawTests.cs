@@ -49,7 +49,9 @@ public sealed class FunctionCarrierLawTests
         Item("31-digit item", 31, 0),
         Item("18 fraction digits", 18, 18),
         Item("P-scaled item", 20, -5),
+        Item("P-scaled item past the carrier", 35, -5),
         Item("unsigned 16-byte item", PicInfo.CarrierDigitBound, 0),
+        Item("16-byte item bounded by its carrier", 0, 0),
         Item("table (ALL)", 31, 4, tableAll: true),
         new("nested exact value", new(NumericLane.Scaled, NumericLane.Scaled), ExactLanes, AsExact(NumericLane.Scaled)),
         new("nested value that may be on the SDIDI", new(NumericLane.Scaled, NumericLane.Scaled), [.. ExactLanes, NumericLane.Sdidi],
@@ -132,16 +134,18 @@ public sealed class FunctionCarrierLawTests
     public void WhatTheRendererDecides_IsWhatTheBinderPredicted(int count)
     {
         long decided = 0;
+        // The binder's reader without a statement states no checked range, whatever the renderer's statement does.
+        foreach (var (boundChecks, checks) in new[] { (false, false), (false, true), (true, true) })
         foreach (var function in Functions(count))
             foreach (var list in Lists(function))
             {
                 ArgumentCarrier[] bound = [.. list.Select(a => a.Bound)];
-                var predicted = FunctionCarrierLaw.Decide(function, bound, ArithmeticMode.Native, ReceiverFacts.Unknown);
-                var lanes = FunctionCarrierLaw.Widen(function, bound, [.. list.Select(a => a.Lanes.ToHashSet())], ArithmeticMode.Native, predicted).Lanes;
+                var predicted = FunctionCarrierLaw.Decide(function, bound, ArithmeticMode.Native, ReceiverFacts.Unknown, boundChecks);
+                var lanes = FunctionCarrierLaw.Widen(function, bound, [.. list.Select(a => a.Lanes.ToHashSet())], ArithmeticMode.Native, predicted, boundChecks).Lanes;
                 foreach (var rendered in Rendered(list))
                     foreach (var receiver in function.LandsTheSelection ? Receivers : [ReceiverFacts.Unknown])
                     {
-                        var choice = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, receiver);
+                        var choice = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, receiver, checks);
                         decided++;
                         if (choice is OnBinary64 || predicted is OnBinary64)
                             Assert.True(choice == predicted, $"{Describe(function, rendered, ArithmeticMode.Native, choice)}, predicted {predicted}");
@@ -167,7 +171,7 @@ public sealed class FunctionCarrierLawTests
                     foreach (var rendered in Rendered(list))
                         foreach (var mode in Modes)
                         {
-                            var choice = FunctionCarrierLaw.Decide(function, rendered, mode, ReceiverFacts.Unknown);
+                            var choice = FunctionCarrierLaw.Decide(function, rendered, mode, ReceiverFacts.Unknown, checksIntermediateRange: false);
                             Assert.True(function.Has(ColumnOf(choice)), Describe(function, rendered, mode, choice) + $", which declares {function.Columns}");
                             reached[function.Name] = reached.GetValueOrDefault(function.Name) | ColumnOf(choice);
                         }
@@ -188,7 +192,7 @@ public sealed class FunctionCarrierLawTests
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list))
                     {
-                        var choice = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown);
+                        var choice = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false);
                         string what = Describe(function, rendered, ArithmeticMode.Native, choice);
                         if (choice is OnScaled)
                         {
@@ -204,6 +208,33 @@ public sealed class FunctionCarrierLawTests
                         else if (choice is OnWide { WorkDigits: var work })
                             Assert.True(work <= CobolWide.MaxDigits && rendered.All(a => a.Held is NumericLane.Wide or NumericLane.Scaled), what);
                     }
+    }
+
+    /// <summary>⛔ A VALUE THAT MAY PASS ITS ARGUMENTS' CARRIER IS FORMED ON AN EXACT CARRIER THAT HOLDS IT, unless the statement checks the range of its
+    /// native intermediate, where the Int128 body raises the size error condition (DOC-A.1-179) and the choice is the one made without the
+    /// growth.</summary>
+    [Fact]
+    public void AValueThatMayPassTheCarrier_IsHeldUnlessItsRangeIsChecked()
+    {
+        var grown = new SortedSet<string>(StringComparer.Ordinal);
+        for (int count = 1; count <= 2; count++)
+            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Facts.ArgumentRunAllNumeric && !f.ComparesStrings))
+                foreach (var list in Lists(function))
+                    foreach (var rendered in Rendered(list).Where(r => r.All(a => a is { Held: NumericLane.Scaled, Lane: NumericLane.Scaled, Stated: not null })))
+                    {
+                        bool passes = IntrinsicCarrierRules.ValueMayPassTheLane(function.Name, [.. rendered.Select(a =>
+                            new IntrinsicCarrierRules.WideArgument(a.Stated!.Value.Scale,
+                                NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, a.Stated!.Value.Scale, a.Stated!.Value.Digits, null)), a.Stated!.Value.TableAll))]);
+                        var free = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false);
+                        var held = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: true);
+                        if (passes) Assert.True(free is OnWide or OnPastWide or OnWholeAligned, Describe(function, rendered, ArithmeticMode.Native, free));
+                        if (free == held) continue;
+                        Assert.True(passes && held is OnScaled, Describe(function, rendered, ArithmeticMode.Native, held) + $" and {free} unchecked");
+                        grown.Add(function.Name);
+                        ArgumentCarrier[] unsigned = [.. rendered.Select(a => a with { Unsigned = true })];
+                        Assert.Equal(held, FunctionCarrierLaw.Decide(function, unsigned, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false));
+                    }
+        Assert.Equal(["ABS", "INTEGER", "INTEGER-PART", "MEDIAN", "MIDRANGE", "RANGE", "SUM"], grown);
     }
 
     /// <summary>The argument states above cover every lane there is, so a lane added to <see cref="NumericLane"/> fails here until the law is

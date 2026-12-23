@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb755-lock-on-omitted
-*> rules: [FMT-12.4.5.9.2]
+*> rules: [FMT-12.4.5.9.2, 2014-FMT-12.4.4.8.1]
 *> source-format: free
 *> portable: unverified
 *>---

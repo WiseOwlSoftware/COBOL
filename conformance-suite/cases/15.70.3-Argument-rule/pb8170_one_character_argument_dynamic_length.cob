@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8170_one_character_argument_dynamic_length
-      *> rules: [AR-15.70.3-1, AR-15.26.3-2, AR-15.66.3-2]
+      *> rules: [AR-15.70.3-1, AR-15.26.3-2, AR-15.66.3-2,
+      *>    2014-AR-15.61.2-2, 2014-AR-15.65.2-1, 2014-AR-15.23.2-2]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed

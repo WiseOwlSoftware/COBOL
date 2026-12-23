@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02-rerun-control
-      *> rules: [FMT-12.4.6.4.2]
+      *> rules: [FMT-12.4.6.4.2, 2014-FMT-12.4.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

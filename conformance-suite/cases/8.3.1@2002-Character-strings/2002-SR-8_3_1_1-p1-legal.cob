@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1-p1-legal
-      *> rules: [2002-SR-8.3.1.1-p1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.3.1.1-p1, 2014-SR-8.3.1.1-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.3.1.1 p1 (Character-strings). An output test: the

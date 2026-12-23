@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_66_1
-      *> rules: [2002-FMT-15.66.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-15.66.1, 2014-FMT-15.76.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.66.1 (SIGN function). An output test: the program must

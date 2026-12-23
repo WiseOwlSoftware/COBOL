@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: max_min_leftmost_tie
 *> rules: [RV-15.59.4-2, FMT-15.59.2, FMT-15.63.2, RV-15.6-T21.53,
-*>    RV-15.6-T21.57, 2014-RV-15.55.3-2]
+*>    RV-15.6-T21.57, 2014-RV-15.55.3-2, 2014-FMT-15.55.1,
+*>    2014-FMT-15.59.1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

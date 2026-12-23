@@ -49,11 +49,12 @@
   `conformance:cases/15.35.4-Returned-value-rule/pb4516_function_value_prohibited`,
   `CarrierLandingFormTests.ApproximationLanding_IsTheShortestDecimal_NotTheBinaryExpansion`. The floating-point numeric-edited
   receiver reads a binary64 sender the same exact way (`CobolDec.FromBinary64ToOdd`, a 38-digit round-to-odd
-  significand, because the mask's rounding is the receiver's): `COMPUTE FE ROUNDED MODE IS PROHIBITED = F` with F =
+  significand, because the mask's rounding is the receiver's; it enters no SDIDI, so an infinity is not refused there:
+  D-FLOAT-EDITED-RECEIVER): `COMPUTE FE ROUNDED MODE IS PROHIBITED = F` with F =
   0.1 is the size error (the value is not representable in the mask), as it already was for a fixed-point
   receiver. That exact reading is for a floating-point DATA ITEM alone: a fixed-point sender (a BY CONTENT argument at
   §2023:14.2.3 GR9's activation boundary, `MoveSending.ExactValue`) is edited by its own decimal digits, and an
-  approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.FromApproximation`), so
+  approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.FromNativeApproximation`), so
   neither shows the binary noise of a double (0.3 is `+3.0000000000000000E-01`, never `+2.9999999999999998E-01`).
   The value a multi-receiver MOVE holds for its receivers (§2023:14.9.25.4 GR1's "temp", "an intermediate
   result item provided by the implementor") is held as the approximation it is (`BoundHeldValue`), so

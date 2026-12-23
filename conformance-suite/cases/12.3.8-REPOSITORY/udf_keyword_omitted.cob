@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: udf_keyword_omitted
-*> rules: [GR-12.3.8.4-13, 2014-GR-12.3.7.3-13]
+*> rules: [GR-12.3.8.4-13, 2014-GR-12.3.7.3-13, 2014-FMT-12.3.7.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

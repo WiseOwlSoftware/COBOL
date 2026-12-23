@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-16",
+ "rule-digest": "1c032bfd3b5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetAddressBinder.cs#BindSetProgramAddress",
+ "test-ref": "conformance:cases/14.9.39-SET/pb8120_set_program_pointer_order; conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2014:14.9.35.3 GR16: the address of identifier-8 is stored in each identifier-7 in order, and the second receiver, whose subscript is a function of the first, is identified after the first store. Would fail if the subscripts were evaluated at the start of the statement."
+}

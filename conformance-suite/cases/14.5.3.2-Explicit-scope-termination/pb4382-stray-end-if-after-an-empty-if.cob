@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4382-stray-end-if-after-an-empty-if
-*> rules: [GR-14.5.3.2-1]
+*> rules: [GR-14.5.3.2-1, 2014-FMT-14.9.18.1]
 *> source-format: free
 *> portable: unverified
 *>---

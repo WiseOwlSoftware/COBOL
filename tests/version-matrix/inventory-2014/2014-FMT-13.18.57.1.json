@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.57.1",
+ "rule-digest": "6720cad46c30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-FMT-13_16_55_1-2; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-FMT-13_16_55_1; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-6; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-GR-13_16_55_3-7; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-page-groups-page-limit; conformance:cases/13.18.57-TYPE/pb1298_control_heading_or_page; conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-5; conformance:cases/13.18.57-TYPE/pb1298-control-footing-or-page-not-in-format; conformance:cases/13.18.57@2014-TYPE-clause/2014-FMT-13_18_57_1",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: format 1 TYPE TO and TO omitted: 2014-GR-12_3_5_3-5, 2002-FMT-13_16_55_1; all seven group types in both spellings, IS written and omitted: 2002-GR-13_16_55_3-6, -7; ON, FOR, omitted, data-name and FINAL: -1-2, pb483, pb1299 census; OR PAGE: pb1298; CF OR PAGE refused: pb1298-control-footing-or-page-not-in-format."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.11.1",
+ "rule-digest": "ef27496912a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveForAddressOf; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#AddressOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataAddressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#addressIdentifier; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#setToSender",
+ "test-ref": "conformance:cases/8.4.2.11@2014-Data-address-identifier/2014-FMT-8_4_2_11_1; conformance:cases/8.4.3.11-Data-address-identifier/address_of_qualified; conformance:cases/8.4.3.1-Identifier/pb1407_address_of_reference_modified",
+ "notes": "§2014:8.4.2.11.1 ADDRESS OF identifier-1. Qualified identifier: address_of_qualified; reference-modified: pb1407_address_of_reference_modified; OF omitted (not underlined): the draft."
+}

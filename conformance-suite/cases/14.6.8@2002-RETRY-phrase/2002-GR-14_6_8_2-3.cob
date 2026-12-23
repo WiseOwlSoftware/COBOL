@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_6_8_2-3
-      *> rules: [2002-GR-14.6.8.2-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.6.8.2-3, 2014-SR-8.10-T1.24]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.6.8.2 GR3 (RETRY phrase). An output test: the program

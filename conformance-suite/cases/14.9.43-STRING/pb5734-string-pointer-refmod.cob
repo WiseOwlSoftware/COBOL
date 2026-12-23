@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5734-string-pointer-refmod
-      *> rules: [SR-14.9.43.3-7]
+      *> rules: [SR-14.9.43.3-7, 2014-SR-14.9.39.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

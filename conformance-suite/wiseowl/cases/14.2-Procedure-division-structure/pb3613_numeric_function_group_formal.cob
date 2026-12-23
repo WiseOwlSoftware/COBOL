@@ -25,7 +25,7 @@
 *> is the one for the value: its digits, with neither sign nor decimal point. The group formals below hold one
 *> PIC X(5) item, so the record is left-aligned and space filled to the right (14.6.8.5). N = -15, M = -1.5.
 *> EXPECTED OUTPUT, derived (C: CALL ... AS NESTED; I: the INVOKE lane. A CALL that names no prototype takes no
-*> function-identifier, 14.9.4.3 SR3; its --permissive lane is conformance-test FormatOneVendorCallPermissiveTests):
+*> function-identifier, 14.9.4.3 SR3):
 *>   n:1  BY CONTENT FUNCTION MIN(N 3)   -> value -15  -> [15   ]
 *>   n:2  BY CONTENT FUNCTION MIN(M 3)   -> value -1.5 -> [15   ]
 *>   n:3  BY CONTENT FUNCTION INTEGER(M) -> value -2   -> [2    ]

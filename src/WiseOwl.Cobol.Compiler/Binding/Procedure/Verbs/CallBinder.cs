@@ -70,12 +70,14 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         bool judgedUpFront = call.callAsPhrase() is null && !ProgramPrototypeNamesExist;
         if (judgedUpFront)
         {
-            var carried = CobolPassMode.Reference;
             foreach (var a in call.callUsingPhrase()?.callArgument() ?? [])
             {
                 var reduced = ActivationArguments.Reduce(a.expressionArgument());
-                if (Format2OnlySpellingOf(a, reduced, carried) is { } spelling && !Format1Narrowing(spelling))
+                if (Format2OnlySpellingOf(a, reduced) is { } spelling)
+                {
+                    Format1Narrowing(spelling);
                     refusedUpFront.Add(a);
+                }
                 // §1985:X.5.2.3 SR4 (Amendment 1): "Identifier-2 must not be a function-identifier." — the operand of
                 // both USING phrases, so BY CONTENT as well as the keyword-less argument. The later editions take one in their
                 // program-prototype CALL only, as they take a literal, so the edition gate is a construct row, asked here with the other
@@ -87,7 +89,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         $"CALL USING {WrittenSource.Of(fnArg)}");
                     refusedUpFront.Add(a);
                 }
-                carried = CallArgumentModes.CarriedAfter(a, carried);
             }
         }
         bool asNested = false;
@@ -338,14 +339,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     continue;
                 }
             }
-            else if (!formatTwo && Format2OnlySpellingOf(a, bareArg, mode) is { } format2Only && !Format1Narrowing(format2Only))
+            else if (!formatTwo && Format2OnlySpellingOf(a, bareArg) is { } format2Only)
+            {
+                Format1Narrowing(format2Only);
                 return BoundRejected.Reported(ctx.Edition);
+            }
             mode = CallArgumentModes.CarriedAfter(a, mode);
             if (a.callByReference() is { } byRef)
             {
-                // §2023:14.9.4.2 Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}`; Format 1 reaches
-                // this arm with OMITTED only under the --permissive vendor lane Format1Narrowing admitted it by,
-                // and binds it with this same Format-2 meaning.
+                // §2023:14.9.4.2 Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}`; Format 1 prints no OMITTED, and
+                // Format1Narrowing refused it before this arm.
                 if (byRef.OMITTED() is not null)
                 {
                 // §2023:14.9.4.4 GR11: the omitted argument occupies its position with
@@ -567,7 +570,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 if (host.Intrinsic.KeywordOmittedFunction(bare) is { } omittedFn)
                 {
                     if (!formatTwo && mode is CobolPassMode.Content)
-                        ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), WrittenSource.Of(bare), vendorLane: true);
+                        ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), WrittenSource.Of(bare));
                     if (AddBareTemporaryArg(IntrinsicBinder.OperandOf(omittedFn, functionValue: true), WrittenSource.Of(bare)) is { } omittedRefusal)
                         return omittedRefusal;
                     continue;
@@ -773,7 +776,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // defined in the file, working-storage, local-storage, or linkage section" (SR3), so GR9 a)2 assumes BY CONTENT
         // and GR9 b) BY VALUE when the corresponding formal is BY VALUE (the literal's rule, NonIdentifierMode), whose
         // SR22 class screen then applies. In Format 1 it is identifier-2, which SR3 refuses in either mode (ScreenSoleIdentifier says it
-        // of BY CONTENT); a prevailing BY REFERENCE (GR5) has no storage to pass, so it is refused under --permissive too.
+        // of BY CONTENT); a prevailing BY REFERENCE (GR5) has no storage to pass.
         BoundStatement? AddBareTemporaryArg(BoundOperand operand, string text)
         {
             if (!formatTwo && mode is not CobolPassMode.Content)
@@ -908,7 +911,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830), so either order parses — ISO 5.2.6.4 choice
         // indicators — and each phrase keeps its own role whatever the order of writing. §2023:14.5.3.3's association
         // (ConditionalPhraseAssociation) admits the 85–2014 format's ON OVERFLOW only ALONE, as that format prints it:
-        // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition.
+        // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition, nor on a
+        // CALL that names a program prototype (the AS phrase or the bare program-prototype-name).
         var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
         bool usedOverflow = onOverflow is not null;
@@ -989,16 +993,12 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     private string PrototypeFormatCitation() =>
         ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.1 Format 3", "§2023:14.9.4.2 Format 2", "§2014:14.9.4.1 Format 3");
 
-    /// <summary>A USING argument spelling that only §2023:14.9.4.2 Format 2 prints, and the refusal text that names it.
-    /// <paramref name="VendorLane"/> is true for the spellings GnuCOBOL accepts on a CALL naming no prototype and the
-    /// dialect axis admits under <c>--permissive</c>: the five literal / expression / BY VALUE
-    /// spellings, and OMITTED passed BY REFERENCE (owner decision). It is false for an
-    /// OMITTED a BY CONTENT or BY VALUE phrase carries over (§2023:14.9.4.4 GR5's transitivity), which GnuCOBOL refuses
-    /// too (cobc 3.2). <paramref name="Written"/> is the argument as written
+    /// <summary>A USING argument spelling that only §2023:14.9.4.2 Format 2 prints: BY VALUE, OMITTED, a literal or an expression, and
+    /// the refusal text that names it. <paramref name="Written"/> is the argument as written
     /// (<c>CALL USING BY VALUE N</c>), and <paramref name="Construct"/> the construct row of the edition that introduced the
     /// spelling: below it (COBOL-85, which has one CALL format and neither the AS phrase nor program prototypes) the spelling
     /// is not a Format-2 spelling in the wrong format but a construct the edition lacks.</summary>
-    private readonly record struct Format2OnlySpelling(string Written, string Refusal, bool VendorLane, string Construct);
+    private readonly record struct Format2OnlySpelling(string Written, string Refusal, string Construct);
 
     /// <summary>The predefined NULL an argument writes as its operand, in any of the four places the grammar lets an
     /// argument carry one: BY REFERENCE <c>NULL</c>, and the operand ActivationArguments.Reduce reduces BY CONTENT,
@@ -1036,8 +1036,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// §2023:14.9.4.4 GR8 makes an identifier and SR3 then refuses, <see cref="ScreenSoleIdentifier"/>). A NULL the
     /// edition leaves free is none of those but an undeclared identifier-2 (<see cref="IsUndeclaredNullWord"/>), so it is null
     /// here and the argument draws the undefined reference alone.</para></summary>
-    private Format2OnlySpelling? Format2OnlySpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare,
-        CobolPassMode carriedMode)
+    private Format2OnlySpelling? Format2OnlySpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare)
     {
         // The program-prototype format is the one a CALL selects by writing NESTED or program-prototype-name-1 after its optional
         // `{ identifier-1 | literal-1 } AS` (§2023:14.9.4.2 Format 2; Format 3 of §2002:14.8.4.1 and §2014:14.9.4.1); the formats that
@@ -1047,10 +1046,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             + "program-prototype-name";
         if (a.callByValue() is { } byValue)
             return new($"CALL USING {WrittenSource.Of(byValue)}",
-                $"CALL USING {WrittenSource.Of(byValue)}{shared} — a CALL that names no prototype admits BY REFERENCE and BY CONTENT only", true,
+                $"CALL USING {WrittenSource.Of(byValue)}{shared} — a CALL that names no prototype admits BY REFERENCE and BY CONTENT only",
                 Constructs.CallByValue2002);
         if (a.callByReference() is { } byRef)
-            return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED", vendorLane: true) : null;
+            return byRef.OMITTED() is not null ? OmittedSpelling("BY REFERENCE OMITTED") : null;
         if (a.callByContent() is { } byContent)
         {
             if (byContent.expressionArgument().addressIdentifier() is not null || IsUndeclaredNullWord(a, bare)) return null;
@@ -1061,30 +1060,23 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return expressionOperand
                 ? new($"CALL USING {WrittenSource.Of(byContent)}",
                       $"CALL USING {WrittenSource.Of(byContent)}: an expression operand{shared}. "
-                      + "The BY CONTENT phrase of a CALL that names no prototype admits `{ identifier-2 } …` only", true, Constructs.CallLiteralExpressionArgument2002)
+                      + "The BY CONTENT phrase of a CALL that names no prototype admits `{ identifier-2 } …` only", Constructs.CallLiteralExpressionArgument2002)
                 : null;
         }
         if (a.expressionArgument()?.addressIdentifier() is not null || bare.Reference is not null || IsUndeclaredNullWord(a, bare)) return null;
-        // A bare OMITTED takes the mode the last BY phrase carries (GR5): BY REFERENCE (the default) is the vendor
-        // spelling; after BY CONTENT or BY VALUE it is an omitted argument passed by a mode that has none.
-        if (a.OMITTED() is not null)
-            return carriedMode is CobolPassMode.Reference
-                ? OmittedSpelling("OMITTED", vendorLane: true)
-                : OmittedSpelling($"OMITTED (after BY {(carriedMode is CobolPassMode.Content ? "CONTENT" : "VALUE")})", vendorLane: false);
+        if (a.OMITTED() is not null) return OmittedSpelling("OMITTED");
         bool bareNonIdentifier = a.expressionArgument()?.literal() is not null || bare.Bool is not null
             || bare.SoleNumericLiteral is not null
             || (bare.Arith is { } arith && !IsSoleIdentifierExpression(arith));
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",
                   $"CALL USING {WrittenSource.Of(a)}: a keyword-less literal or expression argument{shared} — the "
-                  + "bare argument of a CALL that names no prototype is identifier-2 only", true, Constructs.CallLiteralExpressionArgument2002)
+                  + "bare argument of a CALL that names no prototype is identifier-2 only", Constructs.CallLiteralExpressionArgument2002)
             : null;
 
-        Format2OnlySpelling OmittedSpelling(string spelling, bool vendorLane) =>
+        Format2OnlySpelling OmittedSpelling(string spelling) =>
             new($"CALL USING {spelling}", $"CALL USING {spelling}: the OMITTED phrase{shared} — the USING phrase of a CALL that "
-                + "names no prototype prints `{ identifier-2 } …` only"
-                + (vendorLane ? "" : "; an omitted argument is passed BY REFERENCE, never by the BY CONTENT or BY VALUE "
-                    + "phrase that precedes it, so no --permissive vendor spelling admits it"), vendorLane, Constructs.OmittedArguments2002);
+                + "names no prototype prints `{ identifier-2 } …` only", Constructs.OmittedArguments2002);
     }
 
     /// <summary>The function-identifier argument <paramref name="a"/> writes as identifier-2 — a sole <c>FUNCTION</c> reference
@@ -1100,40 +1092,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         return operand is null ? null : SoleOperand.FunctionCall(operand);
     }
 
-    /// <summary>⛔ THE ONE FRAMING OF §2023:14.9.4.2 FORMAT 1'S NARROWING, for every spelling
-    /// <see cref="Format2OnlySpellingOf"/> names. Strict: the error (the ISO-correct narrowing).
-    /// <c>--permissive</c> (the dialect axis every leniency rides): a WARNING under the same code for a
-    /// <see cref="Format2OnlySpelling.VendorLane"/> spelling, and the argument binds with the Format-2 semantics the
-    /// spelling plainly intends — a literal or expression is a detached BY CONTENT value, BY VALUE is the Value mode.
-    /// GnuCOBOL accepts those five spellings, and IBM Enterprise COBOL and Micro Focus accept BY VALUE and a BY CONTENT
-    /// literal, on the CALL that names no prototype (CLAUDE.md rule 1's precedence for implementor latitude; the strict
-    /// verdict is the standard's, not latitude). OMITTED passed BY REFERENCE — bare or written `BY REFERENCE OMITTED` —
-    /// is the sixth vendor spelling (GnuCOBOL, IBM and Micro Focus all accept it; owner decision) and binds as
-    /// §2023:14.9.4.4 GR11's omitted argument. True = bind on.</summary>
-    private bool Format1Narrowing(Format2OnlySpelling spelling)
+    /// <summary>⛔ THE ONE FRAMING OF §2023:14.9.4.2 FORMAT 1'S NARROWING, for every spelling <see cref="Format2OnlySpellingOf"/> names, at
+    /// every edition: the edition-conformance pass gates no CALL argument. An error, under <c>--permissive</c> too (owner decision,
+    /// docs/CONFORMANCE.md D-CALLV). Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no
+    /// program-prototype CALL to point to, so the report is the construct the edition lacks, COBOL0900 through its row.</summary>
+    private void Format1Narrowing(Format2OnlySpelling spelling)
     {
-        // Below the edition that introduced the spelling (COBOL-85) there is one CALL format and no program-prototype CALL
-        // to point to: strict reports the construct the edition lacks, COBOL0900 through its row, once; --permissive takes
-        // the vendor spelling as it does from 2002 on (owner decision). This is the ONE place
-        // a CALL argument's spelling is judged at every edition, so the edition-conformance pass gates none of them.
-        bool introduced = ConstructRegistry.IsAvailable(ctx.Edition.Edition, spelling.Construct);
-        if (spelling.VendorLane && ctx.Edition.Permissive)
-        {
-            ctx.Edition.Warning(DiagnosticCatalog.CallContentOperandFormat, introduced
-                ? spelling.Refusal + "; accepted under --permissive as the vendor extension (GnuCOBOL, IBM, Micro Focus) and "
-                    + "bound with the Format-2 semantics it spells"
-                : spelling.Written + ": not in the COBOL-85 CALL statement (ISO/IEC 1989:2002 introduced it, in the "
-                    + "program-prototype CALL only); accepted under --permissive as the vendor extension (GnuCOBOL, IBM, Micro "
-                    + "Focus) and bound with the meaning ISO/IEC 1989:2002 gives it");
-            return true;
-        }
-        // A spelling no edition admits (an OMITTED that BY CONTENT or BY VALUE carries over: not a vendor spelling) keeps its own
-        // refusal below 2002 too, because "requires COBOL-2002" would promise an edition that refuses it.
-        if (!introduced && spelling.VendorLane)
-            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, spelling.Construct, spelling.Written);
-        else
+        if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, spelling.Construct))
             ctx.Edition.Error(DiagnosticCatalog.CallContentOperandFormat, spelling.Refusal);
-        return false;
+        else
+            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, spelling.Construct, spelling.Written);
     }
 
     /// <summary>⛔ THE ONE CALL identifier-1 SCREEN, whatever form identifier-1 takes — a data item, a function-identifier or an
@@ -1656,20 +1624,16 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section" (§2023:14.9.4.3 SR3; §2014:14.9.4.2
     /// SR3; §2002:14.8.4.2 SR3 with the communication section) stands before the rule's BY REFERENCE sentence and has no condition, so it governs the BY
     /// CONTENT operand of that format, whose only operand is identifier-2 (the program-prototype format's BY CONTENT operand is identifier-4, which no
-    /// section rule names). <paramref name="kind"/> says what the operand references instead; null when it meets the rule. An object property is
+    /// section rule names). <c>--permissive</c> refuses it too (owner decision, docs/CONFORMANCE.md D-CALLV). <paramref name="kind"/> says what the operand references instead; null when it meets the rule. An object property is
     /// "specified wherever a data item with that description would be valid" (§2023:8.4.3.9.3 SR5) and never comes here.</summary>
-    /// <param name="vendorLane">The operand is a function-identifier: <c>--permissive</c> takes it, with a warning, as it takes an arithmetic
-    /// expression in the same place (<see cref="Format1Narrowing"/>; docs/CONFORMANCE.md D-CALLV).</param>
-    private void ScreenNoSection(string? kind, string written, bool vendorLane = false)
+    private void ScreenNoSection(string? kind, string written)
     {
         if (kind is null) return;
         var rule = StorageSectionRule.CallUsing(ctx.Edition.Edition);
-        string message = $"CALL USING argument '{written}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "
-            + ctx.Edition.Edition.Choose("", "an address-identifier or ") + rule.Sections;
-        if (vendorLane && ctx.Edition.Permissive)
-            ctx.Edition.Warning(DiagnosticCatalog.CallOperandSection, message + "; accepted under --permissive and passed BY CONTENT");
-        else
-            ctx.Edition.Error(DiagnosticCatalog.CallOperandSection, message + ctx.Edition.Edition.Choose("", "; " + NoSectionRemedy));
+        ctx.Edition.Error(DiagnosticCatalog.CallOperandSection,
+            $"CALL USING argument '{written}' references {kind}; {EditionInfo.Designated(rule.Clause)} requires "
+            + ctx.Edition.Edition.Choose("", "an address-identifier or ") + rule.Sections
+            + ctx.Edition.Edition.Choose("", "; " + NoSectionRemedy));
     }
 
     /// <summary><see cref="ScreenNoSection"/> of an argument that is a function-identifier, an inline method invocation, an object-view
@@ -1681,7 +1645,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         switch (SoleOperand.OoIdentifier(expression))
         {
             case null:
-                ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), written, vendorLane: true);
+                ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), written);
                 break;
             case Core.InlineMethodInvocationContext:
                 ScreenNoSection("a temporary data item, the value the method returns", written);
@@ -1691,7 +1655,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 break;
             case Core.ObjectViewContext { } view when view.objectReferenceTerm() is var term:
                 if (term.functionCall() is not null)
-                    ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), written, vendorLane: true);
+                    ScreenNoSection(SectionDataItem.FunctionValueKind(ctx.Edition.Edition), written);
                 else if (term.selfAndSuper()?.SELF() is not null)
                     ScreenNoSection(SelfKind, written);
                 else if (term.dataReference() is { } viewed && !ctx.Refs.ObjectProperties.IsObjectPropertyReference(viewed))

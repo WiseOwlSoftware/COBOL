@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1507-end-function-closes-program
-      *> rules: [FMT-10.6.1]
+      *> rules: [FMT-10.6.1, 2014-FMT-10.6.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

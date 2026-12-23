@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-91",
+ "rule-digest": "c32e156ecf55",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-91; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#EcFatality; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ParentInstance; src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs#CobolCallException",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-91; conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-91-fatal; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_29-2",
+ "notes": "§2014:A.1 item 91, §2014:14.6.12.1.5 Table 14, §2014:14.6.12.1.2 GR3. 2014-DOC-A_1-91 raises each of the 17 EC-level-2-IMP names provided and the declarative names it. 2014-DOC-A_1-91-fatal holds the category: raised under PROPAGATE ON with no declarative each is propagated to the activator, and after a nonfatal one the line NOT FATAL would appear. T14_29-2 holds EC-I-O-IMP set by an I-O status 9x. EC-SCREEN-IMP is the one not provided, with the screen module."
+}

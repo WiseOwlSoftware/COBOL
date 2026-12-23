@@ -41,7 +41,7 @@ public abstract class CilBackend : TreePrinterBackend
     }
 
     /// <inheritdoc/>
-    internal sealed override BackendArtifact Print(EmitModule tree, BoundCompilation program, BackendOptions options)
+    internal sealed override BackendArtifact PrintModule(EmitModule tree, BoundCompilation program, BackendOptions options)
     {
         bool library = program.MainUnit is null;
         IlFinishedModule finished;

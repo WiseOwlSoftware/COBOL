@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8172-ord-numeric-item
-      *> rules: [AR-15.70.3-1, 2002-AR-15.57.2-1]
+      *> rules: [AR-15.70.3-1, 2002-AR-15.57.2-1, 2014-AR-15.65.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

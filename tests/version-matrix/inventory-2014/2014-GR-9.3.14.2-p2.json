@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.14.2-p2",
+ "rule-digest": "249366c95a61",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "conformance-test:InstanceObjectDestructionTests.AnUnreachableObjectsStorage_ServesTheNextObjects_AndAReachableObjectsDoesNot; conformance-test:RunUnitScopeHostTests.AnObjectWithNoReferenceLeft_IsDestroyedByTheCollector_AndItsFileIsClosed; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale; conformance:cases/9.3.14@2002-Object-life-cycle/2002-GR-9_3_14_2-p2-2",
+ "notes": "§2014:9.3.14.2 p2, run at 2014. Arms: an object that can take no further part is destroyed while the run unit goes on (600 objects of 4000000 characters run to DONE in a heap limited to 512 MB; the file of an unreachable object is closed: COLLECTED 00); one that can is not (the same 600 kept in a table exhaust the heap; 2002-GR-9_3_14_2-p2-2 reads its state back); the end of the run unit destroys an object still referred to (OBJECT: HELD, THEN RELEASED). The timing is implementor-defined (DOC-A.1-113)."
+}

@@ -64,8 +64,9 @@ internal sealed partial class EcEmitter
         result = r;
         body.AddRange(PendingStatusStores(b));
         var selected = DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""));
-        // A nonfatal condition's procedure that completed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)).
-        if (UnitHasDispatchFunnel && (terminate is null || fatal is not null))
+        // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
+        // procedure in the unit it still ends an arithmetic statement whose operand raised it (§2023:14.7.5 p2).
+        if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
             selected = b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
         body.Add(b.LocalDecl(r, selected));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
@@ -82,6 +83,19 @@ internal sealed partial class EcEmitter
         body.Add(Note(b.If(When(b.Binary(BinaryOp.NotEqual, Result(), b.Constant(IntT, DispatchResult.ResumeNext))), b.Block(terminate())),
             "fatal, not resumed → abnormal run-unit termination (§2023:14.6.13.1.3 GR5/7))"));
         return body.ToImmutable();
+    }
+
+    /// <summary>True while an operand of an arithmetic statement with a SIZE ERROR phrase is evaluated: a condition processed there ends the statement
+    /// (<c>ExceptionState.IdentificationEndsStatement</c>).</summary>
+    public bool EndsIdentification => dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true };
+
+    /// <summary><paramref name="build"/>'s statements as an operand-evaluation step of the statement being lowered: a RESUME among them unwinds to the statement's landing
+    /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
+    public ImmutableArray<EmitStmt> OperandEvaluation(Func<ImmutableArray<EmitStmt>> build)
+    {
+        bool saved = dispatch.EnterOperandEvaluation();
+        try { return build(); }
+        finally { dispatch.ExitOperandEvaluation(saved); }
     }
 
     /// <summary>⛔ THE ONE RENDERING OF AUTOMATIC PROPAGATION of an unhandled fatal condition (ISO §2023:14.6.13.1.3 GR6; the §2023:7.3.21.4 GR2 effect of <c>&gt;&gt;PROPAGATE ON</c>): stage the
@@ -361,22 +375,27 @@ internal sealed partial class EcEmitter
     /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
-        var gates = NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).ToList();
-        bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
-        if (gates.Count == 0 && !goesOn) return EmitArgOrPlain(ec);
+        List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
+        // An arithmetic statement with a SIZE ERROR phrase ends where a condition of its operands' identification was processed (EcStatementInfo): the same scope and landing.
+        // A group with no EC feature raises nothing: its activations have no pickup either.
+        bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
+        if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
+        bool raises = flags.Count > 0;
+        if (UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info)) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
+        if (flags.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
         // save / set / RESTORE — never reset. Through, conservatively: the inner dispatch may itself resume past a transfer.
-        return Lowered.Through(GateScope([.. gates.Select(g => g.Flag), .. goesOn ? [nameof(ExceptionState.NonfatalGoesOnChecking)] : (string[])[]], () =>
+        return Lowered.Through(GateScope(flags, () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
             var inner = EmitArgOrPlain(ec).Statements;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
-            // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site.
-            ImmutableArray<CatchClause> catches = UnitHasDispatchFunnel && gates.Count > 0
+            // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.
+            ImmutableArray<CatchClause> catches = raises && UnitHasDispatchFunnel || ends && ctx.Element.UnitHasF4
                 ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)", PendingStatusStores(b))]
-                : [];
+                : ends ? [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())] : [];   // no RESUME can come: the statement ended, and the next one follows
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
             return catches.IsEmpty ? inner : [b.Try(b.Block(inner), catches)];
         }));

@@ -5,281 +5,18 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Conformance;
 
 /// <summary>
-/// The <c>--permissive</c> lane for the vendor spellings of a FORMAT-1 CALL. ISO §2023:14.9.4.2
-/// Format 1 (<c>cite.py --check 14.9.4.2 "Format 1 (Program)"</c> → OK) prints <c>[BY REFERENCE] {identifier-2}</c>
-/// and <c>BY CONTENT {identifier-2}</c> and nothing else: no BY VALUE, no literal, no expression. Those belong to
-/// Format 2, which a CALL selects by writing NESTED or a program-prototype-name. Strict keeps the ISO-correct narrowing (COBOL9500, an error);
-/// <c>--permissive</c> reports the same code as a WARNING and binds the argument with the Format-2 semantics the
-/// spelling plainly intends — a literal or expression crosses as a detached BY CONTENT value, BY VALUE as the Value
-/// mode. GnuCOBOL accepts all of these on a CALL naming no prototype, and IBM / Micro Focus accept BY VALUE and a
-/// BY CONTENT literal (CLAUDE.md rule 1's precedence for implementor latitude). OMITTED passed BY REFERENCE is the
-/// sixth vendor spelling and a function-identifier BY CONTENT the seventh (COBOL1677); docs/CONFORMANCE.md D-CALLV records the
-/// survey and the owner's decision.
+/// The USING phrase of a CALL that names no program prototype takes no vendor spelling, under <c>--permissive</c> either (owner decision;
+/// docs/CONFORMANCE.md D-CALLV). Its format prints <c>[ BY REFERENCE ] { identifier-2 } …</c> and <c>BY CONTENT { identifier-2 } …</c> and
+/// nothing else (§2023:14.9.4.2 Format 1; Formats 1 and 2 of §2014:14.9.4.1 and §2002:14.8.4.1; §1985:X.5.2.2). BY VALUE, OMITTED, and a
+/// literal or expression argument belong to the program-prototype CALL (COBOL9500 from 2002 on; at 85, which has no such CALL, COBOL0900).
+/// A function-identifier is identifier-2 and references no data item of a section (COBOL1677). The controls are the same spellings in a
+/// program-prototype CALL, under <c>--permissive</c>.
 /// </summary>
 public sealed class FormatOneVendorCallPermissiveTests
 {
-    // Expected values, derived: the callee's formals occupy detached copies (a literal / expression / BY VALUE
-    // argument has no storage of the caller's to alias), so VSUB1's MOVE into B never reaches anything and N keeps
-    // its 2. A=abcd is the BY REFERENCE identifier; B= is the literal's own characters; V= the value passed.
-    private const string Program = """
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB162VEND.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 X PIC X(4) VALUE "abcd".
-       01 N PIC S9(9) COMP-5 VALUE 2.
-       PROCEDURE DIVISION.
-           CALL "PB162S1" USING X BY CONTENT "WXYZ"
-           CALL "PB162S1" USING X "QRST"
-           CALL "PB162S2" USING BY VALUE N
-           CALL "PB162S2" USING BY VALUE 5
-           CALL "PB162S2" USING BY VALUE N + 1
-           CALL "PB162S3" USING BY CONTENT 7
-           DISPLAY "N=" N
-           STOP RUN.
-       END PROGRAM PB162VEND.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB162S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 A PIC X(4).
-       01 B PIC X(4).
-       PROCEDURE DIVISION USING A B.
-           DISPLAY "A=" A " B=" B
-           MOVE "ZZZZ" TO B
-           GOBACK.
-       END PROGRAM PB162S1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB162S2.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 V PIC S9(9) COMP-5.
-       PROCEDURE DIVISION USING BY VALUE V.
-           DISPLAY "V=" V
-           ADD 1 TO V
-           GOBACK.
-       END PROGRAM PB162S2.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB162S3.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 D PIC X.
-       PROCEDURE DIVISION USING D.
-           DISPLAY "D=" D
-           GOBACK.
-       END PROGRAM PB162S3.
-       """;
-
-    /// <summary>Strict: each of the six vendor spellings is the standard's error — the narrowing is unchanged.</summary>
-    [Fact]
-    public void VendorSpellings_AreRejectedUnderStrict()
-    {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program, 2023);
-        Assert.False(ok, "ISO §2023:14.9.4.2 Format 1 admits identifier-2 only");
-        Assert.Equal(6, errors.Count(e => e.Contains("COBOL9500")));
-    }
-
-    /// <summary><c>--permissive</c>: six warnings under the same code, and each argument binds as the Format-2
-    /// spelling it stands for.</summary>
-    [Fact]
-    public void VendorSpellings_UnderPermissive_WarnAndBindWithFormatTwoSemantics()
-    {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(Program, 2023, permissive: true);
-        Assert.True(ok, $"--permissive must accept the vendor spellings: {string.Join("\n", errors)}");
-        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("--permissive")));
-
-        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(Program, 2023, permissive: true);
-        Assert.True(ranOk, detail);
-        Assert.Equal(
-            new[]
-            {
-                "A=abcd B=WXYZ",   // BY CONTENT literal — a detached BY CONTENT value
-                "A=abcd B=QRST",   // bare literal — the same
-                "V=+0000000002",    // BY VALUE identifier — the Value mode (a COMP-5 item shows its 4-byte container's ten digits, signed)
-                "V=+0000000005",    // BY VALUE literal
-                "V=+0000000003",    // BY VALUE expression N + 1
-                "D=7",             // BY CONTENT numeric literal into a PIC X formal of its length
-                "N=+0000000002",    // no BY VALUE store reached the caller's N
-            },
-            stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
-    }
-
-    // Permissive accepts OMITTED passed BY REFERENCE is the sixth
-    // vendor spelling. Expected values, derived: §2023:14.9.4.4 GR11 makes an omitted argument's formal OMITTED, so the
-    // callee's §2023:8.8.4.8 omitted-argument condition `B IS OMITTED` is true for the first two calls and false for the
-    // third, which passes W in both positions.
-    private const string OmittedProgram = """
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4012VEND.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 W PIC X(4) VALUE "ABCD".
-       PROCEDURE DIVISION.
-           CALL "PB4012S1" USING W OMITTED
-           CALL "PB4012S1" USING W BY REFERENCE OMITTED
-           CALL "PB4012S1" USING W W
-           STOP RUN.
-       END PROGRAM PB4012VEND.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4012S1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 A PIC X(4).
-       01 B PIC X(4).
-       PROCEDURE DIVISION USING A OPTIONAL B.
-           IF B IS OMITTED
-               DISPLAY "A=" A " B OMITTED"
-           ELSE
-               DISPLAY "A=" A " B=" B
-           END-IF
-           GOBACK.
-       END PROGRAM PB4012S1.
-       """;
-
-    /// <summary>Strict: both OMITTED spellings are the standard's COBOL9500.</summary>
-    [Fact]
-    public void OmittedByReference_IsRejectedUnderStrict()
-    {
-        var (ok, errors, _) = EditionHarness.CompileFull(OmittedProgram, 2023);
-        Assert.False(ok, "ISO §2023:14.9.4.2 Format 1 prints OMITTED nowhere");
-        Assert.Equal(2, errors.Count(e => e.Contains("COBOL9500") && e.Contains("OMITTED")));
-    }
-
-    /// <summary><c>--permissive</c>: one vendor-extension warning per OMITTED, naming it, and each binds as the
-    /// §2023:14.9.4.4 GR11 omitted argument.</summary>
-    [Fact]
-    public void OmittedByReference_UnderPermissive_WarnsAndPassesTheOmittedArgument()
-    {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(OmittedProgram, 2023, permissive: true);
-        Assert.True(ok, $"--permissive must accept OMITTED passed BY REFERENCE: {string.Join("\n", errors)}");
-        Assert.Equal(2, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("OMITTED") && w.Contains("--permissive")));
-
-        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(OmittedProgram, 2023, permissive: true);
-        Assert.True(ranOk, detail);
-        Assert.Equal(new[] { "A=ABCD B OMITTED", "A=ABCD B OMITTED", "A=ABCD B=ABCD" },
-            stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
-    }
-
-    /// <summary>An OMITTED that a BY CONTENT phrase carries over (§2023:14.9.4.4 GR5) has no vendor lane: GnuCOBOL refuses
-    /// it too (cobc 3.2), so <c>--permissive</c> keeps the error.</summary>
-    [Fact]
-    public void OmittedAfterByContent_StaysRejectedUnderPermissive()
-    {
-        const string source = """
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4012BC.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 W PIC X(4) VALUE "ABCD".
-       PROCEDURE DIVISION.
-           CALL "OTHER" USING BY CONTENT W OMITTED
-           STOP RUN.
-       """;
-        var (ok, errors, _) = EditionHarness.CompileFull(source, 2023, permissive: true);
-        Assert.False(ok, "an omitted argument is passed BY REFERENCE only");
-        Assert.Single(errors, e => e.Contains("COBOL9500") && e.Contains("OMITTED (after BY CONTENT)"));
-    }
-
-    // A function-identifier BY CONTENT is the seventh vendor spelling (docs/CONFORMANCE.md D-CALLV). Expected values, derived:
-    // UPPER-CASE of abcd is ABCD, BY CONTENT carries over the operand that follows it (§2023:14.9.4.4 GR5). A numeric function's
-    // value reaches the formal as its value (D-B4): W = 1.25 and N = -1.25 into PIC S9V99, truncated as a COMPUTE does; -15 as its
-    // digits, left-aligned in a group of PIC X(5), and 0.0001234567890123 as a 0 and its sixteen fraction digits in one of PIC X(20).
-    private const string FunctionProgram = """
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7985V.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 X PIC X(4) VALUE "abcd".
-       01 W PIC S9V99 VALUE 1.25.
-       01 N PIC S9V99 VALUE -1.25.
-       01 M PIC S99 VALUE -15.
-       PROCEDURE DIVISION.
-           CALL "PB7985V1" USING BY CONTENT FUNCTION UPPER-CASE (X)
-               FUNCTION REVERSE (X)
-           CALL "PB7985V2" USING BY CONTENT FUNCTION MAX (W 0)
-           CALL "PB7985V2" USING BY CONTENT FUNCTION INTEGER (W)
-           CALL "PB7985V2" USING BY CONTENT FUNCTION MIN (N 0)
-           CALL "PB7985V3" USING BY CONTENT FUNCTION MIN (M 3)
-           CALL "PB7985V4" USING BY CONTENT
-               FUNCTION NUMVAL ("0.0001234567890123")
-           STOP RUN.
-       END PROGRAM PB7985V.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7985V1.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 A PIC X(4).
-       01 B PIC X(4).
-       PROCEDURE DIVISION USING A B.
-           DISPLAY "A=" A " B=" B
-           GOBACK.
-       END PROGRAM PB7985V1.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7985V2.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 V PIC S9V99.
-       PROCEDURE DIVISION USING V.
-           DISPLAY "V=" V
-           GOBACK.
-       END PROGRAM PB7985V2.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7985V3.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 G.
-          05 GA PIC X(5).
-       PROCEDURE DIVISION USING G.
-           DISPLAY "G=" GA "."
-           GOBACK.
-       END PROGRAM PB7985V3.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7985V4.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 G.
-          05 GA PIC X(20).
-       PROCEDURE DIVISION USING G.
-           DISPLAY "G=" GA "."
-           GOBACK.
-       END PROGRAM PB7985V4.
-       """;
-
-    /// <summary>Strict: §2023:14.9.4.3 SR3 asks of identifier-2 "an address-identifier or a data item defined in the file,
-    /// working-storage, local-storage, or linkage section", BY CONTENT too, and a function-identifier references a temporary one.</summary>
-    [Theory]
-    [InlineData(2002)]
-    [InlineData(2014)]
-    [InlineData(2023)]
-    public void FunctionIdentifierByContent_IsRejectedUnderStrict(int edition)
-    {
-        var (ok, errors, _) = EditionHarness.CompileFull(FunctionProgram, edition);
-        Assert.False(ok, "a function-identifier references no data item of a section");
-        Assert.Equal(7, errors.Count(e => e.Contains("COBOL1677") && e.Contains("FUNCTION")));
-        Assert.Equal(7, errors.Count);
-    }
-
-    /// <summary><c>--permissive</c>: one warning per function-identifier, and each value reaches its formal.</summary>
-    [Fact]
-    public void FunctionIdentifierByContent_UnderPermissive_WarnsAndPassesTheValue()
-    {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, 2023, permissive: true);
-        Assert.True(ok, $"--permissive must accept a function-identifier BY CONTENT: {string.Join("\n", errors)}");
-        Assert.Equal(7, warnings.Count(w => w.Contains("COBOL1677") && w.Contains("--permissive")));
-
-        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(FunctionProgram, 2023, permissive: true);
-        Assert.True(ranOk, detail);
-        Assert.Equal(
-            new[] { "A=ABCD B=dcba", "V=+1.25", "V=+1.00", "V=-1.25", "G=15   .", "G=00001234567890123   ." },
-            stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
-    }
-
-    // Permissive accepts it at 85 too. COBOL-85 has one CALL format and no
-    // program-prototype CALL, and each of the six vendor spellings is a COBOL-2002 introduction: BY VALUE
-    // (call-by-value-2002), OMITTED (omitted-arguments-2002) and a literal or expression argument
-    // (call-literal-expression-argument-2002, ISO/IEC 1989:2002 Annex F.2 item 15). One CALL per spelling, so no
-    // argument inherits another's BY phrase (§2023:14.9.4.4 GR5). The caller alone is compiled: COBOL-85 syntax throughout.
-    private const string Program85 = """
+    // One CALL per spelling, so no argument inherits another's BY phrase (§2023:14.9.4.4 GR5) but the last, whose OMITTED follows BY
+    // CONTENT. The caller alone is compiled, in COBOL-85 syntax throughout.
+    private const string Spellings = """
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4503V.
        DATA DIVISION.
@@ -291,22 +28,60 @@ public sealed class FormatOneVendorCallPermissiveTests
            CALL "PB4503S" USING W OMITTED
            CALL "PB4503S" USING W BY REFERENCE OMITTED
            CALL "PB4503S" USING BY VALUE N
+           CALL "PB4503S" USING BY VALUE 5
            CALL "PB4503S" USING W BY CONTENT "WXYZ"
            CALL "PB4503S" USING W "QRST"
            CALL "PB4503S" USING W BY CONTENT N + 1
+           CALL "PB4503S" USING N + 1
+           CALL "PB4503S" USING BY CONTENT W OMITTED
            STOP RUN.
        """;
 
-    /// <summary>Strict at 85: each spelling is reported ONCE, as the 2002 introduction it is (COBOL0900), and never as
-    /// COBOL9500's advice to write the program-prototype CALL, which COBOL-85 does not have.</summary>
-    [Fact]
-    public void VendorSpellings_At85_AreEachReportedOnceAsA2002Introduction()
+    private const int SpellingCount = 9;
+
+    /// <summary>From 2002 on each spelling is COBOL9500, which cites the program-prototype format of the edition and names the way to
+    /// select it, and <c>--permissive</c> changes neither the errors nor the warnings.</summary>
+    [Theory]
+    [InlineData(2002, "§2002:14.8.4.1 Format 3")]
+    [InlineData(2014, "§2014:14.9.4.1 Format 3")]
+    [InlineData(2023, "§2023:14.9.4.2 Format 2")]
+    public void VendorSpellings_AreRefusedInBothModes(int edition, string prototypeFormat)
     {
-        var (ok, errors, _) = EditionHarness.CompileFull(Program85, 85);
-        Assert.False(ok, "COBOL-85's CALL has none of the six spellings");
-        Assert.Equal(6, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
-        Assert.DoesNotContain(errors, e => e.Contains("COBOL9500"));
-        Assert.Equal(6, errors.Count);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(Spellings, edition);
+        Assert.False(ok, "the format of a CALL that names no prototype admits identifier-2 only");
+        Assert.Equal(SpellingCount, errors.Count(e => e.Contains("COBOL9500") && e.Contains(prototypeFormat)
+            && e.Contains("a CALL selects by writing NESTED or a program-prototype-name")));
+        Assert.Equal(SpellingCount, errors.Count);
+        AssertPermissiveAnswersAlike(Spellings, edition, errors, warnings);
+    }
+
+    /// <summary>At 85 each spelling is reported once, as the 2002 introduction it is (COBOL0900) beside the 1985 format it is not in,
+    /// and never with the advice to name a program prototype, which COBOL-85 does not have.</summary>
+    [Fact]
+    public void VendorSpellings_At85_AreRefusedInBothModes()
+    {
+        var (ok, errors, warnings) = EditionHarness.CompileFull(Spellings, 85);
+        Assert.False(ok, "COBOL-85's CALL has none of the spellings");
+        Assert.Equal(SpellingCount, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002") && e.Contains("§1985:X.5.2.2")));
+        Assert.Equal(SpellingCount, errors.Count);
+        Assert.DoesNotContain(errors, e => e.Contains("prototype") || e.Contains("NESTED"));
+        AssertPermissiveAnswersAlike(Spellings, 85, errors, warnings);
+    }
+
+    private static void AssertPermissiveAnswersAlike(string source, int edition, IEnumerable<string> strictErrors, IEnumerable<string> strictWarnings)
+    {
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
+        Assert.False(ok);
+        Assert.Equal(strictErrors.Select(WithoutDirectory), errors.Select(WithoutDirectory));
+        Assert.Equal(strictWarnings.Select(WithoutDirectory), warnings.Select(WithoutDirectory));
+    }
+
+    /// <summary>The diagnostic from its source file's name on: two compiles stage the source in two directories.</summary>
+    private static string WithoutDirectory(string diagnostic)
+    {
+        int name = diagnostic.IndexOf("prog.cob", StringComparison.Ordinal);
+        Assert.True(name >= 0, diagnostic);
+        return diagnostic[name..];
     }
 
     /// <summary>At 85 every argument is judged before anything resolves, so a CALL whose bind fails
@@ -331,56 +106,186 @@ public sealed class FormatOneVendorCallPermissiveTests
        """;
         var (ok, errors, _) = EditionHarness.CompileFull(source, 85);
         Assert.False(ok);
-        // one per spelling: BY VALUE, OMITTED, BY VALUE, then BY VALUE, OMITTED (BY VALUE carried: not a vendor spelling) and "LIT"
-        Assert.Equal(5, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
-        Assert.Single(errors, e => e.Contains("COBOL9500") && e.Contains("OMITTED (after BY VALUE)"));
+        // one per spelling: BY VALUE, OMITTED, BY VALUE, then BY VALUE, OMITTED and "LIT"
+        Assert.Equal(6, errors.Count(e => e.Contains("COBOL0900") && e.Contains("COBOL-2002")));
         Assert.True(errors.Count(e => e.Contains("NOSUCH")) >= 3, string.Join("\n", errors));
     }
 
-    /// <summary><c>--permissive</c> at 85: the vendor extension, one warning per spelling naming COBOL-85, no error.</summary>
-    [Fact]
-    public void VendorSpellings_At85_UnderPermissive_WarnOnceAndCompile()
+    // The control. Expected values, derived: §2023:14.9.4.4 GR11 makes an omitted argument's formal OMITTED, so the callee's §2023:8.8.4.8
+    // condition B IS OMITTED is true; a literal or an expression has no storage of the caller's to alias, so the callee's store into V
+    // or B never reaches N or X; V is the value passed (a COMP-5 item shows its 4-byte container's ten digits, signed).
+    private const string PrototypeProgram = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB8227P.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(4) VALUE "abcd".
+       01 N PIC S9(9) COMP-5 VALUE 2.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           CALL "PB8227Q" AS NESTED USING X OMITTED
+           CALL "PB8227Q" AS NESTED USING X BY REFERENCE OMITTED
+           CALL "PB8227Q" AS NESTED USING X BY CONTENT "WXYZ"
+           CALL "PB8227Q" AS NESTED USING X "QRST"
+           CALL "PB8227R" AS NESTED USING BY VALUE N
+           CALL "PB8227R" AS NESTED USING BY VALUE 5
+           CALL "PB8227R" AS NESTED USING N + 1
+           DISPLAY "N=" N " X=" X
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB8227Q.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A PIC X(4).
+       01 B PIC X(4).
+       PROCEDURE DIVISION USING A OPTIONAL B.
+       MAIN-PARA.
+           IF B IS OMITTED
+               DISPLAY "A=" A " B OMITTED"
+           ELSE
+               DISPLAY "A=" A " B=" B
+               MOVE "ZZZZ" TO B
+           END-IF
+           GOBACK.
+       END PROGRAM PB8227Q.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB8227R.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 V PIC S9(9) COMP-5.
+       PROCEDURE DIVISION USING BY VALUE V.
+       MAIN-PARA.
+           DISPLAY "V=" V
+           ADD 1 TO V
+           GOBACK.
+       END PROGRAM PB8227R.
+       END PROGRAM PB8227P.
+       """;
+
+    /// <summary>The program-prototype CALL prints each spelling, so <c>--permissive</c> passes it with no diagnostic.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void TheSameSpellings_InAPrototypeCall_ArePassedUnderPermissive(int edition)
     {
-        var (ok, errors, warnings) = EditionHarness.CompileFull(Program85, 85, permissive: true);
-        Assert.True(ok, $"--permissive accepts the vendor spellings at 85: {string.Join("\n", errors)}");
-        Assert.Equal(6, warnings.Count(w => w.Contains("COBOL9500") && w.Contains("COBOL-85") && w.Contains("--permissive")));
-        Assert.DoesNotContain(warnings, w => w.Contains("Format 2"));
+        var (ok, errors, warnings) = EditionHarness.CompileFull(PrototypeProgram, edition, permissive: true);
+        Assert.True(ok, string.Join("\n", errors));
+        Assert.DoesNotContain(warnings, w => w.Contains("CALL"));
+        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(PrototypeProgram, edition, permissive: true);
+        Assert.True(ranOk, detail);
+        Assert.Equal(
+            new[]
+            {
+                "A=abcd B OMITTED", "A=abcd B OMITTED", "A=abcd B=WXYZ", "A=abcd B=QRST",
+                "V=+0000000002", "V=+0000000005", "V=+0000000003", "N=+0000000002 X=abcd",
+            },
+            stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
-    /// <summary>The binding under <c>--permissive</c> at 85 is the one 2002 gives the spelling: a literal
-    /// crosses as a detached BY CONTENT value. Expected values, derived: the callee sees the literal's own characters and
-    /// its MOVE into B never reaches the caller.</summary>
-    [Fact]
-    public void LiteralArgument_At85_UnderPermissive_BindsAsADetachedValue()
+    // A function-identifier BY CONTENT is identifier-2 (§2023:14.9.4.4 GR8) and no vendor spelling: --permissive refuses it as strict
+    // does (docs/CONFORMANCE.md D-CALLV). One CALL per spelling: the phrase written, the phrase prevailing from the operand before
+    // (GR5), the word FUNCTION omitted (§2023:8.4.3.2.3 SR2) after each, a reference-modified function, and one with no arguments.
+    private const string FunctionProgram = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB8227V.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           FUNCTION REVERSE INTRINSIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(4) VALUE "abcd".
+       PROCEDURE DIVISION.
+           CALL "PB8227S" USING BY CONTENT FUNCTION UPPER-CASE (X)
+           CALL "PB8227S" USING BY CONTENT X FUNCTION REVERSE (X)
+           CALL "PB8227S" USING BY CONTENT REVERSE (X)
+           CALL "PB8227S" USING BY CONTENT X REVERSE (X)
+           CALL "PB8227S" USING BY CONTENT FUNCTION REVERSE (X) (1:2)
+           CALL "PB8227S" USING BY CONTENT FUNCTION PI
+           STOP RUN.
+       """;
+
+    /// <summary>"Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage,
+    /// or linkage section" (§2023:14.9.4.3 SR3; §2014:14.9.4.2 SR3; §2002:14.8.4.2 SR3 with the communication section), and a
+    /// function-identifier references a temporary one: an error for each spelling, in strict and under <c>--permissive</c>.</summary>
+    [Theory]
+    [InlineData(2002, false, "§2002:14.8.4.2 SR3")]
+    [InlineData(2002, true, "§2002:14.8.4.2 SR3")]
+    [InlineData(2014, false, "§2014:14.9.4.2 SR3")]
+    [InlineData(2014, true, "§2014:14.9.4.2 SR3")]
+    [InlineData(2023, false, "§2023:14.9.4.3 SR3")]
+    [InlineData(2023, true, "§2023:14.9.4.3 SR3")]
+    public void FunctionIdentifierByContent_IsRefusedInBothModes(int edition, bool permissive, string rule)
+    {
+        var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, edition, permissive);
+        Assert.False(ok, "a function-identifier references no data item of a section");
+        Assert.Equal(6, errors.Count(e => e.Contains("COBOL1677") && e.Contains("the function's value") && e.Contains(rule)));
+        Assert.Equal(6, errors.Count);
+        Assert.DoesNotContain(warnings, w => w.Contains("COBOL1677"));
+    }
+
+    /// <summary>§1985:X.5.2.3 SR4, "Identifier-2 must not be a function-identifier": COBOL-85 refuses it in both modes too.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void FunctionIdentifierByContent_At85_IsRefusedInBothModes(bool permissive)
     {
         const string source = """
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4503R.
+       PROGRAM-ID. PB8227O.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W PIC X(4) VALUE "ABCD".
+       01 X PIC X(4) VALUE "abcd".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           CALL "PB4503RS" USING W "QRST"
-           DISPLAY "W=" W
+           CALL "PB8227S" USING BY CONTENT FUNCTION REVERSE (X)
+           CALL "PB8227S" USING BY CONTENT X FUNCTION REVERSE (X)
            STOP RUN.
-       END PROGRAM PB4503R.
+       """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 85, permissive);
+        Assert.False(ok);
+        Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900") && e.Contains("X.5.2.3 SR4")));
+        Assert.Equal(2, errors.Count);
+    }
+
+    /// <summary>The control: the program-prototype CALL's operand is identifier-4, which SR3 does not name, so a function-identifier is
+    /// passed by it under <c>--permissive</c> with no diagnostic. UPPER-CASE of abcd is ABCD and REVERSE of it dcba; the second
+    /// argument has no phrase and takes BY CONTENT (§2023:14.9.4.4 GR9 a)2).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void FunctionIdentifierByContent_OfAPrototypeCall_IsPassedUnderPermissive(int edition)
+    {
+        const string source = """
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB4503RS.
+       PROGRAM-ID. PB8227C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(4) VALUE "abcd".
+       PROCEDURE DIVISION.
+           CALL "PB8227N" AS NESTED USING
+               BY CONTENT FUNCTION UPPER-CASE (X) FUNCTION REVERSE (X)
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB8227N.
        DATA DIVISION.
        LINKAGE SECTION.
        01 A PIC X(4).
        01 B PIC X(4).
        PROCEDURE DIVISION USING A B.
-       MAIN-PARA.
            DISPLAY "A=" A " B=" B
-           MOVE "ZZZZ" TO B
-           EXIT PROGRAM.
-       END PROGRAM PB4503RS.
+           GOBACK.
+       END PROGRAM PB8227N.
+       END PROGRAM PB8227C.
        """;
-        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(source, 85, permissive: true);
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
+        Assert.True(ok, string.Join("\n", errors));
+        Assert.DoesNotContain(warnings, w => w.Contains("CALL"));
+        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(source, edition, permissive: true);
         Assert.True(ranOk, detail);
-        Assert.Equal(new[] { "A=ABCD B=QRST", "W=ABCD" }, stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
+        Assert.Equal("A=ABCD B=dcba", stdout.Trim());
     }
 
     // §2023:8.9 reserves NULL from COBOL-2002 only (reserved-words.json r85 false), so at 85 an undeclared NULL in a

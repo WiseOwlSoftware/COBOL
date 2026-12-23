@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_17_1
-      *> rules: [2002-FMT-13.16.17.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-13.16.17.1, 2014-FMT-13.18.18.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.17.1 (DESTINATION clause). An output test: the

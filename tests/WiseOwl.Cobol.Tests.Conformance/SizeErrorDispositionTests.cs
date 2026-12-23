@@ -279,12 +279,12 @@ public sealed class SizeErrorDispositionTests
     /// §2023:14.7.4.3 GR7: "If the PROHIBITED phrase is specified, and the arithmetic value cannot be represented exactly
     /// in the resultant identifier, the EC-SIZE-TRUNCATION exception condition is set to exist, the size error condition
     /// exists, and the content of the resultant identifier is unchanged" — and with checking off execution continues
-    /// (§2023:14.6.13.1.3 GR8, DOC-A.1-70; GnuCOBOL 3.2 prints the same). Every receiver usage and category, every final
+    /// (§2023:14.6.13.1.3 GR8, DOC-A.1-70; GnuCOBOL 3.2 prints the same, but for the 150, of which it stores 50). Every receiver usage and category, every final
     /// transfer (a lone value, an outermost quotient and product, an in-place sum, a float sender), both value lanes:
-    /// the receiver holds 7 before the statement, keeps it on an inexact value, and lands an exact one; a value only
-    /// TOO BIG (exact) takes the no-phrase low-order digits; the run continues to the DISPLAY. Expected values are
+    /// the receiver holds 7 before the statement, keeps it on a value it cannot represent (an inexact one, or an exact one past
+    /// its digits, kb/Work PB8252), and lands the others; the run continues to the DISPLAY. Expected values are
     /// computed from the rule: 1.5, 10/3, 1.5 × 1.5 = 2.25, 7 + 1.5 = 8.5, 150.5 and 1.25 (into Z9.9) are inexact; 2.0
-    /// and 1.5 × 2 = 3 are exact; 150 is exact past PIC 99 (low-order 50).</summary>
+    /// and 1.5 × 2 = 3 are exact; 150 is past PIC 99.</summary>
     [Theory]
     [InlineData("NATIVE", "COMPUTE D ROUNDED MODE IS PROHIBITED = V", "D=07")]
     [InlineData("NATIVE", "COMPUTE B ROUNDED MODE IS PROHIBITED = V", "B=07")]
@@ -299,7 +299,7 @@ public sealed class SizeErrorDispositionTests
     [InlineData("NATIVE", "MULTIPLY V BY 2 GIVING D ROUNDED MODE IS PROHIBITED", "D=03")]
     [InlineData("NATIVE", "ADD 1.5 TO D ROUNDED MODE IS PROHIBITED", "D=07")]
     [InlineData("NATIVE", "COMPUTE D ROUNDED MODE IS PROHIBITED = 2.0", "D=02")]
-    [InlineData("NATIVE", "COMPUTE D ROUNDED MODE IS PROHIBITED = 150", "D=50")]
+    [InlineData("NATIVE", "COMPUTE D ROUNDED MODE IS PROHIBITED = 150", "D=07")]
     [InlineData("NATIVE", "COMPUTE D ROUNDED MODE IS PROHIBITED = 150.5", "D=07")]
     [InlineData("NATIVE", "COMPUTE FS ROUNDED MODE IS PROHIBITED = 0.1", "FS=7")]
     [InlineData("NATIVE", "COMPUTE FE ROUNDED MODE IS PROHIBITED = 1.25", "FE=+7.0E+00")]

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.24",
+ "rule-digest": "dc01354af439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#retryPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/8.10-Context-sensitive-words/pb8160-retry-forever-times; conformance:cases/8.10-Context-sensitive-words/pb8160_retry_forever_free_positions; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_18; conformance:cases/14.6.8@2002-RETRY-phrase/2002-GR-14_6_8_2-3",
+ "notes": "§2014:8.10, the row of FOREVER. In its context (RETRY phrase) the word is reserved: pb8160-retry-forever-times is refused with COBOL9600. Elsewhere it is a user-defined word: pb8160_retry_forever_free_positions prints the items so named. The keyword or the free word also in: 2002-SR-8_10-T1_18 and 2002-GR-14_6_8_2-3."
+}

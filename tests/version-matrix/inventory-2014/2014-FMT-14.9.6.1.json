@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.6.1",
+ "rule-digest": "62e7a8c25bd1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+ "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo08_lock_status_open_mode; conformance:cases/14.8.6@2002-CLOSE-STATEMENT/2002-FMT-14_8_6_1",
+ "notes": "§2014:14.9.6.1. Same format in 2002 and 2023. Arms: REEL, UNIT, FOR REMOVAL with and without FOR, WITH NO REWIND and LOCK with and without WITH, several files: g2clo08_lock_status_open_mode (status line MULTI=); REEL with LOCK refused (COBOL2269): 2002-FMT-14_8_6_1."
+}

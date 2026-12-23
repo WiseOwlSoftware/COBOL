@@ -94,13 +94,34 @@ public static class CobolTable
             $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}§2023:8.4.2.3.4 GR2)");
     }
 
+    /// <summary>The empty value an occurrence out of range has: no character for a string, zero for a number, and a record of
+    /// such values whose own tables have their shape (<see cref="IOccurrenceRecord"/>), so a group is read and stored whole
+    /// like any other. A table left null would fail both.</summary>
+    [GeneratedCodeCallable]
+    public static T Empty<T>()
+    {
+        if (typeof(T) == typeof(string)) return (T)(object)string.Empty;
+        if (default(T) is not IOccurrenceRecord record) return default!;
+        record.FormEmpty();
+        return (T)record;
+    }
+
+    /// <summary>A fixed table of <paramref name="count"/> empty occurrences (<see cref="Empty{T}()"/>).</summary>
+    [GeneratedCodeCallable]
+    public static T[] EmptyOccurrences<T>(int count)
+    {
+        var all = new T[count];
+        for (int i = 0; i < all.Length; i++) all[i] = Empty<T>();
+        return all;
+    }
+
     /// <summary>The checking-off continuation of a fixed or occurs-depending table's out-of-range reference, reached
     /// only after <see cref="SubscriptOutOfRange"/> returned (the policy <see cref="At{T}(T[], Occurrence)"/> states):
     /// the per-thread scratch cell, re-defaulted on every out-of-range access to the empty value
     /// (<c>string.Empty</c> for a string element, the zeroed value otherwise).</summary>
     private static ref T OutOfRange<T>()
     {
-        Scratch<T>.Slot = typeof(T) == typeof(string) ? (T)(object)string.Empty : default!;
+        Scratch<T>.Slot = Empty<T>();
         return ref Scratch<T>.Slot;
     }
 
@@ -136,23 +157,46 @@ public static class CobolTable
     /// <summary>⛔ THE SUBSCRIPT OF A TABLE REFERENCE THAT LOCATES ITS ELEMENT BY ARITHMETIC, not through <see cref="At{T}(T[], Occurrence)"/>
     /// — a Tier-B view's window over its class's one backing: the §2023:8.4.2.3.4 GR2 range test
     /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
-    /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the subscript's value; with
-    /// checking off the reference continues, as every out-of-range reference does.</summary>
+    /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the displacement of the
+    /// occurrence from the first, in the units of <paramref name="stride"/>, the size of one; with checking off the reference
+    /// continues, as every out-of-range reference does (<see cref="Displaced"/>).</summary>
     [GeneratedCodeCallable]
-    public static long Subscript(Occurrence occurrence, long highest)
+    public static long Displacement(Occurrence occurrence, long highest, long stride)
     {
-        if (!Permissible(occurrence.Value, highest)) SubscriptOutOfRange(occurrence, highest);
-        return occurrence.Value;
+        if (Permissible(occurrence.Value, highest)) return (occurrence.Value - 1) * stride;
+        SubscriptOutOfRange(occurrence, highest);
+        return Displaced(occurrence.Value, stride);
     }
 
-    /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
+    /// <summary>The displacement of an occurrence out of range: exact below 2^54, which no record reaches, and past it a value
+    /// the other subscripts of the reference cannot take back into the record. A table has seven dimensions at most, so the
+    /// sum of their displacements stays within <c>long</c>, one of 2^60 outweighs six of -2^57, and one of -2^57 outweighs six
+    /// exact ones. Bounding every one at the same distance would let two of opposite sign cancel.
+    /// Past 2^54 the reference is always outside the record, on a side that is not exact when the parts have opposite signs.</summary>
+    private static long Displaced(long occurrence, long stride)
+    {
+        Int128 exact = ((Int128)occurrence - 1) * stride;
+        return exact >= 1L << 54 ? 1L << 60 : exact <= -(1L << 54) ? -(1L << 57) : (long)exact;
+    }
+
+    /// <summary>A position past every record on either side: no storage holds 2^30 characters, the limit of a string.</summary>
+    private const int FarPosition = 1 << 30;
+
+    /// <summary>A computed position as the <c>int</c> a window helper takes. One that <c>int</c> cannot hold comes of a subscript
+    /// out of range with checking off, and is outside the record: it stays outside (<see cref="FarPosition"/>), where a wrapped one
+    /// could come back in and select an occurrence the subscript does not name.</summary>
+    [GeneratedCodeCallable]
+    public static int WindowPosition(long position) =>
+        (int)position == position ? (int)position : position < 0 ? -FarPosition : FarPosition;
+
+    /// <summary>The <see cref="Displacement(Occurrence, long, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
     /// element path makes, before the subscript's own range (§2023:8.4.2.3.4 GR2 against integer-2).</summary>
     [GeneratedCodeCallable]
-    public static long Subscript(Occurrence occurrence, long highest, Occurrence depending, int min, int max)
+    public static long Displacement(Occurrence occurrence, long highest, long stride, Occurrence depending, int min, int max)
     {
         TestOdoBounds(depending, min, max, "at a reference to the table");
-        return Subscript(occurrence, highest);
+        return Displacement(occurrence, highest, stride);
     }
 
     /// <summary>The out-of-range reference's scratch cell (checking off: the reference reads the empty value and a

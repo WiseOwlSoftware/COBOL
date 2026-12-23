@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7920-stop-status-function
-      *> rules: [SR-14.9.42.3-2, GR-15.2-p1]
+      *> rules: [SR-14.9.42.3-2, GR-15.2-p1, 2014-SR-14.9.38.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

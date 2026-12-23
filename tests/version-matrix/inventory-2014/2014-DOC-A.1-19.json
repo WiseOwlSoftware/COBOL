@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-19",
+ "rule-digest": "3bf71b9e4bd0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-19; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-DOC-A.1-19",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2014-DOC-A.1-19 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. No program can tell the cancelling of a non-COBOL program from that of a program never called (§2014:14.9.5.3 GR7), which 2014-GR-14.9.5.3-7 witnesses."
+}

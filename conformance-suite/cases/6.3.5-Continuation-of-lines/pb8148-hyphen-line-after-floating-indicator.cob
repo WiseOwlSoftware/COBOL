@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8148-hyphen-line-after-floating-indicator
-      *> rules: [SR-6.3.5-2, 2002-SR-6.2.5-p1]
+      *> rules: [SR-6.3.5-2, 2002-SR-6.2.5-p1, 2014-SR-6.3.5-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

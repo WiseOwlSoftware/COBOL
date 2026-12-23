@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7199_report_fd_varying_85
-      *> rules: [1985-FMT-X.4.2.2, 2014-FMT-13.4.4.1]
+      *> rules: [1985-FMT-X.4.2.2, 2014-FMT-13.4.4.1,
+      *>    2014-FMT-13.18.46.1, 2014-FMT-13.18.43.1]
       *> accept: [85, 2014]
       *> source-format: fixed
       *>---

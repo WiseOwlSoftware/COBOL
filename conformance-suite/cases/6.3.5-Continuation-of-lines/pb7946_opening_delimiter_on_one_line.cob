@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7946_opening_delimiter_on_one_line
-      *> rules: [SR-6.3.5-p6, 2002-SR-6.2.4-p7]
+      *> rules: [SR-6.3.5-p6, 2002-SR-6.2.4-p7, 2014-SR-6.3.4-p7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

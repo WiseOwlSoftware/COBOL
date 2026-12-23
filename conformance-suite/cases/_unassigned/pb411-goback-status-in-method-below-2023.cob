@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb411-goback-status-in-method-below-2023
-*> rules: []
+*> rules: [2014-FMT-14.9.17.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7920-stop-status-pointer-function
-      *> rules: [SR-14.9.42.3-2, 2002-SR-14.8.38.2-2]
+      *> rules: [SR-14.9.42.3-2, 2002-SR-14.8.38.2-2,
+      *>    2014-SR-14.9.38.2-2]
       *> source-format: fixed
       *>---
       *> The refusal beside pb7920-stop-status-function. ISO

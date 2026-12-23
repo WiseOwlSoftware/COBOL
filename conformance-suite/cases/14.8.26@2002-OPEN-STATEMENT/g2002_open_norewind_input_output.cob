@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_open_norewind_input_output
       *> rules: [2002-SR-14.8.26.2-4, 2002-SR-14.8.26.2-5,
-      *>    2014-SR-14.9.26.2-4, 2014-SR-14.9.26.2-5]
+      *>    2014-SR-14.9.26.2-4, 2014-SR-14.9.26.2-5,
+      *>    2014-FMT-14.9.26.1]
       *> accept: [2002, 2014]
       *> requires: [A.3-33]
       *> source-format: fixed

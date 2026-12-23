@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8145-invocation-operator-split
-      *> rules: [SR-6.3.5-2, 2002-SR-6.2.4-p7]
+      *> rules: [SR-6.3.5-2, 2002-SR-6.2.4-p7, 2014-SR-6.3.4-p7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -82,8 +82,9 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
 /// <param name="Stated">The scale and digit bound of a value on an exact lane, null where the asker knows none (at bind time, a nested
 /// value; everywhere, an SDIDI or binary64 one).</param>
 /// <param name="LiftRounds">Converting the argument into the SDIDI under a standard mode rounds it (§2023:8.8.1.5.2 GR1).</param>
+/// <param name="Unsigned">The renderer holds the value on the unsigned 16-byte carrier, for which the Int128 bodies have forms of their own.</param>
 internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, IntrinsicCarrierRules.AlignedOperand? Stated = null,
-    bool LiftRounds = false)
+    bool LiftRounds = false, bool Unsigned = false)
 {
     /// <summary>The argument as the bound tree describes it.</summary>
     public static ArgumentCarrier Of(IntakeCarrier intake) =>
@@ -149,10 +150,12 @@ internal sealed record OnBinary64(bool Approximation) : CarrierChoice;
 internal static class FunctionCarrierLaw
 {
     /// <summary>The decision.</summary>
+    /// <param name="checksIntermediateRange">The statement checks the range of its native intermediate (DOC-A.1-179), so a value past the
+    /// Int128 carrier is the size error condition there and not a value to be held.</param>
     internal static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
-        ReceiverFacts receiver) =>
+        ReceiverFacts receiver, bool checksIntermediateRange) =>
         DecidedByFunction(function, arithmetic)
-        ?? (ArithmeticModes.IsDecimalEngine(arithmetic) ? Standard(function, arguments, receiver) : Native(function, arguments, receiver));
+        ?? (ArithmeticModes.IsDecimalEngine(arithmetic) ? Standard(function, arguments, receiver) : Native(function, arguments, receiver, checksIntermediateRange));
 
     /// <summary>The choices the function and the arithmetic mode fix whatever the arguments are, so the renderer reads none of them; null
     /// where an argument decides.</summary>
@@ -187,7 +190,8 @@ internal static class FunctionCarrierLaw
             ? new OnSdidi(Standard: true) : new OnScaled();
     }
 
-    private static CarrierChoice Native(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver)
+    private static CarrierChoice Native(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver,
+        bool checksIntermediateRange)
     {
         if (IsBinary64(function, arguments))
             return new OnBinary64(IntrinsicCarrierRules.Binary64ResultIsApproximation(function.Facts.Float, arguments.Any(a => a.Lane == NumericLane.Binary64)));
@@ -197,14 +201,18 @@ internal static class FunctionCarrierLaw
         if (function.Has(CarrierColumns.ExactUnary) && arguments is [{ Held: NumericLane.Exact }]) return new OnExactUnary();
         if (function.Has(CarrierColumns.Wide) && arguments.Any(a => a.Held == NumericLane.Wide)
             && arguments.All(a => a.Held is NumericLane.Wide or NumericLane.Scaled))
-        {
-            int work = IntrinsicCarrierRules.WideWork(function.Name, [.. arguments.Select(Wide)]);
-            return work <= CobolWide.MaxDigits ? new OnWide(work) : new OnPastWide();
-        }
+            return OnWideForm(function, arguments);
 
         // A list whose common-scale image may leave the Int128 carrier is evaluated whole, and rounded once by the receiver
         // (§2023:14.7.4.3). Ahead of the SDIDI arm: a run-time-scaled argument is exact, and the SDIDI's 34 digits would round it.
         if (function.Has(CarrierColumns.WholeAligned) && AlignmentMayLeaveCarrier(function, arguments)) return new OnWholeAligned();
+
+        // ⛔ NO ARGUMENT IS WIDE AND THE VALUE MAY BE: the magnitude of the least 16-byte binary value, a sum of values bounded only by their
+        // carrier. The Int128 body raises the size error condition there, which is right where its checking is enabled (DOC-A.1-179) and would end
+        // the run unit where it is not. An argument on the unsigned carrier keeps that body: ABS of it is the argument itself.
+        if (!checksIntermediateRange && arguments.Count > 0 && arguments.All(a => a is { Held: NumericLane.Scaled, Stated: not null, Unsigned: false })
+            && IntrinsicCarrierRules.ValueMayPassTheLane(function.Name, [.. arguments.Select(Wide)]))
+            return OnWideForm(function, arguments);
         if (!sdidiBody) return new OnScaled();
         // An argument on the SDIDI, or an exact one no body above takes, enters the native SDIDI body as its exact value.
         if (arguments.Any(a => a.Lane == NumericLane.Sdidi || a.Held is NumericLane.Sdidi or NumericLane.Wide or NumericLane.Exact)) return new OnSdidi(Standard: false);
@@ -217,6 +225,13 @@ internal static class FunctionCarrierLaw
             || IntrinsicCarrierRules.SelectionMayLeaveCarrier([.. arguments.Select(a => a.Aligned)])))
             return new OnSdidi(Standard: false);
         return new OnScaled();
+    }
+
+    /// <summary>The body over the wide form, or over the run-time-scaled one where the work passes its digits.</summary>
+    private static CarrierChoice OnWideForm(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
+    {
+        int work = IntrinsicCarrierRules.WideWork(function.Name, [.. arguments.Select(Wide)]);
+        return work <= CobolWide.MaxDigits ? new OnWide(work) : new OnPastWide();
     }
 
     /// <summary>⛔ IS THE CALL A BINARY64 UNDER NATIVE ARITHMETIC? The §2023:15.4.1 floating-math family is, and so is a function of an
@@ -277,17 +292,18 @@ internal static class FunctionCarrierLaw
     /// function would form it there over an argument the renderer may hold on another lane than its intake carrier says
     /// (<paramref name="argumentLanes"/>, each argument's own widened set): COMBINED-DATETIME over a SUM evaluated whole.</summary>
     internal static NodeLane Widen(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments,
-        IReadOnlyList<IReadOnlySet<NumericLane>> argumentLanes, ArithmeticMode arithmetic, CarrierChoice choice)
+        IReadOnlyList<IReadOnlySet<NumericLane>> argumentLanes, ArithmeticMode arithmetic, CarrierChoice choice,
+        bool checksIntermediateRange)
     {
         if (ArithmeticModes.IsDecimalEngine(arithmetic)) return ExactOrSdidi;
         var lane = ValueLane(function, choice);
         if (NumericLanes.IsBinary64(lane)) return NodeLane.Of(lane);
-        if (lane != NumericLane.Scaled) return ExactOrSdidi;
+        if (lane is not (NumericLane.Scaled or NumericLane.Wide)) return ExactOrSdidi;
         foreach (var held in new[] { NumericLane.Wide, NumericLane.Exact, NumericLane.Sdidi })
         {
             if (!argumentLanes.Any(lanes => lanes.Contains(held))) continue;
             var moved = arguments.Select((a, i) => argumentLanes[i].Contains(held) ? a with { Held = held } : a).ToList();
-            if (ValueLane(function, Decide(function, moved, arithmetic, ReceiverFacts.Unknown)) == NumericLane.Sdidi) return ExactOrSdidi;
+            if (ValueLane(function, Decide(function, moved, arithmetic, ReceiverFacts.Unknown, checksIntermediateRange)) == NumericLane.Sdidi) return ExactOrSdidi;
         }
         return NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact);
     }

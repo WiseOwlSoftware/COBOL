@@ -87,6 +87,7 @@ public static partial class CobolIntrinsics
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
+        if (b.IsInfinite && !a.IsNonFinite) return a;   // nothing of the divisor goes into it, as in binary64 (0 times an infinity is no 0)
         return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));   // the expression's own steps, as MOD's
     }
 
@@ -235,7 +236,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
-        if (rate.Sig < 0 || periods.Sig <= 0)
+        if (rate.Sig < 0 || periods.Sig <= 0 || periods.IsNonFinite)
             return CobolDec.From(AnnuityDomain(rate.ToDouble(), periods.ToDouble()), 0);
         CobolDec one = CobolDec.From(1, 0);
         if (rate.IsZero) return ar.Div(one, periods);

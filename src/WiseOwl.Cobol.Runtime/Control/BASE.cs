@@ -84,7 +84,7 @@ public class BASE : CobolObject, IBaseInterface
     /// <summary>The universal-receiver dispatch (D10; §2023:14.9.23.3 SR6/SR7) for BaseInterface: an emitted class's
     /// switch falls through <c>default:</c> to here for a method no COBOL class of the hierarchy declares.</summary>
     [GeneratedCodeCallable]
-    public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
+    public override void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "FACTORYOBJECT")   // the normalized key is the Annex C fold
             && StandardMethodCrossing.Binds(__Edition, "INVOKE 'FactoryObject'", args, returning,
@@ -93,7 +93,7 @@ public class BASE : CobolObject, IBaseInterface
             returning!.Value = __FactoryObject();
             return;
         }
-        base.__CobolInvoke(name, args, returning);
+        base.__CobolInvoke(name, written, args, returning);
     }
 }
 
@@ -159,7 +159,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
         catch (OutOfMemoryException)
         {
             ExceptionState.OoResourceError(
-                $"New: the resources needed to create an object of the class of factory '{GetType().Name}' are not "
+                $"New: the resources needed to create an object by {ClassOf(this)} are not "
                 + "available (ISO §2023:16.2.1.2 GR2)");
             return null;
         }
@@ -168,7 +168,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
     /// <summary>The universal-receiver dispatch (D10) for BaseFactoryInterface — a factory object held in a
     /// universal reference, <c>INVOKE u "New" RETURNING r</c>.</summary>
     [GeneratedCodeCallable]
-    public override void __CobolInvoke(string name, CobolInvokeArg[] args, CobolInvokeArg? returning)
+    public override void __CobolInvoke(string name, string written, CobolInvokeArg[] args, CobolInvokeArg? returning)
     {
         if (CobolNames.Same(name, "NEW")   // the normalized key is the Annex C fold
             && StandardMethodCrossing.Binds(__Edition, "INVOKE 'New'", args, returning, StandardMethodCrossing.NewReturning))
@@ -176,7 +176,7 @@ public class __FACTORY_BASE : CobolObject, IBaseFactoryInterface
             returning!.Value = __New();
             return;
         }
-        base.__CobolInvoke(name, args, returning);
+        base.__CobolInvoke(name, written, args, returning);
     }
 }
 

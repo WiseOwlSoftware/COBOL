@@ -131,18 +131,24 @@ internal sealed partial class IntrinsicRenderer
     private static EmitExpr Checked(string body, EmitExpr value, int? scale, (string Function, int Argument) site) =>
         scale is { } s ? Plain(body, value, Int(s), Txt(site.Function), Int(site.Argument)) : Plain(body, value, Txt(site.Function), Int(site.Argument));
 
+    /// <summary>A refused argument of a function whose own rule refuses a negative integer.</summary>
+    private const long RefusedBySign = -1;
+
     /// <summary>⛔ THE ONE INTEGER INTAKE OF AN ARGUMENT (§2023:15.3 type 6 and its siblings), on the operand's own carrier: the binary64, the SDIDI or the scaled integer, narrowed
     /// to a <c>long</c> (<paramref name="wide"/> false, <c>IntegerArg</c>) or kept on the <c>Int128</c> carrier (<paramref name="wide"/> true). <paramref name="site"/> adds the run-time
-    /// integrality check where the value is undecided at compile time.</summary>
-    internal static EmitExpr IntegerIntake(NumX a, bool wide, (string Function, int Argument)? site = null)
+    /// integrality check where the value is undecided at compile time. <paramref name="refused"/> is the integer an infinity or a NaN is handed on as with checking off
+    /// (<c>CobolIntrinsics.NoInteger</c>): one for which the function gives its documented result; the <c>long</c> landing hands on the extreme of the sign.</summary>
+    internal static EmitExpr IntegerIntake(NumX a, bool wide, (string Function, int Argument)? site = null, long refused = RefusedBySign)
     {
         a = NumericRenderer.DeU(a);
         switch (a.Carrier)
         {
             case NumXCarrier.Binary64:
-                return Plain(wide ? IntrinsicBody.IntegerArgWideReal : IntrinsicBody.IntegerArgReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, a.Node, null, r) : a.Node);
+                EmitExpr real = site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, a.Node, null, r) : a.Node;
+                return wide ? Plain(IntrinsicBody.IntegerArgWideReal, real, Lng(refused)) : Plain(IntrinsicBody.IntegerArgReal, real);
             case NumXCarrier.Sdidi:
-                return Plain(wide ? IntrinsicBody.IntegerArgWideDec : IntrinsicBody.IntegerArgDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, a.Node, null, d) : a.Node);
+                EmitExpr dec = site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, a.Node, null, d) : a.Node;
+                return wide ? Plain(IntrinsicBody.IntegerArgWideDec, dec, Lng(refused)) : Plain(IntrinsicBody.IntegerArgDec, dec);
             case NumXCarrier.Scaled:
                 EmitExpr value = site is { } s && a.Scale != 0 ? Checked(IntrinsicBody.CheckedIntegerArgumentScaled, a.Node, a.Scale, s) : a.Node;
                 if (a.Scale != 0) return Plain(wide ? IntrinsicBody.IntegerArgWideScaled : IntrinsicBody.IntegerArgScaled, value, Int(a.Scale));

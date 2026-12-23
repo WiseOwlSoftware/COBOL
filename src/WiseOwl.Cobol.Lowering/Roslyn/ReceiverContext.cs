@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// scale (the division/power working scale, ISO §2023:8.8.1/§2023:14.7.4), its INTEGER-DIGIT CAPACITY (the float
 /// landing headroom — see <see cref="WorkingScale"/>), whether it is a floating-point receiver (the
 /// whole RHS then evaluates in IEEE binary64 — D16), its ROUNDED mode, and which size error conditions the statement
-/// TAKES (<see cref="SizeChecks"/>: a sum renders the checked <c>AddChecked</c> when it takes EC-SIZE-OVERFLOW;
+/// TAKES (<see cref="SizeChecks"/>: a sum that may leave the carrier is range-checked when it takes EC-SIZE-OVERFLOW;
 /// ISO §2023:14.7.5, §2023:14.6.13.1.1). Passed BY PARAMETER into every public numeric-render entry — replacing the
 /// four mutable <c>EmitContext.Target*</c>/<c>InSizeErrorContext</c> fields whose manual set/reset discipline
 /// was the H1 staleness hazard (a receiver-less render inheriting the PREVIOUS statement's receiver). A site with
@@ -80,11 +80,16 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// (DOC-A.1-208): the final transfer of an exact value, a product or a quotient lands in it as a magnitude (<c>CobolExact.ToUnscaledMagnitude</c>),
 /// because an <c>Int128</c> holds none of the values from 2^127 up.
 /// </param>
+/// <param name="LowOrderBits">
+/// The container's bits when the final transfer of a value past the <c>Int128</c> carrier keeps the value's low-order BITS: a native binary resultant
+/// (<c>PicInfo.NativeBinaryBits</c>) whose landing is unchecked (DOC-A.1-70). 0 when it keeps low-order digits, is checked, or refuses the value (ROUNDED
+/// MODE IS PROHIBITED). The low-order 38 digits the other landings hand a store do not determine the bits of an 8-byte or a 16-byte container.
+/// </param>
 internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
     bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null, bool StandardFloat = false,
-    bool UnsignedWide = false)
+    bool UnsignedWide = false, int LowOrderBits = 0)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
@@ -115,7 +120,8 @@ internal readonly record struct ReceiverContext(
             Single: pic is { IsFloat: true, IsSingle: true },
             FloatSignificandDigits: pic?.FloatSignificandDigits() ?? 0, Rounded: rounded,
             UnderflowIsSizeError: underflowIsSizeError, StandardFloat: IsStandardFloat(pic),
-            UnsignedWide: pic is { IsUnsignedWideBinary: true });
+            UnsignedWide: pic is { IsUnsignedWideBinary: true },
+            LowOrderBits: (checks & SizeChecks.Truncation) != 0 || rounding == CobolRounding.Prohibited ? 0 : pic?.NativeBinaryBits ?? 0);
     }
 
     /// <summary>⛔ THE ONE RULE FOR "THE CONTEXT OF A SET OF RESULTANTS": the context a statement with

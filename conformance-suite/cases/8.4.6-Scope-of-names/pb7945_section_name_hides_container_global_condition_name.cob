@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7945_section_name_hides_container_global_condition_name
-      *> rules: [GR-8.4.6.1-p1]
+      *> rules: [GR-8.4.6.1-p1, 2014-GR-8.4.5-p1]
       *> flag: {kind: syntax, at: {from: 85}, why: "which declaration
       *>     a name refers to is read in the text"}
       *> control: pb7945_paragraph_name_beside_container_global_data_item

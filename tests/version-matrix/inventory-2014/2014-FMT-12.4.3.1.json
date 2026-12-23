@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.3.1",
+ "rule-digest": "65f14264c4ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inputOutputSection; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FILE_CONTROL",
+ "test-ref": "conformance:cases/12.4.4-FILE-CONTROL/l1c10_file_control_no_entries; conformance:cases/12.4.4-FILE-CONTROL/l1c10_file_control_two_entries; conformance:cases/12.4.4-FILE-CONTROL/l1c10-file-control-no-period",
+ "notes": "Arms: no entry, two entries, the header period required (l1c10 cases)."
+}

@@ -70,7 +70,7 @@ internal sealed class Declarations
                     .Any(i => i.Own88s.Exists(c => CobolNames.Same(c.Name, name))))
                 return new(DeclarationKind.TypeDeclarationCondition, declaration.CobolName);
         }
-        return null;
+        return _table.Configuration.DeclaredKind(name) is { } specialNames ? new(specialNames) : null;
     }
 
     /// <summary>What <paramref name="name"/> IS declared as, whatever the class: the nearest declaration of the spelling that the written

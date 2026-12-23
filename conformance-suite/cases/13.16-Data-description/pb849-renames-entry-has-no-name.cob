@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb849-renames-entry-has-no-name
-*> rules: [FMT-13.16.2, FMT-13.18.45.2]
+*> rules: [FMT-13.16.2, FMT-13.18.45.2, 2014-FMT-13.18.45.1]
 *> source-format: free
 *> portable: unverified
 *>---

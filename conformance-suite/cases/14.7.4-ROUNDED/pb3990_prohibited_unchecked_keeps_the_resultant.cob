@@ -19,8 +19,8 @@
       *> with checking off 14.6.13.1.3 item 8 leaves only whether and
       *> how execution continues to the implementor, and CONFORMANCE.md
       *> DOC-A.1-70 continues (GnuCOBOL 3.2's disposition too). A value
-      *> that is exact but too big is 14.7.5 case 3 alone and takes the
-      *> no-phrase low-order digits (14.7.5 no-phrase rule 4, item 8).
+      *> that is exact but too big has no exact representation in the
+      *> item either, so rule 7 keeps the item for it as well.
       *> ROUNDED MODE is the 2014 phrase; the version matrix owns the
       *> gate below it.
       *>
@@ -34,13 +34,14 @@
       *> a COMP-1 (binary32 holds no 0.1); 1.25 into +9.9E+99.
       *> T5 T6: one statement, ROUNDED only on T6: T5 truncates to 01,
       *> T6 keeps 07 - processing goes on to the next receiver.
-      *> Exact: 2.0 stores 02; 150 is exact but past PIC 99, low-order
-      *> 50. DIVIDE 10 BY 4 GIVING R5 PROHIBITED REMAINDER R6: 2.5 is
+      *> Exact: 2.0 stores 02; 150 is past PIC 99, so unchanged (7).
+      *> DIVIDE 10 BY 4 GIVING R5 PROHIBITED REMAINDER R6: 2.5 is
       *> inexact, R5 keeps 07; the remainder is item 8's (DOC-A.1-70,
       *> kb/Work PB3975): 10 - 2 * 4 = 2.
       *> GnuCOBOL 3.2 prints the same lines except K5 (it keeps 07 for
-      *> the exact 2.0) and FS (it stores 0.1 into the COMP-1): ISO
-      *> decides both, as the values above. It has no floating-point
+      *> the exact 2.0), K6 (it stores the low-order 50) and FS (it
+      *> stores 0.1 into the COMP-1): ISO decides them, as the values
+      *> above. It has no floating-point
       *> numeric-edited item, so FE is ISO's alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3990R7.

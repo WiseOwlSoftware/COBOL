@@ -365,7 +365,7 @@ public sealed class StandardClassBaseTests
         Assert.False(ok, "the non-conforming delivery must stop the run unit");
         Assert.Equal("BEFORE", CutRunner.Normalize(stdout));
         Assert.Contains("EC-OO-METHOD", detail);
-        Assert.Contains("implements no method named 'new' that matches", detail);
+        Assert.Contains("implements no method named 'NEW' that matches", detail);
     }
 
     /// <summary>The SUPER contract: the standard class BASE's New reached by SUPER where a class's derivation reaches an

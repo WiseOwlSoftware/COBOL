@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8151-linage-counter-of-a-containers-local-file
-*> rules: [GR-8.4.6.2.1-1]
+*> rules: [GR-8.4.6.2.1-1, 2014-GR-8.4.5.1.5-p1]
 *> source-format: free
 *>---
 *> kb/Work PB8151. The only file whose description generates LINAGE-COUNTER is described in the containing program without the GLOBAL

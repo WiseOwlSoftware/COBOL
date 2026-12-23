@@ -327,7 +327,7 @@ internal sealed class VersionConformancePass
             // to name the statement the programmer wrote: `RELEASE R FROM QUOTE` is the removal §2023:14.9.32.4 GR4
             // makes it, not a MOVE anywhere in their source.
             string where = m.ImplicitOf is { } phrase
-                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(_edition, t.Item.CobolName)}"
+                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(_edition, t.Item.DisplayName)}"
                 : $"MOVE {figText} TO {t.Item.DisplayName}";
             // The rows are FigurativeAssociation.GateSr5's — ONE body for every asker of the MOVE rules.
             FigurativeAssociation.GateSr5(_edition, _sink, m.Source, receiver.Category, receiver.Integer, where);
@@ -2052,14 +2052,14 @@ internal sealed class VersionConformancePass
         /// where-string), gated once per clause on the FOR phrase's presence at its ISO position between the name
         /// and IS (a trailing FOR phrase is refused at every edition by ClosedFormatPass).
         /// The UCS-4/UTF-8/UTF-16 coded-set phrases (§2023:12.3.7.2, the FOR NATIONAL branch) are §2023:8.9
-        /// CONTEXT-SENSITIVE words arriving as plain cobolWord entries — recognized here BY TEXT (never lexer
-        /// keywords) and gated as their own 2002 introduction (alphabet-national-2002).</summary>
+        /// CONTEXT-SENSITIVE words, read by codedCharacterSetWord there and as a plain entry in the other branch (which the binder
+        /// refuses from 2002), and gated in both as their own 2002 introduction (alphabet-national-2002).</summary>
         public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)
         {
             if (ctx.specialNamesForPhrase() is not null)
                 Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
-            if (ctx.alphabetDefinition() is { } def && def.alphabetEntry() is [{ ChildCount: 1 } entry]
-                && entry.GetChild(0) is CobolParserCore.CobolWordContext w
+            if (ctx.alphabetDefinition() is { } def
+                && (def.codedCharacterSetWord() ?? (def.alphabetEntry() is [{ ChildCount: 1 } entry] ? entry.GetChild(0) : null)) is { } w
                 && _cobolWords.Resolve(w.GetText()) is "UCS-4" or "UTF-8" or "UTF-16")
                 Check(Constructs.AlphabetNational2002, $"the ALPHABET {w.GetText().ToUpperInvariant()} phrase");
             // `IS LOCALE [locale-name-2]` (§2023:12.3.7.2, either branch) — the locale facility's collating sequence, a 2002
@@ -2482,8 +2482,8 @@ internal sealed class VersionConformancePass
         /// <summary>CALL phrases: ON OVERFLOW (the COBOL-74 synonym for ON EXCEPTION, REMOVED at 2023), RETURNING and the AS
         /// phrase. OVERFLOW fires on the ON OVERFLOW phrase (matching BoundCallProgram.UsedOverflowSpelling). An ARGUMENT's
         /// spelling (BY VALUE, OMITTED, a literal or expression) is judged in ONE place at every edition,
-        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the vendor extension under
-        /// --permissive: gating it here too reported it twice and contradicted the permissive verdict.</summary>
+        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
+        /// gating it here too would report it twice.</summary>
         public override object? VisitCallStatement(CobolParserCore.CallStatementContext ctx)
         {
             // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830).

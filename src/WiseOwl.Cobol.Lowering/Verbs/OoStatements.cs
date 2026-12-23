@@ -668,13 +668,19 @@ internal sealed partial class OoEmitter
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
             ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.DescribedItem(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
-        EmitExpr selector = u.MethodLiteral is { } lit
-            ? b.Constant(Str, lit)
+        EmitExpr selector, written;
+        if (u.MethodLiteral is { } lit) (selector, written) = (b.Constant(Str, WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(lit)), b.Constant(Str, lit));
+        else
+        {
             // identifier-2's CHARACTER VALUE (§2023:14.9.23.4 GR2a: "the content of the data item referenced by identifier-2"), formed in the edition's spelling as the literal's
             // is (the one unit-name reader, PtrEmitter.UnitName), then normalized for dispatch
-            : b.Call(RuntimeRefs.CobolObject.NormalizeMethodName, null, U.Ptr.UnitName(null, u.MethodSource!));
+            var named = b.NewLocal(NameStems.UniversalMethodName.At(id), Str);
+            body.Add(b.LocalDecl(named, U.Ptr.UnitName(null, u.MethodSource!)));
+            written = b.Load(b.LocalAt(named));
+            selector = b.Call(RuntimeRefs.CobolObject.NormalizeMethodName, null, written);
+        }
         var receiver = RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectTypeOf(u.Receiver));
-        body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
+        body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, written, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));

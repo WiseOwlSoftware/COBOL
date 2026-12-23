@@ -3,6 +3,6 @@
  "rule-digest": "4beb5b7c5a2e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#StringEmitter.EmitString",
- "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-8; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_3-p1-2",
+ "test-ref": "conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-8; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_3-p1-2; conformance:cases/14.9.43-STRING/pb8181_string_content_at_its_turn",
  "notes": "Moving a character past the range would change the receiver and pointer lines. Arms: pointer below 1 and past the end, ON OVERFLOW taken, NOT ON ignored: 2002-GR-14_8_39_3-8; EC-OVERFLOW-STRING declarative and continuation without the phrase: 2002-GR-14_5_12_1_3-p1-2."
 }

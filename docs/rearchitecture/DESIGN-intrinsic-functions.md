@@ -291,7 +291,8 @@ and `Intrinsic1989ModuleDriftTests`, which read the headings and rules of each e
 internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair)
 {   CarrierColumns Columns { get; } }   // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi,
                                         // StandardExpression, Binary64; derived from the name sets
-internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds);
+internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds,
+    bool Unsigned);
 internal readonly record struct ReceiverFacts(int? ScaleHeadroom);
 
 internal closed record CarrierChoice;   // OnScaled, OnWide(WorkDigits), OnPastWide, OnWholeAligned, OnExactUnary,
@@ -299,11 +300,12 @@ internal closed record CarrierChoice;   // OnScaled, OnWide(WorkDigits), OnPastW
 internal static class FunctionCarrierLaw
 {
     static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
-        ReceiverFacts receiver);
+        ReceiverFacts receiver, bool checksIntermediateRange);
     static CarrierChoice? DecidedByFunction(CarrierProfile function, ArithmeticMode arithmetic);
     static NumericLane ValueLane(CarrierProfile function, CarrierChoice choice);
     static NodeLane Widen(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments,
-        IReadOnlyList<IReadOnlySet<NumericLane>> argumentLanes, ArithmeticMode arithmetic, CarrierChoice choice);
+        IReadOnlyList<IReadOnlySet<NumericLane>> argumentLanes, ArithmeticMode arithmetic, CarrierChoice choice,
+        bool checksIntermediateRange);
 }
 ```
 
@@ -321,13 +323,24 @@ family, where the invariant is `ValueLane(Decide(precise)) ∈ Widen(Decide(coar
 argument moved to the other exact forms its own lanes include, so it adds the SDIDI only where the function would form its value
 there.
 
-`FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of 13 argument
+`OnWide` has two ways in: an argument that is wide, and a value that may pass the `Int128` carrier of arguments that are not
+(`IntrinsicCarrierRules.ValueMayPassTheLane`: ABS of the least 16-byte binary value, a sum of values bounded only by their carrier).
+The second is taken only where the statement does not check the range of its native intermediate (`checksIntermediateRange`,
+DOC-A.1-179); where it does, the `Int128` body raises the size error condition. Both callers pass it from `LaneContext`. It moves the
+choice inside the exact family alone, so a reader with no statement (the type 6 classifier) leaves it false.
+
+An infinity is not a carrier: it is a value of the exact form and of the SDIDI under native arithmetic (`CobolExact`, `CobolDec`), and
+the law does not read it.
+
+`FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of 15 argument
 states up to three arguments (the unsigned 16-byte item among them) and four receivers, without compiling a program:
 
 - the invariant, and the agreement on binary64;
 - `Decide` returns only a column the function declares, and each declared column is returned for some arguments;
 - a function with an SDIDI body never takes `OnScaled` for an argument past the Int128 carrier, and the work of `OnWide` fits
   the wide form;
+- a value that may pass its arguments' carrier is on an exact carrier that holds it, or on `OnScaled` where the range is checked, and
+  the checked range changes no other choice;
 - the declared columns are the rows of `IntrinsicCarrierBodies.Rows` and `IntrinsicRenderer.Binary64Bodies`;
 - the argument states cover every `NumericLane`, so a new lane fails the test. A new `CarrierChoice` fails the build in the
   renderer, in `ValueLane` and in the test.

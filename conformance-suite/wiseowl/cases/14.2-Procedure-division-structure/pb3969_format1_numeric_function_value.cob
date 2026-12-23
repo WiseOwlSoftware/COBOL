@@ -6,8 +6,7 @@
 *> portable: unverified
 *>---
 *> Accepted from 2002 only: a function-identifier is an argument of the program-prototype CALL alone (14.9.4.3 SR3 asks of
-*> the other format's identifier-2 a data item of a section; X3.23-1985 Amendment 1, X 5.2.3 SR4, forbids it in words). The
-*> --permissive lane of the CALL that names no prototype is conformance-test FormatOneVendorCallPermissiveTests.
+*> the other format's identifier-2 a data item of a section; X3.23-1985 Amendment 1, X 5.2.3 SR4, forbids it in words).
 *> kb/Work PB3969, docs/CONFORMANCE.md D-B4: A NUMERIC FUNCTION'S VALUE REACHES A FORMAL AS ITS VALUE, NOT AS THE LEADING POSITIONS OF A
 *> WIDE CONTAINER.
 *> A function's returned value has no representation to move: it is "a returned value in a temporary elementary data item"

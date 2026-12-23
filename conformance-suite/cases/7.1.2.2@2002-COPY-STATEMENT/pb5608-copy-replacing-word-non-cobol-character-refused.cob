@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5608-copy-replacing-word-non-cobol-character-refused
-      *> rules: [2002-SR-7.1.2.2-10]
+      *> rules: [2002-SR-7.1.2.2-10, 2014-SR-8.3.1.1-p1]
       *> files: [PB5608V.cpy]
       *> source-format: fixed
       *> portable: unverified

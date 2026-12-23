@@ -292,7 +292,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
         int selector = records.Count > 1 && !byStatement
-            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetInRecord(c.Parent.Root, c.Parent) : null).First(o => o is not null) ?? 0
+            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetOf(c.Parent, sw.Subscripts) : null).First(o => o is not null) ?? 0
             : -1;
         EmitExpr? codeSet = file.CodeSetCorrespondence is { } map ? CodeSet(b, map) : null;
         EmitExpr format = byStatement
@@ -309,10 +309,10 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         {
             if (selecting[i] is not { } sw) continue;
             if (sw.IsOther) { body.Add(b.Commented(b.Return(b.Constant(Int, i)), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
-            if (sw.Condition is not { } cond || places.Of(cond.Parent) is not { } parent) continue;
+            if (sw.Condition is not { } cond || places.OccurrenceOf(cond.Parent, sw.Subscripts) is not { } parent) continue;
             // the READ, WRITE or REWRITE that evaluates the condition decides at run time whether EC-RANGE-INVALID is checked (§2023:7.3.25.4 GR6): one selector serves them all
             body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active)), b.Block(b.Return(b.Constant(Int, i)))),
-                $"SELECT WHEN {sw.ConditionName} of '{records[i].CobolName}'"));
+                $"SELECT WHEN {sw.Written} of '{records[i].CobolName}'"));
         }
         body.Add(b.Commented(b.Return(b.Constant(Int, RecordFormat.NoSelection)), "no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)"));
         var selectorLambda = b.Lambda(null, [image], b.Block(body.ToImmutable()), new GenericInstance(RuntimeRefs.Types.Func_2, [Str, Int]), isStatic: false);

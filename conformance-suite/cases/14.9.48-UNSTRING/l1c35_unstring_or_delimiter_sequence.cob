@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c35_unstring_or_delimiter_sequence
-      *> rules: [GR-14.9.48.4-10, 2014-GR-14.9.44.3-10]
+      *> rules: [GR-14.9.48.4-10, 2014-GR-14.9.44.3-10,
+      *>    2014-FMT-14.9.44.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

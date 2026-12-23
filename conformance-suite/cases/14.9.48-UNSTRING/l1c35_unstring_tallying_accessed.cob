@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c35_unstring_tallying_accessed
       *> rules: [GR-14.9.48.4-6, GR-14.9.48.4-14, 2014-GR-14.9.44.3-6,
-      *>    2014-GR-14.9.44.3-12, 2014-GR-14.9.44.3-14]
+      *>    2014-GR-14.9.44.3-12, 2014-GR-14.9.44.3-14,
+      *>    2014-FMT-14.9.44.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

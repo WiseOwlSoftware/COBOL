@@ -85,6 +85,8 @@ public sealed class CobolEditFloatRoundingTests
         Assert.True(Assert.Throws<CobolSizeError>(
             () => CobolEdit.FormatFloatStore(1234, 3, Mask, CobolRounding.Prohibited)).IsProhibitedInexact);
         Assert.Equal("+1.23E+00", CobolEdit.FormatFloatStore(1230, 3, Mask, CobolRounding.Prohibited));
+        Assert.True(Assert.Throws<CobolSizeError>(   // farther from zero than the picture permits
+            () => CobolEdit.FormatFloatStore(1, -100, Mask, CobolRounding.Prohibited)).IsProhibitedInexact);
     }
 
     /// <summary>The rounding precedes the range test (§2023:14.7.5 case 3, "after … any applicable rounding"): a value
@@ -107,5 +109,36 @@ public sealed class CobolEditFloatRoundingTests
         Assert.Equal("+1.24E+00", d);
         Assert.True(CobolEdit.TryFormatFloat(1.235, Mask, out string r, CobolRounding.NearestAwayFromZero, underflowIsSizeError: true, blankWhenZero: false, commaMode: false, edits: null));
         Assert.Equal("+1.24E+00", r);
+    }
+
+    /// <summary>An infinity is farther from zero than the picture permits, through every carrier of a floating-point sender (kb/Work PB8250).
+    /// §2023:14.9.25.4 GR6d 4 a: a MOVE of it is EC-DATA-OVERFLOW and the content is undefined, the saturated image with the value's sign here
+    /// (docs/conformance D-FLOAT-EDITED-RECEIVER). §2023:14.7.5 case 3: an arithmetic store of it is the size error condition, never an
+    /// exception from the conversion.</summary>
+    [Theory]
+    [InlineData(double.PositiveInfinity, "+9.99E+99")]
+    [InlineData(double.NegativeInfinity, "-9.99E+99")]
+    public void AnInfinity_IsFartherFromZeroThanThePicturePermits(double infinity, string saturated)
+    {
+        Assert.Equal(saturated, CobolEdit.FormatFloatStore(infinity, Mask, CobolRounding.Truncation));
+        Assert.Equal(saturated, CobolEdit.FormatFloatStore(CobolDec.FromNativeApproximation(infinity), Mask, CobolRounding.Truncation));
+        Assert.Equal(saturated, CobolEdit.FormatFloatStoreExact(CobolExact.FromStandardFloat(infinity), Mask, CobolRounding.Truncation, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.False(CobolEdit.TryFormatFloat(infinity, Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.False(CobolEdit.TryFormatFloat(CobolDec.FromNativeApproximation(infinity), Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.False(CobolEdit.TryFormatFloatExact(CobolExact.FromStandardFloat(infinity), Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
+    }
+
+    /// <summary>The largest exponent a picture can state has four digits (§2023:13.18.40.4 GR13 b), and an infinity is past it too.</summary>
+    [Fact]
+    public void AnInfinity_IsPastTheLargestExponentAPictureHas() =>
+        Assert.Equal("-9.99E+9999", CobolEdit.FormatFloatStore(double.NegativeInfinity, "+9.99E+9999", CobolRounding.Truncation));
+
+    /// <summary>A NaN has no digits: the zero image, blank under BLANK WHEN ZERO (docs/conformance D-FLOAT-EDITED-RECEIVER).</summary>
+    [Fact]
+    public void ANaN_IsTheZeroImage()
+    {
+        Assert.Equal("+0.00E+00", CobolEdit.FormatFloatStore(double.NaN, Mask, CobolRounding.Truncation));
+        Assert.Equal("+0.00E+00", CobolEdit.FormatFloatStoreExact(CobolExact.FromStandardFloat(double.NaN), Mask, CobolRounding.Truncation, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.Equal(new string(' ', 9), CobolEdit.FormatFloatStore(double.NaN, Mask, CobolRounding.Truncation, blankWhenZero: true));
     }
 }

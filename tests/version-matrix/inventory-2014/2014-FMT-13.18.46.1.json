@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.46.1",
+ "rule-digest": "9c82164a7478",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#reportClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReports",
+ "test-ref": "conformance:cases/13.18.46@2014-REPORT-clause/2014-FMT-13_18_46_1; conformance:cases/13.16.44@2002-REPORT-CLAUSE/g2-report-clause-one-each; conformance:cases/14.9.4-CALL/pb7981_call_counter_arguments; conformance:cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85",
+ "notes": "§2014:13.18.46.1. Arms: REPORT IS, REPORTS ARE, several names: g2-report-clause-one-each; IS omitted: pb7981_call_counter_arguments; ARE omitted: pb7199; no report-name: this case."
+}

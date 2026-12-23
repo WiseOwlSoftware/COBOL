@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1449_interface_property
 *> rules: [GR-11.7.4-6, GR-11.7.4-7, FMT-8.4.3.9.2, FMT-11.7.2, 2002-FMT-8.4.2.9.1, 2002-FMT-11.6.1,
-*>    2014-GR-11.7.3-6, 2014-GR-9.3.6-p1]
+*>    2014-GR-11.7.3-6, 2014-GR-9.3.6-p1, 2014-FMT-8.4.2.9.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

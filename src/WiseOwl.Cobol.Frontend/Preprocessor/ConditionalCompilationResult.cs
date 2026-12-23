@@ -18,6 +18,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// produced, or a written PUSH / POP. Never true for a library text's start or end.</param>
 public readonly record struct StateEncounter(int Line, bool ChangesState);
 
+/// <summary>A <c>&gt;&gt;COBOL-WORDS</c> directive that conditional compilation left out: the words it writes and where it stands.</summary>
+public sealed record OmittedCobolWords(WiseOwl.Cobol.Editions.CobolWordsOp Op, SourceLocation At);
+
 /// <summary>A PUSH/POP op the driver applies immediately before its encounter
 /// <paramref name="BeforeEncounter"/> (<see cref="StateEncounter"/> index; the encounter count when no encounter
 /// follows it).</summary>
@@ -34,6 +37,10 @@ public readonly record struct KeyedDirectiveOp(int BeforeEncounter, DirectiveSta
 public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList<StateEncounter> Encounters,
     IReadOnlyList<CompilationVariableEvent> CompilationVariables)
 {
+    /// <summary>The well-formed <c>&gt;&gt;COBOL-WORDS</c> directives that conditional compilation left out. They change no word; the
+    /// categories of their words are judged where the compiled ones' are.</summary>
+    public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
+
     /// <summary>
     /// <paramref name="ops"/> — resultant-line PUSH/POP ops in token order
     /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — as the driver's implicit-op program: each op keyed

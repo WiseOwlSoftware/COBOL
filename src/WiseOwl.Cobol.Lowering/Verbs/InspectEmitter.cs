@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>The INSPECT verb emitter: the statement as emit-tree nodes of the <see cref="EmitFamily.StringHandling"/> family (DESIGN-emit-tree.md section 4), built from
 /// <see cref="OperandCharacters"/> for every operand (an operand's characters, §2023:14.9.22.4 GR4), <see cref="PlaceTree"/> for the store and <c>RuntimeRefs</c> for every runtime call. The statement
 /// returns its nodes; a counter's store is the statements the numeric store returns.</summary>
-internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter numericStore, OperandCharacters chars)
+internal sealed class InspectEmitter(EmitContext ctx, NumericStoreEmitter numericStore, OperandCharacters chars)
 {
     private static readonly PrimitiveType Text = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -51,7 +51,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
         var img = b.NewLocal(NameStems.InspectImage.At(id), Text);
         // identifier-1 is read as its character image whatever its SHAPE — a field, or (Format 1 only) a
         // function-identifier. The STORE below is what the shape constrains.
-        var readImage = chars.AsItemCharacters(ins.Target, deSign: true);
+        var readImage = Characters(b, ins.Target, ins.Tallying.Count > 0 ? SendingRef.Normal : SendingRef.NotReferenced, category: null);
         var declared = b.LocalDecl(img, readImage);
         // ⛔ GR2 — a ZERO-LENGTH identifier-1 (a dynamic-length item at length 0, an occurs-depending group at count
         // 0, a function returning a zero-length value — §2023:8.5.4) leaves identifier-1 AND identifier-2 unchanged and
@@ -61,6 +61,33 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
         // The one image read above is the whole of item identification this statement then owes (GR6).
         var body = EmitBody(b, ins, id, img, readImage);
         return [declared, b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, b.Load(b.LocalAt(img))), b.Constant(Int, 0)), b.Block(body))];
+    }
+
+    /// <summary>⛔ THE CHARACTERS OF ONE INSPECT OPERAND, BY THE FOUR TREATMENTS OF GR4 (§2023:14.9.22.4 GR4, §2014:14.9.21.3 GR4, §2002:14.8.21.3 GR3, §1985:VI.6.18.4 GR3), and
+    /// which of them reference the content of a boolean or numeric SENDING item, which §2023:14.6.13.2 checks:
+    /// <list type="bullet">
+    /// <item>An UNSIGNED numeric item "is inspected as though it had been redefined as alphanumeric" (or national), GR4 b) and c): what is read is the redefinition, whose
+    /// content no rule of §2023:14.6.13.2 checks. INSPECT N REPLACING LEADING SPACE BY "0" is the ordinary repair of an item that holds spaces.</item>
+    /// <item>A SIGNED numeric item is inspected "as though it had been moved to an unsigned numeric data item", GR4 d): the content of the item is referenced by that move, for
+    /// every such operand as the statement begins, whatever its phrase then matches.</item>
+    /// <item>An alphabetic, alphanumeric, boolean or national item is a character-string of its own category, GR4 a): a boolean item's content is checked.</item>
+    /// </list>
+    /// Identifier-1 is a sending operand of FORMAT 1 alone (§2023:14.9.22.3 SR8), and a format 3 executes a format 1 first (GR19); in a REPLACING or CONVERTING statement it is
+    /// a receiving operand, whose content is not referenced as a sending item's (§2023:14.6.13.2 NOTE 2), so the caller passes <see cref="SendingRef.NotReferenced"/>.</summary>
+    private EmitExpr Characters(EmitBuilder b, BoundOperand operand, SendingRef sending, PicCategory? category)
+    {
+        if (operand is BoundFieldOperand { Place: var p and not RefModPlace } && p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false } pic)
+        {
+            if (!pic.Signed) sending = SendingRef.NotReferenced;
+            else if (PlaceFacts.HoldsNumericImage(p))
+            {
+                var image = Places.Read(p);
+                var profile = Places.Profile(p.Item);
+                if (sending.FixedPointChecked()) image = b.Call(RuntimeRefs.CobolNum.SendingImage, null, image, profile);
+                return b.Call(RuntimeRefs.CobolNum.InspectedDigits, null, image, profile);
+            }
+        }
+        return chars.AsItemCharacters(operand, deSign: true, category, sending);
     }
 
     /// <summary>The TALLYING / REPLACING / CONVERTING passes and the write-back, over the non-empty image.</summary>
@@ -85,7 +112,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
         EmitExpr Once(BoundOperand? op)
         {
             if (op is null) return b.Constant(Text, null);
-            var read = chars.AsItemCharacters(op, deSign: true, cat);
+            var read = Characters(b, op, SendingRef.Normal, cat);
             if (op is BoundFieldOperand || !ItemIdentification.IdentifiesAtRunTime(op)) return read;
             var local = b.NewLocal(NameStems.InspectOperand.At(id, onceCount++), Text);
             body.Add(b.LocalDecl(local, read));
@@ -126,9 +153,7 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
                     body.Add(b.Do(b.Store(b.LocalAt(cnt), Tally())));
                 }
                 var count = b.Load(b.ElementAt(b.Load(b.LocalAt(cnt)), b.Constant(Int, k)));
-                body.AddRange(numericStore.StoreArith(t[k].Counter,
-                    num.Combine(num.FieldNum(t[k].Counter), "+", new NumX(count, 0), ReceiverContext.None),
-                    CobolRounding.Truncation));
+                body.AddRange(numericStore.StoreSum(t[k].Counter, "+", new NumX(count, 0)));
             }
             // ⛔ GR19: a format 3 is TWO SUCCESSIVE STATEMENTS, so the REPLACING half takes identifier-1 as the
             // tallying half left it (D-INS2). The one snapshot is exact only while no counter overlaps identifier-1.
@@ -225,10 +250,9 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
     /// <summary>Store the replaced/converted image back into identifier-1 by its storage shape: a group through the
     /// ONE group value writer in the alphabet it was read in (a Tier-B view group splices its window); an elementary
     /// item (alphanumeric / numeric-edited / a numeric item's character image) takes the image directly — except a
-    /// SIGNED numeric item, whose replaced digits are re-signed with the RETAINED original sign, a zero magnitude
-    /// included (§2023:14.9.22.4 GR4 d, <see cref="CobolNum.RetainSign"/>). A replacement that left a non-digit in a signed
-    /// item decodes by digit positions only — deterministic where the spec leaves the result undefined (§2023:14.6.13.2
-    /// incompatible data).</summary>
+    /// SIGNED numeric item, whose replaced characters are stored beside the RETAINED original sign, a zero magnitude
+    /// included (§2023:14.9.22.4 GR4 d, <see cref="CobolNum.RetainSign"/>). A replacement need not be a digit: GR17 b)
+    /// says each matched occurrence "is replaced by literal-3", in a signed item as in an unsigned one.</summary>
     private EmitStmt EmitStore(EmitBuilder b, Place p, EmitExpr image)
     {
         // A reference-modified identifier-1 is the elementary alphanumeric unique item of §2023:8.4.3.3.4 GR6 — the
@@ -253,21 +277,13 @@ internal sealed class InspectEmitter(EmitContext ctx, NumericRenderer num, Numer
             if (!(p.Item.StoreAsImage || p is RedefViewPlace))
                 throw new InvalidOperationException(
                     $"INSPECT identifier-1 '{p.Item.ClrName}' is a numeric item stored natively; UsageCollectionPass must have promoted it to its character image (PB1128)");
-            // ⛔ THE REPLACED IMAGE OF A NUMERIC ITEM IS NOT AN ALPHANUMERIC SENDING OPERAND. The signed arm takes
-            // CobolNum.DigitMagnitude, never the §2023:14.9.25.4 GR6d.3 capped FromAlphanumeric: this image is the ITEM'S
-            // OWN and its PICTURE already fixes the size, so GR6 d) 3 asks nothing here (the two
-            // decodes are separate for that reason). A replacement that left a non-digit in a SIGNED item decodes by digit
-            // positions only — deterministic where the spec leaves the result undefined (§2023:14.6.13.2 incompatible data);
-            // an unsigned item holds the replaced characters as they are.
+            // ⛔ THE REPLACED CHARACTERS ARE STORED AS THEY ARE: the statement was "written to reference the redefined data item"
+            // (GR4 b), and nothing converts what it leaves there to a number.
             if (pic.Signed)
             {
-                // Re-sign the replaced digit run with the sign the ORIGINAL image carries, in the item's sign
-                // convention (GR4 d). The sign is read off the image and handed to the formatter APART from the
-                // magnitude: a value cannot carry one over a zero, so formatting `parse(image) < 0 ? -mag : mag` turned
-                // a negative item whose digits became zeros into +0. The sign read is the STORE side re-deriving the
-                // ORIGINAL's sign, not INSPECT's sending read of the operand (§2023:14.6.13.2 GR2 attaches to the
-                // reference of the content, which is the image read above; a second check inside one statement
-                // would report one reference as two).
+                // Beside them, the sign the ORIGINAL image carries, in the item's sign convention (GR4 d). A value cannot carry
+                // a sign over a zero, so the sign is read off the image. That read is the STORE side re-deriving the
+                // original's sign, not INSPECT's sending read of the operand.
                 return Write(p, b.Call(RuntimeRefs.CobolNum.RetainSign, null, image, Places.Read(p), Places.Profile(p.Item)));
             }
         }

@@ -18,9 +18,10 @@ namespace WiseOwl.Cobol.Runtime;
 /// a function-pointer assignment-compatible in the GENERATED C#, which is the one place the binder's category
 /// screens cannot reach. The behaviour is the ProgramPointer behaviour and the shape is deliberately identical.</para>
 /// <para>The DOCUMENTED representation (Annex A.1 item 210 — a REQUIRED implementor definition; see
-/// <c>docs/CONFORMANCE.md</c> §7 row DOC-A.1-210) is: alignment — none, the item rides a managed slot and
-/// occupies no character positions; size — the 8-byte managed reference width the storage model reserves for
-/// every class-pointer leaf; representation — this externalized-name identity; allowable languages — COBOL only
+/// <c>docs/CONFORMANCE.md</c> §7 row DOC-A.1-210) is: alignment — none, the item's value rides a managed
+/// slot and its positions follow the preceding item; size — the 8 positions the storage model reserves for every
+/// class-pointer leaf, which hold the image <see cref="PointerImage"/> defines; representation — this
+/// externalized-name identity; allowable languages — COBOL only
 /// (a non-COBOL function has no run-unit registration to resolve, so §2023:8.4.3.12.4 GR4's EC-FUNCTION-NOT-FOUND is
 /// the answer for one).</para>
 /// </summary>

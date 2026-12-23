@@ -776,20 +776,10 @@ internal sealed class StatementValidation(DataBinder data)
     private static string SetConditionRule(EditionInfo edition) =>
         edition.CiteRule("§1985:VI.6.23.3 SR6", "§2023:14.9.39.3 SR6", "§2002:14.8.35.2 SR6", "§2014:14.9.35.2 SR6");
 
-    /// <summary>The configuration-section name classes a Format-4 operand may be written as, each as the noun phrase a refusal says it IS
-    /// (the SPECIAL-NAMES entry that declares it).</summary>
-    private static readonly (NameClassOf Class, string Phrase)[] ConfigurationCategories =
-    [
-        (NameClasses.Mnemonic, "a mnemonic-name (a SPECIAL-NAMES implementor-name entry)"),
-        (NameClasses.ClassName, "a class-name (a CLASS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClasses.SymbolicCharacter, "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)"),
-        (NameClasses.Locale, "a locale-name (a LOCALE clause of the SPECIAL-NAMES paragraph)"),
-        (NameClasses.OrderingName, "an ordering-name (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)"),
-    ];
-
     /// <summary>The category a Format-4 operand IS when its word names a resource that is no condition-name, as a noun
     /// phrase: a procedure-name, what <paramref name="declared"/> or <see cref="Declarations.NearestDeclaration"/> says it is
-    /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a SPECIAL-NAMES name of another class. Null when
+    /// declared as (a data item, an index-name, an alphabet-name, a file-name ...), or a symbolic-character, which that query leaves out
+    /// because other operand positions take it. Null when
     /// the word names nothing, so the caller's COBOL1639 stands. A type declaration's member is no resource until a group is defined
     /// using the type (§2023:13.18.58.4 GR1), so it is the caller's earlier arm, never a category here.</summary>
     private string? WrongCategoryOf(string name, IReadOnlyList<string> qualifiers, DeclarationFact? declared, bool isProcedureName)
@@ -797,9 +787,8 @@ internal sealed class StatementValidation(DataBinder data)
         if (isProcedureName) return "a procedure-name (a paragraph-name or section-name)";
         if ((declared ?? data.Symbols.Declared.NearestDeclaration(name, qualifiers)) is { } fact)
             return fact.ClassPhrase(data.Edition.Edition);
-        foreach (var (@class, phrase) in ConfigurationCategories)
-            if (data.Symbols.DeclaresConfigurationName(@class, name)) return phrase;
-        return null;
+        return data.Symbols.DeclaresConfigurationName(NameClasses.SymbolicCharacter, name)
+            ? "a symbolic-character (a SYMBOLIC CHARACTERS clause of the SPECIAL-NAMES paragraph)" : null;
     }
 
     /// <summary>The CORRESPONDING group-operand rule, ONE screen for its three spellings, each

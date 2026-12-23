@@ -73,14 +73,18 @@ internal sealed class CheckStorageLimitsPass : IBindPass
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.DataItemBeyondSizeLimit,
                 $"data item '{item.DisplayName}': {what} for one data item, elementary or group (WiseOwl COBOL's conformance statement, "
-                + $"D-ITEM-SIZE). {binder.Edition.Edition.Cite(LimitsOfAnImplementation1985, LimitsOfAnImplementation,
-                    y2002: LimitsOfAnImplementation2002, y2014: LimitsOfAnImplementation2014)}");
+                + $"D-ITEM-SIZE). {LimitsOfAnImplementationIn(binder.Edition.Edition)}");
             return true;
         }
         bool refused = false;
         foreach (var child in item.Children) refused |= Screen(binder, child);
         return refused;
     }
+
+    /// <summary>⛔ THE RULE THAT ADMITS AN IMPLEMENTATION'S LIMITS, quoted from <paramref name="edition"/>'s text: every report of a limit no pass over the source can place
+    /// ends with it (this pass, and the back ends' limit on a program's text, COBOL9740).</summary>
+    internal static string LimitsOfAnImplementationIn(WiseOwl.Cobol.Editions.EditionInfo edition) =>
+        edition.Cite(LimitsOfAnImplementation1985, LimitsOfAnImplementation, y2002: LimitsOfAnImplementation2002, y2014: LimitsOfAnImplementation2014);
 
     /// <summary>The rule that admits an implementation's limits, as the message quotes it in the edition in force (kb/Work PB4950).</summary>
     private const string LimitsOfAnImplementation1985 =

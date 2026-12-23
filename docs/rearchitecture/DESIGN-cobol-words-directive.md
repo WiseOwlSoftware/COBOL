@@ -303,7 +303,10 @@ of the text that shall be "syntactically correct", but the conditional-compilati
 that parses the operand never sees it. Each stage that owns an operand therefore has a **check-only entry**
 (`CobolWordsDirectiveProcessor.CheckOperand`, the same for `TurnDirectiveProcessor` and `FlagDirectiveProcessor`): the same
 parse, the same diagnostic, nothing applied and no timeline read (a compilation-variable-name in a literal slot is accepted
-by its shape; SR3/SR4 categories, SR5 uniqueness and the DEFINE lookup belong to the directive that is compiled).
+by its shape, unless it is a reserved word; SR5 uniqueness counts the directives of the structured compilation group, and it and the
+DEFINE lookup belong to the directive that is compiled). The check-only entry returns the operation, which holds the written words alone;
+`OmittedDirectives` keeps it with its position, `FrontendResult.OmittedCobolWords` carries it to the compiler, and
+`CobolWordsCategoryPass.RunOmitted` asks SR3 and SR4 of it by the body that asks them of the map (kb/Work PB8237).
 `StageOperandChecks` registers one entry per owner stage and the driver asks it in an omitted branch.
 
 ## §6 Hazards & resolutions

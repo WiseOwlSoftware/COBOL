@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.5.1",
+ "rule-digest": "6595663269b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#functionIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#externalizedNamePhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#prototypePhrase",
+ "test-ref": "conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-FMT-11_5_1; conformance:cases/11.5-FUNCTION-ID/GR-11_5_4-2; conformance:cases/11.5-FUNCTION-ID/l1c10_function_id_prototype_as_and_is; conformance:cases/12.3.8-REPOSITORY/udf_prototype; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/11.5@2014-FUNCTION-ID-paragraph/2014-FMT-11_5_1-2",
+ "notes": "§2014:11.5.1. Definition without AS: pb988_end_markers, with AS: GR-11_5_4-2; prototype with IS: udf_prototype, without IS and with AS: l1c10_function_id_prototype_as_and_is; IS without PROTOTYPE and AS written after PROTOTYPE refused: the two drafts."
+}

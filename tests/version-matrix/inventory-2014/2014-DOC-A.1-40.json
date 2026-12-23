@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-40",
+ "rule-digest": "461d572c2e16",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-40; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c06_currency_non_cobol_symbols; conformance:cases/A.1-Implementor-defined-language-element-list/l1c06-currency-non-cobol-equivalent-rebound",
+ "notes": "§2014:A.1 item 40, §2014:12.3.6.2 SR20. Arms: equivalent - CI and FW write the other case of a symbol outside the repertoire and are edited, and the rebound case refuses such a pair with two currency strings (COBOL0891); not equivalent to any other - FZ and F0 are neither z nor 0. An extended letter follows Annex C and is not this item's."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb422-all-multichar-move-numeric
-*> rules: [SR-8.3.3.6.3-3]
+*> rules: [SR-8.3.3.6.3-3, 2014-SR-8.3.1.2.5.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

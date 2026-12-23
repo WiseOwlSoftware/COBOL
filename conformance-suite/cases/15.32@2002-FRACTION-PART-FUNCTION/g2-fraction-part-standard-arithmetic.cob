@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-fraction-part-standard-arithmetic
-      *> rules: [2002-RV-15.32.3-1, 2014-RV-15.38.3-1]
+      *> rules: [2002-RV-15.32.3-1, 2014-RV-15.38.3-1, 2014-RV-15.38-p2,
+      *>    2014-FMT-15.38.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

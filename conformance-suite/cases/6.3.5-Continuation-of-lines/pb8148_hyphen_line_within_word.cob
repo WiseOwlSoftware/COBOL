@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8148_hyphen_line_within_word
-      *> rules: [SR-6.3.5-2]
+      *> rules: [SR-6.3.5-2, 2014-SR-6.3.5-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

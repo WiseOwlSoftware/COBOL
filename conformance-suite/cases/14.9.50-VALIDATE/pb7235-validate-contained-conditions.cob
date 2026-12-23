@@ -2,7 +2,7 @@
       *> id: pb7235-validate-contained-conditions
       *> rules: [GR-14.9.50.4-6, GR-13.18.41.4-5, GR-13.18.31.4-3,
       *>    GR-13.18.63.4-27, GR-13.18.17.4-1, GR-13.18.64.4-3,
-      *>    GR-13.18.62.4-7, GR-13.18.27.4-2]
+      *>    GR-13.18.62.4-7, GR-13.18.27.4-2, 2014-GR-14.9.46.3-6]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

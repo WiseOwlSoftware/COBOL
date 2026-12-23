@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.15.1",
+ "rule-digest": "eb9c1cfd4340",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#ReportOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1456_counter_in_source_expression; conformance:cases/7.1.2.2@2002-COPY-STATEMENT/pb7781_copy_replacing_identifier_formats; conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-9; conformance:cases/13.14-Report-description/l1c27_global_report_counters",
+ "notes": "§2014:8.4.2.15.1. PAGE-COUNTER bare and OF: pb1456_counter_in_source_expression; PAGE-COUNTER IN: pb7781_copy_replacing_identifier_formats; LINE-COUNTER IN: pb484_report_line_placement; LINE-COUNTER OF: 2002-SR-13_16_33_2-9; LINE-COUNTER without a report-name: l1c27_global_report_counters."
+}

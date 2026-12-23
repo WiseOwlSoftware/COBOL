@@ -2,7 +2,7 @@
       *> id: g2-rgd-elementary-clauses
       *> rules: [2002-SR-13.13.2-1, 2002-SR-13.13.2-7, 2002-SR-13.13.2-11,
       *>    2014-SR-13.15.2-7, 2014-SR-13.15.2-10, 2014-SR-13.15.2-11,
-      *>    2014-SR-13.15.2-8]
+      *>    2014-SR-13.15.2-8, 2014-FMT-13.18.28.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

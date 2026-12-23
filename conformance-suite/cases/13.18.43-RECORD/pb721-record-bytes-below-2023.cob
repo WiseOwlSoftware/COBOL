@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb721-record-bytes-below-2023
-*> rules: [SR-13.18.43.3-2]
+*> rules: [SR-13.18.43.3-2, 2014-FMT-13.18.43.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2mrg-format-arms
       *> rules: [2002-FMT-14.8.23.1, 2002-SR-14.8.23.2-4,
-      *>    2002-FMT-14.8.32.1]
-      *> accept: [2002]
+      *>    2002-FMT-14.8.32.1, 2014-FMT-14.9.32.1, 2014-FMT-14.9.23.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

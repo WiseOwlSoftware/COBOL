@@ -465,7 +465,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         : ctx.Refs.Places.ResolveOccurrence(file.RelativeKeyItem!, file.RelativeKeyOccurrence) is { } clausePlace
                             && PlaceIdentity.Same(operand.Undecorated, clausePlace.Undecorated))))
                 ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': data-name-1 shall be the RELATIVE KEY "
-                    + $"item '{file.RelativeKeyItem?.CobolName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
+                    + $"item '{file.RelativeKeyItem?.DisplayName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
             bool operandImplied = operand is null;
             operand ??= file.RelativeKeyItem is { } rk ? ctx.Refs.Places.ResolveOccurrence(rk, file.RelativeKeyOccurrence) : null;
             // ⛔ GR8's SUBSTITUTION HAS NO OPERAND, SO THE STATEMENT HAS NO MEANING (row
@@ -576,7 +576,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
         // (§2002:5.1.3, SubscriptedClauseOperand.KeyPhrase) and a record-key-name may not: it names the concatenation of its
         // SOURCE data items (§2002:12.3.4.12.3 GR2, §2002:12.3.4.5.3 GR2), no data description entry, so no OCCURS clause is there for a subscript to
         // select (§2002:8.4.1.2.2 SR2). Each edition cites its own text; COBOL-85 has no record-key-name.
-        if (!DataBinder.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition, ctx.Edition.Edition.CiteFrom2002(
+        if (!ctx.Data.ScreenDataNameShape(dref, "the KEY phrase's record-key-name", ctx.Edition.Edition.CiteFrom2002(
                 "a record-key-name is qualified only by its file-name (ISO §2002:8.4.1.1.1 Format 6) and is described by no data "
                     + "description entry, which a subscript requires to contain an OCCURS clause (ISO §2002:8.4.1.2.2 SR2)",
                 "a record-key-name is qualified only by its file-name (ISO §2023:8.4.2.2.2 Format 6) and is described by no data "
@@ -608,7 +608,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// <param name="row">The operand's row: <see cref="SubscriptedClauseOperand.KeyPhrase"/>, a record key; START on a relative file names
     /// the RELATIVE KEY item instead (<see cref="SubscriptedClauseOperand.StartRelativeKeyPhrase"/>), whose subscript may be read at run time.</param>
     private bool ScreenKeyOperandShape(Core.DataReferenceContext dref, string face, string subscriptRule, SubscriptedClauseOperand? row = null) =>
-        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition, subscriptRule, row ?? SubscriptedClauseOperand.KeyPhrase);
+        ctx.Data.ScreenDataNameShape(dref, face, subscriptRule, row ?? SubscriptedClauseOperand.KeyPhrase);
 
     /// <summary>The READ KEY phrase's own rule about the operand's shape, in the targeted edition's text.</summary>
     private string ReadKeyShapeRule => ctx.Edition.Edition.Cite(

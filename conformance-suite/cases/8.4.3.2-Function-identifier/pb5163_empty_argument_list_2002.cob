@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5163_empty_argument_list_2002
-      *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6]
-      *> accept: [2002]
+      *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6, 2014-FMT-15.18.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5163: an empty argument list after the word FUNCTION

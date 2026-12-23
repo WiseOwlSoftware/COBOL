@@ -234,7 +234,54 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         }
         // A strong group with no character image crosses an activation boundary as its LEAF VECTOR (ActivationCrossing.LeafCarried) — so it, and every group struct nested in it, gets the pair.
         if (WithinLeafCarried(item)) members.AddRange(LeafMembers(scope, item));
-        return b.Stamp(new TypeDecl(item.StructName, TypeDeclKind.RecordStruct, Visibility.Private, [], members.ToImmutable(), []));
+        ImmutableArray<EmitType> interfaces = [];
+        if (OccursLevels(item) is > 0 and var levels && FormEmpty(scope, item, levels) is { } formEmpty)
+        {
+            interfaces = [RuntimeRefs.Types.IOccurrenceRecord];
+            members.Add(formEmpty);
+        }
+        return b.Stamp(new TypeDecl(item.StructName, TypeDeclKind.RecordStruct, Visibility.Private, interfaces, members.ToImmutable(), []));
+    }
+
+    /// <summary><c>IOccurrenceRecord.FormEmpty</c> of a record that is an occurrence of a table or a part of one, or null when
+    /// every field of it is well formed at its default (<see cref="EmptyOf"/>). The empty occurrence a subscript out of range
+    /// selects is formed by it (<c>CobolTable.Empty</c>), so the group is read and stored whole like any other.</summary>
+    private MethodDecl? FormEmpty(StructScope scope, DataItem item, int levels)
+    {
+        Subscripts occurrence = default;   // a VALUE may be keyed by it; an empty record is no occurrence, so the first stands for it
+        for (int i = 0; i < levels; i++) occurrence = occurrence.With(1);
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var f in phys.PhysicalChildrenOf(item))
+            if (EmptyOf(scope, f, occurrence) is { } empty) body.Add(scope.Assign(scope.Place(f), empty));
+        return body.Count == 0 ? null : scope.Mutating("FormEmpty", [], body);
+    }
+
+    /// <summary>The empty value of the field <paramref name="f"/> where its default is none: a fixed table has its number of empty
+    /// occurrences, a dynamic-capacity table none, a group that has such a field its empty record, and every field held as characters no
+    /// character: a character item, a number held as its image, the characters of a redefined item. Null where the default serves, a
+    /// number held as its value.</summary>
+    private EmitExpr? EmptyOf(StructScope scope, PhysicalModel.Physical f, Subscripts occurrence)
+    {
+        var b = scope.B;
+        if (f.Source is not { } child) return null;
+        if (child.Class is { Tier: RedefinesTier.StringCanonical }) return scope.S("");
+        if (child.IsDynamicTable)
+            return b.Call(RuntimeRefs.CobolDynTable_1.WithoutOccurrences.On(StructScope.ElementTypeOf(f)), fields.InitOf(f, occurrence));
+        if (child.Occurs is { } n)
+            return b.Call(new MethodInstance(RuntimeRefs.CobolTable.EmptyOccurrences, [StructScope.ElementTypeOf(f)]), null, scope.I(n));
+        if (child.IsGroup)
+            return phys.PhysicalChildrenOf(child).Any(c => EmptyOf(scope, c, occurrence) is not null)
+                ? b.Call(new MethodInstance(RuntimeRefs.CobolTable.Empty, [StructScope.Declared(f.Type)]), null) : null;
+        return f.Type is PrimitiveType { Kind: Primitive.String } ? scope.S("") : null;
+    }
+
+    /// <summary>How many OCCURS clauses an occurrence of <paramref name="item"/> is subject to, its own included.</summary>
+    private static int OccursLevels(DataItem item)
+    {
+        int levels = 0;
+        for (DataItem? a = item; a is not null; a = a.Parent)
+            if (a.IsTable) levels++;
+        return levels;
     }
 
     /// <summary>One physical field of a record struct: a public field of the item's type (an object reference a nullable declaration of its class, rule D10), its COBOL item the end-of-line comment.</summary>

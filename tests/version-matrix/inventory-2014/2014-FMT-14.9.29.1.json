@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.29.1",
+ "rule-digest": "c9c3624b93f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms; conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-FMT-14_8_29_1; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830-read-at-end-beside-invalid-key; conformance:cases/14.9.30-READ/pb3569-read-next-key; conformance:cases/14.9.30-READ/pb331-read-two-from-one-lock-bracket; conformance:cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85; conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85",
+ "notes": "§2014:14.9.29.1. Same two formats in 2002 and 2023. Arms: NEXT/PREVIOUS, INTO, ADVANCING ON LOCK, IGNORING LOCK, retry, LOCK/NO LOCK, KEY IS data-name and record-key-name, AT END and INVALID KEY pairs: g2rd-format-arms and pb331_read_lock_brackets; AT END beside INVALID KEY, KEY on a sequential-format read, and two phrases from one bracket refused: the three refusals."
+}

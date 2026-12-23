@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.9.1",
+ "rule-digest": "caa086054721",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.8@2002-ANNUITY-FUNCTION/g2-annuity-argument-classes; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.9.1. FUNCTION ANNUITY: the printed format, run at 2014: g2-annuity-argument-classes. The unit test's ANNUITY row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for one argument fewer than the format requires and for one argument beyond the last."
+}

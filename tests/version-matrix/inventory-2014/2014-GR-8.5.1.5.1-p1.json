@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.1-p1",
+ "rule-digest": "0921ed6fa47f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:cases/8.5.1.5@2014-Alignment-of-data-items-in-storage/2014-GR-8_5_1_5_1-p1; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_1-p1; conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_1-p1",
+ "notes": "§2014:8.5.1.5.1 p1. Usage display items at a byte boundary: 2002-GR-8_5_1_5_1-p1 and GR-8_5_1_6_1-p1. An alphanumeric group after a bit item: the placed case prints GROUP=2 and SECOND BYTE, and GROUP=1 for its bit-group twin."
+}

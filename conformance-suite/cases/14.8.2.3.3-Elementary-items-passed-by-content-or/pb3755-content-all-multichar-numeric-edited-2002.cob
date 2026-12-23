@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3755-content-all-multichar-numeric-edited-2002
-*> rules: [GR-14.8.2.3.3-L2.2, SR-8.3.3.6.3-3]
+*> rules: [GR-14.8.2.3.3-L2.2, SR-8.3.3.6.3-3, 2014-SR-8.3.1.2.5.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

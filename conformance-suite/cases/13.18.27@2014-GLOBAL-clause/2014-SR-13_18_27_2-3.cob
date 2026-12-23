@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_27_2-3
       *> rules: [2014-SR-13.18.27.2-3, 2014-GR-8.6-p1,
-      *>    2014-GR-13.4.4-p2]
+      *>    2014-GR-13.4.4-p2, 2014-GR-8.4.5.1.1-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

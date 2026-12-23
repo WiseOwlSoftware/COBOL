@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3-p2",
+ "rule-digest": "873e18654f81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.6.3-p2",
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-GR-8.5.1.6.3-p2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The place of the storage is the implementor's (§2014:8.5.1.6.3 p2); what an operation on the group shows is 2014-GR-8.5.1.8.1-p1's."
+}

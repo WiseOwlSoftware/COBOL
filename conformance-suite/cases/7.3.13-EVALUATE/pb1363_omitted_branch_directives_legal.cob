@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1363_omitted_branch_directives_legal
-*> rules: [FMT-7.3.13.2, FMT-7.3.16.2, 2014-FMT-7.3.10.1]
+*> rules: [FMT-7.3.13.2, FMT-7.3.16.2, 2014-FMT-7.3.10.1,
+*>    2014-FMT-7.3.14.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

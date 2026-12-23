@@ -155,6 +155,57 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return IntrinsicCatalog.TryGet(name, out var sig) && sig.PermitsArgumentsAt(ctx.Edition.Edition);
     }
 
+    /// <summary>The other side of <see cref="DefinitionPermitsArguments"/>: the name is a function's, and its definition permits no
+    /// arguments, so the parenthesis after it is not the function's (§2023:8.4.3.2.3 SR6, §2014:8.4.2.2.2 SR6, §2002:8.4.2.2.2 SR4). False
+    /// for a prototype without a known signature, and for a function-pointer, whose parentheses SR5 requires.</summary>
+    private bool DefinitionPermitsNoArguments(FunctionWord word, IToken written)
+    {
+        if (word.Canonical is not { } name) return false;
+        if (FunctionPrototypeWritten(written, report: false) is { } function)
+            return function.Signature is { Formals.Count: 0 };
+        return ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null && IntrinsicCatalog.TryGet(name, out var sig)
+            && !sig.PermitsArgumentsAt(ctx.Edition.Edition);
+    }
+
+    /// <summary>Reads the lists under <paramref name="root"/> by the definitions of the functions in them, before any operand binds: where
+    /// a parenthesis with no colon follows the name of a function that permits no arguments, it begins the next item of the list around
+    /// the function (<c>FUNCTION MAX (FUNCTION PI (A) B)</c> has three arguments), and the tree takes that reading
+    /// (<see cref="ListReading"/>). A parenthesis that no list can take stays where the parse put it, and the function's binding refuses it.</summary>
+    internal void ReadListsByDefinition(ParserRuleContext root)
+    {
+        HashSet<IToken>? refused = null;
+        while (FirstNotOfItsFunction(root, refused) is (var reference, var open, var close))
+            if (!ListReading.TryReadAsNextItem(reference, open, close, ctx.Edition.Edition, ctx.CobolWords)) (refused ??= []).Add(open);
+    }
+
+    /// <summary>The first function-identifier under <paramref name="node"/> whose parenthesis its function does not permit, with that
+    /// parenthesis, except those in <paramref name="refused"/>.</summary>
+    private (ParserRuleContext Reference, IToken Open, IToken Close)? FirstNotOfItsFunction(ParserRuleContext node, HashSet<IToken>? refused)
+    {
+        switch (node)
+        {
+            case Core.FunctionCallContext call when call.FNARG_LPAREN() is { } open && call.functionArgList() is not null
+                    && refused?.Contains(open.Symbol) is not true
+                    && DefinitionPermitsNoArguments(FunctionWord.OfToken(call.functionName().Start, ctx.CobolWords), call.functionName().Start):
+                return (call, open.Symbol, call.FNARG_RPAREN().Symbol);
+            case Core.DataReferenceContext dref when dref.dataReferenceSuffix() is [{ } suffix, ..]
+                    && suffix.subscriptPart() is { } part && part.subscriptList() is not null && dref.cobolWord() is { } word
+                    && refused?.Contains(part.Start) is not true
+                    && DefinitionPermitsNoArguments(FunctionWord.OfToken(word.Start, ctx.CobolWords), word.Start)
+                    && KeywordOmittedFunctionName(dref) is not null:
+                return (dref, part.Start, part.Stop);
+        }
+        for (int i = 0; i < node.ChildCount; i++)
+            if (node.GetChild(i) is ParserRuleContext child && FirstNotOfItsFunction(child, refused) is { } found) return found;
+        return null;
+    }
+
+    /// <summary>Why the parenthesis after the name of a function that permits no arguments has no place, for the refusal of what
+    /// <see cref="ReadListsByDefinition"/> found no list for.</summary>
+    internal string ParenthesisNotOfTheFunction => "the function's definition permits no arguments, so the left parenthesis after its name does not "
+        + "begin an argument list (" + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.2", "§2023:8.4.3.2.3 SR6", "§2002:8.4.2.2.2 SR4", "§2014:8.4.2.2.2 SR6")
+        + "), and no expression in parentheses can begin here";
+
     /// <summary>The refusal of a catalogued intrinsic written without the word FUNCTION that REPOSITORY does not declare
     /// (§2023:8.4.3.2.3 SR2), for the reserved names and every other one. Where the REPOSITORY FUNCTION entry does not exist yet (the
     /// construct catalogue row the entry's own gate reads) there is nothing to add: the word FUNCTION is the only form.</summary>
@@ -1050,6 +1101,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private bool RowArityRefused(IntrinsicSig sig, long given, string citation)
     {
         if (given >= sig.MinArgs && given <= sig.MaxArgs) return false;
+        if (!sig.PermitsArgumentsAt(ctx.Edition.Edition))
+        {
+            ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name}: {ParenthesisNotOfTheFunction}");
+            return true;
+        }
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
             + (sig.MinArgs == sig.MaxArgs ? $"{sig.MinArgs}" : sig.MaxArgs == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{sig.MaxArgs}")
             + $" argument(s); {given} given ({citation})");
@@ -1083,7 +1139,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// two spaces when it was never opened/attempted/accessed (r2a). Introduction-gated at 2023 (COBOL0900).</summary>
     private BoundExpr BindExceptionFileArg(IntrinsicSig sig, Core.FunctionArgumentContext argCtx)
     {
+        // Below its edition the function has no argument-1, so the gate's report is the one report: no rule of the later format is
+        // asked of the argument.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, sig.ArgumentsIntroducedBy!, $"FUNCTION {sig.Name}(file-connector-name)");
+        if (ctx.Edition.GateRefuses(sig.ArgumentsIntroducedBy!)) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         // The argument is a FILE-NAME, so it is written alone: a qualified, subscripted or
         // reference-modified reference is refused by the ONE file-name shape rule, never looked up by its glued
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.
@@ -3156,9 +3215,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         if (range is not { } r) return AlgebraicArgError(sig);   // no numeric capacity — screened above, belt and braces
         // A BINARY float usage's extreme is a carrier value the text only images (BoundNumLiteral.Carrier): §2023:15.43.4 RV2's "represented in argument-1" is that exact binary32/binary64 value.
-        BinaryFloatCarrier? carrier = pic.IsBinaryFloat
-            ? (pic.IsSingle ? BinaryFloatCarrier.Binary32 : BinaryFloatCarrier.Binary64)
-            : null;
+        var carrier = AlgebraicRanges.BinaryCarrierOf(pic);
         switch (sig.Name)
         {
             case "HIGHEST-ALGEBRAIC":

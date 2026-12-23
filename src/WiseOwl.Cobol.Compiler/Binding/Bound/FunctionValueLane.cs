@@ -32,8 +32,8 @@ internal static class FunctionValueLane
     internal static IReadOnlyList<ArgumentCarrier> Arguments(BoundIntrinsicCall call, LaneContext ctx) =>
         [.. Read(call, ctx).Select(a => ArgumentCarrier.Of(a.Intake))];
 
-    /// <summary>The lanes a call's value may be on, and the carrier an intrinsic function above it reads the value on. An exact value of any
-    /// form past the Int128 carrier is read as the SDIDI, as the intake lowers it.</summary>
+    /// <summary>The lanes a call's value may be on, and the carrier an intrinsic function above it reads the value on. The exact value of
+    /// a list whose alignment leaves the Int128 carrier is read as the SDIDI, as the intake lowers it.</summary>
     internal static NodeLane Of(BoundIntrinsicCall call, LaneContext ctx)
     {
         var facts = call.CarrierFacts;
@@ -44,11 +44,12 @@ internal static class FunctionValueLane
         var read = Read(call, ctx);
         var function = CarrierProfile.Of(call);
         List<ArgumentCarrier> arguments = [.. read.Select(a => ArgumentCarrier.Of(a.Intake))];
-        var choice = FunctionCarrierLaw.Decide(function, arguments, ctx.Arithmetic, ReceiverFacts.Unknown);
-        return FunctionCarrierLaw.Widen(function, arguments, [.. read.Select(a => a.Lanes)], ctx.Arithmetic, choice)
+        var choice = FunctionCarrierLaw.Decide(function, arguments, ctx.Arithmetic, ReceiverFacts.Unknown, ctx.ChecksIntermediateRange);
+        return FunctionCarrierLaw.Widen(function, arguments, [.. read.Select(a => a.Lanes)], ctx.Arithmetic, choice, ctx.ChecksIntermediateRange)
             with { Intake = FunctionCarrierLaw.ValueLane(function, choice) switch
             {
-                NumericLane.Scaled => IntakeCarrier.Exact(facts.IntegerResult),
+                // A value wide by its digits is read as exact, as an operation of that width is.
+                NumericLane.Scaled or NumericLane.Wide => IntakeCarrier.Exact(facts.IntegerResult),
                 var binary64 when NumericLanes.IsBinary64(binary64) => new IntakeCarrier(binary64),
                 // The value of a function that may leave the carrier is an integer whatever carries it, so a power by it is the exact one;
                 // the value is an approximation when an argument that is one went into it.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-numvalf-arity-zero
-*> rules: [FMT-15.69.2]
+*> rules: [FMT-15.69.2, 2014-FMT-15.64.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb421_move_general_formats
-      *> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2, 2014-FMT-14.9.24.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB421 — EVERY SPELLING §2023:14.9.25.2's TWO GENERAL FORMATS ADMIT. `moveReceivingPhrase` carried a

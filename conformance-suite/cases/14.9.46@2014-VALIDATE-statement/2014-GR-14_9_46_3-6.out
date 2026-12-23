@@ -1,0 +1,6 @@
+1 fatal
+  EC-BOUND-SUBSCRIPT
+OUT-2=. ST=.
+2 nonfatal
+  EC-VALIDATE-FORMAT
+OUT-2=B ST=E

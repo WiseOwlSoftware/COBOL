@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: constant-figurative-arith-operand
 *> rules: [SR-7.3.6.2-1, SR-13.10.3-6, SR-13.10.3-7, 2014-SR-13.10.2-6,
-*>    2014-SR-13.10.2-7]
+*>    2014-SR-13.10.2-7, 2014-SR-7.3.5.1-1]
 *> source-format: free
 *> portable: unverified
 *>---

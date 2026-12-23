@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5607-string-unstring-pointer-fits
-      *> rules: [SR-14.9.43.3-7, SR-14.9.48.3-6]
+      *> rules: [SR-14.9.43.3-7, SR-14.9.48.3-6, 2014-SR-14.9.39.2-7,
+      *>    2014-SR-14.9.44.2-6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

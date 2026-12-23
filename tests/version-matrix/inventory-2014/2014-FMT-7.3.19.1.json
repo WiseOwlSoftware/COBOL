@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.19.1",
+ "rule-digest": "4c46cb3a28b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments",
+ "test-ref": "conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1; conformance:cases/7.2.18@2002-SOURCE-FORMAT-DIRECTIVE/2002-FMT-7_2_18_1; conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/7.3-Compiler-directives/pb794-source-format-unknown; conformance:cases/7.3.24-SOURCE-FORMAT/pb794-source-format-literal; conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1-2; conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1-3; conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1-4; conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1-5; conformance:cases/7.3.19@2014-SOURCE-FORMAT-directive/2014-FMT-7_3_19_1-6",
+ "notes": "§2014:7.3.19.1 SOURCE FORMAT IS {FIXED|FREE}, FORMAT and IS optional. FORMAT IS: 2002-FMT-7_2_18_1 and the first accept draft; FORMAT without IS: pb1359_floating_continuation_free; neither: pb1006_source_format_in_false_path; IS without FORMAT: second accept draft; unknown or literal operand refused: pb794-source-format-unknown, pb794-source-format-literal; missing operand, IS before FORMAT, FORMAT twice and IS twice refused: the refusal drafts."
+}

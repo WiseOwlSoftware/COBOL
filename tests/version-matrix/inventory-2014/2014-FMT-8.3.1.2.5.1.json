@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.3.1.2.5.1",
+ "rule-digest": "7d13ec556965",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#figurativeConstant",
+ "test-ref": "conformance:cases/8.3.1.2.5@2014-Figurative-constant-values/2014-FMT-8_3_1_2_5_1; conformance:cases/14.9.11-DISPLAY/pb243_display_all_literal; conformance:cases/IV.4.2.2.2@1985-Literals/g85_bf03_01; conformance:cases/14.9.25-MOVE/pb3468_figurative_constant_receivers; conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov13_figurative_category_numeric; conformance:cases/13.18.63-VALUE/pb3566_numeric_edited_value_zero_figurative; conformance:cases/8.3.3.6-Figurative-constant-values/pb71_all_national_boolean_figurative",
+ "notes": "§2014:8.3.1.2.5.1. The draft writes all 22 spellings (ZERO, ZEROES, ZEROS, SPACE, SPACES, QUOTE, QUOTES, HIGH-VALUE(S), LOW-VALUE(S), each bare and with ALL) and counts 22; an unrecognised spelling fails to compile or prints its name. ALL literal-1, ALL symbolic-character-1 and the bare symbolic-character: pb243_display_all_literal; national and boolean ALL literals: pb71_all_national_boolean_figurative."
+}

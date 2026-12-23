@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9641",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "sentence-without-statement",
+      "severity": "error",
+      "title": "A separator period in the procedure division ends no statement. A sentence is a sequence of one or more statements, the last of which is ended by a separator period (§2023:14.5.1). Remove the period, or write CONTINUE before it.",
+      "rule": "ISO §2023:14.5.1",
+      "rule1985": "§1985:IV.6.4.1.2"
+    }
+  ]
+}

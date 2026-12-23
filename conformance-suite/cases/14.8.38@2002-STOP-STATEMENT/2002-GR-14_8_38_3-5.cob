@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_38_3-5
-      *> rules: [2002-GR-14.8.38.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.38.3-5, 2014-FMT-14.9.38.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.38.3 GR5 (STOP statement). An output test: the

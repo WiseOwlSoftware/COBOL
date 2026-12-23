@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_four_mode_phrases
 *> rules: [SR-14.9.49.3-7, 2014-DOC-A.3-30, DOC-A.3-36,
-*>    2014-GR-14.9.45.3-6, 2014-SR-14.9.45.2-7]
+*>    2014-GR-14.9.45.3-6, 2014-SR-14.9.45.2-7, 2014-FMT-14.9.45.1]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.3-36, A.4.12]
 *> source-format: free
