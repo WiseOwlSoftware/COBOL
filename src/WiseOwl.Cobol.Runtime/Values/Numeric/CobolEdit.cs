@@ -962,9 +962,9 @@ public static partial class CobolEdit
     /// the first other symbol or at the decimal point position <paramref name="pointAt"/>, whichever comes first: rule
     /// 6 a) lands the symbol immediately before "the decimal point position" at the latest, and rule 6 b) treats a
     /// string that goes past the point "as if the floating insertion editing were defined only to the left of the
-    /// decimal point position", so <c>$VB$</c> shows its currency symbol left of the B's space. A simple insertion symbol LEFT of the first occurrence is not part of it and always
-    /// shows its own character. Returns the half-open range, <c>Start = -1</c> when the mask holds
-    /// no occurrence.</summary>
+    /// decimal point position", so <c>$VB$</c> shows its currency symbol left of the B's space. A simple insertion symbol
+    /// LEFT of the first occurrence is not part of it and always shows its own character. Returns the half-open range,
+    /// <c>Start = -1</c> when the mask holds no occurrence.</summary>
     private static (int Start, int End) FloatingZone(string pattern, char floatChar, EditRule[]? edits, int pointAt)
     {
         char target = char.ToUpperInvariant(floatChar);
