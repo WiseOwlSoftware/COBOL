@@ -48,6 +48,7 @@ internal static class ActivationDescriptionTree
     {
         var stated = new List<MemberInit>();
         if (a.Occurs != 0) stated.Add(b.PropertyInit(RuntimeRefs.GroupAtom.Occurs, b.Constant(IntType, a.Occurs)));
+        if (a.ElementBits != 0) stated.Add(b.PropertyInit(RuntimeRefs.GroupAtom.ElementBits, b.Constant(IntType, a.ElementBits)));
         if (a.National) stated.Add(b.PropertyInit(RuntimeRefs.GroupAtom.National, b.Constant(new PrimitiveType(Primitive.Boolean), true)));
         return stated.Count == 0 ? NewAtom(b, a) : b.ObjectInit(NewAtom(b, a), [.. stated]);
     }

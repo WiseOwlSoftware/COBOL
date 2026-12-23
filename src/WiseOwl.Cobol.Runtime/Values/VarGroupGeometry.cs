@@ -70,28 +70,56 @@ internal sealed class VarGroupGeometry
             if (a.IsComponent) continue;
             if (a.HoldsVariableElements)
                 for (int n = 0; n < a.Occurs; n++) sb.Append(Of(ElementShape(a)).SpaceImage);
-            else sb.Append(SpaceFill(a, 0, a.Chars));
+            else sb.Append(RunSpaces(a, 0, a.Chars));
         }
         return sb.ToString();
     }
 
-    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled content of atom <paramref name="a"/>, a table's
-    /// occurrences end to end.</summary>
-    public static string SpaceFill(GroupAtom a, int from, int to)
+    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of the space-filled CONTENT (<see cref="Content"/>) of atom
+    /// <paramref name="a"/>, a table's occurrences end to end. An occurrence of fewer bits than its bytes hold has the space's leading bits.</summary>
+    public static string SpaceFill(GroupAtom a, int from, int to) =>
+        a.ElementBits == 0 ? RunSpaces(a, from, to)
+        : Repeated(new string(' ', a.ElementChars - 1) + (char)(' ' & 0xFF << (BitsPerByte - a.ElementBits % BitsPerByte)), from, to);
+
+    private const int BitsPerByte = 8;
+
+    /// <summary>The characters [<paramref name="from"/>, <paramref name="to"/>) of atom <paramref name="a"/> where it lies in the space-filled fixed run.</summary>
+    private static string RunSpaces(GroupAtom a, int from, int to) =>
+        a.National ? Repeated(NationalImage.SpacesFor(NationalImage.BytesPerNational, NationalImage.BytesPerNational), from, to)
+        : a.Element is { } e && Of(e) is { HoldsNational: true } element ? Repeated(element.SpaceImage, from, to)
+        : new string(' ', Math.Max(0, to - from));
+
+    private static string Repeated(string period, int from, int to) =>
+        string.Create(Math.Max(0, to - from), (period, from), static (span, s) =>
+        {
+            for (int i = 0; i < span.Length; i++) span[i] = s.period[(s.from + i) % s.period.Length];
+        });
+
+    /// <summary>The characters of atom <paramref name="a"/>'s <see cref="Content"/>: its own, or a packed table's occurrences at whole bytes each.</summary>
+    public static int ContentChars(GroupAtom a) => a.Packed ? a.Occurs * a.ElementChars : a.Chars;
+
+    /// <summary><paramref name="content"/> as atom <paramref name="a"/> holds it in the fixed run: cut or space filled to its extent, a packed table's
+    /// occurrences side by side. <paramref name="over"/> is what the atom held, whose filler bits a packed table keeps.</summary>
+    public static string Fitted(GroupAtom a, string content, string over = "")
     {
-        if (to <= from) return "";
-        string? period = a.National ? NationalImage.SpacesFor(NationalImage.BytesPerNational, NationalImage.BytesPerNational)
-            : a.Element is { } e && Of(e) is { HoldsNational: true } element ? element.SpaceImage : null;
-        return period is null ? new string(' ', to - from)
-            : string.Create(to - from, (period, from), static (span, s) =>
-            {
-                for (int i = 0; i < span.Length; i++) span[i] = s.period[(s.from + i) % s.period.Length];
-            });
+        int chars = ContentChars(a);
+        string full = content.Length < chars ? content + SpaceFill(a, content.Length, chars) : CobolString.Store(content, chars);
+        if (!a.Packed) return full;
+        var image = over.PadRight(a.Chars, '\0').ToCharArray(0, a.Chars);
+        for (int n = 0; n < a.Occurs; n++)
+            CobolBits.WriteWindowInto(image, n * a.ElementBits, CobolBits.ReadWindow(full, n * a.ElementChars * BitsPerByte, a.ElementBits));
+        return new string(image);
     }
 
-    /// <summary><paramref name="content"/> fitted to atom <paramref name="a"/>'s extent, what it lacks space filled.</summary>
-    public static string Fitted(GroupAtom a, string content) =>
-        content.Length < a.Chars ? content + SpaceFill(a, content.Length, a.Chars) : CobolString.Store(content, a.Chars);
+    /// <summary>A packed table's characters <paramref name="image"/> as its occurrences at whole bytes each, the form a dynamic-capacity table's content
+    /// has: those the image holds, at most <paramref name="used"/>.</summary>
+    private static string Unpacked(GroupAtom a, string image, int used)
+    {
+        var sb = new System.Text.StringBuilder(ContentChars(a));
+        for (int n = 0; n < Math.Min(a.Occurs, used) && n * a.ElementBits < image.Length * BitsPerByte; n++)
+            sb.Append(CobolBits.Pack(CobolBits.ReadWindow(image, n * a.ElementBits, a.ElementBits)));
+        return sb.ToString();
+    }
 
     /// <summary><paramref name="run"/>, the fixed run of atoms [<paramref name="from"/>, <paramref name="to"/>), extended to those atoms' length
     /// with their spaces; a longer run is itself.</summary>
@@ -133,6 +161,10 @@ internal sealed class VarGroupGeometry
             return _blanks;
         }
     }
+
+    /// <summary>True when <paramref name="content"/>, atom <paramref name="i"/>'s, is a space fill, of its occurrences or of the run it lies in.</summary>
+    public bool IsSpaces(int i, string content) =>
+        content == SpaceFill(_atoms[i], 0, content.Length) || content == RunSpaces(_atoms[i], 0, content.Length);
 
     /// <summary>The space-filled carrier of this shape: its spaces, and no component carried, which each receiving store gives §2023:14.9.25.4
     /// GR9b's fill.</summary>
@@ -234,7 +266,7 @@ internal sealed class VarGroupGeometry
     }
 
     /// <summary>Atom <paramref name="i"/>'s content: a component's carried string (null when the carrier did not
-    /// carry it), a fixed table's characters of the fixed run. A NESTED component has no characters; read through a
+    /// carry it), a fixed table's characters of the fixed run, the occurrences of a <see cref="GroupAtom.Packed"/> one at whole bytes each. A NESTED component has no characters; read through a
     /// shape that does not say so, its empty string would compare or move as if the table were empty — loud instead.</summary>
     public string? Content(CobolVarGroup v, int i) =>
         _atoms[i].IsComponent
@@ -243,6 +275,7 @@ internal sealed class VarGroupGeometry
                   ? NotImplemented.Value<string>("a table of variable-length elements inside a variable-length group "
                       + "whose layout cannot be stated (a USAGE BIT leaf; ISO §2023:14.6.9.3; kb/Work PB2496)")
               : v.Components[Ordinal[i]].Content
+            : _atoms[i].Packed ? Unpacked(_atoms[i], FixedSlice(v, i, i + 1), _atoms[i].Kind is GroupAtomKind.OdoTable ? v.TableOccurrences ?? int.MaxValue : int.MaxValue)
             : FixedSlice(v, i, i + 1);
 
     /// <summary>The number of occurrences of the fixed table of variable-length elements <paramref name="i"/> that
@@ -297,7 +330,12 @@ internal sealed class VarGroupGeometry
                 var shape = Of(ElementShape(_atoms[i]));
                 foreach (var e in Occurrences(v, i) ?? []) sb.Append(shape.Contiguous(e, 0, spaces));
             }
-            else if (Content(v, i) is { } content)   // a component's content, or the fixed material
+            else if (!_atoms[i].IsComponent)
+            {
+                string run = FixedSlice(v, i, i + 1);
+                sb.Append(spaces ? RunSpaces(_atoms[i], 0, run.Length) : run);
+            }
+            else if (Content(v, i) is { } content)
                 sb.Append(spaces ? SpaceFill(_atoms[i], 0, content.Length) : content);
         }
         return sb.ToString();

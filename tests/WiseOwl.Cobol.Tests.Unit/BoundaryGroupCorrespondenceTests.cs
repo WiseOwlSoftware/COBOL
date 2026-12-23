@@ -84,6 +84,26 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     [Fact]
+    public void APackedBitTable_IsMovedElementByElement()
+    {
+        // 05 X · 05 1(4) BIT OCCURS 3 · 05 X opposite the same with a dynamic table: elements of one byte each (§2023:15.14.4 RV4), moved by number
+        // (§2023:14.6.9.2). The fixed table holds 1010 0101 | 1111 and four filler bits.
+        GroupAtom[] packed = [Fx(1), new(GroupAtomKind.Table, 2, 2, 1, 1) { ElementBits = 4, Occurs = 3 }, Fx(1)];
+        GroupAtom[] dynamic = [Fx(1), new(GroupAtomKind.DynamicTable, 1, 1, 1, 1) { ElementBits = 4 }, Fx(1)];
+        Assert.Null(GroupCompatibility.Walk(packed, dynamic));
+        var v = VarGroupConversion.FromImage("A\u00A5\u00F0B", packed, dynamic);
+        Assert.Equal("AB", v.Fixed);
+        Assert.Equal(["\u00A0\u0050\u00F0"], v.Contents());
+        Assert.Equal("A\u00A5\u00F0B", VarGroupConversion.Reshape(v, dynamic, packed).Fixed);
+        // An element the sender lacks is the space's leading bits, 0010, and the groups are equal (§2023:14.6.9.3).
+        var shorter = new CobolVarGroup("AB", ["\u00A0"]);
+        var moved = VarGroupConversion.Reshape(shorter, dynamic, packed);
+        Assert.Equal("A\u00A2\u0020B", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(shorter, dynamic, moved, packed));
+        Assert.NotEqual(0, VarGroupComparison.Compare(v, dynamic, moved, packed));
+    }
+
+    [Fact]
     public void ThePairFails_WhereSection8_5_1_12Fails()
     {
         // No table where the dynamic table stands (§2023:8.5.1.12.1 GR1).

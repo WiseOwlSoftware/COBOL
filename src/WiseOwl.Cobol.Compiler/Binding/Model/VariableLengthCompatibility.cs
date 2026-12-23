@@ -99,7 +99,18 @@ internal static class VariableLengthCompatibility
         new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(Sink.CharsOf(c), occurrences)),
             c.ByteWidth, Sink.CharsOf(c),
             c.IsGroup ? sink.Element(c) : null)
-        { National = RecordLayout.IsNationalClass(c) };
+        {
+            National = RecordLayout.IsNationalClass(c),
+            ElementBits = BitLayout.IsBitItem(c) && BitLayout.WidthBits(c) % BitLayout.BitsPerCharacter != 0 ? BitLayout.WidthBits(c) : 0,
+        };
+
+    /// <summary>The atom of a table whose occurrences share bytes: its extent is that of its bits, and it states how many occurrences there are
+    /// (<see cref="GroupAtom.Packed"/>).</summary>
+    private static GroupAtom PackedTableAtom(DataItem c, int occurrences, Sink sink)
+    {
+        int bytes = BitLayout.Characters(BitLayout.TableBits(c, occurrences));
+        return FixedTableAtom(c, occurrences, sink) with { Bytes = bytes, Chars = bytes, Occurs = occurrences };
+    }
 
     /// <summary>The atom of a table with a fixed number of occurrences or an OCCURS DEPENDING one, at its maximum length.</summary>
     private static GroupAtom FixedTableAtom(DataItem c, int occurrences, Sink sink) =>
@@ -121,8 +132,8 @@ internal static class VariableLengthCompatibility
 
     /// <summary>⛔ THE ATOMS OF ITEMS PLACED BY THEIR BITS. The relation of §2023:8.5.1.12 is stated in bytes, so items that share a byte
     /// (§2023:8.5.1.6.3) are one fixed atom, the filler that completes its last byte included, and an item that begins on a byte and shares none has
-    /// an atom of its own: a table atom when it is a whole table each of whose occurrences has bytes of its own
-    /// (<see cref="OccurrencesHoldBytes"/>), whatever items stand beside it.</summary>
+    /// an atom of its own: a table atom when it is a whole table, whatever items stand beside it. A table that shares a byte with another
+    /// item is not one: §2023:8.5.1.12.2 pairs tables that "occupy the same relative byte positions", and the shared byte is not the table's.</summary>
     private static void AddByByte(List<PlacedItem> placed, Sink sink)
     {
         for (int i = 0; i < placed.Count; i++)
@@ -132,9 +143,9 @@ internal static class VariableLengthCompatibility
             bool shares = false;
             for (; i + 1 < placed.Count && placed[i + 1].At < BitLayout.Characters(end) * BitLayout.BitsPerCharacter; i++, shares = true)
                 end = placed[i + 1].At + placed[i + 1].Bits;
-            if (!shares && first is { Whole: true, Item.Occurs: { } n } && OccurrencesHoldBytes(first.Item, n))
+            if (!shares && first is { Whole: true, Item.Occurs: { } n })
             {
-                sink.Add(FixedTableAtom(first.Item, n, sink), first.Item, first.Part);
+                sink.Add(OccurrencesHoldBytes(first.Item, n) ? FixedTableAtom(first.Item, n, sink) : PackedTableAtom(first.Item, n, sink), first.Item, first.Part);
                 continue;
             }
             int bytes = RecordLayout.ItemSize(BitLayout.Characters(end - first.At));

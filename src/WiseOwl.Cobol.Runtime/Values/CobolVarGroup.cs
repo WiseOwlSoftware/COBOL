@@ -69,6 +69,15 @@ public sealed record CobolVarGroup([property: GeneratedCodeCallable] string Fixe
     /// zero-length component string; only this tells them apart.</summary>
     public bool HasDyn(int i) => (uint)i < (uint)Components.Length && !Components[i].Absent;
 
+    /// <summary>The occurrences in use of the group's OCCURS DEPENDING table, stated when its occurrences share bytes
+    /// (<see cref="GroupAtom.Packed"/>), for the length of the image then does not tell them (one occurrence and two of 4 bits are one byte each); null
+    /// otherwise.</summary>
+    internal int? TableOccurrences { get; private init; }
+
+    /// <summary>This carrier, the DEPENDING operand's value stated (§2023:14.6.9.1).</summary>
+    [GeneratedCodeCallable]
+    public CobolVarGroup WithOccurrences(int occurrences) => this with { TableOccurrences = occurrences };
+
     /// <summary>The space-filled element of the receiving table at component <paramref name="i"/> (<see cref="VarComponent.Blank"/>), or null.</summary>
     private CobolVarGroup? BlankAt(int i) => (uint)i < (uint)Components.Length ? Components[i].Blank : null;
 
