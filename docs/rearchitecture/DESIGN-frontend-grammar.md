@@ -1239,6 +1239,17 @@ reference formats, and the only place source comments are recognized. Its model:
   line in fixed form, the whole line in free form; §2023:7.3.3 SR2/SR3), `>>SOURCE` and a format-changing `>>POP` update the
   state, and a SOURCE FORMAT directive on the first line may be in either format (§2023:7.3.24.3 GR4).
   `CompilerDirectiveLine.TryParse` has ONE reading — only spaces before `>>` — shared with every later stage.
+- **The formats PUSH saved are one stack across COPY** (§2023:7.3.4 GR3, §2023:7.3.20.4 GR1; `SavedFormats.cs`), though each
+  text has its own walk (`SavedFormatWalk`, over a `DirectiveStateStack`): the end of a library text reverts the format in
+  effect (§2023:7.3.24.3 GR5), not what is saved. The text that writes a COPY statement is converted before the statement is
+  expanded, so `CopyProcessor` records, for each inclusion, the formats saved where it begins and what its text did to them
+  (`SavedFormatFlow`), and `TextStages.Run` runs the stages again with that until a run finds what it was run with. The first
+  run is the last unless a POP asks for a format saved in another text or a library text leaves one saved. It settles before
+  a comment-entry candidate is pinned, because a candidate is decided on text read in the right format.
+- **A PUSH or POP of SOURCE acts in a false path** (§2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall be
+  processed to correctly interpret input lines"; kb/Work PB8340). The conversion does not ask which path a line is in, so the
+  format's saved states are decided there alone, the SOURCE part of a PUSH ALL or POP ALL included, and the warning of an
+  unsuccessful POP SOURCE is issued there. Every other directive in a false path stays unprocessed.
 
 - **ONE `LogicalLineBuilder` both formats feed**: the resultant compilation group is a
   list of lines with a parallel origin list — one resultant line per physical line, except a continuation
@@ -1629,23 +1640,32 @@ code:
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
     order with the format as state. The same fixed point covers it, keyed in the normalizer's own frame:
-    `ImplicitFormatOps.Place` maps each op from the resultant-line frame through the source-line map to its FILE and
-    PHYSICAL line (each file — the compilation group and every library text — is converted by its own walker with its
-    own format state, §2023:7.3.24.3 3 and 5), keeps only a bracket that encloses a written format directive of that file
-    (`ReferenceFormatMap.DirectiveLines`; a pair across two files is kept by neither), and the walker
+    `ImplicitFormatOps.Place` maps each op from the resultant-line frame through the source-line map to its
+    PHYSICAL line and through `ConditionalCompilationResult.InclusionAt` to the INCLUSION it stands in (each text — the
+    source text and every inclusion of a library text — is converted by its own walker with its own format state,
+    §2023:7.3.24.3 GR3 and GR5), keeps a bracket of one text only when it encloses a written format directive of that text
+    (`ReferenceFormatMap.DirectiveLines`) and one that crosses into another text when any text writes one, and the walker
     (`LogicalLineConverter.FormatSegments`, through the same `DirectiveStateStack` the written `>>PUSH`/`>>POP` use)
     applies each op as a BOUNDARY between physical lines (`ImplicitBoundaries`): the PUSH after the line that ends
     imperative-statement-1, the POP BEFORE the line that holds END-PERFORM — so the restored format governs the
     END-PERFORM line itself ("immediately preceding the END PERFORM phrase"; §2023:7.3.24.3 1: a format governs the text
     following the directive). `Frontend.Parse` re-normalizes each pass and `CopyProcessor` hands each library text its
-    own ops. **Bootstrap:** the unrestored format often makes the text after the handler unparsable (a free-form
-    `END-PERFORM` read as a sequence area), so a pass that did not parse reads its ops off the parser's RECOVERED tree
-    and, where the recovered construct has no END-PERFORM token, `ImplicitOpFixedPoint.LocateEndPerform` finds the phrase in the
-    PHYSICAL text (the first `END-PERFORM` word after imperative-statement-1 outside a comment line and outside a nested
-    PERFORM that parsed). That is a guess, verified by the fixed point: speculative re-runs are made while they place
-    ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
-    directives the text holds, plus two), and if none parses the FIRST failure's diagnostics — the source's own — are
-    reported. The TURN OFF ALL half is
+    own ops. **Bootstrap:** the format is settled before COPY and before any token exists, and only the statements can say which
+    PERFORM a line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in
+    force: a free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
+    parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly, and its scope
+    terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open
+    (`OpenStatements`), and knows at each line which PERFORM an END-PERFORM there closes. While an exception-checking PERFORM is open
+    that saved another format than the one in force, each physical line whose text the two formats read differently is read by the
+    areas of the format saved, and nothing else of it counts; the phrase is the first line that closes the PERFORM so, or the
+    END-PERFORM the pass read. A line may be whole in both formats: a comment, text past margin R, a literal or a word of a COPY
+    statement in the one in force, and the phrase in the other. It is read as the first, and only a source that has no legal text
+    so is read a second time with such a line as the phrase (`ImplicitOpFixedPoint.Run`). The search parses nothing and is linear in
+    the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
+    parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
+    while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
+    directives the text holds, plus two). The run that settles is the answer, whether it parsed or not: it read every line in the
+    format in force there, so its errors are the source's own. When none settles, the FIRST failure's diagnostics are reported. The TURN OFF ALL half is
     `TurnState.WithAllDisabledFrom` (the handler floor) in `EcBinder`.
 * **Where the ALL form may be written** (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "only in a compilation unit, between clauses
   in divisions other than the procedure division, and between statements in the procedure division") is decided by

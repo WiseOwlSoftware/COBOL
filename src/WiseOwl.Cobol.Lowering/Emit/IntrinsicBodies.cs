@@ -35,6 +35,7 @@ internal static class IntrinsicBody
     internal const string DomainScaled = nameof(CobolIntrinsics.DomainScaled);
     internal const string DomainDecAdmitted = nameof(CobolIntrinsics.DomainDecAdmitted);
     internal const string DomainWideAdmitted = nameof(CobolIntrinsics.DomainWideAdmitted);
+    internal const string DomainExactAdmitted = nameof(CobolIntrinsics.DomainExactAdmitted);
     internal const string AbsDec = nameof(CobolIntrinsics.AbsDec);
     internal const string AbsExact = nameof(CobolIntrinsics.AbsExact);
     internal const string AbsReal = nameof(CobolIntrinsics.AbsReal);
@@ -64,7 +65,9 @@ internal static class IntrinsicBody
     internal const string DisplayOf = nameof(CobolIntrinsics.DisplayOf);
     internal const string E = nameof(CobolIntrinsics.E);
     internal const string Exp = nameof(CobolIntrinsics.Exp);
+    internal const string ExpWide = nameof(CobolIntrinsics.ExpWide);
     internal const string Exp10 = nameof(CobolIntrinsics.Exp10);
+    internal const string Exp10Wide = nameof(CobolIntrinsics.Exp10Wide);
     internal const string Factorial = nameof(CobolIntrinsics.Factorial);
     internal const string FactorialDec = nameof(CobolIntrinsics.FactorialDec);
     internal const string FactorialExact = nameof(CobolIntrinsics.FactorialExact);

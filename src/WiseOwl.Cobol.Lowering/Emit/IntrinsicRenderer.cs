@@ -174,7 +174,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // 34-digit image (see WideLeadArg).
             case Binary64Intake.WideLead when WideLeadArg(ic) is { } wide:
                 return Body(body.WideBody!, wide);
-            case Binary64Intake.Doubles or Binary64Intake.SdidiLead or Binary64Intake.ExactLead or Binary64Intake.WideLead or Binary64Intake.ExactList:
+            case Binary64Intake.Doubles or Binary64Intake.SdidiLead or Binary64Intake.WideLead or Binary64Intake.ExactList:
                 // A table(ALL) argument enumerates at run time (ISO §2023:15.3) — the list becomes ONE array.
                 return Body(method, ArgArray(ic, 0, NumNodes.Dbl, DblOf) is { } array ? [array]
                     : [.. Enumerable.Range(0, ic.Args.Count).Select(i => i == 0 ? LeadArg(ic, body.Intake) : Dbl(ic, i))]);
@@ -184,16 +184,19 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>Argument-1 of the default binary64-family arm: an operand the body's <see cref="Binary64Intake"/>
-    /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, screened by
-    /// the row's domain screen when it has a domain; every other operand is
+    /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, or stays the <c>CobolExact</c> it is when only the run time
+    /// knows its form (a value MAX selected among fixed-point and floating-point arguments, whose content a 34-digit image does not
+    /// hold: <c>CobolIntrinsics.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
     /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
     private EmitExpr LeadArg(BoundIntrinsicCall ic, Binary64Intake intake)
     {
         NumX x = RawArg(ic, 0);
-        bool exact = intake is Binary64Intake.SdidiLead or Binary64Intake.ExactLead or Binary64Intake.WideLead
-            && (x.Dec || intake is not Binary64Intake.SdidiLead && !x.Real);
+        if (intake is Binary64Intake.WideLead && RawWideArg(ic, 0) is { Exact: true } selected)
+            return ic.Sig.Domain is IntrinsicDomain.None ? selected.Node : DomainExactAdmitted(ic, selected);
+        bool exact = intake is Binary64Intake.SdidiLead or Binary64Intake.WideLead
+            && (x.Dec || intake is Binary64Intake.WideLead && !x.Real);
         return exact ? ExactArg(ic, x) : DomainArg(ic, x);
     }
 
