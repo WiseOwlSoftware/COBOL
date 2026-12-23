@@ -3,8 +3,8 @@
  "rule-digest": "8d19f46972ee",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/SavedFormats.cs#SavedFormatFlow",
- "test-ref": "unit:DirectiveStateStackTests.PopRestoresTheMostRecentSave_Nested; unit:DirectiveStateStackTests.ANamedPush_SavesOnlyThatDirective; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state; conformance:cases/7.3.20-POP/pb8026_directives_pushed_and_popped_across_copy",
+ "test-ref": "unit:DirectiveStateStackTests.PopRestoresTheMostRecentSave_Nested; unit:DirectiveStateStackTests.ANamedPush_SavesOnlyThatDirective; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state; conformance:cases/7.3.20-POP/pb8026_directives_pushed_and_popped_across_copy; conformance:cases/7.3.20-POP/pb8340_false_path_in_library_text_and_all",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting). || kb/Work PB8026 (landed): the stack is one across COPY statements for the SOURCE FORMAT directive too, whose texts are read one at a time (SavedFormatFlow).",
+ "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting). || kb/Work PB8026 (landed): the stack is one across COPY statements for the SOURCE FORMAT directive too, whose texts are read one at a time (SavedFormatFlow). || kb/Work PB8340 (landed): a PUSH or POP of SOURCE in the false path of an IF or EVALUATE directive acts (§2023:7.2.1 step 1), and the format stage alone judges a POP SOURCE.",
  "facility": "construct:pop-directive-2023"
 }

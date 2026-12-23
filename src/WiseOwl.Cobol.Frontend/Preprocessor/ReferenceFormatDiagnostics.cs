@@ -406,5 +406,10 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         CompilerDirectiveCatalog.CheckOperand(LogicalLineConverter.SourceFormatWord, operand, Edition, sink);
     }
 
+    /// <summary>A <c>&gt;&gt;POP SOURCE</c> that finds no saved format (§2023:7.3.20.4 GR2), said by the stage that holds the saved
+    /// formats, in every path of an IF or EVALUATE directive.</summary>
+    public void OnUnsuccessfulPopSource(string file, int line, string operand, int column) =>
+        DirectiveStateStack.ReportUnsuccessfulPop(diagnostics, operand, At(file, line, column));
+
     private static string QuoteName(char quote) => quote == '"' ? "a quotation mark (\")" : "an apostrophe (')";
 }

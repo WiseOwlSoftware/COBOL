@@ -204,6 +204,13 @@ public static class LogicalLineConverter
     /// the line stays text and the driver emits the COBOL0900 introduction gate
     /// (source-format-directive-2002), once, with the operand check. Both are silent when the conversion
     /// carries no DiagnosticBag.</para>
+    /// <para>⛔ A PUSH OR POP OF THE SOURCE FORMAT DIRECTIVE ACTS HERE, AND IN THE FALSE PATH OF AN IF OR EVALUATE DIRECTIVE TOO.
+    /// "SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines" (§2023:7.2.1 step 1), and which
+    /// format the lines after a POP are in is that same question: <c>&gt;&gt;PUSH SOURCE</c>, <c>&gt;&gt;SOURCE FREE</c>,
+    /// <c>&gt;&gt;POP SOURCE</c> in a false path leaves the format as it was only if all three are processed. The conversion is
+    /// before the selection of lines (step 2), so this stage does not ask which path a line is in. It alone knows what is saved
+    /// for the directive, so it alone warns of a POP SOURCE that finds nothing (COBOL2297); the ALL form saves and restores the
+    /// format here, and every other directive's state in the stages that read the selected lines.</para>
     /// <para>Recognition is by the directive WORD through the ONE compiler-directive line parse
     /// (<see cref="CompilerDirectiveLine"/>), never by the whole line's shape: the end-anchored regex that preceded it
     /// failed to match a legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c>, so the line stayed in the text and the
@@ -259,7 +266,7 @@ public static class LogicalLineConverter
             {
                 directiveLines.Add(i + 1);
                 bool before = current;
-                state.Apply(op, i + 2);
+                if (!state.Apply(op, i + 2)) gates.OnUnsuccessfulPopSource(file, i + 1, d.Operand, DirectiveIndicatorIndex(lines[i], readFixed));
                 if (current != before) segments.Add((i, current, true));
             }
             else if (d.Word == SourceFormatWord)

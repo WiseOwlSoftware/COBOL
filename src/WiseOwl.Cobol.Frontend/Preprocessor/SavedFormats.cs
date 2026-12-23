@@ -76,13 +76,16 @@ public sealed class SavedFormatWalk
     private SavedFormats Now => _changes[^1].Saved;
 
     /// <summary>Apply the PUSH or POP <paramref name="op"/>, which acts from 1-based physical line
-    /// <paramref name="fromLine"/> on.</summary>
-    public void Apply(DirectiveStackOp op, int fromLine)
+    /// <paramref name="fromLine"/> on. False when it is a POP that names the SOURCE FORMAT directive and nothing is saved, the
+    /// unsuccessful POP of §2023:7.3.20.4 GR2: this walk holds the one answer for that directive.</summary>
+    public bool Apply(DirectiveStackOp op, int fromLine)
     {
-        if (op.Row is not null and not Row) return;   // another directive's state: this stage holds the format alone
-        if (op.Kind == DirectiveStackKind.Pop && Now.Count == 0) _foundNone = true;
+        if (op.Row is not null and not Row) return true;   // another directive's state: this stage holds the format alone
+        bool foundNone = op.Kind == DirectiveStackKind.Pop && Now.Count == 0;
+        _foundNone |= foundNone;
         _stack.Apply(op);
         Record(fromLine);
+        return !foundNone || op.Row is null;
     }
 
     /// <summary>Apply what the library text of a COPY statement did, from the line after the statement on. The format in

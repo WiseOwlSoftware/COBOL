@@ -1,6 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
@@ -73,8 +76,10 @@ public interface IDirectiveStateCarrier
 /// <item>§2023:7.3.20.4 GR1 / GR3 — a POP restores the named directive's (or, for ALL, every directive's) state
 /// "previously stored by a PUSH directive and … not removed by a POP directive". Each directive therefore has a
 /// STACK of saved states, and a POP removes the most recent one.</item>
-/// <item>§2023:7.3.20.4 GR2 — a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and
-/// <see cref="DirectiveSiteProcessor"/> is the one place that warns (<c>COBOL2297</c>).</item>
+/// <item>§2023:7.3.20.4 GR2 — a named POP with nothing stored "is unsuccessful"; <see cref="Apply"/> answers that, and the
+/// stage that sees every PUSH and POP of the directive warns (<c>COBOL2297</c>, <see cref="ReportUnsuccessfulPop"/>): the
+/// normalizer for the SOURCE FORMAT directive, whose PUSH and POP act in the false path of an IF or EVALUATE directive too
+/// (§2023:7.2.1 step 1), and <see cref="DirectiveSiteProcessor"/> for every other.</item>
 /// </list>
 ///
 /// <para>The state itself lives where each directive is processed — the reference format in the normalizer, the
@@ -137,6 +142,13 @@ public sealed class DirectiveStateStack
         }
         return any;
     }
+
+    /// <summary>The warning of an unsuccessful POP (§2023:7.3.20.4 GR2), COBOL2297.</summary>
+    internal static void ReportUnsuccessfulPop(DiagnosticBag diagnostics, string operand, SourceLocation at) =>
+        diagnostics.ReportWarning(DiagnosticCatalog.PopDirectiveUnsuccessful.Code,
+            $">>POP {operand.ToUpperInvariant()} is unsuccessful: no state of that directive "
+            + "was saved by a PUSH directive that an earlier POP has not already restored, so nothing "
+            + "is restored (ISO §2023:7.3.20.4 GR2)", at, default);
 
     /// <summary>The states of <paramref name="row"/> a PUSH saved and no POP restored, the oldest first.</summary>
     public IEnumerable<object?> SavedOf(string row) => _saved.TryGetValue(row, out var stack) ? stack.Reverse() : [];
