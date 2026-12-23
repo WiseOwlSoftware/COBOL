@@ -931,7 +931,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // computes there and the result lands ONCE at the receiver (TryStore(CobolDec), checked). The float lane
         // keeps precedence when a float operand or a float receiver is present (native float arithmetic is IEEE,
         // D16).
-        // MOD/REM keep exact integers exact through their own integer fast path.
+        // MOD and REM with such an operand form the remainder of the exact values (IntrinsicBody.ModWhole, RemWhole).
         // ⛔ EXCEPT A NESTED QUOTIENT, WHICH HAS ONE RULE ON EVERY NATIVE LANE (CONFORMANCE.md DOC-A.1-123): the quotient truncated at the working scale (Divide). An SDIDI-carried operand is
         // not only a function's or an approximation's: a product the compiler cannot bound within 77 digits (two intrinsic
         // values, an intrinsic beside a wide item) is formed there too (Multiply), and its quotient taken here at 34

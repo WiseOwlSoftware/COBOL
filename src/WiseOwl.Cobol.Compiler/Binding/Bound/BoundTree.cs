@@ -734,13 +734,14 @@ public sealed record BoundIntrinsicCall(
     /// <summary>SUBSTITUTE (§2023:15.87.2): one mode flag per (argument-2, argument-3) pair — bit 0 = FIRST (rule 3.a),
     /// bit 1 = LAST (rule 3.b), bit 2 = ANYCASE (rule 5); 0 = replace ALL occurrences. <see cref="Args"/> holds
     /// [argument-1, from₁, to₁, from₂, to₂, …]; this list has one entry per pair. Null for every other function.
-    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument among the pairs, §2023:15.3),
-    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [argument-1, part₁, part₂, …] where a part is a written
-    /// operand or a table(ALL) enumeration, and this list has one flag PER PART — the keywords preceding it, which
-    /// attach to the pair the part's FIRST element starts (a written operand is its own first element).</para></summary>
+    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument, §2023:15.3),
+    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [part₀, part₁, …] where a part is a written
+    /// operand or a table(ALL) enumeration and the first element of all is argument-1, and this list has one flag PER
+    /// PART — the keywords preceding it, which attach to the pair the part's FIRST element starts (a written operand is
+    /// its own first element; no keyword precedes argument-1, so part₀'s flag is 0).</para></summary>
     public IReadOnlyList<int>? SubstituteModes { get; init; }
 
-    /// <summary>SUBSTITUTE with a table(ALL) argument: the argument-2 / argument-3 pairs are formed at run
+    /// <summary>SUBSTITUTE with a table(ALL) argument in any position: argument-1 and the argument-2 / argument-3 pairs are formed at run
     /// time from the enumerated elements (<c>CobolIntrinsics.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
     public bool SubstituteFlat { get; init; }
 
