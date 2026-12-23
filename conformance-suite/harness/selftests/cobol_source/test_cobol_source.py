@@ -81,6 +81,15 @@ def case_a_function_the_repository_names_needs_no_function_word(expect):
     expect.equal("none without a specifier", _issues(data, *shows), ["UPPER-CASE", "LENGTH", "MAX"])
 
 
+def case_a_kept_reference_format_comes_back(expect):
+    """§2023:7.3.22, §2023:7.3.20: PUSH SOURCE keeps the reference format and POP SOURCE gives it back; §2002:7.2.18.2 GR3: a
+    library text begins in the format in effect at its COPY statement."""
+    text = "       >>PUSH SOURCE\n       >>SOURCE FORMAT FREE\nDISPLAY X.\n>>POP SOURCE\n      *no text\n"
+    expect.equal("the lines after the POP are fixed form again",
+                 [ln.kind for ln in cobol_text.read_lines(text, "fixed")][3:5], ["comment", "comment"])
+    expect.equal("the format at each line", [cobol_text.format_at(text, "fixed", n) for n in (1, 3, 5)], ["fixed", "free", "fixed"])
+
+
 def case_a_literal_continued_with_a_floating_indicator_is_one_literal(expect):
     """§2002:6.1.2, 6.2.4 SR2, 6.3.1 p2: the hyphen after the closing quotation symbol continues the literal, across comment
     and blank lines (6.2.4 p8, 6.3.1 p4), in both forms, and never reads as an operator."""
@@ -537,6 +546,12 @@ def case_every_function_of_every_edition_has_its_tables_type(expect):
         expect.equal(f"{edition}: each function has the table's type", wrong, [])
 
 
+def case_an_item_with_a_value_and_no_picture_is_alphanumeric(expect):
+    """§2002:8.5.2.2 GR2."""
+    data = ("       WORKING-STORAGE SECTION.", '       01 X VALUE "AB".', '       01 Y VALUE IS N"AB".')
+    expect.equal("an alphanumeric literal's item passes", _issues(data, "X.", "Y."), ["Y"])
+
+
 def case_index_name_spelled_object_is_no_object_reference(expect):
     # §1985:IV.4.2.2.1.1 p1 (a user-defined word): OBJECT is no reserved word at 85, so INDEXED BY OBJECT names an index
     ws = ["       WORKING-STORAGE SECTION.", "       01 T.", "           05 S PIC X OCCURS 3 INDEXED BY OBJECT.",
@@ -566,6 +581,15 @@ def case_initialization_reads_of_an_item_nothing_sets_are_refused(expect):
     expect.equal("a group's VALUE covers the items below it, a group's write too", found(
         ["       01 G VALUE 'AB'.", "          05 G1 PIC X.", "          05 G2 PIC X.", "       01 H.",
          "          05 H1 PIC X."], "DISPLAY G1", "MOVE SPACE TO H", "DISPLAY H1"), [])
+
+
+def case_initialization_a_constant_and_a_types_items_are_no_uninitialized_items(expect):
+    """§2002:13.9.3 GR1: a constant-name is a literal; §2002:13.16.56.3 GR1: a type declaration has no storage."""
+    toks = _toks("       DATA DIVISION.", "       WORKING-STORAGE SECTION.", '       01 K CONSTANT AS "A".',
+                 "       01 T TYPEDEF.", "          02 TA PIC X.", '       01 S PIC X VALUE "S".', "       01 V TYPE T.",
+                 "       01 W SAME AS S.", "       01 U PIC X.", "       PROCEDURE DIVISION.", "           MOVE SPACES TO V.",
+                 "           DISPLAY K TA OF V W U.")
+    expect.equal("only the item with no value", [i.operand for i in T.initialization_issues(toks)], ["U"])
 
 
 def case_literal_alphabet_fixes_the_orderings_its_places_decide(expect):
@@ -1136,6 +1160,14 @@ def case_symbolic_characters_are_the_implementors(expect):
         T.symbolic_characters([t for u in T.source_units(got) for t in u.environment])), ["S1", "S2", "S3"])
     expect.equal("a DISPLAY of one is refused as a symbolic-character, not as unclassifiable",
                  [i.why for i in T.display_issues(got)][:2], ["a data item of class " + T.SYMBOLIC_CLASS] * 2 + [])
+
+
+def case_symbolic_characters_of_an_alphabet_of_literals_are_fixed(expect):
+    """§2002:8.3.1.2.5.3 GR9: the character is the one the named alphabet gives the ordinal position."""
+    env = ("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
+           '           ALPHABET AL IS "A" "B"', "           SYMBOLIC CHARACTERS S-B IS 2 IN AL S-N IS 3.")
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    expect.equal("the one the native set decides is refused", _issues(data, "S-B.", "S-N.", environment=env), ["S-N"])
 
 
 def case_symbolic_holders_show_the_native_characters_too(expect):

@@ -1313,7 +1313,7 @@ class _StorageFlow:
     def representation(self, i: int) -> bool:
         """Is entry `i` an elementary item whose representation is the implementor's?"""
         e = self.tree.entries[i]
-        return (e.level not in (66, 88) and not self.tree.is_group(i)
+        return (e.level not in (66, 88) and not self.tree.is_group(i) and not e.described_by
                 and self.tree.elementary_class(i) not in _PORTABLE_STORAGE)
 
     def _named(self, op: _Operand) -> list[int]:
