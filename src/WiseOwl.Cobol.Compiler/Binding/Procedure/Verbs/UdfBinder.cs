@@ -279,7 +279,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A GROUP
         // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
-        var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name);
+        var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name,
+            $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
         // A result whose values ride managed slots is delivered into the temporary's AREA.
         ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)

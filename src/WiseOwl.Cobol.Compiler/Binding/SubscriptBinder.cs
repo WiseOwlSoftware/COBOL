@@ -499,12 +499,15 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     }
 
     /// <summary>True for <c>name</c> and <c>name {+|-} integer-literal</c> — the two shapes whose name may be an index-name
-    /// (§2023:8.4.2.3.2's third alternative); whether it IS one is not asked.</summary>
-    private static bool IsIndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
+    /// (§2023:8.4.2.3.2's third alternative); whether it IS one is not asked. An unsigned integer constant-name is the integer
+    /// literal it stands for (§2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2; an integer-n "shall be unsigned", §2023:5.5 SR1).</summary>
+    private bool IsIndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
     {
         var terms = expr.additiveExpression().multiplicativeExpression();
         if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return false;
-        return terms.Length == 1 || WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT }];
+        return terms.Length == 1 || WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT }]
+            || Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } word
+                && data.Constants.ConstantOf(word)?.IntegerText is { } text && !text.StartsWith('-');
     }
 
     /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without

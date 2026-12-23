@@ -60,7 +60,7 @@ public sealed class SymbolTable
         Types = new TypeNames(Entries, MethodTiers, data.State.Forest, data.ScopeOf, () => data.ActiveScope, NearerNameOfAnotherClassHides);
         QualifierChains = new QualifierChains(Communication, Files);
         DataNames = new DataNames(Entries, MethodTiers, data.State.Forest, Types);
-        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains, data.ScopeOf);
+        ConditionNames = new ConditionNames(Entries, MethodTiers, Types, DataNames, QualifierChains);
         Indexes = new IndexNames(Entries, MethodTiers, data.State.Forest, Types, QualifierChains.IndexQualifierChainMatches, NearerNameOfAnotherClassHides);
         CapacityRegisters = new CapacityRegisterNames(Entries, MethodTiers, data.State.Forest, () => data.ActiveScope, data.State.Require,
             () => data.Oo.BoundMethods.Select(static m => m.DataScope));
@@ -530,9 +530,15 @@ public sealed class SymbolTable
     /// (<see cref="WrittenDataName.Line"/>), none for an operand no source wrote.</summary>
     private NameCandidates<DataItem> Recorded(NameCandidates<DataItem> candidates, WrittenDataName operand)
     {
-        if (Entries.RecordsReferences && operand.Line > 0 && candidates.Single is { } one)
-            Entries.Record(DataNames.DataEntryOf(one), new SymbolPosition(operand.Line, operand.Column), operand.Length);
+        if (candidates.Single is { } one) RecordClauseOperand(one, operand);
         return candidates;
+    }
+
+    /// <summary>Record the occurrence a clause operand writes of the data item or condition-name it references, when references are recorded.</summary>
+    private void RecordClauseOperand(object referenced, WrittenDataName operand)
+    {
+        if (Entries.RecordsReferences && operand.Line > 0)
+            Entries.Record(DataNames.DataEntryOf(referenced), new SymbolPosition(operand.Line, operand.Column), operand.Length);
     }
 
     /// <summary>The candidate set of a written data-name WITHIN the record or table <paramref name="root"/> (itself included): a SORT
@@ -782,12 +788,27 @@ public sealed class SymbolTable
     /// </summary>
     internal List<Condition88> IdentifyConditionName(WrittenQualifiedName written, bool report)
     {
-        var scope = _data.ActiveScope;
-        var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(written.Name), written.QualifierWords, scope), written.Name,
-            written.QualifierWords);
-            if (matches.TrueForAll(DataBinder.IsTypeDeclarationCondition)) return [];
+        var matches = ConditionNameCandidates(written.Name, written.QualifierWords, _data.ActiveScope);
         if (report && matches is [var one]) RecordData(one, written, report);
         return matches;
+    }
+
+    /// <summary>The candidate set of the condition-name a SELECT WHEN clause of <paramref name="record"/> writes, by the lookup of every
+    /// other condition-name reference (<see cref="IdentifyConditionName"/>), in the scope that owns the record: a method's own
+    /// LOCAL-STORAGE or LINKAGE record names the method's own level-88, which hides the object's of the spelling (§2023:11.7.4 GR5). The
+    /// clause is the reference itself, so its occurrence is recorded here when the set has one member.</summary>
+    internal List<Condition88> IdentifySelectWhenCondition(DataItem record, WrittenDataName operand)
+    {
+        var matches = ConditionNameCandidates(operand.Name, operand.Qualifiers, _data.ScopeOf(record.Root));
+        if (matches is [var one]) RecordClauseOperand(one, operand);
+        return matches;
+    }
+
+    /// <summary>The §2023:8.4.2.2 candidate set of a condition-name in <paramref name="scope"/>, whoever wrote it.</summary>
+    private List<Condition88> ConditionNameCandidates(string name, IReadOnlyList<string> qualifiers, Scope scope)
+    {
+        var matches = NearestDeclaringConditions(ConditionNames.ConditionsUnderQualifiers(NameKeys.Key(name), qualifiers, scope), name, qualifiers);
+        return matches.TrueForAll(DataBinder.IsTypeDeclarationCondition) ? [] : matches;
     }
 
     /// <summary>Whether a level-88 condition-name of <paramref name="written"/>'s spelling is visible in the active scope at all,

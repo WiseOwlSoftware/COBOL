@@ -680,14 +680,14 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (MoveTable16.SenderClassRefusal(source, ctx.Edition.Edition) is { } classRefusal)
             ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed, classRefusal
                 + (source is BoundFieldOperand sIdx
-                    // A compiler temporary is named by what it is ("MOVE __INV-TEMP-200002" would name no source).
-                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
+                    // A compiler temporary is named by the identifier it stands for (DataItem.WrittenName), or by what it is.
+                    ? $" — MOVE {(SectionDataItem.IsCompilerTemporary(sIdx.Place.Item) && sIdx.Place.Item.WrittenName is null ? SectionDataItem.TemporaryPhrase : sIdx.Place.Item.DisplayName)}"
                       + ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)
                     : ImplicitMovePhrase.Via(ctx.Edition.Edition, implicitOf)));
         foreach (var t in targets)
             if (MoveTable16.ReceiverClassRefusal(t, ctx.Edition.Edition) is { } recvRefusal)
                 ctx.Edition.Error(DiagnosticCatalog.MoveOperandClassNotAllowed,
-                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.CobolName)}");
+                    $"{recvRefusal} — {ImplicitMovePhrase.WhereOf(ctx.Edition.Edition, implicitOf, t.Item.DisplayName)}");
 
         // (The §2023:14.9.25.3 SR5 EDITION gates — MoveAllDigitIntegerObsolete2023 / MoveQuoteNumericObsolete2014 /
         // MoveAlphanumericFigurativeRemoved2023 — live in the post-bind VersionConformancePass,
@@ -749,7 +749,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
             // pairing filter reads it that way, and the written MOVE agrees with it.
             if (MoveTable16.Validity(source, t, ctx.Edition.Edition) is not { } refusal) continue;
             FrameMoveRefusal(refusal, source, Table16Operand.Of(t), t is RefModPlace, t.DescribedItem,
-                             t.Item.CobolName, implicitOf);
+                             t.Item.DisplayName, implicitOf);
         }
     }
 

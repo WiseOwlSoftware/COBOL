@@ -9903,8 +9903,9 @@ public static class DiagnosticCatalog
         "COBOL0843", "object-property-reference-rule", DiagnosticSeverity.Error,
         "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property "
         + "specified in the REPOSITORY paragraph\"; SR2: \"Identifier-1 shall be an object reference\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
-        + "property is used as a receiving item, a set property method shall exist for property-name-1\".",
-        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4",
+        + "property is used as a receiving item, a set property method shall exist for property-name-1\". Its general format (§2023:8.4.3.9.2) "
+        + "writes the property-name, the word OF and the object: IN does not stand for OF there.",
+        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4 / §2023:8.4.3.9.2",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0844 — arithmetic operand not numeric.</summary>
@@ -11299,6 +11300,16 @@ public static class DiagnosticCatalog
         + "(§2023:13.15.2). To give each repetition of an entry its own value, write one literal for each.",
         "ISO §2023:13.18.63.3 SR30 / §2023:13.18.63.2 Format 4 / §2023:13.15.2",
         Rule1985: "§1985:XIII.3.22.2");
+
+    /// <summary>COBOL9680 — partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal
+    /// (<c>ReplacingOperandReader</c>).</summary>
+    public static readonly DiagnosticDescriptor CopyPartialWordNotPseudoText = new(
+        "COBOL9680", "copy-partial-word-not-pseudo-text", DiagnosticSeverity.Error,
+        "The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. The general format "
+        + "prints LEADING or TRAILING, then == partial-word-1 == BY == partial-word-2 ==, and no other form (§2023:7.2.3.2). The identifier, "
+        + "literal and word operands of COBOL-2002 and COBOL-2014 belong to the REPLACING phrase without LEADING and TRAILING.",
+        "ISO §2023:7.2.3.2",
+        No1985Rule: "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).");
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

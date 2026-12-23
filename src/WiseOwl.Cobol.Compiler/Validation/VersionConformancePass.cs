@@ -327,7 +327,7 @@ internal sealed class VersionConformancePass
             // to name the statement the programmer wrote: `RELEASE R FROM QUOTE` is the removal §2023:14.9.32.4 GR4
             // makes it, not a MOVE anywhere in their source.
             string where = m.ImplicitOf is { } phrase
-                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(_edition, t.Item.CobolName)}"
+                ? $"MOVE {figText} TO {t.Item.DisplayName}, {phrase.Where(_edition, t.Item.DisplayName)}"
                 : $"MOVE {figText} TO {t.Item.DisplayName}";
             // The rows are FigurativeAssociation.GateSr5's — ONE body for every asker of the MOVE rules.
             FigurativeAssociation.GateSr5(_edition, _sink, m.Source, receiver.Category, receiver.Integer, where);
