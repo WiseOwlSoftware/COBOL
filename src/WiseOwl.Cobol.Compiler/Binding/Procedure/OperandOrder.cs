@@ -57,7 +57,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// and the activation consuming its temp still follows it.</para>
 ///
 /// <para><b>What is not frozen, and why.</b> A literal or figurative constant cannot change
-/// (<see cref="SendingValueTemp.Materialize"/> answers null). A compiler temporary — a user function's result, an
+/// (<see cref="SendingValueTemp.Hold"/> answers null). A compiler temporary — a user function's result, an
 /// earlier snapshot, an object-property or inline-invocation value — is written once, at its own position in the
 /// list, and no later argument writes it. A BY REFERENCE identifier argument of a user function designates its
 /// storage, and §2023:8.4.3.2.4 GR6a says "the values of argument-1 are made available to the activated function at
@@ -268,7 +268,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         /// <summary>An operand held with its description (<see cref="OperandOrder.Hold"/>): a DISPLAY or a STRING reads the characters of the
         /// item a function references, and a relation asks its class. An expression is held item by item (<see cref="Expr"/>,
         /// <see cref="Boolean"/>): its identifiers are evaluated in order and its operations follow them. An operand no intermediate item
-        /// describes (a variable-length group, an address) is answered as it is.</summary>
+        /// describes (an address) is answered as it is.</summary>
         internal BoundOperand Operand(BoundOperand operand)
         {
             switch (operand)
@@ -303,9 +303,9 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             BoundPower p => p with { Base = Expr(p.Base), Exp = Expr(p.Exp) },
             BoundIntrinsicCall { Args.Count: > 0, Sig.Name: not "RANDOM", CurrentLocaleCategory: null } call => Arguments(call),
             BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef or BoundReportCounterRef => Value(expr),
-            // A literal and a refused operand change with nothing; an expression that carries its own activations evaluates them with it, and a
-            // report's VARYING counter or a position the compiler holds is written by no operand.
-            BoundNumLiteral or BoundExprError or BoundUdfEvaluatedExpr or BoundVaryingCounterRef or BoundPositionRead => expr,
+            // A literal, a refused operand and a value already held change with nothing; an expression that carries its own activations evaluates them
+            // with it, and a report's VARYING counter or a position the compiler holds is written by no operand.
+            BoundNumLiteral or BoundExprError or BoundHeldValue or BoundUdfEvaluatedExpr or BoundVaryingCounterRef or BoundPositionRead => expr,
             _ => throw new InvalidOperationException($"OperandOrder: {expr.GetType().Name} has no statement of how it is held against a later operand"),
         };
 
@@ -325,23 +325,29 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         {
             var held = owner.StoreAt(new BoundComputedOperand(expr) { FunctionValue = expr is BoundIntrinsicCall }, at + Added, out int added);
             Added += added;
-            return held is null ? expr : new BoundNumRef(held.Place);
+            return held switch
+            {
+                null => expr,
+                BoundComputedOperand { Expr: var value } => value,
+                BoundFieldOperand { Place: var place } => new BoundNumRef(place),
+                _ => throw new InvalidOperationException($"OperandOrder: a numeric value was held as a {held.GetType().Name}"),
+            };
         }
 
         // `with` keeps the call's ResultType, which the arguments as written gave.
         private BoundIntrinsicCall Arguments(BoundIntrinsicCall call) => call with { Args = [.. call.Args.Select(Operand)] };
     }
 
-    private static bool IsStable(BoundOperand operand) => operand is BoundFieldOperand { Place: var place }
-        && place.Item.Root.IsCompilerTemp;
+    private static bool IsStable(BoundOperand operand) =>
+        operand is BoundFieldOperand { Place: var place } && place.Item.Root.IsCompilerTemp || operand is BoundComputedOperand { Expr: BoundHeldValue };
 
     /// <summary>⛔ DOES THIS CALL'S RETURNED VALUE DEPEND ON THE DESCRIPTIONS OF ITS ARGUMENTS, NOT ONLY ON THEIR VALUES? ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item (<see cref="FunctionDeviceForm.Argument"/>): what a
-    /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which a numeric
-    /// intermediate result item holding the value alone does not keep. Every other numeric function's temporary is described by
-    /// its value (<see cref="FunctionDeviceForm.Value"/>), and the intermediate that holds the value holds all of it;
+    /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which the value held
+    /// alone (<see cref="BoundHeldValue"/>) does not keep. Every other numeric function's temporary is described by
+    /// its value (<see cref="FunctionDeviceForm.Value"/>), and the held value is all of it;
     /// DATE-OF-INTEGER / DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>) is an item of fixed digits that no argument
     /// decides, so it is held AS A VALUE - evaluated at its place, where its own argument-function exception belongs to GR2's
-    /// order - and the held temporary carries the digits (<c>DataItem.FunctionDeviceDigits</c>); a call GnuCOBOL
+    /// order - and what reads its text takes the digits from the call it was computed from (<c>FunctionDeviceText.HeldText</c>); a call GnuCOBOL
     /// folds to a literal (<see cref="FunctionDeviceForm.Literal"/>) is no call to hold. <see cref="ReadsArgumentDescriptions"/> names
     /// every form, so the next form says which kind it is.</summary>
     private static bool NeedsItsArguments(BoundOperand operand, out BoundComputedOperand computed, out BoundIntrinsicCall call)
@@ -394,23 +400,24 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
 
     /// <summary>Materialize <paramref name="operand"/> with its registered pre-ops (the extent freeze, when there is
     /// one, and the store itself) placed at <paramref name="index"/> — <c>SendingValueTemp</c>'s one placement.</summary>
-    private BoundFieldOperand? StoreAt(BoundOperand operand, int index, out int added)
+    private BoundOperand? StoreAt(BoundOperand operand, int index, out int added)
     {
         int start = Pending.Mark();
         added = 0;
         // A boolean-expression argument has its own store (COMPUTE Format 2's) and its own length (§2023:8.8.2 GR10); a
         // run-time length is the one shape no intermediate item can describe, and stays where it was.
-        var held = operand switch
+        BoundOperand? held = operand switch
         {
             BoundBoolOperand { Expr: var boolean } => BooleanExpressionBinder.BoolResultLength(boolean) is int positions and > 0
-                ? temps.MaterializeBoolean(boolean, positions, "fnarg", index)
+                ? Item(temps.MaterializeBoolean(boolean, positions, "fnarg", index))
                 : null,
             // A table(ALL) argument is a SEQUENCE of arguments (§2023:15.3), held as a table of its elements.
-            BoundFieldOperand { Place: TableAllPlace all } => temps.MaterializeTableAll(all, "fnarg", index),
-            _ => temps.Materialize(operand, "fnarg", index),
+            BoundFieldOperand { Place: TableAllPlace all } => Item(temps.MaterializeTableAll(all, "fnarg", index)),
+            _ => temps.Hold(operand, "fnarg", index),
         };
-        if (held is not { } place) return null;
-        added = Pending.Mark() - start;
-        return new BoundFieldOperand(place);
+        if (held is not null) added = Pending.Mark() - start;
+        return held;
+
+        static BoundFieldOperand? Item(Place? place) => place is null ? null : new BoundFieldOperand(place);
     }
 }

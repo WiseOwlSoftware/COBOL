@@ -1,0 +1,93 @@
+*>--- conformance-case
+*> id: pb8061_argument_bounds_before_pointer_activation
+*> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6, GR-8.4.3.4.4-1, 2014-GR-8.4.2.4.3-1]
+*> accept: {from: 2014}
+*> source-format: free
+*> portable: unverified
+*>---
+*> "Each argument-1 is evaluated at the beginning of the evaluation of the function-identifier. If an exception
+*> condition exists, no function is activated" (§2023:8.4.3.2.4 GR6a, §2014:8.4.2.2.3 GR6a, §2002:8.4.2.2.3
+*> GR5a). A reference modifier outside its item is EC-BOUND-REF-MOD (§2023:8.4.3.3.4 GR5, §2014:8.4.2.3.3 GR5,
+*> §2002:8.4.2.3.3 GR5) and an occurs-depending item outside its range EC-BOUND-ODO (§2023:13.18.38.4 GR7,
+*> §2014:13.18.38.3 GR7, §2002:13.16.36.3 GR7), so in every form of activation the condition is raised in the
+*> activating element and nothing is activated: no line "in" appears. A CALL (§2023:14.9.4.4 GR3a) and an
+*> INVOKE (§2023:14.9.23.4 GR7a) identify their arguments at the same point.
+*> The storage the argument was identified as kept its unchecked bounds for the formal's first use, so an
+*> element that never used its formal ran (kb/Work PB8061).
+>>TURN EC-ALL CHECKING ON
+IDENTIFICATION DIVISION.
+FUNCTION-ID. P-PB8061FG.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A. 02 AA PIC X.
+01 R PIC 9(3).
+PROCEDURE DIVISION USING A RETURNING R.
+   DISPLAY "  in FG" MOVE 3 TO R GOBACK.
+END FUNCTION P-PB8061FG.
+IDENTIFICATION DIVISION.
+CLASS-ID. P-PB8061HK INHERITS FROM BASE.
+ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. CLASS BASE.
+FACTORY.
+PROCEDURE DIVISION.
+METHOD-ID. MM.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A. 02 AA PIC X.
+01 R PIC 9(3).
+PROCEDURE DIVISION USING A RETURNING R.
+   DISPLAY "  in MM" MOVE 7 TO R GOBACK.
+END METHOD MM.
+END FACTORY.
+END CLASS P-PB8061HK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P-PB8061B.
+ENVIRONMENT DIVISION. CONFIGURATION SECTION. REPOSITORY. FUNCTION P-PB8061FG CLASS P-PB8061HK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 I PIC 9 VALUE 5.
+01 X PIC X(4) VALUE "abcd".
+01 OD PIC 9 VALUE 9.
+01 OG. 02 OE PIC X OCCURS 1 TO 6 DEPENDING ON OD.
+01 W PIC 9(3) VALUE 0.
+01 FP USAGE FUNCTION-POINTER TO P-PB8061FG.
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+   USE AFTER EXCEPTION CONDITION EC-ALL.
+HP.
+   DISPLAY "  " FUNCTION EXCEPTION-STATUS RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+M SECTION.
+MP.
+   SET FP TO ADDRESS OF FUNCTION P-PB8061FG.
+   DISPLAY "call".
+   CALL "P-PB8061NS" USING X(2:I).
+   CALL "P-PB8061NS" USING OG.
+   DISPLAY "invoke".
+   INVOKE P-PB8061HK "MM" USING X(2:I) RETURNING W.
+   INVOKE P-PB8061HK "MM" USING OG RETURNING W.
+   DISPLAY "inline".
+   MOVE P-PB8061HK :: "MM" (X(2:I)) TO W.
+   MOVE P-PB8061HK :: "MM" (OG) TO W.
+   DISPLAY "function".
+   MOVE FUNCTION P-PB8061FG (X(2:I)) TO W.
+   MOVE FUNCTION P-PB8061FG (OG) TO W.
+   DISPLAY "omitted".
+   MOVE P-PB8061FG (X(2:I)) TO W.
+   MOVE P-PB8061FG (OG) TO W.
+   DISPLAY "pointer".
+   MOVE FP (X(2:I)) TO W.
+   MOVE FP (OG) TO W.
+   DISPLAY "condition".
+   IF P-PB8061FG (X(2:I)) = 9 DISPLAY "  no" END-IF.
+   IF P-PB8061FG (OG) = 9 DISPLAY "  no" END-IF.
+   STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P-PB8061NS.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A. 02 AA PIC X.
+PROCEDURE DIVISION USING A.
+   DISPLAY "  in NS" GOBACK.
+END PROGRAM P-PB8061NS.
+END PROGRAM P-PB8061B.

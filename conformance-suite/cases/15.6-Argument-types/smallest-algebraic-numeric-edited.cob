@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: smallest-algebraic-numeric-edited
-      *> rules: [RV-15.6-T21.77]
+      *> rules: [RV-15.6-T21.77, AR-15.83.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

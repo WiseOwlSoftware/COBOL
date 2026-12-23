@@ -32,14 +32,10 @@
       *> numeric-edited are "No" (the negative fixture
       *> pb46-invoke-by-content-boolean-numeric-formal).
       *>
-      *> WATCH THE OVER-REACH CONTROLS (13-16). The boolean alternative is gated
-      *> by {boolExprAhead()}?, the SHARED condition predicate, whose scan runs to
-      *> the statement's period — so in `BY CONTENT N + 1 BY CONTENT B1 B-AND B2`
-      *> the FIRST argument reaches the boolean node on the strength of the
-      *> SECOND argument's B-AND. The binder reduces a B-operator-free boolean
-      *> expression back to its bare operand, so all four earlier channels bind
-      *> exactly as they would alone. InvokeContentOperandChannelTests asserts the
-      *> over-reach really happens, which is what makes these four evidence.
+      *> CONTROLS 13-16: a boolean operator is the operand's it stands beside
+      *> (8.8.2), so in `BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
+      *> argument is the arithmetic expression it is alone, and so are the
+      *> identifier, numeric-literal and alphanumeric-literal spellings.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB46BOOLCONTENT.
        ENVIRONMENT DIVISION.

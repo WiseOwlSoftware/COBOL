@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// (<c>1100 B-AND 0101 = 0100</c> / <c>B-OR = 1101</c> / <c>B-XOR = 1001</c> / <c>B-NOT 1100 = 0011</c>) plus the
 /// constraint band (COBOL1511) and the edition gates. Covers COMPUTE Format 2, the boolean relation
 /// (§2023:8.8.4.2.2, equality-only), and the simple boolean condition (§2023:8.8.4.3) — including the UNPARENTHESIZED
-/// forms, admitted by the <c>boolExprAhead()</c> predicate that leaves <c>comparisonExpression</c> untouched.
+/// forms, admitted by the <c>boolRelationAhead()</c> predicate that leaves <c>comparisonExpression</c> untouched.
 /// (Runtime bit logic is unit-tested in <c>CobolBoolTests</c>.)
 /// </summary>
 public sealed class BooleanOperatorTests
@@ -56,7 +56,7 @@ public sealed class BooleanOperatorTests
     public void SimpleBooleanCondition_EvaluatesCorrectly(string proc, string expected)
     {
         // A boolean expression used directly as a condition (§2023:8.8.4.3.4 GR1 — true iff the value is 1), gated
-        // by the boolExprAhead() predicate so a normal comparison is unaffected (comparisonExpression untouched).
+        // by the boolRelationAhead() predicate so a normal comparison is unaffected (comparisonExpression untouched).
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun(Prog("BOP02", proc));
         Assert.True(ok, detail);
         Assert.Equal(expected, stdout.TrimEnd('\n'));
@@ -76,7 +76,7 @@ public sealed class BooleanOperatorTests
     [Fact]
     public void NormalComparison_WithBooleanGrammarPresent_StillBinds()
     {
-        // The boolExprAhead() predicate must NOT disturb ordinary comparisons (incl. subscripted) — the
+        // The boolRelationAhead() predicate must NOT disturb ordinary comparisons (incl. subscripted) — the
         // DEVLOG-621 regression guard: `IF ELEM(I) = x` / SEARCH WHEN must keep parsing at 2002+.
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRun("""
             IDENTIFICATION DIVISION.

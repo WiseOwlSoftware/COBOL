@@ -1,0 +1,36 @@
+*>--- conformance-case
+*> id: pb8022_flag14_declarative_not_phrase
+*> rules: [GR-7.3.15.4-4]
+*> accept: {from: 2023}
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2023:7.3.15.4 GR4 d: an input-output statement that can be specified with an INVALID KEY phrase and "is specified
+*> without that phrase", and a READ without its AT END phrase, are flagged when a declarative for the open mode is
+*> specified. NOT INVALID KEY and NOT AT END are other phrases, so each READ is without the phrase, and the
+*> declarative runs for it (§2023:9.1.14). WiseOwl's warning is COBOL1621.
+identification division.
+program-id. PB8022A.
+environment division.
+input-output section.
+file-control.
+  select k assign to "pb8022a.dat" organization indexed access dynamic record key kk.
+data division.
+file section.
+fd k. 01 kr. 02 kk pic x(4). 02 kd pic x(4).
+procedure division.
+declaratives.
+d1 section. use after error procedure on i-o.
+d1p. display "DECLARATIVE".
+end declaratives.
+main section.
+m1.
+  open output k
+  close k
+  open i-o k
+>>flag-14 i-o-declarative on
+  move "zzzz" to kk
+  read k not invalid key display "FOUND" end-read
+  move low-values to kk
+  read k next not at end display "FOUND" end-read
+  stop run.

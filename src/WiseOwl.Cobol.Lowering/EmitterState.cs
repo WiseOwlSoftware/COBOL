@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>The lexical region governing what an <c>EXIT PERFORM</c> compiles to (ISO §2023:14.9.14.4 GR4/GR5 /
 /// §2023:14.9.28.4 GR16). For a Format-3 (exception-checking) PERFORM: a plain <c>goto</c> to the PERFORM's
 /// implicit-CONTINUE-before-FINALLY label in imperative-statement-1 (<see cref="Imp1"/>), a thrown
-/// <see cref="Runtime.Exceptions.ExitPerformSignal"/> from a handler pc-range (<see cref="Handler"/> — imp-2/3/4,
+/// <see cref="Runtime.Exceptions.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/> — imp-2/3/4,
 /// which runs in a nested dispatcher a goto cannot leave), or a <c>goto</c> to the end label in FINALLY
 /// (<see cref="Finally"/> — imp-5). For an ORDINARY inline PERFORM (<see cref="Inline"/>): a <c>goto</c> to the
 /// per-PERFORM <c>__pexit</c> label just past the loop (EXIT PERFORM) or the <c>__pcont</c> label at the
@@ -42,6 +42,13 @@ internal sealed partial class DispatchState
     /// <summary>The paragraph index being emitted (for EXIT PARAGRAPH / fall-through). Written per pc case by
     /// the dispatch-method emission.</summary>
     public int CurrentPc { get; set; }
+
+    /// <summary>The <c>PerformId</c> of the exception-checking PERFORM whose WHEN, WHEN OTHER or WHEN COMMON phrase the pc case being
+    /// emitted is, or null in a paragraph of the program. Such a case is no paragraph: an EXIT PARAGRAPH or EXIT SECTION
+    /// written anywhere in it, at whatever nesting, leaves the paragraph or section the PERFORM is
+    /// written in, so it signals the PERFORM's boundary (<see cref="Runtime.Exceptions.HandlerExitSignal"/>). Written per pc
+    /// case by the dispatch-method emission, beside <see cref="CurrentPc"/>.</summary>
+    public int? HandlerOwner { get; set; }
 
     /// <summary>The current Format-3 PERFORM region + its <c>PerformId</c> (see <see cref="F3Region"/>) — read by
     /// <c>BoundExitPerform</c>'s emit. Default <see cref="F3Region.None"/> (an ordinary loop EXIT PERFORM). Set by
@@ -356,10 +363,12 @@ internal sealed partial class DispatchState
 
     /// <summary>⛔ THE ONE RESUME LANDING, over a result expression: inside an operand-evaluation step the landing unwinds
     /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
-    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
-    public EmitStmt ResumeLandingNode(EmitExpr result)
+    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.
+    /// <para><paramref name="b"/> is the builder of the member the raise site stands in. An operand-evaluation step needs no dispatch method around it: a report clause's runs in
+    /// a compose method or a presence probe (§2023:13.18.41.4 GR2) and a clause subscript's in a member of its own (<c>ClauseSubscriptMembers</c>), so only the transfer asks for
+    /// the <see cref="Frame"/>.</para></summary>
+    public EmitStmt ResumeLandingNode(EmitBuilder b, EmitExpr result)
     {
-        var b = Builder;
         if (!InOperandEvaluation) return ResumeTransferNode(result, OwedBeforeTransferNodes());
         // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)
         return b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, result), b.Block(b.Throw(b.New(RuntimeRefs.RaiseResumeSignal.New, result))));
@@ -458,6 +467,55 @@ internal sealed partial class DispatchState
     public bool InDebugSection(ElementEmissionScope element) => element.DebugSectionRanges.Any(r => CurrentPc >= r.Start && CurrentPc <= r.End);
 }
 
+/// <summary>⛔ THE I-O STATUSES ONE STATEMENT SETS, each file once. A condition that leaves the statement passes the FILE STATUS store the statement
+/// would have made, and ISO §2023:9.1.13.1 (§2002:9.1.12; §2014:9.1.12) sets the I-O status before any applicable exception processing, so the raise
+/// site that selects the condition's procedure makes the store first (<c>EcEmitter.PendingStatusStores</c>). <c>EcEmitter.WithStatusStores</c> opens the
+/// frame and names the file of an input-output statement; the one FILE STATUS store adds the files of the as-if statements of a SORT or
+/// MERGE.</summary>
+internal sealed class StatusStores
+{
+    /// <summary>One file. <paramref name="before"/> is the local that holds the file's status count where the operation begins; <paramref name="store"/> makes
+    /// the store into the FILE STATUS item, null for a file with none.</summary>
+    internal sealed class Entry(FileModel file, Tree.Local before, Func<Tree.EmitStmt>? store)
+    {
+        public FileModel File { get; } = file;
+        public Tree.Local Before { get; } = before;
+        public Func<Tree.EmitStmt>? Store { get; } = store;
+
+        /// <summary>The operation begins after the MOVE of a FROM phrase, where the lowering reads the count
+        /// (<c>SequentialIoEmitter.FromMove</c>), and not where the statement does.</summary>
+        public bool BeginsAfterMove { get; set; }
+    }
+
+    private readonly List<Entry> _entries = [];
+
+    public IReadOnlyList<Entry> Entries => _entries;
+
+    /// <summary>The input-output statement's own file; null for a statement that is none (a SORT, a MOVE).</summary>
+    public Entry? Operation { get; private set; }
+
+    /// <summary>The input-output statement is a READ or START, which leaves no valid record position when it is unsuccessful
+    /// (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).</summary>
+    public bool Positions { get; private set; }
+
+    /// <summary>A condition was selected inside the statement or can be caught around it, so the counts are read.</summary>
+    public bool Read { get; set; }
+
+    /// <summary>The local that holds the activation's count of handled nonfatal conditions where the statement begins, or null when no NOT phrase of the statement asked
+    /// (<c>EcEmitter.NothingHandled</c>).</summary>
+    public Tree.Local? HandledBefore { get; set; }
+
+    public Entry Add(FileModel file, Func<Tree.Local> before, Func<Func<Tree.EmitStmt>?> store)
+    {
+        if (_entries.Find(e => ReferenceEquals(e.File, file)) is { } known) return known;
+        var added = new Entry(file, before(), store());
+        _entries.Add(added);
+        return added;
+    }
+
+    public void SetOperation(Entry entry, bool positions) => (Operation, Positions) = (entry, positions);
+}
+
 /// <summary>The exception-condition emission state (ISO §2023:14.6.13 / §2023:7.3.25) shared by the EC wrappers, the
 /// arithmetic size-error emission, the I/O hooks, CALL propagation, and pointer checks.</summary>
 internal sealed class EcState
@@ -479,6 +537,11 @@ internal sealed class EcState
     /// <summary>The wrapper context of the statement being emitted (else null) — statement-scoped, saved/restored
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
+
+    /// <summary>The I-O statuses of the statement being emitted where a condition of it can be selected, else null: opened by
+    /// <c>EcEmitter.WithStatusStores</c> and closed over every nested source statement list, which has guards of its own. Written by the one FILE STATUS store
+    /// (<c>SequentialIoEmitter.EmitStoreFileStatus</c>), read by the raise-site selection (<c>EcEmitter.Select</c>).</summary>
+    public StatusStores? StatusStores { get; set; }
 
     /// <summary>True while the code being emitted runs with some statement's run-time checking state STANDING — a
     /// guard's flags (inside an <c>EcEmitter.GateScope</c> scope) or its ambient statement context (inside

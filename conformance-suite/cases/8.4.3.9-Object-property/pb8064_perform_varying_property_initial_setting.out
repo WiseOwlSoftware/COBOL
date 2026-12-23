@@ -1,0 +1,3 @@
+varying: s1 g g s2 g g s3 g.
+after: s2 g g s3 g s2 g g s3 g s2.
+test after: s1 g g s2 g.

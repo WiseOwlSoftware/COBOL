@@ -34,11 +34,11 @@ internal sealed partial class OoEmitter
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
 
-    /// <summary>Whether the sequence <paramref name="s"/> identifies its operands (<see cref="BoundIdentify"/>) ahead of an INVOKE among its own steps: the INVOKE's BY REFERENCE views
-    /// read the identified storage from inside their lambdas for the whole activation (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), so the sequence is one capture frame
+    /// <summary>Whether the sequence <paramref name="s"/> identifies its operands (<see cref="BoundIdentify"/>) ahead of an INVOKE, or of a function's activation, among its own steps: the
+    /// activation's BY REFERENCE views read the identified storage from inside their lambdas throughout (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), so the sequence is one capture frame
     /// (<see cref="PlaceIdentification.InCaptureFrame"/>) around the identification and every step that reads it.</summary>
     internal static bool CapturesIdentification(BoundStatement s) =>
-        s is BoundSequence { Steps: var steps } && steps.Any(step => step is BoundIdentify) && steps.Any(step => step is BoundInvoke or BoundInvokeUniversal);
+        s is BoundSequence { Steps: var steps } && steps.Any(step => step is BoundIdentify) && steps.Any(step => step is BoundInvoke or BoundInvokeUniversal or BoundCallProgram);
 
     /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1) — through a class-name (§2023:14.9.23.3
     /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h) —
@@ -108,6 +108,7 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
+        body.AddRange(tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving));   // §2023:14.9.23.3 SR20, SR22
         // ⛔ NO METHOD MATCHES (kb/Work PB7491): the arguments conform (§2023:14.9.23.3 SR5c) and one does not match its formal (§2023:9.3.6 rule 3), so the method
         // is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)). The operands were identified ahead of this node (GR7a); a null identifier-1 is still GR5's
         // EC-OO-NULL, which terminates the statement first; then EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.
@@ -623,6 +624,8 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = Ctx.Names.Ordinal(NameSequence.StoreTemporary);
+        // every identifier argument is BY REFERENCE (§2023:14.9.23.3 SR6), so each is a receiving operand (SR20), as the RETURNING item is (SR22)
+        body.AddRange(tree.Places.ReferenceElements([.. u.Args.Select(a => a.Source), u.Returning], AccessDir.Receiving));
         var argType = RuntimeRefs.Types.CobolInvokeArg;
         var boxes = ImmutableArray.CreateBuilder<EmitExpr>();
         foreach (var a in u.Args)
@@ -663,7 +666,7 @@ internal sealed partial class OoEmitter
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
-            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.ReceiverDescription(u.Returning, rd))
+            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.DescribedItem(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector = u.MethodLiteral is { } lit
             ? b.Constant(Str, lit)

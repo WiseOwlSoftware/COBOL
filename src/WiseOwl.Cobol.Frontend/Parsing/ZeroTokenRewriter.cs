@@ -116,6 +116,15 @@ public static class ZeroTokenRewriter
         if (tokens == null || tokens.Count == 0)
             return;
 
+        Rewrite(tokens);
+
+        // Reset the stream position so the parser reads from the beginning.
+        tokenStream.Seek(0);
+    }
+
+    /// <summary>The same rewriting over a list of tokens (<see cref="ListReading"/>'s, whose parentheses changed their kind).</summary>
+    internal static void Rewrite(IList<IToken> tokens)
+    {
         for (int i = 0; i < tokens.Count; i++)
         {
             var token = tokens[i];
@@ -126,9 +135,6 @@ public static class ZeroTokenRewriter
             if (AZeroWrittenAtIsArithmetic(tokens, i))
                 ReplaceWithZeroArith(tokens, i);
         }
-
-        // Reset the stream position so the parser reads from the beginning.
-        tokenStream.Seek(0);
     }
 
     /// <summary>The token is one of the three §2023:8.9 spellings of the figurative zero (<c>ZERO</c>, <c>ZEROS</c>,

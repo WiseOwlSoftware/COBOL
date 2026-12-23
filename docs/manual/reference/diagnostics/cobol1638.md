@@ -1,6 +1,6 @@
 ---
 title: "COBOL1638"
-description: "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal…"
+description: "A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) that no phrase of the…"
 sidebar:
   order: 231
 ---
@@ -15,23 +15,23 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-argument-not-a-value`
-- **Rule:** ISO [§2023:15.3](../../../standard/2023/clause-15/#15-3) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) ¶3 (the per-function §15.x.2 general format decides)
+- **Rule:** ISO [§2023:8.4.3.2.3 SR8](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr8) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) ¶3
 - **At `--std 85`:** [§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1)
 
-An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — [§2023:15.3](../../../standard/2023/clause-15/#15-3)'s argument types are identifiers, literals, and expressions, never a bare reserved word.
+A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) that no phrase of the function's general format takes there. An argument is an identifier, a literal, a boolean expression or an arithmetic expression, and a reserved word is none of them. Five functions have phrases made of these words: CONVERT, FIND-STRING, MODULE-NAME, SUBSTITUTE and TRIM. The message names the clause that prints the function's general format.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-An argument of an intrinsic function is a reserved word such as `LEADING`, `TRAILING`, `FIRST`, `LAST` or `ANY`, or a
-literal of a form the argument position does not take. Those phrase words belong to the few functions whose general
-format prints them, such as TRIM and FIND-STRING; every other argument is a value.
+An argument of an intrinsic function is a reserved word such as `LEADING`, `TRAILING`, `FIRST`, `LAST` or `ANY`, and the
+function's general format has no phrase that takes the word there. Either the function has no such phrase at all
+(UPPER-CASE), or it has other ones (TRIM takes `LEADING` and `TRAILING`, not `FIRST`). Every other argument is a value.
 [§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1) says: "Argument-1 must be an identifier, a literal, or an arithmetic expression." The usual
 causes are a phrase copied from another function, or a data-name that was mistyped as a reserved word.
 
-To fix it, pass the data item or literal the function works on. If you meant a phrase, use the function whose general
-format has it.
+To fix it, pass the data item or literal the function works on. If you meant a phrase, write one that the function's
+general format has; the message names the clause that prints it.
 <!-- /hand:cause -->
 
 ## Example

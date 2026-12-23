@@ -16,6 +16,14 @@ public sealed class EmitBuilder
 {
     private readonly List<EmitFamily> _families = [];
     private int _nextLocal, _nextLabel, _nextEnvironment, _nextLocalFunction;
+    private bool _allocatesNoIdentity;
+
+    /// <summary>A builder of nodes that name no identity of their own, for one that outlives a unit: an id it allocated would be of no body, and could be one the body its node
+    /// stands in has, for another local, label, environment or function. It refuses each; the code that needs one asks the builder of the body.</summary>
+    public static EmitBuilder WithoutIdentities() => new() { _allocatesNoIdentity = true };
+
+    private int Identity(ref int next) =>
+        _allocatesNoIdentity ? throw new InvalidOperationException("an identity (a local, a label, an environment, a local function) is allocated by the builder of the body it is of") : next++;
 
     /// <summary>Open <paramref name="family"/>'s scope: every node built until the scope is disposed has it as its <see cref="EmitNode.Origin"/>. Scopes nest, and
     /// they close in the reverse of the order they opened.</summary>
@@ -49,16 +57,16 @@ public sealed class EmitBuilder
     // ── identities ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>A new local with the next id of the unit; <paramref name="name"/> is the name <c>CsNames.Allocate</c> gave it.</summary>
-    public Local NewLocal(string name, EmitType type) => new(_nextLocal++, name, type);
+    public Local NewLocal(string name, EmitType type) => new(Identity(ref _nextLocal), name, type);
 
     /// <summary>A new label with the next id of the unit.</summary>
-    public LabelRef NewLabel(string name) => new(_nextLabel++, name);
+    public LabelRef NewLabel(string name) => new(Identity(ref _nextLabel), name);
 
     /// <summary>The id of a new closure environment, for <see cref="DisplayClass"/>, <see cref="Lambda"/> and <see cref="Captured"/>.</summary>
-    public int NewEnvironment() => _nextEnvironment++;
+    public int NewEnvironment() => Identity(ref _nextEnvironment);
 
     /// <summary>A new local function with the next id of the unit (kb/Work PB6907), for <see cref="LocalFunctionDecl"/> and <see cref="CallLocal"/>.</summary>
-    public LocalFunction NewLocalFunction(string name, EmitType returns) => new(_nextLocalFunction++, name, returns);
+    public LocalFunction NewLocalFunction(string name, EmitType returns) => new(Identity(ref _nextLocalFunction), name, returns);
 
     /// <summary>Stamp a declaration (or any other node built by its constructor) with the current family.</summary>
     public T Stamp<T>(T node) where T : EmitNode => (T)node.WithOrigin(Current);

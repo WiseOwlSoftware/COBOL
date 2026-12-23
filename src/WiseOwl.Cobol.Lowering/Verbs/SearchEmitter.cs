@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 
 /// <summary>
 /// ⛔ SEARCH AND SEARCH ALL AS EMIT-TREE NODES (kb/Work PB7251; DESIGN-emit-tree.md section 4). The statement is a label loop built of <see cref="Label"/> and <see cref="Goto"/> nodes,
-/// the search index a <see cref="PlaceTree.IndexCellPlace"/> store and load, the table bound a <see cref="PlaceTree.CountRead"/> or a dynamic table's <c>Capacity</c>, and the
+/// the search index a <see cref="PlaceTree.IndexCellPlace"/> store and load, the table bound a <see cref="PlaceTree.OccurrenceCount"/> or a dynamic table's <c>Capacity</c>, and the
 /// OCCURS DYNAMIC bracket a <see cref="Try"/> whose <c>finally</c> is the <c>ExitSearch</c> call. What the statement nests (the WHEN and AT END statements, the exception
 /// condition's raise, the VARYING item's step) is lowered by its own emitter, which returns its nodes. An object-oriented method lowers into its class
 /// half's tree, so its SEARCH is the same nodes.
@@ -44,9 +44,15 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
         // The table is read ONCE into a local: a nested table's path is subscripted by the enclosing indices
         // identifier-1 writes, and a WHEN or AT END body that moves one of them must neither send
         // ExitSearch to another occurrence's table than EnterSearch marked nor move the scan bound under the scan.
+        var tree = ctx.RequiredTree("SearchEmitter: a SEARCH");
         if (s.DynTable is not { } table)
-            return Scan(s, Of(b, s, id, null));
-        var tree = ctx.RequiredTree("SearchEmitter: a SEARCH of a dynamic table");
+        {
+            var found = Scan(s, Of(b, s, id, null));
+            if (s.Reference is not { } reference || !PlaceFacts.LocatingCanRaise(reference)) return found;
+            // The statement references the table whatever the scan reads (BoundSearch.Reference): it is located once, before the scan.
+            var located = tree.Places.Located(reference);
+            return [b.LocalDecl(b.NewLocal(NameStems.SearchTable.At(id), located.Type), located), .. found];
+        }
         var value = tree.Places.PathValue(table, AccessDir.Sending);
         var local = b.NewLocal(NameStems.SearchTable.At(id), value.Type);
         var type = (GenericInstance)value.Type;
@@ -61,18 +67,15 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
     }
 
     /// <summary>The statement's frame. The bound is the table's MAXIMUM occurrence count — or an occurs-depending table's CURRENT count, or (D9) a dynamic table's current
-    /// <c>Capacity</c> (§2023:13.18.38.4 GR7/§2023:8.5.1.9.1), which <paramref name="capacity"/> is when the table is dynamic.</summary>
+    /// <c>Capacity</c> (§2023:13.18.38.4 GR7/§2023:8.5.1.9.1), which <paramref name="capacity"/> is when the table is dynamic. The bound is read as every
+    /// statement reads a table's current count, so an OCCURS DEPENDING ON value outside integer-1 through integer-2 is EC-BOUND-ODO (GR7).</summary>
     private Frame Of(EmitBuilder b, BoundSearch s, int id, Func<EmitExpr>? capacity)
     {
         var tree = ctx.RequiredTree("SearchEmitter: a SEARCH");
         var cell = tree.Places.IndexCellPlace(s.IndexField);
-        Func<EmitExpr> bound = capacity ?? (s.DependItem is { } dp ? () => AsLong(b, tree.Places.CountRead(dp)) : () => b.Constant(Long, s.Count));
+        Func<EmitExpr> bound = capacity ?? (() => tree.Places.OccurrenceCount(s.Occurrences));
         return new Frame(b, id, () => b.Load(cell), value => b.Do(b.Store(cell, value)), bound);
     }
-
-    /// <summary>The count of an OCCURS DEPENDING ON item is read as the runtime's <see cref="Occurrence"/>, which the comparison with the <c>long</c> index takes through its implicit conversion.</summary>
-    private static EmitExpr AsLong(EmitBuilder b, EmitExpr count) =>
-        EmitTypeText.Same(count.Type, RuntimeRefs.Types.Occurrence) ? b.Convert(count, Long, ConversionKind.UserDefined, false, RuntimeRefs.Occurrence.op_Implicit_Occurrence_Returns_Int64) : count;
 
     /// <summary>The SEARCH statement's shared frame (ISO §2023:14.9.37.4): the EC-raise plumbing, the per-format scan, and the ONE AT-END emission every unsuccessful exit
     /// funnels into (GR1 b) — an ALL FORMATS rule, which is why it is shared).
@@ -115,7 +118,8 @@ internal sealed class SearchEmitter(EmitContext ctx, ConditionRenderer cond, Set
             return b.If(when, b.Block(body.DrainToImmutable()));
         }
         EmitExpr Above() => b.Binary(BinaryOp.Greater, f.Index(), f.Bound());
-        EmitExpr Outside() => b.Logical(LogicalOp.OrElse, b.Binary(BinaryOp.Less, f.Index(), b.Constant(Long, 1L)), Above());
+        // The bound first: reading it is the statement's test of an OCCURS DEPENDING ON value (§2023:13.18.38.4 GR7), due whatever the index holds.
+        EmitExpr Outside() => b.Logical(LogicalOp.OrElse, Above(), b.Binary(BinaryOp.Less, f.Index(), b.Constant(Long, 1L)));
         if (s.IsAll) AllScan(s, f, list, probe, Unsuccessful);
         else SerialScan(s, f, list, probe, Above, Outside, Unsuccessful);
         // the shared AT-END emission — every unsuccessful exit reaches it (emitted ONCE), then the search-end label.

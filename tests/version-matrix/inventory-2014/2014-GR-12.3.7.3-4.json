@@ -3,6 +3,6 @@
  "rule-digest": "d679fa42fb12",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
- "test-ref": "conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-4; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-8",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-4; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-8; conformance:cases/12.3.8-REPOSITORY/expands_two_parameters_in_order",
  "notes": "§2014:12.3.7.3 GR4. Interface actual (GR-12_3_8_4-4, line SHOW:ELEM) and class actual (GR-12_3_8_4-8, line THING) of a parameterized interface."
 }

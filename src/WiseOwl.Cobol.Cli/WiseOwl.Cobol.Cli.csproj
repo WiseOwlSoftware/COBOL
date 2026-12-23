@@ -37,6 +37,13 @@
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
+  <!-- The licence and the third-party notices stand beside the command in its build output and its publish (kb/Work PB8010):
+       the publish carries the bundled libraries themselves. -->
+  <ItemGroup>
+    <None Update="$(MSBuildThisFileDirectory)../../LICENSE;$(MSBuildThisFileDirectory)../../THIRD-PARTY-NOTICES.txt"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Link="%(Filename)%(Extension)" />
+  </ItemGroup>
+
   <!-- THE PUBLISH SHIPS EVERY READYTORUN RUNTIME IMAGE (kb/Work PB2528; DESIGN-test-build-ci §3.16). The CLI's publish
        output is what the WiseOwl.COBOL tool package of DESIGN-USER-DOCUMENTATION section 6 packs. This project sets no
        PackAsTool (publishing the tool is the owner's decision), so a pack of it makes the library package cobol, which

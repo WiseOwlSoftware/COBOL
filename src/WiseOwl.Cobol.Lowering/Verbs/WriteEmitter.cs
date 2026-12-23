@@ -28,7 +28,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (wr.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
-        if (wr.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        if (wr.FromMove is { } fromMove) body.AddRange(io.FromMove(b, wr.File, move.Emit(fromMove)));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         var name = FileOperands.Key(ctx, b, wr.File);
         var image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
@@ -106,14 +106,14 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
             var success = IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!)));
             var atEnd = b.Block(wr.AtEop is { } at ? statements.EmitStatementList(at).Statements : []);
             var notEnd = wr.NotAtEop is { } not
-                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, false, hook.NotPhraseGate)))))
+                ? b.Block(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(wst!))), b.Block(ConditionalPhrase.Not(b, statements, not, new NotPhraseNodes(null, false, null)))))
                 : null;
             body.Add(b.If(b.Logical(LogicalOp.AndAlso, success, b.Call(RuntimeRefs.CobolFile.EndOfPage, null, name)), atEnd, notEnd));
         }
         // The forbidden-but-tolerated INVALID KEY pair, through THE ONE §2023:9.1.14 renderer the keyed arm uses.
         // Last, after the END-OF-PAGE branches: both are end-of-statement phrase transfers, and GR27b's EOP
         // imperative belongs to the WRITE's own general rules while §2023:9.1.14 is the outer transfer contract.
-        if (wst is not null) body.AddRange(io.InvalidPhrase(b, wst, wr.InvalidKey, hook));
+        if (wst is not null) body.AddRange(io.InvalidPhrase(b, wst, wr.InvalidKey));
         return body.ToImmutable();
     }
 
@@ -168,7 +168,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (rw.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
-        if (rw.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        if (rw.FromMove is { } fromMove) body.AddRange(io.FromMove(b, rw.File, move.Emit(fromMove)));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         var image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed
@@ -204,7 +204,7 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         }
         if (io.EmitStoreFileStatus(rw.File) is { } statusStore) body.Add(statusStore);
         body.AddRange(io.EmitUseHook(rw.File, "REWRITE", out var hook));   // invalidKeyHandled stays false: no '2x' status is reachable here (§2023:9.1.13.5)
-        if (rst is not null) body.AddRange(io.InvalidPhrase(b, rst, rw.InvalidKey, hook));
+        if (rst is not null) body.AddRange(io.InvalidPhrase(b, rst, rw.InvalidKey));
         return body.ToImmutable();
     }
 

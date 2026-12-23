@@ -26,9 +26,14 @@ public sealed class ApplyCommitModel
     /// data division is not bound when the I-O-CONTROL paragraph is.</summary>
     internal List<(WrittenDataName Operand, WiseOwl.Cobol.Editions.DiagnosticCursor At)> Identifiers { get; } = [];
 
-    /// <summary>The 01 and 77 items the facility saves and restores: the identifier-1 operands, then SR9's implicit items.</summary>
-    public List<DataItem> Items { get; } = [];
+    /// <summary>The items the facility saves and restores: the identifier-1 operands, then SR9's implicit items.</summary>
+    public List<ApplyCommitItem> Items { get; } = [];
 
     /// <summary>Where the clause is written — the position its clause-level syntax rules report at.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
 }
+
+/// <summary>One data item subject to the clause. <paramref name="Occurrence"/> is the table element a FILE STATUS, LINAGE or RECORD clause's subscripts name
+/// (none for an identifier-1, which is a 01 or 77 level item). <paramref name="OfContainer"/> tells a containing program's GLOBAL item, whose storage a CANCEL of
+/// this element does not end, so a ROLLBACK after one still restores it (§2023:14.9.36.4 GR4 excepts "those data-items whose containing item has been canceled").</summary>
+public sealed record ApplyCommitItem(DataItem Item, ClauseOccurrence Occurrence, bool OfContainer);

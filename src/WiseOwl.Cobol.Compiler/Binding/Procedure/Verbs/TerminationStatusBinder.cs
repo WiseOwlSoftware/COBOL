@@ -157,8 +157,7 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
                 break;
             // SR4/SR8 — literal-1 shall not be a zero-length literal (alphanumeric, national or boolean alike).
             case BoundStringLiteral { Value.Length: 0 }:
-                // COBOL-2002's STOP rules do not say it: the literal's own rule forbids a zero-length literal there.
-                StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8", rule2002: "§2002:8.3.1.2.1.2 SR1");
+                StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8", stopRule2002: "§2002:8.3.1.2.1.2 SR1");   // the 2002 text has no zero-length literal
                 break;
             // NULL never reaches here: the phrase is no §2023:8.4.3.10.3 SR1 context, so the ONE literal mapping refused
             // it (COBOL2576) and handed back a BoundOperandError.
@@ -226,12 +225,13 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
         && !text.Contains('e', StringComparison.Ordinal);
 
-    /// <summary>Reports a refused status operand by the rule of the edition in force. The phrase is GOBACK's from COBOL-2023 on, so an
-    /// earlier edition has the STOP statement's rule alone, <paramref name="rule2002"/> where COBOL-2002 states it elsewhere.</summary>
-    private void StatusError(string what, string stopRule, string gobackRule, string? rule2002 = null)
+    /// <summary>The refusal, under the rule of the edition in force. The STOP statement's rule stands in every edition from COBOL 2002; the GOBACK statement has the phrase, and so its
+    /// rule, in COBOL 2023 alone (the construct gate refuses the phrase below it). <paramref name="stopRule2002"/> replaces the STOP rule where COBOL 2002 states it elsewhere.</summary>
+    private void StatusError(string what, string stopRule, string gobackRule, string? stopRule2002 = null)
     {
-        string later = ctx.Edition.Edition.CiteRuleFrom2002(rule2002 ?? $"§2002:14.8.38.2 {stopRule}", $"§2023:14.9.42.3 {stopRule}", y2014: $"§2014:14.9.38.2 {stopRule}");
-        ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand,
-            $"{what} ({later} for STOP RUN{ctx.Edition.Edition.Cite("", $"; §2023:14.9.18.3 {gobackRule} for GOBACK", y2002: "", y2014: "")})");
+        string stop = $"§2023:14.9.42.3 {stopRule}";
+        ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand, what + " (" + ctx.Edition.Edition.CiteRule(
+            stop, $"{stop} for STOP RUN; §2023:14.9.18.3 {gobackRule} for GOBACK",
+            y2002: stopRule2002 ?? $"§2002:14.8.38.2 {stopRule}", y2014: $"§2014:14.9.38.2 {stopRule}") + ")");
     }
 }

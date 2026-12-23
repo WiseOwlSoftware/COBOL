@@ -143,9 +143,24 @@ public sealed partial class DataBinder
         return null;
     }
 
+    /// <summary>The one PICTURE ISO §2023:13.15.3 SR14 implies for a report group entry whose VALUE clause has the operands <paramref name="values"/>, or null when it
+    /// implies none. A clause of several literals gives one to each repetition of the entry (§2023:13.18.63.3 SR35), and the entry has one description, so they imply
+    /// one PICTURE: the literals are of one class, and the length is the longest one's, which leaves none truncated (DETERMINATION, docs/conformance 3
+    /// D-IMPLIED-PICTURE; the standard's own example, §2023:D.20.6.2, writes no PICTURE beside literals of four and three characters).</summary>
+    private static ImpliedPicture? Sr14ImpliedFor(IReadOnlyList<string?> values, Usage itemUsage)
+    {
+        ImpliedPicture? one = null;
+        foreach (var value in values)
+        {
+            if (value is null || Sr9ImpliedFor(value, itemUsage) is not { } implied || one is { } earlier && earlier.Class != implied.Class) return null;
+            if (one is null || implied.Length > one.Value.Length) one = implied;
+        }
+        return one;
+    }
+
     /// <summary>The PICTURE of the item <paramref name="d"/> describes, as the printable item has it (§2023:13.18.14): its
     /// written PICTURE analyzed under its effective usage, sign, editing and locale, or the PICTURE §2023:13.15.3 SR14 implies
-    /// from its one VALUE literal; null when it has neither. The report walk builds the printable item from it, and a
+    /// from its VALUE literals; null when it has neither. The report walk builds the printable item from it, and a
     /// constant's length phrase measures the item by it — one analysis, so the two cannot disagree.</summary>
     internal PicInfo? ReportPrintablePicture(ReportItemDescription d, string reportName, string? entryName)
     {
@@ -162,11 +177,7 @@ public sealed partial class DataBinder
             // CONTEXT §2023:8.3.3.6.4 GR1/GR4 ask about is this entry's own usage — a report group entry is not subject to
             // §2023:13.18.60.4 GR1 inheritance from a data-division group, and §2023:13.18.60.3 SR7 admits only DISPLAY or
             // NATIONAL here anyway, so GR4's boolean context cannot arise.
-            // ⛔ THE SINGULAR "the literal": SR14 fixes `length` from THE literal, so the implied PICTURE exists only
-            // for a clause that supplies exactly ONE operand. A multi-operand format-4 VALUE clause (§2023:13.18.63.2) implies none — the standard names no rule for which of several literals fixes the ONE
-            // description all the repetitions share, and taking the first would silently truncate every longer one
-            // (DETERMINATION).
-            : d.ValueRaws is [{ } value] && Sr9ImpliedFor(value, itemUsage) is { } implied
+            : Sr14ImpliedFor(d.ValueRaws, itemUsage) is { } implied
                 ? ImpliedReportPicture(implied, itemUsage, d.UsageText is not null, d.OwnSign, itemWhere)
                 : null;
         // §2023:13.18.52.4 GR1/GR3 — an enclosing entry's SIGN clause reaches the item when the item wrote none, through the

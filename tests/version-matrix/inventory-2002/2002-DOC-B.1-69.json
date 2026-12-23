@@ -3,6 +3,6 @@
  "rule-digest": "6b559a58550b",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-69; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ArgumentSubstitute",
- "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/15.16.3-Argument-rules/l1_char_national_argument_bound; conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/15.16.3-Argument-rules/l1_char_national_argument_bound; conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions; conformance:wiseowl/cases/15.3-Arguments/pb7918_integer_argument_past_64_bits",
  "notes": "§2002:15.2: with EC-ARGUMENT-FUNCTION checking off the implementor defines the result. The entry shares DOC-A.1-90 (zero value of the returned type; spaces for CHAR-NATIONAL). The three 2002 cases were run at --std 2002 and match; the out-of-range legs print the substituted space, so a different substitute changes output."
 }

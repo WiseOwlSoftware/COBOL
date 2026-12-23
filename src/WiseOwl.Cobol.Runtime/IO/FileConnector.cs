@@ -121,6 +121,7 @@ public abstract class FileConnector
         protected set
         {
             _status = value;
+            StatusUpdates++;
             IoConditionName = null;   // a fresh operation: §2023:9.1.13.1's correspondence answers unless one is named
             EverAccessed = true;
             // §2023:9.1.13.7 GR3: the '43' DELETE/REWRITE gate holds only when the IMMEDIATELY-previous operation on
@@ -141,6 +142,28 @@ public abstract class FileConnector
         }
     }
     private string _status = FileStatusCode.Success;
+
+    /// <summary>⛔ HOW OFTEN THE I-O STATUS HAS BEEN SET, which tells one statement's status from another's: a guard that finds the count
+    /// changed since its input-output statement began knows that the statement set the status, whatever its value; one that finds
+    /// it unchanged knows that the I-O status is still an earlier statement's (<see cref="EndAtCondition"/>).</summary>
+    internal int StatusUpdates { get; private set; }
+
+    /// <summary>⛔ THE I-O STATUS OF A STATEMENT THAT AN EXCEPTION CONDITION LEFT, told to its guard before the condition is processed
+    /// (docs/conformance/3/D-IO-EVALUATED-CONDITION.md). §2023:9.1.13.1 (§2002:9.1.12; §2014:9.1.12) sets the status "during the
+    /// execution of" the statement and before any applicable exception processing. A status set since the count was
+    /// <paramref name="before"/> is that status. With none set, the condition ended the statement before the connector was called, and the
+    /// statement is unsuccessful with <see cref="FileStatusCode.OperandCondition"/>; one that <paramref name="positions"/> the file
+    /// (a READ or START) then leaves no valid record position, as every unsuccessful one does.
+    /// Returns false, and does nothing, when the operation had not begun (<paramref name="before"/> negative): the condition is that of the MOVE
+    /// statement a FROM phrase stands for, which precedes the WRITE or REWRITE (§2023:14.9.51.4 GR5, §2023:14.9.35.4 GR7).</summary>
+    internal bool EndAtCondition(int before, bool positions)
+    {
+        if (before < 0) return false;
+        if (StatusUpdates != before) return true;
+        Status = FileStatusCode.OperandCondition;
+        if (positions) InvalidateFilePosition();
+        return true;
+    }
 
     /// <summary>⛔ THE I-O STATUS THE PROGRAM IS TOLD (docs/FILES_DESIGN.md D33): <see cref="Status"/> is the
     /// runtime's CONDITION, in its one vocabulary, and every rule inside the runtime reads it; this is what the FILE STATUS
@@ -1155,7 +1178,7 @@ public abstract class FileConnector
     /// <paramref name="statement"/> left.</summary>
     internal string OutsideTheProgram(Action statement)
     {
-        var (status, condition) = (_status, IoConditionName);
+        var (status, condition, updates) = (_status, IoConditionName, StatusUpdates);
         _outsideTheProgram = true;
         try
         {
@@ -1165,7 +1188,7 @@ public abstract class FileConnector
         finally
         {
             _outsideTheProgram = false;
-            (_status, IoConditionName) = (status, condition);
+            (_status, IoConditionName, StatusUpdates) = (status, condition, updates);
         }
     }
 

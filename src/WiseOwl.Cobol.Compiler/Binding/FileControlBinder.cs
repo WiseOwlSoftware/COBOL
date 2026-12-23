@@ -26,18 +26,6 @@ public sealed partial class FileControlBinder
 {
     private readonly DataBinder _host;
 
-    /// <summary>The alphabet-names of each file's COLLATING SEQUENCE clauses, read where they are written
-    /// (<see cref="SpecialNamesBinder.WrittenAlphabet"/>) and screened post-build (<see cref="ResolveFileCollating"/>): the
-    /// file-level pair by file, alphabet-name-3 by its key-level clause. The model keeps the names as written
-    /// (<see cref="FileModel.FileLevelCollating"/>, <see cref="KeyLevelCollatingClause.Alphabet"/>) for the external-file
-    /// identity; what they name is the binder's, so no name is looked up again after the clause (docs/rearchitecture/DESIGN-listing.md
-    /// section 6.7.1, "Step 6b, slice 4").</summary>
-    private readonly Dictionary<FileModel, (CollatingAlphabet? Alnum, CollatingAlphabet? Nat)> _fileLevelAlphabets =
-        new(ReferenceEqualityComparer.Instance);
-
-    /// <inheritdoc cref="_fileLevelAlphabets"/>
-    private readonly Dictionary<KeyLevelCollatingClause, CollatingAlphabet> _keyLevelAlphabets = new(ReferenceEqualityComparer.Instance);
-
     /// <summary>Each report-name-1 of an FD's REPORT clause (<see cref="FileModel.ReportNames"/>, which keeps the names as written) and
     /// the word the parser read: the clause's report-name is a reference the symbol table identifies (docs/rearchitecture/
     /// DESIGN-listing.md section 6.7.1, "Step 6b, slice 5"), and the model names no parse context.</summary>
@@ -141,7 +129,12 @@ public sealed partial class FileControlBinder
                         file.AssignUsingAt = Edition.Cursor;   // §2023:12.4.5.2 SR7 reports here, from ResolveFiles
                     }
                 }
-                else if (clauses.organizationClause() is { } org) { file.Organization = MapOrganization(org); file.OrganizationWritten = true; }
+                else if (clauses.organizationClause() is { } org)
+                {
+                    file.Organization = MapOrganization(org);
+                    file.OrganizationWritten = true;
+                    file.RecordSequentialPhraseWritten = org.organizationType()?.RECORD() is not null;
+                }
                 else if (clauses.accessModeClause() is { } acc) { file.AccessMode = MapAccessMode(acc); file.AccessModeWritten = true; accessAt = acc; }
                 // The base word PLUS its IN/OF qualifiers (`SQ-FS4-STATUS OF STATUS-GROUP`, SQ133A): a raw
                 // GetText() would glue the qualifier into the lookup key, and keeping the base word ALONE
@@ -454,9 +447,8 @@ public sealed partial class FileControlBinder
                 .Select(d => _host.ClauseDataNameSubscripted(d, "COLLATING SEQUENCE OF", SubscriptedClauseOperand.KeyCollatingSequence, _host.OperandSubscriptRule("", "", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2014:12.4.4.6.2 SR6)", "\"Data-name-1 and record-key-name-1 shall not be subscripted\" (ISO §2023:12.4.5.7.3 SR6)")))
                 .Select(k => new CollatingKeyOperand { Operand = k.Name, Subscripts = k.Subscripts })
                 .ToList();
-            var clause = new KeyLevelCollatingClause(keys, ctx.cobolWord(0).GetText(), Edition.Cursor);
+            var clause = new KeyLevelCollatingClause(keys, _host.SpecialNames.WrittenAlphabet(ctx.cobolWord(0)), Edition.Cursor);
             file.KeyLevelCollating.Add(clause);
-            _keyLevelAlphabets[clause] = _host.SpecialNames.WrittenAlphabet(ctx.cobolWord(0));
             _host.SpecialNames.UseAlphabetName(ctx.cobolWord(0));   // the clause's §2023:8.3.2.2 use
             return;
         }
@@ -464,9 +456,8 @@ public sealed partial class FileControlBinder
         var (alnumWord, natWord) = ChoiceIndicators.AlphabetPair(Edition, ctx.collatingForPhrase(),
             f => f.NATIONAL() is not null, f => f.cobolWord(), ctx.cobolWord(),
             $"file '{file.DisplayName}' COLLATING SEQUENCE", new("12.4.5.7.2 Format 1", "12.4.4.6.1 Format 1", "12.3.4.6.1 Format 1"), ConstructRegistry.Row(Constructs.FileCollatingClause2002));
-        file.FileLevelCollating = (alnumWord?.GetText(), natWord?.GetText());
         // Each written name is read where it stands (SpecialNamesBinder.WrittenAlphabet); SR1/SR2 screen them post-build.
-        _fileLevelAlphabets[file] = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
+        file.FileLevelCollating = (alnumWord is null ? null : _host.SpecialNames.WrittenAlphabet(alnumWord),
             natWord is null ? null : _host.SpecialNames.WrittenAlphabet(natWord));
         // The written names are this clause's §2023:8.3.2.2 uses.
         foreach (var word in new[] { alnumWord, natWord }.OfType<Antlr4.Runtime.ParserRuleContext>()) _host.SpecialNames.UseAlphabetName(word);
@@ -527,8 +518,7 @@ public sealed partial class FileControlBinder
         var namedIn = new ConstructOperandRegister<RecordKey>(ReferenceEqualityComparer.Instance);
         foreach (var clause in file.KeyLevelCollating)
         {
-            var (keys, _, at) = clause;
-            var alphabet3 = _keyLevelAlphabets[clause];
+            var (keys, alphabet3, at) = clause;
             using var _ = Edition.At(at);
             foreach (var k in keys)
             {
@@ -564,7 +554,7 @@ public sealed partial class FileControlBinder
         }
 
         // SR1/SR2 — the Format-1 alphabet names, screened as WRITTEN, whatever keys they end up reaching.
-        if (_fileLevelAlphabets.TryGetValue(file, out var fileLevel) && fileLevel is var (alnum, nat))
+        if (file.FileLevelCollating is var (alnum, nat))
         {
             using var _ = Edition.At(file.FileLevelCollatingAt);
             if (alnum is not null && SpecialNamesBinder.CollatingAlphabetFault(Edition.Edition, alnum, national: false) is { } f1)
@@ -641,8 +631,8 @@ public sealed partial class FileControlBinder
         CollatingAlphabet? alphabet = null;
         // GR6 — the FIRST key-level clause naming this key ITEM (operands resolved in ResolveFileCollating, never compared by spelling: a qualified operand would not name its key).
         foreach (var clause in file.KeyLevelCollating)
-            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = _keyLevelAlphabets[clause]; break; }
-        if (alphabet is null && _fileLevelAlphabets.TryGetValue(file, out var fileLevel))
+            if (clause.Keys.Any(k => ReferenceEquals(k.Key, key))) { alphabet = clause.Alphabet; break; }
+        if (alphabet is null && file.FileLevelCollating is { } fileLevel)
             alphabet = national ? fileLevel.Nat : fileLevel.Alnum;   // GR3 / GR2
         return (national ? alphabet?.National : alphabet?.Alphanumeric)?.NonIdentity;   // no alphabet: GR5 / GR4
     }

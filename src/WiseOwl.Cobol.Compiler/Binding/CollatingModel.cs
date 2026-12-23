@@ -247,6 +247,15 @@ public sealed record AlphabetDef(CodedSetClass Class, CollatingTable? Table, Loc
     /// order of its class (the fast path every collating slot keeps: D-N3).</summary>
     public AlphabetDef? NonIdentity => IsIdentity ? null : this;
 
+    /// <summary>The sequence as one value that two source elements compare: a table by every character it places and where, a LOCALE sequence by its
+    /// locale's identification, and any other by the phrase that defines it. An alphabet-name is the element's own word (ISO §2023:8.4.6.2), so two elements can
+    /// give one name to two sequences and two names to one, and only this tells them apart.</summary>
+    public string SequenceIdentity =>
+        Locale is { } l ? $"LOCALE {l.Locale.Tag ?? "current"}"
+        : Table is not { } t ? Phrase
+        : "table " + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            [.. System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>(t.Codes), .. System.Runtime.InteropServices.MemoryMarshal.AsBytes<ushort>(t.Positions)]));
+
     /// <summary>The number of positions in the collating sequence — the CHAR domain (§2002:15.13.2 AR2, §2023:15.15.3
     /// AR2: "less than or equal to the number of positions") — or null for a LOCALE sequence, whose count the run time
     /// takes from the locale (<c>LocaleCollation.PositionCount</c>). A table's is <c>NextFree + (Repertoire −

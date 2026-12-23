@@ -3,6 +3,6 @@
  "rule-digest": "44e034073bc4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/SwitchStore.cs#SwitchStore",
- "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/rc09_switch_scope_is_the_run_unit",
  "notes": "§2014:12.3.6.3 GR4 (implementor-defined scope): a second, separately compiled-unit program sees the switch set by the first; a per-program scope would print SUB SEES OFF."
 }

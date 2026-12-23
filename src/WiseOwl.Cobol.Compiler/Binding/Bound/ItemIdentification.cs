@@ -86,6 +86,17 @@ internal static class ItemIdentification
         path.Segments is [RootSegment { Guard: not null }, ..]
         || path.Segments.Any(s => s is FixedTableSegment { Odo: not null } or DynTableSegment);
 
+    /// <summary>Whether <paramref name="place"/>'s own bounds are tested when the program runs, a test its address fragments do not make: a
+    /// reference modification whose leftmost position and length are not both known to lie within identifier-1 (§2023:8.4.3.3.4 GR5c), and an
+    /// occurs-depending group used at its current extent whatever its direction, data-name-1 lying outside it (§2023:13.18.38.4 GR7 and GR8a).</summary>
+    public static bool TestsBounds(Place place) => place switch
+    {
+        RefModPlace r => !(r.StaticInnerPositions is { } size && r.Start.Int32Literal is >= 1 and var left && left <= size
+            && (r.Length is null || r.Length.Int32Literal is >= 1 and var length && length <= size - left + 1)),
+        OdoGroupPlace o => !o.DependingInside,
+        _ => false,
+    };
+
     /// <summary>The place with every run-time address fragment hoisted through <paramref name="hoist"/>, which returns what the
     /// frozen place reads in the fragment's stead (a local of the back end's own).</summary>
     public static Place Freeze(Place place, IIdentificationHoist hoist) => place switch

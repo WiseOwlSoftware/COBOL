@@ -467,7 +467,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
         /// states for storage of this description (<c>CallEmitter</c>'s carried description): a numeric
         /// item's <c>NumProfile</c>, the fixed storage length (§2023:14.8.2.3.2 GRL2.1), and the §2023:14.8.2 description, so §2023:14.9.4.4 GR3d
         /// compares it with the activated program's formal when that program enables the check. The length and the description
-        /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, int, EmitExpr?)"/>
+        /// are stated by the CALL lane's own renderer, <see cref="CallEmitter.Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/>
         /// (DESIGN-external-repository §17.3 "One renderer").</summary>
         private EmitExpr ArgOver(Item f, CobolPassMode mode)
         {
@@ -493,7 +493,7 @@ internal sealed class HostEntryEmitter(SignEncoding signEncoding, GroupAtomTable
             }
             var built = NewArg(mode, b.Convert(carrier, RuntimeRefs.Types.ManagedPointer, ConversionKind.Reference),
                 f.Profile is { } p ? b.New(RuntimeRefs.Nullable_1.New.On(RuntimeRefs.Types.NumProfile), b.Load(ProfileAt(p))) : b.Constant(NullableProfile, null), area);
-            return CallEmitter.Described(b, built, StorageLength(f), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
+            return CallEmitter.Described(b, built, CallEmitter.StatedLength(b, StorageLength(f)), f.Activation is { } d ? ActivationDescriptionTree.Of(d) : null);
         }
 
         /// <summary>⛔ THE ONE VALIDITY RULE (DESIGN-external-repository §4.3 "Write-back and RETURNING"): the storage's content

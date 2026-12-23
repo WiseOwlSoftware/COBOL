@@ -3,6 +3,6 @@
  "rule-digest": "8bae678ef229",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#ProgramAddressLiteral",
- "test-ref": "conformance:cases/8.4.2.13@2014-Program-address-identifier/2014-SR-8_4_2_13_2-2; conformance:cases/8.4.3.13-Program-address-identifier/SR-8_4_3_13_3-2; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-zero-length-literal; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-boolean-literal",
+ "test-ref": "conformance:cases/8.4.2.13@2014-Program-address-identifier/2014-SR-8_4_2_13_2-2; conformance:cases/8.4.3.13-Program-address-identifier/SR-8_4_3_13_3-2; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-zero-length-literal; conformance:cases/8.4.3.13-Program-address-identifier/l1c23-program-address-boolean-literal; conformance:cases/8.4.3.13-Program-address-identifier/pb8066-program-address-numeric-literal",
  "notes": "§2014:8.4.2.13.2 SR2. Alphanumeric literal: SR-8_4_3_13_3-2; national literal: the placed program; zero length and boolean class refused: l1c23-program-address-zero-length-literal, l1c23-program-address-boolean-literal."
 }

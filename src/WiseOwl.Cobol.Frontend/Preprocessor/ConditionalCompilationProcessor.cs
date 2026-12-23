@@ -500,11 +500,11 @@ public static partial class ConditionalCompilationProcessor
                         {
                             string obj = rest.TrimSpaces();
                             // §2023:7.3.13.3 SR5/SR6: `>>WHEN OTHER` is specified entirely on its line — OTHER and nothing else.
-                            bool isOther = CompilerDirectiveLine.StartsWithWord(obj, "OTHER");
+                            bool isOther = DirectivePhrase.Begins(obj, "OTHER", out string afterOther);
                             if (isOther)
                             {
-                                if (obj.Length > "OTHER".Length)
-                                    _diag.Structure($">>WHEN OTHER: '{obj["OTHER".Length..].TrimSpaces()}' follows OTHER on the directive line — "
+                                if (afterOther.Length > 0)
+                                    _diag.Structure($">>WHEN OTHER: '{afterOther}' follows OTHER on the directive line — "
                                         + ">>WHEN OTHER shall be specified entirely on its line and text-2 shall begin on a new line "
                                         + $"(ISO {EvaluateRule(_edition, "SR5, SR6")})");
                                 if (evalFrame.Phase == FramePhase.EvaluateOther)
@@ -544,8 +544,10 @@ public static partial class ConditionalCompilationProcessor
                     case "END-EVALUATE":
                         if (PhraseFrame(FrameKind.Evaluate, "END-EVALUATE") is { } endFrame)
                         {
-                            if (endFrame.Phase == FramePhase.EvaluateBeforeWhen)
-                                _diag.Structure($">>END-EVALUATE: the >>EVALUATE opened at {DescribeStart(endFrame)} has no >>WHEN — "
+                            // The braces of >>WHEN carry an ellipsis: one is written at least, and >>WHEN OTHER is another phrase.
+                            if (!endFrame.SawWhen)
+                                _diag.Structure($">>END-EVALUATE: the >>EVALUATE opened at {DescribeStart(endFrame)} has no >>WHEN "
+                                    + $"{(endFrame.SawWhenOther ? "before its >>WHEN OTHER " : "")}— "
                                     + $"the general format writes one or more (ISO {EvaluateFormat(_edition)})");
                             // c EVALUATE (§2023:7.3.15.4 GR4 c; E.2 item 8) — flag the directive when it carried both a >>WHEN
                             // and a >>WHEN OTHER and FLAG-14 EVALUATE was ON at the >>EVALUATE line.
@@ -829,11 +831,7 @@ public static partial class ConditionalCompilationProcessor
         out string complaint)
     {
         define = ("", DefineKind.Value, "", false);
-        string s = rest.TrimSpaces();
-        int sp = 0;
-        while (sp < s.Length && !CobolSpace.IsSeparator(s[sp])) sp++;
-        string name = s[..sp];
-        string body = sp < s.Length ? s[sp..].TrimSpaces() : "";
+        var (name, body) = DirectivePhrase.TakeWord(rest);
         // §2023:7.3.11.2: compilation-variable-name-1 is required, and is ONE word — not a literal, not an expression.
         if (name.Length == 0) { complaint = "no compilation-variable-name-1 is written"; return false; }
         if (!IsCompilationVariableNameShape(name))
@@ -848,24 +846,22 @@ public static partial class ConditionalCompilationProcessor
             return false;
         }
         define = (name, DefineKind.Value, "", false);   // the name is valid: any refusal below still names it
-        if (CompilerDirectiveLine.StartsWithWord(body, "AS")) body = body["AS".Length..].TrimSpacesStart();   // AS is not underlined: an optional word (§2023:5.2.3)
+        if (DirectivePhrase.Begins(body, "AS", out string afterAs)) body = afterAs;   // AS is not underlined: an optional word (§2023:5.2.3)
 
         // { value-group [OVERRIDE] | OFF }: OFF is an alternative of the OUTER brace, so neither OVERRIDE nor any other
         // word may follow it (the old trailing-OVERRIDE strip ran before the OFF test and took
         // `OFF OVERRIDE` for OFF).
-        if (CompilerDirectiveLine.StartsWithWord(body, "OFF"))
+        if (DirectivePhrase.Begins(body, "OFF", out string after))
         {
-            string after = body["OFF".Length..].TrimSpaces();
             if (after.Length == 0) { define = (name, DefineKind.Off, "", false); complaint = ""; return true; }
-            complaint = CompilerDirectiveLine.StartsWithWord(after, "OVERRIDE") && after.Length == "OVERRIDE".Length
+            complaint = CobolKeywords.Same(after, "OVERRIDE")
                 ? "the OVERRIDE phrase belongs to the value alternative — OFF is an alternative of its own and is not followed by OVERRIDE"
                 : $"'{after}' follows OFF, which is an operand by itself";
             return false;
         }
 
-        bool over = EndsWithWord(body, "OVERRIDE");
-        if (over) body = body[..^"OVERRIDE".Length].TrimSpacesEnd();
-        body = body.TrimSpaces();
+        bool over = DirectivePhrase.Ends(body, "OVERRIDE", out string beforeOverride);
+        if (over) body = beforeOverride;
         if (body.Length == 0)
         {
             complaint = over ? "OVERRIDE follows no operand" : "no operand follows the compilation-variable-name";
@@ -994,9 +990,8 @@ public static partial class ConditionalCompilationProcessor
         diag.GateBooleanOperators(operand);
         // A refusal of the DEFINE format still evaluates the operand, so every violation of it is reported, not the first
         // (as the operator gates above report and continue); the directive then defines nothing.
-        bool admitted = !defineValue || diag.GateDefineBooleanExpression(operand);
         var value = evaluator.EvaluateOperand(operand, where);
-        return admitted ? value : null;
+        return !defineValue || diag.GateDefineBooleanExpression(operand, value) ? value : null;
     }
 
     /// <summary>Fragment-parse a compile-time operand WITHOUT evaluating it — the syntax check of a directive in an omitted
@@ -1140,7 +1135,7 @@ public static partial class ConditionalCompilationProcessor
     private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag)
     {
-        var (loText, hiText) = SplitRange(whenText);
+        var (loText, hiText) = DirectivePhrase.SplitAt(whenText, "THROUGH", "THRU");   // the range phrase (§2023:7.3.13.2)
         if (subject is null)
         {
             // No subject value to compare with: the directive is in an omitted branch (its Subject is never evaluated
@@ -1169,40 +1164,6 @@ public static partial class ConditionalCompilationProcessor
         return CobolDec.Compare(subject.Number, lo.Number) >= 0 && CobolDec.Compare(subject.Number, hi.Number) <= 0;
     }
 
-    /// <summary>Split a WHEN object at a top-level <c>THROUGH</c>/<c>THRU</c> word (the §2023:7.3.13 range separator),
-    /// ignoring any occurrence inside a string literal. Returns (object, null) when no range is present.</summary>
-    private static (string Lo, string? Hi) SplitRange(string text)
-    {
-        int idx = FindRangeWord(text);
-        if (idx < 0) return (text.TrimSpaces(), null);
-        int end = idx;
-        while (end < text.Length && !CobolSpace.IsSeparator(text[end])) end++;
-        return (text[..idx].TrimSpaces(), text[end..].TrimSpaces());
-    }
-
-    private static int FindRangeWord(string text)
-    {
-        bool inStr = false;
-        char q = '\0';
-        for (int i = 0; i < text.Length; i++)
-        {
-            char c = text[i];
-            if (inStr) { if (c == q) inStr = false; continue; }
-            if (c is '"' or '\'') { inStr = true; q = c; continue; }
-            bool wordStart = i == 0 || CobolSpace.IsSeparator(text[i - 1]);
-            if (wordStart && (MatchesWordAt(text, i, "THROUGH") || MatchesWordAt(text, i, "THRU"))) return i;
-        }
-        return -1;
-    }
-
-    private static bool MatchesWordAt(string text, int i, string word)
-    {
-        if (i + word.Length > text.Length) return false;
-        if (!CobolKeywords.Same(text.AsSpan(i, word.Length), word)) return false;
-        int after = i + word.Length;
-        return after == text.Length || CobolSpace.IsSeparator(text[after]);
-    }
-
     // ── small directive-syntax helpers ────────────────────────────────────────────────────────────────────────
 
     /// <summary>The upper-cased directive keyword and its operand, through the ONE compiler-directive line parse
@@ -1211,10 +1172,6 @@ public static partial class ConditionalCompilationProcessor
     /// directive (a bare <c>&gt;&gt;</c>) yields an empty keyword, which is no directive's.</summary>
     private static (string keyword, string rest) SplitDirective(string trimmed) =>
         CompilerDirectiveLine.TryParse(trimmed, out var d) ? (d.Word, d.Operand) : ("", "");
-
-    private static bool EndsWithWord(string s, string word) =>
-        CobolKeywords.EndsWith(s, word)
-        && (s.Length == word.Length || CobolSpace.IsSeparator(s[s.Length - word.Length - 1]));
 
     /// <summary>The frontend diagnostic gateway: the shared evaluator's code-preserving reports (any
     /// <see cref="CtDiagCode"/>) and a fragment syntax error both route to COBOL1619 (the directive-expression
@@ -1298,13 +1255,17 @@ public static partial class ConditionalCompilationProcessor
         /// alternative of the DEFINE general format only in §2023:7.3.11.2 (SR4, GR7); §2002:7.2.9.1 and §2014:7.3.9.1 print
         /// arithmetic-expression-1, literal-1, PARAMETER and OFF, though a compile-time boolean expression is still admitted in
         /// an EVALUATE directive and a constant conditional expression (§2002:7.2.6) — so this is asked at the DEFINE operand
-        /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean LITERAL is literal-1 and is not
-        /// an expression (the grammar enters <c>booleanExpression</c> only for an operator or a parenthesized literal).
+        /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean LITERAL, or the name of a boolean
+        /// variable standing for one, is literal-1 and is not an expression: an operator or parentheses make one (§2023:8.8.2). The
+        /// grammar enters <c>booleanExpression</c> for both but a name in parentheses, whose category only its
+        /// <paramref name="value"/> tells.
         /// Returns false, reported through the ONE <see cref="ConstructRegistry"/> funnel, when the edition lacks the
         /// alternative: the directive then matches no format and defines nothing.</summary>
-        public bool GateDefineBooleanExpression(CobolParserCore.CompileTimeOperandContext operand)
+        public bool GateDefineBooleanExpression(CobolParserCore.CompileTimeOperandContext operand, CtValue? value)
         {
-            if (operand.booleanExpression() is null
+            bool nameInParentheses = value is { Category: CtCategory.Boolean } && operand.arithmeticExpression() is { } ae
+                && SoleOperand.DataRef(ae) is null;
+            if ((operand.booleanExpression() is null && !nameInParentheses)
                 || ConstructRegistry.IsAvailable(edition, Constructs.DefineBooleanExpression2023)) return true;
             if (bag is not null)
                 ConstructRegistry.Check(edition, new BagSink(bag, At), Constructs.DefineBooleanExpression2023,

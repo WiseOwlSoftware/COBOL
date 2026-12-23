@@ -8,9 +8,8 @@
 *> literal", 14.9.4.4 8)) nor arithmetic-expression-1 (8.8.1.1 builds one from numeric operands), and as a
 *> boolean-expression-1 it is the form
 *>   cite.py --check 8.8.2 "a boolean expression enclosed in parentheses" -> OK  8.8.2
-*> whose operand "AB" is no boolean operand, so the CALL is refused (COBOL1511). Without the later B-AND the argument
-*> is not a boolean node at all and is a syntax error; with it, the argument reduction used to unwrap the
-*> parentheses to the literal "AB" and pass it.
+*> whose operand "AB" is no boolean operand, so no form of the argument admits it and the CALL is refused. The B-AND of
+*> the next argument says nothing about this one: the refusal is the one ("AB") draws alone.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB3760K.
 DATA DIVISION.

@@ -99,6 +99,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         public bool Visit(BoundPower n) => true;
         public bool Visit(BoundIntrinsicCall n) => n.Args.Any(a => a.Accept(this));
         public bool Visit(BoundUdfEvaluatedExpr n) => false;   // a value an earlier activation produced (no 1985 form)
+        public bool Visit(BoundHeldValue n) => false;   // a value an earlier step computed
         public bool Visit(BoundNumLiteral n) => false;
         public bool Visit(BoundNumRef n) => false;
         public bool Visit(BoundIndexRef n) => false;
@@ -189,8 +190,9 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // read the subject per end first.
         EmitExpr read = ComparisonText(n.Left, deSign: true);
         var lo = new MembershipRenderer.MembershipOperand(loFig ? FigSeed(n.Lo, subjectCat) : ComparisonText(n.Lo, deSign: true), loFig);
+        ImmutableArray<EmitStmt>? highSteps = n.HighSteps is { } beforeHigh ? Steps(beforeHigh) : null;   // lowered before the high end, which reads the values they hold
         var hi = new MembershipRenderer.MembershipOperand(hiFig ? FigSeed(n.Hi, subjectCat) : ComparisonText(n.Hi, deSign: true), hiFig);
-        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate, n.HighSteps is { } steps ? test => Window(steps, test) : null);
+        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate, highSteps is { } steps ? test => Window(steps, test) : null);
     }
 
     // A user-defined class (§2023:8.8.4.4 / §2023:12.3.7): operand consists entirely of the class's member characters.
@@ -228,14 +230,16 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time THIS condition evaluates — a lambda called at once, so a while-header re-runs them per iteration and a
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
-    public EmitExpr Visit(BoundUdfEvaluated n) => Window(n.Activations, Node(n.Inner));
+    public EmitExpr Visit(BoundUdfEvaluated n) => Window(Steps(n.Activations), Node(n.Inner));   // the steps are lowered first: the condition reads the values they hold
 
-    /// <summary><paramref name="test"/> evaluated after <paramref name="activations"/>, both each time the condition is reached.</summary>
-    private EmitExpr Window(IReadOnlyList<BoundStatement> activations, EmitExpr test)
+    /// <summary><paramref name="test"/> evaluated after <paramref name="steps"/>, both each time the condition is reached. A value a step holds
+    /// (<see cref="BoundHoldValue"/>) is in a local of this window, captured where a lambda of the test reads it; the window's environment is an identity of
+    /// the body it stands in, which its own builder allocates.</summary>
+    private EmitExpr Window(ImmutableArray<EmitStmt> steps, EmitExpr test)
     {
-        var b = K.B;
-        var steps = activations.SelectMany(s => PreOps(s)).ToList();
-        return K.Evaluated(b.Block([.. steps, b.Return(test)]));
+        var b = ctx.RequiredTree("a condition's evaluation window").Builder;
+        using var family = b.Family(EmitFamily.Conditions);
+        return K.Evaluated(b.Block(Closures.Convert(b, [.. steps, b.Return(test)])));
     }
 
     /// <summary>One pending PRE-op as statements for EXPRESSION position (inside the window above), through the ONE
@@ -482,8 +486,10 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // carrier compares the EXACT products — §2023:8.8.4.2.4 compares algebraic values, and two products that differ below the
         // SDIDI's 34th digit are not equal; nor are `P - 1` and `FUNCTION NUMVAL ("2") + P`, an exact wide value beside an SDIDI-carried operand
         // (NumX.Exact). A pair with no exact form to compare on lowers to the SDIDI as before.
-        NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = StaticScaleOf(r.Right) }, keepWide: true),
-             rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = StaticScaleOf(r.Left) }, keepWide: true);
+        // A held value was computed for its own working scale, and a quotient beside it on either side is computed for the same one, so equal expressions are equal values.
+        int held = Math.Max(HeldScaleOf(r.Left), HeldScaleOf(r.Right));
+        NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Right)) }, keepWide: true),
+             rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Left)) }, keepWide: true);
         if (num.CompareWideNode(l, rr) is { } wideCompare)
             return nodes.Against0(r.Op, wideCompare);
         l = NumericRenderer.LowerWide(l);
@@ -770,7 +776,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // is the standard's own — §2023:8.8.4.7.4 GR2 gives a float sign test a defined answer for NaN by reading the
         // IEEE sign bit, and there is no corresponding rule making `IF N IS POSITIVE` meaningful over digits that
         // are not digits.
-        NumX v = num.Render(s.Expr, ReceiverContext.None, SendingRef.SignCondition);
+        NumX v = num.Render(s.Expr, ReceiverContext.None with { Scale = HeldScaleOf(s.Expr) }, SendingRef.SignCondition);
         // The relation of the sign test: the sign of the value against zero (POSITIVE: > 0, NEGATIVE: < 0, ZERO: == 0).
         RelationalOperator op = s.Kind switch { 'P' => RelationalOperator.Greater, 'N' => RelationalOperator.Less, _ => RelationalOperator.Equal };
         EmitExpr test;
@@ -826,4 +832,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         BoundFieldOperand f => f.Place.Item.OperandPic?.Scale ?? 0,
         _ => 0,
     };
+
+    /// <summary>The working scale of the held values an operand or expression reads (<see cref="BoundHeldValue.WorkingScale"/>), at any depth; 0 when it reads none.</summary>
+    private static int HeldScaleOf(object operand) =>
+        BoundValueWalk.SelfAndDescendants(operand).OfType<BoundHeldValue>().Select(held => held.WorkingScale).DefaultIfEmpty(0).Max();
 }

@@ -42,6 +42,10 @@ internal readonly record struct InvocationArg(
     Core.AddressIdentifierContext? Address = null,
     bool Self = false)
 {
+    /// <summary>The operand after §2023:14.9.23.4 GR4's reduction, which every reader of the argument asks (the typed and the universal
+    /// binder, the storage-claim scan).</summary>
+    public ActivationArguments.ArgumentOperand Reduced => ActivationArguments.Reduce(Literal, Ref, Bool, Arith);
+
     /// <summary>The INVOKE statement's <c>invokeArgument</c> reading (§2023:14.9.23.2). A KEYWORD-LESS expression
     /// has no BY phrase to say it is BY CONTENT, so — like the inline form's bare argument —
     /// it is marked <c>Expression</c>: §2023:14.9.23.3 SR9 cannot make it BY REFERENCE and §2023:14.9.23.4 GR6a 2 implies
@@ -283,6 +287,7 @@ internal sealed partial class OoBinder
                     + $"{ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
+            ctx.Refs.Subscripts.ReadList(seg.argumentList);   // a '(' no table owns begins the next argument
             var site = InvocationSite.OfInlineSegment(seg);
             var activation = chained is { } prev
                 ? OoBindInstanceInvoke(site, prev, methodName, receiverText)

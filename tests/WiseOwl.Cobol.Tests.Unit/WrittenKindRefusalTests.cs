@@ -273,7 +273,7 @@ public sealed class WrittenKindRefusalTests
     // (ISO §2023:8.10, whose 2002 list this repository records, and the 2014 words that Annex E.3.3 item 13 does not call new).
     [InlineData("arithmetic-2002", 2002, Head + Options, "expected NATIVE or STANDARD (ISO §2002:5.1)", "STANDARD-")]
     [InlineData("arithmetic-2014", 2014, Head + Options, "expected NATIVE, STANDARD, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2014:5.2)", null)]
-    [InlineData("arithmetic-2023", 2023, Head + Options, "expected NATIVE, STANDARD, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2023:5.2.1)", null)]
+    [InlineData("arithmetic-2023", 2023, Head + Options, "expected NATIVE, STANDARD-BINARY or STANDARD-DECIMAL (ISO §2023:5.2.1)", "STANDARD,")]
     // ROUNDED MODE is a 2014 phrase: its mode names are named from 2014 (§2023:14.7.4; the construct registry's rounded-mode-is-2014).
     [InlineData("rounded-mode-2014", 2014, Head + RoundedMode,
         "expected AWAY-FROM-ZERO, NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, NEAREST-TOWARD-ZERO, PROHIBITED, TOWARD-GREATER, TOWARD-LESSER or TRUNCATION (ISO §2014:5.2)", null)]

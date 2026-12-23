@@ -166,7 +166,7 @@ BoundWhenOperand   --[ §2023:14.9.49.4 GR3c-g tiered EC/file match ]-->  Format
 
 **Semantic rules.** The repetition shape and THRU-range resolution are invariant binder work (`ControlFlowBinder.BindPerformControl`/`BindVarying`), which also sets the GR3 index-range guard flag (`CheckIndexRange`) when an index-name is varied from a data-item FROM (§2023:14.9.28.4 GR3); the emitter then materializes the actual runtime check. Edition-conditional gates live in `VersionConformancePass`: `UNTIL EXIT` (`PerformForever`) is introduction-gated at COBOL-2023 via **COBOL0900**; Format-3 exception PERFORM is discriminated by the shared `IsFormat3` (and also gated via COBOL0900). See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]], [[kb/Semantics/Passes]].
 
-**Runtime behavior.** Inline PERFORMs lower to native C# loops (`for`/`while`/`do…while`/`while(true)`); `EXIT PERFORM` is a `goto __pexit`, `EXIT PERFORM CYCLE` a `goto __pcont` to the loop-control (augment/retest) boundary — except a Format-3 handler EXIT, which throws `ExitPerformSignal` (id-matched) to unwind nested dispatcher frames. Out-of-line PERFORMs recurse through the bounded `__Dispatch(startPc, exitPc)` return-address dispatcher. VARYING re-initializes each inner level from its current FROM after the outer level augments (GR13e). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]], [[kb/IR/Control Flow]].
+**Runtime behavior.** Inline PERFORMs lower to native C# loops (`for`/`while`/`do…while`/`while(true)`); `EXIT PERFORM` is a `goto __pexit`, `EXIT PERFORM CYCLE` a `goto __pcont` to the loop-control (augment/retest) boundary — except an EXIT PERFORM, EXIT PARAGRAPH or EXIT SECTION in a Format-3 handler, which throws `HandlerExitSignal` (id-matched) to unwind nested dispatcher frames. Out-of-line PERFORMs recurse through the bounded `__Dispatch(startPc, exitPc)` return-address dispatcher. VARYING re-initializes each inner level from its current FROM after the outer level augments (GR13e). See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]], [[kb/IR/Control Flow]].
 
 ```text
                         PERFORM family (ISO §2023:14.9.28)
@@ -177,7 +177,7 @@ BoundWhenOperand   --[ §2023:14.9.49.4 GR3c-g tiered EC/file match ]-->  Format
              ├─ PerformUntil   --[ TEST BEFORE→while / AFTER→do ]--> while(!c) / do…while(!c)
              ├─ PerformVarying --[ GR13 nested induction; inner re-init on outer augment ]--> nested while(!until)
              └─ PerformForever --[ §2023:14.9.28.4 GR11 (2023) UNTIL EXIT ]--> while(true)
-  EXIT PERFORM (handler, Format 3) --[ §2023:14.9.14.4 GR4 ]--> throw ExitPerformSignal(id) → unwind
+  EXIT PERFORM (handler, Format 3) --[ §2023:14.9.14.4 GR4 ]--> throw HandlerExitSignal(id, exit) → unwind
 ```
 
 ## GO TO / ALTER / EXIT / termination
@@ -187,14 +187,14 @@ BoundWhenOperand   --[ §2023:14.9.49.4 GR3c-g tiered EC/file match ]-->  Format
 
 **Semantic rules.** Transfer-target resolution to a pc is invariant binder work. Edition gating is recognition-based in `VersionConformancePass`: `AlterRemoved2002` (ALTER §2023:14.9.2), `BareGotoRemoved2002` (target-less/alterable GO TO §2023:14.9.17), `ExitSection2002`, `StopLiteralRemoved2002`, and `StopRunStatus2002`/GOBACK STATUS (2002/2023). See [[kb/Semantics/Validation Rules]], [[kb/Spec/Lookup/Semantic Rules]], [[kb/Semantics/Passes]].
 
-**Runtime behavior.** Transfers emit `__pc = target; break;` into the PC dispatcher switch (no runtime class). `BoundExitPerform` in a Format-3 (exception-checking) PERFORM handler unwinds via `ExitPerformSignal`. `BoundStop` throws `StopRun` (caught at the run-unit wrapper). `BoundGoback` and a called-program `BoundExitProgram` throw `ProgramReturn`, caught at that program's activation entry — for a main program the activation entry IS the run-unit wrapper, so a main-program GOBACK ends the run unit (≡ STOP, §2023:14.9.18.4 GR3); exit status flows through `RunUnit.ExitStatus`. See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
+**Runtime behavior.** Transfers emit `__pc = target; break;` into the PC dispatcher switch (no runtime class). `BoundExitPerform` in a Format-3 (exception-checking) PERFORM handler unwinds via `HandlerExitSignal`, as `BoundExitParagraph` and `BoundExitSection` do there. `BoundStop` throws `StopRun` (caught at the run-unit wrapper). `BoundGoback` and a called-program `BoundExitProgram` throw `ProgramReturn`, caught at that program's activation entry — for a main program the activation entry IS the run-unit wrapper, so a main-program GOBACK ends the run unit (≡ STOP, §2023:14.9.18.4 GR3); exit status flows through `RunUnit.ExitStatus`. See [[kb/Runtime/Execution Model]], [[kb/Spec/Lookup/Runtime Mapping]].
 
 ```text
   BoundGoTo / BoundGoToDepending  --[ §2023:14.9.20 F1/F2, invariant ]-->  __pc = target; break  (PC dispatcher)
   BoundGoToAlterable + BoundAlter --[ §2023:14.9.2 / BareGoto+AlterRemoved2002 ]-->  __pc = _alter_X; break
   BoundExitParagraph              --[ §2023:14.9.14 F4 ]-->               fall-through to paragraph end
   BoundExitSection                --[ §2023:14.9.14 F4 / ExitSection2002 ]-->  __pc = SectionEndPc+1 (or return)
-  BoundExitPerform [CYCLE]        --[ §2023:14.9.14 F3 ]-->               goto __pexit / ExitPerformSignal
+  BoundExitPerform [CYCLE]        --[ §2023:14.9.14 F3 ]-->               goto __pexit / HandlerExitSignal
   BoundNextSentence               --[ §2023:14.9.19.4 GR4/GR6 ]-->       transfer to post-period CONTINUE
   BoundStop (STOP RUN)            --[ §2023:14.9.42 ]-->                 throw StopRun        -> RunUnit.ExitStatus (run-unit wrapper)
   BoundStopLiteral                --[ §2023:14.9.42 F2 / StopLiteralRemoved2002 ]-->  write operator channel; continue

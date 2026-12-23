@@ -198,6 +198,14 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
         if (o is EvaluateObjectOperand.Literal && objectBare.Form is BareOperandForm.Boolean
             && IsOneBooleanCharacter(objectBare.BooleanLength ?? subjectBare.BooleanLength))
             o = EvaluateObjectOperand.BooleanExpression;
+        // `(ZERO)` is an arithmetic expression and a boolean expression (§2023:8.8.1.1, §2023:8.8.2): against a boolean operand
+        // the second, as the relation the pair makes reads it (RelationConditionBinder.BesideBoolean).
+        if (o is EvaluateObjectOperand.ArithmeticExpression && subjectBare.Form is BareOperandForm.Boolean
+            && SoleOperand.IsFigurativeZero(BareOperand(item)?.arithmeticExpression()))
+            o = EvaluateObjectOperand.BooleanExpression;
+        if (s is EvaluateSubjectOperand.ArithmeticExpression && objectBare.Form is BareOperandForm.Boolean
+            && SoleOperand.IsFigurativeZero(slot.BareValueOperand?.arithmeticExpression()))
+            s = EvaluateSubjectOperand.BooleanExpression;
         // §2023:14.9.13.3 SR6a — a TRUE/FALSE subject makes a one-boolean-character boolean object condition-2.
         if (s is EvaluateSubjectOperand.TrueOrFalse && o is EvaluateObjectOperand.BooleanExpression
             && IsOneBooleanCharacter(objectBare.BooleanLength))
@@ -368,7 +376,7 @@ internal sealed class WhenPhraseBinder(BinderContext ctx, StatementBinder host)
             ok = false;
             ctx.Edition.Error(DiagnosticCatalog.EvaluateRangeOperandInvalid,
                 $"the {(end == 0 ? "first" : "second")} operand of the range-expression '{WrittenSource.Of(range)}' "
-                + $"references '{item.DisplayNameOrMember}', a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a "
+                + $"references '{item.DisplayName}', a variable-length group ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1")} — a "
                 + "dynamic-length elementary item or a dynamic-capacity table is subordinate to it); "
                 + $"{ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.12.2 SR9", "§2023:14.9.13.3 SR9")} forbids either end of a range-expression to reference one");
         }

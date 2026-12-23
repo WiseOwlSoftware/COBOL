@@ -106,7 +106,9 @@ public static class ActivationCrossing
     /// place is a view or a slice. The test is asked of the place's CODING, never of its shape: a cell-backed
     /// area (BASED, EXTERNAL, or one whose ADDRESS OF is taken) renders every member as a <see cref="RedefViewPlace"/>, and a
     /// managed member's view (<see cref="SlotWindow"/>) or a variable-length group's (<see cref="VarGroupWindow"/>) IS that item's storage, so it crosses as the item does. Any other view is its backing's characters. A
-    /// reference-modified slice is a character run over its base, never a slot or a component carrier: §2023:13.18.44.3 SR12 /
+    /// reference-modified slice is a character run over its base, whatever carries the base: §2023:8.4.3.3.4 GR2 and GR3 operate on
+    /// a numeric identifier-1 "as if it were redefined as a data item of class and category alphanumeric" (or national), so a slice of
+    /// a native numeric cell crosses as characters and never as that cell's value. §2023:13.18.44.3 SR12 /
     /// SR14 bar a redefinition of a pointer or object item and §2023:8.4.3.3.3 SR1 admits reference modification only for
     /// character-class and display/national numeric operands, so a nonconforming shape keeps the character arm's loud.
     /// <para>The variable-length arm is deliberately NARROWER than "is a variable-length group": it demands
@@ -117,7 +119,7 @@ public static class ActivationCrossing
         RedefViewPlace { Coding: SlotWindow } => SlotWindow.CarriedBySlot(p.Item) ? CallCrossing.Managed : CallCrossing.Text,
         RedefViewPlace { Coding: VarGroupWindow } => p.Item.CurrentExtentImageCapable ? CallCrossing.VarGroup : CallCrossing.Text,
         RedefViewPlace => CallCrossing.Text,
-        RefModPlace => StringCarried(p.Item) ? CallCrossing.Text : CallCrossing.Native,
+        RefModPlace => CallCrossing.Text,
         _ => Of(p.Item),
     };
 }

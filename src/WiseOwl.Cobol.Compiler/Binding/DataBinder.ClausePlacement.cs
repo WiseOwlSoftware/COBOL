@@ -21,21 +21,7 @@ public sealed partial class DataBinder
         {
             var subject = written & rule.Clauses;
             if (subject == DataClauseKind.None) continue;
-            string? why = rule.Kind switch
-            {
-                // Level 77 is not level 1: §2023:13.16.3 SR1 lists them as distinct level-numbers, and a residence
-                // sentence admits 77 only where it says so (SR16 — the row's ResidenceLevels).
-                ClausePlacementKind.Residence =>
-                    rule.ResidenceFault(level, section, (written & DataClauseKind.Typedef) != 0),
-                ClausePlacementKind.NotAtLevel when rule.Levels!.Contains(level) =>
-                    $"this entry's level-number is {level:00}",
-                ClausePlacementKind.DataNameRequired when isFiller =>
-                    "this entry has no data-name (the FILLER format of the entry-name clause, written or implied)",
-                ClausePlacementKind.NotWith when (written & rule.Excluded) is var bad && bad != DataClauseKind.None =>
-                    $"this entry also specifies {DataClauseKinds.Name(bad)}",
-                _ => null,
-            };
-            if (why is null) continue;
+            if (rule.Fault(written, level, isFiller, section) is not { } why) continue;
             bool one = (subject & (subject - 1)) == 0;
             Edition.Error(rule.Code, $"{entryWhere}: the {DataClauseKinds.Name(subject)} clause{(one ? " is" : "s are")} "
                 + $"not admitted here — {why}. \"{rule.SentenceIn(Edition.Edition)}\" ({EditionInfo.Designated(rule.RuleIn(Edition.Edition))})");

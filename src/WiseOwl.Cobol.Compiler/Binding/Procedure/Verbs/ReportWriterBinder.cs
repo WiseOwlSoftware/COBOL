@@ -52,6 +52,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         var entry = host.Window.Mark;
         BoundCondition Bind(Core.ConditionContext c)
         {
+            using var at = ctx.Edition.At(c);
             string scopeKey = ctx.Refs.VaryingScope is { } scope
                 ? string.Join(",", scope.Where(v => ReportGroupRules.HasWord(c, v.Name)).Select(v => v.Uid)) : "";
             // A condition §2023:13.15.3 SR16 refused at data bind was reported there, under its rule; binding it would word
@@ -356,7 +357,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         if (MoveTable16.OperandItem(operand) is { } item && VariableLengthCompatibility.IsVariableLength(item))
         {
             ctx.Edition.Error(DiagnosticCatalog.ReportSourceOperandRule, $"{where}: identifier-1 references the "
-                + $"variable-length group '{item.DisplayNameOrMember}', which a SOURCE clause shall not name "
+                + $"variable-length group '{item.DisplayName}', which a SOURCE clause shall not name "
                 + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.53.2 SR8", "§2023:13.18.53.3 SR8")})");
             return true;
         }

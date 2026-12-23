@@ -125,39 +125,28 @@ internal static class ValidateDefaultReads
         return place(rewritten, select);
     }
 
-    /// <summary>The <paramref name="activations"/> rewritten, each preceded by the selections its references read.</summary>
+    /// <summary>The <paramref name="activations"/> rewritten, each preceded by the selections its references read. A selection reads the reference as
+    /// the activation does, through the locals its identification declared (<see cref="BoundIdentify"/>), so it stands between the two: inside the sequence of an
+    /// invocation, and for a function, whose activation owns its identification, inside the sequence that makes of it.</summary>
     private static IReadOnlyList<BoundStatement> SelectedAhead(IReadOnlyList<BoundStatement> activations, ref State state)
     {
-        var outer = state.Select;
-        var steps = new List<BoundStatement>(activations.Count);
+        var placed = new List<BoundStatement>(activations.Count);
+        void Place(BoundStatement activation, ref State selecting) =>
+            placed.Add(Selected(activation, ref selecting, (rewritten, select) => { placed.AddRange(select); return rewritten; }));
         foreach (var activation in activations)
-        {
-            var step = activation;
-            IReadOnlyList<IdentifiedFragment> fragments = [];
-            state.Select = [];
-            if (step is BoundCallProgram { Identify: { } identify } call)
+            switch (activation)
             {
-                fragments = ((BoundIdentify)Policy.Rewrite(identify, typeof(BoundIdentify), ref state)).Fragments;
-                steps.AddRange(state.Select);
-                state.Select = [];
-                step = call with { Identify = null };
+                case BoundSequence sequence:
+                    placed.Add(sequence with { Steps = SelectedAhead(sequence.Steps, ref state) });
+                    break;
+                case BoundCallProgram { Identify: { } identify } call:
+                    placed.Add(new BoundSequence(SelectedAhead([identify, call with { Identify = null }], ref state)));
+                    break;
+                default:
+                    Place(activation, ref state);
+                    break;
             }
-            step = (BoundStatement)Policy.Rewrite(step, typeof(BoundStatement), ref state);
-            if (fragments.Count > 0)
-            {
-                // The activation evaluates its identification into locals as its own first operation (BoundCallProgram.Identify). A local that only a
-                // selection reads now, the argument being the selection, is evaluated ahead of that selection instead.
-                var held = new HashSet<MethodLocal>();
-                _ = LocalsRead.Rewrite(step, typeof(BoundStatement), ref held);
-                var kept = fragments.Where(f => held.Contains(f.Local)).ToList();
-                if (kept.Count < fragments.Count) steps.Add(new BoundIdentify([.. fragments.Where(f => !held.Contains(f.Local))]));
-                if (kept.Count > 0) step = (BoundCallProgram)step with { Identify = new BoundIdentify(kept) };
-            }
-            steps.AddRange(state.Select);
-            steps.Add(step);
-        }
-        state.Select = outer;
-        return steps;
+        return placed;
     }
 
     /// <summary>What one reference became: its rewritten node, and the selections it reads, those of its own positions first. <paramref name="Reads"/>
@@ -176,16 +165,6 @@ internal static class ValidateDefaultReads
         public Place? Unreached;
     }
 
-    /// <summary>The method locals a node reads, gathered; the node is answered unchanged.</summary>
-    private readonly struct LocalsRead : IBoundMemberRewriter<HashSet<MethodLocal>>
-    {
-        public static object Rewrite(object value, Type declared, ref HashSet<MethodLocal> state)
-        {
-            if (value is MethodLocal local) state.Add(local);
-            return BoundOperandRewrite.Members<LocalsRead, HashSet<MethodLocal>>(value, ref state);
-        }
-    }
-
     private readonly struct Policy : IBoundMemberRewriter<State>
     {
         public static object Rewrite(object value, Type declared, ref State state)
@@ -198,6 +177,7 @@ internal static class ValidateDefaultReads
                     return Reference(position, ref state, static p => new MemberPlace(p.Path, p.Item),
                         static (p, read) => read is MemberPlace selection ? new PositionItemRead(selection.Path, selection.MemberItem, p.Form) : null).Node;
                 case AllCount:
+                case IdentifiedFragment:   // an identification reads the positions of its reference, never the content
                     return Inside(value, ref state);
                 case Place place when !state.InPlace:
                 {

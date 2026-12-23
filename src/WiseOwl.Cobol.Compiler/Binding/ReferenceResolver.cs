@@ -606,14 +606,12 @@ public sealed class ReferenceResolver
             if (suffix.qualification() is { } q)
             {
                 (qualifiers ??= []).Add(q.cobolWord().Name());
-                if (q.subscriptPart() is [var qs, ..] && !qs.IsGivenToNextItem()) subCtx ??= qs;
+                if (q.subscriptPart() is [var qs, ..]) subCtx ??= qs;
                 refModCount += q.refModPart().Length;
                 if (q.refModPart().Length > 0) cleanRef ??= q.refModPart()[0];
             }
             else if (suffix.refModPart() is { } rmp) { refModCount++; cleanRef ??= rmp; }
-            // A paren the declarations gave to the next item of the list the reference stands in is not its subscript list
-            // (WrittenListReader.GiveAwayClosingList), so the reference is read without it.
-            else if (suffix.subscriptPart() is { } s) { if (!s.IsGivenToNextItem()) subCtx ??= s; }
+            else if (suffix.subscriptPart() is { } s) subCtx ??= s;
             else if (suffix.propertyObject() is { } po)
             {
                 propertyObject ??= po;
@@ -955,8 +953,8 @@ public sealed class ReferenceResolver
         bool report = ReportOnce(dref);
         if (!report && cap.Fault is not CapacityRefFault.Ambiguous) return null;
         string text = WrittenSource.Of(dref);
-        string subject = cap.Register.DisplayNameOrMember;
-        string table = cap.Table.DisplayNameOrMember;
+        string subject = cap.Register.DisplayName;
+        string table = cap.Table.DisplayName;
         // The CAPACITY register's rules at the edition in force (OCCURS DYNAMIC is COBOL-2014's).
         var edition = _data.Edition.Edition;
         string sr30 = RegisterDefinitionRule;
@@ -1024,7 +1022,7 @@ public sealed class ReferenceResolver
     /// and builds no place: the two faults a procedure-division reference has (<see cref="CapacityPlaceOf"/>). True having reported.</summary>
     internal bool RegisterLengthOperandRefused(Core.DataReferenceContext dref, DataItem register, bool subscripted)
     {
-        string text = WrittenSource.Of(dref), subject = register.DisplayNameOrMember, table = register.CapacityOf?.DisplayNameOrMember ?? "the entry being described";
+        string text = WrittenSource.Of(dref), subject = register.DisplayName, table = register.CapacityOf?.DisplayName ?? "the entry being described";
         if (subscripted) ReportSubscriptedRegister(text, subject, table);
         else if (register.SubscriptArity > 0) ReportRegisterUnderATable(text, subject, table);
         else return false;

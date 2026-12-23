@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: w73d2_pb1460_common_recursive_nested
-*> rules: [SR-8.4.6.3-2, 2014-SR-8.4.5.2-2]
-*> accept: [2002, 2014]
+*> rules: [SR-8.4.6.3-2, 2014-SR-8.4.5.2-2,
+*>    2002-FMT-11.9.1, 2014-FMT-11.10.1, FMT-11.10.2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1460 - the positive half. ISO 8.4.6.3 2) (cite.py

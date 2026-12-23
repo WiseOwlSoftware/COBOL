@@ -42,6 +42,10 @@ the value is its factorial ([§1989:A.2.14.4 RV2](../../../../standard/1985/amen
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
+
+These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
+
+- **DOC-A.1-90** (Annex A.1, implementor-defined): Function-identifier — the result when argument rules are violated and checking for EC-ARGUMENT-FUNCTION is not enabled
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

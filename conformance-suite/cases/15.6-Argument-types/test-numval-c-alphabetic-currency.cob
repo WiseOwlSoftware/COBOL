@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: test-numval-c-alphabetic-currency
-      *> rules: [RV-15.6-T21.88]
+      *> rules: [RV-15.6-T21.88, AR-15.94.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

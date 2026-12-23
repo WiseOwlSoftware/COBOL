@@ -3,6 +3,6 @@
  "rule-digest": "c5c87eb7d6ab",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.BindProgramAddress",
- "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-FMT-8_4_2_12_1; conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-SR-8_4_2_12_2-3",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-FMT-8_4_2_12_1; conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-SR-8_4_2_12_2-3; conformance:cases/8.4.3.13-Program-address-identifier/pb8066-program-address-numeric-literal",
  "notes": "§2002:8.4.2.12.1 prints three arms: identifier-1, literal-1, program-prototype-name-1. 2002-FMT-8_4_2_12_1 passes at 2002 (literal arm and identifier arm: SET then CALL through the pointer print NOT NULL / IN SUB, twice) and 2002-SR-8_4_2_12_2-3 passes at 2002 (prototype arm). On the refuter's doubt (identifier-1 as a communication-section item qualified by the cd-name): draft 2002-FMT-8.4.2.12.1-cd.cob (MOVE 'PADDSUB' TO PNAME OF CDIN; SET PP TO ADDRESS OF PROGRAM PNAME OF CDIN; CALL PP) compiles and prints NOT NULL / IN SUB at --std 2002 with only the COBOL0903 obsolescence warning, so the compiler handles it; BindProgramAddress binds identifier-1 through the ordinary reference resolver. The CD operand is a property of identifier-1's reach rather than of this format's shape; the g2-cn-cd-qualified case shows the CD qualification itself at 2002."
 }

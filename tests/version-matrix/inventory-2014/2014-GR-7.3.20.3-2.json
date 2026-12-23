@@ -3,6 +3,6 @@
  "rule-digest": "962d34a69ef9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#DirectiveCovers; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
- "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-GR-7_2_19_3-2; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn02_ec_all",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-GR-7_2_19_3-2; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn02_ec_all; conformance:cases/7.3.25-TURN/turn_ec_all_every_family",
  "notes": "EC-ALL enables I-O and bound conditions that stay off by default. Widen both headers to 2014."
 }

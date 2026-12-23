@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-max-strong
-*> rules: [AR-15.3-2, 2014-AR-15.3-2, 2014-AR-15.55.2-1]
+*> rules: [AR-15.3-2, 2014-AR-15.3-2, 2014-AR-15.55.2-1, AR-15.59.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

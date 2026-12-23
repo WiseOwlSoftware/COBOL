@@ -580,7 +580,7 @@ public sealed class FileModel
     /// <summary>Format 1 (file-level) COLLATING SEQUENCE as written: (alphabet-name-1 [ALPHANUMERIC], alphabet-name-2
     /// [NATIONAL]); null when no file-level clause is present. <see cref="FileLevelCollatingCount"/> counts them for
     /// §2023:12.4.5.7.3 SR3 (at most one per file control entry).</summary>
-    public (string? Alnum, string? Nat)? FileLevelCollating { get; set; }
+    public (CollatingAlphabet? Alnum, CollatingAlphabet? Nat)? FileLevelCollating { get; set; }
     public int FileLevelCollatingCount { get; set; }
 
     /// <summary>Where the (first) file-level clause is written — §2023:12.4.5.7.3 SR1/SR2 report there.</summary>
@@ -832,6 +832,10 @@ public sealed class FileModel
     /// specified") and of the format marker that names the phrase, none of which a file made line sequential by its
     /// RECORD DELIMITER clause writes.</summary>
     public bool LineSequentialPhraseWritten => Organization is FileOrganization.LineSequential && !LineSequentialByDelimiter;
+
+    /// <summary>True when the entry writes the word RECORD of the ORGANIZATION clause's SEQUENTIAL phrase, which only Format 3 of the file control entry prints
+    /// (ISO §2023:12.4.5.1).</summary>
+    public bool RecordSequentialPhraseWritten { get; set; }
 
     /// <summary>⛔ THE ONE ANSWER to "are this file's records variable-length", which §2023:12.4.5.11.3 SR1 (the RECORD
     /// DELIMITER clause), §1985:VII.2.8.3 SR1 and the FORMAT clause's rule ("variable-length records shall be specified
@@ -1407,7 +1411,7 @@ public sealed class CollatingKeyOperand
 /// <summary>One key-level (Format 2) COLLATING SEQUENCE clause: the keys it names, alphabet-name-3, and where it is
 /// written (ISO §2023:12.4.5.7.2 Format 2).</summary>
 public sealed record KeyLevelCollatingClause(
-    IReadOnlyList<CollatingKeyOperand> Keys, string Alphabet, WiseOwl.Cobol.Editions.DiagnosticCursor At);
+    IReadOnlyList<CollatingKeyOperand> Keys, CollatingAlphabet Alphabet, WiseOwl.Cobol.Editions.DiagnosticCursor At);
 
 /// <summary>The LINAGE clause's four operands (ISO §2023:13.18.34): the page-body size (GR2), the footing start
 /// (GR3 — the footing area is [footing, page size] inclusive), and the top/bottom margins (GR4/GR5). A null

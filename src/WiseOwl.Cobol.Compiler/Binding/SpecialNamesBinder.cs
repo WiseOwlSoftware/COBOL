@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Runtime.Collation;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -446,8 +447,8 @@ public sealed partial class SpecialNamesBinder
         Edition.Warning(DiagnosticCatalog.OrderTableUnresolved, $"ORDER TABLE {name} IS {raw}: "
             + (failure is null
                 ? $"'{text}' does not name a cultural ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}"
-                  + " leaves literal-9's allowable content to the implementor: the default table "
-                  + $"'{string.Join("', '", LocaleCollationResolver.DefaultOrderingTableNames)}' — the default table's name in COBOL 2002, "
+                  + " leaves literal-9's allowable content to the implementor: a default table "
+                  + $"'{string.Join("', '", DefaultOrderingTable.All.Select(t => t.Name))}' — the default tables of COBOL 2002, "
                   + "2014 and 2023 — case-insensitive, space and underscore ignored — or a CLDR locale tag naming a tailored collation)"
                 : $"the site collation data for '{text}' cannot be used ({failure}), so it names no cultural "
                   + "ordering table this implementation provides (" + $"{Edition.Edition.CiteRuleFrom2002("§2002:12.2.6.3 GR17", "§2023:12.3.7.4 GR17", "§2014:12.3.6.3 GR17")}" + " leaves literal-9's allowable "

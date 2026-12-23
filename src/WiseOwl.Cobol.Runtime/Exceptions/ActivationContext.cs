@@ -35,4 +35,12 @@ public readonly record struct ActivationContext(INonfatalSelector? Selector, int
     /// started, <see cref="Edition"/> is 0 and this is false.</summary>
     [EditionDerived]
     public bool IsCobol85 => Edition == 85;
+
+    /// <summary>How many nonfatal conditions of this activation's statements a USE procedure or a WHEN phrase has handled so far
+    /// (<see cref="ExceptionEngine.HandledNonfatals"/>). A statement compares it with the value it had when the statement began:
+    /// "If a phrase that specifies a NOT condition is specified in the statement and an exception condition is set to exist, the
+    /// imperative-statement in that phrase is not executed" (§2023:14.6.13.1.4 3); §2014:14.6.12.1.3 3); §2002:14.5.12.1.3 3)). It
+    /// belongs to the activation because the condition does: what a function activated for an operand handles inside itself is no
+    /// condition of the statement.</summary>
+    public int HandledNonfatals { get; init; }
 }

@@ -1,0 +1,39 @@
+*>--- conformance-case
+*> id: exit_paragraph_in_perform_when
+*> rules: [GR-14.9.14.4-6]
+*> accept: {from: 2023}
+*> source-format: free
+*>---
+*> §2023:14.9.14.4 GR6: EXIT PARAGRAPH passes control to the end of the current paragraph. Written in a WHEN,
+*> WHEN OTHER or WHEN COMMON phrase of an exception-checking PERFORM, it leaves the PERFORM: neither the rest of
+*> imperative-statement-1, nor the FINALLY phrase, nor the next iteration of an enclosing inline PERFORM runs.
+>>TURN EC-STORAGE CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. M6.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 I PIC 9 VALUE 1.
+PROCEDURE DIVISION.
+P1.
+    PERFORM P2 PERFORM P3 PERFORM P4 DISPLAY "END"
+    STOP RUN.
+P2.
+    PERFORM
+      RAISE EXCEPTION EC-STORAGE-NOT-ALLOC DISPLAY "NOT1"
+      WHEN EC-SIZE CONTINUE
+      WHEN OTHER DISPLAY "W1" IF I = 1 EXIT PARAGRAPH END-IF DISPLAY "NOT1B"
+    END-PERFORM.
+P3.
+    PERFORM
+      RAISE EXCEPTION EC-STORAGE-NOT-ALLOC DISPLAY "NOT2"
+      WHEN EC-STORAGE CONTINUE
+      WHEN COMMON DISPLAY "W2" EXIT PARAGRAPH
+      FINALLY DISPLAY "NOF"
+    END-PERFORM.
+P4.
+    PERFORM 2 TIMES
+    PERFORM
+      RAISE EXCEPTION EC-STORAGE-NOT-ALLOC DISPLAY "NOT3"
+      WHEN EC-STORAGE DISPLAY "W3" EXIT PARAGRAPH
+    END-PERFORM
+    END-PERFORM.

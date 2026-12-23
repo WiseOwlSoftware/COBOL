@@ -109,7 +109,7 @@ internal sealed partial class ReportSectionEmitter(
 
     /// <summary>⛔ ONE PRESENCE SNAPSHOT PER GROUP PRESENTATION — the slots of one report group's
     /// conditioned entries, in a fixed order: each conditioned LINE (its PRESENT WHEN chain AND its enclosing
-    /// OCCURS … DEPENDING counts, <see cref="LinePresent"/>), each conditioned printable item (its field-local
+    /// OCCURS … DEPENDING counts, <see cref="Conditioned"/>), each conditioned printable item (its field-local
     /// chain AND its repetition guards), each conditioned SUM entry the group prints (its FULL chain). ISO
     /// §2023:13.18.41.4 GR2 evaluates every condition-1 of the group "before the processing of any LINE clauses for the
     /// report group" and §2023:13.18.38.4 GR13 evaluates data-name-1 "just before the processing for the first LINE
@@ -120,16 +120,15 @@ internal sealed partial class ReportSectionEmitter(
     /// group's page advance legitimately re-arms.</summary>
     private sealed class PresencePlan
     {
-        /// <summary>One slot: its test, built where the probe evaluates it (after the VARYING counters its PRESENT WHEN chain names are declared at occurrence
-        /// <paramref name="Rep"/> of the placements, §2023:13.18.64.3 SR2, so the chain reads those locals).</summary>
-        public readonly record struct Test(Func<EmitExpr> Build, IReadOnlyList<ReportVaryingUse> Counters, int Rep);
+        /// <summary>One slot: the entry whose presence it answers, at occurrence <paramref name="Rep"/> of its placements.</summary>
+        public readonly record struct Test(IReportPresence Entry, int Rep);
 
         public List<Test> Tests { get; } = [];
 
         /// <summary>Append a slot, returning its number.</summary>
-        public int Add(Func<EmitExpr> build, IReadOnlyList<ReportVaryingUse> counters, int rep = 0)
+        public int Add(IReportPresence entry, int rep = 0)
         {
-            Tests.Add(new Test(build, counters, rep));
+            Tests.Add(new Test(entry, rep));
             return Tests.Count - 1;
         }
 
@@ -157,16 +156,15 @@ internal sealed partial class ReportSectionEmitter(
         plan = new PresencePlan();
         foreach (var l in group.Lines)
         {
-            if (LinePresent(l) is { } lp) plan.Lines[l] = plan.Add(lp, l.PresentCounters);
+            if (Conditioned(l)) plan.Lines[l] = plan.Add(l);
             foreach (var f in l.Fields)
-                if (f.PresentWhen.Count > 0 || f.RepetitionGuards.Count > 0)
+                if (Conditioned(f))
                 {
                     // A chain naming a counter of the field's OWN entry reads a different occurrence at each placement of
                     // a multiple COLUMN clause (GR3), so each placement has its own slot, consecutive from Fields[f].
-                    var field = f;
                     for (int rep = 0; rep < PresenceSlotCount(f); rep++)
                     {
-                        int slot = plan.Add(() => Presence(field.PresentWhen, field.RepetitionGuards), f.PresentCounters, rep);
+                        int slot = plan.Add(f, rep);
                         if (rep == 0) plan.Fields[f] = slot;
                     }
                 }
@@ -174,32 +172,23 @@ internal sealed partial class ReportSectionEmitter(
         // A SUM counter's presence is BOTH halves of §2023:13.18.54.4 GR10 — its PRESENT WHEN chain and its occurrence's
         // OCCURS … DEPENDING tests: an absent occurrence's counter is neither printed nor reset.
         foreach (var s in r.Sums)
-            if (ReferenceEquals(s.PrintedIn, group) && (s.PresentWhen.Count > 0 || s.RepetitionGuards.Count > 0))
-            {
-                var sum = s;
-                plan.Sums[s] = plan.Add(() => Presence(sum.PresentWhen, sum.RepetitionGuards), s.PresentCounters);
-            }
+            if (ReferenceEquals(s.PrintedIn, group) && Conditioned(s)) plan.Sums[s] = plan.Add(s);
         // A SOURCE / VALUE entry's occurrence is absent exactly when its full chain or its OCCURS … DEPENDING count says
         // so (§2023:13.18.54.4 GR11) — the SUM entry's twin above, and read in the same snapshot, by the rolled addition.
         foreach (var o in r.ItemOccurrences)
-            if (o.Sum is null && ReferenceEquals(o.Family.Group, group)
-                && (o.PresentWhen.Count > 0 || o.RepetitionGuards.Count > 0))
-            {
-                var occurrence = o;
-                plan.Items[o] = plan.Add(() => Presence(occurrence.PresentWhen, occurrence.RepetitionGuards), o.PresentCounters,
-                    o.Family.Columns > 1 ? o.Coordinates[^1] : 0);
-            }
+            if (o.Sum is null && ReferenceEquals(o.Family.Group, group) && Conditioned(o))
+                plan.Items[o] = plan.Add(o, o.Family.Columns > 1 ? o.Coordinates[^1] : 0);
         _plans[group] = plan;
         return plan;
     }
 
-    /// <summary>An entry's presence as ONE boolean: its PRESENT WHEN chain (<see cref="PresentExpr"/>) AND each enclosing repetition's OCCURS … DEPENDING test
-    /// (<see cref="RepetitionTest"/>), the two suppressors of §2023:13.18.63.4 GR22 that are conditions.</summary>
-    private EmitExpr Presence(IReadOnlyList<BoundCondition> presentWhen, IReadOnlyList<ReportRepetitionGuard> guards) =>
-        B.Chain(LogicalOp.AndAlso, [.. presentWhen.Count > 0 ? [PresentExpr(presentWhen)] : (EmitExpr[])[], .. guards.Select(RepetitionTest)]);
-
     /// <summary>The per-group presence probe the engine runs once per presentation (see <see cref="PresencePlan"/>):
-    /// <c>void __RPT_P_r_g(bool[] __p)</c>, one store per slot; null for a group with no conditioned entry.</summary>
+    /// <c>void __RPT_P_r_g(bool[] __p)</c>, one store per slot; null for a group with no conditioned entry.
+    /// <para>⛔ EACH PRESENT WHEN CLAUSE'S CONDITION IS EVALUATED ONCE. "Condition-1 of each PRESENT WHEN clause is evaluated before the processing of any LINE clauses for
+    /// the report group" (§2023:13.18.41.4 GR2): one evaluation of each clause, whose answer every chain it is composed into reads, because a condition may activate a
+    /// function or a method and a second activation is a second effect. A clause that names a VARYING counter has one evaluation per occurrence of the counters it names
+    /// (§2023:13.18.38.4 GR11). A slot is then the entry's presence as ONE boolean: every condition of its chain true (GR2b: an absent ancestor absents every subordinate),
+    /// and each enclosing repetition's OCCURS … DEPENDING test (<see cref="RepetitionTest"/>), the two suppressors of §2023:13.18.63.4 GR22 that are conditions.</para></summary>
     private MethodDecl? PresenceProbe(ReportModel r, ReportGroupModel group, int gi)
     {
         var plan = PlanOf(r, group);
@@ -207,16 +196,36 @@ internal sealed partial class ReportSectionEmitter(
         var b = B;
         EmitStmt Slot(int k, EmitExpr value) => b.Do(b.Store(b.ElementAt(b.Load(b.ParamAt(0, "__p", Flags)), b.Constant(Int, k)), value));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        var evaluated = new Dictionary<BoundCondition, Dictionary<string, Local>>(ReferenceEqualityComparer.Instance);
+        int answers = 0;
         for (int k = 0; k < plan.Tests.Count; k++)
         {
-            var (build, counters, rep) = plan.Tests[k];
-            if (counters.Count == 0) { body.Add(Slot(k, build())); continue; }
-            // The chain names a VARYING counter: evaluate it at the occurrence the slot stands for, with the same
-            // compose-locals a placement declares (VaryingCounters), in a block of its own.
-            var occurrence = VaryingCounters(r, counters, rep);
-            occurrence.Add(Slot(k, build()));
-            body.Add(b.Commented(b.Block(Closures.Convert(b, [.. occurrence])), $"presence slot {k}: VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)",
-                CommentPlacement.OwnLine));
+            var (entry, rep) = plan.Tests[k];
+            var tests = new List<EmitExpr>();
+            for (int i = 0; i < entry.PresentWhen.Count; i++)
+            {
+                var condition = entry.PresentWhen[i];
+                var named = entry.CountersNamedBy(i).ToList();
+                string occurrence = string.Join(",", named.Select(u => $"{u.Counter.Uid}@{u.Ordinal + (u.PerPlacement ? rep : 0)}"));
+                if (!evaluated.TryGetValue(condition, out var answered)) evaluated[condition] = answered = new(StringComparer.Ordinal);
+                if (!answered.TryGetValue(occurrence, out var answer))
+                {
+                    answered[occurrence] = answer = b.NewLocal($"__present_{answers++}", Bool);
+                    if (named.Count == 0) body.Add(b.LocalDecl(answer, PresentTest(condition)));
+                    else
+                    {
+                        // The clause names a VARYING counter: evaluate it with the counters at the occurrence the entry stands in, the same compose-locals a placement
+                        // declares (VaryingCounters, §2023:13.18.64.3 SR2), in a block of its own.
+                        body.Add(b.LocalDecl(answer, b.Constant(Bool, false)));
+                        var at = VaryingCounters(r, entry.PresentCounters, rep);
+                        at.Add(b.Do(b.Store(b.LocalAt(answer), PresentTest(condition))));
+                        body.Add(b.Commented(b.Block(Closures.Convert(b, [.. at])), $"VARYING counters at occurrence {rep + 1} (§2023:13.18.64.3 SR2)", CommentPlacement.OwnLine));
+                    }
+                }
+                tests.Add(b.Load(b.LocalAt(answer)));
+            }
+            tests.AddRange(entry.RepetitionGuards.Select(RepetitionTest));
+            body.Add(Slot(k, b.Chain(LogicalOp.AndAlso, [.. tests])));
         }
         return b.Stamp(new MethodDecl($"__RPT_P_{r.CsIndex}_{gi}", [b.Stamp(new ParameterDecl("__p", Flags, Nullability.Oblivious, null))],
             new PrimitiveType(Primitive.Void), Nullability.Oblivious, false, Visibility.Private, b.Block(body.ToImmutable()), [])) with
@@ -449,15 +458,12 @@ internal sealed partial class ReportSectionEmitter(
         return B.Binary(BinaryOp.Less, I(g.Ordinal), Tree.Places.ReportDependingCount(new AllCount.ReportDepending(place, g.Spec.Min, g.Spec.Max)));
     }
 
-    /// <summary>ONE presence test per report line, carrying BOTH suppressors §2023:13.18.63.4 GR22 names that
-    /// can absent a whole line: the §2023:13.18.41 PRESENT WHEN chain and the §2023:13.18.38.4 GR13 count of every
-    /// enclosing repeating entry with a DEPENDING phrase. Composing them here rather than in two tests is
-    /// what keeps §2023:13.18.35.4 GR4c's "these clauses are taken into account in computing the trial sum" true of
-    /// both at once — the line's slot of the group's presence snapshot (<see cref="PresencePlan"/>) holds the one
-    /// answer the placement and the page-fit test both read. Null when the line is unconditional (the
-    /// three-argument construction).</summary>
-    private Func<EmitExpr>? LinePresent(ReportLineModel l) =>
-        l.PresentWhen.Count == 0 && l.RepetitionGuards.Count == 0 ? null : () => Presence(l.PresentWhen, l.RepetitionGuards);
+    /// <summary>Whether a condition gates <paramref name="entry"/>, so that it has a presence slot: BOTH suppressors §2023:13.18.63.4 GR22 names that
+    /// can absent an entry: the §2023:13.18.41 PRESENT WHEN chain and the §2023:13.18.38.4 GR13 count of every
+    /// enclosing repeating entry with a DEPENDING phrase. One slot of the group's presence snapshot (<see cref="PresencePlan"/>) for both keeps
+    /// §2023:13.18.35.4 GR4c's "these clauses are taken into account in computing the trial sum" true of both at once: the placement
+    /// and the page-fit test of a line read the one answer.</summary>
+    private static bool Conditioned(IReportPresence entry) => entry.PresentWhen.Count > 0 || entry.RepetitionGuards.Count > 0;
 
     /// <summary>Declare the VARYING counters in scope at placement <paramref name="rep"/> (ISO §2023:13.18.64.4 GR3): "For the first occurrence, the value of
     /// arithmetic-expression-1 is moved to data-name-1 … For the second and subsequent occurrences, the value of arithmetic-expression-2 is added to data-name-1." Occurrence
@@ -561,10 +567,9 @@ internal sealed partial class ReportSectionEmitter(
             : b.Call(RuntimeRefs.CobolReport.VaryingInteger_Int128_Int32_String, null, K.W(unscaled), I(x.Scale), detail);
     }
 
-    /// <summary>A PRESENT WHEN chain as ONE boolean — the AND of the chain (ISO §2023:13.18.41.4 GR2b: an absent ancestor absents every subordinate, so presence = every
-    /// condition true), evaluated under the presenting statement's EC-SIZE checking (<see cref="UnderPresentingChecking(Func{EmitExpr})"/>).</summary>
-    private EmitExpr PresentExpr(IReadOnlyList<BoundCondition> conds) =>
-        UnderPresentingChecking(() => B.Chain(LogicalOp.AndAlso, [.. conds.Select(cond.Node)]));
+    /// <summary>One evaluation of a PRESENT WHEN clause's condition-1 (ISO §2023:13.18.41.4 GR2), under the presenting statement's EC-SIZE checking
+    /// (<see cref="UnderPresentingChecking(Func{EmitExpr})"/>).</summary>
+    private EmitExpr PresentTest(BoundCondition condition) => UnderPresentingChecking(() => cond.Node(condition));
 
     /// <summary>⛔ A REPORT CLAUSE OPERAND'S STEPS RUN AT EACH EVALUATION. The binder drains each clause
     /// operand's operand-evaluation steps — a function activation, a §2023:15.4 subscript temporary store — into the operand

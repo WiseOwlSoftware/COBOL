@@ -480,6 +480,29 @@ internal static class PictureComposition
                         + "insertion string of extended editing sign control symbols — no more than one floating insertion string "
                         + "may be specified (ISO §2023:13.18.40.3 SR27)");
 
+        // SR26, second sentence: "For extended editing sign control, the currency symbol when used shall be either the leftmost
+        // symbol in character-string-1, optionally preceded by character-1, or the rightmost symbol in character-string-1
+        // optionally followed by character-1." Table 10 gives a fixed currency symbol that is not at the right end the column of
+        // "the first or second symbol in character-string-1" (§2023:13.18.40.6), so ONE character-1 may precede it and a floating
+        // string of two or more may not (`PIC LL$99`, as `PIC ++$99`). The walk below cannot ask it: a floating extended
+        // string joins no `seen` set. `PIC LL99$` and `PIC LL99$F` have the currency symbol at the right end.
+        if (extendedFloatingStrings >= 1)
+        {
+            int lastOther = runs - 1;   // the last run that is not a trailing extended symbol: where "the rightmost symbol" stands
+            if (char1Extended.Contains(syms[lastOther].Kind) && !IsFloating(lastOther)) lastOther--;
+            bool afterString = false;
+            for (int r = 0; r < lastOther; r++)
+            {
+                if (char1Extended.Contains(syms[r].Kind) && IsFloating(r)) afterString = true;
+                else if (afterString && syms[r].Kind == cs)
+                    return Fail(DiagnosticCatalog.PictureComposition,
+                        $"the currency symbol '{syms[r].Text}' at symbol position {syms[r].At + 1} follows a floating insertion string "
+                        + "of an extended editing sign control symbol — the currency symbol shall be either the leftmost symbol, "
+                        + "optionally preceded by one character-1, or the rightmost symbol, optionally followed by one "
+                        + "(ISO §2023:13.18.40.3 SR26)");
+            }
+        }
+
         // SR12 a) "Character-string-1 shall contain: — at least on[e] one of the symbols from the set 'A', 'N',
         // 'X', 'Z', '1', '9', *', or — at least two occurrences of one of the symbols from the set character-1,
         // 'x', '+', '-', and the currency symbol." (The two printed defects — "at least on one" and the

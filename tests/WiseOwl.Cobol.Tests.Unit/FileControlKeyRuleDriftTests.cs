@@ -204,6 +204,7 @@ public sealed class FileControlKeyRuleDriftTests
         (PaddingFace, new(@"PADDING CHARACTER IS")),
         // `[ ORGANIZATION IS ] … SEQUENTIAL` on ONE line: Format 4 prints it bare, Format 3 inside the LINE/RECORD brace.
         ("ORGANIZATION IS SEQUENTIAL", new(@"ORGANIZATION IS \][^\n]*SEQUENTIAL")),
+        ("ORGANIZATION IS RECORD SEQUENTIAL", new(@"╰ RECORD +╯")),
         ("ACCESS MODE IS SEQUENTIAL", new(@"ACCESS MODE IS")),          // every format that prints ACCESS prints SEQUENTIAL
         ("ACCESS MODE IS RANDOM or DYNAMIC", new(@"\bRANDOM\b")),
         ("a FILE STATUS clause", new(@"FILE STATUS IS")),

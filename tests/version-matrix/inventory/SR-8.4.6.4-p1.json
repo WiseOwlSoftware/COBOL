@@ -3,7 +3,7 @@
  "rule-digest": "381af68dbec4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/RepositoryScope.cs#RepositoryScope",
- "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1-2; conformance:cases/11.7-METHOD-ID/pb7483_inherited_prototypes_override_2023",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1-2; conformance:cases/11.7-METHOD-ID/pb7483_inherited_prototypes_override_2023; conformance:cases/14.9.49-USE/use_exception_object_own_class",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.4.6.4: the REPOSITORY of this or a containing element (p1-legal, MATCH at 2023); otherwise refused with COBOL0813 (p1, p1-2, refused at 2023 by probe). The containing class's own name without a REPOSITORY entry is probe only.",
  "restricts": "yes",

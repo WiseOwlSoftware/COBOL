@@ -1,0 +1,21 @@
+*>--- conformance-case
+*> id: pb7959-call-on-word-2002
+*> rules: [2002-FMT-14.8.4.1]
+*> source-format: free
+*>---
+*> The syntax error names the words that the edition prints at the place. 
+*> §2002:14.8.4.1 and §2014:14.9.4.1 print ON EXCEPTION and ON OVERFLOW.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB7959CALLONWORD2002.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "pb7959.dat" ORGANIZATION SEQUENTIAL.
+DATA DIVISION.
+FILE SECTION.
+FD F1.
+01 R1 PIC X(4).
+PROCEDURE DIVISION.
+MAIN-P.
+    CALL "PB7959S" ON FOO DISPLAY "A" END-CALL.
+    STOP RUN.

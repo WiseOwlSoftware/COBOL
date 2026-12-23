@@ -24,6 +24,7 @@
 data/unicode/*.txt -text
 data/unicode/*.xml -text
 data/unicode/cldr/** -text
+data/unicode/ducet/** -text
 tests/WiseOwl.Cobol.Tests.Unit/TestData/segmentation/*.txt -text
 
 # A conformance fixture whose BYTES are its subject: CR LF terminates a free-form line, and a CR not followed by a LINE

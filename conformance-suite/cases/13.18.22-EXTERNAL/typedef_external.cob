@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: typedef_external
-*> rules: [GR-13.18.22.4-3]
+*> rules: [GR-13.18.58.4-3, GR-13.18.22.4-3]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

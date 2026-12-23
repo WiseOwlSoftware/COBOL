@@ -3,6 +3,6 @@
  "rule-digest": "7232679be301",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#BindTerminationStatus",
- "test-ref": "conformance:cases/5.5-Integer-operands/pb169-status-non-integer-numeric-literal",
- "notes": "§2002:14.8.38.2 SR3 \"If literal-1 is numeric, it shall be an integer.\" pb169-status-non-integer-numeric-literal (sidecar refuse-at [2002,2014,2023], COBOL1704) is refused at --std 2002 on STOP RUN WITH ERROR STATUS 1.5. The cited case 2002-SR-14_8_38_2-3 MATCHes but uses STATUS 0 only (it tests SR1 placement) and does not reach this rule; it is the conforming control. TerminationStatusBinder reports TerminationStatusOperand (COBOL1704) for a non-integer numeric literal. Cosmetic: the message cites §2023:14.9.42.3 SR3 at --std 2002."
+ "test-ref": "conformance:cases/5.5-Integer-operands/pb169-status-non-integer-numeric-literal; conformance-test:StopGobackExitCodeTests.TheStatusRefusal_CitesTheRuleOfItsEdition",
+ "notes": "§2002:14.8.38.2 SR3 \"If literal-1 is numeric, it shall be an integer.\" pb169-status-non-integer-numeric-literal (sidecar refuse-at [2002,2014,2023], COBOL1704) is refused at --std 2002 on STOP RUN WITH ERROR STATUS 1.5. The cited case 2002-SR-14_8_38_2-3 MATCHes but uses STATUS 0 only (it tests SR1 placement) and does not reach this rule; it is the conforming control. TerminationStatusBinder reports TerminationStatusOperand (COBOL1704) for a non-integer numeric literal. The message cites §2002:14.8.38.2 SR3 at --std 2002 (kb/Work PB8014)."
 }

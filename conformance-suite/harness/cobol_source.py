@@ -1054,7 +1054,7 @@ def global_names(tokens: list[Token]) -> set[str]:
 _OPERANDS_END = frozenset({"INVALID", "FROM", "INTO", "BY", "TALLYING", "REPLACING", "CONVERTING", "BEFORE", "AFTER",
                            "KEY", "NEXT", "RECORD", "TO", "GIVING", "CORRESPONDING", "CORR"})
 #: The words of `_DISPLAY_STOP` that are phrases of a statement, not the start of the next one.
-_PHRASE_WORDS = frozenset({"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "WHEN", "THEN", "OTHER",
+_PHRASE_WORDS = frozenset({"UPON", "WITH", "NO", "ON", "NOT", "AT", "LINE", "COLUMN", "COL", "WHEN", "FINALLY", "THEN", "OTHER",
                            "ALSO"})
 
 
@@ -1537,7 +1537,7 @@ _DISPLAY_STOP = frozenset({
     "INITIALIZE", "INITIATE", "INSPECT", "INVOKE", "MERGE", "MOVE", "MULTIPLY", "OPEN", "PERFORM", "PURGE", "RAISE",
     "READ", "RECEIVE", "RELEASE", "RESUME", "RETURN", "REWRITE", "ROLLBACK", "SEARCH", "SEND", "SET", "SORT", "START",
     "STOP", "STRING", "SUBTRACT", "SUPPRESS", "TERMINATE", "UNLOCK", "UNSTRING", "USE", "VALIDATE", "WRITE", "ELSE",
-    "WHEN", "THEN", "OTHER", "ALSO",
+    "WHEN", "FINALLY", "THEN", "OTHER", "ALSO",
 })
 #: Figurative constants DISPLAY shows as their alphanumeric representation (ISO 14.9.11.4 GR 3).
 _FIGURATIVES = frozenset({"SPACE", "SPACES", "QUOTE", "QUOTES", "HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE",

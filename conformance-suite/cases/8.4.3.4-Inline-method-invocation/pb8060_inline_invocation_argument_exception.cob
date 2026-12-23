@@ -1,0 +1,55 @@
+*>--- conformance-case
+*> id: pb8060_inline_invocation_argument_exception
+*> rules: [GR-8.4.3.4.4-1, 2014-GR-8.4.2.4.3-1, 2002-GR-8.4.2.4.3-1]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> An inline invocation "references a temporary data item with the same class, category, and content as the
+*> temp-identifier that would be returned from the execution of the applicable form of INVOKE statement"
+*> (§2023:8.4.3.4.4 GR1, §2014:8.4.2.4.3 GR1, §2002:8.4.2.4.3 GR1). The INVOKE statement identifies its
+*> arguments first (§2023:14.9.23.4 GR7a, §2014:14.9.22.3 GR7a, §2002:14.8.22.3 GR7a), so the subscript 5 of E
+*> OCCURS 3 raises EC-BOUND-SUBSCRIPT and MM is not entered (kb/Work PB8060).
+>>TURN EC-BOUND-SUBSCRIPT CHECKING ON
+IDENTIFICATION DIVISION.
+CLASS-ID. PB8060I-HK INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS BASE.
+FACTORY.
+PROCEDURE DIVISION.
+METHOD-ID. MM.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC 9(3).
+01 R PIC 9(3).
+PROCEDURE DIVISION USING A RETURNING R.
+   DISPLAY "in MM" MOVE 7 TO R GOBACK.
+END METHOD MM.
+END FACTORY.
+END CLASS PB8060I-HK.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8060I-HH.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS PB8060I-HK.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 T.
+  02 E PIC 9(3) OCCURS 3 VALUE 1.
+01 I PIC 9 VALUE 5.
+01 W PIC 9(3) VALUE 0.
+01 WX PIC X(3) VALUE "abc".
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+   USE AFTER EXCEPTION CONDITION EC-BOUND-SUBSCRIPT.
+HP.
+   DISPLAY "H:" "BOUND" RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+M SECTION.
+MP.
+   MOVE PB8060I-HK :: "MM" (E(I)) TO W.
+   DISPLAY "after inline".
+   STOP RUN.
+END PROGRAM PB8060I-HH.
