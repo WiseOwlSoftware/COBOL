@@ -663,7 +663,7 @@ public readonly struct CobolExact
     /// compares with zero, or a NaN for a NaN, of which every relation but NOT = is false. The exact value takes part as its nearest binary64, as
     /// it does in a binary64 operation, except beside an infinity: that is farther from zero than every finite value, and a finite value past the
     /// range of binary64, 10 ** 400, has the infinity for its nearest binary64.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrderBinary64(double a, CobolExact b)
     {
         if (double.IsInfinity(a) && !b.IsNonFinite(out _)) return a > 0 ? 1 : -1;
@@ -672,7 +672,7 @@ public readonly struct CobolExact
     }
 
     /// <summary><see cref="OrderBinary64"/> of a relation whose left operand is the exact value.</summary>
-    [GeneratedCodeCallable]
+    [GeneratedCodeCallable, CorrectlyRounded]
     public static double OrderWithBinary64(CobolExact a, double b) => -OrderBinary64(b, a);
 
     /// <summary>⛔ THE ALGEBRAIC COMPARISON OF TWO EXACT VALUES (−1/0/+1; ISO §2023:8.8.4.2.4: "a comparison is made with respect to the
