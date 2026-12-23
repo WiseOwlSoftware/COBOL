@@ -9323,6 +9323,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ADDRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  AMOUNT          PIC 9(4) VALUE 25.\n       01  TOTAL           PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           COMPUTE TOTAL = AMOUNT + 1\n           DISPLAY TOTAL\n           STOP RUN.\n       END PROGRAM ADDRDEMO.\n",
       "expected": "0026\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9600_1",
+      "page": "docs/manual/reference/diagnostics/cobol9600.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NAMEHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS 1 + BYTE-LENGTH.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
+      "expected": "5\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20601,6 +20610,19 @@
       "diagnostics": [
         {
           "code": "COBOL9590",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9600_0",
+      "page": "docs/manual/reference/diagnostics/cobol9600.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. KEYHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS BYTE-LENGTH + 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9600",
           "severity": "error"
         }
       ]

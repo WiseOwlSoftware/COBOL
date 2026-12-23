@@ -79,7 +79,7 @@ repositoryEntry
     | FUNCTION ({!keywordContinuesHere()}? nnFunctionName1=functionName)+ INTRINSIC
     | FUNCTION defFunctionName1=functionName externalizedNamePhrase?   // §2023:12.3.8.2 user-defined-function-specifier [AS literal-5]
     | CLASS defClassName1=className externalizedNamePhrase? nnExpandsPhrase1=expandsPhrase?   // OO (2002): CLASS class-name [AS literal-1] [EXPANDS …] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); className rule in Core/CobolOO.g4
-    | INTERFACE defInterfaceName1=interfaceName externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
+    | INTERFACE defInterfaceName1=interfaceName { declareInterfaceName(TokenStream.LT(-1)); } externalizedNamePhrase? nnExpandsPhrase2=expandsPhrase?   // OO (2002): the interface specifier [AS literal-2] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (entry-leading keyword in a closed alt set)
     | PROGRAM defProgramPrototypeName1=programPrototypeName externalizedNamePhrase?   // §2023:12.3.8.2 program-specifier (2002) — kb/Work PB237; introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry; position-safe (entry-leading keyword in a closed alt set — no configuration paragraph, section header or division header begins with the PROGRAM token)
     | PROPERTY defPropertyName1=propertyName externalizedNamePhrase?     // OO (2002): the property specifier [AS literal-4] — introduction-gated post-bind by VersionConformancePass ParseArm.VisitRepositoryEntry (rearch 14g.5); position-safe (§2023:8.4.3.9.3 SR1)
     ;
@@ -224,9 +224,10 @@ segmentLimitClause
 // asserted once the alternative had already been chosen; with CHARACTER optional the rule opens on an ordinary
 // word and the predicate has to STEER prediction, not throw after it (the `feedback_left_edge_predicates`
 // shape). classificationAhead() therefore reads the CHARACTER-then-CLASSIFICATION pair or a bare leading
-// CLASSIFICATION, and demands the clause actually continue — a lone word before the period is a computer-name.
+// CLASSIFICATION. A lone CLASSIFICATION before the period completes no clause, so the name slots take it, and the
+// parser base refuses it there from 2002 (§2023:8.10: the keyword is permitted at that position).
 characterClassificationClause
-    : {classificationAhead()}? CHARACTER? formatWord (classificationForPhrase+ | IS? refLocalePhrase1=localePhrase refLocalePhrase2=localePhrase?)
+    : {classificationClauseHere()}? CHARACTER? formatWord (classificationForPhrase+ | IS? refLocalePhrase1=localePhrase refLocalePhrase2=localePhrase?)
     ;
 
 classificationForPhrase
@@ -563,9 +564,9 @@ symbolicCharacterEntry
 // definition) is NOT a superset any dialect owns (kb/Work PB977, CLAUDE.md rule 1's precedence: GnuCOBOL's grammar
 // takes the FOR target only between the name and IS; IBM Enterprise COBOL's ALPHABET clause has no FOR phrase at
 // all — surveyed from the vendors' published syntax, not measured here): it compiled clean at strict 2023, and it
-// is now parsed only as misplacedSpecialNamesForPhrase, refused by name at every edition. UCS-4/UTF-8/UTF-16 are §2023:8.9 CONTEXT-SENSITIVE words (ALPHABET clause
-// scope) — they arrive as ordinary cobolWord entries and are recognized BY TEXT in the binder/pass, never
-// as lexer keywords (they stay user-definable outside this clause).
+// is now parsed only as misplacedSpecialNamesForPhrase, refused by name at every edition. UCS-4/UTF-8/UTF-16 are §2023:8.10 CONTEXT-SENSITIVE words
+// (ALPHABET clause) with no token: codedCharacterSetWord reads them in the FOR NATIONAL branch, the one that prints them,
+// and everywhere else they are user-defined words.
 // ⛔ IS AND FOR ARE OPTIONAL WORDS (kb/Work PB695). Printed folio 291 ("where alphabet-name-clause is:") rules
 // ALPHABET, ALPHANUMERIC, NATIONAL, LOCALE, NATIVE, STANDARD-1, STANDARD-2, UCS-4, UTF-8 and UTF-16 — and
 // neither IS in `alphabet-name-1 [ FOR ALPHANUMERIC ] IS …` / `alphabet-name-2 FOR NATIONAL IS …`, nor either
@@ -600,7 +601,14 @@ alphabetDefinition
     | STANDARD_1
     | STANDARD_2
     | alphabetLocalePhrase
+    | codedCharacterSetWord
     | refAlphabetEntry1=alphabetEntry ({!keywordContinuesHere()}? COMMA? refAlphabetEntry2=alphabetEntry)*
+    ;
+
+// UCS-4 | UTF-8 | UTF-16 of the FOR NATIONAL branch (§2023:12.3.7.2). It stands before the entry list, which takes the same
+// word as a constant-name, so where the clause ends after the word the keyword is read.
+codedCharacterSetWord
+    : {codedCharacterSetAhead()}? IDENTIFIER
     ;
 
 // `IS LOCALE [ locale-name-2 ]` (§2023:12.3.7.2, either branch; kb/Work PB100/PB101): LOCALE is the phrase's own

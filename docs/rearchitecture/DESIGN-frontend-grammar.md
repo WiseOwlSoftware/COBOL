@@ -891,6 +891,26 @@ name wherever what follows may follow one and report "missing token before"), as
 The operand-list loops that need the predicate are the ones the ATN shows (the four whose body begins with those words as keyword tokens of its own are exempt by rule); the parser grammar writes no hand-written
 `TokenStream.LA(` guard.
 
+⛔ **A CONTEXT-SENSITIVE WORD READ AS A NAME IS HELD TO THE GENERAL FORMAT — ONE check, no list of positions.** §2023:8.10
+(§2002:8.10, §2014:8.10): "If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word
+is treated as a keyword; otherwise it is treated as a user-defined word". The union grammar offers such a word both ways, and
+prediction takes whichever reading parses, so `COLUMN CENTER.` with a constant CENTER would be column 5. `CobolParserCoreBase.ExitRule` therefore asks,
+for every `cobolWord` the parse completes that spells a word of the compile edition's list (`ContextSensitiveWords.FindAt`),
+whether the format permits the keyword there: `ResimulationWalk.TakesAsKeyword` re-runs the construct that holds the word (its statement,
+entry or paragraph, `ParserGrammarFacts.IsFormatRule`) from its first token to the word, every predicate evaluated, and looks for a configuration that
+takes the word over a keyword's edge. If one does, the word is COBOL9600; if none does, it is the program's name. The walk drops
+the name reading of every earlier context-sensitive word that was a keyword, so in `COLUMN CENTER CENTER` the second word is a name. Where the name reading fails at the
+very next token the syntax error there is the report. In the speculative SLL pass the check bails, and the authoritative pass reports.
+What this asks of the grammar:
+- a context-sensitive word without a token is spelled by a rule that is that one word behind a text predicate
+  (`constantByteLengthWord`, `defaultNoneWord`, `codedCharacterSetWord`, `dynamicLengthStructureWord`; `ParserGrammarFacts.IsContextWordRule`), never read as a name and
+  recognized by its text in the binder;
+- a production wider than the format carries a left-edge predicate where the format does not print the word: UTF-8, UTF-16 and UCS-4 only in the
+  FOR NATIONAL branch (`codedCharacterSetAhead`), APPLY only before COMMIT (`applyCommitAhead`), a second CLASSIFICATION clause
+  (`classificationClauseHere`), ONLY after an interface-name (`objectViewOnlyHere`);
+- where both readings parse, the grammar takes the keyword: `RECORD VARYING BYTES DEPENDING ON D` (`recordSizeWordAhead`), an unnamed screen item that
+  begins with `BELL` (`entryNameHere`).
+
 The emitted `reservedGatedWord` holds exactly the derived set; none of it is
 a `cobolWord` alternative, and no `userWordHere` predicate survives in the generated grammar. The generator throws on a
 confidence misalignment (a gated word must be a high-confidence row, or the grammar would reject where

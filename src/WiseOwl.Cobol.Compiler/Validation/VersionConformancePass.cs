@@ -2052,14 +2052,14 @@ internal sealed class VersionConformancePass
         /// where-string), gated once per clause on the FOR phrase's presence at its ISO position between the name
         /// and IS (a trailing FOR phrase is refused at every edition by ClosedFormatPass).
         /// The UCS-4/UTF-8/UTF-16 coded-set phrases (§2023:12.3.7.2, the FOR NATIONAL branch) are §2023:8.9
-        /// CONTEXT-SENSITIVE words arriving as plain cobolWord entries — recognized here BY TEXT (never lexer
-        /// keywords) and gated as their own 2002 introduction (alphabet-national-2002).</summary>
+        /// CONTEXT-SENSITIVE words, read by codedCharacterSetWord there and as a plain entry in the other branch (which the binder
+        /// refuses from 2002), and gated in both as their own 2002 introduction (alphabet-national-2002).</summary>
         public override object? VisitAlphabetClause(CobolParserCore.AlphabetClauseContext ctx)
         {
             if (ctx.specialNamesForPhrase() is not null)
                 Check(Constructs.SpecialNamesForNational2002, "the FOR ALPHANUMERIC/NATIONAL phrase");
-            if (ctx.alphabetDefinition() is { } def && def.alphabetEntry() is [{ ChildCount: 1 } entry]
-                && entry.GetChild(0) is CobolParserCore.CobolWordContext w
+            if (ctx.alphabetDefinition() is { } def
+                && (def.codedCharacterSetWord() ?? (def.alphabetEntry() is [{ ChildCount: 1 } entry] ? entry.GetChild(0) : null)) is { } w
                 && _cobolWords.Resolve(w.GetText()) is "UCS-4" or "UTF-8" or "UTF-16")
                 Check(Constructs.AlphabetNational2002, $"the ALPHABET {w.GetText().ToUpperInvariant()} phrase");
             // `IS LOCALE [locale-name-2]` (§2023:12.3.7.2, either branch) — the locale facility's collating sequence, a 2002

@@ -45,6 +45,11 @@ public static partial class ContextSensitiveWords
     /// context-sensitive word.</summary>
     public static ContextSensitiveWordEntry? Find(string word) => ByWord.GetValueOrDefault(word);
 
+    /// <summary>The §2023:8.10 row for <paramref name="word"/> when the list of <paramref name="edition"/> holds it (§2002:8.10,
+    /// §2014:8.10, §2023:8.10), or null: COBOL-85 has no context-sensitive word, and BACKWARD is one from COBOL-2023 only.</summary>
+    public static ContextSensitiveWordEntry? FindAt(string word, EditionInfo edition) =>
+        Find(word) is { } entry && edition.Has(entry.Introduced) ? entry : null;
+
     /// <summary>True when <paramref name="word"/> is an ISO §2023:8.10 context-sensitive word.</summary>
     public static bool Contains(string word) => ByWord.ContainsKey(word);
 }
