@@ -10,6 +10,10 @@ DESIGN-conformance-suite.md section 5); a note lists no test, and this module co
 names no note, a note that is no record of that compiler's defects, a withdrawn one, one whose own text says the measured version
 does not have the defect, and a cause that disagrees with the record's edition.
 
+WHAT IS NO NONCONFORMANCE IS COUNTED APART. A failure of the cause `gnucobol-edition-unclaimed` shows a facility new in an
+edition the project claims no mode for: a feature request. The summary counts such failures, linked and not, beside the
+nonconformances and never among them, as it counts their records (`is_request`).
+
 THE VERSIONS. `upstream_in` lists the versions a run showed the defect in, `upstream_not_in` those a run (or the project's own
 fix) showed without it; a version in neither was not tried. A version is a release (`3.2.0`) or a development revision
 (`3.3-dev r5751`), so the two lists answer "is it in the release", "is it still in the development line" and "since when is it
@@ -83,7 +87,8 @@ def has_defect(it: dict, version: str) -> bool | None:
 def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, Any]], list[str]]:
     """`{compiler: {"version": the version its record is of, "versions": {version: what it measured}}}` for every compiler that
     records every verdict (measurements.py), the record's own version first; what a version measured is `{"failures": [(edition,
-    test, its failure)], "passed": the (edition, test) pairs that did not fail, "owed": {edition: (unclassified, unlinked)}}`.
+    test, its failure)], "passed": the (edition, test) pairs that did not fail, "unclassified", "unlinked", "requests unlinked":
+    {edition: how many}, "complete": the editions whose measurement is complete}`, `unlinked` being the nonconformances alone.
     And its problems: a record that does not load is `generate.py --check`'s to explain, and nothing here can be counted from it."""
     sys.path.append(str(SUITE / "harness"))
     import measurements  # noqa: PLC0415  (the suite's reader of its own records)
@@ -101,10 +106,15 @@ def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, 
         own = named.group() if named else raw["version"]
         versions: dict[str, dict[str, Any]] = {}
         for version, edition, body in measurements.bodies(raw):
-            at = versions.setdefault(version or own, {"failures": [], "passed": set(), "owed": {}})
+            at = versions.setdefault(version or own, {"failures": [], "passed": set(), "unclassified": {}, "unlinked": {},
+                                                      "requests unlinked": {}, "complete": []})
             at["failures"] += [(edition, t, f) for t, f in body["failures"].items()]
             at["passed"] |= {(edition, t) for t in body["verdicts"] if t not in body["failures"]}
-            at["owed"][edition] = tuple(map(len, measurements.owed(body)))
+            unclassified, unlinked = measurements.owed(body)
+            requests = sum(body["failures"][t]["cause"] == measurements.EDITION_UNCLAIMED for t in unlinked)
+            at["unclassified"][edition], at["unlinked"][edition] = len(unclassified), len(unlinked) - requests
+            at["requests unlinked"][edition] = requests
+            at["complete"] += [edition] if body.get(measurements.COMPLETE) else []
         out[compiler] = {"version": own, "versions": versions}
     return out, bad
 
@@ -210,6 +220,8 @@ def summary(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[dict
     how many of each are unreported and how many no test shows, the same by status and class, and for each version measured, with
     the newest development revision a repro ran on, how many of the defects are there and how many of those are unreported, how
     many are gone or not known, and what its record still owes."""
+    import measurements  # noqa: PLC0415  (loaded by `measured_failures`)
+
     shown = shown_by(measured)
     out = []
     for project in sorted({str(it.get("upstream_project")) for it in items if it.get("kind") == "upstream"}):
@@ -236,9 +248,10 @@ def summary(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[dict
                 "there and unreported": sum(s is True and it.get("upstream_status") == "unreported" for s, it in states),
                 "gone": sum(s is False for s, _ in states), "not known": sum(s is None for s, _ in states),
                 "tests": len(at["passed"]) + len(at["failures"]) if at else 0,
-                "linked": sum(1 for _, _, f in at["failures"] if f.get("defects")) if at else 0,
-                "unclassified": {e: n for e, (n, _) in at["owed"].items()} if at else {},
-                "unlinked": {e: n for e, (_, n) in at["owed"].items()} if at else {}}
+                "linked": sum(1 for _, _, f in at["failures"] if f.get("defects") and f["cause"] == measurements.NONCONFORMANCE) if at else 0,
+                "requests linked": sum(1 for _, _, f in at["failures"] if f.get("defects") and f["cause"] == measurements.EDITION_UNCLAIMED) if at else 0,
+                **{k: at[k] if at else {} for k in ("unclassified", "unlinked", "requests unlinked")},
+                "incomplete": sorted(set(at["unlinked"]) - set(at["complete"]), key=int) if at else []}
         out.append({
             "project": project, "measured": held["version"],
             "defects": counts(it for it in records if not is_request(it)),
@@ -260,12 +273,14 @@ def has_defect_at(it: dict, version: str) -> bool | None:
 def headline(s: dict[str, Any]) -> str:
     """The one line that answers "how many defects are known, how many are not reported"."""
     d, r = s["defects"], s["requests"]
-    own = s["versions"].get(s["measured"], {"unlinked": {}, "unclassified": {}})
-    owed = sum(own["unlinked"].values()), sum(own["unclassified"].values())
+    own = s["versions"].get(s["measured"], {"unlinked": {}, "unclassified": {}, "requests unlinked": {}})
+    owed, requests = (sum(own["unlinked"].values()), sum(own["unclassified"].values())), sum(own["requests unlinked"].values())
     line = f"{s['project']}: {d['known']} defects and missing features known, {d['unreported']} of them not reported"
     line += f"; {r['known']} facilities new in COBOL {work.UPSTREAM_FEATURE_EDITION} known to be missing, {r['unreported']} not requested"
     if any(owed):
-        line += (f"; at least so many, since {owed[0]} measured failures are linked to no record and {owed[1]} have no cause")
+        line += f"; at least so many, since {owed[0]} measured nonconformances are linked to no record and {owed[1]} failures have no cause"
+    if requests:
+        line += f"; {requests} more failures show a facility the compiler has no mode for and are linked to no request"
     return line
 
 
@@ -275,9 +290,15 @@ def version_line(version: str, n: dict[str, Any]) -> str:
             f"gone, {n['not known']} not known")
     if not n["tests"]:
         return line + "; the suite was not measured on it"
-    return (line + f"; {n['tests']} results, {n['linked']} failures linked, unlinked "
-            + " · ".join(f"{e} {k}" for e, k in n["unlinked"].items()) + ", unclassified "
-            + " · ".join(f"{e} {k}" for e, k in n["unclassified"].items()))
+    def by_edition(counts: dict[str, int]) -> str:
+        return " · ".join(f"{e} {k}" for e, k in counts.items())
+
+    line += (f"; {n['tests']} results, {n['linked']} nonconformances linked, unlinked {by_edition(n['unlinked'])}, unclassified "
+             f"{by_edition(n['unclassified'])}; facilities of an edition it has no mode for: {n['requests linked']} failures linked, "
+             f"unlinked {by_edition(n['requests unlinked'])}")
+    if n["incomplete"]:
+        line += f"; its first measurement is not complete at {', '.join(n['incomplete'])}, so its counts there may still rise"
+    return line
 
 
 def print_summary(summaries: list[dict[str, Any]]) -> None:
