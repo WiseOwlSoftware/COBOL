@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.92-p1",
+ "rule-digest": "65fd65a1e5c9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#_whenCompiledStamp",
+ "test-ref": "conformance-test:Listing2014Tests.WhenCompiled_DenotesTheInstantTheListingCarries; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_80-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_80-p1-2",
+ "notes": "§2014:15.92 p1: the value is the date and time of the compilation. Arms: the instant of the compilation: Listing2014Tests compiles at 2014 and compares all 21 positions with the instant the listing carries (a value taken when the program starts would differ); the value does not change while the program runs and precedes CURRENT-DATE: 2002-RV-15_80-p1 and 2002-RV-15_80-p1-2 (a clock read at each reference would print DIFFERENT)."
+}

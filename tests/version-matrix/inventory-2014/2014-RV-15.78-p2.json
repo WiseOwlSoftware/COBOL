@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.78-p2",
+ "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.IntegerViolation",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1420-random-numeric-function-seed",
+ "notes": "RANDOM(FUNCTION SQRT(4)) is refused although the value is integral. A numeric function is barred where an integer operand is required (§2014:8.4.2.2.2 SR11); if the function were typed integer the refused program would be accepted. Run at 2014: refused COBOL1627 naming the function."
+}

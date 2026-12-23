@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.8-p1",
+ "rule-digest": "01a05359a7d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindContinue",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_8-p1",
+ "notes": "§2014:14.9.8 p1. No-operation: any transfer or effect of CONTINUE (as IF branch, between statements, sole statement of a paragraph) changes N=1 / N=2 / DONE."
+}

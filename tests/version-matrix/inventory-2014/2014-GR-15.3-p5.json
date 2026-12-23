@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3-p5",
+ "rule-digest": "830995ef2c42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine.ArgumentError",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-GR-15_3-p5; conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_2-p3",
+ "notes": "§2014:15.3 p5. Arms: incorrect value sets EC-ARGUMENT-FUNCTION (2002-GR-15_2-p3); an exception of item identification is raised instead (this case, DECL EC-BOUND-SUBSCRIPT once, though the element is negative for SQRT)."
+}

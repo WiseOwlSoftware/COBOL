@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3-p2",
+ "rule-digest": "424cf6383cac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Rescale; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#RoundingRule.StepOf",
+ "test-ref": "conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes",
+ "notes": "§2014:14.7.3 p2. Arms: truncation and default rounding at the last allocated integer position (1985 case, PIC 999PP: 12300/12400 change); every ROUNDED MODE on a P receiver (pb3829 RP lines, PIC S9P)."
+}

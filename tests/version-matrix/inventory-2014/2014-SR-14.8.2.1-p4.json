@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.1-p4",
+ "rule-digest": "86cd224d4429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_1-p4; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p3-2",
+ "notes": "§2014:14.8.2.1 p4. Arms: variable-occurrence receiving item taken at its maximum (this case, accepted with DEPENDING value 1); variable-occurrence returning item of the activated element (2002-SR-14_7_2_1-p3-2 refusal)."
+}

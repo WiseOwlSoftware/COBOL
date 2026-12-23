@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8-p2",
+ "rule-digest": "7db319b978fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#Admit; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#CallArgumentViolation",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p2; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check; conformance:cases/14.9.4-CALL/pb133_arg_mismatch_checked; conformance:cases/_unassigned/ec_oo_universal_both; conformance:cases/14.9.23-INVOKE/pb8110_returning_slice_run_time_check",
+ "notes": "§2014:14.8 p2. Arms (at run time, by general rule): CALL with EC-PROGRAM-ARG-MISMATCH (2002-GR-14_7-p2 MISMATCH line, pb165, pb133, pb8110 C2); universal-object INVOKE with EC-OO-UNIVERSAL (ec_oo_universal_both HANDLED=EC-OO-UNIVERSAL; pb8110 U2 and U3)."
+}

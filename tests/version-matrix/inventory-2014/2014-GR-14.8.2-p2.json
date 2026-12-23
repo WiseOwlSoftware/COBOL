@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8.2-p2",
+ "rule-digest": "2d3ac649ffb0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1164_call_returning_set_rule; conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass",
+ "notes": "§2014:14.8.2 p2. Direction: activated item sends, activating item receives; a reversed direction would refuse the accept case and accept the refusal (SET rule asymmetry, §2014:14.8.2.2)."
+}

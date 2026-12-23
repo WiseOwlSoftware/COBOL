@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.19",
+ "rule-digest": "1f576d2e0c8e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_19; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_18-legal-2; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_named_exception; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p1",
+ "notes": "§2014:15.6 Table 22 row. Arms: information and alphanumeric type (T22_18-legal-2 00 then 10INFILE); no argument, so a parenthesis after the name is a reference modifier (15_23-p1 EXCEPTION-FILE (1:2)); the file-name argument refused (the placed case, COBOL0900)."
+}

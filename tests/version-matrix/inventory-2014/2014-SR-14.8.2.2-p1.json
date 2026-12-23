@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-p1",
+ "rule-digest": "80cb9d49d22d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
+ "test-ref": "conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_2-p1; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-p1-2",
+ "notes": "§2014:14.8.2.2 p1. Arms: non-object returning item into an object-reference receiver refused (this case); object-reference returning item into a non-object receiver (2002-SR-14_7_2_2-p1-2)."
+}

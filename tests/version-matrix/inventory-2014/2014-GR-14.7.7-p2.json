@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.7-p2",
+ "rule-digest": "671562d02c18",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#WhenPhraseBinder; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipRenderer",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-p2; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-p1; conformance:cases/13.18.63-VALUE/pb502_value_range_in_alphabet",
+ "notes": "§2014:14.7.7 p2. A range from literal-1 through literal-2: an exclusive or shifted end changes the 1/5/6 lines of 2002-GR-14_6_7-p2; alphanumeric range in pb502. The rules that follow are their own rows."
+}
