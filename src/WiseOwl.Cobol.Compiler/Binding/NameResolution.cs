@@ -166,7 +166,15 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     : $"no object or class that '{string.Join(" OF ", spelledQualifiers)}' names has that property ("
                       + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.2 SR3, SR4", "§2023:8.4.3.9.3 SR3, SR4", y2014: "§2014:8.4.2.9.2 SR3, SR4") + ").");
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
-            msg = $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
+            // ⛔ NOR IS A SWITCH-STATUS CONDITION-NAME: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
+            // qualifier leaves the reference in no format; written alone where a data item is required, it identifies none.
+            msg = written is not null && data.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: false)?.Symbol is { } status
+                ? $"'{spelled}' is the condition-name of the {(status.IsOn ? "on" : "off")} status of the switch '{status.ImplementorName}' that SPECIAL-NAMES declares, "
+                  + (qualifiers.Count > 0 || dref.dataReferenceSuffix().Length > 0
+                      ? $"and '{text}' is no reference to it: a switch-status condition-name is written alone, with no qualifier or subscript ("
+                        + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.4.4.2", y2002: "§2002:8.4.3.1", y2014: "§2014:8.4.3.1") + ")."
+                      : $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).")
+                : $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
                 + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";
         else if (qualifiers.Count == 0)
             msg = $"'{text}' does not uniquely identify a data item — {counts.Declared + reportEntries} declarations share the "

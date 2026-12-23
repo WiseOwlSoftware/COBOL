@@ -1241,7 +1241,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// FIRST, as every procedure operand asks it (<see cref="ExpressionBinder.FieldOperand"/>), so a word the element
     /// declares as a constant-name is never read as an inherited program-prototype-name of the same spelling.</summary>
     private ProgramNameOperand? Literal1Of(Core.LiteralContext? lit, Core.DataReferenceContext? dref) =>
-        lit is not null ? ProgramNameLiteral.Of(host.Expr, lit.nonNumericLiteral(), ConcatFolder.Spelling(lit))
+        lit is not null ? ProgramNameLiteral.Of(host.Expr, lit)
         : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
         : null;
 

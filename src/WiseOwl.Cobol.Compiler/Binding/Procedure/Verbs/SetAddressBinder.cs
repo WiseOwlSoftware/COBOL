@@ -116,7 +116,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         // IBM spelling this compiler accepts for its program-pointer semantics, so the §2023:4.2.10 warning names it.
         ctx.Edition.Extension(ExtensionIds.SetProgramPointerToEntry, $"SET {SetFormatSelection.Written(drefs)} TO ENTRY");
         // The ENTRY operand's literal, as written or spelled by a constant-name (§2023:13.10.3 SR2).
-        ProgramNameOperand? entryLiteral = se.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, WrittenSource.Of(nn))
+        ProgramNameOperand? entryLiteral = se.literal() is { } entryWritten ? ProgramNameLiteral.Of(host.Expr, entryWritten)
             : se.dataReference() is { } entryRef ? ProgramNameLiteral.Of(host.Expr, entryRef)
             : null;
         if (drefs.Length < 1)

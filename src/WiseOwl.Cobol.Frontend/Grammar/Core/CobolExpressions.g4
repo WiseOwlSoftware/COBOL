@@ -1256,9 +1256,10 @@ functionAddressIdentifier
 // ⛔ §2023:8.4.3.13.3 SR4 ("This identifier format shall not be specified as a receiving operand") is why the rule
 // appears only in the SENDER slot below.
 // ⛔ identifier-1 IS ANY IDENTIFIER FORMAT (§2023:8.4.3.1.3 SR1), so it is the one sendingIdentifier and the binder asks its
-// category (§2023:8.4.3.13.3 SR1). The nonNumericLiteral arm is first and cannot overlap: a literal heads no identifier.
+// category (§2023:8.4.3.13.3 SR1). The literal arm is first and cannot overlap: a literal heads no identifier. It is every literal, as CALL's
+// literal-1 is, because the class of literal-1 is a syntax rule (SR2) the binder states about the literal, not a parse error at the word after it.
 programAddressIdentifier
-    : ADDRESS OF? PROGRAM (nonNumericLiteral | sendingIdentifier)
+    : ADDRESS OF? PROGRAM (literal | sendingIdentifier)
     ;
 
 // ⛔ THE IDENTIFIER IN A SENDING POSITION IS ONE RULE. Where a general format writes `identifier-n` and the statement only reads
