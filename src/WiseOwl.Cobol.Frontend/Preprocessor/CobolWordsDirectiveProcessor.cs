@@ -109,7 +109,7 @@ public static class CobolWordsDirectiveProcessor
             // where the region closes.
 
             int directiveLine = i + 1;   // resultant, 1-based: the frame the DEFINE events carry
-            if (TryParseOption(operand, new DiagnosticCursor(directiveLine, at), diagnostics, loc, name => definitions.StandingAt(name, directiveLine), out var op))
+            if (TryParseOption(operand, new DiagnosticCursor(directiveLine, at), diagnostics, loc, new NameReading(name => definitions.StandingAt(name, directiveLine), IsReservedName: null), out var op))
             {
                 // SR5 — every literal's content across all directives is unique.
                 foreach (string w in Words(op))
@@ -149,14 +149,17 @@ public static class CobolWordsDirectiveProcessor
         if (op.New is { } n) yield return n;
     }
 
+    /// <summary>How a word in a literal slot is read. <paramref name="DefinitionOf"/> reads the DEFINE timeline
+    /// (<see cref="CompilationVariableTimeline.StandingAt"/>); null is the SYNTAX-ONLY parse of <see cref="CheckOperand"/>, where a word
+    /// is a name by its shape and by <paramref name="IsReservedName"/>, and no definition is looked up.</summary>
+    private readonly record struct NameReading(Func<string, CompilationVariableEvent?>? DefinitionOf, Func<string, bool>? IsReservedName);
+
     /// <summary>Parse the operand after <c>COBOL-WORDS</c> into one option (§2023:7.3.10.2), enforcing SR2 per literal
     /// and the §2023:8.3.2.2 user-word form for the fresh word. Returns false (with a COBOL1623) when malformed — with
     /// none when a literal slot names a variable whose last DEFINE was refused, which that directive reported.
-    /// <para><paramref name="definitionOf"/> reads the DEFINE timeline (<see cref="CompilationVariableTimeline.StandingAt"/>)
-    /// for a compilation-variable-name in a literal slot; null is the SYNTAX-ONLY parse of <see cref="CheckOperand"/>, where such a name is accepted by its shape
-    /// and no word is looked up.</para></summary>
+    /// <para><paramref name="names"/> says how a compilation-variable-name in a literal slot is read.</para></summary>
     private static bool TryParseOption(string operand, DiagnosticCursor at, DiagnosticBag diag, SourceLocation loc,
-        Func<string, CompilationVariableEvent?>? definitionOf, out CobolWordsOp op)
+        NameReading names, out CobolWordsOp op)
     {
         op = null!;
         var toks = Tokenize(operand);
@@ -181,13 +184,13 @@ public static class CobolWordsDirectiveProcessor
         switch (CobolKeywords.Spelling(kw.Text))
         {
             case "EQUATE":   // EQUATE literal-1 WITH literal-2
-                return TryBinary(toks, "WITH", CobolWordsAction.Equate, at, diag, loc, definitionOf, out op);
+                return TryBinary(toks, "WITH", CobolWordsAction.Equate, at, diag, loc, names, out op);
             case "SUBSTITUTE":   // SUBSTITUTE literal-4 BY literal-5
-                return TryBinary(toks, "BY", CobolWordsAction.Substitute, at, diag, loc, definitionOf, out op);
+                return TryBinary(toks, "BY", CobolWordsAction.Substitute, at, diag, loc, names, out op);
             case "UNDEFINE":   // UNDEFINE literal-3
-                return TryUnary(toks, CobolWordsAction.Undefine, isExisting: true, at, diag, loc, definitionOf, out op);
+                return TryUnary(toks, CobolWordsAction.Undefine, isExisting: true, at, diag, loc, names, out op);
             case "RESERVE":   // RESERVE literal-6
-                return TryUnary(toks, CobolWordsAction.Reserve, isExisting: false, at, diag, loc, definitionOf, out op);
+                return TryUnary(toks, CobolWordsAction.Reserve, isExisting: false, at, diag, loc, names, out op);
             default:
                 Invalid(diag, loc,
                     $"'{kw.Text}' is not a >>COBOL-WORDS option — expected EQUATE, UNDEFINE, SUBSTITUTE, or RESERVE (ISO §2023:7.3.10.2)");
@@ -197,7 +200,7 @@ public static class CobolWordsDirectiveProcessor
 
     /// <summary>EQUATE/SUBSTITUTE: <c>KW literal-a JOIN literal-b</c> (the existing word then the fresh word).</summary>
     private static bool TryBinary(IReadOnlyList<Tok> toks, string join, CobolWordsAction action, DiagnosticCursor at,
-        DiagnosticBag diag, SourceLocation loc, Func<string, CompilationVariableEvent?>? definitionOf, out CobolWordsOp op)
+        DiagnosticBag diag, SourceLocation loc, NameReading names, out CobolWordsOp op)
     {
         op = null!;
         if (toks.Count != 4 || !toks[2].IsKeyword(join))
@@ -206,16 +209,17 @@ public static class CobolWordsDirectiveProcessor
                 + $"literal-1 {join} literal-2 (ISO §2023:7.3.10.2)");
             return false;
         }
-        if (!Literal(toks[1], diag, loc, "the existing word", definitionOf, out string existing, out _)) return false;
-        if (!Literal(toks[3], diag, loc, "the new word", definitionOf, out string @new, out bool newIsWritten)) return false;
+        if (!Literal(toks[1], diag, loc, "the existing word", names, out string existing, out bool existingIsWritten)) return false;
+        if (!Literal(toks[3], diag, loc, "the new word", names, out string @new, out bool newIsWritten)) return false;
         if (newIsWritten && !UserWord(@new, diag, loc)) return false;
-        op = new CobolWordsOp(action, existing, @new, at);
+        // A slot of the syntax-only parse that holds a name has no word to judge.
+        op = new CobolWordsOp(action, existingIsWritten ? existing : null, newIsWritten ? @new : null, at);
         return true;
     }
 
     /// <summary>UNDEFINE/RESERVE: <c>KW literal</c>.</summary>
     private static bool TryUnary(IReadOnlyList<Tok> toks, CobolWordsAction action, bool isExisting, DiagnosticCursor at,
-        DiagnosticBag diag, SourceLocation loc, Func<string, CompilationVariableEvent?>? definitionOf, out CobolWordsOp op)
+        DiagnosticBag diag, SourceLocation loc, NameReading names, out CobolWordsOp op)
     {
         op = null!;
         if (toks.Count != 2)
@@ -223,12 +227,12 @@ public static class CobolWordsDirectiveProcessor
             Invalid(diag, loc, $">>COBOL-WORDS {toks[0].Text.ToUpperInvariant()} expects a single literal (ISO §2023:7.3.10.2)");
             return false;
         }
-        if (!Literal(toks[1], diag, loc, isExisting ? "the word" : "the new word", definitionOf, out string word,
+        if (!Literal(toks[1], diag, loc, isExisting ? "the word" : "the new word", names, out string word,
                 out bool isWritten)) return false;
         // RESERVE's operand is a fresh user word (SR4 §2023:8.3.2.2 form); UNDEFINE's is an existing word (no form check).
         if (!isExisting && isWritten && !UserWord(word, diag, loc)) return false;
-        op = isExisting
-            ? new CobolWordsOp(action, word, null, at)
+        op = !isWritten ? new CobolWordsOp(action, null, null, at)
+            : isExisting ? new CobolWordsOp(action, word, null, at)
             : new CobolWordsOp(action, null, word, at);
         return true;
     }
@@ -240,15 +244,16 @@ public static class CobolWordsDirectiveProcessor
     /// for the literal its DEFINE wrote, and that literal meets SR2 like a written one — so a name defined
     /// <c>AS X"…"</c> is still a hexadecimal-format literal.</summary>
     private static bool Literal(Tok tok, DiagnosticBag diag, SourceLocation loc, string role,
-        Func<string, CompilationVariableEvent?>? definitionOf, out string content, out bool isWritten)
+        NameReading names, out string content, out bool isWritten)
     {
         content = "";
         isWritten = true;
-        if (!tok.IsLiteral && definitionOf is null)
+        if (!tok.IsLiteral && names.DefinitionOf is null)
         {
             // The syntax-only parse (an omitted conditional-compilation branch, §2023:7.2.1): a compilation-variable-name in
-            // the slot is a name by its shape, and what it denotes is not read — nothing in that branch is compiled.
-            if (!CobolCharacterRepertoire.IsWordShape(tok.Text))
+            // the slot is a name by its shape, unless it is a reserved word (§2023:8.3.2.1 SR1), and what it denotes is not read:
+            // nothing in that branch is compiled.
+            if (!CobolCharacterRepertoire.IsWordShape(tok.Text) || names.IsReservedName?.Invoke(tok.Text) == true)
             {
                 Invalid(diag, loc, $">>COBOL-WORDS: {role} must be an alphanumeric literal (ISO §2023:7.3.10.3 SR2), or a "
                     + $"compilation-variable-name (ISO §2023:7.3.11.4 GR1), not '{tok.Text}'");
@@ -260,7 +265,7 @@ public static class CobolWordsDirectiveProcessor
         }
         if (!tok.IsLiteral)
         {
-            var standing = definitionOf!(tok.Text);
+            var standing = names.DefinitionOf!(tok.Text);
             // A name whose last DEFINE was refused: that directive reported it, so this use adds nothing.
             if (standing is { Refused: true }) return false;
             if (standing is not { Value: { } value } definition)
@@ -340,10 +345,12 @@ public static class CobolWordsDirectiveProcessor
     /// <summary>The SYNTAX-ONLY check of one <c>&gt;&gt;COBOL-WORDS</c> operand — what ISO §2023:7.2.1 asks of a directive
     /// whose line is in an OMITTED conditional-compilation branch ("syntactically correct in the initial source text and
     /// library text"): the option, its arity and join word, and each literal's form (SR2) and, for the
-    /// fresh word, its user-word shape (SR4). Nothing is applied and nothing is looked up — SR3/SR4's word categories,
-    /// SR5's uniqueness and the DEFINE timeline belong to the directive that is compiled. Reports COBOL1623.</summary>
-    internal static void CheckOperand(string operand, DiagnosticBag diagnostics, SourceLocation loc) =>
-        TryParseOption(operand, default, diagnostics, loc, definitionOf: null, out _);
+    /// fresh word, its user-word shape (SR4). Reports COBOL1623. Nothing is applied. Returns the operation of a well-formed
+    /// operand, holding its WRITTEN words alone, for the compiler to ask SR3 and SR4's word categories of; null when refused.
+    /// SR5's uniqueness counts the directives of the compilation group, which after text manipulation is the structured one
+    /// (§2023:7.2.1) and does not hold this directive.</summary>
+    internal static CobolWordsOp? CheckOperand(string operand, DiagnosticBag diagnostics, SourceLocation loc, Func<string, bool> isReservedName) =>
+        TryParseOption(operand, default, diagnostics, loc, new NameReading(DefinitionOf: null, isReservedName), out var op) ? op : null;
 
     private static void Invalid(DiagnosticBag diag, SourceLocation loc, string message) =>
         diag.ReportError(DiagnosticCatalog.CobolWordsDirectiveInvalid.Code, message, loc, default);

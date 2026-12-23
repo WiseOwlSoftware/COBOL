@@ -6,6 +6,27 @@ using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Frontend.Preprocessor;
 
+/// <summary>The directives of one compilation that conditional compilation left out, as far as a rule is asked of them outside the
+/// check-only entries of <see cref="StageOperandChecks"/>.</summary>
+/// <param name="edition">The targeted edition; COBOL-85 has no compiler directives, so nothing is judged there.</param>
+/// <param name="isReservedName">Whether a word written where a compilation-variable-name may stand is a reserved word, which is none.</param>
+public sealed class OmittedDirectives(EditionInfo edition, Func<string, bool> isReservedName)
+{
+    private readonly List<OmittedCobolWords> _cobolWords = [];
+
+    /// <summary>The well-formed COBOL-WORDS directives, for the compiler to judge the categories of their words.</summary>
+    public IReadOnlyList<OmittedCobolWords> CobolWords => _cobolWords;
+
+    /// <summary>Whether <paramref name="word"/> is a reserved word and so no compilation-variable-name (§2023:8.3.2.1 SR1).</summary>
+    public bool IsReservedName(string word) => edition.HasCompilerDirectives && isReservedName(word);
+
+    /// <summary>Records a well-formed COBOL-WORDS directive at <paramref name="at"/>.</summary>
+    public void NoteCobolWords(CobolWordsOp op, SourceLocation at)
+    {
+        if (edition.HasCompilerDirectives) _cobolWords.Add(new OmittedCobolWords(op, at));
+    }
+}
+
 /// <summary>
 /// ⛔ THE SYNTAX-ONLY OPERAND CHECK OF EVERY DIRECTIVE WHOSE OPERAND A DOWNSTREAM STAGE PARSES.
 /// ISO §2023:7.2.1 requires compiler directives to be "syntactically correct in the initial source text and library text",
@@ -30,16 +51,19 @@ public static class StageOperandChecks
     public const string Driver = nameof(ConditionalCompilationProcessor);
 
     /// <summary>A check-only entry: the directive word, its operand, the targeted dialect level, and where to report.</summary>
-    private delegate void Check(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc);
+    private delegate void Check(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc,
+        OmittedDirectives omitted);
 
     private static readonly IReadOnlyDictionary<string, Check> ByOwner = new Dictionary<string, Check>
     {
-        [nameof(TurnDirectiveProcessor)] = (_, operand, dialectLevel, bag, loc) =>
+        [nameof(TurnDirectiveProcessor)] = (_, operand, dialectLevel, bag, loc, _) =>
             TurnDirectiveProcessor.CheckOperand(operand, dialectLevel, bag, loc),
-        [nameof(FlagDirectiveProcessor)] = (word, operand, dialectLevel, bag, loc) =>
+        [nameof(FlagDirectiveProcessor)] = (word, operand, dialectLevel, bag, loc, _) =>
             FlagDirectiveProcessor.CheckOperand(word, operand, EditionInfo.Of(dialectLevel), bag, loc),
-        [nameof(CobolWordsDirectiveProcessor)] = (_, operand, _, bag, loc) =>
-            CobolWordsDirectiveProcessor.CheckOperand(operand, bag, loc),
+        [nameof(CobolWordsDirectiveProcessor)] = (_, operand, _, bag, loc, omitted) =>
+        {
+            if (CobolWordsDirectiveProcessor.CheckOperand(operand, bag, loc, omitted.IsReservedName) is { } op) omitted.NoteCobolWords(op, loc);
+        },
     };
 
     /// <summary>The owner stages that have a check-only entry (the drift test's population).</summary>
@@ -47,12 +71,13 @@ public static class StageOperandChecks
 
     /// <summary>Ask the stage that owns <paramref name="word"/>'s operand to syntax-check it, reporting to
     /// <paramref name="diagnostics"/>. A no-op for a word whose row declares no stage operand, and for one the driver
-    /// itself parses.</summary>
-    public static void CheckOmitted(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc)
+    /// itself parses. <paramref name="omitted"/> receives what a later stage judges.</summary>
+    public static void CheckOmitted(string word, string operand, int dialectLevel, DiagnosticBag diagnostics, SourceLocation loc,
+        OmittedDirectives omitted)
     {
         if (CompilerDirectiveCatalog.Find(word)?.DirectiveOperand is { Form: DirectiveOperandForm.Stage, Owner: { } owner }
             && owner != Driver
             && ByOwner.TryGetValue(owner, out var check))
-            check(word, operand, dialectLevel, diagnostics, loc);
+            check(word, operand, dialectLevel, diagnostics, loc, omitted);
     }
 }

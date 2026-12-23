@@ -4685,7 +4685,7 @@ public static class DiagnosticCatalog
         + "a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END "
         + "becomes a WHEN branch.",
         "ISO §2023:4.2.2",
-        Rule1985: "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2");
+        Rule1985: "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.11.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.20.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2");
     // ── The ASSIGN … USING operand screens: §2023:12.4.5.2 SR7's two halves, checked post-build once
     // the data forest is indexed. Two codes, not one, because the halves have different causes and different
     // repairs — a wrong category is a declaration to change, a subordinate operand is a whole design to move. ──
@@ -10122,7 +10122,7 @@ public static class DiagnosticCatalog
         + "least one symbol '9' of a fixed-point numeric string; GR6 and GR7 define the alphanumeric and "
         + "alphanumeric-edited strings, and §2023:13.18.40.3 SR2 limits the string to the allowable picture symbols.",
         "ISO §2023:13.18.40.3 SR2; §2023:13.18.40.4 GR6-GR11",
-        Rule1985: "§1985:VI.5.9.3 SR2");
+        Rule1985: "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.4 GR3 / §1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5");
 
     /// <summary>COBOL1501 — intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
