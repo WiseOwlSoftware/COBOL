@@ -22,9 +22,6 @@ internal static class KnownFailures
         new("PB8290", ["ADD-CORRESPONDING", "INVOKE", "STRING-RECEIVERS"], static c => c.Point is { Kind: PointKind.OutOfRange, Position: 1 }),
         new("PB8290", ["INSPECT-TALLYING", "UNSTRING", "UNSTRING-DELIMITER-COUNT"], static c => c.Point.Kind == PointKind.OutOfRange),
 
-        // A later receiver is identified although the initial evaluation raised the size error.
-        new("PB8291", ["COMPUTE-ZERO-DIVIDE", "COMPUTE-ZERO-DIVIDE-SIZE-ERROR", "DIVIDE-ZERO-DIVIDE-SIZE-ERROR"], static c => c.Point.Kind == PointKind.Operation),
-
         // ALLOCATE evaluates its RETURNING item first.
         new("PB8293", ["ALLOCATE"], static _ => true),
     ];
