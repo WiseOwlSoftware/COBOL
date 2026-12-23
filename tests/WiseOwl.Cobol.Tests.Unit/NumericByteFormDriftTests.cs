@@ -46,7 +46,7 @@ public sealed class NumericByteFormDriftTests
             // BIG-ENDIAN two's-complement binary — the documented 64-bit carrier's bytes in the byte order
             // every other pinned form uses (A.1 item 211), so an INDEX-leaf group crosses images/CALL/MOVE/
             // DISPLAY. §2023:13.18.60.3 SR10 still restricts what may REFERENCE the item. ──
-            [Usage.Index] = (NumericByteForm.Binary, NumericTruncation.DigitCount),
+            [Usage.Index] = (NumericByteForm.Binary, NumericTruncation.BinaryCapacity),
             // ── The float family: the IEEE 754 interchange forms — binary32 for the
             // 4-byte usages, binary64 for the 8-byte ones (§2023:13.18.60.4 GR14/GR15 pin the FLOAT-BINARY formats;
             // GR13/GR21 leave the rest to the implementor, one encoding serving both). EmitProfiles emits
@@ -188,7 +188,7 @@ public sealed class NumericByteFormDriftTests
             Digits = 0,
             FractionDigits = 0,
             Signed = true,   // the two's-complement pin — see IndexItem's doc (the R40 fleet round)
-            Truncation = NumericTruncation.DigitCount,
+            Truncation = NumericTruncation.BinaryCapacity,
             ByteForm = NumericByteForm.Binary,
             StorageLength = 8,
         };
