@@ -123,7 +123,7 @@ internal static class NumericMove
         }
         bool imageReceiver = ImageReceiverCarrier(target) is not null;
         if ((ReceiverCarrier(target) ?? ImageReceiverCarrier(target)) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
-        if (imageReceiver && SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item))
+        if (imageReceiver && SendersSignStore.KeepsSendersSign(sender, target.Item))
         {
             if (SendersSignStored(ctx, b, tree.Places, sender, target.Item, profile, carrier) is not { } signed) return false;
             statement = PlaceIdentification.SenderFirst(b, senderFirst, sender, target, signed, Text,
@@ -142,7 +142,7 @@ internal static class NumericMove
 
     /// <summary>The carrier a fixed-point receiver stored as its character image narrows its store to before encoding it (a leaf of a group the program uses as a
     /// whole, kb/Work PB6890): <see cref="NumValue.NarrowedCarrier"/>'s, as for a native receiver (<see cref="NarrowingCarrier"/>). Null for any other receiver,
-    /// and for a place that is a window or a view (kb/Work PB6878). The 1985 and 2002 sign holder that keeps the sender's sign stores through
+    /// and for a place that is a window or a view (kb/Work PB6878). The sign holder that keeps the sender's sign stores through
     /// <see cref="SendersSignStored"/>.</summary>
     private static PrimitiveType? ImageReceiverCarrier(Place target) =>
         target is MemberPlace or DynTablePlace or RedefViewPlace { Coding: null }
@@ -150,7 +150,7 @@ internal static class NumericMove
             ? NumValue.NarrowedCarrier(pic)
             : null;
 
-    /// <summary>⛔ AT 1985 AND 2002 THE SIGN IS THE SENDING OPERAND'S (§1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
+    /// <summary>⛔ THE SIGN IS THE SENDING OPERAND'S (§2023:14.9.25.4 GR6d.2.a; §1985:VI.6.19.4 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending
     /// operand is placed in the receiving item"; <c>SendersSignStore.KeepsSendersSign</c>), <c>ElementaryMoveConverter.Convert</c>'s sign holder arm as nodes (kb/Work
     /// PB7244): the narrowed store encoded by <c>CobolNum.FormatImageSendersSign</c>, which writes a zero result with the sender's sign. The sign is read before the store
     /// truncates, from the ONE read of the sender (§1985:VI.6.19.4 GR2: an operand "is evaluated only once"), captured by a var pattern, <c>(sender is var __sgN ? store :

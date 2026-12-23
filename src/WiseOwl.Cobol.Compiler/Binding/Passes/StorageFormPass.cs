@@ -40,7 +40,7 @@ internal static class StorageFormPass
         foreach (var d in ctx.AllBindersAndInterfaces())
             Compute(d, promoted);
 
-        // 2b) The 1985 and 2002 receivers a store can hand a negative zero: a promotion that reads the
+        // 2b) The receivers a store can hand a negative zero: a promotion that reads the
         //     storage forms just classified, so it follows the classification and re-classifies what it adds.
         PromoteNegativeZeroReceivers(ctx, promoted);
 
@@ -148,19 +148,17 @@ internal static class StorageFormPass
 
     }
 
-    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO, AT 1985 AND 2002 (DESIGN-data-model
-    /// §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the sign of the sending operand" in a signed numeric
-    /// receiving item, so a negative sender whose digits all truncate away stores a NEGATIVE zero, and a native carrier holds a
-    /// VALUE, which has none. Each native sign holder some store can hand one (<see cref="SendersSignStore.MayHandNegativeZero"/>
+    /// <summary>⛔ (7) THE RECEIVERS THAT CAN BE HANDED A NEGATIVE ZERO (DESIGN-data-model §2.1.1). A MOVE gives a signed
+    /// numeric receiving item its sender's sign at every edition (<see cref="SendersSignStore"/>), so a negative sender whose
+    /// digits all truncate away stores a NEGATIVE zero, and a native carrier holds a VALUE, which has none. Each native sign holder some store can hand one (<see cref="SendersSignStore.MayHandNegativeZero"/>
     /// over <see cref="DataBindState.NumericStores"/>) is promoted to its image by the ONE promotion (<see cref="IsImagePromotable"/>,
     /// <see cref="Classify"/>), and nothing else changes form. The membership reads the senders' storage forms (an image-carried
     /// sign holder can hold a negative zero and pass it on), so the arm follows the classification, re-classifies after each
     /// round, and runs to the fixed point: a promoted receiver can make another store's sender a holder. A Tier-A REDEFINES
-    /// alias forwards to its canonical (arm 6's reason). From 2014 the sign is the value's (§2014:14.9.24.3 GR6d.2.a) and the
-    /// arm promotes nothing.</summary>
+    /// alias forwards to its canonical (arm 6's reason). A compiler temporary holds what its model holds (a sending value read
+    /// once, a function's returned item), so it follows its model into the image.</summary>
     private static void PromoteNegativeZeroReceivers(GroupBindContext ctx, HashSet<DataItem> promoted)
     {
-        if (!SendersSignStore.Applies(ctx.Session.Edition.Edition.Year)) return;
         var stores = new List<NumericStore>();
         foreach (var d in ctx.AllBindersAndInterfaces())
             foreach (var store in d.State.NumericStores)
@@ -175,6 +173,10 @@ internal static class StorageFormPass
                     if (receiver.AliasCanonical is { } canonical && IsImagePromotable(canonical))
                         promoted.Add(canonical);
                 }
+            foreach (var d in ctx.AllBindersAndInterfaces())
+                foreach (var (temp, model) in d.Temps.Clones)
+                    if (SendersSignStore.HoldsNegativeZero(model) && SendersSignStore.IsSignHolder(temp) && IsImagePromotable(temp))
+                        promoted.Add(temp);
             if (promoted.Count == before) return;
             foreach (var d in ctx.AllBindersAndInterfaces())
                 Compute(d, promoted);
@@ -196,18 +198,18 @@ internal static class StorageFormPass
     /// <summary>⛔ THE STORAGE FORM OF AN IMPORTED METHOD'S ITEMS (DESIGN-external-repository §10.1): the method's formals and
     /// returning item, decoded from a record, classified exactly as the compilation that PUBLISHED them classified them — because the
     /// storage form IS the method's crossing type in the CLR signature (<c>ManagedPointer&lt;string&gt;</c> against
-    /// <c>ManagedPointer&lt;long&gt;</c>), and the importing group's argument is built for the signature the assembly has. The decision is
-    /// a function of the description alone: an elementary formal is a character channel's far end
-    /// (<see cref="UsageCollectionPass.MethodFormalChannels"/> — every method formal is BY REFERENCE, ISO §2023:14.2.3 GR8) and a group formal
-    /// is a whole-group operand (§2023:14.9.25.4 GR4), so each is promoted by the ONE eligibility test (<see cref="IsImagePromotable"/>); the
-    /// RETURNING item is neither and keeps its base form. The override/implements fixed point does not apply: it compares symbols of
-    /// one group, and an imported signature is a fact of the assembly.</summary>
-    internal static void ClassifyImportedMethod(OoMethodSymbol method)
+    /// <c>ManagedPointer&lt;long&gt;</c>, a <c>string</c> return against a <c>long</c>), and the importing group's argument and receiver are
+    /// built for the signature the assembly has. So an elementary item's form is READ from that signature
+    /// (<paramref name="crossing"/>): a returning item's and a property subject's depend on what the publishing class does with them, which
+    /// no description tells. A group formal or returning item is a whole-group operand (§2023:14.9.25.4 GR4). The override/implements fixed
+    /// point does not apply: it compares symbols of one group, and an imported signature is a fact of the assembly.</summary>
+    internal static void ClassifyImportedMethod(OoMethodSymbol method, Repository.MethodCrossing crossing)
     {
         var binding = method.Binding!;
         var promoted = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
-        foreach (var item in UsageCollectionPass.MethodFormalChannels([method]))
-            if (IsImagePromotable(item)) promoted.Add(item);
+        for (int i = 0; i < binding.Formals.Count; i++)
+            if (crossing.Formals[i] && IsImagePromotable(binding.Formals[i].Item)) promoted.Add(binding.Formals[i].Item);
+        if (crossing.Returning && binding.Returning is { } returned && IsImagePromotable(returned)) promoted.Add(returned);
         foreach (var formal in binding.Formals)
             if (formal.Item.IsGroup) AddImagePromotableLeaves(formal.Item, promoted);
         if (binding.Returning is { IsGroup: true } returning) AddImagePromotableLeaves(returning, promoted);

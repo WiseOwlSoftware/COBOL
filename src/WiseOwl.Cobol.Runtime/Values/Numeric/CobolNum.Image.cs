@@ -40,15 +40,15 @@ public static partial class CobolNum
         _ => throw NoByteImage(item),
     };
 
-    /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (
-    /// DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the
-    /// receiving item, the sign of the sending operand is placed in the receiving item." The sign is the OPERAND's,
+    /// <summary>⛔ THE NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and
+    /// §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the receiving item, the sign of the sending operand is placed in
+    /// the receiving item"; §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a: "the sign of the numeric value shall be
+    /// represented in the receiving operand", the value before its digits are truncated. The sign is the SENDER's,
     /// not the stored value's, so a sender whose digits all truncate away leaves a NEGATIVE zero, which only a zoned
     /// image can hold: this is <see cref="FormatImage(Int128, in NumProfile)"/>, except that a zero value of a signed
     /// zoned item takes <paramref name="senderNegative"/>. A non-zero value's sign is its own (the sender's, since
     /// the store never changes a sign). BINARY and PACKED-DECIMAL images write the value's sign, the representation
-    /// this implementation documents for them. From 2014 the compiler never calls this (the sign is "the sign of the
-    /// numeric value", §2014:14.9.24.3 GR6d.2.a).</summary>
+    /// this implementation documents for them (D-EDIT-SIGN-ZERO).</summary>
     [GeneratedCodeCallable]
     public static string FormatImageSendersSign(Int128 unscaled, bool senderNegative, in NumProfile item) =>
         unscaled == 0 && senderNegative && item.Signed && item.ByteForm is NumericByteForm.Zoned
