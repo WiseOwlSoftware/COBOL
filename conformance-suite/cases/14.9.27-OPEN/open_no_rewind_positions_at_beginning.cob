@@ -1,12 +1,12 @@
 *>--- conformance-case
 *> id: open_no_rewind_positions_at_beginning
-*> rules: [GR-14.9.27.4-12, GR-14.9.27.4-11]
+*> rules: [GR-14.9.27.4-11, GR-14.9.27.4-14]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
-*> 14.9.27.4 GR12 a): without EXTEND or NO REWIND the OPEN positions the file at its beginning: the second OPEN INPUT
-*> reads record 1 again although the first pass stopped after record 1. A disk file does not take NO REWIND: GR11, the
-*> phrase is ignored and the status is 07; the file is at its beginning (GR14).
+*> §2023:14.9.27.4 GR14 (§2014:14.9.26.3 GR12, §2002:14.8.26.3 GR12): OPEN INPUT of a sequential file sets the file position
+*> indicator to 1, so the second OPEN INPUT reads record 1 again although the first pass stopped after record 1. A disk file
+*> does not take NO REWIND: the phrase is ignored and the status is 07 (GR11), and the file is at its beginning as before.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. OPNREW.
 ENVIRONMENT DIVISION.

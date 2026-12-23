@@ -60,6 +60,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-NONFATAL-PROCEDURE-COMPLETION** (determination): where execution goes on after the procedure of a nonfatal exception condition, and the interrupted statement's NOT phrase ([§2023:14.6.13.1.4](../../../../standard/2023/clause-14-6/#14-6-13-1-4) 2) and 3), [§2023:14.9.49.4 GR13](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) a), [§2023:14.9.28.4 GR20](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)…
 - **D-RESUME-BEFORE-REPORTING** (determination): a RESUME in a USE BEFORE REPORTING declarative ends the GENERATE or the implicit TERMINATE that performed it, at COBOL-2002, COBOL-2014 and COBOL-2023; nothing after the declarative is performed…
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open

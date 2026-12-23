@@ -39,7 +39,7 @@ flowchart LR
     GOBACK["GOBACK / EXIT PROGRAM"] -->|ProgramReturn| ENTRY["caught at program Entry"]
     METH["method GOBACK"] -->|MethodReturn| MCALL["caught at method call site"]
     RESUME["RESUME"] -->|ResumeSignal| DECL["USE declarative resume action"]
-    EXITP["EXIT PERFORM"] -->|ExitPerformSignal / break| LOOP["inline PERFORM loop"]
+    EXITP["EXIT PERFORM"] -->|HandlerExitSignal / break| LOOP["inline PERFORM loop"]
 ```
 
 ## Numeric store funnel (ROUNDED + ON SIZE ERROR)

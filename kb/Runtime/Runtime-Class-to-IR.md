@@ -102,7 +102,7 @@ only through a facade or supertype, that path is marked *(transitive)*. See [[kb
 | `ProgramReturn` | GOBACK / EXIT PROGRAM unwind | `BoundGoback`, `BoundExitProgram` | §2023:14.9.18, §2023:14.9.14 |
 | `MethodReturn` | method-context GOBACK / EXIT METHOD | `BoundMethodReturn` | §2023:14.9.18.4 |
 | `ResumeSignal` | RESUME → TargetPc unwind | `BoundResume` | §2023:14.9.33 |
-| `ExitPerformSignal` | F3-handler EXIT PERFORM id-matched unwind | `BoundExitPerform` (F3 handler), `BoundExceptionPerform` | §2023:14.9.14.4 |
+| `HandlerExitSignal` | id-matched unwind of EXIT PERFORM, EXIT PARAGRAPH or EXIT SECTION in an F3 handler | `BoundExitPerform`, `BoundExitParagraph`, `BoundExitSection` (F3 handler), `BoundExceptionPerform` | §2023:14.9.14.4 |
 | `CobolTiming` | CONTINUE AFTER n SECONDS timed pause | `BoundContinueAfter` | §2023:14.9.9 |
 
 ## String verbs

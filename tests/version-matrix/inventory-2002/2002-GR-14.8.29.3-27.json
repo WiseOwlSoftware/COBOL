@@ -1,7 +1,7 @@
 {
  "rule-id": "2002-GR-14.8.29.3-27",
  "rule-digest": "f414a9331a35",
- "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference; conformance:cases/14.9.30-READ/read_indexed_random_first_duplicate_and_absent",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
