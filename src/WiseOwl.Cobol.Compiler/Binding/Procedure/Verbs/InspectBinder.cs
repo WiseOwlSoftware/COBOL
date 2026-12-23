@@ -203,7 +203,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
     {
         // The operands as written, left to right (§2023:14.6.4 GR7). Identifier-1 is bound already; it is a sending operand where the
         // statement does not store into it (§2023:14.9.22.3 SR8).
-        var order = host.OperandOrder.Operands();
+        var order = host.OperandOrder.Operands(identificationStep: true);
         if (ins.inspectReplacingPhrase() is null && ins.inspectConvertingPhrase() is null) order.Operand(() => targetOperand);
         else order.Receiving(() => (targetOperand as BoundFieldOperand)?.Place);
         bool backward = ins.BACKWARD() is not null;   // inspect-backward-2023: the pass owns the edition gate (Exec Step E)
