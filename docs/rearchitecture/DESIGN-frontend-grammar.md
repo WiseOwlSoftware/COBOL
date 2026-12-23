@@ -994,7 +994,7 @@ decides what the match is:
   vocabulary's literal names MEAN "the lexer makes this word a keyword token" to `CobolKeywordTokens` (the
   `>>COBOL-WORDS` word → token map) — a token-context keyword must never publish one;
 - `FNARG_SEPARATOR` matches the §2023:8.3.5 SR2 comma/semicolon-space separator everywhere and `Skip()`s it outside a
-  function-argument region (the unpredicated `COMMA_SEP` twin it needed is deleted);
+  list region (§9.4) (the unpredicated `COMMA_SEP` twin it needed is deleted);
 - the `FN_SIGNED_*` twins match `[+-]` + a numeric body, one twin per body (integer, decimal, comma decimal, float,
   comma float; the comma-decimal body exists only for its twin, because the UNSIGNED comma decimal assembles in
   `numericLiteralCore` from contiguous tokens ), and `OnSignedLiteral` keeps the signed literal where
@@ -3407,7 +3407,9 @@ is, and Option B would reject legal source. §2023:8.3.3.3.2 SR2 ("If a sign is 
 character of the literal") and §2023:8.7.1 (the operators "shall be preceded by a space and followed by a space") make
 `X (I -1)` two subscripts and `X (I - 1)` one.
 **The mechanism, as built.** No lexer MODE: the lexer's paren stack (`_parenRegions`, the mechanism the FUNCTION
-argument list already had) records which open parens are LIST REGIONS — an argument list (`FNARG_LPAREN`) or a
+argument list already had) records which open parens are LIST REGIONS — an argument list (`FNARG_LPAREN`: after `FUNCTION
+function-name`, and after the literal-1 of an inline method invocation, `O :: "M" (A, B)`, written as a literal, a
+concatenation or a constant-name) or a
 reference's parenthesized tail (`REF_LPAREN`, typed by the `PreviousTokenCouldBeDataName` trigger).
 Inside a list region the §2023:8.3.5 SR2 separator survives as `FNARG_SEPARATOR` where it is a BOUNDARY between
 two items — the token before it ends an item and the character after it begins one (`CobolLexer.ListItemBoundary`);

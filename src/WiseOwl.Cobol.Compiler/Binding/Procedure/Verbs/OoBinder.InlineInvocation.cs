@@ -172,15 +172,7 @@ internal sealed class InvocationSite
         return new InvocationSite
         {
             Args = args,
-            // GROUPING-PAREN-ONLY: this '(' can never be the FNARG_LPAREN twin, and that is a property of the
-            // lexer rather than an assumption. `OnDefaultLParen` retypes a '(' to FNARG_LPAREN only when
-            // `PreviousIsFunctionName()` holds — the token two back is `FUNCTION` (ISO §2023:8.4.3.2.3 SR6). Here
-            // the two tokens before the paren are always `COLONCOLON literal-1` (the §2023:8.4.3.4.2 general format
-            // admits nothing else between the operator and the argument list — a constant-name spelling literal-1
-            // is one word token too), so the predicate is
-            // structurally false and only the plain token can appear. Handling FNARG_LPAREN as well would be a
-            // second reading of SR6 at a site SR6 does not reach.
-            ArgsWritten = seg.LPAREN() is not null,
+            ArgsWritten = seg.argumentList() is not null,   // the pair holds at least one argument (§2023:8.4.3.4.2)
             ReturningImplicit = true,
             Verb = "the inline method invocation of",
             Written = written,

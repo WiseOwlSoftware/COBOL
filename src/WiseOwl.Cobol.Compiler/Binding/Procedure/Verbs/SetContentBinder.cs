@@ -54,7 +54,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
             var identification = new OperandIdentification(ctx.Data);
             var place = identification.Identify(written);
             identification.Queue();
-            string name = place.Item.CobolName ?? WrittenSource.Of(dref);
+            string name = place.Item.WrittenName ?? place.Item.CobolName ?? WrittenSource.Of(dref);
             var pic = place.Item.Pic;
 
             if (farthest || nearest)

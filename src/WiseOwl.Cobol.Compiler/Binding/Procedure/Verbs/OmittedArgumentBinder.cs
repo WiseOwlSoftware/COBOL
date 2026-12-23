@@ -54,16 +54,17 @@ internal static class OmittedArgumentBinder
     }
 
     /// <summary>Mark every method's formals (§2023:14.9.23.4 GR10). The presence is the method's own omitted flag
-    /// parameter (<see cref="OoFormal.OmittedFlag"/>), in scope throughout the method body.</summary>
+    /// parameter (<see cref="OoFormal.OmittedFlag"/>), in scope throughout the method body. A PROPERTY clause's SET accessor has no formal to mark
+    /// (<see cref="OoMethodSymbol.LinkageFormals"/>): the guard would ride the object's own data item, whose references in every method of the class would then ask that method's
+    /// first presence flag, and in a method or accessor without parameters one that does not exist.</summary>
     internal static void MarkFormals(IEnumerable<OoMethodSymbol> methods, TurnState turn, int editionYear)
     {
         if (!turn.AnyEnabledFor(ExceptionNameRule.OmittedArgumentConditionName(ActivatedElementKind.Method, editionYear))) return;
         var raised = ExceptionNameRule.OmittedArgumentRaisedKind(ActivatedElementKind.Method, editionYear);
         foreach (var m in methods)
-            if (m.Binding is { } b)
-                foreach (var f in b.Formals)
-                    // A resident formal's root is its carrier, passed through the guard.
-                    f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
-                        f.Item.CobolName ?? "", PassesCarrier: f.CarrierResident);
+            foreach (var f in m.LinkageFormals)
+                // A resident formal's root is its carrier, passed through the guard.
+                f.Item.OmittedGuard = new OmittedFormalGuard(f.Probe, raised,
+                    f.Item.CobolName ?? "", PassesCarrier: f.CarrierResident);
     }
 }

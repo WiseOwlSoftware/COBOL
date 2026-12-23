@@ -1698,7 +1698,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                                    bool isReturning)
     {
         var item = p.Item;
-        string? name = item.CobolName;
+        string? name = item.DisplayName;
         string role = isReturning ? "RETURNING item" : "USING argument";
 
         // SR3 sentence 1 / SR7 — "a data item defined in the file, working-storage, local-storage, or linkage
