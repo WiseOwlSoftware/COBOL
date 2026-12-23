@@ -353,9 +353,12 @@ internal sealed partial class PlaceTree
     {
         if (!recordReceipt || !PlaceFacts.RecordsReceipt(v) || v is not { Cell.Segments: [RootSegment area, ..] cell }) return store;
         var areaCell = Value(Walk(new AccessPath([area]), AccessDir.Sending));
-        var offset = ToLong(PositionOf(v.Offset));
-        var width = _b.Constant(Int, v.Width);
-        if (cell.Count == 1) return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_Int64_Int32, areaCell, offset, width)));
+        // a bit item's reference is to its bits: the other items of its byte (§2023:8.5.1.6.3) were not stored into
+        var bits = v.Coding as BitWindow;
+        var offset = ToLong(bits is null ? PositionOf(v.Offset) : BitPositionOf(bits.Offset));
+        var width = _b.Constant(Int, bits?.Bits ?? v.Width);
+        if (cell.Count == 1)
+            return _b.Block(store, _b.Do(_b.Call(bits is null ? RuntimeRefs.StorageCell.Received_Int64_Int32 : RuntimeRefs.StorageCell.ReceivedBits_Int64_Int32, areaCell, offset, width)));
         var path = ImmutableArray.CreateBuilder<EmitExpr>(cell.Count - 1);
         for (int i = 1; i < cell.Count; i += 2)
         {
@@ -365,7 +368,8 @@ internal sealed partial class PlaceTree
             path.Add(ToLong(PositionOf(table.Ordinal)));
             path.Add(ToLong(PositionOf(occurrence.OneBasedIndex)));
         }
-        return _b.Block(store, _b.Do(_b.Call(RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
+        return _b.Block(store, _b.Do(_b.Call(bits is null ? RuntimeRefs.StorageCell.Received_ReadOnlySpan_Int64_Int64_Int32
+            : RuntimeRefs.StorageCell.ReceivedBits_ReadOnlySpan_Int64_Int64_Int32, areaCell, _b.SpanInit(Long, path.ToImmutable()), offset, width)));
     }
 
     /// <summary>⛔ A BOUNDARY COPY OF A GROUP'S WHOLE IMAGE (<c>CallArgumentNodes.BoundaryCopy</c>: the write half of a BY REFERENCE argument's view or universal box, and a

@@ -46,10 +46,21 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     public bool IsComponent => Kind is GroupAtomKind.DynamicLength or GroupAtomKind.DynamicTable;
 
     /// <summary>The occurrence count of a table that <see cref="HoldsVariableElements"/> (an OCCURS DEPENDING one its
-    /// maximum); zero for every other atom. It is stated because the lengths cannot give it: an element of dynamic-length
-    /// items alone is zero bytes long.</summary>
+    /// maximum) or that is <see cref="Packed"/>; zero for every other atom. It is stated because the lengths cannot give it: an element of
+    /// dynamic-length items alone is zero bytes long, and packed occurrences share bytes.</summary>
     [GeneratedCodeCallable]
     public int Occurs { get; init; }
+
+    /// <summary>The bits of one occurrence of a table of bit items when they do not fill <see cref="ElementBytes"/> bytes; zero for every other
+    /// atom.</summary>
+    [GeneratedCodeCallable]
+    public int ElementBits { get; init; }
+
+    /// <summary>A table whose occurrences follow each other bit by bit (§2023:8.5.1.6.3), so that they share bytes. One element is still
+    /// <see cref="ElementBytes"/> bytes long for §2023:8.5.1.12.3 (§2023:15.14.4 RV4 rounds a length in bits up to a whole byte), and a dynamic-capacity
+    /// table holds each of its own in that many. The conversion and the comparison read the table as such occurrences
+    /// (<see cref="VarGroupGeometry.Content"/>).</summary>
+    public bool Packed => ElementBits != 0 && Occurs != 0;
 
     /// <summary>The atom is one national item, a table of national elements or a dynamic-length national item, so each of its positions is two
     /// storage characters and the space of a position is the national space (§2023:8.1.2: "a single national coded character value used … for
@@ -590,7 +601,7 @@ public static class GroupCompatibility
         {
             var (x, y) = (a[i], b[i]);
             if (x.Kind != y.Kind || x.Bytes != y.Bytes || x.Chars != y.Chars || x.ElementBytes != y.ElementBytes
-                || x.ElementChars != y.ElementChars || x.Occurs != y.Occurs || (x.Element is null) != (y.Element is null)
+                || x.ElementChars != y.ElementChars || x.Occurs != y.Occurs || x.ElementBits != y.ElementBits || (x.Element is null) != (y.Element is null)
                 || (x.Element is { } ex && !SameShape(ex, y.Element!)))
                 return false;
         }

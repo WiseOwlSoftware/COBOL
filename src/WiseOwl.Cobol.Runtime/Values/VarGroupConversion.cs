@@ -190,7 +190,7 @@ public static class VarGroupConversion
                 string? carried = src.Content(v, pa);
                 string content = carried ?? "";
                 if (create is not null && carried is not null && a.ElementChars > 0)
-                    content += CreatedImages(create, content.Length / a.ElementChars, b.Chars - content.Length, a);
+                    content += CreatedImages(create, content.Length / a.ElementChars, VarGroupGeometry.ContentChars(b) - content.Length, a);
                 fixedRun.Append(VarGroupGeometry.Fitted(b, content));
             }
             (prevA, prevB) = (pa + 1, pb + 1);
@@ -318,12 +318,12 @@ public static class VarGroupConversion
             {
                 string? now = formal.Content(view, pb);
                 if (!a.IsComponent)
-                    fixedRun.Append(VarGroupGeometry.Fitted(a, now ?? arg.Content(current, pa) ?? ""));
+                    fixedRun.Append(now is null ? arg.FixedSlice(current, pa, pa + 1) : VarGroupGeometry.Fitted(a, now, arg.FixedSlice(current, pa, pa + 1)));
                 else if (ord < components.Length && now is not null)
                     components[ord] = components[ord] with
                     {
                         Content = b.IsComponent ? now
-                            : OverlaidTable(components[ord].Content, now, a, current.CreatedAt(ord),
+                            : OverlaidTable(components[ord].Content, now, a, b, current.CreatedAt(ord),
                                 received?.From(formal.StorageAt(pb))),
                     };
             }
@@ -400,7 +400,7 @@ public static class VarGroupConversion
         now.Length >= was.Length ? now[..was.Length] : now + was[now.Length..];
 
     /// <summary>⛔ A FIXED TABLE OF THE FORMAL STORED OVER THE ARGUMENT'S DYNAMIC-CAPACITY TABLE:
-    /// <paramref name="now"/> is the formal's table (a whole number of occurrences as wide as the argument's <paramref name="table"/> has),
+    /// <paramref name="now"/> is the content of the formal's table <paramref name="view"/> (a whole number of occurrences as wide as the argument's <paramref name="table"/> has),
     /// <paramref name="was"/> the argument's current occurrences. Its leading occurrences overlay the argument's
     /// (<see cref="Overlaid"/>); an occurrence PAST the argument's capacity that the callee stored into is created —
     /// §2023:14.2.3 GR8 makes the formal occupy the argument's storage, so the store is a receiving reference to the dynamic
@@ -420,14 +420,14 @@ public static class VarGroupConversion
     /// boundary copy of the whole group back into it (<c>CallArgumentNodes.BoundaryCopy</c>), which would otherwise make a
     /// store into one occurrence a reference to all of them — is still recognised by its EFFECT: an occurrence whose image
     /// differs from the one the view showed was stored into.</para></summary>
-    private static string OverlaidTable(string was, string now, GroupAtom table, Func<int, CobolVarGroup>? create,
+    private static string OverlaidTable(string was, string now, GroupAtom table, GroupAtom view, Func<int, CobolVarGroup>? create,
         ReceivingReferences? received)
     {
         int elementChars = table.ElementChars;
         if (elementChars <= 0 || now.Length <= was.Length) return Overlaid(was, now);
         int kept = was.Length;
         for (int end = now.Length / elementChars * elementChars; end > kept; end -= elementChars)
-            if (received?.Within(end - elementChars, end) == true
+            if (received is not null && Referenced(received, view, end / elementChars - 1)
                 || !now.AsSpan(end - elementChars, elementChars).SequenceEqual(CreatedImage(create, end / elementChars, table)))
             {
                 kept = end;
@@ -435,6 +435,12 @@ public static class VarGroupConversion
             }
         return kept == was.Length ? Overlaid(was, now) : now[..kept];
     }
+
+    /// <summary>The activated element referenced occurrence <paramref name="index"/> (zero-based) of its fixed table <paramref name="table"/> as a
+    /// receiving item: a packed one by its bits, for its neighbors share its byte.</summary>
+    private static bool Referenced(ReceivingReferences received, GroupAtom table, int index) =>
+        table.Packed ? received.WithinBits(index * table.ElementBits, (index + 1) * table.ElementBits)
+            : received.Within(index * table.ElementChars, (index + 1) * table.ElementChars);
 
     /// <summary>The occurrence count a FIXED table of the formal leaves the argument's dynamic-capacity table of
     /// variable-length elements with (<see cref="OverlaidTable"/>'s rule one level up): the argument's
@@ -469,7 +475,7 @@ public static class VarGroupConversion
                 : VarGroupGeometry.ByElement(shape[i], shape[i])
                     ? geometry.Occurrences(v, i) is not { } occurrences
                       || Array.TrueForAll(occurrences, o => IsSpaceFill(o, VarGroupGeometry.ElementShape(shape[i])))
-                : geometry.Content(v, i) is not { } content || content == VarGroupGeometry.SpaceFill(shape[i], 0, content.Length);
+                : geometry.Content(v, i) is not { } content || geometry.IsSpaces(i, content);
             if (!filled) return false;
         }
         return true;

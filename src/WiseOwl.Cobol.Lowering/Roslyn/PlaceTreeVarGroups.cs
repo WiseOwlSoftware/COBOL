@@ -162,10 +162,14 @@ internal sealed partial class PlaceTree
     {
         if (VariableLengthCompatibility.GroupAtoms(group.Item) is not { } shape) return null;
         if (VariableLengthCompatibility.IsVariableLength(group.Item))
-            return group.Item.CurrentExtentImageCapable ? (VarGroupImage(group, variableContext), shape) : null;
+            return group.Item.CurrentExtentImageCapable ? (Counted(VarGroupImage(group, variableContext)), shape) : null;
         return group.ImageCapable
-            ? (_b.New(RuntimeRefs.CobolVarGroup.New, SendingGroupImage(group, transfer: false, fixedContext), _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null)), shape)
+            ? (Counted(_b.New(RuntimeRefs.CobolVarGroup.New, SendingGroupImage(group, transfer: false, fixedContext), _b.Call(new MethodInstance(RuntimeRefs.Array.Empty, [RuntimeRefs.Types.VarComponent]), null))), shape)
             : null;
+
+        // the image of a DEPENDING table whose occurrences share bytes does not tell how many are in use
+        EmitExpr Counted(EmitExpr carrier) => group is OdoGroupPlace odo && Array.Exists(shape, static a => a is { Packed: true, Kind: GroupAtomKind.OdoTable })
+            ? _b.Call(RuntimeRefs.CobolVarGroup.WithOccurrences, carrier, CurrentCount(odo)) : carrier;
     }
 
     /// <summary>A §2023:8.5.1.12 carrier of shape <paramref name="from"/> seen in shape <paramref name="to"/>: the carrier itself when it is one of the other shape as it stands, else
