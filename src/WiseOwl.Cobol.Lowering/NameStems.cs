@@ -41,6 +41,7 @@ internal static class NameStems
     public static readonly NameStem ReceiverBracket = new("__rb", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalArguments = new("__ua", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalReturned = new("__ur", NameSequence.StoreTemporary);
+    public static readonly NameStem UniversalMethodName = new("__um", NameSequence.StoreTemporary);
     public static readonly NameStem SetObjectReferenceOnce = new("__setOr", NameSequence.StoreTemporary);
     public static readonly NameStem SetPointerOnce = new("__setPtr", NameSequence.StoreTemporary);
     public static readonly NameStem SetProgramPointerOnce = new("__setPp", NameSequence.StoreTemporary);
@@ -59,6 +60,7 @@ internal static class NameStems
     public static readonly NameStem SavedChecking = new("__ck", NameSequence.Exception);
     public static readonly NameStem SizeErrorCaught = new("__cse", NameSequence.Exception);
     public static readonly NameStem DebugWasStored = new("__dbgWas", NameSequence.Exception);
+    public static readonly NameStem SizeErrorIdentifying = new("__sizeId", NameSequence.Exception);
     public static readonly NameStem SizeErrorCondition = new("__sizeEc", NameSequence.Exception);
     public static readonly NameStem CallProgramException = new("__cp", NameSequence.Exception);
     public static readonly NameStem CallException = new("__ce", NameSequence.Exception);

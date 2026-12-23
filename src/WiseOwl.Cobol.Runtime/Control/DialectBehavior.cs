@@ -884,6 +884,12 @@ public enum DialectBehavior
     /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
     /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
     SetContentSignOfUnsignedAdmitted = 96,
+    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
+    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
+    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
+    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.153). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
+    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
+    SizeErrorPhraseExcludesItemIdentification = 97,
 }
 
 /// <summary>
@@ -1347,6 +1353,10 @@ public static class DialectBehaviors
             "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
             "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
             + "COBOL-2023; COBOL-2014 forbids it"),
+        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
+            "7.153", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
+            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
+            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
     ];
 
     static DialectBehaviors()

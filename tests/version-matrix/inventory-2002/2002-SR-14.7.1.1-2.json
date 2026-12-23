@@ -3,6 +3,6 @@
  "rule-digest": "8fe7f613b670",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs",
- "test-ref": "conformance:cases/14.7.1@2002-Parameters/pb7651-noninteger-numeric-to-group",
+ "test-ref": "conformance:cases/14.7.1@2002-Parameters/pb7651-noninteger-numeric-to-group; conformance:cases/14.8.2.2-Group-items/pb8202-group-by-content-to-index-formal; conformance:cases/14.8.2.2-Group-items/pb8202-group-by-content-to-index-formal-of-a-method; conformance:cases/14.8.2.2-Group-items/pb8202_group_and_index_by_content",
  "notes": "§2002:14.7.1.1 rule 2: a BY CONTENT argument conforms as a MOVE of the argument to the formal. A noninteger numeric argument to an alphanumeric group formal is a group move, which §2002:14.8.24.3 GR2 makes an alphanumeric-to-alphanumeric move (§2014:14.9.24.3 GR4, §2023:14.9.25.4 GR4), so Table 17's bar on a noninteger numeric to alphanumeric elementary move does not apply; kb/Work PB7651 is retired as not a defect with the decision. The case runs at 2002 and prints [125] twice (WiseOwl and GnuCOBOL 3.2 agree)."
 }

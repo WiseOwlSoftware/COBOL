@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -46,10 +47,17 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
     /// exception-name RELEVANT to its kind at this statement's line (§2023:7.3.25.4 GR6); otherwise return it
     /// untouched — the zero-scaffolding gate. The relevant set is the statement kind's raise points
     /// (the implemented families; names this implementation does not yet raise bind no wrapper — the
-    /// §2023:14.6.13.1.1 unimplemented-element license, recorded in the deep-dive).</summary>
+    /// §2023:14.6.13.1.1 unimplemented-element license, recorded in the deep-dive).
+    /// <para>One statement is wrapped with no name enabled: an arithmetic statement with a SIZE ERROR phrase whose operands activate a runtime element. An exception object
+    /// needs no TURN (§2023:14.6.13.1.5), so what an activation propagates can end that statement (<see cref="EcStatementInfo.IdentificationEndsStatement"/>) in a source
+    /// that enables nothing; a group with no EC feature emits nothing for the wrapper.</para></summary>
     public BoundStatement EcWrap(Core.StatementContext s, BoundStatement bound)
     {
-        if (!ctx.EcState.Turn.AnyEnabled) return bound;
+        bool identificationEnds = HasSizeErrorPhrase(bound)
+            && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Edition.Edition.Year);
+        // A condition an activation propagates into the statement is no name the statement declares, so such a statement needs its landing without one.
+        bool activationEnds = identificationEnds && Activates(bound);
+        if (!ctx.EcState.Turn.AnyEnabled && !activationEnds) return bound;
         int line = s.Start.Line;
         // §2023:14.9.18.4 GR1b — THE ACTIVATOR'S HALF, stamped here because here is the one exit every statement
         // funnels through. A condition a callee's GOBACK / EXIT … RAISING stages is raised in the ACTIVATING
@@ -75,8 +83,8 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             .Distinct()   // a sequence's steps can re-contribute a family (two hoisted activations ⇒ ProgramNames twice)
             .ToList();
 
-        if (enabled.Count == 0) return bound;
-        ctx.EcState.Checked = true;
+        if (enabled.Count == 0 && !activationEnds) return bound;
+        if (enabled.Count > 0) ctx.EcState.Checked = true;
         // The names an after-verb hook raises: the EC-I-O family, of a file or of the run unit's files together (COMMIT, ROLLBACK), and what
         // else a statement pairs with its file (StatementRaiseDeclarations.KeySequenceRaise).
         if (enabled.Any(e => e.File is not null || e.Ec.StartsWith("EC-I-O", StringComparison.Ordinal))) ctx.EcState.IoChecked = true;
@@ -89,7 +97,10 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         var info = new EcStatementInfo(
             [.. enabled.Select(e => (e.Ec, e.File,
                 ctx.EcState.Turn.WithLocation(e.Ec, e.File, line)))],
-            Table12StatementNames.NameOf(s), EcLocation(line));
+            Table12StatementNames.NameOf(s), EcLocation(line))
+        {
+            IdentificationEndsStatement = identificationEnds,
+        };
         // ⛔ THE WRAPPER DISTRIBUTES OVER AN IMPLICIT-STATEMENT SERIES, IT DOES NOT ENCLOSE IT. A multi-operand
         // CLOSE / FREE / INITIALIZE / INITIATE / OPEN / TERMINATE / VALIDATE *is* a separate statement per operand
         // (ISO §2023:14.9.6.4 GR10, §2023:14.9.15.4 GR2, §2023:14.9.20.4 GR3, §2023:14.9.21.4 GR5, §2023:14.9.27.4 GR20, §2023:14.9.46.4 GR4,
@@ -104,6 +115,24 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
             ? new BoundImplicitSeries([.. ser.Members.Select(m => (BoundStatement)new BoundEcChecked(m, info))])
             : new BoundEcChecked(bound, info);
     }
+
+    /// <summary>Is <paramref name="bound"/>, inside the wrappers its operands' evaluation steps give it, an arithmetic statement with a SIZE ERROR phrase? No step is one.</summary>
+    private static bool HasSizeErrorPhrase(BoundStatement bound) => bound switch
+    {
+        IArithmeticStatement arithmetic => arithmetic.SizeError is not null,
+        BoundSequence sequence => sequence.Steps.Any(HasSizeErrorPhrase),
+        BoundActivationSite site => HasSizeErrorPhrase(site.Inner),
+        BoundReceiverBrackets brackets => HasSizeErrorPhrase(brackets.Inner),
+        _ => false,
+    };
+
+    /// <summary>Does evaluating <paramref name="bound"/>'s operands activate a function, a method or a property accessor?</summary>
+    private static bool Activates(BoundStatement bound) => bound switch
+    {
+        IProfiledStatement or BoundActivationSite or BoundReceiverBrackets => true,
+        BoundSequence sequence => sequence.Steps.Any(Activates),
+        _ => false,
+    };
 
     /// <summary>The §2023:15.30.3 RV2b location string: part 1 the element name — "as specified in the
     /// FUNCTION-ID, METHOD-ID, or PROGRAM-ID paragraph of the function, method, or program containing the

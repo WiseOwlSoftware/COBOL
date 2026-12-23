@@ -214,7 +214,7 @@ public sealed record BoundMethod(string CobolName, string ClrName, int EntryPc, 
 /// <c>WiseOwl.Cobol.Runtime.Exceptions</c> using) is emitted ONLY when the group uses the feature, so an EC-free
 /// program's generated source is byte-identical to a pre-EC build (the zero-scaffolding invariant, SSOT §18.16).</summary>
 public sealed record EcFeatures(
-    bool HasChecked,      // any statement bound under enabled >>TURN checking (a BoundEcChecked exists)
+    bool HasChecked,      // any statement bound under enabled >>TURN checking (a BoundEcChecked with an enabled name exists)
     bool HasIoChecked,    // any I-O statement with an enabled EC-I-O name (needs the generated __IoCheckEc)
     bool HasRaise,        // a RAISE statement (§2023:14.9.29)
     bool HasResume,       // a RESUME statement (§2023:14.9.33)
@@ -337,10 +337,11 @@ public closed record BoundExpr
 /// <summary>A numeric literal, kept as raw source text (e.g. <c>"3.5"</c>, <c>"-12"</c>); the backend scales it.
 /// <paramref name="Carrier"/> is set only where the value is a BINARY floating-point carrier value that the text
 /// merely images — the §2023:15.43 / §2023:15.58 / §2023:15.83 fold of a binary32 or binary64 usage's extreme.
-/// The text is then a decimal that ROUNDS to that value (the binary64 maximum's exact expansion has 309 digits, and
-/// the SDIDI carries 34), which round-to-nearest recovers and a directed §2023:14.7.4.3 mode does not: stored into a
-/// COMP-2 under the implied TRUNCATION, <c>1.7976931348623157E+308</c> lands one ulp below the maximum it names.
-/// The backend therefore hands a floating-point resultant the carrier value itself.</summary>
+/// The text is then the shortest decimal that ROUNDS to that value, the image a DISPLAY of the item shows, and is not the value:
+/// the greatest binary32 is 340282346638528859811704183484516925440, which <c>3.4028235E+38</c> is above, and the greatest binary64
+/// has 309 digits. §2023:15.43.4 RV2 returns the value "that may be represented in argument-1", so the backend evaluates such a
+/// literal as an item holding that value is evaluated (<c>NumericRenderer.CarrierLiteral</c>), in every position, and reads the text
+/// only for its characters.</summary>
 public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = null) : BoundExpr
 {
     /// <summary>True when this literal is a FUNCTION-IDENTIFIER's value folded at bind time (a LENGTH of a fixed item,
@@ -372,7 +373,7 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// (<c>IntrinsicBinder.OperandOf</c>, <see cref="BoundComputedOperand.EnclosedOperand"/>): a folded function keeps saying so, and its
     /// type, and the source's decimal separator travels.</summary>
     public BoundNumericLiteral AsOperand() =>
-        new(Text) { FunctionValue = FunctionValue, FunctionType = FunctionType, FoldedFunction = FoldedFunction, DecimalSeparator = DecimalSeparator };
+        new(Text) { Carrier = Carrier, FunctionValue = FunctionValue, FunctionType = FunctionType, FoldedFunction = FoldedFunction, DecimalSeparator = DecimalSeparator };
 }
 
 /// <summary>The ISO/IEC 60559 binary interchange format a <see cref="BoundNumLiteral"/>'s value is exactly a value
@@ -831,9 +832,12 @@ public sealed record BoundStringLiteral(string Value) : BoundOperand
 /// <summary>A numeric literal operand, kept as raw source text.</summary>
 public sealed record BoundNumericLiteral(string Text) : BoundOperand
 {
+    /// <summary>The binary floating-point carrier whose value the text images, else null: see <see cref="BoundNumLiteral.Carrier"/>.</summary>
+    public BinaryFloatCarrier? Carrier { get; init; }
+
     /// <summary>True when the operand is a FUNCTION-IDENTIFIER's value folded at bind time, not a literal the source
     /// wrote — see <see cref="BoundNumLiteral.FunctionValue"/>. Value-wise it IS the literal (every renderer reads
-    /// <see cref="Text"/>); only the syntax rules that name a literal, or a data item, tell the two apart.</summary>
+    /// <see cref="Text"/>, or the value <see cref="Carrier"/> says it images); only the syntax rules that name a literal, or a data item, tell the two apart.</summary>
     public bool FunctionValue { get; init; }
 
     /// <summary>The folded function's §2023:15.2 type — see <see cref="BoundNumLiteral.FunctionType"/>.</summary>
@@ -1830,11 +1834,13 @@ public sealed record SizeErrorPhrase(IReadOnlyList<BoundStatement>? OnError, IRe
 /// and stores in the §2023:14.7.5 shape (the SIZE ERROR phrase, the EC-SIZE handling, the fatal default), so the generic
 /// EC-SIZE statement guard skips them (otherwise a size error dispatched by the statement would be
 /// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it beside
-/// its <see cref="SizeErrorPhrase"/> member and is excluded by construction. The marker carries no member: its only
-/// reader is a type test (<c>EcEmitter</c>'s <c>ec.Inner is IArithmeticStatement</c>), every consumer of the phrase reads
-/// the concrete node's own <c>SizeError</c>, and <c>EcSizeGuardDriftTests</c> holds marker and phrase in step in both
-/// directions.</summary>
-public interface IArithmeticStatement;
+/// its <see cref="SizeErrorPhrase"/> member and is excluded by construction. <c>EcSizeGuardDriftTests</c> holds
+/// marker and phrase in step in both directions.</summary>
+public interface IArithmeticStatement
+{
+    /// <summary>The statement's SIZE ERROR phrase, ON, NOT or both; null when it has none.</summary>
+    SizeErrorPhrase? SizeError { get; }
+}
 
 /// <summary><c>ADD addends TO targets</c> — each target ← target + Σ addends.</summary>
 public sealed record BoundAddTo(IReadOnlyList<BoundExpr> Addends, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
@@ -2644,8 +2650,8 @@ public sealed record BoundTerminate(IReadOnlyList<ReportModel> Reports) : BoundS
 /// its RESULT travels on the bound tree; the emitter renders guards from this record only).</summary>
 /// <param name="Enabled">The enabled (level-3 exception-name, file, with-location) triples RELEVANT to this
 /// statement's kind — EC-SIZE-* for arithmetic, EC-I-O-* per referenced file connector, EC-OVERFLOW-* for
-/// STRING/UNSTRING, EC-PROGRAM-* for CALL/CANCEL, EC-ARGUMENT-FUNCTION for intrinsic-bearing statements. Never
-/// empty (an empty decision binds NO wrapper — the zero-scaffolding rule). ⛔ <b>WithLocation is PER
+/// STRING/UNSTRING, EC-PROGRAM-* for CALL/CANCEL, EC-ARGUMENT-FUNCTION for intrinsic-bearing statements. An
+/// empty decision binds NO wrapper (the zero-scaffolding rule), unless <see cref="IdentificationEndsStatement"/> holds of a statement whose operands activate a runtime element. ⛔ <b>WithLocation is PER
 /// (name, file) PAIR, never per statement</b> — §2023:15.32.3 RV1 / §2023:15.30.3 RV1 key the 63-spaces/one-space answer on
 /// "the TURN directive … that enabled checking for THE EXCEPTION CONDITION associated with the last exception
 /// status": one condition enabled WITH LOCATION must not make a sibling condition's raise record location
@@ -2655,11 +2661,20 @@ public sealed record BoundTerminate(IReadOnlyList<ReportModel> Reports) : BoundS
 public sealed record EcStatementInfo(
     IReadOnlyList<(string Ec, FileModel? File, bool WithLocation)> Enabled,
     string StatementName,
-    string Location);
+    string Location)
+{
+    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT. True of an arithmetic statement with a SIZE ERROR phrase from COBOL-2002:
+    /// "Any exception condition, including EC-SIZE, that is raised during item identification for the operands … is processed as defined for that exception condition and
+    /// execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). A fatal condition ends every statement; this is what a NONFATAL
+    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it (§2023:14.6.13.1.5). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
+    /// <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
+    public bool IdentificationEndsStatement { get; init; }
+}
 
 /// <summary>A statement bound under ENABLED exception-condition checking (>>TURN … CHECKING ON in scope at its
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
-/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new.</summary>
+/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round an arithmetic statement that an activation's
+/// exception object can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
 public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
