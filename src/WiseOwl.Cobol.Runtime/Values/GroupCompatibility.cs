@@ -51,6 +51,18 @@ public sealed record GroupAtom(GroupAtomKind Kind, int Bytes, int Chars, int Ele
     [GeneratedCodeCallable]
     public int Occurs { get; init; }
 
+    /// <summary>A table of national elements, or a dynamic-length national item, in a group whose image holds each national position as two
+    /// storage characters. What is space filled (§2023:14.6.9.2) or compared with spaces (§2023:14.6.9.3) there takes the national space
+    /// (<see cref="NationalImage.SpacesFor"/>): the character 0x20 twice is U+2020. False for every other atom.</summary>
+    [GeneratedCodeCallable]
+    public bool National { get; init; }
+
+    /// <summary><paramref name="chars"/> storage characters of space fill for the content of this table or dynamic-length item.</summary>
+    internal string SpaceFill(int chars) => NationalImage.SpacesFor(chars, National ? NationalImage.BytesPerNational : 1);
+
+    /// <summary>The occurrences <paramref name="image"/> fitted to this table's extent, those it lacks space filled.</summary>
+    internal string Fitted(string image) => image.Length < Chars ? image + SpaceFill(Chars - image.Length) : CobolString.Store(image, Chars);
+
     /// <summary>A table with a fixed number of occurrences, or an OCCURS DEPENDING one, whose ELEMENT is a variable-length
     /// group. It is a table where the other group has a dynamic-capacity table at its position (§2023:8.5.1.12.2 sentence
     /// 2, §2023:8.5.1.12.3 sentence 3: "treated as though it were a dynamic-capacity table"); opposite anything else its

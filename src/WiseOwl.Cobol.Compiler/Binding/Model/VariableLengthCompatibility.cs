@@ -96,9 +96,10 @@ internal static class VariableLengthCompatibility
     /// element is a group — the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
     /// into.</summary>
     private static GroupAtom TableAtom(DataItem c, GroupAtomKind kind, int occurrences, Sink sink) =>
-        new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(c.ImageWidth, occurrences)),
-            c.ByteWidth, c.ImageWidth,
-            c.IsGroup ? sink.Element(c) : null);
+        new(kind, RecordLayout.ItemSize(RecordLayout.Product(c.ByteWidth, occurrences)), RecordLayout.ItemSize(RecordLayout.Product(Sink.CharsOf(c), occurrences)),
+            c.ByteWidth, Sink.CharsOf(c),
+            c.IsGroup ? sink.Element(c) : null)
+        { National = RecordLayout.IsNationalClass(c) };
 
     /// <summary>The accumulator of one <see cref="AtomsOf"/> walk: the atoms of one level, and the sites of every level's.</summary>
     private sealed class Sink(Dictionary<GroupAtom, TableSite> sites)
@@ -110,6 +111,11 @@ internal static class VariableLengthCompatibility
             Atoms.Add(atom);
             sites.Add(atom, new TableSite(item, part));
         }
+
+        /// <summary>One occurrence of <paramref name="item"/> in the characters of the carrier (<see cref="GroupAtom.Chars"/>), where a national
+        /// position is two storage characters (<see cref="RecordLayout.StorageCharacters"/>). The item's own <see cref="DataItem.ImageWidth"/> counts it
+        /// once, and a reshape by that number takes every item after the first element from the wrong place.</summary>
+        public static int CharsOf(DataItem item) => RecordLayout.ItemSize(RecordLayout.StorageCharacters(item));
 
         /// <summary>A table element's own atoms.</summary>
         public GroupAtom[] Element(DataItem element)
@@ -170,11 +176,11 @@ internal static class VariableLengthCompatibility
                 sink.Add(table.HoldsVariableElements ? table with { Occurs = n } : table, c);
             }
             else if (c.IsDynamicLength)
-                sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0), c);
+                sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0) { National = RecordLayout.IsNationalClass(c) }, c);
             else if (c.IsGroup)
                 Atoms(c, sink);
             else
-                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, c.ImageWidth), c);
+                sink.Add(new GroupAtom(GroupAtomKind.Fixed, c.ByteWidth, Sink.CharsOf(c)), c);
         }
     }
 
@@ -206,11 +212,10 @@ internal static class VariableLengthCompatibility
                 sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes), leaf, part);
                 continue;
             }
-            // The relation is stated in storage BYTES; the part's CHARACTER positions (a
-            // national leaf's character is two bytes) are RenamesSpanPart.Positions, the one conversion.
+            // The alias is an alphanumeric group (§2023:13.18.45.4 GR2): its image is the window's storage bytes.
             sink.Add(part.IsWhole && leaf.Occurs is { } n && RenamesSpanPart.CellBits(leaf) % BitLayout.BitsPerCharacter == 0   // else plain bytes, as a run of bits is in Atoms
                 ? TableAtom(leaf, GroupAtomKind.Table, n, sink)
-                : new GroupAtom(GroupAtomKind.Fixed, part.LengthBytes, part.Positions), leaf, part);
+                : new GroupAtom(GroupAtomKind.Fixed, part.LengthBytes, part.LengthBytes), leaf, part);
         }
     }
 

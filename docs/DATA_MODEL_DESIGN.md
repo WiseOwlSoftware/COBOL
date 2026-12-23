@@ -1407,6 +1407,10 @@ a dynamic table's occurrences into the receiver's dynamic-length item when the s
 `VarGroupComparison.Compare` walks the corresponding pairs — fixed material and component pairs in order, each a §2023:8.8.4.2.7
 comparison with space extension (a dynamic-length item at its current length, a table element-wise with the larger
 table's remainder against spaces, §2023:14.6.9.3), the material after the last pair as it lies in the contiguous images.
+An atom states two lengths of an item: `Bytes`, by which the walk decides correspondence and matching, and `Chars`, the length it has in
+the operand's carrier (`RecordLayout.StorageCharacters`: a national position is two). An atom
+that holds a national table or dynamic-length item says so (`GroupAtom.National`), so an element the other table lacks is filled, and
+compared, with the national space.
 A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
 byte-granular is ONE fixed atom of `BitLayout.RunCharacters` bytes, the slice the carrier gives it, so a group holding
 bit items is reshaped and compared by the same walk; a dynamic-capacity table of bit items is no run

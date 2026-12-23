@@ -53,6 +53,20 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     [Fact]
+    public void ANationalElementTheOtherTableLacks_IsNationalSpaces()
+    {
+        // 05 X(2) · 05 N OCCURS 3 · 05 X(2) opposite the same with a dynamic table of two occurrences: §2023:14.6.9.2 "all the remaining
+        // elements of the receiving table are space filled", and §2023:14.6.9.3 compares them with spaces. A national space is (00, 20).
+        GroupAtom[] fixedShape = [Fx(2), new(GroupAtomKind.Table, 6, 6, 2, 2) { National = true }, Fx(2)];
+        GroupAtom[] dynamic = [Fx(2), new(GroupAtomKind.DynamicTable, 2, 2, 2, 2) { National = true }, Fx(2)];
+        var sender = VarGroupConversion.FromImage("AB\0n\0mCD", [Fx(2), new(GroupAtomKind.Table, 4, 4, 2, 2) { National = true }, Fx(2)], dynamic);
+        var moved = VarGroupConversion.Reshape(sender, dynamic, fixedShape);
+        Assert.Equal("AB\0n\0m\0 CD", moved.Fixed);
+        Assert.Equal(0, VarGroupComparison.Compare(sender, dynamic, moved, fixedShape));
+        Assert.NotEqual(0, VarGroupComparison.Compare(sender, dynamic, CobolVarGroup.OfImage("AB\0n\0m  CD"), fixedShape));
+    }
+
+    [Fact]
     public void ThePairFails_WhereSection8_5_1_12Fails()
     {
         // No table where the dynamic table stands (§2023:8.5.1.12.1 GR1).
