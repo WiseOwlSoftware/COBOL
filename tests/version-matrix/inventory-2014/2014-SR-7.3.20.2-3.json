@@ -3,6 +3,6 @@
  "rule-digest": "2249125d3ca2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn",
- "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/pb5725-turn-exception-name-repeated; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-3",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/pb5725-turn-exception-name-repeated; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-3; conformance:cases/7.3.25-TURN/turn-duplicate-name-with-file",
  "notes": "The refusal repeats EC-I-O with two different files, which 2023's combination rule accepts, so a 2023 rule applied at 2014 fails it (the record lists 2014); the control names two exceptions once each. Widen 2002-SR-7_2_19_2-3."
 }
