@@ -65,7 +65,7 @@ internal sealed partial class EcEmitter
         body.AddRange(PendingStatusStores(b));
         var selected = DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""));
         // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
-        // procedure in the unit it still ends an arithmetic statement whose operand raised it (§2023:14.7.5 p2).
+        // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
         if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
             selected = b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
         body.Add(b.LocalDecl(r, selected));
@@ -85,9 +85,16 @@ internal sealed partial class EcEmitter
         return body.ToImmutable();
     }
 
-    /// <summary>True while an operand of an arithmetic statement with a SIZE ERROR phrase is evaluated: a condition processed there ends the statement
+    /// <summary>True while an operand of a statement that a condition of its identification ends (<see cref="IdentificationRule"/>) is evaluated: a condition processed there ends the statement
     /// (<c>ExceptionState.IdentificationEndsStatement</c>).</summary>
     public bool EndsIdentification => dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true };
+
+    /// <summary>The statements that stand after the activation of a CALL's or an INVOKE's element: a condition from here on is no condition of the statement's operands, so it does
+    /// not end the statement (<see cref="IdentificationRule.NothingActivated"/>). Nothing for any other activation: one in an operand is part of the identification.</summary>
+    public ImmutableArray<EmitStmt> ElementReturned() =>
+        ecState.Active && !dispatch.InOperandEvaluation && ecState.Info is { Identification: IdentificationRule.NothingActivated }
+            ? [B.Do(B.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, B.Constant(BoolT, false)))]
+            : [];
 
     /// <summary><paramref name="build"/>'s statements as an operand-evaluation step of the statement being lowered: a RESUME among them unwinds to the statement's landing
     /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
@@ -201,6 +208,16 @@ internal sealed partial class EcEmitter
     /// one with a Format-3 or Format-4 selector, or a presenting statement whose USE BEFORE REPORTING selector runs a declarative of a unit with a RESUME statement
     /// (<see cref="PresentsResumableDeclarative"/>).</para></summary>
     public Lowered EmitActivationSite(BoundActivationSite site)
+    {
+        // What an activation propagates is no name the statement declares, so the statement may have no guard: its own facts for such a condition are set here.
+        bool goesOn = UnitHasDispatchFunnel && !ecState.GoesOnStanding && GoesOnAfterNonfatal(site.Inner);
+        if (!ecState.Active || site.CheckingProfile.IsEmpty || !(site.EvaluatesClauses || goesOn)) return EmitActivationLanding(site);
+        return Lowered.Through(GateScope(goesOn ? [nameof(ExceptionState.NonfatalGoesOnChecking)] : [], () => EmitActivationLanding(site).Statements,
+            site.EvaluatesClauses ? site.CheckingProfile : null));
+    }
+
+    /// <summary>The statement of <see cref="EmitActivationSite"/> inside the landing of a RESUME.</summary>
+    private Lowered EmitActivationLanding(BoundActivationSite site)
     {
         if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner)))
             return statements.EmitStatement(site.Inner);
@@ -372,16 +389,26 @@ internal sealed partial class EcEmitter
     /// (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) and VALIDATE (§2023:14.9.50.4 GR6)?</summary>
     private static bool GoesOnAfterNonfatal(EcStatementInfo statement) => statement.StatementName.TrimEnd() is "GENERATE" or "TERMINATE" or "VALIDATE";
 
+    /// <summary><see cref="GoesOnAfterNonfatal(EcStatementInfo)"/> of a statement no guard of its own wraps.</summary>
+    private static bool GoesOnAfterNonfatal(BoundStatement statement) => statement switch
+    {
+        BoundGenerate or BoundTerminate or BoundValidate => true,
+        BoundActivationSite site => GoesOnAfterNonfatal(site.Inner),
+        BoundSequence sequence => sequence.Steps.Any(GoesOnAfterNonfatal),
+        _ => false,
+    };
+
     /// <summary>The body of <see cref="EmitGatesOrInner"/>.</summary>
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
         List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
-        // An arithmetic statement with a SIZE ERROR phrase ends where a condition of its operands' identification was processed (EcStatementInfo): the same scope and landing.
+        // A statement with that rule of its own ends where a condition of its operands' identification was processed (EcStatementInfo.Identification): the same scope and landing.
         // A group with no EC feature raises nothing: its activations have no pickup either.
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
         if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
         bool raises = flags.Count > 0;
-        if (UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info)) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
+        bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
+        if (goesOn) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
         if (flags.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
@@ -389,7 +416,10 @@ internal sealed partial class EcEmitter
         return Lowered.Through(GateScope(flags, () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
+            bool enclosing = ecState.GoesOnStanding;
+            ecState.GoesOnStanding = goesOn;
             var inner = EmitArgOrPlain(ec).Statements;
+            ecState.GoesOnStanding = enclosing;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.
@@ -551,9 +581,12 @@ internal sealed partial class EcEmitter
     /// nothing): the body's statements come back as they are. The scope restores the SAVED value rather than clearing the flag, which would assume it had been off: a guarded statement
     /// executed while an ENCLOSING statement's guard stands would clear that statement's enable, and a later raise site of the enclosing statement would read "not enabled"
     /// (§2023:14.6.13.1.1: "if checking for an exception condition is not enabled, the exception condition will not be raised"; the converse holds for an enabled one).</summary>
-    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body)
+    /// <param name="flags">The flags to set.</param>
+    /// <param name="body">Lowers the guarded statements.</param>
+    /// <param name="clauses">The checking state the statement hands the activations its clauses make (<c>ExceptionState.ClauseChecking</c>), or null.</param>
+    internal ImmutableArray<EmitStmt> GateScope(IReadOnlyList<string> flags, Func<ImmutableArray<EmitStmt>> body, EcCheckingProfile? clauses = null)
     {
-        if (flags.Count == 0) return body();
+        if (flags.Count == 0 && clauses is null) return body();
         var b = B;
         var opening = ImmutableArray.CreateBuilder<EmitStmt>();
         Local saved;
@@ -562,6 +595,7 @@ internal sealed partial class EcEmitter
             saved = b.NewLocal(ctx.Names.Next(NameStems.SavedChecking), RuntimeRefs.Types.CheckingFlags);
             opening.Add(Note(b.LocalDecl(saved, b.Call(RuntimeRefs.ExceptionState.SaveChecking, null)), "this statement's checking scope (§2023:7.3.25.4 GR6)"));
             foreach (var f in flags) opening.Add(b.Do(b.Call(GateSetter(f), null, b.Constant(BoolT, true))));
+            if (clauses is not null) opening.Add(b.Do(b.Call(RuntimeRefs.ExceptionState.ClauseChecking.Setter!, null, b.Constant(StrT, clauses.Encoded))));
         }
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;

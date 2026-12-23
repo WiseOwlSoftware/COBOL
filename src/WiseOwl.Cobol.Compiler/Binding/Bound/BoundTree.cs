@@ -2680,18 +2680,35 @@ public sealed record EcStatementInfo(
     string StatementName,
     string Location)
 {
-    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT. True of an arithmetic statement with a SIZE ERROR phrase from COBOL-2002:
-    /// "Any exception condition, including EC-SIZE, that is raised during item identification for the operands … is processed as defined for that exception condition and
-    /// execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). A fatal condition ends every statement; this is what a NONFATAL
-    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it (§2023:14.6.13.1.5). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
-    /// <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
-    public bool IdentificationEndsStatement { get; init; }
+    /// <summary>What the statement's own rule says of a condition raised while it identifies its operands. Set by <c>EcNameSetBinder.EcWrap</c>.</summary>
+    public IdentificationRule Identification { get; init; }
+
+    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT (<see cref="Identification"/>). A fatal condition ends every statement; this is what a
+    /// NONFATAL one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it
+    /// (§2023:14.6.13.1.5). The raise sites that read it are <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
+    public bool IdentificationEndsStatement => Identification is not IdentificationRule.StatementGoesOn;
+}
+
+/// <summary>The rule a statement has of its own for a condition raised while it identifies its operands.</summary>
+public enum IdentificationRule
+{
+    /// <summary>None: the general rule of the condition decides (§2023:14.6.13.1.4).</summary>
+    StatementGoesOn,
+
+    /// <summary>An arithmetic statement with a SIZE ERROR phrase, from COBOL-2002: "Any exception condition, including EC-SIZE, that is raised during item identification for the
+    /// operands … is processed as defined for that exception condition and execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2).</summary>
+    ArithmeticCeases,
+
+    /// <summary>A CALL or an INVOKE statement: its operands are evaluated at its beginning, and "If an exception condition exists, no program is called" (§2023:14.9.4.4 GR3a;
+    /// §2014:14.9.4.3 GR3a; §2002:14.8.4.3 GR3a) and "no method is invoked" (§2023:14.9.23.4 GR7a; §2014:14.9.22.3 GR7a; §2002:14.8.22.3 GR7a). What the element propagates
+    /// is no condition of an operand, so the rule ends where the element returns (<c>EcRaiseSites.ElementReturned</c>).</summary>
+    NothingActivated,
 }
 
 /// <summary>A statement bound under ENABLED exception-condition checking (>>TURN … CHECKING ON in scope at its
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
-/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round an arithmetic statement that an activation's
-/// exception object can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
+/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round a statement that an exception object an operand's
+/// activation propagates can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
 public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
@@ -2735,7 +2752,15 @@ public interface IProfiledStatement
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
 /// step, so a statement without one binds byte-identically.</para></summary>
-public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
+public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
+{
+    /// <summary>True when executing the statement evaluates activations written in a clause (<c>EcCheckingProfile.OfEvaluatingStatement</c>): the statement then hands them
+    /// <see cref="CheckingProfile"/> at run time.</summary>
+    public bool EvaluatesClauses { get; init; }
+
+    /// <summary>The checking state of the statement (<see cref="IProfiledStatement.CheckingProfile"/>).</summary>
+    public WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile CheckingProfile { get; init; } = WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.None;
+}
 
 /// <summary>The steps of ONE receiving operand that run when its statement reaches it, bound to that moment: <paramref name="Open"/> runs immediately before the receiver is accessed, <paramref name="Close"/> immediately after
 /// it is stored — and not at all when that store raised a size error. Two kinds of receiver carry such steps

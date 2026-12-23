@@ -1,0 +1,15 @@
+GENERATE, checking off
+value 1
+value 2
+GENERATE, checking on
+value 1
+procedure for EC-USER-A
+value 2
+GENERATE, resumed elsewhere
+value 1
+procedure for EC-USER-A
+TERMINATE
+value 1
+procedure for EC-USER-A
+value 3
+end

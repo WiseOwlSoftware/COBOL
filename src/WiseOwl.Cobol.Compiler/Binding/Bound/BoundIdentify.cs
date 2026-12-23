@@ -14,8 +14,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// modification against identifier-1's positions (§2023:8.4.3.3.4 GR5c) or an occurs-depending group's data-name-1 against integer-1 and
 /// integer-2 (§2023:13.18.38.4 GR7). A statement that reads or stores its operand makes the test in doing so; an argument passed BY REFERENCE
 /// is used by the activated element alone, after the activation the condition shall prevent, so its identification makes it
-/// (<c>OperandIdentification.IdentifyShared</c>). Nothing reads the local.</para></summary>
-public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell, Place? Bounds = null);
+/// (<c>OperandIdentification.IdentifyShared</c>). Nothing reads the local.</para>
+/// <para>⛔ <paramref name="WhenChecked"/> MAKES IT A TEST THE STATEMENT'S CHECKING DECIDES: each subscript of the place and its own bounds
+/// (<c>ItemIdentification.BoundsTests</c>) are tested where the statement checks the condition the test sets, and nothing is emitted where it
+/// checks none. Identification takes in the evaluation of the subscripts and of the reference modifier (§2023:14.6.4), so a subscript out of
+/// range is found before a later operand of the statement is identified and before the statement stores anything.</para></summary>
+public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell, Place? Bounds = null, bool WhenChecked = false);
 
 /// <summary>⛔ AN IDENTIFICATION POINT (DESIGN-binder-bound-tree.md, "Identification points"): the bound step that evaluates, in
 /// SOURCE order, every run-time address fragment of the operands of the statement it precedes, each into a statement local

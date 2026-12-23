@@ -38,7 +38,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
         var delims = new BoundOperand?[n];
         var bySize = new bool[n];
         var hasPhrase = new bool[n];
-        var order = host.OperandOrder.Operands();   // each sending operand and its delimiter, as written (§2023:14.6.4 GR7)
+        var order = host.OperandOrder.Operands(identificationStep: true);   // each sending operand and its delimiter, as written (§2023:14.6.4 GR7)
         for (int i = 0; i < n; i++)
         {
             int at = i;
@@ -202,7 +202,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
     {
         // DA4: the sender is an identifier, so it may be a function-identifier (§2023:14.9.48.2 + §2023:8.4.3.1.2 Format 1).
         string senderText = WrittenSource.Of(un.sendingIdentifier());
-        var order = host.OperandOrder.Operands();   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
+        var order = host.OperandOrder.Operands(identificationStep: true);   // identifier-1 and the delimiters, as written (§2023:14.6.4 GR7)
         var source = order.Operand(() => StrUnstrSender(un.sendingIdentifier(), $"UNSTRING source '{senderText}'"));
         if (source is BoundOperandError) return new BoundUnsupported($"UNSTRING source '{senderText}'");
         // ⛔ identifier-1 IS AN IDENTIFIER, NOT A LITERAL SLOT. §2023:13.10.3 SR2 lets a constant-name stand

@@ -30,7 +30,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
 
     private EmitBuilder B => Tree.Builder;
 
-    private bool Checking(string ecName) => ecState.Info?.Enabled.Any(e => e.Ec == ecName) == true;
+    private bool Checking(string ecName) => ecState.Checks(ecName);
 
     /// <summary>A construct the compiler gives no pointer value: <c>NotImplemented.Value&lt;ManagedPointer&gt;(feature)</c>, which fails loud when it is reached (§1.4).</summary>
     private EmitExpr LoudPointer(string feature) => B.Call(RuntimeRefs.NotImplemented.Value.On(Pointer), null, B.Constant(Text, feature));
@@ -269,10 +269,17 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             return body.ToImmutable();
         }
         NumX x = num.LandedAmount(num.Render(s.Chars!, ReceiverContext.None));   // an SDIDI keeps its own exponent: GR1 rounds its FRACTION up, GR5 answers its magnitude
-        var allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
+        EmitExpr allocated = x.Real ? b.Call(RuntimeRefs.CobolPtr.AllocateReal, null, x.Node, fill, Out())
             : x.Dec ? b.Call(RuntimeRefs.CobolPtr.AllocateDec, null, x.Node, fill, Out())
             : b.Call(RuntimeRefs.CobolPtr.Allocate, null, NumValue.Widened(b, NumericRenderer.AlignRoundedUpNode(x))
                 ?? throw new InvalidOperationException("internal: an ALLOCATE size has no Int128 widening"), fill, Out(), b.Default(NullImageSpan));
+        if ((Checking("EC-BOUND-SUBSCRIPT") || Checking("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(s.Returning!))
+        {
+            // the size is identified before data-name-2 (§2023:14.6.4 GR7), and a store evaluates its receiver's subscript first
+            var address = b.NewLocal(ctx.Names.Next(NameStems.IntermediateEntry), allocated.Type);
+            body.Add(b.LocalDecl(address, allocated));
+            allocated = b.Load(b.LocalAt(address));
+        }
         body.Add(tree.Places.Write(s.Returning!, allocated));
         body.AddRange(StorageNotAvail(notAvail));
         return body.ToImmutable();
