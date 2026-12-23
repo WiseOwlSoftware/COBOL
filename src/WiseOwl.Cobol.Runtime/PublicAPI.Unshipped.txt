@@ -816,14 +816,14 @@ WiseOwl.Cobol.Runtime.MessageTag.IsNull.get -> bool
 WiseOwl.Cobol.Runtime.MessageTag.MessageTag() -> void
 WiseOwl.Cobol.Runtime.MessageTagImage
 WiseOwl.Cobol.Runtime.MessageWait
-WiseOwl.Cobol.Runtime.MessageWait.Deconstruct(out WiseOwl.Cobol.Runtime.MessageWaitKind Kind, out long Seconds) -> void
+WiseOwl.Cobol.Runtime.MessageWait.Deconstruct(out WiseOwl.Cobol.Runtime.MessageWaitKind Kind, out long Milliseconds) -> void
 WiseOwl.Cobol.Runtime.MessageWait.Equals(WiseOwl.Cobol.Runtime.MessageWait other) -> bool
 WiseOwl.Cobol.Runtime.MessageWait.Kind.get -> WiseOwl.Cobol.Runtime.MessageWaitKind
 WiseOwl.Cobol.Runtime.MessageWait.Kind.init -> void
 WiseOwl.Cobol.Runtime.MessageWait.MessageWait() -> void
-WiseOwl.Cobol.Runtime.MessageWait.MessageWait(WiseOwl.Cobol.Runtime.MessageWaitKind Kind, long Seconds) -> void
-WiseOwl.Cobol.Runtime.MessageWait.Seconds.get -> long
-WiseOwl.Cobol.Runtime.MessageWait.Seconds.init -> void
+WiseOwl.Cobol.Runtime.MessageWait.MessageWait(WiseOwl.Cobol.Runtime.MessageWaitKind Kind, long Milliseconds) -> void
+WiseOwl.Cobol.Runtime.MessageWait.Milliseconds.get -> long
+WiseOwl.Cobol.Runtime.MessageWait.Milliseconds.init -> void
 WiseOwl.Cobol.Runtime.MessageWaitKind
 WiseOwl.Cobol.Runtime.MessageWaitKind.Forever = 0 -> WiseOwl.Cobol.Runtime.MessageWaitKind
 WiseOwl.Cobol.Runtime.MessageWaitKind.MessageReceived = 1 -> WiseOwl.Cobol.Runtime.MessageWaitKind
@@ -1441,6 +1441,7 @@ const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.CobolNum.NestedQuotientGuardDigits = 14 -> int
+const WiseOwl.Cobol.Runtime.CobolTiming.FractionDigits = 3 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.MaxSubscriptLevels = 3 -> int
 const WiseOwl.Cobol.Runtime.DebugItem.MinContentsWidth = 30 -> int
 const WiseOwl.Cobol.Runtime.ElementReturn.Returned = -2147483648 -> int
@@ -1794,10 +1795,10 @@ static WiseOwl.Cobol.Runtime.CobolTable.AllImage(System.Func<long[]!, long>![]! 
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentTrimmed(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> long
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> long
-static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.Int128 unscaled, int scale) -> long
-static WiseOwl.Cobol.Runtime.CobolTiming.Interval(System.UInt128 unscaled, int scale) -> long
-static WiseOwl.Cobol.Runtime.CobolTiming.Interval(WiseOwl.Cobol.Runtime.CobolDec seconds) -> long
-static WiseOwl.Cobol.Runtime.CobolTiming.Interval(double seconds) -> long
+static WiseOwl.Cobol.Runtime.CobolTiming.IntervalMilliseconds(System.Int128 unscaled, int scale) -> long
+static WiseOwl.Cobol.Runtime.CobolTiming.IntervalMilliseconds(System.UInt128 unscaled, int scale) -> long
+static WiseOwl.Cobol.Runtime.CobolTiming.IntervalMilliseconds(WiseOwl.Cobol.Runtime.CobolDec seconds) -> long
+static WiseOwl.Cobol.Runtime.CobolTiming.IntervalMilliseconds(double seconds) -> long
 static WiseOwl.Cobol.Runtime.CobolVarGroup.Join(WiseOwl.Cobol.Runtime.VarComponent[]![]! runs) -> WiseOwl.Cobol.Runtime.VarComponent[]!
 static WiseOwl.Cobol.Runtime.CobolVarGroup.OfImage(string! image) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.CobolVarGroup.ValueComponents(WiseOwl.Cobol.Runtime.CobolVarGroup? written, int count) -> WiseOwl.Cobol.Runtime.VarComponent[]!

@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-17",
  "rule-digest": "732b441a7bda",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-17; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/13.18.60-USAGE/GR-13_18_60_4-14; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-15; conformance:cases/13.18.60-USAGE/float-binary-128-nonsupport",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 17. Partial, named a standard extension: FLOAT-BINARY-32 and -64 provided; -128 refused with COBOL1564 (float-binary-128-nonsupport).",
  "enumerates": "none"
 }

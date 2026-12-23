@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-14",
  "rule-digest": "23f6e548eadb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-14; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#CobolRounding",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/FMT-14_7_4_2; conformance:cases/14.7.4-ROUNDED/GR-14_7_4_3-1; conformance:cases/14.7.4-ROUNDED/pb3990_prohibited_unchecked_keeps_the_resultant",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 14. Claimed. FMT-14_7_4_2 has a line for each phrase but PROHIBITED; pb3990_prohibited_unchecked_keeps_the_resultant has that one (accepted from 2014).",
  "enumerates": "none"
 }

@@ -216,12 +216,13 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c): the equivalent
-    /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier — each
-    /// multiplication rounds per §2023:8.8.1.5.3, so FACTORIAL(34) is the exact 34! (every intermediate
-    /// product's dropped digits are its trailing zeros) where the Int128 native lane's 33 cap returned
-    /// the §2023:15.3 default 0 on a conforming argument. A result past decimal128's range raises
-    /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2) — the loop terminates by
-    /// overflow near n ≈ 1755, never by iteration count. §2023:15.36.3 AR1's negative screen is the runtime's
+    /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier. The returned value equals that
+    /// expression's (§2023:15.4.1 RV1), whose multiplications are done "from left to right" (§2023:8.8.1.2 GR3) and each
+    /// rounded (§2023:8.8.1.5.3), so the product starts at n: from the first product that does not fit (n = 38 at 34 digits)
+    /// the other direction rounds to another value (kb/Work PB7955). FACTORIAL(34) is the exact 34!, every intermediate
+    /// product's dropped digits being its trailing zeros. A result past decimal128's range raises
+    /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2), which also ends the loop for a large
+    /// argument. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
     public static CobolDec FactorialDec(DecArithmetic ar, long n)
@@ -230,7 +231,7 @@ public static partial class CobolIntrinsics
             return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
                 $"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)"), 0);
         CobolDec r = CobolDec.From(1, 0);
-        for (long i = 2; i <= n; i++) r = ar.Mul(r, CobolDec.From(i, 0));
+        for (long i = n; i >= 2; i--) r = ar.Mul(r, CobolDec.From(i, 0));
         return r;
     }
 

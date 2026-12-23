@@ -233,10 +233,10 @@ internal sealed class MessagingPeer
 
     private void Arm(ArmDeadline deadline)
     {
-        // ⛔ THE INTERVAL IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.Interval, the one rule for
+        // ⛔ THE INTERVAL IS CONTINUE'S: the RECEIVE's CONTINUE AFTER value has already been taken through CobolTiming.IntervalMilliseconds, the one rule for
         // "the maximum meaningful value" the implementor specifies (§2023:14.9.9.4 GR1; one day, CobolTiming.MaxSeconds), so a wait is never longer than that - far
         // inside one timer's range (uint.MaxValue - 1 milliseconds), and one timer is the whole wait. A host that builds a MessageWait itself is held to the same rule.
-        TimeSpan due = TimeSpan.FromSeconds(Math.Clamp(deadline.Seconds, 0, CobolTiming.MaxSeconds));
+        TimeSpan due = TimeSpan.FromMilliseconds(Math.Clamp(deadline.Milliseconds, 0, CobolTiming.MaxSeconds * 1000));
         int token = deadline.Token;
         _timers[token] = _settings().Time.CreateTimer(_ => { _deadlines.Enqueue(token); SignalWake(); }, null, due, Timeout.InfiniteTimeSpan);
     }

@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// §2023:9.1.7.2 leaves that framing implementor-defined ("<i>any information the implementor may add to the record on
 /// the physical storage medium (such as record length headers)</i>"), and keeping it native is what lets one
 /// framing serve a converted and an unconverted file alike. The determination is published in
-/// <c>docs/CONFORMANCE.md</c> §2 row 27.</para>
+/// <c>docs/CONFORMANCE.md</c> DOC-A.3-27.</para>
 /// <para><b>The boundary.</b> Conversion happens where the record's characters physically cross to or from the
 /// medium and NOWHERE else, so a record area, a key value, a comparison and a lock identity are always in the
 /// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk, its record form's

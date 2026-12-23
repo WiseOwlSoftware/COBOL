@@ -183,9 +183,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **11** (Annex A.3, processor-dependent): Claimed
-- **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
-- **41-42** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-11** (Annex A.3, processor-dependent): I-O status '37' for insufficient authority
+- **DOC-A.3-33** (Annex A.3, processor-dependent): WITH NO REWIND phrase of the OPEN statement
 - **D-85-USE-FILE-NAME-SCOPE** (determination): at COBOL-85 a USE statement that names a file excludes that file from the open-mode USE statements of its own program only
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning
@@ -203,7 +202,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
 - **READ-STATUS-46** (documented non-support): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END &gt; phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
-- **A.4.13** (Annex A.4, optional module): Claimed
+- **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-104** (Annex A.1, implementor-defined): I-O status — the value placed when more than one value applies
 - **DOC-A.1-105** (Annex A.1, implementor-defined): I-O status, permanent error — the technique for correcting it
 - **DOC-A.1-108** (Annex A.1, implementor-defined): I-O status 34 — the manner in which the boundaries of a sequential file are defined

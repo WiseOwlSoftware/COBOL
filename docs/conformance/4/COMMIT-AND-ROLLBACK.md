@@ -1,7 +1,7 @@
 ---
 order: 2
 ---
-2. **Commit and rollback** (E.3.2 item 2 / A.3 items 6–7 / **Annex A.4.3**, Claimed) — provided for every file
+2. **Commit and rollback** (E.3.2 item 2 / A.3 items 6 and 7 / **Annex A.4.3**, Claimed) — provided for every file
    §2023:9.1.18.2 admits, complete for the sequential and the keyed organizations (§5, A.4.3). The slot keeps its number because the facility's documentation is cited as "§4 item
    2" throughout. The I-O-CONTROL `APPLY COMMIT` clause (§2023:12.4.6.3), the `COMMIT` and `ROLLBACK` statements (§2023:14.9.7,
    §2023:14.9.36) and the EC-FLOW-APPLY-COMMIT / EC-FLOW-COMMIT / EC-FLOW-ROLLBACK conditions are provided for every file

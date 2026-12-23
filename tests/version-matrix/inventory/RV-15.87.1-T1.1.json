@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.87.1-T1.1",
  "rule-digest": "df9d289e3a05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.87-SUBSTITUTE-function/rv_substitute_types; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "2023",
+ "notes": "§2023:15.87.1. SUBSTITUTE of an alphabetic argument-1 is alphanumeric: TEST-NUMVAL, which takes no alphabetic argument, accepts it (line ALPHABETIC).",
  "facility": "function:SUBSTITUTE"
 }

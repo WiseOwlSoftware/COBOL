@@ -99,8 +99,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
-- **A.4.11** (Annex A.4, optional module): Claimed
-- **A.4.8** (Annex A.4, optional module): Partial
+- **A.4.11** (Annex A.4, optional module): Report Writer
+- **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 - **DOC-A.1-79** (Annex A.1, implementor-defined): FLAG-02 directive — the warning mechanism
 <!-- /generated:specifics -->
 

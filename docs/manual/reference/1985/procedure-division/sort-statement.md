@@ -174,7 +174,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-SORT-KEY-CONTENT** (determination): a SORT or MERGE that compares a key whose content is not valid ([§2023:14.9.40.4 GR8](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr8), GR19; [§2023:14.9.24.4 GR3](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr3); [§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2), GR3; [§2002:14.5.12.2 GR1](../../../../standard/2002/clause-14-5/#14-5-12-2-gr1); [§2014:14.6.12.2 GR2](../../../../standard/2014/clause-14-6/#14-6-12-2-gr2), GR3)
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
 - **D-SWK** (determination): the sort-merge file's storage: a memory limit and temporary run files ([§2023:13.4.6.1](../../../../standard/2023/clause-13-4/#13-4-6-1); [§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3), GR4, GR9; [§2023:14.9.24.4 GR4](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr4), GR6)
-- **A.4.8** (Annex A.4, optional module): Partial
+- **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 - **DOC-A.1-103** (Annex A.1, implementor-defined): I-O status — the action taken for a fatal exception condition
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 - **DOC-A.1-169** (Annex A.1, implementor-defined): SAME SORT AREA / SAME SORT-MERGE AREA clause — extent of allocation
