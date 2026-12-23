@@ -77,6 +77,17 @@ public static partial class CobolCharacterRepertoire
         return true;
     }
 
+    /// <summary>Whether <paramref name="word"/> has the shape of a user-defined word that is no section-name, paragraph-name or
+    /// level-number: a COBOL word (<see cref="IsWordShape"/>) that holds a letter, for "With the exception of section-names,
+    /// paragraph-names, and level-numbers, each user-defined word shall contain at least one basic letter or extended letter"
+    /// (§2023:8.3.2.2). Every text-stage reader of a word a directive declares asks it.</summary>
+    public static bool IsLetteredWordShape(string word)
+    {
+        if (!IsWordShape(word)) return false;
+        foreach (char c in word) if (IsLetter(c)) return true;
+        return false;
+    }
+
     /// <summary>True when <paramref name="word"/> holds a character outside the basic repertoire — an extended letter,
     /// or a character that will be refused as not one.</summary>
     public static bool HasExtendedCharacter(string word)

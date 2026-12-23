@@ -1935,12 +1935,13 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Directive);
 
     /// <summary>COBOL2651 — a DEFINE directive does not match its general format: no
-    /// compilation-variable-name, a name that is not a COBOL word, no operand, OVERRIDE attached to OFF, or words after
+    /// compilation-variable-name, a name that is not a COBOL word or holds no letter (§2023:8.3.2.2), no operand, OVERRIDE attached to OFF, or words after
     /// OFF. The DEFINE arm of <c>ConditionalCompilationProcessor</c> is its only reporter.</summary>
     public static readonly DiagnosticDescriptor DefineDirectiveMalformed = new(
         "COBOL2651", "define-directive-malformed", DiagnosticSeverity.Error,
         "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 "
         + "[AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }. "
+        + "The name is a user-defined word, so it holds at least one letter (ISO §2023:8.3.2.2). "
         + "OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the "
         + "violated part.", "ISO §2023:7.3.11.2",
         No1985Rule: No1985Directive);
