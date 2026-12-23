@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7915-max-national-numeric-edited-to-alphanumeric
-      *> rules: [RV-15.59.1-T1.5]
+      *> rules: [RV-15.59.1-T1.5, 2014-RV-15.55-T1.5]
       *> source-format: fixed
       *> portable: unverified
       *>---
