@@ -1487,7 +1487,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         if (writtenAll)
             FigurativeAssociation.GateAllZeroAsArithmeticOperand(ctx.Edition.Edition, ctx.Edition.Sink, spelling, where);
-        return new BoundNumLiteral("0");
+        return new BoundNumLiteral("0") { FigurativeZero = true };
     }
 
     /// <summary>⛔ THE ONE <c>nonNumericLiteral</c> → NUMERIC-CONTEXT reading (ISO §2023:8.8.1.1), the numeric-side twin

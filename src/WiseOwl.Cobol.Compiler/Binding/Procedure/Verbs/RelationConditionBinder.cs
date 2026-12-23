@@ -149,6 +149,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// against a boolean operand is non-boolean.</summary>
     public BoundCondition CheckedRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
+        (left, right) = (BesideBoolean(left, right), BesideBoolean(right, left));
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
         // pure-lift discharged); the node is always built (a PURE emission check, no verdict).
@@ -171,6 +172,14 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         }
         return new BoundRelational(left, op, right);
     }
+
+    /// <summary><paramref name="operand"/> as the operand of a relation with <paramref name="other"/>: the figurative ZERO in
+    /// parentheses is an arithmetic expression (§2023:8.8.1.1) and a boolean expression (§2023:8.8.2), and against a boolean
+    /// operand it is the second, the boolean zeros of §2023:8.3.3.6.4 GR4, exactly as a bare ZERO is.</summary>
+    private BoundOperand BesideBoolean(BoundOperand operand, BoundOperand other) =>
+        Written(operand) is BoundComputedOperand { ExpressionAsWritten: true, Expr: BoundNumLiteral { FigurativeZero: true } }
+            && IntrinsicResultType.OperandCategory(Written(other)) is PicCategory.Boolean
+            ? new BoundFigurative('Z') { ExpressionAsWritten = true } : operand;
 
     /// <summary>The first operand of a relation whose operands <paramref name="order"/> took, held where the second one's activation would
     /// overtake it (<see cref="OperandOrder.Sequence"/>). The §2023:8.8.4.2 operand rules read through the held item to the operand
