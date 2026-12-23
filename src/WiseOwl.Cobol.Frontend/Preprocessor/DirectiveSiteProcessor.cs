@@ -115,7 +115,9 @@ public static class DirectiveSiteProcessor
             bool isOp = DirectiveStackOp.TryParse(directive, line.Line, out var op);
             var site = new DirectiveSite(line.Line, directive.Word, AllForm: isOp && op.Row is null,
                 NamedRow: isOp ? op.Row : null, Column: line.Column);
-            (sites ??= []).Add(site);
+            // Where a directive may stand is a rule of the editions that have it: below them the line is refused as a directive of a
+            // later edition (COBOL0900), and its place is not judged.
+            if (CompilerDirectiveCatalog.IsInForce(directive.Word, edition)) (sites ??= []).Add(site);
             // §2023:7.3.10.3 SR1 (COBOL-WORDS) is a rule about the TEXT, judged against the first unit's first line — which
             // only the COBOL-WORDS stage can name, because a header may be spelled with that group's own synonym — by
             // JudgeFirstUnitPlacement over the sites recorded here. The rules that need the parse tree are judged by
@@ -132,7 +134,6 @@ public static class DirectiveSiteProcessor
             }
             lines.Consume(line);
         }
-        if (sites is null) return ([], []);
-        return (sites, ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
+        return (sites ?? (IReadOnlyList<DirectiveSite>)[], ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
     }
 }
