@@ -3,6 +3,7 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Atn;
 using Antlr4.Runtime.Dfa;
+using Antlr4.Runtime.Misc;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
@@ -66,9 +67,9 @@ public closed class CobolParserCoreBase : Parser
     /// prediction, it throws once the alternative has been committed to. With CHARACTER optional the rule can
     /// open on an ordinary word, so this reads BOTH spellings from the left edge — <c>CHARACTER CLASSIFICATION
     /// …</c> and a bare <c>CLASSIFICATION …</c>.</para>
-    /// <para>⚠ IT DEMANDS THE CLAUSE CONTINUE. `OBJECT-COMPUTER. CLASSIFICATION.` names a computer whose name
-    /// happens to be CLASSIFICATION — legal at every edition, since the word is context-sensitive and never
-    /// reserved (§2023:8.9) — so a following period (or end of input) makes this NOT the clause. That shape check is
+    /// <para>⚠ IT DEMANDS THE CLAUSE CONTINUE: it steers the name slots, and <c>OBJECT-COMPUTER. CLASSIFICATION.</c> names a
+    /// computer at COBOL-85, which has no such clause. From 2002 the word is a keyword at that position (§2023:8.10), and
+    /// <see cref="ExitRule"/> refuses the name the slot took. That shape check is
     /// the same one <see cref="localeClauseAhead"/> uses to keep off the '85 switch entry.</para></summary>
     protected bool classificationAhead()
     {
@@ -76,6 +77,62 @@ public closed class CobolParserCoreBase : Parser
         if (!Word(TokenStream.LT(i), "CLASSIFICATION")) return false;
         return TokenStream.LT(i + 1) is { } next && next.Type is not (CobolParserCore.DOT or Antlr4.Runtime.TokenConstants.EOF);
     }
+
+    /// <summary>The left edge of <c>characterClassificationClause</c>: the clause is ahead (<see cref="classificationAhead"/>), or its
+    /// word stands where the paragraph's general format still permits the clause. The clause stands within choice indicators, so it is
+    /// written at most once (§2023:5.2.6.4), and in a paragraph that has it CLASSIFICATION is a user-defined word: a second
+    /// locale-name or alphabet-name-2.</summary>
+    protected bool classificationClauseHere()
+        => classificationAhead()
+           || Word(TokenStream.LT(Word(TokenStream.LT(1), "CHARACTER") ? 2 : 1), "CLASSIFICATION") && !ClassificationClauseWritten();
+
+    /// <summary>Has the OBJECT-COMPUTER paragraph its CHARACTER CLASSIFICATION clause already, before the next token? The first
+    /// CLASSIFICATION that no word introducing an alphabet-name or a locale-name precedes heads it.</summary>
+    private bool ClassificationClauseWritten()
+    {
+        for (int back = 1; TokenStream.LT(-back) is { Type: not CobolParserCore.OBJECT_COMPUTER } word; back++)
+            if (Word(word, "CLASSIFICATION")
+                && TokenStream.LT(-back - 1)?.Type is not (CobolParserCore.SEQUENCE or CobolParserCore.IS or CobolParserCore.ALPHANUMERIC
+                    or CobolParserCore.NATIONAL))
+                return true;
+        return false;
+    }
+
+    /// <summary>A coded character set of the ALPHABET clause's FOR NATIONAL branch is ahead: UCS-4, UTF-8 or UTF-16 directly after
+    /// NATIONAL [IS] (§2023:12.3.7.2). The FOR ALPHANUMERIC branch prints none of them, and there the word is a user-defined one
+    /// (§2023:8.10).</summary>
+    protected bool codedCharacterSetAhead()
+        => wordAhead("UCS-4", "UTF-8", "UTF-16")
+           && TokenStream.LT(TokenStream.LT(-1)?.Type == CobolParserCore.IS ? -2 : -1)?.Type == CobolParserCore.NATIONAL;
+
+    /// <summary>The BYTES ahead is the RECORD clause's own word and no FROM integer: <c>RECORD VARYING BYTES DEPENDING ON D</c>
+    /// (§2023:13.18.43.2), where the edition has it as a context-sensitive word (§2023:8.10). A TO or a second size word after it leaves
+    /// the keyword reading incomplete, so the integer slot takes the word and <see cref="ExitRule"/> refuses it by name.</summary>
+    protected bool recordSizeWordAhead()
+        => TokenStream.LA(1) == CobolParserCore.BYTES && ContextWordOf(TokenStream.LT(1)) is not null
+           && TokenStream.LA(2) is not (CobolParserCore.TO or CobolParserCore.BYTES or CobolParserCore.CHARACTERS);
+
+    /// <summary>The interface-names the REPOSITORY paragraphs parsed so far declare (the action of <c>repositoryEntry</c>).</summary>
+    private readonly HashSet<string> _interfaceNames = new(StringComparer.Ordinal);
+
+    protected void declareInterfaceName(IToken? name)
+    {
+        if (name?.Text is { } text) _interfaceNames.Add(CobolNames.UpperFold(text));
+    }
+
+    /// <summary>The left edge of the object-view's ONLY. The format prints ONLY after object-class-name-1 and not after
+    /// interface-name-1 (§2023:8.4.3.5.2), and the grammar reads both as one word, so after a declared interface-name a program's own
+    /// data item ONLY is the next argument (§2023:8.10). Where the program declares no such item the word stays with the view, and the
+    /// binder refuses it by name.</summary>
+    protected bool objectViewOnlyHere()
+        => !(_declaredNames?.Contains("ONLY") ?? false) || TokenStream.LT(-1)?.Text is not { } viewed
+           || !_interfaceNames.Contains(CobolNames.UpperFold(viewed));
+
+    /// <summary>The APPLY COMMIT clause is ahead (§2023:12.4.6.3.2). COMMIT is a required word of it, and the clause is the first of
+    /// the I-O-CONTROL paragraph, so an APPLY with no COMMIT after it is a user-defined word (§2023:8.10): a file-name of a SAME
+    /// clause's list or an operand of the APPLY COMMIT clause itself.</summary>
+    protected bool applyCommitAhead()
+        => TokenStream.LA(1) == CobolParserCore.APPLY && TokenStream.LA(2) == CobolParserCore.COMMIT;
 
     /// <summary>One of the OBJECT-COMPUTER paragraph's own clauses starts here — the PROGRAM COLLATING SEQUENCE
     /// clause, whose optional words leave it able to open on PROGRAM, COLLATING or SEQUENCE, the CHARACTER
@@ -149,6 +206,58 @@ public closed class CobolParserCoreBase : Parser
     protected bool segmentLimitAhead()
         => Word(TokenStream.LT(1), "SEGMENT-LIMIT")
            && TokenStream.LT(2)?.Type is CobolParserCore.IS or CobolParserCore.INTEGERLIT;
+
+    /// <summary>How many tokens before a context-sensitive word the reading of its construct starts at the earliest
+    /// (<see cref="ContextWordConstruct"/>): the longest run a format prints before a keyword a name can stand for is a few words, and an
+    /// EVALUATE with thousands of statements before its last WHEN is not read again for each word of it.</summary>
+    private const int MaxTokensBeforeAContextWord = 128;
+
+    /// <summary>⛔ THE ONE PLACE A CONTEXT-SENSITIVE WORD READ AS A NAME IS HELD TO ISO §2023:8.10: "If a context-sensitive word is
+    /// used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated
+    /// as a user-defined word". The grammar offers the word as a name in every name slot, so where the keyword reading of a
+    /// construct does not parse the prediction takes the name: <c>COLUMN CENTER.</c> with a constant CENTER would be column 5. Every
+    /// <c>cobolWord</c> the parse completes comes here; a word of the edition's list whose construct permits the keyword at that very
+    /// position (<see cref="ResimulationWalk.TakesAsKeyword"/>) is refused, and in every other position it stays a name. No word and no
+    /// position is listed: the grammar and the edition's table hold both.</summary>
+    public override void ExitRule()
+    {
+        if (Context is CobolParserCore.CobolWordContext { exception: null, Start: { } word } && ContextWordOf(word) is { } entry
+            && !ErrorHandler.InErrorRecoveryMode(this) && ContextWordConstruct(word) is { } construct
+            && ResimulationWalk.TakesAsKeyword(this, construct, word, t => ContextWordOf(t) is not null))
+        {
+            // The speculative SLL pass reports nothing: it bails, and the authoritative pass reads the source again.
+            if (ErrorHandler is BailErrorStrategy) throw new ParseCanceledException();
+            NotifyParseError(word, new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9600.Code, ContextWordIsKeywordMessage(word, entry)), null);
+        }
+        base.ExitRule();
+    }
+
+    /// <summary>The §2023:8.10 row of the word <paramref name="token"/> spells, where the edition lists it: a synonym a
+    /// <c>&gt;&gt;COBOL-WORDS</c> directive made reads as its original, and a word one removed is a user-defined word (§2023:7.3.10.4).</summary>
+    private ContextSensitiveWordEntry? ContextWordOf(IToken token) =>
+        (token.Type == CobolLexer.IDENTIFIER && !CobolWords.IsEmpty ? CobolWords.Resolve(token.Text) : token.Text) is { } word
+            ? ContextSensitiveWords.FindAt(word, Edition)
+            : null;
+
+    /// <summary>The outermost rule on the parser's stack, up to the construct that is the word's general format
+    /// (<see cref="ParserGrammarFacts.IsFormatRule"/>), that starts within <see cref="MaxTokensBeforeAContextWord"/> of the word; null
+    /// where no format holds the word (a paragraph-name).</summary>
+    private ParserRuleContext? ContextWordConstruct(IToken word)
+    {
+        ParserRuleContext? within = null;
+        for (var c = Context; c is not null; c = c.Parent as ParserRuleContext)
+        {
+            if (c.Start is { } start && word.TokenIndex - start.TokenIndex <= MaxTokensBeforeAContextWord) within = c;
+            if (ParserGrammarFacts.IsFormatRule(c.RuleIndex)) return within;
+        }
+        return null;
+    }
+
+    private string ContextWordIsKeywordMessage(IToken word, ContextSensitiveWordEntry entry) =>
+        $"'{word.Text}' is a keyword here, not a user-defined word: {entry.Word} is a context-sensitive word ({entry.Context}), the general "
+        + "format permits the keyword at this position, and what follows does not complete the format with it "
+        + $"({Edition.CiteRuleFrom2002("§2002:8.10", "§2023:8.10", y2014: "§2014:8.10")}: \"If a context-sensitive word is used where the "
+        + "context-sensitive word is permitted in the general format, the word is treated as a keyword\").";
 
     private static readonly string[] LocaleCategories =
         ["LC_ALL", "LC_COLLATE", "LC_CTYPE", "LC_MESSAGES", "LC_MONETARY", "LC_NUMERIC", "LC_TIME", "USER-DEFAULT"];
@@ -1093,6 +1202,7 @@ public closed class CobolParserCoreBase : Parser
         _freeGatedDeclarations = null;
         _declaredNames = null;
         _communicationNames.Clear();
+        _interfaceNames.Clear();
         _entryClauseProbe = null;
         _referencesMemoCurrent = false;   // the stream's shape is checked again before the next pass trusts the memo
     }
@@ -1148,6 +1258,7 @@ public closed class CobolParserCoreBase : Parser
     private bool KeywordContinuesFrom(Antlr4.Runtime.Atn.ATNState exit)
     {
         int la = TokenStream.LA(1);
+        if (la == CobolParserCore.APPLY && !applyCommitAhead()) return false;   // the walk below reads no predicate
         return IsKeywordReadingHere(la) && KeywordFollows(Interpreter.atn, exit, Context, la);
     }
 

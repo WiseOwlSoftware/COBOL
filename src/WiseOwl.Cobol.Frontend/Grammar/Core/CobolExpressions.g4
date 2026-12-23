@@ -1382,7 +1382,7 @@ objectView
 // refuses FACTORY / ONLY on an interface-name once the name resolves.
 objectViewPhrase
     : AS UNIVERSAL
-    | AS (FACTORY OF?)? refClassName1=className ONLY?
+    | AS (FACTORY OF?)? refClassName1=className ({objectViewOnlyHere()}? ONLY)?
     ;
 
 selfAndSuper

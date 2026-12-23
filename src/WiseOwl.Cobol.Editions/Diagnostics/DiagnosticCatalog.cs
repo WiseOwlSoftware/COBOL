@@ -11227,6 +11227,18 @@ public static class DiagnosticCatalog
         Annex: DeclinedAnnex.A3,
         No1985Rule: "The AFTER phrase of CONTINUE is not in ANSI X3.23-1985, whose CONTINUE statement is the word alone, so the 1985 text has no rule of it.");
 
+    /// <summary>COBOL9600 — a §2023:8.10 context-sensitive word written as a user-defined word at a position where the general format permits
+    /// its keyword. Emitted at the parse layer (<c>CobolParserCoreBase.ExitRule</c>), where the grammar offers the word both ways.</summary>
+    public static readonly DiagnosticDescriptor ContextSensitiveWordAsName = new(
+        "COBOL9600", "context-sensitive-word-as-name", DiagnosticSeverity.Error,
+        "A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword. §2023:8.10: "
+        + "\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated "
+        + "as a keyword; otherwise it is treated as a user-defined word.\" After COLUMN the format permits the keyword CENTER, so COLUMN "
+        + "CENTER does not name a constant CENTER, and the clause has no column number. The word stays a user-defined word at every "
+        + "position where the format does not print it.",
+        "ISO §2023:8.10",
+        No1985Rule: "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3).");
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
