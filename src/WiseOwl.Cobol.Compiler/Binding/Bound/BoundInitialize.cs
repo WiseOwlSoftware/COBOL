@@ -51,8 +51,9 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
     public IReadOnlyList<InitializeReplacingItem> Replacing { get; init; } = [];
 }
 
-/// <summary>One REPLACING item: the category-name set and its sending operand (§2023:14.9.20.2).</summary>
-public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender);
+/// <summary>One REPLACING item: the category-name set, its sending operand (§2023:14.9.20.2) and that operand as the source writes it, for a
+/// message.</summary>
+public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender, string Written);
 
 /// <summary>One step of an expanded INITIALIZE. A <c>[BoundNode]</c> CONTAINER root: the generated
 /// <c>IInitializeActionVisitor&lt;T&gt;</c> is the one dispatch over its leaves (the emitter's and <c>UsageCollectionPass</c>'s), so

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.2-T1.3",
+ "rule-digest": "c3f90330be82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.2.2 table row 3. A hyphen in column 7 continues the literal (SR-6_3_5-1, -2 output; COBOL0903 warning). At 2023 only alphanumeric and boolean literals may be broken with the hyphen."
+}

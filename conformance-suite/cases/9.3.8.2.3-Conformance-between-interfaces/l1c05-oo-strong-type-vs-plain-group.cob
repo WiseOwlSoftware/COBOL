@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-oo-strong-type-vs-plain-group
-      *> rules: [GR-9.3.8.2.3-7, 2014-GR-9.3.8.1.2-7]
+      *> rules: [GR-9.3.8.2.3-7, GR-9.3.8.2.3-p3, 2014-GR-9.3.8.1.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.3.3.3.2-p1",
+ "rule-digest": "d1918823d34b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.ScreenDigitCapacity; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.WrittenDigits",
+ "test-ref": "conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb5529_literal_capacity_value_clause; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb5529-value-over-31-digits; conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_2-1; conformance:cases/13.18.40-PICTURE/GR-13_18_40_4-16",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.3.3.2 p1. 31 digits accepted and shown exactly (2002-SR-8_3_1_2_2_1-p1, pb5529); 32 refused COBOL0801 (pb5529-value-over-31-digits). Sign and decimal point: pb1446 comma literals. Formation rules 1-4 are their own rows. add 2023 to 2002-SR-8_3_1_2_2_1-p1, pb1446_comma_point_literal_value_and_size (run at 2023: passes).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

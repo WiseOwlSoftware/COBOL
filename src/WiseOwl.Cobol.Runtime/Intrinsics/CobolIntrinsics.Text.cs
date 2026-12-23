@@ -146,8 +146,8 @@ public static partial class CobolIntrinsics
     /// the <see cref="NationalCollation"/> overload below, and the binder never routes a national argument to
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
     [GeneratedCodeCallable]
-    public static long Ord(string s) => s.Length == 0
-        ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
+    public static long Ord(string s) => OrdArgumentViolation(s) is { } bad
+        ? Exceptions.ExceptionState.ArgumentError(bad)
         : s[0] + 1;
 
     /// <summary>ORD under a NON-identity collating sequence — the ONE <see cref="CobolCollation"/> carrier
@@ -157,9 +157,15 @@ public static partial class CobolIntrinsics
     /// §2023:12.3.7.4 GR7 1.3 (the PB3 arithmetic, living in the ONE <see cref="AlphanumericCollation.Weight"/> reader
     /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
     [GeneratedCodeCallable]
-    public static long Ord(string s, CobolCollation collation) => s.Length == 0
-        ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
+    public static long Ord(string s, CobolCollation collation) => OrdArgumentViolation(s) is { } bad
+        ? Exceptions.ExceptionState.ArgumentError(bad)
         : collation.Weight(s[0]) + 1L;
+
+    /// <summary>§2023:15.70.3 AR1 (§2002:15.57.2 AR1, §2014:15.65.2 AR1, §1989:A.2.31.3 AR1): "Argument-1 shall be one character
+    /// position in length". Both forms of ORD ask it; an argument that breaks it has the numeric result 0 when checking is off
+    /// (row DOC-A.1-90), which is no ordinal position, never the position of the first of several characters.</summary>
+    private static string? OrdArgumentViolation(string s) =>
+        IntrinsicArguments.LengthViolation("ORD", 1, s, 1, 1, "§1989:A.2.31.3 AR1", "§2023:15.70.3 AR1");
 
     /// <summary>UPPER-CASE (§2023:15.97.4): every lowercase letter replaced by its uppercase correspondent; result
     /// length = argument length (the fixed-width field image in carries the width out). A zero-length argument
@@ -195,7 +201,7 @@ public static partial class CobolIntrinsics
     /// call it too, so every carrier agrees.</summary>
     internal static string CaseArgumentZeroLength(string function, string rule1985, string rule) =>
         Exceptions.ExceptionState.ArgumentErrorZeroLength(
-            $"{function} argument-1 is of zero length ({Exceptions.ExceptionState.EditionRule(rule1985, rule)} — at least one character position)");
+            IntrinsicArguments.LengthViolation(function, 1, "", 1, null, rule1985, rule)!);
 
     /// <summary>LENGTH (§2023:15.50.4) — the RUNTIME residue of the bind-time fold (deep-dive D7): the length in
     /// character positions of a value only the backend rendered (a nested string-function result, whose padded
@@ -227,10 +233,12 @@ public static partial class CobolIntrinsics
     /// argument-2 (rules 1 &amp; 4). Each argument arrives as its fixed-width display IMAGE (trailing padding
     /// included — §2023:15.18.4 RV1 "all of the characters"), so the result length is the sum of the argument
     /// widths. That sum is the one CONCAT length that can pass the §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>),
-    /// so it is measured before the value is built.</summary>
+    /// so it is measured before the value is built. The format's argument-2 is required (§2023:15.18.2), so a table(ALL) that
+    /// is the whole list and has one element in its range gives a list with no argument-2.</summary>
     [GeneratedCodeCallable]
     public static string Concat(params ReadOnlySpan<string> parts)
     {
+        IntrinsicArguments.RequireArguments(parts.Length - 1, "CONCAT");
         long length = 0;
         foreach (var part in parts) length += part.Length;
         return ReturnedValueOverMaximum("CONCAT", length) ?? string.Concat(parts);
@@ -341,13 +349,10 @@ public static partial class CobolIntrinsics
         // The bind-time COBOL1514 catches only the zero-length LITERAL (ISO 8.5.4's shape 8);
         // the other runtime zero-length shapes (a DYNAMIC LENGTH item at length 0, a zero-occurrence ODO group,
         // …) are only visible here. EC-ARGUMENT-FUNCTION + the §2023:15.3 default, the Substitute shape.
-        if (arg.Length == 0)
-        {
-            // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
-            // returned length derives from the very argument being rejected and nothing survives to size it.
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "FUNCTION CONVERT argument-1 is of zero length (§2023:15.19.3 AR1)");
-        }
+        // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
+        // returned length derives from the very argument being rejected and nothing survives to size it.
+        if (IntrinsicArguments.LengthViolation("CONVERT", 1, arg, 1, null, null, "§2023:15.19.3 AR1") is { } empty)
+            return Exceptions.ExceptionState.ArgumentErrorZeroLength(empty);
 
         // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX — the ONE item-33 correspondence
         // DISPLAY-OF/NATIONAL-OF share. Under the total identity the r1/r3 substitution sentences are vacuous
@@ -411,18 +416,28 @@ public static partial class CobolIntrinsics
     /// <summary>DISPLAY-OF (§2023:15.26.4): each national character of argument-1 converted to its corresponding
     /// alphanumeric character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Under a total
     /// correspondence no national character lacks a correspondent, so the argument-2 substitution (rule 2) and
-    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> is accepted
-    /// (bind screens still enforce §2023:15.26.3 AR2's class and one-position length) and never consumed. Result
-    /// length = the argument's character count (rule 4 — one display position per national position).</summary>
+    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> never replaces a
+    /// character. It is still an argument, and §2023:15.26.3 AR2 asks it to be "one character position in length" whatever the
+    /// conversion needs (<see cref="Substituted"/>). Result length = the argument's character count (rule 4 — one display position
+    /// per national position).</summary>
     [GeneratedCodeCallable]
-    public static string DisplayOf(string arg, string? sub = null) => Repertoire(arg);
+    public static string DisplayOf(string arg, string? sub = null) => Substituted("DISPLAY-OF", arg, sub, "§2023:15.26.3 AR2");
 
     /// <summary>NATIONAL-OF (§2023:15.66.4): each alphanumeric character of argument-1 converted to its corresponding
     /// national character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Every character
-    /// has a correspondent, so the argument-2 substitution character (rules 2/3) is never consumed — accepted
-    /// for §2023:15.66.2 conformance and §2023:15.66.3 AR2 screening, semantically inert BY DECLARATION.</summary>
+    /// has a correspondent, so the argument-2 substitution character (rules 2/3) never replaces one, and
+    /// §2023:15.66.3 AR2's "one character in length" is asked of it all the same (<see cref="Substituted"/>).</summary>
     [GeneratedCodeCallable]
-    public static string NationalOf(string arg, string? sub = null) => Repertoire(arg);
+    public static string NationalOf(string arg, string? sub = null) => Substituted("NATIONAL-OF", arg, sub, "§2023:15.66.3 AR2");
+
+    /// <summary>The conversion DISPLAY-OF and NATIONAL-OF share, behind the one rule their optional argument-2 has at run time: a
+    /// substitution character that is not one position long is an incorrect argument (EC-ARGUMENT-FUNCTION). The returned length
+    /// follows argument-1 (rule 4 of both), which survives the rejection, so with checking off the result is that many spaces (row
+    /// DOC-A.1-90); the alphanumeric and the national space are the same code unit.</summary>
+    private static string Substituted(string function, string arg, string? sub, string rule) =>
+        sub is not null && IntrinsicArguments.LengthViolation(function, 2, sub, 1, 1, null, rule) is { } bad
+            ? Exceptions.ExceptionState.ArgumentErrorSpaces(bad, arg.Length)
+            : Repertoire(arg);
 
     /// <summary>⛔ THE ONE alphanumeric↔national correspondence (Annex A.1 item 33 — CONFORMANCE.md §7 row 33;
     /// CONVERT §2023:15.19.4 RV1/r3, DISPLAY-OF §2023:15.26.4 RV1, NATIONAL-OF §2023:15.66.4 RV1, MOVE §2023:14.9.25.4 GR6,
@@ -558,20 +573,23 @@ public static partial class CobolIntrinsics
         return sb.ToString();
     }
 
-    /// <summary>SUBSTITUTE with a table(ALL) among its argument-2 / argument-3 pairs (ISO §2023:15.3 over §2023:15.87.2's
-    /// `{ argument-2 argument-3 } …` repetition): the pairing is a RUN-TIME fact. Each
-    /// <paramref name="parts"/> entry is a written operand (a singleton) or an enumerated table(ALL); the elements are
-    /// paired in order — an even-position element is an argument-2, the next its argument-3 — and each pair's mode is
+    /// <summary>SUBSTITUTE with a table(ALL) argument (ISO §2023:15.3 over §2023:15.87.2's
+    /// `argument-1 { argument-2 argument-3 } …`): which argument an element is, is a RUN-TIME fact. Each
+    /// <paramref name="parts"/> entry is a written operand (a singleton) or an enumerated table(ALL); the first element
+    /// of all is argument-1, wherever the table(ALL) stands, and the rest are
+    /// paired in order — the first of two is an argument-2, the next its argument-3 — and each pair's mode is
     /// the flag on the part whose FIRST element opens the pair (<paramref name="partFlags"/>, the keywords that preceded
     /// it in the source; the keywords precede argument-2). The §2023:15.87.2 shapes the binder cannot decide statically are
     /// decided here and set EC-ARGUMENT-FUNCTION with a zero-length result: an odd element count (an argument-2 without
-    /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. The substitution itself is
+    /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. A list of argument-1 alone
+    /// is the empty argument list of <see cref="IntrinsicArguments.RequireArguments"/>. The substitution itself is
     /// the ONE <see cref="Substitute"/> kernel.</summary>
     [GeneratedCodeCallable]
-    public static string SubstituteFlat(string source, string[][] parts, int[] partFlags, LocaleFacts? classification = null)
+    public static string SubstituteFlat(string[][] parts, int[] partFlags, LocaleFacts? classification = null)
     {
-        int n = 0;
+        int n = -1;                                                              // argument-1 is of no pair
         foreach (var p in parts) n += p.Length;
+        IntrinsicArguments.RequireArguments(n, "SUBSTITUTE");
         if (n % 2 != 0)
         {
             // Row DOC-A.1-90's ZERO-LENGTH class for all three shape screens here: §2023:15.87.4 RV3 populates the
@@ -585,10 +603,12 @@ public static partial class CobolIntrinsics
         var froms = new string[n / 2];
         var tos = new string[n / 2];
         var modes = new int[n / 2];
-        int at = 0;
+        string source = parts[0][0];                                             // an enumeration is never empty (AllArgs)
+        int at = -1;
         for (int p = 0; p < parts.Length; p++)
             for (int e = 0; e < parts[p].Length; e++, at++)
             {
+                if (at < 0) continue;                                            // argument-1
                 int flag = e == 0 ? partFlags[p] : 0;
                 if ((at & 1) == 0)
                 {
@@ -650,6 +670,18 @@ public static partial class CobolIntrinsics
         return positions[last ? positions.Count - 1 - s : s];                    // rule 1 (first/LAST) + rule 2 (ignore skip)
     }
 
+    /// <summary>TRIM whose LEADING or TRAILING keyword follows a table(ALL) in argument-1's place (§2023:15.96.2's
+    /// `argument-1 [LEADING|TRAILING] [ argument-2 ] …` over §2023:15.3): one element in the range is argument-1 and the
+    /// keyword stands where the format prints it. A second element is an argument-2 before the keyword, a list the format
+    /// does not have: EC-ARGUMENT-FUNCTION, and unchecked the zero-length value (row DOC-A.1-90: the returned length comes
+    /// from the rejected list), as <see cref="SubstituteFlat"/> answers a keyword at the wrong element.</summary>
+    [GeneratedCodeCallable]
+    public static string TrimEnumerated(string[] lead, long mode, params ReadOnlySpan<string> chars) =>
+        lead.Length == 1 ? Trim(lead[0], mode, chars)
+            : Exceptions.ExceptionState.ArgumentErrorZeroLength(
+                "TRIM: the LEADING / TRAILING keyword follows an argument-2 — the table(ALL) before it has " + lead.Length
+                + " elements in its range, and the keyword follows argument-1 (ISO §2023:15.96.2 over §2023:15.3)");
+
     /// <summary>TRIM (§2023:15.96.4): the argument with LEADING (<paramref name="mode"/> 1), TRAILING (2), or BOTH
     /// (0) characters that match the delete set removed. The delete set is each argument-2's single character
     /// (§2023:15.96.3 AR2); with no argument-2 it is a space (rule 3.a). An argument consisting only of delete-set
@@ -687,10 +719,8 @@ public static partial class CobolIntrinsics
             // substituted result is the zero-length value (docs/CONFORMANCE.md DOC-A.1-90's first class:
             // TRIM's returned LENGTH is derived from the rejected argument, since argument-2 alone decides
             // which character positions are removed, so no length survives the rejection).
-            if (c.Length != 1)
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"FUNCTION TRIM argument-2 is {c.Length} character positions, not the single character "
-                    + "ISO §2023:15.96.3 AR2 requires");
+            if (IntrinsicArguments.LengthViolation("TRIM", 2, c, 1, 1, null, "§2023:15.96.3 AR2") is { } bad)
+                return Exceptions.ExceptionState.ArgumentErrorZeroLength(bad);
             r = TrimOne(r, mode, c[0]);
         }
         return r;
@@ -786,8 +816,8 @@ public static partial class CobolIntrinsics
     /// digit — zero-filled or TRUNCATED ON THE LEFT to exactly <paramref name="length"/> boolean positions.
     /// Left truncation is NORMAL, not an error: the result is <c>value mod 2^length</c> (Annex D.10's
     /// 544→low-6-bits worked example). §2023:15.13.3: argument-2 shall be a positive nonzero integer (r2);
-    /// argument-1 shall be positive (r1) — WiseOwl COBOL accepts 0 (all-zero bits; the r1-vs-r2
-    /// "positive"/"positive nonzero" drafting contrast reads as arg-2-only excluding zero) and rejects a
+    /// argument-1 shall be positive (r1), which WiseOwl COBOL reads as admitting 0, all-zero bits
+    /// (docs/conformance D-BOOLEAN-OF-INTEGER-ZERO states both readings), and rejects a
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="ReturnedValueMaximum"/>, the carrier ceiling (docs/CONFORMANCE.md row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>

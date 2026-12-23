@@ -1,0 +1,10 @@
+{
+ "rule-id": "GR-14.7.9.1-p1",
+ "rule-digest": "7780572a71d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs",
+ "test-ref": "unit:CobolFileLockTests.RetryLoop_AttemptCount_FollowsGR1AndGR4; conformance:cases/14.7.9-RETRY/pb3340_sequential_holding_exception_paths",
+ "editions": "2002,2014,2023",
+ "notes": "States the RETRY phrase's purpose; obliges nothing alone. §2023:14.7.9.3 (rows GR-14.7.9.3-1..4) carries the behavior. (§2023:14.7.9.1 'The RETRY phrase is specified in an input-output statement')",
+ "facility": "construct:retry-phrase-2002"
+}

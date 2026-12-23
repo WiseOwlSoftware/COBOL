@@ -3,6 +3,6 @@
  "rule-digest": "e765da523762",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#ExitStatusNode; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
- "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.AStatusItemOfAnyCategory_IsMappedToTheExitCode",
  "notes": "§2014:14.9.38.3 GR5. The STATUS literal or identifier reaches the operating system as the exit status."
 }

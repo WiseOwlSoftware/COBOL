@@ -30,6 +30,10 @@ public enum StatementLocalRole
     /// unit's element-loop serial.</summary>
     ElementMoveOccurrence,
 
+    /// <summary>The occurrence counter of two corresponding tables' comparison (ISO §2023:14.6.9.3, <c>BoundTableComparison</c>); the ordinal is the
+    /// table's place in its relation, plus the relation's first ordinal in the unit.</summary>
+    TableComparisonOccurrence,
+
     /// <summary>The sending group's anchor of a CORRESPONDING statement (ISO §2023:14.7.6: "Any item identification associated
     /// with a corresponding pair of operands is done at the start of the execution of the statement containing the
     /// CORRESPONDING phrase"); the ordinal is the statement's serial in the unit.</summary>

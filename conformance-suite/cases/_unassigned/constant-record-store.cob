@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: constant-record-store
-*> rules: [2014-GR-13.18.15-p1]
+*> rules: [2014-GR-13.18.15-p1, GR-8.6.4-p13, GR-13.18.15.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

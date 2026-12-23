@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.93",
+ "rule-digest": "dc36fdbfd2ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/7.3.25-TURN/l1_exception_no_location_arms; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-OVERFLOW-STRING NF: table13-nonfatal prints 'OVERFLOW EC-OVERFLOW-STRING' with 'AFTER' under it, so execution continues."
+}

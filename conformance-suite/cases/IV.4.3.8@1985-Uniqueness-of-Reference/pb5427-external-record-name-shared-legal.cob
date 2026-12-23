@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5427-external-record-name-shared-legal
-      *> rules: [1985-SR-IV.4.3.8.1-4]
-      *> accept: [85]
+      *> rules: [1985-SR-IV.4.3.8.1-4, SR-8.4.2.1-p3]
+      *> accept: [85, 2023]
       *> source-format: fixed
       *>---
       *> kb/Work PB5427 - the LEGAL side of the EXTERNAL half of §1985:IV.4.3.8.1 SR4 (cite.py: OK on "the same data-name must

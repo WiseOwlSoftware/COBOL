@@ -1057,6 +1057,9 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     ///     data is moved to the respective data item" (§1985:VI.6.19.4 GR2; §2023:14.9.25.4 GR1);</item>
     ///   <item>the arithmetic statements: "Item identification for the receiving data items is done as each data item is
     ///     accessed" (§2023:14.7.7 GR4b; §1985:VI.6.4.6, the left-to-right sequence of statements);</item>
+    ///   <item>SET: "item identification of the data item referenced by identifier-1 is done immediately before the value of that data item is
+    ///     changed" (§2023:14.9.39.4 GR2, the pointer formats' GR12, GR14, GR16 and GR20 in the same words), and a list of condition-names is a
+    ///     separate SET statement each (GR8);</item>
     ///   <item>READ and RETURN … INTO: "Any subscripting associated with identifier-1 is evaluated after the record has been read
     ///     and immediately before it is moved to the data item" (§1985:XI.4.3.4 GR6b; §2023:14.9.34.4 GR5b) "Item
     ///     identification of the data item referenced by identifier-1 is done after the record has been read").</item>
@@ -1072,7 +1075,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     /// GR12).</summary>
     public Place? ResolveReceivingAtStore(Core.DataReferenceContext dref) => IdentifiedAtStore(() => ResolveReceiving(dref));
 
-    private Place? IdentifiedAtStore(Func<Place?> resolve)
+    /// <summary>The place <paramref name="resolve"/> answers, its identification kept as the receiver's bracket
+    /// (<see cref="ResolveReceivingAtStore(Core.ReceivingIdentifierContext)"/>): also for a conditional variable, which SET Format 4 names through its
+    /// condition-name (§2023:14.9.39.4 GR8).</summary>
+    internal Place? IdentifiedAtStore(Func<Place?> resolve)
     {
         var (place, identification) = host.Window.Capture(resolve);
         if (identification is not null)

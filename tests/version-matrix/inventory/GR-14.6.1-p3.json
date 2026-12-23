@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.1-p3",
+ "rule-digest": "25b61b958b0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/14.9.4-CALL/call_by_reference_formal_passed_on",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.1: parameters pass from the activating element (BACK X=WXYZ / 4321 only if the argument reaches the callee)."
+}

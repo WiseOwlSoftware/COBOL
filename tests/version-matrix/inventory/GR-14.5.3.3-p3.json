@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.3.3-p3",
+ "rule-digest": "c770c76f4f84",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+ "test-ref": "conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association",
+ "editions": "85,2002,2014,2023",
+ "notes": "The sentence gives a second name, nested statement, to a contained statement; its effect is carried by the rules that terminate contained statements (§2023:14.5.3.3 items 2 and 4, rows GR-14.5.3.3-*). (§2023:14.5.3.3 \"for a conditional statement contained within another statement\")"
+}

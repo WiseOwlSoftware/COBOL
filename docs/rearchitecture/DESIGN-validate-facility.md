@@ -151,7 +151,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    `BoundUdfEvaluated`), which the contained program's statement runs at each evaluation (§2023:8.4.3.2.4 GR1), through the temporaries the
    screen made, bridged into the contained program (`ValidationClauseBindings.ScreenTemps`, `InheritStep.BridgeScreenTemps`;
    `conformance:cases/13.18.31-INVALID/pb7235-invalid-contained-function`).
-4a. **The default value a condition reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
+4a. **The default value a reference reads (S4 built).** §2023:13.18.17.4 GR1: where stage one establishes a default value, "any subsequent
    reference to that data item during the execution of the current VALIDATE statement uses the default value rather than the actual content of
    the item". The WHEN phrase of a content-validation entry (stage three) and the INVALID clause (stage four) run after stage one, so
    `ValidateBinder.BindWhen` hands each bound condition to `ValidateDefaultReads.Substitute`, which asks `ValidateBinder.ReadOf` of every
@@ -170,8 +170,10 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    the temporary, `RefModBinder.RefModView`): `conformance:cases/13.18.17-DEFAULT/pb5577-validate-condition-reads-many-defaults` reads twenty
    in one relation and one function argument list. The default values are the statement's (`BoundValidate.Defaults`, one `ValidateDefault` per
    element, shared with stages two and three): each temporary is filled once, ahead of stage one; the value depends on no occurrence and nothing
-   of the statement runs before stage one. A reference in a subscript or a reference modifier's position (a `PositionItemRead`) reads
-   its selection there, and the argument of a function activated ahead of the test reads its selection filled ahead of the activation: the
+   of the statement runs before stage one. One whose DEFAULT identifier reads an earlier element's default held per occurrence is filled at its own
+   element's place in stage one instead (`ValidateEstablish`; `conformance:cases/13.18.17-DEFAULT/pb8127_default_established_in_order`). A reference in a subscript or a reference modifier's position (a `PositionItemRead`) reads
+   its selection there, before the reference it lies in is classified, and the argument of a function activated ahead of the test reads its
+   selection filled immediately ahead of the activation, after the step that computes its subscript: the
    substitution is a policy over the generated `BoundOperandRewrite`, so every place the reference walk counts as a reference is
    substituted (`conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-position`,
    `conformance:cases/13.18.17-DEFAULT/pb7235-default-read-in-function-argument`). A reference through another view of the item (a national
@@ -184,6 +186,12 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    literal (`StorageExtent.OfStore`), and otherwise selects the default only while the model's run-time test holds
    (`StorageExtent.WithinAtRunTime`: each table step's occurrence position equal, level by level, and a window's byte offset inside the
    operand's window), each position read as a value by `BoundPositionRead`.
+   The operands of the other clauses are read through the same rewrite: a VARYING clause's FROM and BY (`SubstituteValue`), the DEFAULT
+   identifier with what identifies it, and the subscripts, reference modifiers and function arguments that identify a DESTINATION or a
+   VALIDATE-STATUS identifier (`SubstituteIdentified`). A receiver is stored and never read, and a VALIDATE-STATUS clause moves "the current
+   content" of identifier-1 (§2023:13.18.62.4 GR4), so those two items read no default themselves. In a DEFAULT identifier an element that does not
+   precede the subject has no default yet, and the reference reads its content
+   (`conformance:cases/13.18.17-DEFAULT/pb8127_default_read_in_clause_operands`, `pb8127_default_read_in_clause_functions`).
 5. **Error indication.** Set EC-VALIDATE and, per kind, EC-VALIDATE-FORMAT, -CONTENT, -RELATION; then update every
    VALIDATE-STATUS item whose FOR names an element, in data-division order (GR6e, §2002:13.16.60).
 
@@ -253,9 +261,10 @@ OCCURS takes one status per occurrence (GR8).
   entry's operands once (`ValidateBinder.OperandsOf`) through the procedure operand chokepoints: identifier-1 of DEFAULT or VALIDATE-STATUS is
   classified as every sending operand (`ExpressionBinder.FieldOperand`), so a VARYING counter of the entry or an entry above it is a sending
   operand (§2023:13.18.64.4 GR4 NOTE, a default that is then established at each occurrence); a DESTINATION receiver is identified at its
-  store (`ResolveReceivingAtStore`, the MOVE statement's §2023:14.9.25.4 GR1), so a subscript computed into a temporary reads the occurrence's
+  store (`ValidateBinder.ReceiversOf`, by the rule of `ResolveReceivingAtStore`, the MOVE statement's §2023:14.9.25.4 GR1), so a subscript computed into a temporary reads the occurrence's
   counter and every store stage two made before it; the DEFAULT identifier's identification runs with the steps that fill its default
-  (`ClauseOperands.DefaultIdentification`, `ValidateDefault.Reads`). A contained program
+  (`ClauseOperands.DefaultIdentification`, `ValidateDefault.Reads`), and a VALIDATE-STATUS identifier's ahead of its move
+  (`ValidateStatusClause.Reads`). A contained program
   validating its container's GLOBAL record takes the container's clauses AS THE CONTAINER BOUND THEM (`ValidationClauseBindings`): the declaring element's `ValidateBinder.ScreenClauses` binds each GLOBAL entry's operands once, in its own scope, and
   every contained program moves through those operands, never resolving the clause's words in its own scope, so a local item of the
   container (DEFAULT has no global-name rule, §2002:13.16.16.2) and a name the contained program re-declares (§2023:8.4.6.2.1 GR3a reads a
@@ -266,7 +275,7 @@ OCCURS takes one status per occurrence (GR8).
   with the operands' roots (`DataBinder.ValidationOperandItems`), and the contained program's statement evaluates the recorded condition
   through `ValidateBinder.BindWhen`, which substitutes its default reads (section 4a). A GLOBAL entry's operands are resolved by the screen
   as a statement of the container resolves them (`ValidateBinder.ResolveOperands`): a DESTINATION receiver identified at its store, the
-  DEFAULT identifier's identification kept, and what the resolution staged (`ClauseOperands.Staged`, `ClauseOperands.ReceiverBrackets`)
+  identification of each operand kept with it, and what else the resolution staged (`ClauseOperands.Staged`)
   carried for the contained program's statement, as are the VARYING expressions the screen bound. A function such an operand activates runs
   in the contained program's statement, through the screen's temporaries, which every contained program bridges and places
   (`ValidationClauseBindings.ScreenTemps`: they exist only after the container's procedure phase, so `InheritStep.BridgeScreenTemps` adds

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb133-arg-count
-*> rules: [SR-14.9.4.3-25]
+*> rules: [SR-14.9.4.3-25, GR-14.8.1-p1, SR-14.8.2.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

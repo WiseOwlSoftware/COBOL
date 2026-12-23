@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.4.2-p1",
+ "rule-digest": "8252c3428e53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalFileConnectorRules.cs#Check; src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Describe",
+ "test-ref": "conformance:cases/_unassigned/ec_external_data_mismatch; conformance:cases/_unassigned/external-file-status-externality-at-2023; conformance:cases/_unassigned/external-file-status-consistency-at-2023; conformance:cases/_unassigned/external-linage-externality-at-2023; conformance:cases/_unassigned/external-relative-key-externality-at-2023; conformance:cases/_unassigned/external-relative-key-consistency-at-2023; conformance:cases/14.8.4-External-items/GR-14_8_4_2-p1",
+ "editions": "2023",
+ "notes": "Arms: externality and same storage for file status, linage and relative key; compile-time refusals within one group, EC-EXTERNAL-DATA-MISMATCH at run time (SUB= line)."
+}

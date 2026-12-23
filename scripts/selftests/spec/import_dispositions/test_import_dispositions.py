@@ -348,6 +348,14 @@ def case_12_a_disposition_is_carried_by_words_and_subject(expect):
                  {k: (v["disposition"], v.get("rules")) for k, v in got.items()},
                  {"p1": ("GR", None), "p2": ("restates", ["2014-GR-9.2.3-7"])})
     expect.equal("each names its source", {(v["same-as"]["edition"], v["same-as"]["clause"]) for v in got.values()}, {(2002, "8.1")})
+    # 2023 carried from 2014, whose own entries were carried from 2002: the refuter's record is 2002's.
+    middle = _edition(2014, {"9.1": ["A lock is a hold on a record."]},
+                      {"9.1": {"p1": {"disposition": "not-a-rule", "class": "data",
+                                      "same-as": {"edition": 2002, "clause": "8.1", "digest": "ddd", "order": 0}}}})
+    last, _ = M.carry(_edition(2023, {"8.1": ["A lock is a hold on a record."]}), [middle],
+                      lambda kind, clause, label: f"{kind}-{clause}-{label}")
+    expect.equal("a carried source passes on the unit it names", [v["same-as"] for v in last["8.1"].values()],
+                 [{"edition": 2002, "clause": "8.1", "digest": "ddd", "order": 0}])
     expect("a restates whose rule has other words here is left, with the rule named",
            len(left) == 1 and left[0].startswith("9.1 p3:") and "2002-GR-8.2.3-2" in left[0], left)
     second = _edition(2023, {"8.1": ["A lock is a hold on a record."]}, {"8.1": {"p1": {"disposition": "SR"}}})

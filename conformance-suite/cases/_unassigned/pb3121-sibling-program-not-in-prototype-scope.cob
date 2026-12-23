@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3121-sibling-program-not-in-prototype-scope
-      *> rules: []
+      *> rules: [SR-8.4.6.8-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -166,9 +166,10 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85`
+- `conformance-suite/cases/14.9.20-INITIALIZE/pb8121_initialize_order`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/1985-FMT-VI_6_17_2`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/1985-GR-VI_6_17_4-3`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/1985-SR-VI_6_17_3-4`

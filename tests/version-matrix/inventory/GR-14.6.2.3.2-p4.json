@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.3.2-p4",
+ "rule-digest": "fb13e25d3914",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "test-ref": "conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial; conformance:cases/14.6.2.3.2-Initial-state/GR-14_6_2_3_2-p4",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.2.3.2: VALUE LOW-VALUE takes the program collating sequence (pb1133 'LV=BB', again after CANCEL). National sequence on initial data: probe only. 2014 header; matches at 2023 by hand."
+}

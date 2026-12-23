@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.6.2-p3",
+ "rule-digest": "a233788753be",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Analyze",
+ "test-ref": "conformance:cases/15.92.4-Returned-value-rules/pb255_test_formatted_datetime_bounds; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.2-Offset-time-values/offset_hours_bounds",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.6.2. Offset-hours 24 is rejected (offset_hours_bounds)."
+}

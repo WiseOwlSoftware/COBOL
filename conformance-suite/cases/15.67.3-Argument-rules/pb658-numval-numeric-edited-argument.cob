@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb658-numval-numeric-edited-argument
-*> rules: [AR-15.67.3-1, AR-15.68.3-1, AR-15.69.3-1, 2014-AR-15.62.2-1]
+*> rules: [AR-15.67.3-1, AR-15.68.3-1, AR-15.69.3-1, RV-15.6-T21.61,
+*>    2014-AR-15.62.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

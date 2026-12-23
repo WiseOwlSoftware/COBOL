@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-B.3-p255",
+ "rule-digest": "d3d4840c501a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#SeparatorPositionViolation",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_3_characters; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec; conformance:cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4278-trailing-hyphen-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4234-leading-underscore-in-a-word; conformance:cases/8.1.3-COBOL-character-repertoire/pb4234-trailing-underscore-in-a-word",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 3 permits the characters neither first nor last: the program writes them inside its data-names; its output line \"Basic special characters\" is missing or the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. The hyphen and the underscore are refused as the first and as the last character (the pb4278 and pb4234 cases).",
+ "restricts": "no",
+ "identified-as": "other"
+}

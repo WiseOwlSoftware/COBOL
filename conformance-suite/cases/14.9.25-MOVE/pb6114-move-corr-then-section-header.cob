@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6114-move-corr-then-section-header
-*> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2]
+*> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2, SR-14.5.1-p6]
 *> source-format: free
 *> portable: unverified
 *>---

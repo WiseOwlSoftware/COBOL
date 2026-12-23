@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4278-hyphen-inside-a-word
-      *> rules: [SR-8.3.5-1, SR-8.3.3.3.2-2]
+      *> rules: [SR-8.3.5-1, SR-8.3.3.3.2-2, GR-8.7.1-T2.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

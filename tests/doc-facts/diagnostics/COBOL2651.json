@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "define-directive-malformed",
       "severity": "error",
-      "title": "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }. OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the violated part.",
+      "title": "A >>DEFINE directive does not match its general format (ISO §2023:7.3.11.2): >>DEFINE compilation-variable-name-1 [AS] { { arithmetic-expression-1 | boolean-expression-1 | literal-1 | PARAMETER } [OVERRIDE] | OFF }. The name is a user-defined word, so it holds at least one letter (ISO §2023:8.3.2.2). OVERRIDE qualifies the value alternative only; OFF is an alternative of its own. The message names the violated part.",
       "rule": "ISO §2023:7.3.11.2",
       "no1985Rule": "ANSI X3.23-1985 has no compiler directive written with the >> indicator (>>DEFINE, >>IF, >>TURN, >>FLAG-..., >>COBOL-WORDS, >>DISPLAY and the others), so the 1985 text has no rule of the directive this rule governs."
     }

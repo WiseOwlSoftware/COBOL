@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.7-p1",
+ "rule-digest": "c66a5b2c75d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfCategory; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RestrictedFunctionPrototypeOf",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer; conformance:cases/8.4.3.12-Function-address-identifier/GR-8_4_3_12_4-3; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-26; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_7-p1",
+ "editions": "2002,2014,2023",
+ "notes": "Explicit usage: pb452 stores function addresses in FUNCTION-POINTER items, which SET format 8 admits only for category function-pointer. The implicit arm (TYPE, INITIALIZE REPLACING FUNCTION-POINTER) is probe only and matches."
+}

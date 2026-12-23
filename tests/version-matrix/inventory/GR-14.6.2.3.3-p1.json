@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.3.3-p1",
+ "rule-digest": "9812aa1fab76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "test-ref": "conformance:cases/13.5-Working-storage-section/GR-13_5_4-1; conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged; conformance:cases/14.6.2.3.2-Initial-state/automatic_data_initial_in_function_and_method",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.2.3.3: static data last-used (STATIC 1, 2); external data keeps its value across CANCEL (AFTCANC=[OMEGA]) while static data returns to initial (CTR=1). A function keeps its static data (automatic_data_initial_in_function_and_method)."
+}

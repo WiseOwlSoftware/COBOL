@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-p11",
+ "rule-digest": "5916fafb4687",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromLocale; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#ResolveNow; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RequireOpenSequences",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_key_sequence_open; conformance:wiseowl/cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_open_modes; conformance:wiseowl/cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_sort_and_use; conformance:wiseowl/cases/14.9.28-PERFORM/pb7910_missing_locale_open_in_perform; conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.2.1: a locale that is not found makes EC-LOCALE-MISSING exist and the operation unsuccessful. For an indexed file's key sequence the operation is the OPEN (kb/Work PB7910; determination D-KEY-LOCALE): every OPEN that creates or finds the file is unsuccessful with '30' before the procedure runs, the file as it was, never '00' or '39'. SORT and MERGE under the missing locale raise the condition and leave the GIVING file as it was. SET LOCALE, the relation condition and the locale functions are pb64t1."
+}

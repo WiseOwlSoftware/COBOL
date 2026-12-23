@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.7.5-L3.5",
- "rule-digest": "f29bb968fb64",
+ "rule-digest": "3c5bfd8214a1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ProhibitedInexact; src/WiseOwl.Cobol.Lowering/Emit/FloatUnderflow.cs#IsSizeError; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#FloatLanding",
  "test-ref": "conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3990_prohibited_unchecked_keeps_the_resultant; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_underflow_by_edition; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_formal_underflow; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7744_exact_value_underflow_not_phrase_alone",

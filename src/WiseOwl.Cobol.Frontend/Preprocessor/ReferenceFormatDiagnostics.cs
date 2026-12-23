@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive, DiagnosticBag diagnostics)
 {
-    private bool _col7Flagged, _wordFlagged, _floatingCommentFlagged, _floatingContinuationFlagged, _debuggingLineFlagged,
+    private bool _col7Flagged, _wordFlagged, _characterStringFlagged, _floatingCommentFlagged, _floatingContinuationFlagged, _debuggingLineFlagged,
         _floatingDebuggingFlagged, _hiddenDebuggingSectionFlagged;
 
     /// <summary>The debugging lines (physical file and line) the §2023:6.5 walk passed over because a literal awaited its
@@ -236,26 +236,21 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + "characters of a multiple-character floating indicator shall be on the same line (ISO §2023:6.2.3.2 SR3)",
             At(file, line, FixedFormLine.IndicatorColumn), default);
 
-    /// <summary>Whether the edition has the literals whose opening delimiter is more than a quotation symbol (<c>B"</c>, <c>N"</c>,
-    /// <c>X"</c>, <c>BX"</c>, <c>NX"</c>): the boolean, national and hexadecimal formats COBOL-2002 introduced together
-    /// (§2002:8.3.2 SR5).</summary>
-    public bool HasPrefixedLiterals => ConstructRegistry.IsAvailable(Edition, Constructs.NationalLiteral2002);
-
     /// <summary>Whether the edition has the invocation operator <c>::</c> (§2002:8.7.4), a COBOL-2002 introduction: at COBOL-85 two
     /// contiguous colons are two separators.</summary>
     public bool HasInvocationOperator => ConstructRegistry.IsAvailable(Edition, Constructs.InlineMethodInvocation2002);
 
     /// <summary>§2023:6.3.5 SR2 — COBOL2688: a continuation line completes a multiple-character separator or invocation
-    /// operator (<c>==</c>, a literal's opening delimiter such as <c>N"</c>, <c>::</c>) begun at the end of the latest logical line. COBOL-85 states it of the one such
+    /// operator (<c>==</c>, <c>::</c>, an opening delimiter such as <c>X"</c>) begun at the end of the latest logical line. COBOL-85 states it of the one such
     /// separator it has, the pseudo-text delimiter, in §1985:IV.7.2.2 (kb/Work PB4950).</summary>
     public void OnSplitSeparator(string file, int line, string token)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.MultipleCharacterTokenSplit.Code,
             $"{token} is split across a continued line and its continuation line; "
             + Edition.Cite(
                 "both characters composing the separator '==' must be on the same line (§1985:IV.7.2.2)",
-                "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2023:6.3.5 2))",
+                "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2023:6.3.5 p6)",
                 y2002: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2002:6.2.4 p7)",
-                y2014: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2014:6.3.4 item 2)"),
+                y2014: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2014:6.3.4 p7)"),
             At(file, line, FixedFormLine.IndicatorColumn), default);
 
     /// <summary>§2023:6.2.3.2 SR6 / §2023:6.3.5 SR2 / §2023:6.4.2 — COBOL2684: the first nonblank character of a literal's
@@ -358,19 +353,39 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             At(file, line, FixedFormLine.IndicatorColumn), default);
     }
 
-    /// <summary>A continuation that SPLICES a COBOL word across lines — ARCHAIC at 2002 and 2014 ("Continuation of COBOL
-    /// words", §2002:G.1 item 1, §2014:F.1 item 1) and REMOVED at 2023 (Annex E.2 item 1 bullet 2; VCR row 2); registry row
-    /// <c>fixed-form-word-continuation-removed-2023</c>, whose verdict gives the severity, the code and the edition flag.
-    /// Pre-removal join semantics are preserved either way.</summary>
-    public void OnWordContinuation(string file, int line)
+    /// <summary>What the edition says of breaking <paramref name="element"/>, written <paramref name="text"/>, over a hyphen
+    /// continuation. The opening delimiter of a literal is never broken where the edition has it (<c>X"</c> is none at COBOL-85,
+    /// where the literal has its own refusal). A COBOL word is archaic to break at 2002 and 2014 ("Continuation of COBOL words",
+    /// §2002:G.1 item 1, §2014:F.1 item 1) and removed at 2023 (Annex E.2 item 1 bullet 2; VCR row 2). A numeric literal and a
+    /// PICTURE character-string may be broken to 2014 with no warning, because the archaic item names COBOL words only; at 2023
+    /// no rule lets them be broken, for §2023:6.3.5 indicates the continuation of "an alphanumeric, boolean, or national literal"
+    /// and of nothing else. The registry rows give the severity, the code and the edition flag, each once a file, and the text is
+    /// joined whatever they say.</summary>
+    internal void OnBrokenElement(string file, int line, BrokenElement element, string text)
     {
-        if (_wordFlagged || ConstructRegistry.VerdictAt(Edition, Constructs.FixedFormWordContinuationRemoved2023) is not { } verdict) return;
-        _wordFlagged = true;
-        string standing = verdict.Availability == ConstructAvailability.Removed
-            ? "was removed in COBOL-2023 (Annex E.2 item 1 bullet 2)"
-            : $"is archaic ({Edition.CiteRuleFrom2002("§2002:G.1 item 1", "§2023:E.2 item 1", y2014: "§2014:F.1 item 1")}) and removed in COBOL-2023";
-        diagnostics.Report(verdict, $"continuation of a COBOL word in fixed-form reference format {standing} — first use at line "
-            + line, At(file, line, FixedFormLine.IndicatorColumn), default);
+        switch (element)
+        {
+            case BrokenElement.OpeningDelimiter when dialectLevel >= 2002:
+                OnSplitSeparator(file, line, text);
+                break;
+            case BrokenElement.CobolWord when !_wordFlagged
+                    && ConstructRegistry.VerdictAt(Edition, Constructs.FixedFormWordContinuationRemoved2023) is { } verdict:
+                _wordFlagged = true;
+                string standing = verdict.Availability == ConstructAvailability.Removed
+                    ? "was removed in COBOL-2023 (Annex E.2 item 1 bullet 2)"
+                    : $"is archaic ({Edition.CiteRuleFrom2002("§2002:G.1 item 1", "§2023:E.2 item 1", y2014: "§2014:F.1 item 1")}) and removed in COBOL-2023";
+                diagnostics.Report(verdict, $"continuation of a COBOL word in fixed-form reference format {standing} — first use at line "
+                    + line, At(file, line, FixedFormLine.IndicatorColumn), default);
+                break;
+            case BrokenElement.NumericLiteral or BrokenElement.PictureString when !_characterStringFlagged
+                    && ConstructRegistry.VerdictAt(Edition, Constructs.FixedFormNumericOrPictureContinuationRemoved2023) is { } verdict:
+                _characterStringFlagged = true;
+                diagnostics.Report(verdict, (element == BrokenElement.NumericLiteral ? "the numeric literal " : "the PICTURE character-string ")
+                    + text + " is broken across a continued line and its continuation line; from COBOL-2023 only an alphanumeric, a "
+                    + "boolean or a national literal may be continued (ISO §2023:6.3.5) — first use at line " + line,
+                    At(file, line, FixedFormLine.IndicatorColumn), default);
+                break;
+        }
     }
 
     /// <summary>

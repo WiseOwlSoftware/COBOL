@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.6.3-p1",
+ "rule-digest": "3e8b999d1698",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/GR-13_18_16_4-2; conformance:cases/13.18.54-SUM/GR-13_18_54_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.8.6.3. Arms: nested control groups with CH and CF (GR-13_18_16_4-2: CH FINAL, CH DEPT, detail, CF DEPT, ..., CF FINAL); heading and footing each optional (GR-13_18_54_4-1 has a footing only)."
+}

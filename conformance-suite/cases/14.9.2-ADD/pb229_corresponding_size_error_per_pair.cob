@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb229_corresponding_size_error_per_pair
-      *> rules: [GR-14.9.2.4-5, GR-14.9.44.4-5, 2014-GR-14.9.2.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.2.4-5, GR-14.9.44.4-5, 2014-GR-14.9.2.3-5,
+      *>    GR-14.7.6-p4, GR-14.7.6-p5, GR-14.7.6-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB229 - every implied statement of ADD / SUBTRACT

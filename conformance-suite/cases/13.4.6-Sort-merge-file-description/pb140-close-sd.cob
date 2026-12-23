@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb140-close-sd
-*> rules: [SR-13.4.6.3-3, SR-14.9.10.3-3, FMT-14.9.6.2]
+*> rules: [SR-13.4.6.3-3, SR-14.9.10.3-3, FMT-14.9.6.2, SR-9.1.19-p2,
+*>    SR-9.1.20-p2]
 *> source-format: free
 *> portable: unverified
 *>---

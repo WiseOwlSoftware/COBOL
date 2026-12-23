@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-19",
+ "rule-digest": "7be569393f98",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/11.9.10-INITIALIZE/GR-11_9_10_4-6; conformance:cases/13.18.60-USAGE/message-tag-usage",
+ "editions": "2002,2014,2023",
+ "notes": "Initial value undefined: carried by §2023:13.18.63.4 GR4 and the OPTIONS INITIALIZE rows (witnesses: cases/11.9.10-INITIALIZE/GR-11_9_10_4-6, cases/13.18.60-USAGE/message-tag-usage)."
+}

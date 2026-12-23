@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.32",
+ "rule-digest": "1d1d58e3ac12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.7-COMMIT/pb3338_commit_rollback_under_recursive_element; conformance:cases/14.9.7-COMMIT/pb3540_commit_rollback_under_method; unit:TransactionControlTests.Commit_and_rollback_under_an_active_sort_raise_ec_flow_or_change_nothing",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: COMMIT where it is not permitted."
+}

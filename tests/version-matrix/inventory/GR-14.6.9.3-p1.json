@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.9.3-p1",
+ "rule-digest": "4f95337f352b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#CompareElements",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/14.6.9.3-Comparing-tables/GR-14_6_9_3-p1",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.9.3: dynamic against fixed, the larger table's extra elements against spaces (T1-T4). 2014 header; matches at 2023 by hand. Dynamic against dynamic and against occurs-depending: probe only."
+}

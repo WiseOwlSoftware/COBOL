@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb152_options_initialize_figurative
-*> rules: [GR-11.9.10.4-5]
+*> rules: [GR-11.9.10.4-5, GR-8.3.3.6.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-15]
 *> source-format: free

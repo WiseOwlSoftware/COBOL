@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.1-p1",
+ "rule-digest": "7e719e424b49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportDescriptionHasGroup",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1050_reports_share_file; conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.8.1. Two RD entries, each followed by its group, write their records to the report file (A-AAA, B-BBB); an RD with no group is refused (COBOL2708). Add 2023 to pb1050_reports_share_file (passes at 2023)."
+}

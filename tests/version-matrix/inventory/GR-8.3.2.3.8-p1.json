@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.8-p1",
+ "rule-digest": "08368495028e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames.Lookup",
+ "test-ref": "unit:FileIoDifferentialTests.WriteAdvancingC01_IsThePageAdvance; unit:FileIoDifferentialTests.WriteAdvancingMnemonic_ZeroLineAdvance_RecordAlwaysReleased",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.3.8. A feature-name: C01 is the page advance (byte-exact unit tests)."
+}

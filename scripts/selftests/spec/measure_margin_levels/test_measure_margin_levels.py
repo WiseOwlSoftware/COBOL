@@ -8,7 +8,8 @@ unit numbered after the clause's lead-ins; and the best match deciding a level w
 matches too, and the page readings of the paragraphs the measurement cannot place, held to the text and the data; and
 the ISO editions' reader for each edition that measures, the typeset PDF's margin read from
 its layout by page parity (a page of rule text prints no line at the margin), and the committed 2002 data and reading
-holding the 2002 transcription."""
+holding the 2002 transcription; and a transcription that keeps no pages (2023): each paragraph's line found from its text
+in its clause's extent, a reading that corrects a measured level, and the committed 2023 data and readings."""
 import sys
 
 import selftest_cases
@@ -195,8 +196,8 @@ def case_06_a_typeset_pdf_reads_its_margin_from_its_layout(expect):
 
 
 def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
-    expect.equal("1985 and every ISO edition whose margins are measured have a reader; 2023 is not measured yet",
-                 sorted(M.READERS), [1985, 2002, 2014])
+    expect.equal("1985 and every ISO edition whose margins are measured have a reader",
+                 sorted(M.READERS), [1985, 2002, 2014, 2023])
     leads, after = M.READERS[2002]()
     recorded = M.load(2002)
     expect.equal("no refusal of the committed 2002 data and reading", M.refusals(after, recorded, M.readings(2002)), [])
@@ -219,6 +220,58 @@ def case_07_the_editions_that_measure_and_the_committed_2002_data(expect):
                   ("15.2", "AR13", "When the definition of a funct"), ("8.8.1.3.1.3", "GR3", "When a standard intermediate d")])
     expect.equal("every recorded level-0 paragraph is a margin paragraph, and none else",
                  len(margin), sum(1 for e in recorded.values() if e.get("level") == 0))
+
+
+def _para(text, line, clause="9.9.9"):
+    return U.BlockParagraph(clause, "GR1", U.Unit("p1", "paragraph", text, line), 0, 0)
+
+
+def case_08_a_paragraph_is_found_from_its_text_where_no_page_is_kept(expect):
+    # Page 1 (odd, margin 80) closes another clause above y 200; the clause runs from there to y 300 of page 2 (even, 63.5).
+    closing = "Such an item is referred to as a national data item."
+    pages = [_Page([(80.0, 100, closing), (80.0, 220, "1) The rule names the word Otherwise the statement fails."),
+                    (97.5, 240, "Otherwise, the implicit definition of"), (97.5, 252, "this method is as follows:"),
+                    (115.0, 270, "—the execution is unsuccessful, and"), (80.0, 700, "A margin paragraph that a page")]),
+             _Page([(63.5, 80, "break cuts in two."), (81.0, 100, "Otherwise, the implicit definition of"),
+                    (81.0, 112, "this method is as follows:"), (81.0, 140, "—the execution is unsuccessful, and"),
+                    (63.5, 200, "Output files (unit media):"), (81.0, 220, "Output files:"), (63.5, 320, closing)])]
+    extent = {"9.9.9": [(1, 200, 740), (2, 60, 300)]}
+    ps = [_para("Otherwise, the implicit definition of this method is as follows:", 10),
+          _para("—the execution is unsuccessful, and", 12), _para("A margin paragraph that a page break cuts in two.", 14),
+          _para("Otherwise,&nbsp;the implicit definition of this method is as follows:", 16), _para("Output files:", 18),
+          _para(closing, 20), _para("> **Table note.** The transcription's own note.", 22)]
+    found = M.found_in_text(_Doc(pages), ps, extent, lambda pg, _vis: 80.0 if pg % 2 else 63.5)
+    expect.equal("the page and the offset of the line each opens on, a repeated one in the text's order",
+                 [[m[:2] for m in found[i]] for i in (0, 2, 3)], [[(1, 17.5)], [(1, 0.0)], [(2, 17.5)]])
+    expect.equal("the same words at two levels are all returned: the page is read",
+                 [M.level_of(found[1], 0.0), len(found[1])], [M.AMBIGUOUS, 2])
+    expect.equal("a short paragraph is its whole line, never the opening of a longer one", [m[:2] for m in found[4]],
+                 [(2, 17.5)])
+    expect.equal("a line outside the clause's extent, or printed nowhere, is not found", [found[5], found[6]], [[], []])
+
+
+def case_09_a_reading_places_or_corrects_and_never_repeats_the_measurement(expect):
+    expect.equal("a reading of what the measurement cannot place, or places wrongly, is needed",
+                 [M.redundant(*x) for x in ((M.NOT_FOUND, "continues the rule"), (M.AMBIGUOUS, "level 0"),
+                                            (0, "continues the rule"), (1, "level 0"))], [False] * 4)
+    expect.equal("one that says what it says is redundant",
+                 [M.redundant(*x) for x in ((0, "level 0"), (2, "continues the rule"), (-1, "continues the rule"))],
+                 [True] * 3)
+
+
+def case_10_the_committed_2023_data_holds_the_transcription(expect):
+    _, after = M.READERS[2023]()
+    recorded = M.load(2023)
+    expect.equal("no refusal of the committed 2023 data and readings", M.refusals(after, recorded, M.readings(2023)), [])
+    expect.equal("nothing left to read on the page", M.unread(recorded), [])
+    margin = {(p.clause, p.follows, p.unit.text[:30]) for p in M.at_margin(after, recorded)}
+    # Read on the rendered pages: 599 (the variable length group paragraph prints at the margin, after rule 2), 570 (the
+    # next executable statement), 637 (rule 15's second paragraph prints at its indent) and 650 (Table 15's last cell).
+    expect("the paragraphs pages 599 and 570 print at the margin are the clause's",
+           {("14.8.2.2", "SR2", "If either the formal parameter"), ("14.6.3", "GR3", "In this document, the term 'ne")}
+           <= margin, sorted(m for m in margin if m[0] in ("14.8.2.2", "14.6.3")))
+    expect.equal("the second paragraph of §2023:14.9.10.4 GR15 and Table 15's key stay in their rules",
+                 [m for m in margin if m[0] in ("14.9.10.4", "14.9.13.3")], [])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p18",
+ "rule-digest": "f868ecd5ca59",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-44; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#ValidateCurrencyChar",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c06_currency_non_cobol_symbols",
+ "editions": "2014,2023",
+ "notes": "DOC-A.1-44: no character is prohibited beyond the list of §2023:12.3.7.3 SR20 to SR22; the case uses characters outside the repertoire as currency symbols at 2023."
+}

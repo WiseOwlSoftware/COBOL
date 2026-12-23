@@ -1227,17 +1227,20 @@ addressIdentifier
     | dataAddressIdentifier
     ;
 
-// ⛔ THE IDENTIFIER FORMATS OF CLASS OBJECT OR POINTER, IN A SENDING POSITION THAT NAMES AN IDENTIFIER (kb/Work PB8104):
-// Format 9's address-identifier and Format 6's SELF / SUPER. Each is an identifier (§2023:8.4.3.1.2), so a general format
+// ⛔ THE IDENTIFIER FORMATS OF CLASS OBJECT OR POINTER, IN A SENDING POSITION THAT NAMES AN IDENTIFIER (kb/Work PB8104, PB8126):
+// Format 9's address-identifier, Format 6's SELF / SUPER and Format 5's object-view. Each is an identifier (§2023:8.4.3.1.2), so a general format
 // that prints identifier-n offers it, and the statement's own class rule decides: CALL takes a program-address-identifier
 // (§2023:14.9.4.3 SR1), INITIALIZE REPLACING an operand of the named category (§2023:14.9.20.3 SR4), and DISPLAY, MOVE, STRING,
-// UNSTRING, INSPECT and the arithmetic statements refuse both by the rule that closes their operand. A sending rule that left
+// UNSTRING, INSPECT and the arithmetic statements refuse all three by the rule that closes their operand. A sending rule that left
 // them out would refuse them as misused reserved words (COBOL0901), and with them the two statements that admit one. The
 // expression tier carries the same formats at its own nodes (`primaryExpression`, `addressIdentifier`), and
-// AddressIdentifierBinder.ClassObjectOrPointerOperand binds this rule for every statement.
+// AddressIdentifierBinder.ClassObjectOrPointerOperand binds this rule for every statement. ⛔ EVERY POSITION WRITES
+// `dataReference` BEFORE IT: `P OF U AS C` is the property P of the view `U AS C` (§2023:8.4.3.1.4 GR1 applies c) the view
+// before d) OF) and reads as an object-view of `P OF U` too, so the data reference wins the tie, as in `primaryExpression`.
 classObjectOrPointerIdentifier
     : addressIdentifier
     | selfAndSuper
+    | objectView
     ;
 
 // §2023:8.4.3.11.2 DATA-ADDRESS-IDENTIFIER: `ADDRESS OF identifier-1`, with ADDRESS the whole underline roster

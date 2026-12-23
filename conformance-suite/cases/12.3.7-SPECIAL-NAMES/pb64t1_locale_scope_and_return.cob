@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb64t1_locale_scope_and_return
-*> rules: [GR-12.3.7.4-1, GR-14.6.6-9, 2014-SR-8.4.5-p5,
+*> rules: [GR-12.3.7.4-1, GR-14.6.6-9, GR-8.2.1-p9, GR-8.8.4.2.7-p2,
+*>    GR-8.8.4.2.7-p5, GR-8.8.4.2.7-p6, 2014-SR-8.4.5-p5,
 *>    2014-GR-12.3.6.3-1, 2014-DOC-A.4.8-10, 2014-GR-14.6.6-9]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

@@ -601,6 +601,11 @@ public sealed class FileModel
     /// each null = native ordinal.</summary>
     public List<AlphabetDef?> AlternateKeyCollations { get; } = [];
 
+    /// <summary>True when a record key's collating sequence is locale based (§2023:12.4.5.7.4 GR2, GR3 and GR6 with
+    /// §2023:12.3.7.4 GR7e): the input-output statements on the file can then set EC-LOCALE-MISSING (§2023:8.2.1) and
+    /// EC-LOCALE-INCOMPATIBLE (§2023:8.8.4.2.11) to exist themselves.</summary>
+    public bool OrdersKeysByLocale => PrimeKeyCollation?.Locale is not null || AlternateKeyCollations.Any(a => a?.Locale is not null);
+
     /// <summary>The FD CODE-SET clause's resolved §2023:13.18.13.4 GR6 correspondence — the NATIVE character each
     /// medium code unit of the named coded character set represents — or null when the file's medium is the
     /// native character set (no CODE-SET clause, GR7; or a clause naming NATIVE / UTF-16, whose correspondence

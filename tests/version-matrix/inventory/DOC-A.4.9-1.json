@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.9-1",
+ "rule-digest": "d5829ebecf45",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-2; conformance:cases/14.9.39-SET/GR-14_9_39_4-21; conformance:cases/A.4.9-Locale-support/ec_locale_names_every_position",
+ "editions": "2014,2023",
+ "notes": "Claimed. EC-ORDER-NOT-SUPPORTED arises and selects USE in RV-15_85_4-2. The every-position program: the EC-LOCALE names and EC-ORDER-NOT-SUPPORTED in RAISE, WHEN, GOBACK RAISING, EXIT PROGRAM RAISING, USE and TURN. The procedure division header position cannot hold the name: §2023:14.2.2 SR7 (COBOL0858), covered by SR-14.2.2-7.",
+ "enumerates": "none"
+}

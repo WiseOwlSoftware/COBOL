@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.3.2.2-p3",
+ "rule-digest": "19a8408ae05a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#CheckOneTypePerWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#MayBeOneWord; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.SpecifierNamesOwnUnit; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.CheckOneTypePerWord",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb990-alphabet-name-and-data-name; conformance:cases/8.3.2.2-User-defined-words/pb990-section-name-and-paragraph-name; conformance:cases/8.3.2-COBOL-words/SR-8_3_2_2-1; conformance:cases/8.3.2.2-User-defined-words/pb990_user_word_types_one_per_word; conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name_2023; conformance:cases/8.3.2.2-User-defined-words/pb7948_function_specifier_named_as_the_program; conformance:cases/8.3.2.2-User-defined-words/pb7948_program_specifier_named_as_the_function; conformance:cases/8.3.2.2-User-defined-words/pb7948_specifier_of_the_same_kind_ignored; conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/suite02-condition-name-and-data-name-flagged; conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/suite02-condition-name-and-data-name-control",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2 arms: two types refused COBOL2692 (pb990-*); exception 1 (SR-8_3_2_2-1), 2 (l1c03), 3 (pb990 positive). Probes: file, index, mnemonic, symbolic, type, program and paragraph names against a data-name are refused; constant-name with data-name accepted. Add 2023 to l1c03. retired-witness: conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name (it accepts COBOL-85, where the rule does not exist; the 2023 twin witnesses it) §2023:8.3.2.2 p3: one type per word within a source element, the listed exceptions apart. kb/Work PB7948: a specifier is ignored only when it names its own source unit in its own kind, so FUNCTION P in the program P and PROGRAM F in the function F are COBOL2692.",
+ "restricts": "yes",
+ "restricts-by": "may be used as only",
+ "identified-as": "syntax-rule"
+}

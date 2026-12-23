@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.152",
+ "rule-digest": "b13439f41519",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "conformance:cases/14.9.39-SET/ec_storage_not_avail; conformance:cases/14.9.3-ALLOCATE/pb151_allocate",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal, both statements. The SET lines FRAC, NEG, CLAMP and ALLOCATE's HUGE=NULL name it, and later lines run."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3365_search_nested_dynamic_table
-*> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, GR-14.9.37.4-1]
+*> rules: [SR-14.9.37.3-2, SR-14.9.37.3-3, GR-14.9.37.4-1,
+*>    SR-8.5.1.9.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.4]
 *> source-format: free

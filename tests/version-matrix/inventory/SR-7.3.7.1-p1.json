@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-7.3.7.1-p1",
+ "rule-digest": "308d45b3d336",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.Display.cs#ApplyDisplay; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "test-ref": "conformance:cases/7.3.7-Compile-time-boolean-expressions/boolean_expression_formation; conformance:cases/7.3.12-DISPLAY/pb807_display_directive_operands",
+ "editions": "2023",
+ "notes": "Accepted in DEFINE, IF, EVALUATE (boolean_expression_formation) and DISPLAY operands (pb807).",
+ "restricts": "no",
+ "identified-as": "other"
+}

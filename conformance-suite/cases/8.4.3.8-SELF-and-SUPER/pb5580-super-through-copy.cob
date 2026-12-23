@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5580-super-through-copy
-      *> rules: [GR-8.4.3.8.4-4]
+      *> rules: [GR-8.4.3.8.4-4, GR-16.2.2.1-p1]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed

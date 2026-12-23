@@ -82,12 +82,12 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         // which BindFunctionTarget already partitions — one reading, two identifier formats.
         if (ins.inlineMethodInvocation() is { } imiTarget)
             return BindFunctionTarget(host.Oo.OoInlineInvocationOperand(imiTarget), WrittenSource.Of(imiTarget), inlineInvocation: true);
-        // Formats 6 and 9 are of class object and pointer, which SR1 admits in no format of the statement.
+        // Formats 5, 6 and 9 are of class object and pointer, which SR1 admits in no format of the statement.
         if (ins.classObjectOrPointerIdentifier() is { } classed)
             return host.AddressId.ClassObjectOrPointerOperand(classed, "INSPECT") is BoundOperandError
                 ? BoundRejected.Reported(ctx.Edition)
                 : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.CharacterOperandUsage,
-                    $"INSPECT identifier-1 '{WrittenSource.Of(classed)}' is of class {(classed.selfAndSuper() is null ? "pointer" : "object")}; SR1 admits {Identifier1Admits()}");
+                    $"INSPECT identifier-1 '{WrittenSource.Of(classed)}' is of class {(classed.addressIdentifier() is not null ? "pointer" : "object")}; SR1 admits {Identifier1Admits()}");
         if (host.Intrinsic.KeywordOmittedFunction(ins.dataReference()) is { } kof)
             return BindFunctionTarget(IntrinsicBinder.OperandOf(kof, functionValue: true), WrittenSource.Of(ins.dataReference()));
         // An INDEX-NAME as identifier-1 (kb/Work R16): INSPECT is none of §2023:13.18.38.3 SR7's five index-name
@@ -528,7 +528,7 @@ internal sealed class InspectBinder(BinderContext ctx, StatementBinder host)
         {
             if (host.AddressId.ClassObjectOrPointerOperand(classed, "INSPECT") is BoundOperandError reported) return (reported, false);
             string classedText = WrittenSource.Of(classed);
-            ctx.Validation.ReportInspectOperandClass(classedText, classed.selfAndSuper() is null ? "pointer" : "object");
+            ctx.Validation.ReportInspectOperandClass(classedText, classed.addressIdentifier() is not null ? "pointer" : "object");
             return (BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"INSPECT operand '{classedText}'"), false);
         }
         // ⛔ THE ONE nonNumericLiteral MAPPING (kb/Work DA3), not a private copy of it. A private

@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-6.2.4-p2",
  "rule-digest": "c9556eda83e8",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnWordContinuation",
- "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p2",
- "notes": "§2002:6.2.4 p2: a COBOL word, picture character-string or non-alphanumeric/boolean/national literal may be broken across lines, identified by a fixed continuation indicator. Case 2002-SR-6_2_4-p2 ran at 2002 and matched (1234, then 2468 from WS-TOTAL-AM|OUNT): PIC 9( | 4) picture string, numeric literal 12 | 34 and the word WS-TOTAL-AMOUNT are each rejoined. The compiler gives the archaic-feature warning COBOL0903 that the rule's NOTE calls for. Whether trailing spaces of the continued line are dropped for a non-literal is §2002:6.4 item 7b, read under its own row; the code trims them."
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnWordContinuation; src/WiseOwl.Cobol.Frontend/Preprocessor/ContinuedCharacterString.cs#ContinuedCharacterString.At; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnBrokenElement",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p2; conformance:cases/6.3.5-Continuation-of-lines/pb7946_numeric_literal_broken; conformance:cases/6.3.5-Continuation-of-lines/pb7946_picture_string_broken; conformance:cases/6.3.5-Continuation-of-lines/pb7946_special_character_word_broken; conformance:cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings",
+ "notes": "kb/Work PB7946: the element broken is read (a word, a numeric literal, a PICTURE character-string), so the archaic warning is given for a COBOL word, ** and >= included, and for nothing else."
 }

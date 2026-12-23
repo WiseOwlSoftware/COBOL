@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.4.3-p1",
+ "rule-digest": "c7ce7414f789",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Describe",
+ "test-ref": "conformance:cases/8.6.7-Sharing-data-items/ec_external_format_conflict; conformance:cases/13.18.22-EXTERNAL/pb1236_external_value_literal_case_is_significant",
+ "editions": "2023",
+ "notes": "A pointer: §2023:13.18.22.4 GR6 (row GR-13.18.22.4-6) carries it. (§2023:14.8.4.3 'For external data items, the rules specified in')"
+}

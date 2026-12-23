@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.4-p2",
+ "rule-digest": "3344757c0257",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb490_editing_simple_insertion",
+ "editions": "2002,2014,2023",
+ "notes": "The sentence only names the items of the category (alphanumeric-edited data item); it obliges nothing by itself. Its effect is carried by the PICTURE rule GR-13.18.40.4-7 (§2023:13.18.40.4 GR7 \"To define an item as alphanumeric-edited\")."
+}

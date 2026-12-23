@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb365_report_group_qualified
-*> rules: [SR-14.9.49.3-9, GR-14.9.49.4-1, FMT-14.9.49.2]
+*> rules: [SR-14.9.49.3-9, GR-14.9.49.4-1, FMT-14.9.49.2,
+*>    GR-14.9.49.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free

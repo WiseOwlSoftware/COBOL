@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4162_table_all_dynamic_capacity_held_for_order
-*> rules: [GR-8.4.3.2.4-2, AR-15.3-14]
+*> rules: [GR-8.4.3.2.4-2, AR-15.3-14, AR-15.3-p7]
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free

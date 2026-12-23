@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.3.7.1-p2",
+ "rule-digest": "9e8d909e9b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.7.1 p2. Commented-out MOVE, DISPLAY and ADD change nothing (SR-6_3_4-1 X=1; SR-6_2_3_2-1 adds 1 only). Directive and COPY text in comments has no effect (probe cmt_text)."
+}

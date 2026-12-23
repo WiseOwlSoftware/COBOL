@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.2-10",
+ "rule-digest": "4ccbcec677fd",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.Advise; src/WiseOwl.Cobol.Compiler/Binding/RaisingPhrase.cs#RaisingPhrase",
+ "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-perform-when; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-raise; conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-turn; conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-exit-raising; conformance:wiseowl/cases/A.4.2-ACCEPT-and-DISPLAY-screen-handling/a42-ec-screen-goback-raising",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (section 5, A.4.2). COBOL1707 names the exception-name in USE, WHEN, RAISE and TURN, and, by the two two refusal programs, in EXIT PROGRAM RAISING and GOBACK RAISING. The procedure division header admits only EC-USER names (§2023:14.2.2 SR7, COBOL0858).",
+ "enumerates": "none"
+}

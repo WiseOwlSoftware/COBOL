@@ -2134,8 +2134,9 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   writable handle refuses COMMIT and ROLLBACK ('30') rather than answering them. The rule is the run unit's registry's, ONE
   place for every storage engine (`TransactionCoordinator.CommitHolder` over the set of owed transactions; the sequential journal's
   too, 2.2.2.7): a refused ROLLBACK, and a COMMIT that left the transaction
-  UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed (a COMMIT refused before its decision does not: the
-  transaction is intact, and a declarative's retry may commit it), and only a ROLLBACK that completes, or the transaction's
+  UNACKNOWLEDGED or reversed and not yet rolled back, each make it owed, and what a CLOSE kept of a keyed file stays with it, for the
+  ROLLBACK that completes restores the file through it (`TransactionCoordinator.ReleaseAllKept`; a COMMIT refused before its decision
+  does not: the transaction is intact, and a declarative's retry may commit it); only a ROLLBACK that completes, or the transaction's
   end by another path, takes it out.
 - **Record locking under commit control** is §2023:9.1.16's implicit *"LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS"*: the
   registry registers that posture for the connector and refuses the LOCK clause and UNLOCK at bind; READ locks (GR4,
@@ -2165,7 +2166,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   (`FileRegistry.ReleaseCommitControl`, the inverse of `RegisterCommitControl`, putting back the file control entry's own
   lock posture): the file's later changes are no ROLLBACK's and item 8 does not apply to it. COMMIT and ROLLBACK
   are run-unit calls (`CobolFile.Commit` / `Rollback`, named by their full name, since a statement's element need
-  describe no file); a refused file is answered by name with '30' in its status, stored into the FILE STATUS item by
+  describe no file); a refused file is answered by name with '30' in its status, or the I-O status of the OPEN a ROLLBACK could not
+  make again (2.2.2.7), stored into the FILE STATUS item by
   the element that describes it, and handed to that file's exception processing. §2023:14.6.13.1.3 GR8's ROLLBACK is ONE
   rule (`SequentialIoEmitter.Item8Applies`), which every hook arm consumes: it is asked at the
   raise (`CobolFile.RollbackDueOnFatal`: checking for the raised condition not enabled, the status fatal, the file under
@@ -2193,8 +2195,8 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   phrases name no element. With checking not enabled the foreign arm therefore writes the same plain
   hook as an own file's (`SequentialIoEmitter.EmitPlainIoCheck`: the question, `__IoCheck`, item 8's ROLLBACK, the RESUME
   transfer), and the run unit then continues when a declarative ran or an element gives the file a FILE STATUS item; with
-  no declarative qualifying DOC-A.1-103 decides (`CobolFile.TerminateOnRefusalWithoutStatusItem`). The refusal leaves the connector in permanent error until its
-  CLOSE. A refused COMMIT saves no data item; a refused ROLLBACK still restores them. GR1 is asked before GR2: with no active clause both
+  no declarative qualifying DOC-A.1-103 decides (`CobolFile.TerminateOnRefusalWithoutStatusItem`). A refused COMMIT leaves the connector in permanent error until its
+  CLOSE; a refused ROLLBACK closes the file if it was opened since the last COMMIT (2.2.2.7). A refused COMMIT saves no data item; a refused ROLLBACK still restores them. GR1 is asked before GR2: with no active clause both
   statements are CONTINUE wherever they run. EC-FLOW-COMMIT and EC-FLOW-ROLLBACK are read at the statement's entry;
   EC-FLOW-APPLY-COMMIT (§2023:12.4.6.3.4 GR3/GR4, Table 13's *"Invocation of a runtime element with an APPLY COMMIT clause in
   effect by a runtime element for which commit and rollback is not permitted"*) is the ACTIVATING element's: the CALL
@@ -3039,7 +3041,7 @@ COMMIT (§2023:9.1.16, §2023:9.1.15's last sentence). Every step is idempotent 
 and reading open (or `R`, retired by the next settle), so the next entry runs the same sequence again from step 1; the model
 executes a refusal, a death and a power loss at every one of these operations and reads F equal to the state at the last
 COMMIT after each. A rollback the OWNER runs that is refused midway is OWED: the transaction stays open, its holder held, and
-the owner's next ROLLBACK, and its termination path, run the sequence again before anything else, and a COMMIT — the
+the owner's next ROLLBACK, and its termination path, run the sequence again, what a CLOSE kept of a keyed file staying for it, and a COMMIT — the
 program's, or the implicit one of a normal termination — is REFUSED ('30', item 8's ROLLBACK following), never applied: the
 half-run restore a refused step leaves (F truncated by a capture's restore, images written back without the truncation to L)
 is never made permanent, and the before file is never retired under it (the keyed rule of 2.2.1.10 (5), held in the one
@@ -3051,18 +3053,32 @@ connector's appends that were released and never synced (an uncovered writer's C
 loss takes them; then none of the transaction's appends survived (they all lie past L), so step (2) truncates nothing and
 leaves F as it stands — a truncation would extend F with zero bytes, and a refusal left the dead transaction unsettled, every
 later writable OPEN answering '30' until an administrator removed the directory (witness
-`A_dead_transaction_whose_file_is_shorter_than_its_committed_length_is_settled`). **The connector's own state after its run unit's ROLLBACK** (GR3 restores *"all file and record locks on
-those files"* and the file, and leaves the open mode to the implementor): an OUTPUT or EXTEND writer's next WRITE lands at the
-restored end (its stream is repositioned at L, or at the restored file's end — a `SharedAppendStream` repositions at every
-write by construction), and when the rollback REMOVED the file (START `A`) the writer's next WRITE CREATES it again, as its
-OPEN did, beginning a new transaction (START `A`) under the entry mutex: the connector's open mode is the program's, the
-state at the last COMMIT was "no file", and the kept handle went with the file as the file lock did; an I-O or INPUT
-connector's file position indicator and its last-read anchors are unchanged (the record it read back is restored in place at
-the same offset, so a REWRITE after the ROLLBACK targets the same bytes; a position past the restored end reads AT END, '10';
-a removed file reads AT END and a REWRITE on it answers '43', no READ having succeeded since); a print file's LINAGE page
-state — `LinageCounter`, the device line, the pending top margin, the page model — is restored from the snapshot the last
-COMMIT (or the OPEN) took, since the bytes it describes are the ones the truncation kept; the data items of the LINAGE and
-RECORD clauses and the file status items are the compiler's (§2023:14.9.7.4 GR5). **The dead-owner rollback is this same
+`A_dead_transaction_whose_file_is_shorter_than_its_committed_length_is_settled`). **Whether a file is open is part of the state** (GR3 restores the file *"to
+the state they were in at the execution of the last COMMIT statement"* with *"the setting of all file and record locks on those
+files"*, and §2023:9.1.15 releases the file lock of a file not open then; for every organization). `FileConnector.Committed`
+(`CommittedState`) holds what a ROLLBACK restores of the connector: whether a CLOSE WITH LOCK locks it, and the OPEN that
+stood (its number, the physical file, the open and sharing modes, an OPTIONAL file's absence, the position and WRITE anchor of its
+organization). `TransactionCoordinator.Commit` takes it for every covered connector once the COMMIT succeeded, and the clause's
+activation (`FileRegistry.RegisterCommitControl`) takes the first; the end of the runtime element that owns an internal
+connector drops it (`FileRegistry.EndWithItsElement`: §2023:14.9.5.4 GR9 closed the file, and there is no connector to restore), and an external one keeps it. The
+number of the OPEN (`FileConnector.OpenNumber`) tells the same OPEN from a CLOSE and OPEN since. `TransactionCoordinator.Rollback`
+then runs in this order: (i) a file with a journal: its connectors opened since are CLOSED before step 1, so what the CLOSE
+writes (a print file's last line end, `SequentialConnector.EndTheOpenLine`, a journaled change) goes with the transaction and no
+handle keeps a file step 2 removes; a keyed file without one: its transaction rolled back (2.2.1.10), then its connectors
+closed, the CLOSE promoting the restored store; (ii) every other file opened since closed (`CloseOpenedSince`); (iii) every kept
+state given back, except what the CLOSE of the COMMIT's own OPEN kept, which the OPEN takes over, and what is kept of a file a
+ROLLBACK is still owed; (iv) every file open at the COMMIT and closed now opened again in the order of the OPENs
+(`ReopenClosedSince`, `FileRegistry.OpenAsCommitted`: the one Table 19 arbitration, an OUTPUT file opened as EXTEND opens it so
+that its records stay, then put in the OUTPUT mode), its organization's state put back (`ResumeAsCommitted`). The connector that
+stayed open: an OUTPUT or EXTEND writer's stream is repositioned at the restored end, and every WRITE anchor (a print file's
+LINAGE page and device line, a relative file's last released record number, an indexed file's last prime key) is the COMMIT's
+(`RestoreWriteAnchor`), since the records released after it are gone; its file position indicator is unchanged (§2023:9.1.11), so a
+REWRITE after the ROLLBACK targets the record the last READ made available and a position past the restored end reads AT END. The
+data items of the LINAGE and RECORD clauses and the file status items are the compiler's (§2023:14.9.7.4 GR5). The CLOSE and OPEN run
+outside the program (`FileConnector.OutsideTheProgram`): no I-O status is left by them, except the status of an OPEN that is
+refused, which is told as a refused ROLLBACK is (2.2.1.10), the file closed and the next ROLLBACK attempting it again. The refused
+file keeps the mode it was closed in or was to be opened in until the statement ends, for the USE procedure of §2023:14.9.49.4 GR6b to GR6e
+(`OpenModeMachine`). An abnormal termination closes and rolls back and opens nothing. **The dead-owner rollback is this same
 sequence** run by the entering connector of ANY run unit through ITS writable handle, which is why a leftover journal must be
 readable and F writable by that run unit: a journal this process may not read is a holder it cannot observe (the
 determination of DOC-A.1-75 for a lock file applies): the statement's lock test answers '51' and a writable OPEN of F answers
@@ -3265,35 +3281,24 @@ open and the next entry restores the last COMMIT; the decision `D C` makes the r
 transaction going with the before file. The keyed transaction and the journal are ONE holder of `TransactionCoordinator.TransactionHolders`
 (the journal's), in the journal's place in the order of the open files. **A CREATION** (2.2.2.2 (e): an OPEN OUTPUT of an
 absent relative or indexed file, an OPEN I-O or EXTEND of an absent OPTIONAL one) begins the journal with START `A` before the
-handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file, every handle of the run unit
-on it given back first (`TransactionCoordinator.KeyedJournalData.Release`) — **a connector still OPEN on it included** (§2023:14.9.36.4 GR3 restores the state that had no file, with no implementor latitude, and leaves the open mode as it is, the
-sequential organization's rule of 2.2.2.7). The open connector's keyed transaction is rolled back, then it leaves the file
-(`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column suspended,
-`FileConnector.NoteFileRemovedByRollback`) and stays in its open mode on no file, holding the absent OPTIONAL file's placeholder
-store: a READ or START answers as for an absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and its
-physical-file state stops claiming the removed file (`PhysicalFileTable.ForgetFile`). Its next WRITE, at its last check (so a
-WRITE the empty file refuses creates nothing), creates the file again as its OPEN did — under the entry mutex, a new START `A`
-journal, the creating handle, the empty store, the column resumed (`KeyedConnector.WriteCreatingTheFileAgain`) — and runs
-inside its store's statement; a file another run unit made at the path meanwhile is not the WRITE's to replace ('30': the
-presence probe, then a creating handle taken `FileMode.CreateNew`, so a file made after the probe — another run unit's OPEN OUTPUT
-takes no entry mutex — is refused too). A run
-unit that writes nothing more leaves no file (its normal end commits nothing and its implicit CLOSE keeps nothing). The
-sequential twin gives its column back at the removal too (`SequentialConnector`'s `IJournalData.Release`, resumed by
-`SequentialConnector.CreateTheFileAgain`): a SHARING WITH ALL OTHER writer's ROLLBACK was refused '30' on Windows, where the column is a handle on the
-file (witness `unit:SequentialCommitControlTests`' `A_writer_under_all_other_whose_file_a_rollback_removed_creates_it_again_at_its_next_write`).
-The twin's creation is the same decision under the entry mutex the lock test holds (`BeginAppending` → `CreateTheFileAgain`): the
-presence probe, a `CreateNew` handle, the Table 19 column published again. A WRITE that finds a file at the path (another run
-unit's, held open or closed, committed or rolled back after) is refused '30' and appends to nothing and replaces nothing; the
-journal it began is withdrawn when it created no file, and left to item 8's ROLLBACK when it did (witnesses
-`unit:SequentialCommitControlTests`' `A_write_creating_the_file_again_meets_a_file_another_run_unit_*` and
-`unit:CommitRollbackRuntimeTests`' `A_keyed_write_creating_the_file_again_*`).
+handle creates the file (`KeyedConnector.JournalCreation`, R1), so its ROLLBACK removes the file. Every covered
+connector that opened it was opened since the last COMMIT and is closed first (2.2.2.7), and every handle of the run unit on it is
+given back (`TransactionCoordinator.KeyedJournalData.Release`, the sequential twin's `SequentialJournalData.Release`), the Table 19
+column with it, which on Windows is a handle on the file that would refuse the removal (witness
+`unit:SequentialCommitControlTests`' `A_file_under_all_other_a_rollback_removed_is_closed_and_an_open_output_creates_it_again`). The
+file is created again by an OPEN and by nothing else: a file another run unit makes at the path meanwhile is that run unit's
+(witnesses `A_file_another_run_unit_makes_after_a_rollback_removed_this_ones_is_untouched` and its keyed twin). A keyed connector
+of the run unit that no APPLY COMMIT clause names and that is open on the file is no file of an active clause, so GR3 does not
+close it: it leaves the file (`KeyedConnector.LeaveTheRemovedFile`: the store left, the handle given back, the Table 19 column
+suspended) and stays open on no file, holding the absent OPTIONAL file's placeholder store: a READ or START answers as for an
+absent OPTIONAL file ('10', '23'), a REWRITE or DELETE finds no record, and a WRITE is '30'.
 **An unsuccessful OPEN** that began the journal and did not affect the file — refused before its handle
 created the file, a capture refused before its `K`, a creation refused and undone (`KeyedStore.FileReplaced` false) —
 WITHDRAWS it (`SequentialJournal.Withdraw`: `D R` and the retirement; §2023:14.9.27.4 GR25, *"the file is not affected"*), so the
 kept transaction stands as the CLOSE left it; one that did affect it leaves the journal for item 8's ROLLBACK (both organizations,
 one rule: `FileConnector.WithdrawWhatTheOpenBegan`, over `_begunByOpen` and `_openChangedFile`; the sequential connector sets
 the first in `BeginCoveredOpen` and the second where its handle creates the file or truncates it). **An OPEN that creates the
-file is the same decision as the WRITE that creates it again**: OUTPUT of an absent file and I-O or EXTEND of an
+file**: OUTPUT of an absent file and I-O or EXTEND of an
 absent OPTIONAL one (§2023:14.9.27.4 GR17, GR18) take the handle `FileMode.CreateNew` when the one presence probe said Absent (not when
 it said Unauthorized: the file may be there and OUTPUT replaces it) — `SequentialConnector.OpenCore` / `HeldWriteStream` /
 `OpenReader(creates)`, `KeyedConnector.LockCreating(FileTaking)`. A file another run unit's OPEN OUTPUT made between the probe and

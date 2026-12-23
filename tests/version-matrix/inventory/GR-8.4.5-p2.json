@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.5-p2",
+ "rule-digest": "fa8fc51bd5ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_clause_operands; conformance:cases/8.4.6.2-Local-and-global-names/pb4219_own_data_item_hides_container_global_condition_name",
+ "editions": "85,2002,2014,2023",
+ "notes": "A definition; its effect (explicit identification) is carried by GR-8.4.5-p5."
+}

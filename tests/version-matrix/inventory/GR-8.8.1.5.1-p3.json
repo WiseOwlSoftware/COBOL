@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.5.1-p3",
+ "rule-digest": "46ff19219147",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#SignalInvalid",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_quiet_nan_operand_signals_nothing",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.5.1. A signaling NaN operand signals invalid operation and sets EC-DATA-INCOMPATIBLE; a quiet NaN operand signals nothing."
+}

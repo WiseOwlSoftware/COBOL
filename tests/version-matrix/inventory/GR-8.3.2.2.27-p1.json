@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.27-p1",
+ "rule-digest": "274856da540a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.27: \"A screen-name identifies a screen description entry in the screen section\". The screen handling module is optional and not claimed (docs/conformance section 5); a SCREEN SECTION is refused at 2023, COBOL1560."
+}

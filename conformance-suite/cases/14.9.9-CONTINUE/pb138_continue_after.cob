@@ -1,16 +1,14 @@
 *>--- conformance-case
 *> id: pb138_continue_after
-*> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1]
+*> rules: [SR-14.9.9.3-1, GR-14.9.9.4-1, GR-14.6.13.1.6-T13.17]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
       *> kb/Work PB138 - CONTINUE AFTER whole. (1) The 14.6.13.1.4 nonfatal DISPATCH: a negative interval
       *> under CHECKING ON runs the matching USE declarative - BOTH handler lines print (the old site
       *> recorded the status and never dispatched; the generated handler pc was dead code) - and execution
-      *> resumes (AFTER-NEG). (2) The m=0 truncation runs in the interval's OWN domain: 0.99999999999999999
-      *> (17 nines - its binary64 image is exactly 1.0) suspends ZERO seconds per GR1's implicit COMPUTE
-      *> without ROUNDED; the conformance runner's timeout would catch a 1-second regression, and the
-      *> emitted site hands the exactly-truncated seconds beside the full-precision sign value.
+      *> resumes (AFTER-NEG). (2) An interval with more fraction digits than the implementor's m (GR1) is
+      *> truncated by the implicit COMPUTE without ROUNDED: the program continues after at most a second.
       >>TURN EC-CONTINUE-LESS-THAN-ZERO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CA1.

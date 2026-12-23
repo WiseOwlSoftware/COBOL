@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.33.3-19",
  "rule-digest": "2162939d82b7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite",
- "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002",
- "notes": "kb/Work PB5579: §2002:14.8.33.3 GR19: RECORD VARYING FROM 2 TO 6, a REWRITE of 1 byte and of 7 bytes is '44' (neither INVALID KEY phrase runs) and leaves the record; 3 bytes is '00'."
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002; conformance:cases/14.9.35-REWRITE/pb8135_rewrite_file_operand_size_depending",
+ "notes": "kb/Work PB5579: §2002:14.8.33.3 GR19: RECORD VARYING FROM 2 TO 6, a REWRITE of 1 byte and of 7 bytes is '44' (neither INVALID KEY phrase runs) and leaves the record; 3 bytes is '00'. kb/Work PB8135: with DEPENDING ON the FILE phrase's operand is measured beside the item's value (13.16.41.3 GR13 a)): either one refused is 44."
 }

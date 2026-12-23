@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_test_formatted_datetime_national_format
-      *> rules: [AR-15.92.3-1, 2014-GR-15.3.1.1.2-p1,
+      *> rules: [AR-15.92.3-1, GR-15.3.1.3-p1, GR-15.3.1.3-p2,
+      *>    RV-15.6-T21.86, 2014-GR-15.3.1.1.2-p1,
       *>    2014-GR-15.3.1.1.2-p2, 2014-RV-15.6-T22.79]
       *> accept: {from: 2014}
       *> source-format: fixed

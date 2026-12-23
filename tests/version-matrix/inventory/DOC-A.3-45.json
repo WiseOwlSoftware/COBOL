@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-45",
+ "rule-digest": "301e80171363",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-45; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ParametricPolymorphismDeclined",
+ "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 45. Parametric polymorphism is not claimed (entry 45; A.4.10 item 3), so there is no resolution algorithm to define. A second method of one name is refused with COBOL0822 at 2023.",
+ "enumerates": "none"
+}

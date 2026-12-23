@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.50",
+ "rule-digest": "9116156f57a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb854_eop_perform_when",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-I-O-EOP NF: the program names it, the condition is raised and reported, and output lines follow the raise without RESUME (a fatal category would end the run first)."
+}

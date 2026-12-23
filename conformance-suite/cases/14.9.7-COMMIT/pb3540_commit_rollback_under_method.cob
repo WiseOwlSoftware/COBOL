@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3540_commit_rollback_under_method
-*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2, SR-9.1.18.6-p1]
+*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2, SR-9.1.18.6-p1,
+*>    GR-14.6.13.1.6-T13.32]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
@@ -21,7 +22,8 @@
 *>   HANDLED=EC-FLOW-ROLLBACK   PB3540S's ROLLBACK, likewise
 *>   RECORD 1 ABSENT            back in PB3540M no recursive element is active and its ROLLBACK restores RELF to the
 *>                              start of the run unit (14.9.36.4 GR3): the COMMIT under the method committed nothing.
-*>                              That state had no file (OPEN OUTPUT created it), so the ROLLBACK removes it and the
+*>                              That state had no file (OPEN OUTPUT created it) and RELF was not open, so the ROLLBACK
+*>                              closes RELF (9.1.15), removes the file and the
 *>                              OPTIONAL file's OPEN INPUT answers 05 (9.1.13.2 item 4 a)) before the READ (kb/Work PB3492).
 *> Negative control: PB3540M's own activation raises no EC-FLOW-APPLY-COMMIT, and its ROLLBACK raises nothing.
       >>TURN EC-FLOW-COMMIT EC-FLOW-ROLLBACK EC-FLOW-APPLY-COMMIT CHECKING ON
@@ -63,7 +65,6 @@
            INVOKE PB3540C "NEW" RETURNING O
            INVOKE O "DOWORK"
            ROLLBACK
-           CLOSE RELF
            OPEN INPUT RELF
            MOVE 1 TO RK
            READ RELF

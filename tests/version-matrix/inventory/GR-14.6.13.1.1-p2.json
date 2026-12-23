@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p2",
+ "rule-digest": "4dc2f8ffa396",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set",
+ "test-ref": "conformance:cases/14.9.29-RAISE/pb867_raise_checking_not_enabled",
+ "editions": "2002,2014,2023",
+ "notes": "Defines the conceptual indicator. Its setting by TURN or WHEN and its use in selecting handlers are carried by the p5 and p9 rows of §2023:14.6.13.1.1 and by §2023:14.6.13.1.3 and §2023:14.6.13.1.4; per-element indicators cleared at every statement have no observer."
+}

@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL1627: FUNCTION ORD argument-1 is of class numeric; §1989:A.2.2 requires class alphabetic or alphanumeric (§1989:A.2.31.3"}

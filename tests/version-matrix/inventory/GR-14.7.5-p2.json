@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.5-p2",
+ "rule-digest": "c41713888271",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "unit:ExceptionConditionConformanceTests.SizeError_OnSizeErrorPhrase_WinsOverDeclarative; unit:OnSizeErrorDifferentialTests.Overflow_FiresOnSizeError_ReceiverUnchanged; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-p1; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-p2; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-p2-2",
+ "editions": "2002,2014,2023",
+ "notes": "Arms: the phrase enables checking (Overflow_Fires), the phrase wins and no declarative runs (PHRASE, no DECL); item-identification exceptions bypass the phrase, and the WHEN phrase is not run: probe only."
+}

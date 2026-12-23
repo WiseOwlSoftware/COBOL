@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02-condition-name-and-data-name-flagged
-      *> rules: [2002-SR-8.3.1.1.1-p3]
+      *> rules: [SR-8.3.2.2-p3, 2002-SR-8.3.1.1.1-p3]
       *> flag: {kind: syntax, at: [2002]}
       *> control: suite02-condition-name-and-data-name-control
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb306-concat-usage-national-to-an
-*> rules: [RV-15.18.4-2]
+*> rules: [RV-15.18.4-2, RV-15.18.1-T1.6]
 *> source-format: free
 *> portable: unverified
 *>---

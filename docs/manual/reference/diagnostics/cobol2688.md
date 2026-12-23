@@ -1,6 +1,6 @@
 ---
 title: "COBOL2688"
-description: "A continuation line completes a multiple-character separator or operator (==, the opening delimiter of a literal such as N\" or BX\", or ::) begun at the end of…"
+description: "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X\" or NX\", which ISO…"
 sidebar:
   order: 563
 ---
@@ -18,15 +18,14 @@ sidebar:
 - **Rule:** ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
-A continuation line completes a multiple-character separator or operator (==, the opening delimiter of a literal such as N" or BX", or ::) begun at the end of the line it continues. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line." Write all its characters on one line.
+A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a literal such as X" or NX", which ISO [§2023:8.3.5 SR5](../../../standard/2023/clause-8-3/#8-3-5-sr5) lists among the separators) begun at the end of the line it continues. ISO [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2): "All characters composing any multiple-character separator or multiple-character indicator shall be specified on the same line. All characters forming an invocation operator shall be specified on the same line." Write all its characters on one line.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A separator or operator of more than one character starts at the end of one line and is completed on a continuation
-line. The pseudo-text delimiter `==` is one, and so is the invocation operator `::`. From COBOL-2002 the opening delimiter
-of a literal with a prefix is one too: `N"`, `B"`, `X"`, `BX"` or `NX"`, with either quotation symbol. [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5)
+A separator or operator of more than one character, such as the pseudo-text delimiter `==`, the invocation operator
+`::` or, from COBOL-2002, the opening delimiter of a literal (`X"`, `N"`, `B"`, `BX"`, `NX"`), starts at the end of one line and is completed on a continuation line. [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5)
 rule 2: "All characters composing any multiple-character separator or multiple-character indicator shall be specified
 on the same line. All characters forming an invocation operator shall be specified on the same line." COBOL-85's
 continuation ([§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)) joins the continuation line to the last

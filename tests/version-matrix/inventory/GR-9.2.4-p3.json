@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.2.4-p3",
+ "rule-digest": "a28dc9b22c45",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen",
+ "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is the cursor during ACCEPT screen; the case's construct is refused at 2023 (COBOL1560/1707)."
+}

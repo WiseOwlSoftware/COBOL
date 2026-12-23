@@ -1,0 +1,1 @@
+       01 MSG PIC X(5) VALUE "HELLO".

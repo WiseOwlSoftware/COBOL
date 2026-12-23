@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.9-7",
+ "rule-digest": "71a5efd9be91",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer",
+ "editions": "2014,2023",
+ "notes": "Claimed; INNER=00305 follows the CHARACTER CLASSIFICATION clause, PLAIN=00074 has no clause.",
+ "enumerates": "none"
+}

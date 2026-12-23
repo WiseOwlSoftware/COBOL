@@ -96,8 +96,12 @@ internal sealed class TypeExpansion(DataBinder data)
         if (data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause) is not { } template
             && !(data.Demand.BindLaterTypeDeclaration(item, typeName) && (template = data.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.TypeClause)) is not null))
         {
-            data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': the type-name is not defined by any "
-                + "TYPEDEF entry (ISO §2023:13.18.57 / " + data.Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
+            data.Edition.Error(DiagnosticCatalog.TypeNameUndefined, $"TYPE '{typeName}' on '{subject}': "
+                + (data.Symbols.Declared.TypeNameHiddenBy(typeName) is { } hider
+                    ? NameResolution.HidingClause(hider, typeName, "type-name", data.Edition.Edition) + " ("
+                    : "the type-name is not defined by any TYPEDEF entry (")
+                + data.Edition.Edition.CiteRuleFrom2002("§2002:13.16.55", "§2023:13.18.57", y2014: "§2014:13.18.57") + " / "
+                + data.Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
             AbandonComposition(item);
             return;
         }

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-tan-class-numeric
-      *> rules: [AR-15.89.3-1, 2014-RV-15.6-T22.76]
+      *> rules: [AR-15.89.3-1, RV-15.6-T21.83, 2014-RV-15.6-T22.76]
       *> source-format: fixed
       *> portable: unverified
       *>---

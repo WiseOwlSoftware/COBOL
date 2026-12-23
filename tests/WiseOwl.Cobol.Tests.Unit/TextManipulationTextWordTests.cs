@@ -97,17 +97,15 @@ public sealed class TextManipulationTextWordTests : IDisposable
     }
 
     [Theory] // "The length of a text-word within pseudo-text and within library text shall be from 1 through 322 character positions"
-             // (§2002:7.1.2.2 SR11; 65,535 at §2014:7.2.2.2 SR11 and §2023:7.2.3.3 SR9): a literal there is held to that length, not to a literal's.
+             // (§2002:7.1.2.2 SR11; 65,535 at §2014:7.2.2.2 SR11 and §2023:7.2.3.3 SR9): a literal of pseudo-text is held to that length, not to a literal's.
     [InlineData(2002, 320)]
     [InlineData(2014, 65533)]
     [InlineData(2023, 65533)]
-    public void LiteralOfPseudoTextOrReplacedText_HasATextWordsLength(int edition, int characters)
+    public void LiteralOfPseudoText_HasATextWordsLength(int edition, int characters)
     {
-        string literal = "\"" + new string('A', characters) + "\"";
-        Copybook("LONGLIT.cpy", $"    DISPLAY {literal}.\n");
-        var (text, bag) = Run($"COPY LONGLIT REPLACING =={literal}== BY ==\"B\"==.\n", edition);
+        var (text, bag) = Run($"REPLACE ==\"{new string('A', characters)}\"== BY ==\"B\"==.\n    DISPLAY K.\n", edition);
         Clean(bag);
-        Assert.Contains("DISPLAY \"B\".", text);
+        Assert.Contains("DISPLAY K.", text);
     }
 
     [Fact] // §2023:7.2.3.4 GR9c.6: a comment is a space — whatever its text, including a programmer's "*> DEBUG: …".

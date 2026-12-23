@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: set_size
 *> rules: [GR-8.5.1.11.3-6, SR-14.9.39.3-33, SR-14.9.39.3-34,
-*>    GR-14.9.39.4-38, GR-14.9.39.4-39]
+*>    GR-14.9.39.4-38, GR-14.9.39.4-39, SR-8.5.1.11.3-p1,
+*>    GR-8.5.1.11.1-p1, GR-8.5.1.11.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.5]
 *> source-format: free

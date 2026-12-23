@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.56",
+ "rule-digest": "7556c36a6a7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.41-START/pb870_start_first_last_relative_ecio_checked",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-I-O-LOGIC-ERROR Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'K1 NOT-INVALID', which a nonfatal category would reach."
+}

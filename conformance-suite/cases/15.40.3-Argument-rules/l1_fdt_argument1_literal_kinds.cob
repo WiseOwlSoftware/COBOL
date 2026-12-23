@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_fdt_argument1_literal_kinds
-*> rules: [AR-15.40.3-1, 2014-RV-15.6-T22.30]
+*> rules: [AR-15.40.3-1, RV-15.6-T21.34, 2014-RV-15.6-T22.30]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

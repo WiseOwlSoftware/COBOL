@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb855-picture-editing-es-mid-string
-*> rules: [SR-13.18.40.3-25]
+*> rules: [SR-13.18.40.3-25, SR-13.18.40.6-p9]
 *> source-format: free
 *> portable: unverified
 *>---

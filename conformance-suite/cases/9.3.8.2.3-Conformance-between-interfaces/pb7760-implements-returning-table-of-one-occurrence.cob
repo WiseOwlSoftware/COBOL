@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7760-implements-returning-table-of-one-occurrence
-      *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, 2014-SR-11.7.2-9,
+      *> rules: [GR-9.3.8.2.3-p4,
+      *>    GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3, 2014-SR-11.7.2-9,
       *>    2014-SR-11.8.2-2]
       *> source-format: fixed
       *>---

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.4.6.4-p5",
+ "rule-digest": "01a9e7fb4619",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/RepositoryScope.cs#RepositoryScope",
+ "test-ref": "conformance:cases/8.4.6.4-Scope-of-user-defined-words/SR-8_4_6_4-p5",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.4: a REPOSITORY class name is usable in the element and its nested ones (p5, MATCH at 2023); an interface-name in a nested program probed accepted.",
+ "restricts": "no",
+ "identified-as": "other"
+}

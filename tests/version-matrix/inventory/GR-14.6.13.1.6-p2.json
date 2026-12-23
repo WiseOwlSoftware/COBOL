@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-p2",
+ "rule-digest": "8f092d9efd69",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "Column legend of Table 13 (§2023:14.6.13.1.6 p2 \"exception-name associated with an exception condition\"): the Table 13 rows carry the names, which these cases raise."
+}

@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.78.1-T1.1",
+ "rule-digest": "df9d289e3a05",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.96-TRIM/functions_of_alphabetic_argument_are_alphanumeric; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.78.1. REVERSE of an alphabetic argument is alphanumeric (line REVERSE: TEST-NUMVAL refuses the PIC A item itself and accepts the function).",
+ "facility": "function:REVERSE"
+}

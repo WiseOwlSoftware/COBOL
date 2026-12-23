@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-23",
+ "rule-digest": "8fc68d16b3c5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#BoundSuppress",
+ "test-ref": "conformance:cases/14.9.45-SUPPRESS/GR-14_9_45_4-1; conformance:cases/14.9.45-SUPPRESS/GR-14_9_45_4-2; conformance:cases/14.9.45-SUPPRESS/GR-14_9_45_4-3",
+ "editions": "2014,2023",
+ "notes": "SUPPRESS: the LINE-COUNTER lines of GR-14_9_45_4-1 to -3 change if the suppressed group prints or advances. docs/CONFORMANCE.md A.4.11 claims it (§2023:4.2.7).",
+ "enumerates": "none"
+}

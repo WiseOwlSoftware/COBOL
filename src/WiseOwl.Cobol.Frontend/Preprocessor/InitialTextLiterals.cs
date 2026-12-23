@@ -18,8 +18,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <item>the literals in the false path of an IF or EVALUATE directive (<see cref="FalsePathSyntax"/>);</item>
 /// <item>the literals of a COPY or REPLACE statement, its pseudo-text included (<see cref="StatementCursor"/>);</item>
 /// <item>the literals in the operand of a compiler directive (<see cref="OfDirectiveLine"/>);</item>
-/// <item>the literals a replacing action of COPY or REPLACE changes, or whose neighbour it changes
-/// (<see cref="ReportReplaced"/>): the rule is asked of the text before the action.</item>
+/// <item>the literals a replacing action of COPY or REPLACE takes away, or whose neighbour it changes: the rule is asked of the
+/// text before the action, of a literal's content by <see cref="ReplacedElementSyntax"/> and of the separators by
+/// <see cref="ReportReplaced"/>.</item>
 /// </list>
 /// COBOL-85 has no such sentence: "Except for COPY and REPLACE statements, the syntactic correctness of the source program text cannot
 /// be determined until after all COPY and REPLACE statements have been completely processed" (§1985:XII.3.4 GR9), so there only the statements' own
@@ -39,31 +40,35 @@ internal static class InitialTextLiterals
         // An open literal has swallowed the rest of its line, so nothing beside it is its separator.
         if (!LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)))) return found;
         LiteralScreen.ReportIncorrect(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)));
-        foreach (var (descriptor, message, at) in SeparatorRule.LiteralViolations(word.Source, start, word.End - 1, edition))
-            found.Add(new(descriptor, message, at));
+        found.AddRange(Separators(word, edition));
         return found;
     }
 
-    /// <summary><see cref="Of(in TextWord, EditionInfo)"/> of a literal that text manipulation reads as a text-word, in pseudo-text or in
-    /// text a replacing action is applied to. Its length there is the text-word's, "from 1 through 65,535 character positions"
-    /// (§2023:7.2.3.3 SR9; §2014:7.2.2.2 SR11; "from 1 through 322" at §2002:7.1.2.2 SR11), which the statement checks, so the length of a
-    /// literal in the processed text is not asked of it.</summary>
-    public static IEnumerable<Violation> OfTextWord(in TextWord word, EditionInfo edition) =>
-        Of(word, edition).Where(v => v.Descriptor != DiagnosticCatalog.LiteralTooLong);
-
-    /// <summary>What the literals of <paramref name="text"/> break. A debugging line is left alone (without WITH DEBUGGING MODE it is a
-    /// comment line, which the lexer's screens do not read either), and so is an embedded precompiler block, whose text is another
-    /// language (§2023:4.2.14; <see cref="EmbeddedBlockEnd"/>).</summary>
-    private static List<Violation> Of(string text, EditionInfo edition)
+    /// <summary>What a literal of a COPY or REPLACE statement, its pseudo-text included, breaks: that it is not closed, or the
+    /// separators missing beside it. The content of a literal of pseudo-text is judged where it lands, in the text the
+    /// statement gives, or where it matches (<see cref="ReplacedElementSyntax"/>); its length is a text-word's (§2023:7.2.3.3 SR9;
+    /// §2014:7.2.2.2 SR11; §2002:7.1.2.2 SR11), which the statement checks.</summary>
+    public static IEnumerable<Violation> OfStatement(in TextWord word, EditionInfo edition)
     {
         var found = new List<Violation>();
+        int start = word.Start;
+        return LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)))
+            ? Separators(word, edition) : found;
+    }
+
+    /// <summary>The literals of <paramref name="text"/>. A debugging line's are left out (without WITH DEBUGGING MODE it is a comment line,
+    /// which the lexer's screens do not read either), and so are those of an embedded precompiler block, whose text is another
+    /// language (§2023:4.2.14; <see cref="EmbeddedBlockEnd"/>).</summary>
+    private static List<TextWord> Literals(string text, EditionInfo edition)
+    {
+        var literals = new List<TextWord>();
         int pos = 0;
         while (TextWordScanner.TryNext(text, ref pos, out var word, edition.HasCompilerDirectives))
         {
             if (word.Kind == TextWordKind.CharacterString) pos = Math.Max(pos, EmbeddedBlockEnd(word, edition));
-            else if (word.Kind == TextWordKind.Literal && !TextCarrier.DebugLine.HoldsLineAt(text, word.Start)) found.AddRange(Of(word, edition));
+            else if (word.Kind == TextWordKind.Literal && !TextCarrier.DebugLine.HoldsLineAt(text, word.Start)) literals.Add(word);
         }
-        return found;
+        return literals;
     }
 
     /// <summary>The offset just past the embedded precompiler block <paramref name="word"/> opens (EXEC, a word naming the language,
@@ -88,35 +93,36 @@ internal static class InitialTextLiterals
         if (CobolKeywords.Same(directiveWord, "PAGE")) return [];
         // The scanner reads a whole directive line as one element, so it is handed the line with its indicator blanked.
         int indicator = CompilerDirectiveLine.IndicatorIndex(line);
-        return Of(string.Concat(line.AsSpan(0, indicator), "  ", line.AsSpan(indicator + CompilerDirectiveLine.Indicator.Length)), edition);
+        string operand = string.Concat(line.AsSpan(0, indicator), "  ", line.AsSpan(indicator + CompilerDirectiveLine.Indicator.Length));
+        return [.. Literals(operand, edition).SelectMany(word => Of(word, edition))];
     }
 
-    /// <summary>Report what the literals of <paramref name="initial"/>, the text a replacing action of COPY or REPLACE was applied to,
-    /// break and those of <paramref name="replaced"/>, the text it gave, do not: the action removed the literal or changed the
-    /// character beside it, so no later stage can see the fault. A fault that is still there is the later stage's to report.</summary>
+    /// <summary>Report the separators missing beside a literal of <paramref name="initial"/>, the text a replacing action of COPY or
+    /// REPLACE was applied to, and not in <paramref name="replaced"/>, the text it gave: the action took the literal away or changed the
+    /// character beside it, so no later stage can see the fault. A fault that is still there is the later stage's to report. The
+    /// content of a literal the action takes away is <see cref="ReplacedElementSyntax"/>'s.</summary>
     public static void ReportReplaced(MappedText initial, MappedText replaced, EditionInfo edition, Diagnostics.DiagnosticBag diagnostics)
     {
         if (!edition.HasCompilerDirectives) return;   // COBOL-85 states the rule of the COPY and REPLACE statements alone
-        // The length is not asked: see OfTextWord.
-        var before = Of(initial.Text, edition).FindAll(v => v.Descriptor != DiagnosticCatalog.LiteralTooLong);
+        var before = Separators(initial.Text, edition);
         if (before.Count == 0) return;
-        var after = Of(replaced.Text, edition).Select(v => (v.Descriptor.Code, v.Message, Place(replaced, v.At))).ToHashSet();
+        var after = Separators(replaced.Text, edition).Select(v => (v.Message, Place(replaced, v.At))).ToHashSet();
         foreach (var v in before)
-        {
-            if (after.Contains((v.Descriptor.Code, v.Message, Place(initial, v.At)))) continue;
-            diagnostics.ReportError(v.Descriptor.Code, v.Message + " — " + Rule(edition) + "before the replacing actions of COPY and REPLACE",
-                initial.LocateAt(v.At), default);
-        }
+            if (!after.Contains((v.Message, Place(initial, v.At))))
+                diagnostics.ReportError(v.Descriptor.Code, v.Message + " — " + FalsePathSyntax.InitialTextRule(edition)
+                    + ", before the replacing actions of COPY and REPLACE", initial.LocateAt(v.At), default);
     }
+
+    private static List<Violation> Separators(string text, EditionInfo edition) =>
+        [.. Literals(text, edition).Where(word => !CobolLiteral.IsUnterminated(word.Value))
+            .SelectMany(word => Separators(word, edition))];
+
+    private static IEnumerable<Violation> Separators(in TextWord word, EditionInfo edition) =>
+        SeparatorRule.LiteralViolations(word.Source, word.Start, word.End - 1, edition).Select(v => new Violation(v.Descriptor, v.Message, v.At));
 
     private static (string File, int Line, int Column) Place(MappedText text, int at)
     {
         var location = text.LocateAt(at);
         return (location.FileName, location.Line, location.Column);
     }
-
-    /// <summary>The rule that reaches the initial text, in the edition's numbering; the caller says which text it holds in.</summary>
-    public static string Rule(EditionInfo edition) =>
-        edition.Cite("§2023:7.2.1", "§2023:7.2.1", y2002: "§2002:7.1", y2014: "§2014:7.2")
-        + ": the element shall be syntactically correct in the initial source text and library text, ";
 }

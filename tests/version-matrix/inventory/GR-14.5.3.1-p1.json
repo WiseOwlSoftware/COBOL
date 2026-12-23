@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.3.1-p1",
+ "rule-digest": "3a23c5fb9a77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ReportConditionalOperand",
+ "test-ref": "conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_2-2; conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_3-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines the extent of a statement; termination is carried by §2023:14.5.3.2 and 14.5.3.3 (\"explicit scope terminator terminates the scope of\")."
+}

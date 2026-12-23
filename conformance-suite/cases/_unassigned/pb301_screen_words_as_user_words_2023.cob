@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: pb301_screen_words_as_user_words_2023
-*> rules: []
+*> rules: [GR-8.10-p1, SR-8.10-T1.23, SR-8.10-T1.24, SR-8.10-T1.6,
+*>    SR-8.10-T1.9, SR-8.10-T1.11, SR-8.10-T1.13, SR-8.10-T1.26,
+*>    SR-8.10-T2.3, SR-8.10-T2.5, SR-8.10-T2.9, SR-8.10-T2.22,
+*>    SR-8.10-T3.9, SR-8.10-T3.10, SR-8.10-T3.13, SR-8.10-T3.29]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

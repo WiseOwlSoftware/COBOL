@@ -725,20 +725,21 @@ public sealed record PicInfo(
     /// <summary>True when an item of this unscaled-integer description can hold the non-negative <paramref name="value"/> — the
     /// "of sufficient size to contain a value equal to 1 plus the size of the data item referenced" a STRING / UNSTRING POINTER asks
     /// (§2023:14.9.43.3 SR7, §2023:14.9.48.3 SR6). A DISPLAY / PACKED / plain COMPUTATIONAL item holds the
-    /// <see cref="Digits"/> its PICTURE gives; a BinaryCapacity item (COMP-5, BINARY-CHAR ...) owns its whole container range
-    /// (§2023:13.18.60.4 GR12; DOC-A.1-208), so the larger of the two.</summary>
+    /// <see cref="Digits"/> its PICTURE gives; a BinaryCapacity item (COMP-5, BINARY-CHAR ...) holds its whole container range
+    /// (§2023:13.18.60.4 GR12; DOC-A.1-208) and nothing past it. That range contains every value a COMP-5 item's PICTURE describes, and
+    /// a BINARY-CHAR, -SHORT, -LONG or -DOUBLE item has no PICTURE: its <see cref="Digits"/> count the digits its largest value is
+    /// written with (999 for a one-byte item), which is no capacity (kb/Work PB8138).</summary>
     public bool CanHoldUnscaledValue(long value)
     {
-        long pictured = Digits >= 19 ? long.MaxValue : (long)Math.Pow(10, Digits) - 1;
-        if (Truncation != NumericTruncation.BinaryCapacity) return value <= pictured;
-        long container = StorageWidth switch
+        if (Truncation != NumericTruncation.BinaryCapacity)
+            return value <= (Digits >= 19 ? long.MaxValue : (long)Math.Pow(10, Digits) - 1);
+        return value <= StorageWidth switch
         {
             1 => Signed ? sbyte.MaxValue : byte.MaxValue,
             2 => Signed ? short.MaxValue : ushort.MaxValue,
             4 => Signed ? int.MaxValue : uint.MaxValue,
             _ => long.MaxValue,
         };
-        return value <= Math.Max(pictured, container);
     }
 
     /// <summary>The count of TRAILING symbol 'P' positions of a numeric PICTURE (ISO §2023:13.18.40.4 GR14: the assumed

@@ -13,7 +13,7 @@ cs = selftest_cases.subject(__file__)   # scripts/spec/conformance_source.py
 REGULAR = (
     "# Conformance\n\n> the status\n\n"
     "## 1. Summary\n\nprose\n\n"
-    "## 2. Annex A.3\n\n| A.3 # | Element |\n|---|---|\n| 2 | e2 |\n| 10 | e10 |\n\n"
+    "## 2. Annex A.3\n\n| A.3 item | Element |\n|---|---|\n| DOC-A.3-2 | e2 |\n| DOC-A.3-10 | e10 |\n\n"
     "## 3. Determinations\n\n"
     "- **D-B2 — the second.** The two.\n  continued\n\n  a second paragraph\n\n"
     "- **D-B10 the tenth.** The ten.\n\n"
@@ -30,7 +30,10 @@ REGULAR = (
     "## 8. Derivations\n\n| Rule | Arm |\n|---|---|\n| DRV-1985-GR-1-1 | a |\n| DRV-GR-1-1 | a |\n\n"
     "## 9. A claim\n\nprose\n\n### 9.1 Its exceptions\n\n| Rule | Ground |\n|---|---|\n| `x-1` | g |\n\n"
     "## 10. Annex B.1 of 2002\n\n| B.1 item | E |\n|---|---|\n| 2002-DOC-B.1-1 | e |\n\n"
-    "## 11. Annex B.3 of 2002\n\n| B.3 item | E |\n|---|---|\n| 2002-DOC-B.3-1 | e |\n")
+    "## 11. Annex B.3 of 2002\n\n| B.3 item | E |\n|---|---|\n| 2002-DOC-B.3-1 | e |\n\n"
+    "## 12. Annex A.1 of 2014\n\n| A.1 item | E |\n|---|---|\n| 2014-DOC-A.1-1 | e |\n\n"
+    "## 13. Annex A.3 of 2014\n\n| A.3 item | E |\n|---|---|\n| 2014-DOC-A.3-1 | e |\n\n"
+    "## 14. Annex A.4 of 2014\n\n| A.4 item | E |\n|---|---|\n| 2014-DOC-A.4.2-1 | e |\n")
 
 
 def _findings(text):

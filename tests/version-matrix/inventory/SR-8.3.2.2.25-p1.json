@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.2.2.25-p1",
+ "rule-digest": "9fb684ff7ebe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#DataNames",
+ "test-ref": "conformance:cases/14.9.25-MOVE/l1_move_overlap_same_entry; conformance:cases/13.18.57-TYPE/GR-13_18_57_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.25. A record-name as sender and receiver, and in DISPLAY.",
+ "restricts": "no",
+ "identified-as": "other"
+}

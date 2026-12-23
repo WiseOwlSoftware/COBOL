@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3586_function_returning_usage_bit
-*> rules: [GR-8.4.3.2.4-1, GR-15.2-2]
+*> rules: [GR-8.4.3.2.4-1, GR-15.2-2, GR-8.3.2.2.31-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
