@@ -43,7 +43,16 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // a written condition, or a bare level-88 / switch-status condition-name — is assigned its truth value here,
         // once, before any arm binds (GR3 e). SR6 b)'s one-boolean-character boolean subject is condition-1 only
         // for a TRUE/FALSE pairing (a per-WHEN reclassification), so its truth value binds on first demand.
-        foreach (var slot in slots) { _ = slot.Value; if (slot.IsCondition1ByForm) _ = slot.Truth; }
+        // The subjects are evaluated left to right (§2023:14.6.4 GR7): a property's GET runs ahead of every pre-op, so one that a subject
+        // after the first makes takes its subject's own place among them (OperandOrder.Sequence.Bound).
+        for (int i = 0; i < slots.Length; i++)
+        {
+            var slot = slots[i];
+            slot.PlacesGetsFrom = i > 0 ? host.Window.Mark : null;
+            _ = slot.Value;
+            if (slot.IsCondition1ByForm) _ = slot.Truth;
+            slot.PlacesGetsFrom = null;
+        }
         return slots;
     }
 
@@ -115,6 +124,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
     {
         var truth = slot.Node.condition() is { } cond ? host.Cond.BindCondition(cond)
             : host.Cond.AsCondition(slot.Bare);
+        PlacePropertyGets(slot);
         if (truth is null) return null;
         // SR6 b)'s boolean subject is condition-1 only where a TRUE or FALSE object asks, and the slot has assigned its value already
         // (GR3): the truth value is that value's.
@@ -147,6 +157,9 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         private BoundCondition? _truth;
         private bool _truthBound;
         private BoundOperand? _inPlace;
+
+        /// <summary>The mark from before this subject, while the statement binds it as one after the first; null at any other time.</summary>
+        public OperandEvaluationWindow.PendingMark? PlacesGetsFrom { get; set; }
 
         /// <summary>The subject's parse node — the classifier and the condition path still read it.</summary>
         public Core.EvaluateSubjectContext Node => node;
@@ -247,6 +260,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         {
             // ExpressionAsWritten: an operator-bearing boolean expression is not identifier-1 of a class partial (§2023:8.8.4.4.2).
             var written = inPlace = new BoundBoolOperand(boolean) { ExpressionAsWritten = true };
+            PlacePropertyGets(slot);
             int? positions = BooleanExpressionBinder.BoolResultLength(boolean);
             if (!slot.NeedsIntermediate || positions is not > 0
                 || host.SendingValue.MaterializeBoolean(boolean, positions.Value, "evaluate") is not { } held)
@@ -265,6 +279,7 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
             if (slot.Bare.Form is BareOperandForm.ConditionName or BareOperandForm.SwitchStatus) return null;
             value = inPlace = EvaluateOperands.BindValueOperand(host, vo);
         }
+        PlacePropertyGets(slot);
         // ⛔ NeedsIntermediate, NOT `Uses > 1`. The §2023:14.9.25.4 GR1 argument this slot already
         // carried — at ONE use the single render IS the one evaluation, so nothing is observable and no
         // intermediate is created — holds only when that use is the FIRST arm's. At ZERO uses (every object
@@ -281,6 +296,13 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         var intermediate = new BoundFieldOperand(frozen) { ExpressionAsWritten = value.ExpressionAsWritten };
         host.Cond.Relation.RecordIntermediate(intermediate, value);
         return intermediate;
+    }
+
+    /// <summary>Give the property GETs of the subject being bound its place among the pre-ops, before the store of its value
+    /// (<see cref="SubjectSlot.PlacesGetsFrom"/>).</summary>
+    private void PlacePropertyGets(SubjectSlot slot)
+    {
+        if (slot.PlacesGetsFrom is { } before) host.Window.PlacePropertyGetsAtArgument(before);
     }
 
     /// <summary>How the statement's WHEN phrases USE selection subject <c>index</c> — the two facts that

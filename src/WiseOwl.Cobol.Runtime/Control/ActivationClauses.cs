@@ -167,7 +167,9 @@ internal static class ActivationClauses
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>).</summary>
     internal static bool MaySet(string setClass, ActivationDescription receiving, ActivationDescription sending)
     {
-        if (sending.Shape is ActivationShape.PredefinedNull) return setClass is not ActivationCategory.Index;
+        // The predefined NULL has the class of the item it is associated with (§2023:8.4.3.10.4 GR1-GR3; §2023:8.4.3.7.3 SR2): a SET sends it to
+        // every pointer and object reference, restricted or not, and to no index.
+        if (sending.Shape is ActivationShape.PredefinedNull) return setClass != ActivationCategory.Index;
         if (!string.Equals(SetClass(sending), setClass, StringComparison.Ordinal)) return false;
         return setClass switch
         {

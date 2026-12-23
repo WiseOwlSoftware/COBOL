@@ -1,7 +1,9 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -119,6 +121,16 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         if (_names.LookupQualified(addend.Operand, $"RD '{model.DisplayName}': SUM addend", out bool sumAmbiguous) is not { } item)
         {
             if (sumAmbiguous) return;
+            // A word that names no data item may be a function written without FUNCTION, or a property of an object (COBOL-2002): the
+            // procedure phase's one identifier resolution binds the addend, asks its class, and reports a word that is none of them.
+            // A name the report section declares (a VARYING counter) is that declaration, which SR5 refuses.
+            if (addend.Reference is { } reference && reference.Register() == SpecialRegister.None
+                && _names.ReportSectionNameIn(addend.Ctx, varyingOf: model) is null
+                && ConstructRegistry.IsAvailable(Edition.Edition, Constructs.RepositoryFunction2002))
+            {
+                addend.Rejected = false;
+                return;
+            }
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
                 // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).

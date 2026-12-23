@@ -24,8 +24,9 @@ A SUM addend does not resolve to a data item outside the report section.
 ## Cause and fix
 
 <!-- hand:cause -->
-The operand of a SUM clause, the addend, names nothing that the report can total: no data item of that name is
-declared outside the report section. [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "Identifier-1 must reference a numeric data item. If
+The operand of a SUM clause, the addend, names nothing that the report can total. At COBOL-85 no data item of that name is
+declared; from COBOL-2002 such a name is [COBOL1639](../cobol1639/), and this diagnostic reports a register of the report
+section, PAGE-COUNTER or LINE-COUNTER. [§1985:XIII.3.19.3 SR1](../../../standard/1985/section-xiii/#xiii-3-19-3-sr1): "Identifier-1 must reference a numeric data item. If
 identifier-1 is defined in the Report Section, identifier-1 must reference a sum counter." From COBOL-2002 an addend
 written as an identifier is a data item outside the report section: [§2002:13.16.52.2 SR4](../../../standard/2002/clause-13-16-52/#13-16-52-2-sr4),
 [§2014:13.18.54.2 SR5](../../../standard/2014/clause-13-18-54/#13-18-54-2-sr5) and [§2023:13.18.54.3 SR5](../../../standard/2023/clause-13-18-54/#13-18-54-3-sr5): "If the addend is identifier-1, it shall specify a numeric data

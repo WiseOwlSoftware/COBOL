@@ -38,16 +38,13 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             var send = item.sendingOperand();
             var lit = send?.literal();
             BoundOperand value = order.Operand(() => lit is not null ? host.Expr.NullAdmittingOperand(lit)
-                : send is not null ? host.Move.SendingOperand(send, "INITIALIZE REPLACING sending operand")
-                : BoundFailure.Refused<BoundOperandError>(ctx.Edition, "INITIALIZE REPLACING sending operand"));
+                : host.SendingId.Bind(send, "INITIALIZE REPLACING"));
             // ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE,
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
             // shall be specified". literal-1 is what the rule excludes, and it excludes it because GR4 makes
             // the implicit statement a SET for exactly these five categories and no literal is a SET sending
             // operand (§2023:14.9.39).
-            string senderText = WrittenSource.Of(
-                lit ?? send?.dataReference() ?? send?.functionCall()
-                    ?? (Antlr4.Runtime.ParserRuleContext?)send?.classObjectOrPointerIdentifier(), "the sending operand");
+            string senderText = WrittenSource.Of(send, "the sending operand");
             // NULL is identifier-2, not literal-1: SR3 is satisfied, and SR4's SET is valid for
             // every SET-form category (CheckSetFormCategoryAgreement), so only a real literal takes SR3.
             if (lit is not null && value is not BoundPredefinedNull)
