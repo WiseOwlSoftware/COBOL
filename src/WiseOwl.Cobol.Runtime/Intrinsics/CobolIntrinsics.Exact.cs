@@ -56,7 +56,7 @@ public static partial class CobolIntrinsics
     /// without either, item 70's an-intermediate-that-cannot-be-formed fatal termination). Under a STANDARD
     /// mode the renderer routes to <see cref="FactorialDec"/> instead, where 34! is exact.</summary>
     [GeneratedCodeCallable]
-    public static Int128 Factorial(long n)
+    public static Int128 Factorial(Int128 n)
     {
         if (n < 0)                                           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
             return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)");

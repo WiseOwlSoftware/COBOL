@@ -404,9 +404,9 @@ public static partial class CobolIntrinsics
                 sb.Append((char)((bytes[i] << 8) | (i + 1 < bytes.Length ? bytes[i + 1] : 0)));
             return sb.ToString();
         }
-        // ANUM (r1) / BYTE (r5): one alphanumeric char per byte.
+        // ANUM (r1) / BYTE (r5): one alphanumeric character per byte, by the storage-byte law RawBytes reads it back with (FF is U+FFFF).
         var chars = new char[bytes.Length];
-        for (int i = 0; i < bytes.Length; i++) chars[i] = (char)bytes[i];
+        for (int i = 0; i < bytes.Length; i++) chars[i] = StorageByte.ToChar(bytes[i]);
         return new string(chars);
     }
 

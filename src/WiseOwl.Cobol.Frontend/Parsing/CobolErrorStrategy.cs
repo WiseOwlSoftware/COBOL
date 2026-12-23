@@ -270,6 +270,8 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             || (at.WritesAHeader && ParserGrammarFacts.HeaderWords.Contains(at.Token.Type) && at.APeriodLetsTheSentenceFollow())
             || parser.ReservedUserWordViolation(at.Token, atAName: at.EntryNameIsDue) is not { } violation)
             return null;
+        // `LOCALE DE IS "de-DE"`: the word directly after the LOCALE clause's keyword is written as its locale-name.
+        if (at.LocaleClauseRun is { ChildCount: 1 }) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
         if (!at.EntryNameIsDue && ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
             return null;

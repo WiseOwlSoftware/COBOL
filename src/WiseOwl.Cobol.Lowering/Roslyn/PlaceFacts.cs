@@ -37,6 +37,19 @@ internal static class PlaceFacts
         CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
     };
 
+    /// <summary>Whether locating <paramref name="occurrence"/>, one occurrence of a table (<c>PlaceTree.Located</c>), can set an exception
+    /// condition: a based item whose address may be NULL (§2023:13.18.5.4 GR3), an omitted formal parameter, or a subscript that may be out of
+    /// range (§2023:8.4.2.3.4 GR2), which every one but the constant 1 may be.</summary>
+    internal static bool LocatingCanRaise(Place occurrence) =>
+        occurrence.Item.Root.IsBased || RootGuard(occurrence) is not null || occurrence switch
+        {
+            MemberPlace m => m.Path.Segments.Any(MayBeOutOfRange),
+            RedefViewPlace v => v.Offset.Int32Literal is null || v.Backing.Segments.Any(MayBeOutOfRange),
+            _ => true,
+        };
+
+    private static bool MayBeOutOfRange(AccessSegment step) => step is DynTableSegment or FixedTableSegment { OneBasedIndex.Int32Literal: not 1 };
+
     private static OmittedFormalGuard? RootGuardOf(AccessPath path) => path.Segments is [RootSegment root, ..] ? root.Guard : null;
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member

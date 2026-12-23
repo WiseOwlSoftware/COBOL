@@ -296,6 +296,16 @@ internal sealed partial class PlaceTree
     /// runtime instance a call is made on) asks this; a store asks <see cref="PathPlace"/>.</summary>
     public EmitExpr PathValue(AccessPath path, AccessDir dir) => Value(Walk(path, dir));
 
+    /// <summary>One occurrence <paramref name="occurrence"/> of a table, LOCATED and not decoded: the tests of a reference (its subscripts' ranges,
+    /// a based item's address, an omitted formal) run, and no content is judged. A view's window is taken at length zero.</summary>
+    public EmitExpr Located(Place occurrence) => occurrence switch
+    {
+        MemberPlace m => PathValue(m.Path, AccessDir.Sending),
+        DynTablePlace t => PathValue(t.Path, AccessDir.Sending),
+        RedefViewPlace v => _b.Call(Window, null, Value(Walk(v.Backing, AccessDir.Sending)), WindowStart(v), _b.Constant(Int, 0)),
+        _ => throw Unbuilt($"one occurrence of a table located as a {occurrence.GetType().Name}"),
+    };
+
     /// <summary>The count <paramref name="p"/> holds: a numeric item through its own profile, anything else by its digits.</summary>
     public EmitExpr CountRead(Place p) => p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false }
         ? PositionOfItem(Read(p), p.Item, PositionReadForm.Subscript)

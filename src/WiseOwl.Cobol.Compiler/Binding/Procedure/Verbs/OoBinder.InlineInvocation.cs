@@ -283,6 +283,7 @@ internal sealed partial class OoBinder
                     + $"{ctx.Edition.Edition.CiteFrom2002("§2002:13.9.2 SR2", "§2023:13.10.3 SR2", y2014: "§2014:13.10.2 SR2")})");
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
+            ctx.Refs.Subscripts.ReadList(seg.argumentList);   // a '(' no table owns begins the next argument
             var site = InvocationSite.OfInlineSegment(seg);
             var activation = chained is { } prev
                 ? OoBindInstanceInvoke(site, prev, methodName, receiverText)

@@ -193,13 +193,13 @@ public static partial class CobolIntrinsics
     /// argument. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
-    public static CobolDec FactorialDec(DecArithmetic ar, long n)
+    public static CobolDec FactorialDec(DecArithmetic ar, Int128 n)
     {
         if (n < 0)
             return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
                 $"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)"), 0);
         CobolDec r = CobolDec.From(1, 0);
-        for (long i = n; i >= 2; i--) r = ar.Mul(r, CobolDec.From(i, 0));
+        for (Int128 i = n; i >= 2; i--) r = ar.Mul(r, CobolDec.From(i, 0));
         return r;
     }
 

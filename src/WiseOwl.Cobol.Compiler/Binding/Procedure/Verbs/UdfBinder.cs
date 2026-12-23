@@ -180,7 +180,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         using var order = host.OperandOrder.Open();
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
-            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, activationArgument: true));
+            operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, function: null));
 
         // Positional correspondence (§2023:14.8.2.1): one argument per USING formal, "with the exception of trailing
         // formal parameters that are specified with an OPTIONAL phrase in the procedure division header of the
