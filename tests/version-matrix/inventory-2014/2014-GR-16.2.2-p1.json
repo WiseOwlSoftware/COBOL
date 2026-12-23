@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-16.2.2-p1",
+ "rule-digest": "c45409df5fc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/BASE.cs#BASE",
+ "test-ref": "conformance:cases/16.2@2014-BASE-class/2014-GR-16_2_2-p1; conformance:cases/16.2.1-New-method/pb1548_standard_class_base; conformance:cases/16.1@2002-BASE-class/2002-GR-16_1_2-p1",
+ "notes": "§2014:16.2.2 p1. Arms: the factory of the class of the given instance, not of the reference type: pb1548_standard_class_base (D-FACTORY) and 2002-GR-16_1_2-p1; an instance method: this case refuses INVOKE of it on the class-name (COBOL0825) and its control invokes it on an instance."
+}

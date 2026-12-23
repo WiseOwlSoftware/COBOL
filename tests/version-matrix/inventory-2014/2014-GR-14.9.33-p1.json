@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33-p1",
+ "rule-digest": "217b993203c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_33-p1; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key",
+ "notes": "§2014:14.9.33 p1. Replaces an existing mass-storage record: sequential (re-read shows XXXXX in place of BBBBB), relative (C2R re-read), indexed (S2/S4 re-reads)."
+}

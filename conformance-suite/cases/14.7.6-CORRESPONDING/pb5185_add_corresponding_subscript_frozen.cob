@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5185_add_corresponding_subscript_frozen
-      *> rules: [GR-14.7.6-6, 2014-FMT-14.9.2.1, GR-14.7.6-p3]
+      *> rules: [GR-14.7.6-6, 2014-FMT-14.9.2.1, GR-14.7.6-p3,
+      *>    2014-GR-14.7.5-p3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

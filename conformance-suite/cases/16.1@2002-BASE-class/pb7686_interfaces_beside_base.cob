@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7686_interfaces_beside_base
-      *> rules: [2002-GR-16.1-p1, 2002-GR-11.7.3-2, 2002-GR-9.3.10-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-16.1-p1, 2002-GR-11.7.3-2, 2002-GR-9.3.10-p1,
+      *>    2014-GR-16.2-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7686. The interface BaseInterface (§2002:16.1) used

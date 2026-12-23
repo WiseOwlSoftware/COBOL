@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.16-p2",
+ "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_16-p2; conformance:cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae",
+ "notes": "§2014:15.16 p2. Arms: numeric, not integer, type (the placed refusal of FACTORIAL of it, COBOL1627); it evaluates as a numeric value (control; pb620_combined_datetime_eae)."
+}

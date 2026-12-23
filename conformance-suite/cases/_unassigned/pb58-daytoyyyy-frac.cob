@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-daytoyyyy-frac
-*> rules: [RV-15.6-T21.19, 2014-AR-15.22.2-2]
+*> rules: [RV-15.6-T21.19, 2014-AR-15.22.2-2, 2014-RV-15.6-T22.16]
 *> source-format: free
 *> portable: unverified
 *>---

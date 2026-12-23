@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.7-p1",
+ "rule-digest": "f2d8130fed32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#BindWhenItem; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_7-p1; conformance:cases/13.18.63-VALUE/pb502_value_range_in_alphabet; conformance:cases/14.7.8-THROUGH/pb401_range_invalid_by_class",
+ "notes": "§2014:14.7.7 p1. Arms: VALUE (88 THROUGH lines of 2002-GR-14_6_7-p1, pb502) and EVALUATE (its WHEN 10 THROUGH 20 line, pb401)."
+}

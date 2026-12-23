@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7030_add_size_error_forms_85
-      *> rules: [1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1]
+      *> rules: [1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1,
+      *>    2014-GR-14.7.5-p4]
       *> accept: [85, 2014]
       *> source-format: fixed
       *>---

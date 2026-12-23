@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.89-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.Resolve",
+ "test-ref": "conformance:cases/15.89@2014-TRIM-function/2014-RV-15_89_3-1",
+ "notes": "Alphanumeric argument gives an alphanumeric function: STRING FUNCTION TRIM(X LEADING) with an alphanumeric literal INTO an alphanumeric item prints the LEAD= and TRAIL= lines; a national result could not be strung there. Run at 2014, expected output."
+}

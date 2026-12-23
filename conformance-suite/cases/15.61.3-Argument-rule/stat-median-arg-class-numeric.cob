@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: stat-median-arg-class-numeric
-*> rules: [AR-15.61.3-1, RV-15.6-T21.55, 2014-AR-15.57.2-1]
+*> rules: [AR-15.61.3-1, RV-15.6-T21.55, 2014-AR-15.57.2-1,
+*>    2014-RV-15.6-T22.51]
 *> source-format: free
 *> portable: unverified
 *>---

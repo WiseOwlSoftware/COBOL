@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb8110_returning_slice_run_time_check
-*> rules: [2002-GR-14.8.22.3-7, 2002-GR-14.8.4.3-3, 2014-GR-14.9.22.3-7, GR-14.9.23.4-7, GR-14.9.4.4-3]
+*> rules: [2002-GR-14.8.22.3-7, 2002-GR-14.8.4.3-3, 2014-GR-14.9.22.3-7, GR-14.9.23.4-7, GR-14.9.4.4-3,
+*>    2014-GR-14.8-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

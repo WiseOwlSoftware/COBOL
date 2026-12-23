@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_4_1-p1
-      *> rules: [1985-GR-VI.6.4.1-p1, 1985-GR-VI.6.4.1-p2]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.4.1-p1, 1985-GR-VI.6.4.1-p2,
+      *>    2014-GR-14.7.3-p2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.4.1 p1; §1985:VI.6.4.1 p2 (COMMON OPTIONS AND RULES

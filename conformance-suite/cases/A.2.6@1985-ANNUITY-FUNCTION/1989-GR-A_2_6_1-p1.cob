@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1989-GR-A_2_6_1-p1
-      *> rules: [1989-GR-A.2.6.1-p1]
-      *> accept: [85, 2002]
+      *> rules: [1989-GR-A.2.6.1-p1, 2014-RV-15.9-p1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1989:A.2.6.1 p1 (CODASYL COBOL JOURNAL OF DEVELOPMENT 1969).

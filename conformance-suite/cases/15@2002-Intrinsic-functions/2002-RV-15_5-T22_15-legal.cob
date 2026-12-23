@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_5-T22_15-legal
-      *> rules: [2002-RV-15.5-T22.15]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.5-T22.15, 2014-RV-15.6-T22.16]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.5 Table 22 row 15 (Intrinsic functions). An output

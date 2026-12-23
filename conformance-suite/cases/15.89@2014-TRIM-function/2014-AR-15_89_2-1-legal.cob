@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-AR-15_89_2-1-legal
-      *> rules: [2014-AR-15.89.2-1]
+      *> rules: [2014-AR-15.89.2-1, 2014-RV-15.89-T1.1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

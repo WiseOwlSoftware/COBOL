@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.80",
+ "rule-digest": "331bf6a4d316",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_70; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_75-p2; conformance:cases/15.75@2002-TEST-NUMVAL-FUNCTION/g2-testnumval-argument-classes; conformance:cases/15.93.3-Argument-rule/pb58-testnumval-num; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_leg_c_and_national",
+ "notes": "The 2014 Table 22 row has the 2002 columns. Value: T22_70 prints 0 and 2; pb256 covers the length-plus-one and national legs. Int: 15_75-p2 uses it as a subscript and reference-modifier length. Anum1 or Nat1: g2-testnumval-argument-classes accepts both, pb58-testnumval-num refuses a numeric item."
+}
