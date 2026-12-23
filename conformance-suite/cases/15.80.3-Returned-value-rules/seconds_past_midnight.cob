@@ -6,10 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 15.80 SECONDS-PAST-MIDNIGHT - the clock-range leg split out of the 2002
-      *> intrinsics_date_window golden when kb/Work R28's research fixed the introduction window: the
-      *> WG4 CD 1.2 (2009) Annex D.2 item 4 lists SECONDS-PAST-MIDNIGHT among "the intrinsic functions
-      *> ... introduced in this committee draft International Standard" - a 2014 function, not 2002.
+      *> ISO 15.80 SECONDS-PAST-MIDNIGHT - the clock-range leg, apart from the 2002
+      *> intrinsics_date_window golden: §2014:E.2 item 13 lists SECONDS-PAST-MIDNIGHT among "the
+      *> following new intrinsic function names" - a 2014 function, not 2002.
       *> 15.80.3 / 15.5.5: standard numeric time form, [0, 86400) under the (only) LEAP-SECOND OFF
       *> mode. The exact value is clock-dependent - the range probe here; the pinned-clock value leg
       *> lives in the unit test (RunUnit.Clock injection).

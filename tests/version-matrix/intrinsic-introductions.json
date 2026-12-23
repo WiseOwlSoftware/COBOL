@@ -1,5 +1,5 @@
 {
- "about": "The edition each ISO/IEC 1989 intrinsic function was INTRODUCED in, derived from the standards themselves and committed because the 2002 and 2009 drafts are not tracked in git (kb/Work PB4296). specs/ISO_COBOL_2023.md is the 2023 text, whose section 8.11 lists names with no edition data and whose Annex E covers only 2014 to 2023, so an introduction year below 2023 can be read only from the older standards' own new-function lists. IntrinsicIntroductionDriftTests holds IntrinsicCatalog's IntroducedIn equal to this file for every clause-15 function, in BOTH directions (a catalog row with no list, a listed name with no catalog row, a name in two lists), and holds the 2023 list equal to Annex E.2 item 13 of specs/ISO_COBOL_2023.md re-read on every run.",
+ "about": "The edition each ISO/IEC 1989 intrinsic function was INTRODUCED in, derived from the standards themselves (kb/Work PB4296). specs/ISO_COBOL_2023.md is the 2023 text, whose section 8.11 lists names with no edition data and whose Annex E covers only 2014 to 2023, so an introduction year below 2023 is read from the older standards' own new-function lists: the 2014 one is Annex E.2 item 13 of specs/ISO_COBOL_2014.md. IntrinsicIntroductionDriftTests holds IntrinsicCatalog's IntroducedIn equal to this file for every clause-15 function, in BOTH directions (a catalog row with no list, a listed name with no catalog row, a name in two lists), and holds the 2014 and 2023 lists equal to Annex E.2 item 13 of specs/ISO_COBOL_2014.md and of specs/ISO_COBOL_2023.md, each re-read on every run.",
  "editions": [
   {
    "edition": 85,
@@ -26,7 +26,7 @@
   },
   {
    "edition": 2014,
-   "source": "ISO/IEC CD 1989 (WG4 committee draft 1.2, 2009) Annex D.2 item 4 'New intrinsic functions': \"The intrinsic functions listed below have been introduced in this committee draft International Standard.\" followed by the 11 names below (kb/Work R28). ABS is not among them.",
+   "source": "ISO/IEC 1989:2014 Annex E.2 item 13 (§2014:E.2 item 13) 'FUNCTION ALL INTRINSIC and new intrinsic functions': \"the following new intrinsic function names are prohibited within the scope of that REPOSITORY paragraph as user-defined words\" followed by the 11 names below, re-read from specs/ISO_COBOL_2014.md on every run. ABS is not among them.",
    "functions": [
     "COMBINED-DATETIME", "FORMATTED-CURRENT-DATE", "FORMATTED-DATE", "FORMATTED-DATETIME", "FORMATTED-TIME",
     "INTEGER-OF-FORMATTED-DATE", "LOCALE-TIME-FROM-SECONDS", "SECONDS-FROM-FORMATTED-TIME",

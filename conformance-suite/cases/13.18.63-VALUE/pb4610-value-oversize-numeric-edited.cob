@@ -8,8 +8,8 @@
       *> the size indicated by an explicit PICTURE clause."  A numeric-edited item of usage DISPLAY is of
       *> class alphanumeric (8.5.2.1), so SR7 admits an alphanumeric literal for it and this sentence measures
       *> that literal against the EDITED picture: ZZ9 is three character positions and "ABCDEF" is six.
-      *> THE SENTENCE IS NOT A COBOL-2023 RULE.  It is the same in ISO/IEC 1989:2002 (SR4), the 2014 FCD (SR4)
-      *> and 2023; Annex E.2 item 27 describes the content of a literal that fits, not this length rule.
+      *> THE SENTENCE IS NOT A COBOL-2023 RULE.  It is the same in ISO/IEC 1989:2002 (§2002:13.16.61.2 SR4), 2014
+      *> (§2014:13.18.63.2 SR4) and 2023; Annex E.2 item 27 describes the content of a literal that fits, not this length rule.
       *> kb/Work PB4610: the compiler refused this program at 2023 only (COBOL1570) and compiled it clean at
       *> 2002 and 2014, where the literal was silently truncated.  1985: no text is held, the 2002 Annex F.1
       *> list of 1985-to-2002 changes names no VALUE-literal size change, and the alphanumeric arm of the same

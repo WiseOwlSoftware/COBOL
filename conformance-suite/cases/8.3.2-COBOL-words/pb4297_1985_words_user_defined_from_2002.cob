@@ -11,7 +11,7 @@
       *>   modules, MEMORY SIZE, RERUN, MULTIPLE FILE TAPE, ALTER ...
       *>   PROCEED, the COBOL of ENTER) that the 2002 standard's own
       *>   8.9 list does not hold (tests/version-matrix/reserved-words-
-      *>   2002.json), that the 2009 draft's 8.9 does not hold, and that
+      *>   2002.json), that the 2014 8.9 (§2014:8.9) does not hold, and that
       *>   the 2023 8.9 does not hold (cite.py --check 8.9 "The
       *>   following is the list of reserved words"). So from 2002 on
       *>   each is a user-defined word and this program declares and

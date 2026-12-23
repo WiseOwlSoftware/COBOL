@@ -5,7 +5,7 @@
       *> source-format: fixed
       *>---
       *> kb/Work PB4577 - the spelling of a nested table's SEARCH that is legal at EVERY edition: identifier-1 BARE. The
-      *> 2002 text, the 2009 committee draft and the 2014 FCD 1.0 say "Identifier-1 shall not be subscripted or reference modified", which
+      *> 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 SR1) say "Identifier-1 shall not be subscripted or reference modified", which
       *> this satisfies; COBOL-2023 also admits the enclosing tables' subscripts (pb4577_search_enclosing_subscript_2023).
       *> ISO/IEC 1989:2023 14.9.37.4 GR1 (cite.py --check 14.9.37.4 "The subscript that is used to determine the occurrence
       *> of each superordinate table to search is specified by the user in the WHEN phrases" -> OK) puts the enclosing

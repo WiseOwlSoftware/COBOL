@@ -5334,8 +5334,8 @@ public static class DiagnosticCatalog
         + "be written bare OR with one subscript per enclosing table (outermost first, and never one for the "
         + "searched level); this diagnostic asks for no MINIMUM count, and a screen that did would reject "
         + "legal source — the CCVS suite writes the bare form throughout. The enclosing "
-        + "tables' subscripts are a COBOL-2023 permission: the 2002 text, the 2009 committee draft and the 2014 "
-        + "FCD 1.0 say \"Identifier-1 shall not be subscripted or reference modified\", so below COBOL-2023 every "
+        + "tables' subscripts are a COBOL-2023 permission: the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 "
+        + "SR1) say \"Identifier-1 shall not be subscripted or reference modified\", so below COBOL-2023 every "
         + "subscript on identifier-1 is also refused, on recognition, by the "
         + "search-identifier-1-enclosing-subscript-2023 construct (COBOL0900, which sits beside this diagnostic "
         + "when the subscript is the searched level's).",

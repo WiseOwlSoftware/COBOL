@@ -12,8 +12,8 @@
 *> or more spaces; 6.3.4: "After all COPY and REPLACE statements have been
 *> processed, a debugging line has the characteristics of a comment line if
 *> the WITH DEBUGGING MODE clause is not specified"). ISO 2023 6.2.3.1 lets a
-*> floating indicator stand in free form as in fixed form. The 2002 text is
-*> not in the repository: read from the archived draft.
+*> floating indicator stand in free form as in fixed form. The 2002 clauses
+*> are §2002:6.1.2 Table 1 row 4, §2002:6.1.2.1 SR7 and §2002:6.3.4.
 *> WITH DEBUGGING MODE is specified, so every debugging line is SOURCE: the
 *> data item the first one declares, the statement the second one carries,
 *> and the indented third one all run. Each leg can fail on its own: a >>D

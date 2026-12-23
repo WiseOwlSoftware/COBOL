@@ -498,9 +498,9 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
             //    "Alphanumeric literals in the VALUE clause of an elementary item", not the categories of the sentence
             //    before them, and a numeric-edited item of usage DISPLAY is of class alphanumeric (§2023:8.5.2.1 Table 2),
             //    so the alphanumeric literal that seeds it (SR7) is measured against the edited PICTURE's size, the
-            //    editing characters counted. The sentence is in ISO/IEC 1989:2002 (SR4, and SR8: "Editing characters
-            //    in a picture character-string are included in determining the size of the data item"), the 2014 FCD
-            //    and 2023 alike, so there is NO edition test and no construct row here: Annex E.2 item 27 describes
+            //    editing characters counted. The sentence is in ISO/IEC 1989:2002 (§2002:13.16.61.2 SR4, and SR8: "Editing characters
+            //    in a picture character-string are included in determining the size of the data item"), 2014
+            //    (§2014:13.18.63.2 SR4, SR8) and 2023 alike, so there is NO edition test and no construct row here: Annex E.2 item 27 describes
             //    the content of a literal that fits, not this length rule. The same Error at every edition as the
             //    alphanumeric arm above (a truncating --permissive store is no response to a "shall"). 1985: no text
             //    is held and the 2002 Annex F.1 list of 1985-to-2002 changes names no VALUE-literal size change, so

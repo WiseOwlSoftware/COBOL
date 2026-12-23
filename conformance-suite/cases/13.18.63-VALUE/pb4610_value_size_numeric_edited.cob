@@ -9,7 +9,8 @@
       *> ISO 13.18.63.3 SR4 - "Alphanumeric literals in the VALUE
       *> clause of an elementary item shall not exceed the size
       *> indicated by an explicit PICTURE clause."  The sentence is
-      *> the same in ISO/IEC 1989:2002, the 2014 FCD and 2023, so it
+      *> the same in ISO/IEC 1989:2002, 2014 and 2023 (§2002:13.16.61.2
+      *> SR4, §2014:13.18.63.2 SR4), so it
       *> is not a COBOL-2023 rule: kb/Work PB4610 found the compiler
       *> checking it for a NUMERIC-EDITED item only from 2023.  A
       *> numeric-edited item of usage DISPLAY is of class
@@ -19,7 +20,8 @@
       *> THE CONFORMING HALF.  The rule is "shall not EXCEED", so a
       *> literal of exactly the item's size is conforming, and the
       *> size is the EDITED picture's: the editing characters count
-      *> (2002 SR8 / 2014 FCD SR8: "Editing characters in a picture
+      *> (§2002:13.16.61.2 SR8, §2014:13.18.63.2 SR8: "Editing
+      *> characters in a picture
       *> character-string are included in determining the size of
       *> the data item, but do not cause editing of the initial value
       *> when the data item is initialized").  An off-by-one screen,
