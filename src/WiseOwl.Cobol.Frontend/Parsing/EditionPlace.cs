@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <param name="Construct">The construct whose edition window says which editions print the place; null when no edition does
 /// (the grammar parses it so that a later phase can refuse it by name).</param>
 /// <param name="Under">A rule the place is written in, or <see cref="AnyRule"/> when the rule alone names the place.</param>
-internal readonly record struct EditionPlace(int Rule, int Token, string? Construct, int Under = EditionPlace.AnyRule)
+/// <param name="But">A token of the rule that the edition does print there, or <see cref="AnyToken"/> for none.</param>
+internal readonly record struct EditionPlace(int Rule, int Token, string? Construct, int Under = EditionPlace.AnyRule, int But = EditionPlace.AnyToken)
 {
     /// <summary>Every token by which the rule is entered.</summary>
     public const int AnyToken = 0;
@@ -30,12 +31,12 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
     [
         new(CobolParserCore.RULE_dataPointerUsage, AnyToken, Constructs.UsagePointer2002),
         new(CobolParserCore.RULE_occursClause, CobolLexer.DYNAMIC, Constructs.OccursDynamic2014),
-        // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2).
+        // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2); the parse takes one as an expression.
         new(CobolParserCore.RULE_callArgument, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_callByReference, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_callByValue, AnyToken, Constructs.CallByValue2002),
-        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callArgument),
-        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callByContent),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callArgument, But: CobolLexer.IDENTIFIER),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callByContent, But: CobolLexer.IDENTIFIER),
         new(CobolParserCore.RULE_comparisonExpression, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_partialExpression, AnyToken, Constructs.EvaluatePartialExpression2002),
         // A function-name without the word FUNCTION is the REPOSITORY paragraph's permission.

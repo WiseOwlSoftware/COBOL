@@ -284,6 +284,28 @@ public sealed class EmitTreeCheckerTests
         })));
     }
 
+    /// <summary>C#'s "definitely assigned when true" (ECMA-334 §9.4.4): what a later operand of an AND assigns is assigned where the AND is true, in the statement it guards and in the
+    /// operands after it, and nowhere else; an OR guarantees only its first operand.</summary>
+    [Fact]
+    public void ALocalALaterOperandAssigns_IsAssignedWhereTheAndIsTrue_AndNowhereElse()
+    {
+        static EmitExpr Assigns(EmitBuilder b, Local v) => b.Binary(BinaryOp.Equal, b.Store(b.LocalAt(v), b.Constant(Int, 1)), b.Constant(Int, 1));
+        static EmitExpr Reads(EmitBuilder b, Local v) => b.Binary(BinaryOp.Equal, b.Load(b.LocalAt(v)), b.Constant(Int, 1));
+        EmitExpr And(EmitBuilder b, Local v) => b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), Assigns(b, v));
+        ImmutableArray<EmitTreeFinding> Of(Func<EmitBuilder, Local, EmitStmt> body) => Findings(Wrap(b => { var v = b.NewLocal("v", Int); return b.Block(b.LocalDecl(v), body(b, v)); }));
+        const string unassigned = "'v' is read before it is definitely assigned";
+
+        Assert.Empty(Of((b, v) => b.If(And(b, v), b.Block(Use(b, b.Load(b.LocalAt(v)))))));
+        Assert.Empty(Of((b, v) => b.While(And(b, v), b.Block(Use(b, b.Load(b.LocalAt(v)))))));
+        Assert.Empty(Of((b, v) => b.If(b.Logical(LogicalOp.AndAlso, And(b, v), Reads(b, v)), b.Block())));
+        Assert.Empty(Of((b, v) => b.If(b.Logical(LogicalOp.AndAlso, b.Constant(Bool, true), And(b, v), Reads(b, v)), b.Block(Use(b, b.Load(b.LocalAt(v)))))));
+        Assert.Contains(Of((b, v) => b.If(And(b, v), b.Block(), b.Block(Use(b, b.Load(b.LocalAt(v)))))), f => f.Message.Contains(unassigned, StringComparison.Ordinal));
+        Assert.Contains(Of((b, v) => b.Block(b.If(And(b, v), b.Block()), Use(b, b.Load(b.LocalAt(v))))), f => f.Message.Contains(unassigned, StringComparison.Ordinal));
+        Assert.Contains(Of((b, v) => b.If(b.Logical(LogicalOp.OrElse, b.Constant(Bool, true), Assigns(b, v)), b.Block(Use(b, b.Load(b.LocalAt(v)))))),
+            f => f.Message.Contains(unassigned, StringComparison.Ordinal));
+        Assert.Contains(Of((b, v) => b.If(b.Logical(LogicalOp.OrElse, And(b, v), Reads(b, v)), b.Block())), f => f.Message.Contains(unassigned, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void ALocalAssignedBeforeAForwardGoto_IsAssignedAtTheLabel_AndOneAssignedAfterIsNot()
     {
