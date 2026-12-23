@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.14.3-1",
+ "rule-digest": "b00a0a373458",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Char; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Weight",
+ "test-ref": "conformance:cases/15.15-CHAR-function/RV-15_15_4-1; conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/12.3.7-SPECIAL-NAMES/ca26_char_unicode_pcs; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions",
+ "notes": "§2014:15.14.3 RV1, run at 2014: a literal-phrase sequence returns Z, Y, X for positions 1 to 3 (RV-15_15_4-1); wrong position arithmetic also changes pb59 and ca26."
+}

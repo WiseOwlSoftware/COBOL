@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-31",
+ "rule-digest": "b6d57aa1dfd4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_indexed_keys; conformance:cases/14.9.51-WRITE/l1_write_indexed_every_key",
+ "notes": "A released record is reached by the prime key and by each alternate key; a key not indexed changes a READ line. Widen g2_write_indexed_keys."
+}

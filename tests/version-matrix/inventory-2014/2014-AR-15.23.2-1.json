@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.23.2-1",
+ "rule-digest": "3adbe244a01f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs",
+ "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof01-argument-class-national; conformance:cases/15.26.3-Argument-rules/display-of-wrong-category; conformance:cases/8.5.2.3-Alphanumeric-category/pb59-display-of-group; conformance:cases/_unassigned/pb59-display-of-all-literal; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof02-argument-numeric-national; conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof03-argument-alphanumeric",
+ "notes": "§2014:15.23.2 AR1, run at 2014. Arms: national item, edited, group, literal and function accepted (g2dof01); alphanumeric item, alphanumeric group and ALL literal refused COBOL1546."
+}

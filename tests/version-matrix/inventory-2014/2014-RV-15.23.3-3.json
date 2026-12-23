@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.23.3-3",
+ "rule-digest": "c6538f5cfb5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Repertoire",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
+ "notes": "§2014:15.23.3 RV3, run at 2014: the correspondence is total, so the premise of a missing correspondent never holds; a partial one with a substitution character would change the ORD line of the wide character."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.4.1-1",
+ "rule-digest": "9b331f3eddff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#MeanExact; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Midrange; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#Sum",
+ "test-ref": "conformance:cases/15.4@2014-Intrinsic-functions/2014-RV-15_4_1-1; conformance:cases/15.3@2002-Intrinsic-functions/2002-RV-15_3_1-1-2; conformance:cases/15.4.1-Numeric-and-integer-functions/pb62_standard_decimal_summing_family; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/exp_standard_decimal_eae; conformance:cases/15.4.1-Numeric-and-integer-functions/pb620_combined_datetime_eae",
+ "notes": "§2014:15.4.1 RV1. A function equals its equivalent expression: ARITHMETIC IS STANDARD (2002-RV-15_3_1-1-2), standard-decimal (the placed case, exp_standard_decimal_eae, pb620_combined_datetime_eae, pb62 summing family). Standard-binary is documented non-support (docs/conformance/13/2014-DOC-A.3-2.md)."
+}

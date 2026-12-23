@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.27.2-1",
+ "rule-digest": "0f974aec1123",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-RV-15_25_2-1-2; conformance:cases/_unassigned/pb2745_statement_context_scope",
+ "notes": "§2014:15.27.2 RV1, run at 2014: with no LOCATION option the function is length 1 and equal to SPACE; WiseOwl saves no location then (DOC-A.1-204)."
+}

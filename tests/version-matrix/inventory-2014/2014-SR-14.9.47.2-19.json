@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-19",
+ "rule-digest": "d65a807b027c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhraseHead",
+ "test-ref": "conformance:cases/14.9.51-WRITE/SR-14_9_51_3-20; conformance:cases/14.9.51-WRITE/l1c37_write_eop_spelling; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-24; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary",
+ "notes": "§2014:14.9.47.2 SR19. EOP and END-OF-PAGE are equivalent. AT EOP and AT END-OF-PAGE run the imperative (SR-14_9_51_3-20 would print EOP N if EOP were not read as END-OF-PAGE). NOT AT EOP: l1c37_write_eop_spelling. NOT END-OF-PAGE: 2002-GR-14_8_47_3-24 (NOT EOP BRANCH) and pb686_linage_gr26_boundary (F1 and N1 to N3 NO-EOP). 2014 places the retry and lock phrases before these phrases."
+}

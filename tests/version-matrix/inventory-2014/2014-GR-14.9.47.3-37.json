@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-37",
+ "rule-digest": "d33669af0d97",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReleaseOrdinals; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Release",
+ "test-ref": "conformance:cases/14.9.51-WRITE/l1c38_write_alt_key_dup_order",
+ "notes": "Arms: non-unique value without DUPLICATES gives 22; with DUPLICATES gives 02 and sequential retrieval follows write order (P50, P20, P10, P30), not key order. Widen to 2014."
+}
