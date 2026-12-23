@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: g2cce10_arith_standard_range
-*> rules: [2002-SR-7.2.7.1-2, 2014-SR-7.3.7.1-2]
+*> rules: [2002-SR-7.2.7.1-2, 2014-SR-7.3.7.1-2, 2014-SR-7.3.5-p1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

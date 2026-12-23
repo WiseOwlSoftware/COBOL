@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2002_entry_convention_default_names
-      *> rules: [2002-GR-11.8.5.3-2, 2014-GR-11.9.6.3-4]
+      *> rules: [2002-GR-11.8.5.3-2, 2014-GR-11.9.6.3-4,
+      *>    2014-GR-8.3.1.1.1-p9]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

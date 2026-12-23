@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb990-alphabet-name-and-data-name
-*> rules: [SR-8.3.2.2-3]
+*> rules: [SR-8.3.2.2-3, 2014-SR-8.3.1.1.1-p3]
 *> source-format: free
 *> portable: unverified
 *>---

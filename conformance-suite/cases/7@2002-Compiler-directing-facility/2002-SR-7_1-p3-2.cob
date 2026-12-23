@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1-p3-2
-      *> rules: [2002-SR-7.1-p3]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1-p3, 2014-SR-7.2-p4]
+      *> accept: [2002, 2014]
       *> files: [P3LIB.cpy]
       *> source-format: fixed
       *> portable: unverified

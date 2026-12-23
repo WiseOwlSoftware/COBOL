@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c32_system_name_formation
-      *> rules: [DOC-A.1-198, 2014-DOC-A.1-180]
+      *> rules: [DOC-A.1-198, 2014-DOC-A.1-180, 2014-SR-8.3.1.1.2-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

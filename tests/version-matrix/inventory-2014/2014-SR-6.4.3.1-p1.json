@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.3.1-p1",
+ "rule-digest": "bc41ae07c8bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.4.3.1 p1. Arms: indicator as first character-string; any line (first line of the group, before IDENTIFICATION DIVISION, inside a data entry): a compiler taking such a line as code would not print [PQRS]; a comment line inside a continued literal (pb1359_floating_continuation_free). A probe also placed comment lines inside >>EVALUATE, REPLACE and after END PROGRAM."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c32-system-name-all-digits
-*> rules: [DOC-A.1-198, 2014-DOC-A.1-180]
+*> rules: [DOC-A.1-198, 2014-DOC-A.1-180, 2014-SR-8.3.1.1.2-p1]
 *> source-format: free
 *> portable: unverified
 *>---

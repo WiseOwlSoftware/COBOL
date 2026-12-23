@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb64t1_sort_locale_snapshot
 *> rules: [GR-14.6.6-5, SR-14.9.34.3-1, 2002-SR-14.8.32.2-2,
-*>    2014-GR-14.6.6-5, 2014-GR-14.9.36.3-5]
+*>    2014-GR-14.6.6-5, 2014-GR-14.9.36.3-5, 2014-GR-8.1.4-p2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

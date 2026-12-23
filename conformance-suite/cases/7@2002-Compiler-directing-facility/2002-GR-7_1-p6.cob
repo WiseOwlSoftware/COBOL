@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1-p6
-      *> rules: [2002-GR-7.1-p6]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1-p6, 2014-GR-7.2-p9]
+      *> accept: [2002, 2014]
       *> files: [TMDATA.cpy]
       *> source-format: fixed
       *>---

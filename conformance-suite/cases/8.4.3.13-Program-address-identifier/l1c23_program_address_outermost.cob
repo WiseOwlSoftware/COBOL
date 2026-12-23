@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c23_program_address_outermost
 *> rules: [GR-8.4.3.13.4-2, DOC-A.1-217, 2014-SR-8.3.1.1.1-L3.5,
-*>    2014-GR-8.4.2.13.3-2]
+*>    2014-GR-8.4.2.13.3-2, 2014-SR-8.3.1.1.1-p13]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

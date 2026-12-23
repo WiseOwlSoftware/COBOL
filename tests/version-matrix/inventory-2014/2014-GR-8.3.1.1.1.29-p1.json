@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.29-p1",
+ "rule-digest": "431e9bbb75ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameClasses.cs#NameClasses.TypeName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/TypeNames.cs#TypeNames.TypeDeclarationNamed",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_29-p1",
+ "notes": "§2014:8.3.1.1.1.29 p1: Arms: type-name of an elementary and of a group type declaration (234; ABCDE, ABC, DE)."
+}

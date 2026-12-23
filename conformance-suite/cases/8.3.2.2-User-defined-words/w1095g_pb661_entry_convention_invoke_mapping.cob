@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w1095g_pb661_entry_convention_invoke_mapping
-*> rules: [GR-8.3.2.2-L4.2, DOC-A.1-68]
+*> rules: [GR-8.3.2.2-L4.2, DOC-A.1-68, 2014-GR-8.3.1.1.1-p15]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified
