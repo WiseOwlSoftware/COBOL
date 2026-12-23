@@ -89,6 +89,9 @@ internal enum StatementRule
 /// <param name="Rule">The rule that sets it to exist.</param>
 internal sealed record OperationCondition(string Name, bool Fatal, Rule Rule)
 {
+    /// <summary>The rule for what the operation has done when the condition is processed.</summary>
+    public Rule? Effect { get; init; }
+
     /// <summary>What the statement's conditional phrase without NOT displays, when the form has the phrase: it takes the condition, and nothing else runs.</summary>
     public string? Phrase { get; init; }
 

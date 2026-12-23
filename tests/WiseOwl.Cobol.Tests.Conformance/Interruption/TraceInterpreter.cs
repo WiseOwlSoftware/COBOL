@@ -163,6 +163,7 @@ internal sealed class TraceInterpreter
     private Flow Operation(OperationCondition condition)
     {
         Apply(condition.Rule);
+        if (condition.Effect is { } effect) Apply(effect);
         if (condition.Phrase is { } phrase)
         {
             Apply(condition.PhraseRule!);

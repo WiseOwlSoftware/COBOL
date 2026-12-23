@@ -3,7 +3,7 @@
 namespace WiseOwl.Cobol.Tests.Conformance.Interruption;
 
 /// <summary>One rule that the interpreter or a form's step list applies, as each edition's own text states it: a citation and the words quoted from it. An edition whose text has no
-/// such rule carries null, and a cell of that edition that needs it fails (<see cref="At"/>). The citation audit reads every citation and its quotation from this file's source.</summary>
+/// such rule carries null, and a cell of that edition that needs it fails (<see cref="At"/>). The citation audit resolves every citation in this file and refuses a quotation that stands under another rule; <c>StatementInterruptionTableTests</c> refuses one that the edition does not have.</summary>
 /// <param name="In2002">The rule in COBOL-2002.</param>
 /// <param name="In2014">The rule in COBOL-2014.</param>
 /// <param name="In2023">The rule in COBOL-2023.</param>
@@ -104,23 +104,11 @@ internal static class Rules
         """§2014:14.9.14.3 GR2 "processing resumes at the next implicit FREE statement, if any" """,
         """§2023:14.9.15.4 GR2 "processing resumes at the next implicit FREE statement, if any" """);
 
-    /// <summary>OPEN of several files is several OPEN statements.</summary>
-    public static readonly Rule OpenSeries = new(
-        """§2002:14.8.26.3 GR19 "the same as if a separate OPEN statement had been written for each file-name in the same order" """,
-        """§2014:14.9.26.3 GR19 "the same as if a separate OPEN statement had been written for each file-name in the same order" """,
-        """§2023:14.9.27.4 GR20 "the same as if a separate OPEN statement had been written for each file-name in the same order" """);
-
     /// <summary>RESUME AT NEXT STATEMENT inside such a series.</summary>
     public static readonly Rule OpenResume = new(
         """§2002:14.8.26.3 GR19 "processing resumes at the next implicit OPEN statement, if any" """,
         """§2014:14.9.26.3 GR19 "processing resumes at the next implicit OPEN statement, if any" """,
         """§2023:14.9.27.4 GR20 "processing resumes at the next implicit OPEN statement, if any" """);
-
-    /// <summary>CLOSE of several files is several CLOSE statements.</summary>
-    public static readonly Rule CloseSeries = new(
-        """§2002:14.8.6.3 GR10 "the same as if a separate CLOSE statement had been written for each file-name-1 in the same order" """,
-        """§2014:14.9.6.3 GR10 "the same as if a separate CLOSE statement had been written for each file-name-1 in the same order" """,
-        """§2023:14.9.6.4 GR10 "the same as if a separate CLOSE statement had been written for each file-name-1 in the same order" """);
 
     /// <summary>RESUME AT NEXT STATEMENT inside such a series.</summary>
     public static readonly Rule CloseResume = new(
@@ -374,15 +362,9 @@ internal static class Rules
 
     /// <summary>The ON EXCEPTION phrase takes the conditions of the activation.</summary>
     public static readonly Rule CallExceptionPhrase = new(
-        """§2002:14.8.4.3 GR3g1 "phrase is specified in the CALL statement, control is transferred to imperative-statement-1" """,
+        """§2002:14.8.4.3 GR3g.1 "phrase is specified in the CALL statement, control is transferred to imperative-statement-1" """,
         """§2014:14.9.4.3 GR3g1 "phrase is specified in the CALL statement, control is transferred to imperative-statement-1" """,
-        """§2023:14.9.4.4 GR3h1 "phrase is specified in the CALL statement, control is transferred to imperative-statement-1" """);
-
-    /// <summary>The I-O status is set before the phrase and before the procedure.</summary>
-    public static readonly Rule InvalidKeyStatus = new(
-        """§2002:9.1.13 GR1 "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition" """,
-        """§2014:9.1.13 GR1 "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition" """,
-        """§2023:9.1.14 GR1 "The I-O status of the file connector associated with the statement is set to a value indicating the invalid key condition" """);
+        """§2023:14.9.4.4 GR3h.1 "phrase is specified in the CALL statement, control is transferred to imperative-statement-1" """);
 
     /// <summary>The INVALID KEY phrase takes the condition; no USE procedure runs.</summary>
     public static readonly Rule InvalidKeyPhrase = new(

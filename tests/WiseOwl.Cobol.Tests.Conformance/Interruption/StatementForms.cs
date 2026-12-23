@@ -81,7 +81,8 @@ internal static class StatementForms
             Sub(1, Rules.ArithmeticReceiver), Num("B1", 3), Sub(2, Rules.ArithmeticReceiver), Num("B2", 1)),
     ];
 
-    private static OperationCondition ZeroDivide(string? phrase) => new("EC-SIZE-ZERO-DIVIDE", Fatal: true, Rules.ZeroDivide) { Phrase = phrase, PhraseRule = Rules.SizeErrorPhrase };
+    private static OperationCondition ZeroDivide(string? phrase) => new("EC-SIZE-ZERO-DIVIDE", Fatal: true, Rules.ZeroDivide)
+    { Effect = Rules.SizeErrorInInitialEvaluation, Phrase = phrase, PhraseRule = Rules.SizeErrorPhrase };
 
     /// <summary>The size error condition of the operation itself. The initial evaluation divides by <c>Z</c>, which is zero in the operation's cells.</summary>
     private static IEnumerable<StatementForm> SizeErrors()
@@ -217,7 +218,8 @@ internal static class StatementForms
 
     private static IEnumerable<StatementForm> SequentialFiles()
     {
-        static OperationCondition AtEnd(string? phrase) => new("EC-I-O-AT-END", Fatal: false, Rules.AtEnd) { Phrase = phrase, PhraseRule = Rules.AtEndPhrase, EndRule = Rules.AtEndNoPhrase };
+        static OperationCondition AtEnd(string? phrase) => new("EC-I-O-AT-END", Fatal: false, Rules.AtEnd)
+        { Effect = Rules.InputOutputStatus, Phrase = phrase, PhraseRule = Rules.AtEndPhrase, EndRule = Rules.AtEndNoPhrase };
         static void Ended(World w) => w["FS"] = "10";
         static void Read(World w) { w["FS"] = "00"; w["REC"] = "r1"; }
         const string open = "OPEN INPUT F MOVE \"zz\" TO FS";
@@ -257,7 +259,7 @@ internal static class StatementForms
             foreach (bool phrase in (bool[])[true, false])
             {
                 OperationCondition invalid = new("EC-I-O-INVALID-KEY", Fatal: false, v.Rule)
-                { Phrase = phrase ? $"IK {v.Status}" : null, PhraseRule = Rules.InvalidKeyPhrase, EndRule = Rules.InvalidKeyNoPhrase };
+                { Effect = Rules.InputOutputStatus, Phrase = phrase ? $"IK {v.Status}" : null, PhraseRule = Rules.InvalidKeyPhrase, EndRule = Rules.InvalidKeyNoPhrase };
                 yield return new($"{v.Verb}-INVALID-KEY-{(phrase ? "PHRASES" : "NOT-PHRASE")}",
                     $"{v.Statement}{(phrase ? " INVALID KEY DISPLAY \"IK \" FS" : "")} NOT INVALID KEY DISPLAY \"NIK \" FS END-{v.Verb}",
                     new Meets(invalid, w => w["FS"] = v.Status), new Do(w => { w["FS"] = "00"; w["OUT"] = v.Content; }), new NotPhrase("NIK 00"))
@@ -276,7 +278,7 @@ internal static class StatementForms
         [
             new("OPEN-SERIES", "OPEN INPUT F M G",
                 new Separate([Done("FS")], Rules.OpenResume),
-                new Separate([new Meets(new("EC-I-O-PERMANENT-ERROR", Fatal: true, Rules.FileNotPresent), w => w["MS"] = "35"), Done("MS")], Rules.OpenResume),
+                new Separate([new Meets(new("EC-I-O-PERMANENT-ERROR", Fatal: true, Rules.FileNotPresent) { Effect = Rules.InputOutputStatus }, w => w["MS"] = "35"), Done("MS")], Rules.OpenResume),
                 new Separate([Done("GS")], Rules.OpenResume))
             {
                 Without = s_noSeriesInPerform,
@@ -285,7 +287,7 @@ internal static class StatementForms
             },
             new("CLOSE-SERIES", "CLOSE F M G",
                 new Separate([Done("FS")], Rules.CloseResume),
-                new Separate([new Meets(new("EC-I-O-LOGIC-ERROR", Fatal: true, Rules.CloseNotOpen), w => w["MS"] = "42"), Done("MS")], Rules.CloseResume),
+                new Separate([new Meets(new("EC-I-O-LOGIC-ERROR", Fatal: true, Rules.CloseNotOpen) { Effect = Rules.InputOutputStatus }, w => w["MS"] = "42"), Done("MS")], Rules.CloseResume),
                 new Separate([Done("GS")], Rules.CloseResume))
             {
                 Without = s_noSeriesInPerform,
