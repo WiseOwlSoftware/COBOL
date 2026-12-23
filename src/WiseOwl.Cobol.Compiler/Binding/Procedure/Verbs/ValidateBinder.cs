@@ -895,7 +895,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var members = new List<BoundStatement>();
         foreach (var dref in v.dataReference())
-            if (BindOperand(dref) is { } node) members.Add(node);
+            if (host.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
         return BoundImplicitSeries.Of(members);
     }
 

@@ -2039,8 +2039,8 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
     public static BoundStatement Of(IReadOnlyList<BoundStatement> members) =>
         members.Count == 1 ? members[0] : new BoundImplicitSeries(members);
 
-    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) to a
-    /// statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
+    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) of an operand no implicit statement owns
+    /// (one that owns its operands is bound through <c>StatementBinder.ImplicitStatement</c>) to a statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
     /// on the FIRST implicit statement, which is where the hoisted operands are evaluated and therefore which
     /// implicit statement they belong to; wrapping the series itself would put the boundary back inside a single
     /// site and silently skip the later operands for exactly the statements that carry a function-identifier or

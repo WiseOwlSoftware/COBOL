@@ -115,8 +115,17 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // post-85-surface edition gates (Exec Step E).
 
         // The REPLACING phrase is its own binder's (ReplacingPhraseBinder): the items, their SR3/SR4/SR6 screens and the phrase
-        // node every implicit statement carries.
-        var replacements = replacing is not null ? _replacing.Bind(replacing) : [];
+        // node every implicit statement carries. What evaluates its sending operands is taken off the statement's queues: GR3's separate
+        // INITIALIZE statements each evaluate identifier-2 (StatementBinder.ImplicitStatement).
+        IReadOnlyList<InitializeReplacingItem> replacements = [];
+        IReadOnlyList<BoundStatement>? senderSteps = null;
+        if (replacing is not null)
+        {
+            var senders = host.Window.Mark;
+            using var apart = ctx.Data.Procedure.OperandEvaluations.Enter(0);   // counted by each implicit statement that runs them
+            replacements = _replacing.Bind(replacing);
+            senderSteps = host.Window.DrainPerEvaluation(senders);
+        }
 
         // ISO §2023:14.9.20.2 — the VALUE phrase's `{ ALL | category-name }` is a BRACE, and §2023:5.2.6.3 makes one of its
         // alternatives mandatory. The grammar keeps the subrule optional purely so this rejection can NAME the
@@ -148,9 +157,12 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
         foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
-            var actions = new List<InitializeAction>();
-            BindInitializeTarget(dref, spec, actions, out var written);   // GR3 — per identifier-1, in source order
-            members.Add(new BoundInitialize(actions) { Replacing = replacements, Written = written });
+            members.Add(host.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
+            {
+                var actions = new List<InitializeAction>();
+                BindInitializeTarget(dref, spec, actions, out var written);
+                return new BoundInitialize(actions) { Replacing = replacements, Written = written };
+            }, senderSteps)!);
         }
         return BoundImplicitSeries.Of(members);
     }
