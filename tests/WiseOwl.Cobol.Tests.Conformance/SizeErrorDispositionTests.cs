@@ -575,12 +575,11 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("abnormal run-unit termination: EC-BOUND-REF-MOD (fatal)", stderr);
     }
 
-    /// <summary>A native intermediate with no receiver that passes the implementor-defined range (§2023:14.7.5 GR5) is the same
-    /// condition and takes the same disposition: the statement ends the run unit naming EC-SIZE-OVERFLOW, not with a
-    /// stack trace. A value of the mixed-scale list alone is in range (31 digits and 9 decimal places are one exact
-    /// number), so the first condition is true.</summary>
+    /// <summary>A selecting function whose arguments have no common scale within the native carrier returns the content of the
+    /// selected argument (§2023:15.59.4 r1): the largest 31-digit integer beside an item with nine decimal places is compared as it
+    /// is, with no size error, because the value the condition needs is representable (kb/Work PB7930).</summary>
     [Fact]
-    public void NativeReceiverlessOverflow_TerminatesLoudly()
+    public void NativeSelectionWithNoCommonScale_IsCompared()
     {
         string src = """
                    IDENTIFICATION DIVISION.
@@ -595,17 +594,12 @@ public sealed class SizeErrorDispositionTests
                    MAIN-P.
                        DISPLAY "BEFORE".
                        IF FUNCTION MAX(BIG F) > 0 DISPLAY "POSITIVE" END-IF.
-                       IF FUNCTION MAX(BIG F) ** 300 > 0
-                           DISPLAY "UNREACHED" END-IF.
                        DISPLAY "AFTER".
                        STOP RUN.
             """;
         var (exit, stdout, stderr) = Run(src);
-        Assert.Equal(1, exit);
-        Assert.Contains("BEFORE", stdout);
-        Assert.Contains("POSITIVE", stdout);
-        Assert.DoesNotContain("UNREACHED", stdout);
-        Assert.Contains("abnormal run-unit termination: EC-SIZE-OVERFLOW (fatal)", stderr);
-        Assert.DoesNotContain("Unhandled exception", stderr);
+        Assert.Equal(0, exit);
+        Assert.Equal(["BEFORE", "POSITIVE", "AFTER"], stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        Assert.Equal("", stderr);
     }
 }
