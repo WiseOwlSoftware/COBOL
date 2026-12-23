@@ -100,6 +100,12 @@ public sealed class DrainQueue<T>
     /// <summary>Place <paramref name="entries"/>, in their order, at <paramref name="position"/>.</summary>
     public void InsertAt(int position, IEnumerable<T> entries) => _entries.InsertRange(position, entries);
 
+    /// <summary>Put <paramref name="change"/> of each of the <paramref name="count"/> entries from <paramref name="position"/> on in its place.</summary>
+    public void Change(int position, int count, Func<T, T> change)
+    {
+        for (int i = position; i < position + count; i++) _entries[i] = change(_entries[i]);
+    }
+
     /// <summary>Take every entry registered after <paramref name="mark"/>, in registration order, removing them from the
     /// queue. Empty when none was.</summary>
     public List<T> DrainFrom(int mark)
