@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.6.4-Item-identification", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.4"}
+{"verdict": "FAIL", "bucket": "output: 14.6.4-Item-identification", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.6.4-Item-identification"}}}

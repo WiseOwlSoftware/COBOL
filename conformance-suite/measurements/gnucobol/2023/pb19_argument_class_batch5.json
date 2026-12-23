@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.49.3-Argument-rule", "cause": "gnucobol-nonconformance", "citation": "§2023:15.45.4 RV1"}
+{"verdict": "FAIL", "bucket": "output: 15.49.3-Argument-rule", "cause": "gnucobol-nonconformance", "citation": "§2023:15.45.4 RV1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.49.3-Argument-rule"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.1.2-Native-standard-binary-and-standard-decimal", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 8.8.1.2-Native-standard-binary-and-standard-decimal", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.8.1.2-Native-standard-binary-and-standard-decimal"}}}

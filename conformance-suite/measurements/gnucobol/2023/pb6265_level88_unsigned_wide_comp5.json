@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' binary field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR4"}
+{"verdict": "FAIL", "bucket": "compile: 'N' binary field cannot be larger than # digits", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.4 GR4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' binary field cannot be larger than # digits"}}}

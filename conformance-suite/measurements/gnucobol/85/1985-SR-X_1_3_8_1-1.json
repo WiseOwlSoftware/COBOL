@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: X.1.3.8@1985-Scope-of-Names", "cause": "gnucobol-nonconformance", "citation": "§1985:X.1.3.8.1 SR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: X.1.3.8@1985-Scope-of-Names"}}}
+{"verdict": "FAIL", "bucket": "output: X.1.3.8@1985-Scope-of-Names", "cause": "gnucobol-nonconformance", "citation": "§1985:X.1.3.8.1 SR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: X.1.3.8@1985-Scope-of-Names"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: X.1.3.8@1985-Scope-of-Names"}}}

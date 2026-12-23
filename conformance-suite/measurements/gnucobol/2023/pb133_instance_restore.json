@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: LOCAL-STORAGE not allowed in nested programs", "cause": "gnucobol-nonconformance", "citation": "§2023:13.6.3 SR1"}
+{"verdict": "FAIL", "bucket": "compile: LOCAL-STORAGE not allowed in nested programs", "cause": "gnucobol-nonconformance", "citation": "§2023:13.6.3 SR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: LOCAL-STORAGE not allowed in nested programs"}}}

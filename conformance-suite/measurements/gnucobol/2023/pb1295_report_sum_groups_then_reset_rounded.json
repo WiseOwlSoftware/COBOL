@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: duplicate SUM clause", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.54.3 SR1"}
+{"verdict": "FAIL", "bucket": "compile: duplicate SUM clause", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.54.3 SR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate SUM clause"}}}

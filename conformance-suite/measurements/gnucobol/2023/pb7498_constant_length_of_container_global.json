@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.10-Constant", "cause": "gnucobol-nonconformance", "citation": "\u00a72023:8.4.6.2.1 GR3"}
+{"verdict": "FAIL", "bucket": "output: 13.10-Constant", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.6.2.1 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.10-Constant"}}}

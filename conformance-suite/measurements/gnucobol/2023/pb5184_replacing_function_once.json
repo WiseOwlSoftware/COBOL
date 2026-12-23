@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION UPPER-CASE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.22.4 GR6"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION UPPER-CASE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.22.4 GR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION UPPER-CASE"}}}

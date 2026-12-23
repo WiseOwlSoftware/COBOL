@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' unknown", "cause": "gnucobol-nonconformance", "citation": "§2023:15.12.3 AR1"}
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' unknown", "cause": "gnucobol-nonconformance", "citation": "§2023:15.12.3 AR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' unknown"}}}

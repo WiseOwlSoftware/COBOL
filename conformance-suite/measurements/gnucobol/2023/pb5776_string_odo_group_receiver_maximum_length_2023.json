@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.38-OCCURS", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.38.4 GR8b"}
+{"verdict": "FAIL", "bucket": "output: 13.18.38-OCCURS", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.38.4 GR8b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.38-OCCURS"}}}

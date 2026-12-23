@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.17-LEAP-SECOND", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.3"}
+{"verdict": "FAIL", "bucket": "output: 7.3.17-LEAP-SECOND", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.17-LEAP-SECOND"}}}

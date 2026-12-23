@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.24.4 GR7"}
+{"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.24.4 GR7", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.24-MERGE"}}}

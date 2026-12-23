@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.41.3 SR2"}
+{"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.41.3 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: START not allowed on SEQUENTIAL files"}}}

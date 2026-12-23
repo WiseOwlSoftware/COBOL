@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.3.7@1985-CONTROL-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.4.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.7@1985-CONTROL-CLAUSE"}}}
+{"verdict": "FAIL", "bucket": "output: XIII.3.7@1985-CONTROL-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.4.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.7@1985-CONTROL-CLAUSE"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

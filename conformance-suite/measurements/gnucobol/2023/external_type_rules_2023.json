@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.4-External-items", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 14.8.4-External-items", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}, "judged": {"abend: the compiler crashed": {"cause": "unclassified"}}}

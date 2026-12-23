@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.40-SORT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.40.4 GR12a"}
+{"verdict": "FAIL", "bucket": "output: 14.9.40-SORT", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.40.4 GR12a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.40-SORT"}}}

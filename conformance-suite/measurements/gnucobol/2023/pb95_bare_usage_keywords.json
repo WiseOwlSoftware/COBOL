@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OBJECT", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.3 SR14"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OBJECT", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.60.3 SR14", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OBJECT"}}}

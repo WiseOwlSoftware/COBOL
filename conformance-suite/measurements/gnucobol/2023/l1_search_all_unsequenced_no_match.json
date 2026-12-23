@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.37-SEARCH", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.37.4 GR6b"}
+{"verdict": "FAIL", "bucket": "output: 14.9.37-SEARCH", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.37.4 GR6b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.37-SEARCH"}}}

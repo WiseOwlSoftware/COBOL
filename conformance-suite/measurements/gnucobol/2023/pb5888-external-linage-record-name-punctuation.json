@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.4.5-File-control", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR3i"}
+{"verdict": "FAIL", "bucket": "output: 12.4.5-File-control", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR3i", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.4.5-File-control"}}}

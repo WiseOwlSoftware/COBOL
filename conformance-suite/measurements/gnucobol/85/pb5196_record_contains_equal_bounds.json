@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: RECORD clause invalid", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: RECORD clause invalid"}}}
+{"verdict": "FAIL", "bucket": "compile: RECORD clause invalid", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.3.8.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: RECORD clause invalid"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: RECORD clause invalid"}}}

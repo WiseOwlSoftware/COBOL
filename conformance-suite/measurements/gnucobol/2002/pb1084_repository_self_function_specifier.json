@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.8-REPOSITORY", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.7.2 SR11", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}, "judged": {"abend: the compiler crashed": {"cause": "unclassified"}}}
+{"verdict": "FAIL", "bucket": "output: 12.3.8-REPOSITORY", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.7.2 SR11", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.8-REPOSITORY"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.4-CALL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR9a.1"}
+{"verdict": "FAIL", "bucket": "output: 14.9.4-CALL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR9a.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is ambiguous; needs qualification"}}, "judged": {"compile: 'N' is ambiguous; needs qualification": {"cause": "gnucobol-nonconformance", "citation": "§2023:14.9.4.4 GR9a.1"}}}

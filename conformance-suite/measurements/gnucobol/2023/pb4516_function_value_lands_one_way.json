@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.35.4-Returned-value-rule"}}}

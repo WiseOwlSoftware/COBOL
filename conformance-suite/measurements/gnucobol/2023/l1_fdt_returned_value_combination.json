@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.40.4-Returned-value-rules", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.2"}
+{"verdict": "FAIL", "bucket": "output: 15.40.4-Returned-value-rules", "cause": "gnucobol-nonconformance", "citation": "§2023:15.3.3.2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.40.4-Returned-value-rules"}}}

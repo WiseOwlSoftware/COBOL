@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}, "judged": {"abend: the compiler crashed": {"cause": "unclassified"}}}
+{"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9@2002-I-O-objects-and-user-defined"}}}
