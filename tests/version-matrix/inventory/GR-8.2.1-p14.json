@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-p14",
+ "rule-digest": "b4dc917eb8c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleCategory.cs#LocaleCategory",
+ "test-ref": "conformance:wiseowl/cases/8.2.1-General/GR-8_2_1-T1_7",
+ "editions": "2002,2014,2023",
+ "notes": "A permission about what LC_ALL may contain; what it must cover is GR-8.2.1-T1.7. (§2023:8.2.1 \"may include categories and cultural elements not used by COBOL\")"
+}

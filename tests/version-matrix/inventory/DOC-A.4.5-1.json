@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.5-1",
+ "rule-digest": "ed45e6629779",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.5; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dynamicLengthClause; src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs#Classify; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#Store",
+ "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/FMT-13_18_19_2; conformance:cases/13.18.19-DYNAMIC-LENGTH/GR-13_18_19_4-1; conformance:cases/15.50.4-Returned-value-rules/pb7240_length_national_items",
+ "editions": "2014,2023",
+ "notes": "Claimed for the alphanumeric and national categories (section 5, A.4.5): the bracketed lines are the current content; the LEN D and BYT D lines are the national item.",
+ "enumerates": "none"
+}

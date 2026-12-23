@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.5-p7",
+ "rule-digest": "b7dfa4925fe4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFloating",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.5 p7. Comment and blank lines between the parts: fixed continuation SR-6_3_5-2; floating continuation W-B of pb1359 fixed.",
+ "restricts": "no",
+ "identified-as": "other"
+}

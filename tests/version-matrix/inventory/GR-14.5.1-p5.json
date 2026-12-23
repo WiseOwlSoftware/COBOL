@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.1-p5",
+ "rule-digest": "c124e22ba41c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock",
+ "test-ref": "conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830-size-error-binds-inward; conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_3-3; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.1: a statement with a conditional phrase and no terminator is conditional (pb3830-size-error-binds-inward: COBOL2796 where imperative is required; GR-14_5_3_3-3: IF ends at the period); with its END- it is not (pb3830_phrase_association)."
+}

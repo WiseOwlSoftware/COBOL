@@ -91,6 +91,11 @@ public readonly record struct EditionInfo
     /// the intrinsic argument class screen, never a per-site <c>Year == 2002</c>.</summary>
     public bool AlphabeticIsAlphanumeric => Year == 2002;
 
+    /// <summary>Whether the edition has data of class national: COBOL-85 groups its categories "into three classes: alphabetic,
+    /// numeric, and alphanumeric" (§1985:IV.4.3.3 p1), and class national came with COBOL-2002 (§2002:8.5.2 Table 3). A message
+    /// that lists the classes a rule admits asks it, so that it offers none the edition does not have.</summary>
+    public bool HasClassNational => Year >= 2002;
+
     /// <summary>⛔ WHETHER A CONTROL OPERAND MAY BE AN INDEX DATA ITEM: COBOL-85 provides for that control
     /// ("If the control data item is an index data item, the relation test is for the comparison of two index data items",
     /// §1985:XIII.3.7.4 GR3b) and limits explicit references to an index data item to Procedure Division statements

@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.96.1-T1.3",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindTrim; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.2-Types-of-functions/pb15-trim-national-result-to-an; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument",
+ "editions": "2014,2023",
+ "notes": "§2023:15.96.1 National row: pb15-trim-national-result-to-an is refused at MOVE FUNCTION TRIM(W-N1) TO W-X ('national sending operand', §2023:14.9.25.3 SR10); pb15_result_type_follows_argument runs the national receiver side.",
+ "facility": "function:TRIM"
+}

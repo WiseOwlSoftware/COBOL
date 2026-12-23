@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.19.1-T1.4",
+ "rule-digest": "07e7034fcd6e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindConvert",
+ "test-ref": "conformance:cases/15.19.1-CONVERT-function/RV-15_19_1-T1_4",
+ "editions": "2023",
+ "notes": "The result of NATIONAL with HEX is of class national.",
+ "facility": "function:CONVERT"
+}

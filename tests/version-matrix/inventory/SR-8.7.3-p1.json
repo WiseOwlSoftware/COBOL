@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.7.3-p1",
+ "rule-digest": "a6662c4a998f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule.Violations; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#SeparatorRule.OperatorSpacingMessage",
+ "test-ref": "conformance:cases/8.8.3-Concatenation-expressions/SR-8_8_3_2-1; conformance:cases/8.8.3-Concatenation-expressions/FMT-8_8_3_1; conformance:cases/_unassigned/pb1430-concatenation-operator-spacing; conformance:cases/8.7.3-Concatenation-operator/SR-8_7_3-p1-preceding; conformance:wiseowl/cases/8.7.3-Concatenation-operator/SR-8_7_3-p1-following",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.7.3. A space on each side of the concatenation operator; a missing one is refused.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

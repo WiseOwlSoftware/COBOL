@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.4-p2",
+ "rule-digest": "ba3daf8409b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb3342_slot_named_like_its_class; conformance:cases/10.4-Contained-source-units/method_directly_in_class_refused",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.4: a class holds a factory and an instance definition with a method in each, both invoked (pb3342); a method directly in the class definition is refused COBOL5506."
+}

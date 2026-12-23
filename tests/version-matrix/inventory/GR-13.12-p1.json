@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.12-p1",
+ "rule-digest": "fb85c86c9bf9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CopyEntryDescription",
+ "test-ref": "conformance:cases/13.18.58-TYPEDEF/GR-13_18_58_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "Describes a type declaration entry; effects are carried by the TYPEDEF rules (§2023:13.18.58.4 \"Subordinate data description entries, condition-name entries, and RENAMES clauses are part of the type declaration\")."
+}

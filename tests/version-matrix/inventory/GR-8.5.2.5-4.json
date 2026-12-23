@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.2.5-4",
- "rule-digest": "d46c37d2c052",
+ "rule-digest": "ddd539abca5b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FunctionResultLength",
  "test-ref": "conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_5-4",

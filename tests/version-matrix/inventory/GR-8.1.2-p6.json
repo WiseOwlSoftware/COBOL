@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p6",
+ "rule-digest": "1c7dbe7a54c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BytesPerPositionOf",
+ "test-ref": "conformance:cases/8.1.2-Computer-s-coded-character-set/l1_usage_display_character_size",
+ "editions": "2002,2014,2023",
+ "notes": "Lead-in to three exceptions; the exceptions are the rows 8.1.2 GR1 to GR3. (§2023:8.1.2 \"The number of bytes used to represent a character of the national coded character set\")"
+}

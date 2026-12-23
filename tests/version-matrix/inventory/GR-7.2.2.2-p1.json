@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.2.2-p1",
+ "rule-digest": "91484f93f30c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#Preprocess",
+ "test-ref": "conformance:cases/7.3.10-COBOL-WORDS/pb4488_cobol_words_directing_statements_precede_the_directive",
+ "editions": "2002,2014,2023",
+ "notes": "Names the two directing statements; their effect is the COPY and REPLACE rules (§2023:7.2.3, 7.2.4). Witness pb4488."
+}

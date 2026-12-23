@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.126",
+ "rule-digest": "ba396f596c8a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb5643_sum_size_error_raise_time",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-REPORT-SUM-SIZE Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'GEN2 DONE', which a nonfatal category would reach."
+}

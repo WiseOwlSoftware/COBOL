@@ -133,7 +133,9 @@ def furniture(year: int) -> re.Pattern[str]:
 # optional `#` prefix is matched so a transcription that heading-ifies one is absorbed rather than obeyed; those
 # are reported as transcription defects to repair (see `heading_labels` below), never silently tolerated.
 # A FORMATS label may print its "and" in lowercase (§2014:13.18.63.2, page 440: "FORMATS 3, 4, and 5").
-GROUP_LABEL = re.compile(r"^(?:#{1,6}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
+# A line of code points (§2023:B.3, "FC64-FD3D, FD50-FD8F") has a label's letters when its first digit is A to F: it is text.
+CODE_POINTS = r"(?=[^\n]*\d)[0-9A-F]{4,5}(?:(?:-|,\s*)[0-9A-F]{4,5})*,?\s*$"
+GROUP_LABEL = re.compile(rf"^(?!{CODE_POINTS})(?:#{{1,6}}\s+)?(?P<label>[A-Z][A-Z0-9 \-/&,]*|FORMATS (?:\d+,? )+and \d+)\s*$")
 
 
 def group_label(lines: list[str], i: int) -> re.Match[str] | None:
@@ -520,25 +522,39 @@ def iso_units(ed: IsoEdition, lines: list[str], rules: list[dict], declared: dic
     return out
 
 
+#: The transcriber's own note, a blockquote the standard does not print: on a figure (`> **Figure notes (…).** …`), on
+#: a table's header (`> **Table note.** …`) or on the text (`> **Editorial note — not part of ISO/IEC 1989:2023.** …`).
+#: A correction's note is `cite.CORRECTION_NOTE`.
+TRANSCRIBER_NOTE = re.compile(r"^>\s*\*\*(?:Figure notes|Table note|Editorial note)\b")
+
+
+def note_lines(lines: list[str]) -> list[bool]:
+    """THE LINES THE STANDARD DOES NOT PRINT, ONE READING: for each line, whether it lies in a blockquote paragraph a
+    correction (`CORRECTION_NOTE`) or another note of the transcriber (`TRANSCRIBER_NOTE`) opens, every `>` line after
+    the opening included. Such a paragraph is no text of a rule (the rule scan of `extract`) nor of a unit (`iso_body`):
+    a correction's quotes the defective printed form, a figure's names words the rule does not."""
+    out: list[bool] = []
+    for line in lines:
+        out.append(bool(CORRECTION_NOTE.match(line) or TRANSCRIBER_NOTE.match(line)
+                        or (out and out[-1] and line.startswith(">"))))
+    return out
+
+
 #: The classes of a clause body's line that is no text of the clause (`iso_body`), each named so a measure can count it.
-ISO_NO_TEXT = ("correction note", "furniture", "heading", "group label")
+ISO_NO_TEXT = ("editorial note", "furniture", "heading", "group label")
 
 
 def iso_body(ed: IsoEdition, lines: list[str], start: int, end: int):
     """THE BODY OF AN ISO CLAUSE, ONE READING: each line of the region `start` (its heading) to `end`
     as (1-based line, text, the class of `ISO_NO_TEXT` it is, or "" for the clause's text). No text: an editorial
-    correction note and its `>` continuation (`CORRECTION_NOTE`), the edition's page furniture (a running header, a page
-    marker or anchor, a footer), a heading, and an in-clause group label (`GROUP_LABEL`, "FORMAT 2"). The units
-    (`iso_units`) and the prose-holes measure (catalog_prose_holes) read the body here, so the two agree on its text."""
-    note = False
-    for i in range(start + 1, end):
+    note (`note_lines`), the edition's page furniture (a running header, a page marker or anchor, a footer), a heading,
+    and an in-clause group label (`GROUP_LABEL`, "FORMAT 2"). The units (`iso_units`) and the prose-holes measure
+    (catalog_prose_holes) read the body here, so the two agree on its text."""
+    for i, note in enumerate(note_lines(lines[start + 1:end]), start=start + 1):
         line = lines[i]
-        if CORRECTION_NOTE.match(line) or (note and line.startswith(">")):
-            note = True
-            yield i + 1, line, "correction note"
-            continue
-        note = False
-        if ed.running_header.match(line) or PAGE.match(line) or PAGE_ANCHOR.match(line) or ed.furniture.match(line):
+        if note:
+            yield i + 1, line, "editorial note"
+        elif ed.running_header.match(line) or PAGE.match(line) or PAGE_ANCHOR.match(line) or ed.furniture.match(line):
             yield i + 1, line, "furniture"
         elif ANY_HEADING.match(line):
             yield i + 1, line, "heading"
@@ -620,8 +636,8 @@ class IsoEdition:
     function_clause: str = "15"
     #: Are the paragraphs after a numbered rule measured on the PDF (decision PB5448 point 4)? Then
     #: `scripts/spec/data/margin-levels-<year>.json` records each one's printed level (measure_margin_levels.py), a
-    #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. 2002's are (its PDF's text
-    #: layer gives each line's position); 2023's are not, and stay in their rules' text.
+    #: level-0 paragraph is a unit, and a paragraph the data does not hold fails `--check`. Every held
+    #: ISO edition's are; a new one's are not until its measurement is recorded, and stay in their rules' text.
     margins_measured: bool = False
 
     def normative(self, clause: str) -> bool:
@@ -749,7 +765,7 @@ ISO: dict[int, IsoEdition] = {
         },
         conventions=frozenset({"5.3.2", "5.3.3", "5.3.4", "5.3.5"}),
         toc=toc_pattern("linked"), toc_lists="rule blocks", edition_rows=False,
-        normative_annexes="ABC"),
+        normative_annexes="ABC", margins_measured=True),
     2002: IsoEdition(
         year=2002, rule_annexes="A", doc_list="B.1",
         excluded_blocks={
@@ -1073,7 +1089,7 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
     #: `rule_band` is the label in effect where the rule STARTED, captured like `rule_page` because flush() runs
     #: when the NEXT ordinal arrives, after a following label has already moved `band`.
     band = rule_band = ""
-    in_correction_note = False                   # inside a `> ⚠ **CORRECTED …` blockquote paragraph (R66)
+    noted = note_lines(lines)
 
     def flattened_tail(n: int, form: str) -> bool:
         """Is this column-0 ordinal the flattened TAIL of the nested list currently open in the rule's body?
@@ -1228,14 +1244,11 @@ def extract(ed: IsoEdition, lines: list[str], declared: dict[str, dict], paragra
             continue
         if cur is None:
             continue
-        # ⛔ AN EDITORIAL CORRECTION NOTE IS NOT RULE TEXT (R66). `> ⚠ **CORRECTED — see the Addendum (Cn).**` flags a
-        # line the transcription corrects and QUOTES THE PRINTED FORM so cite.py finds either; buffered into the rule it
-        # would put the defective printed text inside the catalog's rule text, beside the corrected one. The note is a
-        # blockquote paragraph: every `>` line after its first belongs to it.
-        if CORRECTION_NOTE.match(line) or (in_correction_note and line.startswith(">")):
-            in_correction_note = True
+        # ⛔ A NOTE OF THE TRANSCRIBER IS NOT RULE TEXT (R66). `> ⚠ **CORRECTED — see the Addendum (Cn).**` flags a line
+        # the transcription corrects and QUOTES THE PRINTED FORM so cite.py finds either; buffered into the rule it would
+        # put the defective printed text inside the catalog's rule text, beside the corrected one (`note_lines`).
+        if noted[line_no - 1]:
             continue
-        in_correction_note = False
         if m := ORDINAL.match(line):
             n, form = int(m.group("n")), m.group("form")
             # ⛔ A FLATTENED NESTED-LIST TAIL IS PART OF ITS PARENT RULE, NOT A ROW (kb/Work PB698). Decided BEFORE the
@@ -2139,6 +2152,21 @@ def self_test() -> int:
            and new["2002-GR-14.8.90.3-3"]["text"].startswith("The size error")
            and new["2002-GR-14.8.90.3-1"]["text"] == by_id["2002-GR-14.8.90.3-1"]["text"],
            "an inserted rule renumbers only the rules after it in its own block, as the printed numbers do")
+
+        # THE TRANSCRIBER'S NOTES (`note_lines`): each kind, planted in a rule's text and in a lead-in, leaves the rule's
+        # text and its clause's units as they are without it; a blockquote no note opens stays.
+        clean = "1\\) The value of identifier-1 is frobbed."
+        notes = ["> ⚠ **CORRECTED — see the Addendum (C1).** The standard prints `frobed`.", "> **Figure notes (planted).** Nothing.",
+                 "> **Table note.** The header has two levels.", "> **Editorial note — not part of the standard.** Both forms"]
+        noted = PLANTED_2002.replace(clean, clean + "".join(f"\n\n{n}\n> a second line of the note." for n in notes))
+        noted = noted.replace("1\\) Identifier-1", "\n\n".join(notes) + "\n\n1\\) Identifier-1")
+        quoted = PLANTED_2002.replace(clean, clean + "\n\n> a blockquote no note opens.")
+        ok(noted.count("a second line") == len(notes) and noted.count("**Table note.**") == 2 and quoted != PLANTED_2002
+           and [(r["id"], r["text"]) for r in run(noted).rules] == [(r["id"], r["text"]) for r in before.rules]
+           and [(c, [u.text for u in us]) for c, us in run(noted).units.items()]
+           == [(c, [u.text for u in us]) for c, us in before.units.items()]
+           and "a blockquote no note opens" in {r["id"]: r for r in run(quoted).rules}["2002-GR-14.8.90.3-1"]["text"],
+           "a correction's, a figure's, a table's and an editorial note of the transcriber are no text of a rule or a unit")
 
     ok(ISO[2023].rule_id("GR", "14.9.8.4", 2) == "GR-14.9.8.4-2" and not ISO[2023].edition_rows,
        "2023's ids keep the shape its store is keyed by")

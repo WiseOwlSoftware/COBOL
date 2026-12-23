@@ -1,0 +1,3 @@
+---
+cells: ["DOC-A.3-42", "Culturally-dependent key sequences, alternate keys of different sequences, sequences other than the primary key's", "12.4.5.7", "**Claimed (2002 and later)**", "Each key of an indexed file has its own sequence, which orders its records, its START and its uniqueness: alphabet-name-1 for the keys of class alphanumeric (§2023:12.4.5.7.4 GR2), alphabet-name-2 for those of class national (GR3), the native sequence of the class where the clause names none (GR4, GR5), and the alphabet of a COLLATING SEQUENCE OF phrase for the keys that phrase names. An alternate key may differ from the primary key and from another alternate key, and any of them may be cultural (item 41). The earlier editions: §2002:B.3 item 29, §2014:A.3 item 36"]
+---

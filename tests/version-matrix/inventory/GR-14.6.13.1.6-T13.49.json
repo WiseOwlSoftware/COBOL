@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.49",
+ "rule-digest": "4d15deeda259",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.30-READ/l1_read_at_end_ec; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-I-O-AT-END NF: table13-nonfatal prints 'I-O EC-I-O-AT-END' with 'AFTER' under it, so execution continues."
+}

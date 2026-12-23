@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.1-p4",
+ "rule-digest": "b10372919c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17; conformance:cases/13.18.38-OCCURS/pb1264-occurs-dynamic-from-above-maximum",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.9.1. Arms: TO exceeded with a nonfatal exception and execution continues (GR-13_18_38_4-17); implementor maximum (pb1264 refusal, COBOL2647)."
+}

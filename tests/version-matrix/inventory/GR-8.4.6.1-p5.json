@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.6.1-p5",
+ "rule-digest": "0bbd61f812ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+ "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element",
+ "editions": "85,2002,2014,2023",
+ "notes": "Routes each listed word type to §2023:8.4.6.2 through 8.4.6.11; the effect is carried by those clauses' rows. (§2023:8.4.6.2.1 GR1 \"the normal rules for qualification and any other rules for uniqueness of reference are applied\")"
+}

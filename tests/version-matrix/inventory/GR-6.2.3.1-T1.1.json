@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.3.1-T1.1",
+ "rule-digest": "0e08b6f424c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#CommentAt; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ReportComment; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ScanProgramText",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-2; conformance:cases/6.2.3-Floating-indicators/pb1493-floating-comment-not-separated",
+ "editions": "2002,2014,2023",
+ "notes": "Arms: comment line as first character-string (2002-GR-6_1_2-T1_1, run at 2023: MATCH); inline comment (SR-6_2_3_2-1/2); needs a preceding separator space (pb1493, COBOL2495); *> inside a literal is data (SR-6_2_3_2-2, A*>B). retired-witness: conformance:cases/6.1@2002-Indicators/2002-GR-6_1_2-T1_1 (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

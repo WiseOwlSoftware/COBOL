@@ -62,10 +62,11 @@ public sealed class LineOrigin
     public LineOrigin(SourceOrigin origin, int sourceColumn = 0) => _spans = [new OriginSpan(0, origin, sourceColumn)];
 
     /// <param name="spans">At least one span, in strictly increasing <see cref="OriginSpan.ResultColumn"/> order.</param>
-    /// <param name="omitted">See <see cref="Omitted"/>.</param>
-    public LineOrigin(OriginSpan[] spans, bool omitted = false)
+    public LineOrigin(OriginSpan[] spans) : this(spans, LineFate.Kept) { }
+
+    private LineOrigin(OriginSpan[] spans, LineFate fate)
     {
-        Omitted = omitted;
+        _fate = fate;
         if (spans.Length == 0)
             throw new ArgumentException("a line piece has at least one origin span (kb/Work PB1801)", nameof(spans));
         for (int i = 1; i < spans.Length; i++)
@@ -83,10 +84,29 @@ public sealed class LineOrigin
     /// nothing: a diagnostic that explains a syntax error by the text of a line (<c>IMarginRCutLocator</c>) skips it. The
     /// stage that omits a line BORN-marks its origin (<see cref="AsOmitted"/>) and every stage after carries it with the origin
     /// (<see cref="From"/>), so a new kind of omission is one call at the stage that drops, and no reader keeps a list.</summary>
-    public bool Omitted { get; }
+    public bool Omitted => _fate == LineFate.Omitted;
 
     /// <summary>This piece, marked as a line a text stage omitted (<see cref="Omitted"/>).</summary>
-    public LineOrigin AsOmitted() => Omitted ? this : new LineOrigin(_spans, omitted: true);
+    public LineOrigin AsOmitted() => Omitted ? this : new LineOrigin(_spans, LineFate.Omitted);
+
+    /// <summary>This piece, marked as a compiler directive line a text stage CONSUMED, leaving an empty piece in its place
+    /// (<see cref="StandsAlone"/>).</summary>
+    public LineOrigin AsConsumedDirective() => new(_spans, LineFate.ConsumedDirective);
+
+    /// <summary>Whether this empty piece stands for a line that conditional compilation decided, which a replacing action
+    /// therefore never joins into its replacement: an omitted line, or a consumed directive line (ISO §2023:7.3.4 GR1: "A
+    /// compiler directive line is not affected by the replacing action of a COPY statement or a REPLACE statement"). What was
+    /// recorded at the line (a DEFINE's place on its timeline, the listing's mark of an omitted line) stays true of a line of
+    /// its own.</summary>
+    public bool StandsAlone => _fate != LineFate.Kept;
+
+    /// <summary>This piece renumbered: every character from <paramref name="origin"/>, what became of the line kept. "Where
+    /// did line i go" is asked of a stage by running it over numbered lines (<c>ReplacingMatcher.LineMap</c>).</summary>
+    public LineOrigin Renumbered(SourceOrigin origin) => new([new OriginSpan(0, origin, 0)], _fate);
+
+    private enum LineFate : byte { Kept, Omitted, ConsumedDirective }
+
+    private readonly LineFate _fate;
 
     /// <summary>The stretches, in resultant-column order.</summary>
     public ReadOnlySpan<OriginSpan> Spans => _spans;
@@ -117,7 +137,7 @@ public sealed class LineOrigin
         var spans = new List<OriginSpan> { PointAt(column) with { ResultColumn = 0 } };
         foreach (var span in _spans)
             if (span.ResultColumn > column) spans.Add(span with { ResultColumn = span.ResultColumn - column });
-        return new LineOrigin([.. spans], Omitted);
+        return new LineOrigin([.. spans], _fate);
     }
 }
 

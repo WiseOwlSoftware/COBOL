@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.5.1.3.2-p1",
+ "rule-digest": "ac9f11be0af2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass.OnLevelNumber; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/13.18.33-Level-number/SR-13_18_33_3-5; conformance:cases/13.18.33-Level-number/pb485-level-50-linkage; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/8.5.1.3-Levels/GR-8_5_1_3_2-3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.1.3.2 p1. 49 accepted, 50 refused COBOL1746, a record opening above 1 refused COBOL2771; level 77 in GR-8_5_1_3_2-3. add 2023 to 2002-SR-8_5_1_2_1-p1 (run at 2023: passes).",
+ "restricts": "no",
+ "identified-as": "other"
+}

@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-20",
+ "rule-digest": "e5d1ce4286d2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryingCounters; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#VaryValue",
+ "test-ref": "conformance:cases/13.18.64-VARYING/SR-13_18_64_3-3; conformance:cases/13.18.64-VARYING/GR-13_18_64_4-5",
+ "editions": "2014,2023",
+ "notes": "Claimed; 1 2 4 are the table elements selected by the varied counter; a noninteger start raises EC-REPORT-VARYING.",
+ "enumerates": "none"
+}

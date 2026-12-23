@@ -227,6 +227,59 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(expectedExit, exit);
     }
 
+    /// <summary>⛔ EVERY CATEGORY OF DATA ITEM §2023:14.9.42.3 SR2 ADMITS IS A STATUS, a boolean item among them (kb/Work PB8137): "an integer
+    /// data item or a data item with usage display or usage national" (§2002:14.8.38.2 SR2, §2014:14.9.38.2 SR2 and, for GOBACK,
+    /// §2023:14.9.18.3 SR6 say the same) names no category but the first. The contents are passed to the operating system
+    /// (§2002:14.8.38.3 GR5, §2014:14.9.38.3 GR5, §2023:14.9.42.4 GR5, §2023:14.9.18.4 GR10), and by docs/CONFORMANCE.md DOC-A.1-192 (2) a non-numeric
+    /// item is the unsigned integer its digit characters spell: the boolean characters 0111 exit 111, 0000 exits 0. The exit code is
+    /// the assertion: a program that dies after its DISPLAY prints the same line.</summary>
+    [Theory]
+    [MemberData(nameof(CategoryStatusRows))]
+    public void AStatusItemOfAnyCategory_IsMappedToTheExitCode(int edition, string statement, int expectedExit)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SGCAT.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 B-DISP PIC 1(4) VALUE B"0111".
+            01 B-ZERO PIC 1(4) VALUE B"0000".
+            01 B-NAT PIC 1(4) USAGE NATIONAL VALUE B"0011".
+            01 B-BASE PIC X(3) VALUE "101".
+            01 B-VIEW REDEFINES B-BASE PIC 1(3).
+            01 G-BOOL.
+               05 G-B PIC 1(2) VALUE B"10".
+            01 T-BOOL.
+               05 T-B PIC 1(3) OCCURS 2 TIMES.
+            01 A-ALPHA PIC A(3) VALUE "ABC".
+            01 A-EDIT PIC X/X.
+            01 I PIC 9 VALUE 2.
+            PROCEDURE DIVISION.
+            MAIN.
+                MOVE B"001" TO T-B (1).
+                MOVE B"011" TO T-B (2).
+                MOVE "42" TO A-EDIT.
+                DISPLAY "ran".
+                {statement}
+            """;
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+        Assert.True(stdout == "ran", detail);
+        Assert.Equal(expectedExit, exit);
+    }
+
+    public static IEnumerable<object[]> CategoryStatusRows()
+    {
+        (string Item, int Exit)[] items =
+        [
+            ("B-DISP", 111), ("B-ZERO", 0), ("B-NAT", 11), ("B-VIEW", 101), ("B-DISP (2:2)", 11), ("G-BOOL", 10), ("T-B (I)", 11),
+            ("A-ALPHA", 0), ("A-EDIT", 42),
+        ];
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            foreach (var (item, exit) in items)
+                yield return [edition, $"STOP RUN WITH NORMAL STATUS {item}.", exit];
+        foreach (var (item, exit) in items) yield return [2023, $"GOBACK WITH ERROR STATUS {item}.", exit];
+    }
+
     /// <summary>
     /// ⛔ <c>GOBACK RETURNING x</c> WITH NO HEADER RETURNING ITEM IS THE MAIN PROGRAM'S EXIT STATUS, AND A STATUS PHRASE
     /// IS NEVER DROPPED.

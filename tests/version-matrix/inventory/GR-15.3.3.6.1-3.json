@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-15.3.3.6.1-3",
- "rule-digest": "fa9f8fbd5f3a",
+ "rule-digest": "c66080899751",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
  "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form",

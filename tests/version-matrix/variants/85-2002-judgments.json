@@ -17200,6 +17200,16 @@
     "reached": false,
     "why": "CANCEL ALL \"PB7982B\" follows two calls of PB7982B that returned by EXIT PROGRAM, so PB7982B is not active."
    }
+  },
+  "pb7946_special_character_word_broken": {
+   "F.1-14": {
+    "reached": false,
+    "why": "The one exponentiation is 3 ** 2: a positive base and an integer exponent."
+   },
+   "R:1985-GR-VI.6.2.3-5": {
+    "reached": false,
+    "why": "The one exponentiation is 3 ** 2: a positive base and an integer exponent."
+   }
   }
  }
 }

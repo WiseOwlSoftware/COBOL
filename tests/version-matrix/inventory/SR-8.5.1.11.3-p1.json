@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.5.1.11.3-p1",
+ "rule-digest": "5cdb21653121",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/set_size; conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_nested_group_move; conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers; conformance:cases/14.9.20-INITIALIZE/initialize_dynamic_length; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/SR-8_5_1_11_3-p1; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/SR-8_5_1_11_3-p1-b; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/SR-8_5_1_11_3-p1-cond",
+ "editions": "2014,2023",
+ "notes": "Variable-length items work in MOVE, SET, comparison and group operations. INSPECT, STRING and UNSTRING operands, condition-name, INITIALIZE, SORT and SEARCH of dynamic tables, CALL BY CONTENT, REFERENCE and RETURNING, WRITE FROM, READ INTO, ACCEPT also work: probe only.",
+ "restricts": "no",
+ "identified-as": "other"
+}

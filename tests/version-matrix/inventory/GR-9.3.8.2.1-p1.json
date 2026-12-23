@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.2.1-p1",
+ "rule-digest": "a6f555506830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ObjectRefAssignmentMismatch",
+ "test-ref": "conformance:cases/11.8-OBJECT/GR-11_8_4-2; conformance:cases/14.9.39-SET/pb929-set-sr10-class-sender-not-implementing; conformance:cases/9.3.8.2.1-General/object_to_interface_conformance_direction; conformance:cases/9.3.8.2.1-General/object_to_interface_conformance_reverse_refused; conformance:cases/13.18.60-USAGE/l1-set-sr12a2-superclass-sender",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.8.2.1: an object is used through an interface (GR-11_8_4-2, object_to_interface_conformance_direction); a class that does not implement it is refused COBOL0867 (pb929), and so is the reverse direction, interface sender into a class receiver (object_to_interface_conformance_reverse_refused); between classes the reverse is refused too (l1-set-sr12a2-superclass-sender)."
+}

@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-14.8.2.2-p3",
+ "rule-digest": "290ae97dc436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#PairCharWidths",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-element-width; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-position; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-table-correspondence; conformance:cases/14.8.2.2-Group-items/pb965-fixed-table-off-position; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/14.8.2-Formal-parameters-and-arguments/SR-14_8_2_2-p3",
+ "editions": "2014,2023",
+ "notes": "§2023:14.8.2.2: a variable-length group and its corresponding operand must be compatible. Arms refused: element width, position, table correspondence, a fixed table off position; the compatible pair runs (pb204_vlg_boundary).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

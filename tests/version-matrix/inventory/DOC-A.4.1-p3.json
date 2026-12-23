@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.1-p3",
+ "rule-digest": "58bae0606afc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticDescriptor.cs#PostureClause",
+ "test-ref": "unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters; unit:FileDescriptionFormatDriftTests.TheLinageClaim_AgreesWithTheFileDescriptionFormatTable",
+ "editions": "2014,2023",
+ "notes": "Section 5 has one row for each of the 13 modules of §2023:A.4.2 to §2023:A.4.14: claimed, partial with the elements supported and not supported (§2023:4.2.7), or not claimed. The tests hold the diagnostics that decline an element, and the LINAGE claim, to the section.",
+ "enumerates": "none"
+}

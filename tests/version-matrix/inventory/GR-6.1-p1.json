@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.1-p1",
+ "rule-digest": "9174baea6956",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/InitialReferenceFormat.cs#InitialReferenceFormat; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; unit:CliParserTests.SourceFormat_DefaultsToFixed_SelectsFreeOrAuto_AndRejectsAnythingElse; unit:ReferenceFormatLogicalConversionTests.NoDirective_NoSelection_IsReadInFixedForm; conformance:cases/6.5-Logical-conversion/pb1361_directive_in_format_in_effect_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.1 p1. Mixing within source text: pb1361; between source and library text: pb1067. Default fixed form: the two unit tests (the suite harness always passes --source-format, so no case shows the default). retired-witness: conformance:cases/6.5-Logical-conversion/pb1361_directive_in_format_in_effect (its header names a rule whose band ends at 2014, so it does not run at 2023; the 2023 twin does)"
+}

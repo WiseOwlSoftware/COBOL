@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.5-p2",
+ "rule-digest": "4fb0e23d14e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout",
+ "test-ref": "conformance:cases/8.5.1.6.5-Data-alignment/GR-8_5_1_6_5-p2; conformance:cases/A.1-Implementor-defined-language-element-list/l1c01_group_start_typed_national_bit",
+ "editions": "2002,2014,2023",
+ "notes": "Alignment of boolean, pointer, object and national items measured against a following item; a strong group is measured by l1c01_group_start_typed_national_bit."
+}

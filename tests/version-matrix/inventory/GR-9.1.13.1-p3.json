@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.13.1-p3",
+ "rule-digest": "bf20549be11a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb1880_write_with_lock_under_permanent_error; conformance:cases/9.1.13-I-O-status/GR-9_1_13_1-p3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.13.1 p3: a fatal status continues or terminates as DOC-A.1-103 states; execution resumes after the statement and no NOT phrase runs. The 34 sequence of pb1880 continues past the failures. NOT AT END and NOT INVALID KEY ignored on 47 and 48 are probe only (draft)."
+}

@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.10-2",
- "rule-digest": "04289221248e",
+ "rule-digest": "1d821819dc43",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
  "test-ref": "conformance:cases/14.6.10-Overlapping-operands/l1c09_overlap_same_entry; conformance:cases/14.6-Execution/GR-14_6_10-2",

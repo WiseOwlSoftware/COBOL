@@ -1,6 +1,6 @@
 {
  "rule-id": "RV-15.83.4-2",
- "rule-digest": "c53fc994d192",
+ "rule-digest": "70b995de62c9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold",
  "test-ref": "conformance:cases/15.83.4-Returned-value-rules/l1_smallest_algebraic_float_increment; conformance:cases/15.43.3-Argument-rules/pb122_smallest_algebraic_float; conformance:cases/15.83.4-Returned-value-rules/intrinsics_smallest_algebraic; conformance:cases/15.83.4-Returned-value-rules/smallest_algebraic; conformance-test:IntrinsicFunctionDifferentialTests.SmallestAlgebraic_PictureIncrement_Spec",

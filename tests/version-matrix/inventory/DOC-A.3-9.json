@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-9",
+ "rule-digest": "236a0df0bb2c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-9; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#Apply; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolRounding.cs#CobolRounding",
+ "test-ref": "conformance:cases/11.9.6-DEFAULT-ROUNDED/GR-11_9_6_3-1; conformance:cases/11.9-OPTIONS/pb1508_options_printed_sequence",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 9. Claimed. NEAREST-EVEN (2 and 4 from 2.5 and 3.5) and TRUNCATION (B=1 from 1.5) take effect; one of the listed phrases satisfies the item.",
+ "enumerates": "none"
+}

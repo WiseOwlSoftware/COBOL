@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-10.4-p4",
+ "rule-digest": "84b97fd9dfc4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep; src/WiseOwl.Cobol.Compiler/Binding/InheritedGlobals.cs#InheritedGlobals",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/GR-13_18_27_4-3; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_3-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:10.4: a contained source unit may reference the names its containing source units make available (GR-13_18_27_4-3, SR-8_4_6_3-1).",
+ "restricts": "no",
+ "identified-as": "other"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.12.3-p1",
+ "rule-digest": "71b56f810122",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#Mismatch",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1.12.3-Variable-length-groups/pb1937_vlg_formal_limit_keeps_argument_storage; conformance:cases/8.5.1.12.3-Variable-length-groups/GR-8_5_1_12_3-p1",
+ "editions": "2014,2023",
+ "notes": "Dynamic-length items match and count zero length: the correspondence in pb204_vlg_boundary depends on it (S1= and A2= lines). Items with different LIMIT definitions matching: probe only."
+}

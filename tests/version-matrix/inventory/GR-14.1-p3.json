@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.1-p3",
+ "rule-digest": "0ffcb60d2734",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#PrototypeBody",
+ "test-ref": "conformance:cases/11.4-FACTORY/GR-11_4_4-1; conformance:cases/14.2-Procedure-division-structure/l1c22-interface-pd-not-format3; conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.1: an interface's prototype is accepted and implemented (GR-11_4_4-1); a statement directly in the interface PD draws COBOL5506, one inside a prototype COBOL2272."
+}

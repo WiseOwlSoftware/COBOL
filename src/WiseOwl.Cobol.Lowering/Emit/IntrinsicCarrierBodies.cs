@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <para>The columns are the carriers on which a function's value is formed from EXACT arguments: the SDIDI under native and under a
 /// standard arithmetic mode (<see cref="Row.SdidiFor"/>, <c>IntrinsicRenderer.RenderDec</c>), the run-time-scaled exact value
 /// (<see cref="Row.Exact"/>, <c>RenderExactUnary</c>), the exact wide intermediate (<see cref="Row.Wide"/>, <c>RenderWide</c>) and
-/// the native cross-aligning list's whole value (<see cref="Row.WholeAligned"/>, <c>RenderWholeAligned</c>). Two columns are not
+/// the native common-scale list's whole value (<see cref="Row.WholeAligned"/>, <c>RenderWholeAligned</c>). Two columns are not
 /// here, each for its own reason: the binary64 column is <see cref="IntrinsicRenderer.Binary64Bodies"/>, a function-keyed table
 /// already, with the intake refinements <see cref="IntrinsicRenderer.WholeRangeBodies"/>, <see cref="IntrinsicRenderer.WideBodies"/>
 /// and <see cref="IntrinsicRenderer.ExactListBodies"/>; and the scaled Int128 column is <c>RenderNum</c>'s explicit switch, because
@@ -48,7 +48,8 @@ internal static class IntrinsicCarrierBodies
         /// <summary>The body over the exact wide intermediate (<c>NumX.Wide</c>).</summary>
         public WideBody? Wide { get; init; }
 
-        /// <summary>The body of a native cross-aligning list whose alignment may leave the Int128 carrier:
+        /// <summary>The body of a native list whose common-scale value may leave the Int128 carrier
+        /// (<c>IntrinsicCarrierRules.ValueStandsAtTheCommonScale</c>):
         /// the exact arguments in, the whole value out.</summary>
         public string? WholeAligned { get; init; }
 
@@ -71,7 +72,7 @@ internal static class IntrinsicCarrierBodies
         NumvalC,
         /// <summary>NUMVAL-F's mode, string, comma flag, digit cap and exponent width.</summary>
         NumvalF,
-        /// <summary>COMBINED-DATETIME's mode, integer date, SDIDI seconds and LEAP-SECOND state (a date body).</summary>
+        /// <summary>COMBINED-DATETIME's arithmetic mode, integer date, SDIDI seconds and LEAP-SECOND state (a date body).</summary>
         CombinedDatetime,
         /// <summary>One SDIDI operand.</summary>
         Dec,
@@ -256,12 +257,14 @@ internal static class IntrinsicCarrierBodies
             NativeSdidi = new(IntrinsicBody.MaxExact, SdidiIntake.ExactList, SdidiResult.Whole),
             StandardSdidi = new(IntrinsicBody.MaxDec, SdidiIntake.DecList, SdidiResult.Sdidi),
             Wide = new(IntrinsicBody.MaxWide, WideShape.Selection),
+            WholeAligned = IntrinsicBody.MaxExact,
         },
         ["MIN"] = new()
         {
             NativeSdidi = new(IntrinsicBody.MinExact, SdidiIntake.ExactList, SdidiResult.Whole),
             StandardSdidi = new(IntrinsicBody.MinDec, SdidiIntake.DecList, SdidiResult.Sdidi),
             Wide = new(IntrinsicBody.MinWide, WideShape.Selection),
+            WholeAligned = IntrinsicBody.MinExact,
         },
         ["ORD-MAX"] = new()
         {

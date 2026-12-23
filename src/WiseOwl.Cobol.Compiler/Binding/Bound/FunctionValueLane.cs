@@ -27,7 +27,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// predicates read that recorded answer.
 /// A function whose value is the exact parse of its argument (NUMVAL, NUMVAL-C, NUMVAL-F; <see cref="IntrinsicCarrierRules.ReturnsExactParse"/>) is SDIDI-carried in every mode, as is MEAN, the SDIDI quotient of its equivalent expression, for a list with no binary64 operand
 /// (<see cref="IntrinsicCarrierRules.ReturnsSdidiQuotient"/>); and a nested
-/// cross-aligning call (SUM, RANGE, MEDIAN, MIDRANGE) is SDIDI-carried when <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>
+/// call whose value stands at its arguments' common scale (SUM, RANGE, MEDIAN, MIDRANGE, MOD, REM, MAX, MIN) is SDIDI-carried when <see cref="IntrinsicCarrierRules.AlignmentMayLeaveCarrier"/>
 /// says its aligned arguments may leave the <c>Int128</c> carrier (the digit bounds of the field and literal arguments
 /// are read here as the renderer reads them; an argument whose bound only the renderer's arithmetic knows is unproven
 /// here, where the renderer states it as unbounded and may move the call off the <c>Int128</c> carrier:
@@ -134,9 +134,10 @@ internal static class FunctionValueLane
         // The SDIDI lane precedes the float lane: an SDIDI-carried argument (a NUMVAL value, ...) is computed
         // on the SDIDI by a function that has a body for it (RenderNum's `AnyDecRaw(ic) && RenderDec(ic)` arm).
         if (anySdidi && sdidiBody) return OnSdidiBody(sig.Name);
-        // A cross-aligning arm (SUM / RANGE / MEDIAN / MIDRANGE) whose aligned arguments may leave the Int128 carrier
-        // takes the SDIDI (RenderNum's cross-aligning arm) — ahead of the float lane, whatever the arithmetic around it.
-        if (IntrinsicCarrierRules.CrossAligningFunctions.Contains(sig.Name)
+        // An arm whose value stands at its arguments' common scale (SUM / RANGE / MEDIAN / MIDRANGE / MOD / REM / MAX / MIN) and whose
+        // aligned arguments may leave the Int128 carrier takes the exact lane (RenderNum's common-scale arm) — ahead of the float lane,
+        // whatever the arithmetic around it.
+        if (IntrinsicCarrierRules.ValueStandsAtTheCommonScale(sig.Name) && sdidiBody
             && IntrinsicCarrierRules.AlignmentMayLeaveCarrier(sig.Name, args.Select(a => a.Aligned).ToList()))
             return OnSdidiBody(sig.Name);
         // MEAN is the SDIDI quotient of its equivalent expression for every list with no binary64 operand (RenderNum's

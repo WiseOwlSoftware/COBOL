@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.9-9",
+ "rule-digest": "776bb159363c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSaveLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#Save",
+ "test-ref": "conformance:cases/14.6-Execution/pb7609-locale-identified-before-arguments; conformance:cases/14.9.39-SET/GR-14_9_39_4-21; conformance:cases/14.9.39-SET/GR-14_9_39_4-27",
+ "editions": "2014,2023",
+ "notes": "Claimed; SET LOCALE: C IN THE LOCALE THE ARGUMENT SET; the saved locale: SAVED; the restoration: RESTORE OK.",
+ "enumerates": "none"
+}

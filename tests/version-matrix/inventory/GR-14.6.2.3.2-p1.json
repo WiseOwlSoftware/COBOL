@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.3.2-p1",
+ "rule-digest": "a36ce077ddf1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/13.6-Local-storage-section/GR-13_6_4-1; conformance:cases/13.5-Working-storage-section/GR-13_5_4-1; conformance:cases/14.6.2.3.2-Initial-state/automatic_data_initial_in_function_and_method",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.2.3.2: automatic data (LS=1 each call) and initial data (INITIAL 1, 1) are placed in the initial state on every activation. Functions and methods: automatic_data_initial_in_function_and_method."
+}

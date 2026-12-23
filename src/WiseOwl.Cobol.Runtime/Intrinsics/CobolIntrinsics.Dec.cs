@@ -71,10 +71,10 @@ public static partial class CobolIntrinsics
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(ModZeroDivisor(), 0);
-        // ⛔ THE EXPRESSION IS THE VALUE, EVEN FOR TWO EXACT INTEGERS: "the returned value shall equal the value of the equivalent
-        // arithmetic expression" (§2023:15.4.1 1), §2014:15.4.1 1)), whose quotient and product are each rounded to the intermediate's
-        // digits. MOD (10 ** 34, 7) is 0 under STANDARD-DECIMAL, where the exact remainder is 4. The exact remainder is the native
-        // value (ModWhole), a body of its own.
+        // ⛔ THE EXPRESSION'S OWN QUOTIENT AND PRODUCT, NEVER THE EXACT REMAINDER: "the returned value shall equal the value of the
+        // equivalent arithmetic expression" (§2023:15.4.1 RV1). For a dividend of 31 digits the two agree; the integer expression
+        // X * Y of 10 ** 37 modulo 7 is 0 on the SDIDI (the 34-digit quotient times 7 rounds to 10 ** 37) and 3 exactly, and under
+        // ARITHMETIC IS STANDARD MOD (-99999999999999999999999999999997, 3) is -1 (§2002:15.52.3 RV1) where the exact remainder is 2.
         // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer).
         return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
@@ -87,7 +87,7 @@ public static partial class CobolIntrinsics
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
-        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
+        return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));   // the expression's own steps, as MOD's
     }
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
@@ -185,11 +185,13 @@ public static partial class CobolIntrinsics
     }
 
     /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c): the equivalent
-    /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier — each
-    /// multiplication rounds per §2023:8.8.1.5.3, so FACTORIAL(34) is the exact 34! (every intermediate
-    /// product's dropped digits are its trailing zeros). The native value is <see cref="FactorialExact"/>'s, every digit. A result past decimal128's range raises
-    /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2) — the loop terminates by
-    /// overflow near n ≈ 1755, never by iteration count. §2023:15.36.3 AR1's negative screen is the runtime's
+    /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier. The returned value equals that
+    /// expression's (§2023:15.4.1 RV1), whose multiplications are done "from left to right" (§2023:8.8.1.2 GR3) and each
+    /// rounded (§2023:8.8.1.5.3), so the product starts at n: from the first product that does not fit (n = 38 at 34 digits)
+    /// the other direction rounds to another value (kb/Work PB7955). FACTORIAL(34) is the exact 34!, every intermediate
+    /// product's dropped digits being its trailing zeros. The native value is <see cref="FactorialExact"/>'s, every digit. A result past decimal128's range raises
+    /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2), which also ends the loop for a large
+    /// argument. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
     [GeneratedCodeCallable]
     public static CobolDec FactorialDec(DecArithmetic ar, long n)
@@ -198,7 +200,7 @@ public static partial class CobolIntrinsics
             return CobolDec.From(Exceptions.ExceptionState.ArgumentError(
                 $"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)"), 0);
         CobolDec r = CobolDec.From(1, 0);
-        for (long i = 2; i <= n; i++) r = ar.Mul(r, CobolDec.From(i, 0));
+        for (long i = n; i >= 2; i--) r = ar.Mul(r, CobolDec.From(i, 0));
         return r;
     }
 

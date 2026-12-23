@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.55",
+ "rule-digest": "a80a8c5239f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoLinage",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb526_linage_ec_checking; conformance:cases/14.6.13-Exception-condition-handling/ec_i_o_linage_fatal_2023",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: fatal, LINAGE value out of range. The EC-USE lines print ST=EC-I-O-LINAGE at OPEN and WRITE. Fatality is probe only (the case RESUMEs)."
+}

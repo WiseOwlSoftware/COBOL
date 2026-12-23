@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.21.1-p1",
+ "rule-digest": "f722e474028b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/14.9.21-INITIATE/GR-14_9_21_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "The initialization is carried by 14.9.21.4 GR1; §2023:14.9.21.4 GR1 \"The INITIATE statement performs the following initialization functions\"."
+}

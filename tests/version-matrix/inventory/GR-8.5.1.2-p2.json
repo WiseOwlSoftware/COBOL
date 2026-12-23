@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.2-p2",
+ "rule-digest": "5a91828724d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry",
+ "test-ref": "conformance:cases/13.16-Data-description/pb4604-clause-keyword-at-the-entry-name-slot; conformance:cases/14.9.3-ALLOCATE/GR-14_9_3_4-7",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.1.2 p2. Entries without data-name, with FILLER and clauses; input and output by logical record. add 2023 to 2002-GR-8_5_1_1-p2, 2002-GR-8_5_1_1-p1 (run at 2023: passes)."
+}

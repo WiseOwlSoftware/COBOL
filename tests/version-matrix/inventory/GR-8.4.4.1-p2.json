@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.4.1-p2",
+ "rule-digest": "9085e1a07256",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConditionNames.cs#ConditionNames; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#SetConditionBinder",
+ "test-ref": "conformance:cases/8.4.4-Condition-name/FMT-8_4_4_2; conformance:cases/14.9.39-SET/GR-14_9_39_4-6; conformance:cases/8.8.4.5-Simple-condition-name-condition/l1_value_thru_through_equivalent; conformance:cases/13.18.63-VALUE/GR-13_18_63_4-20",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.4.1: an 88 names a value, set or range tied to its conditional variable; the test is equality with one of them (l1_value_thru, FMT-8_4_4_2); SET TO TRUE moves a value (GR-14_9_39_4-6) and TO FALSE (GR-13_18_63_4-20)."
+}

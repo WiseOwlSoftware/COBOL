@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.4-p2",
+ "rule-digest": "fd8c34bd231f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.NumericRelationalNode",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_4-p2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.4. Comparison under standard-decimal arithmetic."
+}

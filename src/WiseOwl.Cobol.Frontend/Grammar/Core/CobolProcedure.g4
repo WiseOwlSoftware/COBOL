@@ -229,11 +229,8 @@ statement
     | terminateStatement
     | suppressStatement   // §2023:14.9.45 — SUPPRESS PRINTING; SR1/GR1 (USE-BEFORE-REPORTING context) enforced at bind
     | invokeStatement   // introduction-gated in the VersionConformancePass parse arm (VisitInvokeStatement → Check(Invoke2002))
-    // ── Wave H: RECOGNIZE-AND-NAME the facilities WiseOwl COBOL does not implement. TWO LICENCES, one posture
-    //    (kb/Work PB709): RECEIVE / SEND (Annex A.3 item 4) and COMMIT / ROLLBACK (A.3 items 6-7) are
-    //    PROCESSOR-DEPENDENT, and ISO §2023:4.2.6 ¶3 makes the compile-time WARNING MECHANISM mandatory for them, so
-    //    a GENERIC parse error there is a live non-conformance. VALIDATE (Annex A.4.14) shares the arms' posture of
-    //    a keyword-led statement and is implemented (kb/Work PB5577).
+    // ── RECEIVE and SEND (Annex A.3 item 4), COMMIT and ROLLBACK (A.3 items 6 and 7) and VALIDATE (Annex A.4.14): the
+    //    statements of the facilities an implementation may leave out, every one provided.
     //    Each arm is KEYWORD-TOKEN-LED (an IDENTIFIER-led arm would poison the ALL(*) DFA, DEVLOG 903).
     //    ⛔ RECEIVE AND SEND ARE THE UNION GRAMMAR, GATED ON INTRODUCTION, NOT ON RESERVATION (kb/Work PB374).
     //    Both words are NON-MONOTONIC in §2023:8.9: reserved at COBOL-85 and 2002 (the communication facility's verbs), user
@@ -464,8 +461,8 @@ sendingOperand
     : literal
     | functionCall
     | inlineMethodInvocation   // ISO 8.4.3.1.2 Format 4 (8.4.3.4); kb/Work PB428
-    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 6 and 9; the statement's class rule decides (kb/Work PB8104)
     | refDataReference1=dataReference
+    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 5, 6 and 9; the statement's class rule decides (kb/Work PB8104, PB8126)
     ;
 
 // A sending position whose general format prints an identifier and no literal: the sending group of the CORRESPONDING formats
@@ -1163,8 +1160,8 @@ acceptSource
 // funnel's named diagnostic. A unification that changes a parse is not a unification, so the set stays here until
 // that recovery is settled; SendingOperandDriftTests names this rule as its one recorded exemption.
 displayStatement
-    : DISPLAY (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference | literal | functionCall)
-      ({!screenPositionAhead()}? (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference2=dataReference | literal | functionCall))*
+    : DISPLAY (inlineMethodInvocation | refDataReference1=dataReference | classObjectOrPointerIdentifier | literal | functionCall)
+      ({!screenPositionAhead()}? (inlineMethodInvocation | refDataReference2=dataReference | classObjectOrPointerIdentifier | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?
     ;
 

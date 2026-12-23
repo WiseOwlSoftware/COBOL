@@ -41,6 +41,15 @@ public sealed class FactorialDecTests
     }
 
     [Fact]
+    public void Factorial_MultipliesFromLeftToRight()
+    {
+        // 38 * 37 * ... * 1 with each product rounded to 34 digits ends in 746 (1 * 2 * ... * 38 ends in 742): the value is the
+        // equivalent arithmetic expression's (§2023:15.4.1 RV1), evaluated from left to right (§2023:8.8.1.2 GR3). kb/Work PB7955.
+        Assert.Equal(D("5230226174666011117600072241000746", 11),
+            CobolIntrinsics.FactorialDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 38));
+    }
+
+    [Fact]
     public void Factorial_PastDecimal128_RaisesSizeOverflow()
     {
         // The product exceeds 9.999…E+6144 near n ≈ 1755; the raise comes from CobolDec.Mul's range check

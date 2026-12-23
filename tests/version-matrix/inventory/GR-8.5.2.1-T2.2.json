@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-T2.2",
+ "rule-digest": "1c6ea9a5ff25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "test-ref": "conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_1-T2_2; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-13",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.2.1. Table 2: alphanumeric class."
+}

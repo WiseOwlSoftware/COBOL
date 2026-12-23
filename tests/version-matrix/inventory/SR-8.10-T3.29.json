@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.10-T3.29",
+ "rule-digest": "c735b778133a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline; conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:wiseowl/cases/8.10-Context-sensitive-words/SR-8_10-T3_29",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. Screen entry: refused COBOL1560 naming the clause; SET attribute: the whole format is refused COBOL1707 (a42-set-attribute spells HIGHLIGHT; this word: probe). A.4.2 not claimed (docs/conformance/5/A.4.2.md). Use as a user-defined word elsewhere (§2023:8.3.2.1 SR3): pb301_screen_words_as_user_words_2023. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
+ "restricts": "no",
+ "identified-as": "other"
+}

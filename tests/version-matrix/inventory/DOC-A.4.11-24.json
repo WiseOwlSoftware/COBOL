@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-24",
+ "rule-digest": "fa776c2b9d12",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#BoundTerminate",
+ "test-ref": "conformance:cases/14.9.46-TERMINATE/GR-14_9_46_4-2; conformance:cases/14.9.46-TERMINATE/FMT-14_9_46_2; conformance:cases/13.18.16-CONTROL/GR-13_18_16_4-2",
+ "editions": "2014,2023",
+ "notes": "Claimed. TERMINATE presents the last footings: CF DEPT, CF FINAL of GR-13_18_16_4-2; a report with no GENERATE prints nothing and can be initiated again.",
+ "enumerates": "none"
+}

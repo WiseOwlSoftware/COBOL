@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.6.1-p1",
+ "rule-digest": "b6203ede6f64",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindClose",
+ "test-ref": "conformance:cases/14.9.6-CLOSE/FMT-14_9_6_2; conformance:cases/14.9.6-CLOSE/GR-14_9_6_4-7; conformance:cases/14.9.6-CLOSE/close_forms_2023",
+ "editions": "85,2002,2014,2023",
+ "notes": "The termination of units and files with rewind or removal is carried by the rules of 14.9.6.4 and Table 14; §2023:14.9.6.4 GR1 \"The file connector referenced by file-name-1 shall be open\". Closing, rewind and removal are §2023:14.9.6.4 GR3."
+}

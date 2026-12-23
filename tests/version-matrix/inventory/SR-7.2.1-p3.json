@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-7.2.1-p3",
+ "rule-digest": "84bf4612b88e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.1-General/SR-7_2_1-p3; conformance:wiseowl/cases/7.2.1-General/SR-7_2_1-p3-malformed",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.1 p3. A REPLACE statement made by COPY REPLACING is applied (p3); one still malformed after replacing is refused COBOL1641 (p3-malformed).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

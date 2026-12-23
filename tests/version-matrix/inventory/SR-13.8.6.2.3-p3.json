@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-13.8.6.2.3-p3",
+ "rule-digest": "41466116ff80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportItemReferences.cs#ReportEntryReferenceRefused",
+ "test-ref": "conformance:cases/13.8.6.2.3-Report-Items/sum_counter_as_function_argument; conformance:cases/13.8.6.2.3-Report-Items/report_group_item_as_function_argument_refused; conformance:cases/13.8.6.2.3-Report-Items/sum_counter_as_inline_argument; conformance:cases/13.8.6.2.3-Report-Items/report_group_item_as_inline_argument_refused",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.8.6.2.3: a group report item as a function or inline-invocation argument is refused COBOL5092; a sum counter is accepted in both.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

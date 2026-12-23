@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-32",
+ "rule-digest": "0553aa15f272",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible",
+ "editions": "2002,2014,2023",
+ "notes": "MOVE of incompatible data is undefined; the obligations are in the §2023:14.6.13.2 rows (witnesses: cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-1 and -2)."
+}

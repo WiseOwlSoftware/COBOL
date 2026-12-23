@@ -31,6 +31,18 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
             ? area
             : RecordAreaImage.SendImageExpr(Tree, record);
 
+    /// <summary>⛔ IS THE RECORD OF THIS WRITE OR REWRITE THE FILE PHRASE'S implicit-record-1 (§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9),
+    /// identifier-1 or literal-1 under its own description, rather than a record description entry of the file? An identifier-1 that IS
+    /// one of the file's records (<c>WRITE FILE F FROM R</c>, <c>REWRITE FILE F FROM R</c>) is that record, sized as record-name-1 is:
+    /// §2023:14.9.51.4 GR7 says so of WRITE, and REWRITE, whose rules have no such sentence, is read alike (kb/Work PB8135).</summary>
+    internal static bool IsImplicitRecord(FileModel file, Place record) => !file.HoldsRecord(record.Item);
+
+    /// <summary>The <c>implicitRecord</c> argument, parameter <paramref name="position"/> of <paramref name="statement"/>: that the image sent
+    /// is the FILE phrase's operand itself (<see cref="IsImplicitRecord"/>), so the runtime tests the operand's own size beside the number of
+    /// bytes the statement writes (§2023:14.9.51.4 GR14; §2023:14.9.35.4 GR16, GR17 b), GR20). Left out of a statement that names a record.</summary>
+    internal static EmitExpr ImplicitRecordArg(EmitBuilder b, MethodRef statement, int position, FileModel file, Place record) =>
+        IsImplicitRecord(file, record) ? b.Constant(statement.Definition.ParameterTypes[position], true) : b.Omitted(statement, position);
+
     /// <summary>⛔ THE IMAGE OF THE WHOLE RECORD AREA - what a WRITE or REWRITE sends for the bytes past a
     /// shorter record-name-1 (<see cref="SentRecordImage"/>) and what a keyed READ, DELETE or START reads its key out of. The
     /// area is the storage every level-1 entry of the file implicitly redefines (§2023:13.18.33.4 GR3), so it is read at its

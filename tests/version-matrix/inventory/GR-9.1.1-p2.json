@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.1-p2",
+ "rule-digest": "161e9b36dd79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Read",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_1-p2; conformance:cases/9.1-Files/files_9_1_1-p3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.1 p2 defines the logical characteristics of a file and obliges nothing by itself; its effect is carried by GR-9.1.1-p3 (\"A COBOL logical record is a group of related information\"), GR-9.1.2-p1 and the record description rules that declare each entity. The witness cases ran at 2023. (§2023:9.1.1 p3 \"A COBOL logical record is a group of related information\")"
+}

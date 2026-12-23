@@ -132,6 +132,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-FALSE-PATH-NOT-COMPARED** (determination): the lines of a false path take no part in COPY REPLACING or REPLACE
 - **DOC-A.1-157** (Annex A.1, implementor-defined): Reference format — the meaning of lines and character positions, free-form and fixed-form
 - **DOC-A.1-23** (Annex A.1, implementor-defined): Characters prohibited from use in text-words in COPY … REPLACING and REPLACE
 <!-- /generated:specifics -->

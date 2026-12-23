@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.34",
+ "rule-digest": "d700d0e1c5fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_34",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-FLOW-GLOBAL-GOBACK Fatal: GR-14_6_13_1_6-T13_34 prints 'CAUGHT GLOBAL-GOBACK' and neither 'NOT REACHED' nor 'BACK IN MAIN'."
+}

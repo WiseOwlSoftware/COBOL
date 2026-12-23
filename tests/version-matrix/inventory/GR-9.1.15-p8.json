@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p8",
+ "rule-digest": "71e271f78797",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/TransactionCoordinator.cs#CloseOpenedSince; src/WiseOwl.Cobol.Runtime/IO/TransactionCoordinator.cs#ReopenClosedSince; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenAsCommitted; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#NoteCommitted; src/WiseOwl.Cobol.Runtime/IO/TransactionCoordinator.cs#ReleaseCommitLocks",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/GR-9_1_15-p8; conformance:cases/14.9.36-ROLLBACK/pb7903_rollback_open_state_sequential; conformance:cases/14.9.36-ROLLBACK/pb7903_rollback_open_state_line_sequential; conformance:cases/14.9.36-ROLLBACK/pb7903_rollback_open_state_relative; conformance:cases/14.9.36-ROLLBACK/pb7903_rollback_open_state_indexed; conformance:cases/14.9.36-ROLLBACK/pb7903_rollback_open_state_of_several_files; conformance:cases/14.6.13.1.3-Fatal-exception-conditions/pb7903_item8_rollback_restores_open_state; unit:RollbackOpenStateTests.The_file_lock_against_another_run_unit_is_as_at_the_commit",
+ "editions": "2023",
+ "notes": "kb/Work PB7903: a CLOSE of a file under commit control keeps its file lock until the COMMIT or ROLLBACK, and a ROLLBACK closes every such file whose OPEN was executed since the last COMMIT (or the activation of the clause) and releases its file lock, whether it is still open or closed again; a file open at the COMMIT keeps or takes again the file lock it had. The cases ask for the lock through a second file connector for the four organizations; the unit test asks from another run unit."
+}

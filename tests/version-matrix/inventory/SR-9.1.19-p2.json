@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-9.1.19-p2",
+ "rule-digest": "a30cbdff58ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.ScreenSortMergeFile; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#SortMergeFileInIoStatement",
+ "test-ref": "conformance:cases/13.4.6-Sort-merge-file-description/pb140-close-sd; conformance:cases/14.9.10-DELETE/pb140-delete-file-sd; conformance:cases/14.9.51-WRITE/pb5579-write-file-sort-merge-file; conformance:cases/14.9.47-UNLOCK/unlock-sort-file; conformance:cases/13.4.6-Sort-merge-file-description/GR-13_4_6_4-1; conformance:cases/14.9.35-REWRITE/pb5579-rewrite-file-sort-merge-file; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-read; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-start",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.19: CLOSE, DELETE FILE, WRITE and UNLOCK on an SD are refused COBOL1692; RELEASE, RETURN and SORT are accepted (GR-13_4_6_4-1).",
+ "restricts": "yes",
+ "restricts-by": "only statements that may",
+ "identified-as": "syntax-rule"
+}

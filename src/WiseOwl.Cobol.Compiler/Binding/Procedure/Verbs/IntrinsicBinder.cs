@@ -902,13 +902,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         var args = BindIntrinsicArgs(sig, argCtxs);
         // Arity over the arguments as WRITTEN, with a table(ALL) argument counted as the elements it stands for
-        // when its ranges are fixed and as the ONE argument §2023:15.3 guarantees ("shall result in at least one
-        // argument") when a range is a runtime value (the pre-expansion count would make
-        // `FUNCTION MOD(E(ALL) B)` read "takes 2 argument(s); 4 given" for a 3-element table, an incidental
-        // rejection about a count the user never wrote; the §2023:15.3 admissibility screen in TryBindAllArgument
-        // fires first, so an ALL only reaches here on a function whose MaxArgs is unbounded).
-        long given = args.Sum(a => a is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount ?? 1 : 1);
-        if (RowArityRefused(sig, given, ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")))
+        // when its ranges are fixed (the pre-expansion count would make `FUNCTION MOD(E(ALL) B)` read "takes 2
+        // argument(s); 4 given" for a 3-element table, an incidental rejection about a count the user never wrote; the
+        // §2023:15.3 admissibility screen in TryBindAllArgument fires first, so an ALL only reaches here on a function
+        // whose MaxArgs is unbounded). ⛔ A RANGE THAT IS A RUN-TIME VALUE HAS NO COUNT TO REFUSE: `CONCAT(V(ALL))` over an
+        // OCCURS 1 TO 3 DEPENDING table stands for three arguments when three occurrences are current ("as if each table
+        // element associated with that subscript position were specified"), so the function's minimum is asked at run time,
+        // of the list the enumeration gives (IntrinsicArguments.RequireArguments, docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
+        bool counted = args.All(a => a is not BoundFieldOperand { Place: TableAllPlace { StaticCount: null } });
+        long given = args.Sum(a => a is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount ?? 0 : 1);
+        if (counted && RowArityRefused(sig, given, ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:15.3", "§2002:15.2", "§2014:15.3")))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
 
         // ISO §2023:15.3 ARGUMENT-CLASS screen. THE catalog-driven enforcement of every catalogued
@@ -1027,7 +1030,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // be passed for those (its 256-entry domain would alias national characters): they take the H5-twin
         // CollateNat flag, set only under a NON-native national sequence (an ALPHABET … FOR NATIONAL literal
         // phrase — NATIVE/UCS-4 are the D-N3 code-unit identity the parameterless runtime bodies realize).
-        bool nationalArg = args.Any(a => OperandCategory(a) is PicCategory.National);
+        // The CLASS decides, so the collating reader is asked: a numeric-edited item of usage national is class national (§2023:8.5.2.1 Table 2).
+        bool nationalArg = args.Any(a => CollatingSelection.OperandCategory(a) is PicCategory.National);
         // MAX/MIN/ORD-MAX/ORD-MIN over string arguments compare by the SAME PCS as CHAR/ORD (§2023:15.59.4 RV1 → §2023:8.8.4.2.7
         // alphanumeric / §2023:8.8.4.2.9 national) — flag the STRING form (comparesStrings above) so the backend passes __COLLATE /
         // __COLLATE_NAT, else it silently uses the native ordinal and disagrees with the program's relation conditions. (CA23.)
@@ -1401,14 +1405,18 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 case ("LEADING" or "TRAILING") and var kw:
                     if (operands.Count == 0) return Malformed($"{kw} precedes argument-1");
                     if (sawKeyword) return Malformed("the [LEADING|TRAILING] group appears more than once");
-                    if (operands.Count > 1 || sawAll) return Malformed($"{kw} follows an argument-2");
+                    // A table(ALL) in argument-1's place stands for argument-1 alone when one element is in its range; a range
+                    // of several puts an argument-2 before the keyword, known here for a fixed table and asked at run time for a
+                    // run-time range (CobolIntrinsics.TrimEnumerated; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md).
+                    if (operands.Count > 1 || operands[0] is BoundFieldOperand { Place: TableAllPlace { StaticCount: > 1 } })
+                        return Malformed($"{kw} follows an argument-2");
                     mode = kw == "LEADING" ? 1 : 2;
                     sawKeyword = true;
                     continue;
             }
-            // §2023:15.96.2's `[ argument-2 ] …` repeats argument-2, so a table(ALL) is admissible here (§2023:15.3) — one
-            // enumerating operand, exactly as on the generic path; the plain
-            // subscript path would throw at run time.
+            // §2023:15.96.2's `[ argument-2 ] …` repeats argument-2, so a table(ALL) is admissible in either position
+            // (§2023:15.3) — one enumerating operand, exactly as on the generic path; the plain subscript path would throw
+            // at run time.
             if (TryBindAllArgument(sig, a, operands)) { sawAll = true; continue; }
             operands.Add(BindArgOperand(a));
         }
@@ -1500,24 +1508,27 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// FIRST (first occurrence only, rule 3.a) or LAST (last only, rule 3.b) — default replaces ALL occurrences.
     /// The keyword words arrive as bare-word arguments (<see cref="KeywordWordOf"/>); each pair's mode (bits
     /// 0=FIRST/1=LAST/2=ANYCASE) rides on <see cref="BoundIntrinsicCall.SubstituteModes"/>, and
-    /// <see cref="BoundIntrinsicCall.Args"/> carries [source, from₁, to₁, from₂, to₂, …].</summary>
+    /// <see cref="BoundIntrinsicCall.Args"/> carries [source, from₁, to₁, from₂, to₂, …]. A table(ALL) argument, in any
+    /// position, gives the flat form of <see cref="BoundIntrinsicCall.SubstituteFlat"/>.</summary>
     private BoundExpr BindSubstitute(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
-        var operands = new List<BoundOperand>();   // [source, from₁, to₁, from₂, to₂, …] — or [source, part₁, part₂, …] when flat
-        var modes = new List<int>();               // one mode per completed pair — or one flag PER PART when flat
+        var operands = new List<BoundOperand>();   // [source, from₁, to₁, from₂, to₂, …] — or [part₀, part₁, …] when flat
+        var modes = new List<int>();               // one mode per completed pair
         int pending = 0;                           // phrase flags accumulating for the NEXT pair
-        bool haveSource = false;
         int pairOperands = 0;                      // operands seen since the last completed pair
-        // ⛔ A table(ALL) argument (§2023:15.3 — admissible, SUBSTITUTE's `{ argument-2 argument-3 } …` repeats): its elements form the PAIRS at run time — a from/to interleave over a runtime count — so the call
-        // switches to the FLAT form: every operand after argument-1 is a PART (a written operand, or an enumeration),
+        // ⛔ A table(ALL) argument (§2023:15.3 — admissible, SUBSTITUTE's `{ argument-2 argument-3 } …` repeats, and
+        // admissible in EVERY position, argument-1's included: the rule asks whether the function's definition repeats an
+        // argument, never which argument the table stands at; docs/conformance/3/D-ALL-SUBSCRIPT-ARGUMENTS.md): its elements are
+        // argument-1 and the PAIRS at run time — a from/to interleave over a runtime count — so the call
+        // switches to the FLAT form: every operand is a PART (a written operand, or an enumeration),
         // and the flag list carries the keywords preceding each part, which attach to the pair the part's FIRST
         // element starts (§2023:15.3: "as if each table element … were specified", in order — the keywords precede
-        // argument-2 of the pair an element opens). CobolIntrinsics.SubstituteFlat pairs the elements, takes each
-        // pair's mode from its argument-2 element, and raises EC-ARGUMENT-FUNCTION for an odd count, a keyword before
-        // an argument-3 element, or FIRST with LAST — the §2023:15.87.2 malformed shapes, decided at run time because the
-        // count is.
+        // argument-2 of the pair an element opens). CobolIntrinsics.SubstituteFlat takes the first element as argument-1,
+        // pairs the rest, takes each pair's mode from its argument-2 element, and raises EC-ARGUMENT-FUNCTION for an odd
+        // count, a keyword before an argument-3 element, or FIRST with LAST — the §2023:15.87.2 malformed shapes, decided at
+        // run time because the count is.
         bool flat = false;
-        var partFlags = new List<int>();
+        var partFlags = new List<int>();           // the keywords preceding each operand; argument-1 has none
         BoundExpr Malformed() { ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, "FUNCTION SUBSTITUTE takes argument-1 and one "
             + "or more [ANYCASE][FIRST|LAST] argument-2 argument-3 pairs (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.2") + ")"); return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION SUBSTITUTE"); }
 
@@ -1529,7 +1540,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         foreach (var a in argCtxs)
         {
-            switch (KeywordWordOf(a))
+            string? word = KeywordWordOf(a);
+            if (word is "ANYCASE" or "FIRST" or "LAST" && operands.Count == 0)
+                return MalformedOrder($"{word} precedes argument-1");
+            switch (word)
             {
                 // ⛔ POSITIONAL PER PAIR (AR-15.3-7): §2023:15.87.2 prints `[ANYCASE] [FIRST|LAST]`
                 // BEFORE each argument-2/argument-3 pair, in that written order; a keyword between argument-2 and
@@ -1554,16 +1568,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             if (TryBindAllArgument(sig, a, operands))
             {
-                if (!haveSource) return Malformed();   // argument-1 is one operand, never an enumeration (§2023:15.87.2)
                 flat = true;
                 partFlags.Add(pending);
                 pending = 0;
                 continue;
             }
-            var op = BindArgOperand(a);
-            if (!haveSource) { operands.Add(op); haveSource = true; continue; }
-            operands.Add(op);
+            operands.Add(BindArgOperand(a));
             partFlags.Add(pending);   // the flags this operand carries as a PART (the flat form's per-part list)
+            if (operands.Count == 1) continue;     // argument-1
             if (flat) { pending = 0; continue; }   // the pairing is a run-time fact once an enumeration is in play
             if (++pairOperands == 2)   // argument-2 then argument-3 complete a pair
             {
@@ -1580,22 +1592,22 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         }
         if (flat)
         {
-            // The pairing is a run-time fact; only the shape rules decidable here are decided here (a source, at
-            // least one part, no dangling keyword). CheckArgumentClasses screens every operand as usual.
-            if (!haveSource || operands.Count < 2 || pending != 0) return Malformed();
+            // The pairing is a run-time fact; only the shape rules decidable here are decided here (more than
+            // argument-1, no dangling keyword). CheckArgumentClasses screens every operand as usual.
+            if (operands is [BoundFieldOperand { Place: TableAllPlace { StaticCount: 1 } }] || pending != 0) return Malformed();
             return PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands))
                 with { SubstituteModes = partFlags, SubstituteFlat = true };
         }
         // A well-formed call ends on a completed pair with no dangling keyword/operand (§2023:15.87.3 rule requires
         // at least one pair; the source alone or a half pair is malformed).
-        if (!haveSource || modes.Count == 0 || pairOperands != 0 || pending != 0) return Malformed();
+        if (modes.Count == 0 || pairOperands != 0 || pending != 0) return Malformed();
         // §2023:15.87.1's result-type table follows argument-1, and the tail resolves it.
         return PhraseCall(sig, operands, () => CheckSubstituteZeroLengthArgument2(operands)) with { SubstituteModes = modes };
     }
 
     /// <summary>§2023:15.87.3 AR3 — "Neither argument-1 nor argument-2 shall be of zero length" — for every pair's
     /// ARGUMENT-2. Argument-1's half is the schema's <c>MinWidth(1)</c> predicate; the pairs' first members are
-    /// the ODD operand positions, which one variadic tail kind cannot single out, so they are
+    /// the ODD argument positions (argument-1 is position 0), which one variadic tail kind cannot single out, so they are
     /// walked here. Static widths only: a genuinely run-time width is the documented fail-open, and the runtime
     /// twin (<c>CobolIntrinsics.Substitute</c>, §2023:15.87.4 RV1) answers it.</summary>
     /// <remarks>⛔ ONE WALK, BOTH EXITS. It runs BEFORE <c>BindSubstitute</c>'s <c>if (flat)</c>
@@ -1606,16 +1618,16 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// everything before it keeps its compile-time answer, which is strictly more than "all or nothing".</remarks>
     private void CheckSubstituteZeroLengthArgument2(IReadOnlyList<BoundOperand> operands)
     {
-        long slot = 0;                                  // 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
-        for (int i = 1; i < operands.Count; i++)
+        long slot = 0;                                  // 0 = argument-1, 1 = pair 1's argument-2, 2 = pair 1's argument-3, …
+        foreach (var operand in operands)
         {
-            long? count = operands[i] is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount : 1;
+            long? count = operand is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount : 1;
             if (count is not { } c || c <= 0) return;   // the pairing past here is a run-time fact
             // The FIRST ODD slot this operand occupies, in arithmetic rather than by walking its elements —
             // a fixed OCCURS may be thousands wide and this runs at bind time for every SUBSTITUTE call.
-            long firstArg2Slot = (slot & 1) == 0 ? slot + 1 : (c >= 2 ? slot + 2 : 0);
+            long firstArg2Slot = (slot & 1) == 1 ? slot : (c >= 2 ? slot + 1 : 0);
             slot += c;
-            if (firstArg2Slot != 0 && KnownWidth(operands[i]) is 0)
+            if (firstArg2Slot != 0 && KnownWidth(operand) is 0)
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION SUBSTITUTE argument-2 of pair "
                     + $"{(firstArg2Slot + 1) / 2} is of zero length, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.87.3 AR3") + " does not admit");
         }
@@ -2232,11 +2244,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.5.1.12.1 definition (IsVariableLengthGroup — an ODO group is FIXED-length and stays legal).
         // Placed BEFORE the Verified early-return: a
         // deliberately-unscreened function is unscreened for CLASS, not for this shape rule.
+        // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
+        // where an optional name stands before it.
+        IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema);
         if (sig.Name is not ("LENGTH" or "BYTE-LENGTH"))
             for (int i = 0; i < args.Count; i++)
                 if (args[i] is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
-                    Report($"FUNCTION {sig.Name} argument-{i + 1} ('{g.DisplayName}') is a variable-length "
+                    Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
@@ -2244,7 +2259,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
-        if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
+        if (schema is null) return;
 
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
@@ -2259,7 +2274,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
             if (rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
-                Report($"FUNCTION {sig.Name} argument-{i + 1} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
+                Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
             // each its own rule with its own clause; the class kind below is the last of them, not the only one.
@@ -2275,12 +2290,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
                 {
-                    Emit($"FUNCTION {sig.Name} argument-{i + 1} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
+                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
                 }
             if (notADataItem) continue;
             if (IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name) is not { } why) continue;
-            ReportClass($"FUNCTION {sig.Name} argument-{i + 1} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
+            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
@@ -2639,7 +2654,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the one referenced), which is why the guard resolves the data-name first — in the statement's
     /// scope, so inside a METHOD its own declarations of either kind come first (§2023:11.7.4 GR5).</summary>
     private DataItem? TypeNameArgument(Core.FunctionArgumentContext a) =>
-        KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.DeclaresDataName(w, ctx.ActiveScope)
+        KeywordWordOf(a) is { } w && a.fnArgPhraseWord() is null && !ctx.Symbols.TryResolveUnqualified(w, ctx.ActiveScope)
             && ctx.Symbols.Identify(KeywordWordContext(a)!, NameClasses.TypeName, report: true) is { Symbol: var t } ? t : null;
 
     /// <summary>

@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-42",
+ "rule-digest": "199ce29f472e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-42; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.ResolveKeyCollating",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/GR-12_4_5_7_4-2; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 42. Claimed: an alternate key with a sequence other than the primary key's (GR-12_4_5_7_4-2), alternates of different sequences, and a locale sequence beside a literal one.",
+ "enumerates": "none"
+}

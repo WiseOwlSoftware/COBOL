@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.33.1-p1",
+ "rule-digest": "5c4e24efa5c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify",
+ "test-ref": "conformance:cases/13.18.33-Level-number/GR-13_18_33_4-1; conformance:cases/13.16-Data-description/pb485_entry_format_legal_forms; conformance:cases/13.15-Report-group-description/GR-13_15_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.18.33.1: levels 1 to 49 give the hierarchy (GR-13_18_33_4-1 'AB12' changes if 5 is not under 1); 66, 77, 88 special entries (pb485_entry_format_legal_forms ABCD/THREE/RANGE); report group levels (GR-13_15_4-1). Screen item levels belong to the screen facility, which docs/conformance A.4.2 does not claim."
+}

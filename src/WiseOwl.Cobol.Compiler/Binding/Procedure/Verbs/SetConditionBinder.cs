@@ -54,8 +54,10 @@ internal sealed class SetConditionBinder(BinderContext ctx, StatementBinder host
                     return BoundRejected.Reported(ctx.Edition);
                 }
                 // The reference's subscripts identify the CONDITIONAL VARIABLE's occurrence (§2023:8.4.2.3 Format 2).
-                if (ctx.Refs.ResolveForItem(dref, cond.Parent) is var parentAnswer && parentAnswer.Place is not { } parent)
-                    return parentAnswer.Refusal(ctx.Edition);   // the resolver's answer
+                // GR8's separate SET statement of this condition-name identifies it when that statement begins, after the ones before it stored.
+                RefResolution? parentAnswer = null;
+                if (host.Expr.IdentifiedAtStore(() => (parentAnswer = ctx.Refs.ResolveForItem(dref, cond.Parent)).Place) is not { } parent)
+                    return parentAnswer!.Refusal(ctx.Edition);   // the resolver's answer
                 // §2023:14.9.39.3 SR7 — "If the FALSE phrase is specified, the FALSE phrase shall be specified in the
                 // VALUE clause of the data description entry for condition-name-1." The TRUE arm needs no twin
                 // screen: §2023:13.18.63.3 SR24 already makes a VALUE clause mandatory on a level-88 entry, so

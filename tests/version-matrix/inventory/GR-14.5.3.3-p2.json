@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.3.3-p2",
+ "rule-digest": "b3d7a5c56420",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/ConditionalPhrases.cs#ConditionalPhraseAssociation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
+ "test-ref": "conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830_phrase_association; conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match; conformance:cases/14.5.3.3-Implicit-scope-termination/pb3830-second-on-size-error; conformance:cases/14.5.3.3-Implicit-scope-termination/pb4449-second-else-after-an-empty-if-in-an-if",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.5.3.3: a phrase goes to the nearest unterminated statement that admits it (pb3830_phrase_association; ELSE pairing in l1_if_nested); an already-written phrase does not associate (second ON SIZE ERROR, second ELSE refused)."
+}

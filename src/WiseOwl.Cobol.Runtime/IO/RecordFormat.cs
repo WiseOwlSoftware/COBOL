@@ -331,6 +331,23 @@ public sealed class RecordFormat
         return national ? RecordFill.Fit(external, width, national: true) : external.PadRight(width, MediumSpace);
     }
 
+    /// <summary>Whether every item keeps its width on the medium: a file whose record plans only say which characters the CODE-SET alphabet
+    /// converts (§2023:13.18.13.4 GR4), with no FORMAT clause. Its records have the sizes of any other file's.</summary>
+    internal bool KeepsSizes => _kinds is RecordFormatKinds.None;
+
+    /// <summary>The record of <paramref name="size"/> bytes of a file whose translation keeps sizes (<see cref="KeepsSizes"/>): <paramref name="external"/>,
+    /// the selected entry's items, cut to the size, or followed by the bytes <paramref name="internalImage"/> holds past the entry and then by spaces.
+    /// Those bytes belong to no item of the entry; the alphabet converts them as it converts the fill of a record, unless the record is
+    /// national (<see cref="ItemsToMedium"/>).</summary>
+    internal Failure AtSize(ref string external, string internalImage, int size, bool national)
+    {
+        if (external.Length >= size) { external = external[..size]; return Failure.None; }
+        string past = internalImage.Length > external.Length ? internalImage[external.Length..Math.Min(size, internalImage.Length)] : "";
+        if (!national && !Converted(past, out past)) return Failure.CharacterWithoutImage;
+        external = PadToWidth(external + past, size, national);
+        return Failure.None;
+    }
+
     /// <summary>The CODE-SET alphabet of the file, or null.</summary>
     internal CodeSetConversion? CodeSet => _codeSet;
 
@@ -496,7 +513,12 @@ public sealed class RecordFormat
                 plan = _plans[index];
             }
             else plan = _plans[0];
-            return Decode(plan, external, stopAfterOffset: -1, out internalImage);
+            var failure = Decode(plan, external, stopAfterOffset: -1, out internalImage);
+            // A translation that keeps sizes delivers the record at the size it has, the bytes past the selected entry included (AtSize's inverse).
+            if (failure is Failure.None && KeepsSizes)
+                internalImage = internalImage.Length >= external.Length ? internalImage[..external.Length]
+                    : internalImage + (plan.National ? external[internalImage.Length..] : Restored(external[internalImage.Length..]));
+            return failure;
         }
         catch (FormatException)
         {

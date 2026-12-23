@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-15",
+ "rule-digest": "98eb9c10cd91",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-15; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/13.18.60-USAGE/l1_usage_binary_storage",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 15. Claimed. The W=, SIGN= and BE= lines pin the binary storage of USAGE BINARY.",
+ "enumerates": "none"
+}

@@ -276,31 +276,12 @@ internal static class ReplaceStatementProcessor
     private static Func<int, bool>? Within(IReadOnlySet<int> substituted, int from) =>
         substituted.Count == 0 ? null : at => substituted.Contains(from + at);
 
-    /// <summary>Where each line of <paramref name="text"/> lands in the text <see cref="ApplyReplaceStatements"/>
-    /// makes of it: element <c>i</c> is the 0-based RESULTANT line holding input line <c>i</c>. A
-    /// kept line maps to itself shifted by the lines REPLACE removed above it; a line REPLACE removed (a REPLACE
-    /// statement's own) or joined into a replacement maps to the resultant line where that text now starts — the
-    /// replacement's first line, which takes the origin of the line its match started on. The identity when the
-    /// text holds no REPLACE statement. The same pass run over line-index origins, without diagnostics, so it can
-    /// never disagree with the real one.</summary>
-    internal static int[] ReplaceLineMap(string text, EditionInfo edition)
-    {
-        var inputOrigins = MappedText.Identity(text, "").Lines;   // origin Line = 1-based input line
-        var map = new int[inputOrigins.Length];
-        if (FindStatementKeyword(text, 0, "REPLACE", edition) < 0)
-        {
-            for (int i = 0; i < map.Length; i++) map[i] = i;
-            return map;
-        }
-        var resultant = ApplyReplaceStatements(new MappedText(text, inputOrigins), edition).Lines;
-        int j = 0;
-        for (int i = 0; i < map.Length; i++)
-        {
-            while (j + 1 < resultant.Length && resultant[j + 1].Origin.Line - 1 <= i) j++;
-            map[i] = j;
-        }
-        return map;
-    }
+    /// <summary>Where each line of <paramref name="text"/> lands in the text <see cref="ApplyReplaceStatements"/> makes of it
+    /// (<see cref="ReplacingMatcher.LineMap"/>); a REPLACE statement's own lines vanish, and map to the line where the text
+    /// around it now stands. The identity when the text holds no REPLACE statement.</summary>
+    internal static int[] ReplaceLineMap(MappedText text, EditionInfo edition)
+        => FindStatementKeyword(text.Text, 0, "REPLACE", edition) < 0 ? [.. Enumerable.Range(0, text.Lines.Length)]
+            : LineMap(text, numbered => ApplyReplaceStatements(numbered, edition));
 
     /// <summary>The rule that says where a REPLACE statement may stand, with its words, in the edition in force: §2023:7.2.4.3 SR2
     /// ("preceded by a space") from COBOL-2002, §1985:XII.3.3 SR1 ("preceded by a separator period") at COBOL-85.</summary>

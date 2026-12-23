@@ -1128,9 +1128,20 @@ Pipeline/TextStages.cs`):
 ```
 PhysicalLines.Read (line entry: terminators, tabs, --nist archive markers) → NormalizeToFreeFormMapped (§2023:6.5, main source)
   → ConditionalCompilationProcessor.Manipulate, INTERLEAVED with CopyProcessor (§2023:7.2.1; library text normalized by
-    the same §2023:6.5 walker) → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
+    the same §2023:6.5 walker; for each text: select the lines, then COPY's REPLACING, and REPLACE last over the whole)
+  → NistPreprocessor (if --nist) → DirectiveSiteProcessor → TurnDirectiveProcessor
   → PropagateDirectiveProcessor → RefModZeroLengthDirectiveProcessor → FlagDirectiveProcessor → COBOL-WORDS / LEAP-SECOND
 ```
+
+**One mechanism selects the lines, and it runs before either replacing step** (kb/Work PB7902; determination
+D-FALSE-PATH-NOT-COMPARED). `ConditionalCompilationProcessor.Run.Render` omits the lines of every false path; what it returns
+for a library text is what the COPY statement's REPLACING phrase then compares (`Run.RenderCopybook` →
+`CopyProcessor.Replace`), and what it returns for the compilation group is what the REPLACE statements compare. Neither
+replacing step has a filter of its own, and a line of a false path takes part in neither. A consumed directive line and an
+omitted line stay a line of their own in the text (`LineOrigin.StandsAlone`), so `ReplacingMatcher.ApplyReplacements` writes
+one that lies inside a match back on its own line after the replacement: a DEFINE line keeps standing between the text before
+it and the text after it, and the listing still knows each omitted line. COBOL-85 has no conditional compilation, so there
+the library text is replaced first and read as the text it then is.
 
 Every stage after the COPY/conditional-compilation merge is line-count preserving (asserted). The three `{ ON | OFF }`
 toggle stages (PROPAGATE, REF-MOD-ZERO-LENGTH, LEAP-SECOND) share ONE collection loop, `OnOffDirectiveStage.Collect`,
@@ -1511,7 +1522,8 @@ reference formats, and the only place source comments are recognized. Its model:
   `ReferenceFormatDiagnostics.ReportSurvivingFloatingComments` skips them; the compiler's own note for a
   COPY that brought in no text is `*>` + U+FDD2, `TextCarrier.CopyNote`, which no text reader takes for source),
   `debugging-line-removed-2014`,
-  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023` and `fixed-form-word-continuation-removed-2023` — and the syntax-rule diagnostics
+  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023`, `fixed-form-word-continuation-removed-2023` and
+  `fixed-form-numeric-or-picture-continuation-removed-2023` (the last two by the element the break stands in, which `ContinuedCharacterString` reads) — and the syntax-rule diagnostics
   above, plus SR2 (a `*>` not preceded by a separator space — COBOL2495; the text after it is still the comment) and
   SR3 (a continuation line completing a `*>` or `>>` begun at the end of the line it continues — COBOL2496).
 
@@ -1586,8 +1598,9 @@ code:
     recovered tree places ops the pass did not run with (the bootstrap below). Only the
     converged pass's diagnostics are reported. The encounter lines are exact across COPY (the driver tracks the
     output-frame line at which each copybook's expansion is spliced — `ExpandCopiesOneLevel` hands the splice
-    offset to the callback) and across REPLACE (`ReplaceStatementProcessor.ReplaceLineMap` runs the REPLACE pass over
-    line-index origins; a line REPLACE removed or joined maps to where that text now starts).
+    offset to the callback), across a COPY statement's REPLACING phrase (`Run.ReplaceSelected`) and across REPLACE
+    (`ReplaceStatementProcessor.ReplaceLineMap`): both ask `ReplacingMatcher.LineMap`, which runs the replacing pass over
+    line-index origins; a line a replacement removed or joined maps to where that text now starts.
   - **the reference-format normalizer's state** — the SOURCE FORMAT in force (§2023:7.3.22.4 GR2: ALL includes it), the one
     pushable state settled before every other stage, because the §2023:6.5 logical conversion reads the PHYSICAL lines in
     order with the format as state. The same fixed point covers it, keyed in the normalizer's own frame:
@@ -2727,7 +2740,7 @@ lowercase with Annex C. Three pieces, each in one place:
   except the noncharacters the text stages use as markers. It is a SUPERSET of Annex B on purpose: the lexer reads
   UTF-16 code units (a supplementary letter is two surrogates, both in the class), it has no edition, and a character
   outside Annex B must be NAMED rather than end the word with "unexpected". Every text-stage word scanner (the
-  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form word-continuation test) asks the same
+  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form reading of what a continuation breaks) asks the same
   predicate, so all stages agree where a word ends. The lexer also takes a word that STARTS or ENDS on an underscore
   (`_A`, `A_`, `_`) whole, as an ill-formed IDENTIFIER (the last two `NAME_BODY` alternatives), so that
   §2023:8.3.2.1's "The hyphen or underscore shall not appear as the first or last character" is named by the legality

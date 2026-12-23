@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.155",
+ "rule-digest": "d8d26a054c31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStageFive",
+ "test-ref": "conformance:cases/14.9.49-USE/pb7243-validate-first-condition-when",
+ "editions": "2002,2014,2023",
+ "notes": "EC-VALIDATE is the level-2 name: pb7243 enables it with >>TURN EC-VALIDATE and its WHEN EC-VALIDATE prints \"WHEN EC-VALIDATE-FORMAT\". A USE naming the level-2 name matches at 2023 in the draft."
+}

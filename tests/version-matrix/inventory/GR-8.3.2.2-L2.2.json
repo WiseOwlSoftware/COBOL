@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.3.2.2-L2.2",
- "rule-digest": "229339218632",
+ "rule-digest": "0586446ca54c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#CheckDefinitionNameUniqueness; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ExternalizedSubjects",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name; conformance:cases/8.3.2.2-User-defined-words/pb1404_external_same_kind_is_one_instance; conformance:cases/8.3.2.2-User-defined-words/pb1404-program-and-external-data-one-name; conformance:cases/8.3.2.2-User-defined-words/pb1404-external-file-and-external-data-one-name; conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L2_2",

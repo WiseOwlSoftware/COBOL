@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.3-p1",
+ "rule-digest": "2727eb6b13ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#HasExternalAttribute; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter",
+ "test-ref": "conformance:cases/13.18.22-EXTERNAL/GR-13_18_22_4-5; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_2-p4; conformance:cases/9.1-Files/files_9_1_3-p3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.6.3 p1: external and internal data items and file connectors; each output changes if one attribute were treated as the other."
+}

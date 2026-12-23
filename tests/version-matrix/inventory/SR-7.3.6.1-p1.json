@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-7.3.6.1-p1",
+ "rule-digest": "9a7294e26499",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateArithmeticOperand",
+ "test-ref": "conformance:cases/7.3.6-Compile-time-arithmetic-expressions/GR-7_3_6_3-1; conformance:cases/7.3.13-EVALUATE/SR-7_3_13_3-14; conformance:cases/7.3.8-Constant-conditional-expression/SR-7_3_8_2-2; conformance:cases/7.3.6-Compile-time-arithmetic-expressions/SR-7_3_6_2-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.3.6.1. Arms in order: DEFINE, EVALUATE, constant conditional expression, constant entry; each case accepts 2023.",
+ "restricts": "no",
+ "identified-as": "other"
+}

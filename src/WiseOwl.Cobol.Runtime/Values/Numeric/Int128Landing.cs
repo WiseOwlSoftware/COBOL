@@ -3,8 +3,9 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
-/// ⛔ THE ONE LANDING OF AN EXACT VALUE IN THE <see cref="Int128"/> CARRIER: a magnitude that fits (the
-/// carrier's limit is <see cref="Int128.MaxValue"/> on both signs) lands as itself; one past it raises the §2023:14.7.5 case-3
+/// ⛔ THE ONE LANDING OF AN EXACT VALUE IN THE <see cref="Int128"/> CARRIER: a value the carrier holds, from
+/// <see cref="Int128.MinValue"/> (the least value of a signed 16-byte binary item, §2023:13.18.60.4 GR12) to
+/// <see cref="Int128.MaxValue"/>, lands as itself; one past it raises the §2023:14.7.5 case-3
 /// size error under a checked transfer (EC-SIZE-TRUNCATION, <see cref="CobolSizeError.BeyondCarrier"/>: no fixed-point receiver
 /// can hold what the carrier cannot) and otherwise keeps its low-order 38 decimal digits, the most a native store can use, to
 /// which the store's own capacity rules then apply. Every exact lane lands here: the 256-bit product and nested intermediate
@@ -20,7 +21,7 @@ internal static class Int128Landing
     /// carrier; <paramref name="what"/> names the value in the checked raise ("the product", "the value").</summary>
     internal static Int128 Land(bool negative, UInt128 hi, UInt128 lo, bool checkedTransfer, string what)
     {
-        if (hi == 0 && lo <= (UInt128)Int128.MaxValue) return Signed(negative, lo);
+        if (hi == 0 && lo <= (UInt128)Int128.MaxValue + (negative ? 1u : 0u)) return Signed(negative, lo);
         if (checkedTransfer) throw CobolSizeError.BeyondCarrier(what);
         return Signed(negative, LowOrder38(hi, lo));
     }
@@ -47,5 +48,6 @@ internal static class Int128Landing
     /// <c>hi %= 10^38</c> the dividend is below 10^38 × 2^128.</summary>
     internal static UInt128 LowOrder38(UInt128 hi, UInt128 lo) => CobolWide.DivRem(hi % TenTo38, lo, TenTo38).Remainder;
 
-    private static Int128 Signed(bool negative, UInt128 magnitude) => negative ? -(Int128)magnitude : (Int128)magnitude;
+    // unchecked: the magnitude 2^127 of a negative value is Int128.MinValue, which its own negation is
+    private static Int128 Signed(bool negative, UInt128 magnitude) => unchecked(negative ? -(Int128)magnitude : (Int128)magnitude);
 }
