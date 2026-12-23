@@ -3739,11 +3739,12 @@ public static class DiagnosticCatalog
         No1985Rule: "COBOL-85 has one form of literal continuation, the hyphen in the indicator area (\"A hyphen in the indicator area of a line indicates ...\", §1985:IV.7.2.2), so a literal cannot be continued by two forms; the floating literal continuation indicator is construct row floating-literal-continuation-2002 (COBOL0900).");
 
     /// <summary>COBOL2688 — a fixed-form continuation line that completes a multiple-character separator or
-    /// invocation operator (<c>==</c>, <c>::</c>) begun at the end of the line it continues. The
+    /// invocation operator (<c>==</c>, <c>::</c>, an opening delimiter such as <c>X"</c>) begun at the end of the line it continues. The
     /// floating INDICATORS <c>*&gt;</c> and <c>&gt;&gt;</c> keep <see cref="FloatingIndicatorSplit"/>.</summary>
     public static readonly DiagnosticDescriptor MultipleCharacterTokenSplit = new(
         "COBOL2688", "multiple-character-token-split", DiagnosticSeverity.Error,
-        "A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the "
+        "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a "
+        + "literal such as X\" or NX\", which ISO §2023:8.3.5 SR5 lists among the separators) begun at the end of the "
         + "line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or "
         + "multiple-character indicator shall be specified on the same line. All characters forming an invocation "
         + "operator shall be specified on the same line.\" Write all its characters on one line.", "ISO §2023:6.3.5 2)",
