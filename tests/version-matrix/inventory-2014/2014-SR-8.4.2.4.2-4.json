@@ -3,6 +3,6 @@
  "rule-digest": "7b79aad692d6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindStandardInvoke",
- "test-ref": "conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/g2imi04-inline-invocation-returning-any-length; conformance:cases/8.4.3.4-Inline-method-invocation/pb428-inline-invocation-returning-active-class; conformance:cases/8.4.3.4-Inline-method-invocation/pb1548-inline-new-active-class; conformance:cases/8.4.3.4-Inline-method-invocation/SR-8_4_3_4_3-4",
+ "test-ref": "conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/g2imi04-inline-invocation-returning-any-length; conformance:cases/8.4.3.4-Inline-method-invocation/pb428-inline-invocation-returning-active-class; conformance:cases/8.4.3.4-Inline-method-invocation/pb1548-inline-new-active-class; conformance:cases/8.4.3.4-Inline-method-invocation/SR-8_4_3_4_3-4; conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/pb5598-base-inline-new-refused",
  "notes": "§2014:8.4.2.4.2 SR4. ANY LENGTH returning item refused (g2imi04, COBOL2140), ACTIVE-CLASS returning item refused (pb428-inline-invocation-returning-active-class pins COBOL2140; pb1548 for BASE's New); SR-8_4_3_4_3-4 is the accepted control. All run at 2014."
 }

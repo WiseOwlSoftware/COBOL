@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5602-control-footing-other-occurrence
-*> rules: [2002-SR-13.16.15.2-3]
+*> rules: [2002-SR-13.16.55.2-10]
 *> source-format: free
 *> portable: unverified
 *>---
