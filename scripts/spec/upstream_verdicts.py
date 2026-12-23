@@ -72,6 +72,8 @@ REFUTED = frozenset({"wrong-output", "crash", "accepts-forbidden-source"})
 RELEASE, DEVELOPMENT = "3.2.0", "3.3-dev r5751"
 #: The first number of the block these records take, which no other lane allocates from.
 FIRST_ID = 8600
+#: How a run and a citation spell the 1985 edition: the suite's 85, the standard, and its amendments of 1989 and 1993.
+OF_1985 = frozenset({"85", "1985", "1989", "1993"})
 #: The file of the entries no run shows, beside the slices.
 EXTRA = "verdicts-extra.json"
 NEW_FIELDS = ("key", "title", "class", "rule", "quote", "program", "v320", "v33dev")
@@ -196,9 +198,9 @@ of the rest that it is not done. `shown_by` holds the runs that show it: `editio
     versions = [v for v, has in ((RELEASE, in_release(new)), (DEVELOPMENT, there)) if has is True]
     status = "fixed-upstream" if gone else "unreported"
     shown = ", ".join(f"`{t}`" for t in tests[:5]) + (f" and {len(tests) - 5} more" if len(tests) > 5 else "")
-    edition = work.UPSTREAM_FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else str(cited.edition)
+    edition = work.UPSTREAM_FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else "1985" if str(cited.edition) in OF_1985 else str(cited.edition)
     named = {str(cited.edition), edition, *(e for e, _ in shown_by)}
-    editions = sorted({85 if e in ("1985", "1989", "1993") else int(e) for e in named})
+    editions = sorted({1985 if e in OF_1985 else int(e) for e in named})
     head = f"""---
 title: {q(f'{nid} - {title}', ensure_ascii=False)}
 id: {nid}
@@ -317,7 +319,7 @@ def suite_rules() -> tuple[dict[str, tuple[str, ...]], dict[str, dict[str, dict]
 
 
 def judgements(verdicts: dict[str, dict[str, Any]], record: dict[str, Any], ids: dict[str, str], rules, rows) -> tuple[list[dict[str, Any]], list[str]]:
-    """`(measurements.judge's judgements, the runs of the compiler's that no citation of their edition is known for)`: one per
+    """`(measurements.judge's judgements, the runs whose record would be refused, each with the reason)`: one per
     run whose category states a cause, its links the notes it names and the records (`ids`) of its keys."""
     entries = {n["key"]: n for body in verdicts.values() for n in body.get("new", ())}
     out: dict[tuple[str, str], dict[str, Any]] = {}
@@ -334,9 +336,12 @@ def judgements(verdicts: dict[str, dict[str, Any]], record: dict[str, Any], ids:
                 known = [r.get("citation"), held.get("citation"), edition_rule(rules, rows, edition, test),
                          *(entries[k]["rule"] for k in names(r.get("key")) if k in entries)]
                 j["citation"] = next((c for c in known if c and form.match(c)), None)
-                j[measurements.DEFECTS] = measurements.sorted_ids([*names(r.get("note")), *(ids[k] for k in names(r.get("key")))])
+                if linked := measurements.sorted_ids([*names(r.get("note")), *(ids[k] for k in names(r.get("key")))]):
+                    j[measurements.DEFECTS] = linked   # a failure with no record states no link, and stays owed
                 if j["citation"] is None:
                     uncited.append(f"{name} {edition} {test}: no citation of the {edition} text is known: the verdict states its `citation`")
+                elif why := measurements.failure_problem(edition, {"bucket": held.get("bucket", ""), **{k: j[k] for k in j if k not in ("edition", "test")}}):
+                    uncited.append(f"{name} {edition} {test}: {why}")   # what `measurements.judge` refuses, said by a dry run too
             out[edition, test] = j
     return list(out.values()), uncited
 
