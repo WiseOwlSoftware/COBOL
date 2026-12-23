@@ -41,6 +41,7 @@ internal static class NameStems
     public static readonly NameStem ReceiverBracket = new("__rb", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalArguments = new("__ua", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalReturned = new("__ur", NameSequence.StoreTemporary);
+    public static readonly NameStem UniversalMethodName = new("__um", NameSequence.StoreTemporary);
     public static readonly NameStem SetObjectReferenceOnce = new("__setOr", NameSequence.StoreTemporary);
     public static readonly NameStem SetPointerOnce = new("__setPtr", NameSequence.StoreTemporary);
     public static readonly NameStem SetProgramPointerOnce = new("__setPp", NameSequence.StoreTemporary);

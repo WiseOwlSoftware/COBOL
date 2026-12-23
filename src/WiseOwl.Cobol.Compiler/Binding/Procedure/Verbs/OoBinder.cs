@@ -2023,9 +2023,9 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             retPlace = rp;
         }
-        // GR2a/§2023:8.3.2.2: the selector is a user-defined word — normalize the LITERAL at bind time through the SAME
+        // GR2a/§2023:8.3.2.2: the selector is a user-defined word — the lowering normalizes the LITERAL through the SAME
         // mapping the identifier-2 value takes at run time and every case label is built from (OoMethodSymbol.DispatchKey).
-        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral is null ? null : WiseOwl.Cobol.Runtime.CobolObject.NormalizeMethodName(methodLiteral), order.Of(methodSource),
+        return Identified(new BoundInvokeUniversal(order.Of(receiver), methodLiteral, order.Of(methodSource),
             args, retPlace, retDesc));
     }
 
