@@ -3,6 +3,7 @@
       *> rules: [2002-SR-8.4.1.1.2-6, 2014-FMT-8.4.1.1.1,
       *>    2014-GR-13.18.34.3-7]
       *> accept: [2002, 2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:8.4.1.1.2 SR6 - "LINAGE-COUNTER shall be qualified if more

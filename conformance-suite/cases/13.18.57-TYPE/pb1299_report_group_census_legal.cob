@@ -4,6 +4,7 @@
       *>    2014-SR-13.18.57.2-13, 2014-SR-13.18.57.2-14,
       *>    2014-SR-13.18.57.2-15, 2014-FMT-13.18.57.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1299 - the LEGAL side of ISO 13.18.57.3 SR13, SR14 and SR15: each of REPORT HEADING, PAGE HEADING, PAGE FOOTING

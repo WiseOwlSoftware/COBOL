@@ -2,6 +2,7 @@
       *> id: w85_pb7024_char_native
       *> rules: [1989-GR-A.2.9.1-p1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.9.1 p1: CHAR returns "a one-character alphanumeric

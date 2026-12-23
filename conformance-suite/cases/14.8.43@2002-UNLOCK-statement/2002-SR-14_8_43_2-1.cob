@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_8_43_2-1
       *> rules: [2002-SR-14.8.43.2-1]
       *> accept: [2002]
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.43.2 SR1 (UNLOCK statement). An output test: the

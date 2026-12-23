@@ -2,6 +2,7 @@
       *> id: pb3538_runtime_precision_quotients
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2, GR-14.7.5-2]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB3538 branch review finding R3-1: a nested quotient

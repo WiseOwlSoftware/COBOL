@@ -2,6 +2,7 @@
 *> id: pb2844_constant_length_type_subordinate
 *> rules: []
 *> accept: [2002]
+*> requires: [A.3-15]
 *> source-format: free
 *> portable: unverified
 *>---

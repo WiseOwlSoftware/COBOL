@@ -551,20 +551,9 @@ class Run:
 
     # ── one test ──
 
-    def not_applicable(self, edition: str, entry: dict[str, Any]) -> str | None:
-        if edition not in self.profile.editions:
-            return f"the {self.profile.compiler} profile does not support {edition}"
-        missing = [r for r in entry["requires"] if not self.profile.claims(r)]
-        if missing:
-            return f"it requires {', '.join(missing)}, which the profile does not claim"
-        reserved = sorted(set(entry.get("words", ())) & self.profile.extra_reserved_words.get(edition, frozenset()))
-        if reserved:
-            return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
-        return None
-
     def run_test(self, edition: str, entry: dict[str, Any]) -> Result:
         start = time.monotonic()
-        verdict, reason = NOT_APPLICABLE, self.not_applicable(edition, entry)
+        verdict, reason = NOT_APPLICABLE, self.profile.declines(edition, entry)
         if reason is None:
             work = self.work / edition / entry["id"]
             try:

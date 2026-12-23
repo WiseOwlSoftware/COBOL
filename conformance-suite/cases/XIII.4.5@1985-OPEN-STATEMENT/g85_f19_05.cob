@@ -2,6 +2,7 @@
       *> id: g85_f19_05
       *> rules: [1985-GR-XIII.4.5.4-4, 1985-GR-XIII.4.5.4-14, 1985-GR-XIII.4.5.4-17]
       *> accept: [85]
+      *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.5.4 GR4 - the report file RQ is opened OUTPUT,

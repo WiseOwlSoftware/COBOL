@@ -2,6 +2,7 @@
       *> id: 2002-GR-9_1_12_7-1
       *> rules: [2002-GR-9.1.12.7-1]
       *> accept: [2002]
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:9.1.12.7 GR1 (I-O status). An output test: the program

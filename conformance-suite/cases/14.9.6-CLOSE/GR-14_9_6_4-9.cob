@@ -2,6 +2,7 @@
       *> id: GR-14_9_6_4-9
       *> rules: [GR-14.9.6.4-9]
       *> accept: {from: 2023}
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.6.4 GR9 (CLOSE statement). An output test: the

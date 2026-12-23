@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "unclassified"}

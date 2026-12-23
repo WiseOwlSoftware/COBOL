@@ -15,7 +15,7 @@ and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER 
                                [, "versions", "judged"]: the same test on the compiler's other versions (below)
     record.json                {"version": the compiler's version line, "complete": the editions whose record is complete,
                                "owed": {edition: the most failures it may hold with no cause or no link}
-                               [, "versions": {another version: its own {edition: that count}}]}
+                               [, "versions": {another version: its own {"complete": [...], "owed": {...}}}]}
 
 A bucket is the mechanical key of the failure: for a compile failure the first diagnostic, its quoted names and numbers
 normalised; for an output difference the test's clause folder; for a crash or a hang the kind. The CAUSE is the
@@ -45,7 +45,16 @@ command, `measure_version.py`, which ends in `record --as VERSION`:
 
 A judgement belongs to a test and a BUCKET, so versions that fail alike share it, and a version that joins later finds it made.
 A test with no entry for a version was not measured on it: the record of another version is not held complete, and
-`bring_current.py` drops the entries of a test whose program changed (`record --replaced`). Each version has its own ceilings.
+`bring_current.py` drops the entries of a test whose program changed (`record --replaced`).
+
+A VERSION IS IN ONE OF TWO STATES AT AN EDITION, and the header says which. While its first measurement there is not finished
+(the edition is not in the version's `complete`), a part that measures more tests adds what they owe to the version's count.
+The measurement is complete once every test the record holds at the edition has a result of the version (`record --as` then
+names the edition in `complete`, and no later run takes it out), and from then on the count may only fall, like the record's own.
+
+A VERDICT AND THE PROFILE. Whether a test applies to the compiler is read from the test's header and the compiler's profile
+(run.py), not from the compiler, so a changed `requires` or claim makes a recorded verdict wrong without any run. `misapplied`
+names each such test: `run.py --compiler <c> --population --test ...` and `record` settle it.
 
 WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194):
 `measurements/wiseowl/<edition>/<test id>.json` exists only for a test WiseOwl FAILs or has NO VERDICT on (a test it passes has
@@ -123,7 +132,7 @@ COMPLETE = "complete"
 #: The header's `{edition: count}`: the most OWED failures (`owed`) an edition's record may hold. An edition it does not name
 #: may hold none. The first `record` of an edition writes its count, and `owed --lower` lowers it; nothing raises it.
 OWED = "owed"
-#: The other versions of the compiler (the module docstring): in the header, each one's stored counts; in a test's file, each
+#: The other versions of the compiler (the module docstring): in the header, each one's state and counts; in a test's file, each
 #: one's verdict and bucket, with the judgements of the buckets the record's own version does not have in `JUDGED`.
 VERSIONS, JUDGED = "versions", "judged"
 HEADER_FIELDS = frozenset({"version", COMPLETE, OWED, VERSIONS})
@@ -274,17 +283,20 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
             and isinstance(header["version"], str)
             and isinstance(header[COMPLETE], list) and all(isinstance(e, str) for e in header[COMPLETE])
             and isinstance(header.get(OWED, {}), dict)
-            and isinstance(header.get(VERSIONS, {}), dict) and all(VERSION_NAME.match(v) for v in header.get(VERSIONS, {}))
-            and all(isinstance(c, dict) and all(type(n) is int and n >= 0 for n in c.values())
-                    for c in (header.get(OWED, {}), *header.get(VERSIONS, {}).values()))):
+            and isinstance(header.get(VERSIONS, {}), dict) and all(
+                VERSION_NAME.match(v) and isinstance(h, dict) and set(h) == {COMPLETE, OWED} and isinstance(h[COMPLETE], list)
+                and isinstance(h[OWED], dict) and set(h[COMPLETE]) <= set(h[OWED]) for v, h in header.get(VERSIONS, {}).items())
+            and all(type(n) is int and n >= 0
+                    for c in (header.get(OWED, {}), *(h[OWED] for h in header.get(VERSIONS, {}).values())) for n in c.values())):
         problems.append((f"{rel}/{HEADER}", f"the record's header holds version, the compiler's version line, "
                                             f"{COMPLETE}, the list of the editions whose record is complete, {OWED}, the "
                                             f"count of failures with no cause or no link each edition may hold, and {VERSIONS}, "
-                                            f"those counts of each other version measured (`3.3.0`, `3.3-dev r5751`)"))
+                                            f"of each other version measured (`3.3.0`, `3.3-dev r5751`) its own {COMPLETE}, "
+                                            f"the editions whose first measurement is finished, and {OWED}, its counts"))
         header = {"version": "", COMPLETE: []}
     ceilings = header.get(OWED, {})
-    others: dict[str, Any] = {v: {e: {"verdicts": {}, "failures": {}, OWED: n} for e, n in counts.items()}
-                              for v, counts in header.get(VERSIONS, {}).items()}
+    others: dict[str, Any] = {v: {e: {"verdicts": {}, "failures": {}, OWED: n, **({COMPLETE: True} if e in h[COMPLETE] else {})}
+                                  for e, n in h[OWED].items()} for v, h in header.get(VERSIONS, {}).items()}
     problems += [(f"{rel}/{HEADER}", f"{key} names {e}, of which the record holds no test")
                  for key in (COMPLETE, OWED) for e in header.get(key, ()) if e not in record]
     editions: dict[str, Any] = {}
@@ -460,13 +472,13 @@ def write(root: Path, compiler: str, version: str, editions: dict[str, Any], oth
 
 
 def write_header(root: Path, compiler: str, raw: dict[str, Any]) -> None:
-    def counts(editions: dict[str, Any]) -> dict[str, int]:
-        return {e: editions[e].get(OWED, 0) for e in sorted(editions, key=int)}
+    def state(editions: dict[str, Any]) -> dict[str, Any]:
+        return {COMPLETE: sorted((e for e, body in editions.items() if body.get(COMPLETE)), key=int),
+                OWED: {e: editions[e].get(OWED, 0) for e in sorted(editions, key=int)}}
 
     editions, others = raw["editions"], raw.get(VERSIONS, {})
     config.write_entry(path_of(root, compiler) / HEADER, {
-        "version": raw["version"], COMPLETE: sorted((e for e, body in editions.items() if body.get(COMPLETE)), key=int),
-        OWED: counts(editions), **({VERSIONS: {v: counts(others[v]) for v in sorted(others)}} if others else {})})
+        "version": raw["version"], **state(editions), **({VERSIONS: {v: state(others[v]) for v in sorted(others)}} if others else {})})
 
 
 Measured = dict[str, tuple[dict[str, Any] | None, list[tuple[str, str]]]]
@@ -518,6 +530,30 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
                          f"{edition} {t}: no recorded verdict, and the {edition} record is complete: run the test with "
                          f"`run.py --compiler {compiler}` and `measurements.py record` (§5, kb/Work PB7025)")
                         for t in sorted(populations[edition] - set(body["verdicts"]))]
+    return out
+
+
+def misapplied(measured: Measured, profiles: dict[str, config.Profile], entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
+    """Every recorded verdict that disagrees with the test's header and the compiler's profile on whether the test applies
+    (`config.Profile.declines`), as `(the test's file, message)`: the header or the profile changed after the run. `entries` is
+    the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
+    did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
+    settles it."""
+    out: list[tuple[str, str]] = []
+    for compiler, (raw, _) in measured.items():
+        if compiler in FAILURES_ONLY or compiler not in profiles:
+            continue
+        for version, edition, body in bodies(raw):
+            for entry in entries.get(edition, ()):
+                verdict = body["verdicts"].get(entry["id"])
+                why = profiles[compiler].declines(edition, entry)
+                if verdict == "NOT APPLICABLE" and entry["flagged"]:
+                    continue
+                if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):
+                    out.append((f"{DIRECTORY}/{compiler}/{edition}/{config.sidecar_name(entry['id'])}",
+                                f"{f'{version} at ' if version else ''}{edition} {entry['id']}: recorded {verdict}, and "
+                                f"{why or 'the test applies to the compiler'}: run it with `run.py --compiler {compiler} "
+                                f"--population` and record it (`measurements.py record`)"))
     return out
 
 
@@ -814,8 +850,9 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
 def record_version(root: Path, compiler: str, edition: str, version: str, results_files: list[Path]) -> tuple[dict[str, Any], int]:
     """Write what another `version` of `compiler` measured at `edition` (run.py's results files) beside the record's own version
     (the module docstring), for the tests the record holds there: the edition's record of that version, and how many results were
-    set aside. A failure in a bucket already judged for its test, on any version, arrives judged; the first record of an edition
-    writes the count the version starts from, and a run of some tests keeps the others' entries, so a version is measured in parts."""
+    set aside. A failure in a bucket already judged for its test, on any version, arrives judged. A run of some tests keeps the
+    others' entries, so a version is measured in parts; until its first measurement of the edition is complete each part adds
+    what its tests owe to the count, and after that nothing does."""
     raw = readable(root, compiler)
     if not VERSION_NAME.match(version):
         raise ValueError(f"{version!r} names no one build: a release (`3.3.0`) or a development line with its revision (`3.3-dev r5751`)")
@@ -829,9 +866,10 @@ def record_version(root: Path, compiler: str, edition: str, version: str, result
     prior = versions.setdefault(version, {}).get(edition) or {"verdicts": {}, "failures": {}}
     fresh = record_results(merged.values(), prior, others=[base, *(eds[edition] for v, eds in versions.items() if v != version and edition in eds)])
     body = {key: {**{t: x for t, x in prior[key].items() if t not in merged}, **fresh[key]} for key in ("verdicts", "failures")}
-    # The count starts from what the edition owes; a part that measures tests for the first time adds what they owe.
-    new = {t for t in merged if t not in prior["verdicts"]}
+    new = set() if prior.get(COMPLETE) else {t for t in merged if t not in prior["verdicts"]}
     body[OWED] = prior.get(OWED, 0) + sum(t in new for tests in owed(body) for t in tests)
+    if prior.get(COMPLETE) or set(base["verdicts"]) <= set(body["verdicts"]):
+        body[COMPLETE] = True
     versions[version][edition] = body
     write(root, compiler, raw["version"], raw["editions"], versions)
     return body, aside
@@ -924,7 +962,8 @@ def print_owed(root: Path, compiler: str, edition: str | None, listed: bool, low
         unclassified, unlinked = owed(body)
         for t in (unclassified + unlinked) if listed else ():
             print(f"  {at} {t}: {body['failures'][t]['cause']}: {body['failures'][t]['bucket']}")
-        parts.append(f"{at}: {len(unclassified)} unclassified + {len(unlinked)} unlinked of {body[OWED]} allowed")
+        parts.append(f"{at}: {len(unclassified)} unclassified + {len(unlinked)} unlinked of {body[OWED]} allowed"
+                     + ("" if body.get(COMPLETE) else ", its first measurement not complete"))
     print(f"{VERDICT}{compiler} — {' · '.join(parts)} ===")
     return 1 if over_ceiling({compiler: (raw, [])}) else 0
 
@@ -990,7 +1029,8 @@ def main(argv: list[str]) -> int:
             return 2
         unclassified, unlinked = owed(body)
         print(f"{VERDICT}RECORDED — {args.compiler} {args.other} at {args.edition}: {len(body['verdicts'])} tests measured, "
-              f"{len(body['failures'])} fail, {len(unclassified)} with no cause and {len(unlinked)} with no link; "
+              f"{len(body['failures'])} fail, {len(unclassified)} with no cause and {len(unlinked)} with no link, "
+              f"{'the first measurement complete' if body.get(COMPLETE) else 'the first measurement not complete'}; "
               f"{aside} result(s) of tests the record does not hold set aside ===")
         return 0
     if args.command == "record" and (args.version is None) != (args.compiler in FAILURES_ONLY):

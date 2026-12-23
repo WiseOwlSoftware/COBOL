@@ -2,6 +2,7 @@
       *> id: pb5217_debug_contents_odo_area
       *> rules: [1985-GR-XV.3.2.4-23]
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: SR-8_8_4_7_3-2
       *> rules: [SR-8.8.4.7.3-2]
       *> accept: {from: 2023}
+      *> requires: [A.3-17]
       *> source-format: fixed
       *>---
       *> §2023:8.8.4.7.3 SR2 (Simple sign condition). An output test:

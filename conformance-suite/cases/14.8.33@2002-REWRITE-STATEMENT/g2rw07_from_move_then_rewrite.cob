@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.33.3-6, 2002-GR-14.8.33.3-7,
       *>    2014-GR-14.9.33.3-6, 2014-GR-14.9.33.3-7]
       *> accept: [2002, 2014]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR6 - REWRITE record-name-1 FROM is "MOVE

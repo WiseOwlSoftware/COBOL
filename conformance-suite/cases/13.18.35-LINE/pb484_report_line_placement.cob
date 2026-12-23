@@ -6,6 +6,7 @@
       *>    2014-GR-13.18.35.3-8, 2014-GR-13.18.39.3-1,
       *>    2014-FMT-8.4.2.15.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ⛔ A REPORT LINE NUMBER IS A PAGE LINE NUMBER, AND LINE 1 IS THE FIRST LINE OF THE FILE

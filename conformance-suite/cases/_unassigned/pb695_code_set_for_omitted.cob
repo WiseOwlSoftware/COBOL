@@ -2,6 +2,7 @@
 *> id: pb695_code_set_for_omitted
 *> rules: [2014-FMT-13.4.4.1, 2014-FMT-13.18.13.1]
 *> accept: [2002, 2014]
+*> requires: [A.3-27]
 *> source-format: free
 *> portable: unverified
 *>---

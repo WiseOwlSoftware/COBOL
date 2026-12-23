@@ -2,6 +2,7 @@
       *> id: pb1954_report_level_hierarchy_legal
       *> rules: [GR-8.5.1.3.2-2]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1954 - COMPILE-ONLY positive. ISO 8.5.1.3.2 (cite.py OK) asks numerically equal level-numbers of

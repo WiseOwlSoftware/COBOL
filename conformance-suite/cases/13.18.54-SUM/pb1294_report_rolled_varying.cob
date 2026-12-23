@@ -2,6 +2,7 @@
 *> id: pb1294_report_rolled_varying
 *> rules: [GR-13.18.54.4-6, GR-13.18.54.4-8, 2014-GR-13.18.54.3-8]
 *> accept: [2002, 2014]
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

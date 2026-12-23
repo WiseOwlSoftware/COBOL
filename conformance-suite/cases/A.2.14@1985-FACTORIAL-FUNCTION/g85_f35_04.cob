@@ -2,6 +2,7 @@
       *> id: g85_f35_04
       *> rules: [1989-FMT-A.2.14.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.14.2 - the general format "FUNCTION FACTORIAL

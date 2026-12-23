@@ -2,6 +2,7 @@
 *> id: pb3128_refmod_dynamic_length_argument
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

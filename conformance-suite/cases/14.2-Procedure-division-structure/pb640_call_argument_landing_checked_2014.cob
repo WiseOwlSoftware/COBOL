@@ -2,6 +2,7 @@
 *> id: pb640_call_argument_landing_checked_2014
 *> rules: [GR-14.2.3-9, GR-14.2.3-10]
 *> accept: [2014]
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

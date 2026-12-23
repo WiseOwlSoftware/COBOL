@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.16.35.3-6, 2014-GR-13.18.37.3-6,
       *>    2014-FMT-13.18.37.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.35.3 GR6 (NEXT GROUP clause). An output test: the

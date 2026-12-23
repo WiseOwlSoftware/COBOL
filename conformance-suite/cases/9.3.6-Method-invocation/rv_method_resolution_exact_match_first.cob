@@ -2,6 +2,7 @@
       *> id: rv_method_resolution_exact_match_first
       *> rules: [GR-9.3.6-p9]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 9.3.6: an exact match in an inherited class is

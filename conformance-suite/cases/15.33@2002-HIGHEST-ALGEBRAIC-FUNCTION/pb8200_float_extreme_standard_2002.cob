@@ -2,6 +2,7 @@
       *> id: pb8200_float_extreme_standard_2002
       *> rules: [2002-RV-15.33.3-1, 2002-RV-15.46.3-1]
       *> accept: [2002]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *>---
       *> kb/Work PB8200 - an extreme of a floating-point item is the exact value its format holds.

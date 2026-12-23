@@ -2,7 +2,7 @@
       *> id: g2002-cd-usage-group-same
       *> rules: [2002-SR-13.16.58.2-2]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-15, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

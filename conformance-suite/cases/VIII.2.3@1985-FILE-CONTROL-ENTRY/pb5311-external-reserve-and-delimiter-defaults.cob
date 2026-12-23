@@ -2,6 +2,7 @@
       *> id: pb5311-external-reserve-and-delimiter-defaults
       *> rules: [1985-GR-VIII.2.3.4-1, DOC-A.1-149]
       *> accept: [85]
+      *> requires: [A.3-26]
       *> source-format: fixed
       *> portable: unverified
       *>---

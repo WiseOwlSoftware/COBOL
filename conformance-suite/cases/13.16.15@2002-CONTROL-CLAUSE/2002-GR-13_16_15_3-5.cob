@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_15_3-5
       *> rules: [2002-GR-13.16.15.3-5, 2014-GR-13.18.16.3-5]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.15.3 GR5 (CONTROL clause). An output test: the

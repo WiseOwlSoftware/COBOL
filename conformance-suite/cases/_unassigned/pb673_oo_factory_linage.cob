@@ -2,6 +2,7 @@
 *> id: pb673_oo_factory_linage
 *> rules: []
 *> accept: [2002]
+*> requires: [A.3-37]
 *> source-format: free
 *> portable: unverified
 *>---

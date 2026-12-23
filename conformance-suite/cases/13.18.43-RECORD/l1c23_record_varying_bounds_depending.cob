@@ -8,6 +8,7 @@
       *>    2014-GR-14.9.33.3-17, 2014-GR-13.4.4-p2,
       *>    2014-GR-14.9.33.3-19]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

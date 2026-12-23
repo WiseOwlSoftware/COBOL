@@ -6,6 +6,7 @@
       *>     1985-GR-XIII.4.6.4-2, 1985-GR-XIII.4.6.4-3,
       *>     1985-GR-XIII.3.5.6-5]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.4.9.3 SR1 - each USE BEFORE REPORTING follows a

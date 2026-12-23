@@ -2,6 +2,7 @@
 *> id: raising_subclass_object
 *> rules: [GR-14.2.3-12, 2002-GR-14.1.3-12, 2014-GR-14.2.3-12]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

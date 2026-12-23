@@ -3,6 +3,7 @@
       *> rules: [2002-GR-A.2.6.3-9]
       *> accept: [2002]
       *> files: [mcs.json]
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -4,6 +4,7 @@
       *>    2002-GR-12.3.4.8.3-5, 2014-GR-12.4.4.8.3-5,
       *>    2014-GR-9.1.15-p3]
       *> accept: [2002, 2014]
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.9.4 GR5 — MANUAL: locks only on explicit LOCK

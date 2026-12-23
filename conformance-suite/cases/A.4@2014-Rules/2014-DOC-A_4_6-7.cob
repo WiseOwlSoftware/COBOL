@@ -2,6 +2,7 @@
       *> id: 2014-DOC-A_4_6-7
       *> rules: [2014-DOC-A.4.6-7]
       *> accept: [2014]
+      *> requires: [A.3-25, A.4.4, A.4.7, A.4.9, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

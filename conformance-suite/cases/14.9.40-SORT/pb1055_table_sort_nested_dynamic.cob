@@ -2,6 +2,7 @@
 *> id: pb1055_table_sort_nested_dynamic
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-24]
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

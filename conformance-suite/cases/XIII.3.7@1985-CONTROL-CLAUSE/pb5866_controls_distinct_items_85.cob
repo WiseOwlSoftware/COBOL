@@ -2,6 +2,7 @@
       *> id: pb5866_controls_distinct_items_85
       *> rules: [1985-SR-XIII.3.7.3-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5866. §1985:XIII.3.7.3 SR2 (cite.py: OK): "Each

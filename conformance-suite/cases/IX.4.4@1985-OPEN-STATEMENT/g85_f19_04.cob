@@ -2,6 +2,7 @@
       *> id: g85_f19_04
       *> rules: [1985-GR-IX.4.4.4-13, 1985-GR-IX.4.4.4-15, 1985-GR-IX.4.4.4-17]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.4 GR13 - OPEN I-O places the indexed file NI in

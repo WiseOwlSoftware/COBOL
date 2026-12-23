@@ -12,6 +12,7 @@
 *>    2014-GR-9.3.8.1.3-p1, 2014-GR-11.3-p1, 2014-GR-11.6-p1,
 *>    2014-GR-9.3.12-p1, 2014-GR-9.3.12-p2, 2014-GR-9.3.13-p2]
 *> accept: [2002, 2014]
+*> requires: [A.4.10]
 *> source-format: free
 *>---
       *> kb/Work PB759 -- PARAMETERIZED classes and interfaces, and their EXPANSION.  ISO 11.3.2 and 11.6.2

@@ -2,6 +2,7 @@
       *> id: pb1017_repository_identical_repeats
       *> rules: [SR-12.3.8.3-1, 2002-SR-12.2.7.2-1, 2014-SR-12.3.7.2-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB1017 - ISO 12.3.8.3 SR1: "If any object-class-name-1,

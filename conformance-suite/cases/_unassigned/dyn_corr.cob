@@ -2,6 +2,7 @@
 *> id: dyn_corr
 *> rules: [2014-GR-14.7.5-p1]
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

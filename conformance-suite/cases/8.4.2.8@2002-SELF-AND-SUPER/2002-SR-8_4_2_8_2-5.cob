@@ -3,6 +3,7 @@
       *> rules: [2002-SR-8.4.2.8.2-5, 2014-SR-8.4.2.8.2-5,
       *>    2014-FMT-8.4.2.8.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.8.2 SR5 (SELF and SUPER). An output test: the

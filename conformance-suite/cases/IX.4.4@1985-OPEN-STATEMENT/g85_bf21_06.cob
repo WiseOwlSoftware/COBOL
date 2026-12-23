@@ -2,6 +2,7 @@
       *> id: g85_bf21_06
       *> rules: [1985-GR-IX.4.4.4-11]
       *> accept: [85, 2002]
+      *> requires: [A.3-31, A.3-32, A.3-34]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.4.4 GR11 - OPEN EXTEND positions an indexed file

@@ -3,6 +3,7 @@
 *> rules: [AR-15.67.3-4, AR-15.68.3-7, AR-15.69.3-3, 2014-AR-15.62.2-4,
 *>    2014-AR-15.63.2-8, 2014-AR-15.64.2-3]
 *> accept: [2014]
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IX.4.7.4-1, 1985-GR-IX.4.7.4-3, 1985-GR-IX.4.7.4-5, 1985-GR-IX.4.7.4-6,
       *>    2014-GR-14.9.37.3-2]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

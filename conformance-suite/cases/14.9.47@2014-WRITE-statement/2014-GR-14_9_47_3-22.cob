@@ -3,6 +3,7 @@
       *> rules: [2014-GR-14.9.47.3-22, 2014-GR-13.18.34.3-1,
       *>    2014-GR-13.18.34.3-8, 2014-GR-14.9.47.3-23]
       *> accept: [2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

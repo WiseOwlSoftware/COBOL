@@ -7,6 +7,7 @@
       *>    2014-SR-12.4.6.2-9, 2014-SR-12.4.6.2-6, 2014-SR-12.4.6.2-10,
       *>    2014-FMT-12.4.5.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1087 - THE LEGAL SPELLINGS NEXT TO THE SAME-CLAUSE RULES (negatives pb1087-same-*, pb1242-same-*).

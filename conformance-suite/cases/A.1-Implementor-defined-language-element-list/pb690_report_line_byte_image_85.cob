@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-159, GR-13.4.5.4-4, 2014-DOC-A.1-140,
       *>    2014-GR-13.4.4.3-4]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11, intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

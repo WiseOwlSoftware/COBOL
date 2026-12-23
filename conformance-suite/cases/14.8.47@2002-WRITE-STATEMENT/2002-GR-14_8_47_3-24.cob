@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.47.3-24, 2014-SR-14.9.47.2-19,
       *>    2014-GR-14.9.47.3-25]
       *> accept: [2002, 2014]
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR24 (WRITE statement). An output test: the

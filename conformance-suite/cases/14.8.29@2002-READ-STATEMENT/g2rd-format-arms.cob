@@ -3,6 +3,7 @@
       *> rules: [2002-FMT-14.8.29.1, 2014-GR-14.9.29.3-20,
       *>    2014-SR-8.10-T1.29, 2014-FMT-14.9.29.1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-32, A.3-39, A.3-40, A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.1 (general format) - the READ arms the other

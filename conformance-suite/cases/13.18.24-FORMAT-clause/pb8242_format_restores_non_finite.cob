@@ -5,7 +5,7 @@
       *>    DOC-A.1-85, 2014-DOC-A.1-78, 2002-DOC-B.1-65]
       *> accept: {from: 2002}
       *> constructs: [format-clause-2002]
-      *> requires: [A.3-23, A.4.8]
+      *> requires: [A.3-22, A.3-23, A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
 *> id: pb2690_initialized_created_occurrences_invoke
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

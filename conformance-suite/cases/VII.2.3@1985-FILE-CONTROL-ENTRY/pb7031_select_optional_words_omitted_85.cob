@@ -4,6 +4,7 @@
       *>     1985-FMT-VII.2.9.2, 1985-FMT-VII.2.10.2,
       *>     1985-FMT-VII.2.12.2]
       *> accept: [85]
+      *> requires: [A.3-28, multiple-file-tape-removed-2002, padding-character-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.3.2, VII.2.7.2, VII.2.9.2, VII.2.10.2 and

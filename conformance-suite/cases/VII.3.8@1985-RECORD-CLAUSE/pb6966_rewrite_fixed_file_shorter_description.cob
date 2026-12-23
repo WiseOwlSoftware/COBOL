@@ -2,6 +2,7 @@
       *> id: pb6966_rewrite_fixed_file_shorter_description
       *> rules: [1985-GR-VII.3.8.4-3]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB6966 - a sequential REWRITE through a record

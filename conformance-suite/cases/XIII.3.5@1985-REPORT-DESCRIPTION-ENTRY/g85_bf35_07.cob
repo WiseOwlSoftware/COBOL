@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.5.5-4, 1985-GR-XIII.3.5.5-5,
       *>    2014-GR-13.18.57.3-7]
       *> accept: [85, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.5.5 GR4 - INITIATE sets PAGE-COUNTER to one; GR5

@@ -5,6 +5,7 @@
       *>    2014-GR-14.9.33.3-18, 2014-GR-14.9.33.3-21,
       *>    2014-GR-9.1.7.3-p2, 2014-GR-14.9.33-p1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.4 GR22 GR23 — indexed REWRITE by prime key

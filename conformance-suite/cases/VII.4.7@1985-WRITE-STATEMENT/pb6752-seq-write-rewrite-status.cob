@@ -2,6 +2,7 @@
       *> id: pb6752-seq-write-rewrite-status
       *> rules: [1985-SR-VII.4.7.3-2, 1985-SR-VII.4.5.3-2]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

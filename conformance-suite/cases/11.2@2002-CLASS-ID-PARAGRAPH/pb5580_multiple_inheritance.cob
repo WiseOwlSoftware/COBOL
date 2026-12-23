@@ -7,6 +7,7 @@
       *>    2014-GR-11.3.3-2, 2014-GR-11.3.3-4, 2014-SR-11.3.2-2,
       *>    2014-SR-11.3.2-6, 2014-GR-11.3-p1, 2014-GR-9.3.9-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB5580 - multiple class inheritance (mandatory at 2002:

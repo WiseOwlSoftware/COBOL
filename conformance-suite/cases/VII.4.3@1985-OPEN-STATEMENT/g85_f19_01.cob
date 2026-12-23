@@ -2,6 +2,7 @@
       *> id: g85_f19_01
       *> rules: [1985-GR-VII.4.3.4-5, 1985-GR-VII.4.3.4-17, 1985-GR-VII.4.3.4-24]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR5 - one sequential file, SA, opened

@@ -3,6 +3,7 @@
       *> rules: [1985-SR-XIII.3.16.3-2, 1985-GR-XIII.3.10.8-6,
       *>    1985-GR-XIII.3.10.8-3]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB6025. ANSI X3.23-1985 bounds a relative NEXT GROUP

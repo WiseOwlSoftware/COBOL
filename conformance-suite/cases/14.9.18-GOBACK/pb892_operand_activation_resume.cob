@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.18.4-1, GR-14.9.33.4-2, 2014-GR-14.9.31.3-2,
 *>    2014-GR-14.9.17.3-3]
 *> accept: [2002, 2014]
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB892 - a condition a USER-DEFINED FUNCTION propagates

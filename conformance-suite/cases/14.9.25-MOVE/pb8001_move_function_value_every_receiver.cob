@@ -2,6 +2,7 @@
 *> id: pb8001_move_function_value_every_receiver
 *> rules: [GR-14.9.25.4-1, 2014-GR-14.9.24.3-1, 2002-GR-14.8.24.3-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

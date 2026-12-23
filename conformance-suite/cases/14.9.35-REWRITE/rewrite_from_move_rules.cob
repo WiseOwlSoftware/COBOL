@@ -2,6 +2,7 @@
 *> id: rewrite_from_move_rules
 *> rules: [GR-14.9.35.4-7, 2002-GR-14.8.33.3-6, 2014-GR-14.9.33.3-6]
 *> accept: {from: 2002}
+*> requires: [A.3-15, A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

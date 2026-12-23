@@ -2,6 +2,7 @@
       *> id: pb7993_write_from_before_advancing
       *> rules: [GR-14.9.51.4-5, GR-14.6.4-7]
       *> accept: {from: 2023}
+      *> requires: [A.3-37]
       *> source-format: fixed
       *> portable: unverified
       *>---

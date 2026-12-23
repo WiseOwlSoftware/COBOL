@@ -2,6 +2,7 @@
       *> id: pb7008_page_heading_after_report_heading_85
       *> rules: [1985-GR-XIII.3.10.7-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB7008. The boundary the refused twin

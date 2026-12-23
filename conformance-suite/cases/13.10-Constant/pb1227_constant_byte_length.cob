@@ -3,6 +3,7 @@
 *> rules: [GR-13.10.4-3, GR-13.10.4-5, FMT-13.6.2, FMT-13.10.2, 2002-FMT-13.5.1,
 *>    2014-FMT-13.2.1, 2014-GR-13.10.3-3, 2014-GR-13.10.3-5]
 *> accept: [2002, 2014]
+*> requires: [A.3-16]
 *> source-format: free
 *>---
       *> kb/Work PB1227 - CONSTANT AS BYTE-LENGTH OF data-name-1 (§2002:13.9).

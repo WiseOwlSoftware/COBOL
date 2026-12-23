@@ -3,6 +3,7 @@
       *> rules: [1985-GR-IV.4.3.8.4.4-3, 1985-FMT-IV.4.3.8.4.2,
       *>     1985-FMT-IV.4.3.8.5.2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

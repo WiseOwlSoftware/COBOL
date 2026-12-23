@@ -4,7 +4,7 @@
 *>    2002-GR-14.8.29.3-19, 2014-GR-14.9.29.3-20, 2014-DOC-A.4.6-2,
 *>    2014-SR-14.9.29.2-7]
 *> accept: [2002, 2014]
-*> requires: [A.4.7]
+*> requires: [A.3-32, A.3-39, A.4.7]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

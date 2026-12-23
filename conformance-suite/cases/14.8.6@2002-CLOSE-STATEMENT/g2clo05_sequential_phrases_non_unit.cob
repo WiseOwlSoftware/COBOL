@@ -5,6 +5,7 @@
       *>    2014-GR-14.9.6.3-8, 2014-SR-14.9.6.2-2, 2014-SR-14.9.6.2-1,
       *>    2014-GR-9.1.9-p1]
       *> accept: [2002, 2014]
+      *> requires: [A.3-28, A.3-29, A.3-30]
       *> source-format: fixed
       *>---
       *> §2002:14.8.6.2 SR1 - "The NO REWIND, REEL, and UNIT phrases

@@ -2,6 +2,7 @@
 *> id: pb348_from_into_move_rules_2002
 *> rules: [SR-14.9.32.3-3, GR-14.9.32.4-4]
 *> accept: [2002]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

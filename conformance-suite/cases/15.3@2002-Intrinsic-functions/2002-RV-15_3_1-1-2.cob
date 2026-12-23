@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_3_1-1-2
       *> rules: [2002-RV-15.3.1-1, 2014-RV-15.4.1-1]
       *> accept: [2002, 2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> §2002:15.3.1 RV1 (Intrinsic functions). An output test: the

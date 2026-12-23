@@ -2,6 +2,7 @@
       *> id: 2002-SR-8_4_2_14_2-1
       *> rules: [2002-SR-8.4.2.14.2-1, 2014-SR-8.4.2.15.2-1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.14.2 SR1 (Report counters). An output test: the

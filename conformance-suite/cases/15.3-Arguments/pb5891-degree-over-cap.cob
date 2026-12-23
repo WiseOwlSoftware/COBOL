@@ -2,6 +2,7 @@
       *> id: pb5891-degree-over-cap
       *> rules: [AR-15.3-6, AR-15.64.3-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5891 refused (N ** 13 - N) / 13, whose degree

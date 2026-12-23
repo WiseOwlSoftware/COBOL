@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_16_4-1
       *> rules: [1989-RV-A.2.16.4-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.16.4 RV1 (THE INTEGER-OF-DATE FUNCTION). An output

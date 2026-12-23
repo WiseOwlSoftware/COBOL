@@ -2,6 +2,7 @@
 *> id: pb244_vlg_carrier_odo_element_tables
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

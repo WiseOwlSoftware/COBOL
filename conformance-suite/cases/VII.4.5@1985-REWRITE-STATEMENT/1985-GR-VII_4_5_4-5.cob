@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_4_5_4-5
       *> rules: [1985-GR-VII.4.5.4-5]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.5.4 GR5 (THE REWRITE STATEMENT). An output test:

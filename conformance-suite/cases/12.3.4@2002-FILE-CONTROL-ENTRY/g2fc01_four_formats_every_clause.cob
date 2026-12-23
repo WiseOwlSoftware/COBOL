@@ -2,6 +2,7 @@
       *> id: g2fc01_four_formats_every_clause
       *> rules: [2002-FMT-12.3.4.1, 2002-FMT-12.3.4.10.1]
       *> accept: [2002]
+      *> requires: [A.3-40, A.4.7, padding-character-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

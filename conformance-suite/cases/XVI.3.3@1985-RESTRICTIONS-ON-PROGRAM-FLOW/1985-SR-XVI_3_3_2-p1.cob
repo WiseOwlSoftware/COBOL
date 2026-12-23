@@ -2,6 +2,7 @@
       *> id: 1985-SR-XVI_3_3_2-p1
       *> rules: [1985-SR-XVI.3.3.2-p1]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

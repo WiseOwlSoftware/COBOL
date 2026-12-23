@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_61_3-20
       *> rules: [2002-GR-13.16.61.3-20, 2014-GR-13.18.63.3-21]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.3 GR20 (VALUE clause). An output test: the

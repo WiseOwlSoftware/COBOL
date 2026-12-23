@@ -2,6 +2,7 @@
       *> id: pb5108_function_placement_85_legal
       *> rules: [GR-15.2-1, GR-15.2-4, RV-15.97.1-T1.2]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5108 - the control of pb5108-numeric-function-as-

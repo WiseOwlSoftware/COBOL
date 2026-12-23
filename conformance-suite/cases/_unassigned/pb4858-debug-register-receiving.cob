@@ -2,6 +2,7 @@
       *> id: pb4858-debug-register-receiving
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB4858, review round 2 R2-3. X3.23-1985 USE FOR

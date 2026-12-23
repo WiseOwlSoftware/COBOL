@@ -2,6 +2,7 @@
 *> id: pb8044_set_size_resume_next_statement
 *> rules: [GR-14.9.39.4-37, GR-14.9.39.4-38]
 *> accept: {from: 2023}
+*> requires: [A.4.5, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

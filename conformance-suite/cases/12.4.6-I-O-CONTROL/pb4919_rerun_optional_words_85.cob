@@ -2,6 +2,7 @@
       *> id: pb4919_rerun_optional_words_85
       *> rules: [FMT-12.4.6.2]
       *> accept: [85]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *>---
       *> kb/Work PB4919 - the X3.23-1985 RERUN clause's optional words.

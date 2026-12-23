@@ -4,6 +4,7 @@
       *>    2014-RV-15.6-T22.76, RV-15.89.1-p1, RV-15.89.1-p2,
       *>    2014-AR-15.82.2-1, 2014-RV-15.82.3-1, 2014-FMT-15.82.1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> ISO §2023:15.89.2 general format — FUNCTION TAN ( argument-1 )

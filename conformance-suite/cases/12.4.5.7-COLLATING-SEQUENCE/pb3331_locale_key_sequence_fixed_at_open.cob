@@ -4,6 +4,7 @@
 *>    GR-8.1.5-p2, 2014-DOC-A.3-35, 2014-DOC-A.3-36,
 *>    2014-GR-12.4.4.6.3-1, DOC-A.3-41, DOC-A.3-42, 2014-GR-8.1.4-p2]
 *> accept: {from: 2002}
+*> requires: [A.3-32, A.3-41, A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

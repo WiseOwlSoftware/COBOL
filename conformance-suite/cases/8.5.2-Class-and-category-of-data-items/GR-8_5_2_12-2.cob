@@ -2,6 +2,7 @@
       *> id: GR-8_5_2_12-2
       *> rules: [GR-8.5.2.12-2]
       *> accept: {from: 2023}
+      *> requires: [A.3-16, A.3-22]
       *> source-format: fixed
       *>---
       *> §2023:8.5.2.12 GR2 (Class and category of data items and

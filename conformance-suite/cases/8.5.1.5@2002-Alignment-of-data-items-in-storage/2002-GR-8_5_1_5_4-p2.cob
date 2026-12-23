@@ -2,6 +2,7 @@
       *> id: 2002-GR-8_5_1_5_4-p2
       *> rules: [2002-GR-8.5.1.5.4-p2]
       *> accept: [2002]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2002:8.5.1.5.4 p2 (Alignment of data items in storage). An

@@ -2,6 +2,7 @@
       *> id: SR-14_9_50_3-1
       *> rules: [SR-14.9.50.3-1]
       *> accept: {from: 2023}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2023:14.9.50.3 SR1 (VALIDATE statement). An output test: the

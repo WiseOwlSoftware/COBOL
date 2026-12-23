@@ -4,6 +4,7 @@
 *>    2002-GR-14.8.36.3-17, 2014-GR-14.9.36.3-18, 2014-GR-14.9.36.3-24,
 *>    2014-FMT-14.9.36.1]
 *> accept: [2002, 2014]
+*> requires: [A.3-23]
 *> source-format: free
 *>---
       *> kb/Work PB1175 — THE FORMAT-2 TABLE SORT OF A TABLE THAT HAS NO ARRAY OF ITS OWN: a table inside a REDEFINES

@@ -2,6 +2,7 @@
 *> id: pb8040_invoke_creates_element
 *> rules: [SR-14.9.23.3-20, SR-14.9.23.3-22, GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1, GR-8.5.1.9.6-1, 2014-GR-8.5.1.6.3.6-1]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

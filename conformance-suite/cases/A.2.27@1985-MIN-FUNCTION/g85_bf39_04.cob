@@ -2,6 +2,7 @@
       *> id: g85_bf39_04
       *> rules: [1989-FMT-A.2.27.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.27.2 - FUNCTION MIN ( { argument-1 } ... ): one

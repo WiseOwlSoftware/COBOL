@@ -2,6 +2,7 @@
       *> id: 2014-SR-13_18_51_2-5-subscript-control
       *> rules: [2014-SR-13.18.51.2-5, 2014-FMT-13.18.51.1]
       *> accept: [2014]
+      *> requires: [A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: 1985-SR-IV_6_4_2_4-p1
       *> rules: [1985-SR-IV.6.4.2.4-p1]
       *> accept: [85]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-31, A.3-32, A.3-35, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.4.2.4 p1 (Statements and Sentences). An output test:

@@ -2,6 +2,7 @@
 *> id: pb5602-record-key-source-subscripted-2002
 *> rules: [2002-SR-12.3.4.12.2-2, 2002-SR-12.3.4.12.2-5, 2002-GR-12.3.4.12.3-3]
 *> accept: [2002]
+*> requires: [A.3-40]
 *> source-format: free
 *>---
       *> kb/Work PB5602 - at COBOL-2002 the data-name-2 operands of a RECORD KEY ... SOURCE phrase take subscripts too.

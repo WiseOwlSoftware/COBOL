@@ -609,7 +609,8 @@ def case_22_another_version_stands_beside_the_record_and_shares_its_judgements(e
                   "judged": {"output: k": {"cause": "unclassified"}}})
     expect("a test the version was not run on has no entry for it", "versions" not in _entry(root, "85", "d"))
     header = json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8"))
-    expect.equal("each version has its own count", (header["owed"], header["versions"]), ({"85": 2}, {DEV: {"85": 1}}))
+    expect.equal("each version has its own count and its state: test d has no result there, so its first measurement goes on",
+                 (header["owed"], header["versions"]), ({"85": 2}, {DEV: {"complete": [], "owed": {"85": 1}}}))
     T.record_version(root, "stub", "85", TRUNK, [_results(root, _res("c", "FAIL", differs, "k"), _res("a", "FAIL", differs, "z"))])
     T.judge(root, "stub", [{"edition": "85", "test": "c", "bucket": "output: k", "cause": T.NONCONFORMANCE, "citation": "§1985:II.1",
                             "defects": ["PB2"]}])
@@ -648,6 +649,50 @@ def case_23_a_malformed_entry_of_another_version_is_refused(expect):
         _plant(root, "85", "c", {"verdict": "PASS", "versions": versions, **({"judged": judged} if judged else {})})
         problems = T.load(root, "stub")[1]
         expect(f"{what or 'a judged failure'}: {'refused' if what else 'loads'}", bool(problems) == bool(what), str(problems))
+
+
+def case_24_a_versions_count_may_rise_until_its_first_measurement_is_complete(expect):
+    root, ids = scratch_dir("measure-states-"), {"a", "b", "c"}
+    (root / "baselines").mkdir()
+    T.record(root, "stub", "85", "stub 1", [_results(root, *(_res(t, "PASS") for t in sorted(ids)))], ids, set())
+
+    def part(*results):
+        T.record_version(root, "stub", "85", DEV, [_results(root, *results)])
+        return json.loads((T.path_of(root, "stub") / T.HEADER).read_text(encoding="utf-8"))["versions"][DEV]
+
+    expect.equal("a part of the first measurement writes what it owes",
+                 part(_res("a", "FAIL", COMPILE_FAIL), _res("b", "PASS")), {"complete": [], "owed": {"85": 1}})
+    expect.equal("the part that measures the last test completes it, and adds what that test owes",
+                 part(_res("c", "FAIL", COMPILE_FAIL)), {"complete": ["85"], "owed": {"85": 2}})
+    expect("nothing is over the count", T.over_ceiling(T.load_all(root)) == [], str(T.over_ceiling(T.load_all(root))))
+    expect.equal("after that a new failure does not raise it", part(_res("b", "FAIL", COMPILE_FAIL)),
+                 {"complete": ["85"], "owed": {"85": 2}})
+    expect("and is over the count", [p for p, _ in T.over_ceiling(T.load_all(root))] == ["measurements/stub/record.json"])
+    T.record(root, "stub", "85", "stub 1", [_results(root, _res("d", "PASS"))], ids | {"d"}, set())
+    expect.equal("nor does a failure of a test that landed later", part(_res("d", "FAIL", COMPILE_FAIL)),
+                 {"complete": ["85"], "owed": {"85": 2}})
+    T.lower(root, "stub")
+    T.judge(root, "stub", [{"edition": "85", "test": t, "cause": "non-portable-test"} for t in "abcd"])
+    expect.equal("`lower` takes it down", T.lower(root, "stub")[f"{DEV} at 85"], (2, 0))
+    for what, header in (("no state", {"owed": {"85": 0}}), ("a complete edition with no count", {"complete": ["85"], "owed": {}}),
+                         ("counts alone", {"85": 0})):
+        T.config.write_entry(T.path_of(root, "stub") / T.HEADER, {"version": "stub 1", "complete": ["85"], "versions": {DEV: header}})
+        expect(f"a version's header with {what} is refused", bool(T.load(root, "stub")[1]))
+
+
+def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
+    """`requires` and the profile decide whether a test applies, so a change of either makes a recorded verdict wrong."""
+    root = _recorded("measure-applies-", _res("a", "PASS"), _res("b", "NOT APPLICABLE"), _res("c", "NOT APPLICABLE"), _res("d", "PASS"),
+                     _res("e", "NOT APPLICABLE"))
+    profile = T.config.Profile("stub", ("85",), {"A.4.11": "x"}, {}, {}, {}, {"85": frozenset({"EXTRA"})}, root)
+    entries = {"85": [{"id": "a", "requires": ["A.4.12"], "words": []}, {"id": "b", "requires": ["A.4.11"], "words": []},
+                      {"id": "c", "requires": [], "words": ["EXTRA"]}, {"id": "d", "requires": ["A.4.11"], "words": []},
+                      {"id": "e", "requires": [], "words": [], "flagged": True}]}
+    entries["85"] = [{"flagged": False, **entry} for entry in entries["85"]]
+    found = T.misapplied(T.load_all(root), {"stub": profile}, entries)
+    expect.equal("a PASS of a test the profile declines and a NOT APPLICABLE of one it does not, but not of a flagged one",
+                 [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json"])
+    expect("each says why", "requires A.4.12, which the profile does not claim" in found[0][1] and "applies" in found[1][1], str(found))
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_6_3_2_1-p2
       *> rules: [1985-SR-IV.6.3.2.1-p2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.3.2.1 p2 (Physical and Logical Aspects of Data

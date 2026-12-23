@@ -2,6 +2,7 @@
       *> id: 1989-RV-A_2_41_4-3
       *> rules: [1989-RV-A.2.41.4-3]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.41.4 RV3 (THE STANDARD-DEVIATION FUNCTION). An output

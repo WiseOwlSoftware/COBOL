@@ -2,6 +2,7 @@
 *> id: arith_standard
 *> rules: [RV-15.60.4-1, GR-8.8.1.2-3, 2014-RV-15.56.3-1]
 *> accept: [2002, 2014]
+*> requires: [arithmetic-standard-2002]
 *> source-format: free
 *>---
       *> ARITHMETIC IS STANDARD (§2002:8.8.1.3): every operation is evaluated in a standard intermediate data

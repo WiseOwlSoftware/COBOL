@@ -2,6 +2,7 @@
 *> id: pb2004_dyn_element_character_channels
 *> rules: [GR-14.9.22.4-4]
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

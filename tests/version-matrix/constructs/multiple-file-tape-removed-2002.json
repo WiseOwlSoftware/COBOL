@@ -1,12 +1,15 @@
 {
  "id": "multiple-file-tape-removed-2002",
- "description": "MULTIPLE FILE [TAPE] clause (I-O-CONTROL) — obsolete '85 reel-sharing description, deleted by ISO 2002 (P2.6 gate).",
+ "description": "MULTIPLE FILE [TAPE] clause (I-O-CONTROL) — obsolete '85 reel-sharing description, deleted by ISO 2002 (P2.6 gate). `optionalIn` lists 85: the 1985 Hardware Dependent Language Element List names it (item 7, §1985:p.XVII-94), and an implementation that does not support the hardware need not implement it (§1985:I.1.5.2.5.1); a conformance-suite test that uses it names this row in `requires` (DESIGN-conformance-suite.md §3.1).",
  "display": "the MULTIPLE FILE [TAPE] clause (I-O-CONTROL)",
  "diagnosticCode": "COBOL0902",
  "citation": "an obsolete COBOL-85 reel-sharing description (§1985:VII.2.11.2) that ISO/IEC 1989:2002 deleted; obsolete element (§1985:p.XVII-83 (obsolete list item 6))",
  "introducedIn": 85,
  "removedIn": 2002,
  "obsoleteIn": 85,
+ "optionalIn": [
+  85
+ ],
  "expectDiagnostic": "COBOL0902",
  "vcr": "VCR Table 7",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. MF.\nENVIRONMENT DIVISION.\nINPUT-OUTPUT SECTION.\nFILE-CONTROL.\n    SELECT F ASSIGN TO \"vmmf\" ORGANIZATION IS SEQUENTIAL.\nI-O-CONTROL.\n    MULTIPLE FILE TAPE CONTAINS F POSITION 1.\nDATA DIVISION.\nFILE SECTION.\nFD F.\n01 R PIC X(10).\nPROCEDURE DIVISION.\nMAIN.\n    OPEN OUTPUT F.\n    CLOSE F.\n    STOP RUN.\n"

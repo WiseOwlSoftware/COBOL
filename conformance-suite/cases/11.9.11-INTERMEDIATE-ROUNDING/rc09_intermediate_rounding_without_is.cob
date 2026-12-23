@@ -2,6 +2,7 @@
 *> id: rc09_intermediate_rounding_without_is
 *> rules: [FMT-11.9.11.1, 2014-FMT-11.9.9.1]
 *> accept: {from: 2014}
+*> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free
 *>---
 *> §2023:11.9.11.1 (§2014:11.9.9.1): IS is an optional word, so each of the four modes is

@@ -4,7 +4,7 @@
       *>    2002-GR-14.8.6.3-4, 2002-GR-14.8.6.3-8, 2014-GR-14.9.6.3-3,
       *>    2014-FMT-14.9.6.1]
       *> accept: [2002, 2014]
-      *> requires: [A.3-28]
+      *> requires: [A.3-28, A.3-29, A.3-30, A.3-32]
       *> source-format: fixed
       *>---
       *> §2002:14.8.6.1 -- the 2002 general format, rendered from PDF

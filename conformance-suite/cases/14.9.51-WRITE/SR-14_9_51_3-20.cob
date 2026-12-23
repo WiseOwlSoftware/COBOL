@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.51.3-20, 2014-FMT-14.9.47.1,
       *>    2014-SR-14.9.47.2-19]
       *> accept: {from: 2014}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:14.9.51.3 SR20 (WRITE statement). An output test: the

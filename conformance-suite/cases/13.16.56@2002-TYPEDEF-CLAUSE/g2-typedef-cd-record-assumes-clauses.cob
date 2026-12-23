@@ -2,7 +2,7 @@
       *> id: g2-typedef-cd-record-assumes-clauses
       *> rules: [2002-GR-13.16.56.3-3]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

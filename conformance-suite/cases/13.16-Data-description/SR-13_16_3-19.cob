@@ -2,6 +2,7 @@
       *> id: SR-13_16_3-19
       *> rules: [SR-13.16.3-19, 2014-SR-13.16.2-19]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:13.16.3 SR19 (Data description entry). An output test:

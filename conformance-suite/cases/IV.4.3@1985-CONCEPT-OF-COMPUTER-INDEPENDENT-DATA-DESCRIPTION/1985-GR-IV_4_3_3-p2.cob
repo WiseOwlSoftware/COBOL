@@ -2,6 +2,7 @@
       *> id: 1985-GR-IV_4_3_3-p2
       *> rules: [1985-GR-IV.4.3.3-p2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.3 p2 (CONCEPT OF COMPUTER INDEPENDENT DATA

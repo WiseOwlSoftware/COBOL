@@ -2,6 +2,7 @@
 *> id: pb8031_initialized_table_opening_replaces_fill
 *> rules: [GR-11.9.10.4-4, GR-11.9.10.4-2, GR-14.6.2.3.2-L2.6]
 *> accept: {from: 2023}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
 *> kb/Work PB8031. §2023:14.6.2.3.2 orders its steps: 1) sets the storage to the

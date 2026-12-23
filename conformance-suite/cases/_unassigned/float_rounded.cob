@@ -2,6 +2,7 @@
       *> id: float_rounded
       *> rules: []
       *> accept: [2002]
+      *> requires: [A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

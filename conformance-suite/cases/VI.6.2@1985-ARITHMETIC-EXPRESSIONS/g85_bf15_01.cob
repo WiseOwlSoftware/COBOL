@@ -2,6 +2,7 @@
       *> id: g85_bf15_01
       *> rules: [1985-SR-VI.6.2.3-4, GR-8.8.1.2-5, 2014-SR-8.8.1.1-5]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.2.3 SR4 - "An arithmetic expression may only begin

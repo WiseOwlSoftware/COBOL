@@ -3,6 +3,7 @@
       *> rules: [1985-GR-XIII.3.21.4-3, 1985-GR-XIII.3.21.4-4,
       *>    2014-DOC-A.1-140, 2014-DOC-A.1-127]
       *> accept: [85, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.21.4 GR3 - a report item with USAGE IS DISPLAY

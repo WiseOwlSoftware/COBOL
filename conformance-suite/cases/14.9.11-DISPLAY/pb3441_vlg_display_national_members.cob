@@ -2,6 +2,7 @@
 *> id: pb3441_vlg_display_national_members
 *> rules: [GR-14.9.11.4-7, DOC-A.1-57, DOC-A.1-63, 2014-DOC-A.1-49]
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

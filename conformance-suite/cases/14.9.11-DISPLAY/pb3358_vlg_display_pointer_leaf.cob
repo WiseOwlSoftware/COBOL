@@ -2,6 +2,7 @@
 *> id: pb3358_vlg_display_pointer_leaf
 *> rules: [GR-14.9.11.4-7, DOC-A.1-57, DOC-A.1-216, 2014-FMT-13.16.1]
 *> accept: [2014]
+*> requires: [A.4.4, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

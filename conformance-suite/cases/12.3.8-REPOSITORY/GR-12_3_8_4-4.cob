@@ -3,6 +3,7 @@
       *> rules: [GR-12.3.8.4-4, GR-9.3.13-p1, GR-9.3.8.2.4-p1,
       *>    GR-9.3.13-p2, 2014-GR-12.3.7.3-4, 2014-FMT-12.3.7.1]
       *> accept: {from: 2014}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:12.3.8.4 GR4 (REPOSITORY paragraph). An output test: the

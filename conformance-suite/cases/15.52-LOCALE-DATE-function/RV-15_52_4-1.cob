@@ -2,6 +2,7 @@
       *> id: RV-15_52_4-1
       *> rules: [RV-15.52.4-1, 2014-RV-15.48.3-1]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:15.52.4 RV1 (LOCALE-DATE function). An output test: the

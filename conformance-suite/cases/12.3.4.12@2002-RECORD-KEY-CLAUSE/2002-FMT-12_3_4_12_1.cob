@@ -2,6 +2,7 @@
       *> id: 2002-FMT-12_3_4_12_1
       *> rules: [2002-FMT-12.3.4.12.1]
       *> accept: [2002]
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.12.1 (RECORD KEY clause). An output test: the

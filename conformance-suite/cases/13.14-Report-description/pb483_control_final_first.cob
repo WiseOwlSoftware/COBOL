@@ -4,6 +4,7 @@
       *>    2014-SR-13.14.2-2, 2014-GR-13.18.16.3-2, 2014-GR-14.6.3-3,
       *>    2014-GR-13.8.5.2-p1, 2014-FMT-13.18.57.1]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO 13.18.16.2 (CONTROL clause general format, rendered from the PDF): the second operand form is

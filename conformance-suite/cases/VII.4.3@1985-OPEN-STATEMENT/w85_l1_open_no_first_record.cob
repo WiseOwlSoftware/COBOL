@@ -2,6 +2,7 @@
       *> id: w85_l1_open_no_first_record
       *> rules: [1985-GR-VII.4.3.4-6, 1985-GR-VIII.4.4.4-6]
       *> accept: [85, 2002]
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB4696): the program and its

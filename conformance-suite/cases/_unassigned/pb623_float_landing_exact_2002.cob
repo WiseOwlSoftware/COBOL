@@ -2,6 +2,7 @@
 *> id: pb623_float_landing_exact_2002
 *> rules: []
 *> accept: [2002]
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

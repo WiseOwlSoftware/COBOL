@@ -3,6 +3,7 @@
 *> rules: [RV-15.44.4-1, 2014-GR-8.8.1.3.1.3.1-p1,
 *>    2014-GR-8.8.1.3.1.3.1-2, 2014-RV-15.40.3-1, 2014-RV-15.45.3-1]
 *> accept: [2014]
+*> requires: [arithmetic-standard-2002]
 *> source-format: free
 *> portable: unverified
 *>---

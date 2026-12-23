@@ -2,6 +2,7 @@
       *> id: pb560_condition_value_is_the_value_clause_85
       *> rules: [GR-13.18.63.4-19, 2014-GR-13.18.63.3-17]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

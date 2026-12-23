@@ -2,6 +2,7 @@
       *> id: pb5788_85_code_record_is_code_alone
       *> rules: [1985-GR-XIII.3.6.4-2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5788. §1985:XIII.3.6.4 GR2 and §2023:13.18.12.4 GR2: the

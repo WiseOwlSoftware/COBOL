@@ -2,6 +2,7 @@
       *> id: pb2751_keyed_write_rule_order
       *> rules: [2014-DOC-A.1-95]
       *> accept: [2002, 2014]
+      *> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
       *> portable: unverified
       *>---

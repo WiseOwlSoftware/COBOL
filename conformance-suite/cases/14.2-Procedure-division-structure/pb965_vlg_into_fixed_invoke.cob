@@ -2,6 +2,7 @@
 *> id: pb965_vlg_into_fixed_invoke
 *> rules: [GR-14.2.3-8, SR-14.8.2.2-2, SR-14.8.3.2-p3]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

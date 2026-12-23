@@ -3,6 +3,7 @@
       *> rules: [1989-AR-A.2.38.3-1, 1989-AR-A.2.22.3-1,
       *>    1989-AR-A.2.44.3-1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> Rows 1989-AR-A.2.38.3-1 (REVERSE), 1989-AR-A.2.22.3-1

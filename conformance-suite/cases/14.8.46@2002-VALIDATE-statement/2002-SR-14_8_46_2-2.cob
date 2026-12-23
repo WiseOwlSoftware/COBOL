@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_8_46_2-2
       *> rules: [2002-SR-14.8.46.2-2, 2014-SR-14.9.46.2-2]
       *> accept: [2002, 2014]
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2002:14.8.46.2 SR2 (VALIDATE statement). An output test: the

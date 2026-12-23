@@ -2,6 +2,7 @@
       *> id: pb5924-fn-arg-class-ok-85
       *> rules: [1989-AR-A.2.2-p2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1989:A.2.2 (cite.py: OK): "Arguments may be required to have a certain class or a subset of a certain class"

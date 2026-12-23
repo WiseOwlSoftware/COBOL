@@ -2,6 +2,7 @@
       *> id: pb5833-all-refmod-alphanumeric-max-min-85
       *> rules: [1989-AR-A.2.23.3-1, 1989-AR-A.2.27.3-1]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

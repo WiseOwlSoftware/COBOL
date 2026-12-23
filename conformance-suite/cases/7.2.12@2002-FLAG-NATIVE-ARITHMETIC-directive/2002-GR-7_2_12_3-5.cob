@@ -2,6 +2,7 @@
       *> id: 2002-GR-7_2_12_3-5
       *> rules: [2002-GR-7.2.12.3-5]
       *> accept: [2002]
+      *> requires: [A.3-16]
       *> source-format: fixed
       *>---
       *> §2002:7.2.12.3 GR5: "If the FLAG-NATIVE-ARITHMETIC directive is not

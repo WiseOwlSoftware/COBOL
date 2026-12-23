@@ -2,6 +2,7 @@
       *> id: 2002-RV-15_25_2-1-2
       *> rules: [2002-RV-15.25.2-1, 2014-RV-15.27.2-1, 2014-FMT-15.27.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

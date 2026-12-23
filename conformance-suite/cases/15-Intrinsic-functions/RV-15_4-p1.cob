@@ -2,6 +2,7 @@
       *> id: RV-15_4-p1
       *> rules: [RV-15.4-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

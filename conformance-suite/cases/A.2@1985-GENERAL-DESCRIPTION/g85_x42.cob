@@ -2,6 +2,7 @@
       *> id: g85_x42
       *> rules: [1989-GR-A.2.3-2]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1989:A.2.3 GR2 (1989-GR-A.2.3-2). An output test, the

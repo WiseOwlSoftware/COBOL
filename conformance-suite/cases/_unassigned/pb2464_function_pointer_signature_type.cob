@@ -2,6 +2,7 @@
 *> id: pb2464_function_pointer_signature_type
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

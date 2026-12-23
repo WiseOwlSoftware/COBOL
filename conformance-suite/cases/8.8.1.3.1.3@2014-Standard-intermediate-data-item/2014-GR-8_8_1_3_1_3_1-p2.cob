@@ -2,6 +2,7 @@
       *> id: 2014-GR-8_8_1_3_1_3_1-p2
       *> rules: [2014-GR-8.8.1.3.1.3.1-p2]
       *> accept: [2014]
+      *> requires: [A.3-10, A.3-14, arithmetic-standard-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: g85_bf21_02
       *> rules: [1985-GR-VII.4.7.4-12, 1985-GR-VII.4.7.4-13]
       *> accept: [85, 2002]
+      *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.7.4 GR12 - the successor relationship is set by

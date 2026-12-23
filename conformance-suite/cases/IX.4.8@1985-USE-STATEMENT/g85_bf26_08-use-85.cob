@@ -2,6 +2,7 @@
       *> id: g85_bf26_08-use-85
       *> rules: [1985-GR-IX.4.8.4-5]
       *> accept: [85, 2002]
+      *> requires: [A.3-32, A.3-34, A.3-36]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.8.4 GR5: "If INPUT is specified, the associated

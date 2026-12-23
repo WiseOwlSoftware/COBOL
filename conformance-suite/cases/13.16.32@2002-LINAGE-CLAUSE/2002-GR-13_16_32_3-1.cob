@@ -2,6 +2,7 @@
       *> id: 2002-GR-13_16_32_3-1
       *> rules: [2002-GR-13.16.32.3-1]
       *> accept: [2002]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §2002:13.16.32.3 GR1 (LINAGE clause). An output test: the

@@ -3,6 +3,7 @@
 *> rules: [GR-14.6.2.3.2-L2.6, GR-8.5.1.9.5-p1,
 *>    2014-GR-14.6.2.1.2.1-L2.5, 2014-GR-8.5.1.6.3.4-p1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
 *> kb/Work PB8031. The occurrences an INITIALIZED table opens with are initialized

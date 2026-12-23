@@ -2,6 +2,7 @@
       *> id: 1985-FMT-VII_3_4_2
       *> rules: [1985-FMT-VII.3.4.2]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.4.2 (THE CODE-SET CLAUSE). An output test: the

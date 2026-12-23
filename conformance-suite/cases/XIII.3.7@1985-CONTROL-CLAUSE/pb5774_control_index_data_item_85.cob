@@ -2,6 +2,7 @@
       *> id: pb5774_control_index_data_item_85
       *> rules: [1985-GR-XIII.3.7.4-3, 1985-FMT-XIII.3.7.2]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5774. §1985:XIII.3.7.4 GR3b: "If the control data item is

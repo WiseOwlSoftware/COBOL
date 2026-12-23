@@ -2,6 +2,7 @@
       *> id: pb5789_page_heading_nonprintable_85
       *> rules: [1985-GR-XIII.3.10.7-3, 1985-GR-XIII.3.10.7-4]
       *> accept: [85, 2002]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5789. A page heading report group with no LINE

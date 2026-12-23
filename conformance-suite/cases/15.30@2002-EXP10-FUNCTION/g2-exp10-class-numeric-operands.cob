@@ -2,7 +2,7 @@
       *> id: g2-exp10-class-numeric-operands
       *> rules: [2002-AR-15.30.2-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-16, A.3-22, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.30.2 AR1 - "Argument-1 shall be of class numeric."

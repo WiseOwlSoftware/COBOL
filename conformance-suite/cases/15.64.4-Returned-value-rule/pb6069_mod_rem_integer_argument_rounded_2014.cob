@@ -3,6 +3,7 @@
       *> rules: [RV-15.64.4-1, RV-15.77.4-1, RV-15.49.4-1,
       *>    2014-RV-15.60.3-1]
       *> accept: [2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB6069 - under ARITHMETIC IS STANDARD at 2014 MOD, REM and

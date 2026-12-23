@@ -2,6 +2,7 @@
       *> id: g85_bf22_01
       *> rules: [1985-SR-VII.3.2.3-2]
       *> accept: [85]
+      *> requires: [A.3-27]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.2.3 SR2 - the clauses after file-name-1 in any order

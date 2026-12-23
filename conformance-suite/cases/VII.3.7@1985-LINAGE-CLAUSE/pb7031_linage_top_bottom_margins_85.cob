@@ -3,6 +3,7 @@
       *> rules: [1985-GR-VII.3.7.4-4, 1985-GR-VII.3.7.4-5,
       *>     1985-SR-VII.3.7.3-4]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR4, GR5 and §1985:VII.3.7.3 SR4 (THE LINAGE

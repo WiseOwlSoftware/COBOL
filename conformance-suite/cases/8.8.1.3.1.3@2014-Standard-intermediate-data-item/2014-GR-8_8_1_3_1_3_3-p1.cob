@@ -4,6 +4,7 @@
       *>    2014-SR-8.10-T1.54, 2014-SR-8.10-T1.59, 2014-GR-11.9.9.2-2,
       *>    2014-GR-14.7.4-9]
       *> accept: [2014]
+      *> requires: [A.3-10, arithmetic-standard-2002]
       *> source-format: fixed
       *> portable: unverified
       *>---

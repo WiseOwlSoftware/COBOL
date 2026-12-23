@@ -2,6 +2,7 @@
 *> id: validate_status_stage_order
 *> rules: [FMT-13.18.62.2, 2002-FMT-13.16.60.1, 2014-FMT-13.18.62.1]
 *> accept: {from: 2002}
+*> requires: [A.4.14]
 *> source-format: free
 *> portable: unverified
 *>---

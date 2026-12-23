@@ -2,6 +2,7 @@
       *> id: pb7029-data-description-entry-forms-85
       *> rules: [1985-GR-VI.5.3.4-1, 1985-SR-VI.5.3.3-3, 1985-SR-VI.5.3.3-4]
       *> accept: [85]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §1985:VI.5.3.2 (THE DATA DESCRIPTION ENTRY), format 1 with its USAGE words, SIGN, both OCCURS

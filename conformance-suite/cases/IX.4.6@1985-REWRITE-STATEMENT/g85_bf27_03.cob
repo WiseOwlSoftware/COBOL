@@ -2,6 +2,7 @@
       *> id: g85_bf27_03
       *> rules: [1985-GR-IX.4.6.4-9]
       *> accept: [85, 2002]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.4 GR9 - "The execution of the REWRITE statement

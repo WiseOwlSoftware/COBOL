@@ -2,6 +2,7 @@
       *> id: 1985-GR-VI_6_21_4-15
       *> rules: [1985-GR-VI.6.21.4-15]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.4 GR15 (THE PERFORM STATEMENT). An output test:

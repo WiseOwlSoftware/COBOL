@@ -5,6 +5,7 @@
       *>     1985-GR-XIII.4.5.4-16, 1985-SR-XIII.4.8.3-1,
       *>     1985-GR-XIII.4.8.4-3]
       *> accept: [85]
+      *> requires: [A.3-27, A.3-28, A.3-34, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.2.3 SR4 - no record description entry follows

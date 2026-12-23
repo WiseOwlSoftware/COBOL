@@ -10,7 +10,7 @@
 *>    2014-SR-14.9.37.2-7, 2014-GR-14.9.37.3-13, 2014-GR-14.9.37.3-17,
 *>    2014-GR-14.9.37.3-15, 2014-GR-14.9.37.3-16, 2014-GR-9.1.7.3-p4]
 *> accept: [2002, 2014]
-*> requires: [A.3-40]
+*> requires: [A.3-31, A.3-32, A.3-40]
 *> source-format: free
 *>---
       *> kb/Work PB1099 Q1 - the SOURCE phrase of the RECORD KEY and ALTERNATE RECORD KEY clauses at its

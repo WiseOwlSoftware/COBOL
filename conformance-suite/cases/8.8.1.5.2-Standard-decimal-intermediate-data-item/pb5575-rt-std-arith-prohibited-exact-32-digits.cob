@@ -2,6 +2,7 @@
 *> id: pb5575-rt-std-arith-prohibited-exact-32-digits
 *> rules: [GR-8.8.1.5.2-1, 2014-GR-8.8.1.3.1.3.3-p1, 2014-GR-11.9.9.2-2]
 *> accept: [2014]
+*> requires: [A.3-10, arithmetic-standard-2002]
 *> source-format: free
 *> portable: unverified
 *>---

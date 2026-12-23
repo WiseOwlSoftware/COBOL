@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: ignoring invalid directive: 'N' [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.6.13.1.3 GR6"}
+{"verdict": "NOT APPLICABLE"}

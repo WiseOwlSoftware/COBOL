@@ -2,7 +2,7 @@
       *> id: g2rnd02-random-seed-class-and-domain
       *> rules: [2002-AR-15.62.2-1, 2002-AR-15.62.2-2]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.3-15, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> §2002:15.62.2 AR1 - "Argument-1 shall be of class numeric."

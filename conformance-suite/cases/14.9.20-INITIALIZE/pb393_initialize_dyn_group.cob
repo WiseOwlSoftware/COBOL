@@ -2,6 +2,7 @@
 *> id: pb393_initialize_dyn_group
 *> rules: [GR-14.9.20.4-10, 2014-GR-14.9.19.3-9]
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

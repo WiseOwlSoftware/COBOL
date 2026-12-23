@@ -17,6 +17,7 @@
       *>     1985-SR-XIII.3.22.3-1, 1985-SR-XIII.3.22.3-2,
       *>     1985-GR-XIII.3.22.4-1]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> clause XIII.3.9.3 SR3 - level numbers 48 (format 2) and 49

@@ -3,6 +3,7 @@
       *> rules: [SR-13.18.57.3-15, 1985-GR-III.2-p18,
       *>    1985-SR-XIII.3.20.3-7, 2014-SR-13.18.57.2-15]
       *> accept: [85, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1299 - ISO 13.18.57.3 SR15 is met by ANY body group, and SR16 ('If no GENERATE data-name statements are specified in the

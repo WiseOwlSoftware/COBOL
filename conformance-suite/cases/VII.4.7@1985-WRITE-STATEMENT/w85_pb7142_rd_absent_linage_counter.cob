@@ -2,6 +2,7 @@
       *> id: w85_pb7142_rd_absent_linage_counter
       *> rules: [1985-GR-VII.3.7.4-9, 1985-GR-VII.4.7.4-18]
       *> accept: [85]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *>---
       *> LINAGE-COUNTER and the end-of-page conditions follow the

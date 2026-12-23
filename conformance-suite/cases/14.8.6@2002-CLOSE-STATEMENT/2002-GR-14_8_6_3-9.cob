@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_6_3-9
       *> rules: [2002-GR-14.8.6.3-9, 2014-GR-14.9.6.3-9]
       *> accept: [2002, 2014]
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.6.3 GR9 (CLOSE statement). An output test: the

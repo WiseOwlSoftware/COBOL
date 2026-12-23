@@ -5,6 +5,7 @@
       *>    2014-GR-13.18.35.3-1, 2014-GR-13.18.35.3-5,
       *>    2014-GR-13.18.35.3-7]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB1247 - run-time line placement: a relative line with an

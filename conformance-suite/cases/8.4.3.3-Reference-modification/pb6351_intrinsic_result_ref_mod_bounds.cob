@@ -2,6 +2,7 @@
       *> id: pb6351_intrinsic_result_ref_mod_bounds
       *> rules: [GR-8.4.3.3.4-5]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB6351. ISO 8.4.3.3.4 GR5b and GR5c (cite.py OK): a

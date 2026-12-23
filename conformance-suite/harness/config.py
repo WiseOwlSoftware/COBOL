@@ -145,6 +145,20 @@ class Profile:
     def claims(self, name: str) -> bool:
         return name in self.modules or name in self.elements or name in self.constructs
 
+    def declines(self, edition: str, entry: dict[str, Any]) -> str | None:
+        """Why the test of the manifest `entry` at `edition` is NOT APPLICABLE to the compiler, or None when it applies: the
+        one reading of a header against a profile, which `run.py` gives its verdict by and `measurements.misapplied` holds the
+        recorded verdicts to."""
+        if edition not in self.editions:
+            return f"the {self.compiler} profile does not support {edition}"
+        missing = [r for r in entry["requires"] if not self.claims(r)]
+        if missing:
+            return f"it requires {', '.join(missing)}, which the profile does not claim"
+        reserved = sorted(set(entry.get("words", ())) & self.extra_reserved_words.get(edition, frozenset()))
+        if reserved:
+            return f"it uses {', '.join(reserved)}, which the compiler reserves beyond the standard (ISO 4.2.10)"
+        return None
+
 
 # ── the hook's interface (an adapter's `hook`, §5) ──
 

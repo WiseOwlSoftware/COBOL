@@ -6,7 +6,7 @@
     "tables. The A.1 values are the register's determinations (docs/CONFORMANCE.md §7, DOC-A.1-148 and",
     "DOC-A.1-204), which the A.1-valued tests verify by running. WiseOwl reserves exactly the standard's words",
     "(tests/version-matrix/reserved-words.json), so it has no extra reserved words.",
-    "The constructs are the construct rows of an element an edition makes optional that the 2023 annexes do not name: the communication facility (85 and 2002), which WiseOwl implements."
+    "The constructs are the construct rows of an element that an edition makes optional or processor-dependent and that the 2023 annexes do not name; WiseOwl implements each of them."
   ],
   "compiler": "wiseowl",
   "editions": [
@@ -71,7 +71,15 @@
     "A.3-46": "docs/CONFORMANCE.md §2, DOC-A.3-46: Claimed"
   },
   "constructs": {
-    "communication-facility-removed-2014": "kb/Work PB4677: WiseOwl COBOL implements the communication facility at --std 85 and --std 2002 (owner decision 12 of kb/Work PB4614), the MCS directory being WISEOWL_COBOL_MCS"
+    "arithmetic-standard-2002": "docs/conformance/14/2014-DOC-A.4.2-1.md: ARITHMETIC IS STANDARD is provided at --std 2014",
+    "communication-facility-removed-2014": "kb/Work PB4677: WiseOwl COBOL implements the communication facility at --std 85 and --std 2002 (owner decision 12 of kb/Work PB4614), the MCS directory being WISEOWL_COBOL_MCS",
+    "intrinsic-function-module": "WiseOwl COBOL provides the 1985 Intrinsic Function module at --std 85",
+    "multiple-file-tape-removed-2002": "WiseOwl COBOL accepts the MULTIPLE FILE TAPE clause at --std 85",
+    "open-reversed-removed-2002": "WiseOwl COBOL accepts the REVERSED phrase of OPEN at --std 85",
+    "padding-character-removed-2014": "docs/conformance/11/2002-DOC-B.3-9.md: the PADDING CHARACTER clause is accepted with its syntax rules enforced",
+    "segment-limit-removed-2002": "WiseOwl COBOL accepts the SEGMENT-LIMIT clause at --std 85",
+    "segment-numbers-removed-2002": "WiseOwl COBOL provides segment-numbers at --std 85, the flow restrictions of the 1985 Segmentation module checked",
+    "use-for-debugging-removed-2002": "WiseOwl COBOL provides the 1985 Debug module at --std 85"
   },
   "implementor-defined": {
     "148": "variable",

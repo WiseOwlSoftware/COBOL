@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OPEN REVERSED is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.4.3.3"}
+{"verdict": "NOT APPLICABLE"}

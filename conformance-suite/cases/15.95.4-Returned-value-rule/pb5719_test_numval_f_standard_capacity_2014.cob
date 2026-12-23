@@ -2,6 +2,7 @@
       *> id: pb5719_test_numval_f_standard_capacity_2014
       *> rules: [RV-15.95.4-1, 2014-RV-15.88.3-1]
       *> accept: [2014]
+      *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
       *>---
       *> kb/Work PB5719 - TEST-NUMVAL-F under ARITHMETIC IS STANDARD at 2014

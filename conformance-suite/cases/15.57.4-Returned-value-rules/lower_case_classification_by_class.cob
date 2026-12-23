@@ -2,6 +2,7 @@
 *> id: lower_case_classification_by_class
 *> rules: [RV-15.57.4-3, GR-12.3.6.4-5]
 *> accept: {from: 2002}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

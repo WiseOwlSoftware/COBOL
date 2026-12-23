@@ -2,6 +2,7 @@
       *> id: w85_pb7035_segment_number_range_and_declaratives
       *> rules: [1985-SR-XVI.3.2.3-1, 1985-SR-XVI.3.2.3-3]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> 85-only witness (kb/Work PB7035): the segment-numbers at the

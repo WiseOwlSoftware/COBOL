@@ -2,6 +2,7 @@
 *> id: pb620_combined_datetime_carriers
 *> rules: [AR-15.17.3-1, AR-15.17.3-2, 2014-AR-15.16.2-2]
 *> accept: [2014]
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

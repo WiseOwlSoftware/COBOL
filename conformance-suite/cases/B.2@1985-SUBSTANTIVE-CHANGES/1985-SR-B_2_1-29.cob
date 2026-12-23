@@ -2,6 +2,7 @@
       *> id: 1985-SR-B_2_1-29
       *> rules: [1985-SR-B.2.1-29]
       *> accept: [85]
+      *> requires: [A.3-28, multiple-file-tape-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:B.2.1 SR29 (SUBSTANTIVE CHANGES). An output test: the

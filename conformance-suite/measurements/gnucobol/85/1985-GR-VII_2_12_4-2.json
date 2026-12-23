@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected EVERY, expecting Literal or Identifier", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.2.12.4 GR2"}
+{"verdict": "NOT APPLICABLE"}

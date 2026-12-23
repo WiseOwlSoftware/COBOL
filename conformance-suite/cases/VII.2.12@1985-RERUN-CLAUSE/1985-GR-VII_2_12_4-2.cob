@@ -2,6 +2,7 @@
       *> id: 1985-GR-VII_2_12_4-2
       *> rules: [1985-GR-VII.2.12.4-2]
       *> accept: [85]
+      *> requires: [A.3-28]
       *> source-format: fixed
       *>---
       *> §1985:VII.2.12.4 GR2 (THE RERUN CLAUSE). An output test: the

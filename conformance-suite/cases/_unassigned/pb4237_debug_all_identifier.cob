@@ -2,6 +2,7 @@
       *> id: pb4237_debug_all_identifier
       *> rules: []
       *> accept: [85]
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
       *> X3.23-1985 USE FOR DEBUGGING ON [ALL REFERENCES OF] identifier-1 (VCR Table 7 row 7.17; kb/Work

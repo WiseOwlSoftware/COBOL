@@ -2,6 +2,7 @@
 *> id: pb1053_dynamic_members_both_sides
 *> rules: [DOC-A.1-63, 2014-DOC-A.1-55]
 *> accept: [2014]
+*> requires: [A.3-31, A.3-32, A.3-35, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

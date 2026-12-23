@@ -2,6 +2,7 @@
 *> id: pb8294_nonfatal_condition_in_a_source_clause
 *> rules: [GR-14.9.16.4-8, GR-14.9.46.4-5, GR-7.3.25.4-6, 2014-GR-14.9.15.3-8, 2014-GR-14.9.42.3-5, 2014-GR-7.3.20.3-5, 2002-GR-14.8.15.3-8, 2002-GR-14.8.42.3-5, 2002-GR-7.2.19.3-4]
 *> accept: {from: 2002}
+*> requires: [A.4.11, A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8294. A function in a SOURCE clause is activated while a

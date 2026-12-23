@@ -2,6 +2,7 @@
       *> id: g2rw03_from_sender_validity-ws
       *> rules: [2002-SR-14.8.33.2-6]
       *> accept: [2002]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> Derived from g2rw03_from_sender_validity: its entries and

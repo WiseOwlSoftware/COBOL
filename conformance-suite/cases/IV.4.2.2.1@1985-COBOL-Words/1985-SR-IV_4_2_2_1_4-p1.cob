@@ -2,6 +2,7 @@
       *> id: 1985-SR-IV_4_2_2_1_4-p1
       *> rules: [1985-SR-IV.4.2.2.1.4-p1]
       *> accept: [85]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> §1985:IV.4.2.2.1.4 p1 (COBOL Words). An output test: the

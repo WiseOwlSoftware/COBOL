@@ -2,6 +2,7 @@
       *> id: g85_bf05_09
       *> rules: [1989-FMT-A.2.42.2]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       * §1989:A.2.42.2 - FUNCTION SUM ( { argument-1 } ... ) accepted

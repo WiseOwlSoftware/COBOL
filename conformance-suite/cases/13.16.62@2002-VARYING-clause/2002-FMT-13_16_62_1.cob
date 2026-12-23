@@ -2,6 +2,7 @@
       *> id: 2002-FMT-13_16_62_1
       *> rules: [2002-FMT-13.16.62.1, 2014-FMT-13.18.64.1]
       *> accept: [2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.62.1 (VARYING clause). An output test: the program

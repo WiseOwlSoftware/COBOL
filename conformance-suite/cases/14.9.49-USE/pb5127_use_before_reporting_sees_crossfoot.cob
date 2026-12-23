@@ -2,6 +2,7 @@
       *> id: pb5127_use_before_reporting_sees_crossfoot
       *> rules: [GR-14.9.49.4-9, GR-13.18.54.4-7]
       *> accept: [85]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> kb/Work PB5127 - a control footing's USE BEFORE REPORTING procedure runs AFTER the footing's sum counters

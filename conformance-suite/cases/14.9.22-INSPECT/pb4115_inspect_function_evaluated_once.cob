@@ -2,6 +2,7 @@
       *> id: pb4115_inspect_function_evaluated_once
       *> rules: [GR-14.9.22.4-6, GR-8.4.3.2.4-1]
       *> accept: {from: 85}
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB4115. An INSPECT TALLYING whose function-identifier

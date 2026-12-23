@@ -4,6 +4,7 @@
       *>    1989-RV-A.2.34.4-1, 1989-RV-A.2.41.4-1, 1989-RV-A.2.41.4-2,
       *>    1989-RV-A.2.45.4-1, 1989-RV-A.2.45.4-2, 1989-RV-A.2.45.4-3]
       *> accept: [85, 2002]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---
       *> kb/Work PB1565 - VARIANCE / STANDARD-DEVIATION / PRESENT-VALUE

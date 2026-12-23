@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.39.4-3, 2014-GR-13.18.39.3-3,
       *>    2014-GR-13.18.39.3-2]
       *> accept: [85, 2002, 2014]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.39.4 GR3 — the PAGE clause's default HEADING,

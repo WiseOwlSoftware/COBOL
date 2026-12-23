@@ -2,6 +2,7 @@
 *> id: pb3165_method_capacity_register_scope
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

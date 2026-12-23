@@ -2,6 +2,7 @@
       *> id: pb6827_prime_key_past_odo_record_minimum_written_at_x
       *> rules: [1985-SR-IX.2.7.3-4]
       *> accept: [85]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (X(5), N, a table

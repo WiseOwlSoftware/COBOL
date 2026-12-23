@@ -3,6 +3,7 @@
       *> rules: [2002-GR-8.8.4.1.1.3-p1, 2014-GR-8.8.4.1.1.3-p1,
       *>    2014-GR-8.8.4.1.1.3-p2]
       *> accept: [2002, 2014]
+      *> requires: [A.3-15, A.3-23]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.1.1.3 p1 (Relation conditions). An output test: the

@@ -3,6 +3,7 @@
 *> rules: [DOC-A.1-152, DOC-A.1-153, GR-9.1.16-p9, 2014-DOC-A.1-134,
 *>    2014-DOC-A.1-133]
 *> accept: [2002, 2014]
+*> requires: [A.3-31, A.3-32, A.3-35, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

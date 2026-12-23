@@ -2,6 +2,7 @@
       *> id: g2_write_sequential_lock_phrase_manual
       *> rules: [2002-SR-14.8.47.2-21]
       *> accept: [2002]
+      *> requires: [A.3-37, A.4.7]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.2 SR21 - "If automatic locking has been specified

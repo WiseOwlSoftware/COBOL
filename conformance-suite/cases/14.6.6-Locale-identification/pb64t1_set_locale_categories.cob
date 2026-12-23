@@ -9,6 +9,7 @@
 *>    2014-GR-8.2-p5, 2014-GR-8.2-p6, 2014-GR-8.2-p7,
 *>    2014-SR-8.10-T1.39]
 *> accept: [2002, 2014]
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

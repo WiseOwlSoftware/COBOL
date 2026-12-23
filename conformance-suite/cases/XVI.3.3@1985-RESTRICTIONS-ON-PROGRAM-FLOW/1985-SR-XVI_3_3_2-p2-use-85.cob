@@ -2,6 +2,7 @@
       *> id: 1985-SR-XVI_3_3_2-p2-use-85
       *> rules: [1985-SR-XVI.3.3.2-p2]
       *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:VII.1.3.5: "the implementor determines what action is

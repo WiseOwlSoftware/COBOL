@@ -2,6 +2,7 @@
 *> id: pb8111_merge_using_record_size
 *> rules: [2002-GR-14.8.23.3-7, 2014-GR-14.9.23.3-7, GR-14.9.24.4-7]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

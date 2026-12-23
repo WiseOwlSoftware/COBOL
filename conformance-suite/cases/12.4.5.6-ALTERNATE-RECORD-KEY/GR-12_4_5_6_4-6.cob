@@ -2,7 +2,7 @@
 *> id: GR-12_4_5_6_4-6
 *> rules: [GR-12.4.5.6.4-6, GR-12.4.5.6.4-2, SR-12.4.5.6.3-7]
 *> accept: {from: 2023}
-*> requires: [A.3-32, A.3-35]
+*> requires: [A.3-32, A.3-35, A.3-40]
 *> source-format: free
 *> portable: unverified
 *>---

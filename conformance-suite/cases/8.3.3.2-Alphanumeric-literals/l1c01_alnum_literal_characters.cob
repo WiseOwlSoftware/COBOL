@@ -4,6 +4,7 @@
       *>    2014-SR-8.3.1.2.1.2-2, 2014-SR-8.3.1.2.1.2-4,
       *>    2014-GR-8.3.1.2.1.3-3, 2014-GR-8.5.1.3-p1]
       *> accept: [85, 2002, 2014]
+      *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *> portable: unverified
       *>---

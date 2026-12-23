@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.47.3-26, 2014-GR-14.9.47.3-27,
       *>    2014-GR-14.9.47.3-26]
       *> accept: [2002, 2014]
+      *> requires: [A.3-34, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR26 - WRITE to a relative file opened EXTEND:

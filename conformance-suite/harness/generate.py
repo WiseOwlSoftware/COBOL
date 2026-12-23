@@ -79,6 +79,7 @@ import measurements  # noqa: E402  (this directory's: the second compiler's reco
 import program_reading  # noqa: E402  (this directory's: what the text of one test states, and the store of it)
 import placement  # noqa: E402  (this directory's: the facilities a test stands on and their windows)
 import reach  # noqa: E402  (this directory's: what reaches a content variant in a program)
+import requires  # noqa: E402  (this directory's: the optional and processor-dependent elements a program uses)
 import critical_status  # noqa: E402  (this directory's: whether a portable test goes on past a critical I-O status, kb/Work PB6883)
 import generated_output  # noqa: E402  (the one way a generator clears the directory it writes: never wholesale)
 import inventory_schema  # noqa: E402  (the inventory's one schema: its editions, its evidence predicates)
@@ -287,9 +288,9 @@ class Inputs:
     facilities: facility.Registry
     #: What a test's `requires` and a profile's claims may name (§3.1): `A.4.<n>` for each optional module and `A.3-<n>` for
     #: each processor-dependent element the 2023 standard lists, and the id of each construct row that records the editions
-    #: where its element is optional (`optional`).
+    #: where its element is optional or processor-dependent (`optional`).
     requirable: frozenset[str]
-    #: construct id -> the editions where its element is optional (`optional_constructs`).
+    #: construct id -> the editions where its element is optional or processor-dependent (`optional_constructs`).
     optional: dict[str, frozenset[str]]
     #: Annex A.1 item -> the values the standard enumerates for it (implementor-defined.json).
     implementor_defined: dict[int, tuple[str, ...]]
@@ -1135,16 +1136,21 @@ def check_cases(reader: Reader) -> None:
             _check_flag(reader, case, known, windows, by_id)
         elif case.control is not None:
             reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-        # Annexes, and the construct rows of an element an edition makes optional.
+        # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
+        placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
         for name in case.requires:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
                                       f"records the editions where its element is optional")
-            elif name in inputs.optional and (outside := [e for e in case.accept if e not in inputs.optional[name]]):
-                reader.refuse(rel, 1, f"requires names {name!r}, an element optional at "
-                                      f"{', '.join(sorted(inputs.optional[name], key=int))} only, but the test is "
-                                      f"accepted at {', '.join(outside)}, where a compiler has no choice to decline it")
+            elif placed and not any(requires.applies(name, e, inputs.optional) for e in placed):
+                reader.refuse(rel, 1, f"requires names {name!r}, an element optional or processor-dependent at none of the "
+                                      f"test's editions ({', '.join(placed)}): a compiler has no choice to decline it there")
+        if case.tree == "cases" and (missing := requires.omitted(case, inputs.optional)):
+            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional or processor-dependent at an edition of "
+                                  f"the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
+                                  f"that does not claim the element would fail the test (harness/requires.py --apply writes "
+                                  f"the names)")
         _check_outputs(reader, case)
     for test_id in sorted(inputs.variant_baseline - baseline_used):
         reader.refuse(placement.BASELINE.relative_to(SUITE).as_posix(), 1,
@@ -1394,14 +1400,23 @@ def _posix(p: Path) -> str:
     return p.as_posix()
 
 
+def applicability(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
+    """The part of a test's manifest entry a profile is asked about (`config.Profile.declines`): the elements it requires that
+    are optional or processor-dependent at the edition, and its words the standard does not reserve there; and whether it is a
+    flagged test there, which a run also finds NOT APPLICABLE where the compiler does not compile its control (§3.2)."""
+    reserved = inputs.reserved.get(edition, frozenset())
+    return {"id": case.test_id, "flagged": case.flag is not None and edition in case.flag.at,
+            "requires": [n for n in case.requires if requires.applies(n, edition, inputs.optional)],
+            "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved))}
+
+
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     """A test's manifest entry at one edition: what a runner needs, and nothing it would have to re-derive."""
-    reserved = inputs.reserved.get(edition, frozenset())
+    asked = applicability(case, edition, inputs)
     entry: dict[str, Any] = {
         "id": case.test_id, "clause": case.folder, "source": _posix(case.path), "source-format": case.source_format,
         "rules": list(case.rules), "files": [_posix(case.path.parent / f) for f in case.files],
-        "requires": list(case.requires),
-        "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
+        "requires": asked["requires"], "words": asked["words"],
     }
     if case.build is not None:
         folder = case.path.parent
@@ -1480,9 +1495,9 @@ def manifests(cases: list[Case], inputs: Inputs,
 # ── inputs from the repository ───────────────────────────────────────────────────────────────────────────────────────
 
 def optional_constructs(root: Path = REPO) -> dict[str, frozenset[str]]:
-    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional: the rows of the construct store
-    that carry `optionalIn`, the years where the edition's own text makes the element optional (the communication
-    facility: one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
+    """Construct id -> the editions (`85`, `2002`, ...) where its element is optional or processor-dependent: the rows of the
+    construct store that carry `optionalIn`, the years where the edition's own text says so (the communication facility:
+    one of the five optional modules of 1985, §1985:I.1.5.1, and "an optional element" of 2002, §2002:A p2).
     A test that needs such an element names the row in `requires`, and a profile that claims it names it in
     `constructs` (§3.1): a compiler that does not claim it gets NOT APPLICABLE there."""
     return {str(row["id"]): frozenset(str(y) for y in row["optionalIn"])
@@ -1803,6 +1818,12 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.over_ceiling(measured):
+        reader.stale.append(Refusal(rel, 1, message))
+    # What a recorded verdict says of the test's applicability is what its header and the profile say now (§5).
+    profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
+    judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
+              for e in held_populations}
+    for rel, message in measurements.misapplied(measured, profiles, judged):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
@@ -2475,7 +2496,12 @@ def self_test() -> int:
         "requires an optional element where it is not optional": (
             "cases/1.1.1-Rule/needs-row.cob",
             _fixed(["id: needs-row", "rules: [GR-1.1.1-2]", "accept: [2002]", "requires: [c-old]",
-                    "source-format: fixed"], _PROGRAM), "an element optional at 85 only, but the test is accepted at 2002"),
+                    "source-format: fixed"], _PROGRAM), "optional or processor-dependent at none of the test's editions (2002)"),
+        "an optional element the header does not state": (
+            "cases/1.1.1-Rule/unstated.cob",
+            _fixed(["id: unstated", "rules: [GR-1.1.1-1]", "accept: [2002, 2014]", "source-format: fixed"],
+                   _PROGRAM[:9] + ["           RESUME AT NEXT STATEMENT"] + _PROGRAM[9:]),
+            "the program uses A.4.12, optional or processor-dependent at an edition of the test"),
         "misfiled": ("cases/1.1.1-Rule/misfiled.cob",
                      _fixed(["id: misfiled", "rules: [RV-2.2.2-1]", "accept: [85]", "source-format: fixed"], _PROGRAM),
                      "filed under clause 1.1.1, which none of its rules belongs to"),

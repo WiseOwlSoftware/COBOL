@@ -2,6 +2,7 @@
 *> id: pb1042_external_initialized_table_value
 *> rules: []
 *> accept: [2014]
+*> requires: [A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

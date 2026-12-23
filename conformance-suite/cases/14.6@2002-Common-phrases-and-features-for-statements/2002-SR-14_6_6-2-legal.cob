@@ -2,6 +2,7 @@
       *> id: 2002-SR-14_6_6-2-legal
       *> rules: [2002-SR-14.6.6-2, 2014-SR-14.7.6-2]
       *> accept: [2002, 2014]
+      *> requires: [A.3-16, A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

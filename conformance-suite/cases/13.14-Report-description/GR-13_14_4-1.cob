@@ -5,6 +5,7 @@
       *>    2014-FMT-8.4.1.1.1, 2014-GR-13.14.3-1, 2014-FMT-13.14.1,
       *>    2014-GR-8.4.5.1.4-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.14.4 GR1 (Report description entry). An output test:

@@ -2,6 +2,7 @@
       *> id: 1985-GR-XVI_1_1-p1
       *> rules: [1985-GR-XVI.1.1-p1, 1985-GR-XVI.1.4.2-p1, 1985-GR-XVI.1.4.2-p2]
       *> accept: [85]
+      *> requires: [segment-limit-removed-2002, segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
       *> §1985:XVI.1.1 p1; §1985:XVI.1.4.2 p1; §1985:XVI.1.4.2 p2
