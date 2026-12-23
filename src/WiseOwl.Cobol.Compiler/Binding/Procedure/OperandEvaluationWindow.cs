@@ -116,9 +116,17 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// it is in its turn part of an argument. An intrinsic function is a function-identifier too, and registers no step of its own.</summary>
     internal void MarkArgumentSteps(int mark)
     {
-        if (!Pending.AnyAfter(mark)) return;
-        Pending.AddRange(Pending.DrainFrom(mark).Select(static step => step with { ArgumentEvaluation = true }));
+        Pending.Change(mark, Pending.Mark() - mark, AsArgument);
     }
+
+    /// <summary><see cref="MarkArgumentSteps"/> of the <paramref name="count"/> steps from <paramref name="position"/> on, which hold the values of a function's arguments. Holding a value
+    /// activates nothing, so the one condition such a step can raise is EC-DATA-CONVERSION of the content it reads; where the group cannot enable it nothing is marked.</summary>
+    internal void MarkHeldArguments(int position, int count)
+    {
+        if (ctx.Data.DataConversionChecking) Pending.Change(position, count, AsArgument);
+    }
+
+    private static BoundStatement AsArgument(BoundStatement step) => step with { ArgumentEvaluation = true };
 
     /// <summary>Whether evaluating the operands written under <paramref name="written"/> may run code of the program's: a user-defined
     /// function's activation, with or without the word FUNCTION, an inline method invocation or an object property's method. A routing

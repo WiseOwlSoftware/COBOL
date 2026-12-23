@@ -154,11 +154,12 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
         Lowered lowered;
         bool argument = _dispatchState.InArgumentEvaluation;
         _dispatchState.InArgumentEvaluation |= s.ArgumentEvaluation;
-        if (!s.OperandEvaluation || _dispatchState.InOperandEvaluation) lowered = s.Accept(this);
+        if (_dispatchState.InOperandEvaluation) lowered = _ecEmit.OperandStep(s, () => s.Accept(this));
+        else if (!s.OperandEvaluation) lowered = s.Accept(this);
         else
         {
             bool saved = _dispatchState.EnterOperandEvaluation();
-            try { lowered = s.Accept(this); }
+            try { lowered = _ecEmit.OperandStep(s, () => s.Accept(this)); }
             finally { _dispatchState.ExitOperandEvaluation(saved); }
         }
         _dispatchState.InArgumentEvaluation = argument;
