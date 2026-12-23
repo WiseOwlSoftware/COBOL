@@ -352,7 +352,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // declared, so the comparison is not made (DataItem.HasRefusedDescription; kb/Work PB7383).
         bool exempt = target.Level == 1 && !target.IsDescribedExternal;
         if (!exempt && !DataItem.HasRefusedDescription(item) && !DataItem.HasRefusedDescription(target)
-            && StorageBitsOf(item) is var itemBits && StorageBitsOf(target) is var targetBits && itemBits > targetBits)
+            && RecordLayout.OccupiedBits(item) is var itemBits && RecordLayout.OccupiedBits(target) is var targetBits && itemBits > targetBits)
             binder.Edition.Error(DiagnosticCatalog.RedefinesStorageLargerThanTarget, $"'{name}' REDEFINES '{tname}': the redefining storage area "
                 + $"({itemBits} bits) is larger than the redefined ({targetBits}) — permitted only when the redefined "
                 + "item is level 1 and not EXTERNAL ("
@@ -398,12 +398,6 @@ internal sealed class ResolveRedefinesPass : IBindPass
         }
         return null;
     }
-
-    /// <summary>The storage a REDEFINES overlay measures (§2023:13.18.44.3 SR8 / §2023:13.18.44.4 GR1), in bits: a bit item
-    /// exactly (<see cref="BitLayout.RunBits"/>, occurrences included), anything else its byte width times eight.</summary>
-    private static long StorageBitsOf(DataItem d) =>
-        BitLayout.IsBitItem(d) ? BitLayout.RunBits(d)
-        : RecordLayout.OccupiedBits(d);
 
     /// <summary>The bit offset of <paramref name="target"/> within its record (§2023:8.5.1.6.3 placement), or -1 when an
     /// overlay chain below it cannot be resolved — the callers must not reject on -1.</summary>

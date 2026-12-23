@@ -194,7 +194,7 @@ internal static class VariableLengthCompatibility
             var leaf = part.Leaf;
             // The part is kept in storage BYTES, the unit the relation is stated in; its CHARACTER positions (a
             // national leaf's character is two bytes) are RenamesSpanPart.Positions, the one conversion.
-            sink.Add(part.IsWhole && leaf.Occurs is { } n
+            sink.Add(part.IsWhole && leaf.Occurs is { } n && !BitLayout.OccurrencesShareBytes(leaf)   // else plain bytes, as a run of bits is in Atoms
                 ? TableAtom(leaf, GroupAtomKind.Table, n, sink)
                 : new GroupAtom(GroupAtomKind.Fixed, part.LengthBytes, part.Positions), leaf, part);
         }
