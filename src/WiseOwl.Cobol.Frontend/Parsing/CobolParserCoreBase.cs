@@ -6,7 +6,6 @@ using Antlr4.Runtime.Dfa;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Cst;
-using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Frontend.Parsing;
@@ -1516,85 +1515,16 @@ public closed class CobolParserCoreBase : Parser
            && CobolKeywords.Same(word.Text, "PARAMETER")
            && TokenStream.LA(2) == CobolLexer.IDENTIFIER;
 
-    /// <summary>
-    /// COBOL-2002 boolean-condition discriminator (ISO §2023:8.8.4.2.2 / §2023:8.8.4.3): true when a boolean OPERATOR
-    /// (B-AND / B-OR / B-XOR / B-NOT / a B-SHIFT-*) appears in the CURRENT condition ahead of the parse position,
-    /// before any condition boundary — or a parenthesized boolean LITERAL, the one operator-free boolean expression
-    /// the token stream can identify (<see cref="ParenRunOpensOnBoolLiteral"/>). It is the ONE boolean-operand
-    /// discriminator of every <c>{boolExprAhead()}?</c> site, the compile-time directive fragments
-    /// (<c>compileTimeOperand</c> / <c>cceRelationOrBoolean</c>) included, so the runtime and compile-time lanes
-    /// recognize the same boolean expressions. This gates a dedicated <c>primaryCondition</c> alternative WITHOUT touching the
-    /// shared <c>comparisonExpression</c> rule (whose modification regressed subscript/ref-mod comparisons at
-    /// 2002+, DEVLOG 621) — a normal comparison (no B-op ahead) returns false and falls to comparisonExpression
-    /// unchanged. The scan stops at the condition's end: a period, the logical connectives (AND/OR/THEN/ELSE),
-    /// a WHEN / ALSO / END-* / UNTIL / VARYING, or any token a statement begins with (<see cref="ParserGrammarFacts.StatementOpeners"/>, so it
-    /// never crosses into an IF body), and is window-capped. Read-only over the token stream — safe for ANTLR's repeated prediction calls.
-    /// </summary>
-    protected bool boolExprAhead()
-    {
-        // Fires at ALL editions (superset parse — residue migration #2): a below-2002 boolean condition must PARSE so
-        // the bind-time gate can name COBOL0900, rather than fail as a generic parse error. A B-op-free comparison
-        // still returns false and falls to comparisonExpression unchanged (the shared rule is untouched — DEVLOG 621).
-        int prev = 0;   // token immediately BEFORE position i (0 = condition start — a leading binary B-op has no left operand)
-        for (int i = 1; i <= 96; i++)
-        {
-            int t = TokenStream.LA(i);
-            switch (t)
-            {
-                // A BINARY boolean operator is genuine ONLY with a completed operand immediately before it. A leading /
-                // operand-less occurrence is a §2023:8.9 user data-name below 2002 (IF B-AND = 5) — NOT the operator, so it
-                // must fall to the normal comparison unchanged (else a plain comparison mis-gates as boolean, and RETRY
-                // #4's sibling mis-fire class returns). Below 2002 B-AND/B-OR/B-XOR are legal user words; at ≥2002 the
-                // §2023:8.9 funnel already reserves them, so a leading occurrence is a name-slot error either way — never here.
-                // The four boolean SHIFT operators (§2023:8.8.2 GR8, 2023) are NEVER legal user words (absent from
-                // DataNameTokens), so a shift token always IS the operator — detecting it here recognizes a shift-only
-                // boolean expression (e.g. `A B-SHIFT-L 2`), which no binary/unary B-op precedes. The token set is
-                // BooleanOperatorTokens, the ONE list the binder's discriminator reads too.
-                case int when BooleanOperatorTokens.IsInfix(t):
-                    if (IsBoolOperandTerm(prev)) return true;
-                    break;
-                // UNARY prefix B-NOT is genuine when a boolean operand can immediately FOLLOW (IF B-NOT A), not when it
-                // heads a comparison as a user data-name (IF B-NOT = 5).
-                case int when BooleanOperatorTokens.IsPrefix(t):
-                    if (IsBoolOperandStart(TokenStream.LA(i + 1))) return true;
-                    break;
-                // An OPERATOR-FREE parenthesized boolean literal — `(B"101")` — is a boolean expression with no
-                // B-operator in it at all (see ParenRunOpensOnBoolLiteral). GROUPING-PAREN-ONLY: a
-                // function argument list (FNARG_LPAREN) or a reference's subscript list (REF_LPAREN) is an operand's
-                // own parenthesis, never a boolean group.
-                case CobolLexer.LPAREN:
-                    if (ParenRunOpensOnBoolLiteral(i)) return true;
-                    break;
-                // ── Condition boundaries: no B-operator can belong to THIS condition past here ──
-                case CobolLexer.DOT:
-                case CobolLexer.AND:
-                case CobolLexer.OR:
-                case CobolLexer.THEN:
-                case CobolLexer.ELSE:
-                case CobolLexer.WHEN:
-                // ALSO separates the selection subjects / objects of an EVALUATE (§2023:14.9.13.2): a condition never
-                // contains it, so a B-operator written in a LATER ALSO operand does not belong to this one — without
-                // the boundary `EVALUATE X ALSO A B-AND B` made the scan for subject X see the second subject's operator.
-                case CobolLexer.ALSO:
-                case CobolLexer.END_IF:
-                case CobolLexer.END_PERFORM:
-                case CobolLexer.END_EVALUATE:
-                case CobolLexer.END_SEARCH:
-                case CobolLexer.UNTIL:
-                case CobolLexer.VARYING:
-                case CobolLexer.TIMES:
-                case TokenConstants.EOF:
-                    return false;
-                // A statement's verb: the condition ends where the IF/WHEN body begins, so the scan never crosses into a
-                // body that may itself hold a boolean COMPUTE. The verbs are the grammar's, read off the ATN
-                // (StatementOpeners), never a list: a statement the grammar gains ends the scan too.
-                case int when ParserGrammarFacts.StatementOpeners.Contains(t):
-                    return false;
-            }
-            prev = t;
-        }
-        return false;
-    }
+    /// <summary>The discriminator of every position whose operand may be a boolean expression (a selection subject or object of
+    /// EVALUATE, an activation or function argument, a compile-time operand): is the operand ahead one
+    /// (<see cref="BooleanExpressionLookahead"/>)? The <c>booleanExpression</c> rule's leaf is <c>valueOperand</c> and so
+    /// matches every operand; the predicate gives it only those that are boolean expressions by their own tokens. It asks no
+    /// edition: a boolean expression below COBOL-2002 parses so that the introduction gate can name it.</summary>
+    protected bool boolExprAhead() => BooleanExpressionLookahead.AtExpression(TokenStream);
+
+    /// <summary><see cref="boolExprAhead"/> for a relation or simple condition, whose boolean expression may stand on either
+    /// side of the relational operator: <c>A = B B-AND C</c> is a boolean relation (§2023:8.8.4.2.2 Format 2).</summary>
+    protected bool boolRelationAhead() => BooleanExpressionLookahead.AtRelation(TokenStream);
 
     /// <summary>Are the next <paramref name="count"/> tokens ONE character-string — each starting at the character
     /// after the previous one's last (no space, no hidden-channel token between them)? The comma-decimal literals
@@ -1621,16 +1551,28 @@ public closed class CobolParserCoreBase : Parser
     /// alternatives; a comma that no space follows is no separator, ISO §2023:8.3.5 SR2, so each is ONE character-string).
     /// The one reading of a literal's extent off the token stream, for the parser's predicates and for
     /// <c>CobolErrorStrategy</c>, which must not take <c>1,5</c>'s first token for a level-number.</summary>
-    internal static int NumericLiteralWidth(ITokenStream stream, int i) => stream.LA(i) switch
+    internal static int NumericLiteralWidth(ITokenStream stream, int i) => NumericLiteralWidth(stream.LT(i), stream);
+
+    /// <summary><see cref="NumericLiteralWidth(ITokenStream, int)"/> of the literal that begins at the token
+    /// <paramref name="first"/> of <paramref name="stream"/>.</summary>
+    internal static int NumericLiteralWidth(IToken? first, ITokenStream stream)
     {
-        CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT or CobolLexer.DECIMALLIT => 1,
-        CobolLexer.INTEGERLIT =>
-            stream.LA(i + 1) == CobolLexer.COMMA && stream.LA(i + 2) == CobolLexer.INTEGERLIT
-                && TokensAreContiguous(stream, i, 3) ? 3 : 1,
-        CobolLexer.COMMA =>
-            stream.LA(i + 1) == CobolLexer.INTEGERLIT && TokensAreContiguous(stream, i, 2) ? 2 : 0,
-        _ => 0,
-    };
+        switch (first?.Type)
+        {
+            case CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT or CobolLexer.DECIMALLIT:
+                return 1;
+            case CobolLexer.INTEGERLIT:
+                return Next(first, CobolLexer.COMMA) is { } comma && Next(comma, CobolLexer.INTEGERLIT) is not null ? 3 : 1;
+            case CobolLexer.COMMA:
+                return Next(first, CobolLexer.INTEGERLIT) is not null ? 2 : 0;
+            default:
+                return 0;
+        }
+
+        // the default-channel token after `token` when it is of the type and nothing stands between the two
+        IToken? Next(IToken token, int type) =>
+            TokenSpan.NextDefault(stream, token.TokenIndex) is { } next && next.Type == type && token.StopIndex + 1 == next.StartIndex ? next : null;
+    }
 
     /// <summary>Are the <paramref name="count"/> tokens of <paramref name="stream"/> starting at
     /// <c>LT(<paramref name="first"/>)</c> ONE character-string (see <see cref="tokensAreContiguous"/>)?</summary>
@@ -1711,113 +1653,6 @@ public closed class CobolParserCoreBase : Parser
             && TokenStream.LA(i + width) is CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR
                 or CobolLexer.SLASH or CobolLexer.POWER;
     }
-
-    /// <summary>The ARGUMENT-scoped twin of <see cref="boolExprAhead"/> (FMT-15.45.2): does a boolean
-    /// operator belong to THIS intrinsic-function argument? §2023:8.4.3.2.3 SR8 admits "a boolean expression" as
-    /// argument-1 and §2023:15.3 AR3 names it for a Boolean argument (INTEGER-OF-BOOLEAN(BIT-A B-AND BIT-B)). The
-    /// scan stops where the ARGUMENT ends — a depth-0 comma, the argument list's ')', or a SPACE-SEPARATED
-    /// boundary: two adjacent operand terms with no operator between them (AR-15.3-3 — boolean
-    /// expressions connect every term with a B-operator, so `CONCAT(WS-A B1 B-AND B2)` ends WS-A's argument at
-    /// B1 and the B-AND belongs to the LATER argument; the old scan predicated EVERY argument of the list into
-    /// the boolean alternative once ANY later one held a depth-0 B-operator). A '(' directly after a term is
-    /// that term's subscript/ref-mod — the parser's own reading — never a new term. `COMPUTE BR = FUNCTION
-    /// BOOLEAN-OF-INTEGER(5, 8) B-AND BB` still does not mistake its numeric argument for a boolean one.
-    /// The 512-token cap is the implementor's scan bound: with the boundary arm the scan ends at the first
-    /// adjacent-term pair, so only ONE argument written as a single >512-token boolean expression could ever
-    /// reach it (it would fall to the non-boolean alternative and draw a bind diagnostic, never parse silently
-    /// wrong).</summary>
-    protected bool boolArgAhead()
-    {
-        int prev = 0, depth = 0;
-        for (int i = 1; i <= 512; i++)
-        {
-            int t = TokenStream.LA(i);
-            if (depth == 0 && IsBoolOperandTerm(prev) && IsTermStartToken(t))
-                return false;   // adjacent operand terms — a space-separated argument boundary
-            switch (t)
-            {
-                // The operator-free parenthesized boolean literal, the same recognition boolExprAhead makes.
-                // A grouping '(' straight after a completed term at depth 0 STARTS A NEW TERM ('s space-separated boundary; a
-                // subscript / ref-mod '(' is REF_LPAREN), so `CONCAT("A" (B"1"))` is two arguments, not one boolean expression.
-                case CobolLexer.LPAREN when depth == 0 && IsBoolOperandTerm(prev) && ParenRunOpensOnBoolLiteral(i):
-                    return false;
-                case CobolLexer.LPAREN when ParenRunOpensOnBoolLiteral(i):
-                    return true;
-                case CobolLexer.LPAREN: case CobolLexer.FNARG_LPAREN: case CobolLexer.REF_LPAREN: depth++; break;
-                case CobolLexer.RPAREN: case CobolLexer.FNARG_RPAREN: case CobolLexer.REF_RPAREN:
-                    if (depth == 0) return false;   // the argument list's ')' — this argument is over
-                    depth--; break;
-                case CobolLexer.COMMA:
-                    if (depth == 0) return false;   // the next argument
-                    break;
-                case int when BooleanOperatorTokens.IsInfix(t):
-                    if (IsBoolOperandTerm(prev)) return true;
-                    break;
-                case int when BooleanOperatorTokens.IsPrefix(t):
-                    if (IsBoolOperandStart(TokenStream.LA(i + 1))) return true;
-                    break;
-                case CobolLexer.DOT:
-                case TokenConstants.EOF:
-                    return false;
-            }
-            prev = t;
-        }
-        return false;
-    }
-
-    /// <summary>Does the grouping-paren run starting at <c>LA(<paramref name="i"/>)</c> open on a boolean literal —
-    /// <c>(B"101")</c>, <c>((B"1") B-OR …)</c>? ISO §2023:8.8.2 lists "a boolean expression enclosed in parentheses" as a
-    /// boolean expression and rule 1 lets one begin with '(' followed (Table 4, row '(') by a literal, so such an
-    /// operand is boolean although it carries NO B-operator — the shape a B-operator scan alone misses, which made
-    /// <c>&gt;&gt;DEFINE X AS (B"101")</c> and <c>IF (B"1") = F</c> malformed. The token run is
-    /// decisive, not a guess: a boolean literal is never an arithmetic operand (§2023:8.8.1.1), so a grouping '(' whose
-    /// first operand is one can only open a boolean expression. A subscript / reference-modifier '(' is REF_LPAREN
-    /// and a function-argument '(' is FNARG_LPAREN, so neither reaches this test.
-    /// An operator-free parenthesized boolean IDENTIFIER (<c>(F)</c>) is NOT decidable from tokens — its category is
-    /// a binding fact — and stays with the binder.</summary>
-    private bool ParenRunOpensOnBoolLiteral(int i)
-    {
-        int k = i;
-        // GROUPING-PAREN-ONLY: a function argument list's FNARG_LPAREN opens no parenthesized boolean expression.
-        while (TokenStream.LA(k) == CobolLexer.LPAREN) k++;
-        return TokenStream.LA(k) == CobolLexer.BOOLLIT;
-    }
-
-    /// <summary>An operand-ENDING token — an operand can end with an identifier, a right paren, or a literal. Used by
-    /// <see cref="boolExprAhead"/> to confirm a binary B-operator has a genuine LEFT operand (so a §2023:8.9 user data-name
-    /// spelled B-AND/B-OR/B-XOR heading a comparison below 2002 is not mistaken for the operator).</summary>
-    /// <remarks>FNARG_RPAREN is the function ARGUMENT-LIST ')' (ISO §2023:8.4.3.2.3 SR6) — the same
-    /// character, a different token type. A function result IS an operand, so `FUNCTION f(x) B-AND y` ends its
-    /// left operand on that token; without it here the predicate would answer false and the whole condition
-    /// would take the comparison path instead. Found by sweeping every consumer of the plain paren types after
-    /// a second copy of this same omission cost 31 NIST regressions.</remarks>
-    private static bool IsBoolOperandTerm(int t) => t is
-        CobolLexer.IDENTIFIER or CobolLexer.RPAREN or CobolLexer.REF_RPAREN or CobolLexer.FNARG_RPAREN
-        or CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT or CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT
-        or CobolLexer.STRINGLIT or CobolLexer.NATLIT or CobolLexer.HEXLIT or CobolLexer.BOOLLIT
-        or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT;
-
-    /// <summary>A token that STARTS A NEW TERM when it directly follows a completed operand term (kb/Work
-    ///  — <see cref="boolArgAhead"/>'s space-separated argument boundary): an identifier, any literal,
-    /// figurative ZERO, a unary B-NOT, or the FUNCTION keyword opening a nested call. Deliberately NOT a paren:
-    /// a REF_LPAREN straight after a term is that term's subscript/ref-mod, the parser's own reading, and a
-    /// FNARG_LPAREN follows a function name, never a completed term.</summary>
-    private static bool IsTermStartToken(int t) => BooleanOperatorTokens.IsPrefix(t) || t is
-        CobolLexer.IDENTIFIER or CobolLexer.ZERO or CobolLexer.ZEROS or CobolLexer.ZEROES
-        or CobolLexer.FUNCTION
-        or CobolLexer.INTEGERLIT or CobolLexer.DECIMALLIT or CobolLexer.FLOATLIT or CobolLexer.COMMA_FLOATLIT
-        or CobolLexer.STRINGLIT or CobolLexer.NATLIT or CobolLexer.HEXLIT or CobolLexer.BOOLLIT
-        or CobolLexer.SIGNED_INTEGERLIT or CobolLexer.SIGNED_DECIMALLIT;
-
-    /// <summary>An operand-STARTING token — a boolean operand can start with an identifier, '(', a nested B-NOT, a
-    /// boolean literal, or figurative ZERO. Confirms a prefix B-NOT is a genuine unary operator.</summary>
-    /// <remarks>GROUPING-PAREN-ONLY: FNARG_LPAREN and REF_LPAREN are deliberately absent. An operand
-    /// that STARTS with a parenthesis is a parenthesized sub-expression, and that paren is always a plain LPAREN; a
-    /// function operand starts with the FUNCTION keyword or its name, never with the argument-list '(', and a
-    /// reference's own '(' follows its name.</remarks>
-    private static bool IsBoolOperandStart(int t) => BooleanOperatorTokens.IsPrefix(t) || t is
-        CobolLexer.IDENTIFIER or CobolLexer.LPAREN
-        or CobolLexer.BOOLLIT or CobolLexer.ZERO or CobolLexer.ZEROS or CobolLexer.ZEROES;
 
     /// <summary>
     /// COBOL-2002 RETRY-phrase forward detector (ISO §2023:14.7.9) for the OPEN clause, where the phrase sits inside the

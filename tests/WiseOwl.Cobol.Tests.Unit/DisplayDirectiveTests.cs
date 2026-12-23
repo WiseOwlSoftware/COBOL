@@ -38,6 +38,17 @@ public sealed class DisplayDirectiveTests
     public void OperandsAreTransferredInOrderAsOneLine()
         => Assert.Equal(["HELLO-COMPILE 42"], Std(" >>DISPLAY \"HELLO-COMPILE\" 42\n"));
 
+    [Theory] // §2023:7.3.12.2: each operand is one alternative of the braces, so a boolean operator (§2023:8.8.2) belongs to the operand it
+             // stands in and an operand before or after it is one of its own. B"1" B-OR B"0" is 1, B"1" B-AND B"0" is 0, B-NOT B"0" is 1
+    [InlineData("\"a\" B\"1\" B-OR B\"0\"", "a 1")]
+    [InlineData("3 B\"1\" B-OR B\"0\"", "3 1")]
+    [InlineData("1 + 1 B\"1\" B-AND B\"0\" \"z\"", "2 0 z")]
+    [InlineData("3 B-NOT B\"0\"", "3 1")]
+    [InlineData("B\"1\" B-OR B\"0\" 3", "1 3")]
+    [InlineData("(B\"1\") (B\"1\" B-AND B\"0\") 4", "1 0 4")]
+    public void AnOperandBesideABooleanExpression_IsAnOperandOfItsOwn(string operands, string line)
+        => Assert.Equal([line], Std($" >>DISPLAY {operands}\n"));
+
     [Fact] // GR6: "If the UPON phrase is not specified, the default is as if UPON LISTING were specified" — the listing's
            // device, which DOC-A.1-53/54 route to the standard output when no listing is produced (this run records none)
     public void NoUponPhrase_IsAsIfUponListing()

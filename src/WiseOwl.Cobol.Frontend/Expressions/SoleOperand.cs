@@ -71,6 +71,13 @@ public static class SoleOperand
         return expr;
     }
 
+    /// <summary>Is <paramref name="expr"/> nothing but the figurative constant ZERO, within any enclosing parentheses:
+    /// <c>(ZERO)</c>, or the ZERO inside a boolean expression's own parentheses? It is an arithmetic expression (§2023:8.8.1.1)
+    /// and a boolean expression (§2023:8.8.2: ZERO is one, and so is "a boolean expression enclosed in parentheses"), so
+    /// the operand beside it, or the receiver, says which. <c>(0)</c> is only the first.</summary>
+    public static bool IsFigurativeZero(Core.ArithmeticExpressionContext? expr) =>
+        Primary(Unparenthesized(expr))?.ZERO_ARITH() is not null;
+
     /// <summary>The sole <c>dataReference</c> primary of <paramref name="expr"/>, or null.</summary>
     public static Core.DataReferenceContext? DataRef(Core.ArithmeticExpressionContext? expr) =>
         Primary(expr)?.dataReference();

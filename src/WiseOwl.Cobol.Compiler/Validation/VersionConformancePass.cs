@@ -3212,9 +3212,9 @@ internal sealed class VersionConformancePass
         }
 
         // ── Step 14h.4b: the boolean-operator gate (the delicate case) ──────────────────────────────────────────
-        // The boolean OPERATORS gate is detected at the primaryCondition / computeStatement ALTITUDE with a
-        // whole-subtree operator scan (BooleanOperatorGate) — never per booleanExpression node: the tiers nest via parentheses /
-        // the relation form, so a per-node gate would over-count. The national and boolean LITERAL gates are not here: a
+        // The boolean OPERATORS gate is asked at the ALTITUDE of the rule that hosts the expression, of all the operators the
+        // expression itself has (BooleanOperatorGate) — never per booleanExpression node: the tiers nest via parentheses /
+        // the relation form, so a per-node gate would over-count. An argument inside the expression is a host of its own. The national and boolean LITERAL gates are not here: a
         // literal's format is a property of its token, gated position-blind by LiteralScreen.GateFormat.
 
         /// <summary>⭐ THE boolean-operator introduction gate — ONE rule, called once per GRAMMAR SITE that hosts

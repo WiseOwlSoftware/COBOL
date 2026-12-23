@@ -29,7 +29,7 @@ using Core = CobolParserCore;
 /// bidirectionally coupled (BindPrimary→BindPrimaryBoolean; the boolean alt→CheckedRelational/
 /// ComparisonOperandOf). AbbrevCarry is hoisted out of the god class WITH its source-order threading intact.
 /// The 1511/relational SR bodies live inside this binder. The boolean-operator token set is
-/// <see cref="BooleanOperatorTokens"/>, read by this binder's <c>HasBoolOp</c>, the parser's look-ahead predicates
+/// <see cref="BooleanOperatorTokens"/>, read by this binder's <c>HasBoolOp</c>, the parser's look-ahead
 /// and the introduction gate alike.</summary>
 internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 {
@@ -107,7 +107,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     internal BoundCondition BindPrimary(Core.PrimaryConditionContext p, AbbrevCarry carry)
     {
-        // COBOL-2002 boolean forms (the boolExprAhead()-gated primaryCondition alt) — a boolean relation
+        // COBOL-2002 boolean forms (the boolRelationAhead()-gated primaryCondition alt) — a boolean relation
         // (§2023:8.8.4.2.2) or a simple boolean condition (§2023:8.8.4.3).
         if (p.booleanExpression() is { Length: > 0 } be) return Boolean.BindPrimaryBoolean(be, p.comparisonOperator(), carry);
         if (p.comparisonExpression() is { } cmp) return Relation.BindComparison(cmp, carry);
@@ -360,7 +360,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// the EVALUATE subject <c>boolean-expression-1</c> and object <c>boolean-expression-2</c> of ISO §2023:14.9.13.2.
     /// An expression that carries a boolean operator is a <see cref="BareOperandForm.Boolean"/> operand whose bound
     /// tree and result length are held for Table 15 and §2023:14.9.13.3 SR6, exactly as a bare boolean item's are; the
-    /// grammar's <c>{boolExprAhead()}?</c> gate can also take an OPERATOR-FREE one (<c>(B"1")</c>), which reduces to
+    /// grammar's <c>{boolExprAhead()}?</c> gate also takes a parenthesized boolean literal (<c>(B"1")</c>), which reduces to
     /// its bare operand and is analysed as that operand — the relation channel's own reading
     /// (<see cref="BindBoolOrValueOperand"/>).</summary>
     public BareOperandAnalysis AnalyzeBooleanExpression(Core.BooleanExpressionContext be) =>

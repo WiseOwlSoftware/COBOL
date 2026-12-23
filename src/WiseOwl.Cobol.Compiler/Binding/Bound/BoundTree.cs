@@ -352,6 +352,11 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// <c>IntrinsicBinder.OperandOf</c>.</summary>
     public bool FunctionValue { get; init; }
 
+    /// <summary>True when the source wrote the figurative constant ZERO as the arithmetic operand (§2023:8.8.1.1), set by its one
+    /// reading (<c>ExpressionBinder.ZeroOperand</c>). Enclosed in parentheses it is a boolean expression too
+    /// (§2023:8.8.2), which the literal 0 is not: <c>RelationConditionBinder.CheckedRelational</c> asks it.</summary>
+    public bool FigurativeZero { get; init; }
+
     /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicBinder.Folded</c>);
     /// null for a literal the source wrote. The folded TEXT does not carry the type: HIGHEST-ALGEBRAIC of a PIC ZZ9
     /// item folds to <c>999</c> and is a NUMERIC function (§2023:15.43.1), which §2023:8.4.3.2.3 SR11 refuses where an integer

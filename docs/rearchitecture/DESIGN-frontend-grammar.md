@@ -376,8 +376,12 @@ are *disambiguation* devices (choosing between two parses that are each legal so
    ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (`RETRY` is a legal §2023:8.9 user
    word there) and to the phrase at ≥2002 (`is2002()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
    missed real gate degrades to a neutral parse error, never a wrong edition claim.
-2. **The boolean-condition ENTRY — `boolExprAhead()`** (`CobolParserCoreBase.cs:69`), generalized to fire at
-   all editions using operand-adjacency (the highest-scrutiny site: it shares the comparison DFA).
+2. **The boolean-expression ENTRY — `boolExprAhead()`** (one operand: a COMPUTE Format 2 source, a selection operand, an
+   argument, a compile-time operand) **and `boolRelationAhead()`** (the operands of one relation or simple condition),
+   asked at all editions. Both read the tokens through `BooleanExpressionLookahead`, which steps over whole operands
+   (qualification, subscripts, reference modification, a function's or an inline invocation's arguments) and asks for a
+   boolean operator beside an operand at the expression's own nesting level (§2023:8.8.2). It keeps no list of the
+   tokens that may follow an operand; its operand starts are held to FIRST(`valueOperand`) by a unit test.
    Legality of the boolean operators themselves is decided by the pass
    (`Check(BooleanOperators2002)`).
 
@@ -1114,7 +1118,7 @@ changes are hygiene:
    a merge cache, so an SLL decision whose lookahead runs through nested calls re-merged its prediction contexts once
    per path and never finished (an EVALUATE operand with four nested FUNCTION calls; the Java reference runtime ran out
    of memory on the same ATN and tokens). This grammar meets the defect because its operand rules carry semantic
-   predicates (`{boolExprAhead()}?`, `{boolArgAhead()}?`) and the first parse pass is SLL; the grammar was NOT
+   predicates (`{boolExprAhead()}?`) and the first parse pass is SLL; the grammar was NOT
    reshaped to avoid it. `nuget-feed/README.md` records the provenance, the rebuild and the way back to an upstream
    release.
 4. Keep the two-stage SLL→LL strategy verbatim (proven; the design does not touch the prediction pipeline).
