@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-debugging-line-library-no-mode
       *> rules: [2002-GR-7.1.2.3-7, 2002-GR-7.1.2.3-14]
-      *> accept: [2002, 2014]
+      *> accept: [2002]
       *> files: [G2CBDBG.cpy, G2CBDNEST.cpy, G2CBIN.cpy]
       *> source-format: fixed
       *>---

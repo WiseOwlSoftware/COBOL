@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_source_format_default_fixed
       *> rules: [2002-GR-7.2.18.2-2]
-      *> accept: [2002, 2014]
+      *> accept: [2002]
       *> source-format: fixed
       *>---
       *> §2002:7.2.18.2 GR2 - "The default reference format of a

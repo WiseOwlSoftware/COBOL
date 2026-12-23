@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rep01_all_intrinsic_later_names_are_user_words
       *> rules: [2002-SR-12.2.7.2-13]
-      *> accept: [2002, 2014]
+      *> accept: [2002]
       *> source-format: fixed
       *>---
       *> §2002:12.2.7.2 SR13 - under FUNCTION ALL INTRINSIC only "the
