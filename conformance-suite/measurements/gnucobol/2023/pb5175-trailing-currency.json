@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: a leading currency symbol cannot follow #", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.3 SR26", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "compile: a leading currency symbol cannot follow #", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.40.3 SR26", "defects": ["PB8934"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

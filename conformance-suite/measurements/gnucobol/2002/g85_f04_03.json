@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.1.1 GR6a", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.1.1 GR6a", "defects": ["PB3886"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

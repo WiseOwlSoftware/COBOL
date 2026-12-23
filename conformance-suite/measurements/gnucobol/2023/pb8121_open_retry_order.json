@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.15 GR1", "defects": ["PB8552"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:9.1.15 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.27-OPEN"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

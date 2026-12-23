@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.21-PROPAGATE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.21.4 GR4", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: 7.3.21-PROPAGATE", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.21.4 GR4", "defects": ["PB8549"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

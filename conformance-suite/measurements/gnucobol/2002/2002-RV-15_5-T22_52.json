@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15@2002-Intrinsic-functions", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.3 GR7k.2", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "output: 15@2002-Intrinsic-functions", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.3 GR7k.2", "defects": ["PB8713"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

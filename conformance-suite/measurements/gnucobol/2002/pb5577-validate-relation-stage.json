@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.46", "defects": ["PB8961"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.50-VALIDATE"}}}
