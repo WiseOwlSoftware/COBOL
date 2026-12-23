@@ -134,14 +134,14 @@ public sealed partial class DataBinder
         item.BindTableBounds(occurs, OdoBindOccursSpec(occ, where, occurs));
     }
 
-    /// <summary>A CLAUSE copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DataBinder.CopyEntryDescription"/>, then
+    /// <summary>A CLAUSE copy (TYPE, SAME AS) of <paramref name="from"/>'s entry: <see cref="DescriptionCopier.Copy"/>, with
     /// the PICTURE profile as WRITTEN when a constant's length phrase completed <paramref name="from"/> ahead. The
     /// pipeline expands every clause before the §2023:13.18.60.4 GR1 / §2023:13.18.52.4 GR1 walks, so a copy reads the entry as
     /// it stood before its ancestors' USAGE and SIGN reached it: `01 S SAME AS E.` with E under GROUP-USAGE NATIONAL
     /// stays PIC 9(3) DISPLAY (§2023:13.18.49.4 GR3 transfers a usage only from a group S itself is subordinate to),
     /// whether or not `CONSTANT AS BYTE-LENGTH OF E` measured E first.</summary>
-    internal void CopyClauseDescription(DataItem from, DataItem to, DescriptionCopyScope scope)
+    internal void CopyClauseDescription(DataItem from, DataItem to, DescriptionReceiver receiver)
     {
-        CopyEntryDescription(from, to, scope, Demand.WrittenAhead(from));
+        DescriptionCopier.Copy(from, to, receiver, Demand.WrittenAhead(from));
     }
 }

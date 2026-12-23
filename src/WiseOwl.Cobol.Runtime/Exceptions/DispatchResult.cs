@@ -29,6 +29,7 @@ namespace WiseOwl.Cobol.Runtime.Exceptions;
 /// GR12) implicit transfers, <see cref="TerminatesSortMerge"/>; every other consumer treats it as <see cref="Normal"/>
 /// (<see cref="FinishesStatement"/>, <see cref="ForHandledWarning"/>), because §2023:14.9.49.4 GR13 and GR7 b)/c), GR12 b)/c)
 /// dispose of the condition by its FATALITY after the procedure returns, not by how it completed.</item>
+/// <item><see cref="NoValue"/> — the condition kept an operand, or the element it activates, from having a value; the statement, or in a report the item, is left.</item>
 /// <item>any value <c>≥ 0</c> — RESUME AT procedure-name's pc (≡ GO TO, §2023:14.9.33.4 GR3).</item>
 /// </list>
 /// </summary>
@@ -55,10 +56,11 @@ public static class DispatchResult
     /// fatal exception occurred within its scope.</summary>
     public const int NotNormal = -5;
 
-    /// <summary>A condition in an argument of a function that a report item's operand references was processed, so no function was activated and
-    /// the item has no value (§2023:8.4.3.2.4 GR6a): the GENERATE or TERMINATE goes on with the next report item (§2023:14.9.16.4 GR8,
-    /// §2023:14.9.46.4 GR5). The placement of the item catches it (<c>ReportSectionEmitter.LeavingItem</c>).</summary>
-    public const int NextReportItem = -6;
+    /// <summary>A nonfatal condition kept what was being evaluated from having a value: no function was activated, no method invoked, no program called, or an arithmetic
+    /// statement's operand not identified. Every raise site answers it (<c>ExceptionEngine.NonfatalOutcome</c>), and what stands around the evaluation decides what goes on
+    /// without the value: in a report clause, the next report item (§2023:14.9.16.4 GR8; <c>ReportSectionEmitter.WithoutValue</c>); at a statement's landing, the next
+    /// statement, as after <see cref="ResumeNext"/>.</summary>
+    public const int NoValue = -6;
 
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>
     [GeneratedCodeCallable]
@@ -66,9 +68,9 @@ public static class DispatchResult
 
     /// <summary>Does this result let execution continue past a FATAL condition's raising statement? Only RESUME does
     /// (§2023:14.6.13.1.3 GR5 NOTE 2): RESUME AT NEXT STATEMENT, or a RESUME AT procedure-name transfer the landing
-    /// already took. <see cref="NextReportItem"/>, which no fatal condition has, leaves the operand's evaluation in the same way.</summary>
+    /// already took. <see cref="NoValue"/>, which no fatal condition has, leaves the operand's evaluation in the same way.</summary>
     [GeneratedCodeCallable]
-    public static bool SuppressesFatal(int result) => result is ResumeNext or NextReportItem or >= 0;
+    public static bool SuppressesFatal(int result) => result is ResumeNext or NoValue or >= 0;
 
     /// <summary>Does this result terminate a SORT or MERGE whose implicit I-O statement selected the procedure —
     /// §2023:14.9.40.4 GR17 "a USE procedure … does not complete normally" (RESUME NEXT, or a declarative that

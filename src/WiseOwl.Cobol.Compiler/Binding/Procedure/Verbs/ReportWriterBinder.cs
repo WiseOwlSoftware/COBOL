@@ -655,7 +655,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     /// <para>The message cites the rule of the edition compiled: <paramref name="rule"/> holds the verb's
     /// rule in each edition that has it.</para></summary>
     private BoundStatement? RejectContainedReportFile(ReportModel report, string where, ContainedReportRule rule) =>
-        ctx.Edition.Edition.Has(2002) && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
+        ctx.Edition.Edition.ContainedReportNeedsGlobalFile && ctx.Data.State.Reports.Depth(report) > 0 && report.File is { IsGlobal: false } file
             ? BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ContainedReportFileNotGlobal,
                 $"{where}: report '{report.DisplayName}' is defined in a containing program and its file description entry "
                 + $"'{file.DisplayName}' does not contain a GLOBAL clause; the file description entry associated with a "
@@ -673,7 +673,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
         public static readonly ContainedReportRule GenerateGroup = new("§2002:14.8.15.2 SR3", "§2014:14.9.15.2 SR3", "§2023:14.9.16.3 SR3");
 
         /// <summary>The rule's citation in <paramref name="edition"/> as a message prints it (<c>EditionInfo.CiteRule</c>), from COBOL-2002 on (the check runs from 2002 alone).</summary>
-        public string In(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.Has(2002)
+        public string In(WiseOwl.Cobol.Editions.EditionInfo edition) => edition.ContainedReportNeedsGlobalFile
             ? edition.CiteRule(Y2002, Y2023, Y2002, Y2014)
             : throw new InvalidOperationException("the contained-report file rule begins at COBOL-2002 (kb/Work PB5080)");
     }

@@ -80,7 +80,7 @@ internal static class ReplacingOperandReader
         /// phrase. Below COBOL-2002 the phrase itself is refused (<see cref="PartialWord"/>).</summary>
         public void PartialWord2NotPseudoText(int at)
         {
-            if (edition.Year < 2002) return;
+            if (!ConstructRegistry.IsAvailable(edition, Constructs.ReplacingPartialWord2002)) return;
             string clause = edition.CiteFrom2002("§2002:7.1.2.1", "§2023:7.2.3.2", y2014: "§2014:7.2.2.1");
             diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyPartialWordNotPseudoText.Code,
                 "COPY statement: the operand after BY of a LEADING or TRAILING phrase is not written between == delimiters. The general "
@@ -98,31 +98,21 @@ internal static class ReplacingOperandReader
         /// operand at any edition (COBOL1641).</summary>
         public void CopyWord(in TextWord word)
         {
-            if (diagnostics is null || Rules.Statement != "COPY" || (edition.Year == 2023 && !edition.Permissive)) return;
+            if (diagnostics is null || Rules.Statement != "COPY" || ConstructRegistry.VerdictAt(edition, Constructs.CopyReplacingNonPseudoTextRemoved2023) is { Severity: Editions.Diagnostics.DiagnosticSeverity.Error }) return;
             bool isCopy = word.IsWord("COPY");
-            bool isDirective = edition.Year >= 2002 && word.Span.Equals(">>", StringComparison.Ordinal);
-            bool isDebug = edition.Year == 2002 && CobolKeywords.Same(word.Span, ">>D");
+            bool isDirective = edition.HasCompilerDirectives && word.Span.Equals(">>", StringComparison.Ordinal);
+            bool isDebug = ConstructRegistry.IsAvailable(edition, Constructs.FloatingDebuggingIndicator2002) && CobolKeywords.Same(word.Span, ">>D");
             if (!isCopy && !isDirective && !isDebug) return;
-            string clause, quoted;
-            if (edition.Year == 85)
-            {
-                clause = "§1985:XII.2.3 SR6";
-                quoted = "Word-1 or word-2 may be any single COBOL word except 'COPY'";
-            }
-            else if (edition.Year == 2002)
-            {
-                clause = "§2002:7.1.2.2 SR10";
-                quoted = "Word-1 or word-2 may be any single COBOL word except 'COPY', the compiler directive indicator, "
-                    + "the floating debug indicator, or the comment indicator";
-            }
-            else
-            {
-                clause = "§2014:7.2.2.2 SR10";
-                quoted = "Word-1 or word-2 may be any single COBOL word except 'COPY', the compiler directive indicator, "
-                    + "or the comment indicator";
-            }
+            const string y2014 = "§2014:7.2.2.2 SR10: \"Word-1 or word-2 may be any single COBOL word except 'COPY', the compiler "
+                + "directive indicator, or the comment indicator\"";
+            string rule = edition.Choose(
+                "§1985:XII.2.3 SR6: \"Word-1 or word-2 may be any single COBOL word except 'COPY'\"",
+                y2014,
+                y2002: "§2002:7.1.2.2 SR10: \"Word-1 or word-2 may be any single COBOL word except 'COPY', the compiler directive "
+                    + "indicator, the floating debug indicator, or the comment indicator\"",
+                y2014: y2014);
             diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingWordIsCopy.Code,
-                $"COPY statement: '{word.Value}' is written as a REPLACING operand — {clause}: \"{quoted}\"",
+                $"COPY statement: '{word.Value}' is written as a REPLACING operand — {rule}",
                 mapped.LocateAt(word.Start), default);
         }
 

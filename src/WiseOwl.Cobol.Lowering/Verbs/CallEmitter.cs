@@ -384,12 +384,12 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// §1985:X.5.2.4 GR3; for a program already active §1985:X.5.2.4 GR15. COBOL-2002 and COBOL-2014 state the names in CALL GR3 b, c and e, COBOL-2023 in GR3b, GR3c and GR3f.</summary>
     private static string NotFoundRule(Editions.EditionInfo edition) =>
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-NOT-FOUND",
-            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-NOT-FOUND");
+            y2002: "§2002:14.8.4.3 GR3b — EC-PROGRAM-NOT-FOUND", y2014: "§2014:14.9.4.3 GR3b — EC-PROGRAM-NOT-FOUND");
 
     /// <summary>The citation for a CALL through a program-pointer holding NULL (<see cref="NotFoundRule"/>), at <paramref name="edition"/>; COBOL-85 has no program-pointer.</summary>
     private static string PointerNullRule(Editions.EditionInfo edition) =>
         edition.CiteRule("§1985:X.5.2.4 GR3", "§2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL",
-            y2002: "§2002:14.8.4.3 GR3 — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3 — EC-PROGRAM-PTR-NULL");
+            y2002: "§2002:14.8.4.3 GR3b — EC-PROGRAM-PTR-NULL", y2014: "§2014:14.9.4.3 GR3b — EC-PROGRAM-PTR-NULL");
 
     /// <summary>⛔ WHETHER THIS SITE DESCRIBES ITS OPERANDS FOR §2023:14.9.4.4 GR3d)'s RUN-TIME CONFORMANCE CHECK:
     /// it checks EC-PROGRAM-ARG-MISMATCH, and the element it activates is not a definition this compilation group

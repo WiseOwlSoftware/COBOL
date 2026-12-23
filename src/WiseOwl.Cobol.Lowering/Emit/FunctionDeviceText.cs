@@ -159,13 +159,13 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
             {
                 case (FunctionDeviceForm.FixedDigits, _):
                     return B.Call(RuntimeRefs.FunctionValueField.OfDigits, null, num.DecOperandNode(num.Render(ic, ReceiverContext.None)), Int(ic.Sig.DeviceDigits));
-                case (_, IntrinsicFunction.Abs): return B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0]));
-                case (_, IntrinsicFunction.Max): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic));
-                case (_, IntrinsicFunction.Min): return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic));
+                case (_, IntrinsicFunction.Abs): return num.Arguments.Evaluated(ic, B.Call(RuntimeRefs.FunctionValueField.Abs, Field(ic.Args[0])));
+                case (_, IntrinsicFunction.Max): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Max), ArgumentList(ic)));
+                case (_, IntrinsicFunction.Min): return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", nameof(FunctionValueField.Min), ArgumentList(ic)));
                 case (_, IntrinsicFunction.Median):
-                    return new IntrinsicNodes(B).StaticUnfolded("FunctionValueField", num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median),
-                        [num.IntermediateModeNode, .. ArgumentList(ic)]);
-                case (_, IntrinsicFunction.Mean): return Field(ic.Args[0]);
+                    return num.Arguments.Evaluated(ic, new IntrinsicNodes(B).StaticUnfolded("FunctionValueField",
+                        num.StandardDecimal ? nameof(FunctionValueField.MedianStandard) : nameof(FunctionValueField.Median), [num.IntermediateModeNode, .. ArgumentList(ic)]));
+                case (_, IntrinsicFunction.Mean): return num.Arguments.Evaluated(ic, Field(ic.Args[0]));
             }
         }
         return ValueField(num.Render(ic, ReceiverContext.None, keepWide: true));

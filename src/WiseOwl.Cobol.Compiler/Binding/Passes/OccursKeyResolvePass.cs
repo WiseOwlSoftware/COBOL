@@ -128,7 +128,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
     /// (<see cref="OccursEntryBetween"/>) and that walk replaces the hierarchy one, which it contains.</para></summary>
     private static string? OccursKeyItemFault(DataItem table, DataItem key, EditionInfo edition)
     {
-        if (edition.Year < 2002 && OccursEntryBetween(table, key) is { } between)
+        if (edition.OccursKeyBarsInterveningTable && OccursEntryBetween(table, key) is { } between)
             return $"'{between.DisplayName}', an entry that contains an OCCURS clause, is written between the "
                 + $"table entry and the key's entry '{key.DisplayName}' — \"There must not be any entry that contains "
                 + "an OCCURS clause between the descriptions of the data items identified by the data-names in the KEY IS "
@@ -137,7 +137,7 @@ internal sealed class OccursKeyResolvePass : IBindPass
         // SR4 asks about a group BETWEEN the table entry and its key. When the key IS the table (SR6 admits that), no group
         // lies between them: key.Parent is already above the table, so the walk below would never meet it and would
         // charge the key with any OCCURS group that merely ENCLOSES the table (a table inside OUTER OCCURS 2).
-        for (DataItem? g = ReferenceEquals(key, table) || edition.Year < 2002 ? null : key.Parent;
+        for (DataItem? g = ReferenceEquals(key, table) || edition.OccursKeyBarsInterveningTable ? null : key.Parent;
              g is not null && !ReferenceEquals(g, table); g = g.Parent)
             if (g.IsTable && (ItemCategory.GroupKindsOf(g) & Sr4Kinds) != 0)
                 return $"the key is subordinate to '{g.DisplayName}', a group within the table that contains an "

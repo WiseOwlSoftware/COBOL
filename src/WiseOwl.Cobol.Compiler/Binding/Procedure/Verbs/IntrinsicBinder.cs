@@ -129,7 +129,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// (the lexer retyped a >>COBOL-WORDS synonym of SUM to SUM).</summary>
     private bool ReportSumClauseWord(Core.FunctionCallContext call)
     {
-        if (call.reservedIntrinsicArgFn()?.SUM() is null || !ctx.Edition.Edition.Has(2014)) return false;
+        if (call.reservedIntrinsicArgFn()?.SUM() is null || !ctx.Edition.Edition.SumInReportEntryIsTheClause) return false;
         for (var node = call.Parent; node is not null; node = node.Parent)
             if (node is Core.ReportDescriptionEntryContext) return true;
         return false;
@@ -1418,7 +1418,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // whatever its element count (ALL enumerates a
         // variable argument list, which only the 2023 format has; a `> 1` gate would count the enumeration
         // as ONE operand and let `TRIM(ALL T)` through at 2014).
-        if ((operands.Count > 1 || sawAll) && ctx.Edition.DialectLevel < 2023)
+        if ((operands.Count > 1 || sawAll) && !ctx.Edition.Edition.TrimNamesItsCharacters)
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionNotYetIntroduced, "the FUNCTION TRIM argument-2 form (removing characters other than "
                 + "space) was introduced by ISO/IEC 1989:2023 (§2023:15.96; Annex E.3.3 item 31) — it requires "
                 + $"--std 2023 or later (targeting COBOL-{ctx.Edition.DialectLevel}); TRIM removed only spaces through 2014");
@@ -1881,7 +1881,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         bool toNat = sig.Id == IntrinsicFunction.NationalOf;
 
         // §2014:15.61.2 rule 3 has the rule and §2002:15.53.2 has not: COBOL 2002 has no zero-length literal, which COBOL0900 says of the literal itself.
-        if (toNat && ctx.Edition.Edition.Has(2014) && args[0] is BoundStringLiteral { Value.Length: 0 })
+        if (toNat && ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && args[0] is BoundStringLiteral { Value.Length: 0 })
             ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length "
                 + "literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3") + ")");
 
@@ -2206,7 +2206,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 // second report of the same source would cite a 2023 rule the edition does not have.
                 if (ctx.Data.State.Configuration.SoleCurrencyString is { } sole)
                     operands.Add(new BoundStringLiteral(sole));
-                else if (ctx.Edition.DialectLevel >= 2002)
+                else if (ctx.Edition.Edition.NumvalCNeedsOneCurrencyString)
                     ctx.Edition.Error(DiagnosticCatalog.NumvalCAmbiguousCurrency, $"FUNCTION {sig.Name} without "
                         + $"argument-2: the compilation unit specifies {ctx.Data.State.Configuration.ExplicitCurrencyStringCount} distinct "
                         + "currency strings in its SPECIAL-NAMES paragraph; when neither argument-2 nor LOCALE is "
@@ -2272,7 +2272,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // ⚠ THE TEST IS ON THE LITERAL, NOT ON THE LENGTH. A zero-length ITEM is legal in every one of these
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
-            if (ctx.Edition.Edition.Has(2014) && rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
+            if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ZeroLengthLiteral2014) && rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
                 Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Id, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
@@ -3088,7 +3088,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // §2014:15.39.2 AR2 and §2014:15.54.2 AR2: "If standard arithmetic is in effect, argument-1 shall not be a data item whose data
             // description entry specifies FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16, or FLOAT-DECIMAL-34." The rule is
             // COBOL-2014's alone: those usages arrive with it, and COBOL-2023 has neither the rule nor ARITHMETIC IS STANDARD.
-            if (ctx.ArithmeticIsStandard && ctx.Edition.Edition.Year < 2023 && (stdBinaryUsage || stdDecimalUsage))
+            if (ctx.ArithmeticIsStandard && ctx.Edition.Edition.AlgebraicLimitsBarStandardFloats && (stdBinaryUsage || stdDecimalUsage))
             {
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentDataItemRule, $"FUNCTION {sig.Name}: under ARITHMETIC IS STANDARD argument-1 shall not be "
                     + "a data item whose data description entry specifies FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 or "

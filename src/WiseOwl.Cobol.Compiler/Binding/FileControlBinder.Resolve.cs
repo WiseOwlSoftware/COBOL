@@ -107,7 +107,7 @@ public sealed partial class FileControlBinder
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
                     stored: "a READ statement moves the relative record number to the relative key data item ("
-                        + Edition.Edition.CiteRuleFrom2014("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25") + ")");
+                        + Edition.Edition.CiteRule("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25", y2002: "§2002:14.8.29.3 GR22", y2014: "§2014:14.9.29.3 GR23") + ")");
                 if (_host.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
                         "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
                     file.RelativeKeyOccurrence = occurrence;
@@ -139,7 +139,7 @@ public sealed partial class FileControlBinder
             {
                 file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _,
                     stored: "a successful READ or RETURN statement stores the size of the record in it ("
-                        + Edition.Edition.CiteRuleFrom2014("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15") + ")");
+                        + Edition.Edition.CiteRule("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15", y2002: "§2002:13.16.41.3 GR15", y2014: "§2014:13.18.43.3 GR15") + ")");
                 // A written subscript names the occurrence, read at each statement that reads or sets the length
                 // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
                 if (file.VaryingDependingItem is { } depending)
@@ -229,7 +229,7 @@ public sealed partial class FileControlBinder
                     y2002: FileStatusUnsubscripted2014, y2014: FileStatusUnsubscripted2014)
             // §2023:12.4.5.8.3 SR4 is new in 2023: §2002:12.3.4.7.2 (SR1, SR2) and §2014:12.4.4.7.2 (SR1 to SR3) let a based item, or an
             // item of a based group, hold the status, and the store goes to the item its address refers to (§2002:13.16.5.3 GR1).
-            : SubjectToBased(item) && Edition.Edition.Has(2023)
+            : SubjectToBased(item) && !Edition.Edition.FileStatusItemMayBeBased
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
             : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape

@@ -8,7 +8,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// The activation boundary has no edition of its own, so a CALL site that can fail hands it its citations (<c>notFoundRule</c>,
 /// <c>resourcesRule</c>, <c>recursiveCallRule</c>; the runtime's <c>CallSiteRules</c>). For a program not found COBOL-85 cites
 /// §1985:X.5.2.4 GR3, "the program specified by the CALL statement cannot be made available for execution at that time"; COBOL-2002
-/// and COBOL-2014 cite the paragraph of their CALL GR3 that sets EC-PROGRAM-NOT-FOUND (§2002:14.8.4.3 GR3, §2014:14.9.4.3 GR3), and
+/// and COBOL-2014 cite the paragraph of their CALL GR3 that sets EC-PROGRAM-NOT-FOUND (§2002:14.8.4.3 GR3b, §2014:14.9.4.3 GR3b), and
 /// COBOL-2023 §2023:14.9.4.4 GR3b, each with the exception name. The conformance suite's <c>EditionCitationNet</c> reads
 /// compile-time diagnostics only; this is the net under these run-time messages, and
 /// <c>RuntimeMessageEditionRatchetDriftTests</c> counts every other run-time message that still cites §2023 alone.</summary>
@@ -33,8 +33,8 @@ public sealed class RunTimeMessageEditionCitationTests
     }
 
     [Theory]
-    [InlineData(2002, "(ISO §2002:14.8.4.3 GR3 — EC-PROGRAM-NOT-FOUND)")]
-    [InlineData(2014, "(ISO §2014:14.9.4.3 GR3 — EC-PROGRAM-NOT-FOUND)")]
+    [InlineData(2002, "(ISO §2002:14.8.4.3 GR3b — EC-PROGRAM-NOT-FOUND)")]
+    [InlineData(2014, "(ISO §2014:14.9.4.3 GR3b — EC-PROGRAM-NOT-FOUND)")]
     public void AProgramNotFound_At2002And2014_CitesTheirOwnCallRule(int edition, string expected)
     {
         var (exit, _, stderr) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(Source);
@@ -147,8 +147,8 @@ public sealed class RunTimeMessageEditionCitationTests
     /// §2023:14.9.4.4 GR3b; the active program without the RECURSIVE attribute is §2002:14.8.4.3 GR3e, §2014:14.9.4.3 GR3e and
     /// §2023:14.9.4.4 GR3f. COBOL-85 has no program-pointer.</summary>
     [Theory]
-    [InlineData(2002, PointerNullSource, "(ISO §2002:14.8.4.3 GR3 — EC-PROGRAM-PTR-NULL)")]
-    [InlineData(2014, PointerNullSource, "(ISO §2014:14.9.4.3 GR3 — EC-PROGRAM-PTR-NULL)")]
+    [InlineData(2002, PointerNullSource, "(ISO §2002:14.8.4.3 GR3b — EC-PROGRAM-PTR-NULL)")]
+    [InlineData(2014, PointerNullSource, "(ISO §2014:14.9.4.3 GR3b — EC-PROGRAM-PTR-NULL)")]
     [InlineData(2023, PointerNullSource, "(ISO §2023:14.9.4.4 GR3b — EC-PROGRAM-PTR-NULL)")]
     [InlineData(2002, PointerRecursiveSource, "(ISO §2002:14.8.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL)")]
     [InlineData(2014, PointerRecursiveSource, "(ISO §2014:14.9.4.3 GR3e — EC-PROGRAM-RECURSIVE-CALL)")]

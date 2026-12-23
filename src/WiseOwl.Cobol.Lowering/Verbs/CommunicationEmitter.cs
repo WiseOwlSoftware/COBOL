@@ -119,7 +119,7 @@ internal sealed class CommunicationEmitter(EmitContext ctx, NumericRenderer num,
     private EmitExpr SendingText(EmitBuilder b, BoundOperand from)
     {
         var text = new OperandCharacters(num).AsTransferString(from, "SEND FROM");
-        if (ctx.Data.DialectLevel >= 2002 || from is not BoundFieldOperand { Place: { } place } || place is RefModPlace) return text;
+        if (!Editions.EditionInfo.Of(ctx.Data.DialectLevel).CommunicationSizesAreStandardDataFormat || from is not BoundFieldOperand { Place: { } place } || place is RefModPlace) return text;
         if (place.Item.IsGroup)
             return ItemLength.StandardLayout(place.Item) is { } layout ? b.Call(RuntimeRefs.CobolStandardData.Image, null, text, StandardParts(b, layout)) : text;
         // A signed binary or packed item's DISPLAY image has a leading minus, a character the size does not count (§1985:VI.5.9.4 GR8d).
