@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// distinguish them shall be syntactically correct in the initial source text and library text: COPY statements, compiler
 /// directives, alphanumeric, boolean, and national literals, …" (§2002:7.1; §2014:7.2; §2023:7.2.1). A literal the lexer reads is
 /// judged there; text manipulation takes four kinds of literal away before it, and each is judged where that happens, by the one
-/// rule of a literal's closing and content (<see cref="LiteralScreen.ReportIncorrect"/>) and the one rule of its separators
+/// rule of a literal's closing, format and content (<see cref="LiteralScreen.ReportIncorrect"/>) and the one rule of its separators
 /// (<see cref="SeparatorRule.LiteralViolations"/>):
 /// <list type="bullet">
 /// <item>the literals in the false path of an IF or EVALUATE directive (<see cref="FalsePathSyntax"/>);</item>
@@ -28,32 +28,38 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// </summary>
 internal static class InitialTextLiterals
 {
-    /// <summary>One rule a literal of the initial text breaks: what is reported, and the offset it is reported at.</summary>
-    internal readonly record struct Violation(DiagnosticDescriptor Descriptor, string Message, int At);
+    /// <summary>One rule a literal of the initial text breaks: what is reported, the offset it is reported at, and the flag of an
+    /// edition gate.</summary>
+    internal readonly record struct Violation(string Code, DiagnosticSeverity Severity, string Message, int At, EditionFlag? Flag = null);
 
-    /// <summary>What the literal text-word <paramref name="word"/> breaks: that it is not closed, or the first content rule it
-    /// breaks, or the separators missing beside it.</summary>
-    public static List<Violation> Of(in TextWord word, EditionInfo edition)
+    /// <summary>What the literal text-word <paramref name="word"/> breaks: that it is not closed, that the edition has no such
+    /// literal or the first content rule it breaks, and the separators missing beside it. The length
+    /// of a literal of pseudo-text is a text-word's.</summary>
+    public static List<Violation> Of(in TextWord word, EditionInfo edition, bool pseudoText = false)
     {
         var found = new List<Violation>();
         int start = word.Start;
         // An open literal has swallowed the rest of its line, so nothing beside it is its separator.
-        if (!LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)))) return found;
-        LiteralScreen.ReportIncorrect(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)));
+        if (!LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor.Code, descriptor.Severity, message, start)))) return found;
+        LiteralScreen.ReportIncorrect(word.Value, edition, (code, severity, message, flag) => found.Add(new(code, severity, message, start, flag)), pseudoText);
         found.AddRange(Separators(word, edition));
         return found;
     }
 
-    /// <summary>What a literal of a COPY or REPLACE statement, its pseudo-text included, breaks: that it is not closed, or the
-    /// separators missing beside it. The content of a literal of pseudo-text is judged where it lands, in the text the
-    /// statement gives, or where it matches (<see cref="ReplacedElementSyntax"/>); its length is a text-word's (§2023:7.2.3.3 SR9;
-    /// §2014:7.2.2.2 SR11; §2002:7.1.2.2 SR11), which the statement checks.</summary>
-    public static IEnumerable<Violation> OfStatement(in TextWord word, EditionInfo edition)
+    /// <summary>What a literal of a COPY or REPLACE statement, its pseudo-text included, breaks: that it is not closed or the separators
+    /// missing beside it and, from COBOL-2002 on, its format and content, under the rule of the initial text: the statement is part of
+    /// that text whether or not the literal matches or lands anywhere. At COBOL-85 the content is judged in the text the statement
+    /// gives.</summary>
+    public static IEnumerable<Violation> OfStatement(in TextWord word, EditionInfo edition, bool pseudoText)
     {
         var found = new List<Violation>();
         int start = word.Start;
-        return LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor, message, start)))
-            ? Separators(word, edition) : found;
+        if (!LiteralScreen.ReportUnterminated(word.Value, edition, (descriptor, message) => found.Add(new(descriptor.Code, descriptor.Severity, message, start)))) return found;
+        if (edition.HasCompilerDirectives)
+            LiteralScreen.ReportIncorrect(word.Value, edition, (code, severity, message, flag) =>
+                found.Add(new(code, severity, message + " — " + FalsePathSyntax.InitialTextRule(edition), start, flag)), pseudoText);
+        found.AddRange(Separators(word, edition));
+        return found;
     }
 
     /// <summary>The literals of <paramref name="text"/>. A debugging line's are left out (without WITH DEBUGGING MODE it is a comment line,
@@ -109,7 +115,7 @@ internal static class InitialTextLiterals
         var after = Separators(replaced.Text, edition).Select(v => (v.Message, Place(replaced, v.At))).ToHashSet();
         foreach (var v in before)
             if (!after.Contains((v.Message, Place(initial, v.At))))
-                diagnostics.ReportError(v.Descriptor.Code, v.Message + " — " + FalsePathSyntax.InitialTextRule(edition)
+                diagnostics.ReportError(v.Code, v.Message + " — " + FalsePathSyntax.InitialTextRule(edition)
                     + ", before the replacing actions of COPY and REPLACE", initial.LocateAt(v.At), default);
     }
 
@@ -118,7 +124,7 @@ internal static class InitialTextLiterals
             .SelectMany(word => Separators(word, edition))];
 
     private static IEnumerable<Violation> Separators(in TextWord word, EditionInfo edition) =>
-        SeparatorRule.LiteralViolations(word.Source, word.Start, word.End - 1, edition).Select(v => new Violation(v.Descriptor, v.Message, v.At));
+        SeparatorRule.LiteralViolations(word.Source, word.Start, word.End - 1, edition).Select(v => new Violation(v.Descriptor.Code, v.Descriptor.Severity, v.Message, v.At));
 
     private static (string File, int Line, int Column) Place(MappedText text, int at)
     {

@@ -660,7 +660,7 @@ public static partial class ConditionalCompilationProcessor
                 // separator the directive could not be read without (>>DEFINE V AS"X") is already the reported fault.
                 if (_bag is not null && CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
                     foreach (var v in InitialTextLiterals.OfDirectiveLine(line, keyword, _edition))
-                        _bag.ReportError(v.Descriptor.Code, v.Message, origin.Locate(v.At), default);
+                        _bag.Report(v.Code, v.Severity, v.Message, origin.Locate(v.At), default, v.Flag);
                 _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
                 output.Add(emit);
                 outputOrigins.Add(emit.Length == 0 ? origin.AsConsumedDirective() : origin);
