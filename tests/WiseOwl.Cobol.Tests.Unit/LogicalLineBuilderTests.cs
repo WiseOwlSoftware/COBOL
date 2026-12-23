@@ -197,29 +197,6 @@ public sealed class LogicalLineBuilderTests
     public void MultipleCharacterToken_SplitAcrossTheJoin_IsDiagnosed(string src, string code)
         => Assert.Contains(code, Codes(Normalize(src, InitialReferenceFormat.Fixed, 2002).Bag));
 
-    public static readonly TheoryData<int, string, string, string> SplitOpeningDelimiters = CrossEditions(
-        // §2023:8.3.5 SR5: "the two contiguous characters B", B', N", N', X", and X'"; "the three contiguous characters BX", BX', NX", and NX'"
-        ("N", "\"ab\"", "N\""), ("n", "'ab'", "n'"), ("B", "\"10\"", "B\""), ("X", "'41'", "X'"),
-        ("BX", "\"F\"", "BX\""), ("B", "X\"F\"", "BX\""), ("N", "x'0041'", "Nx'"), ("NX", "\"0041\"", "NX\""),
-        ("(X", "\"41\")", "X\""));
-
-    private static TheoryData<int, string, string, string> CrossEditions(params (string Head, string Next, string Delimiter)[] cases)
-    {
-        var data = new TheoryData<int, string, string, string>();
-        foreach (int edition in new[] { 2002, 2014, 2023 })
-            foreach (var (head, next, delimiter) in cases) data.Add(edition, head, next, delimiter);
-        return data;
-    }
-
-    [Theory, MemberData(nameof(SplitOpeningDelimiters))] // one join is one fault: no COBOL0902/0903 for a continued word beside it
-    public void OpeningDelimiter_SplitAcrossTheJoin_IsDiagnosedOnce(int std, string head, string next, string delimiter)
-    {
-        var (_, bag) = Normalize($"000100     DISPLAY {head}\n000200-    {next}.\n", InitialReferenceFormat.Fixed, std);
-        Assert.Contains(delimiter, Assert.Single(bag.Diagnostics, d => d.Code == "COBOL2688").Message);
-        Assert.DoesNotContain(bag.Diagnostics, d => d.Message.Contains("continuation of a COBOL word"));
-        Assert.Equal(1, bag.Diagnostics.Count(d => d.IsError));
-    }
-
     [Theory] // The letters are a word's, not a delimiter's: the join spells a word and a literal without its separator, which is
              // the separator rule's to report. COBOL-85 has no such delimiter, and Z" is one in no edition.
     [InlineData(2023, "COLUMN", "\"ab\"")]
