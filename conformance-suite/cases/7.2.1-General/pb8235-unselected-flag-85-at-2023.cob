@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8235-unselected-flag-85-at-2023
-      *> rules: [SR-7.2.1-p2, 2002-SR-7.1-p2, 2014-SR-7.2-p2]
+      *> rules: [SR-7.2.1-p2, 2002-SR-7.1-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---
