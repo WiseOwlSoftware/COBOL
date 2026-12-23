@@ -846,3 +846,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9680](cobol9680/) | error | The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. |
 | [COBOL9700](cobol9700/) | error | The VALUE clause of a report group description entry is written in a format of another entry. |
 | [COBOL9740](cobol9740/) | error | IMPLEMENTOR-DEFINED LIMIT. |
+| [COBOL9741](cobol9741/) | error | IMPLEMENTOR-DEFINED LIMIT. |

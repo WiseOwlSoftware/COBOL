@@ -190,7 +190,12 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
     /// externalized name too; only outermost programs have one (§2023:8.3.2.2), so a program contained in the caller is not it.
     /// A containing program definition named by its program-name (§2023:8.4.6.8) can be contained itself, and is then found where it is
     /// contained: §2023:8.4.6.3 SR1 gives that name to its container's statements, not to those of the programs within it.</summary>
-    public string ScopePath => Details.Origin is GroupUnitOrigin { Unit.Parent: { } container } ? container.RegistryKey : "";
+    public string ScopePath => Container?.RegistryKey ?? "";
+
+    /// <summary>The program that directly contains the program this prototype names, or null when that one is outermost. A prototype
+    /// names a contained program only by §2023:8.4.6.8, as the program-name of a containing program definition. Such a program has no
+    /// address (§2023:8.4.3.13.4 GR2: "the address is that of the outermost program identified by the externalized program-name").</summary>
+    public BoundUnit? Container => Details.Origin is GroupUnitOrigin { Unit.Parent: { } container } ? container : null;
 
     /// <summary>Whether <paramref name="unit"/> is the program definition of this compilation group that this prototype names.</summary>
     public bool Names(BoundUnit? unit) => Details.Origin is GroupUnitOrigin { Unit: var named } && ReferenceEquals(named, unit);
