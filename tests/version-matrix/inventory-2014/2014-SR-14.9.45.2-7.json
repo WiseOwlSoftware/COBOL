@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-7",
+ "rule-digest": "1e513aa6367f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-7; conformance:cases/14.9.49-USE/l1-use-input-phrase-twice; conformance:cases/14.9.49-USE/l1_use_four_mode_phrases; conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-7-2; conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-7-3",
+ "notes": "§2014:14.9.45.2 SR7. Each open-mode phrase at most once: INPUT twice (l1-use-input-phrase-twice), OUTPUT, I-O and EXTEND twice (one refusal draft each, COBOL0897); each once accepted (l1_use_four_mode_phrases)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-15",
+ "rule-digest": "d409138d9dac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#useStatement",
+ "test-ref": "conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object",
+ "notes": "§2014:14.9.45.2 SR15. USE AFTER EO selects the same way as EXCEPTION OBJECT."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-17",
+ "rule-digest": "6317925464b3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitOverflow",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-GR-14_9_44_3-17; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_not_on_overflow",
+ "notes": "§2014:14.9.44.3 GR17. ON OVERFLOW is ignored and control passes to the end or to NOT ON OVERFLOW (l1c35_unstring_not_on_overflow); an explicit transfer of control out of imperative-statement-2 is honoured (this draft)."
+}

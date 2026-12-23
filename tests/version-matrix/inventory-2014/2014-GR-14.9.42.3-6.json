@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.42.3-6",
+ "rule-digest": "08b8d0342275",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+ "test-ref": "conformance:cases/14.9.46-TERMINATE/l1c33_terminate_multi_order_no_close; conformance:cases/14.9.46-TERMINATE/GR-14_9_46_4-6",
+ "notes": "§2014:14.9.42.3 GR6. A TERMINATE that closed the file would make the later CLOSE or re-INITIATE fail in these cases. Widen GR-14_9_46_4-6 to 2014."
+}

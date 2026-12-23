@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-3",
+ "rule-digest": "61ac9f5cba3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckDeclarativesBoundary",
+ "test-ref": "conformance:cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-2-nondeclarative-reference; conformance:cases/14.8.45@2002-USE-STATEMENT/g2_use_declarative_references; conformance:cases/14.9.49-USE/SR-14_9_49_3-3",
+ "notes": "§2014:14.9.45.2 SR3. No reference from a declarative procedure to a nondeclarative procedure: diagnosed with the warning COBOL2375 (1985-GR-VII_4_6_4-2-nondeclarative-reference; a compiler that dropped the check would lose the warning). RESUME is exempt (g2_use_declarative_references, SR-14_9_49_3-3)."
+}

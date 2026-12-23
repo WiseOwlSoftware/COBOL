@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-9",
+ "rule-digest": "58e1209ed247",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb370_start_relative_reverse; conformance:cases/14.9.41-START/pb370_start_forward_operators; conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85",
+ "notes": "Arms: EQUAL (EQ6), GREATER (GT2), NOT LESS (NL3, and the equal hit S1 of pb7032), GREATER OR EQUAL (pb7032 S3), LESS and NOT GREATER and LESS OR EQUAL searched in reverse (LT5, NG5, LE4 would give 2 if searched forward), none satisfies (EQ3, LT2), numeric key in binary (NUM). §2014:14.9.37.3 GR9."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-14",
+ "rule-digest": "e16a975e44ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3; src/WiseOwl.Cobol.Compiler/Binding/ConstructOperandRegister.cs",
+ "test-ref": "conformance:cases/14.9.49-USE/l1-use-sr14-pair-in-two-statements; conformance:cases/14.9.49-USE/l1_use_sr14_pair_twice_one_statement; conformance:cases/14.9.49-USE/l1_use_sr14_bare_name_repeated",
+ "notes": "§2014:14.9.45.2 SR14. Pair in two statements refused; twice in one statement and a repeated bare name accepted."
+}

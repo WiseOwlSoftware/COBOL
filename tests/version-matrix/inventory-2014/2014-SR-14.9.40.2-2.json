@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.40.2-2",
+ "rule-digest": "a11e62bb2996",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindSubtract",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-sending-alphanumeric; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric; conformance:cases/14.9.44-SUBTRACT/SR-14_9_44_3-2",
+ "notes": "§2014:14.9.40.2 SR2. Accepting a non-numeric operand would drop the refusal. Arms: identifier-1: sending-alphanumeric; identifier-2 format 1: receiver-numeric-edited; identifier-2 format 2: format2-minuend; accept side: SR-14_9_44_3-2."
+}
