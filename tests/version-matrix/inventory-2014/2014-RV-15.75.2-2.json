@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.75.2-2",
+ "rule-digest": "46ca279d1836",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsPastMidnight; src/WiseOwl.Cobol.Runtime/IO/Clock.cs#SystemClock",
+ "test-ref": "conformance:cases/15.80-SECONDS-PAST-MIDNIGHT-function/RV-15_80_3-2; unit:CobolDateWindowingTests.SecondsPastMidnight_PinnedClock_ExactTicks",
+ "notes": "§2014:15.75.2 RV2: SPM MATCHES LOCAL TIME compares with CURRENT-DATE's local time (PASS at 2014); the unit test pins the reading (runtime, no edition arm)."
+}

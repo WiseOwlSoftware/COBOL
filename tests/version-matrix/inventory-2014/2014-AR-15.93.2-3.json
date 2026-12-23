@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.93.2-3",
+ "rule-digest": "53d334d7b273",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyy; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RawArg",
+ "test-ref": "conformance:cases/15.100-YEAR-TO-YYYY-function/AR-15_100_3-3; conformance:cases/15.100.3-Arguments-rule/l1_year_to_yyyy_defaults_and_sum_window",
+ "notes": "A default other than 50 would change D1=50, D2=49."
+}
