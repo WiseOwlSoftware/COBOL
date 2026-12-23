@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-23",
  "rule-digest": "e1eb75d5bb44",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-23",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-23; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#CloseReelUnitForRemoval; src/WiseOwl.Cobol.Runtime/IO/CloseTable14.cs#Table14.Cell",
  "test-ref": "conformance:cases/14.8.6@2002-CLOSE-STATEMENT/g2clo05_sequential_phrases_non_unit",
  "notes": "§2014:A.3 item 23. CLOSE REEL or UNIT FOR REMOVAL on a non-unit file: g2clo05 prints status 07."
 }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-127",
+ "rule-digest": "0bc2bae2997a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-127; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#LineSequentialDelimiter; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/Store/PageHeader.cs#PageHeader",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-127; conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/9.1.13.2-Successful-completion/io_status_04; conformance:cases/14.9.51-WRITE/pb2509_record_sequential_print_stream_form; conformance:cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf13_06; conformance:cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85; conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-127-keyed-entry",
+ "notes": "§2014:A.1 item 127, §2014:13.18.43.3 GR2. Arms: fixed-length sequential, nothing added (400 bytes, pb1276, io_status_04); a variable-length record's length prefix and the print controls (pb2509); a print file is not read back (pb5815); report file (g85_bf13_06). The keyed calculation is held by the keyed-entry case: relative records of 998 and 999 bytes and indexed records of 990 and 991 bytes stand at the boundary of 4 and 3 entries to a leaf, so the files differ by 5 pages; one byte more or less in an entry changes the line. The 11-page line of 2014-DOC-A_1-127 holds the page size, not the entry size."
+}

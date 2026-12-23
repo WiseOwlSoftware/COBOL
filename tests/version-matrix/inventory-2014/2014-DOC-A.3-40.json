@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-40",
  "rule-digest": "403f78e57dcc",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-40",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-40; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SubscriptError",
  "test-ref": "conformance:cases/13.18.38-OCCURS/w70c_pb1268_dynamic_table_bound_subscript",
  "notes": "§2014:A.3 item 40. EC-BOUND-SUBSCRIPT is detected at run time: the case changes if it were not."
 }
