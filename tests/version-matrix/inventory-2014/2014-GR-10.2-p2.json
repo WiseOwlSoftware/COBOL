@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.2-p2",
+ "rule-digest": "c9afc11e1aaa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_1-p2; conformance:cases/9@2002-I-O-objects-and-user-defined/2002-GR-9_4-p1-2; conformance:cases/9.3@2002-Objects/2002-GR-9_3_1-p1",
+ "notes": "Arms: program definition (CALL runs SUBPROG), function definition (FACT), class definition (methods run); each is compiled into the run unit."
+}

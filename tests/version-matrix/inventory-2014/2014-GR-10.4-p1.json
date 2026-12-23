@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.4-p1",
+ "rule-digest": "7a7651d41657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p1",
+ "notes": "INNPGM is directly in MIDPGM and indirectly in OUTERPGM and is called through both."
+}

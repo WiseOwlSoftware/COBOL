@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.3-p1",
+ "rule-digest": "71fab97cc5a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11@2002-Identification-division/2002-GR-11_2-p1; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2002-gr-11-2-3-3-final-class-as-superclass; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "Arms: introduces and names a class (HELLO FROM CLASS); assigns INHERITS (pb5580), FINAL (subclassing a FINAL class refused COBOL2791) and USING (pb759)."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb370_move_first_condition
-*> rules: [GR-14.9.25.4-1, GR-14.9.49.4-11, 2014-GR-14.9.45.3-11]
+*> rules: [GR-14.9.25.4-1, GR-14.9.49.4-11, 2014-GR-14.9.45.3-11,
+*>    2014-GR-14.6.12.1.5-T14.2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

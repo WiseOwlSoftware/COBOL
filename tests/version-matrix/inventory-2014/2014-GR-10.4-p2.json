@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.4-p2",
+ "rule-digest": "ba3daf8409b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p2-legal; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p2",
+ "notes": "Factory and object definitions sit in the class, methods in them (FACTORY GREET/INSTANCE GREET); a method directly in the class is refused at 2014 (COBOL5506)."
+}

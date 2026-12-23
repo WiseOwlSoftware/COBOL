@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.13-p2",
+ "rule-digest": "fa7862c36e52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2014-Objects/2014-GR-9_3_13-p2; conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p2; conformance:cases/9.3@2002-Objects/2002-GR-9_3_13-p1; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "§2014:9.3.13 p2. Arms: the expansion as an OBJECT REFERENCE type and in IMPLEMENTS (2002-GR-9_3_13-p2, 2002-GR-9_3_13-p1, pb759_parameterized_class); inherited by another interface (this case: MORE, then HI A1 through the inherited prototype)."
+}

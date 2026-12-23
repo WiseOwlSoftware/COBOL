@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.7-p1",
+ "rule-digest": "08e563a8a068",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#PrototypeUnitRules.ScreenBody",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement; conformance:cases/9.3@2002-Objects/2002-GR-9_3_6-p1; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter",
+ "notes": "Arms: no procedural code in a prototype (l1c22 refused at 2014 with COBOL2272 citing §2014:10.6.2); header-only prototype accepted and implemented (9_3_6-p1); its details drive the conformance check (shorter formal refused COBOL0841)."
+}

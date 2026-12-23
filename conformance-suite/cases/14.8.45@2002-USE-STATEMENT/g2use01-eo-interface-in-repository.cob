@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2use01-eo-interface-in-repository
-      *> rules: [2002-SR-14.8.45.2-17, 2014-SR-14.9.45.2-17]
+      *> rules: [2002-SR-14.8.45.2-17, 2014-SR-14.9.45.2-17,
+      *>    2014-GR-14.6.12.1-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

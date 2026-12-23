@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.2-p3",
+ "rule-digest": "14cb6d119849",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-SR-10_1-p3; conformance:cases/9.3@2002-Objects/2002-GR-9_3_1-p1",
+ "notes": "One or more source units per compilation unit: two contained programs; a class with its object definition and methods."
+}

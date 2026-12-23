@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7269-group-formal-vs-justified
-      *> rules: [GR-9.3.8.2.3-3, 2014-GR-9.3.8.1.2-3]
+      *> rules: [GR-9.3.8.2.3-3, 2014-GR-9.3.8.1.2-3,
+      *>    2014-GR-9.3.8.1.2-p2]
       *> source-format: fixed
       *>---
       *> ISO §2023:9.3.8.2.3 (§2002:9.3.7.1.2): "An alphanumeric group

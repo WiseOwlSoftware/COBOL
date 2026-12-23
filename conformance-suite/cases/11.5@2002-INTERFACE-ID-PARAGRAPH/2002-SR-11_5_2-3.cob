@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-11_5_2-3
-      *> rules: [2002-SR-11.5.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.5.2-3, 2014-GR-11.6-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.5.2 SR3 (INTERFACE-ID paragraph). An output test: the
