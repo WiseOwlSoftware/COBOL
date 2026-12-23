@@ -221,6 +221,7 @@ AMOUNT=02.5
 - [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
+- [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…
 <!-- /generated:diagnostics -->
 
 ## Proven by
