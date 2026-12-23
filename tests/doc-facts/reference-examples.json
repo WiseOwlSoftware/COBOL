@@ -9314,6 +9314,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONEMS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CONTINUE AFTER 0.001 SECONDS\n           DISPLAY \"CONTINUED\"\n           STOP RUN.\n",
       "expected": "CONTINUED\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9600_1",
+      "page": "docs/manual/reference/diagnostics/cobol9600.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NAMEHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS 1 + BYTE-LENGTH.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
+      "expected": "5\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20580,6 +20589,19 @@
         {
           "code": "COBOL9540",
           "severity": "warning"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9600_0",
+      "page": "docs/manual/reference/diagnostics/cobol9600.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. KEYHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS BYTE-LENGTH + 1.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9600",
+          "severity": "error"
         }
       ]
     }
