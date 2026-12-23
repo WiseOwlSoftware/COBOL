@@ -106,9 +106,9 @@ internal sealed partial class NumericRenderer
         : x;
 
     /// <summary>Is this one of the floating-point items §2023:14.9.2.4 GR4 exempts: FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 or
-    /// COMP-2? The temporary that holds a function's value has the implementor's description and is not one.</summary>
+    /// COMP-2?</summary>
     private static bool OwnsBinary64Sum(DataItem item) =>
-        item is { Pic: { IsFloat: true } pic, FunctionValueSeparator: null, HoldsApproximation: false }
+        item is { Pic: { IsFloat: true } pic }
         && !UsageFamilies.IsStandardFloat(pic.Usage);
 
     /// <summary>One addition or subtraction over operands that <see cref="SumOperand(BoundExpr, bool)"/> read, on the lane

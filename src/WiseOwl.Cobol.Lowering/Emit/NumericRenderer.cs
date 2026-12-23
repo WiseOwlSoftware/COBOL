@@ -716,7 +716,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) UNLESS this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
         if (pic.IsFloat)
-            return new(FloatShape(p.Item), () =>
+            return new(FloatShape, () =>
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
@@ -778,13 +778,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// a slice's characters).</summary>
     internal EmitExpr PlaceValue(Place p) => OnPlaces(CurrentTree(), places => places.Read(p));
 
-    /// <summary>A floating-point item's value: binary64, an approximation when the item holds one (a frozen function value).</summary>
-    private static NumShape FloatShape(DataItem item) => new(0, Real: true, Approximate: item.HoldsApproximation);
+    /// <summary>A floating-point item's value: binary64.</summary>
+    private static readonly NumShape FloatShape = new(0, Real: true);
 
     /// <summary>⛔ A WINDOWED READ STATES THE ITEM'S DIGIT BOUND, AS A FIELD READ DOES: the value decoded from the image is the item's value, so its bound is the
     /// description's (PicInfo.UnscaledDigitBound), whether storage holds it as a field or as an image. The bound is kept here, since dropping it would make a product's lane
     /// depend on a storage decision the expression's lane (NumericLanes.LaneOf, read before storage is laid out) cannot see. A floating-point window is binary64.</summary>
-    private static NumShape WindowedShape(DataItem item, PicInfo pic) => pic.IsFloat ? FloatShape(item)
+    private static NumShape WindowedShape(DataItem item, PicInfo pic) => pic.IsFloat ? FloatShape
         : new(pic.Scale, U: pic.IsUnsignedWideBinary, Digits: pic.Category is PicCategory.Numeric ? pic.UnscaledDigitBound : 0);
 
     /// <summary>⛔ THE ONE RENDERING OF AN ALPHANUMERIC OR NATIONAL OPERAND READ IN A NUMERIC CONTEXT (ISO

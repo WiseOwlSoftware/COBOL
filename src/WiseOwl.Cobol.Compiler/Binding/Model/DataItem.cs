@@ -1294,52 +1294,6 @@ public sealed class DataItem
         + "CompilerTemps.Create carries it to a temporary explicitly")]
     public bool IsImported { get; init; }
 
-    /// <summary>True for the §2023:15.4 TEMPORARY holding a NUMERIC function's returned value ("The evaluation of a function
-    /// produces a returned value in a temporary elementary data item") when a statement materializes it once
-    /// (<c>SendingValueTemp.Materialize</c> — the MOVE multi-receiver hoist, an EVALUATE subject, an INVOKE argument).
-    /// The flag carries DOC-A.1-92's determination onto the item: a numeric function's returned value used as TEXT
-    /// is the LITERAL form of its value (§2023:15.4.1 leaves the representation to the implementor), so the temporary's
-    /// character image is that literal form — never the zero-padded digits of the implementor's wide description,
-    /// which made <c>MOVE FUNCTION INTEGER(N) TO A B</c> store <c>0000</c> where <c>MOVE FUNCTION INTEGER(N) TO A</c>
-    /// stores <c>3</c>. Read by the field image of <c>OperandCharacters</c>, the ONE character reader.
-    /// <para>The value is the DECIMAL SEPARATOR that literal form is written with — the materializing unit's, the
-    /// comma under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14 a: "the character written in numeric literals to represent
-    /// the decimal separator shall be the comma"), else the period — and <see langword="null"/> for every item that
-    /// is not such a temporary. One field, not a flag plus a mode, so the temporary cannot say
-    /// "function value" without saying how to spell it.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB1007, PB2507), set on the materialized temp, not a data description clause")]
-    public char? FunctionValueSeparator { get; internal set; }
-
-    /// <summary>The FIXED DIGITS of the returned value's item when this <see cref="FunctionValueSeparator"/> temporary holds a function
-    /// whose item has them whatever its value (DATE-OF-INTEGER's eight, DAY-OF-INTEGER's seven: <c>FunctionDeviceForm.FixedDigits</c>),
-    /// <see langword="null"/> for every other temporary. A function argument held for ISO 8.4.3.2.4 GR2's order is
-    /// described by this, as the unheld call is, never by the intermediate's own digits.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB4124), set on the materialized temp, not a data description clause")]
-    public int? FunctionDeviceDigits { get; internal set; }
-
-    /// <summary>⛔ THIS FLOATING-POINT TEMPORARY HOLDS AN IMPLEMENTOR-DEFINED APPROXIMATION, NOT A FLOATING-POINT DATA
-    /// ITEM'S CONTENT: the binary64 intermediate result item a statement freezes a float-family
-    /// function's returned value into (<c>SendingValueTemp</c>, §2023:14.9.25.4 GR1's "temp"). A binary64 cell cannot say
-    /// which of the two it holds, and the two read differently: a float data item by its exact value, an approximation by
-    /// its shortest round-trip decimal (<c>NumX.Approximate</c>, docs/CONFORMANCE.md). GR1 makes `MOVE a TO temp / MOVE
-    /// temp TO b` the single-receiver MOVE, so every read of the temporary reads the returned value: `MOVE FUNCTION PI TO
-    /// W1 W2` (PIC +9.9(20)E+99) stored +3.14159265358979311599E+00 in each where `MOVE FUNCTION PI TO W3` stores
-    /// +3.14159265358979300000E+00. Read by <c>NumericRenderer</c>'s float field read and <c>FunctionValueLane</c>'s
-    /// carrier of a place, the two readers of a float item as a value.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB1606), set on the materialized temp, not a data description clause")]
-    public bool HoldsApproximation { get; internal set; }
-
-    /// <summary>⛔ THIS TEMPORARY HOLDS A VALUE THAT NATIVE ARITHMETIC PRODUCED UNDER ARITHMETIC IS STANDARD: the intermediate an
-    /// EVALUATE subject is held in for its later WHEN phrases (<c>SendingValueTemp</c>). It stands for the subject written, so a
-    /// comparison with it "proceeds by the rules of native arithmetic" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3), which its own
-    /// implementor-chosen description cannot say. Read by <c>NativeArithmeticOperations.IsNativeOperand</c>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB7740), set on the materialized temp, not a data description clause")]
-    public bool HoldsNativeArithmeticValue { get; internal set; }
-
     /// <summary>True for a group item (has children, no PICTURE).
     /// <para>⛔ THIS IS THE COMPLETED FORM. Entry bind synthesizes a picture-less usage's profile onto an entry before its
     /// subordinates are parsed (<see cref="PicIsUsageSynthesized"/>), so `01 G USAGE BINARY-LONG. 05 A.` holds a PICTURE
