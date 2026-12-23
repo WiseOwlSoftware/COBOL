@@ -212,12 +212,17 @@ internal sealed class VersionConformancePass
     /// the statement's own <see cref="BoundStatement.At"/> — stamped by <c>StatementBinder.BindStatement</c> — so the
     /// edition gates of <see cref="GateStatement"/> (SET, MOVE, INITIALIZE) print <c>file(line,col)</c> like the
     /// parse-arm gates do, and a NEW gate over a bound statement cannot forget it. A nested statement positions itself and
-    /// restores this one on exit; a node the binder synthesised (an unset <c>At</c>) reports at the statement
-    /// enclosing it.</summary>
+    /// restores this one on exit; a node the binder synthesised inside a statement (an unset <c>At</c>: a wrapper, a member of an
+    /// implicit series) reports at the statement enclosing it.
+    /// <para>⛔ A STEP THE PROGRAM DID NOT WRITE IS NOT GATED AS A STATEMENT: the evaluation of an operand
+    /// (<see cref="BoundStatement.OperandEvaluation"/>) and the body of an implicit property accessor, which stands in no statement at all.
+    /// Each may be lowered to a SET or a CALL, and its gate would report a statement the source does not have; the construct that made it
+    /// (the address-identifier, the PROPERTY clause) has its own gate.</para></summary>
     private void WalkStatement(BoundStatement s)
     {
+        if (s.OperandEvaluation) return;
         using var _ = _sink.At(s.At);
-        GateStatement(s);
+        if (_sink.Cursor.IsSet) GateStatement(s);
         Recurse(s);
     }
 
@@ -402,10 +407,10 @@ internal sealed class VersionConformancePass
     // Genuinely SEMANTIC — identity is a RESOLVED DataItem attribute (its USAGE / PICTURE category), never parse
     // presence, so a bound-arm walk is the correct home. Fires ONCE per SOURCE declaration: DataBinder's
     // ConformanceForest excludes the post-bind TYPE-clones + compiler temps (which the binder never re-analyzed
-    // and so never gated), reproducing the former per-entry PictureAnalyzer.ParseUsage/Analyze gates byte-for-byte.
+    // and so never gated). An entry whose clauses a SAME AS clause copied is gated at the entry that wrote them (DataItem.ClausesAreCopied).
     private void GateData(DataBinder data)
     {
-        foreach (var item in data.ConformanceForest())
+        foreach (var item in data.ConformanceForest().Where(i => !i.ClausesAreCopied))
             GateDataItem(item, $"data item '{item.DisplayName}'");
         // Report printable items are SYNTHETIC DataItems in the RD model (off the forest) — their national/boolean
         // PICTURE gates fired in Analyze with the report where-string (ReportSectionBinder.cs); reproduce that here.
@@ -844,12 +849,16 @@ internal sealed class VersionConformancePass
         /// grammar tolerates it after any usageKeyword (the binder narrows — COBOL1716/1717/1718), so the
         /// resolved Usage enum cannot key it. A below-2014 program that writes it on a standard float usage draws
         /// this gate AND the usage keyword's own (usage-float-binary32-2014 etc.): two distinct 2014 language
-        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para></summary>
+        /// elements were written, and Annex A.3 item 18 names the phrase separately from item 17's usages.</para>
+        /// <para>⛔ EACH PHRASE IS GATED ON THE USAGES THAT PRINT IT ALONE. On any other usage no edition has the construct, so
+        /// "requires COBOL-2023" would be false of it; the binder's one screen refuses the phrase there by its own code
+        /// (<see cref="DataBinder.UsagePrints"/> asks that screen's table), and it is the one report.</para></summary>
         public override object? VisitUsageClause(CobolParserCore.UsageClauseContext ctx)
         {
-            if (ctx.noSignPhrase() is not null)
+            if (ctx.noSignPhrase() is not null && DataBinder.UsagePrints(ctx, UsagePhrase.NoSign))
                 Check(Constructs.UsagePackedNoSign2023, "USAGE PACKED-DECIMAL WITH NO SIGN");
-            if (ctx.floatFormatPhrase().Length > 0)
+            if (Array.Exists(ctx.floatFormatPhrase(), p =>
+                    DataBinder.UsagePrints(ctx, p.encodingPhrase() is null ? UsagePhrase.Endianness : UsagePhrase.Encoding)))
                 Check(Constructs.UsageFloatFormatPhrase2014,
                     "the USAGE clause's endianness-phrase / encoding-phrase");
             return base.VisitChildren(ctx);
