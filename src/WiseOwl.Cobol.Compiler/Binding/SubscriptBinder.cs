@@ -415,8 +415,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ ASKED OF THE WHOLE QUALIFIED NAME. §2023:8.4.2.3.2 hangs the subscript list
     /// off <c>qualified-data-name-1</c>, so in <c>X (E OF T (1))</c> the paren belongs to <c>E OF T</c>; asking the
     /// LAST word alone would ask about <c>T</c> — a group that carries no OCCURS — split <c>(1)</c> off as a second
-    /// subscript of X, and refuse the legal reference COBOL2270 ("E OF T … shall be subscripted").</para></summary>
-    internal bool CannotBeSubscripted(WrittenQualifiedName written) => refs.Names.DataItemNamed(written) is { IsTableElement: false };
+    /// subscript of X, and refuse the legal reference COBOL2270 ("E OF T … shall be subscripted").</para>
+    /// <para>⛔ A FUNCTION-POINTER OWNS ITS PAREN TOO: with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2) its name begins a
+    /// function-identifier whose "parentheses shall be specified" (SR5), so the list is that function's arguments.</para></summary>
+    internal bool CannotBeSubscripted(WrittenQualifiedName written) =>
+        refs.Names.DataItemNamed(written) is { IsTableElement: false } item
+        && !(item.Pic?.Category is PicCategory.FunctionPointer && written.Qualifiers.Count == 0);
 
     // ── Intrinsic-argument entries (ISO §2023:15.3; consumed by IntrinsicBinder) ─────────────────────────────────
     // The table(ALL) argument resolves its name and renders its non-ALL subscripts itself (it builds an enumeration,

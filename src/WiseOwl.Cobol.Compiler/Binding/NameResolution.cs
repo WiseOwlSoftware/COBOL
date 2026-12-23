@@ -54,6 +54,22 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     private IEnumerable<object> QualifierItems(string qualifier) =>
         data.Symbols.DataNames.TryResolve(NameKeys.Key(qualifier), data.ActiveScope, out var items) ? items : [];
 
+    /// <summary>⛔ THE ONE §2023:8.4.3.2.3 SR4 TEST, "Function-pointer-name-1 shall be defined as a function-pointer data item": the
+    /// FUNCTION-POINTER data item the word <paramref name="written"/> names in the active scope, or null. The name is the word the
+    /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName"/>, unqualified: qualification
+    /// is not part of the name form); its candidates are the NEAREST declaring source element's (§2023:8.4.6.2.1 GR3), so a
+    /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
+    /// rival, and the function-pointers are picked from that narrowed set. A function-identifier with or without the word FUNCTION asks it
+    /// (<c>IntrinsicBinder</c>), and the two readers of a '(' after a name in a list: the subscript segmenter
+    /// (<c>SubscriptBinder.CannotBeSubscripted</c>) and the position walk (<c>PositionBinder.IsFunctionBearing</c>).</summary>
+    internal DataItem? FunctionPointerNamed(Antlr4.Runtime.IToken written, bool report) =>
+        FunctionPointerAmong(data.Symbols.IdentifyDataName(new WrittenQualifiedName(written, []), report));
+
+    /// <summary>The one function-pointer data item among a name's <paramref name="candidates"/> that a function-identifier may be written
+    /// with, or null. The storage-claim pass asks it too, in the scope of the element whose activations it reads.</summary>
+    internal static DataItem? FunctionPointerAmong(NameCandidates<DataItem> candidates) =>
+        candidates.SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { IsTableElement: false } only ? only : null;
+
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the

@@ -407,12 +407,17 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     }
 
     /// <summary>A PERFORM VARYING (or AFTER) level's initialization, then the debugging section that runs "immediately after each initialization … of the data item" (X3.23-1985 USE FOR
-    /// DEBUGGING general rule 5 c / 6 b; docs/CONTROL_FLOW_DESIGN.md D20).</summary>
+    /// DEBUGGING general rule 5 c / 6 b; docs/CONTROL_FLOW_DESIGN.md D20). A level after the first is initialized ahead of the loop and again inside it, and each time identifies
+    /// its FROM operand anew (GR12), so what an identification declares is that operation's own.</summary>
     private ImmutableArray<EmitStmt> InitVaryingLevel(PerformVarying v, VaryingLevel lv)
     {
         var init = InitVaryingTarget(v, lv);
-        return [.. init, .. debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv))];
+        return [.. OwnScope(init), .. debug.EmitLoopPhase(_loop, DebugWhen.LoopInit, LevelOf(lv))];
     }
+
+    /// <summary>The statements <paramref name="operation"/>, in a block of their own when one of them declares a local or a captured variable.</summary>
+    private ImmutableArray<EmitStmt> OwnScope(ImmutableArray<EmitStmt> operation) =>
+        operation.Any(static s => s is LocalDecl or DisplayClassDecl) ? [B.Block(operation)] : operation;
 
     /// <summary>A level's augment, then the section that runs "immediately after each … modification … of the data item" (general rule 5 c / 6 b).</summary>
     private ImmutableArray<EmitStmt> AugmentLevel(VaryingLevel lv)

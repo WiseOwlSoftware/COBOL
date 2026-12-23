@@ -2,7 +2,6 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
-using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -131,7 +130,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // the scope of the element that writes it.
         bool ActivatesFunction(IToken name, OoMethodSymbol? method) =>
             binder.Symbols.Prototypes.DeclaresFunctionPrototype(name.Text)
-            || IntrinsicBinder.FunctionPointerAmong(binder.Symbols.IdentifyDataName(new WrittenQualifiedName(name, []), ScopeOf(method), report: false)) is not null;
+            || NameResolution.FunctionPointerAmong(binder.Symbols.IdentifyDataName(new WrittenQualifiedName(name, []), ScopeOf(method), report: false)) is not null;
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
         // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode. This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
