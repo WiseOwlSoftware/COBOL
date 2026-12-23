@@ -3,6 +3,6 @@
  "rule-digest": "665a445aae8b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ContentMatchViolation",
- "test-ref": "conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819_active_class_content_only; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819-active-class-content-only-factory; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819-active-class-content-only-subclass; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112_active_class_invocation; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-2",
+ "test-ref": "conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819_active_class_content_only; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819-active-class-content-only-factory; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819-active-class-content-only-subclass; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112_active_class_invocation; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-2; conformance:cases/8.4.3.2-Function-identifier/pb7962_function_argument_zero",
  "notes": "§2014:14.8.1.2.2 SR2. Arms: invocation with a class-name and with a class-name ONLY reference accepted, by content and by value (pb7819); a differing FACTORY presence and another class refused (COBOL0828)."
 }

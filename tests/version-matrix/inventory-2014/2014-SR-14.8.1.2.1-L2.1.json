@@ -3,6 +3,6 @@
  "rule-digest": "f85b0fa7919a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#ArgumentViolation; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#CallArgumentViolation",
- "test-ref": "conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check",
+ "test-ref": "conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_repository_prototype_description_check; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb7951_national_slice_length_compared; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb7951_slice_length_compared",
  "notes": "§2014:14.8.1.2.1 SRL2.1. By reference with no prototype and no NESTED: longer formal (line 1) and shorter formal (line 2) raise, equal length runs (line 4); any of the three lines would change."
 }

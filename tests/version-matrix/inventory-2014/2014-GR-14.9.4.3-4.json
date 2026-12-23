@@ -3,6 +3,6 @@
  "rule-digest": "deb93ebb7679",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturnGroup",
- "test-ref": "conformance:cases/14.9.4-CALL/goback_returning; conformance:cases/14.9.4-CALL/pb165_returning_wide_carrier; conformance:cases/14.9.4-CALL/pb962_returning_content_transfer; conformance:cases/14.9.4-CALL/GR-14_9_4_4-4",
+ "test-ref": "conformance:cases/14.9.4-CALL/goback_returning; conformance:cases/14.9.4-CALL/pb165_returning_wide_carrier; conformance:cases/14.9.4-CALL/pb962_returning_content_transfer; conformance:cases/14.9.4-CALL/GR-14_9_4_4-4; conformance:cases/14.9.4-CALL/pb7953_returning_unsigned_binary_every_storage; conformance:cases/14.9.4-CALL/pb7954_returning_float_every_storage; conformance:cases/14.9.4-CALL/pb7954_returning_standard_float_every_storage; conformance:wiseowl/cases/14.9.4-CALL/pb7953_returning_comp5_every_storage",
  "notes": "§2014:14.9.4.3 GR4. identifier-3 shows the returned value. Probed also group, strong group, pointer, program-pointer, bit, national, 31-digit, float, table element and reference modification."
 }
