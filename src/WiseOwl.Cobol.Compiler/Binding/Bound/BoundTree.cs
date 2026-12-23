@@ -214,7 +214,7 @@ public sealed record BoundMethod(string CobolName, string ClrName, int EntryPc, 
 /// <c>WiseOwl.Cobol.Runtime.Exceptions</c> using) is emitted ONLY when the group uses the feature, so an EC-free
 /// program's generated source is byte-identical to a pre-EC build (the zero-scaffolding invariant, SSOT §18.16).</summary>
 public sealed record EcFeatures(
-    bool HasChecked,      // any statement bound under enabled >>TURN checking (a BoundEcChecked exists)
+    bool HasChecked,      // any statement bound under enabled >>TURN checking (a BoundEcChecked with an enabled name exists)
     bool HasIoChecked,    // any I-O statement with an enabled EC-I-O name (needs the generated __IoCheckEc)
     bool HasRaise,        // a RAISE statement (§2023:14.9.29)
     bool HasResume,       // a RESUME statement (§2023:14.9.33)
@@ -2650,8 +2650,8 @@ public sealed record BoundTerminate(IReadOnlyList<ReportModel> Reports) : BoundS
 /// its RESULT travels on the bound tree; the emitter renders guards from this record only).</summary>
 /// <param name="Enabled">The enabled (level-3 exception-name, file, with-location) triples RELEVANT to this
 /// statement's kind — EC-SIZE-* for arithmetic, EC-I-O-* per referenced file connector, EC-OVERFLOW-* for
-/// STRING/UNSTRING, EC-PROGRAM-* for CALL/CANCEL, EC-ARGUMENT-FUNCTION for intrinsic-bearing statements. Never
-/// empty (an empty decision binds NO wrapper — the zero-scaffolding rule). ⛔ <b>WithLocation is PER
+/// STRING/UNSTRING, EC-PROGRAM-* for CALL/CANCEL, EC-ARGUMENT-FUNCTION for intrinsic-bearing statements. An
+/// empty decision binds NO wrapper (the zero-scaffolding rule), unless <see cref="IdentificationEndsStatement"/> holds of a statement whose operands activate a runtime element. ⛔ <b>WithLocation is PER
 /// (name, file) PAIR, never per statement</b> — §2023:15.32.3 RV1 / §2023:15.30.3 RV1 key the 63-spaces/one-space answer on
 /// "the TURN directive … that enabled checking for THE EXCEPTION CONDITION associated with the last exception
 /// status": one condition enabled WITH LOCATION must not make a sibling condition's raise record location
@@ -2666,14 +2666,15 @@ public sealed record EcStatementInfo(
     /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT. True of an arithmetic statement with a SIZE ERROR phrase from COBOL-2002:
     /// "Any exception condition, including EC-SIZE, that is raised during item identification for the operands … is processed as defined for that exception condition and
     /// execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). A fatal condition ends every statement; this is what a NONFATAL
-    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
+    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it (§2023:14.6.13.1.5). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
     /// <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
     public bool IdentificationEndsStatement { get; init; }
 }
 
 /// <summary>A statement bound under ENABLED exception-condition checking (>>TURN … CHECKING ON in scope at its
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
-/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new.</summary>
+/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round an arithmetic statement that an activation's
+/// exception object can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
 public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:

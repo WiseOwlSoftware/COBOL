@@ -298,7 +298,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
             Phrase: sizeErr is not null, NotPhraseOnly: sizeErr is { OnError: null },
             // ⛔ THE PHRASE IS THE STATEMENT'S ARITHMETIC'S, NOT ITS OPERANDS' IDENTIFICATION'S (§2023:14.7.5 p2; OperandIdentificationPhase).
             Identification: sizeErr is not null && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Data.DialectLevel)
-                ? new OperandIdentificationPhase(B, ctx.Names) : null);
+                ? new OperandIdentificationPhase(B, ctx.Names, contentCanRaise: ec.EnabledHere("EC-DATA-CONVERSION")) : null);
         // Checked renders: AddChecked / SubChecked / the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
         // CobolSizeError; an intermediate that overflows the long engine raises OverflowException. Both are the statement's size error condition (ISO §2023:14.7.5 —
         // the phrase ENABLES checking, incl. case 5 intermediate overflow). This OUTER try catches only the INITIAL evaluation's raises (a statement with no
@@ -311,6 +311,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         {
             statement.AddRange(Identified(phase, flag, ecnVar));
             if (phase.Running is { } running) statement.Add(B.LocalDecl(running, Flag(false)));
+            statement.AddRange(phase.Operating);
         }
         EmitStmt guarded = B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared, scope.Identification?.Running));
         // A function whose value no intermediate holds leaves the statement no operand: its size error is already the statement's.
