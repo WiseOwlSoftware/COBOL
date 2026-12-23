@@ -984,7 +984,7 @@ public sealed class DataItem
     public FormalCarrier? ResidentCarrier { get; set; }
 
     /// <summary>⛔ The LOCAL OF THE GENERATED METHOD that holds a METHOD's level-1 data root's own storage
-    /// (<see cref="MethodDataLocal"/>), and null for every item that is not a method's root. A method's
+    /// (<see cref="MethodDataLocal"/>), and null for every item that is not a method's root or a temporary of the code of a method or a clause operand. A method's
     /// LOCAL-STORAGE and LINKAGE roots live per activation (ISO §2023:8.6.4: "Their storage is allocated and set to initial state
     /// each time the runtime element containing them is activated"), so they are locals, never members of the class: every
     /// access path to the root's own storage starts at a <see cref="LocalRootSegment"/> over this identity
@@ -992,7 +992,8 @@ public sealed class DataItem
     /// §1.3 L8). A root whose storage is elsewhere never roots a path here: a carrier-resident formal's is its carrier's
     /// (<see cref="ResidentCarrier"/>, asked first), a Tier-B REDEFINES member's is its class's backing
     /// (<see cref="RedefinesClass.BackingLocal"/>) or cell, and a Tier-A view's is its canonical's. Set by
-    /// <c>OoDataBinder.BindMethodData</c>.</summary>
+    /// <c>OoDataBinder.BindMethodData</c> for a method's data and by <c>CompilerTemps.Create</c> for a temporary, which belongs to the activation that executes its
+    /// statement: the object's own members are shared by every activation of its methods (ISO §2023:9.3.4).</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact of the method that declares the root (where its storage lives), not of the data description")]
     public MethodLocal? ActivationLocal { get; set; }

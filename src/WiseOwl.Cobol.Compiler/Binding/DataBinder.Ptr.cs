@@ -29,7 +29,7 @@ public sealed partial class DataBinder
     /// <item><see cref="CellLifetime.Static"/> — a RECURSIVE unit's static WORKING-STORAGE and a method's WORKING-STORAGE
     /// (<see cref="StorageTierSlice.StaticAddressableCells"/>): one copy, re-seeded IN PLACE by <c>__ResetStatics</c> at a CANCEL, which
     /// ends the old life (<c>StorageCell.Reinitialize</c>).</item>
-    /// <item><see cref="CellLifetime.Activation"/> — LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's):
+    /// <item><see cref="CellLifetime.Activation"/> — LOCAL-STORAGE and non-formal LINKAGE (a program's, a method's) and a compiler temporary of a method's or a clause operand's code:
     /// "persists while that instance of the runtime element is in active state", so the cell ends at the activation's exit
     /// — inside <c>Call</c> for a program, in the method's <c>finally</c> (<c>OoEmitter.ActivationPointerSeeds</c>).</item>
     /// <item><see cref="CellLifetime.Instance"/> — a program's WORKING-STORAGE cell owned by its instance: an INITIAL
@@ -42,7 +42,7 @@ public sealed partial class DataBinder
     private CellLifetime LifetimeOfCell(string cellField, DataItem canonical) =>
         State.StorageTier.StaticAddressableCells.Contains(cellField) ? CellLifetime.Static
         : Oo.MethodScopedRoots.Contains(canonical) || State.Forest.LocalStorageRoots.Contains(canonical)
-          || Linkage.Roots.Contains(canonical) ? CellLifetime.Activation
+          || Linkage.Roots.Contains(canonical) || canonical is { IsCompilerTemp: true, ActivationLocal: not null } ? CellLifetime.Activation
         : CellLifetime.Instance;
 
     /// <summary>Each cell of <see cref="StorageTierSlice.AddressableBackings"/> with its storage duration (<see cref="LifetimeOfCell"/>),

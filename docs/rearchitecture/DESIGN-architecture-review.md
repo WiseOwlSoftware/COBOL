@@ -844,6 +844,8 @@ public or internal collection of its own, and a slice's mutator is called only f
   function-result temporaries), and the function-result temporary of a user-defined function whose RETURNING group rides managed
   slots claims a cell (`DataBinder.ClaimTemporarySlotCarriedCell` from `UdfBinder`, §2023:8.4.3.2.4 GR1 → `StorageTierSlice.ClaimTemporaryCell`),
   both after `RouteStaticUnitStoragePass` read the claims. A temporary is per-activation, so neither reaches a static channel.
+  A program's or function's class has one instance per activation, so its temporary is a field; a method's, and a clause operand's, is
+  a local of the code that evaluates it (`ProcedureBindState.TemporaryOwner`), or a cell saved and restored around that code.
   These are the slices' two LATE doors, each a method of its own with its one caller
   (`AddTemporaryRoot` from `CompilerTemps` only,
   `ClaimTemporaryCell` from `DataBinder.Ptr.cs` only, `ClaimTemporarySlotCarriedCell` from `UdfBinder` only, and the data-phase

@@ -9,7 +9,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// The compiler-synthesized TEMPORARY items of one <see cref="DataBinder"/> (docs/rearchitecture/DESIGN-architecture-review.md §8.3
 /// (1)): the level-1 items the procedure binders mint — a property reference's, an inline method invocation's, a
 /// user function's result, an object view's, SELF's, a sending value's — each CLONED from a model item's description and
-/// appended to the binder's roots so the FieldEmitter declares it like any other item. <see cref="Create"/> is THE ONE
+/// appended to the binder's roots so the FieldEmitter declares it like any other item, or, while a method or a clause operand is bound
+/// (<c>ProcedureBindState.TemporaryOwner</c>), given to that owner, whose code declares it as a local of the activation. <see cref="Create"/> is THE ONE
 /// constructor; the <c>For…</c> members name the object-reference families that go through it.
 /// </summary>
 internal sealed class CompilerTemps(DataBinder data)
@@ -149,6 +150,14 @@ internal sealed class CompilerTemps(DataBinder data)
         };
         DataBinder.CopyDescriptionToTemp(model, t);
         t.Uid = data.TakeUid();
+        // ⛔ A TEMPORARY BELONGS TO THE ACTIVATION THAT EXECUTES ITS STATEMENT (§2023:9.3.4, §2023:14.6.4): in a method, or in a clause
+        // operand's evaluation, it is a local of the code that runs, never a member of the object every activation shares.
+        if (data.Procedure.TemporaryOwner.Current is { } owner)
+        {
+            t.ActivationLocal = new MethodDataLocal(t);
+            data.Linkage.SuppressRootField(t.ClrName);
+            owner.Add(t);
+        }
         if (model.IsGroup)
             foreach (var child in model.Children)
                 AddClone(t, CloneNode(child, t));
