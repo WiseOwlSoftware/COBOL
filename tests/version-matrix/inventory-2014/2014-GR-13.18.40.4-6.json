@@ -3,6 +3,6 @@
  "rule-digest": "c964537bff89",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#CobolEdit",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-6; conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014; conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-6; conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014; conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point; conformance:cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings; conformance:cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma",
  "notes": "§2014:13.18.40.4 GR6. Arms: partial floating (2002-4-6 E2, E4), all-positions floating with zero giving spaces (E3), Table 10 + and - (E1, E4, pb490 PS/MS), simple insertion inside and right of the string (pb490 PS, PZ, CS lines): each line would change. All-positions floating with a nonzero value and truncation before editing: probe only (matched)."
 }

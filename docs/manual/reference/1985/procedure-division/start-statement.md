@@ -118,6 +118,7 @@ The START statement updates the file's I-O status ([§1985:VIII.4.7.4 GR5](../..
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
+- **D-RELATIONAL-OPERATOR-SPACING** (determination): a relational operator written as characters needs no space beside it from COBOL-2002
 - **READ-STATUS-46** (documented non-support): a sequential READ whose I-O status is '46' takes neither the AT END nor the NOT AT END &gt; phrase ([§2023:14.9.30.4 GR21](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr21) → GR24)
 - **DOC-A.1-164** (Annex A.1, implementor-defined): RESERVE clause — the number of input-output areas when the clause is not specified
 <!-- /generated:specifics -->

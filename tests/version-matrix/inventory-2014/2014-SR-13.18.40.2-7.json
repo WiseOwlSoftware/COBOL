@@ -3,6 +3,6 @@
  "rule-digest": "459081c85b3b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/PictureSeparatorPeriodRule.cs; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#PIC_STRING",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb569_picture_trailing_symbol_last; conformance:cases/13.18.40-PICTURE/pb569-picture-comma-not-last; conformance:cases/13.18.40-PICTURE/pb569-picture-period-not-last; conformance:cases/13.18.40-PICTURE/suite02-picture-period-space-separator-refused",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb569_picture_trailing_symbol_last; conformance:cases/13.18.40-PICTURE/pb569-picture-comma-not-last; conformance:cases/13.18.40-PICTURE/pb569-picture-period-not-last; conformance:cases/13.18.40-PICTURE/suite02-picture-period-space-separator-refused; conformance:cases/13.18.40-PICTURE/pb8166_comma_mode_trailing_periods; conformance:cases/13.18.40-PICTURE/pb8166_comma_mode_periods_last; conformance:cases/13.18.40-PICTURE/pb8166-comma-mode-periods-not-last; conformance:cases/13.18.40-PICTURE/pb8166_decimal_point_last; conformance:cases/13.18.40-PICTURE/pb8166-comma-mode-spaced-period",
  "notes": "§2014:13.18.40.2 SR7. Arms: trailing ',' and '.' accepted as last clause with the period following; each refused when another clause follows; a space before the separator period refused (suite02)."
 }
