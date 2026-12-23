@@ -2,6 +2,7 @@
       *> id: 2002-AR-15_69_2-5
       *> rules: [2002-AR-15.69.2-5]
       *> accept: [2002]
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

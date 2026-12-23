@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.47.2-2, 2002-SR-14.8.47.2-18,
       *>    2002-SR-14.8.47.2-19]
       *> accept: [2002]
+      *> requires: [A.3-37]
       *> source-format: fixed
       *> portable: unverified
       *>---
