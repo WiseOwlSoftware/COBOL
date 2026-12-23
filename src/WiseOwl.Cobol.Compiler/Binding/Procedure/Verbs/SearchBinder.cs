@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// <summary>The SEARCH / SEARCH ALL verb binder (P7 Step 10m — a real collaborator over
 /// <see cref="BinderContext"/>, on the shared <c>BoundSearch</c> machinery; the scope-aware index-cell
 /// is the table's own declaration (<c>DataItem.Indexes</c>), the dynamic-table bound the instance path
-/// <see cref="DynamicTablePath"/> builds, the occurs-depending bound <c>OdoModel.SearchDepending</c>).</summary>
+/// <see cref="DynamicTablePath"/> builds, every other bound the whole table's own count).</summary>
 internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
 {
     /// <summary>⛔ IDENTIFIER-1, FOR BOTH FORMATS, RESOLVED AND SCREENED IN ONE PLACE. Format 1
@@ -122,14 +122,29 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
     private static IReadOnlyList<Position> Borrowed(IReadOnlyList<Position>? written, EnclosingOccurrence? fromWhens) =>
         written is null ? fromWhens?.Subscripts ?? [] : [];
 
-    /// <summary>The OCCURS DEPENDING ON object that ends the search (<c>OdoModel.SearchDepending</c>), screened as the implicit
+    /// <summary>The OCCURS DEPENDING ON object that ends the search (<see cref="BoundSearch.DependItem"/>), screened as the implicit
     /// reference it is: a table whose object lies in a LINKAGE record the header does not admit is refused
     /// (<see cref="NameResolution.ScreenImplicitLinkageObjects"/>).</summary>
-    private Place? SearchDepending(Core.DataReferenceContext dref, DataItem table)
+    private BoundSearch ScreenedDepending(Core.DataReferenceContext dref, BoundSearch search)
     {
-        var depending = OdoModel.SearchDepending(table, ctx.Refs.Places);
-        if (depending is not null) ctx.Refs.Names.ScreenImplicitLinkageObjects(dref, [depending]);
-        return depending;
+        if (search.DependItem is { } depending) ctx.Refs.Names.ScreenImplicitLinkageObjects(dref, [depending]);
+        return search;
+    }
+
+    /// <summary>⛔ THE STATEMENT'S REFERENCE TO IDENTIFIER-1 (<see cref="BoundSearch.Reference"/>): the first occurrence of the table in the
+    /// enclosing occurrence identifier-1's subscripts name, whose location makes the tests every reference to the table makes. The scan
+    /// reads the search index and the bound alone, so without it an enclosing subscript out of range (§2023:8.4.2.3.4 GR2), a based
+    /// item whose address is NULL (§2023:13.18.5.4 GR3) and an omitted formal parameter pass unseen. Null for a dynamic-capacity table,
+    /// whose instance (<see cref="DynamicTablePath"/>) the statement locates. Subscripts written in a WHEN phrase alone are that phrase's
+    /// ("evaluated each time the conditions in that WHEN phrase are evaluated", §2023:14.9.37.4 GR1) and are not tested here: the table
+    /// is then located in the first occurrence of each enclosing table.</summary>
+    private Place? ReferenceOf(DataItem table, IReadOnlyList<Position>? written)
+    {
+        if (table.IsDynamicTable) return null;
+        var enclosing = table.SubscriptLevels().SkipLast(1).ToList();
+        if (written is null && enclosing.Any(static level => level.IsDynamicTable)) return null;
+        Position first = new PositionConstant(1);
+        return ctx.Refs.Places.ResolveItemAt(table, [.. written ?? [.. enclosing.Select(_ => first)], first]);
     }
 
     /// <summary>The SEARCH statement preceded by the pre-ops that fix the enclosing occurrence of a dynamic-capacity
@@ -234,8 +249,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         if (!DynamicTablePath(s.dataReference(), "SEARCH", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
         if (WrittenTable("SEARCH", table, written, whenEnclosing, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, new BoundSearch(searchIx, RecordLayout.DeclaredOccurrences(table), whole, also, atEnd, whens, Borrowed(written, whenEnclosing),
-            DependItem: SearchDepending(s.dataReference(), table),
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(searchIx, whole, also, atEnd, whens, Borrowed(written, whenEnclosing), ReferenceOf(table, written),
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (GR31, D9)
             // §2023:14.9.37.4 GR4: an out-of-range initial index (SEARCH-INDEX) / a scan advancing off the end (NO-MATCH)
             // sets the nonfatal range EC when checking is enabled — captured at the statement line (F10/CONTINUE template).
@@ -243,7 +257,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
             CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line),
             // §2023:14.9.37.4 GR4 vs §1985:VI.6.22.4 GR2: the lower bound of the start test is a 2002 rule.
             IndexBelowTableIsUnsuccessful: DialectBehaviors.IsActive(DialectBehavior.SearchIndexBelowTableUnsuccessful, ctx.Edition.Edition.Year),
-            VaryingIndex: varyingIndex));
+            VaryingIndex: varyingIndex)));
     }
 
     /// <summary>Bind <c>SEARCH ALL</c> (ISO §2023:14.9.37 Format 2 — the ordered-table search form). The initial index
@@ -285,12 +299,12 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         if (!DynamicTablePath(s.dataReference(), "SEARCH ALL", table, written, whenEnclosing, out var dynTable, out var prelude, out bail))
             return bail;
         if (WrittenTable("SEARCH ALL", table, written, whenEnclosing, s.dataReference().Start, out bail) is not { } whole) return bail;
-        return Preceded(prelude, new BoundSearch(table.Indexes[0].Cell, RecordLayout.DeclaredOccurrences(table), whole,
-            AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing), IsAll: true, DependItem: SearchDepending(s.dataReference(), table),
+        return Preceded(prelude, ScreenedDepending(s.dataReference(), new BoundSearch(table.Indexes[0].Cell, whole,
+            AlsoVaried: null, atEnd, whens, Borrowed(written, whenEnclosing), ReferenceOf(table, written), IsAll: true,
             DynTable: dynTable,   // EC-FLOW-SEARCH bracket (GR31, D9)
             // SEARCH ALL forces the index to 1 (GR9 ignores the initial setting) so SEARCH-INDEX can never arise;
             // only an unsuccessful scan (incl. an empty table) sets EC-RANGE-SEARCH-NO-MATCH.
             CheckSearchIndex: false,
-            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line)));
+            CheckSearchNoMatch: ctx.EcState.Turn.Enabled("EC-RANGE-SEARCH-NO-MATCH", null, s.Start.Line))));
     }
 }

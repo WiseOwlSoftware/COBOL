@@ -113,7 +113,7 @@ public enum IntrinsicResultRule
     /// <para>
     /// §2023:15.18.4 RV2 states the same rule in prose and is the authority for the last row, whose Function-type cell is
     /// EMPTY in the transcription: "If argument-1 is of class or usage national, the function will return a
-    /// national value." §2023:15.18.3 AR2 makes the argument list uniform in usage, so argument-1 decides for all.
+    /// national value." §2023:15.18.3 AR2 makes the argument list uniform in usage, so one national argument decides for all.
     /// </para>
     /// </summary>
     FollowsConcatArguments,
@@ -209,14 +209,15 @@ internal static class IntrinsicResultType
         IntrinsicResultRule.FollowsUniformArguments => UniformArgumentType(sig, args, arithmetic),
 
         // §2023:15.18.4 RV2 — "If argument-1 is of class OR USAGE national, the function will return a national value";
-        // §2023:15.18.3 AR2 makes the argument list uniform in usage, so argument-1 decides for the whole call. The two
+        // §2023:15.18.3 AR2 makes the argument list uniform in usage, so any national argument says argument-1 is one: a figurative
+        // constant written first is then "a national character value" (§2023:8.3.3.6.4 GR1). The two
         // "usage National" rows of the §2023:15.18.1 table (Numeric usage National, Boolean usage National) are the
         // USAGE limb: `PIC 9(4) USAGE NATIONAL` answers category Numeric and `PIC 1(4) USAGE NATIONAL` Boolean, so a
         // category-only test labelled their CONCAT alphanumeric and the Table-16 MOVE guard (§2023:14.9.25.3 SR10) let
                 // the national result into an alphanumeric receiver without a word (the usage limb: the arm reads class or usage,
                 // never the category alone).
         IntrinsicResultRule.FollowsConcatArguments =>
-            IsNationalArgument(args, 0) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
+            HasNationalArgument(args) ? IntrinsicType.National : IntrinsicType.Alphanumeric,
 
         // CONVERT's destination format is NOT an operand — it is a keyword phrase, so there is nothing here for a
         // generic reader to inspect. `BindConvert` resolves §2023:15.19.1 itself (`dst == 3 ? National : Alphanumeric`)
@@ -279,6 +280,10 @@ internal static class IntrinsicResultType
         i < args.Count
         && (OperandCategory(args[i]) is PicCategory.National
             || IntrinsicArgumentRules.StaticUsageOf(args[i]) is Usage.National);
+
+    /// <summary>Whether an argument of <paramref name="args"/> is of class or usage national: the context of the figurative constants written beside it in a
+    /// list uniform in class or usage (§2023:8.3.3.6.4 GR1).</summary>
+    internal static bool HasNationalArgument(IReadOnlyList<BoundOperand> args) => Enumerable.Range(0, args.Count).Any(i => IsNationalArgument(args, i));
 
     /// <summary>
     /// ISO §2023:8.5.2.1 — the data category of a bound OPERAND, TOTAL over the statically categorized

@@ -418,7 +418,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 // Argument-3 also takes the WIDE intake: §2023:15.37.3 AR3 places no value constraint and
                 // §2023:15.37.4 RV2/r3 answer for every integer — ignore that many matches, else 0. Past every
                 // match the answer is 0 however large the count, so a binary64 past the carrier is clamped.
-                return new NumX(BodyN(IntrinsicBody.FindString, [Str(ic.Args[0]), Str(ic.Args[1]), Flg(ic.FindLast), ic.Args.Count > 2 ? IntArgWideSaturating(ic, 2) : K.W(Int(0)), Flg(ic.Anycase)],
+                return new NumX(BodyN(IntrinsicBody.FindString, [StrBeside(ic, ic.Args[0]), StrBeside(ic, ic.Args[1]), Flg(ic.FindLast), ic.Args.Count > 2 ? IntArgWideSaturating(ic, 2) : K.W(Int(0)), Flg(ic.Anycase)],
                     AnycaseClassification(ic)), 0);
             case "ORD":                                                         // §2023:15.70 — PCS-relative ordinal (H5: weights only when flagged)
                 return new NumX(Body(IntrinsicBody.Ord, [Str(ic.Args[0]), .. Collate(ic)]), 0);
@@ -1221,8 +1221,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// them apart. Members, each with its runtime witness in
     /// <c>IntrinsicCarrierAgreementDriftTests.TheTotalArguments_AnswerPastLong_AndRaiseNothingUnderChecking</c>:
     /// TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1 (§2023:15.90.4 RV1a / §2023:15.91.4 RV1a — a CATCH-ALL verdict for every
-    /// integer outside the window, however far) and FIND-STRING argument-3 (§2023:15.37.4 RV2/r3 — ignoring at least as many
-    /// matches as exist answers 0, and a negative count ignores none). Both functions are TOTAL, so a raise there would be
+    /// integer outside the window, however far), FIND-STRING argument-3 (§2023:15.37.4 RV2/r3 — ignoring at least as many
+    /// matches as exist answers 0, and a negative count ignores none), and FACTORIAL (§2023:15.36.3 AR1 admits every integer that is
+    /// not negative, and past the last factorial the carrier holds each one is the same size error). None of them refuses a value for its size, so a raise there would be
     /// manufactured (§2023:15.3 has no incorrect argument to key on). A function whose value DEPENDS on the integer — MOD,
     /// RANDOM's seed, ANNUITY's periods, BOOLEAN-OF-INTEGER's bit configuration — never takes it.</para>
     /// <para>INTAKE(INTEGRAL) — the operand as an integer on the <c>Int128</c> carrier: a fixed-point carrier through
@@ -1559,8 +1560,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             IntrinsicCarrierBodies.SdidiIntake.CombinedDatetime => DateN(body.Body, [arithmetic, IntArg(ic, 0), DecArg(ic, 1)], LeapSecondFlag),
             IntrinsicCarrierBodies.SdidiIntake.Dec => Body(body.Body, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDec => Body(body.Body, arithmetic, DecArg(ic, 0)),
-            IntrinsicCarrierBodies.SdidiIntake.ArithmeticInt => Body(body.Body, arithmetic, IntArg(ic, 0)),
-            IntrinsicCarrierBodies.SdidiIntake.Int => Body(body.Body, IntArg(ic, 0)),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticInt => Body(body.Body, arithmetic, IntArgWideSaturating(ic, 0)),
+            IntrinsicCarrierBodies.SdidiIntake.Int => Body(body.Body, IntArgWideSaturating(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.Text => Body(body.Body, Str(ic.Args[0])),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticText => Body(body.Body, arithmetic, Str(ic.Args[0])),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecPair => Body(body.Body, arithmetic, DecArg(ic, 0), DecArg(ic, 1)),
@@ -1850,8 +1851,15 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// §15.x.3 argument rules share this helper, so the admission is a parameter, never a global flip
     /// (§2023:15.26.3 AR1 / §2023:15.66.3 AR1 exclude class numeric outright).</summary>
     private EmitExpr[] StrArgList(BoundIntrinsicCall ic, bool admitNumeric = false) =>
-        ArgArray(ic, 0, NumNodes.Str, a => admitNumeric ? StrNum(a) : Str(a)) is { } array ? [array]   // a table(ALL) enumerates
-        : [.. ic.Args.Select(a => admitNumeric ? StrNum(a) : Str(a))];
+        ArgArray(ic, 0, NumNodes.Str, a => StrBeside(ic, a, admitNumeric)) is { } array ? [array]   // a table(ALL) enumerates
+        : [.. ic.Args.Select(a => StrBeside(ic, a, admitNumeric))];
+
+    /// <summary>One argument of a list whose rules make it uniform in class. A figurative constant takes its characters from the context: "When a figurative
+    /// constant is used in a context requiring national characters, the figurative constant represents a national character value" (§2023:8.3.3.6.4 GR1), so
+    /// beside a national argument HIGH-VALUE and LOW-VALUE are the national collating sequence's (GR6, GR7).</summary>
+    private EmitExpr StrBeside(BoundIntrinsicCall ic, BoundOperand a, bool admitNumeric = false) =>
+        a is BoundFigurative && IntrinsicResultType.HasNationalArgument(ic.Args) ? new OperandCharacters(Num).AsString(a, category: PicCategory.National)
+        : admitNumeric ? StrNum(a) : Str(a);
 
     
 
@@ -2008,7 +2016,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             "SUBSTITUTE" => RenderSubstitute(ic),                              // §2023:15.87 — replace argument-2 pairs (2023)
             "CONVERT" =>                                                       // §2023:15.19 — repertoire / hex / byte conversion (2023);
                 Body(IntrinsicBody.Convert,                      //   an ANY source takes the RAW STORAGE image (r7)
-                    ic.ConvertSource == 0 ? StorageArg(ic.Args[0]) : Str(ic.Args[0]),
+                    ic.ConvertSource == 0 ? StorageArg(ic.Args[0]) : StrNum(ic.Args[0]),   //   and every other source its characters
                     Int(ic.ConvertSource), Int(ic.ConvertDest), Flg(ic.ConvertDestHex)),
             "MODULE-NAME" =>                                                   // §2023:15.65 — the runtime module call-name stack (2023)
                 N.StaticUnfolded("CobolModule", nameof(CobolModule.Name), B.Constant(RuntimeRefs.Types.ModuleNameKeyword, (int)(ic.ModuleNameKeyword
@@ -2124,7 +2132,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         {
             var parts = ic.Args.Select(a => a is BoundFieldOperand { Place: TableAllPlace all }
                 ? AllArgsExpr(all, NumNodes.Str, Str)
-                : ArrayOfItems(NumNodes.Str, [Str(a)]));
+                : ArrayOfItems(NumNodes.Str, [StrBeside(ic, a)]));
             return BodyN(IntrinsicBody.SubstituteFlat, [ArrayOfItems(stringArray, parts),
                 ArrayOfItems(NumNodes.Int, (ic.SubstituteModes ?? []).Select(Int))], AnycaseClassification(ic));
         }
@@ -2132,10 +2140,10 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         var tos = new List<EmitExpr>();
         for (int i = 1; i + 1 < ic.Args.Count; i += 2)
         {
-            froms.Add(Str(ic.Args[i]));
-            tos.Add(Str(ic.Args[i + 1]));
+            froms.Add(StrBeside(ic, ic.Args[i]));
+            tos.Add(StrBeside(ic, ic.Args[i + 1]));
         }
-        return BodyN(IntrinsicBody.Substitute, [Str(ic.Args[0]), ArrayOfItems(NumNodes.Str, froms), ArrayOfItems(NumNodes.Str, tos),
+        return BodyN(IntrinsicBody.Substitute, [StrBeside(ic, ic.Args[0]), ArrayOfItems(NumNodes.Str, froms), ArrayOfItems(NumNodes.Str, tos),
             ArrayOfItems(NumNodes.Int, (ic.SubstituteModes ?? []).Select(Int))], AnycaseClassification(ic));
     }
 
@@ -2209,37 +2217,27 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private EmitExpr Str(BoundOperand op) => op.Accept(_strArg ??= new StrArgVisitor(this, admitNumeric: false));
     private StrArgVisitor? _strArg;
 
-    /// <summary>CONVERT's ANY-source argument — the RAW STORAGE byte image (§2023:15.19.3 AR7: any usage, contents
-    /// need not be valid for it — the storage BITS, never the display image). A FIELD renders
-    /// through the ONE storage channel (<see cref="StorageImage.Of"/>); a literal renders its
-    /// declared storage (an N"…" literal its UTF-16BE bytes, a B"…" literal its packed bits, an alphanumeric
-    /// literal its characters under the item-209 1-byte serialization); a counter register the bytes of its description
-    /// (<see cref="StorageImage.OfCounterRegister"/>). Every other shape (computed values,
-    /// figuratives, ALL literals) HAS no storage — those keep the display-image channel they always rode, which
-    /// for a numeric shape stays the deliberately-loud <see cref="Str"/> default.</summary>
+    /// <summary>CONVERT's ANY-source argument: the STORAGE of argument-1, one character per byte (§2023:15.19.3 AR7: any usage, contents need not be
+    /// valid for it, so never the display image). It is the representation a group MOVE preserves, asked of the one codec
+    /// (<see cref="StorageImage.GroupMoveSender"/>): an item's bytes, a national literal or function's UTF-16BE pairs, a boolean function's packed
+    /// bits (§2023:15.2 GR2, GR3), a boolean literal's characters (docs/CONFORMANCE.md D-B3), a numeric literal or function's digits (D-B4), a
+    /// figurative's one character. Three operands are no MOVE sender and have their own arm: a class-boolean item in grouping parentheses, "a
+    /// boolean expression enclosed in parentheses" (§2023:8.8.2), whose parentheses leave the item's own bits or characters as they are; a counter
+    /// register, whose storage is its description's; and an arithmetic expression, a numeric value like a function's.</summary>
     private EmitExpr StorageArg(BoundOperand op) => op switch
     {
-        // ⚠ transfer: true — CONVERT only READS the storage image (the Visit(BoundFieldOperand) twin):
-        // a pointer-leaf strongly-typed group's image is its D-SLOT placeholder, the one image every reader gets.
-        BoundFieldOperand f => StorageOf(f.Place),
-        // A class-boolean item in grouping parentheses is a boolean EXPRESSION operand (§2023:8.8.2, "a boolean expression enclosed in
-        // parentheses"; §2023:8.4.3.2.3 SR8 admits it as an argument), and the parentheses leave the item's own bits or characters as
-        // they are (IntrinsicArgumentRules.StaticUsageOf reads the same item for the r7 usage screen): its storage image is the
-        // item's, not the '0'/'1' text the boolean renderer would send. A COMPOUND boolean
-        // expression has no storage and keeps its text.
         BoundBoolOperand { Expr: BoundBoolRef { Place: var p } } => StorageOf(p),
-        BoundStringLiteral { Category: PicCategory.National } sl => B.Call(RuntimeRefs.NationalImage.Bytes, null, Txt(sl.Value)),
-        BoundStringLiteral { Category: PicCategory.Boolean } sl => B.Call(RuntimeRefs.CobolBits.Pack_String_Int32, null, Txt(sl.Value), Int(sl.Value.Length)),
-        // A COUNTER REGISTER is a data item with a description (§2023:8.4.3.14.4 GR1, §2023:8.4.3.15.4 GR1), so its storage is that
-        // description's bytes, not the display image Str gives a character argument.
         BoundComputedOperand c when OperandCharacters.IsCounterRegister(c) => StorageImage.OfCounterRegister(c, Num),
-        _ => Str(op),
+        BoundComputedOperand { Expr: not BoundIntrinsicCall { ResultCategory: not PicCategory.Numeric } } c => B.Call(RuntimeRefs.CobolNum.GroupDigits, null,
+            new OperandCharacters(Num).AsString(c.EnclosedOperand ?? c, deSign: true)),
+        _ => StorageImage.GroupMoveSender(ctx.RequiredTree("IntrinsicRenderer"), new OperandCharacters(Num), op, "FUNCTION CONVERT of"),
     };
 
-    /// <summary>The NUMERIC-ADMITTING string-argument entry (RV-15.12.4-1, RV-15.18.4-1) —
+    /// <summary>The NUMERIC-ADMITTING string-argument entry (RV-15.12.4-1, RV-15.18.4-1, RV-15.19.4-1) —
     /// for EXACTLY the functions whose §15.x.3 argument rules admit a numeric literal: BASECONVERT argument-1
     /// (§2023:15.12.3 AR1 — "a usage display or national data item or literal, and, if the base … is less than 11,
-    /// … an unsigned integer data item or literal") and CONCAT (§2023:15.18.3 AR1 — class numeric is in its list).
+    /// … an unsigned integer data item or literal"), CONCAT (§2023:15.18.3 AR1 — class numeric is in its list) and CONVERT's
+    /// character source formats (§2023:15.19.3 names no class, and §2023:15.3 Table 21 lists Num1 for CONVERT).
     /// The literal renders through the ONE <c>OperandCharacters.AsString</c> image (raw source text — correct for
     /// §2023:15.18.4 RV1; r3's value conditions are NOT the renderer's to enforce and stay recorded on the
     /// DeliberatelyUnscreened rows). Never a blanket route — the drift test pins the caller set.</summary>

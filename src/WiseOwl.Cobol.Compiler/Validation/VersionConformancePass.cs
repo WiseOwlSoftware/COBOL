@@ -1010,13 +1010,13 @@ internal sealed class VersionConformancePass
         /// <c>ELEM (I + 0)</c> are no 1985 subscript: each is an arithmetic expression, the 2002 form. SR5's other
         /// half, a data-name-2 that is "a numeric elementary item representing an integer", needs the item's
         /// description and is asked by the binder (<c>SubscriptBinder.ScreenCobol85SubscriptDataNames</c>); both ask <see cref="Cobol85OperandForms"/>.</para>
-        /// <para>A paren the declarations gave to the next item of its list (<c>SubscriptPartOwnership.GiveToNextItem</c>) is no
-        /// subscript list of the reference it follows: in <c>FUNCTION MIN (A (- B))</c> with A no table it is the second
-        /// argument, legal at COBOL-85 (§1985:VI.6.2.3 SR4), so it is not asked the subscript forms.</para></summary>
+        /// <para>The binder has read each list by the declarations (<c>WrittenListReader.ReadByDeclarations</c>): in
+        /// <c>FUNCTION MIN (A (- B))</c> with A no table the paren begins the second argument, legal at COBOL-85 (§1985:VI.6.2.3 SR4),
+        /// and is no subscript list.</para></summary>
         public override object? VisitSubscriptPart(CobolParserCore.SubscriptPartContext ctx)
         {
             if (ctx.Parent is CobolParserCore.DataReferenceSuffixContext or CobolParserCore.QualificationContext
-                && !ctx.IsGivenToNextItem() && ctx.subscriptList() is { } list)
+                && ctx.subscriptList() is { } list)
                 foreach (var item in list.subscriptItem())
                     if (!Cobol85OperandForms.IsSubscript(item))
                     {

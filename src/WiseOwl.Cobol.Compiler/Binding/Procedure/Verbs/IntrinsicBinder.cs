@@ -113,8 +113,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + $"list in parentheses — '(' ')' for none ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.2.2 SR5", "§2023:8.4.3.2.3 SR5")})");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, display);
         }
-        return ArgumentsOf(fc.functionArgList()?.functionArgument() ?? []) is { } written
-            ? FinishIntrinsic(fc, BindIntrinsicCore(fc, functionWord, nameToken, written), display)
+        return ReadArguments(fc.functionArgList)
+            ? FinishIntrinsic(fc, BindIntrinsicCore(fc, functionWord, nameToken, fc.functionArgList()?.functionArgument() ?? []), display)
             : BoundFailure.Refused<BoundExprError>(ctx.Edition, $"{display} arguments");
     }
 
@@ -620,63 +620,46 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// <summary>The D2 keyword-omitted form's ARGUMENTS (§2023:8.4.3.2.3 SR2): the reference's parenthesized list, which
     /// the grammar parses item by item. Every item but ALL is a <c>functionArgument</c> — the rule the
     /// FUNCTION-keyword form's <c>functionArgList</c> uses — so both reference forms bind the same parse through the
-    /// same pipeline. ALL is a subscript (§2023:8.4.2.3.3 SR6), never an argument (SR8): null after a COBOL1543
-    /// diagnostic.</summary>
+    /// same pipeline (<see cref="WrittenListReader.ArgumentItems"/>). ALL alone is a subscript (§2023:8.4.2.3.3 SR6), never an argument
+    /// (SR8): null after a COBOL1543 diagnostic.</summary>
     private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(Core.SubscriptPartContext sp)
     {
+        if (!ReadArguments(sp.subscriptList)) return null;
+        if (sp.subscriptList() is not { } list) return [];
         var args = new List<Core.FunctionArgumentContext>();
-        foreach (var item in FunctionSuffixes.ItemsOf(sp))
+        foreach (var item in WrittenListReader.ArgumentItems(list))
         {
-            if (item.functionArgument() is { } a) { args.Add(a); continue; }
+            if (item is { } a) { args.Add(a); continue; }
             ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm, $"malformed function-argument list '{WrittenSource.Of(sp)}' — an "
                 + "argument is an identifier, a literal, a boolean expression, or an arithmetic expression, and ALL is "
                 + $"none of them ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
             return null;
         }
-        return ArgumentsOf(args);
+        return args;
     }
 
-    /// <summary>⛔ THE ARGUMENTS AS THE DECLARATIONS READ THEM, for both function-identifier forms: the
-    /// parse's items, with each '(' that a name which cannot be subscripted could not own given to the NEXT argument by the
-    /// ONE list reader the subscript list uses (<see cref="WrittenListReader.GiveAwayClosingList"/>). An
-    /// argument list separates its arguments by a space (§2023:8.3.5 SR1), so the parse hung the paren of
-    /// <c>FUNCTION MIN (A (- B))</c> on <c>A</c> as a subscript; A is no table, so the paren begins the second argument,
-    /// the reading §1985:VI.6.2.3 SR4 prescribes ("it must be immediately preceded by a left parenthesis if that
-    /// arithmetic expression immediately follows an identifier"). The first argument is then read without the list
-    /// (<c>ReferenceResolver.ReadWritten</c>), and the second is the list's expression. A list given away that holds no
-    /// expression — none, several, a literal in parentheses — is no argument (§2023:8.4.3.2.3 SR8): null after the
-    /// diagnostic. With nothing given away the parse's own list is returned, allocating nothing.</summary>
-    private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(IReadOnlyList<Core.FunctionArgumentContext> written)
+    /// <summary>⛔ THE ARGUMENT LIST AS THE DECLARATIONS READ IT, for both function-identifier forms, before any argument binds
+    /// (<see cref="WrittenListReader.ReadByDeclarations"/>, the reader the subscript list uses): <c>FUNCTION MIN (A (- B))</c> with A no
+    /// table has two arguments. A paren that begins no expression, one that holds none, several or a literal, is no argument
+    /// (§2023:8.4.3.2.3 SR8): false after the diagnostic.</summary>
+    private bool ReadArguments(Func<ParserRuleContext?> list)
     {
-        List<Core.FunctionArgumentContext>? read = null;
-        for (int i = 0; i < written.Count; i++)
-        {
-            var arg = written[i];
-            if (WrittenListReader.GiveAwayClosingList(arg, ctx.Refs.Subscripts.CannotBeSubscripted, out var given)
-                is not WrittenListReader.ListCut.GivenAway)
-            {
-                read?.Add(arg);
-                continue;
-            }
-            read ??= [.. written.Take(i)];
-            read.Add(arg);
-            if (WrittenListReader.GivenAwayOperand(given!) is not { } next)
-            {
-                using var _ = ctx.Edition.At(given!);
-                ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
-                    $"'{WrittenSource.Of(given!)}' follows '{WrittenBefore(arg, given!)}', "
-                    + $"on which no subscript may be written ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", "§2002:8.4.1.2.2 SR2", "§2014:8.4.1.2.2 SR2")}), so it begins the next argument — and an "
-                    + $"argument written in parentheses is an arithmetic or a boolean expression, which this is not ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
-                return null;
-            }
-            read.Add(next);
-        }
-        return read ?? written;
+        if (ctx.Refs.Subscripts.ReadList(list) is not { } paren) return true;
+        using var _ = ctx.Edition.At(paren);
+        ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm,
+            $"'{WrittenSource.Of(paren)}' follows '{WrittenBefore(paren)}', "
+            + $"on which no subscript may be written ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.2.3 SR1", "§2023:8.4.2.3.3 SR2", "§2002:8.4.1.2.2 SR2", "§2014:8.4.1.2.2 SR2")}), so it begins the next argument — and an "
+            + $"argument written in parentheses is an arithmetic or a boolean expression, which this is not ({ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8")})");
+        return false;
     }
 
-    /// <summary>The source text of <paramref name="arg"/> written before <paramref name="list"/>, the list given away.</summary>
-    private static string WrittenBefore(Core.FunctionArgumentContext arg, Core.SubscriptPartContext list) =>
-        arg.Start.InputStream.GetText(new Antlr4.Runtime.Misc.Interval(arg.Start.StartIndex, list.Start.StartIndex - 1)).Trim();
+    /// <summary>The name <paramref name="paren"/> follows, its qualifiers included, as written.</summary>
+    private static string WrittenBefore(Core.SubscriptPartContext paren)
+    {
+        RuleContext reference = paren.Parent;
+        while (reference is not Core.DataReferenceContext) reference = reference.Parent;
+        return paren.Start.InputStream.GetText(new Antlr4.Runtime.Misc.Interval(((ParserRuleContext)reference).Start.StartIndex, paren.Start.StartIndex - 1)).Trim();
+    }
 
     /// <summary>Bind one FUNCTION reference from its name + argument parse trees (shared by the FUNCTION-keyword
     /// entry, the keyword-omitted re-parse, and — through <c>BindExpr</c>'s <c>BindPrimary</c> — every nested
@@ -1187,7 +1170,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         for (int at = 0; at < argCtxs.Count; at++)
         {
             var a = argCtxs[at];
-            if (at < 2) { operands.Add(BindArgOperand(a)); continue; }   // argument-1 / argument-2 (r1/r2)
+            if (at < 2) { operands.Add(BindArgOperand(a, sig)); continue; }   // argument-1 / argument-2 (r1/r2)
             // The ordering-name slot: position 3 always when four arguments are written, position 3 in the
             // three-argument form only when the word actually names an ORDER TABLE clause's ordering-name.
             bool mustBeName = at == 2 && argCtxs.Count == 4;
@@ -1213,7 +1196,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 return Malformed($"is given the ordering-name '{second}' in the argument-4 position — the "
                     + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.85.2") + " general format admits ONE [ ordering-name-1 ], and the fourth position is "
                     + "argument-4, the ordering level (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.85.3 AR6") + ")");
-            var level = BindArgOperand(a);
+            var level = BindArgOperand(a, sig);
             // §2023:15.85.3 AR6 — "Argument-4, if specified, shall be a positive nonzero integer." Decidable here only
             // for a LITERAL; a data item's value is a run-time fact, and §2023:15.85.4 RV2 owns the outcome of a level
             // the ordering table does not define (EC-ORDER-NOT-SUPPORTED).
@@ -1250,7 +1233,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         if (RowArityRefused(sig, argCtxs.Count, IntrinsicCitations.Rule(ctx.Edition.Edition, LocaleFunctionClause(sig.Name))))
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} arity");
         var operands = new List<BoundOperand>(operandCount);
-        for (int at = 0; at < operandCount; at++) operands.Add(BindArgOperand(argCtxs[at]));
+        for (int at = 0; at < operandCount; at++) operands.Add(BindArgOperand(argCtxs[at], sig));
         var locale = LocaleRef.Current;
         if (argCtxs.Count > operandCount)
         {
@@ -1324,7 +1307,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + $"({rule}); {argCtxs.Count} argument(s) given");
             return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
         }
-        var operand = BindArgOperand(argCtxs[0]);
+        var operand = BindArgOperand(argCtxs[0], sig);
         LocaleRef locale;
         if (KeywordWordOf(argCtxs[2]) is { } word)
         {
@@ -1390,7 +1373,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // (§2023:15.3) — one enumerating operand, exactly as on the generic path; the plain subscript path would throw
             // at run time.
             if (TryBindAllArgument(sig, a, operands)) { sawAll = true; continue; }
-            operands.Add(BindArgOperand(a));
+            operands.Add(BindArgOperand(a, sig));
         }
         if (operands.Count == 0)
         {
@@ -1459,7 +1442,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             }
             if (slot == 4) return Malformed("START is not followed by AFTER");
             if (slot == 7) return Malformed("an argument follows ANYCASE, which the format places last");
-            operands.Add(BindArgOperand(a));
+            operands.Add(BindArgOperand(a, sig));
             slot = slot switch { 0 => 1, 1 => 2, _ => 6 };   // arg-1 → arg-2 → argument-3 (bare or after START AFTER)
         }
         if (slot is 4 or 5)
@@ -1545,7 +1528,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 pending = 0;
                 continue;
             }
-            operands.Add(BindArgOperand(a));
+            operands.Add(BindArgOperand(a, sig));
             partFlags.Add(pending);   // the flags this operand carries as a PART (the flat form's per-part list)
             if (operands.Count == 1) continue;     // argument-1
             if (flat) { pending = 0; continue; }   // the pairing is a run-time fact once an enumeration is in play
@@ -1640,7 +1623,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         + "CONFORMANCE.md); write a data item described with the type instead");
                     return BoundFailure.Refused<BoundExprError>(ctx.Edition, "FUNCTION CONVERT type argument");
                 }
-                operands.Add(BindArgOperand(a));
+                operands.Add(BindArgOperand(a, sig));
                 continue;
             }
             if (KeywordWordOf(a) is { } w && IsConvertFormatWord(w)) { kws.Add(w); continue; }
@@ -1729,14 +1712,19 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
             // §2023:15.19.3 AR4's value half over a literal HEX source (§2023:4.2.2: the violation is visible at compile time),
             // by the one rule the run time applies. A zero-length literal is AR1's, reported above.
-            if (src == 2 && operands[0] is BoundStringLiteral { Value.Length: > 0 } hexLiteral
-                && CobolIntrinsics.ConvertHexSourceViolation(hexLiteral.Value) is { } badHex)
+            string? hexCharacters = operands[0] switch
+            {
+                BoundStringLiteral { Value.Length: > 0 } text => text.Value,
+                BoundNumericLiteral { FunctionValue: false } number => number.Image,
+                _ => null,
+            };
+            if (src == 2 && hexCharacters is not null && CobolIntrinsics.ConvertHexSourceViolation(hexCharacters) is { } badHex)
                 ctx.Edition.Error(DiagnosticCatalog.ConvertFunctionRule, $"FUNCTION CONVERT: the HEX source {badHex} ("
                     + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.19.3 AR4") + "; §2023:4.2.2 — a literal violation is flagged at compile time)");
 
             // §2023:15.19.3 AR7 — a source-format of ANY takes the operand's RAW storage bits regardless of usage. The
-            // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg →
-            // StorageImage.Of) delivers the bytes per the operand's own representation (no bind-time ANY→NAT remap exists).
+            // node carries the WRITTEN source; the RENDERER's storage channel (IntrinsicRenderer.StorageArg)
+            // delivers the bytes per the operand's own representation (no bind-time ANY→NAT remap exists).
         }
     }
 
@@ -2117,7 +2105,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 }
                 continue;
             }
-            operands.Add(BindArgOperand(a));
+            operands.Add(BindArgOperand(a, sig));
         }
         if (localeWritten && operands.Count > 1)
         {
@@ -2264,16 +2252,21 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // An operand that is not the DATA ITEM its position requires (a literal, a figurative, an expression) is one
             // mistake, whatever its class: the shape diagnostic is its one report, and the class is not asked of it
             // (`FUNCTION TRIM(5)` is refused once, by §2023:15.96.3 AR1's "data item", not again for class numeric).
+            // A length rule measures characters, and an operand of a class the position refuses holds none the rule could count
+            // ("shall be of class alphabetic, alphanumeric, or national and shall be at least one character position in length",
+            // §2023:15.57.3 AR1): the class diagnostic is that operand's one report (kb/Work PB7989).
+            string? classViolation = IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name);
             bool notADataItem = false;
             foreach (var p in rule.Predicates)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
+                    && (classViolation is null || p.Kind is not (ArgPredicateKind.MinWidth or ArgPredicateKind.ExactWidth))
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
                 {
                     Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
                 }
             if (notADataItem) continue;
-            if (IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name) is not { } why) continue;
+            if (classViolation is not { } why) continue;
             ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
 
@@ -2684,7 +2677,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // data item" (§2023:15.50.4 RV4a / §2023:15.14.4 RV2a): the maximum the template's widths hold when data-name-1 is
             // inside the type (§2023:13.18.38.4 GR8b), data-name-1's value when it is outside (GR8a; TypeDeclarationLength).
             if (TypeNameArgument(a) is { } t) { typeArg = t; operands.Add(new BoundNumericLiteral("0")); continue; }   // a placeholder for the arity count
-            operands.Add(BindArgOperand(a));
+            operands.Add(BindArgOperand(a, sig));
         }
         if (operands.Count != 1)
         {
@@ -3236,7 +3229,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in argCtxs)
         {
             if (TryBindAllArgument(sig, a, args)) continue;
-            args.Add(BindArgOperand(a));
+            args.Add(BindArgOperand(a, sig));
         }
         return args;
     }
@@ -3248,7 +3241,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// sign on an item, enclosing parentheses) is an arithmetic expression: it binds through the §2023:8.8.1.1-screened
     /// <c>BindExpr</c> and is a computed operand, a parenthesized item or literal included. OMITTED is barred for an intrinsic argument
     /// (§2023:8.4.3.2.3 SR7); an unconsumed phrase word is a loud named operand — never a silent skip (§1.4).
-    /// <para><paramref name="activationArgument"/> is true ONLY for a function-prototype activation (UdfBinder), the one
+    /// <para><paramref name="function"/> is the intrinsic function the argument is written for, null ONLY for a function-prototype activation (UdfBinder), the one
     /// position where the argument crosses to a formal parameter, and it decides two things an intrinsic argument does not
     /// (both kinds of argument are asked their WRITTEN shape, a parenthesized item or literal being an arithmetic
     /// expression to each):
@@ -3263,16 +3256,17 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the item N, because the expression binder drops grouping parentheses; the intrinsic arm wraps them as well (the tail
     /// of <c>BindArgOperandCore</c>), but only an activation argument's sole numeric literal is read from the parse tree.</item>
     /// </list></para></summary>
-    internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, bool activationArgument = false)
+    internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, IntrinsicSig? function)
     {
         var before = host.Window.Mark;
-        var operand = BindArgOperandCore(a, activationArgument);
+        var operand = BindArgOperandCore(a, function);
         host.OperandOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (OperandOrder)
         return operand;
     }
 
-    private BoundOperand BindArgOperandCore(Core.FunctionArgumentContext a, bool activationArgument)
+    private BoundOperand BindArgOperandCore(Core.FunctionArgumentContext a, IntrinsicSig? function)
     {
+        bool activationArgument = function is null;
         if (a.OMITTED() is not null)
         {
             ctx.Edition.Error(DiagnosticCatalog.OmittedIntrinsicArgument, "OMITTED shall not be specified as an intrinsic-function argument "
@@ -3286,12 +3280,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // OMITTED arm above reports and this arm does too, so `FUNCTION EXP10(LEADING)` never compiles with zero
             // diagnostics and throws at run time (§2023:4.2.2 ¶3 obliges the indication).
             ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentNotAValue,
-                $"the reserved phrase word '{kw.GetText()}' is written as an intrinsic-function argument, but "
-                + ctx.Edition.Edition.Choose(
-                    "an argument \"must be an identifier, a literal, or an arithmetic expression\" (§1985:IV.4.3.8.3.3 SR1), "
-                    + "and a phrase word is none of them",
-                    "this function's §15.x.2 general format takes no phrase — a phrase word is not an identifier, "
-                    + "literal, or expression (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")"));
+                $"the reserved word '{kw.GetText()}' is written as an argument, which it is not ("
+                + ctx.Edition.Edition.CiteRule("§1985:IV.4.3.8.3.3 SR1", "§2023:8.4.3.2.3 SR8", "§2002:8.4.2.2.2 SR6", "§2014:8.4.2.2.2 SR8") + ")"
+                + (function is { } named
+                    ? $", and the general format of FUNCTION {named.Name} has no phrase that takes it there ({IntrinsicCitations.GeneralFormat(ctx.Edition.Edition, named.Name)})"
+                    : ""));
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
         }
         if (a.nonNumericLiteral() is { } nn)
@@ -3533,7 +3526,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // without it the "unknown → no split" fallback would apply here and a
         // §2023:8.4.2.3.2 NOTE-2 parenthesized-expression subscript (`T (CTR (- OFF) ALL)`) would join itself to the
         // preceding name. Three callers, one §2023:8.4.2.3.3 SR2 answer.
-        var innerSegs = WrittenListReader.SegmentsOf(sp, ctx.Refs.Subscripts.CannotBeSubscripted);
+        var innerSegs = ctx.Refs.Subscripts.SubscriptSegmentsOf(sp);
         if (!innerSegs.Any(SubscriptBinder.IsAllSegment)) return false;
 
         if (!sig.RepeatsAnArgument)

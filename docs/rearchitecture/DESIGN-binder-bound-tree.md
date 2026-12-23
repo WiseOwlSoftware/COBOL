@@ -1052,17 +1052,16 @@ one — what the evaluate-once identification asks before it hoists).
   bound check once, on the result.
 
 The declaration-informed cut (Annex D.3.5.3 `DOG (XCOUNTER (- YCOUNTER))`: a name that cannot be subscripted
-gives its paren to a NEW subscript) is applied to the tree by ONE list reader, `WrittenListReader.GiveAwayClosingList`,
-which every list whose items a space separates asks (§2023:8.3.5 SR1): the subscript list (`SegmentsOf`) and the argument list of both function-identifier forms (`IntrinsicBinder.ArgumentsOf`; `FUNCTION MIN (A
-(- B))` with A no table is two arguments, the §1985:VI.6.2.3 SR4 reading). A list it gives away is MARKED on the parse
-node (`SubscriptPartOwnership.GiveToNextItem`), so every reader of the written reference (`ReferenceResolver.ReadWritten`)
-reads the reference without it — the direct position walk, the expression binder behind a materialized position (`T
-(X / 1 (B - 1))` binds), an argument's bind and the edition gates (`VersionConformancePass` asks a given-away list no
-subscript form) — and the list's single item is the next subscript or argument; a list given away that holds no
-expression is refused by name (COBOL2363 for a subscript, COBOL1543 for an argument). A cut list that does not close
-its item (`T (A + X (- Y) + 1)`, where the tree joins `+ 1` to `X (- Y)`) has no reading the tree can give; nothing is
-given away, and the subscript arm refuses it by name (COBOL2363). The operand lists outside parentheses (CALL and
-INVOKE USING, an inline invocation's argument list) do not yet ask the reader.
+gives its paren to a NEW subscript) is applied to the tree by ONE list reader, `WrittenListReader.ReadByDeclarations`,
+which every list whose items a space separates asks (§2023:8.3.5 SR1): the subscript list (`SegmentsOf`), the argument list of both function-identifier forms (`FUNCTION MIN (A
+(- B))` with A no table is two arguments, the §1985:VI.6.2.3 SR4 reading), the USING list of CALL and INVOKE, and an inline
+invocation's argument list. The expression the paren begins may go on past its `)` (`FUNCTION SUM (A (B - 1) * 2)` has the arguments A and
+`(B - 1) * 2`, and `T (A + X (- Y) + 1)` the subscripts `A + X` and `(- Y) + 1`), so the reader does not edit the reference:
+it parses the LIST again with that paren typed as a plain one (`ListReading.TryReadAsNextItem`, over the list's own tokens), and the new list takes the old one's
+place in the tree. It asks again until no name of the list holds a paren it cannot own, so every later reader, the
+position walk, the expression binder behind a materialized position (`T (X / 1 (B - 1))` binds), an argument's bind and the edition gates of
+`VersionConformancePass`, reads one tree and needs no mark on it. A paren that begins no expression (`A (B C)`, `A ("X")`) has no such reading:
+the list stays as parsed and is refused by name (COBOL2363 for a subscript, COBOL1543 for an argument).
 
 The place model's producers build the offsets as nodes. ONE per-OCCURS-level step, `WindowScope.Cross` (a fixed level's byte, bit and ordinal terms side by side, `WindowScope.FixedLevelTerm` the byte one; a dynamic-capacity
 level opening its element cell's scope), is folded over a reference's levels by `PlaceBuilder.WindowScopeOf` and applied

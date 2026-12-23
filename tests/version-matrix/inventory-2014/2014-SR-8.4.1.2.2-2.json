@@ -3,6 +3,6 @@
  "rule-digest": "8a31dbf61c30",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsTableElement; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#CannotBeSubscripted; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenSubscriptArity; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
- "test-ref": "conformance:cases/8.4.1.2@2014-Subscripts/2014-SR-8_4_1_2_2-2; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-3; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.2.3-Subscripts/pb877-subscript-on-non-table-item; conformance:cases/8.4.2.3-Subscripts/l1c32_subscript_qualified_names",
+ "test-ref": "conformance:cases/8.4.1.2@2014-Subscripts/2014-SR-8_4_1_2_2-2; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-3; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.2.3-Subscripts/pb877-subscript-on-non-table-item; conformance:cases/8.4.2.3-Subscripts/l1c32_subscript_qualified_names; conformance:cases/8.4.3.2-Function-identifier/pb7999_lists_read_by_the_declarations; conformance:cases/8.4.3.2-Function-identifier/pb7999_parenthesized_factor_after_scalar",
  "notes": "§2014:8.4.1.2.2 SR2. Subscripted item with OCCURS or subordinate to one: 2002-SR-8_4_1_2_2-3 and -7. Condition-name of a table element: l1c32. Subscript on a data-name that is no table: pb877 (COBOL2096). Subscript on a condition-name whose conditional variable is no table element: the placed refusal (COBOL2096)."
 }
