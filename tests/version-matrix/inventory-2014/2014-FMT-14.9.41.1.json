@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.41.1",
+ "rule-digest": "90d901192bcb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#suppressStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress",
+ "test-ref": "conformance:cases/14.8.41@2002-SUPPRESS-STATEMENT/2002-FMT-14_8_41_1-legal; conformance:cases/14.8.41@2002-SUPPRESS-STATEMENT/2002-FMT-14_8_41_1; conformance:cases/13.18.28-GROUP-INDICATE/pb1652_group_indicate_suppressed_generate",
+ "notes": "§2014:14.9.41.1. Same format in 2002 and 2023. Arms: SUPPRESS with PRINTING omitted: 2002-FMT-14_8_41_1-legal; with PRINTING: pb1652_group_indicate_suppressed_generate; SUPPRESS LINES refused (COBOL2269): 2002-FMT-14_8_41_1."
+}
