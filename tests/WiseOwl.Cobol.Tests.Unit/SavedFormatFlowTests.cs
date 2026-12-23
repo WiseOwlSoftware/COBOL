@@ -98,8 +98,8 @@ public sealed class SavedFormatFlowTests
             "       COPY T1.\n" + string.Join('\n', lines[4..])));
     }
 
-    /// <summary>An edition without the POP directive refuses the line and says nothing of what it would restore, whichever path
-    /// it stands in and whichever directive it names.</summary>
+    /// <summary>An edition without the POP, PUSH or COBOL-WORDS directive refuses the line and says nothing of what it would restore or of
+    /// where it may stand, whichever path it is in and whichever directive it names.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2014)]
@@ -119,12 +119,15 @@ public sealed class SavedFormatFlowTests
                        IDENTIFICATION DIVISION.
                        PROGRAM-ID. PB8340V.
                        PROCEDURE DIVISION.
+                       >>POP COBOL-WORDS
+                       >>PUSH COBOL-WORDS
+                       >>COBOL-WORDS RESERVE "PB8340W"
                            STOP RUN.
                 """);
             _ = new FrontendDriver(new FrontendOptions { InitialFormat = InitialReferenceFormat.Fixed, DialectLevel = edition }).Parse(path, diagnostics);
         }
         finally { ScratchDirectory.Remove(dir); }
-        Assert.Equal(["COBOL0900", "COBOL0900", "COBOL0900"], diagnostics.Diagnostics.Select(d => d.Code));
+        Assert.Equal(Enumerable.Repeat("COBOL0900", 6), diagnostics.Diagnostics.Select(d => d.Code));
     }
 
     /// <summary>The codes the front end reports of <paramref name="source"/>, which shall parse.</summary>
