@@ -283,14 +283,15 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
     /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
-    /// <c>FunctionValueLaneDriftTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT and
-    /// FACTORIAL have a standard-mode SDIDI body only: a native call to either keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
+    /// <c>FunctionValueLaneDriftTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT
+    /// has a standard-mode SDIDI body only: a native call keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
     /// compared as strings, <see cref="BoundIntrinsicCall.ComparesStrings"/>, has none.)</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
     {
         "NUMVAL", "NUMVAL-C", "NUMVAL-F", "COMBINED-DATETIME", "SIGN", "ABS", "INTEGER", "INTEGER-PART", "FRACTION-PART",
         "MOD", "REM", "MAX", "MIN", "ORD-MAX", "ORD-MIN", "SUM", "RANGE", "MEAN",
         "MEDIAN", "MIDRANGE", "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+        "FACTORIAL", "INTEGER-OF-BOOLEAN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
@@ -319,6 +320,7 @@ internal static class IntrinsicCarrierRules
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
         "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE", "MOD", "REM",
+        "FACTORIAL", "INTEGER-OF-BOOLEAN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and
@@ -348,8 +350,8 @@ internal static class IntrinsicCarrierRules
     ///   <item><c>Sqrt</c> — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root; without this the early-out
     ///         returned null for a plain-operand call and SQRT fell to binary64. The arm's own
     ///         <c>when num.StandardDecimal</c> guard keeps a NATIVE call on the float lane.</item>
-    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, where 34! is exact against the native lane's
-    ///         documented 33 cap; same <c>when</c> guard, same reason.</item>
+    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, each multiplication rounded as the mode rounds it, where a native
+    ///         call's value is exact; same <c>when</c> guard, same reason.</item>
     ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
     ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
     ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
@@ -360,7 +362,7 @@ internal static class IntrinsicCarrierRules
     /// </remarks>
     internal static readonly FrozenSet<string> StandardValueFixedByRule = new[]
     {
-        "SQRT", "FACTORIAL",
+        "SQRT", "FACTORIAL", "INTEGER-OF-BOOLEAN",
         "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
         "COMBINED-DATETIME",
     }.ToFrozenSet(StringComparer.Ordinal);
@@ -406,6 +408,12 @@ internal static class IntrinsicCarrierRules
         internal bool Unbounded => Digits == 0;
     }
 
+    /// <summary>⛔ MAY AN ARGUMENT OF A SELECTION (<see cref="SelectionFunctions"/>, ORD-MAX and ORD-MIN included, whose value stands at no scale of the list) BE PAST THE <see cref="Int128"/> CARRIER BY ITS OWN DESCRIPTION, a
+    /// 16-byte item of 39 digits? The value selected is that argument's content (§2023:15.59.4 RV1), so the selection is made on the exact
+    /// values. Asked by <c>IntrinsicRenderer.RenderNum</c> and <c>FunctionValueLane.Of</c> alike, as <see cref="AlignmentMayLeaveCarrier"/> is.</summary>
+    internal static bool SelectionMayLeaveCarrier(IReadOnlyList<AlignedOperand?> operands) =>
+        operands.Any(x => x is { Digits: > PicInfo.ScaledCarrierDigits });
+
     /// <summary>Can aligning the arguments of a call whose value stands at their common scale
     /// (<see cref="ValueStandsAtTheCommonScale"/>) to that scale — and accumulating the aligned values —
     /// leave the <see cref="Int128"/> carrier? True only when EVERY argument is an exact scaled operand
@@ -420,8 +428,8 @@ internal static class IntrinsicCarrierRules
     /// argument, whose run-time count is unknown, is charged 9 more digits); RANGE subtracts two; MEDIAN and
     /// MIDRANGE add two and halve through ×10; MOD forms argument-2 × FUNCTION INTEGER (argument-1 / argument-2), which reaches
     /// the sum of the two magnitudes; REM, MAX and MIN add nothing, so they leave the carrier only by the alignment itself: a
-    /// list whose arguments all have one scale is not shifted, and each argument is already in the carrier, a 39-digit value of
-    /// a 16-byte binary container included.</para>
+    /// list whose arguments all have one scale is not shifted, and each argument is already in the carrier, unless it is a
+    /// 16-byte binary item (39 digits), whose unsigned values reach 2^128 - 1.</para>
     /// <para>The aligned value's own digits are an UPPER bound by construction: an argument's unscaled digits plus
     /// the scale gap it is shifted by.</para></remarks>
     internal static bool AlignmentMayLeaveCarrier(string functionName, IReadOnlyList<AlignedOperand?> operands)
@@ -441,7 +449,7 @@ internal static class IntrinsicCarrierRules
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),
                 xs.Max(x => NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, x.Scale, x.Digits, null)) + (s - x.Scale)));
         bool addsNothing = functionName is "REM" or "MAX" or "MIN";
-        if (addsNothing && xs.All(x => x.Scale == s && !x.RunTimeScaled)) return false;
+        if (addsNothing && xs.All(x => x.Scale == s && !x.RunTimeScaled && x.Digits <= PicInfo.ScaledCarrierDigits)) return false;
         // ⛔ THE BOUND IS ON THE VALUE, NOT ON THE WIDEST ARGUMENT PLUS A DIGIT COUNT. Argument i, aligned to the common
         // scale, is below 10^D_i (D_i its unscaled digits plus the scale gap — a table(ALL) argument stands for an
         // unknown number of elements, so it is charged nine more digits); the function's value is bounded by the sum of

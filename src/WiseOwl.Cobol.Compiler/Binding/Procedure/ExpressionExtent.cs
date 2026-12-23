@@ -28,8 +28,8 @@ internal readonly record struct ExactExtent(int IntegerDigits, int Scale);
 /// operations whose value the expression evaluates EXACTLY under every arithmetic mode — <c>+</c>, <c>-</c>, <c>*</c> and
 /// unary minus over numeric literals and fixed-point items (a quotient is truncated at a working scale the receiver
 /// decides, an exponentiation or a function value may be a binary64, an SDIDI or an exact value of no stated width) — and
-/// is <see langword="null"/> for anything else, whose intermediate keeps the value-operand description
-/// (<see cref="SendingValueTemp"/>'s <c>ValueOperandPic</c>). A visitor over the generated expression interface, as
+/// is <see langword="null"/> for anything else, whose intermediate holds the value with every digit
+/// (<see cref="DataItem.HoldsExactValue"/>). A visitor over the generated expression interface, as
 /// <c>NumericRenderer</c> and <see cref="FunctionValueLane"/>'s argument visitor are, so a bound node added
 /// tomorrow is a COMPILE error here rather than a silent "unknown".</para>
 /// </summary>
@@ -52,7 +52,8 @@ internal sealed class ExpressionExtent : IBoundExprVisitor<ExactExtent?>
     public ExactExtent? Visit(BoundNumRef n)
     {
         // A reference-modified result and a group have no numeric description of their own to read a bound from.
-        if (n.Place is RefModPlace || n.Place.DenotedItem is null) return null;
+        // The intermediate that holds a value with every digit states none either (DataItem.HoldsExactValue).
+        if (n.Place is RefModPlace || n.Place.DenotedItem is null || n.Place.Item.HoldsExactValue) return null;
         // A floating-point item is a binary64 and a numeric-EDITED one de-edits onto the SDIDI: neither is exact.
         if (n.Place.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false } pic || pic.Usage is Usage.Index) return null;
         return Extent(pic.UnscaledDigitBound, pic.Scale);

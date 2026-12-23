@@ -268,6 +268,9 @@ internal readonly struct NumNodes(EmitBuilder b)
         b.Call(RuntimeRefs.CobolExact.DivToOdd, null, left, right, mode, I(floatSignificandDigits));
     /// <summary><c>CobolExact.SubsidiaryQuotient</c>.</summary>
     public EmitExpr ExactSubsidiaryQuotient(EmitExpr left, EmitExpr right, int scale) => b.Call(RuntimeRefs.CobolExact.SubsidiaryQuotient, null, left, right, I(scale));
+    /// <summary><c>CobolExact.QuotientMagnitudeAtScale</c>, a <c>UInt128</c>.</summary>
+    public EmitExpr ExactQuotientMagnitudeAtScale(EmitExpr left, EmitExpr right, int scale, CobolRounding mode, bool checkedTransfer) =>
+        b.Call(RuntimeRefs.CobolExact.QuotientMagnitudeAtScale, null, left, right, I(scale), Mode(mode), Flag(checkedTransfer));
     /// <summary><c>CobolExact.QuotientAtScale</c>.</summary>
     public EmitExpr ExactQuotientAtScale(EmitExpr left, EmitExpr right, int scale, CobolRounding mode, bool checkedTransfer) =>
         b.Call(RuntimeRefs.CobolExact.QuotientAtScale, null, left, right, I(scale), Mode(mode), Flag(checkedTransfer));
@@ -317,6 +320,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>(exact).ToUnscaled(toScale, mode, checked)</c>.</summary>
     public EmitExpr ExactToUnscaled(EmitExpr exact, int toScale, CobolRounding mode, bool checkedTransfer) =>
         b.Call(RuntimeRefs.CobolExact.ToUnscaled, exact, I(toScale), Mode(mode), Flag(checkedTransfer));
+    /// <summary><c>(exact).ToUnscaledMagnitude(toScale, mode, checked)</c>, a <c>UInt128</c>.</summary>
+    public EmitExpr ExactToUnscaledMagnitude(EmitExpr exact, int toScale, CobolRounding mode, bool checkedTransfer) =>
+        b.Call(RuntimeRefs.CobolExact.ToUnscaledMagnitude, exact, I(toScale), Mode(mode), Flag(checkedTransfer));
     /// <summary><c>(exact).Image</c>.</summary>
     public EmitExpr ExactImage(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_Image, exact);
     /// <summary><c>(exact).ImageWithPrecision</c>.</summary>
