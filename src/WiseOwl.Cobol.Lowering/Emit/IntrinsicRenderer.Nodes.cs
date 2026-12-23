@@ -181,6 +181,9 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>The same screen over an exact wide operand (<c>DomainWideAdmitted</c>).</summary>
     private EmitExpr DomainWideAdmitted(BoundIntrinsicCall ic, NumX x) => Plain(IntrinsicBody.DomainWideAdmitted, [x.Node, Int(x.Scale), .. DomainTail(ic)]);
 
+    /// <summary>The same screen over an exact operand whose form only the run time knows (<c>DomainExactAdmitted</c>).</summary>
+    private EmitExpr DomainExactAdmitted(BoundIntrinsicCall ic, NumX x) => Plain(IntrinsicBody.DomainExactAdmitted, [x.Node, .. DomainTail(ic)]);
+
     // ── the arithmetic a decimal body evaluates in ─────────────────────────────────────────────────────────────────────────────
 
     /// <summary>The arithmetic a decimal intrinsic body evaluates its equivalent arithmetic expression in: the receiver renderer's own node (<see cref="NumericRenderer.DecArithmeticNode"/>).</summary>
