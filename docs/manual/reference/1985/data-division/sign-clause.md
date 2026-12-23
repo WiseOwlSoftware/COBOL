@@ -114,6 +114,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-FLOAT-STRING-INSERTION** (determination): A floating string's landed text on a simple insertion symbol embedded in it ([§2023:13.18.40.5 GR6](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr6), 6 a); [§2023:13.18.40.4 GR14](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr14))
+- **D-INS5** (determination): a character that is not a digit, put by INSPECT REPLACING or CONVERTING into the position of a signed item that carries its over-punched sign ([§2023:14.9.22.4 GR4](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr4) d) and GR17, [§2014:14.9.21.3 GR4](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr4) d)…
 - **D-SIGN1** (determination): which subordinate items a group's SIGN clause reaches ([§2023:13.18.52.4 GR1](../../../../standard/2023/clause-13-18-52/#13-18-52-4-gr1))
 - **DOC-A.1-1** (Annex A.1, implementor-defined): ACCEPT statement — conversion of data
 - **DOC-A.1-177** (Annex A.1, implementor-defined): SIGN clause — representation when the picture character-string contains the symbol 'S' and no optional SIGN clause applies
