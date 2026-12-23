@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f27_04
-      *> rules: [1985-GR-XI.4.4.4-2]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XI.4.4.4-2, 2014-GR-14.9.36.3-8,
+      *>    2014-GR-14.9.36.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XI.4.4.4 GR2 - KEY data-names in decreasing significance

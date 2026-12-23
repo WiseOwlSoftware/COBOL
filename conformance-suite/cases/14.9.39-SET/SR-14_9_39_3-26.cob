@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_39_3-26
-      *> rules: [SR-14.9.39.3-26, 2014-FMT-12.3.6.1]
+      *> rules: [SR-14.9.39.3-26, 2014-FMT-12.3.6.1,
+      *>    2014-SR-14.9.35.2-26]
       *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c25_rewrite_position_unaffected
-      *> rules: [GR-14.9.35.4-13]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.35.4-13, 2014-GR-14.9.33.3-12,
+      *>    2014-GR-14.9.33.3-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.4 GR13 — REWRITE leaves the file position

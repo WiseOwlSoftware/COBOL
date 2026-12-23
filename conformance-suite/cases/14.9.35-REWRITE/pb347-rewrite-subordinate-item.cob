@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb347-rewrite-subordinate-item
-*> rules: [SR-14.9.35.3-1]
+*> rules: [SR-14.9.35.3-1, 2014-SR-14.9.33.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

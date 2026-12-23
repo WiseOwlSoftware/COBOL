@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-10",
+ "rule-digest": "7f4233aabc29",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindSetObjectRef; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitSetObjectRef",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-9; conformance:cases/13.18.60-USAGE/pb451_set_format5_class_name_sender",
+ "notes": "§2014:14.9.35.3 GR10. A reference to the factory object of class-name-1 is placed in each identifier-3 in the order written. Arms: order with a class-name sender: the second SET of this case; several receivers: pb451_set_format5_class_name_sender."
+}

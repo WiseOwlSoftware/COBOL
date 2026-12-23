@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_35_3-24
-      *> rules: [2002-GR-14.8.35.3-24]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.35.3-24, 2014-GR-14.9.35.3-27]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.35.3 GR24 (SET statement). An output test: the

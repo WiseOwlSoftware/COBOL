@@ -2,7 +2,7 @@
 *> id: pb1267_dyn_initialized_seed
 *> rules: [GR-13.18.38.4-14, GR-13.18.38.4-18, DOC-A.1-61,
 *>    2014-GR-8.5.1.6.3.4-p1, 2014-SR-8.10-T1.31, 2014-DOC-A.1-53,
-*>    2014-GR-13.18.38.3-18]
+*>    2014-GR-13.18.38.3-18, 2014-GR-14.9.35.3-30]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

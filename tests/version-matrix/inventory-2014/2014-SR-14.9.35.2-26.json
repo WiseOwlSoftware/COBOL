@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-26",
+ "rule-digest": "65bcb231feb0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSetLocale; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1-locale-name-undeclared; conformance:cases/14.9.39-SET/SR-14_9_39_3-26",
+ "notes": "§2014:14.9.35.2 SR26. Breaking it would accept SET LOCALE LC_COLLATE TO FR with no LOCALE clause (COBOL1664 at 2014); SR-14_9_39_3-26 covers the declared name."
+}

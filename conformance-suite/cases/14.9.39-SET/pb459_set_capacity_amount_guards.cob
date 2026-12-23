@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb459_set_capacity_amount_guards
-*> rules: [GR-14.9.39.4-29, 2014-GR-8.5.1.6.3.3-p1]
+*> rules: [GR-14.9.39.4-29, 2014-GR-8.5.1.6.3.3-p1,
+*>    2014-GR-14.9.35.3-29]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-2",
+ "rule-digest": "81c1e627c830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb352-start-sequential-key-phrase; conformance:cases/14.9.41-START/pb352-start-sequential-no-phrase; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "notes": "Arms: KEY phrase refused, no phrase refused, FIRST and LAST accepted. pb352_start_sequential_first_last_line uses LINE SEQUENTIAL (2023 only) and is not widened."
+}

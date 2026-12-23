@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb722_return_into_unsuccessful
-      *> rules: [GR-14.9.34.4-4, GR-14.9.34.4-5, 2014-GR-14.9.32.3-5]
+      *> rules: [GR-14.9.34.4-4, GR-14.9.34.4-5, 2014-GR-14.9.32.3-5,
+      *>    2014-GR-14.9.32.3-3, 2014-GR-14.9.32.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed

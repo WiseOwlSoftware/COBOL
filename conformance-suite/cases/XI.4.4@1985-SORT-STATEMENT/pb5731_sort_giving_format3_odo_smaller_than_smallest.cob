@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5731_sort_giving_format3_odo_smaller_than_smallest
-      *> rules: [1985-SR-XI.4.4.3-10]
+      *> rules: [1985-SR-XI.4.4.3-10, 2014-SR-14.9.36.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

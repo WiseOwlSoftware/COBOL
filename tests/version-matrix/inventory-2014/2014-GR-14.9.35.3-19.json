@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-19",
+ "rule-digest": "1f26debd6298",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpByAmount; src/WiseOwl.Cobol.Runtime/Values/SetAmount.cs#Land; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitSetPointerUpDown",
+ "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-19; conformance:cases/14.8.35@2002-SET-STATEMENT/set-pointer-by-standard-sdidi-amount; conformance:cases/14.9.39-SET/pb465_set_pointer_range_ec",
+ "notes": "§2014:14.9.35.3 GR19. A non-integer amount that moved the pointer would change UNCHANGED in GR-14_9_39_4-19, and the SIZE= and B=[C] lines of pb465."
+}

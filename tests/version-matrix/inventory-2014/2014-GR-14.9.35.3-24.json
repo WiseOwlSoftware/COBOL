@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-24",
+ "rule-digest": "d45d5e5538a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#LocaleMissingError; src/WiseOwl.Cobol.Runtime/Globalization/LocaleIdentification.cs#LocaleIdentification",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-24; conformance:cases/14.6.6-Locale-identification/pb64t1_ec_locale_missing",
+ "notes": "§2014:14.9.35.3 GR24. An unavailable locale raises EC-LOCALE-MISSING. Arms: SET LOCALE USER-DEFAULT: this case; a category: pb64t1_ec_locale_missing."
+}

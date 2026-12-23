@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb449-set-mixed-pointer-receivers
-*> rules: [SR-14.9.39.3-17, SR-14.9.39.3-23]
+*> rules: [SR-14.9.39.3-17, SR-14.9.39.3-23, 2014-SR-14.9.35.2-23]
 *> source-format: free
 *> portable: unverified
 *>---

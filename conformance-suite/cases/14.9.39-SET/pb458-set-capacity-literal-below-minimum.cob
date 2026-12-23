@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb458-set-capacity-literal-below-minimum
-*> rules: [SR-14.9.39.3-30]
+*> rules: [SR-14.9.39.3-30, 2014-SR-14.9.35.2-30]
 *> source-format: free
 *> portable: unverified
 *>---

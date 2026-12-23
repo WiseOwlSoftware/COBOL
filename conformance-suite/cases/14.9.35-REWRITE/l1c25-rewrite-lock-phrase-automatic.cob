@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c25-rewrite-lock-phrase-automatic
-      *> rules: [SR-14.9.35.3-4]
+      *> rules: [SR-14.9.35.3-4, 2014-SR-14.9.33.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

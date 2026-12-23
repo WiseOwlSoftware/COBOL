@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5612_sort_file_open_fatal_by_edition
-*> rules: [GR-14.9.40.4-9]
+*> rules: [GR-14.9.40.4-9, 2014-GR-14.9.36.3-9]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

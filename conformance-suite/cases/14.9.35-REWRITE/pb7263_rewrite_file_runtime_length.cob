@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7263_rewrite_file_runtime_length
       *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-14,
-      *>    2014-GR-14.9.33.3-8]
+      *>    2014-GR-14.9.33.3-8, 2014-SR-14.9.33.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

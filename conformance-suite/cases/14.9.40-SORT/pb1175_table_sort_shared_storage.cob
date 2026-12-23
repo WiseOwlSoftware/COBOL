@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1175_table_sort_shared_storage
 *> rules: [GR-14.9.40.4-18, GR-14.9.40.4-24, FMT-14.9.40.2, 2002-FMT-14.8.36.1,
-*>    2002-GR-14.8.36.3-17]
-*> accept: [2002]
+*>    2002-GR-14.8.36.3-17, 2014-GR-14.9.36.3-18, 2014-GR-14.9.36.3-24]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1175 — THE FORMAT-2 TABLE SORT OF A TABLE THAT HAS NO ARRAY OF ITS OWN: a table inside a REDEFINES

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1139-sort-in-declarative
-*> rules: [SR-14.9.40.3-3]
+*> rules: [SR-14.9.40.3-3, 2014-SR-14.9.36.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb602_start_key_identity
-      *> rules: [SR-14.9.41.3-5, 1985-SR-VIII.4.7.3-4]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.41.3-5, 1985-SR-VIII.4.7.3-4,
+      *>    2014-SR-14.9.37.2-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB602 - "SHALL BE THE DATA ITEM" IS AN IDENTITY OVER DATA ITEMS. This is the POSITIVE control

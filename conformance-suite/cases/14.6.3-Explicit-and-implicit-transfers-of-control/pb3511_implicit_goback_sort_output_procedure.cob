@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3511_implicit_goback_sort_output_procedure
-      *> rules: [GR-14.6.3-3, GR-14.9.40.4-13, GR-14.9.40.4-14]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.6.3-3, GR-14.9.40.4-13, GR-14.9.40.4-14,
+      *>    2014-GR-14.9.36.3-14]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> PB3511 - a SORT output procedure whose AT END GO TO leaves the named
