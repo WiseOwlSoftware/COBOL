@@ -358,8 +358,8 @@ public static class CobolFile
     /// <summary>Activate the executing element's APPLY COMMIT clause (§2023:12.4.6.3.4 GR5) — see
     /// <see cref="TransactionControl.Activate"/>.</summary>
     [GeneratedCodeCallable]
-    public static bool ActivateApplyCommit(object owner, string[] keyedFiles, Action save, Action restore,
-        Func<string, bool> storeStatus) => _txn.Activate(owner, keyedFiles, save, restore, storeStatus);
+    public static void ActivateApplyCommit(object owner, string[] files, Func<CommitItem[]> items, Func<string, bool> storeStatus) =>
+        _txn.Activate(owner, files, items, storeStatus);
 
     /// <summary>The element instance has been canceled or has returned as an INITIAL program — see
     /// <see cref="TransactionControl.Retire"/>.</summary>
