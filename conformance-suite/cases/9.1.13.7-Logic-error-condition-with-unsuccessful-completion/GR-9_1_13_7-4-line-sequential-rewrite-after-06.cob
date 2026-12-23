@@ -4,7 +4,10 @@
 *> accept: {from: 2023}
 *> requires: [A.3-32]
 *> source-format: free
+*> portable: unverified
 *>---
+*> NOT PORTABLE: the run unit goes on after the critical status 44; what it
+*> does next is the implementor's (§2023:9.1.13.1).
 *> ISO §2023:9.1.13.7 4) d) — "for a line sequential file, an attempt is made to
 *> rewrite a record where an I-O status = '06' occurred while executing a read
 *> on the record": 44, and the line keeps its content. A line exactly as long
