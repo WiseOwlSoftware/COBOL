@@ -124,11 +124,32 @@ def case_07_an_unflagged_pair_continues_and_every_other_newer_rule_is_owed_a_rea
            _rule("o-3", "Gone.", "14.8.24.3", ordinal=3)]
     new = [_rule("n-1", "Kept.", "14.9.24.3"), _rule("n-2", "See 14.6.9.", "14.9.24.3", ordinal=2),
            _rule("n-3", "Reworded.", "14.9.24.3", ordinal=3)]
-    doc = T.document("2002|2014", _screen(old, new, {"14.5.9": "a b"}, {"14.6.9": "a c"}))
+    doc = T.document("2002|2014", _screen(old, new, {"14.5.9": "a b"}, {"14.6.9": "a c"}), {})
     expect.equal("continued", doc["continued"], {"n-1": "o-1"})
     expect.equal("owed, with the flag to answer or no counterpart",
                  {r: (o["counterpart-2002"], sorted(o["flags"])) for r, o in doc["owed"].items()},
                  {"n-2": (["o-2"], ["cited-clause"]), "n-3": ([], [])})
+
+
+def case_08_a_file_computed_from_other_content_credits_nothing(expect):
+    import json
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "text.md").write_text("The rule.\n", encoding="utf-8", newline="\n")
+        digest = T.lineage.content_digest(root / "text.md")
+        pairs = root / "pairs.json"
+        pairs.write_text(json.dumps({"read-from": {"text.md": digest}, "continued": {"n-1": "o-1"}}), encoding="utf-8")
+        expect.equal("the pairs of the texts the tree holds", T.lineage.edge_continued_by(pairs, root), {"n-1": "o-1"})
+        (root / "text.md").write_text("The rule.\r\n", encoding="utf-8", newline="")
+        expect.equal("line ends are no content", T.lineage.edge_continued_by(pairs, root), {"n-1": "o-1"})
+        (root / "text.md").write_text("Another rule.\n", encoding="utf-8", newline="\n")
+        try:
+            T.lineage.edge_continued_by(pairs, root)
+            expect("a changed text is refused", False, "no error")
+        except SystemExit as e:
+            expect("a changed text is refused, naming it and the command", "text.md" in str(e) and "--write" in str(e), str(e))
 
 
 if __name__ == "__main__":

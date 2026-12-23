@@ -1828,6 +1828,12 @@ catches, never that it suffices. A later sample is added as a sample of its own.
 are all flagged; of the second sample's 16 known misses, 3 are flagged (by the fail-closed judgments); 30 of the 168 SAME
 pairs of both samples are flagged.
 
+**The screen of an edge the lineage does not link.** 2002 and 2014 are held and unlinked: no 2014 rule has a change record of the
+edge. `scripts/spec/lineage_edge.py` runs the same mechanisms over the pairs of the two texts (`Screen.between`), with the trigger table
+`scripts/spec/data/lineage-screen-triggers-2002-2014.json` and mechanisms of its own for what a rule cites by number. There an unflagged
+pair needs no read, because its result is test credit and nothing else (DESIGN-conformance-suite.md §3.5, kb/Work PB9150): it writes no
+change record and closes no inventory verdict, so the rule above, that no script decides a pair, stands for every record.
+
 ### 10.6 The read records: what a read decision becomes, at the row's own edition
 
 **The owner's rule**: "2002 spec covers 2002 rules. It should not matter to the 2002 rules whether or not 2023
@@ -1836,6 +1842,9 @@ edition's rule is only a POINTER to the code and to candidate tests, and a row c
 EDITION. The 2002 rules are decided by reading (section 10.5): a reader states what the rule governs in the 2002 text
 (`scope-2002`), the evidence at `--std 2002` (`evidence-2002`) and a verdict, SAME, DIFFERENT or DOUBTFUL; a refuter attacks
 every SAME (UPHELD, OVERTURNED, DOUBTFUL). The briefs that define the fields are the readers' (op-20261114 read-2002).
+
+A read of an unlinked edge has the same form and the same refuter. It names the older rule in `counterpart-<older>` and points at no rule
+of the newest edition (`to` is empty), so `lineage_reads.decide` makes no work item and no record of it: it credits tests alone.
 
 **The import is a step of the audit run, not a second pipeline.** `python scripts/spec/audit_batch.py import-reads --edition
 2002 --reads DIR [--asked DIR] --state NEW` takes a directory of `<slice>-read.json` and `<slice>-refute.json` files (and
