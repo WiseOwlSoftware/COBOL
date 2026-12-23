@@ -100,7 +100,7 @@ internal sealed class UnitEmitters
         Records = new MovedRecordBuilder(Converter);
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
         SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
-        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope);
+        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope, Brackets);
         DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
