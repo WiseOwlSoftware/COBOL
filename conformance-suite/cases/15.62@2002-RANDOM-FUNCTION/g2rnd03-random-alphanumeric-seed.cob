@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2rnd03-random-alphanumeric-seed
-      *> rules: [2002-AR-15.62.2-1]
+      *> rules: [2002-AR-15.62.2-1, 2014-AR-15.70.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

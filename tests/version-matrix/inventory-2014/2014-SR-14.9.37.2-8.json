@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-8",
+ "rule-digest": "d176754ff112",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb352-start-length-non-indexed; conformance:cases/14.9.41-START/SR-14_9_41_3-8",
+ "notes": "Arms: LENGTH on a non-indexed file refused (pb352-start-length-non-indexed); LENGTH on an indexed file accepted. Widen to 2014: SR-14_9_41_3-8."
+}

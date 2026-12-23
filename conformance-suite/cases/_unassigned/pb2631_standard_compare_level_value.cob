@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2631_standard_compare_level_value
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-RV-15.79.3-1, 2014-AR-15.79.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

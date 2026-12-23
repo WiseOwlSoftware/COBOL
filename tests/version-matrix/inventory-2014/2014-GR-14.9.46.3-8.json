@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.46.3-8",
+ "rule-digest": "dda3bb3a7c96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#VaryingRecordFile; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#FillRecordBeyondLength",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-8; conformance:cases/14.9.50-VALIDATE/pb5577-validate-record-varying-fill",
+ "notes": "§2014:14.9.46.3 GR8. Reading the raw record area would print other text than B=[     ] and EF followed by spaces. Arms: identifier-1 the whole record, 2002-GR-8; part of it, record-varying-fill (VALIDATE F-TAIL)."
+}

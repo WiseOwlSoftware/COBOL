@@ -2,7 +2,8 @@
       *> id: l1_transfer_of_control_implicit
       *> rules: [GR-14.6.3-3, GR-14.4.2-p1, GR-14.4.3-p1, GR-14.6.3-p1,
       *>    GR-14.6.3-p3, GR-14.6.3-p6, GR-14.6.3-p4, GR-14.6.3-p5,
-      *>    GR-14.6.3-p9, GR-14.6.1-p1, GR-14.6.3-p7]
+      *>    GR-14.6.3-p9, GR-14.6.1-p1, GR-14.6.3-p7,
+      *>    2014-GR-14.6.3-p4, 2014-GR-14.6.3-p7]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

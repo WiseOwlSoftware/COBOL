@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_subtract_corr_word_equivalence
-      *> rules: [SR-14.9.44.3-5, 2014-FMT-14.9.40.1]
+      *> rules: [SR-14.9.44.3-5, 2014-FMT-14.9.40.1,
+      *>    2014-SR-14.9.40.2-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

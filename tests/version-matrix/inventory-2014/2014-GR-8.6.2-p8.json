@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.2-p8",
+ "rule-digest": "4cfbedf6b309",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass.RouteStaticRoot; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageTierSlice.cs#StorageTierSlice",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p8; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3-2",
+ "notes": "§2014:8.6.2 p8. Data: MAINP's WS-X stays MAIN after SUBP sets its own (p8). File connector: SUBP's internal F is unopened, ST=48 (p3-2). Shared storage would change either line."
+}

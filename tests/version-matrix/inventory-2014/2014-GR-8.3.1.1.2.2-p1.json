@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.2-p1",
+ "rule-digest": "6348416ce8d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames.Find; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#SpecialNamesBinder.AlphabetCodeName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets_85; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic",
+ "notes": "§2014:8.3.1.1.2.2 p1. Arms: collating sequence: the alphabets case output changes if EBCDIC did not reorder; code set: the CODE-SET case medium bytes change."
+}

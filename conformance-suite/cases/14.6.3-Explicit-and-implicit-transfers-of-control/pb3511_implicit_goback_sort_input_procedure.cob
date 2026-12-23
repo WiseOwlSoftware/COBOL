@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb3511_implicit_goback_sort_input_procedure
       *> rules: [GR-14.6.3-3, GR-14.9.40.4-11, GR-14.6.3-p9,
-      *>    GR-14.6.3-p7, GR-14.6.3-p4]
-      *> accept: [85, 2002]
+      *>    GR-14.6.3-p7, GR-14.6.3-p4, 2014-GR-14.9.36.3-11]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> PB3511 - a SORT input procedure whose GO TO leaves the named procedure

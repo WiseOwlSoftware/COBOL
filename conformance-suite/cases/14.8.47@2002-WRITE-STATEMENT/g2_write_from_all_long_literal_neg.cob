@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2_write_from_all_long_literal_neg
-      *> rules: [2002-SR-14.8.47.2-6]
+      *> rules: [2002-SR-14.8.47.2-6, 2014-SR-14.9.47.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

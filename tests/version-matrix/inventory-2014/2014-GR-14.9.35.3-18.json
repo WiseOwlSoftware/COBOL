@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-18",
+ "rule-digest": "9dfd72c4ea71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs",
+ "test-ref": "conformance:cases/14.9.39-SET/GR-14_9_39_4-18; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-GR-14_8_35_3-15",
+ "notes": "§2014:14.9.35.3 GR18. Not raising would drop the EC-DATA-PTR-NULL line of both cases (checking on). Widen 2002-GR-14_8_35_3-15."
+}

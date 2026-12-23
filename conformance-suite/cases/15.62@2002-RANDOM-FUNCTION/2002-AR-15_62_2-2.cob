@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_62_2-2
-      *> rules: [2002-AR-15.62.2-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.62.2-2, 2014-AR-15.70.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.62.2 AR2 (RANDOM function). An output test: the

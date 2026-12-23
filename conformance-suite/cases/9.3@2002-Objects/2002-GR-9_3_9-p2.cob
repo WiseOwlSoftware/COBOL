@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-9_3_9-p2
-      *> rules: [2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2]
+      *> rules: [2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2, 2014-SR-9.3.9-p5]
       *> source-format: fixed
       *> portable: unverified
       *>---

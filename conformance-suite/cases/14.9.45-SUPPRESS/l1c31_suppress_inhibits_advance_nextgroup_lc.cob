@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c31_suppress_inhibits_advance_nextgroup_lc
-      *> rules: [GR-14.9.45.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.45.4-3, 2014-GR-14.9.41.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.45.4 3) b)-e) — SUPPRESS inhibits page advance, NEXT

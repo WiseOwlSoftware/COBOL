@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_1-p4
-      *> rules: [2002-GR-14.5.1-p4]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.1-p4, 2014-GR-14.6.1-p4,
+      *>    2014-GR-14.6.2.1.2.2-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.1 p4 (Execution). An output test: the program must

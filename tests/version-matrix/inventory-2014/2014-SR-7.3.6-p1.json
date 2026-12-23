@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.6-p1",
+ "rule-digest": "ee99315aa330",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateBoolean; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateCce",
+ "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_6-p1; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-SR-7_2_10_2-15; conformance:cases/7.3.11-DEFINE/pb5601_define_boolean_expression",
+ "notes": "§2014:7.3.6 p1. Arms: constant conditional expression (YES); EVALUATE (AND OK, OR OK, NOT OK). pb5601: a boolean expression in DEFINE is refused at 2014 (COBOL0900)."
+}

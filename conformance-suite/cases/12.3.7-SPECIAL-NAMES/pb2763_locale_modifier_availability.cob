@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2763_locale_modifier_availability
 *> rules: [GR-12.3.7.4-5, GR-14.9.39.4-24, RV-15.51.4-3,
-*>    GR-8.3.2.2.14-p1, 2014-DOC-A.1-108]
+*>    GR-8.3.2.2.14-p1, 2014-DOC-A.1-108, 2014-GR-8.3.1.1.1.14-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

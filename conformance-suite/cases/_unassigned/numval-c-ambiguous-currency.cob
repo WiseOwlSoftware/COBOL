@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: numval-c-ambiguous-currency
-*> rules: []
+*> rules: [2014-AR-15.63.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

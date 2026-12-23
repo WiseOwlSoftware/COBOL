@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6207-if-and-no-operand
-*> rules: [FMT-14.9.19.2, 1985-FMT-VI.6.16.2]
+*> rules: [FMT-14.9.19.2, 1985-FMT-VI.6.16.2, 2014-SR-8.8.4.2.3-T6.2]
 *> source-format: free
 *> portable: unverified
 *>---

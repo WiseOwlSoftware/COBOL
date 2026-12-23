@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb363-generate-in-before-reporting
-*> rules: [SR-14.9.49.3-10]
+*> rules: [SR-14.9.49.3-10, 2014-SR-14.9.45.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

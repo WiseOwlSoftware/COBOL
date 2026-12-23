@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.39.3-7",
+ "rule-digest": "189aa1412ff1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#WriteImage",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver; conformance:cases/14.9.43-STRING/pb1179_string_receiver_arms; conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers; conformance:cases/14.9.43-STRING/GR-14_9_43_4-5",
+ "notes": "§2014:14.9.39.3 GR7. Space filling or clearing identifier-3 would change the kept positions. Arms: trailing positions kept: GR-14_9_43_4-5 XYCDE*****, pb871 STR1; leading positions kept (pointer > 1): pb1179 C; nothing written: pb1179 B; national: AB-C...."
+}

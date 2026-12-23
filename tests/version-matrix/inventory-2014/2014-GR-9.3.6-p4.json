@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-p4",
+ "rule-digest": "c50d3321fbea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#MethodRoster.Find; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#OoClassSymbol.FindFactoryMethod",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_5-p4; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory; conformance:cases/8.4.2.4@2002-INLINE-METHOD-INVOCATION/2002-GR-8_4_2_4_3-1; conformance:cases/13.18.42-PROPERTY/l1c21_property_clause_format",
+ "notes": "§2014:9.3.6 p4. INVOKE by class-name reaches the factory method although an instance method has the same name (2002-GR-9_3_5-p4, pb7810_search_levels_and_factory; the wrong choice prints OBJECT HELLO). The inline and property forms with a class-name are in 2002-GR-8_4_2_4_3-1 and l1c21_property_clause_format."
+}

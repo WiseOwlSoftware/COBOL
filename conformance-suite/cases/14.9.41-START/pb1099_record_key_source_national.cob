@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1099_record_key_source_national
-*> rules: [GR-14.9.41.4-13]
-*> accept: [2002]
+*> rules: [GR-14.9.41.4-13, 2014-GR-14.9.37.3-13]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

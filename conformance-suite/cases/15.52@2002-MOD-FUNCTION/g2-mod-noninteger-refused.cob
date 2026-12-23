@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-mod-noninteger-refused
-      *> rules: [2002-AR-15.52.2-1]
+      *> rules: [2002-AR-15.52.2-1, 2014-AR-15.60.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

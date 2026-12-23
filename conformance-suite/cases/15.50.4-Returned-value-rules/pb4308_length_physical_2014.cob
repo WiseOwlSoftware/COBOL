@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4308_length_physical_2014
 *> rules: [RV-15.50.4-3, RV-15.14.4-1, FMT-15.50.2, FMT-15.14.2,
-*>    2014-FMT-15.46.1]
+*>    2014-FMT-15.46.1, 2014-AR-15.3-6]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

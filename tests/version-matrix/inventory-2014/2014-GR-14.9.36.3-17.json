@@ -3,6 +3,6 @@
  "rule-digest": "385b23bc37c0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#AfterUseProcedure; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#UseProcedureExited; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#TerminationLanding",
- "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-use-not-normal; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-16; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_sort",
- "notes": "§2014:14.9.36.3 GR17. Arms: a declarative left by RESUME terminates the SORT (g2-sort-use-not-normal, 2002-GR-14_8_36_3-16); one that completes normally, a handled fatal condition included, leaves it active (pb8080)."
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/g2-sort-use-not-normal; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-16; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb8080_declarative_completion_sort; conformance:cases/14.9.40-SORT/pb1177_sort_procedure_use_not_normal; conformance:cases/14.9.40-SORT/pb1177_sort_called_use_not_normal; conformance:cases/14.9.40-SORT/pb1177_method_sort_use_not_normal; conformance:cases/14.6.13.1.2-Normal-completion-of-a-declarative-procedure/pb367b_sort_use_not_normal",
+ "notes": "A USE procedure that does not complete normally terminates the SORT: leaving it active loses the L2-OUT lines of g2-sort-use-not-normal. Widen to 2014: pb1177_sort_procedure_use_not_normal, pb1177_sort_called_use_not_normal, pb1177_method_sort_use_not_normal, pb367b_sort_use_not_normal."
 }

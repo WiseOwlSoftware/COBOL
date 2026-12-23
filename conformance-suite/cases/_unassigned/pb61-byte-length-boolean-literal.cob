@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb61-byte-length-boolean-literal
-*> rules: [2014-RV-15.6-T22.7]
+*> rules: [2014-RV-15.6-T22.7, 2014-AR-15.13.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

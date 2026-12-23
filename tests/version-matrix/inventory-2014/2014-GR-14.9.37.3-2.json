@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-2",
+ "rule-digest": "eb3dcfad73e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/IX.4.7@1985-START-STATEMENT/g85_f20_08; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last",
+ "notes": "Arms: record area unaltered (g85_f20_08 S1/S2 lines and pb352 AREA=XXXXX would show the stored record); DEPENDING ON item unaltered after a successful and an unsuccessful START (g85_f20_08 prints XL 5 and 7). g85_f20_08 (accept 85, 2002) ran MATCH at 2014 and needs widening. §2014:14.9.37.3 GR2."
+}

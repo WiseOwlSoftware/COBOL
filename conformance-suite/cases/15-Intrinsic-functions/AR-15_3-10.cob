@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_3-10
-      *> rules: [AR-15.3-10]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.3-10, 2014-AR-15.3-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.3 AR10 (Intrinsic functions). An output test: the

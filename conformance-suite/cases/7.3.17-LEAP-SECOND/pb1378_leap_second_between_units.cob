@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1378_leap_second_between_units
-*> rules: [SR-7.3.17.3-1, 2014-SR-7.3.15.2-1, 2014-GR-7.3.15.3-1]
+*> rules: [SR-7.3.17.3-1, 2014-SR-7.3.15.2-1, 2014-GR-7.3.15.3-1,
+*>    2014-AR-15.74.2-4]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb120_when_compiled_contained
-      *> rules: [RV-15.99.3-2]
-      *> accept: [85, 2002]
+      *> rules: [RV-15.99.3-2, 2014-RV-15.92.2-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

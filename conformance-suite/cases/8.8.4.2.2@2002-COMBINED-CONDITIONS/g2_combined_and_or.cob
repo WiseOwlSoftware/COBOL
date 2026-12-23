@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2_combined_and_or
-      *> rules: [2002-FMT-8.8.4.2.2.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-8.8.4.2.2.1, 2014-GR-8.8.4.2-p1,
+      *>    2014-GR-8.8.4.2-T1.1, 2014-GR-8.8.4.2-T1.2,
+      *>    2014-GR-8.8.4.2.2-p1, 2014-GR-8.8.4.3-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.8.4.2.2.1 - condition-1 {AND | OR} condition-2 ...

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c25_rewrite_length_differs
-      *> rules: [GR-14.9.35.4-18, 1985-GR-VIII.4.6.4-3]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.35.4-18, 1985-GR-VIII.4.6.4-3,
+      *>    2014-GR-14.9.33.3-3, 2014-GR-14.9.33.3-17]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.35.4 GR18 — a REWRITE of a relative or indexed file

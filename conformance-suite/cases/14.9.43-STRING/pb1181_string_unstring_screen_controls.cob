@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1181_string_unstring_screen_controls
-      *> rules: [SR-14.9.43.3-8, SR-14.9.48.3-1, SR-14.9.48.3-4]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.43.3-8, SR-14.9.48.3-1, SR-14.9.48.3-4,
+      *>    2014-SR-14.9.39.2-8]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO 14.9.43.3 SR8 and 14.9.48.3 SR1 / SR4 (kb/Work PB1181, PB1182): the POSITIVE CONTROLS of the STRING /

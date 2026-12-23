@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.3-p5",
+ "rule-digest": "32ac53e57ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p5; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p1-2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_5-p2-2",
+ "notes": "§2014:8.5.1.5.3 p5. Arms: alphanumeric group (leading filler inside G before B1 would change the G2 redefinition and print MISALIGNED); bit group at mid byte (p1-2, first line); strongly-typed group (p5-2, BOOL SLACK line)."
+}

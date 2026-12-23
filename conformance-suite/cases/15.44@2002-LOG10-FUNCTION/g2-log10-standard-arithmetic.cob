@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-log10-standard-arithmetic
-      *> rules: [2002-RV-15.44.3-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.44.3-1, 2014-RV-15.52.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.44.3 RV1 - "The returned value is the approximation of

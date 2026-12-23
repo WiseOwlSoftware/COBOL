@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.3-p1",
+ "rule-digest": "a0bbfd438274",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#fileControlParagraph; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/2002-GR-12_3_4_9_2-1",
+ "notes": "§2014:12.4.3 p1. RECORD-TWO and status 00 come only from the FILE-CONTROL information."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_random_lock_phrase_manual
-      *> rules: [2002-SR-14.8.47.2-21, 2014-FMT-14.9.47.1]
+      *> rules: [2002-SR-14.8.47.2-21, 2014-FMT-14.9.47.1,
+      *>    2014-SR-14.9.47.2-21]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

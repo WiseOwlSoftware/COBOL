@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb395_subtract_incompatible_sender
-*> rules: [GR-14.9.44.4-6, 2014-FMT-14.9.40.1]
+*> rules: [GR-14.9.44.4-6, 2014-FMT-14.9.40.1, 2014-GR-14.9.40.3-6]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

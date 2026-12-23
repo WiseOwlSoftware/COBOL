@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.90.3-2",
+ "rule-digest": "cfaba63a8c3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindCaseFunctionWithLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase",
+ "notes": "Ignoring locale-name-1 would print 74 where PHRASE-UP=00305 is expected."
+}

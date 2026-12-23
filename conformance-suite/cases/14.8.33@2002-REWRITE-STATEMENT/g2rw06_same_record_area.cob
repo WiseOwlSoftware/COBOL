@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rw06_same_record_area
-      *> rules: [2002-GR-14.8.33.3-5]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.33.3-5, 2014-GR-14.9.33.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR5 - "The logical record released by a

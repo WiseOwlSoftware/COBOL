@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7983_file_phrase_bit_literal_expressions
       *> rules: [SR-14.9.51.3-9, SR-14.9.35.3-7,
-      *>     2002-SR-14.8.47.2-9, 2002-SR-14.8.33.2-7]
+      *>     2002-SR-14.8.47.2-9, 2002-SR-14.8.33.2-7,
+      *>    2014-SR-14.9.33.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

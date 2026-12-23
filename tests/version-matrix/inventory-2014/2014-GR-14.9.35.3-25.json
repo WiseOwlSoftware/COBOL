@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-25",
+ "rule-digest": "a22f48aea1b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/14.9.39-SET/GR-14_9_39_4-25",
+ "notes": "§2014:14.9.35.3 GR25. A setting scoped to the called program would change OUTER-2=< in pb64t1_locale_scope_and_return; a setting lost to a SET of another category changes GR25= in pb64t1_set_locale_categories."
+}

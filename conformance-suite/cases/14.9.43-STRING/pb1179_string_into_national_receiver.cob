@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1179_string_into_national_receiver
 *> rules: [GR-14.9.43.4-1, GR-14.9.43.4-2, GR-14.9.43.4-3,
-*>    GR-14.9.43.4-6, GR-14.9.43.4-7]
-*> accept: [2002, 2023]
+*>    GR-14.9.43.4-6, GR-14.9.43.4-7, 2014-GR-14.9.39.3-1,
+*>    2014-GR-14.9.39.3-2, 2014-GR-14.9.39.3-3, 2014-GR-14.9.39.3-6,
+*>    2014-GR-14.9.39.3-7]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

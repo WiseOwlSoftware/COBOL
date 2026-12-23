@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.1-p3",
+ "rule-digest": "0ffcb60d2734",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#PrototypeBody",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p3; conformance:cases/14@2002-Procedure-division/2002-GR-14-p3-legal",
+ "notes": "§2014:14.1 p3. Arms: a statement in an interface procedure division is refused: 2002-GR-14-p3 (COBOL5506 at 2014, one violation; the sidecar's refuse-at needs 2014); prototypes accepted: 2002-GR-14-p3-legal (42)."
+}

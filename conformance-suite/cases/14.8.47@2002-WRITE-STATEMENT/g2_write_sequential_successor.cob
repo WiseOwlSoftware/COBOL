@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_write_sequential_successor
-      *> rules: [2002-GR-14.8.47.3-16, 2002-GR-14.8.47.3-17]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-16, 2002-GR-14.8.47.3-17,
+      *>    2014-GR-14.9.47.3-17, 2014-GR-14.9.47.3-18]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR16 - "The successor relationship of a

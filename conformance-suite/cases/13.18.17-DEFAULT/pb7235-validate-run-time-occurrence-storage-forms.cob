@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7235-validate-run-time-occurrence-storage-forms
-      *> rules: [GR-13.18.17.4-1]
+      *> rules: [GR-13.18.17.4-1, 2014-SR-14.9.46.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

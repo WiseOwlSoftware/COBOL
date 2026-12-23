@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_formatted_datetime_offset_magnitude
-*> rules: [AR-15.40.3-5, AR-15.40.3-6]
+*> rules: [AR-15.40.3-5, AR-15.40.3-6, 2014-AR-15.36.2-5,
+*>    2014-AR-15.36.2-6]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

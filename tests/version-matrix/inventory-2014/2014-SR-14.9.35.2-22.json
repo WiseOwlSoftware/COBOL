@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-22",
+ "rule-digest": "7d1176bbbfda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetProgramPointer; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PointerStoreScreen.cs#ScreenImplicitSet",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-22; conformance:cases/13.18.60-USAGE/pb817-set-program-pointer-signature; conformance:cases/13.18.60-USAGE/pb817_restricted_program_pointer; conformance:cases/8.4.3.13-Program-address-identifier/l1m7-program-address-prototype-signature",
+ "notes": "§2014:14.9.35.2 SR22. A restricted program-pointer receiver takes NULL or a pointer of the same signature. Arms: same signature under two prototypes accepted: this case; unrestricted sender refused: pb817-set-program-pointer-signature; NULL and same restriction accepted: pb817_restricted_program_pointer; different signature refused: l1m7-program-address-prototype-signature."
+}

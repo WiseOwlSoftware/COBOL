@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-function-prototype-name-sources
-      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3]
+      *> rules: [2002-SR-8.4.2.2.2-3, 2014-SR-8.4.2.2.2-3,
+      *>    2014-SR-8.4.5.5-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

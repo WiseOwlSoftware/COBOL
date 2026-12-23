@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p3",
+ "rule-digest": "112bc7aba436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_7-2",
+ "notes": "§2014:8.2 p3. Arms: the collating algorithm is chosen at run time (the compiled compare changes after SET LOCALE); the values and formats are chosen at run time (2002-GR-8_2-T1_7-2, EDIT and DATE lines)."
+}

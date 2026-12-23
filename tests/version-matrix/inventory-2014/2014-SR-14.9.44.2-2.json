@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-2",
+ "rule-digest": "e7a35cf4e042",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Sr2OffendingCategory",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-2; conformance:cases/14.9.48-UNSTRING/pb88-unstring-sender-numeric; conformance:cases/14.9.48-UNSTRING/pb155-unstring-numeric-delimiter; conformance:cases/14.9.48-UNSTRING/pb2586-unstring-alphabetic-delimiter-in",
+ "notes": "§2014:14.9.44.2 SR2. identifier-1 (pb88-unstring-sender-numeric), identifier-2 (pb155-unstring-numeric-delimiter), identifier-3 (refusal draft, COBOL1651), identifier-5 (pb2586-unstring-alphabetic-delimiter-in)."
+}

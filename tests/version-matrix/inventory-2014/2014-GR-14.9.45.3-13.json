@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-13",
+ "rule-digest": "4ea486e75547",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchSelector; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitObjDispatchPass",
+ "test-ref": "conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-13; conformance:cases/14.9.49-USE/pb365_use_eo_interface_two_pass; conformance:cases/14.9.49-USE/pb366_use_exception_object_factory; conformance:cases/14.9.49-USE/pb6909_use_exception_object_base",
+ "notes": "§2014:14.9.45.3 GR13. A wrong order or class test changes SUPER (2002-GR-13), CLASS-CY/IFACE (pb365) or a HANDLER line (pb366). Arms: first in source order and subclass instance, 2002-GR-13; class pass before an earlier-written interface and the interface IMPLEMENTS arm, pb365; factory object and no match, pb366 (AFTER-5); class BASE, pb6909."
+}

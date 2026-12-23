@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.5-p1",
+ "rule-digest": "9a7294e26499",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvaluateArithmeticOperand",
+ "test-ref": "conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-SR-7_2_5-p1; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/2002-FMT-7_2_10_1; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce10_arith_standard_range; conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta01_formation_in_range",
+ "notes": "§2014:7.3.5 p1. Arms: DEFINE (FOURTEEN); EVALUATE (TWO-FOUR); constant conditional expression (the IF lines of g2cce10); constant entry (C1..C4 of g2cta01). The last two are compared with their .2014.out."
+}

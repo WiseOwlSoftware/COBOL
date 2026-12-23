@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.46.3-6",
+ "rule-digest": "285ae790efeb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#Render",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.50.4-Returned-value-rules/pb7240_length_national_items",
+ "notes": "§2014:15.46.3 RV6. One arm (current length in bytes): pb61 DL 5 and 8 and pb7240 LEN D 6 would be 4 and 3 if characters were counted, or another value if the length were not current."
+}

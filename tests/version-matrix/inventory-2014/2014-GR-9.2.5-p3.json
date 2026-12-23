@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.2.5-p3",
+ "rule-digest": "47ef505e40a6",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCursorClause",
+ "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor",
+ "notes": "§2014:A.4.1 item 21 (Screens, 9.2) is an optional element and not claimed (docs/conformance/4/SCREEN.md). CURSOR clause value layout; the clause is refused with COBOL1560."
+}

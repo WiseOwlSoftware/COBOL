@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_6-6-2
       *> rules: [2002-GR-14.5.6-6, 2014-GR-13.18.40.4-11,
-      *>    2014-GR-14.6.6-6]
+      *>    2014-GR-14.6.6-6, 2014-GR-8.2-T1.4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.63.3-2",
+ "rule-digest": "d4ba022351ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.NumvalLocale.cs#NvScanLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.68.3-Argument-rules/pb64t6_numvalc_locale; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.68.3-Argument-rules/pb33_numval_c_format_validation",
+ "notes": "§2014:15.63.3 RV2. Arms: the LOCALE negative convention (PARENS OK); without LOCALE, CR (RC), DB (DC), a leading minus (SG) and a trailing minus (pb33 04-B-TRAIL) are negative."
+}

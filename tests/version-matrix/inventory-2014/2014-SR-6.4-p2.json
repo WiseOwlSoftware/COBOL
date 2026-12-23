@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4-p2",
+ "rule-digest": "c9a82bf58b88",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-SR-6_3-p2; conformance:cases/6-Reference-format/pb1496_free_form_line_255; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.4 p2. Arms: floating indicators recognised; the whole line is program text: column 1 DISPLAY (COL1) and a 255-position line."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_char_national_argument_bound
-*> rules: [AR-15.16.3-2, DOC-A.1-90]
-*> accept: [2002]
+*> rules: [AR-15.16.3-2, DOC-A.1-90, 2014-AR-15.15.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

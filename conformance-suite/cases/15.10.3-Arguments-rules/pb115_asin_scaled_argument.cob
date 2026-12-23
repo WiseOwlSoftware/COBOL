@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb115_asin_scaled_argument
-*> rules: [AR-15.10.3-2]
-*> accept: [2002]
+*> rules: [AR-15.10.3-2, 2014-AR-15.10.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB115 — the float lane's scaled-argument conversion must be CORRECTLY ROUNDED. ISO 15.10.3 r2

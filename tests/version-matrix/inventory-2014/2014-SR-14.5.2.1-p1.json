@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.5.2.1-p1",
+ "rule-digest": "946fe773a4df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#TerminatorFor; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+ "test-ref": "conformance:cases/14.5.2@2014-Scope-of-statements/2014-SR-14_5_2_1-p1; conformance:cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/w85_pb7024_scope_terminators; conformance:cases/14.8.1.1@2002-ACCEPT-STATEMENT/g2002_accept_formats_1_2; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-FMT-14_8_10_1; conformance:cases/14.4.2@2002-Scope-of-statements/2002-SR-14_4_2_1-p1",
+ "notes": "§2014:14.5.2.1. A delimited scope statement is imperative (this case: delimited conditional statements inside conditional phrases of others, the outer phrase still taking effect; 2002-SR-14_4_2_1-p1 for IF). The twenty terminators of Table 13: eighteen each with a statement after it that would be lost (w85_pb7024_scope_terminators), ACCEPT (g2002_accept_formats_1_2) and DISPLAY (2002-FMT-14_8_10_1)."
+}

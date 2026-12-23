@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4507_iofd_function_identifier_argument_2
-*> rules: [AR-15.48.3-3]
+*> rules: [AR-15.48.3-3, 2014-AR-15.44.2-3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

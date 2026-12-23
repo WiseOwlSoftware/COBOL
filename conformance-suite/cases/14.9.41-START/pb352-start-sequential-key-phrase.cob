@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb352-start-sequential-key-phrase
-*> rules: [SR-14.9.41.3-2]
+*> rules: [SR-14.9.41.3-2, 2014-SR-14.9.37.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

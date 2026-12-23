@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.18",
+ "rule-digest": "f0fcbc626a87",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_14; conformance:cases/11.9.7-ENTRY-CONVENTION/GR-11_9_7_4-1",
+ "notes": "§2014:8.10. Reserving ENTRY-CONVENTION everywhere would refuse T1_14; not recognizing it in the OPTIONS paragraph would refuse GR-11_9_7_4-1. Arms: keyword in the OPTIONS paragraph: GR-11_9_7_4-1; user-defined word elsewhere: T1_14."
+}

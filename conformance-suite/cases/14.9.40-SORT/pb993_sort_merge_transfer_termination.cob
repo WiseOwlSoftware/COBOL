@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb993_sort_merge_transfer_termination
 *> rules: [GR-14.9.24.4-1, GR-14.9.24.4-7, GR-14.9.24.4-12,
-*>    GR-14.9.40.4-12, GR-14.9.40.4-15, 2014-GR-14.9.23.3-12]
+*>    GR-14.9.40.4-12, GR-14.9.40.4-15, 2014-GR-14.9.23.3-12,
+*>    2014-GR-14.9.36.3-12]
 *> accept: {from: 2002}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1571_sort_merge_active_vs_flow
 *> rules: [GR-14.9.40.4-10, GR-14.9.40.4-13, GR-14.9.32.4-1, GR-14.9.34.4-1,
-*>    2014-GR-14.9.30.3-1]
+*>    2014-GR-14.9.30.3-1, 2014-GR-14.9.32.3-1, 2014-GR-14.9.36.3-10,
+*>    2014-GR-14.9.36.3-13]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_49_3-1
-      *> rules: [2002-RV-15.49.3-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.49.3-1, 2014-RV-15.57.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.49.3 RV1 (MEDIAN function). An output test: the

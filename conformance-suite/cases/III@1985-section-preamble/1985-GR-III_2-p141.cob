@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p141
-      *> rules: [1985-GR-III.2-p141]
+      *> rules: [1985-GR-III.2-p141, 2014-SR-8.3.1.2.2.1-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c11_invalid_key_no_phrase_no_use
-      *> rules: [GR-9.1.14-1, GR-9.1.14-4, GR-9.1.13.1-p1, GR-9.1.14-p1,
-      *>    GR-14.7.3-p1, 2014-GR-9.1.13-1, 2014-GR-9.1.13-L2.2]
+      *> rules: [GR-9.1.14-1, GR-9.1.14-4, GR-9.1.13.1-p1,
+      *>    GR-9.1.14-p1, GR-14.7.3-p1, 2014-GR-9.1.13-1,
+      *>    2014-GR-9.1.13-L2.2, 2014-GR-9.1.13-p3]
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-acos-range-both-arithmetic-modes
-      *> rules: [2002-RV-15.7.3-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.7.3-1, 2014-RV-15.8.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.7.3 RV1 - "The returned value is the approximation

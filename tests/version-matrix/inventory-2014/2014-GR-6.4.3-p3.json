@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.4.3-p3",
+ "rule-digest": "9e8d909e9b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-GR-6_3_3-p3",
+ "notes": "§2014:6.4.3 p3. Commented statements have no effect (prints 2)."
+}

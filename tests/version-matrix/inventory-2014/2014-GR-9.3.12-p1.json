@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.12-p1",
+ "rule-digest": "34a101300fcd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#OoExpansion; src/WiseOwl.Cobol.Compiler/Binding/Repository/ExpansionPlacementPass.cs#ExpansionPlacementPass",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_12-p1; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-3; conformance:cases/11.3-CLASS-ID/SR-11_3_3-9; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "§2014:9.3.12 p1. Arms: a class-name actual creates the class (2002-GR-9_3_12-p1); an interface-name actual (2014-GR-12_3_7_3-3); more than one formal parameter (SR-11_3_3-9, CLASS AB EXPANDS Pair USING Alpha Beta: a compiler taking one formal only would refuse it); the expansion functions as a non-parameterized class (pb759_parameterized_class)."
+}

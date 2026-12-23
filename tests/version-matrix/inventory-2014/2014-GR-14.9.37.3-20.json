@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-20",
+ "rule-digest": "7b5984107225",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLastRecord",
+ "test-ref": "conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/GR-14_9_41_4-20; unit:StartUnpositionableMediumTests.Start_OnAMediumThatCannotBePositioned_Is23",
+ "notes": "§2014:14.9.37.3 GR20. FIRST positions at the first record; 23 when no record exists or the medium cannot be positioned. Records exist: pb352_start_sequential_first_last R2; none: its EF line and GR-14_9_41_4-20; unpositionable medium: unit StartUnpositionableMediumTests (rows at 2014, with a positionable control)."
+}

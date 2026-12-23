@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb305_cross_argument_numeric_edited_85
-      *> rules: []
+      *> rules: [2014-AR-15.67.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.49.3-1",
+ "rule-digest": "cd4f605b83af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Facts",
+ "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
+ "notes": "§2014:15.49.3 RV1: arms: named locale (NAMED-OVER-CUR would read 1:05:09 PM); else current locale (CUR-US); unavailable sets EC-LOCALE-MISSING (HANDLED-LOCALE-MISSING)."
+}

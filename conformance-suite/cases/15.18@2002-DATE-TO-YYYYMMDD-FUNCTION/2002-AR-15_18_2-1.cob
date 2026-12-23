@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_18_2-1
-      *> rules: [2002-AR-15.18.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.18.2-1, 2014-AR-15.20.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.18.2 AR1 (DATE-TO-YYYYMMDD function). An output test:

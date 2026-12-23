@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_3_2_3-T1_3
-      *> rules: [1985-SR-VI.6.3.2.3-T1.3]
+      *> rules: [1985-SR-VI.6.3.2.3-T1.3, 2014-SR-8.8.4.2.3-T6.3]
       *> source-format: fixed
       *> portable: unverified
       *>---

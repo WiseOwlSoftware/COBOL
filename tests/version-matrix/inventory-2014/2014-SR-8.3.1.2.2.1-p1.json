@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.2.1-p1",
+ "rule-digest": "d1918823d34b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/LiteralScreen.cs#LiteralScreen.ScreenDigitCapacity; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.WrittenDigits",
+ "test-ref": "conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_1-p1; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb5529_literal_capacity_value_clause; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size",
+ "notes": "§2014:8.3.1.2.2.1 p1. Arms: 31 digits: the MATCH line and the 31-digit VALUEs fail under a lower cap; sign and decimal point: pb1446 lines -,5 and +000123,4500 change."
+}

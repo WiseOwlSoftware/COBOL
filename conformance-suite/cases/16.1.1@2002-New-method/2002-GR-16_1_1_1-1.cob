@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-16_1_1_1-1
-      *> rules: [2002-GR-16.1.1.1-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-16.1.1.1-1, 2014-GR-16.2.1.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:16.1.1.1 GR1 (New method). An output test: the program

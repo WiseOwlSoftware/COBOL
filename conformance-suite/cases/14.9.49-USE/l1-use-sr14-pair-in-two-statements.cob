@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-use-sr14-pair-in-two-statements
-*> rules: [SR-14.9.49.3-14]
+*> rules: [SR-14.9.49.3-14, 2014-SR-14.9.45.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

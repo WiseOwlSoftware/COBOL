@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb169-status-zero-length-literal
-*> rules: [SR-14.9.42.3-4]
+*> rules: [SR-14.9.42.3-4, 2014-SR-14.9.38.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-2",
+ "rule-digest": "15ee19507191",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#ResolveUseFile",
+ "test-ref": "conformance:cases/14.9.49-USE/l1-use-format1-names-sort-file; conformance:cases/14.9.49-USE/l1-use-format3-names-sort-file",
+ "notes": "§2014:14.9.45.2 SR2. file-name-1 and file-name-2 each refused naming an SD file (a merge file is the same SD entry)."
+}

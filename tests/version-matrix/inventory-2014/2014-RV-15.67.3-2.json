@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.67.3-2",
+ "rule-digest": "9347e547c8b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#CobolIntrinsics.ExtremeIndex",
+ "test-ref": "conformance:cases/15.67@2014-ORD-MIN-function/2014-RV-15_67_3-2; conformance:cases/15.59@2002-ORD-MIN-FUNCTION/g2-ord-min-class-and-position; conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_program_collating_sequence; conformance:cases/15.67@2014-ORD-MIN-function/2014-RV-15_67_3-2-2",
+ "notes": "§2014:15.67.3 RV2. Arms: numeric, alphanumeric and default national order (g2-ord-min-class-and-position); an alphanumeric program collating sequence (w85_pb7024, line ORD-MIN= 3); a national program collating sequence (the first placed case); a locale-based collating sequence, both classes (the second)."
+}

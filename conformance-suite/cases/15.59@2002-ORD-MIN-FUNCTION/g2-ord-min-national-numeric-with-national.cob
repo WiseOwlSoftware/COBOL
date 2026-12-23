@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-ord-min-national-numeric-with-national
-      *> rules: [2002-AR-15.59.2-2]
+      *> rules: [2002-AR-15.59.2-2, 2014-AR-15.67.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

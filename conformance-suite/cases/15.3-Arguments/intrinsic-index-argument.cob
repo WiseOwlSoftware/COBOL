@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: intrinsic-index-argument
-*> rules: [AR-15.3-5, AR-15.44.3-1]
+*> rules: [AR-15.3-5, AR-15.44.3-1, 2014-AR-15.40.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

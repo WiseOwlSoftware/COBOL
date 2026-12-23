@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_59_3-3
-      *> rules: [AR-15.59.3-3]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.59.3-3, 2014-AR-15.55.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.59.3 AR3 (MAX function). An output test: the program

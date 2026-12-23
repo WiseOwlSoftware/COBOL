@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: v59_length_agrees
-*> rules: [RV-15.50.4-3, 2014-GR-13.18.60.3-10]
+*> rules: [RV-15.50.4-3, 2014-GR-13.18.60.3-10, 2014-RV-15.46.3-3]
 *> accept: {from: 2002}
 *> requires: [A.3-23]
 *> source-format: free

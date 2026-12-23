@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02-relation-of-two-literals-flagged
-      *> rules: [2002-SR-8.8.4.1.1-p5]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-8.8.4.1.1-p5, 2014-SR-8.8.4.1.1-p6]
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: suite02-relation-of-two-literals-control
       *> source-format: fixed
       *>---

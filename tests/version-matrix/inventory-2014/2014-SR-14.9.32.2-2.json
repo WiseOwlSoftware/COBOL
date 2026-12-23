@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.32.2-2",
+ "rule-digest": "50c7f20a0bac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckIntoReceiver",
+ "test-ref": "conformance:cases/14.9.32@2014-RETURN-statement/2014-SR-14_9_32_2-2; conformance:cases/14.8.32@2002-RETURN-STATEMENT/g2ret01_return_into_cd_items_2002-ws; conformance:cases/14.9.30-READ/pb337_into_receiver_admissible_2014; conformance:cases/14.9.34-RETURN/pb337-return-into-not-admissible; conformance:cases/14.9.32@2014-RETURN-statement/2014-SR-14_9_32_2-2-2",
+ "notes": "§2014:14.9.32.2 SR2. INTO needs a single record, or every record and identifier-1 an alphanumeric group or category national. Arms: a) one record, numeric identifier-1: the arms case and g2ret01_return_into_cd_items_2002-ws; b) alphanumeric groups: pb337_into_receiver_admissible_2014; national: the arms case; refused on a numeric record: pb337-return-into-not-admissible; refused on a numeric identifier-1: the other drafted case."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-13",
+ "rule-digest": "692699d986a3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/2002-GR-14_8_44_3-13; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_zero_length_delimiter",
+ "notes": "§2014:14.9.44.3 GR13. Final pointer = initial + characters examined, delimiters included (2002-GR-13 gives 8, 7, 8)."
+}

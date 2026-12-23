@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t1-set-locale-pointer-sr28
-*> rules: [SR-14.9.39.3-28]
+*> rules: [SR-14.9.39.3-28, 2014-SR-14.9.35.2-28]
 *> source-format: free
 *> portable: unverified
 *>---

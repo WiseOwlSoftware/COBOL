@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-2",
+ "rule-digest": "50c410b34d5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BeginsWithAllWord",
+ "test-ref": "conformance:cases/_unassigned/pb1029-string-all-literal; conformance:cases/14.9.43-STRING/pb1180-string-all-figurative-sender; conformance:cases/14.9.43-STRING/SR-14_9_43_3-2; conformance-test:StringUnstringOperandScreenTests.String_FigurativeBeginningWithAll_IsSR2",
+ "notes": "literal-1 as ALL \"AB\" (pb1029) and ALL ZEROES (pb1180); literal-2 as ALL SPACES (unit test compiles at 2014); SPACE and ZERO without ALL accepted (SR-14_9_43_3-2). §2014:14.9.39.2 SR2."
+}

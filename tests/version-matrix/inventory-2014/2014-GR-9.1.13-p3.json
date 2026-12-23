@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.13-p3",
+ "rule-digest": "4cd23496a060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "test-ref": "conformance:cases/9.1@2014-Files/2014-GR-9_1_13-p3; conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "§2014:9.1.13 p3. Arms: success ignores INVALID KEY and runs NOT INVALID KEY (l1c11_invalid_key_no_phrase_no_use W2); unsuccessful, not invalid key, runs a file USE procedure (pb870 S4, S5) or an exception-name USE procedure (this draft: USE 51, neither phrase)."
+}

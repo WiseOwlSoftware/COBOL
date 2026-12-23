@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7491_typed_group_argument_no_match
-*> rules: [GR-9.3.6-L3.3, SR-14.9.23.3-5, SR-14.8.2.2-1, GR-14.9.23.4-7]
+*> rules: [GR-9.3.6-L3.3, SR-14.9.23.3-5, SR-14.8.2.2-1, GR-14.9.23.4-7,
+*>    2014-GR-9.3.8.1.2-p2]
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-5",
+ "rule-digest": "7f33710f23a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUseF3",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_mixed_org_access; conformance:cases/14.9.49-USE/l1_use_mixed_org_format3",
+ "notes": "§2014:14.9.45.2 SR5. Sequential and indexed, sequential and dynamic files under one USE, Format 1 explicit and mode, Format 3 explicit and implicit."
+}

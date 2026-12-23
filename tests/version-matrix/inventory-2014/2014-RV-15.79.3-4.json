@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.79.3-4",
+ "rule-digest": "4921ac486a9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
+ "test-ref": "conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-RV-15_79_3-4; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "§2014:15.79.3 RV4. Arms: trailing spaces truncated (pb101_standard_compare, TRAIL==); an all-space operand truncated to one space and not to nothing (the placed case, SP=>)."
+}

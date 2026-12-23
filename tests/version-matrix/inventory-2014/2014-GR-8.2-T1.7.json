@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-T1.7",
+ "rule-digest": "dd4b65d062dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#SetLocaleBinder",
+ "test-ref": "conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_7-2",
+ "notes": "§2014:8.2 table: LC_ALL covers collate, ctype, time and monetary (each line follows it). LC_MESSAGES and LC_NUMERIC are not used directly by COBOL."
+}

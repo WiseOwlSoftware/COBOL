@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-1",
+ "rule-digest": "a76cedc3ac31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ResolveWriteRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindWrite",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.51-WRITE/pb5579_write_file_sequential",
+ "notes": "§2014:14.9.47.2 SR1. Writing to another file would change the records read back. Arms: record-name arm, pb347; FILE file-name arm, pb5579_write_file_sequential."
+}

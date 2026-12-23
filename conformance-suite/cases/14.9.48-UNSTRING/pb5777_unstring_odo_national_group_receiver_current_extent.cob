@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5777_unstring_odo_national_group_receiver_current_extent
-      *> rules: [GR-14.9.48.4-11]
-      *> accept: [2002]
+      *> rules: [GR-14.9.48.4-11, 2014-GR-14.9.44.3-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

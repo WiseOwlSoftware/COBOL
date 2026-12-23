@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: intrinsic_max_collating
-*> rules: [RV-15.59.4-1]
-*> accept: [2002]
+*> rules: [RV-15.59.4-1, 2014-RV-15.55.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb24_length_variable_length_group
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-RV-15.46.3-7]
+*> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.43",
+ "rule-digest": "709f4e512ef9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#IoEcOfStatus; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_33-2",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-I-O-PERMANENT-ERROR. 3x raises it (DECL line, 35); Fatal: AFTER is not printed."
+}

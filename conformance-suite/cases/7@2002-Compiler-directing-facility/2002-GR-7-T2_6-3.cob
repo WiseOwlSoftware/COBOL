@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-7-T2_6-3
-      *> rules: [2002-GR-7-T2.6]
+      *> rules: [2002-GR-7-T2.6, 2014-GR-7.1-T1.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

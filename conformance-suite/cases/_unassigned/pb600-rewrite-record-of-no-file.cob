@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb600-rewrite-record-of-no-file
-*> rules: []
+*> rules: [2014-SR-14.9.33.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

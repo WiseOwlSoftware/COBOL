@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb171-sign-figurative-space
-*> rules: [2014-SR-8.3.1.2.5.2-1]
+*> rules: [2014-SR-8.3.1.2.5.2-1, 2014-SR-8.8.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

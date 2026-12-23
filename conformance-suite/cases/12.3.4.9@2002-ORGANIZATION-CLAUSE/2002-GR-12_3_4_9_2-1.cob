@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-12_3_4_9_2-1
-      *> rules: [2002-GR-12.3.4.9.2-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-12.3.4.9.2-1, 2014-GR-12.1-p1, 2014-GR-12.4-p1,
+      *>    2014-GR-12.4.3-p1, 2014-GR-12.4.4-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.9.2 GR1 (ORGANIZATION clause). An output test: the

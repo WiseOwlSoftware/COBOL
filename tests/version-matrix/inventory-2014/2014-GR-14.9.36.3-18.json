@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-18",
+ "rule-digest": "016d7b649b76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb846_sort_table_occurs_keys; conformance:cases/14.9.40-SORT/pb1175_table_sort_shared_storage; conformance:cases/14.9.40-SORT/w70c_pb1174_table_sort_odo_count",
+ "notes": "Arms: order from the ASCENDING/DESCENDING phrases (X line of pb846, pb1175) and from the table KEY phrase (S and M lines of pb846). Widen to 2014: pb846_sort_table_occurs_keys, pb1175_table_sort_shared_storage, w70c_pb1174_table_sort_odo_count."
+}

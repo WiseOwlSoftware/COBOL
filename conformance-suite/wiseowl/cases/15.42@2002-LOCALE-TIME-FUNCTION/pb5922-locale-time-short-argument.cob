@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5922-locale-time-short-argument
-*> rules: [2002-AR-15.42.2-1]
+*> rules: [2002-AR-15.42.2-1, 2014-AR-15.49.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2lc02-locale-name-undeclared
-      *> rules: [2002-AR-15.40.2-4]
+      *> rules: [2002-AR-15.40.2-4, 2014-AR-15.47.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

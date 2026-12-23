@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb4623_function_overflow_alone_and_beside_operator
-      *> rules: [GR-14.7.5-5, GR-14.7.5-L2.1, GR-14.7.5-L3.3]
-      *> accept: [2002]
+      *> rules: [GR-14.7.5-5, GR-14.7.5-L2.1, GR-14.7.5-L3.3,
+      *>    2014-RV-15.31.3-1, 2014-RV-15.32.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the

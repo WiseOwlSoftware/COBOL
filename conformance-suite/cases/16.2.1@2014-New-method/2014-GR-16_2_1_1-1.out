@@ -1,0 +1,9 @@
+OPEN 00
+abzzab
+P SET
+O SET
+ababab
+P NULL
+O NULL
+CLOSE 42
+CLOSE 00

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p7",
+ "rule-digest": "46af8129f76a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromSystemDefault",
+ "test-ref": "conformance:cases/8@2014-Language-fundamentals/2014-GR-8_2-p7; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p7-2; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2014:8.2 p7. Arms: SYSTEM-DEFAULT becomes the current locale (2002-GR-8_2-p7-2, pb64t1); only the specified categories change (draft: the other categories keep their locale). The implementor's manner of defining the default is its documented item."
+}

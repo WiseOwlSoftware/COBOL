@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_4_2-p1
-      *> rules: [2002-GR-14.4.2-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.4.2-p1, 2014-GR-14.5.2-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.4.2 p1 (Procedural statements and sentences). An

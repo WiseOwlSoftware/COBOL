@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-default-overlap
-      *> rules: [GR-14.9.50.4-10]
+      *> rules: [GR-14.9.50.4-10, 2014-GR-14.9.46.3-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

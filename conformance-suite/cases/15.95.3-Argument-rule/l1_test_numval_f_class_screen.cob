@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_test_numval_f_class_screen
-*> rules: [AR-15.95.3-1, 2014-RV-15.6-T22.82]
+*> rules: [AR-15.95.3-1, 2014-RV-15.6-T22.82, 2014-AR-15.88.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

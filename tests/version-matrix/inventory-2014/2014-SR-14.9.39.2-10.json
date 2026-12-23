@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-10",
+ "rule-digest": "46d58e2f54c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/l1c31_string_operand_roles; conformance:cases/14.9.43-STRING/SR-14_9_43_3-10",
+ "notes": "Definitional: swapping sending and receiving roles would change the displayed receiver and sources. §2014:14.9.39.2 SR10."
+}

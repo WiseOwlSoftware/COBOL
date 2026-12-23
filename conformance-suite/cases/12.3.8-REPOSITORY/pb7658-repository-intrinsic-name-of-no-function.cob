@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7658-repository-intrinsic-name-of-no-function
-      *> rules: [FMT-12.3.8.2, GR-8.3.2.6-p1]
+      *> rules: [FMT-12.3.8.2, GR-8.3.2.6-p1, 2014-GR-8.3.1.1.5-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

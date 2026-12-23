@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p9",
+ "rule-digest": "1b70ccb625b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6@2014-Execution/2014-GR-14_6_3-p9",
+ "notes": "§2014:14.6.3. Arms: falling off the last statement of a program and of a called program, and an empty program or method (2002-GR-14_5_3-p9, 2002-GR-14_5_3-p9-2, pb3511_implicit_goback_called_program); a function with no procedure division statements (this case)."
+}

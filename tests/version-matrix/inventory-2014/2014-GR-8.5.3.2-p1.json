@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.3.2-p1",
+ "rule-digest": "8cb83032853a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#DescriptionInheritance",
+ "test-ref": "conformance:cases/8.5.3@2002-Types/2002-GR-8_5_3_2-p1-2; conformance:cases/14.9.30-READ/pb348-read-into-strong-group",
+ "notes": "Arms: type characteristics through a strong type (p1-2 line); restriction on use (pb348 refused COBOL1533)."
+}

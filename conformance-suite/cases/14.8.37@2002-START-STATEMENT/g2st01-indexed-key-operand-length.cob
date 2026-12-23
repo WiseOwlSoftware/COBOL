@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2st01-indexed-key-operand-length
-      *> rules: [2002-SR-14.8.37.2-6, 2002-GR-14.8.37.3-13]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.37.2-6, 2002-GR-14.8.37.3-13,
+      *>    2014-SR-14.9.37.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

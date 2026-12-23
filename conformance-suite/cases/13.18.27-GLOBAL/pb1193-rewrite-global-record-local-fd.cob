@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1193-rewrite-global-record-local-fd
-*> rules: [SR-13.18.27.3-3, SR-14.9.35.3-3, 2014-SR-13.18.27.2-3]
+*> rules: [SR-13.18.27.3-3, SR-14.9.35.3-3, 2014-SR-13.18.27.2-3,
+*>    2014-SR-14.9.33.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

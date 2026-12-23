@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-stop-last-before-conditional
-      *> rules: [2002-SR-14.8.38.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.38.2-1, 2014-SR-14.9.38.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.38.2 SR1 - "If a STOP statement appears in a

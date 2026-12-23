@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb2764_locale_text_normalized
-*> rules: [2014-RV-15.6-T22.44]
+*> rules: [2014-RV-15.6-T22.44, 2014-RV-15.50.3-2, 2014-RV-15.50.3-3,
+*>    2014-RV-15.50.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

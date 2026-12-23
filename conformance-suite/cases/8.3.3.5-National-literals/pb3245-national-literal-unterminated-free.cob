@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3245-national-literal-unterminated-free
-*> rules: [FMT-8.3.3.5.2]
+*> rules: [FMT-8.3.3.5.2, 2014-SR-6.4.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-terminate-operand-not-a-report
-      *> rules: [2002-SR-14.8.42.2-1]
+      *> rules: [2002-SR-14.8.42.2-1, 2014-SR-14.9.42.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-group-before-rd-85
-      *> rules: [1985-FMT-IV.6.3.2.2.1]
+      *> rules: [1985-FMT-IV.6.3.2.2.1, 2014-GR-13.8-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

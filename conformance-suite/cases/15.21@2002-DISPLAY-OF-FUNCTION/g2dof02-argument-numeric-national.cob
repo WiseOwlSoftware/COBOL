@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2dof02-argument-numeric-national
-      *> rules: [2002-AR-15.21.2-1]
+      *> rules: [2002-AR-15.21.2-1, 2014-AR-15.23.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1907_unstring_overlap_linkage
-      *> rules: [GR-14.9.48.4-18]
-      *> accept: [2002, 2023]
+      *> rules: [GR-14.9.48.4-18, 2014-GR-14.9.44.3-18]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> PB1907 -- UNSTRING overlap through CALL BY REFERENCE: the

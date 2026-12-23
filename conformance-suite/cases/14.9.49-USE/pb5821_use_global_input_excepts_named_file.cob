@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5821_use_global_input_excepts_named_file
-      *> rules: [GR-14.9.49.4-5, GR-14.9.49.4-6]
+      *> rules: [GR-14.9.49.4-5, GR-14.9.49.4-6, 2014-GR-14.9.45.3-6]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

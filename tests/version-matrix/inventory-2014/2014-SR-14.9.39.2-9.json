@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-9",
+ "rule-digest": "55ea28d9af36",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/l1_string_delimited_omitted_size; conformance:cases/14.9.43-STRING/pb1567_string_delimited_omitted",
+ "notes": "Arms: a phraseless group before INTO moves by SIZE; a phraseless run before a DELIMITED phrase takes that delimiter, so omission applies only before INTO (pb1567 T4). §2014:14.9.39.2 SR9."
+}

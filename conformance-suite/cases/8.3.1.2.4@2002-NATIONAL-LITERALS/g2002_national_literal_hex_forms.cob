@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_national_literal_hex_forms
       *> rules: [2002-SR-8.3.1.2.4.2-5, 2002-GR-8.3.1.2.4.3-4,
-      *>    2014-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-4]
+      *>    2014-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-4,
+      *>    2014-GR-8.5.1-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

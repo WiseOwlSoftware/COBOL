@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb655_context_sensitive_user_words
-      *> rules: [SR-8.3.2.1-3, 2014-SR-8.10-T1.63, 2014-SR-8.3.1.1-3]
+      *> rules: [SR-8.3.2.1-3, 2014-SR-8.10-T1.63, 2014-SR-8.3.1.1-3,
+      *>    2014-SR-8.3.1.1.4-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

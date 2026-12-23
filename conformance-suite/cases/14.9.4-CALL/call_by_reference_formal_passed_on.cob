@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: call_by_reference_formal_passed_on
 *> rules: [GR-14.2.3-8, GR-14.9.4.4-3, GR-14.6.1-p3,
-*>    GR-14.6.13.1.6-T13.95, GR-8.6.4-p10]
+*>    GR-14.6.13.1.6-T13.95, GR-8.6.4-p10, 2014-GR-14.6.12.1.5-T14.70]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

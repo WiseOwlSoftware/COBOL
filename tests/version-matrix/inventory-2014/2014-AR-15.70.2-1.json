@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.70.2-1",
+ "rule-digest": "5e4a69b9f544",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "test-ref": "conformance:cases/15.75-RANDOM-function/AR-15_75_3-1; conformance:cases/15.62@2002-RANDOM-FUNCTION/g2rnd03-random-alphanumeric-seed",
+ "notes": "§2014:15.70.2 AR1: numeric seeds (item and literal) accepted; an alphanumeric seed alone is refused (g2rnd03, COBOL1627 when run at 2014; widen)."
+}

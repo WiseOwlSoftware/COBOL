@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4507-iofd-figurative-argument-2
-*> rules: [AR-15.48.3-3]
+*> rules: [AR-15.48.3-3, 2014-AR-15.44.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

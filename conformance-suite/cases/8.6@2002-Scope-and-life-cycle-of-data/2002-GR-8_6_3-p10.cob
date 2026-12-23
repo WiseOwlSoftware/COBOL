@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_6_3-p10
-      *> rules: [2002-GR-8.6.3-p10]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.6.3-p10, 2014-GR-8.6.3-p10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.6.3 p10 (Scope and life cycle of data). An output test:

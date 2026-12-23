@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1-p1",
+ "rule-digest": "262cf46b657c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindSoleOperandCondition",
+ "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_1-p1; conformance:cases/8.8.4.3-Simple-boolean-condition/pb1464_parenthesized_boolean_operands; conformance:cases/8.8.4.6-Simple-switch-status-condition/pb1464_parenthesized_bare_conditions",
+ "notes": "§2014:8.8.4.1 p1: parentheses do not change a simple condition's value. Arms: relation, class, condition-name, sign (2002-GR-8_8_4_1-p1); boolean (pb1464_parenthesized_boolean_operands T1..T5); switch-status (pb1464_parenthesized_bare_conditions T4, T5); omitted-argument is probe only (drafts/same-082/2014-GR-8.8.4.1-p1: O1 T, O2 F, O1 F, O2 T)."
+}

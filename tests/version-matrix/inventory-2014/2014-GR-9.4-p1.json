@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.4-p1",
+ "rule-digest": "fa9c2d8850ca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder",
+ "test-ref": "conformance:cases/9@2002-I-O-objects-and-user-defined/2002-GR-9_4-p1-2; conformance:cases/8.4.1.2@2014-Subscripts/2014-SR-8_4_1_2_2-6-2",
+ "notes": "Arms: defined by FUNCTION-ID, returns the RETURNING item, invoked by function-identifier, recursive (000000720); no ALL subscript in a user function argument (refused COBOL2363 at 2014). A returning item is the function's own level 01 item and takes no subscript."
+}

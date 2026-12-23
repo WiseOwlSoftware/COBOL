@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.39.2-1",
+ "rule-digest": "95d86c4e7dec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.43-HIGHEST-ALGEBRAIC-function/AR-15_43_3-1; conformance:cases/15.43.3-Argument-rules/l1-highest-algebraic-category; conformance:cases/15.43.3-Argument-rules/l1-highest-algebraic-literal; conformance:cases/15.43.3-Argument-rules/l1-highest-algebraic-intrinsic-arg; conformance:cases/15.43.3-Argument-rules/algebraic-udf-argument; conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table",
+ "notes": "§2014:15.39.2 AR1. Accept: numeric and numeric-edited items (999.99 lines; header to widen). Refuse: other category, literal, integer function, user function (each COBOL1516). Numeric (non-integer) function refused: probe only (FUNCTION SQRT gave COBOL1516)."
+}

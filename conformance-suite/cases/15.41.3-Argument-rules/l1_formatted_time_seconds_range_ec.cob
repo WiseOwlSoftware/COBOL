@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_formatted_time_seconds_range_ec
-      *> rules: [AR-15.41.3-3, 2014-GR-7.3.15.3-5]
+      *> rules: [AR-15.41.3-3, 2014-GR-7.3.15.3-5, 2014-AR-15.37.2-3]
       *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t1-set-locale-user-default-source
-*> rules: [SR-14.9.39.3-25]
+*> rules: [SR-14.9.39.3-25, 2014-SR-14.9.35.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: write-invalid-key-sequential-org
-*> rules: [SR-14.9.51.3-2]
+*> rules: [SR-14.9.51.3-2, 2014-SR-14.9.47.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1498_self_referencing_returning
-*> rules: [GR-9.3.8.2.3-5]
-*> accept: [2002]
+*> rules: [GR-9.3.8.2.3-5, 2014-SR-8.4.5.3-p3]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1498 - ISO 9.3.8.2.3: "If the description of the

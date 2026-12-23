@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5808-control-item-redefines-altered
-*> rules: [SR-14.9.49.3-11]
+*> rules: [SR-14.9.49.3-11, 2014-SR-14.9.45.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

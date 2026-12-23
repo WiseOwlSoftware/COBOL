@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb979_unstring_any_length_national
 *> rules: [SR-14.9.48.3-3, GR-14.9.48.4-4, GR-14.9.48.4-8, GR-14.9.48.4-11, 2002-SR-14.8.44.2-3,
-*>    2002-GR-14.8.44.3-8, 2002-GR-14.8.44.3-11]
-*> accept: [2002]
+*>    2002-GR-14.8.44.3-8, 2002-GR-14.8.44.3-11, 2014-GR-14.9.44.3-4,
+*>    2014-GR-14.9.44.3-11]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB979 + PB980 - UNSTRING into the receivers whose size exists only at run time, and the

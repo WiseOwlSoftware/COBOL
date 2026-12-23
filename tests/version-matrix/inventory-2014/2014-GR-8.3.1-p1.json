@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1-p1",
+ "rule-digest": "a9fbf394fc76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-GR-8_3_1-p1",
+ "notes": "§2014:8.3.1 p1: Arms: a word delimited by spaces (A-B is one word giving 7, A - B three strings giving 4); a literal and a PICTURE character-string (VALUE 7 and PIC 9 of the same case, whose lines change if either were not read as one string). Separator-specific rules belong to the separator clause."
+}

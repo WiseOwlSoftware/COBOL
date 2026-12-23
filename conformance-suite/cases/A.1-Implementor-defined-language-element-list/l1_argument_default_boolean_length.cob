@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_argument_default_boolean_length
-*> rules: [DOC-A.1-90, 2014-DOC-A.1-83]
+*> rules: [DOC-A.1-90, 2014-DOC-A.1-83, 2014-AR-15.12.2-2]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

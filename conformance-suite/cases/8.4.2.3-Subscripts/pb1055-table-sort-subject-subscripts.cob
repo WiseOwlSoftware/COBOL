@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1055-table-sort-subject-subscripts
-*> rules: [SR-8.4.2.3.3-6, SR-14.9.40.3-13]
+*> rules: [SR-8.4.2.3.3-6, SR-14.9.40.3-13, 2014-SR-14.9.36.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

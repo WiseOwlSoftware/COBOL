@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: RV-15_85_4-3
-      *> rules: [RV-15.85.4-3, RV-15.6-T21.79, RV-15.85.1-p2]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.85.4-3, RV-15.6-T21.79, RV-15.85.1-p2,
+      *>    2014-AR-15.79.2-3, 2014-RV-15.79.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.85.4 RV3 (STANDARD-COMPARE function). An output test:

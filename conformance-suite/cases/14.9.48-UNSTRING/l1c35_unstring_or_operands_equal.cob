@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1c35_unstring_or_operands_equal
-      *> rules: [GR-14.9.48.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.48.4-1, 2014-GR-14.9.44.3-1,
+      *>    2014-GR-14.9.44.3-4, 2014-GR-14.9.44.3-11,
+      *>    2014-GR-14.9.44.3-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.48.4 GR1 — rules for DELIMITED BY operands apply to

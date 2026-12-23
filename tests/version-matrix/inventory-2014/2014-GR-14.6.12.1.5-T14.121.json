@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.121",
+ "rule-digest": "4ab0ea5cc2fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_110; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5760-release-resume-ends-sort",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 121. Fatal (§2014:14.6.12.1.2): Arms: too short, T14_110 ('AFTER' would print if unraised or nonfatal); too long (9 into 2 TO 5), pb5760 (the 'DECL EC-SORT-MERGE-RELEASE' line would not print)."
+}

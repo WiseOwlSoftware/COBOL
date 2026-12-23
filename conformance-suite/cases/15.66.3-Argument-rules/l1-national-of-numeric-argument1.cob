@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-national-of-numeric-argument1
-*> rules: [AR-15.66.3-1]
+*> rules: [AR-15.66.3-1, 2014-AR-15.61.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

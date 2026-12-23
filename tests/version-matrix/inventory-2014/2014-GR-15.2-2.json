@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.2-2",
+ "rule-digest": "2a7bedf6068d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ImplicitUsageOf",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-GR-15_1-2; conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result",
+ "notes": "Arms: class and category boolean (B-AND accepts the result); positions (LENGTH 16); implicit usage bit (BYTE-LENGTH 2, 2, 1 for 16, 9, 8 bits; usage display would give 16, 9, 8). Widen 2002-GR-15_1-2."
+}

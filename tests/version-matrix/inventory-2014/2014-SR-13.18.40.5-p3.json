@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p3",
+ "rule-digest": "fc197e128b79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002u-pic-cd-sign-currency-forms-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p3; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-23",
+ "notes": "§2014:13.18.40.5 p3. Arms: cs first ($999+), second (+$999), last (+999$), penultimate (999$+, 999$CR); a middle cs (9$99) refused COBOL1935. A one-role reading refuses one of the accepted forms."
+}

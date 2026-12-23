@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_highest_algebraic_note_table
 *> rules: [RV-15.43.4-2, RV-15.6-T21.37, 2014-RV-15.39.3-2,
-*>    2014-RV-15.6-T22.33]
+*>    2014-RV-15.6-T22.33, 2014-AR-15.39.2-1]
 *> accept: {from: 2014}
 *> requires: [A.3-15, A.3-16]
 *> source-format: free

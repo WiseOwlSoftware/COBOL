@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-testnumval-num
-*> rules: [AR-15.93.3-1]
+*> rules: [AR-15.93.3-1, 2014-AR-15.86.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

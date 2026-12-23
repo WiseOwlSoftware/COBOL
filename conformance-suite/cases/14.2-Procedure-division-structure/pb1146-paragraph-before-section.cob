@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1146-paragraph-before-section
-*> rules: [FMT-14.2.1, SR-14.4.1-p1]
+*> rules: [FMT-14.2.1, SR-14.4.1-p1, 2014-SR-14.4-p1]
 *> source-format: free
 *> portable: unverified
 *>---

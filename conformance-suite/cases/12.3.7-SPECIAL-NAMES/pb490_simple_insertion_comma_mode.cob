@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb490_simple_insertion_comma_mode
 *> rules: [GR-12.3.7.4-14, GR-13.18.40.5-3, GR-13.18.40.5-6,
-*>    GR-13.18.40.5-7, 2014-FMT-12.3.6.1]
+*>    GR-13.18.40.5-7, 2014-FMT-12.3.6.1, 2014-GR-12.3-p1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

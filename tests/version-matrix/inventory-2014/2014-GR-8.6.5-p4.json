@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.5-p4",
+ "rule-digest": "ba2bb37f4bac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p4; conformance:cases/8.4.6.3-Scope-of-program-names/pb133_recursive_containee; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2rcr01_recursive_attribute; conformance:cases/13.5-Working-storage-section/recursive_ws",
+ "notes": "§2014:8.6.5 p4. Direct self-call (p4 3, 2, 1); indirect recursion (pb133 R C1 R C2); the attribute comes only from RECURSIVE (g2rcr01 takes ON EXCEPTION without it); LOCAL-STORAGE initialized at each activation and working-storage static (recursive_ws LS= 8, 7, 6 from VALUE 5 at each depth)."
+}

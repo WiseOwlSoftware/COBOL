@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-15",
+ "rule-digest": "2d0cc4add537",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#OnIntegerLiteral; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#ScreenAdvancingCount",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-15; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-15-legal",
+ "notes": "§2014:14.9.47.2 SR15. Arms: negative integer-1 refused (COBOL7737, 2002-SR-15); zero accepted (SR-14_9_51_3-15 and the legal case, ADVANCING 0 LINES)."
+}

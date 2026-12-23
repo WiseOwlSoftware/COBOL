@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f33_02
-      *> rules: [1989-AR-A.2.23.3-1, 1989-RV-A.2.23.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1989-AR-A.2.23.3-1, 1989-RV-A.2.23.4-3,
+      *>    2014-AR-15.55.2-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1989:A.2.23.3 AR1 - more than one argument-1 of one class, with

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_string_delimited_omitted_size
-      *> rules: [SR-14.9.43.3-9]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.43.3-9, 2014-SR-14.9.39.2-9]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.43.3 SR9 — a DELIMITED phrase omitted immediately

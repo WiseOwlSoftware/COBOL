@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c03_level_number_as_procedure_name
-      *> rules: [SR-8.3.2.2-2, 2014-SR-8.3.1.1.1-2]
+      *> rules: [SR-8.3.2.2-2, 2014-SR-8.3.1.1.1-2,
+      *>    2014-SR-8.3.1.1.1-p3]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

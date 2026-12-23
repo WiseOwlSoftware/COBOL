@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_4-p7
-      *> rules: [2002-SR-14.4-p7]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.4-p7, 2014-SR-14.5-p7, 2014-SR-14.5-p6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.4 p7 (Procedure division). An output test: the program

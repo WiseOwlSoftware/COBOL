@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_write_same_record_area
-      *> rules: [2002-GR-14.8.47.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-2, 2014-GR-14.9.47.3-2,
+      *>    2014-GR-14.9.47.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR2 - the record released by a WRITE stays

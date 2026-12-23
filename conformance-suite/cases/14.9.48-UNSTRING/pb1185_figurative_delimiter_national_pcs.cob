@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1185_figurative_delimiter_national_pcs
-*> rules: [GR-14.9.48.4-7]
-*> accept: [2002]
+*> rules: [GR-14.9.48.4-7, 2014-GR-14.9.39.3-2, 2014-GR-14.9.44.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

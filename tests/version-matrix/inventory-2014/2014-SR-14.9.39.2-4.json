@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-4",
+ "rule-digest": "bd10c057a50b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb88-string-into-refmod; conformance:cases/14.8.39@2002-STRING-STATEMENT/2002-SR-14_8_39_2-3",
+ "notes": "INTO R(2:4) refused (one violation); unmodified receiver accepted. §2014:14.9.39.2 SR4."
+}
