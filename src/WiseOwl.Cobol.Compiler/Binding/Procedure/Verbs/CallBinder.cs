@@ -1153,9 +1153,10 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     $"CALL {written} AS {named.Name}: '{written}' is a "
                     + $"restricted program-pointer declared with program-prototype '{held}', and the signature of "
                     + $"'{held}' is not the same as the signature of program-prototype-name-1 '{named.Name}' ("
-                    // The rule is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both.
+                    // SR14 is no COBOL-2002 or COBOL-85 rule (the predicate above), so its 2014 text, the first to state it, stands at both;
+                    // the pointer's restriction is COBOL-2002's too.
                     + ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.4.2 SR14", "§2023:14.9.4.3 SR14") + "; "
-                    + ctx.Edition.Edition.CiteFrom2014("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25") + ")");
+                    + ctx.Edition.Edition.Cite("§2014:13.18.60.3 GR24", "§2023:13.18.60.4 GR25", y2002: "§2002:13.16.58.3 GR17", y2014: "§2014:13.18.60.3 GR24") + ")");
             }
             return null;
         }

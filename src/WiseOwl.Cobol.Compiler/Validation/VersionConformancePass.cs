@@ -240,7 +240,7 @@ internal sealed class VersionConformancePass
             case BoundSetObjectRef:
                 Check(Constructs.SetObjectReference2002, "the SET … TO object-reference statement (Format 5)"); break;
             case BoundSetPointerUpDown:
-                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35.1 Format 10")})"); break;
+                Check(Constructs.PointerArithmetic2002, $"SET pointer UP/DOWN BY ({_edition.CiteRuleFrom2002("§2002:14.8.35 Format 9", "§2023:14.9.39 Format 10", y2014: "§2014:14.9.35 Format 10")})"); break;
             // SET Format 8 (function-pointer-assignment, §2023:14.9.39.2) — a 2014 introduction.
             // BOUND arm for the SetObjectReference2002 reason: the PLAIN form has no grammar rule of its own.
             // `SET fp1 TO fp2` and `SET fp TO NULL` parse as setToStatement, the shape every SET … TO format shares,
@@ -2118,8 +2118,8 @@ internal sealed class VersionConformancePass
         {
             bool save = ctx.setLocaleSource() is null;   // F12 has no Format-11 TO operand
             Check(save ? Constructs.SetSaveLocale2002 : Constructs.SetLocale2002,
-                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35.1 Format 12")})"
-                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35.1 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35.1 Format 11")})");
+                save ? $"SET … TO LOCALE (save-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 11", "§2023:14.9.39 Format 12", y2014: "§2014:14.9.35 Format 12")})"
+                     : $"SET LOCALE (set-locale, {_p._edition.CiteFrom2002("§2002:14.8.35 Format 10", "§2023:14.9.39 Format 11", y2014: "§2014:14.9.35 Format 11")})");
             return base.VisitChildren(ctx);
         }
 
@@ -2405,7 +2405,7 @@ internal sealed class VersionConformancePass
         /// Format 7.</summary>
         public override object? VisitSetToStatement(CobolParserCore.SetToStatementContext ctx)
         {
-            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35.1 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35.1 Format 7")})");
+            if (ctx.SpellsAddressPhrase()) Check(Constructs.SetAddress2002, $"SET ADDRESS OF ({_p._edition.CiteRuleFrom2002("§2002:14.8.35 Format 7", "§2023:14.9.39 Format 7", y2014: "§2014:14.9.35 Format 7")})");
             return base.VisitChildren(ctx);
         }
 

@@ -1660,7 +1660,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (!inRange)
                 ctx.Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': its value lies outside "
                     + "the implementor-defined exponent range for a floating-point literal — the decimal128 range, about "
-                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
+                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return text;
         }
         return text;

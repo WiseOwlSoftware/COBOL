@@ -24,7 +24,7 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <item>§2023:6.5 GR6 a fixed-form continuation line (hyphen in column 7) appends to the latest logical line — for a
 /// continued literal from the character after the continuation's initial quotation symbol, otherwise from its first
 /// non-space character.</item>
-/// <item>§2023:6.2.3.2 SR4-SR6 and §2023:6.3.5 SR2 are checks of this state: one form of continuation per literal, no floating
+/// <item>§2023:6.2.3.2 SR4-SR6 and §2023:6.3.5 p4, p5 and p6 are checks of this state: one form of continuation per literal, no floating
 /// indicator on a fixed continuation line, the first nonblank character of a continuation line is the opening
 /// quotation symbol, a national literal only by the floating form, no multiple-character token split by a join.</item>
 /// </list>
@@ -168,7 +168,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     /// carrier so the rewriter can decide the line;</item>
     /// <item>a line written while the latest logical line is inside a literal that needs its continuation (an open
     /// literal, or one a floating indicator continues) is passed over like a comment line — "Comment lines and blank
-    /// lines may be interspersed among lines containing the parts of a literal" (§2023:6.3.5 SR2) — so the continuation line
+    /// lines may be interspersed among lines containing the parts of a literal" (§2023:6.3.5 p7) — so the continuation line
     /// after it still continues the literal (GnuCOBOL reads the line as a comment unless
     /// <c>-fdebugging-line</c>). It stays in the output as a logical line of its own, after the line it interrupts, and
     /// is NOTED to the gates: once the unit's WITH DEBUGGING MODE is known, a line that is source there is a source
@@ -464,7 +464,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             else if (LastNonSpace(head) is { } prev)
             {
                 ReportBrokenElement(head, area[first..], site);
-                // §2023:6.2.3.2 SR3 / §2023:6.3.5 SR2: "All characters composing any multiple-character separator or
+                // §2023:6.2.3.2 SR3 / §2023:6.3.5 p6: "All characters composing any multiple-character separator or
                 // multiple-character indicator shall be specified on the same line" — the join would SPELL a
                 // token nobody wrote on one line.
                 foreach (var indicator in MultipleCharacterFloatingIndicators)
@@ -488,7 +488,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             _origins[passed.Slot] = [passed.Site.Span(file, 0, 0)];
         }
 
-        // A continued literal. §2023:6.3.5 SR2: "National literals may be continued only with a floating literal
+        // A continued literal. §2023:6.3.5 p5: "National literals may be continued only with a floating literal
         // continuation indicator"; §2023:6.2.3.2 SR4: one form of continuation per literal.
         if (state.Opening.IsNational) gates.OnNationalFixedContinuation(file, site.Line);
         if (state.Form == ContinuationForm.Floating) gates.OnTwoContinuationForms(file, site.Line, FixedFormLine.IndicatorColumn);
@@ -643,7 +643,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         [CobolSourceText.CommentIndicator, CompilerDirectiveLine.Indicator];
 
     /// <summary>The multiple-character separator and the invocation operator (§2023:8.3.5 SR6) the pseudo-text delimiter, §2023:8.3.5
-    /// 7) the invocation operator <c>::</c>) that §2023:6.3.5 SR2 requires on one line.</summary>
+    /// 7) the invocation operator <c>::</c>) that §2023:6.3.5 p6 requires on one line.</summary>
     private static readonly string[] MultipleCharacterSeparators = ["==", InvocationOperator];
 
     private const string InvocationOperator = "::";
@@ -661,7 +661,7 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>The literal state at a point of program text: outside any literal (<see cref="Quote"/> is NUL), or inside
     /// one whose opening delimiter was <see cref="Opening"/>, with quotation symbol <see cref="Quote"/> (§2023:8.3.5 SR5); the
-    /// opening delimiter says whether it is a national literal, which §2023:6.3.5 SR2 lets only the floating form continue).
+    /// opening delimiter says whether it is a national literal, which §2023:6.3.5 p5 lets only the floating form continue).
     /// <see cref="PendingClose"/> is set when the last character
     /// scanned was that quotation symbol, which either closes the literal or is the first half of a doubled quotation
     /// symbol — the next character decides, and in fixed form it may be on the continuation line.

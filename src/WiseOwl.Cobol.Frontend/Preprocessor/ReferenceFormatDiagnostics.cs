@@ -156,7 +156,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBetweenLiteralParts.Code,
             "a debugging line (indicator D or >>D) shall not stand between the parts of a continued literal, with or without WITH "
             + "DEBUGGING MODE: only comment lines and blank lines may ("
-            + (fixedForm ? Edition.CiteRuleFrom2002("§2002:6.2.4 p8", "§2023:6.3.5 2)", y2014: "§2014:6.3.4 item 2")
+            + (fixedForm ? Edition.CiteRuleFrom2002("§2002:6.2.4 p8", "§2023:6.3.5 p7", y2014: "§2014:6.3.4 p8")
                 : Edition.CiteRuleFrom2002("§2002:6.3.1 p4", "§2023:6.4.2", y2014: "§2014:6.4.1"))
             + Edition.CiteFrom2002(
                 "), and the parts of a literal are joined (ISO §2002:6.4 p1) before a debugging line has the characteristics of a comment line "
@@ -171,7 +171,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     public void NoteDebuggingLineBetweenLiteralParts(string file, int line, int indicatorColumn)
         => _debuggingLinesBetweenLiteralParts[new SourceOrigin(file, line)] = indicatorColumn;
 
-    /// <summary>§2023:6.3.5 SR2) - COBOL3473: every debugging line in <paramref name="sourceLines"/> (the origins of the lines
+    /// <summary>§2023:6.3.5 p7 - COBOL3473: every debugging line in <paramref name="sourceLines"/> (the origins of the lines
     /// <c>DebuggingLineRewriter</c> kept as source) that stands between the parts of a continued literal. Only a comment
     /// line or a blank line may; a source line there is what GnuCOBOL rejects with -fdebugging-line ("continuation
     /// character expected"). Reported at the line's indicator.</summary>
@@ -182,7 +182,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DebuggingLineBetweenLiteralParts.Code,
                     "a debugging line (indicator D or >>D) is source under WITH DEBUGGING MODE, and a source line shall not stand "
                     + "between the parts of a continued literal: only comment lines and blank lines may ("
-                    + Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.3.5 2)", y2002: "§2002:6.2.4 p8", y2014: "§2014:6.3.4 item 2") + ")",
+                    + Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.3.5 p7", y2002: "§2002:6.2.4 p8", y2014: "§2014:6.3.4 p8") + ")",
                     At(origin.File, origin.Line, indicatorColumn), default);
     }
 
@@ -240,7 +240,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// contiguous colons are two separators.</summary>
     public bool HasInvocationOperator => ConstructRegistry.IsAvailable(Edition, Constructs.InlineMethodInvocation2002);
 
-    /// <summary>§2023:6.3.5 SR2 — COBOL2688: a continuation line completes a multiple-character separator or invocation
+    /// <summary>§2023:6.3.5 p6 — COBOL2688: a continuation line completes a multiple-character separator or invocation
     /// operator (<c>==</c>, <c>::</c>, an opening delimiter such as <c>X"</c>) begun at the end of the latest logical line. COBOL-85 states it of the one such
     /// separator it has, the pseudo-text delimiter, in §1985:IV.7.2.2 (kb/Work PB4950).</summary>
     public void OnSplitSeparator(string file, int line, string token)
@@ -253,7 +253,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 y2014: "all the characters of a multiple-character separator or operator shall be on the same line (ISO §2014:6.3.4 p7)"),
             At(file, line, FixedFormLine.IndicatorColumn), default);
 
-    /// <summary>§2023:6.2.3.2 SR6 / §2023:6.3.5 SR2 / §2023:6.4.2 — COBOL2684: the first nonblank character of a literal's
+    /// <summary>§2023:6.2.3.2 SR6 / §2023:6.3.5 p4 / §2023:6.4.2 — COBOL2684: the first nonblank character of a literal's
     /// continuation line is not the quotation symbol of its opening delimiter.</summary>
     public void OnContinuationQuote(string file, int line, int column, char quote)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.LiteralContinuationQuote.Code,
@@ -262,7 +262,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 y2002: "§2002:6.1.2.1 SR6",
                 y2014: "§2014:6.2.2.1 SR6")})", At(file, line, column), default);
 
-    /// <summary>§2023:6.3.6 / §2023:6.3.5 SR2 — COBOL2684 for the continuation line of a literal that holds the fixed continuation
+    /// <summary>§2023:6.3.6 / §2023:6.3.5 p4 — COBOL2684 for the continuation line of a literal that holds the fixed continuation
     /// indicator and nothing else: the hyphen keeps it from being a blank line, and it has no quotation symbol.</summary>
     public void OnContinuationWithoutQuote(string file, int line, char quote)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.LiteralContinuationQuote.Code,
@@ -273,11 +273,11 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
                 y2002: "§2002:6.1.2.1 SR6",
                 y2014: "§2014:6.2.2.1 SR6")})", At(file, line, FixedFormLine.IndicatorColumn), default);
 
-    /// <summary>§2023:6.3.5 SR2 — COBOL2685: a national literal continued by the fixed continuation indicator.</summary>
+    /// <summary>§2023:6.3.5 p5 — COBOL2685: a national literal continued by the fixed continuation indicator.</summary>
     public void OnNationalFixedContinuation(string file, int line)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.NationalLiteralFixedContinuation.Code,
             "a national literal may be continued only with a floating literal continuation indicator, not the fixed "
-            + $"continuation indicator ({Edition.CiteRuleFrom2002("§2002:6.2.4 p6", "§2023:6.3.5 SR2", y2014: "§2014:6.3.4 p6")})", At(file, line, FixedFormLine.IndicatorColumn), default);
+            + $"continuation indicator ({Edition.CiteRuleFrom2002("§2002:6.2.4 p6", "§2023:6.3.5 p5", y2014: "§2014:6.3.4 p6")})", At(file, line, FixedFormLine.IndicatorColumn), default);
 
     /// <summary>§2023:6.2.3.2 SR5 — COBOL2686: a floating literal continuation indicator on a line whose fixed continuation
     /// indicator continues a literal.</summary>
@@ -325,7 +325,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     public void OnFreeFormLineTooLong(string file, int line, int positions)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FreeFormLineTooLong.Code,
             $"this free-form line has {positions} character positions; "
-            + $"{Edition.CiteRuleFrom2002("§2002:6 SR3a", "§2023:6.1 SR3a", y2014: "§2014:6.1 item 3a")} allows at most "
+            + $"{Edition.CiteRuleFrom2002("§2002:6 SR3a", "§2023:6.1 SR3a", y2014: "§2014:6.1 SR3a")} allows at most "
             + $"{LogicalLineConverter.FreeFormMaxPositions} (a tab counts the positions it advances over, DOC-A.1-157)",
             At(file, line, LogicalLineConverter.FreeFormMaxPositions), default);
 

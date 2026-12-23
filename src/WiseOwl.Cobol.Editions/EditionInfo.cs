@@ -291,7 +291,7 @@ public readonly record struct EditionInfo
     /// field (<c>VersionConformancePass.ReportReservedWord</c>) both print it, so one report names one clause. §2023:8.9 is the
     /// LIST of reserved words, which says which word is reserved, not the prohibition.</summary>
     public string ReservedWordProhibitionRule =>
-        CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1", y2002: "§2002:8.3.1.1", y2014: "§2014:8.3.1.1");
+        CiteRule("§1985:IV.4.2.2.1.3", "§2023:8.3.2.1 SR1", y2002: "§2002:8.3.1.1 SR1", y2014: "§2014:8.3.1.1 SR1");
 
     /// <summary>⛔ THE RULE OF A CONSTRUCT COBOL-85 LACKS: the rule as <see cref="CiteRule"/> prints it, where the
     /// construct came with COBOL-2002, so COBOL-85 has no rule of its own to cite. At COBOL-85 its construct gate refuses the
