@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.4.2-p1",
+ "rule-digest": "ca4e590e3202",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddParagraph; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#AddAnonymousParagraph",
+ "test-ref": "conformance:cases/14.4@2014-Procedures/2014-GR-14_4_2-p1; conformance:cases/14.3@2002-Procedures/2002-GR-14_3_2-p1; conformance:cases/14.2-Procedure-division-structure/pb4305_declarative_sentence_before_first_paragraph_2002; conformance:cases/14.2-Procedure-division-structure/pb4305_sentences_before_first_paragraph_2002; conformance:cases/14.3@2002-Procedures/2002-GR-14_3_1-p1; conformance:cases/14@2002-Procedure-division/2002-SR-14_2-p1",
+ "notes": "§2014:14.4.2. Arms: a paragraph-name not followed by a separator period is refused (this case); zero sentences and one: 2002-GR-14_3_2-p1; after a section header, declarative and not: the two pb4305 cases; a section ends before the next section-name: 2002-GR-14_3_1-p1; at END DECLARATIVES: 2002-SR-14_2-p1."
+}

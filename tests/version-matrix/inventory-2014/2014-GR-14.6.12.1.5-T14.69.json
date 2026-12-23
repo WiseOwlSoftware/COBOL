@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.69",
+ "rule-digest": "690174443be5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_58-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 69. Raised by UNSTRING overflow: 'DECL EC-OVERFLOW-UNSTRING' would not print. Nonfatal (§2014:14.6.12.1.3 GR2): 'CONTINUED' would not print if fatal."
+}

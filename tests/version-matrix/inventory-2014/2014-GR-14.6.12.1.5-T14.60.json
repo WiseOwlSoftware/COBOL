@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.60",
+ "rule-digest": "09378be8ab8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_49; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_44-2",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 60. Arms: name and raising by INVOKE on a null reference (T14_49); category fatal (§2014:14.6.12.1.2 GR2): in T14_44-2 the declarative completes normally and AFTER is not printed."
+}

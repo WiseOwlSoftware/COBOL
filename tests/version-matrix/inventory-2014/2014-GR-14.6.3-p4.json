@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p4",
+ "rule-digest": "3d3b27e4708f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain; src/WiseOwl.Cobol.Lowering/EcEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p1",
+ "notes": "§2014:14.6.3. EXIT PROGRAM transfers only in a called program: l1_transfer (AFTER-EXIT prints in the main program, SUBP-NOT does not in the called one); explicit transfer by GO TO: 2002-GR-14_5_3-p1."
+}
