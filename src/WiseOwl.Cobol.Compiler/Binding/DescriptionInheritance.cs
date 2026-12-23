@@ -370,12 +370,13 @@ internal sealed class DescriptionInheritance(DataBinder data)
             // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
             // spelling that writes the clause on this entry (BindEntry's SR8 screen) — the ONE thing GR1 forbids
             // is that the two spellings differ.
-            // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and the leaf binds as a
-            // refused description (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430).
-            if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.OfUsage(effective) is { } gate
-                && data.Edition.GateRefuses(gate))
+            // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and one this implementation does not
+            // provide by COBOL1564, there too; the leaf binds as the refused description the group's clause made
+            // (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430, PB8596).
+            if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.UsageRefused(effective, data.Edition))
             {
-                item.Pic = PicInfo.RefusedByGate(fromGroup.Pictureless ?? PicInfo.Recovery(), gate);
+                var refused = fromGroup.Pictureless ?? PicInfo.Recovery();
+                item.Pic = DataDescriptionGates.OfUsage(effective) is { } gate ? PicInfo.RefusedByGate(refused, gate) : PicInfo.NotProvided(refused);
                 item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
                 return;
             }
@@ -466,7 +467,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // the usage itself is bound, and the clause's own screen reports the usage (ClauseSubjectRules.BlankWhenZeroViolation).
         if (promoted && !UsageFamilies.IsDisplayOrNational(screened)) pic = pic.WithoutBlankWhenZeroPromotion();
         if (screened != pic.Usage)
-            item.Pic = DataDescriptionGates.RefuseIfGated(pic with
+            item.Pic = DataDescriptionGates.RefuseIfUnavailable(pic with
             {
                 Usage = screened,
                 SignKind = PicInfo.SignKindFor(screened, pic.Signed, item.OwnSign),
