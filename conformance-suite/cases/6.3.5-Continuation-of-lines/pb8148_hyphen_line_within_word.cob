@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb8148_hyphen_line_within_word
-      *> rules: [1985-SR-IV.7.2.2-p1, 2002-GR-6.2.4-p5]
+      *> rules: [SR-6.3.5-2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> The same line inside a continued word and a continued number,
       *> at the editions that continue a word in fixed form

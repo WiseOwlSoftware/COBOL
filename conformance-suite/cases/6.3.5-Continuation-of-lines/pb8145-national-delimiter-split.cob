@@ -6,6 +6,7 @@
       *>     2002-SR-8.3.2-5,
       *>     2014-SR-8.3.2-5]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:6.3.5 SR2 (§2002:6.2.4; §2014:6.3.4): "All characters
       *> composing any multiple-character separator or

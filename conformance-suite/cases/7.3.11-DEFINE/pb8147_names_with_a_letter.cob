@@ -24,10 +24,10 @@
        >>IF 1-B-2 IS NOT DEFINED
            DISPLAY "NOT".
        >>END-IF
-       >>IF 1 - 2 = -1
+       >>IF 1 - 2 < 1-2A
            DISPLAY "SUM".
        >>END-IF
-       >>IF 12 = 12
+       >>IF 12 > 1-2A
            DISPLAY "NUM".
        >>END-IF
            STOP RUN.

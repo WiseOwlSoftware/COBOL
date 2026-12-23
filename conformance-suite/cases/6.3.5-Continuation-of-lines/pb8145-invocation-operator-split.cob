@@ -2,6 +2,7 @@
       *> id: pb8145-invocation-operator-split
       *> rules: [SR-6.3.5-2, 2002-SR-6.2.4-p7]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:6.3.5 SR2 (§2002:6.2.4; §2014:6.3.4): "All characters
       *> forming an invocation operator shall be specified on the same

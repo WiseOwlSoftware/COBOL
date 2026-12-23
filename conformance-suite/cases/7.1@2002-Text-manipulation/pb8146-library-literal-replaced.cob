@@ -4,6 +4,7 @@
       *>     SR-8.3.5-5,
       *>     2002-SR-8.3.2-5,
       *>     2014-SR-8.3.2-5]
+      *> files: [PB8146T.cpy]
       *> source-format: fixed
       *>---
       *> §2023:7.2.1 (§2002:7.1; §2014:7.2): "The following elements

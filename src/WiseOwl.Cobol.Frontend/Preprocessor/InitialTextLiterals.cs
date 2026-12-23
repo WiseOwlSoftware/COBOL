@@ -44,6 +44,13 @@ internal static class InitialTextLiterals
         return found;
     }
 
+    /// <summary><see cref="Of(in TextWord, EditionInfo)"/> of a literal that text manipulation reads as a text-word, in pseudo-text or in
+    /// text a replacing action is applied to. Its length there is the text-word's, "from 1 through 65,535 character positions"
+    /// (§2023:7.2.3.3 SR9; §2014:7.2.2.2 SR11; "from 1 through 322" at §2002:7.1.2.2 SR11), which the statement checks, so the length of a
+    /// literal in the processed text is not asked of it.</summary>
+    public static IEnumerable<Violation> OfTextWord(in TextWord word, EditionInfo edition) =>
+        Of(word, edition).Where(v => v.Descriptor != DiagnosticCatalog.LiteralTooLong);
+
     /// <summary>What the literals of <paramref name="text"/> break. A debugging line is left alone (without WITH DEBUGGING MODE it is a
     /// comment line, which the lexer's screens do not read either), and so is an embedded precompiler block, whose text is another
     /// language (§2023:4.2.14; <see cref="EmbeddedBlockEnd"/>).</summary>
@@ -90,7 +97,8 @@ internal static class InitialTextLiterals
     public static void ReportReplaced(MappedText initial, MappedText replaced, EditionInfo edition, Diagnostics.DiagnosticBag diagnostics)
     {
         if (!edition.HasCompilerDirectives) return;   // COBOL-85 states the rule of the COPY and REPLACE statements alone
-        var before = Of(initial.Text, edition);
+        // The length is not asked: see OfTextWord.
+        var before = Of(initial.Text, edition).FindAll(v => v.Descriptor != DiagnosticCatalog.LiteralTooLong);
         if (before.Count == 0) return;
         var after = Of(replaced.Text, edition).Select(v => (v.Descriptor.Code, v.Message, Place(replaced, v.At))).ToHashSet();
         foreach (var v in before)

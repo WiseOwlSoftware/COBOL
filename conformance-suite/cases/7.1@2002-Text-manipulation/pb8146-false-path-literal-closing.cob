@@ -5,6 +5,7 @@
       *>     2002-SR-8.3.2-5,
       *>     2014-SR-8.3.2-5]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:7.2.1 (§2002:7.1; §2014:7.2): "The following elements
       *> and the separators required to distinguish them shall be

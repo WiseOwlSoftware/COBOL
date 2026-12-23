@@ -6,6 +6,7 @@
       *>     2014-SR-8.3.2-5]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2023:7.2.1 (§2002:7.1; §2014:7.2): "The following elements
       *> and the separators required to distinguish them shall be
@@ -22,10 +23,11 @@
        >>IF 1 = 2
            DISPLAY "AB".
        >>IF 1 = 1
-           DISPLAY ("AB") "C", "D"; "E" ZZ1.
+           DISPLAY "C", "D"; "E" ZZ1.
        >>END-IF
        >>END-IF
-       >>IF ("A" = "A") AND 1 = 1
+       >>DEFINE VA AS "A"
+       >>IF ("A" = VA) AND VA = "A"
            DISPLAY "OK".
        >>END-IF
        >>PAGE"X"
