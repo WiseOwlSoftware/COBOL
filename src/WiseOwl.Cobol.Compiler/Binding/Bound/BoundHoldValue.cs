@@ -26,6 +26,10 @@ public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) 
     /// scale a fixed-point receiver or comparand has, so no reader finds fewer digits than it would have asked for itself. A condition evaluates the
     /// quotients beside it for the same scale (<c>ConditionRenderer.HeldScaleOf</c>), so <c>EVALUATE A / B WHEN A / B</c> compares one value with itself.</summary>
     public int WorkingScale => AsText ? 0 : PicInfo.ScaledCarrierDigits;
+
+    /// <summary>A floating-point receiver takes the value (one of several receivers of a MOVE): the arguments of the function held keep significance
+    /// (<see cref="NumericLanes.ArgumentKeepsSignificance"/>), as they do where that receiver is the only one.</summary>
+    public bool KeepsSignificance { get; init; }
 }
 
 /// <summary>The step that evaluates a held value (<see cref="BoundHeldValue"/>) into a local of the statement. The binder registers it as a pre-op of the

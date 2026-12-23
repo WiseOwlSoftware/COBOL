@@ -306,7 +306,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (file.ClauseOccurrences.Any(o => o.Evaluates)
             || file.Records.Any(r => data.EvaluatedOdoItems.Contains(r) || data.IsUnderContainerTableEvaluatedAtReference(r)))
-            data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current + 1);
+            data.Procedure.OperandEvaluations.Advance(data.Procedure.OperandEvaluations.Current.PlusClause());
     }
 
     /// <summary>⛔ THE IMPLICIT REFERENCES AN INPUT-OUTPUT STATEMENT MAKES THROUGH ITS FILE'S CLAUSES. Every statement that names the

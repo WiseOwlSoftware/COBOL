@@ -55,15 +55,20 @@ public static class DispatchResult
     /// fatal exception occurred within its scope.</summary>
     public const int NotNormal = -5;
 
+    /// <summary>A condition in an argument of a function that a report item's operand references was processed, so no function was activated and
+    /// the item has no value (§2023:8.4.3.2.4 GR6a): the GENERATE or TERMINATE goes on with the next report item (§2023:14.9.16.4 GR8,
+    /// §2023:14.9.46.4 GR5). The placement of the item catches it (<c>ReportSectionEmitter.LeavingItem</c>).</summary>
+    public const int NextReportItem = -6;
+
     /// <summary>A RESUME AT procedure-name transfer: the result is the target pc (§2023:14.9.33.4 GR3).</summary>
     [GeneratedCodeCallable]
     public static bool IsTransfer(int result) => result >= 0;
 
     /// <summary>Does this result let execution continue past a FATAL condition's raising statement? Only RESUME does
     /// (§2023:14.6.13.1.3 GR5 NOTE 2): RESUME AT NEXT STATEMENT, or a RESUME AT procedure-name transfer the landing
-    /// already took.</summary>
+    /// already took. <see cref="NextReportItem"/>, which no fatal condition has, leaves the operand's evaluation in the same way.</summary>
     [GeneratedCodeCallable]
-    public static bool SuppressesFatal(int result) => result == ResumeNext || result >= 0;
+    public static bool SuppressesFatal(int result) => result is ResumeNext or NextReportItem or >= 0;
 
     /// <summary>Does this result terminate a SORT or MERGE whose implicit I-O statement selected the procedure —
     /// §2023:14.9.40.4 GR17 "a USE procedure … does not complete normally" (RESUME NEXT, or a declarative that

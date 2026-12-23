@@ -85,6 +85,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
         var identificationMark = host.Window.Mark;
+        // Both groups are identified once, left to right (§2023:14.7.6, §2023:14.6.4 GR7); the values of their items are read by the pairs.
+        var order = host.OperandOrder.Operands();
         Place src;
         if (host.SendingId.Temporary(sending, $"{verbName} CORRESPONDING") is { } computed)
         {
@@ -106,7 +108,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                 return srcR.Refusal(ctx.Edition);
             src = resolved;
         }
-        if (host.Expr.ResolveReceiving(receiving) is not { } dst)
+        order.Identified(identificationMark, src);
+        if (order.Receiving(() => host.Expr.ResolveReceiving(receiving)) is not { } dst)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME
         // (row SR-14.9.2.3-6). MOVE §2023:14.9.25.3 SR12 — "Identifier-3 and identifier-4 shall
@@ -148,6 +151,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // redefined area has no storage to alias, so its subscripts are evaluated here and every pair names the same occurrence.
         if (!perPair)
         {
+            order.Settle();
             var identification = new OperandIdentification(ctx.Data);
             if (src.Undecorated is DynTablePlace or RedefViewPlace) src = identification.Identify(src);
             if (dst.Undecorated is DynTablePlace or RedefViewPlace) dst = identification.Identify(dst);

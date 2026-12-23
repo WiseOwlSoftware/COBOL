@@ -132,7 +132,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
-        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close)));
+        evaluations.Advance(evaluations.Current.Plus(Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close))));
         BoundStatement inner = brackets.Count == 0 ? core : new BoundReceiverBrackets(core, brackets);
         return pre.Count + post.Count == 0
             ? inner
@@ -1126,7 +1126,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 + "only trailing OPTIONAL ones may be omitted (ISO §2023:9.3.6 match rule 1)");
         // §2023:14.9.23.4 GR7a: identifier-1 and the arguments "are evaluated … at the beginning of the execution of the INVOKE statement", left to
         // right (§2023:14.6.4 GR7): one that crosses by value is held against a later one's activation.
-        var order = host.OperandOrder.Operands();
+        var order = host.OperandOrder.Operands(identificationStep: true);
         if (receiver is not null) order.Item(() => receiver);
         var args = new List<BoundInvokeArg>(formals.Count);
         for (int i = 0; i < argCtxs.Count; i++)
@@ -1136,7 +1136,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 return BoundRejected.Reported(ctx.Edition);
             args.Add(a);
             int at = i;
-            order.Bound(before, a.WriteBack ? null : h => args[at] = a with
+            if (a.WriteBack) order.Identified(before, a.Source);
+            else order.Bound(before, a.Source ?? a.ContentExpr ?? (object?)a.ContentBool, h => args[at] = a with
             {
                 Source = a.Source is { } source ? h.Item(source) : null,
                 ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,
@@ -1928,7 +1929,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         System.Diagnostics.Debug.Assert(!site.ReturningImplicit,
             "a universal receiver reached the inline-invocation path past the §2023:8.4.3.4.3 SR2 screen");
         var argCtxs = site.Args;
-        var order = host.OperandOrder.Operands();   // identifier-1 and identifier-2 before the arguments (§2023:14.9.23.4 GR7a; §2023:14.6.4 GR7)
+        var order = host.OperandOrder.Operands(identificationStep: true);   // identifier-1 and identifier-2 before the arguments (§2023:14.9.23.4 GR7a; §2023:14.6.4 GR7)
         order.Item(() => receiver);
         order.Item(() => methodSource);
         var args = new List<BoundUniversalArg>(argCtxs.Count);
