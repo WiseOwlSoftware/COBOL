@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.5-p1",
+ "rule-digest": "e8a4a014ac1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.CategoryName",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_5-p1-2; conformance:cases/13.18.60-USAGE/pb153_restricted_pointer",
+ "notes": "Arms: explicit USAGE POINTER (p1-2: P0 = 5 refused COBOL0869); implicit usage from a TYPEDEF (pb153: SET to ADDRESS OF needs category data-pointer). Widen the p1-2 sidecar to 2014."
+}

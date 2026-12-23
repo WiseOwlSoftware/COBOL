@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.1-p2",
+ "rule-digest": "1e1216728de0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_2-p2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_1-p2; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.18.60-USAGE/pb183-usage-pointer-in-group; conformance:cases/13.18.60-USAGE/pb183-usage-objref-in-group",
+ "notes": "Arms: national first item (8_5_1_5_2-p2 prints DIFFERENT if the group start moved); boolean first item (l1_byte_length_implicit_filler NEST=3 4); object and pointer first items cannot head an alphanumeric group (pb183 refusals, §2014:13.18.60.2 SR14). A leading display item is implementor-defined."
+}

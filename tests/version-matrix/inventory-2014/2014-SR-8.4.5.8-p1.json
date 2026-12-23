@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.8-p1",
+ "rule-digest": "e0f91f8c69bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantEntryBinder.BindDeclaredConstant; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#ConstantOperandEvaluator",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_8-p1; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-defined-later; conformance:cases/7.3.9@2014-DEFINE-directive/2014-SR-7_3_9_2-2-4",
+ "notes": "§2014:8.4.5.8 p1. Arms: constant entry and directive both read the variable; from the point of definition: a later DEFINE is refused COBOL1547; to the end of the group: redefinition before a later program is refused COBOL1618."
+}

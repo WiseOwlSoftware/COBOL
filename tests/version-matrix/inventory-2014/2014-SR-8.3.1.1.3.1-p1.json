@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.3.1-p1",
+ "rule-digest": "e305a3fb830b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#CobolErrorStrategy",
+ "test-ref": "conformance:cases/8.3.2.4.2-Required-words/pb2024-required-word-omitted",
+ "notes": "§2014:8.3.1.1.3.1 p1. Arm: MOVE without the required TO is refused COBOL5506; accepted if the word were optional."
+}

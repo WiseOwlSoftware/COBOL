@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.5.1.2.1-p2",
+ "rule-digest": "70677f1751fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.ScreenImmediateMemberLevel; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-legal; conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2",
+ "notes": "Arms: group extent ends at a level not greater than its own (p2-legal lines); immediate members numerically equal (p2 refused COBOL2771 at 2014; a mismatch after a nested group was also refused by probe). Widen the p2 sidecar to 2014."
+}

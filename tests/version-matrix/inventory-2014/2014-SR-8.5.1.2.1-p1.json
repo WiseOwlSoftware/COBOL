@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.5.1.2.1-p1",
+ "rule-digest": "ac9f11be0af2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass.OnLevelNumber; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p1; conformance:cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2-legal; conformance:cases/13.18.33-Level-number/pb485-level-50-linkage; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-section-first-entry-not-level-1; conformance:cases/8.5.1.3-Levels/GR-8_5_1_3_2-3",
+ "notes": "Arms: records start at 1 (pb1246 refused COBOL2771; probes also refused in linkage, local-storage and FD); levels not necessarily successive (p2-legal 03/07); at most 49 (p1 accepts 49, pb485 refuses 50); 66, 77, 88 excepted (GR-8_5_1_3_2-3)."
+}

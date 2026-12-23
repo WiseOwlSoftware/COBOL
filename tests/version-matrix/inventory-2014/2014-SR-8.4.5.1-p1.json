@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.1-p1",
+ "rule-digest": "ef5c520ce9fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_1-p1",
+ "notes": "§2014:8.4.5.1 p1. Arm: INNER prints the outermost GLOBL; a compiler letting it see MIDDLE local WS-X prints MIDDL."
+}
