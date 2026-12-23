@@ -435,6 +435,13 @@ public readonly struct CobolExact
             : CobolBig.QuotientAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
     }
 
+    /// <summary><see cref="QuotientAtScale"/> into the unsigned 16-byte binary container (<see cref="ToUnscaledMagnitude"/>).</summary>
+    [GeneratedCodeCallable]
+    public static UInt128 QuotientMagnitudeAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer) =>
+        TryBinary64Operands(a, b, out _, out _)
+            ? (UInt128)Int128.Abs(QuotientAtScale(a, b, toScale, mode, checkedTransfer))
+            : CobolBig.QuotientMagnitudeAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
+
     /// <summary>The final-transfer quotient on the 256-bit form: both operands on it, the dividend's alignment to the receiver's scale
     /// on it, and the truncated quotient and the divisor within 128 bits (so the remainder is, and <see cref="RoundingRule"/>
     /// rounds it once). Anything wider is the third form's, which is exact at any size.</summary>
@@ -573,6 +580,14 @@ public readonly struct CobolExact
         : _isBig ? _big.ToUnscaled(toScale, mode, checkedTransfer)
         : _sdidi ? CobolWide.From(_dec.Sig).ToUnscaled(-_dec.Exp, toScale, mode, checkedTransfer)
         : _wide.ToUnscaled(_scale, toScale, mode, checkedTransfer);
+
+    /// <summary>⛔ THE FINAL TRANSFER INTO THE UNSIGNED 16-BYTE BINARY CONTAINER, whose values reach 2^128 - 1 (DOC-A.1-208), past
+    /// <see cref="Int128.MaxValue"/>, the ceiling of <see cref="ToUnscaled"/>: the value's magnitude in <c>[0, 2^128)</c>, rounded once in
+    /// the receiver's <paramref name="mode"/>. It is the exact lane's twin of <c>CobolDec.ToUnscaledMagnitude</c>; a magnitude of 2^128 or
+    /// more has the disposition of <see cref="ToUnscaled"/>.</summary>
+    [GeneratedCodeCallable]
+    public UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) =>
+        IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
 
     /// <summary>The value on the wide form at a scale of at least 0 (an integer the product of a positive exponent left at a
     /// negative scale written out there), or false for an SDIDI value, an arbitrary-precision one, or one that leaves the form when
