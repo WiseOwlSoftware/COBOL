@@ -51,6 +51,11 @@ public static class CobolStringOps
         }
     }
 
+    /// <summary>Can a character of the next STRING sending operand be moved into <paramref name="image"/> (§2023:14.9.43.4 GR8)? False once the statement has overflowed, and
+    /// where <paramref name="pointer"/> is below 1 or past the receiver: GR8 a) then moves no further data, so the content of that operand is not referenced.</summary>
+    [GeneratedCodeCallable]
+    public static bool StringAccepts(char[] image, long pointer, bool overflow) => !overflow && pointer >= 1 && pointer <= image.Length;
+
     /// <summary>
     /// Examine the UNSTRING sending field for ONE receiving area (§2023:14.9.48.4 GR11) starting at the 1-based
     /// <paramref name="pointer"/> (GR11a; the caller has already established pointer ≥ 1 — the initiation

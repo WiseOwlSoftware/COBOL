@@ -61,6 +61,12 @@ internal enum SendingRef
     /// identification", which is VALIDATE's own stage discipline (§2023:14.9.50.4 GR6).</summary>
     Validate,
 
+    /// <summary>A read that takes an item's characters without REFERENCING its content as a sending operand, so no rule of §2023:14.6.13.2 checks it: a receiving
+    /// operand's present characters (its NOTE 2: "The content of a data item is not referenced when the data item is a receiving operand"), and a sending operand
+    /// read at its identification, whose own turn in the statement checks the content or never comes ("If the content of a sending operand is not referenced by a given
+    /// execution of a statement, any incompatible data in that operand is not detected"). Exempt from rules 1, 2 AND 3.</summary>
+    NotReferenced,
+
     /// <summary>A sending operand read under the MOVE rules with a NUMERIC or NUMERIC-EDITED receiving item and
     /// §2023:14.9.25.4 GR6c not applying — the scope of GR6 d), and therefore the ONE context in which GR6 d) 1's
     /// closing sentence can raise EC-DATA-INCOMPATIBLE for an alphanumeric or national sender. Exempt from
@@ -79,9 +85,10 @@ internal enum SendingRef
 internal static class SendingRefRules
 {
     /// <summary>§2023:14.6.13.2 <b>rule 2</b>: emit the EC-DATA-INCOMPATIBLE checked read of a FIXED-POINT numeric
-    /// sending operand? Exempt in a class condition and in VALIDATE — and in nothing else.</summary>
+    /// sending operand? Exempt in a class condition and in VALIDATE — and in nothing else that references the content
+    /// (<see cref="SendingRef.NotReferenced"/> does not).</summary>
     public static bool FixedPointChecked(this SendingRef r) =>
-        r is not (SendingRef.ClassCondition or SendingRef.Validate);
+        r is not (SendingRef.ClassCondition or SendingRef.Validate or SendingRef.NotReferenced);
 
     /// <summary>§2023:14.9.17.4 <b>GR2</b> (§2002:14.8.16.3 GR2 and §2014:14.9.16.3 GR2 the same): does unchecked content that is not numeric read as a value that selects no
     /// procedure-name, rather than as the tolerant decode the "undefined" of §2023:14.6.13.2 GR2 permits? True for the selector of a GO TO … DEPENDING only.</summary>
@@ -89,9 +96,9 @@ internal static class SendingRefRules
 
     /// <summary>§2023:14.6.13.2 <b>rule 3</b>: emit the EC-DATA-NOT-FINITE checked read of a STANDARD-FLOAT sending
     /// operand? Exempt in a class condition, a sign condition, a same-usage MOVE and VALIDATE — and in nothing
-    /// else.
+    /// else that references the content (<see cref="SendingRef.NotReferenced"/> does not).
     /// <para>⛔ WRITTEN AS THE EXCLUSION LIST THE STANDARD WRITES, not as <c>r is Normal</c>. The two are equal
-    /// only while those four are the whole enum: the equality reading silently EXEMPTS every context added
+    /// only while the exempt contexts are the whole enum: the equality reading silently EXEMPTS every context added
     /// later, so <see cref="SendingRef.MoveToNumeric"/> would have turned off the float check for
     /// <c>MOVE &lt;FLOAT-BINARY-64&gt; TO &lt;PIC 9(5)&gt;</c> — a raise the standard requires, lost to a new enum member
     /// that never mentioned floats. <c>SendingRefDriftTests</c> holds both lists to their clause text.</para>
@@ -102,7 +109,8 @@ internal static class SendingRefRules
     /// answers true for both.</para></summary>
     public static bool FloatChecked(this SendingRef r, PicInfo pic) =>
         UsageFamilies.IsStandardFloat(pic.Usage)
-        && r is not (SendingRef.ClassCondition or SendingRef.SignCondition or SendingRef.SameUsageMove or SendingRef.Validate);
+        && r is not (SendingRef.ClassCondition or SendingRef.SignCondition or SendingRef.SameUsageMove or SendingRef.Validate
+            or SendingRef.NotReferenced);
 
     /// <summary>§2023:14.9.25.4 <b>GR6 d) 1</b>: emit the EC-DATA-INCOMPATIBLE checked read of an ALPHANUMERIC or
     /// NATIONAL sending operand? The rule lives inside GR6 d), whose scope IS "when a numeric or numeric-edited
