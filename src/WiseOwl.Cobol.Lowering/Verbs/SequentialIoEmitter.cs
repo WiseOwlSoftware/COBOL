@@ -549,11 +549,27 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         throw new InvalidOperationException($"no store of a record image into the record area '{record.Item.CobolName}' ({record.GetType().Name}) is stated as nodes");
     }
 
+    /// <summary>The local a guard keeps a file's status count in (<see cref="StatusStores.Entry.Before"/>).</summary>
+    internal static Local StatusBefore(EmitContext ctx, EmitBuilder b) => b.NewLocal(ctx.Names.Next(NameStems.StatusBefore), new PrimitiveType(Primitive.Int32));
+
+    /// <summary>The statements of the MOVE a FROM phrase stands for, then the point where the WRITE or REWRITE itself begins. §2023:14.9.51.4 GR5 and
+    /// §2023:14.9.35.4 GR7 make the statement equivalent to that MOVE followed by "the same" statement without the phrase, so a condition the MOVE
+    /// sets leaves the I-O status as it was, and one that anything after it sets does not (<see cref="FileConnector.EndAtCondition"/>).
+    /// The guard's count is read between the two, when the statement has a guard.</summary>
+    public ImmutableArray<EmitStmt> FromMove(EmitBuilder b, FileModel file, ImmutableArray<EmitStmt> move)
+    {
+        if (ecState.StatusStores?.Operation is not { } operation) return move;
+        operation.BeginsAfterMove = true;
+        return [.. move, b.Do(b.Store(b.LocalAt(operation.Before), b.Call(RuntimeRefs.CobolFile.StatusUpdates, null, FileOperands.Key(ctx, b, file))))];
+    }
+
     /// <summary>After an I/O verb, the statement that stores the file's two-character I-O status into its FILE STATUS item (ISO §2023:9.1.13.1), or null when the
     /// SELECT declared none.
     /// <para>⛔ IT RETURNS THE STATEMENT, AND WRITES NOTHING (kb/Work PB6999): the caller places it among the statements it returns, or in a converted member's statement list. The
     /// store is <see cref="RecordAreaStore.TryFileStatus"/>'s nodes; a DECLARED FILE STATUS name that did not resolve, and a group item with no character image, are loud
-    /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para></summary>
+    /// (§1.4), and a place <see cref="PlaceTree"/> states no store for is refused with the reason.</para>
+    /// <para>The store is also given to the statement's guard (<see cref="EcState.StatusStores"/>), which makes it when an exception condition
+    /// leaves the statement before control reaches the one returned here.</para></summary>
     public EmitStmt? EmitStoreFileStatus(FileModel file)
     {
         // ISO §2023:12.4.5.8 / §2023:9.1.13.1 — the two-character status is stored into the FILE STATUS item as part of
@@ -568,7 +584,11 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         if (file.FileStatusItem is not { } item || place is null)
             // §1.4 loud-guard doctrine: a DECLARED FILE STATUS name that did not resolve is never silent.
             return LoudStmt(b, $"FILE STATUS item '{file.FileStatusOperand?.Name}' is not resolvable to storage (ISO §2023:12.4.5.8)");
-        if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node)) return node;
+        if (RecordAreaStore.TryFileStatus(tree, file, place, item, out var node))
+        {
+            ecState.StatusStores?.Add(file, () => StatusBefore(ctx, b), () => RecordAreaStore.FileStatusFactory(tree, places, file));
+            return node;
+        }
         // Same image-capability rule as every other group receiver (DESIGN §14.4): only a VARIABLE-LENGTH group or a group with a pointer/object-class leaf stays loud (§1.4).
         if (item.IsGroup && place is not RedefViewPlace && !item.IsImageCapable) return LoudStmt(b, TierCIsland.Reason(item, "FILE STATUS into group"));
         throw new InvalidOperationException($"no store of the I-O status of '{file.CobolName}' into its FILE STATUS item '{item.CobolName}' ({place.GetType().Name}) is stated as nodes");

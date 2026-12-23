@@ -28,7 +28,7 @@ using System.Collections.Immutable;
 /// <c>DispatchResultProtocolDriftTests</c> pins that. The values' meanings are
 /// documented once, on <see cref="DispatchResult"/>.</para>
 /// </summary>
-internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements)
+internal sealed partial class EcEmitter(EmitContext ctx, EcState ecState, DispatchState dispatch, IStatementSink statements, PlaceTable places)
 {
     /// <summary>⛔ THE RAISE-SITE SELECTION (kb/Work PB6902): the call of the unit's selector (<see cref="Selector"/>) over the unit's own class <paramref name="self"/>, or an
     /// object-oriented method's own local function (<see cref="DispatchState.UseMachineryCall"/>): every raise site, the program shell's <c>INonfatalSelector.NonfatalDispatch</c>

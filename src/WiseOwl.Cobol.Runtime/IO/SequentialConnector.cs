@@ -592,6 +592,23 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         return SetIoCondition(FileStatusCode.LinageValueViolation, Exceptions.ExceptionCatalog.IoLinage);
     }
 
+    /// <summary>The LINAGE operand values an OPEN OUTPUT reads (§2023:13.18.34.4 GR6b). The operands are program text, so their evaluation can
+    /// set an exception condition to exist (a BASED operand with no address, a subscript out of range) and leave the statement; the I-O
+    /// status is set "prior to the execution of any applicable exception processing statements" (§2023:9.1.13.1; §2002:9.1.12;
+    /// §2014:9.1.12), so it is set here, as the condition passes: the status of a value-rule violation, with the page a violation leaves
+    /// (<see cref="LinageControl.Break"/>). An evaluation <paramref name="beforeOpen"/> refuses the OPEN, and the connector is left closed
+    /// (<see cref="RefuseOpenForLinage"/>). <see cref="Position"/> is the WRITE's twin.</summary>
+    internal LinagePage PageAtOpen(Func<LinagePage> evaluate, bool beforeOpen)
+    {
+        try { return beforeOpen ? evaluate() : Linage.Evaluated(evaluate); }
+        catch
+        {
+            if (!beforeOpen) TakePageSnapshot();   // as BeginLinagePage
+            LinageViolationStatus();
+            throw;
+        }
+    }
+
     /// <summary>The device travel of ONE WRITE, whichever kind of file it is: a logical page for a file with an
     /// established LINAGE page model, and the plain print stream (<see cref="Advance"/>, form feed included)
     /// otherwise. <paramref name="page"/> null = the FD has no LINAGE clause; a non-null page with
@@ -602,9 +619,13 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// continues with the statement following the WRITE statement"</i>).</returns>
     private bool Position(int lines, Func<LinagePage>? page)
     {
-        if (page is { } pg && (Linage.HasLogicalPage || Linage.Broken)) return Linage.PositionOnLogicalPage(lines, pg);
-        Advance(lines);
-        return true;
+        if (page is not { } pg || !(Linage.HasLogicalPage || Linage.Broken))
+        {
+            Advance(lines);
+            return true;
+        }
+        try { return Linage.PositionOnLogicalPage(lines, pg); }
+        catch when (Linage.Broken) { LinageViolationStatus(); throw; }   // the operands set an exception condition: the status is set as it passes (PageAtOpen)
     }
 
     /// <summary>Present one line on the current logical page — the record, preceded by the page's top margin
@@ -1176,7 +1197,10 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// statement's status, or null.</summary>
     private string? ExternalRecord(ref string image, ref int length, ref bool national, ref RecordExtents? extents)
     {
-        var failure = Format!.ToExternal(image, out string external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount);
+        RecordFormat.Failure failure;
+        string external;
+        try { failure = Format!.ToExternal(image, out external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount); }
+        catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }   // a condition of the program's text: see SelectedRecordIsNational
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
         // A fixed-length file's record is as long as its records are (§2023:13.18.43.4 GR6) and the fill is the medium's space, so it is made HERE,
         // while the record is still the one the alphabet converts.
@@ -1185,6 +1209,21 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
         extents = null;
         return null;
+    }
+
+    /// <summary>Whether the record description entry selected for <paramref name="internalImage"/> is described as national
+    /// (<see cref="RecordFormat.SelectedIsNational"/>), asked for the as-if WRITE of a SORT or MERGE.
+    /// <para>⛔ A SELECT WHEN CONDITION IS PROGRAM TEXT, so its evaluation can set an exception condition to exist and leave the statement (a
+    /// collating sequence whose locale is missing, a conditional variable whose content is not numeric). No entry is then
+    /// selected, and §2023:13.18.51.4 GR4 (§2002:13.16.49.3 GR4; §2014:13.18.51.3 GR4) makes the operation unsuccessful with the record
+    /// identification failure, which is set before the condition is processed (§2023:9.1.13.1). Each operation that evaluates the
+    /// clauses sets it as the condition passes: this one, the WRITE and REWRITE in <see cref="ExternalRecord"/>, and the READ in
+    /// <see cref="Read"/>, whose unsuccessful end also leaves no valid record position.</para></summary>
+    internal bool SelectedRecordIsNational(string internalImage)
+    {
+        if (Format is not { } format) return false;
+        try { return format.SelectedIsNational(internalImage); }
+        catch { Status = FileStatusCode.RecordIdentificationFailure; throw; }
     }
 
     /// <summary>The record area's form of a record just read from the medium (ISO §2023:13.18.24.4 GR9; §2023:13.18.51.4 GR3): itself
@@ -1538,6 +1577,7 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
         try { return ReadRecord(previous, out image); }
         catch (IOException) { image = Area.BlankRecordArea(); return ReadFailed(); }   // '30' — see ReadFailed
         catch (RecordFormatRefusal refused) { image = Area.BlankRecordArea(); return ReadUnsuccessful(refused.Status); }   // '45' / '30' — see InternalRecord
+        catch { ReadUnsuccessful(FileStatusCode.RecordIdentificationFailure); throw; }   // a condition of the program's SELECT WHEN text: see SelectedRecordIsNational
     }
 
     /// <summary>⛔ THE READ-SIDE MEDIUM BOUNDARY'S ONE CATCH SHAPE — the twin of the write side's
