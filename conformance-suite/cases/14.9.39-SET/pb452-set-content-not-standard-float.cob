@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb452-set-content-not-standard-float
-*> rules: [SR-14.9.39.3-32, GR-14.9.39.4-33]
+*> rules: [SR-14.9.39.3-32, GR-14.9.39.4-33, 2014-SR-14.9.35.2-32]
 *> source-format: free
 *> portable: unverified
 *>---

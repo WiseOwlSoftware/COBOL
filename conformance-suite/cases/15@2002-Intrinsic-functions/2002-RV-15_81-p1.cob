@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_81-p1
-      *> rules: [2002-RV-15.81-p1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.81-p1, 2014-RV-15.93-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.81 p1 (Intrinsic functions). An output test: the

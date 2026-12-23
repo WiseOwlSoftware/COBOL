@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-14",
+ "rule-digest": "27e0c2bbd4fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed",
+ "notes": "§2014:14.9.44.3 GR14. Initial value plus receivers accessed (T1 5+3=8, T3 7+2=9, T4 overflow keeps 4)."
+}

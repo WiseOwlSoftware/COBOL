@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-14",
+ "rule-digest": "9a5d0b50d892",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitSort",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_sort_output_procedure; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_sort_merge_procedure_ends_at_last_paragraph; conformance:cases/14.9.28-PERFORM/pb440_sort_procedure_range",
+ "notes": "Output procedure entered after sequencing, one record per RETURN, then control passes to the statement after the SORT: a missing return mechanism changes the outputs. Widen to 2014: pb3511_implicit_goback_sort_output_procedure."
+}

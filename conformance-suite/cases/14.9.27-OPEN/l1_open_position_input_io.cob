@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_open_position_input_io
-      *> rules: [GR-14.9.27.4-14]
-      *> accept: [2002, 2023]
+      *> rules: [GR-14.9.27.4-14, 2014-GR-14.9.26.3-12]
+      *> accept: {from: 2002}
       *> requires: [A.3-32]
       *> source-format: fixed
       *>---

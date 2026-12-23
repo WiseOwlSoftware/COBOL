@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-17",
+ "rule-digest": "6cc7b99fed40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#writeStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckWriteEopAdvancingPage",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb578-write-advancing-page-at-and-not-eop; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-18",
+ "notes": "§2014:14.9.47.2 SR17. Accepting AT END-OF-PAGE beside ADVANCING PAGE would lose COBOL0861; SR-14_9_51_3-18 is the accepted control. NOT END-OF-PAGE is a separate phrase (§2014:14.9.47.2 SR18 names it apart)."
+}

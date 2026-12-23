@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.14",
+ "rule-digest": "e76414483041",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#exitStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_11",
+ "notes": "§2014:8.10. Reserving CYCLE everywhere, or not recognizing it in the EXIT statement, would refuse T1_11. Arms: keyword in the EXIT statement: T1_11; user-defined word elsewhere: T1_11."
+}

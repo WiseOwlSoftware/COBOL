@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1192_relative_write_boundary_85
-      *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, 2014-GR-14.9.47.3-26,
+      *>    2014-GR-14.9.47.3-30]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

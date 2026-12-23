@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: exp_standard_decimal_eae
 *> rules: [GR-8.8.1.5.4-2, RV-15.4.1-1, RV-15.4.1-2, FMT-15.27.2,
-*>    FMT-15.35.2, 2014-GR-8.8.1.5.3-2, 2014-RV-15.24.2-4]
+*>    FMT-15.35.2, 2014-GR-8.8.1.5.3-2, 2014-RV-15.24.2-4,
+*>    2014-RV-15.4.1-1, 2014-RV-15.31.3-1, 2014-RV-15.32.3-1]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free

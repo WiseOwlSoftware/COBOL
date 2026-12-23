@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-iofd-national
-*> rules: []
+*> rules: [2014-AR-15.44.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

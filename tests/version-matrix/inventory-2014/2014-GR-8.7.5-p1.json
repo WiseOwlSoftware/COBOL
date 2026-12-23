@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.7.5-p1",
+ "rule-digest": "65ec8af41b8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/RelationalOperator.cs#RelationalOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#RelationConditionBinder.BindComparison",
+ "test-ref": "conformance:cases/8.7@2002-Operators/2002-GR-8_7_5-p1; conformance:cases/8.7.5-Relational-operators/pb1034_is_not_equal_symbol; conformance:cases/8.7.5-Relational-operators/pb1034_cce_printed_relational_operators",
+ "notes": "§2014:8.7.5 p1. Less, greater, equal, NOT =, >=, <= and their word forms (p1); the <> operator 2014 adds and the further printed spellings (pb1034 cases). A different comparison for any of them flips its TRUE or FALSE line."
+}

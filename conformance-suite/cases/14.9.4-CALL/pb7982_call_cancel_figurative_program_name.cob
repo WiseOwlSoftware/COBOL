@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7982_call_cancel_figurative_program_name
       *> rules: [SR-14.9.4.3-2, SR-14.9.5.3-2,
-      *>     SR-8.3.3.6.3-1, GR-8.3.3.6.4-3]
+      *>     SR-8.3.3.6.3-1, GR-8.3.3.6.4-3, 2014-SR-14.9.4.2-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

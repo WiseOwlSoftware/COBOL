@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6-p1",
+ "rule-digest": "4b2fc2e8816e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalCore; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ProgramWeights; src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_6-p1; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric",
+ "notes": "§2014:8.8.4.1.1.6 p1: the program collating sequence, over alphanumeric and treated-as-alphanumeric operands. ALT reverses A and B (A AFTER B); the native sequence would print the opposite. Alphabetic and group operands: l1c32 R3, R7."
+}

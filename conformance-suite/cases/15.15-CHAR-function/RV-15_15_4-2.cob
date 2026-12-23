@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_15_4-2
-      *> rules: [RV-15.15.4-2]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.15.4-2, 2014-RV-15.14.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.15.4 RV2 (CHAR function). An output test: the program

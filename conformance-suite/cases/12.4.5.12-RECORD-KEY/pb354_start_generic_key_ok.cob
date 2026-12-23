@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb354_start_generic_key_ok
       *> rules: [GR-12.4.5.12.4-4, SR-14.9.41.3-6, FMT-12.4.5.12.2,
-      *>    2002-GR-12.3.4.12.3-4]
-      *> accept: [2002]
+      *>    2002-GR-12.3.4.12.3-4, 2014-SR-14.9.37.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 §2023:14.9.41.3 SR6 — the COMPLEMENT of the screen

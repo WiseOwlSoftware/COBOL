@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-3",
+ "rule-digest": "ac2f66489b10",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.9.37@2014-START-statement/2014-SR-14_9_37_2-3; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3-legal; conformance:cases/14.9.37@2014-START-statement/2014-SR-14_9_37_2-3-2",
+ "notes": "§2014:14.9.37.2 SR3. The relational operator of START is not IS NOT EQUAL TO, IS NOT = or its abbreviation. Arms: IS NOT = and <>: the drafted cases; IS NOT EQUAL TO: 2002-SR-14_8_37_2-3; legal operators: 2002-SR-14_8_37_2-3-legal."
+}

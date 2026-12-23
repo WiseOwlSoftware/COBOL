@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2rel02_release_figurative_to_numeric_2002
-      *> rules: [2002-SR-14.8.30.2-3, 2002-GR-14.8.30.3-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.30.2-3, 2002-GR-14.8.30.3-2,
+      *>    2014-SR-14.9.30.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

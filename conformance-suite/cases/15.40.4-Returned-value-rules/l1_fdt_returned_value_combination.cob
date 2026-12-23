@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_fdt_returned_value_combination
-*> rules: [RV-15.40.4-1, 2014-RV-15.6-T22.30]
+*> rules: [RV-15.40.4-1, 2014-RV-15.6-T22.30, 2014-RV-15.36.3-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

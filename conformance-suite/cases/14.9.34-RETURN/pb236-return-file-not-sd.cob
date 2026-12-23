@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb236-return-file-not-sd
-      *> rules: [SR-14.9.34.3-1]
+      *> rules: [SR-14.9.34.3-1, 2014-SR-14.9.32.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb856_inspect_national_identifier_operands
-*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2, 2002-SR-14.8.21.2-2]
-*> accept: [2002]
+*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2, 2002-SR-14.8.21.2-2,
+*>    2014-SR-14.9.21.2-1, 2014-GR-14.9.21.3-3, 2014-GR-14.9.21.3-5,
+*>    2014-SR-14.9.21.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

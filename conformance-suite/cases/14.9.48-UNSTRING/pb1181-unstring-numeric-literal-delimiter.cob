@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1181-unstring-numeric-literal-delimiter
-*> rules: [SR-14.9.48.3-1]
+*> rules: [SR-14.9.48.3-1, 2014-SR-14.9.44.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

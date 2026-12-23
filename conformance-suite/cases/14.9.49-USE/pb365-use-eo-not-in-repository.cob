@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb365-use-eo-not-in-repository
-*> rules: [SR-14.9.49.3-16, SR-14.9.49.3-17]
+*> rules: [SR-14.9.49.3-16, SR-14.9.49.3-17, 2014-SR-14.9.45.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

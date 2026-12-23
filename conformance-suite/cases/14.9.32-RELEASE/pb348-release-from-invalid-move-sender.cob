@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348-release-from-invalid-move-sender
-*> rules: [SR-14.9.32.3-3]
+*> rules: [SR-14.9.32.3-3, 2014-SR-14.9.30.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

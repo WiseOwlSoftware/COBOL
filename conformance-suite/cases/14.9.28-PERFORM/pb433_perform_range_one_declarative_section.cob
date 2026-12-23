@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb433_perform_range_one_declarative_section
-      *> rules: [SR-14.9.28.3-11, 1985-SR-VI.6.21.3-11]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.28.3-11, 1985-SR-VI.6.21.3-11,
+      *>    2014-SR-14.9.27.2-9]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.28.3 SR11, whole: "When procedure-name-1 and procedure-name-2 are both specified and either

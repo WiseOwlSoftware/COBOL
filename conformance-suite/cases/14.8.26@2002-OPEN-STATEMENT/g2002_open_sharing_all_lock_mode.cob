@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_open_sharing_all_lock_mode
-      *> rules: [2002-SR-14.8.26.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.26.2-6, 2014-SR-14.9.26.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.2 SR6 - "If the SHARING phrase is omitted from the

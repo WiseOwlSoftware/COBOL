@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_6_5-p1
-      *> rules: [2002-GR-14.6.5-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.6.5-p1, 2014-GR-14.9.24.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.6.5 p1 (Common phrases and features for statements).

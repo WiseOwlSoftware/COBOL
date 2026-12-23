@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1182_constant_name_literal_positions
-*> rules: [SR-14.9.48.3-8]
-*> accept: [2002]
+*> rules: [SR-14.9.48.3-8, 2014-SR-14.9.44.2-8]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 13.10.3 SR2 and 14.9.48.3 SR8 (kb/Work PB1182): "Except in a compiler directive, constant-name-1 may be

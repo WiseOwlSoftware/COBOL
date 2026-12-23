@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1359-floating-continuation-no-quotation-symbol
 *> rules: [SR-6.2.3.2-6, SR-6.4.2-p2, 2014-GR-6.3.4-p5,
-*>    2014-SR-6.2.2.1-6]
+*>    2014-SR-6.2.2.1-6, 2014-SR-6.4.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

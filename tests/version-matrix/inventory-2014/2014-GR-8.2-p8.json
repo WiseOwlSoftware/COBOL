@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p8",
+ "rule-digest": "83d9cec5be67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromLocale",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p8-2; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2014:8.2 p8. Arms: SET to a locale-name (ES LT, US GT); only the specified categories (the OTHERS=> line); saving and restoring the current locale (SAVED LT)."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb440_sort_procedure_range
-      *> rules: [GR-14.9.28.4-6, GR-14.9.40.4-11, GR-14.9.40.4-14]
+      *> rules: [GR-14.9.28.4-6, GR-14.9.40.4-11, GR-14.9.40.4-14,
+      *>    2014-GR-14.9.36.3-11, 2014-GR-14.9.36.3-14]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

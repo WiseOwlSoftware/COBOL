@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_method_args
-*> rules: [GR-14.9.23.4-8]
-*> accept: [2002]
+*> rules: [GR-14.9.23.4-8, 2014-GR-14.9.22.3-8]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:11.7/§2023:14.9.23 — INVOKE … USING … RETURNING: an OO instance method that takes a parameter,

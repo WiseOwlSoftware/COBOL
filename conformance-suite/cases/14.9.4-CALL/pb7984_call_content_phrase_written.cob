@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7984_call_content_phrase_written
-      *> rules: [SR-14.9.4.3-20, 2002-SR-14.8.4.2-17]
+      *> rules: [SR-14.9.4.3-20, 2002-SR-14.8.4.2-17,
+      *>    2014-SR-14.9.4.2-20]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

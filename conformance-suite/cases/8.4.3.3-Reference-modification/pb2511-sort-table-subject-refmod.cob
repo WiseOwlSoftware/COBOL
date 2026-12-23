@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2511-sort-table-subject-refmod
-*> rules: [SR-8.4.3.3.3-5, SR-14.9.40.3-13]
+*> rules: [SR-8.4.3.3.3-5, SR-14.9.40.3-13, 2014-SR-14.9.36.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

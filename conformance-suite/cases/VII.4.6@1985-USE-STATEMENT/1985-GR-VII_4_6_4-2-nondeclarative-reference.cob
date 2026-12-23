@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_4_6_4-2-nondeclarative-reference
-      *> rules: [1985-GR-VII.4.6.4-2]
-      *> flag: {kind: syntax, at: [85], why: "the reference to a nondeclarative procedure is found from the names of the program alone"}
+      *> rules: [1985-GR-VII.4.6.4-2, 2014-SR-14.9.45.2-3]
+      *> flag: {kind: syntax, at: [85, 2014], why: "the reference to a nondeclarative procedure is found from the names of the program alone"}
       *> control: 1985-GR-VII_4_6_4-2
       *> source-format: fixed
       *> portable: unverified

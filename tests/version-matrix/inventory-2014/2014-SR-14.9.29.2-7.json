@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-7",
+ "rule-digest": "68152f3c36d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
+ "test-ref": "conformance:cases/14.9.30-READ/pb340_advancing_on_lock_relative; conformance:cases/14.9.30-READ/pb340_advancing_on_lock_indexed; conformance:cases/14.9.30-READ/pb5102_dynamic_at_end_implies_next; conformance:cases/14.9.30-READ/pb5525_dynamic_not_at_end_implies_next",
+ "notes": "Arms: ADVANCING alone (pb340, the record after the locked one); AT END alone (pb5102, BRAVO then EOF instead of ALPHA twice); NOT AT END alone (pb5525, the NEXT lines). §2014:14.9.29.2 SR7. All four ran at 2014 with their expected output."
+}

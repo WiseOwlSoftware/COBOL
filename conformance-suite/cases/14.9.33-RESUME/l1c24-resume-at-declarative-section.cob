@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c24-resume-at-declarative-section
-      *> rules: [SR-14.9.33.3-3]
+      *> rules: [SR-14.9.33.3-3, 2014-SR-14.9.31.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

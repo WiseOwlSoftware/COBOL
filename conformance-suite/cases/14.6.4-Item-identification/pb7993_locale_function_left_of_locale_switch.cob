@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7993_locale_function_left_of_locale_switch
-      *> rules: [GR-14.6.4-1, GR-14.6.4-7]
+      *> rules: [GR-14.6.4-1, GR-14.6.4-7, 2014-GR-14.6.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

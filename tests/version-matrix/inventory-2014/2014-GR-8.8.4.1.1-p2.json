@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1-p2",
+ "rule-digest": "3245c5839d1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#CheckedRelational; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p2-legal; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-FMT-8_8_4_1_1_1; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-FMT-8_8_4_1_1_1-2; conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p2",
+ "notes": "§2014:8.8.4.1.1 p2. Arms: boolean relation (p2-legal prints BOOL EQUAL only with zero extension; FMT-8_8_4_1_1_1-2 refuses BA > BB with COBOL5995); pointer-or-object (FMT-8_8_4_1_1_1 runs <> on pointers and objects; 2002-GR-8_8_4_1_1-p2 refuses P1 > NULL with COBOL0869 at 2014); general (the other relations). The object ordering refusal is probe only (COBOL0868)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-13",
+ "rule-digest": "fcb245581835",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+ "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-13; conformance:cases/12.4.5-File-control/pb994-merge-using-random-access; conformance:cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-13",
+ "notes": "§2014:14.9.23.2 SR13. A RELATIVE file with random access in USING refused COBOL1757 (draft, sequential control compiles). Suite arms: indexed RANDOM refused (pb994-merge-using-random-access), dynamic and sequential accepted (2002-SR-14_8_23_2-13). Draft: drafts/same-055/2014-SR-14.9.23.2-13/relative-random-first.cob."
+}

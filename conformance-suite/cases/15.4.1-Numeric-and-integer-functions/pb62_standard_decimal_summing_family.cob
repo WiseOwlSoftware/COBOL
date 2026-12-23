@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb62_standard_decimal_summing_family
-*> rules: [RV-15.4.1-1, RV-15.60.4-1, RV-15.88.4-1,
-*>    2014-RV-15.56.3-1, RV-15.4.1-p3]
+*> rules: [RV-15.4.1-1, RV-15.60.4-1, RV-15.88.4-1, 2014-RV-15.56.3-1,
+*>    RV-15.4.1-p3, 2014-RV-15.4.1-1, 2014-RV-15.71.3-1,
+*>    2014-AR-15.81.2-1]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free

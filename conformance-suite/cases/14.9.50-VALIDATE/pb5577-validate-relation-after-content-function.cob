@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5577-validate-relation-after-content-function
       *> rules: [GR-14.9.50.4-4, GR-14.9.50.4-5, GR-13.18.31.4-2,
-      *>    GR-8.4.3.2.4-1, 2014-GR-13.18.31.3-2, 2014-GR-13.18.31.3-3]
+      *>    GR-8.4.3.2.4-1, 2014-GR-13.18.31.3-2, 2014-GR-13.18.31.3-3,
+      *>    2014-GR-14.9.46.3-5, 2014-GR-14.9.46.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

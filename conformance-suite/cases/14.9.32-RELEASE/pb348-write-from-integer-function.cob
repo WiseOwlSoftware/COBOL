@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb348-write-from-integer-function
-*> rules: [SR-14.9.32.3-2, SR-14.9.51.3-4, SR-14.9.51.3-11]
+*> rules: [SR-14.9.32.3-2, SR-14.9.51.3-4, SR-14.9.51.3-11,
+*>    2014-SR-14.9.47.2-11, 2014-SR-14.9.47.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

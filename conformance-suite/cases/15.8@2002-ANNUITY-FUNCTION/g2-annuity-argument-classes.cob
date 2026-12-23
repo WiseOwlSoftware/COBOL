@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-annuity-argument-classes
-      *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.8.2-1, 2002-AR-15.8.2-3, 2014-AR-15.9.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON

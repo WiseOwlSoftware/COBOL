@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c29-sort-collating-for-alnum-national
-*> rules: [SR-14.9.40.3-1]
+*> rules: [SR-14.9.40.3-1, 2014-SR-14.9.36.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

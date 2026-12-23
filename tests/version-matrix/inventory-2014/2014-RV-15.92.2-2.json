@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.92.2-2",
+ "rule-digest": "d1fed63a4f40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ProgramEmitter.cs#_whenCompiledStamp",
+ "test-ref": "conformance-test:Listing2014Tests.WhenCompiled_DenotesTheInstantTheListingCarries; conformance:cases/15.99.3-Returned-value-rules/pb120_when_compiled_contained",
+ "notes": "§2014:15.92.2 RV2. Arms: the value is the instant of compilation and not of the run (Listing2014Tests compares all 21 positions with the instant the listing carries, compiling at 2014); a contained source unit has the value of the containing unit (pb120_when_compiled_contained)."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_object_file_two_instances
-*> rules: [GR-9.3.1-p1]
-*> accept: [2002, 2023]
+*> rules: [GR-9.3.1-p1, 2014-GR-16.2.1.1-1, 2014-GR-8.6.3-p8,
+*>    2014-GR-9.3.1-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

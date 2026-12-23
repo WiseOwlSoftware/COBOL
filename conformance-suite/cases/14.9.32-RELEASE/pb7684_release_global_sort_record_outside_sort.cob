@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7684_release_global_sort_record_outside_sort
-      *> rules: [GR-14.9.32.4-1]
+      *> rules: [GR-14.9.32.4-1, 2014-GR-14.9.30.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

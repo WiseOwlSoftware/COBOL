@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_78-T1_2
-      *> rules: [2002-RV-15.78-T1.2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.78-T1.2, 2014-RV-15.90-T1.2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.78 Table 1 row 2 (Intrinsic functions). An output

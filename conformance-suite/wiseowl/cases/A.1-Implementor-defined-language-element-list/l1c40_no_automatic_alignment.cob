@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c40_no_automatic_alignment
       *> rules: [DOC-A.1-7, 2014-DOC-A.1-7, GR-8.5.1.6.4-p5,
-      *>    GR-8.5.1.6.4-p1]
+      *>    GR-8.5.1.6.4-p1, 2014-GR-8.5.1.5.4-p5]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-p5",
+ "rule-digest": "f26895505ac1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Read",
+ "test-ref": "conformance:cases/9.1@2014-Files/2014-GR-9_1_1-p5; conformance:cases/9.1@2002-Files/2002-GR-9_1_1-p5-2; conformance:cases/9.1@2014-Files/2014-GR-9_1_1-p5-2",
+ "notes": "§2014:9.1.1 p5. Arms: several records in one physical unit and one logical file per connector (2002-GR-9_1_1-p5-2); a record that needs more than one physical unit (this draft: 26-character records in 10-character blocks; the second draft: blocks of 5, records 3 to 26, three organizations). The other sentences are terminology."
+}

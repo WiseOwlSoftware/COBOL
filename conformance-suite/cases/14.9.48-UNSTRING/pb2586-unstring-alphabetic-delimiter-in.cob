@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2586-unstring-alphabetic-delimiter-in
-*> rules: [SR-14.9.48.3-2]
+*> rules: [SR-14.9.48.3-2, 2014-SR-14.9.44.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb664_string_operand_screen
-      *> rules: [SR-14.9.43.3-1, GR-14.9.43.4-5, GR-14.9.43.4-6]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.43.3-1, GR-14.9.43.4-5, GR-14.9.43.4-6,
+      *>    2014-GR-14.9.39.3-1, 2014-GR-14.9.39.3-5,
+      *>    2014-GR-14.9.39.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB664 - THE POSITIVE CONTROL FOR ISO 14.9.43.3 SR1 AND 14.9.48.3 SR2.  The fix those rules

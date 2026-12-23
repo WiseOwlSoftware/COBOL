@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb322_release_short_record_fixed_sd
       *> rules: [GR-13.18.43.4-5, GR-14.9.32.4-6, DOC-A.1-147,
-      *>    2014-DOC-A.1-128, 2014-GR-13.18.33.3-3]
+      *>    2014-DOC-A.1-128, 2014-GR-13.18.33.3-3, 2014-GR-14.9.30.3-6,
+      *>    2014-GR-13.4.5-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

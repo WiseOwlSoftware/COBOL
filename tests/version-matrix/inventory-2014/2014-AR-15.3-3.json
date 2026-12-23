@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-3",
+ "rule-digest": "c4eaf92b5edd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#boolArgAhead",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/g2-arg-boolean; conformance:cases/15@2002-Intrinsic-functions/2002-AR-15_2-3",
+ "notes": "Arms: bit group (BO9), boolean expression (BO3-BO8), boolean literal (BO2), elementary boolean item (BO1); non-boolean refused (2002-AR-15_2-3, one violation, message cites §2014:15.3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.22.3-5",
+ "rule-digest": "b07f02e88695",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#RequireNonNull; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitInstanceInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitUniversalInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitNullInvoke",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/ec_oo_null_invoke; conformance:cases/14.9.23-INVOKE/pb1136_invoke_null_receiver; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_49",
+ "notes": "§2014:14.9.22.3 GR5: typed null (HANDLED, PINGED never printed), predefined NULL with USING and RETURNING left unchanged, and a universal reference SET to NULL (T14_49) each raise EC-OO-NULL; a missing raise changes those lines."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1051-by-reference-argument-by-value-formal
-*> rules: [SR-14.9.23.3-5]
+*> rules: [SR-14.9.23.3-5, 2014-SR-14.9.22.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

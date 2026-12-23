@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1.13-p1",
+ "rule-digest": "47d9b65bb071",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#LevelNumberPass; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.EntryOrder.cs#DataBinder.EntryLevel",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-SR-8_3_1_1_1_13-p1; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-2; conformance:cases/13.16-Data-description/pb485_entry_format_legal_forms",
+ "notes": "§2014:8.3.1.1.1.13 p1. Arms: one-digit and two-digit levels and hierarchical position (ABC, BC); special level 88 (FIVE); level 77 (2002-SR-8_3_1_1_1-2, the last output line, WS-N); level 66 RENAMES (pb485, line ABCD)."
+}

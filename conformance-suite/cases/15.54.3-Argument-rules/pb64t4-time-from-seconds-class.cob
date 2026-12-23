@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t4-time-from-seconds-class
-*> rules: [AR-15.54.3-1]
+*> rules: [AR-15.54.3-1, 2014-AR-15.50.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

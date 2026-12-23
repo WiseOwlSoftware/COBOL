@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.3-p1",
+ "rule-digest": "b08d75e778a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.3@2002-Free-form-reference-format/2002-SR-6_3_3-p1; conformance:cases/6-Reference-format/pb1359_floating_continuation_free",
+ "notes": "§2014:6.4.3 p1. Text after *> is comment (A, C) through line end, past column 72 (pb1359's long comment lines would otherwise be program text)."
+}

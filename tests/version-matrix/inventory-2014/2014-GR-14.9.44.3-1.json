@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-1",
+ "rule-digest": "55b7063f400a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal; conformance:cases/14.9.48-UNSTRING/GR-14_9_48_4-1",
+ "notes": "§2014:14.9.44.3 GR1. Arms: identifier-3 as delimiter (or_operands E2=[-+] changes); literal-2 with ALL (E1=[* ] C1=2); further recursions (fourth OR SPACE, R3/R4). GR-14_9_48_4-1: identifier-3 matches ';'."
+}

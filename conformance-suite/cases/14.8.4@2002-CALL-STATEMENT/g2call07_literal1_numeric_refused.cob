@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2call07_literal1_numeric_refused
-      *> rules: [2002-SR-14.8.4.2-2]
+      *> rules: [2002-SR-14.8.4.2-2, 2014-SR-14.9.4.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

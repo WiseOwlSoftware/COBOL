@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-3",
+ "rule-digest": "c4e0e586ed13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start",
+ "test-ref": "conformance:cases/14.9.41-START/l1_start_no_record_locks",
+ "notes": "Arms: detect (BSTART=00 on a record the other connector holds), release (STILL=51 would become 00), acquire (NOTHELD=00 would become 51). §2014:14.9.37.3 GR3."
+}

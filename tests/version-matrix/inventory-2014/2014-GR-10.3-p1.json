@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.3-p1",
+ "rule-digest": "c5f1363b3439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p1; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_2-p4; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p1; conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p2-legal; conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_1-p2; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/pb7806-contained-program-without-end-marker",
+ "notes": "§2014:10.3 p1. Arms: a source unit ends at its end marker (2002-GR-10_2-p4) or at the end of the compilation group (2002-GR-10_2-p1; pb988_end_markers, last program); contained units are included (2002-GR-10_3-p1; a contained program without its marker is refused COBOL2793, pb7806). Kinds: program, contained program, program prototype, function, function prototype, class, factory, object, method and interface all carry their markers in pb988_end_markers; class, factory, object, method and interface also in 2002-GR-10_3-p2-legal and 2002-GR-9_3_7_1_1-p2."
+}

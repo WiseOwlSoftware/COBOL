@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1184_unstring_zero_length_sender_terminates
-*> rules: [GR-14.9.48.4-2, GR-14.9.48.4-15]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.48.4-2, GR-14.9.48.4-15, 2014-GR-14.9.44.3-2]
+*> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free
 *>---

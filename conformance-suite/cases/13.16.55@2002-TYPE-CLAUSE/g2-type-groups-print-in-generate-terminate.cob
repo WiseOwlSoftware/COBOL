@@ -2,7 +2,7 @@
       *> id: g2-type-groups-print-in-generate-terminate
       *> rules: [2002-GR-13.16.55.3-5,
       *>    2002-GR-13.16.55.3-6, 2014-GR-13.18.57.3-5,
-      *>    2014-GR-13.18.57.3-6]
+      *>    2014-GR-13.18.57.3-6, 2014-GR-14.9.45.3-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

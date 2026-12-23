@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.4-p2",
+ "rule-digest": "16b3d0d83771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.CancelNode; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseAll; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject.__TrackInstanceFile",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_4-p2-2; conformance:cases/14.9.49-USE/pb5200_use_mode_not_stale_after_failed_open; conformance:cases/14.9.14-EXIT/pb5847_initial_exit_implicit_close_status; conformance:cases/14.9.5-CANCEL/pb5847_cancel_implicit_close_status; conformance-test:HostRunUnitEndingTests.StopRunAndFatalCondition_EndTheRunUnitOnly_AndReachTheHostAsOneDocumentedException; conformance-test:RunUnitScopeHostTests.AnObjectWithNoReferenceLeft_IsDestroyedByTheCollector_AndItsFileIsClosed",
+ "notes": "§2014:9.1.4 p2. Arms: unsuccessful OPEN leaves it unopened (47, 48, 42); CLOSE ends the open mode (E 42); run unit end (FILE HELLO, test run at 2014); initial program GOBACK (INIT 00 twice) and EXIT PROGRAM (A 00, O 00; header accepts from 2023, matches at 2014); CANCEL and contained programs (B 00, G 00); object deletion (object test run at 2014)."
+}

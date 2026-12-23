@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb139-accept-alphabetic-temporal
-*> rules: [SR-14.9.1.3-3, GR-14.9.1.4-6, 2014-SR-14.9.1.2-3]
+*> rules: [SR-14.9.1.3-3, GR-14.9.1.4-6, 2014-SR-14.9.1.2-3,
+*>    2014-GR-8.5.2-T3.1]
 *> source-format: free
 *> portable: unverified
 *>---

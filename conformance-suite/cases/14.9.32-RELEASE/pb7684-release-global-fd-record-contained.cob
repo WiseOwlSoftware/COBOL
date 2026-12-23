@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7684-release-global-fd-record-contained
-      *> rules: [SR-14.9.32.3-1, 2002-SR-14.8.30.2-1]
+      *> rules: [SR-14.9.32.3-1, 2002-SR-14.8.30.2-1,
+      *>    2014-SR-14.9.30.2-1]
       *> source-format: fixed
       *>---
       *> kb/Work PB7684 - the record a contained program may release is a

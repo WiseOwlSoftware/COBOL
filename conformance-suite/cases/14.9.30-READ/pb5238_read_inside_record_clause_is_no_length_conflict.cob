@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5238_read_inside_record_clause_is_no_length_conflict
-      *> rules: [GR-14.9.30.4-14]
+      *> rules: [GR-14.9.30.4-14, 2014-GR-14.9.29.3-14]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

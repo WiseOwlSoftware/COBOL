@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-integer-of-day-fraction
-*> rules: [RV-15.6-T21.41]
+*> rules: [RV-15.6-T21.41, 2014-AR-15.43.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

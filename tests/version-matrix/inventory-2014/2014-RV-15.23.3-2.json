@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.23.3-2",
+ "rule-digest": "0e3d51474751",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.DisplayOf; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.Repertoire",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
+ "notes": "§2014:15.23.3 RV2, run at 2014: every national character has a correspondent, so a specified argument-2 never replaces one (A2-DOF =000353); a compiler substituting it would change that line."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3830-at-end-binds-inward
-      *> rules: [GR-14.5.3.3-4]
+      *> rules: [GR-14.5.3.3-4, 2014-GR-14.5-p4]
       *> source-format: fixed
       *> portable: unverified
       *>---

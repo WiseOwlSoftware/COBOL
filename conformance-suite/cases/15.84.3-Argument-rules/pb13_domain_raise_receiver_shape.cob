@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb13_domain_raise_receiver_shape
-*> rules: [AR-15.84.3-2]
-*> accept: {from: 2023}
+*> rules: [AR-15.84.3-2, 2014-AR-15.78.2-2]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> A FUNCTION'S RETURNED VALUE MUST NOT DEPEND ON THE SHAPE OF ITS RECEIVER.

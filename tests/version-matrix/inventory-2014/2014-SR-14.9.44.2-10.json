@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-10",
+ "rule-digest": "3af2f8c10537",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-10; conformance:cases/14.9.48-UNSTRING/pb7722-unstring-delimiter-in-variable-length-group; conformance:cases/14.9.48-UNSTRING/pb7722-unstring-delimiter-variable-length-group; conformance:cases/14.9.48-UNSTRING/pb7722-unstring-or-delimiter-variable-length-group; conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-10-2",
+ "notes": "§2014:14.9.44.2 SR10. No variable-length group: identifier-2, identifier-3 and identifier-5 (the three pb7722 refusals), identifier-1 and identifier-4 (one refusal draft each, COBOL1651)."
+}

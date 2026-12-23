@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_linage_end_of_page
-      *> rules: [2002-GR-14.8.47.3-22]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-22, 2014-GR-14.9.47.3-23]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR22 - the end-of-page condition of a WRITE to

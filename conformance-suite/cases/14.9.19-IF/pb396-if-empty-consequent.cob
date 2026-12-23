@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb396-if-empty-consequent
       *> rules: [SR-14.9.19.3-1, FMT-14.9.13.2, FMT-14.9.19.2,
-      *>    2014-SR-14.9.18.2-1]
+      *>    2014-SR-14.9.18.2-1, 2014-SR-14.5-p7]
       *> source-format: fixed
       *> portable: unverified
       *>---

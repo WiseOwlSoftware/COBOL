@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_oo_universal_both
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-GR-14.9.22.3-7, 2014-GR-14.8-p2]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified

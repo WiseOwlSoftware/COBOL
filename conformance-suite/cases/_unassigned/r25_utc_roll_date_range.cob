@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: r25_utc_roll_date_range
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [2014-RV-15.36.3-2]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.4-1",
+ "rule-digest": "0c1e8cd21902",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Locale; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-1-2; conformance:cases/14.6-Execution/pb7990-numval-c-locale-identified-before-argument; conformance:cases/14.6-Execution/pb7609-locale-identified-before-arguments; conformance:cases/14.6.4-Item-identification/pb7993_locale_function_left_of_locale_switch",
+ "notes": "§2014:14.6.4 GR1: locale identification precedes function evaluation. LOCALE-DATE whose argument function switches LC_TIME: 2002-GR-14_5_4-1-2; NUMVAL-C and TEST-NUMVAL-C with LOCALE: pb7990-numval-c-locale-identified-before-argument; further arguments: pb7609-locale-identified-before-arguments; a locale function left of a locale switch: pb7993_locale_function_left_of_locale_switch."
+}

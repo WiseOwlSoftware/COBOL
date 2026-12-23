@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2_read_self_lock_ignored
-      *> rules: [2002-GR-14.8.29.3-7]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.29.3-7, 2014-GR-14.9.29.3-8,
+      *>    2014-GR-14.9.29.3-11]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.29.3 GR7 - "If record locking is enabled for the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.8.1.1-p2",
+ "rule-digest": "8e35a785f97d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateImplements",
+ "test-ref": "conformance:cases/9.3.7.1@2002-Conformance-for-object-orientation/2002-GR-9_3_7_1_1-p2",
+ "notes": "An interface defined apart from any class by a prototype is implemented and invoked (HELLO); refusing it would stop the program."
+}

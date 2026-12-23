@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8.4-p1",
+ "rule-digest": "a49cc0e9f1ce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-GR-13_7_4-p1; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_4-p1-2; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-4-2; conformance:cases/13.15-Report-group-description/l1m8-report-first-entry-not-level-1",
+ "notes": "§2014:13.8.4 p1. Arms: zero lines and zero subordinates (DET-0), one line, two lines; single unit (13_16_33_3-4-2: a group that does not fit moves whole to the next page, P/L lines); first entry level 1 (l1m8 refused COBOL2772)."
+}

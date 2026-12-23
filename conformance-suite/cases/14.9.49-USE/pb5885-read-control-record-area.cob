@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5885-read-control-record-area
-      *> rules: [SR-14.9.49.3-11]
+      *> rules: [SR-14.9.49.3-11, 2014-SR-14.9.45.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

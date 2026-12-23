@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-p8",
+ "rule-digest": "95426f3055ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BinderDriver.MakeUnit; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p8; conformance:cases/11.5-FUNCTION-ID/pb989_function_externalized_name_wins; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-GR-11_2_3-1; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1; conformance:cases/11.7-METHOD-ID/SR-11_7_3-8; conformance:cases/13.18.22-EXTERNAL/GR-13_18_22_4-5; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name; conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase",
+ "notes": "§2014:8.3.1.1.1 p8. Arms: the AS literal externalizes a program (2002-GR-8_3_1_1_1-p8), function (pb989), class (11_2_3-1), interface (11_5_3-1), method (SR-11_7_3-8), EXTERNAL record (13_18_22_4-5), EXTERNAL file (pb511, lines 2[MAINWROTE1] and 4[SUBWROTE12]) and a REPOSITORY property (pb974, lines 100 and 555)."
+}

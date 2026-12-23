@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-22",
+ "rule-digest": "d8f56b598c8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/l1-invoke-returning-constant-record; conformance:cases/14.9.23-INVOKE/l1-invoke-returning-constant-record-universal; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-22",
+ "notes": "§2014:14.9.22.2 SR22: identifier-4 is receiving, so a CONSTANT RECORD item is refused COBOL1548 on the resolved and universal arms; treating it as sending would compile both."
+}

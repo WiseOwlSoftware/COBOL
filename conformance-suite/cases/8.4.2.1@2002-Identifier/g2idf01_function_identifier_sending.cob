@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2idf01_function_identifier_sending
-      *> rules: [2002-SR-8.4.2.1.2-2, 2014-SR-8.4.2.1.2-2]
+      *> rules: [2002-SR-8.4.2.1.2-2, 2014-SR-8.4.2.1.2-2,
+      *>    2014-SR-14.9.30.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

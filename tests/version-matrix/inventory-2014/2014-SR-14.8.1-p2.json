@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1-p2",
+ "rule-digest": "39c85c1aee42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#ReferenceGroupViolation; src/WiseOwl.Cobol.Runtime/Control/ArgumentConformance.cs#CallArgumentViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
+ "test-ref": "conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb165_dynamic_call_description_check; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "notes": "§2014:14.8.1 p2. Arms: both elementary take the elementary rules (pb165 N4 to X4 line); otherwise group rules (pb165 mixed pair line EXC); NOTE bit/national group as elementary (w61b)."
+}

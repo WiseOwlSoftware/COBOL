@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.40.5-p2",
  "rule-digest": "ae9c4430ff3d",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
- "notes": "§2014:13.18.40.5 p2, Table 11, whose cells are the 2023 table's. V before a floating symbol right of the point: $$V$, $V$ and --V- compile and edit (kb/Work PB7860)."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2-legal",
+ "notes": "§2014:13.18.40.5 p2, Table 11, whose cells are the 2023 table's. V before a floating symbol right of the point: $$V$, $V$ and --V- compile and edit (kb/Work PB7860). §2014:13.18.40.5 p2. Table10Rows equals the 2014 Table 11 transcription in all 576 cells (script). x permits, not necessarily adjacently (ZZ,ZZ9.99-); blank prohibits (9Z9 refused COBOL1935)."
 }

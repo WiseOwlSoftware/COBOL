@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: smallest_algebraic_below_2023
-*> rules: []
+*> rules: [2014-GR-8.3.1.1.5-p1]
 *> source-format: free
 *> portable: unverified
 *>---

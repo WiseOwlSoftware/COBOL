@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_45_3-13
-      *> rules: [2002-GR-14.8.45.3-13]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.45.3-13, 2014-GR-14.9.45.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.3 GR13 (USE statement). An output test: the

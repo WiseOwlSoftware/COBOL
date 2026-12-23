@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb212-perform-varying-alphanumeric
-      *> rules: [SR-14.9.28.3-2]
+      *> rules: [SR-14.9.28.3-2, 2014-SR-14.9.27.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

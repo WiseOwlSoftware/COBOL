@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb58-yeartoyyyy-frac
-*> rules: [AR-15.100.3-2, RV-15.6-T21.94]
+*> rules: [AR-15.100.3-2, RV-15.6-T21.94, 2014-AR-15.93.2-2,
+*>    2014-RV-15.6-T22.87]
 *> source-format: free
 *> portable: unverified
 *>---

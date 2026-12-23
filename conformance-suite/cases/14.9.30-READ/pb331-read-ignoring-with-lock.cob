@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb331-read-ignoring-with-lock
-*> rules: [SR-14.9.30.3-3]
+*> rules: [SR-14.9.30.3-3, 2014-SR-14.9.29.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2-arg-alphabetic-alphanumeric
       *> rules: [2002-AR-15.2-1, 2002-AR-15.2-2, 2014-RV-15.6-T22.40,
-      *>    2014-RV-15.6-T22.67, 2014-RV-15.6-T22.84]
+      *>    2014-RV-15.6-T22.67, 2014-RV-15.6-T22.84, 2014-GR-15.2-1,
+      *>    2014-AR-15.3-1, 2014-AR-15.3-2, 2014-RV-15.73.3-1,
+      *>    2014-AR-15.73.2-1, 2014-AR-15.90.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

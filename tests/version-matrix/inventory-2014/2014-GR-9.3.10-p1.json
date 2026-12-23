@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.10-p1",
+ "rule-digest": "0cf6030f2b2a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.ValidateInterfaceInheritance; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable.ResolveInheritedPrototypes",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_10-p1; conformance:cases/11.6-INTERFACE-ID/l1p5_interface_inherits_multiple; conformance:cases/11.6-INTERFACE-ID/pb1502-interface-inherits-conflicting-prototypes",
+ "notes": "Arms: all inherited specifications, from several and transitively (l1p5 SPEAK and STEPS two levels up); new methods added (JUMP); shall conform to each (conflicting prototypes refused COBOL2762)."
+}

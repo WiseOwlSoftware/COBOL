@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb429-line-counter-receiving
-*> rules: [SR-8.4.3.15.3-3, SR-14.9.25.3-4, 2014-SR-8.4.2.15.2-3]
+*> rules: [SR-8.4.3.15.3-3, SR-14.9.25.3-4, 2014-SR-8.4.2.15.2-3,
+*>    2014-SR-14.9.24.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

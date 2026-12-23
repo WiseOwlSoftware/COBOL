@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1-p4
-      *> rules: [2002-SR-7.1-p4]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1-p4, 2014-SR-7.2-p4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.1 p4 (Compiler directing facility). An output test: the

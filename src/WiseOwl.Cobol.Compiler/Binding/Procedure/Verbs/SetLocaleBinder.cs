@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -91,6 +92,10 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             }
             return new BoundSetLocale(categories, false, user ? LocaleSetSource.UserDefault : LocaleSetSource.SystemDefault, null, null);
         }
+        BoundStatement NotADataPointer(string written, string what) =>
+            BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {written}: identifier-10 shall reference an elementary data item of category "
+                + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{written}' is {what}");
+        string CategoryOf(DataItem item) => item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group";
         var identifier = source.sendingIdentifier();
         string toTextWritten = WrittenSource.Of(identifier);
         var to = identifier.dataReference();
@@ -107,19 +112,16 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
         if (host.SendingId.Temporary(identifier, "SET LOCALE") is { } temporary)
         {
             if (temporary is BoundOperandError) return BoundRejected.Reported(ctx.Edition);
-            if (temporary is BoundFieldOperand { Place: { Item.Pic.Category: PicCategory.Pointer } saved })
-                return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, saved);
-            return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {toTextWritten}: identifier-10 shall reference an elementary data item of category "
-                + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")})");
+            if (temporary is not BoundFieldOperand { Place: var item })   // the value of an intrinsic function, or a counter register
+                return NotADataPointer(toTextWritten, to?.Register() is not (null or SpecialRegister.None) ? "a counter register" : "an intrinsic function");
+            return item.Item.Pic?.Category is PicCategory.Pointer
+                ? new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, item)
+                : NotADataPointer(toTextWritten, CategoryOf(item.Item));
         }
         if (to is null) return BoundRejected.Reported(ctx.Edition);   // a syntax error inside the identifier, reported by the parser
         if (ctx.Refs.Probe(to) is { } probe)
         {
-            if (probe.Item.Pic?.Category is not PicCategory.Pointer)
-            {
-                return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {toTextWritten}: identifier-10 shall reference an elementary data item of category "
-                    + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{toTextWritten}' is {(probe.Item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group")}");
-            }
+            if (probe.Item.Pic?.Category is not PicCategory.Pointer) return NotADataPointer(toTextWritten, CategoryOf(probe.Item));
             if (host.Expr.ResolveSending(to) is var toAnswer && toAnswer.Place is not { } place)
                 return toAnswer.Refusal(ctx.Edition);   // the resolver's answer
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);

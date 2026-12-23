@@ -49,6 +49,11 @@ public sealed class InheritedGlobals
     /// so the unit's own clauses that name a report item (FILE STATUS, ODO, ASSIGN USING) see them.</summary>
     public IReadOnlyList<(ReportModel Report, int Depth)> Reports { get; private set; } = [];
 
+    /// <summary>The nearest container's report that is NOT a global name here (its RD has no GLOBAL clause), or null: the report twin of
+    /// <see cref="ContainerLocalFiles"/>, read by <c>CounterResolver.ReportOf</c> to say why its counters are no names of this program
+    /// (§2023:8.4.6.2.5: "otherwise, they are local").</summary>
+    public ReportModel? ContainerLocalReport { get; private set; }
+
     /// <summary>The containers' named GLOBAL data roots, nearest container first, each with its containment distance —
     /// offered the same way and inherited at the same point (<c>DataBinder.InheritContainerGlobalData</c>): FILE STATUS,
     /// RECORD / RELATIVE KEY, OCCURS … DEPENDING ON and ASSIGN … USING of the unit's own data division resolve inside its
@@ -82,6 +87,9 @@ public sealed class InheritedGlobals
 
     /// <summary>The containment depth of a GLOBAL file whose file-name the table made visible (<c>FileNames.InheritFiles</c>).</summary>
     internal void SetFileDepth(FileModel file, int depth) => _fileDepths[file] = depth;
+
+    /// <summary>Record the reports one containing program declares, asked of the nearest container first (<see cref="InheritStep"/> only).</summary>
+    internal void NoteContainerReports(IEnumerable<ReportModel> reports) => ContainerLocalReport ??= reports.FirstOrDefault(r => !r.IsGlobal);
 
     /// <summary>Offer the containers' GLOBAL reports and data roots and their DEFAULT and DESTINATION clauses, nearest container first. <see cref="InheritStep"/>
     /// only.</summary>

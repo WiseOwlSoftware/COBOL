@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1160-resume-in-global-declarative
-*> rules: [SR-14.9.33.3-2]
+*> rules: [SR-14.9.33.3-2, 2014-SR-14.9.31.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

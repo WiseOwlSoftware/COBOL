@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.20.3-1",
+ "rule-digest": "363205a35b1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DateToYyyymmddAt",
+ "test-ref": "conformance:cases/15.18@2002-DATE-TO-YYYYMMDD-FUNCTION/2002-RV-15_18_3-1-2; conformance:cases/15.23.4-Returned-value-rule/intrinsics_date_window",
+ "notes": "§2014:15.20.3 RV1, run at 2014: 19851003 and 18981002 (NOTE 1), 20490101 and 19500101 at the window edge, and EQUIVALENT against the written expression under standard arithmetic."
+}

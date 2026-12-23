@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_16_2-1
-      *> rules: [2002-RV-15.16.2-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.16.2-1, 2014-RV-15.18-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.16.2 RV1 (CURRENT-DATE function). An output test: the

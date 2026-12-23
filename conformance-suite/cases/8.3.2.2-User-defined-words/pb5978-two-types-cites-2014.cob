@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5978-two-types-cites-2014
-*> rules: [SR-8.3.2.2-1]
+*> rules: [SR-8.3.2.2-1, 2014-SR-8.3.1.1.1-p3]
 *> source-format: free
 *> portable: unverified
 *>---

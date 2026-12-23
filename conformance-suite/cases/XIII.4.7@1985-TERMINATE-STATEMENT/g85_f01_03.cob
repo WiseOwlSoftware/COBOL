@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f01_03
-      *> rules: [1985-GR-XIII.4.7.4-2, 1985-GR-XIII.4.7.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.4.7.4-2, 1985-GR-XIII.4.7.4-3,
+      *>    2014-GR-14.9.42.3-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XIII.4.7.4 GR3 - when the RWCS must advance to a new page

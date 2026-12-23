@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-2",
+ "rule-digest": "0b1823d26e0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb1184_unstring_zero_length_sender_terminates; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/pb5816_unstring_zero_length_sender_terminates",
+ "notes": "§2014:14.9.44.3 GR2. A zero-length sender runs neither OVERFLOW arm and leaves receiver, POINTER and TALLYING (pb1184 lines T1, T2 would change). The emitter gate UnstringZeroLengthSenderTerminates is active at 2014."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-pd-format3-oo-elements
-      *> rules: [2002-SR-14.1.2-12, 2014-SR-14.2.2-12]
+      *> rules: [2002-SR-14.1.2-12, 2014-SR-14.2.2-12, 2014-GR-14.1-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

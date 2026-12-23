@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-9",
+ "rule-digest": "6f5e0c0e7853",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_zero_length_delimiter; conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/pb5621-unstring-any-length-variable-occurrence-2002",
+ "notes": "§2014:14.9.44.3 GR9. Arms: one delimiter per operand; contiguous and in order (multichar M1); zero-length identifier-2 ignored (zero_length ZA); identifier-3 zero-length and all zero-length acting as no DELIMITED phrase (ZB line)."
+}

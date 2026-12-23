@@ -80,6 +80,12 @@ internal static class IntrinsicCarrierBodies
         ArithmeticDec,
         /// <summary>The arithmetic mode and one integer operand.</summary>
         ArithmeticInt,
+        /// <summary>One integer operand.</summary>
+        Int,
+        /// <summary>One operand's characters (a boolean value's positions).</summary>
+        Text,
+        /// <summary>The arithmetic mode and one operand's characters.</summary>
+        ArithmeticText,
         /// <summary>The arithmetic mode and two SDIDI operands.</summary>
         ArithmeticDecPair,
         /// <summary>The SDIDI operand list.</summary>
@@ -164,7 +170,7 @@ internal static class IntrinsicCarrierBodies
     /// <summary>⛔ THE ROWS. The SDIDI column's reasons are stated on the bodies' renderer
     /// (<c>IntrinsicRenderer.RenderDec</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
     /// <remarks>
-    /// <para>SQRT and FACTORIAL have a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2; §2023:15.36.4 RV1c): RenderDec is also consulted under native arithmetic when a float-typed argument is present, and a native body would
+    /// <para>SQRT has a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2): RenderDec is also consulted under native arithmetic when a float-typed argument is present, and a native body would
     /// flip native float SQRT onto the SDIDI lane, a behavior change §2023:15.4.1's approximation licence does not ask for.</para>
     /// <para>ANNUITY's argument-2 rides the SDIDI (<see cref="SdidiIntake.ArithmeticDecPair"/>, <see cref="SdidiIntake.ModeExactThenDec"/>):
     /// §2023:15.9.3 AR3's "positive integer" is a sign rule, so the argument is total and never lands on a native integer
@@ -213,9 +219,20 @@ internal static class IntrinsicCarrierBodies
             Wide = new(IntrinsicBody.FractionPartWide, WideShape.Fraction),
         },
 
-        // The standard-mode-only SDIDI bodies.
+        // The standard-mode-only SDIDI body.
         ["SQRT"] = new() { StandardSdidi = new(IntrinsicBody.SqrtDec, SdidiIntake.ArithmeticDec, SdidiResult.Sdidi) },
-        ["FACTORIAL"] = new() { StandardSdidi = new(IntrinsicBody.FactorialDec, SdidiIntake.ArithmeticInt, SdidiResult.Sdidi) },
+
+        // The integers whose value outgrows their argument (IntrinsicCarrierFacts.ValueMayLeaveCarrier): exact under native arithmetic.
+        ["FACTORIAL"] = new()
+        {
+            NativeSdidi = new(IntrinsicBody.FactorialExact, SdidiIntake.Int, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.FactorialDec, SdidiIntake.ArithmeticInt, SdidiResult.Sdidi),
+        },
+        ["INTEGER-OF-BOOLEAN"] = new()
+        {
+            NativeSdidi = new(IntrinsicBody.IntegerOfBooleanExact, SdidiIntake.Text, SdidiResult.Whole),
+            StandardSdidi = new(IntrinsicBody.IntegerOfBooleanDec, SdidiIntake.ArithmeticText, SdidiResult.Sdidi),
+        },
 
         // MOD and REM: the exact values under native arithmetic, the SDIDI operands under a standard mode.
         ["MOD"] = new()

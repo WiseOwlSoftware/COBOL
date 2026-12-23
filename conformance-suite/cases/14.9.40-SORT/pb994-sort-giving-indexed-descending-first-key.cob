@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb994-sort-giving-indexed-descending-first-key
-*> rules: [SR-14.9.40.3-9]
+*> rules: [SR-14.9.40.3-9, 2014-SR-14.9.36.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

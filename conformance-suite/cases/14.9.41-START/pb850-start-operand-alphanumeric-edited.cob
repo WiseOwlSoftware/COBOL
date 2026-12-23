@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb850-start-operand-alphanumeric-edited
-      *> rules: [SR-14.9.41.3-6]
+      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

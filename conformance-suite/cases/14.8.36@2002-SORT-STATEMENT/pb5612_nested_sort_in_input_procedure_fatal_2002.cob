@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5612_nested_sort_in_input_procedure_fatal_2002
-      *> rules: [2002-GR-14.8.36.3-9]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.36.3-9, 2014-GR-14.9.36.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.36.3 GR9 (cite.py --check): "If the range of the input procedure

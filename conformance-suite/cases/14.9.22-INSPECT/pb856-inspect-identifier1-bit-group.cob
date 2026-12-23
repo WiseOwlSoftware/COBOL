@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb856-inspect-identifier1-bit-group
-*> rules: [SR-14.9.22.3-1]
+*> rules: [SR-14.9.22.3-1, 2014-SR-14.9.21.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.50",
+ "rule-digest": "62cf16198f83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_38-2; conformance:cases/8.4.2.5@2002-Object-view/2002-GR-8_4_2_5_3-4; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-20; conformance:cases/11.3-CLASS-ID/pb6969_class_reference_holds_subclass_object",
+ "notes": "§2014:8.10. Reserving ONLY everywhere would refuse T1_38-2; not recognizing it in one of the four contexts would refuse that context's case. Arms: object-view: 2002-GR-8_4_2_5_3-4; SHARING clause: pb321 and T1_38-2; SHARING phrase: 2002-GR-14_8_26_3-20; USAGE clause: pb6969; user-defined word elsewhere: T1_38-2."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1026_external_out_of_line_records
-*> rules: [SR-13.18.22.3-4, GR-13.18.22.4-4]
+*> rules: [SR-13.18.22.3-4, GR-13.18.22.4-4, 2014-GR-8.6.2-p4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

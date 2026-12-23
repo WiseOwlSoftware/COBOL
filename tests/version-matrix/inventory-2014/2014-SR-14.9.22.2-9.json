@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-9",
+ "rule-digest": "a02358574e43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#argument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindAddressIdentifier",
+ "test-ref": "conformance:cases/14.9.22@2014-INVOKE-statement/2014-SR-14_9_22_2-9; conformance:cases/8.4.3.1-Identifier/pb1021_address_identifier_operands; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-9; conformance:cases/8.4.3.2-Function-identifier/pb757_invoke_omitted; conformance:cases/14.9.23-INVOKE/pb1137-invoke-by-reference-page-counter",
+ "notes": "§2014:14.9.22.2 SR9. An address-identifier accepted (pb1021); a file-section item accepted (file-section draft); working-storage and local-storage items accepted (SR-14_9_23_3-9); a linkage item accepted (pb757_invoke_omitted); an item of no listed section, PAGE-COUNTER, refused COBOL2452 (pb1137-invoke-by-reference-page-counter). Draft: drafts/same-054/2014-SR-14.9.22.2-9-file-section.cob."
+}

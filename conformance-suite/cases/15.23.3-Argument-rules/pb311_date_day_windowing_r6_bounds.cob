@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb311_date_day_windowing_r6_bounds
-*> rules: [AR-15.23.3-6, AR-15.25.3-6]
-*> accept: [2002]
+*> rules: [AR-15.23.3-6, AR-15.25.3-6, 2014-AR-15.22.2-6,
+*>    2014-AR-15.20.2-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:15.23.3 AR6 / §2023:15.25.3 AR6 — the SUM WINDOW of the two composite windowing functions, with an

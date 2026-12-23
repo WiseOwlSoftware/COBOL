@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.25.2-4",
+ "rule-digest": "e41e6f8a6a51",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindMultiply; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckComposite",
+ "test-ref": "conformance:cases/14.9.25@2014-MULTIPLY-statement/2014-SR-14_9_25_2-4; conformance:cases/14.9.26-MULTIPLY/l1c19-multiply-composite-giving-counted; conformance:cases/14.9.26-MULTIPLY/SR-14_9_26_3-4; conformance:cases/14.9.25@2014-MULTIPLY-statement/2014-SR-14_9_25_2-4-legal",
+ "notes": "§2014:14.9.25.2 SR4. A format 1 composite of 32 digits refused COBOL0805, 31 digits accepted (draft). Suite arms: format 2 composite (l1c19-multiply-composite-giving-counted), SR-14_9_26_3-4. Draft: drafts/same-056/2014-SR-14.9.25.2-4-format1.cob."
+}

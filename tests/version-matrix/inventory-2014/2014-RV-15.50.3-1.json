@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.50.3-1",
+ "rule-digest": "cd4f605b83af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Facts",
+ "test-ref": "conformance:cases/15.50@2014-LOCALE-TIME-FROM-SECONDS-function/2014-RV-15_50_3-1; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/_unassigned/pb2764_locale_text_normalized",
+ "notes": "§2014:15.50.3 RV1. Arms: named locale, pb64t4_locale_functions SEC-FR and pb2764 ES-FRAC; current locale after SET LOCALE LC_TIME (CUR=) and EC-LOCALE-MISSING for an unavailable named locale, the placed case. The same program also shows RV2 (US= in 12-hour form) and RV3 (LEN-US=10, LEN-DE= 8)."
+}

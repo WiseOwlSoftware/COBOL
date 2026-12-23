@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.1-p1",
+ "rule-digest": "70453436e96c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#AtEnd; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReturnStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Return; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitReturn; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb349_sort_merge_flow_ec; conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-2",
+ "notes": "§2014:14.7.1 p1. Arms: sort-merge at end once every record is returned (pb349 'AT-END' line would go); it ends with the SORT (pb793's second SORT of the same SD would return no record under 'S2 EBCDIC'); other files, status class 1 (pb336 and l1_read_alt_dup_walk status 10/at-end lines)."
+}

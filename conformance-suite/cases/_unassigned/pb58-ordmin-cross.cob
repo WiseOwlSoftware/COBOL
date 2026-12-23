@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-ordmin-cross
-*> rules: []
+*> rules: [2014-AR-15.67.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

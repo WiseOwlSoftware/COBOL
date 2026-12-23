@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb390-move-corr-reference-modified
-*> rules: [SR-14.9.25.3-12]
+*> rules: [SR-14.9.25.3-12, 2014-SR-14.9.24.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

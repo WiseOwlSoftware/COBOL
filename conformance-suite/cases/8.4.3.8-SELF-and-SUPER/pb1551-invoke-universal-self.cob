@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1551-invoke-universal-self
-      *> rules: [SR-8.4.3.8.3-2, SR-14.9.23.3-20]
+      *> rules: [SR-8.4.3.8.3-2, SR-14.9.23.3-20, 2014-SR-14.9.22.2-20]
       *> source-format: fixed
       *> portable: unverified
       *>---

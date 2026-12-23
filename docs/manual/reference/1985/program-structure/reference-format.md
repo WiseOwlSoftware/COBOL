@@ -182,12 +182,14 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_numeric_literal_broken`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_picture_string_broken`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_special_character_word_broken`
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148-hyphen-line-in-literal`
+- `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_between_words`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-literal-area-a-85`

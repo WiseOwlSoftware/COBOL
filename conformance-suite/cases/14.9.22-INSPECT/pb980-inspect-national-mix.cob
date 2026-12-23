@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb980-inspect-national-mix
-*> rules: [SR-14.9.22.3-4, 2014-GR-8.3.1.2.4.3-2]
+*> rules: [SR-14.9.22.3-4, 2014-GR-8.3.1.2.4.3-2, 2014-SR-14.9.21.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

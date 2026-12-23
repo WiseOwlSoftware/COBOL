@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.49.3-3",
+ "rule-digest": "a6cbe9559a1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
+ "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
+ "notes": "§2014:15.49.3 RV3: LEN-DE= 8 and LEN-US=10 would change under a fixed length."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb132-call-byref-object-data
-*> rules: [SR-14.9.4.3-3]
+*> rules: [SR-14.9.4.3-3, 2014-SR-14.9.4.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

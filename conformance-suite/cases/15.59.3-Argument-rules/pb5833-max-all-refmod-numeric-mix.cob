@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5833-max-all-refmod-numeric-mix
-      *> rules: [AR-15.59.3-2]
+      *> rules: [AR-15.59.3-2, 2014-AR-15.55.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-3",
+ "rule-digest": "58f4ea86ca2d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/UseTierEmitter.cs#EmitScopeTiers; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitDispatchSelector",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-GR-14_9_45_3-3; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-3; conformance:cases/14.9.49-USE/pb370_use_file_beats_mode",
+ "notes": "§2014:14.9.45.3 GR3. Precedence of the applicable procedures: the orders of 2002-GR-14_8_45_3-3 and pb370 (file before mode) and, in this draft, the pairs no case reached with the wrong order visible. Exception objects (GR13) and the GLOBAL repeat are witnessed under their own rules."
+}

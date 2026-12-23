@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb636_random_total_seed
-*> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3, 2014-DOC-A.1-126]
+*> rules: [AR-15.75.3-2, RV-15.75.4-1, RV-15.75.4-3, 2014-DOC-A.1-126,
+*>    2014-AR-15.70.2-2, 2014-RV-15.70.3-1, 2014-RV-15.70.3-3]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

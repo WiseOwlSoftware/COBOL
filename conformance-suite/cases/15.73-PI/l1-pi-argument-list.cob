@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-pi-argument-list
-      *> rules: [FMT-15.73.2]
+      *> rules: [FMT-15.73.2, 2014-RV-15.6-T22.62]
       *> source-format: fixed
       *> portable: unverified
       *>---

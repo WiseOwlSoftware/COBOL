@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-6",
+ "rule-digest": "2cbefd42620a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ScreenBitAlignment",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb7983_call_bit_literal_expressions; conformance:cases/14.8.4@2002-CALL-STATEMENT/pb7983_call_bit_expression_no_integer; conformance:cases/14.9.4-CALL/pb7983-call-bit-exponentiation; conformance:cases/14.8.4@2002-CALL-STATEMENT/pb7983-call-bit-floating-point-expression-below-2023; conformance:cases/14.9.4-CALL/pb132-call-bit-variable-subscript; conformance:cases/14.8.4@2002-CALL-STATEMENT/pb5640-call-bit-refmod-data-length; conformance:cases/14.9.4-CALL/pb132-call-bit-unaligned; conformance:cases/14.9.4-CALL/pb132_bit_byref_aligned",
+ "notes": "§2014:14.9.4.2 SR6. a) literal arithmetic with division and noninteger literals accepted: pb7983_call_bit_literal_expressions, pb7983_call_bit_expression_no_integer; exponentiation refused: pb7983-call-bit-exponentiation; floating-point literals refused: pb7983-call-bit-floating-point-expression-below-2023; data-name subscript refused: pb132-call-bit-variable-subscript; data-name reference modification refused: pb5640-call-bit-refmod-data-length; b) byte alignment: pb132-call-bit-unaligned refused, pb132_bit_byref_aligned accepted."
+}

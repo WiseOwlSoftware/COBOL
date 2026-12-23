@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_lowest_algebraic_value_rule
 *> rules: [AR-15.58.3-1, AR-15.58.3-2, RV-15.58.4-2, RV-15.6-T21.52,
-*>    2014-RV-15.54.3-2, 2014-RV-15.6-T22.48]
+*>    2014-RV-15.54.3-2, 2014-RV-15.6-T22.48, 2014-AR-15.54.2-1,
+*>    2014-RV-15.54-T1.4, 2014-RV-15.54-T1.1]
 *> accept: {from: 2014}
 *> requires: [A.3-15, A.3-16, A.3-17]
 *> source-format: free

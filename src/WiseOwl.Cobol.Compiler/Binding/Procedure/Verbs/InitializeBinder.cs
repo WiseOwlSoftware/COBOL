@@ -115,8 +115,17 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // post-85-surface edition gates (Exec Step E).
 
         // The REPLACING phrase is its own binder's (ReplacingPhraseBinder): the items, their SR3/SR4/SR6 screens and the phrase
-        // node every implicit statement carries.
-        var replacements = replacing is not null ? _replacing.Bind(replacing) : [];
+        // node every implicit statement carries. What evaluates its sending operands is taken off the statement's queues: GR3's separate
+        // INITIALIZE statements each evaluate identifier-2 (StatementBinder.ImplicitStatement).
+        IReadOnlyList<InitializeReplacingItem> replacements = [];
+        IReadOnlyList<BoundStatement>? senderSteps = null;
+        if (replacing is not null)
+        {
+            var senders = host.Window.Mark;
+            using var apart = ctx.Data.Procedure.OperandEvaluations.Enter(0);   // counted by each implicit statement that runs them
+            replacements = _replacing.Bind(replacing);
+            senderSteps = host.Window.DrainPerEvaluation(senders);
+        }
 
         // ISO §2023:14.9.20.2 — the VALUE phrase's `{ ALL | category-name }` is a BRACE, and §2023:5.2.6.3 makes one of its
         // alternatives mandatory. The grammar keeps the subrule optional purely so this rejection can NAME the
@@ -148,9 +157,12 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // (§2023:14.9.25.3 SR5) is asked of it by VersionConformancePass.
         foreach (var dref in host.Expr.ReceivingReferences(ini.initializeOperandList().receivingIdentifier()))
         {
-            var actions = new List<InitializeAction>();
-            BindInitializeTarget(dref, spec, actions, out var written);   // GR3 — per identifier-1, in source order
-            members.Add(new BoundInitialize(actions) { Replacing = replacements, Written = written });
+            members.Add(host.ImplicitStatement(() =>   // GR3 — per identifier-1, in source order
+            {
+                var actions = new List<InitializeAction>();
+                BindInitializeTarget(dref, spec, actions, out var written);
+                return new BoundInitialize(actions) { Replacing = replacements, Written = written };
+            }, senderSteps)!);
         }
         return BoundImplicitSeries.Of(members);
     }
@@ -530,8 +542,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             return InitializeQualification.ViaValue;
         // GR5c2 — "The REPLACING phrase is specified and the category of the elementary data item is one of the
         // categories specified in the REPLACING phrase".
-        foreach (var (rcats, _) in spec.Replacements)
-            if (rcats.Contains(cat)) return InitializeQualification.ViaReplacing;
+        foreach (var replacement in spec.Replacements)
+            if (replacement.Categories.Contains(cat)) return InitializeQualification.ViaReplacing;
         // GR5c3 — "The DEFAULT phrase is specified"; GR5c4 — "Neither the REPLACING phrase nor the VALUE phrase is
         // specified" (the bare COBOL-85 form, which defaults everything GR5a did not exclude).
         if (spec.ToDefault || (!spec.ToValue && !spec.HasReplacing)) return InitializeQualification.ViaDefault;
@@ -574,7 +586,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         // GR5c1a, whose senders are GR6a1/GR6a2's predefined NULL — an InitializeSetNull, not an operand.
         InitializeQualification.ViaValue => effectiveValue is { } raw ? InitializeValueOperand(raw) : null,
         // GR6b — "the literal-1 or identifier-2 associated with the category specified in the REPLACING phrase".
-        InitializeQualification.ViaReplacing => ReplacementFor(cat, spec),
+        InitializeQualification.ViaReplacing => ReplacementFor(cat, spec)?.Sender,
         // GR6c fill table: ZEROES for numeric/numeric-edited AND boolean (boolean zeros — the figurative
         // materializes '0' fill against the boolean receiver); SPACES for the character categories, which
         // the table lists row by row — alphabetic, alphanumeric, alphanumeric-edited, national and
@@ -592,10 +604,10 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
     /// identifier-2 associated with the category specified in the REPLACING phrase"); null is unreachable once
     /// <see cref="Qualify"/> has answered <c>ViaReplacing</c>, which it does only on a match. The scan is over
     /// category-name SETS, and §2023:14.9.20.3 SR6 makes at most one of them contain <paramref name="cat"/>.</summary>
-    private static BoundOperand? ReplacementFor(InitializeCategory cat, in InitializeSpec spec)
+    private static InitializeReplacingItem? ReplacementFor(InitializeCategory cat, in InitializeSpec spec)
     {
-        foreach (var (rcats, value) in spec.Replacements)
-            if (rcats.Contains(cat)) return value;
+        foreach (var replacement in spec.Replacements)
+            if (replacement.Categories.Contains(cat)) return replacement;
         return null;
     }
 
@@ -643,14 +655,14 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     // GR23/GR25/GR26 forbid it to hold anything but NULL or an address of its type; the implicit SET
                     // is the store GR4 describes, so §2023:14.9.39.3 SR19/SR20/SR22 hold it, and SR10/SR12 an object
                     // reference's class (PointerStoreScreen.ScreenImplicitSet).
-                    // identifier-2 is a data item, or an address-identifier (§2023:8.4.3.1.2 Format 9), which SET Formats 7 and 9 print.
-                    var sender and (BoundFieldOperand or BoundAddressOperand) =>
-                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sender,
-                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {PointerStoreScreen.SenderText(sender)}")
+                    // identifier-2 is a data item, or an identifier that references a temporary one: an object-view (§2023:8.4.3.1.2
+                    // Format 5), SELF, an address-identifier (Format 9), a function's or a method's result.
+                    { Sender: BoundFieldOperand { Place: var sender } } replacement =>
+                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sender.Item, replacement, $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY")
                             ? new InitializeSetFrom(cur.ToPlace(), sender) : null,
                     // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
-                    BoundPredefinedNull => new InitializeSetNull(cur.ToPlace()),
+                    { Sender: BoundPredefinedNull } => new InitializeSetNull(cur.ToPlace()),
                     _ => new InitializeErrorAction($"INITIALIZE REPLACING {cat} BY a function-identifier into "
                         + $"'{item.DisplayName}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.3 GR4", "§2023:14.9.20.4 GR4", y2014: "§2014:14.9.19.3 GR4")} "
                         + "makes the implicit statement a SET, and "

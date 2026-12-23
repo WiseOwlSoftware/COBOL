@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: ec_data_ptr_null
-*> rules: [GR-13.18.5.4-3, 2014-GR-13.18.5.3-3]
+*> rules: [GR-13.18.5.4-3, 2014-GR-13.18.5.3-3, 2014-GR-8.6.4-p1]
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free

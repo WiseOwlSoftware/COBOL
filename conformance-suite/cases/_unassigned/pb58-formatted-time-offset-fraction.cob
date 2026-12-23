@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-formatted-time-offset-fraction
-*> rules: []
+*> rules: [2014-AR-15.37.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

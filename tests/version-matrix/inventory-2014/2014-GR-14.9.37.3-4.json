@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-4",
+ "rule-digest": "8cb2363be23e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/GR-14_9_41_4-4; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "A START that left the status alone would print the preset XX in GR-14_9_41_4-4 (indexed, 00 and 23); pb352 covers sequential and pb870 relative. §2014:14.9.37.3 GR4."
+}

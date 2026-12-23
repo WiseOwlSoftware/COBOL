@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb365_use_eo_interface_two_pass
 *> rules: [SR-14.9.49.3-16, SR-14.9.49.3-17, GR-14.9.49.4-1, GR-14.9.49.4-14, FMT-14.9.49.2,
-*>    2002-SR-14.8.45.2-16]
-*> accept: [2002]
+*>    2002-SR-14.8.45.2-16, 2014-SR-14.9.45.2-16, 2014-SR-14.9.45.2-17,
+*>    2014-GR-14.9.45.3-13]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.49.2 Format 4:  USE AFTER {EXCEPTION OBJECT | EO} {object-class-name-1 | interface-name-1}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb52_intrinsic_argument_stage
-*> rules: [RV-15.84.4-4, FMT-15.84.2, AR-15.84.3-1]
-*> accept: [2002, 2023]
+*> rules: [RV-15.84.4-4, FMT-15.84.2, AR-15.84.3-1, 2014-AR-15.78.2-1,
+*>    2014-RV-15.78.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> Fix-queue PB52: illegal intrinsic arguments that were decidable at BIND

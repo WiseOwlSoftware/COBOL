@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1-p1",
+ "rule-digest": "1d36253b9d30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder",
+ "test-ref": "conformance:cases/14.6.12@2014-Exception-condition-handling/2014-GR-14_6_12_1-p1; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p5; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_1; conformance:cases/14.8.45@2002-USE-STATEMENT/g2use01-eo-interface-in-repository; conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object; conformance:cases/14.2-Procedure-division-structure/oo_ec_goback_raising; conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi04_exit_raising_each_format",
+ "notes": "§2014:14.6.12.1 p1. Arms: an indicator per program (this case: a callee's unpropagated condition runs no declarative of the caller, the one GOBACK RAISING propagates does); exception-name enables, acts and selects (2002-GR-14_5_12_1-p5); class-name (2002-GR-14_5_12_1_4-L2_2); interface-name (g2use01); object by RAISE (oo_ec_raise_object), by GOBACK RAISING (oo_ec_goback_raising), by EXIT RAISING (g2exi04, DECL-OBJ-E; 2002-GR-14_5_12_1_4-L2_1); last status initially clear (pb547, EC0)."
+}

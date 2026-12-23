@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb2700_sort_merge_missing_using_covered
-      *> rules: [GR-14.9.24.4-7, GR-14.9.40.4-12, DOC-A.1-103]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.24.4-7, GR-14.9.40.4-12, DOC-A.1-103,
+      *>    2014-GR-14.9.23.3-7, 2014-GR-14.9.36.3-12]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

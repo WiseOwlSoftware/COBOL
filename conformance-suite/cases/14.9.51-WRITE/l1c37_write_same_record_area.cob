@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_write_same_record_area
-      *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9, 2014-GR-14.9.47.3-7]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.51.4 GR4 + GR9 — after WRITE the record stays

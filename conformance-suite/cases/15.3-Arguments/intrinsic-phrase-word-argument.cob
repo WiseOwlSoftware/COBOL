@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: intrinsic-phrase-word-argument
-*> rules: [AR-15.3-7]
+*> rules: [AR-15.3-7, 2014-AR-15.3-6]
 *> source-format: free
 *> portable: unverified
 *>---

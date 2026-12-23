@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb449-set-up-by-non-index-receiver
-*> rules: []
+*> rules: [2014-SR-14.9.35.2-29, 2014-SR-14.9.35.2-23]
 *> source-format: free
 *> portable: unverified
 *>---

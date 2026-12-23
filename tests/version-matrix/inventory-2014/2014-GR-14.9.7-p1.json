@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.7-p1",
+ "rule-digest": "77e8ffb7340d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindCompute; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindComputeBoolean",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_7-p1; conformance:cases/8.8.4.2-Simple-relation-conditions/boolean_ops; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/g2cmp04_format_phrases",
+ "notes": "§2014:14.9.7 p1. Arms: arithmetic expression to every receiver (13 twice); boolean expression (boolean_ops B-AND, B-OR, B-XOR, B-NOT lines); a boolean expression stored in more than one receiver (g2cmp04 COMPUTE B2 B3)."
+}

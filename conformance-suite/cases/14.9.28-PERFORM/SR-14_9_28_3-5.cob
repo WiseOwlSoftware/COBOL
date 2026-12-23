@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_9_28_3-5
-      *> rules: [SR-14.9.28.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.28.3-5, 2014-GR-14.9.27.3-9,
+      *>    2014-SR-14.9.27.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.28.3 SR5 (PERFORM statement). An output test: the

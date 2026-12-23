@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.47.3-2",
+ "rule-digest": "4921ac486a9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Compare",
+ "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare; conformance:cases/15.51-LOCALE-COMPARE-function/RV-15_51_4-2",
+ "notes": "§2014:15.47.3 RV2. Arms: trailing spaces truncated, TRAIL and TRAIL-LIT '='; an all-space operand becomes one space, SPACES '=' and SPACES-ONE '>' against X\"01\" would change."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2dsp03_upon_switch_mnemonic
-      *> rules: [2002-SR-14.8.10.2-2, 2014-SR-14.9.10.2-2]
+      *> rules: [2002-SR-14.8.10.2-2, 2014-SR-14.9.10.2-2,
+      *>    2014-GR-8.3.1.1.2-p3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-test-formatted-datetime-format-not-literal
-      *> rules: [AR-15.92.3-1]
+      *> rules: [AR-15.92.3-1, 2014-AR-15.85.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

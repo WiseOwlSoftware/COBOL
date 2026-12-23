@@ -2,7 +2,7 @@
       *> id: l1_dns_a1_99_ec_imp_level2_valid
       *> rules: [DOC-A.1-99, DOC-A.1-100, GR-14.6.13.1.1-p7,
       *>    2014-GR-14.6.12.1-p5, 2014-DOC-A.1-90,
-      *>    GR-14.6.13.1.6-T13.61]
+      *>    GR-14.6.13.1.6-T13.61, 2014-GR-14.6.12.1.5-T14.45]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

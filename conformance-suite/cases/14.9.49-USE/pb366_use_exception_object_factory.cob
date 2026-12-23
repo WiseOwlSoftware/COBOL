@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb366_use_exception_object_factory
-*> rules: [GR-14.9.49.4-14]
-*> accept: [2002]
+*> rules: [GR-14.9.49.4-14, 2014-GR-14.9.45.3-13]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_25_4-8
-      *> rules: [GR-14.9.25.4-8]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.25.4-8, 2014-GR-14.9.24.3-8]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.25.4 GR8 (MOVE statement). An output test: the

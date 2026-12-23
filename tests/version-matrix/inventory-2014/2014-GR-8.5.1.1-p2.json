@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.1-p2",
+ "rule-digest": "5a91828724d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataDescriptionEntry",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_1-p2; conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_1-p1",
+ "notes": "Arms: entry without data-name and FILLER entry with clauses (p2 prints ABC-+42); input and output refer to logical records (p1 writes and reads three records)."
+}

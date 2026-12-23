@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.24.2-5",
+ "rule-digest": "001cf8858672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MarkFillImageStorage; src/WiseOwl.Cobol.Editions/ConstructRegistry.g.cs; src/WiseOwl.Cobol.Runtime/Values/MoveValidity.cs#FigurativeRefusal; src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#FigurativeSenderOf; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#GateSr5; src/WiseOwl.Cobol.Compiler/Binding/FigurativeAssociation.cs#Sr5ReceiverOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#GateFigurativeEdition; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateMove; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#GateInitialize; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#MoveViolation",
+ "test-ref": "conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov11_space_to_numeric; conformance:cases/14.8.24@2002-MOVE-STATEMENT/g2mov12_spaces_to_numeric_edited; conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-SR-14_8_24_2-5-legal",
+ "notes": "§2014:14.9.24.2 SR5: SPACE to a numeric item and SPACES to a numeric-edited item are each refused COBOL0819 (they would compile); the other figurative moves run."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_64_2-2
-      *> rules: [2002-AR-15.64.2-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.64.2-2, 2014-AR-15.72.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.64.2 AR2 (REM function). An output test: the program

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb889-group-usage-over-type
-*> rules: [SR-13.18.57.3-5, 2014-SR-13.18.57.2-5, GR-8.5.3.2-p1]
+*> rules: [SR-13.18.57.3-5, 2014-SR-13.18.57.2-5, GR-8.5.3.2-p1,
+*>    2014-GR-8.5.3.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

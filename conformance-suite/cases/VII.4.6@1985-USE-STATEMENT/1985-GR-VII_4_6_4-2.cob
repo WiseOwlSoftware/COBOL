@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_4_6_4-2
-      *> rules: [1985-GR-VII.4.6.4-2]
-      *> accept: [85]
+      *> rules: [1985-GR-VII.4.6.4-2, 2014-SR-14.9.45.2-3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.6.4 GR2: "Within a declarative procedure, there

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.41.2-1",
+ "rule-digest": "43903b965471",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindSuppress",
+ "test-ref": "conformance:cases/14.9.41@2014-SUPPRESS-statement/2014-SR-14_9_41_2-1; conformance:cases/14.9.45-SUPPRESS/l1c31-suppress-outside-use-before-reporting; conformance:cases/14.9.45-SUPPRESS/SR-14_9_45_3-1",
+ "notes": "§2014:14.9.41.2 SR1. SUPPRESS only in a USE BEFORE REPORTING procedure: outside a declarative (l1c31-suppress-outside-use-before-reporting), in another declarative (refusal draft, COBOL1581); accepted in its place (SR-14_9_45_3-1)."
+}

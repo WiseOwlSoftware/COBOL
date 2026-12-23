@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb816-set-up-by-strong-restricted-pointer
-*> rules: [SR-14.9.39.3-24]
+*> rules: [SR-14.9.39.3-24, 2014-SR-14.9.35.2-24]
 *> source-format: free
 *> portable: unverified
 *>---

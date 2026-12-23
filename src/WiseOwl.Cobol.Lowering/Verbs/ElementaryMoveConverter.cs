@@ -339,7 +339,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 : NumericMove.EditedFloat(b, wide, target, rounding);
         }
         int ems = pic.ReceiverScale();
-        e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError);
+        e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false);
         bool nativeScaled = e.Carrier == NumXCarrier.Scaled && (rounding == CobolRounding.Truncation || e.Scale <= ems);
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
@@ -410,7 +410,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (unroundedCompute) n = num.SidiMovedUnrounded(n);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the ONE receiver-scale rule
-        n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError);
+        n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary);
         var profile = receiverProfile ?? Tree.Places.Profile(target);
         var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c35_unstring_receiving_operands
       *> rules: [SR-14.9.48.3-9, FMT-14.9.48.2, 1985-GR-VI.6.27.4-3,
-      *>    1985-GR-VI.6.27.4-19]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.6.27.4-19, 2014-SR-14.9.44.2-9]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.48.3 SR9 — UNSTRING INTO / DELIMITER IN are receiving

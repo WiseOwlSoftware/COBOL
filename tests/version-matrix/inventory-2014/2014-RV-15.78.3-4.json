@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.78.3-4",
+ "rule-digest": "9f14b60d90a4",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:wiseowl/cases/15.84.4-Returned-value-rules/standard-binary-sqrt-2014",
+ "notes": "§2014:15.78.3 RV4 applies only under standard-binary arithmetic, a processor-dependent element WiseOwl does not claim (docs/conformance/2/2.md, docs/conformance/13/2014-DOC-A.3-2.md). The clause is refused at 2014 with COBOL0806."
+}

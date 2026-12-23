@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.85.2-1",
+ "rule-digest": "264922500198",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore",
+ "test-ref": "conformance:cases/15.92.3-Argument-rules/l1_test_formatted_datetime_national_format; conformance:cases/15.92.3-Argument-rules/l1-test-formatted-datetime-format-not-literal; conformance:cases/15.92.3-Argument-rules/l1-test-formatted-datetime-format-boolean-literal",
+ "notes": "§2014:15.85.2 AR1. Arms: national literal accepted (NAT lines) and alphanumeric literal accepted (ANU-BADMONTH= 6); a non-literal refused (COBOL1517, not-literal case); a literal of another class refused, pinned by the argument-1 message (boolean-literal case; its program also draws an argument-2 message under the same code)."
+}

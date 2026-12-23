@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.42",
+ "rule-digest": "b34901792070",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_33; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-2",
+ "notes": "§2014:8.10. Reserving MANUAL everywhere would refuse T1_33; not recognizing it in the LOCK MODE clause would refuse 2014-FMT-12_4_4_1-2. Arms: keyword in the LOCK MODE clause: 2014-FMT-12_4_4_1-2; user-defined word elsewhere: T1_33."
+}

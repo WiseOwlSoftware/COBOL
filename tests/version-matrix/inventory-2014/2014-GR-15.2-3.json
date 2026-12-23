@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.2-3",
+ "rule-digest": "2a34c85c6cbe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.CategoryOf; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicSig.ImplicitUsageOf",
+ "test-ref": "conformance:cases/15.2-Types-of-functions/max_national_result_to_an; conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result; conformance:cases/15.2-Types-of-functions/national_intrinsics",
+ "notes": "Arms: class and category national (MOVE to alphanumeric refused); positions (NA-L 3); implicit usage national (NA-B 6)."
+}

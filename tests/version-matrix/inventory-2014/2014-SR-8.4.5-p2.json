@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5-p2",
+ "rule-digest": "5444d9c7b672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p2-2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-p1-legal; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p1-2",
+ "notes": "§2014:8.4.5 p2. Arms: a contained data-name is refused COBOL1639 in the container; exceptions: CALL of a contained program-name and INVOKE of a method-name run."
+}

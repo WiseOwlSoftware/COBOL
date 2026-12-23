@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_random_seed_determination
-*> rules: [DOC-A.1-144, 2014-DOC-A.1-125]
+*> rules: [DOC-A.1-144, 2014-DOC-A.1-125, 2014-AR-15.70.2-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

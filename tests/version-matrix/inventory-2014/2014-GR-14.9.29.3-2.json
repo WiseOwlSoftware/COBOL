@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-2",
+ "rule-digest": "027d965a7e07",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Status; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#SequentialReadGuard; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RandomReadAbsentOptionalGuard; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/LineSequentialCharacterSet.cs#HasCharacterOutside; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-2",
+ "notes": "A READ that left the status item unchanged would print 99 instead of 00 and 10. §2014:14.9.29.3 GR2. Widen to 2014."
+}

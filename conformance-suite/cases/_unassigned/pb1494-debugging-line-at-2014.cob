@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1494-debugging-line-at-2014
-      *> rules: []
+      *> rules: [2014-SR-6.2.1-p1, 2014-GR-6.3.2-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

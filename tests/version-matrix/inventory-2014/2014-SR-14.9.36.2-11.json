@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-11",
+ "rule-digest": "a4df7793342e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-11; conformance:cases/XI.4.4@1985-SORT-STATEMENT/pb5731_sort_giving_format3_odo_smaller_than_smallest; conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-11-2; conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-11-3",
+ "notes": "§2014:14.9.36.2 SR11. GIVING record sizes against the sort file's. Arms: fixed GIVING smaller; fixed sort record larger than a variable GIVING's largest; variable sort minimum below the GIVING minimum: the drafted cases; variable GIVING minimum above a fixed sort record: pb5731_sort_giving_format3_odo_smaller_than_smallest."
+}

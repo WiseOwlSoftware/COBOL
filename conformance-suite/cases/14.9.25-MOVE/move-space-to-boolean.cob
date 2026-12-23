@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: move-space-to-boolean
-*> rules: [SR-14.9.25.3-7]
+*> rules: [SR-14.9.25.3-7, 2014-SR-14.9.24.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

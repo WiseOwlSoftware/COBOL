@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-X_5_4_4-2
-      *> rules: [1985-GR-X.5.4.4-2]
-      *> accept: [85]
+      *> rules: [1985-GR-X.5.4.4-2, 2014-GR-14.9.27.3-10]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:X.5.4.4 GR2 (THE EXIT PROGRAM STATEMENT). An output test:

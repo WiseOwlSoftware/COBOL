@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-6",
+ "rule-digest": "0e4b04bc048f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ScreenBitAlignment",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-6; conformance:cases/14.9.35-REWRITE/pb5579-rewrite-file-bit-misaligned; conformance:cases/14.9.35-REWRITE/pb5640-rewrite-file-bit-refmod-data-length; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-7; conformance:cases/14.9.51-WRITE/pb7983_file_phrase_bit_literal_expressions; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-6-2; conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-6-3",
+ "notes": "§2014:14.9.33.2 SR6. A bit identifier-1 is byte aligned and its subscripts and reference modification are literals or literal expressions without exponentiation. Arms: variable subscript, exponent in a subscript, exponent in reference modification: the drafted cases; misaligned: pb5579-rewrite-file-bit-misaligned; variable length in reference modification: pb5640-rewrite-file-bit-refmod-data-length; literal expressions accepted: SR-14_9_35_3-7, pb7983_file_phrase_bit_literal_expressions."
+}

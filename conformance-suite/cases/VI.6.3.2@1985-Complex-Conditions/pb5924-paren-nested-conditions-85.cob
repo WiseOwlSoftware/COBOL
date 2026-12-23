@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb5924-paren-nested-conditions-85
-      *> rules: [1985-SR-VI.6.3.2.3-p3]
-      *> accept: [85, 2002]
+      *> rules: [1985-SR-VI.6.3.2.3-p3, 2014-GR-8.8.4.2.3-p1,
+      *>    2014-SR-8.8.4.2.3-p2, 2014-SR-8.8.4.2.3-T6.4,
+      *>    2014-SR-8.8.4.2.3-T6.5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5924. §1985:VI.6.3.2.3 (cite.py: OK): "There must be a one-to-one correspondence between left and right parentheses"

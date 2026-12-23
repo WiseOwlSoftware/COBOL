@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb2555_text_past_margin_r_is_ignored
-      *> rules: [DOC-A.1-158, 2014-DOC-A.1-139]
+      *> rules: [DOC-A.1-158, 2014-DOC-A.1-139, 2014-SR-6.3-p5,
+      *>    2014-SR-6.3-p8]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

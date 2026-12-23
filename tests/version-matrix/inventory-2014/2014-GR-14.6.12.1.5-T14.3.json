@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.3",
+ "rule-digest": "820bdef16356",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EcEmitter; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_3",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-ARGUMENT-FUNCTION. Raised by SQRT(-1); Fatal: the declarative completes and NO ERROR is not printed (§2014:14.6.12.1.2 item 2)."
+}

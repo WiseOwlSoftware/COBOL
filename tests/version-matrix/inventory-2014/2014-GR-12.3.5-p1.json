@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5-p1",
+ "rule-digest": "dfa03c9a4f38",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#objectComputerParagraph",
+ "test-ref": "conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-GR-12_2_5-p1",
+ "notes": "§2014:12.3.5 p1. A compiler offering no OBJECT-COMPUTER paragraph would refuse the case."
+}

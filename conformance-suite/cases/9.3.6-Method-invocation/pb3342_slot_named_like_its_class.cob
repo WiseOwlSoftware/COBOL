@@ -25,6 +25,12 @@
       *> cite.py --check 9.3.6 "it is the class of the actual object
       *>   referenced at runtime that is used in resolving a method
       *>   invocation to a particular method implementation" -> OK.
+      *> cite.py --check 8.3.2.2 "all instances of a given name that is
+      *>   externalized to the operating environment shall identify the
+      *>   same kind of entity or item" -> OK: method-names and
+      *>   object-class-names are both externalized, so the AS phrase
+      *>   gives one of the two another externalized name, and INVOKE
+      *>   names a method by it (11.7.4 GR1b).
       *> DERIVATION, one line per INVOKE, in order:
       *>   K3342B object, method M3342 -> its own: BASE-M
       *>   M3342 object (a subclass named M3342 overriding M3342),
@@ -51,7 +57,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M3342.
+       METHOD-ID. M3342 AS "M3342-M".
        PROCEDURE DIVISION.
            DISPLAY "BASE-M"
            GOBACK.
@@ -67,7 +73,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M3342 OVERRIDE.
+       METHOD-ID. M3342 AS "M3342-M" OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "SUB-M"
            GOBACK.
@@ -77,7 +83,7 @@
        IDENTIFICATION DIVISION.
        INTERFACE-ID. I3342N.
        PROCEDURE DIVISION.
-       METHOD-ID. N3342.
+       METHOD-ID. N3342 AS "N3342-M".
        PROCEDURE DIVISION.
        END METHOD N3342.
        END INTERFACE I3342N.
@@ -91,7 +97,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS I3342N.
        PROCEDURE DIVISION.
-       METHOD-ID. N3342.
+       METHOD-ID. N3342 AS "N3342-M".
        PROCEDURE DIVISION.
            DISPLAY "IMPL-N"
            GOBACK.
@@ -101,7 +107,7 @@
        IDENTIFICATION DIVISION.
        INTERFACE-ID. Q3342.
        PROCEDURE DIVISION.
-       METHOD-ID. Q3342.
+       METHOD-ID. Q3342 AS "Q3342-M".
        PROCEDURE DIVISION.
        END METHOD Q3342.
        END INTERFACE Q3342.
@@ -115,7 +121,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS Q3342.
        PROCEDURE DIVISION.
-       METHOD-ID. Q3342.
+       METHOD-ID. Q3342 AS "Q3342-M".
        PROCEDURE DIVISION.
            DISPLAY "R-Q"
            GOBACK.
@@ -131,7 +137,7 @@
        IDENTIFICATION DIVISION.
        FACTORY.
        PROCEDURE DIVISION.
-       METHOD-ID. Q3342S.
+       METHOD-ID. Q3342S AS "Q3342S-M".
        PROCEDURE DIVISION.
            DISPLAY "FACTORY-S"
            GOBACK.
@@ -140,7 +146,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. Q3342 OVERRIDE.
+       METHOD-ID. Q3342 AS "Q3342-M" OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "S-Q"
            GOBACK.
@@ -148,7 +154,8 @@
        END OBJECT.
        END CLASS Q3342S.
        IDENTIFICATION DIVISION.
-       CLASS-ID. FACTORYOBJECT INHERITS BASE.
+       CLASS-ID. FACTORYOBJECT AS "FACTORYOBJECT-C"
+           INHERITS BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -177,7 +184,7 @@
            CLASS N3342
            CLASS R3342
            CLASS Q3342S
-           CLASS FACTORYOBJECT
+           CLASS FACTORYOBJECT AS "FACTORYOBJECT-C"
            INTERFACE I3342N
            INTERFACE Q3342.
        DATA DIVISION.
@@ -194,23 +201,23 @@
        01 FF USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
            INVOKE K3342B "NEW" RETURNING OB
-           INVOKE OB "M3342"
+           INVOKE OB "M3342-M"
            INVOKE M3342 "NEW" RETURNING OM
-           INVOKE OM "M3342"
+           INVOKE OM "M3342-M"
            SET OB TO OM
-           INVOKE OB "M3342"
+           INVOKE OB "M3342-M"
            SET OU TO OM
-           INVOKE OU "M3342"
+           INVOKE OU "M3342-M"
            INVOKE N3342 "NEW" RETURNING ON3
            SET OI TO ON3
-           INVOKE OI "N3342"
+           INVOKE OI "N3342-M"
            INVOKE R3342 "NEW" RETURNING OR3
            SET OIQ TO OR3
-           INVOKE OIQ "Q3342"
+           INVOKE OIQ "Q3342-M"
            INVOKE Q3342S "NEW" RETURNING OQ
            SET OIQ TO OQ
-           INVOKE OIQ "Q3342"
-           INVOKE Q3342S "Q3342S"
+           INVOKE OIQ "Q3342-M"
+           INVOKE Q3342S "Q3342S-M"
            INVOKE FACTORYOBJECT "NEW" RETURNING OF3
            INVOKE OF3 "FACTORYOBJECT" RETURNING FF
            IF FF = NULL

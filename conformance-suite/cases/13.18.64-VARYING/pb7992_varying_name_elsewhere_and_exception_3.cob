@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7992_varying_name_elsewhere_and_exception_3
-      *> rules: [SR-13.18.64.3-2, SR-8.3.2.2-3]
+      *> rules: [SR-13.18.64.3-2, SR-8.3.2.2-3, 2014-SR-13.18.64.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

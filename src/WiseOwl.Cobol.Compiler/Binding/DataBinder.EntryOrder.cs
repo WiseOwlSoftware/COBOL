@@ -44,9 +44,22 @@ public sealed partial class DataBinder
         {
             var e = run[i];
             if (e.dataDescriptionBody()?.constantEntryBody() is not null || EntryLevel(e) == 88) continue;
+            // data-name-3 is "implicitly defined" by the entry of its table (§2023:13.18.38.3 SR30), FILLER or not.
+            if (CapacityRegisterWord(e) is { } register) Symbols.DataNames.DeclareDataEntry(register.GetText(), new DataEntryPlace(run, i, section));
             if (e.dataName()?.GetText() is not { } name || CobolNames.Same(name, "FILLER")) continue;
             Symbols.DataNames.DeclareDataEntry(name, new DataEntryPlace(run, i, section));
         }
+    }
+
+    /// <summary>The data-name-3 the CAPACITY IN phrase of <paramref name="entry"/>'s OCCURS clause defines, as written, or null when the entry
+    /// has no such phrase or writes no bare data-name there (<see cref="CapacityRegisterName"/> reports that).</summary>
+    internal static Core.CobolWordContext? CapacityRegisterWord(Core.DataDescriptionEntryContext entry)
+    {
+        foreach (var clause in entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause() ?? [])
+            foreach (var phrase in clause.occursClause()?.occursDynamicPhrase() ?? [])
+                if (phrase.CAPACITY() is not null && phrase.dataReference() is { } defined && defined.dataReferenceSuffix().Length == 0)
+                    return defined.cobolWord();
+        return null;
     }
 
     /// <summary>The entry's level-number, or -1 when it is unreadable (LevelNumberPass has reported it).</summary>

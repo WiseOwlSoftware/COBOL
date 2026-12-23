@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.30.3-1",
+ "rule-digest": "857e8aecf30e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#EnterProcedure; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap",
+ "test-ref": "conformance:cases/14.9.30@2014-RELEASE-statement/2014-GR-14_9_30_3-1; conformance:cases/14.9.32-RELEASE/pb349_sort_merge_flow_ec; conformance:cases/14.9.32-RELEASE/pb7684_release_global_sort_record_outside_sort; conformance:wiseowl/cases/14.9.40-SORT/pb1571_sort_merge_active_vs_flow; conformance:cases/14.9.32-RELEASE/GR-14_9_32_4-1",
+ "notes": "§2014:14.9.30.3 GR1. RELEASE outside any SORT sets EC-FLOW-RELEASE: pb349_sort_merge_flow_ec, pb7684_release_global_sort_record_outside_sort; inside an output procedure: pb1571_sort_merge_active_vs_flow; inside the input procedure of a SORT on another file: draft; within its own SORT's input procedure accepted: GR-14_9_32_4-1."
+}

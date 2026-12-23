@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-arg-object
-      *> rules: [2002-AR-15.2-10]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.2-10, 2014-AR-15.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.2 AR10 - "An object reference shall be specified; the

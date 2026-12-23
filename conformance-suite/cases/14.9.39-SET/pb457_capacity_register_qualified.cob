@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb457_capacity_register_qualified
-*> rules: [SR-14.9.39.3-29, 2014-SR-13.18.38.2-30]
+*> rules: [SR-14.9.39.3-29, 2014-SR-13.18.38.2-30, 2014-SR-14.9.35.2-29]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7916-max-nested-index-function-as-numeric
-      *> rules: [RV-15.59.1-T1.3]
+      *> rules: [RV-15.59.1-T1.3, 2014-RV-15.55-T1.3]
       *> source-format: fixed
       *> portable: unverified
       *>---

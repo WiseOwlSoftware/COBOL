@@ -898,15 +898,24 @@ internal sealed class StatementValidation(DataBinder data)
         DataItem item = operand.Item;
         GroupKinds kinds = ItemCategory.GroupKindsOf(item);
         if ((kinds & rule.Admitted) != GroupKinds.None) return true;
-        data.Edition.Error(DiagnosticCatalog.StatementOperandRule, kinds is GroupKinds.None
-            ? $"{rule.Verb} CORRESPONDING operand '{refText}' is an elementary item — both operands shall be "
-              + $"group items ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})"
+        if (kinds is GroupKinds.None)
+        {
+            ReportElementaryCorrespondingOperand(refText, rule);
+            return false;
+        }
+        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
             // The kind IS a group kind, and the rule names a narrower set: say which kind it is and which the
             // rule admits, because "shall be group items" would be a false explanation of a group's refusal.
-            : $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item, data.Edition.Edition)} — the operands shall "
+            $"{rule.Verb} CORRESPONDING operand '{refText}' is {ItemCategory.Face(item, data.Edition.Edition)} — the operands shall "
               + $"be {ItemCategory.Spell(rule.Admitted)} ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})");
         return false;
     }
+
+    /// <summary>The refusal of an elementary operand of a CORRESPONDING statement, an intrinsic function's value included.</summary>
+    public void ReportElementaryCorrespondingOperand(string refText, CorrespondingOperandRule rule) =>
+        data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
+            $"{rule.Verb} CORRESPONDING operand '{refText}' is an elementary item — both operands shall be "
+            + $"group items ({EditionInfo.Designated(rule.ClauseAt(data.Edition.Edition))})");
 
     /// <summary>What in the operand's description §1985:VI.6.4.3 GR3 forbids, as a phrase for the message, or null.</summary>
     private static string? Level85Forbidden(Place operand)

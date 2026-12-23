@@ -3,8 +3,9 @@
       *> rules: [SR-6.3.4-1, GR-6.2.2-T1.1, GR-6.2.2-T1.2, SR-6.3.1-p2,
       *>    SR-6.3.1-p3, SR-6.3.1-p7, GR-6.3.7.1-p2, SR-6.3.7.1-p3,
       *>    SR-6.3.1-p6, SR-6.3.7.1-p1, SR-6.3.7.2-p1, SR-6.2.2-p1,
-      *>    GR-6.3.3-p1, GR-6.2.2-p2, GR-6.2.1-p1, SR-6.3.1-p1]
-      *> accept: {from: 2023}
+      *>    GR-6.3.3-p1, GR-6.2.2-p2, GR-6.2.1-p1, SR-6.3.1-p1,
+      *>    2014-SR-6.3.6-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:6.3.4 SR1 (Fixed-form reference format). An output test:

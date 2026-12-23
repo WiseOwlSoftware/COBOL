@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb334-read-key-sequential-org
-*> rules: [SR-14.9.30.3-10]
+*> rules: [SR-14.9.30.3-10, 2014-SR-14.9.29.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

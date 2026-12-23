@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_91_3-1
-      *> rules: [AR-15.91.3-1, RV-15.24.1-p2]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.91.3-1, RV-15.24.1-p2, 2014-AR-15.84.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.91.3 AR1 (TEST-DAY-YYYYDDD function). An output test:

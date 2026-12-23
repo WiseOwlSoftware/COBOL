@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-32",
+ "rule-digest": "737e6b290610",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-32; conformance:cases/14.9.39-SET/pb452-set-content-not-standard-float; conformance:cases/14.9.39-SET/pb452_set_content_float; conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-32-2",
+ "notes": "§2014:14.9.35.2 SR32. identifier-14 has a standard floating-point usage. Arms: FLOAT-NOT-A-NUMBER and FLOAT-NOT-A-NUMBER-SIGNALING refused: the drafted cases; FLOAT-INFINITY refused: pb452-set-content-not-standard-float; standard usages accepted: pb452_set_content_float."
+}

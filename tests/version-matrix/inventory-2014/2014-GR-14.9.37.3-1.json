@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-1",
+ "rule-digest": "a7f54a906b23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#StartOpenModeGuard",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative; conformance:cases/14.9.27-OPEN/l1_table20_indexed; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "Arms: input and I-O succeed, output and extend give 47 (Table 20 cases, all three organizations); not open gives 47 (pb870 S5). Widen to 2014: pb870_start_first_last_relative_exceptions."
+}

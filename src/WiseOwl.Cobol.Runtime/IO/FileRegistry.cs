@@ -2325,16 +2325,16 @@ public sealed class FileRegistry
     /// status.</summary>
     public string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
+        RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
     {
         using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return WriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, page, advance, extents, nationalRecord, namedEntry);
+        return WriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, page, advance, extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>The body of <see cref="WriteShared"/>, inside its connector's store statement.</summary>
     private string WriteSharedInStatement(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance,
-        RecordExtents? extents, bool nationalRecord, int namedEntry)
+        RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord)
     {
         var c = Require(name);   // unregistered = compiler defect, never an invented '30'
         var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
@@ -2355,8 +2355,9 @@ public sealed class FileRegistry
         string status;
         if (wantLock) c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
         c.NamedRecordEntry = namedEntry;
+        c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
         try { status = WriteAnyOrg(c, medium, length, page, advance, mediumExtents, nationalRecord); }
-        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; }
+        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
         if (wantLock && status.Length > 0 && status[0] == '0' && c.LastWrittenRecordId is { Length: > 0 } recId)
             _physical.LockRecord(st, name, recId, c);   // GR11 — the just-released record's lock is set
         return status;
@@ -2387,15 +2388,16 @@ public sealed class FileRegistry
     /// → RETRY re-checks, else 51 with the record NOT rewritten, the record area unaffected and the FPI unchanged
     /// — GR11a-c/GR14), then the GR12 lock actions. Returns the I-O status.</summary>
     public string RewriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
+        FileRetryKind retryKind, long retryAmount, RecordExtents? extents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
+        bool implicitRecord = false)
     {
         using var statement = EnterGoverned(name, retryKind, retryAmount);
-        return RewriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, extents, nationalRecord, namedEntry);
+        return RewriteSharedInStatement(name, image, length, phrase, retryKind, retryAmount, extents, nationalRecord, namedEntry, implicitRecord);
     }
 
     /// <summary>The body of <see cref="RewriteShared"/>, inside its connector's store statement.</summary>
     private string RewriteSharedInStatement(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? extents, bool nationalRecord, int namedEntry)
+        FileRetryKind retryKind, long retryAmount, RecordExtents? extents, bool nationalRecord, int namedEntry, bool implicitRecord)
     {
         var c = Require(name);   // unregistered = compiler defect, never an invented '30'
         var meta = ShareOf(name);             // §2023:12.4.5.9.4 GR1b.2 for a clause-less connector — never an early exit
@@ -2422,8 +2424,9 @@ public sealed class FileRegistry
             && !st.RecordLocks.ContainsKey(target))
             c.CommitGate = () => LockCeilingRefusal(st, name, retryKind, retryAmount);
         c.NamedRecordEntry = namedEntry;
+        c.ImplicitRecord = implicitRecord ? image : null;   // measured as the program sent it, ahead of the fixed form
         try { status = RewriteAnyOrg(c, medium, length, mediumExtents, nationalRecord); }
-        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; }
+        finally { c.CommitGate = null; c.NamedRecordEntry = RecordFormat.BySelectWhen; c.ImplicitRecord = null; }
         if (status.Length > 0 && status[0] == '0' && target.Length > 0)
         {
             if (phrase == FileRecordLock.WithLock && LocksEffective(meta, st, name))

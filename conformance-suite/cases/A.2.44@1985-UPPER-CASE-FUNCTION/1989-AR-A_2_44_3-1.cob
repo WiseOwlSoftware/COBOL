@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-AR-A_2_44_3-1
-      *> rules: [1989-AR-A.2.44.3-1]
+      *> rules: [1989-AR-A.2.44.3-1, 2014-AR-15.90.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

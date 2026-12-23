@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.12-p1",
+ "rule-digest": "8b299f655dd7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RelationalNode; src/WiseOwl.Cobol.Runtime/Control/ManagedPointer.cs#SameTarget",
+ "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-GR-8_8_4_1_1_12-p1; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_12-p1; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-FMT-8_8_4_1_1_1; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/g2_relation_formats; conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2014:8.8.4.1.1.12 p1. Arms: same address equal (2002-GR-8_8_4_1_1_12-p1); null against non-null (2014-FMT-8_8_4_1_1_1); two different non-null addresses unequal (g2_relation_formats R35 F, R36 T); program-pointers of the same program equal (program_pointer SAME); group and first child, redefinition, another offset, two different programs (this draft)."
+}

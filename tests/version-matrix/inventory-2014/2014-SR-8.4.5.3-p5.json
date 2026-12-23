@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.3-p5",
+ "rule-digest": "8380a38378fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p5; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3-legal",
+ "notes": "§2014:8.4.5.3 p5. Arms: class-name (NESTED USE OK line) and interface-name used in a nested element."
+}

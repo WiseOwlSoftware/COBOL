@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-19",
+ "rule-digest": "add7c3a31bdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder.BindOpen; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#OpenCloseEmitter.EmitOpen",
+ "test-ref": "conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-19; conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-19; conformance:cases/14.9.27-OPEN/pb316_open_group_scope",
+ "notes": "§2014:14.9.26.3 GR19. Order of the implicit OPENs, RESUME AT NEXT STATEMENT going to the next one, NO REWIND per file and a SHARING phrase over both names: draft; same open mode: 2002-GR-14_8_26_3-19; per-group scope: pb316_open_group_scope. RETRY per file is not observable from the status."
+}

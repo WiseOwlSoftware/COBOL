@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.2-p1",
+ "rule-digest": "08a62c8d8c5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1; conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/g2_combined_and_or",
+ "notes": "§2014:8.8.4.2 p1: AND, OR, NOT combine simple and complex conditions, parenthesized or not. 1985-GR-VI_6_3_2-T1_1 prints NOT TF, PNOT TF, NOTP TF, COMB TFFT, NEST T; a wrong connective changes a line. Passes at 2014."
+}

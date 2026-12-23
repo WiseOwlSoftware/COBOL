@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2rd-format-arms
-      *> rules: [2002-FMT-14.8.29.1, 2014-GR-14.9.29.3-20]
+      *> rules: [2002-FMT-14.8.29.1, 2014-GR-14.9.29.3-20,
+      *>    2014-SR-8.10-T1.29]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-sort-key-significance
-      *> rules: [2002-GR-14.8.36.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.36.3-2, 2014-GR-14.9.36.3-2,
+      *>    2014-GR-14.9.36.3-8, 2014-GR-14.9.36.3-19]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

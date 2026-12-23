@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: phrase_order_overflow
-      *> rules: [GR-14.9.48.4-16, FMT-14.9.43.2, GR-14.9.43.4-9]
+      *> rules: [GR-14.9.48.4-16, FMT-14.9.43.2, GR-14.9.43.4-9,
+      *>    2014-GR-14.9.39.3-5, 2014-GR-14.9.39.3-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

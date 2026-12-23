@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002_open_norewind_io_refused
-      *> rules: [2002-SR-14.8.26.2-5]
+      *> rules: [2002-SR-14.8.26.2-5, 2014-SR-14.9.26.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

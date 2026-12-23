@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-17",
+ "rule-digest": "2e708c5a8b73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-GR-14_9_33_3-17; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_length_differs",
+ "notes": "§2014:14.9.33.3 GR17. On a relative or indexed file the new record may differ in length from the one replaced. Arms: record-name-1 form: l1c23_record_varying_bounds_depending, pb5579_relative_write_rewrite_2002, l1c25_rewrite_length_differs; identifier-1 and literal-1 of the FILE form, relative and indexed: this case."
+}

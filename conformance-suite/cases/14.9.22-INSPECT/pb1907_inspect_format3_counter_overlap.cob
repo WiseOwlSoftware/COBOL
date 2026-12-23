@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1907_inspect_format3_counter_overlap
-      *> rules: [GR-14.9.22.4-13]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.9.22.4-13, 2014-GR-14.9.21.3-13]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS2. ISO 14.9.22.4 GR13

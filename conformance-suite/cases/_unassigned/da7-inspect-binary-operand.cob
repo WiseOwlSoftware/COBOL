@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: da7-inspect-binary-operand
-*> rules: []
+*> rules: [2014-SR-14.9.21.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

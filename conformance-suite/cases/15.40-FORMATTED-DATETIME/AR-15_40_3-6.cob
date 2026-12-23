@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_40_3-6
-      *> rules: [AR-15.40.3-6]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.40.3-6, 2014-AR-15.36.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.40.3 AR6 (FORMATTED-DATETIME function). An output

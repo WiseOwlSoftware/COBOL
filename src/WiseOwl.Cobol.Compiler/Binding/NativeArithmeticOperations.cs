@@ -133,8 +133,8 @@ internal static class NativeArithmeticOperations
     internal static bool IsArithmeticOperand(CobolParserCore.FunctionArgumentContext arg, IOperandFacts facts)
     {
         if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
-        (ParserRuleContext? reference, int position) = ArgumentPosition(arg);
-        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function, position);
+        (ParserRuleContext? reference, int position, int count) = ArgumentPosition(arg);
+        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function, position, count);
         // A subscript is a position of the data reference that writes it; an argument of a user-defined function is none.
         return reference is not CobolParserCore.FunctionCallContext && HasOperator(arg);
     }
@@ -142,31 +142,32 @@ internal static class NativeArithmeticOperations
     /// <summary>The reference a <c>functionArgument</c> is the Nth argument or subscript of — a function call through its argument list, or
     /// through the subscript list of the reserved-word forms LENGTH / SIGN / SUM and RANDOM; a data reference, which is a function
     /// written without the word FUNCTION or a subscripted item, through its list — or null for a reference-modification
-    /// position. N counts the arguments the way the function's schema does
+    /// position — with the number of arguments the list writes. N counts the arguments the way the function's schema does
     /// (<see cref="ArgSchema.WrittenAt"/>): a phrase word of the format (<c>fnArgPhraseWord</c>: TRIM's LEADING, FIND-STRING's
     /// LAST and START AFTER, §2023:15.96.2, §2023:15.37.2) is written among the arguments but is no position of the schema,
     /// so it is not counted. A phrase word that arrives as a plain name (ANYCASE, HEX …) is not skipped here:
     /// each follows every operand of the function it belongs to, or (SUBSTITUTE's ANYCASE) precedes a pair of a uniform tail.</summary>
-    internal static (ParserRuleContext? Reference, int Position) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
+    internal static (ParserRuleContext? Reference, int Position, int Count) ArgumentPosition(CobolParserCore.FunctionArgumentContext arg)
     {
         switch (arg.Parent)
         {
             case CobolParserCore.FunctionArgListContext { Parent: CobolParserCore.FunctionCallContext call } list:
-                return (call, OperandsBefore(list.functionArgument(), arg));
+                return (call, OperandsBefore(list.functionArgument(), arg), OperandsBefore(list.functionArgument(), null));
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext { Parent: CobolParserCore.FunctionCallContext call } } list } item:
-                return (call, SubscriptsBefore(list, item));
+                return (call, SubscriptsBefore(list, item), SubscriptsBefore(list, null));
             case CobolParserCore.SubscriptItemContext
                 { Parent: CobolParserCore.SubscriptListContext { Parent: CobolParserCore.SubscriptPartContext
                     { Parent: CobolParserCore.DataReferenceSuffixContext { Parent: CobolParserCore.DataReferenceContext reference } } } list } item:
-                return (reference, SubscriptsBefore(list, item));
+                return (reference, SubscriptsBefore(list, item), SubscriptsBefore(list, null));
             default:
-                return (null, 0);
+                return (null, 0, 0);
         }
     }
 
     // The same count over a parenthesized list the parser read as subscripts: a phrase word (TRIM (X LEADING)) is no position of the schema.
-    private static int SubscriptsBefore(CobolParserCore.SubscriptListContext list, CobolParserCore.SubscriptItemContext item)
+    // With no item, the whole list is counted.
+    private static int SubscriptsBefore(CobolParserCore.SubscriptListContext list, CobolParserCore.SubscriptItemContext? item)
     {
         int position = 0;
         foreach (var each in list.subscriptItem())
@@ -174,10 +175,11 @@ internal static class NativeArithmeticOperations
             if (each == item) return position;
             if (each.functionArgument()?.fnArgPhraseWord() is null) position++;
         }
-        throw new InvalidOperationException("a subscript is not in the list its parent names");
+        return item is null ? position : throw new InvalidOperationException("a subscript is not in the list its parent names");
     }
 
-    internal static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext arg)
+    // The arguments written before arg, the phrase words not counted; with no arg, all of them.
+    internal static int OperandsBefore(CobolParserCore.FunctionArgumentContext[] written, CobolParserCore.FunctionArgumentContext? arg)
     {
         int position = 0;
         foreach (var each in written)
@@ -185,7 +187,7 @@ internal static class NativeArithmeticOperations
             if (each == arg) return position;
             if (each.fnArgPhraseWord() is null) position++;
         }
-        throw new InvalidOperationException("a function argument is not in the argument list its parent names");
+        return arg is null ? position : throw new InvalidOperationException("a function argument is not in the argument list its parent names");
     }
 
     /// <summary>True when the node sits inside an enclosing arithmetic operation — an arithmetic expression, an arithmetic

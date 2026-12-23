@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8.5.2-p1",
+ "rule-digest": "3e8b999d1698",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportControlBreaks.cs#DetectBreakLevel; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/13.7.5@2002-Report-subdivisions/2002-GR-13_7_5_2-p1; conformance:cases/13.14-Report-description/pb483_control_final_first; conformance:cases/13.18.57-TYPE/pb1270_report_or_page_upper_limit",
+ "notes": "§2014:13.8.5.2 p1. Arms: nested control groups (FINAL over WS-K, footings minor first); heading and footing both (13_7_5_2); footing without heading (pb483); heading without footing (pb1270)."
+}

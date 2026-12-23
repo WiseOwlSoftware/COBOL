@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c37-write-auto-with-no-lock
-*> rules: [SR-14.9.51.3-22, 2014-FMT-14.9.47.1]
+*> rules: [SR-14.9.51.3-22, 2014-FMT-14.9.47.1, 2014-SR-14.9.47.2-21]
 *> source-format: free
 *> portable: unverified
 *>---

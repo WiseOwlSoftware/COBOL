@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.39.3-1",
+ "rule-digest": "97863f04cd93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#StringTransfer; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb1179_string_receiver_arms; conformance:cases/14.9.43-STRING/pb1179_string_into_national_receiver; conformance:cases/14.9.43-STRING/pb664_string_operand_screen",
+ "notes": "Arms: identifier-2 delimits (pb664 L1), literal-2 delimits (pb1179 national B), SIZE moves the complete item (pb664 L3), dynamic-length identifier-1 moves its current length (pb1179 F and G: a maximum-length move would change the pointer). §2014:14.9.39.3 GR1."
+}

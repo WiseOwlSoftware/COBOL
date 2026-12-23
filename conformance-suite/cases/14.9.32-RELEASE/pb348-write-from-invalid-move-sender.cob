@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348-write-from-invalid-move-sender
-*> rules: [SR-14.9.32.3-3, SR-14.9.51.3-6]
+*> rules: [SR-14.9.32.3-3, SR-14.9.51.3-6, 2014-SR-14.9.47.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

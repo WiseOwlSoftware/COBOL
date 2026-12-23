@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-10",
+ "rule-digest": "e14806eb1a02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.5.3-10",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-14.9.5.3-10 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. No program other than a COBOL program can be in the run unit (§2014:14.9.5.3 GR10), and 2014-DOC-A.1-19 states the effects."
+}

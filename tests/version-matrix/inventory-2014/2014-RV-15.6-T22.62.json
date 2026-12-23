@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.62",
+ "rule-digest": "8aa5ded15a5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Pi; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pi",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_55; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_60-p2-2; conformance:cases/15.73-PI/l1-pi-argument-list",
+ "notes": "The 2014 Table 22 row has the 2002 columns. Value: T22_55 prints 3.14159265 and tests the bounds. Num: 15_60-p2-2 refuses FACTORIAL(PI). No argument: l1-pi-argument-list refuses PI(1)."
+}

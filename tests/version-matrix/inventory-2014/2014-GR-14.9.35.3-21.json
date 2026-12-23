@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-21",
+ "rule-digest": "5928783df555",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#TryResolveSaved; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#LocaleInvalidPtrError",
+ "test-ref": "conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.9.39-SET/GR-14_9_39_4-21",
+ "notes": "§2014:14.9.35.3 GR21. A NULL pointer and an ADDRESS OF pointer each raise EC-LOCALE-INVALID-PTR and leave collation unchanged (HANDLED=, NULL=<, ADDR=<); BACK=> accepts a real saved locale."
+}

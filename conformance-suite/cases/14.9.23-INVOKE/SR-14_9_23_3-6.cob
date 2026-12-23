@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_23_3-6
-      *> rules: [SR-14.9.23.3-6]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.23.3-6, 2014-SR-14.9.22.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.23.3 SR6 (INVOKE statement). An output test: the

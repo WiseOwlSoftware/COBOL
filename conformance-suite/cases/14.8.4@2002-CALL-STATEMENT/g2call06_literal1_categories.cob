@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2call06_literal1_categories
-      *> rules: [2002-SR-14.8.4.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.4.2-2, 2014-SR-14.9.4.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.4.2 SR2 (ALL FORMATS) - "Literal-1 shall be an

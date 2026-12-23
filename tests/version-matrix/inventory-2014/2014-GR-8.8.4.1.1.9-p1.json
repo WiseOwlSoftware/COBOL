@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.9-p1",
+ "rule-digest": "2997cfc3af81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lower; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StrongGroupComparison.cs#Lexicographic",
+ "test-ref": "conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-GR-8_8_4_1_1_9-p1; conformance:cases/8.8.4.2-Simple-relation-conditions/strong_group_element_order",
+ "notes": "§2014:8.8.4.1.1.9 p1: element by element, each by its own rules, in order. -5 < 3 prints LESS although a byte image would order it otherwise; the second element decides LESS2."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c19-national-literal-not-alphanumeric
-      *> rules: [GR-8.3.3.5.4-2, 2014-GR-8.3.1.2.4.3-2]
+      *> rules: [GR-8.3.3.5.4-2, 2014-GR-8.3.1.2.4.3-2,
+      *>    2014-AR-15.61.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

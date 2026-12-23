@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5200_use_mode_not_stale_after_failed_open
-      *> rules: [GR-14.9.49.4-6]
+      *> rules: [GR-14.9.49.4-6, 2014-GR-9.1.4-p2, 2014-GR-9.1.12-p1]
       *> accept: {from: 85}
       *> requires: [A.3-34, A.3-36]
       *> source-format: fixed

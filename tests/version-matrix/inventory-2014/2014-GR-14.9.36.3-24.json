@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-24",
+ "rule-digest": "d11a759d8105",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.Table.cs#EmitTableSort",
+ "test-ref": "conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-GR-14_8_36_3-23; conformance:cases/14.9.40-SORT/sort_table_format2; conformance:cases/14.9.40-SORT/pb1175_table_sort_shared_storage",
+ "notes": "Sorted elements are written back to data-name-2: 2002-GR-14_8_36_3-23 displays the whole group as 1A2B3C4D. Widen to 2014: 2002-GR-14_8_36_3-23, pb1175_table_sort_shared_storage."
+}

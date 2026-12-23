@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-11",
+ "rule-digest": "619fc2b454e3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#CheckControlDataStores",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-11; conformance:cases/14.9.49-USE/pb363-control-item-altered; conformance:cases/14.9.49-USE/pb5808-control-item-redefines-altered; conformance:cases/14.9.49-USE/pb5885-read-control-record-area; conformance:cases/14.9.49-USE/pb363_before_reporting_legal_store",
+ "notes": "§2014:14.9.45.2 SR11. No control data item is altered: a direct store (pb363-control-item-altered), through REDEFINES (pb5808), through a READ record area (pb5885), and a control of another report than the one whose group the procedure names (this draft, COBOL2378); a store to a non-control item accepted (pb363_before_reporting_legal_store and the control). A paragraph performed in another declarative section is outside the procedure (14.9.45.2 SR1)."
+}

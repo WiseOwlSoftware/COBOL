@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb317-open-norewind-relative
-      *> rules: [SR-14.9.27.3-5]
+      *> rules: [SR-14.9.27.3-5, 2014-SR-14.9.26.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

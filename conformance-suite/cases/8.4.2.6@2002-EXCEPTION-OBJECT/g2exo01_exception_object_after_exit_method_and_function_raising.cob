@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2exo01_exception_object_after_exit_method_and_function_raising
-      *> rules: [2002-GR-8.4.2.6.3-1, 2002-FMT-14.8.13.1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.2.6.3-1, 2002-FMT-14.8.13.1,
+      *>    2014-GR-8.4.2.6-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.6.3 GR1 - "EXCEPTION-OBJECT references the current

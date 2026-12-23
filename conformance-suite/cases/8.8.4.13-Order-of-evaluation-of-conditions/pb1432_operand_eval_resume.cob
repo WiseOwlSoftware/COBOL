@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1432_operand_eval_resume
-*> rules: [GR-8.8.4.13-1, GR-14.9.33.4-2, 2014-GR-8.8.4.3-2]
+*> rules: [GR-8.8.4.13-1, GR-14.9.33.4-2, 2014-GR-8.8.4.3-2,
+*>    2014-GR-8.8.4.3-p1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

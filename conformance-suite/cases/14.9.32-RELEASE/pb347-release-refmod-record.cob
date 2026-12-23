@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb347-release-refmod-record
-*> rules: [SR-14.9.32.3-1, FMT-14.9.32.2]
+*> rules: [SR-14.9.32.3-1, FMT-14.9.32.2, 2014-SR-14.9.30.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

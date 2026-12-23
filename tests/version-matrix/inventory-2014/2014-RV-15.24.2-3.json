@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.24.2-3",
+ "rule-digest": "5ef19bc88355",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations",
+ "test-ref": "conformance:wiseowl/cases/15.27.3-Returned-value-rules/standard-binary-e-2014",
+ "notes": "§2014:15.24.2 RV3 applies only when standard-binary arithmetic is in effect; that mode is processor-dependent, not claimed (docs/conformance 2014-DOC-A.3-2) and refused at 2014 with COBOL0806, its one error."
+}

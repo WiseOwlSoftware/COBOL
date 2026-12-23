@@ -2144,7 +2144,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (at + 1 < argCtxs.Count && KeywordWordOf(argCtxs[at + 1]) is { } lname && lname != "ANYCASE")
                 {
                     var sym = ctx.Data.SpecialNames.ResolveLocaleName(KeywordWordContext(argCtxs[at + 1])!, lname, $"FUNCTION {sig.Name}'s LOCALE {lname}",
-                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR5a") + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph");
+                        NumvalCRule("AR5a") + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph");
                     if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
                     locale = new LocaleRef(sym);
                     at++;
@@ -2191,6 +2191,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return PhraseCall(sig, operands, CurrencyRules)
             with { Anycase = anycase, Locale = locale, LocaleWritten = localeWritten, CurrencyContentUnrestricted = !contentRules };
 
+        // An argument rule of NUMVAL-C (§2023:15.68.3) as the function written has it: TEST-NUMVAL-C's import of it (§2023:15.94.3 AR1), or
+        // COBOL-2002's own rule for TEST-NUMVAL-C (§2002:15.76.2).
+        string NumvalCRule(string rule) => isNumvalC
+            ? IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 " + rule)
+            : EditionInfo.Designated(IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, "§2023:15.94.3 AR1 → §2023:15.68.3 " + rule));
+
         // The §2023:15.68.3 AR2/AR3 currency rules, run on the screened operands: the injected currency string is no
         // written argument, so the class screen never sees it.
         void CurrencyRules()
@@ -2199,7 +2205,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name} argument-2 shall contain at least one "
                     + "non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or "
-                    + "the letter pair CR/DB in any case (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR2") + ")");
+                    + "the letter pair CR/DB in any case (" + NumvalCRule("AR2") + ")");
             if (operands.Count == 1 && !localeWritten)
             {
                 // §2023:15.68.3 AR3: "If NEITHER argument-2 NOR THE LOCALE KEYWORD is specified, there shall be only one
@@ -2218,7 +2224,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.NumvalCAmbiguousCurrency, $"FUNCTION {sig.Name} without "
                         + $"argument-2: the compilation unit specifies {ctx.Data.State.Configuration.ExplicitCurrencyStringCount} distinct "
                         + "currency strings in its SPECIAL-NAMES paragraph; when neither argument-2 nor LOCALE is "
-                        + "specified there shall be only one currency string for the compilation unit (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR3")
+                        + "specified there shall be only one currency string for the compilation unit (" + NumvalCRule("AR3")
                         + ") — name the currency string as argument-2");
             }
         }
@@ -2251,11 +2257,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.5.1.12.1 definition (IsVariableLengthGroup — an ODO group is FIXED-length and stays legal).
         // Placed BEFORE the Verified early-return: a
         // deliberately-unscreened function is unscreened for CLASS, not for this shape rule.
+        // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
+        // where an optional name stands before it.
+        IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema);
         if (sig.Name is not ("LENGTH" or "BYTE-LENGTH"))
             for (int i = 0; i < args.Count; i++)
                 if (args[i] is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
-                    Report($"FUNCTION {sig.Name} argument-{i + 1} ('{g.DisplayName}') is a variable-length "
+                    Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
@@ -2263,7 +2272,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
-        if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
+        if (schema is null) return;
 
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
@@ -2278,7 +2287,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
             if (ctx.Edition.Edition.Has(2014) && rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
-                Report($"FUNCTION {sig.Name} argument-{i + 1} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
+                Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
             // each its own rule with its own clause; the class kind below is the last of them, not the only one.
@@ -2294,12 +2303,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
                 {
-                    Emit($"FUNCTION {sig.Name} argument-{i + 1} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
+                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
                 }
             if (notADataItem) continue;
             if (IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name) is not { } why) continue;
-            ReportClass($"FUNCTION {sig.Name} argument-{i + 1} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
+            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.

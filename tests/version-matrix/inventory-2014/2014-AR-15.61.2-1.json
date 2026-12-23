@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.61.2-1",
+ "rule-digest": "78cc089871b2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckRepertoireArgs",
+ "test-ref": "conformance:cases/15.66.3-Argument-rules/l1_national_of_argument_classes; conformance:cases/15.66.3-Argument-rules/l1-national-of-numeric-argument1; conformance:cases/8.3.3.5-National-literals/l1c19-national-literal-not-alphanumeric",
+ "notes": "§2014:15.61.2 AR1. Arms: alphabetic and alphanumeric accepted (l1_national_of_argument_classes); numeric refused and national refused (the two negatives, COBOL1546)."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb560_condition_value_float_and_false_2002
-*> rules: [GR-13.18.63.4-17, GR-14.9.39.4-7, 2002-GR-14.8.35.3-6]
-*> accept: [2002]
+*> rules: [GR-13.18.63.4-17, GR-14.9.39.4-7, 2002-GR-14.8.35.3-6,
+*>    2014-GR-8.4.3-p2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

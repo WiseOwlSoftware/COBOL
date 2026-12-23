@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb327_national_fd_record
-      *> rules: [GR-14.9.27.4-5]
-      *> accept: [2002]
+      *> rules: [GR-14.9.27.4-5, 2014-GR-14.9.26.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

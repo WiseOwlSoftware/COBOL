@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-6",
+ "rule-digest": "d1756f397cf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-GR-14_8_37_3-6; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/pb352_start_sequential_first_last; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions",
+ "notes": "Phrases present: only the matching one of INVALID KEY and NOT INVALID KEY runs (2002-GR-14_8_37_3-6); phrases absent: the declarative runs (pb870 DECL-E). §2014:14.9.37.3 GR6."
+}

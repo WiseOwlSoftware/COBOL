@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-DOC-A_4_3-1
-      *> rules: [2014-DOC-A.4.3-1]
+      *> rules: [2014-DOC-A.4.3-1, 2014-SR-14.9.28.2-1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

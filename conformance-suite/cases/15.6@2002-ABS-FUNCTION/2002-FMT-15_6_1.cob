@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-15_6_1
-      *> rules: [2002-FMT-15.6.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-15.6.1, 2014-RV-15.7.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.6.1 (ABS function). An output test: the program must

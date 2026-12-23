@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p9",
+ "rule-digest": "9a1f54f03cf8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p9-2; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance-test:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt",
+ "notes": "§2014:8.2 p9. Arms: an activated COBOL module's switch is used on return (CALLEE SWITCH KEPT; OUTER-2=<); a non-COBOL module's switch of default or current locale is not used (host unit test, run at 2014), which is the implementor's determination. The user default is the one the run unit started with (docs/conformance/12/2014-DOC-A.1-109.md)."
+}

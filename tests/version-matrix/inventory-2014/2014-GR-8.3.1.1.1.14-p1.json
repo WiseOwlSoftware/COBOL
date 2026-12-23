@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.14-p1",
+ "rule-digest": "aac1de68ffac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability",
+ "notes": "§2014:8.3.1.1.1.14 p1: Arms: identifies a locale's cultural elements (TRAD=> against MODERN=<); defined in SPECIAL-NAMES (the LOCALE clauses of the case)."
+}

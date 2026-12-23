@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_open_no_first_record
-      *> rules: [GR-14.9.27.4-9]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.27.4-9, 2014-GR-14.9.26.3-7]
+      *> accept: {from: 85}
       *> requires: [A.3-34]
       *> source-format: fixed
       *>---
