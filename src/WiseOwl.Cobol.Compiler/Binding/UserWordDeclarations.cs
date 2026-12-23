@@ -48,7 +48,7 @@ internal sealed class UserWordDeclarations(DataBinder data)
             data.Edition.Error(DiagnosticCatalog.RepositoryIntrinsicNameAsUserWord,
                 $"{kind.Spelling(data.Edition.Edition)} '{word}': the intrinsic-function-name is identified in a function-specifier of the "
                 + $"REPOSITORY paragraph (FUNCTION {specifier} INTRINSIC), so it shall not be used as a user-defined "
-                + $"word within the scope of that paragraph ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1 SR5", "§2023:8.3.2.1 SR5", y2014: "§2014:8.3.1.1")}; {data.Edition.Edition.Cite("§2023:12.3.8.3", "§2023:12.3.8.3", y2002: "§2002:12.2.7.2", y2014: "§2014:12.3.7.2")} SR{(named ? "12" : "13")})");
+                + $"word within the scope of that paragraph ({data.Edition.Edition.CiteRuleFrom2002("§2002:8.3.1.1 SR5", "§2023:8.3.2.1 SR5", y2014: "§2014:8.3.1.1 SR5")}; {data.Edition.Edition.Cite("§2023:12.3.8.3", "§2023:12.3.8.3", y2002: "§2002:12.2.7.2", y2014: "§2014:12.3.7.2")} SR{(named ? "12" : "13")})");
         return true;
     }
 

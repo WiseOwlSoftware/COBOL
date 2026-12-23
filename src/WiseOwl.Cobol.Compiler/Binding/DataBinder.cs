@@ -1357,7 +1357,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's {term} may be "
                     + "subscripted ("
-                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
                     + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
                     + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1376,8 +1376,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
                     y2002: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose "
                         + "subscription the clause's own rule restricts",
-                    y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
-                        + "Qualification and Subscripting of data-name-n\")")
+                    y2014: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose "
+                        + "subscription the clause's own rule restricts")
                 + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
         else if (refModified)
             ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1527,7 +1527,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
             + "18 digits, or reads an item of a record held in a storage cell) into a temporary that only a statement holds, and not yet "
             + "on a clause's operand; the clause admits it ("
-            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
             + "). Compute the subscript into a data item and subscript the operand with it.");
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>

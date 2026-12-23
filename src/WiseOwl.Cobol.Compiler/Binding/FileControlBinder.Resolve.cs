@@ -107,7 +107,7 @@ public sealed partial class FileControlBinder
             {
                 file.RelativeKeyItem = _host.ResolveClauseOperand(rl, "RELATIVE KEY", file.RelativeKeyAt, out _,
                     stored: "a READ statement moves the relative record number to the relative key data item ("
-                        + Edition.Edition.CiteRuleFrom2014("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25") + ")");
+                        + Edition.Edition.CiteRule("§2014:14.9.29.3 GR23", "§2023:14.9.30.4 GR25", y2002: "§2002:14.8.29.3 GR22", y2014: "§2014:14.9.29.3 GR23") + ")");
                 if (_host.ResolveClauseOccurrence(file.RelativeKeyItem, SubscriptedClauseOperand.RelativeKey, RelativeKeyWritten[file],
                         "RELATIVE KEY", rl, file.RelativeKeyAt) is { } occurrence)
                     file.RelativeKeyOccurrence = occurrence;
@@ -139,7 +139,7 @@ public sealed partial class FileControlBinder
             {
                 file.VaryingDependingItem = _host.ResolveClauseOperand(vn, "RECORD DEPENDING ON", file.Varying.DependingAt, out _,
                     stored: "a successful READ or RETURN statement stores the size of the record in it ("
-                        + Edition.Edition.CiteRuleFrom2014("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15") + ")");
+                        + Edition.Edition.CiteRule("§2014:13.18.43.3 GR15", "§2023:13.18.43.4 GR15", y2002: "§2002:13.16.41.3 GR15", y2014: "§2014:13.18.43.3 GR15") + ")");
                 // A written subscript names the occurrence, read at each statement that reads or sets the length
                 // (SubscriptedClauseOperand.RecordDependingOn); a table element written without one is SR5's unsubscripted reference.
                 if (file.VaryingDependingItem is { } depending)

@@ -1223,7 +1223,7 @@ internal sealed class StatementValidation(DataBinder data)
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
             + "identifier-1 nor any WHEN phrase subscripts it: \"The subscript that is used to determine the "
             + "occurrence of each superordinate table to search is specified by the user in the WHEN phrases\" "
-            + $"({data.Edition.Edition.CiteRuleFrom2014("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1")}). "
+            + $"({data.Edition.Edition.CiteRule("§2014:14.9.34.3 GR1", "§2023:14.9.37.4 GR1", y2002: "§2002:14.8.34.3 GR1", y2014: "§2014:14.9.34.3 GR1")}). "
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
             + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
