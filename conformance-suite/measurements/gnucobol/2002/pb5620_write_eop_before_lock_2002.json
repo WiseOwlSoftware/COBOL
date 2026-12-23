@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCK", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.1", "defects": ["PB8566"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCK"}}}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCK", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.1", "defects": ["PB9006"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected LOCK"}}}

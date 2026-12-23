@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.36@2002-SORT-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.2 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.36@2002-SORT-STATEMENT"}}}
+{"verdict": "FAIL", "bucket": "output: 14.8.36@2002-SORT-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.2 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.36@2002-SORT-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.36@2002-SORT-STATEMENT"}}}

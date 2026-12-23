@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.7@2002-Organization", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.7@2002-Organization"}}}
+{"verdict": "FAIL", "bucket": "output: 9.1.7@2002-Organization", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.7@2002-Organization"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.7@2002-Organization"}}}

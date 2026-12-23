@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.16@2002-DEFAULT-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.16.2 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.16@2002-DEFAULT-clause"}}}
+{"verdict": "FAIL", "bucket": "output: 13.16.16@2002-DEFAULT-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.16.2 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.16@2002-DEFAULT-clause"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.16@2002-DEFAULT-clause"}}}
