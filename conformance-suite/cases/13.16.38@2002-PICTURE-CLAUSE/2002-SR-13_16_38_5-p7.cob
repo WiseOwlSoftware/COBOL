@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_5-p7
-      *> rules: [2002-SR-13.16.38.5-p7]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.38.5-p7, 2014-SR-13.18.40.5-p7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.5 p7 (PICTURE clause). An output test: the

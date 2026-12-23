@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4-p1",
+ "rule-digest": "0f4cf71b73fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inputOutputSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12@2002-Environment-division/2002-GR-12_3-p1; conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/2002-GR-12_3_4_9_2-1",
+ "notes": "§2014:12.4 p1. The section's declarations (relative organization, relative key, file status) decide the record read and the status shown; ignoring them changes the output."
+}

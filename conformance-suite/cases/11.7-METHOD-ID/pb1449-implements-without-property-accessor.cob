@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1449-implements-without-property-accessor
-*> rules: [GR-11.7.4-6]
+*> rules: [GR-11.7.4-6, 2014-GR-11.7-p1]
 *> source-format: free
 *> portable: unverified
 *>---

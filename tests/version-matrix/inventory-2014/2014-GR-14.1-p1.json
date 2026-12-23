@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.1-p1",
+ "rule-digest": "19f9d9e1d44c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectNondeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#ProcedureTableBuilder.CollectParagraphs",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14-p1; conformance:cases/11.4@2002-FUNCTION-ID-paragraph/2002-GR-11_4_3-1; conformance:cases/14.1@2002-PROCEDURE-DIVISION-STRUCTURE/g2-pd-format3-oo-elements",
+ "notes": "§2014:14.1 p1. Procedures of a program, a function and methods execute; an unexecuted division loses the printed lines."
+}

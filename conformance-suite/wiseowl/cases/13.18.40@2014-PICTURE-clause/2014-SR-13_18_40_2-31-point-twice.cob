@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_40_2-31-point-twice
-      *> rules: [2014-SR-13.18.40.2-31]
+      *> rules: [2014-SR-13.18.40.2-31, 2014-SR-13.18.40.5-T12.3]
       *> source-format: fixed
       *> portable: unverified
       *>---

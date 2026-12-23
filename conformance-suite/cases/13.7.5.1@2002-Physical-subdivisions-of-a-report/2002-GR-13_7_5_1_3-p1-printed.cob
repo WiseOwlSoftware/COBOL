@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_7_5_1_3-p1-printed
-      *> rules: [2002-GR-13.7.5.1.3-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.7.5.1.3-p1, 2014-GR-13.8.5.1.3-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> output-file: {name: W6RPTI.TXT, expected: 2002-GR-13_7_5_1_3-p1-printed.rpt}
       *>---

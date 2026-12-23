@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-classid-as-externalized
-      *> rules: [2002-GR-11.2.3-1, 2014-GR-11.3.3-1, 2014-SR-11.3.2-1]
+      *> rules: [2002-GR-11.2.3-1, 2014-GR-11.3.3-1, 2014-SR-11.3.2-1,
+      *>    2014-GR-12.3-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

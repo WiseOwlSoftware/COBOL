@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1m8-report-first-entry-not-level-1
 *> rules: [SR-13.15.3-4, GR-13.18.33.4-1, 2014-SR-13.15.2-4,
-*>    2014-GR-13.18.33.3-1]
+*>    2014-GR-13.18.33.3-1, 2014-GR-13.8.4-p1, 2014-SR-13.8.4-p2]
 *> source-format: free
 *> portable: unverified
 *>---
