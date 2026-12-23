@@ -400,7 +400,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // The grammar parses BY CONTENT wide (both formats share this rule). The reduction is
                 // §2023:14.9.4.4 GR8's and lives in ONE place, ActivationArguments.Reduce (the BY
                 // VALUE arm below and both keyword-less arms read it, and so does every INVOKE argument).
-                var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ActivationArguments.Reduce(byContent.expressionArgument());
+                var (cLit, cBareLit, _, cDref, cBool, cArith) = ActivationArguments.Reduce(byContent.expressionArgument());
                 // A bare word that stands for a literal — a constant-name (§2023:13.10.4 GR1) or a symbolic-character
                 // (§2023:12.3.7.4 GR11a) — is literal-2, never identifier-2, asked of the ONE alias
                 // resolution.
@@ -441,10 +441,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                         ScreenSoleIdentifier(cax);
                     args.Add(ExpressionArg(cax, CobolPassMode.Content));
                 }
-                // `(3)` or `(N)` an operator-free boolean node held inside its grouping parentheses: arithmetic-expression-1,
-                // bound as the computed operand it is, never as the literal or identifier it encloses.
-                else if (cGrouped is { } cgx)
-                    args.Add(OperandArg(host.Cond.Relation.CompoundOperand(cgx), CobolPassMode.Content));
                 else if (cBool is { } cbx)
                     args.Add(BooleanContentArg(cbx));
                 else
@@ -474,7 +470,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // `01 F FLOAT-LONG VALUE 1.5` would reach a `PIC S9(3)V99` BY VALUE formal as 001.00, where
                 // §2023:14.2.3 GR10 requires "a COMPUTE statement without the ROUNDED phrase" ⇒ 001.50). The
                 // reduction is the SAME one the BY CONTENT arm runs, from the SAME helper.
-                var (vLit, _, vSoleNum, vDref, _, vArith, _) = ActivationArguments.Reduce(
+                var (vLit, _, vSoleNum, vDref, _, vArith) = ActivationArguments.Reduce(
                     byValue.literal(), null, null, byValue.arithmeticExpression());
                 if (vLit is { } vlit)
                 {
@@ -700,13 +696,6 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     continue;
                 }
                 AddBareExpressionArg(ExpressionOperand(bArith), WrittenSource.Of(bArith));
-            }
-            // `(3)` or `(N)` an operator-free boolean node held inside its grouping parentheses: arithmetic-expression-1,
-            // never the literal or identifier it encloses (§2023:14.9.4.4 GR8, §2023:8.8.1.1). Bound as
-            // the expression it is, it takes GR9 a)2's BY CONTENT, so a callee's store never reaches N.
-            else if (bareArg.Grouped is { } bGrouped)
-            {
-                AddBareExpressionArg(host.Cond.Relation.CompoundOperand(bGrouped), WrittenSource.Of(a));
             }
             else
                 return new BoundUnsupported($"CALL USING argument '{WrittenSource.Of(a)}'");
@@ -1038,8 +1027,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// that every alternative of <c>callArgument</c>, <c>callByReference</c>, <c>callByContent</c> and
     /// <c>callByValue</c> is read here.
     /// <para>Null = Format 1 prints the spelling (identifier-2, an address-identifier, a function-identifier, which
-    /// §2023:14.9.4.4 GR8 makes an identifier and SR3 then refuses, <see cref="ScreenSoleIdentifier"/>). A literal and a parenthesized expression an operator-free boolean node held
-    /// are literal-2 and arithmetic-expression-1 exactly as their written spellings are. A NULL the
+    /// §2023:14.9.4.4 GR8 makes an identifier and SR3 then refuses, <see cref="ScreenSoleIdentifier"/>). A NULL the
     /// edition leaves free is none of those but an undeclared identifier-2 (<see cref="IsUndeclaredNullWord"/>), so it is null
     /// here and the argument draws the undefined reference alone.</para></summary>
     private Format2OnlySpelling? Format2OnlySpellingOf(Core.CallArgumentContext a, ActivationArguments.ArgumentOperand bare,
@@ -1060,8 +1048,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         if (a.callByContent() is { } byContent)
         {
             if (byContent.expressionArgument().addressIdentifier() is not null || IsUndeclaredNullWord(a, bare)) return null;
-            var (cLit, cBareLit, _, cDref, cBool, cArith, cGrouped) = ActivationArguments.Reduce(byContent.expressionArgument());
-            bool expressionOperand = cBool is not null || cLit is not null || cBareLit is not null || cGrouped is not null
+            var (cLit, _, _, cDref, cBool, cArith) = ActivationArguments.Reduce(byContent.expressionArgument());
+            bool expressionOperand = cBool is not null || cLit is not null
                 || (cDref is not null && host.Expr.LiteralAliasOf(cDref) is not null)
                 || (cArith is not null && cDref is null && !IsSoleIdentifierExpression(cArith));
             return expressionOperand
@@ -1077,8 +1065,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             return carriedMode is CobolPassMode.Reference
                 ? OmittedSpelling("OMITTED", vendorLane: true)
                 : OmittedSpelling($"OMITTED (after BY {(carriedMode is CobolPassMode.Content ? "CONTENT" : "VALUE")})", vendorLane: false);
-        bool bareNonIdentifier = a.expressionArgument()?.literal() is not null || bare.Bool is not null || bare.NonNumericLiteral is not null
-            || bare.SoleNumericLiteral is not null || bare.Grouped is not null
+        bool bareNonIdentifier = a.expressionArgument()?.literal() is not null || bare.Bool is not null
+            || bare.SoleNumericLiteral is not null
             || (bare.Arith is { } arith && !IsSoleIdentifierExpression(arith));
         return bareNonIdentifier
             ? new($"CALL USING {WrittenSource.Of(a)}",

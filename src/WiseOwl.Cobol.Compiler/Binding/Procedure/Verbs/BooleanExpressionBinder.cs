@@ -329,7 +329,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         _ => true,              // error nodes already reported
     };
 
-    /// <summary>Bind the boolExprAhead()-gated <c>primaryCondition</c> boolean alternative (ISO §2023:8.8.4.2.2
+    /// <summary>Bind the boolRelationAhead()-gated <c>primaryCondition</c> boolean alternative (ISO §2023:8.8.4.2.2
     /// relation / §2023:8.8.4.3 simple condition): <c>booleanExpression (comparisonOperator booleanExpression)?</c>.
     /// Only an expression that ACTUALLY contains a B-operator uses the boolean channel — the predicate
     /// guarantees at least one B-op somewhere, but an INDIVIDUAL relation operand may still be B-op-free (e.g.
@@ -378,11 +378,10 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// one), so it does not make a relation boolean by itself.</summary>
     internal static bool IsBooleanClassOperand(BoundOperand o) => IntrinsicResultType.OperandCategory(o) is PicCategory.Boolean;
 
-    /// <summary>True when a boolean-expression subtree contains any boolean-operator token — the discriminator
+    /// <summary>True when a boolean expression has a boolean operator of its own — the discriminator
     /// between a genuine boolean expression and a bare operand parsed through the booleanExpression rule. The
-    /// token set is <see cref="BooleanOperatorTokens"/>, the ONE list the parser's look-ahead predicates and the
-    /// introduction gate read too: it named only B-AND / B-OR / B-XOR / B-NOT, so a SHIFT-only expression
-    /// (<c>IF A B-SHIFT-L 1 = B"1000"</c>) was taken for a bare operand and refused.</summary>
+    /// token set, and what is the expression's own, are <see cref="BooleanOperatorTokens"/>'s, which the parser's look-ahead
+    /// and the introduction gate read too.</summary>
     internal static bool HasBoolOp(Antlr4.Runtime.Tree.IParseTree t) => BooleanOperatorTokens.ContainsOperator(t);
 
     /// <summary>ISO §2023:8.8.2 rules 9 and 10 — the number of boolean positions the RESULT of a boolean expression

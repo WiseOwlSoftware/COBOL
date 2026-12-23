@@ -824,22 +824,18 @@ Capture subscript/ref-mod bound expressions into locals BEFORE constructing carr
 **FORMAT 2'S ARGUMENT CLASSIFICATION — ONE reduction, then the mode (§2023:14.9.4.4 GR8 + GR9).**
 GR8 — "An argument that consists merely of a single identifier or literal is regarded as an identifier or
 literal rather than an arithmetic or boolean expression" — is a rule about EVERY Format-2 argument, not about
-one spelling of one. Two grammar facts make it load-bearing and they are the same two INVOKE faces:
-`arithmeticExpression` subsumes `dataReference` and every numeric literal, and the `{boolExprAhead()}?`-gated
-`booleanExpression` alternative subsumes both of those in turn (its leaf is `valueOperand`, and the predicate's
-scan runs to the statement's period, so an earlier argument can land in a boolean node on a LATER argument's
-B-operator). `ActivationArguments.Reduce` is therefore THE reduction, shared by the BY CONTENT arm, the BY
+one spelling of one. A grammar fact makes it load-bearing, for CALL and INVOKE alike: `arithmeticExpression` subsumes
+`dataReference` and every numeric literal. (The `{boolExprAhead()}?`-gated `booleanExpression` alternative takes only
+an argument that is a boolean expression by its own tokens: the look-ahead reads one operand, §2023:8.8.2.)
+`ActivationArguments.Reduce` is therefore THE reduction, shared by the BY CONTENT arm, the BY
 VALUE arm, the keyword-less argument (reduced ONCE, before its shape is dispatched) and every INVOKE argument
-(§2023:14.9.23.4 GR4 is the same sentence): it unwraps an operator-free boolean node to its bare
-`valueOperand` — **both** legs, `arithmeticExpression | nonNumericLiteral` — recovers a sole `dataReference` from an
+(§2023:14.9.23.4 GR4 is the same sentence): it
+recovers a sole `dataReference` from an
 expression node and names a sole numeric literal. Only the residue binds as an expression. **It never unwraps a
-grouping parenthesis:** GR8 asks what the argument CONSISTS of, so an operand the boolean
-node holds inside its `( booleanExpression )` factor — `(3)`, `(N)`, `((N))` — is the arithmetic expression §2023:8.8.1.1
-names ("an arithmetic expression enclosed in parentheses"), handed to every lane as `ArgumentOperand.Grouped` and bound
-as the computed operand it is (`RelationConditionBinder.CompoundOperand`), exactly as when no later B-operator steers it into
-that node; a parenthesized nonnumeric operand stays the boolean expression it is written as (§2023:8.8.2, "a boolean
-expression enclosed in parentheses"), so `("AB")` is refused as a boolean operand. Unwrapped, `(N)` crossed BY
-REFERENCE and the callee's store reached N. (A condition still unwraps them: `UnwrapBareBool` serves §2023:8.8.4.2.1, where
+grouping parenthesis:** GR8 asks what the argument CONSISTS of, so `(3)`, `(N)` and `((N))` are the arithmetic
+expression §2023:8.8.1.1 names ("an arithmetic expression enclosed in parentheses"), bound as the computed operand it is
+(`RelationConditionBinder.CompoundOperand`), and `(B"1")` is the boolean expression §2023:8.8.2 names ("a boolean
+expression enclosed in parentheses"). Unwrapped, `(N)` would cross BY REFERENCE and the callee's store reach N. (A condition still unwraps them: `UnwrapBareBool` serves §2023:8.8.4.2.1, where
 parentheses around a simple condition change nothing.) **The bound operand's
 KIND then carries GR8's answer to every reader:** every lane — BY CONTENT, BY VALUE, keyword-less,
 INVOKE, and a user-defined function's argument (§2023:8.4.3.2.4 GR5 asks the same "a literal, an arithmetic expression"
