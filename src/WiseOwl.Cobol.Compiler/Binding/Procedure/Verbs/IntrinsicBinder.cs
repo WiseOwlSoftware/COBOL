@@ -1888,7 +1888,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         bool toNat = sig.Name == "NATIONAL-OF";
 
-        if (toNat && args[0] is BoundStringLiteral { Value.Length: 0 })
+        // §2014:15.61.2 rule 3 has the rule and §2002:15.53.2 has not: COBOL 2002 has no zero-length literal, which COBOL0900 says of the literal itself.
+        if (toNat && ctx.Edition.Edition.Has(2014) && args[0] is BoundStringLiteral { Value.Length: 0 })
             ctx.Edition.Error(DiagnosticCatalog.NationalConversionArgumentRule, "FUNCTION NATIONAL-OF: argument-1 shall not be a zero-length "
                 + "literal (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.66.3 AR3") + ")");
 
@@ -2266,11 +2267,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             if (schema.At(i) is not { } rule) continue;
             // "Argument-N shall not be a zero-length literal" — a LENGTH rule, not a class one,
             // so it is tested beside the class rule rather than through it. SIX §15 clauses state it (NATIONAL-OF's, MAX, MIN, ORD-MAX,
-            // ORD-MIN and STANDARD-COMPARE), so `FUNCTION MAX("" "AB")` is refused at every edition.
+            // ORD-MIN and STANDARD-COMPARE) from COBOL-2014 on. The earlier editions have no zero-length literal, which COBOL0900 says of the literal itself.
             // ⚠ THE TEST IS ON THE LITERAL, NOT ON THE LENGTH. A zero-length ITEM is legal in every one of these
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
-            if (rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
+            if (ctx.Edition.Edition.Has(2014) && rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
                 Report($"FUNCTION {sig.Name} argument-{i + 1} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
