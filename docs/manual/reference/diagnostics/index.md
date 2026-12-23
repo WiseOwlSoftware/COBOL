@@ -838,3 +838,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9510](cobol9510/) | error | The name after FUNCTION is a data item that cannot be function-pointer-name-1. |
 | [COBOL9511](cobol9511/) | error | ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is… |
 | [COBOL9540](cobol9540/) | warning | The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. |
+| [COBOL9640](cobol9640/) | error | The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and… |
+| [COBOL9641](cobol9641/) | error | A separator period in the procedure division ends no statement. |
+| [COBOL9642](cobol9642/) | error | A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator… |
