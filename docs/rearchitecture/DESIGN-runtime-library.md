@@ -3562,6 +3562,9 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   rate an enormous n leaves `(1 + rate) ** n` outside the decimal128 range, which is the EXPRESSION'S size condition
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
   depends on whether n fits a native integer.
+  That is standard-decimal arithmetic, where the value equals the expression's (§2023:15.4.1). Native arithmetic approximates the
+  expression's value, so `AnnuityExact` divides by `CobolDec.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
+  power past the range: `ANNUITY(1.0E-38, 1.0E+38)` is 1.58E-38 there and a zero divisor under standard-decimal arithmetic.
 
 ⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and the
 renderer arm takes the intake its body's carrier names. A new total function widens its body and its renderer arm.
