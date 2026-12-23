@@ -39,7 +39,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private ReleasedRecordEmitter? _released;
     /// <summary>The record a WRITE, REWRITE or RELEASE releases, and where it is also available (ISO §2023:14.9.51.4 GR4).</summary>
-    internal ReleasedRecordEmitter Released => _released ??= new ReleasedRecordEmitter(ctx, places, this);
+    internal ReleasedRecordEmitter Released => _released ??= new ReleasedRecordEmitter(ctx, places, this, ec);
 
     private FileRegistrationEmitter? _registration;
     /// <summary>The registration of a file connector with the runtime: its organization, record areas, LINAGE, sharing and code set.</summary>

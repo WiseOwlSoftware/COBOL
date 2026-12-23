@@ -1276,16 +1276,26 @@ public sealed record PicInfo(
     /// every init member of <c>NumProfile</c> to this list.</summary>
     public IEnumerable<(string Member, object Value)> ProfileValues(SignEncoding signEncoding)
     {
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Digits), Digits);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FractionDigits), Scale);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Signed), Signed);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignKind), SignKind);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.Truncation), Truncation);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.ByteForm), ByteForm);
-        yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.StorageLength), StorageWidth);
-        if (FloatLittleEndian) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.FloatLittleEndian), true);
-        if (signEncoding is not SignEncoding.Ibm) yield return (nameof(WiseOwl.Cobol.Runtime.NumProfile.SignEncoding), signEncoding);
+        var p = Profile(signEncoding);
+        yield return (nameof(p.Digits), p.Digits);
+        yield return (nameof(p.FractionDigits), p.FractionDigits);
+        yield return (nameof(p.Signed), p.Signed);
+        yield return (nameof(p.SignKind), p.SignKind);
+        yield return (nameof(p.Truncation), p.Truncation);
+        yield return (nameof(p.ByteForm), p.ByteForm);
+        yield return (nameof(p.StorageLength), p.StorageLength);
+        if (p.FloatLittleEndian) yield return (nameof(p.FloatLittleEndian), true);
+        if (p.SignEncoding is not SignEncoding.Ibm) yield return (nameof(p.SignEncoding), p.SignEncoding);
     }
+
+    /// <summary>The runtime profile itself, for the binder to ask at compile time what a typed field would hold
+    /// (<see cref="GroupValueLeaves"/>). <see cref="ProfileValues"/> states this value member by member for the back ends, so the two
+    /// cannot differ.</summary>
+    public WiseOwl.Cobol.Runtime.NumProfile Profile(SignEncoding signEncoding) => new()
+    {
+        Digits = Digits, FractionDigits = Scale, Signed = Signed, SignKind = SignKind, Truncation = Truncation, ByteForm = ByteForm,
+        StorageLength = StorageWidth, FloatLittleEndian = FloatLittleEndian, SignEncoding = signEncoding,
+    };
 
     /// <summary>The runtime <see cref="NumericSign"/> of a numeric item (DESIGN §6.4): binary/packed
     /// usages use a leading minus; the CHARACTER-FORM usages use over-punch (trailing by default, leading under

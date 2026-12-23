@@ -251,7 +251,7 @@ public sealed class DataItem
     /// answer differently: <c>DataDivision.ValueInitializer.InitializerFor</c> (the C# back end) (the record-struct
     /// fields) and <c>DataDivision.ImageInitializer.ImageInitOf</c> (the C# back end) (the character-image backings).
     /// A GROUP subject's answer is its group-level VALUE either way — §2023:13.18.63.3 SR16 carries SR13 onto format 2,
-    /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupValueSlicer.AreaOf</c> reads this too.</summary>
+    /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupArea.Of</c> reads this too.</summary>
     public string? ValueAt(Subscripts subs) => TableValuePlan is { } plan ? plan.LiteralAt(subs) : RawValue;
 
     /// <summary>The entry this entry's VALUE clause (<see cref="RawValue"/> or <see cref="TableValues"/>) was

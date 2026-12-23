@@ -237,7 +237,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 - **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Lowering/Emit/SendingRef.cs`).** The
   clause states five sibling conditions over ONE subject — the content of a sending operand that is not valid —
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
-  at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`) and each
+  at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`, and `NotReferenced` for a read that references
+  no content, which every rule exempts) and each
   rule reads its own list off it: `FixedPointChecked()` is rule 2's TWO exemptions (class condition, VALIDATE),
   `FloatChecked()` is rule 3's FOUR (those two plus a sign condition and a same-usage MOVE). **A boolean could not
   carry both**, which is why the retired `floatCheck` / `floatSendingExempt` pair could only ever serve rule 3 —
@@ -257,6 +258,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   boolean RESULT. **`CobolBool.Sending`** raises it, at BOTH boolean sending-read channels: the value channel
   (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`FieldCharacters`' verbatim read, the one place a character read of an item whose
   stored image is its value decides the category question, which a bare `PlaceTree.Read` could not hold).
+  The category asked is the operand's own: a reference-modified item has its item's class and category, a numeric or edited one alphanumeric
+  (§2023:8.4.3.3.4 GR6, `RefModPlace.Category`), so the part of a boolean item is checked and the part of a numeric one is not. The operand
+  positions of every statement, with the class of each, are the table of kb/Work PB8186.
   **`CobolClass.IsBoolean`** is §2023:8.8.4.4.4 GR3 e's predicate for the class condition; rule 1's test differs from it
   at exactly ZERO LENGTH — the class condition is false there (§2023:8.8.4.4.4 GR1) while rule 1 has no content to
   call invalid (the clause's closing paragraph), and zero-length boolean operands are ordinary (§2023:8.8.2 NOTE 2) —

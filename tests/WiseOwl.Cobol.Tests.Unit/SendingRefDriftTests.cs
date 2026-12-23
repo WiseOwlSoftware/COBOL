@@ -39,12 +39,13 @@ public sealed class SendingRefDriftTests
     private static readonly SendingRef[] All = Enum.GetValues<SendingRef>();
 
     /// <summary>§2023:14.6.13.2 GR2's exemption list, as the clause states it — "a sending item is referenced in a
-    /// class condition, or … a sending item is processed in a VALIDATE statement".</summary>
-    private static readonly SendingRef[] Rule2Exempt = [SendingRef.ClassCondition, SendingRef.Validate];
+    /// class condition, or … a sending item is processed in a VALIDATE statement" — and the read that references no content, which the clause's last
+    /// paragraph leaves undetected.</summary>
+    private static readonly SendingRef[] Rule2Exempt = [SendingRef.ClassCondition, SendingRef.Validate, SendingRef.NotReferenced];
 
     /// <summary>Rule 3's list: rule 2's two, plus a sign condition and a same-usage MOVE.</summary>
     private static readonly SendingRef[] Rule3Exempt =
-        [SendingRef.ClassCondition, SendingRef.Validate, SendingRef.SignCondition, SendingRef.SameUsageMove];
+        [SendingRef.ClassCondition, SendingRef.Validate, SendingRef.SignCondition, SendingRef.SameUsageMove, SendingRef.NotReferenced];
 
     /// <summary>§2023:14.9.25.4 GR6d 1 applies in GR6 d)'s scope and nowhere else.</summary>
     private static readonly SendingRef[] Gr6d1Applies = [SendingRef.MoveToNumeric];

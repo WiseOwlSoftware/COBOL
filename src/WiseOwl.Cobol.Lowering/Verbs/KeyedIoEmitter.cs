@@ -391,6 +391,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         FileModel file = wr.File;
         var key = FileOperands.Key(ctx, b, file);
         if (wr.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        else body.AddRange(seqIo.Released.ImplicitRecordMove(file, wr.Record));   // §2023:14.9.51.4 GR8 a — the FILE phrase's
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
@@ -448,6 +449,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         FileModel file = rw.File;
         var key = FileOperands.Key(ctx, b, file);
         if (rw.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        else body.AddRange(seqIo.Released.ImplicitRecordMove(file, rw.Record));   // §2023:14.9.35.4 GR9 — the FILE phrase's
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
