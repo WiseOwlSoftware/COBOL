@@ -236,9 +236,17 @@ internal sealed partial class PlaceTree
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>. A member stores through the sending
     /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3); a byte-window view splices into its backing
-    /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
+    /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.
+    /// <para>⛔ THE VALUE IS EVALUATED BEFORE A DYNAMIC-CAPACITY TABLE CREATES THE ELEMENT IT GOES TO. An assignment evaluates the address on its left first, and the receiving
+    /// accessor raises the capacity as it is evaluated, so a value that reads the table would find an element that did not exist when the statement read it: a sending reference
+    /// past the current capacity is EC-BOUND-SUBSCRIPT (§2023:8.5.1.9.2, §2023:8.4.2.3.4 GR2) whether or not the same operand is also received into (<c>ADD 1 TO N (3)</c>).</para></summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
+        if (rhs is not (Constant or DefaultValue or Load { Place: LocalPlace or ParamPlace }) && PlaceFacts.DynamicElement(p) is not null)
+        {
+            var value = _b.NewLocal(StoredValueLocal, rhs.Type);
+            return _b.Block(_b.LocalDecl(value, rhs), Write(p, _b.Load(_b.LocalAt(value))));
+        }
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back; an
         // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
@@ -258,6 +266,10 @@ internal sealed partial class PlaceTree
             _ => WriteRegister(p, rhs),
         };
     }
+
+    /// <summary>The block-scoped local <see cref="Write"/> evaluates a value into before the element that receives it is created. A store nests no other, so one name serves every
+    /// statement.</summary>
+    private const string StoredValueLocal = "__stored";
 
     /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>: the byte window
     /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
@@ -494,12 +506,41 @@ internal sealed partial class PlaceTree
             Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)))), segment),
         FixedTableSegment { Odo: { } odo } table => Placed(_b.DerefAt(_b.Call(new MethodInstance(TableAtOdo, [StorageTypes.Of(segment.Type)]), null,
             Loaded(at), ToOccurrence(PositionOf(table.OneBasedIndex)), CountRead(odo.Depending), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs))), segment),
-        DynTableSegment dynamic => Placed(_b.DerefAt(_b.Call(Instance(dir == AccessDir.Sending ? RefSending : RefReceiving, (GenericInstance)StorageTypes.Of(at.Type)),
-            Loaded(at), ToOccurrence(PositionOf(dynamic.OneBasedIndex)))), segment),
+        DynTableSegment dynamic => Placed(_b.DerefAt(DynamicElement(at, dynamic, dir)), segment),
         CellTableSegment cellTable => new Access(null, _b.Call(DynTableAt, Loaded(at),
             Int32Of(cellTable.Ordinal),
             _b.Constant(Int, cellTable.Min), _b.Constant(Int, cellTable.ElementWidth)), null, segment.Type),
     };
+
+    /// <summary>The reference to one element of a dynamic-capacity table, by the accessor of its direction (§2023:8.5.1.9.2, §2023:8.5.1.9.3).</summary>
+    private Call DynamicElement(Access table, DynTableSegment element, AccessDir dir) =>
+        _b.Call(Instance(dir == AccessDir.Sending ? RefSending : RefReceiving, (GenericInstance)StorageTypes.Of(table.Type)), Loaded(table), ToOccurrence(PositionOf(element.OneBasedIndex)));
+
+    /// <summary>⛔ THE OPERANDS A STATEMENT REFERENCES BEFORE IT READS OR STORES ANYTHING THROUGH THEM. A statement's own read or store of an operand is the reference in every
+    /// other case (<see cref="Read"/>'s sending accessor, <see cref="Write"/>'s receiving one). Two kinds of statement need the element first: an activation passes the storage
+    /// on, which the activated element may never touch, while the operands are evaluated before control is transferred (§2023:14.9.4.4 GR3a, §2023:14.9.23.4 GR7a,
+    /// §2023:8.4.3.2.4 GR6a); and STRING keeps the positions of identifier-3 it does not write (§2023:14.9.43.4 GR7), so it reads an operand that is only received into
+    /// (§2023:14.9.43.3 SR10). Each statement of this list references the dynamic-capacity table element of one operand; an operand in no such table contributes nothing.
+    /// <list type="bullet">
+    ///   <item><see cref="AccessDir.Receiving"/>: identifier-3 of a STRING, and a BY REFERENCE argument and the returning item of a CALL or an INVOKE (§2023:14.9.4.3 SR5, SR9;
+    ///     §2023:14.9.23.3 SR20, SR22). §2023:8.5.1.9.3 creates the element past the current capacity, and passing the expected capacity is EC-BOUND-OVERFLOW (§2023:8.5.1.9.6
+    ///     GR1), raised under this statement's checking.</item>
+    ///   <item><see cref="AccessDir.Sending"/>: the argument of a function (docs/conformance D-DYNREF): an element past the current capacity is EC-BOUND-SUBSCRIPT
+    ///     (§2023:8.5.1.9.2, §2023:8.4.2.3.4 GR2), and nothing is created.</item>
+    /// </list></summary>
+    public ImmutableArray<EmitStmt> ReferenceElements(IEnumerable<Place?> operands, AccessDir dir)
+    {
+        var referenced = ImmutableArray.CreateBuilder<EmitStmt>();
+        foreach (var operand in operands)
+        {
+            if (operand is null || PlaceFacts.DynamicElement(operand) is not { } element) continue;
+            var table = Walk(new AccessPath([.. element.Segments.SkipLast(1)]), dir);
+            referenced.Add(_b.Commented(_b.Do(DynamicElement(table, (DynTableSegment)element.Segments[^1], dir)),
+                dir == AccessDir.Receiving ? "§2023:8.5.1.9.3 - the receiving operand's element is created here when it does not exist"
+                    : "§2023:8.5.1.9.2 - a sending operand's element is within the current capacity"));
+        }
+        return referenced.ToImmutable();
+    }
 
     /// <summary>A root guarded by a *-ARG-OMITTED condition (§2023:14.9.4.4 GR12: referencing a parameter whose argument was omitted raises the condition): the root's
     /// storage passed through the runtime guard, which raises when the argument was omitted and yields the same storage. A storage root goes through by <c>ref</c> and the guard's
