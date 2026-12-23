@@ -185,11 +185,19 @@ public static class StrongTypeModel
         if (!CollectElementary(a, 0, la) || !CollectElementary(b, 0, lb) || la.Count != lb.Count) return false;
         for (int i = 0; i < la.Count; i++)
             if (la[i].Start != lb[i].Start
-                || BitLayout.RunBits(la[i].Item) != BitLayout.RunBits(lb[i].Item)
+                || DeclaredBits(a, la[i].Item) != DeclaredBits(b, lb[i].Item)
                 || !SameEssentialCharacteristics(la[i].Item, lb[i].Item, within))
                 return false;
         return true;
     }
+
+    /// <summary>The length in bits of <paramref name="leaf"/>, an elementary item of <paramref name="declaration"/>, as the type declaration describes it. An
+    /// elementary type's TYPE subject is its declaration's one elementary item, and an OCCURS clause written on that subject is the subject's own: a
+    /// type declaration is a level-1 entry, which has none (§2023:13.18.38.3 SR1a), and §2023:8.5.3.1 compares "each elementary item in one type
+    /// declaration". So such a subject is measured at one occurrence, and its table is of the same type as an item with no OCCURS clause. An
+    /// OCCURS clause inside the declaration is the declaration's.</summary>
+    private static int DeclaredBits(DataItem declaration, DataItem leaf) =>
+        ReferenceEquals(declaration, leaf) ? BitLayout.WidthBits(leaf) : BitLayout.RunBits(leaf);
 
     /// <summary>ISO §2023:8.5.3.1's same-type relation as ONE KEY, for an operand whose counterpart is described only at run
     /// time — a strongly-typed group crossing a UNIVERSAL object-reference dispatch, where §2023:14.8.2.2 / §2023:14.8.3.2 ("both
@@ -224,7 +232,7 @@ public static class StrongTypeModel
         if (!CollectElementary(anchor, 0, leaves)) return key.Append("|UNPLACED ").Append(anchor.CobolName).ToString();
         open.Add(anchor);
         foreach (var (leaf, start) in leaves)
-            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
+            key.Append(CultureInfo.InvariantCulture, $"|{start}:{DeclaredBits(anchor, leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
         open.RemoveAt(open.Count - 1);
         return key.ToString();
     }
