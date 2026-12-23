@@ -918,7 +918,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830), so either order parses — ISO 5.2.6.4 choice
         // indicators — and each phrase keeps its own role whatever the order of writing. §2023:14.5.3.3's association
         // (ConditionalPhraseAssociation) admits the 85–2014 format's ON OVERFLOW only ALONE, as that format prints it:
-        // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition.
+        // never beside an EXCEPTION phrase and never as a NOT ON OVERFLOW, which no CALL format prints at any edition, nor on a
+        // CALL that names a program prototype (the AS phrase or the bare program-prototype-name).
         var (onExc, notOnExc) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         var (onOverflow, _) = PhraseBlocks.Bind(call.conditionalPhrases(), ConditionalPhraseFamily.Overflow, b => host.BindBlocks([b]));
         bool usedOverflow = onOverflow is not null;
