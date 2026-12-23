@@ -42,6 +42,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
+import citation  # noqa: E402
 import inventory_schema  # noqa: E402
 import lineage  # noqa: E402
 import lineage_screen as screen  # noqa: E402  (the mechanisms and the texts)
@@ -309,10 +310,20 @@ def screen_of(edge: str, table: dict[str, Any] | None = None) -> Screen:
 
 # -- what each newer rule is ----------------------------------------------------------------------------------------------
 
-def document(edge: str, s: Screen) -> dict[str, Any]:
+def read_from(edge: str) -> dict[str, str]:
+    """What the pairs of `edge` are computed from, each with the digest `lineage.edge_continued_by` holds the file to: both editions'
+    texts and catalogs, the trigger table and the register."""
+    schema = inventory_schema.load_schema()
+    held = [inventory_schema.edition(y) for y in years(edge)]
+    texts = [citation.transcription(e.year) or REPO / f"(no transcription of {e.year})" for e in held]
+    paths = [*texts, *(REPO / e.catalog for e in held), table_path(edge), variants.register_path(schema, edge)]
+    return {p.relative_to(REPO).as_posix(): lineage.content_digest(p) for p in paths}
+
+
+def document(edge: str, s: Screen, sources: Mapping[str, str]) -> dict[str, Any]:
     """The committed file of `edge`: `continued`, each newer rule to the one older rule whose words it has and which no trigger flags;
     `owed`, each other newer rule with the older rules of its words (none for a rule reworded, added or moved to another construct) and
-    what a read must answer."""
+    what a read must answer. `sources` is what it was computed from (`read_from`)."""
     marks = screen.text_marks(s)
     by_newer: dict[str, list[str]] = {}
     for x in s.pairs:
@@ -336,7 +347,7 @@ def document(edge: str, s: Screen) -> dict[str, Any]:
         f"{older} rules of its words and the flags a read must answer (tests/version-matrix/lineage-reads-{newer}/). It serves the",
         "suite's test credit alone (lineage.edge_continued_by): no change record and no inventory verdict rests on it.",
         "Regenerate: python scripts/spec/lineage_edge.py --write; --check fails when it is stale."],
-        "edge": edge, "counts": counts, "continued": continued, "owed": owed}
+        "edge": edge, "read-from": dict(sources), "counts": counts, "continued": continued, "owed": owed}
 
 
 def pairs_path(edge: str, schema: inventory_schema.Schema | None = None) -> pathlib.Path:
@@ -427,7 +438,7 @@ def main(argv: list[str] | None = None) -> int:
     red = []
     for edge in [a.edge] if a.edge else edges():
         s = screen_of(edge)
-        doc = document(edge, s)
+        doc = document(edge, s, read_from(edge))
         path = pairs_path(edge)
         print(f"{edge}: " + ", ".join(f"{k} {v}" for k, v in doc["counts"].items()))
         if a.side_by_side:

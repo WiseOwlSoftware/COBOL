@@ -40,6 +40,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import html
+import hashlib
 import json
 import pathlib
 import re
@@ -380,10 +381,21 @@ def edge_credit(edge: str, older: list[dict[str, Any]], newer: list[dict[str, An
     return EdgeCredit(a, b, {rid: tuple(sorted(xs)) for rid, xs in found.items() if xs})
 
 
-def edge_continued_by(path: pathlib.Path | None) -> dict[str, str]:
-    """The computed pairs of an edge whose file `lineage_edge.py --write` keeps (`lineage_edge.py --check` holds it current): each
-    newer rule to the older rule of its words that nothing the words refer to separates. An edge with no file has none."""
-    return dict(json.loads(path.read_text(encoding="utf-8"))["continued"]) if path is not None else {}
+def content_digest(path: pathlib.Path) -> str:
+    """The digest of a text file's content, whatever line ends its checkout has."""
+    return hashlib.sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()[:16]
+
+
+def edge_continued_by(path: pathlib.Path | None, repo: pathlib.Path = inventory_schema.REPO) -> dict[str, str]:
+    """The computed pairs of an edge whose file `lineage_edge.py --write` keeps: each newer rule to the older rule of its words that
+    nothing the words refer to separates. An edge with no file has none. A file computed from other texts, catalogs, triggers or
+    register than the tree holds (`read-from`) is refused: a pair it no longer computes would credit a test in silence."""
+    if path is None:
+        return {}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    if moved := [p for p, d in doc["read-from"].items() if content_digest(repo / p) != d]:
+        raise SystemExit(f"{path.name} was computed from another content of {moved}: run python scripts/spec/lineage_edge.py --write")
+    return dict(doc["continued"])
 
 
 def continued_through(credits: Iterable[EdgeCredit], edition: str) -> dict[str, tuple[str, ...]]:

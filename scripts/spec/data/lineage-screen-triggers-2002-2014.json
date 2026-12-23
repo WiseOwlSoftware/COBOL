@@ -96,6 +96,15 @@
    "reason": "the rule uses a term 2002 defines and 2014's definitions clause does not"
   },
   {
+   "name": "alphabetic-operand",
+   "mechanism": "text-pattern",
+   "params": {
+    "pattern": "(?is)^(?!.*alphabetic)(?=.*\\b(?:identifier|data-name|argument|parameter|operand|formal|item)s?\\b)(?=.*\\b(?:shall|permitted|compared|two operands|may be specified)\\b)(?=.*(?:\\b(?:class|category)(?: of)? (?:\\w+, |\\w+ or )*alphanumeric\\b|\\balphanumeric(?:, (?:or )?[\\w-]+)*(?:,? (?:or|and) (?:an? )?[\\w-]+)? (?:elementary )?(?:data )?(?:items?|operands?)\\b))"
+   },
+   "source": "§2002:8.5.2.1 and §2014:E.2 item 2",
+   "reason": "2002 lets an alphabetic item stand wherever an elementary alphanumeric item is permitted; 2014 does not, so a rule that permits an alphanumeric item and names no alphabetic one admits another set of operands"
+  },
+  {
    "name": "term-moved",
    "mechanism": "text-pattern",
    "params": {
