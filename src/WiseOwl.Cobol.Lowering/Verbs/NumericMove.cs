@@ -311,7 +311,7 @@ internal static class NumericMove
 
     /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, as nodes: a
     /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself, an
-    /// approximation (a function's frozen value) its shortest round-trip decimal (<c>CobolDec.FromApproximation</c>), and a standard decimal value itself.</summary>
+    /// approximation (a function's frozen value) its shortest round-trip decimal (<c>CobolDec.ApproximationToEdit</c>), and a standard decimal value itself.</summary>
     private readonly record struct FloatEditedEntry(MethodRef Store, EmitExpr[] Leading)
     {
         public static FloatEditedEntry Of(EmitBuilder b, NumValue value) =>
@@ -322,7 +322,7 @@ internal static class NumericMove
 
         public static FloatEditedEntry Of(EmitBuilder b, EmitExpr real, bool approximate) =>
             approximate
-                ? new(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, real)])
+                ? new(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.ApproximationToEdit, null, real)])
                 : new(RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
     }
 
@@ -443,7 +443,7 @@ internal static class NumericMove
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
     /// two forms, total over <see cref="NumXCarrier"/> and the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
     /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
-    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromApproximation</c>); only a
+    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.ApproximationToEdit</c>); only a
     /// floating-point DATA ITEM is read by its exact binary value.</summary>
     private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Exact
         ? (RuntimeRefs.CobolEdit.FormatFloatStoreExact,
@@ -451,7 +451,7 @@ internal static class NumericMove
         : value.Carrier switch
     {
         NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.ApproximationToEdit, null, value.Node)]),
         NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
         NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
