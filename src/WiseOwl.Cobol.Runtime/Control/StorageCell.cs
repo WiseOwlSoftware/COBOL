@@ -254,7 +254,7 @@ public sealed class StorageCell
             ExceptionState.DataIncompatibleError(
                 $"the storage area holds no dynamic-capacity table at component {ordinal}: the area was created by a "
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
-        var formed = new CobolDynTable<StorageCell>(() => new StorageCell { Ref = new string(' ', elementWidth) }, min, null, null);
+        var formed = new CobolDynTable<StorageCell>(() => new StorageCell { Ref = new string(' ', elementWidth) }, min, null, initialized: false);
         SetSlotAt(TableKey(ordinal), formed);
         return formed;
     }

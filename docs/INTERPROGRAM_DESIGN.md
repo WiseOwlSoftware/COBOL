@@ -689,11 +689,11 @@ untouched, and material past a prefix formal survives. Goldens
 §2023:8.5.1.9.5 initializes the occurrences a store creates in an INITIALIZED table ("as though they had been the subject of a
 statement of the form INITIALIZE ... WITH FILLER ALL TO VALUE THEN TO DEFAULT"), and the conversions are pure functions
 of two carriers and two atom arrays, neither of which knew the table's default element (it exists only as the
-`CobolDynTable`'s creation seed, an emitted C# expression). So the creation travels on the ARGUMENT's carrier:
+`CobolDynTable`'s seed, an emitted C# expression). So the creation travels on the ARGUMENT's carrier:
 `VarComponent.Created` holds, per component, the element its dynamic-capacity table creates at an occurrence number
 (`CobolDynTable.CreatedAs`, the same seed `RefReceiving` grows with), in the table's element shape — a nested element's
 carrier states its own inner creations. ⛔ Only a table that writes INITIALIZED states one (the emitted constructor
-passes the INITIALIZED seed exactly when the phrase is written, `ValueInitializer.DynTableNew`): without it §2023:8.5.1.9.5
+says whether the phrase is written, `ValueInitializer.DynTableNew`): without it §2023:8.5.1.9.5
 leaves the created content "undefined", and the view keeps the space fill.
 **Which occurrences the callee STORED INTO is its RECEIVING REFERENCES, recorded where they are made (last
 half).** The formal's fresh area is a `StorageCell`, and every store through a view of a class located by a data-address

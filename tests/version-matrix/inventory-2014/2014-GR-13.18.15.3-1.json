@@ -3,6 +3,6 @@
  "rule-digest": "d4de83b08461",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#RecipeFor; src/WiseOwl.Cobol.Lowering/DataDivision/ImageInitializer.cs#ImageInitOf; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
- "test-ref": "conformance:cases/13.18.15@2014-CONSTANT-RECORD-clause/2014-GR-13_18_15_3-1; conformance:cases/13.18.15-CONSTANT-RECORD/pb1233_constant_record_initialize_content",
+ "test-ref": "conformance:cases/13.18.15@2014-CONSTANT-RECORD-clause/2014-GR-13_18_15_3-1; conformance:cases/13.18.15-CONSTANT-RECORD/pb1233_constant_record_initialize_content; conformance:cases/13.18.15-CONSTANT-RECORD/pb8032_edited_items_without_value",
  "notes": "§2014:13.18.15.3 GR1. VALUE ALL and DEFAULT: pb1233_constant_record_initialize_content. FILLER: the placed program shows VALUE-less edited, numeric and boolean FILLERs taking their category defaults and a table-format VALUE."
 }

@@ -117,7 +117,7 @@ public sealed class CobolVarGroupNestedTests
     [Fact]
     public void Recreate_TakesTheSendersOccurrences_AndFillsToTheMinimumWithTheBlank()
     {
-        var table = new CobolDynTable<string>(() => "seed", 3, null, null);
+        var table = new CobolDynTable<string>(() => "seed", 3, null, initialized: false);
         table.Recreate(["a"], "_", static (_, x) => x);
         Assert.Equal(3, table.Capacity);
         Assert.Equal("a__", table.CurrentImage(static e => e));

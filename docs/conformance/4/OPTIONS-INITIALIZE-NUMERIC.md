@@ -13,7 +13,8 @@ order: 10
 > byte in every byte (HIGH-VALUES is the byte 0xFF, A.1 item 31), so `INITIALIZE ALL TO X"5A"` leaves a `PIC 9(4)`
 > item holding `ZZZZ` and a `PIC 9(4) COMP` item holding X'5A5A'; a floating-point item takes the value its fill
 > bytes encode; a USAGE INDEX item's eight bytes each take the fill byte, a NATIONAL-usage numeric item is promoted
-> like any other, and an OO method's LOCAL-STORAGE is walked under the method's own effective OPTIONS clause. **Two carve-outs, each from a RULE and not from convenience:** class
+> like any other, and an OO method's LOCAL-STORAGE is walked under the method's own effective OPTIONS clause; the storage a
+> longer level-01 REDEFINES adds to an area (§2023:13.18.44.3 SR8) takes the fill as well. **Two carve-outs, each from a RULE and not from convenience:** class
 > object / message-tag / pointer take NULL, because GR4 c) states that as a positive requirement in the same
 > sentence; and USAGE BIT keeps its packed ceil(n/8) zero seed (D19), because its storage is
 > packed bytes laid out by the §2023:8.5.1.6.3 walk rather than a run of character positions.

@@ -7,7 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB1267 - an element a STATEMENT creates in a dynamic-capacity table whose OCCURS says
+      *> kb/Work PB1267 - an element of a dynamic-capacity table whose OCCURS says
       *> INITIALIZED is initialized "as though they had been the subject of a statement of the form
       *> INITIALIZE ... WITH FILLER ALL TO VALUE THEN TO DEFAULT" (ISO 8.5.1.9.5; 13.18.38.4 GR18), NOT from
       *> the initial-state recipe:
@@ -17,8 +17,10 @@
       *>   ... in the data description entry of the elementary data item"), so RG's leaves take their own
       *>   default, spaces;
       *> - an elementary VALUE is the sender GR6 a) 3. derives from it: RV = 42.
-      *> Occurrence 1 is the table's OPENING occurrence (FROM 1) - initial state, so its group VALUE "GV"
-      *> applies (13.18.63.4 GR5). Occurrence 2 is created by the MOVE, occurrence 3 by SET ... UP BY.
+      *> Occurrence 1 is the one the table opens with (FROM 1). "If the INITIALIZED keyword is present in the OCCURS
+      *> clause, all the occurrences, if any, of the table are then initialized" (§2023:14.6.2.3.2 GRL2.6;
+      *> §2014:14.6.2.1.2.1 GRL2.5), so its group VALUE "GV" is no sender either. Occurrence 2 is created by the MOVE,
+      *> occurrence 3 by SET ... UP BY.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1267-DYN-INITIALIZED-SEED.
        DATA DIVISION.
