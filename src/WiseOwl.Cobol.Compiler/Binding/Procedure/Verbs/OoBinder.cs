@@ -169,7 +169,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private static BoundInvoke Identify(OperandIdentification identification, BoundInvoke inv)
     {
         var receiver = identification.IdentifyOptional(inv.Receiver);
-        var args = inv.Args?.Select(a => a.Source is { } src ? a with { Source = identification.Identify(src) } : a).ToList();
+        var args = inv.Args?.Select(a => a.Source is { } src
+            ? a with { Source = a.WriteBack ? identification.IdentifyShared(src) : identification.Identify(src) } : a).ToList();
         var returning = identification.IdentifyOptional(inv.Returning);
         return inv with { Receiver = receiver, Args = args, Returning = returning };
     }
@@ -598,7 +599,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
         }
-        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = arg.Reduced;
         bool explicitReference = arg.ByReferenceWritten;
         // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the function its arithmetic node binds to.
         if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
@@ -1501,8 +1502,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // without the predicate — never across a grouping parenthesis, so `(3)` stays arithmetic-expression-1
         // (`groupedCtx`).
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction.
-        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
-            ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) = arg.Reduced;
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm

@@ -84,7 +84,8 @@ internal static class PlaceIdentification
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var fragment in step.Fragments)
         {
-            var value = fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!);
+            var value = fragment.Value is { } position ? tree.Places.PositionOf(position)
+                : fragment.Bounds is { } tested ? tree.Places.BoundsTest(tested) : tree.Places.RootStorage(fragment.Cell!);
             if (step.Again)
             {
                 if (!tree.Places.TryLocal(fragment.Local, out var declared))
