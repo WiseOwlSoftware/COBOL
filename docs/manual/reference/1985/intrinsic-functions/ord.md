@@ -120,12 +120,13 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-AR-A_2_31_3-1`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-GR-A_2_31_1-p1`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/g85_bf03_08`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb5162_ord_numeric_edited_85`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb8170_ord_argument_length_85`
+- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb8172-ord-numeric-item-85`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_ord`
 <!-- /generated:proven-by -->
