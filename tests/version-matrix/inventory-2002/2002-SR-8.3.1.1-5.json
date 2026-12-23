@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.3.1.1-5",
  "rule-digest": "1a927ffa677c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.DeclareUserWord",
- "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-5; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-13",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.DeclareUserWord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NamesAnotherForm",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-5; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-13; conformance:cases/8.3.2.1-General/pb8076_names_spelled_like_functions",
  "notes": "§2002:8.3.1.1 SR5. Permission arm: REVERSE as a data-name plus FUNCTION REVERSE runs at --std 2002 and matches .out (ABC/CBA); a compiler reserving intrinsic names would refuse it. Exception arm: 2002-SR-12_2_7_2-13 (sidecar refuse-at 2002, COBOL1649) refuses a REPOSITORY-listed intrinsic name as a data-name; the pinned build refused it when run. DeclareUserWord refuses only REPOSITORY-listed intrinsics, which agrees. LENGTH, RANDOM, SIGN and SUM are reserved words (SR1), not separately probed."
 }

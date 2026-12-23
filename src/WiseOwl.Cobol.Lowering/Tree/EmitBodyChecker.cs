@@ -53,6 +53,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     private readonly HashSet<int> _labelsSeen = [];                     // every label whose position has been passed
     private readonly HashSet<int> _labelsDeclared = [];                 // every label of the body (duplicates)
     private readonly HashSet<string> _labelNames = new(StringComparer.Ordinal);   // every label name of the body (B8: C# names a label, so two of one name are one)
+    private readonly Dictionary<Logical, Flow> _assignedWhenTrue = new(ReferenceEqualityComparer.Instance);   // each AND visited, the flow where it is true (WhenTrue)
     private readonly Dictionary<int, Flow> _forward = [];               // the flow into a label from the gotos that precede it
     private readonly List<HashSet<int>> _blockLabels = [];              // the labels of each enclosing block, outermost first
     private readonly Dictionary<int, ImmutableArray<Local>> _environments;   // the closure environments in scope, each its captured variables (shared with the lambdas inside)
@@ -328,6 +329,7 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         OpenScope();
         Boolean(n, Value(n.Condition), "a while's condition");
         var exit = _flow.Copy();
+        WhenTrue(n.Condition);
         BlockBody(n.Body);
         _flow = exit;
         CloseScope();
@@ -1101,7 +1103,16 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
         if (n.Operands.Length < 2) Report(n, $"{n.Op} of {n.Operands.Length} operand(s)");
         Boolean(n, Value(n.Operands[0]), $"the first operand of {n.Op}");
         var entry = _flow.Copy();
-        for (int i = 1; i < n.Operands.Length; i++) Boolean(n, Value(n.Operands[i]), $"operand {i + 1} of {n.Op}");
+        for (int i = 1; i < n.Operands.Length; i++)
+        {
+            if (n.Op == LogicalOp.AndAlso) WhenTrue(n.Operands[i - 1]);     // the next operand of an AND runs only where this one is true
+            Boolean(n, Value(n.Operands[i]), $"operand {i + 1} of {n.Op}");
+        }
+        if (n.Op == LogicalOp.AndAlso)
+        {
+            WhenTrue(n.Operands[^1]);
+            _assignedWhenTrue[n] = _flow;               // where an AND is true every operand has run
+        }
         _flow = entry;                                  // an operand after the first may not run: its assignments do not count
         return n.Type;
     }
@@ -1184,10 +1195,13 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     internal static EmitType? NullableValue(EmitType type) =>
         type is GenericInstance { Definition: RuntimeType { Type: { Namespace: "System", Name: "Nullable`1" } }, Args: [var inner] } ? inner : null;
 
-    /// <summary>The flow where <paramref name="condition"/> is true: a pattern test's designation is assigned there.</summary>
+    /// <summary>The flow where <paramref name="condition"/>, the expression visited last, is true (C#'s "definitely assigned when true", ECMA-334 §9.4.4): a pattern test's designation is
+    /// assigned there, and so is what every operand of an AND assigns.</summary>
     private void WhenTrue(EmitExpr condition)
     {
-        if (condition is IsPattern { Designation: { } designation } && !_flow.Dead) _flow.Assigned.Add(designation.Id);
+        if (_flow.Dead) return;
+        if (condition is IsPattern { Designation: { } designation }) _flow.Assigned.Add(designation.Id);
+        else if (condition is Logical conjunction && _assignedWhenTrue.TryGetValue(conjunction, out var all)) _flow.Assigned.UnionWith(all.Assigned);
     }
 
     /// <summary><c>x?.P</c> (kb/Work PB6912): the receiver is a reference and the getter an instance getter of no parameters of the receiver's type, returning a reference.</summary>

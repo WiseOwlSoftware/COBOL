@@ -601,8 +601,7 @@ public enum DialectBehavior
     /// (§2002:13.16.38.3 GR12) and 1 through 31 digit positions for any numeric-edited item, counted over the significand and the
     /// exponent together (§2002:13.16.38.2 SR6; character-string-1 is both, §2002:13.16.38.3 GR12b), so at
     /// <c>--std 2002</c> <c>PIC +9.9E+9999</c> and <c>PIC +9(32)E+99</c> are refused (VCR row 7.119). Both editions
-    /// are QUOTED. The consumer is <c>PictureAnalyzer.AnalyzeFloatEdited</c>; the implementor's own widest intermediate
-    /// (<c>SendingValueTemp.WidestFloatEditedPic</c>) is analyzed at the newest edition and is not the program's PICTURE.</summary>
+    /// are QUOTED. The consumer is <c>PictureAnalyzer.AnalyzeFloatEdited</c>.</summary>
     FloatEditedPictureWideBounds = 63,
     /// <summary>§2014:12.3.6.2 SR25 — "If a source unit does not contain a CURRENCY SIGN clause that specifies '$' as the currency
     /// symbol (either as literal-7 or literal-8), the clause CURRENCY SIGN '$' PICTURE SYMBOL '$' is implied for that source
@@ -884,6 +883,12 @@ public enum DialectBehavior
     /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
     /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
     SetContentSignOfUnsignedAdmitted = 96,
+    /// <summary>§2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 — after the procedure of a nonfatal exception condition completes normally, control goes to an
+    /// implicit CONTINUE statement after the interrupted statement, so what that statement had not done is not done. §2002:14.5.12.1.3 2) and
+    /// §2014:14.6.12.1.3 2) go on "as specified in the statement for normal execution" and their USE statements say nothing else of a condition
+    /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
+    /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
+    NonfatalProcedureLeavesTheStatement = 97,
 }
 
 /// <summary>
@@ -1347,6 +1352,10 @@ public static class DialectBehaviors
             "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
             "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
             + "COBOL-2023; COBOL-2014 forbids it"),
+        new(DialectBehavior.NonfatalProcedureLeavesTheStatement, "nonfatal-procedure-leaves-the-statement", 2023,
+            "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
+            "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
+            + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
     ];
 
     static DialectBehaviors()

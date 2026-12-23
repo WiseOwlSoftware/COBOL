@@ -160,7 +160,7 @@ internal sealed class ResimulationWalk : ParserATNSimulator
     {
         bool enteredBefore = entered.Contains(stack);
         foreach (var p in places)
-            if (p.Rule == rule && (p.Token == EditionPlace.AnyToken ? !enteredBefore : p.Token == type)
+            if (p.Rule == rule && (p.Token == EditionPlace.AnyToken ? !enteredBefore && p.But != type : p.Token == type)
                 && (p.Under == EditionPlace.AnyRule || IsUnder(p.Under, stack, entered)))
                 return true;
         return !enteredBefore && EveryCaller(stack, (caller, beneath) => StandsAt(places, caller, beneath, type, entered));

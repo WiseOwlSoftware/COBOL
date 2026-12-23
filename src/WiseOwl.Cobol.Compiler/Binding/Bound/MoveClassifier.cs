@@ -256,14 +256,9 @@ public static class MoveClassifier
     ///
     /// <para>⛔ <b>The shape is not the whole antecedent — the operand must be able to BE a zero-length item</b>
     /// (<see cref="CanBeZeroLengthItem"/>). GR1's own sentence is conditional — "If identifier-1 <i>is</i> a
-    /// zero-length item" — and §2023:8.5.4's enumeration makes both of these shapes conditional in turn. Freezing on
-    /// the shape ALONE was a wrong answer, not a wasted temp: a numeric function-identifier sender was hoisted
-    /// into a §2023:15.4 numeric temporary — then a fixed 21 integer + 9 fraction digit item, narrower than a
-    /// STANDARD-DECIMAL or float result, so
-    /// <c>MOVE FUNCTION E TO a 31-digit item</c> stored 2718281828000000000000000000000 for
-    /// 2718281828459045235360287471352 — the freeze re-rounded a value that can never be zero-length. (The numeric
-    /// intermediate is now described for its value, <c>SendingValueTemp.IntermediatePic</c>; the
-    /// freeze is still skipped, because a numeric value has nothing for the zero-length test to read.)</para></summary>
+    /// zero-length item" — and §2023:8.5.4's enumeration makes both of these shapes conditional in turn. The
+    /// shape ALONE would freeze a numeric function-identifier too, whose value can never be zero-length and has nothing
+    /// for the zero-length test to read.</para></summary>
     public static bool NeedsLengthFreeze(BoundOperand source, IReadOnlyList<Place> targets)
     {
         // The receiver half is the ROUTE's own predicate, never a second copy of it: a freeze exists only so the

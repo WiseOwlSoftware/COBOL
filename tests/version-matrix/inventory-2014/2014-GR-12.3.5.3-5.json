@@ -3,6 +3,6 @@
  "rule-digest": "3832c6395052",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/CharacterClassification.cs#Resolve",
- "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-5; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group; conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_2-2",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-5; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5_case_locale_phrase; conformance:cases/8.8.4.4-Simple-class-condition/pb760_classification_national_group; conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_2-2; conformance:cases/15.57.4-Returned-value-rules/lower_case_classification_by_class",
  "notes": "§2014:12.3.5.3 GR5. The locale of each phrase of the CHARACTER CLASSIFICATION clause: a) pb64t5_character_classification UP-I=305, b) pb64t5_case_locale_phrase INNER=305 and 2002-GR-8_2-T1_2-2, f) pb760 UP-NE=305; c), d), e), g), h), i), j): the placed program, which switches the current locale first and tests a space for class."
 }

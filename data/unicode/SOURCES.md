@@ -11,11 +11,12 @@ apart — `CollationTableTests.Manifest_InputsAndOutput_MatchTheCommittedFiles`,
 
 | Generator | Reads | Writes |
 |---|---|---|
-| `scripts/collation/generate-collation-table.py` | `allkeys_CLDR.txt`, `allkeys.txt`, `UnicodeData.txt`, `PropList.txt`, `Blocks.txt`, `FractionalUCA.txt`, `PropertyValueAliases.txt` | `src/WiseOwl.Cobol.Runtime/Collation/Data/root-collation.bin` + `.manifest.json` (the derived collation table, format 2) |
+| `scripts/collation/generate-collation-table.py` | `allkeys_CLDR.txt`, `allkeys.txt`, `UnicodeData.txt`, `PropList.txt`, `Blocks.txt`, `FractionalUCA.txt`, `PropertyValueAliases.txt` | `src/WiseOwl.Cobol.Runtime/Collation/Data/root-collation.bin` + `.manifest.json` (the CLDR root collation table, format 4) |
+| the same script | `ducet/<version>/allkeys.txt`, `UnicodeData.txt`, `Blocks.txt` and, from 6.0.0, `PropList.txt` | `src/WiseOwl.Cobol.Runtime/Collation/Data/ducet-<version>.bin` + `.manifest.json` (STANDARD-COMPARE's default ordering table of one COBOL edition) |
 | `scripts/collation/pack-cldr-collation.py` | `cldr/collation/*.xml`, `cldr/bcp47/collation.xml`, `cldr/supplemental/supplementalData.xml`, `cldr/RELEASE` | `src/WiseOwl.Cobol.Runtime/Collation/Cldr/Data/cldr-collation.zip` + `.manifest.json` (the CLDR collation pack) |
 | `scripts/unicode/generate-grapheme-table.py` | `GraphemeBreakProperty.txt`, `emoji-data.txt`, `DerivedCoreProperties.txt` | `src/WiseOwl.Cobol.Runtime/Unicode/Segmentation/Data/grapheme-break.bin` + `.manifest.json` (the grapheme cluster property table) |
 
-Regenerating is deliberate: fetch a newer pinned set (all of the SAME Unicode/CLDR release), run the three
+Regenerating is deliberate: fetch a newer pinned set (all of the SAME Unicode/CLDR release; the files under `ducet/` stay), run the three
 generators, run the tests (including the full CLDR conformance files and the ICU cross-checks), and commit data +
 artifacts + manifests together.
 
@@ -24,7 +25,7 @@ artifacts + manifests together.
 | File | Version | Retrieved (2026-08-18/19) from | Role |
 |---|---|---|---|
 | `allkeys_CLDR.txt` | CLDR **release-48-2** (UCA 17.0.0, UCD 17.0.0) | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/uca/allkeys_CLDR.txt` | the CLDR ROOT collation weights (DUCET format) — the table's weights |
-| `allkeys.txt` | UCA **17.0.0** (`allkeys-17.0.0.txt`) | `https://www.unicode.org/Public/UCA/latest/allkeys.txt` (latest = 17.0.0 on the retrieval date; the versioned directory `Public/UCA/17.0.0/` publishes the same file) | the DUCET of the same version — read only for its `@version` cross-check |
+| `allkeys.txt` | UCA **17.0.0** (`allkeys-17.0.0.txt`) | `https://www.unicode.org/Public/UCA/latest/allkeys.txt` (latest = 17.0.0 on the retrieval date; the versioned directory `Public/UCA/17.0.0/` publishes the same file) | the DUCET of the same version — read for its `@version` cross-check and for the characters it marks variable |
 | `FractionalUCA.txt` | CLDR release-48-2 (UCA 17.0.0) | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/uca/FractionalUCA.txt` | read ONLY for its `FDD1 xxxx … first primary` markers — the CLDR REORDERING GROUPS (space, punct, symbol, currency, digit, one per script) every explicit mapping is assigned to; no fractional weight is copied |
 | `PropertyValueAliases.txt` | UCD 17.0.0 | `https://www.unicode.org/Public/17.0.0/ucd/PropertyValueAliases.txt` | the Script property's long → short (ISO 15924) names, so a group is named by the code a CLDR `[reorder]` uses ("Latn") |
 | `UnicodeData.txt` | UCD **17.0.0** | `https://www.unicode.org/Public/17.0.0/ucd/UnicodeData.txt` | combining classes (non-starters), canonical decompositions (the runtime's own NFD), assigned ranges of the siniform blocks |
@@ -37,6 +38,20 @@ artifacts + manifests together.
 | `cldr/bcp47/collation.xml` | CLDR release-48-2 | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/bcp47/collation.xml` | the BCP 47 `-u-` collation keys (co/ka/kb/kc/kf/kh/kk/kn/kr/ks/kv) and the `co` type aliases (`phonebk` = phonebook …) |
 | `cldr/supplemental/supplementalData.xml` | CLDR release-48-2 | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/supplemental/supplementalData.xml` | read for its `<parentLocales>` (the general table's plain entries and the `component="collations"` table): the non-truncating parents of the collation fallback chain (nb → no, yue → zh_Hant …) |
 | `cldr/RELEASE` | — | (written by hand) | the one-line CLDR release tag the pack manifest records |
+
+The DUCETs of STANDARD-COMPARE's default ordering tables. Each version is the one UTS #10, "Synchronization with ISO/IEC
+14651", pairs with the ISO/IEC 14651 edition that a COBOL edition cites (`docs/conformance/3/D-ORDERING-TABLES.md`). They never
+move to a later version; the licence above covers them. About 8.7 MB as text, 426 KB as the embedded tables.
+
+| File | Version | Retrieved from |
+|---|---|---|
+| `ducet/3.1.1/allkeys.txt` | UCA **3.1.1** (COBOL 2002) | `https://www.unicode.org/Public/UCA/3.1.1/allkeys-3.1.1.txt` |
+| `ducet/3.1.1/UnicodeData.txt` | UCD 3.1.0, the version of the repertoire of 3.1.1 | `https://www.unicode.org/Public/3.1-Update/UnicodeData-3.1.0.txt` |
+| `ducet/3.1.1/Blocks.txt` | UCD 3.1 | `https://www.unicode.org/Public/3.1-Update/Blocks-4.txt` |
+| `ducet/6.0.0/allkeys.txt` | UCA **6.0.0** (COBOL 2014) | `https://www.unicode.org/Public/UCA/6.0.0/allkeys.txt` |
+| `ducet/6.0.0/UnicodeData.txt`, `PropList.txt`, `Blocks.txt` | UCD 6.0.0 | `https://www.unicode.org/Public/6.0.0/ucd/` |
+| `ducet/13.0.0/allkeys.txt` | UCA **13.0.0** (COBOL 2023) | `https://www.unicode.org/Public/UCA/13.0.0/allkeys.txt` |
+| `ducet/13.0.0/UnicodeData.txt`, `PropList.txt`, `Blocks.txt` | UCD 13.0.0 | `https://www.unicode.org/Public/13.0.0/ucd/` |
 
 Verification data that is NOT committed in full (2.3 MB each), from the same CLDR tag —
 `common/uca/CollationTest_CLDR_NON_IGNORABLE_SHORT.txt` and `CollationTest_CLDR_SHIFTED_SHORT.txt`: deterministic

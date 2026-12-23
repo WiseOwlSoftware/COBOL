@@ -14,7 +14,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class VariableLengthComponentStoreTests
 {
     private static CobolDynTable<string> Table(int capacity, int elementWidth) =>
-        new(_ => new string('Z', elementWidth), 0, null, null, capacity);
+        new(_ => new string('Z', elementWidth), 0, null, initialized: false, capacity);
 
     private static readonly Func<string, string, string> PassThrough = static (_, x) => x;
 
@@ -70,13 +70,13 @@ public sealed class VariableLengthComponentStoreTests
     [Fact]
     public void ANestedTable_IsRecreatedFromItsCarriers_OrSpaceFilledFromTheEmptyCarrier()
     {
-        var table = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 2);
+        var table = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, initialized: false, 2);
         Func<CobolVarGroup, CobolVarGroup, CobolVarGroup> take = static (_, x) => x;
         var one = new CobolVarGroup("A", []);
         new CobolVarGroup("", [new VarComponent("", [one])]).StoreGroupTableComponent(0, table, take);
         Assert.Equal("A", table.CurrentImage(static e => e.Fixed));
 
-        var keep = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, null, 3);
+        var keep = new CobolDynTable<CobolVarGroup>(_ => new CobolVarGroup("seed", []), 0, null, initialized: false, 3);
         CobolVarGroup.Empty.StoreGroupTableComponent(0, keep, take);
         Assert.Equal("", keep.CurrentImage(static e => e.Fixed));
         Assert.Equal(3, keep.CurrentOccurrencesAs(static e => e).Length);

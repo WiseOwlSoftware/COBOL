@@ -3,6 +3,6 @@
  "rule-digest": "80b68d1453ac",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder.NormalizeNumericLiteral; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.Normalize",
- "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-GR-12_3_6_3-14; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-14; conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-GR-12_3_6_3-14-2",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-GR-12_3_6_3-14; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-14; conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-GR-12_3_6_3-14-2; conformance:cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_literals_and_deediting; conformance:cases/12.3.7-SPECIAL-NAMES/rc09_decimal_comma_function_arguments",
  "notes": "§2014:12.3.6.3 GR14 \"If the DECIMAL-POINT IS COMMA clause is specified, the\". Comma as decimal separator in numeric literals and basic PICTURE, period as grouping (2002-GR-12_2_6_3-14); no effect on editing or de-editing of a locale-format item (placed locale case); a period-decimal literal is refused (placed, COBOL0895)."
 }

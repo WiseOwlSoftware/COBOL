@@ -3,6 +3,6 @@
  "rule-digest": "cecd5489c589",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Combine; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#And; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Or; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Xor",
- "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-7",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-GR-8_8_2-7; conformance:cases/8.8.2-Boolean-expressions/gr_8_8_2_9_unequal_lengths",
  "notes": "§2002:8.8.2 GR7: 'as though the shorter operand were extended on the right by a sufficient number of boolean zeros'. The case (1010 op 11) gives 0110/1000/1110, which only right-extension yields (left-extension gives 1001/0010/1011), and it passes at --std 2002. CobolBool.Combine works positionwise from the left over max(len) positions and reads a missing position as '0' (Bit). It operates on the bit strings whatever the storage usage. The placed case does not cover the 'without regard for the usage' clause. Draft E:/Temp/claude/s/683612971199/scratchpad/inv2002/pilot/drafts/s03/GR7-usage.cob (+.out) mixes USAGE DISPLAY, BIT and NATIONAL boolean operands, passes (U1/U2/U3 OK) and could be placed."
 }

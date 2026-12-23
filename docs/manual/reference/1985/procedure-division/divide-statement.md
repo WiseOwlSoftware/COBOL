@@ -226,8 +226,9 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`

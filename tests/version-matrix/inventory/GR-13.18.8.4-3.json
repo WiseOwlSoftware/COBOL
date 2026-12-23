@@ -3,7 +3,7 @@
  "rule-digest": "59dc0f22832a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs",
- "test-ref": "conformance:cases/8.5.2.13-Numeric-edited-category/pb509_blank_when_zero_relation; unit:CobolLocaleEditTests.DeEdit_AllSpaces_IsZeroOnlyWhereEditingCouldHaveWrittenIt",
+ "test-ref": "conformance:cases/8.5.2.13-Numeric-edited-category/pb509_blank_when_zero_relation; unit:CobolLocaleEditTests.DeEdit_AllSpaces_IsZeroOnlyWhereEditingCouldHaveWrittenIt; conformance:cases/13.18.8-BLANK-WHEN-ZERO/blank_when_zero_spaces_as_zero_every_receiver",
  "editions": "85,2002,2014,2023",
  "notes": "kb/Work PB7480 (supersedes PB509's relation arm). GR3's zero is the de-editing MOVE's: 'the object of an operation' is the receiving item, as in the CURRENCY SIGN clause's wording 'a sending item that has a numeric or numeric-edited receiving item' (§2023:12.3.7.4 GR13). CobolEdit.DeEdit values an all-spaces image as zero (CobolEdit.Float.cs: blankWhenZero && IsBlanked gives 0), so MOVE of a blanked BLANK WHEN ZERO item to a numeric receiver stores zero (pb509 MOVE-ZERO). A relation condition is not such an operation: the item is numeric-edited (§2023:8.5.2.13) and 'All comparisons involving numeric-edited data items are alphanumeric or national comparisons' (§2023:8.8.4.2.1, NOTE), so §2023:8.8.4.2.5/.7 compare its characters, blanked or not. The value comparison PB509 added to ConditionRenderer was removed. GR3 is new in 2023 (§2002:13.16.8.3 and §2014:13.18.8.3 have two general rules)."
 }

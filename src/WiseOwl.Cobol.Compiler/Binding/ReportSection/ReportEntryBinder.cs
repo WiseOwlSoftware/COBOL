@@ -473,10 +473,12 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                         Edition.Error(DiagnosticCatalog.ReportEntryClausePresence, $"RD '{model.DisplayName}': printable item at COLUMN {col} "
                             + "has a VALUE clause but no PICTURE clause, and none is implied: the PICTURE clause may be "
                             + "omitted only when an alphanumeric, boolean or national literal that is not a zero-length "
-                            + $"literal is specified in the VALUE clause ({Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
+                            + (valueRaws.Count > 1 ? "literal is specified in the VALUE clause, and every literal of a clause that has several is one of those and "
+                                + "all are of one class (" : "literal is specified in the VALUE clause (") + $"{Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR11", "§2023:13.15.3 SR14", y2002: "§2002:13.13.2 SR14", y2014: "§2014:13.15.2 SR14")})");
                     chain.Add((level, ownCond, ReportOperandBinder.EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
+                _d.Demand.DescribedPrintable(ge, pic);
                 // §2023:13.18.60.3 SR7 over a usage NO clause ever stated — one IMPLIED by the picture
                 // character-string (§2023:13.18.60.4 GR7/GR8: "The implicit or explicit USAGE DISPLAY clause…", "The
                 // implicit or explicit USAGE NATIONAL clause…"). A usage this entry or an enclosing group entry

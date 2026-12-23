@@ -480,11 +480,12 @@ public static class StrongTypeModel
     /// <summary>"…both have the same presence or absence of the EXTERNAL clause …" AT LEVEL 1 OF THE TYPE
     /// DECLARATION (§2023:8.5.3.1 ¶1) — so the fact read is the TYPE DECLARATION's own EXTERNAL clause
     /// (<see cref="DataItem.IsExternalTypedef"/>), never the referencing record's
-    /// (<see cref="DataItem.HasExternalClause"/>). On a TYPE subject the carrier is
-    /// <see cref="DataItem.ExternalFromType"/>, which <c>ExpandType</c> writes under §2023:13.18.22.4 GR3; GR2
-    /// confines such a subject to level 1, and a non-level-1 one is already a hard error there, so for every
-    /// conforming program this reads the declaration's clause exactly.</summary>
-    private static bool DeclaredExternal(DataItem d) => d.IsTypedef ? d.IsExternalTypedef : d.ExternalFromType;
+    /// (<see cref="DataItem.HasExternalClause"/>), and on a TYPE subject the one of the declaration it references
+    /// (<see cref="DataItem.TypeDeclaration"/>), whether or not the subject may be external: a refused one keeps its type, so no
+    /// second message says that its type is another. A record described with no declaration in hand carries the fact in
+    /// <see cref="DataItem.ExternalFromType"/> (§2023:13.18.22.4 GR3).</summary>
+    private static bool DeclaredExternal(DataItem d) =>
+        d.IsTypedef ? d.IsExternalTypedef : d.TypeDeclaration?.IsExternalTypedef ?? d.ExternalFromType;
 
     /// <summary>⛔ THE ONE HOME OF THE STRONG / EXTERNAL CONJUNCT of declaration equivalence: the declaration's STRONG phrase and
     /// EXTERNAL clause as they join its type identity, or null at an edition whose equivalence does not compare them
@@ -653,7 +654,7 @@ public static class StrongTypeModel
         /// <inheritdoc/>
         public override string ToString() => Name is null ? "(unrestricted)"
             : Member is null ? Name
-            : $"{Member.DisplayNameOrMember} (a subordinate item of type '{Name}')";
+            : $"{Member.DisplayName} (a subordinate item of type '{Name}')";
     }
 
     /// <summary>The type a DATA-POINTER ITEM's value is restricted to — Annex D.9.2.2 source 1, the declared

@@ -56,6 +56,7 @@ associated with it must describe it as a report file ([§1985:XIII.3.3.4 GR3](..
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-NONFATAL-PROCEDURE-COMPLETION** (determination): where execution goes on after the procedure of a nonfatal exception condition, and the interrupted statement's NOT phrase ([§2023:14.6.13.1.4](../../../../standard/2023/clause-14-6/#14-6-13-1-4) 2) and 3), [§2023:14.9.49.4 GR13](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) a), [§2023:14.9.28.4 GR20](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)…
 - **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 <!-- /generated:specifics -->

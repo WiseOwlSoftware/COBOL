@@ -63,7 +63,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         unbuilt = null;
         if (PlaceCursor.Over(left) is not { } lc || PlaceCursor.Over(right) is not { } rc)
         {
-            unbuilt = $"the storage form of '{left.Item.DisplayNameOrMember}'";
+            unbuilt = $"the storage form of '{left.Item.DisplayName}'";
             return null;
         }
         var ll = new List<Element>();
@@ -80,7 +80,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         // are set aside, so the two leaf lists pair by index.
         if (!SameElements(ll, rl))
         {
-            unbuilt = $"the elementary items of '{left.Item.DisplayNameOrMember}' (the operands' elementary items do not correspond)";
+            unbuilt = $"the elementary items of '{left.Item.DisplayName}' (the operands' elementary items do not correspond)";
             return null;
         }
         var pairs = Pairs(ll, rl);

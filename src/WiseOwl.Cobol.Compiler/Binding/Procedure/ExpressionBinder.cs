@@ -522,6 +522,12 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         : LiteralAliasOf(dref) is { } alias ? new BareDataReference.LiteralAlias(alias)
         : new BareDataReference.Resolved(ctx.Refs.Resolve(dref));
 
+    /// <summary>Whether <paramref name="dref"/> names one of the forms <see cref="ClassifyBareReference"/> asks for after a function and before a data item: a
+    /// report's VARYING counter, an index-name, a constant-name or a symbolic-character. Such a declared word is no intrinsic function's name unless the REPOSITORY
+    /// paragraph makes it one (ISO §2023:8.3.2.1 SR5: "Intrinsic-function-names may be used as user-defined words").</summary>
+    internal bool NamesAnotherForm(Core.DataReferenceContext dref) =>
+        host.Rw.VaryingExpr(dref) is not null || IndexFieldOf(dref) is not null || LiteralAliasOf(dref) is not null;
+
     /// <summary>The §2023:13.18.38.3 SR7 screen for an operand slot OUTSIDE the five contexts that may reference an
     /// index-name (a subscript · PERFORM VARYING · SEARCH VARYING · SET · a relation-condition operand) — kb/Work
     /// R16. <see cref="FieldOperand"/> deliberately still BINDS the index-name (the r7-legal consumers share it),
@@ -751,7 +757,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // at COBOL-85 a function argument. The §2023:8.8.1.1 positions fall through to their class screen.
         if (indexItem && !rules.NumericClassScreen)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayNameOrMember}' "
+            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayName}' "
                 + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
                 + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
                 + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
@@ -1058,7 +1064,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         var (place, identification) = host.Window.Capture(resolve);
         if (identification is not null)
-            ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(place!), identification, []));
+            ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(place!), identification, [], []));
         return place;
     }
 
@@ -1227,7 +1233,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         {
             if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
-            if (ReceivingItemBar(stored, stored.Item.DisplayNameOrMember, clause ?? RoleIn(statement, stored)) is { } bar)
+            if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
                 ctx.Edition.Error(bar.Code, bar.Message);
         }, Placed, ctx.Refs.Places.ControlStores);
 
@@ -1270,7 +1276,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
-        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
+        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayName}' — the content "
             + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 
@@ -1493,7 +1499,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         if (writtenAll)
             FigurativeAssociation.GateAllZeroAsArithmeticOperand(ctx.Edition.Edition, ctx.Edition.Sink, spelling, where);
-        return new BoundNumLiteral("0");
+        return new BoundNumLiteral("0") { FigurativeZero = true };
     }
 
     /// <summary>⛔ THE ONE <c>nonNumericLiteral</c> → NUMERIC-CONTEXT reading (ISO §2023:8.8.1.1), the numeric-side twin

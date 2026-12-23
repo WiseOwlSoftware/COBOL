@@ -3,7 +3,7 @@
  "rule-digest": "9aaa9b7e23bd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
- "test-ref": "conformance:cases/14.9.2-ADD/GR-14_9_2_4-3; conformance:cases/14.9.2-ADD/pb392_corresponding_group_kinds; conformance:cases/14.9.25-MOVE/pb391_corresponding_rule2_sr9_varlen; conformance:cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_rule4_categories",
+ "test-ref": "conformance:cases/14.9.2-ADD/GR-14_9_2_4-3; conformance:cases/14.9.2-ADD/pb392_corresponding_group_kinds; conformance:cases/14.9.25-MOVE/pb391_corresponding_rule2_sr9_varlen; conformance:cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_rule4_categories; conformance:cases/14.7.6-CORRESPONDING/pb8042_corresponding_dynamic_table",
  "editions": "85,2002,2014,2023",
  "notes": "Alphanumeric groups: GR-14_9_2_4-3. National and bit groups processed as groups: pb392 prints NATL Q=005 and BIT B=1010. Variable-length groups: pb391_corresponding_rule2_sr9_varlen. Strongly typed groups: MOVE CORRESPONDING P1 TO P2 in pb391_corresponding_rule2_rule4_categories. Add 2023 to pb392 and pb391_corresponding_rule2_sr9_varlen; both match at 2023."
 }

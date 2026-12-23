@@ -1,6 +1,6 @@
 ---
 title: "COBOL5999"
-description: "The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58)."
+description: "The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.60.4 GR23, §2023:13.18.58)."
 sidebar:
   order: 720
 ---
@@ -15,17 +15,17 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `type-name-undefined`
-- **Rule:** ISO [§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57); [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)
+- **Rule:** ISO [§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57); [§2023:13.18.60.4 GR23](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr23); [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)
 - **At `--std 85`:** Type declarations (the TYPEDEF and TYPE clauses), strong typing and the SAME AS clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-The type-name of a TYPE clause is defined by no TYPEDEF entry ([§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57), [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)).
+The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry ([§2023:13.18.57](../../../standard/2023/clause-13-18-57/#13-18-57), [§2023:13.18.60.4 GR23](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr23), [§2023:13.18.58](../../../standard/2023/clause-13-18-58/#13-18-58)).
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A data description entry writes `TYPE type-name-1`, and no entry with a TYPEDEF clause declares that type-name: usually
-a misspelling, or a type declared in another program. The TYPE clause takes its description from a type declaration.
+A data description entry writes `TYPE type-name-1` or `USAGE POINTER TO type-name-1`, and no entry with a TYPEDEF clause
+declares that type-name: usually a misspelling, a type declared in another program, or the name of a data item. The TYPE clause takes its description from a type declaration.
 [§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1): "The TYPE clause specifies that the
 data description of the subject of the entry is specified by type-name-1." A type declaration is an entry with the
 TYPEDEF clause, and

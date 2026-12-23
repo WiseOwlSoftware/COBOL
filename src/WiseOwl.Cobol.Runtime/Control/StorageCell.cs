@@ -136,7 +136,7 @@ public sealed class StorageCell
     /// <summary>A detached copy of this whole cell — every character, every managed slot and every component, a
     /// dynamic-capacity table's element cells copied whole in turn. An element cell of a dynamic-capacity
     /// table is a scope of its own (its components numbered from zero), so its copy is this one.</summary>
-    private StorageCell CopyWhole()
+    internal StorageCell CopyWhole()
     {
         var copy = new StorageCell { Ref = Ref };
         if (_slots is { } m)
@@ -254,7 +254,7 @@ public sealed class StorageCell
             ExceptionState.DataIncompatibleError(
                 $"the storage area holds no dynamic-capacity table at component {ordinal}: the area was created by a "
                 + "description that does not agree with this one (ISO §2023:14.6.13.2 GR6)");
-        var formed = new CobolDynTable<StorageCell>(() => new StorageCell { Ref = new string(' ', elementWidth) }, min, null, null);
+        var formed = new CobolDynTable<StorageCell>(() => new StorageCell { Ref = new string(' ', elementWidth) }, min, null, initialized: false);
         SetSlotAt(TableKey(ordinal), formed);
         return formed;
     }

@@ -251,11 +251,12 @@ statement
     //    program that DECLARES the word has every occurrence retyped to IDENTIFIER by the reservation gate (PB655).
     //    COMMIT / ROLLBACK (reserved from 2023, their introduction) keep facilityWord: the statement is the bare verb,
     //    so `COMMIT.` at 2014, where COMMIT is a user word, IS a paragraph header and no parse can tell otherwise. ──
-    | {wordAhead("RECEIVE")}?     messagingReceiveStatement
+    | {wordAhead("RECEIVE") && !communicationNameFollows()}? messagingReceiveStatement
     | {wordAhead("SEND") && !communicationNameFollows()}? messagingSendStatement
     //    ⛔ THE COMMUNICATION FACILITY'S STATEMENTS ARE THE UNION GRAMMAR TOO (kb/Work PB4677; CobolCommunication.g4), keyword-led
-    //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE parts itself from the 2023
-    //    format by the word after its operand. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
+    //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE and SEND
+    //    have a 2023 format too: a declared cd-name after the verb decides, so a malformed statement is reported by the format it is of,
+    //    and `SEND x FROM y`, the shape of both SENDs, is read as the one it is, which
     //    only the predicate above can read; a SEND that writes an indicator fails the 2023 arm and arrives here whatever x is.
     | {wordAhead("RECEIVE")}?     communicationReceiveStatement
     | {wordAhead("SEND")}?        communicationSendStatement
@@ -320,7 +321,11 @@ embeddedBlockStatement
 // `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO` compiled. RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list
 // it as context-sensitive. The two statements are named for the facility, not for its message control system, because the communication facility has an MCS too.
 messagingReceiveStatement
-    : RECEIVE FROM? refDataReference1=dataReference GIVING refDataReference2=dataReference refDataReference3=dataReference
+    // §2023:14.9.31.2 prints GIVING without brackets: it is required, and the binder names its omission (COBOL1850). A required
+    // token here left a RECEIVE without it to the communication facility's rule, the one that takes a word after the operand
+    // (its messageKeyword), so the report was that format's (kb/Work PB8014):
+    // audit:required-word GIVING decided-by MessagingBinder.BindReceive
+    : RECEIVE FROM? refDataReference1=dataReference GIVING? refDataReference2=dataReference refDataReference3=dataReference
       (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
       conditionalPhrases
       END_RECEIVE?
@@ -664,7 +669,8 @@ callUsingPhrase
 // the two arguments N and +1, but a sign separated from its digits is no literal (§2023:8.3.3.3.2 SR2) and an operator is
 // "preceded by a space and followed by a space" (§2023:8.7.1): the `+` is the BINARY operator. (The two-argument list is
 // still writable: a literal that opens an argument list or follows a BY phrase is a literal, `USING +1 N` and
-// `USING N BY CONTENT +1` — `N (+ 1)` is N subscripted, never a list.)
+// `USING N BY CONTENT +1` — `N (+ 1)` is N subscripted where N is a table element, and where it is
+// none the parenthesis begins the next argument, WrittenListReader.ReadByDeclarations.)
 // ⚠ HOW THE GRAMMAR SAYS IT. There is NO bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, so a
 // lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `ActivationArguments.Reduce`
 // over `SoleOperand.DataRef` — the reduction the BY CONTENT / BY VALUE arms already ran), and with no
@@ -860,7 +866,7 @@ setLocaleSource
 // ENTRY is a reserved token (not in cobolWord), so no other SET form can claim the `TO ENTRY` prefix. A not-locatable program → EC-PROGRAM-NOT-FOUND + NULL (§2023:8.4.3.13.4 GR4, which
 // governs the shared semantics whichever surface reaches them).
 setEntryStatement
-    : SET setReceivingIdentifier+ TO ENTRY (nonNumericLiteral | refDataReference1=dataReference)
+    : SET setReceivingIdentifier+ TO ENTRY (literal | refDataReference1=dataReference)
     ;
 
 // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13, saved-exception; 2002+ — binder-gated): the last

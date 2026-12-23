@@ -19,8 +19,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// <para>The corpus goldens (85/pb2507_function_result_decimal_comma and the two 2023 ones) pin every DISPLAY lane.
 /// What only a C# host can reach is the one text channel a STRICT program cannot: a noninteger function value moved to
 /// a character receiver is refused by §2023:14.9.25.3 SR10 (COBOL0819), and <c>--permissive</c> accepts it "as the
-/// function's literal text" — with TWO receivers the value is first FROZEN in the §2023:15.4 temporary
-/// (<c>SendingValueTemp.Materialize</c>), whose image must be spelled as the un-frozen call is. And the control: a
+/// function's literal text" — with TWO receivers the value is first HELD
+/// (<c>SendingValueTemp.Hold</c>), and its text must be the text of the call that is not held. And the control: a
 /// program WITHOUT the clause keeps the period on every lane, so the fix is the clause's, not a new default.</para>
 /// </summary>
 public sealed class FunctionTextDecimalPointTests
@@ -55,24 +55,23 @@ public sealed class FunctionTextDecimalPointTests
     }
 
     [Fact]
-    public void UnderDecimalPointIsComma_TheFrozenTemporaryAndTheCallAgree_OnTheComma()
+    public void UnderDecimalPointIsComma_TheHeldValueAndTheCallAgree_OnTheComma()
     {
-        // One receiver renders the call; two receivers freeze it into the §2023:15.4 temporary first. The temporary
-        // is a 9-fraction-digit working item, so its literal form carries nine digits — in the comma. DISPLAY of the
+        // One receiver renders the call; two receivers hold its value first, and the held value's literal form is the call's. DISPLAY of the
         // call is the device form of ABS(N)'s temporary, a copy of N's signed item holding the magnitude: +1,50.
-        Assert.Equal("[1,50        ]\n[1,500000000 ][1,500000000 ]\n+1,50\n", Run(comma: true));
+        Assert.Equal("[1,50        ]\n[1,50        ][1,50        ]\n+1,50\n", Run(comma: true));
     }
 
     [Fact]
     public void UnderStandardDecimal_TheSdidiLaneAgrees()
     {
-        Assert.Equal("[1,50        ]\n[1,500000000 ][1,500000000 ]\n+1,50\n",
+        Assert.Equal("[1,50        ]\n[1,50        ][1,50        ]\n+1,50\n",
             Run(comma: true, options: "OPTIONS. ARITHMETIC IS STANDARD-DECIMAL."));
     }
 
     [Fact]
     public void WithoutTheClause_EveryLaneKeepsThePeriod()
     {
-        Assert.Equal("[1.50        ]\n[1.500000000 ][1.500000000 ]\n+1.50\n", Run(comma: false));
+        Assert.Equal("[1.50        ]\n[1.50        ][1.50        ]\n+1.50\n", Run(comma: false));
     }
 }

@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Validation;
 
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -183,7 +184,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (written == enclosing) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(dref)) return true;
-        string subject = table.DisplayNameOrMember;
+        string subject = table.DisplayName;
         data.Edition.Error(DiagnosticCatalog.SubscriptCountMismatch,
             $"'{WrittenSource.Of(dref)}': the table '{subject}' sits inside {enclosing} enclosing OCCURS "
             + $"clause{(enclosing == 1 ? "" : "s")}, so the SORT subject writes {enclosing} subscript"
@@ -205,7 +206,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(dref)) return true;
         data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,
-            $"'{WrittenSource.Of(dref)}': the table '{table.DisplayNameOrMember}' is subject to {table.SubscriptArity} "
+            $"'{WrittenSource.Of(dref)}': the table '{table.DisplayName}' is subject to {table.SubscriptArity} "
             + "levels of OCCURS clauses, and at COBOL-2002 the SORT subject writes a subscript for every level with the word ALL "
             + "as the rightmost (ISO §2002:14.8.36.2 SR13); write ALL where the sorted level's subscript goes.");
         return true;
@@ -300,7 +301,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         if (refs.Probing) return true;
         if (!refs.ReportOnce(dref)) return true;
         string text = WrittenSource.Of(dref);
-        string subject = item.DisplayNameOrMember;
+        string subject = item.DisplayName;
         if (written == 0)
             data.Edition.Error(DiagnosticCatalog.TableElementNotSubscripted,
                 $"'{text}': '{subject}' is a table element — its description contains, or is subordinate to, "
@@ -398,8 +399,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The <see cref="SubscriptSegments"/> split over an ALREADY-READ subscript group (the caller has
     /// the <see cref="WrittenReference"/> in hand and need not walk the suffix tail a second time).</summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(group))]
     internal List<PositionSegment>? SubscriptSegmentsOf(Core.SubscriptPartContext? group) =>
-        group is null ? null : WrittenListReader.SegmentsOf(group, CannotBeSubscripted);
+        group is null ? null : WrittenListReader.SegmentsOf(group, ReadList(group.subscriptList));
+
+    /// <summary><see cref="WrittenListReader.ReadByDeclarations"/> of a list of this unit: every '(' in it given to its owner, or the first
+    /// one that has none.</summary>
+    internal Core.SubscriptPartContext? ReadList(Func<Antlr4.Runtime.ParserRuleContext?> list) =>
+        WrittenListReader.ReadByDeclarations(list, CannotBeSubscripted, data.Edition.Edition, data.CobolWords);
 
     /// <summary>⛔ THE ONE DECLARATION-INFORMED <c>'('</c> PREDICATE — the
     /// segmenter's question "does this name own the <c>'('</c> that follows it, or does that paren open a new
@@ -415,8 +422,12 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <para>⛔ ASKED OF THE WHOLE QUALIFIED NAME. §2023:8.4.2.3.2 hangs the subscript list
     /// off <c>qualified-data-name-1</c>, so in <c>X (E OF T (1))</c> the paren belongs to <c>E OF T</c>; asking the
     /// LAST word alone would ask about <c>T</c> — a group that carries no OCCURS — split <c>(1)</c> off as a second
-    /// subscript of X, and refuse the legal reference COBOL2270 ("E OF T … shall be subscripted").</para></summary>
-    internal bool CannotBeSubscripted(WrittenQualifiedName written) => refs.Names.DataItemNamed(written) is { IsTableElement: false };
+    /// subscript of X, and refuse the legal reference COBOL2270 ("E OF T … shall be subscripted").</para>
+    /// <para>⛔ A FUNCTION-POINTER OWNS ITS PAREN TOO: with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2) its name begins a
+    /// function-identifier whose "parentheses shall be specified" (SR5), so the list is that function's arguments.</para></summary>
+    internal bool CannotBeSubscripted(WrittenQualifiedName written) =>
+        refs.Names.DataItemNamed(written) is { IsTableElement: false } item
+        && !(item.Pic?.Category is PicCategory.FunctionPointer && written.Qualifiers.Count == 0);
 
     // ── Intrinsic-argument entries (ISO §2023:15.3; consumed by IntrinsicBinder) ─────────────────────────────────
     // The table(ALL) argument resolves its name and renders its non-ALL subscripts itself (it builds an enumeration,
@@ -437,11 +448,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// position binder: the direct walk and the D18 route both admit an index-name as any operand of the
     /// expression, so the one question "is the index-name the whole subscript, or the left operand of one + or - and an
     /// integer" is asked here, of the written position; then the position is bound by <see cref="PositionBinder.BindPosition"/>.
-    /// A list the declarations gave to the next subscript (<see cref="PositionSegment.FromCutList"/>) and a position that is
-    /// no arithmetic expression have no such shape and go straight to the position binder.</summary>
+    /// A position that is no arithmetic expression has no such shape and goes straight to the position binder.</summary>
     private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames)
     {
-        if (!segment.FromCutList && segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
+        if (segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
         return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, indexNames);
     }
 
@@ -465,7 +475,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // §2023:8.4.2.3.3 SR2's FIRST half would split off the '(' of a name SUBORDINATE
         // to an OCCURS — legally subscripted, and a legal arithmetic-expression-1 subscript under §2023:8.4.2.3.2 +
         // §2023:8.8.1.1 + §2023:8.4.3.1.2 Format 2 — as an EXTRA subscript.
-        var segments = WrittenListReader.SegmentsOf(ctx, CannotBeSubscripted);
+        var segments = SubscriptSegmentsOf(ctx);
         if (admitRightmostAll && segments.Count > 0 && IsAllSegment(segments[^1]))
         {
             segments.RemoveAt(segments.Count - 1);
@@ -482,8 +492,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>⛔ §2023:8.4.2.3.2 WRITES A SUBSCRIPT AS EXACTLY <c>ALL | arithmetic-expression-1 | index-name-1 [{+|-} integer-1]</c>
     /// (the same three alternatives in §2002 and §2014, whose rules are §2002:8.4.1.2.3 and §2014:8.4.1.2.3's). An
-    /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and an unsigned integer
-    /// literal; it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
+    /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and integer-1, an integer
+    /// literal or the constant-name of one (§2023:13.10.3 SR2; <see cref="ScreenIntegerAfterIndexName"/>); it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
     /// literals and ZERO), so <c>T (IX * 2)</c>, <c>T (J + IX)</c>, <c>T (IX + J)</c>, <c>T (IX + 1 + 1)</c>, <c>T (- IX)</c>
     /// and <c>T ((IX))</c> are the R29 shape (<see cref="IndexNameInArithmeticSubscriptError"/>). The 1985 edition's shape gate
     /// (<c>VisitSubscriptPart</c>) already refuses every one of them, so this asks only where the 2002 subscript is.
@@ -492,19 +502,47 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     private void ScreenIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
     {
         if (refs.Probing || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SubscriptArithmeticExpression2002)) return;
-        if (IsIndexNameSubscriptForm(expr)) return;
+        if (IndexNameSubscriptForm(expr) is { } form)
+        {
+            if (form.Integer is { } integer && FirstIndexNameOperand(form.Name) is not null) ScreenIntegerAfterIndexName(expr, integer);
+            return;
+        }
         if (FirstIndexNameOperand(expr) is not { } dref || !refs.ReportOnce(dref)) return;
         using var _ = data.Edition.At(dref);
         IndexNameInArithmeticSubscriptError(WrittenSource.Of(dref), WrittenSource.Of(expr));
     }
 
-    /// <summary>True for <c>name</c> and <c>name {+|-} integer-literal</c> — the two shapes whose name may be an index-name
-    /// (§2023:8.4.2.3.2's third alternative); whether it IS one is not asked.</summary>
-    private static bool IsIndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
+    /// <summary>The name and the integer-1 of <c>name</c> and <c>name {+|-} integer-1</c> — the two shapes whose name may be an
+    /// index-name (§2023:8.4.2.3.2's third alternative; whether it IS one is not asked) — or null for any other shape. Integer-1 is an
+    /// integer literal or an integer constant-name, which stands for one (§2023:13.10.3 SR2, §2023:13.10.4 GR1): its value as
+    /// written there, and the operand as the subscript writes it.</summary>
+    private (IParseTree Name, (string Value, string Subject)? Integer)? IndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
     {
         var terms = expr.additiveExpression().multiplicativeExpression();
-        if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return false;
-        return terms.Length == 1 || WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT }];
+        if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return null;
+        if (terms.Length == 1) return (terms[0], null);
+        if (WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT, Text: var literal }])
+            return (terms[0], (literal, $"the integer operand {literal}"));
+        return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } dref && dref.dataReferenceSuffix().Length == 0
+                && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: false)?.Symbol
+                    is { Category: PicCategory.Numeric, IntegerText: { } value } constant
+            ? (terms[0], (value, $"the constant-name '{constant.Name}', which stands for {value},"))
+            : null;
+    }
+
+    /// <summary>Integer-1 of the index-name form "shall be unsigned and nonzero unless otherwise specified in the associated rules"
+    /// (§2023:5.5 1), §2014:5.5 1), §2002:5.4 1)), and no rule of the subscript specifies otherwise, so <c>T (IX + 0)</c> is refused where
+    /// <c>T (N + 0)</c> over a data item is arithmetic-expression-1 and is not.</summary>
+    private void ScreenIntegerAfterIndexName(Core.ArithmeticExpressionContext expr, (string Value, string Subject) integer)
+    {
+        bool signed = integer.Value.StartsWith('-');
+        if ((!signed && !integer.Value.AsSpan().Trim('0').IsEmpty) || !refs.ReportOnce(expr)) return;
+        using var _ = data.Edition.At(expr);
+        string where = $"the subscript '{WrittenSource.Of(expr)}'";
+        if (signed)
+            data.Edition.Error(DiagnosticCatalog.IntegerOperandSigned, IntegerOperandRules.SignMessage(where, integer.Subject, data.Edition.DialectLevel));
+        else
+            data.Edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(where, integer.Subject, data.Edition.DialectLevel));
     }
 
     /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without
@@ -588,7 +626,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Warning(DiagnosticCatalog.IndexNameContext, $"{what}; accepted under --permissive, computing the occurrence number");
         else
             data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. Write the index-name alone, or {name} + or - an integer literal, or SET a data item to the index first (SET data-item TO {name})");
+                $"{what}. Write the index-name alone, or {name} + or - an integer, or SET a data item to the index first (SET data-item TO {name})");
     }
 
 }

@@ -835,12 +835,13 @@ public sealed record PicInfo(
 
     /// <summary>⛔ DOES THE ITEM HOLD A SIGN? (the ONE answer): a numeric item holds one when its picture has
     /// <c>S</c> (<see cref="Signed"/>); a fixed-point numeric-edited item when its mask carries a sign editing symbol
-    /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5), and a format-2 (LOCALE) item, which has no mask, by the
+    /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5) or an extended editing sign control symbol, a character-1 of a FOR
+    /// phrase (§2023:13.18.40.3 SR12), and a format-2 (LOCALE) item, which has no mask, by the
     /// picture's <c>+</c> (<see cref="Signed"/>, §2023:13.18.40.4 GR18). A floating-point numeric-edited item's sign is its
     /// significand's, which <c>CobolEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
     public bool HoldsSign =>
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
-            ? mask.Any(c => c is '+' or '-') || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
+            ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
@@ -863,11 +864,9 @@ public sealed record PicInfo(
 
     /// <summary>⛔ THE ONE FOLD OF "WHAT A SET OF RESULTANTS CAN HOLD": the widest
     /// <see cref="ReceiverScale"/> and the widest INTEGER digit-position count (<see cref="DigitPositions"/> less the
-    /// scale — over-counting is safe, under-counting is not) over <paramref name="pics"/>, so one value rendered or
-    /// frozen for the set loses no digit any receiver can hold. A null PICTURE (an index, an object) contributes
-    /// nothing. <c>ReceiverContext.OfSet</c> builds an arithmetic statement's context from it, and
-    /// <c>SendingValueTemp.ShapedPic</c> sizes the fixed-point intermediate a MOVE freezes a numeric function's value into
-    /// from it (over the fixed-point receivers only — a floating-point one has no scale to fold).</summary>
+    /// scale — over-counting is safe, under-counting is not) over <paramref name="pics"/>, so one value rendered
+    /// for the set loses no digit any receiver can hold. A null PICTURE (an index, an object) contributes
+    /// nothing. <c>ReceiverContext.OfSet</c> builds an arithmetic statement's context from it.</summary>
     public static (int Scale, int IntegerDigits) WidestReceiving(IEnumerable<PicInfo?> pics)
     {
         int scale = 0, integerDigits = 0;

@@ -358,8 +358,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             if (into) arm.AddRange(move.Emit(rd.IntoMove!));
             using (debug.OweAfterAction())
             {
-                if (rd.NotAtEnd is { } nae) arm.AddRange(seqIo.EmitNotPhrase(hook, nae));                  // §2023:14.9.30 — NOT AT END on success
-                if (rd.InvalidKey?.NotInvalid is { } nik) arm.AddRange(seqIo.EmitNotPhrase(hook, nik));    // §2023:9.1.14 — success only
+                if (rd.NotAtEnd is { } nae) arm.AddRange(seqIo.EmitNotPhrase(nae));                  // §2023:14.9.30 — NOT AT END on success
+                if (rd.InvalidKey?.NotInvalid is { } nik) arm.AddRange(seqIo.EmitNotPhrase(nik));    // §2023:9.1.14 — success only
             }
             arm.AddRange(debug.LandAfterActionKeeping());   // after the NOT phrases, which are inside the READ; kept for the arm below: a READ that delivered none runs the section too unless an AT END / INVALID KEY statement ran
             return arm.ToImmutable();
@@ -390,7 +390,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = wr.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (wr.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        if (wr.FromMove is { } fromMove) body.AddRange(seqIo.FromMove(b, file, move.Emit(fromMove)));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
@@ -434,7 +434,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             body.Add(b.If(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), b.Block(seqIo.Read.EmitRelativeKeyStore(file))));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         body.AddRange(seqIo.EmitUseHook(file, "WRITE", out var hook, invalidKeyHandled: wr.InvalidKey?.Invalid is not null));
-        body.AddRange(seqIo.InvalidPhrase(b, st, wr.InvalidKey, hook));
+        body.AddRange(seqIo.InvalidPhrase(b, st, wr.InvalidKey));
         return body.ToImmutable();
     }
 
@@ -447,7 +447,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rw.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (rw.FromMove is { } fromMove) body.AddRange(move.Emit(fromMove));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        if (rw.FromMove is { } fromMove) body.AddRange(seqIo.FromMove(b, file, move.Emit(fromMove)));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
@@ -481,7 +481,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         body.AddRange(seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         body.AddRange(seqIo.EmitUseHook(file, "REWRITE", out var hook, invalidKeyHandled: rw.InvalidKey?.Invalid is not null));
-        body.AddRange(seqIo.InvalidPhrase(b, st, rw.InvalidKey, hook));
+        body.AddRange(seqIo.InvalidPhrase(b, st, rw.InvalidKey));
         return body.ToImmutable();
     }
 
@@ -525,7 +525,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
             areaExtents ?? b.Constant(types[4], null))));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         body.AddRange(seqIo.EmitUseHook(file, "DELETE", out var hook, invalidKeyHandled: del.InvalidKey?.Invalid is not null));
-        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, del.InvalidKey, hook));
+        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, del.InvalidKey));
         body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
         return body.ToImmutable();
     }
@@ -565,11 +565,11 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         // §2023:9.1.13.1/§2023:14.9.10: ON EXCEPTION runs on an unsuccessful completion; '05' (absent file) is a SUCCESSFUL
         // completion (GR14) and takes the NOT ON EXCEPTION path (GR21 b). A statement with no ON EXCEPTION phrase leaves the
         // EC-I-O-WARNING that '05' raised to a WHEN phrase or a USE declarative, and one that ran it means "the
-        // imperative-statement in that phrase is not executed" (§2023:14.6.13.1.4 2)/3)): the hook's NotPhraseGate, as every
-        // other I-O verb's.
+        // imperative-statement in that phrase is not executed" (§2023:14.6.13.1.4 2)/3)), which ConditionalPhrase asks for every
+        // statement.
         using (debug.OweAfterAction())
             body.AddRange(ConditionalPhrase.Pair(b, statements, IoStatusClass.Unsuccessful(b, b.Load(b.LocalAt(st))), df.OnException, df.NotOnException,
-                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, hook.NotPhraseGate)));
+                new NotPhraseNodes(IoStatusClass.Successful(b, b.Load(b.LocalAt(st))), ComplementsPhrase: false, Gate: null)));
         body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: a DELETE statement that references file-name-1, after its USE procedure and phrases
         return body.ToImmutable();
     }
@@ -644,7 +644,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         body.AddRange(seqIo.EmitUseHook(file, "START", out var hook, invalidKeyHandled: sta.InvalidKey?.Invalid is not null));
-        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, sta.InvalidKey, hook));   // §2023:14.9.41.4 GR6 — transfer per §2023:9.1.14
+        using (debug.OweAfterAction()) body.AddRange(seqIo.InvalidPhrase(b, st, sta.InvalidKey));   // §2023:14.9.41.4 GR6 — transfer per §2023:9.1.14
         body.AddRange(debug.LandAfterAction());   // §1985:XV.3.2.4 GR2 c: "after the execution of any DELETE or START statement" — the USE procedure and the INVALID KEY phrases are part of it
         return body.ToImmutable();
     }

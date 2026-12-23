@@ -184,7 +184,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var file = b.Call(RuntimeRefs.SortTerminationSignal.get_File, b.Load(b.LocalAt(signal)));
         // RESUME AT procedure-name (§2023:14.9.33.4 GR3) from this statement's dispatch frame
         ImmutableArray<EmitStmt> landing = !ownDeclaratives ? []
-            : [dispatch.ResumeLandingNode(b.Call(RuntimeRefs.SortTerminationSignal.get_Action, b.Load(b.LocalAt(signal))))];
+            : [dispatch.ResumeLandingNode(b, b.Call(RuntimeRefs.SortTerminationSignal.get_Action, b.Load(b.LocalAt(signal))))];
         return b.Catch(RuntimeRefs.Types.SortTerminationSignal, signal, b.Call(RuntimeRefs.String.op_Equality, null, file, Key(sd)),
             b.Block([.. landing.Select((s, i) => i == 0 ? b.Commented(s, "§2023:14.9.40.4 GR17 — a USE procedure invoked while the SORT was active did not complete normally: the SORT is terminated") : s)]));
     }

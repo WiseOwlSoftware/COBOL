@@ -169,7 +169,7 @@ internal static partial class IntrinsicArgumentRules
                 return true;
             case BoundLinageCounterRef or BoundReportCounterRef:
                 return AlgebraicRanges.IsCounterRegister(e);
-            case BoundUdfEvaluatedExpr:
+            case BoundUdfEvaluatedExpr or BoundHeldValue:
             case BoundNumRef or BoundNumLiteral or BoundIntrinsicCall or BoundExprError:
             default:
                 return false;
@@ -210,7 +210,7 @@ internal static partial class IntrinsicArgumentRules
                 return Polynomial.OfAtom(terms.AtomOf(e, integer: true, digits: null, scale: 0), ExactRational.One);
             case BoundBinary or BoundPower:
             case BoundNumLiteral or BoundIntrinsicCall or BoundLinageCounterRef or BoundReportCounterRef or BoundExprError
-                or BoundUdfEvaluatedExpr:
+                or BoundUdfEvaluatedExpr or BoundHeldValue:
             default:
                 return null;
         }
@@ -345,6 +345,8 @@ internal static partial class IntrinsicArgumentRules
             // The windows that carry a user function's activations hold the expression they evaluate.
             case BoundUdfEvaluatedExpr udf:
                 return Build(udf.Inner, ctx);
+            case BoundHeldValue held:
+                return Build(held.Source, ctx);
             // An operand already refused where it was bound: its site reported the rule it breaks, and nothing more is said of it.
             case BoundExprError:
                 return Polynomial.Zero;
@@ -423,6 +425,7 @@ internal static partial class IntrinsicArgumentRules
         (BoundVaryingCounterRef x, BoundVaryingCounterRef y) => x == y,
         (BoundOdoExtent x, BoundOdoExtent y) => PlaceIdentity.Same(x.Depending, y.Depending) && x with { Depending = y.Depending } == y,
         (BoundPositionRead x, BoundPositionRead y) => x == y,
+        (BoundHeldValue x, BoundHeldValue y) => x.Ordinal == y.Ordinal,
         (BoundUdfEvaluatedExpr or BoundExprError, _) => false,
         _ => false,
     };

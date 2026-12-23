@@ -131,6 +131,17 @@ public static class CobolWordsRewriter
         /// <summary>True when the plan retypes nothing.</summary>
         public bool IsEmpty => _synonymToType.Count == 0 && _deReservedTypes.Count == 0;
 
+        /// <summary>Whether the directive takes the COBOL word <paramref name="keyword"/> away (UNDEFINE literal-3, SUBSTITUTE
+        /// literal-4), asked by a lexer mode whose own rule spells the word: <see cref="Apply"/> sees only what that rule made
+        /// of it.</summary>
+        public bool Removes(string keyword) => _deReservedTypes.Count != 0 && _map.DeReserved.Contains(keyword);
+
+        /// <summary>Whether <paramref name="written"/> is a synonym of the keyword of type <paramref name="keywordType"/>
+        /// (EQUATE literal-2, SUBSTITUTE literal-5), asked where the word is no <c>IDENTIFIER</c> token: the PICTURE mode,
+        /// whose one word rule takes any run of characters.</summary>
+        public bool IsSynonym(string written, int keywordType)
+            => _synonymToType.TryGetValue(written, out var target) && target.Type == keywordType;
+
         /// <summary>Retype <paramref name="tok"/> in place when the directive changes it. Only a token on the default
         /// channel is touched (hidden markers and whitespace never are).</summary>
         public void Apply(CommonToken tok)

@@ -3,6 +3,6 @@
  "rule-digest": "7efbc69c6082",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#Require",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-locale-symbols-and-locale-ws; conformance:cases/14.6.4-Item-identification/pb1123_locale_current_at_editing; conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-6-2",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-locale-symbols-and-locale-ws; conformance:cases/14.6.4-Item-identification/pb1123_locale_current_at_editing; conformance:cases/14.5@2002-Execution/2002-GR-14_5_6-6-2; conformance:cases/13.18.40-PICTURE/picture_locale_named_and_current",
  "notes": "§2014:13.18.40.4 GR11. Arms: a named locale for editing (NAMED=[$1]) and de-editing (S- BACK=-005.25: under the invariant current locale $ is not the currency symbol) in g2002-pic-cd-locale-symbols-and-locale-ws; the current locale otherwise for editing, after SET LOCALE (pb1123_locale_current_at_editing: L2=1.234,50); the current locale otherwise for de-editing, after SET LOCALE (2002-GR-14_5_6-6-2 de-edits to 7, which the start-up locale would not)."
 }

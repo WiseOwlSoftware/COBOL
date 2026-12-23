@@ -3,6 +3,6 @@
  "rule-digest": "a8ff42d483bc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#BytesPerPosition; src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#PositionBits; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#StorageImage; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.Construction.cs#ControlDelegates",
- "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-3; conformance:cases/8.4.3.3-Reference-modification/pb546_national_leaf_one_width; conformance:cases/13.18.16-CONTROL/pb7875_control_numeric_reference_modified",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-3; conformance:cases/8.4.3.3-Reference-modification/pb546_national_leaf_one_width; conformance:cases/13.18.16-CONTROL/pb7875_control_numeric_reference_modified; conformance:cases/14.9.4-CALL/pb7952_national_and_bit_slices; conformance:cases/14.9.4-CALL/pb7952_slice_of_a_native_item_every_activation",
  "notes": "kb/Work PB7875: a reference-modified numeric item of usage display or national is controlled by the characters named, saved, compared and restored as such; COMPUTATIONAL is refused (COBOL1647). §2014:8.4.2.3.3 GR3. Numeric national item (2002-GR-8_4_2_3_3-3 OK1/OK2: positions are national characters); boolean, numeric, numeric-edited and national-edited items of usage national give 4 bytes for two positions (pb546: the BN, NN, NED and NE 1-2 lines). Byte positions would change each line. Both run at 2014."
 }

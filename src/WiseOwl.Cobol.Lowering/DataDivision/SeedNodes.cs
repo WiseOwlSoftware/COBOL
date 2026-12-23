@@ -93,7 +93,6 @@ internal static class SeedNodes
         PicCategory.MessageTag => b.Load(b.FieldAt(null, RuntimeRefs.MessageTag.Null)),
         PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National => FillRun(b, ' ', pic.Length),
         PicCategory.Boolean => FillRun(b, '0', pic.Length),
-        PicCategory.Numeric when carrier.Kind is CarrierKind.ExactValue => b.Default(CarrierTypes.Of(carrier)),   // the default CobolExact is zero
         PicCategory.Numeric => NumericZero(b, pic),
         // a partial function: every category the binder can give a field has an arm above; anything else is a compiler defect, named loudly (kb/Work PB6882)
         _ => throw new InvalidOperationException($"an item of category {pic.Category} has no initial literal"),
@@ -140,9 +139,9 @@ internal static class SeedNodes
     public static EmitExpr ParseImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item, bool single) =>
         b.Call(single ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
-    /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store.</summary>
-    public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width) =>
-        b.Call(RuntimeRefs.CobolString.Store, null, value, Int(b, width), b.Constant(BoolType, false), b.Constant(CharType, ' '));
+    /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store, padded with <paramref name="pad"/>.</summary>
+    public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width, char pad = ' ') =>
+        b.Call(RuntimeRefs.CobolString.Store, null, value, Int(b, width), b.Constant(BoolType, false), b.Constant(CharType, pad));
 
     /// <summary><c>CobolBool.Store(value, width, false)</c>: the boolean positions, zero-padded on the right (§2023:14.6.8.6).</summary>
     public static EmitExpr BoolStore(EmitBuilder b, EmitExpr value, int width) =>

@@ -31,13 +31,24 @@ public static partial class CobolIntrinsics
     /// ⚠ ONE CAST FED SEVEN RENDERER ARMS over eleven functions, which is why this is a landing rather than
     /// seven repairs: a value the receiving body cannot represent is an incorrect argument (§2023:15.3), and the
     /// place to say so is where the narrowing happens.
-    /// </para></summary>
+    /// </para>
+    /// <para>With checking off the function still answers with ITS documented result for a broken argument rule (DOC-A.1-90), so the
+    /// value handed on is the carrier's extreme of the argument's sign (<see cref="PastTheFunction"/>), which every body behind this
+    /// landing refuses by its own range rule; a 0 would be a valid argument to some (<c>YEAR-TO-YYYY (5 0 2000)</c> is 1905).</para></summary>
     [GeneratedCodeCallable]
     public static long IntegerArg(Int128 v) =>
         v >= long.MinValue && v <= long.MaxValue
             ? (long)v
-            : Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+            : PastTheFunction(v < 0, $"{v}");
+
+    /// <summary>The one refusal of an integer argument whose magnitude no body behind <see cref="IntegerArg"/> can take: the condition
+    /// with the argument's own value, and then the extreme of its sign, for the body to refuse.</summary>
+    private static long PastTheFunction(bool negative, string shown)
+    {
+        Exceptions.ExceptionState.ArgumentError(
+            $"the intrinsic integer argument {shown} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+        return negative ? long.MinValue : long.MaxValue;
+    }
 
     // ── THE §2023:15.3 TYPE-6 INTEGRALITY RULE — ONE PREDICATE, ONE RAISE SITE, EVERY CARRIER ──────
     // §2023:15.3 type 6: "An arithmetic expression that will always result in an integer value or an integer data item
@@ -188,11 +199,20 @@ public static partial class CobolIntrinsics
     /// <summary>The scaled-operand intake for a BOUNDED (<c>long</c>) integer argument — <see cref="IntegerArg(Int128)"/>
     /// behind the §2023:15.3 type-6 integrality test. Scale 0 needs no test and takes <see cref="IntegerArg(Int128)"/> itself.</summary>
     [GeneratedCodeCallable]
-    public static long IntegerArgScaled(Int128 unscaled, int scale) => IntegerArg(IntegerValue(unscaled, scale));
+    public static long IntegerArgScaled(Int128 unscaled, int scale) =>
+        scale < 0 && !CobolNum.WideningFits(unscaled, -scale)
+            ? PastTheFunction(unscaled < 0, $"{unscaled}E{-scale}")
+            : IntegerArg(IntegerValue(unscaled, scale));
 
     /// <summary>The SDIDI-operand intake for a BOUNDED integer argument (see <see cref="IntegerArgScaled"/>).</summary>
     [GeneratedCodeCallable]
-    public static long IntegerArgDec(CobolDec v) => IntegerArg(IntegerValue(v));
+    public static long IntegerArgDec(CobolDec v)
+    {
+        double magnitude = v.ToDouble();   // far past a long the SDIDI's integer may be past Int128 too, which the narrowing never needs
+        if (magnitude is > -1e19 and < 1e19) return IntegerArg(IntegerValue(v));
+        RequireIntegral(v.HasFraction, () => magnitude.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+        return PastTheFunction(magnitude < 0, magnitude.ToString("R", System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     /// <summary>The scaled-operand intake for a TOTAL (<c>Int128</c>) integer argument — no narrowing, therefore no
     /// range raise point, but the same integrality test (§2023:15.90.3 AR1 / §2023:15.91.3 AR1 / §2023:15.37.3 AR3 / §2023:15.75.3 AR2 all
@@ -228,8 +248,7 @@ public static partial class CobolIntrinsics
         RequireIntegralReal(v);
         return double.IsFinite(v) && v > -9.2e18 && v < 9.2e18
             ? (long)Math.Truncate(v)
-            : Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+            : PastTheFunction(v < 0, $"{v}");
     }
 
     /// <summary>The WIDE floating-point twin of <see cref="IntegerArgReal"/> — the Int128-carrier intake for the

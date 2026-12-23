@@ -1331,10 +1331,15 @@ the CAPACITY bridge, the SEARCH bound, and every capacity EC.
 **Growth (decided; §2023:8.5.1.9.3/.9.4).** TWO paths, direction carried by `Place` (no new sender/receiver plumbing):
 `Read()`→sending, `Write(rhs)`→receiving. (1) IMPLICIT — a *receiving* subscript > current capacity grows to it (+
 seeds skipped intermediates), no CAPACITY phrase needed; a *sending* OOB subscript is EC-BOUND-SUBSCRIPT (fatal,
-§2023:8.4.2.3). (2) EXPLICIT — SET Format 14 (`SET dn {TO|UP BY|DOWN BY} n`, syntactically the existing SET — the binder
+§2023:8.4.2.3). The value is taken before the element is created (`PlaceTree.AfterValue`), so an operand that is both sending
+and receiving is read, and refused, as a sending one. A receiving operand whose store the statement does not write itself — a
+BY REFERENCE argument, a RETURNING identifier, STRING INTO, a CORRESPONDING group — is referenced as receiving in the
+statement (`PlaceTree.ReferenceElements`), under its checking; a function's argument is sending
+(docs/conformance/3/D-DYNREF.md). (2) EXPLICIT — SET Format 14 (`SET dn {TO|UP BY|DOWN BY} n`, syntactically the existing SET — the binder
 re-routes) only if CAPACITY present; may raise/lower. New occurrences seed with the one-occurrence element
-initializer (reuse `FieldInitializer.ComposedInit`/`ValueInitializer.InitializerFor`; EVERY occurrence — including skipped intermediates — must be seeded) —
-satisfies INITIALIZED exactly, and is crash-safe for the "undefined" (INITIALIZED-absent) case.
+initializer (reuse `FieldInitializer.ComposedInit`/`ValueInitializer.InitializerFor`; EVERY occurrence, including skipped intermediates, must be seeded).
+A table has ONE seed, which makes the occurrences it opens with too: composed by `SeedRecipe.Initialize` under INITIALIZED
+(§2023:14.6.2.3.2 GRL2.6; §2023:8.5.1.9.5) and by the initial-state recipe without it, where a created occurrence is "undefined".
 
 **CAPACITY register (decided).** A view over `table.Capacity` (no own storage): the binder maps `name → owning
 dynamic-table DataItem` (the symbol table's register table, `CapacityRegisterNames.cs`); resolution returns a `CapacityRegisterPlace(table)` whose
@@ -1674,7 +1679,7 @@ primitive and never `SetCapacity`: it builds a new array of the sender's occurre
 space-filled elements) through the ambient `BoundOverflowChecking` gate, first crossing only, and a declarative's
 RESUME AT NEXT STATEMENT lets the change proceed (§2023:8.5.1.9.6 GR1). Growth that the runtime cannot
 allocate is EC-BOUND-TABLE-LIMIT with the table unchanged. New occurrences a statement creates
-take the INITIALIZED phrase's §2023:8.5.1.9.5 seed (`SeedRecipe.Initialize`, a second constructor seed).
+take the table's one seed, as the opening ones do (`ValueInitializer.DynTableNew`).
 **EC-BOUND-SET**:
 `SetCapacity` raises it on EVERY SET Format 14 whose new capacity exceeds the expected maximum capacity
 (§2023:14.9.39.4 GR30's second arm — no first-crossing exemption), BEFORE the change, through `BoundSetChecking`, which
@@ -1757,7 +1762,10 @@ cross-program type registry: `DataItem.IsExternalTypedef` on the template; `Expa
 description containing an external type shall be level-1) and SR5 (an external record of a STRONG type requires the
 type external too) → **1558**. An external type begins in COBOL-2023 (COBOL0900 before it); at 2002 and 2014 the EXTERNAL clause
 is forbidden for a strongly-typed group item outright (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4), which is 1558 with that rule, and the record of
-an external FILE may be strongly typed, since no rule of those editions reaches it. `ExpandType` also marks GR3 records `ExternalFromType`; `CallBindExternalAndGlobal` re-bases those
+an external FILE may be strongly typed, since no rule of those editions reaches it. A TYPE (or SAME AS) subject acquires the EXTERNAL clause
+(`TypeExpansion.AcquireExternalFromType`, §2023:13.18.57.4 GR1): a type declaration becomes an external one (`IsExternalTypedef`), a record
+is marked `ExternalFromType` (GR3), and both are asked the EXTERNAL rows of `ClausePlacementRules` (section, data-name, REDEFINES and BASED: **2404**)
+and the CONSTANT RECORD rule (§2023:13.16.3 SR13: **1549**), as an entry that writes the clause is. `DataItem.IsDescribedExternal` is the one question "is this record external"; `CallBindExternalAndGlobal` re-bases those
 roots onto the run-unit `ExternalStore` cell exactly like explicitly-EXTERNAL records (GR6 matching by externalized
 name rides the existing mechanism). Cross-source-unit §2023:8.5.3.1 same-type equivalence is LIVE: `SameType` decides it
 from the two DECLARATIONS, so two source elements declaring the same type-name are equivalent only when their
@@ -2173,6 +2181,10 @@ HIGH-VALUES as U+FFFF while every other HIGH-VALUE in the compiler was then U+00
 different answers, and the arm with the private copy was the one that disagreed. `InitialStateBackground` is now
 the sole producer of a background seed (it has exactly three public producers), and
 `pb152_options_initialize_arm_agreement` asks all three arms the same question inside one COBOL program.
+
+**A shared area is filled to its whole width.** A level-01 redefinition may be longer than its object (§2023:13.18.44.3 SR8), and
+action 1 sets "the storage allocated", so `ImageInitializer.AreaImage` extends the redefined item's image to the area's width through
+`InitialStateBackground.ExtendedToArea`: the section's fill, or a space where no clause governs.
 
 **Where each fact is resolved, and why not elsewhere.**
 - **literal-1's byte — at BIND time**, on `OptionsInitialize.LiteralFillChar`, because §2023:11.9.10.3 SR1 ("Literal-1

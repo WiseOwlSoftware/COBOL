@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.6.3.1-p2",
  "rule-digest": "899249d610a7",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefSending",
- "test-ref": "conformance:cases/13.18.38-OCCURS/w70c_pb1268_dynamic_table_bound_subscript",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefSending; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#AfterValue",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/w70c_pb1268_dynamic_table_bound_subscript; conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/pb8041_receiving_slice_and_group; conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_sending_and_receiving_operand; conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_function_argument_is_sending",
  "notes": "§2014:8.5.1.6.3.1 p2. If a sending subscript above the capacity were accepted or grew the table, w70c would lose a RAISED EC-BOUND-SUBSCRIPT line. Arms: in range reads the occurrence; out of range behaves as for a fixed table and does not grow it."
 }

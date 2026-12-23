@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.6.3.6-1",
  "rule-digest": "4c72f1886563",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.SetCapacity; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
- "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/ec_bound_overflow; conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1269_dyn_overflow_resume_next; conformance:cases/14.9.39-SET/pb460_ec_bound_set",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.SetCapacity; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReferenceElements",
+ "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/ec_bound_overflow; conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1269_dyn_overflow_resume_next; conformance:cases/14.9.39-SET/pb460_ec_bound_set; conformance:cases/8.5.1.9.6-Exceeding-capacity/pb8040_call_overflow; conformance:cases/8.5.1.9.6-Exceeding-capacity/gr_8_5_1_9_6_1_implicit_overflow; conformance:cases/14.9.23-INVOKE/pb8040_invoke_creates_element; conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/table_overflow_skips_the_not_phrase",
  "notes": "§2014:8.5.1.6.3.6 GR1. Exception on the first crossing of the expected capacity and none when already exceeded: ec_bound_overflow; continuing with RESUME NEXT STATEMENT: pb1269. An explicit SET past the expected capacity raises EC-BOUND-SET (§2014:14.9.35.3 GR30) and not also EC-BOUND-OVERFLOW, the determination recorded in docs/conformance/5/A.4.4.md: pb460."
 }

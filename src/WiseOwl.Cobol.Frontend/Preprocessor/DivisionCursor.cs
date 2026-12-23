@@ -138,7 +138,7 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
                 break;
             case "ELSE" or "WHEN" when group is not null:
                 group.NextBranch(InIdentificationDivision,
-                    isDefault: directive.Word == "ELSE" || CompilerDirectiveLine.StartsWithWord(directive.Operand, "OTHER"));
+                    isDefault: directive.Word == "ELSE" || DirectivePhrase.Begins(directive.Operand, "OTHER", out _));
                 InIdentificationDivision = group.Entry;   // the next branch starts where the group did
                 break;
             case "END-IF" or "END-EVALUATE" when group is not null:

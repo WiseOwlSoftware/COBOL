@@ -84,7 +84,8 @@ internal static class PlaceIdentification
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var fragment in step.Fragments)
         {
-            var value = fragment.Value is { } position ? tree.Places.PositionOf(position) : tree.Places.RootStorage(fragment.Cell!);
+            var value = fragment.Value is { } position ? tree.Places.PositionOf(position)
+                : fragment.Bounds is { } tested ? tree.Places.BoundsTest(tested) : tree.Places.RootStorage(fragment.Cell!);
             if (step.Again)
             {
                 if (!tree.Places.TryLocal(fragment.Local, out var declared))
@@ -116,5 +117,15 @@ internal static class PlaceIdentification
         // the environment stands in the statement's own scope, as the text declared the locals there: each identification local has the binder's name of its own in the
         // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
         return inner with { Statements = Closures.Convert(b, inner.Statements) };
+    }
+
+    /// <summary>The statements of a nested list (<c>StatementEmitter.EmitStatementList</c>), lowered with no capture frame around them: each is a statement of its own in a block of its
+    /// own, whose locals the frame of the statement enclosing the list does not see, so a capturing one opens its own frame.</summary>
+    public static Lowered OutsideFrame(TreeEmission? tree, Func<Lowered> body)
+    {
+        if (tree is not { Places.CaptureFrameOpen: true }) return body();
+        tree.Places.CaptureFrameOpen = false;
+        try { return body(); }
+        finally { tree.Places.CaptureFrameOpen = true; }
     }
 }

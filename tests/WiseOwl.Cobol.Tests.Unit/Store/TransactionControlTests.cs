@@ -39,17 +39,22 @@ public sealed class TransactionControlTests
 
     private static readonly IOException Refusal = new("refused by the host");
 
-    /// <summary>One activated APPLY COMMIT clause as the emitted program class holds it: its data item, the image of it
-    /// <c>__CommitSave</c> keeps, and the FILE STATUS item <c>__CommitStatus</c> stores a refused file's status into.</summary>
+    /// <summary>One activated APPLY COMMIT clause as the emitted program class holds it: its data item, the storage
+    /// <c>__CommitItems</c> answers it is in, and the FILE STATUS item <c>__CommitStatus</c> stores a refused file's status into.</summary>
     private sealed class Clause(FileRegistry reg, bool hasStatusItem = true)
     {
-        public string Item { get; set; } = "INITIAL";
-        public string Image { get; private set; } = "";
+        private readonly StorageCell _cell = new() { Ref = "INITIAL".PadRight(16) };
+        public string Item { get => _cell.Ref.TrimEnd(); set => _cell.Ref = value.PadRight(16); }
+
+        /// <summary>The times the run unit asked where the item is: once at each activation, and once at each COMMIT or ROLLBACK that left the clause active.</summary>
         public int Saves { get; private set; }
         public Dictionary<string, string> StatusItems { get; } = [];
 
-        public void Save() { Image = Item; Saves++; }
-        public void Restore() => Item = Image;
+        public CommitItem[] Items()
+        {
+            Saves++;
+            return [CommitItem.Area(new CellPointer(_cell, 0), 0, 16, 0, 0, ofContainer: false)];
+        }
 
         public bool StoreStatus(string file)
         {
@@ -102,10 +107,10 @@ public sealed class TransactionControlTests
             return Refuse?.Invoke(file, n, op);
         }
 
-        /// <summary>The emitted activation: <c>__CommitSave</c>, <c>__CommitRestore</c> and <c>__CommitStatus</c> of
+        /// <summary>The emitted activation: <c>__CommitItems</c> and <c>__CommitStatus</c> of
         /// <paramref name="clause"/>, for the keyed files the clause names.</summary>
-        public bool Activate(object owner, Clause clause, params string[] files) =>
-            Txn.Activate(owner, files, clause.Save, clause.Restore, clause.StoreStatus);
+        public void Activate(object owner, Clause clause, params string[] files) =>
+            Txn.Activate(owner, files, clause.Items, clause.StoreStatus);
 
         public string Write(int n, string tail, string name = "F") => FileHarness.Write(Reg, name, org, n, tail);
         public string Rewrite(int n, string tail, string name = "F") => FileHarness.Rewrite(Reg, name, org, n, tail);
@@ -175,7 +180,7 @@ public sealed class TransactionControlTests
         using var r = new Run(org);
         r.Declare("F");
         var clause = new Clause(r.Reg);
-        Assert.True(r.Activate(this, clause, "F"));
+        r.Activate(this, clause, "F");
         Assert.Equal(1, clause.Saves);              // saved at activation: the state "at the start of the run unit"
         r.OpenIO("F");
         Change(r);
@@ -526,18 +531,22 @@ public sealed class TransactionControlTests
         r.OpenIO("F");
         Change(r);
         clause.Item = "CHANGED";
-        r.Unit.SortFiles.Get("SD1").Phase = ProcedurePhase.Output;
         r.Unit.Exceptions.FlowCommitChecking = checking;
         r.Unit.Exceptions.FlowRollbackChecking = checking;
-        if (checking)
+        // in either procedure, and in neither: the USE procedure of a USING or GIVING file's implicit transfer
+        foreach (var phase in new[] { ProcedurePhase.Input, ProcedurePhase.Output, ProcedurePhase.None })
         {
-            Assert.Equal("EC-FLOW-COMMIT", Assert.Throws<CobolFatalException>(() => r.Txn.Commit()).EcName);
-            Assert.Equal("EC-FLOW-ROLLBACK", Assert.Throws<CobolFatalException>(() => r.Txn.Rollback()).EcName);
-        }
-        else
-        {
-            Assert.Null(r.Txn.Commit());
-            Assert.Null(r.Txn.Rollback());
+            r.Unit.SortFiles.Get("SD1").Phase = phase;
+            if (checking)
+            {
+                Assert.Equal("EC-FLOW-COMMIT", Assert.Throws<CobolFatalException>(() => r.Txn.Commit()).EcName);
+                Assert.Equal("EC-FLOW-ROLLBACK", Assert.Throws<CobolFatalException>(() => r.Txn.Rollback()).EcName);
+            }
+            else
+            {
+                Assert.Null(r.Txn.Commit());
+                Assert.Null(r.Txn.Rollback());
+            }
         }
         Assert.Equal(1, clause.Saves);                       // neither statement ran
         Assert.Equal("CHANGED", clause.Item);
@@ -563,7 +572,7 @@ public sealed class TransactionControlTests
             Assert.Equal("EC-FLOW-APPLY-COMMIT",
                 Assert.Throws<CobolFatalException>(() => r.Activate(this, clause, "F")).EcName);
         else
-            Assert.False(r.Activate(this, clause, "F"));
+            r.Activate(this, clause, "F");
         Assert.False(r.Txn.AnyActive);
         Assert.False(r.Reg.IsCommitControlled("F"));
         Assert.Equal(0, clause.Saves);
@@ -661,7 +670,7 @@ public sealed class TransactionControlTests
                 Assert.Equal("EC-FLOW-APPLY-COMMIT",
                     Assert.Throws<CobolFatalException>(() => r.Activate(this, clause, "F")).EcName);
             else
-                Assert.False(r.Activate(this, clause, "F"));
+                r.Activate(this, clause, "F");
         }
         finally { r.Unit.Modules.Pop(); }
         Assert.False(r.Txn.AnyActive);
@@ -695,12 +704,12 @@ public sealed class TransactionControlTests
         Assert.True(r.Reg.IsCommitControlled("F"));          // the live clause still names F
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // GR6: deactivated by the ROLLBACK, never saved again
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);                         // the activation, the ROLLBACK and the COMMIT
         Assert.True(r.Txn.AnyActive);
         r.Txn.Retire(live);
         Assert.Null(r.Txn.Commit());                         // §2023:14.9.7.4 GR3: the COMMIT deactivates the last clause
         Assert.False(r.Txn.AnyActive);
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);
         Assert.False(r.Reg.IsCommitControlled("F"));         // no active clause names F
     }
 
@@ -721,8 +730,8 @@ public sealed class TransactionControlTests
         object canceled = new(), live = new();
         var gone = new Clause(r.Reg);
         var kept = new Clause(r.Reg);
-        Assert.True(r.Activate(canceled, gone, "F"));
-        Assert.True(r.Activate(live, kept, "G"));
+        r.Activate(canceled, gone, "F");
+        r.Activate(live, kept, "G");
         r.OpenIO("F");
         r.OpenIO("G");
         r.Txn.Retire(canceled);
@@ -763,7 +772,7 @@ public sealed class TransactionControlTests
         Register(r.Reg, "F2", r.Hosts["F"], org);
         object canceled = new();
         var gone = new Clause(r.Reg);
-        Assert.True(r.Activate(canceled, gone, "F"));
+        r.Activate(canceled, gone, "F");
         r.OpenIO("F");
         FileHarness.Open(r.Reg, "F2", FileOpenMode.IO);
         Assert.Equal("00", Read(r.Reg, "F", org, 2, out _));
@@ -791,8 +800,8 @@ public sealed class TransactionControlTests
         object canceled = new(), live = new();
         var gone = new Clause(r.Reg);
         var kept = new Clause(r.Reg);
-        Assert.True(r.Activate(canceled, gone, "F"));
-        Assert.True(r.Activate(live, kept, "G"));
+        r.Activate(canceled, gone, "F");
+        r.Activate(live, kept, "G");
         r.OpenIO("F");
         Change(r);                                           // F's changes, made while its clause is active
         r.Txn.Retire(canceled);
@@ -825,8 +834,8 @@ public sealed class TransactionControlTests
         object canceled = new(), live = new();
         var gone = new Clause(r.Reg);
         var kept = new Clause(r.Reg);
-        Assert.True(r.Activate(canceled, gone, "F"));
-        Assert.True(r.Activate(live, kept, "G"));
+        r.Activate(canceled, gone, "F");
+        r.Activate(live, kept, "G");
         r.OpenIO("F");
         r.OpenIO("G");
         Change(r);                                           // F's changes, made while its clause is active
@@ -850,7 +859,7 @@ public sealed class TransactionControlTests
         Assert.True(r.Txn.AnyActive);
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // deactivated: never saved again
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);                         // the activation, item 8's ROLLBACK and the COMMIT
     }
 
     public static TheoryData<FileOrg, bool> OrgsByStatement()

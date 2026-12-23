@@ -376,8 +376,12 @@ are *disambiguation* devices (choosing between two parses that are each legal so
    ambiguous `OPEN INPUT RETRY FOREVER F.` resolves to file names below 2002 (`RETRY` is a legal §2023:8.9 user
    word there) and to the phrase at ≥2002 (`is2002()` is true; the §2023:8.9 funnel reserves RETRY). Fail-safe: a
    missed real gate degrades to a neutral parse error, never a wrong edition claim.
-2. **The boolean-condition ENTRY — `boolExprAhead()`** (`CobolParserCoreBase.cs:69`), generalized to fire at
-   all editions using operand-adjacency (the highest-scrutiny site: it shares the comparison DFA).
+2. **The boolean-expression ENTRY — `boolExprAhead()`** (one operand: a COMPUTE Format 2 source, a selection operand, an
+   argument, a compile-time operand) **and `boolRelationAhead()`** (the operands of one relation or simple condition),
+   asked at all editions. Both read the tokens through `BooleanExpressionLookahead`, which steps over whole operands
+   (qualification, subscripts, reference modification, a function's or an inline invocation's arguments) and asks for a
+   boolean operator beside an operand at the expression's own nesting level (§2023:8.8.2). It keeps no list of the
+   tokens that may follow an operand; its operand starts are held to FIRST(`valueOperand`) by a unit test.
    Legality of the boolean operators themselves is decided by the pass
    (`Check(BooleanOperators2002)`).
 
@@ -1114,7 +1118,7 @@ changes are hygiene:
    a merge cache, so an SLL decision whose lookahead runs through nested calls re-merged its prediction contexts once
    per path and never finished (an EVALUATE operand with four nested FUNCTION calls; the Java reference runtime ran out
    of memory on the same ATN and tokens). This grammar meets the defect because its operand rules carry semantic
-   predicates (`{boolExprAhead()}?`, `{boolArgAhead()}?`) and the first parse pass is SLL; the grammar was NOT
+   predicates (`{boolExprAhead()}?`) and the first parse pass is SLL; the grammar was NOT
    reshaped to avoid it. `nuget-feed/README.md` records the provenance, the rebuild and the way back to an upstream
    release.
 4. Keep the two-stage SLL→LL strategy verbatim (proven; the design does not touch the prediction pipeline).
@@ -2261,7 +2265,10 @@ join the table the same way, which is the table doing its job: a tenth format is
   places, each a grammar rule and token with the construct whose window prints it, and `ResimulationWalk.TakenOnlyAt`
   gives the tokens that every configuration taking them takes at such a place: `USAGE 5` names POINTER from 2002, `OCCURS TIMES`
   names DYNAMIC from 2014, and a missing CALL argument names OMITTED and VALUE from 2002. A construct that adds a word to an
-  existing position, where an older edition reserves that word for another place, adds its row. **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
+  existing position, where an older edition reserves that word for another place, adds its row, and so does a construct an edition removed
+  (`CLOSE … WITH LOCK`, 2023; `STOP literal`, 2002). One rule, `conditionalPhrases`, spells the phrases of every statement, so the words after a phrase's
+  NOT, ON or AT are no place of a grammar rule: `ConditionalPhraseAssociation.WordsNotPrinted` leaves out those that no statement open at the
+  error prints at the edition, by the same table of formats that associates a phrase with its statement (kb/Work PB7959). **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
   `theEditionPrints` test, `CobolParserCoreBase.PrintsKeyword`, and names a keyword unless a table shows a LATER
   edition introduced it (`ReservedWords.AdmitsAsKeyword`: the §2023:8.9 flags, or a §2023:8.10 row's `Introduced` edition; §2023:8.3.2.1
   1: a word not yet reserved or listed is a user-defined word) — `(1 + 2.` expects B-AND, B-OR and B-XOR from 2002 and
@@ -2823,7 +2830,7 @@ lowercase with Annex C. Three pieces, each in one place:
   (`NameEntry.Written`, from `DataItem.WrittenName`, `Condition88.WrittenName`, `IndexDeclaration.WrittenName`, `FileModel.WrittenName`,
   `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
   the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
-  item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
+  item's own name inside a diagnostic about it is `DataItem.DisplayName`, a file's is `FileModel.DisplayName`, and a REDEFINES target is
   `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName`.
   A program-name or user-function-name is `BoundUnit.WrittenName` beside the comparison `BoundUnit.Name`: the program's symbol-table
   entry and every diagnostic that names the unit print it, the end-marker screen (`EndMarkerPass`) quotes its names through
@@ -3418,12 +3425,12 @@ the smallest lexer assist the spec compels.
   carrier, one `RefModBinder.ReadRefMod`.
 - **D10.3** — `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`, `subscriptList : subscriptItem ((FNARG_SEPARATOR |
   COMMA)? subscriptItem)*`, `subscriptItem : ALL | functionArgument` (the superset: the same paren carries a keyword-omitted
-  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). `WrittenListReader.SegmentsOf` takes one
-  token segment per item and applies the declaration-informed cut on the TREE (a dataReference at the item's own
-  level whose name cannot be subscripted gives its paren to a new subscript). Each segment carries its parse node, which
-  the second half's position walk reads. The cut is ONE list reader shared with the argument lists
-  (`WrittenListReader.GiveAwayClosingList`), and the paren it gives away is marked on the parse node
-  (`SubscriptPartOwnership.GiveToNextItem`) so every reader of the reference agrees (DESIGN-binder-bound-tree.md §3.9.2).
+  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). An ALL directly before a literal or a
+  figurative-constant word is the figurative constant's (`allFigurativeAhead`), never the subscript. `WrittenListReader.SegmentsOf` takes one
+  token segment per item, and each segment carries its parse node, which the position walk reads. Which item owns a paren written
+  after a name is the declarations' to say, so ONE list reader shared with the argument lists (`WrittenListReader.ReadByDeclarations`) parses the
+  list again with a paren the name cannot own as the next item's, and puts that list in the tree (`ListReading`,
+  DESIGN-binder-bound-tree.md §3.9.2).
 - **D10.4** — the keyword-omitted channel binds the parsed `functionArgument` items (`IntrinsicBinder.ArgumentsOf`);
   `FunctionArgFragment`, `functionArgListFragment` and the lexer's `PrimeFunctionArgs` are deleted.
 - **D10.5** — the `mode SUBSCRIPT` block, `SUB_DEBUG_LINE` (a debugging line inside a subscript is lexed like any

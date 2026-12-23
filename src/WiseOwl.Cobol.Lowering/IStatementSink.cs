@@ -24,6 +24,10 @@ internal interface IStatementSink
 
     /// <summary>The bounded dispatch that runs one procedure range from inside a statement.</summary>
     ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null);
+
+    /// <summary>The test that no nonfatal condition of the statement being lowered has been handled by a USE procedure or a WHEN phrase, which its NOT phrase also needs
+    /// (<see cref="EcEmitter.NothingHandled"/>); null where nothing can handle one. Asked by <see cref="Verbs.ConditionalPhrase"/> alone.</summary>
+    EmitExpr? NothingHandled();
 }
 
 /// <summary>⛔ WHAT A STATEMENT'S LOWERING RETURNS (DESIGN-emit-tree.md section 4): its statements, in order, and whether they unconditionally transfer control out of the

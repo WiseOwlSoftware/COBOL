@@ -47,6 +47,10 @@ public struct CheckingFlags
     /// value is not nonnegative or exceeds the item's maximum size (§2023:14.9.39 Format 16 GR37/GR38).</summary>
     public bool StorageNotAvail;
 
+    /// <summary>No condition: the executing statement's own rule goes on after a nonfatal one
+    /// (<see cref="ExceptionEngine.NonfatalGoesOnChecking"/>). It stands and falls with the statement's checking, which is why it is here.</summary>
+    public bool NonfatalGoesOn;
+
     /// <summary>EC-BOUND-REF-MOD — an out-of-range reference modification (§2023:8.4.3.3.4).</summary>
     public bool BoundRefMod;
 

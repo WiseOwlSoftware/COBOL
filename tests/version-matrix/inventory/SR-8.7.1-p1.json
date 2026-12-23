@@ -3,7 +3,7 @@
  "rule-digest": "ce245ca46153",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#ArithmeticOperatorViolations",
- "test-ref": "conformance:cases/_unassigned/pb2017_arithmetic_operator_spacing; conformance:cases/_unassigned/pb2017-binary-operator-no-spaces; conformance:cases/_unassigned/pb2017-binary-operator-no-space-after; conformance:cases/_unassigned/pb2017-unary-operator-no-space-after",
+ "test-ref": "conformance:cases/_unassigned/pb2017_arithmetic_operator_spacing; conformance:cases/_unassigned/pb2017-binary-operator-no-spaces; conformance:cases/_unassigned/pb2017-binary-operator-no-space-after; conformance:cases/_unassigned/pb2017-unary-operator-no-space-after; conformance:cases/7.3.12-DISPLAY/pb8017_display_directive_signed_operands; conformance:cases/7.3.12-DISPLAY/pb8017-display-directive-operator-without-its-space",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.7.1: a binary operator needs a space on both sides and a unary one after it (refused, the pb2017 cases); parentheses replace the space (pb2017_arithmetic_operator_spacing).",
  "restricts": "yes",

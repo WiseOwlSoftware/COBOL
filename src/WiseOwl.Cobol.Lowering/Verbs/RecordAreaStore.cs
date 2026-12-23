@@ -38,6 +38,16 @@ internal static class RecordAreaStore
         return statement is not null;
     }
 
+    /// <summary>The store of <paramref name="file"/>'s I-O status, as a factory for the statement that makes it in more than one place (a node stands in
+    /// one); null for a file with no FILE STATUS clause, and for an item <see cref="TryFileStatus"/> states no store into.</summary>
+    public static Func<EmitStmt>? FileStatusFactory(TreeEmission tree, PlaceTable places, FileModel file)
+    {
+        if (file.FileStatusOperand is null || file.FileStatusItem is not { } item || places.FileStatusOf(file) is not { } place
+            || !TryFileStatus(tree, file, place, item, out _)) return null;
+        return () => TryFileStatus(tree, file, place, item, out var store)
+            ? store : throw new InvalidOperationException($"the I-O status store of '{file.CobolName}' is stated once and not again");
+    }
+
     /// <summary>The statement that stores <paramref name="file"/>'s two-character I-O status into its FILE STATUS item <paramref name="place"/> (ISO §2023:12.4.5.8.4 GR1;
     /// §2023:9.1.13.1), or false when the place has no tree. The status is fitted to the item's width (<c>CobolString.Store</c>); a group item (an alphanumeric group of two
     /// characters, §2023:12.4.5.8.3 SR2) takes it as its whole image (<see cref="PlaceTree.WriteFullGroupImage"/>), an elementary one as its value. A group with no image

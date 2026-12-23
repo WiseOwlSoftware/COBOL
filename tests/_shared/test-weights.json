@@ -728,7 +728,6 @@
       "WiseOwl.Cobol.Tests.Unit.ExceptionSelectionTierDriftTests": 0.3,
       "WiseOwl.Cobol.Tests.Unit.ExpansionFreeFormTests": 0.4,
       "WiseOwl.Cobol.Tests.Unit.ExpressionArgumentDriftTests": 0.1,
-      "WiseOwl.Cobol.Tests.Unit.ExpressionExtentTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ExternalFileEntryIdentityTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ExternalRecordNameKindWordTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.ExternalRecordValueGateTests": 0.0,

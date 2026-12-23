@@ -3,6 +3,6 @@
  "rule-digest": "a025abb028ac",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#DecodeHexGroups; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoMethodNameOf",
- "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals",
+ "test-ref": "conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.3.5-National-literals/national_literal_every_form",
  "notes": "A wrong hex grouping changes r03 lines 1 and 2 (AB, LENGTH 2); line 14, LENGTH(NX\"\") = 0, is the zero-length arm."
 }

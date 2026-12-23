@@ -80,7 +80,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
             // identifier-3's own evaluation first (§2023:8.4.3.1.4 GR1 a)–c) before d)), then the GET — once, whichever
             // accessors the polarity needs.
-            List<BoundStatement> open = [.. op.Prelude], close = [];
+            List<BoundStatement> open = [.. op.Prelude], fetch = [], close = [];
             // ⛔ ONE OBJECT PER RECEIVING REFERENCE. Item identification evaluates "all of that
             // identifier's references" once (ISO §2023:14.6.4), and a property used as a receiving item has ONE temporary
             // (§2023:8.4.3.9.4 GR2/GR3), so its GET and its SET reach the object identifier-3 named when the statement identified
@@ -97,7 +97,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 open.Add(new BoundSetObjectRef([identified], written, SourceIsNull: false, SourceIsSelf: false));
                 receiver = identified;
             }
-            if (needGet && PropertyGet(op, receiver) is { } get) open.AddRange(get);
+            if (needGet && PropertyGet(op, receiver) is { } get) fetch.AddRange(get);
             // D-PROP1 (docs/CONFORMANCE.md): with no get method the positions a part-store does not reach
             // are the temporary's INITIAL value at EVERY execution, never what the previous execution left in it (the
             // temporary is program storage, so a second pass of `STRING ... INTO NM OF D` stored "QBCDEF" for "Q     ").
@@ -117,10 +117,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                         [new BoundInvokeArg(op.Set.Binding!.Formals[0].Item, tempPlace, null, null, WriteBack: false)],
                         null, op.OwnerClrNameOf(op.Set), op.Set))));
             }
-            if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp),[.. open.Select(Operand)], [.. close.Select(Operand)]));
+            if (op.Interleaved) brackets.Add(new ReceiverBracket(new PropertyReceiverKey(op.Temp), [.. open.Select(Operand)], [.. fetch.Select(Operand)], [.. close.Select(Operand)]));
             else
             {
                 pre.AddRange(open);
+                pre.AddRange(fetch);
                 post.AddRange(close);
             }
         }
@@ -131,7 +132,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
-        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Close)));
+        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close)));
         BoundStatement inner = brackets.Count == 0 ? core : new BoundReceiverBrackets(core, brackets);
         return pre.Count + post.Count == 0
             ? inner
@@ -171,7 +172,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     private static BoundInvoke Identify(OperandIdentification identification, BoundInvoke inv)
     {
         var receiver = identification.IdentifyOptional(inv.Receiver);
-        var args = inv.Args?.Select(a => a.Source is { } src ? a with { Source = identification.Identify(src) } : a).ToList();
+        var args = inv.Args?.Select(a => a.Source is { } src
+            ? a with { Source = a.WriteBack ? identification.IdentifyShared(src) : identification.Identify(src) } : a).ToList();
         var returning = identification.IdentifyOptional(inv.Returning);
         return inv with { Receiver = receiver, Args = args, Returning = returning };
     }
@@ -262,6 +264,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // The INVOKE statement's own reading of the ONE invocation site (see OoBinder.InlineInvocation.cs):
         // its USING arguments and its written RETURNING identifier. §2023:8.4.3.4.4 GR1 defines the inline form
         // as the equivalent INVOKE, so both syntaxes reach this same resolution and the same §2023:14.8 checks.
+        ctx.Refs.Subscripts.ReadList(inv.invokeUsing);   // a '(' no table owns begins the next argument
         var site = InvocationSite.OfInvokeStatement(inv);
         // §2023:14.9.23.3 SR9 — "Identifier-3 shall be an address-identifier or shall reference a data item defined in the
         // file, working-storage, local-storage, or linkage section": BY REFERENCE NULL is neither, refused by THAT rule
@@ -600,7 +603,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
         }
-        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, _, dref, boolCtx, arithCtx) = arg.Reduced;
         bool explicitReference = arg.ByReferenceWritten;
         // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the function its arithmetic node binds to.
         if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
@@ -646,8 +649,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
             return ZeroLengthLiteralAdmitted(host.Expr.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
-        // A parenthesized expression the boolean node held (Grouped) is arithmetic-expression-1 like any other.
-        if ((arithCtx ?? groupedCtx) is { } ax)
+        if (arithCtx is { } ax)
         {
             // A sole function-identifier BY VALUE is identifier-5 of the function's class (SR15).
             var expr = host.Expr.BindExpr(ax);
@@ -1338,6 +1340,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
     {
         var formal = oof.Item;
         void Err(string msg) => ctx.Edition.Error(DiagnosticCatalog.InvokeArgumentNotConforming, $"{verb} \"{methodName}\": {msg}");
+        string ContentRefusal(string argument, string why) => $"BY CONTENT argument '{argument}' does not conform to formal '{formal.DisplayName}': {why} "
+            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c", "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})";
         // ⛔ AN ARGUMENT THAT DOES NOT MATCH IS NEVER BOUND TO THE METHOD (kb/Work PB7491, PB7520): the statement compiles, the method is
         // never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)), and the INVOKE raises EC-OO-METHOD when it runs, with the checking on or off.
         BoundInvokeArg Located(BoundInvokeArg bound, ArgumentVerdict verdict, string shown)
@@ -1494,17 +1498,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // ── ONE OPERAND, FOUR CHANNELS — resolved ONCE, here (ISO §2023:14.9.23.2 BY CONTENT: `arithmetic-
         // expression-1 | boolean-expression-1 | identifier-5 | literal-2`) ──────────────────────────────────
         // ⛔ THE PARSE NODE AN OPERAND LANDS IN IS NOT ITS MEANING.
-        // `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, and the
-        // `{boolExprAhead()}?`-gated `booleanExpression` alternative subsumes BOTH of those in turn — its leaf
-        // is `valueOperand`, and the predicate's scan runs to the statement's period, so in
-        // `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST argument reaches the boolean node on the
-        // strength of the SECOND argument's B-AND. The reduction is what makes that harmless: a boolean node
-        // carrying NO boolean operator reduces to its bare `valueOperand` and rides exactly the arm it would have
-        // without the predicate — never across a grouping parenthesis, so `(3)` stays arithmetic-expression-1
-        // (`groupedCtx`).
+        // `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, so a sole one is recovered from
+        // it. A grouping parenthesis is not crossed: `(3)` stays arithmetic-expression-1.
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction.
-        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
-            ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx) = arg.Reduced;
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
         // it when the boolean/arithmetic arms are not taken, and the two paths must agree: the literal arm
@@ -1614,10 +1611,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else if (fnOperand is BoundStringLiteral { Category: PicCategory.Alphanumeric } foldedText)
             { foldedAlnum = foldedText.Value; arithCtx = null; }
             // ⛔ A NUMERIC-typed function takes the SAME lane. It does not stay on the expression arm,
-            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source, because the §2023:15.4
-            // temporary would move as its 30-digit implementor description rather than as the function. The temporary
-            // IS the function for every MOVE (SendingValueTemp.OfComputed: an INTEGER function at scale 0, the text
-            // image DOC-A.1-92's literal form), so rule 2 d)'s MOVE question is asked of it by the ONE chain
+            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source. It is moved into an item of the
+            // formal's description (SendingValueTemp.MaterializeFor), and rule 2 d)'s MOVE question is asked of the function by the ONE chain
             // (ParameterConformance.ContentConformanceReason → the relation's Table 16): an INTEGER function (§2023:15.2 GR5) conforms to an
             // alphanumeric formal and a NUMERIC one (item 4, the Noninteger row) does not — the answer
             // `MOVE FUNCTION f TO x` gets for the same pair.
@@ -1630,7 +1625,14 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // value (docs/CONFORMANCE.md D-B4), which the §2023:15.4 temporary's own text image ("-15", "-1.500") is not. The call stays on
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
-            else if (host.SendingValue.Materialize(fnOperand, "invokearg", use: SendingValueTemp.ValueUse.Text) is { } fnTemp) inlinePlace = fnTemp;
+            // ⛔ A NUMERIC FUNCTION'S VALUE IS MOVED INTO AN ITEM OF THE FORMAL'S DESCRIPTION (§2023:14.2.3 GR9), never into one the compiler chose: its value has no
+            // description, and any chosen item would cut the digits a longer one has. Rule 2 d)'s question is asked of the function, not of that item.
+            else if (IntrinsicResultType.OperandCategory(fnOperand) is PicCategory.Numeric)
+            {
+                if (ContentArgumentVerdict(oof, LiteralArg(fnOperand)).Refusal is { } unfit) { Err(ContentRefusal(WrittenSource.Of(soleFn), unfit)); return null; }
+                inlinePlace = host.SendingValue.MaterializeFor(fnOperand, formal, "invokearg");
+            }
+            else if (host.SendingValue.Materialize(fnOperand, "invokearg") is { } fnTemp) inlinePlace = fnTemp;
             else
             {
                 Err($"BY CONTENT function-identifier argument '{WrittenSource.Of(soleFn)}' for formal "
@@ -1726,9 +1728,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 new BoundCallArg(WiseOwl.Cobol.Runtime.CobolPassMode.Content, place, null), invokedWith);
             if (contentVerdict.Refusal is { } cerr)
             {
-                Err($"BY CONTENT argument '{argText}' does not conform to formal "
-                    + $"'{formal.DisplayName}': {cerr} ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.7.1 via §2002:14.8.22.2 SR5c",
-                        "§2023:14.8.2 via §2023:14.9.23.3 SR5c", y2014: "§2014:14.8.1 via §2014:14.9.22.2 SR5c")})");
+                Err(ContentRefusal(argText, cerr));
                 return null;
             }
             // §2023:14.8.2.3.3 rule 2a is "the same as for a COMPUTE statement", and a COMPUTE takes any numeric sender
@@ -1765,13 +1765,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 { ContentBool = bound }, boolVerdict, WrittenSource.Of(bx));
         }
 
-        // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression the boolean
-        // node held (Grouped) has no sole shape at all: `(3)` and `(FUNCTION F(X))` are arithmetic-expression-1, as they
-        // are when no later B-operator steers them into that node (§2023:14.9.23.4 GR4, §2023:8.8.1.1).
-        if (registerValue is not null || ((arithCtx ?? groupedCtx) is not null && (explicitContent || impliedContent)))
+        // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression has no sole
+        // shape: `(3)` and `(FUNCTION F(X))` are arithmetic-expression-1 (§2023:14.9.23.4 GR4, §2023:8.8.1.1).
+        if (registerValue is not null || (arithCtx is not null && (explicitContent || impliedContent)))
         {
-            var written = arithCtx ?? groupedCtx ?? (Antlr4.Runtime.ParserRuleContext)soleRef!;
-            var expr = registerValue?.Expr ?? host.Expr.BindExpr((arithCtx ?? groupedCtx)!);
+            var written = arithCtx ?? (Antlr4.Runtime.ParserRuleContext)soleRef!;
+            var expr = registerValue?.Expr ?? host.Expr.BindExpr(arithCtx!);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
             // A counter register is a data item's value, sent the same way.
@@ -2285,13 +2284,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 foreach (var tp in targets)
                 {
                     var rdesc = tp.Item.Pic!.ObjectRef ?? ObjectRefDescriptor.Universal;
-                    if (OoConformance.ObjectRefAssignmentMismatch(host.OoClasses!, senderDesc, rdesc, OoConformance.SetRules(ctx.Edition.Edition)) is { } ferr)
+                    if (OoConformance.ClassNameSenderMismatch(host.OoClasses!, senderDesc, scls?.DisplayName ?? sname, rdesc, ctx.Edition.Edition) is { } reason)
                     {
                         return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.ObjectReferenceAssignmentNotConforming,
                             $"SET '{tp.Item.DisplayName}' TO {sname}: object-class-name-1 sends the FACTORY "
-                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}) and the receiver's "
-                            + $"description puts the statement under {OoConformance.ClassNameSenderRule(rdesc.Kind, ctx.Edition.Edition)} "
-                            + $"— {ferr}");
+                            + $"OBJECT of class '{scls?.DisplayName ?? sname}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.3 GR9", "§2023:14.9.39.4 GR10", y2014: "§2014:14.9.35.3 GR10")}), and "
+                            + reason);
                     }
                 }
                 if (scls is null)

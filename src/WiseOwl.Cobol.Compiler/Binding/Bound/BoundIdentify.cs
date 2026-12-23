@@ -7,9 +7,15 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// <summary>One run-time address fragment a statement's identification point evaluated: <paramref name="Local"/> is the
 /// statement local (by identity, <see cref="MethodLocal"/>) the fragment is evaluated INTO, and exactly one of
 /// <paramref name="Value"/> (a subscript, a reference-modification start or length, a window offset: the position
-/// expression) or <paramref name="Cell"/> (a class's storage cell, whose root the activation machinery re-seats, §2023:14.2.3 GR8) is set.
-/// The places the statement carries read the local in the fragment's stead (<c>ItemIdentification.Freeze</c>).</summary>
-public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell);
+/// expression), <paramref name="Cell"/> (a class's storage cell, whose root the activation machinery re-seats, §2023:14.2.3 GR8) or
+/// <paramref name="Bounds"/> is set.
+/// The places the statement carries read the local in the fragment's stead (<c>ItemIdentification.Freeze</c>).
+/// <para>⛔ <paramref name="Bounds"/> IS A TEST AND NO ADDRESS: the identified place whose own bounds are tested here, a reference
+/// modification against identifier-1's positions (§2023:8.4.3.3.4 GR5c) or an occurs-depending group's data-name-1 against integer-1 and
+/// integer-2 (§2023:13.18.38.4 GR7). A statement that reads or stores its operand makes the test in doing so; an argument passed BY REFERENCE
+/// is used by the activated element alone, after the activation the condition shall prevent, so its identification makes it
+/// (<c>OperandIdentification.IdentifyShared</c>). Nothing reads the local.</para></summary>
+public sealed record IdentifiedFragment(MethodLocal Local, Position? Value, RootFieldSegment? Cell, Place? Bounds = null);
 
 /// <summary>⛔ AN IDENTIFICATION POINT (DESIGN-binder-bound-tree.md, "Identification points"): the bound step that evaluates, in
 /// SOURCE order, every run-time address fragment of the operands of the statement it precedes, each into a statement local

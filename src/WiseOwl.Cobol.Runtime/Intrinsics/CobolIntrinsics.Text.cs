@@ -407,9 +407,9 @@ public static partial class CobolIntrinsics
                 sb.Append((char)((bytes[i] << 8) | (i + 1 < bytes.Length ? bytes[i + 1] : 0)));
             return sb.ToString();
         }
-        // ANUM (r1) / BYTE (r5): one alphanumeric char per byte.
+        // ANUM (r1) / BYTE (r5): one alphanumeric character per byte, by the storage-byte law RawBytes reads it back with (FF is U+FFFF).
         var chars = new char[bytes.Length];
-        for (int i = 0; i < bytes.Length; i++) chars[i] = (char)bytes[i];
+        for (int i = 0; i < bytes.Length; i++) chars[i] = StorageByte.ToChar(bytes[i]);
         return new string(chars);
     }
 
@@ -740,8 +740,9 @@ public static partial class CobolIntrinsics
     /// the ordering table and ordering level being used" (r5) and return <c>"&lt;"</c>, <c>"="</c> or <c>"&gt;"</c>
     /// (r6), one character long (r7).
     /// </summary>
-    /// <param name="orderingTable">The DECODED literal-9 of the ORDER TABLE clause the call's ordering-name-1
-    /// resolves to, or <see langword="null"/> for §2023:15.85.3 AR5's default table 'ISO 14651_2020_TABLE1'.</param>
+    /// <param name="orderingTable">The ordering table's name: the DECODED literal-9 of the ORDER TABLE clause the call's
+    /// ordering-name-1 resolves to, or, where the call names none, the default table of the edition the program is compiled at
+    /// (§2023:15.85.3 AR5; <see cref="DefaultOrderingTable"/>).</param>
     /// <param name="level">Argument-4, the ordering level; <see langword="null"/> means it was not specified, which
     /// §2023:15.85.4 RV1 resolves to "the highest level defined in the ordering table" — four here (the ISO/IEC 14651-style
     /// four-level ordering: primary, secondary, tertiary, and the shifted variable weights). A specified value of
@@ -770,7 +771,7 @@ public static partial class CobolIntrinsics
     /// and weighted at level 4 — so <c>"a-b"</c> and <c>"ab"</c> compare equal at levels 1–3 and differ at 4.</para>
     /// </remarks>
     [GeneratedCodeCallable]
-    public static string StandardCompare(string? a, string? b, string? orderingTable, long? level)
+    public static string StandardCompare(string? a, string? b, string orderingTable, long? level)
     {
         // ⛔ §2023:15.85.3 AR6 is an ARGUMENT rule, decided on the VALUE of a specified argument-4: a data
         // item holding 0 or a negative integer violates "shall be a positive nonzero integer" and sets
@@ -781,19 +782,15 @@ public static partial class CobolIntrinsics
             return Exceptions.ExceptionState.ArgumentErrorSpaces(
                 $"FUNCTION STANDARD-COMPARE argument-4 {level} shall be a positive nonzero integer (§2023:15.85.3 AR6)", 1);
         // r1: an unspecified argument-4 is the highest level the ordering table defines. The derived table's
-        // levels are UCA's four, so that is 4 — Quaternary under Shifted, which IS CollationEngine.Standard.
+        // levels are UCA's four, so that is 4 — Quaternary under Shifted.
         long lvl = level ?? 4;
-        CollationTable table;
-        if (orderingTable is null)
-            table = CollationTable.Root;                       // r5's default table (each edition's name for it: LocaleCollationResolver.DefaultOrderingTableNames)
-        else if (!LocaleCollationResolver.TryGetOrderingTable(orderingTable, out table))
+        if (!LocaleCollationResolver.TryGetOrderingTable(orderingTable, out CollationTable table))
             return OrderNotSupported($"the cultural ordering table '{orderingTable}' is not available on this "
                 + "processor (ISO §2023:15.85.4 RV2; §2023:12.3.7.4 GR17 leaves literal-9's allowable content to the "
                 + "implementor)" + (LocaleCollationResolver.ResolveLocale(orderingTable).Failure is { } failure
                     ? $": its site collation data cannot be used ({failure.Message})" : ""));
         if (lvl is < 1 or > 4)
-            return OrderNotSupported($"ordering level {lvl} is not defined in "
-                + $"{(orderingTable is null ? "the default ordering table" : $"the ordering table '{orderingTable}'")}, which defines levels 1..4 "
+            return OrderNotSupported($"ordering level {lvl} is not defined in the ordering table '{orderingTable}', which defines levels 1..4 "
                 + "(ISO §2023:15.85.4 RV2)");
 
         // The table and level are resolved and cached once per program; the operands are trimmed as spans,

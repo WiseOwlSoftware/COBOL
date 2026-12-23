@@ -8,14 +8,13 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ONE LIST THE BIND-TIME LANE PREDICTION RESTATES IS THE RENDERER'S OWN.
-/// <c>FunctionValueLane.ReturnsBinary64</c> answers, before the code generator has rendered anything, whether a
-/// numeric function's value arrives as a binary64 — the fact that decides whether the §2023:14.9.25.4 GR1 intermediate
-/// result item is a COMP-2 or a fixed-point item. It restates <c>IntrinsicRenderer.RenderNum</c>'s dispatch, and the
+/// <c>FunctionValueLane.IsBinary64</c> answers, before the code generator has rendered anything, whether a
+/// numeric function's value arrives as a binary64. It restates <c>IntrinsicRenderer.RenderNum</c>'s dispatch, and the
 /// ONE piece of it that is a list rather than a rule is the set of functions that have an SDIDI body under NATIVE
 /// arithmetic (the SDIDI column of <c>IntrinsicCarrierBodies.Rows</c>): given an SDIDI-carried argument (a
 /// floating-point literal), those functions compute on the SDIDI and leave the float lane. A body added to the table without its name in
-/// <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> would send that function's float-literal call to a COMP-2
-/// intermediate that rounds its SDIDI value, which is the defect this file holds shut.
+/// <see cref="IntrinsicCarrierRules.NativeSdidiBodies"/> would send that function's float-literal call to the binary64
+/// lane, which rounds its SDIDI value: the defect this file holds shut.
 /// </summary>
 /// <remarks>The matrix that holds the whole prediction against the renderer's actual answer is the
 /// <c>pb3268_function_value_lane_matrix</c> golden (a multi-receiver MOVE stores what the single-receiver MOVE stores,
