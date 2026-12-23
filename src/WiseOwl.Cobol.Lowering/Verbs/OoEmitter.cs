@@ -823,11 +823,11 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
             ? OoVarGroupCarried(item) ? true : item.IsImageCapable ? false : null
             : null;
 
-    /// <summary>D-U6a: true when the item's canonical UNIVERSAL box form is the display IMAGE string while
-    /// its local crossing form is native — the FormatDisplay/StoreDisplay bridge applies both directions.</summary>
+    /// <summary>D-U6a: true when the item's canonical UNIVERSAL box form is the character IMAGE string (a fixed-point item of usage
+    /// DISPLAY or NATIONAL) while its local crossing form is native — the image is formed and read back in both directions.</summary>
     private static bool OoUnivImageBridged(DataItem item) =>
         !ActivationCrossing.StringCarried(item)
-        && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display };   // CARRIAGE, not image form
+        && item.Pic is { Category: PicCategory.Numeric, IsFloat: false, Usage: Usage.Display or Usage.National };   // CARRIAGE, not image form
 
     /// <summary>D-U6a's OTHER bridge: true when the item's canonical box is its NATIVE value — a
     /// byte-form numeric other than zoned DISPLAY boxes by value (N:Float / N:Binary / N:Packed …) — while its
