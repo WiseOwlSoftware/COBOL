@@ -2687,6 +2687,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private BoundExpr BindLengthFamily(IntrinsicSig sig, IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
     {
         bool physical = false, isByte = sig.Name == "BYTE-LENGTH";
+        using var measured = ctx.Data.Procedure.ShowsValues.Push(true);
         var operands = new List<BoundOperand>();
         DataItem? typeArg = null;
         for (int i = 0; i < argCtxs.Count; i++)

@@ -287,13 +287,13 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
         // the intermediate GR3's evaluation never happens. And at one use in a LATER arm the render sits in an
         // `else if` an earlier arm can skip, which is not "the beginning of the execution of the EVALUATE
         // statement". Materializing gives it the one PRE-op store §2023:14.9.13.4 GR3 requires, at the head.
-        if (!slot.NeedsIntermediate || host.SendingValue.Materialize(value, "evaluate") is not { } frozen) return value;
+        if (!slot.NeedsIntermediate || host.SendingValue.Hold(value, "evaluate") is not { } once) return value;
         // The intermediate is the implementor's device; every §2023:8.8.4.2 operand rule is about the operand WRITTEN,
         // so the relation checkpoint is told which one this stands for (an index-name subject's
         // intermediate is a numeric item, and `EVALUATE I1 WHEN I2 WHEN IDA` would be refused as numeric-vs-index).
         // ExpressionAsWritten follows the written operand: the intermediate stands for it, and an arithmetic or
         // parenthesized subject is not identifier-1 of a class partial (§2023:8.8.4.4.2).
-        var intermediate = new BoundFieldOperand(frozen) { ExpressionAsWritten = value.ExpressionAsWritten };
+        var intermediate = once with { ExpressionAsWritten = value.ExpressionAsWritten };
         host.Cond.Relation.RecordIntermediate(intermediate, value);
         return intermediate;
     }

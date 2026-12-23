@@ -132,6 +132,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundIntrinsicCall n) => CallLane(n, ctx);
         public NodeLane Visit(BoundExprError n) => Whole;
         public NodeLane Visit(BoundUdfEvaluatedExpr n) => Whole;
+        public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
         public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, floatCarrier: false, ctx);
@@ -145,6 +146,16 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundPredefinedNull n) => Whole;
         public NodeLane Visit(BoundAllLiteral n) => Whole;
         public NodeLane Visit(BoundBoolOperand n) => Whole;
+    }
+
+    /// <summary><c>NumericRenderer.Hold</c>: a held value is on the lane its expression was evaluated on, in the context the hold gives it and never the
+    /// reader's. The intake's marks answer the reader: where an argument keeps significance (a floating-point receiver), a quotient that may not
+    /// terminate is the approximation it is unheld, so the receiver takes it by round-to-nearest either way.</summary>
+    private static NodeLane HeldLane(BoundHeldValue held, LaneContext ctx)
+    {
+        var hold = new LaneContext(held.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Arithmetic, false, held.WorkingScale, false);
+        var lane = LaneOf(held.Source, hold);
+        return ctx.KeepsSignificance ? lane with { Intake = LaneOf(held.Source, hold with { KeepsSignificance = true }).Intake } : lane;
     }
 
     /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an occurrence number, a

@@ -275,7 +275,7 @@ internal sealed class ClassConditionRenderer(NumericRenderer num, EmitContext ct
     {
         // A function-identifier folded at bind time (BoundNumericLiteral { FunctionValue: true }) is the same function value.
         AlgebraicRange? described = (op as BoundComputedOperand) is { } computed && AlgebraicRanges.OfCounterRegister(computed.Expr) is { } register ? register
-            : op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true, Expr: BoundBinary }
+            : op is BoundComputedOperand { Expr: BoundIntrinsicCall } or BoundComputedOperand { FunctionValue: true, Expr: BoundBinary or BoundHeldValue }
                     or BoundNumericLiteral { FunctionValue: true }
                 ? AlgebraicRanges.OfFunctionReturnedValue(IntrinsicResultType.IsIntegerOperand(op), v.Dec)
                 : null;

@@ -1677,6 +1677,7 @@ internal static partial class IntrinsicArgumentRules
         BoundIndexRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead => true,
         BoundPower pw => ProvablyIntegral(pw.Base) && IsIntegerPower(pw.Base, pw.Exp, ProvablyIntegral(pw.Exp)),
         BoundUdfEvaluatedExpr udf => ProvablyIntegral(udf.Inner),
+        BoundHeldValue held => ProvablyIntegral(held.Source),
         // ⛔ NOT PROVEN: a literal the fold cannot read, an item that is no numeric item, a quotient (the fold took the
         // literal ones), an operand already refused, and any node kind added later.
         BoundNumLiteral or BoundNumRef or BoundBinary or BoundExprError => false,
@@ -1792,7 +1793,8 @@ internal static partial class IntrinsicArgumentRules
                 return bv.Pow((int)ev.Numerator);
             // ⛔ THE FOLD READS LITERALS ONLY: every other kind is no literal, and null is "not a constant", never a value.
             case BoundBinary or BoundPower or BoundNumRef or BoundIntrinsicCall or BoundIndexRef or BoundLinageCounterRef
-                or BoundReportCounterRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead or BoundExprError or BoundUdfEvaluatedExpr:
+                or BoundReportCounterRef or BoundVaryingCounterRef or BoundOdoExtent or BoundPositionRead or BoundExprError or BoundUdfEvaluatedExpr
+                or BoundHeldValue:
             default:
                 return null;
         }

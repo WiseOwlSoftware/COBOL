@@ -1628,7 +1628,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             // value (docs/CONFORMANCE.md D-B4), which the §2023:15.4 temporary's own text image ("-15", "-1.500") is not. The call stays on
             // the expression arm, whose value the emitter sends through the one group-move sender (StorageImage.GroupMoveSender).
             else if (fnOperand is BoundComputedOperand { IsNumericFunctionValue: true } && formal.IsPlainGroup) { }
-            else if (host.SendingValue.Materialize(fnOperand, "invokearg", use: SendingValueTemp.ValueUse.Text) is { } fnTemp) inlinePlace = fnTemp;
+            else if (host.SendingValue.Materialize(fnOperand, "invokearg", asText: true) is { } fnTemp) inlinePlace = fnTemp;
             else
             {
                 Err($"BY CONTENT function-identifier argument '{WrittenSource.Of(soleFn)}' for formal "

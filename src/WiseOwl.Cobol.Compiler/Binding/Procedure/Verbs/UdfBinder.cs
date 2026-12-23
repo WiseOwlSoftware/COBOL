@@ -178,6 +178,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // left to right": the window records each operand and the pre-ops it registered, and Freeze below stores an
         // earlier argument's value before a later argument's activation can change it (OperandOrder).
         using var order = host.OperandOrder.Open();
+        using var crossing = ctx.Data.Procedure.ShowsValues.Push(false);   // an argument is evaluated for its formal parameter (§2023:14.2.3 GR9), whatever shows the function's result
         var operands = new List<BoundOperand?>();
         foreach (var a in argCtxs)
             operands.Add(a.OMITTED() is not null ? null : host.Intrinsic.BindArgOperand(a, activationArgument: true));
@@ -270,9 +271,10 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             && callArgs[i] is { Omitted: false, Mode: not CobolPassMode.Reference }).Select(o => o!));
         if (frozen.Count > 0)
             for (int i = 0; i < operands.Count; i++)
-                if (operands[i] is { } written && frozen.TryGetValue(written, out var snapshot)
-                    && snapshot is BoundFieldOperand { Place: var held })
-                    callArgs[i] = callArgs[i] with { Place = held, Value = null, ContentBool = null };
+                if (operands[i] is { } written && frozen.TryGetValue(written, out var snapshot))
+                    callArgs[i] = snapshot is BoundFieldOperand { Place: var held }
+                        ? callArgs[i] with { Place = held, Value = null, ContentBool = null }
+                        : callArgs[i] with { Place = null, Value = snapshot, ContentBool = null };
 
         // The caller-side result temporary (§2023:8.4.3.2.4 GR1 :6963 — "the description, class, and category of
         // the temporary data item is that specified by the description in the linkage section of the item
