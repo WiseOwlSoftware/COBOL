@@ -1168,17 +1168,38 @@ public sealed partial class SequentialConnector : FileConnector, LinageControl.I
     /// <summary>Translate the record a WRITE is about to put on the medium (ISO §2023:13.18.24.4 GR8; §2023:13.18.51.4 GR3).
     /// The image becomes the external record at its own length — the RECORD clause bounds the length AFTER the FORMAT clause's
     /// changes (§2023:14.9.51.4 GR14) — so the DEPENDING length, which counts the record area's bytes, does not apply, and the
-    /// extent table of a variable-length group, which describes the record area, has no external twin. Returns the unsuccessful
-    /// statement's status, or null.</summary>
+    /// extent table of a variable-length group, which describes the record area, has no external twin.
+    /// <para>A file with no FORMAT clause, translated by record plan because its CODE-SET clause has SELECT WHEN clauses, changes no
+    /// length: its record has the size any other file's has, <paramref name="length"/> or the image's own (§2023:13.18.43.4 GR13), and
+    /// the size rules of WRITE and REWRITE measure that size (kb/Work PB8136). A size outside the RECORD clause's range is left to them.</para>
+    /// Returns the unsuccessful statement's status, or null.</summary>
     private string? ExternalRecord(ref string image, ref int length, ref bool national, ref RecordExtents? extents)
     {
-        var failure = Format!.ToExternal(image, out string external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount);
+        var format = Format!;
+        int size = length >= 0 ? length : image.Length;
+        if (format.KeepsSizes && Area.OutsideRange(size)) return null;
+        var failure = format.ToExternal(image, out string external, NamedRecordEntry, NamedOperandEntry, NamedOperandOutsideCount);
         if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
+        if (format.KeepsSizes)
+        {
+            string operand = external;
+            failure = format.AtSize(ref external, image, size, national);
+            if (failure is RecordFormat.Failure.None && ImplicitRecord is not null)
+            {
+                failure = format.AtSize(ref operand, image, image.Length, national);
+                ImplicitRecord = operand;
+            }
+            if (failure is not RecordFormat.Failure.None) return RefusalStatus(failure);
+            image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
+            national = false;
+            extents = null;
+            return null;
+        }
         // A fixed-length file's record is as long as its records are (§2023:13.18.43.4 GR6) and the fill is the medium's space, so it is made HERE,
         // while the record is still the one the alphabet converts.
         // §2023:14.9.51.4 GR14 measures the operand "after any changes made to the record length by the FORMAT clause".
         if (ImplicitRecord is not null) ImplicitRecord = external;
-        image = Area.IsVarying ? external : Format.PadToWidth(external, Area.Width, national);
+        image = Area.IsVarying ? external : format.PadToWidth(external, Area.Width, national);
         length = -1;
         national = false;   // the external image is characters: a national item crosses the medium as its byte pairs
         extents = null;

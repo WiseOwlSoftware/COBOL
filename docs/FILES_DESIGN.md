@@ -3396,6 +3396,12 @@ The connector calls it at exactly the two places a record crosses the medium: th
 clause's bounds, the line character set, the framing) is about the record ON THE MEDIUM, and the one read (`InternalRecord`). SORT and MERGE USING and GIVING reach it through the connector.
 No selected entry is I-O status 45 (`FileStatusCode.RecordIdentificationFailure`, §2023:9.1.13.7 GR5).
 
+**Sizes without a FORMAT clause.** A file translated by record plan only because its CODE-SET clause has SELECT WHEN clauses
+(`RecordFormat.KeepsSizes`) changes no length: a converted character is one character. Its record has the size any other file's has, the
+DEPENDING ON item's value, record-name-1's size or the FILE phrase's operand (§2023:13.18.43.4 GR13), so `SequentialConnector.ExternalRecord`
+hands that size to the size rules of WRITE and REWRITE, and the bytes past the selected entry travel with the record in both directions
+(`RecordFormat.AtSize`; kb/Work PB8136). With a FORMAT clause the length is the formatted record's (§2023:14.9.51.4 GR14).
+
 **Which statements select (review round 2).** §2023:13.18.51.4 GR2 (and §2014:13.18.51.3 GR2) gives the file section's SELECT WHEN clauses no effect "for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", so from 2014 a WRITE or REWRITE that names record-name-1 is formatted and converted by the entry it names and answers no 45; §2002:13.16.49.3 GR1 evaluates them for every READ, REWRITE and WRITE, so at `--std 2002` it selects. The edition axis is `DialectBehavior.SelectWhenOnlyForFilePhraseStatements` (VCR row 7.78); `FileRegistrationEmitter.NamedRecordEntry` renders the named entry's index when it is active and the statement has no FILE phrase (`BoundWrite.FilePhrase`, `BoundRewrite.FilePhrase`), the registry sets `FileConnector.NamedRecordEntry` around the statement, and `RecordFormat.ToExternal(namedEntry)` formats by that entry instead of evaluating the selector. READ, the FILE phrase, and SORT and MERGE always select.
 
 **The representation (GR10, Annex A.1 item 84; docs/conformance/7/DOC-A.1-84.md).** A selected item is TEXT of fixed width: a numeric item its sign (always, when signed: GR8) and its unscaled digits
