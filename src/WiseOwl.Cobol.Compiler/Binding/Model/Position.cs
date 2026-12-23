@@ -219,7 +219,11 @@ public sealed record PositionNegate(Position Operand) : Position;
 /// step is an operand evaluation of the statement that reads the position, which carries a <c>BoundActivationSite</c>.
 /// Rendered as a call of a generated member whose body runs the steps and returns the value
 /// (<c>Lowering.Roslyn.PlaceTree.PositionOf</c>).</summary>
-public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value) : Position;
+/// <param name="Steps">The steps, in execution order.</param>
+/// <param name="Value">The read of the temporary they store.</param>
+/// <param name="Temporaries">The temporaries of the clause operand's steps, each a local of the member that runs them: an activation in a step may
+/// lead to another evaluation of the same position (a method that references the same table), which holds its own values.</param>
+public sealed record PositionEvaluated(IReadOnlyList<Bound.BoundStatement> Steps, Position Value, IReadOnlyList<DataItem> Temporaries) : Position;
 
 /// <summary>The operands of an expression written with numeric literals alone.</summary>
 public enum LiteralOperands

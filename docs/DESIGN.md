@@ -1205,7 +1205,8 @@ single reflection-free home for universal/dynamic dispatch, NULL/`IS class` sema
 
 OBJECT-para WORKING-STORAGE → **INSTANCE** fields; METHOD WORKING-STORAGE → **STATIC** fields (ISO §2023:11.7.4 GR5/§2023:11.8:
 method WS persists across activations, shared across instances — NOT per-instance); METHOD LOCAL-STORAGE → C# locals
-(re-init each call); LINKAGE → method parameters; a method-local name SHADOWS object data. FACTORY → static
+(re-init each call), and so is every compiler temporary of a method's statements (`OoMethodBinding.Temporaries`), because a method is always recursive
+(ISO §2023:9.3.4) and its object's members are shared by the activations; LINKAGE → method parameters; a method-local name SHADOWS object data. FACTORY → static
 members/methods + static data.
 
 ### 10.3 INVOKE + attributes
