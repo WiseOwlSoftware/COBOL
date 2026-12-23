@@ -993,6 +993,10 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // of the statement running one receiver short.
         if (place is null)
         {
+            // An item whose description was refused is still the item the reference names, and the prohibitions below are about
+            // WHICH item receives (a formal parameter of a function, an item of a constant record), so a receiver that breaks one is a
+            // second mistake and keeps its report.
+            if (answer.DescriptionRefused is { } undescribed && ReceivingPlaceBar(dref, undescribed) is { } itemBar) return Refuse(itemBar);
             // ⛔ THE RESOLVER'S ANSWER, NOT A GUESS: only a DEFERRED shape is reported here.
             if (answer.Outcome == RefOutcome.Deferred)
                 ctx.Edition.Error(DiagnosticCatalog.ReceivingReferenceNotImplemented,

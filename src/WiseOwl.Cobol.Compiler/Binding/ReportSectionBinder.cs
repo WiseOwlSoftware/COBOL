@@ -69,7 +69,7 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
                 Name = name,
                 WrittenName = CobolWordRule.WrittenSpelling(rd.reportName(), name),
                 At = Edition.Cursor,   // positioned at the RD by the `using var _ = Edition.At(rd)` above
-                WrittenEntries = rd.reportGroupEntry(),
+                WrittenEntries = rd.ReportGroupEntries(),
                 CsIndex = _scope.Declared.Count,
                 Uid = _d.TakeUid(),
                 // §2023:13.18.39.4 GR5 — "If integer-2 is omitted, a value of 999 is assumed for the page width" (the PAGE clause
@@ -105,9 +105,11 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
     /// Legal-but-unimplemented clauses stage loud (§1.4).</summary>
     private void BindReportGroups(Core.ReportDescriptionEntryContext rd, ReportModel model)
     {
-        var entries = rd.reportGroupEntry();
+        var entries = rd.ReportGroupEntries();
         var runs = ReportEntryScreens.ReportEntryRuns(rd);
-        Screens.ScreenReportDescriptionHasGroup(entries, model);
+        foreach (var refused in rd.reportGroupEntry())
+            if (!refused.IsReportGroupEntry()) Edition.NoteEntryRefusalReported(refused);   // COBOL1746, of the pass over the level-numbers
+        Screens.ScreenReportDescriptionHasGroup(rd.reportGroupEntry(), model);
         // Data-name-1 of a report group description entry, whatever its level, is a data-name of the source element (§2023:8.3.2.2).
         foreach (var entry in entries)
             if (entry.dataName() is { } written && written.NameOrNull() is { } name)

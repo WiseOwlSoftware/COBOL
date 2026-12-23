@@ -200,7 +200,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             // prototype only supplies the characteristics (GR7) — hence the `prototype is null` guard. Below the edition
             // that has program-prototype-names neither arm is taken: the word is identifier-1, and one
             // that names no data item is refused by the resolver as undefined (§2023:14.9.4.3 SR1, §2023:8.4.2.1).
-            var protoWord = dref is not null && prototype is null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null
+            var protoWord = dref is not null && prototype is null && ProgramPrototypeNamesExist && ctx.Refs.NamedItem(dref) is null
                 ? BarePrototypeWord(dref) : null;
             if (protoWord is { } bareWord
                 && ctx.Symbols.Identify(bareWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } bareProto)
@@ -435,7 +435,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                     if (!formatTwo) ScreenNoSection(SectionDataItem.CounterKind(ctx.Edition.Edition, cDref.Register()), WrittenSource.Of(cDref));
                     args.Add(OperandArg(cRegister, CobolPassMode.Content));   // a counter's value: no program storage holds it
                 }
-                else if (cDref is not null && ctx.Refs.Probe(cDref) is not null)
+                else if (cDref is not null && ctx.Refs.NamedItem(cDref) is not null)
                 {
                     // Discriminated as identifier-2: the committed answer decides, never a fall-through to the
                     // expression arms.
@@ -510,7 +510,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 }
                 else if (vDref is not null && host.Expr.SendingRegisterOperand(vDref) is { } vRegister)
                     args.Add(OperandArg(vRegister, CobolPassMode.Value));   // class numeric, so SR22 admits it
-                else if (vDref is { } vdref && ctx.Refs.Probe(vdref) is not null)
+                else if (vDref is { } vdref && ctx.Refs.NamedItem(vdref) is not null)
                 {
                     if (host.Expr.ResolveSending(vdref) is var vr && vr.Place is not { } vp) return vr.Refusal(ctx.Edition);
                     // identifier-4 — a SENDING operand (SR17), crossing on ITS OWN carrier and its own
@@ -1304,7 +1304,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         }
         // Spelling (b): a bare word that is no constant-name and names no data item.
         return ProgramPrototypeNamesExist && target?.sendingIdentifier()?.dataReference() is { } dref && BarePrototypeWord(dref) is { } word
-            && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.Probe(dref) is null
+            && host.Expr.LiteralAliasOf(dref) is null && ctx.Refs.NamedItem(dref) is null
             ? (ctx.Symbols.Identify(word, NameClasses.ProgramPrototype, report: false)?.Symbol)?.Signature
             : null;
     }
@@ -1351,7 +1351,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
                 // the same bound shape literal-1 produces (GR1 b)); the run-time locate is GR2's. Below the edition that
                 // has program-prototype-names the alternative does not exist (the CALL twin's spelling
                 // (b)): the word is identifier-1, and the resolver refuses one that names no data item (§2023:8.4.2.1).
-                var cWord = dref is not null && ProgramPrototypeNamesExist && ctx.Refs.Probe(dref) is null ? BarePrototypeWord(dref) : null;
+                var cWord = dref is not null && ProgramPrototypeNamesExist && ctx.Refs.NamedItem(dref) is null ? BarePrototypeWord(dref) : null;
                 if (cWord is not null)
                 {
                     if (ctx.Symbols.Identify(cWord, NameClasses.ProgramPrototype, report: true)?.Symbol is { } cProto)

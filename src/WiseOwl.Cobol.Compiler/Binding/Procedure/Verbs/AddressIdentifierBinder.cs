@@ -250,7 +250,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── A word a PROGRAM specifier declares that names no data item has no prototype: the sentence names the route
         //    (the one CALL and CANCEL give), and the resolver, which would add its own COBOL1639 "no
         //    declaration gives the name" to a word that IS declared, is not asked. ──
-        if (ctx.Refs.Probe(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
+        if (ctx.Refs.NamedItem(operandRef!) is null && ctx.Symbols.Prototypes.DeclaresProgramSpecifier(word))
         {
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
@@ -263,6 +263,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (host.Expr.ResolveSending(operandRef!) is var nameAnswer && nameAnswer.Place is not { } namePlace)
         {
             if (nameAnswer.Outcome == RefOutcome.Deferred) { nameAnswer.PlaceOrReported(ctx.Edition); return null; }   // 0899, reported
+            if (nameAnswer.DescriptionRefused is not null) return null;   // it names an identifier; the entry's refusal is the one report
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is neither a program-prototype-name declared in "
                 + $"the REPOSITORY paragraph ({ProgramAddressRule3}) nor a resolvable identifier (SR1)");

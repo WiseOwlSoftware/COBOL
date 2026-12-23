@@ -146,7 +146,7 @@ internal sealed class CheckPictureRequiredPass : IBindPass
         CheckElementaryOnlyClauses(binder);   // §2023:13.18.40.3 SR1 + §2023:13.16.3 SR11 — the table's ElementaryOnly rows
         foreach (var item in binder.ConformanceForest())
         {
-            if (!item.IsPictureLessLeaf) continue;
+            if (!item.IsPictureLessLeaf || item.LevelRefused) continue;   // the refused level-number is that entry's one diagnostic
             // ⛔ NO CARVE-OUT, AND THE ABSENCE IS THE POINT. SR8 defers to SR9 in its own
             // words — "except as indicated in Syntax rule 9" — and SR9 is APPLIED, not excused: the
             // SynthesizeImpliedPictures pass gives every entry inside SR9's grant the PICTURE the rule implies

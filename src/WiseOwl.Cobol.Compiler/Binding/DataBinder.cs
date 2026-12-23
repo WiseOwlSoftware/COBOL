@@ -818,7 +818,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             {
                 using var __ = Edition.At(entry);
                 AttachToHierarchy(early);
-                stack.Push(early);
+                if (!StandsBeside(early)) stack.Push(early);
                 lastDescribed = early;
                 continue;
             }
@@ -854,10 +854,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
             // The level-number arrives PRE-SCREENED: LevelNumberPass ran over the whole parse tree before any
             // binding and rejected every value outside the set §2023:13.18.33.3 permits for this entry's section, so
-            // `lvl` here is 1–49, 66, 77 or 88 and the TryParse cannot fail in a compile that reaches emit. Do
+            // `lvl` here is 1–49, 66, 77 or 88 in a compile that reaches emit. Do
             // NOT re-decide the set here — there are four grammar arms that spell a level-number and only one of
             // them is this one (LevelNumberArmDriftTests holds the list honest).
-            int lvl = entry.levelNumber().Value() ?? 0;
+            // ⛔ A NUMBER THAT IS NO LEVEL-NUMBER STATES NO PLACE (kb/Work PB9120). The entry is bound where it says nothing about its
+            // neighbours: subordinate to the nearest open entry that can have subordinates, or, when there is none, as a record of its own.
+            // Read as a level-number, 50 would make the elementary entry before it a group with a PICTURE, and 00 would open a record.
+            int? writtenLevel = entry.levelNumber().Value();
+            bool levelRefused = !entry.levelNumber().IsLevelNumber() || WiseOwl.Cobol.Compiler.Validation.LevelNumberRules.IsOfAnotherFormat(entry, writtenLevel!.Value);
+            int lvl = !levelRefused ? writtenLevel!.Value   // (a level-66 or level-88 entry of another format, and a RENAMES entry at another level, state none either)
+                : NearestGroup() is null || (writtenLevel == 0 && !DescribesElementaryItem(entry)) ? 1 : 49;
             // A level-88 entry is a condition-name on the immediately superior item — not a node in the tree.
             if (lvl == 88)
             {
@@ -934,7 +940,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             DataItem? bound;
             try
             {
-                bound = BindEntry(entry, section, DescriptionInheritance.UsageHandedDownBy(lvl == 77 ? null
+                bound = BindEntry(entry, lvl, levelRefused, section, DescriptionInheritance.UsageHandedDownBy(lvl == 77 ? null
+                    : levelRefused ? (lvl == 1 ? null : NearestGroup())
                     : stack.FirstOrDefault(open => open.Level < lvl) ?? (stack.Count == 0 ? aheadOfWalkParent : null)));
                 if (bound is { } placed)
                 {
@@ -967,7 +974,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // (The subordinate halves — §2023:13.16.3 SR13's excluded clauses, §2023:13.18.40.3 SR32 and §2023:13.18.38.3 SR19/SR23/SR33
             // — are asked of the COMPOSED forest by CheckConstantRecordSubtrees, so a TYPE or SAME AS clone is asked too.)
             // (The VALUE clause's placement, §2023:13.18.63.3 SR12/SR16/SR25, is asked of the composed forest too, by CheckValuePlacement.)
-            stack.Push(item);
+            if (!StandsBeside(item)) stack.Push(item);
             lastDescribed = item;   // ISO §2023:13.16.3 SR24's "the entry describing the item", for a following 88
             // A TYPEDEF template's items (root + subordinates) are NOT globally referenceable (ISO §2023:13.18.58.4 GR1) —
             // keep them off ByName; the clones ExpandTypes produces ARE registered.
@@ -981,6 +988,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         }
         return newRoots;
 
+        // The nearest open entry that can have subordinate entries: the one with no description of its own.
+        DataItem? NearestGroup() => stack.FirstOrDefault(static open => open is { Pic: null, TypeRefName: null, SameAs: null });
+
+        // An entry of a refused level-number that describes an elementary item is placed beside its neighbours and never opens a level: an
+        // entry written after it belongs where it would without it.
+        static bool StandsBeside(DataItem item) => item is { LevelRefused: true, Pic: not null };
+
         // Place a bound item in the level hierarchy: pop the stack to the nearest open item of a lower level, then
         // root the item there or join it to that item's members, with the hierarchy rules each placement asks.
         void AttachToHierarchy(DataItem item)
@@ -989,7 +1003,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // numeric value. Treat it as level 1 for the nesting pop so it attaches as a ROOT — never nested under an
             // open subordinate item just because 77 > that item's level (which would mis-qualify every later reference).
             int nestLevel = item.Level == 77 ? 1 : item.Level;
-            while (stack.Count > 0 && stack.Peek().Level >= nestLevel)
+            // (An entry of a refused level-number below level 1 joins the nearest group instead: NearestGroup, StandsBeside.)
+            var beside = item.LevelRefused && nestLevel != 1 ? NearestGroup() : null;
+            while (beside is null ? stack.Count > 0 && stack.Peek().Level >= nestLevel
+                       : !StandsBeside(item) && !ReferenceEquals(stack.Peek(), beside))
                 stack.Pop();
 
             if (stack.Count == 0)
@@ -1042,14 +1059,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 if (item.IsTypedef)   // §2023:13.18.58 SR — a TYPEDEF is a level-01 entry only, never a subordinate.
                     Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF on '{item.DisplayName}': the TYPEDEF clause "
                         + "shall be specified only in a level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + ")");
-                var parent = stack.Peek();
+                var parent = beside ?? stack.Peek();
                 // ⛔ ONE LEVEL-NUMBER FOR ALL OF A GROUP'S IMMEDIATE MEMBERS. The pop loop above
                 // already guarantees §2023:8.5.1.3.2's "greater than"; this is the "numerically equal" half — `01 G. 05 A.
                 // 03 B.` bound B under G beside A, two members of one group at two levels. The first member sets the
                 // group's level. The report arm asks the same rule (ScreenReportLevelNumbers).
-                ScreenImmediateMemberLevel(parent.Children.Count > 0 ? parent.Children[0].Level : null, item.Level,
-                    $"'{item.DisplayName}'", $"the group '{parent.DisplayName}'");
-                if (renamesBegun) ScreenEntryAfterRenames(item.CobolName);   // §2023:13.18.45.3 SR2
+                if (!item.LevelRefused)
+                    ScreenImmediateMemberLevel(parent.Children.FirstOrDefault(static member => !member.LevelRefused)?.Level, item.Level,
+                        $"'{item.DisplayName}'", $"the group '{parent.DisplayName}'");
+                if (renamesBegun && !item.LevelRefused) ScreenEntryAfterRenames(item.CobolName);   // §2023:13.18.45.3 SR2
                 // §2023:13.18.57.3 SR2 (review DEVLOG 664 fix #2): a TYPE-clause entry shall not be followed immediately by
                 // a subordinate entry — the entry IS the whole type (§2023:13.18.57.4 GR1). Without this the explicit
                 // subordinate merges ahead of the cloned members (a silent-wrong record image for a group type; a
@@ -2513,11 +2531,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal static string Spelled(Antlr4.Runtime.Tree.IParseTree node) =>
         string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i) is Antlr4.Runtime.ParserRuleContext child ? WiseOwl.Cobol.Frontend.Common.CobolWordRule.WrittenText(child) : node.GetChild(i).GetText()));
 
+    /// <summary>Does <paramref name="entry"/> write a clause that gives an entry its whole description or its value, so that it is no header of
+    /// subordinate entries? Asked of an entry whose level-number is refused, whose place its own clauses must decide.</summary>
+    private static bool DescribesElementaryItem(Core.DataDescriptionEntryContext entry) =>
+        (entry.WrittenClauses() & (DataClauseKind.Picture | DataClauseKind.Type | DataClauseKind.SameAs | DataClauseKind.Value)) != DataClauseKind.None;
+
     /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).
+    /// <paramref name="level"/> is the entry's level-number, or, when <paramref name="levelRefused"/> says the number written is none
+    /// (<see cref="DataItem.LevelRefused"/>), the place <see cref="BindEntries"/> gives the entry. Such an entry's own description is bound as a
+    /// refused one (<see cref="PicInfo.IsPlaceholder"/>): it declares its name, and no rule judges it by a description at a level it does not have.
     /// <paramref name="usageOfGroup"/> is the usage the group it is subordinate to hands down (§2023:13.18.60.4 GR1), or null.</summary>
-    private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section, Usage? usageOfGroup)
+    private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, int level, bool levelRefused, EntrySection section, Usage? usageOfGroup)
     {
-        if (entry.levelNumber().Value() is not { } level) return null;
         if (level is 66 or 88) return null; // RENAMES / condition-names: later slice.
 
         string? cobolName = entry.Name();
@@ -2821,7 +2846,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5). A refused clause is DROPPED here, so it never
         // reaches the written entry (WrittenEntry) — the only input of CallBindExternalAndGlobal's re-basing
         // and global-name registration.
-        DataClauseKind placementRefused = ScreenClausePlacement(written, level, isFiller, section, entryWhere);
+        // (The place of a refused level-number is no level the program wrote: the rules about one are asked as of a subordinate entry.)
+        DataClauseKind placementRefused = ScreenClausePlacement(written, levelRefused ? 49 : level, isFiller, section, entryWhere);
         if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
         if ((placementRefused & DataClauseKind.Property) != 0) property = null;   // §2023:13.16.3 SR21 — no accessor from a refused clause
         if ((placementRefused & DataClauseKind.Based) != 0) isBased = false;      // §2023:13.16.3 SR16 — ordinary storage, never a half-based state
@@ -3196,9 +3222,16 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // instead of cascading.
         string? externalizedAs = externalClause is null ? null
             : ExternalizedName.AsLiteralOf(externalClause, entryWhere, ReadConstant, Edition, LiteralEnv);
+        if (levelRefused)
+        {
+            if (pic is not null || DescribesElementaryItem(entry) || entry.levelNumber().IsLevelNumber()) pic = PicInfo.Recovery(pic?.Length ?? 1);
+            (typeRefName, sameAs, redefinesTargetName) = (null, null, null);
+            isTypedef = isConstantRecord = false;
+        }
         var item = new DataItem
         {
             Level = level,
+            LevelRefused = levelRefused,
             CobolName = isFiller ? null : cobolName,
             WrittenName = isFiller ? null : entryName,
             ClrName = csName,
@@ -3284,6 +3317,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // sweep: ProcedureHeaderBinder.SweepAnyLength, asked when the header is bound and again of the composed forest.
         // Below COBOL-2002 the clause is no clause of the edition: its gate (ParseArm) is the one report, none of its rules
         // is asked, and the entry binds as ordinary storage (the gate first and alone; kb/Work PB7430).
+        bool anyLengthWritten = isAnyLength;
         if (isAnyLength && Edition.GateRefuses(Constructs.AnyLengthClause2002)) isAnyLength = false;
         if (isAnyLength)
         {
@@ -3322,11 +3356,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
         }
         item.IsAnyLength = isAnyLength;
+        if (anyLengthWritten && !isAnyLength) item.RefuseLengthClause();
 
         // DYNAMIC LENGTH declaration-shape validation (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014). Violations clear the
         // flag so the item binds as ordinary storage under an already-failed compile (the ANY LENGTH / IsBased
         // discipline). The COBOL-2014 introduction gate is VersionConformancePass ParseArm.VisitDynamicLengthClause.
         // Below COBOL-2014 the clause is its gate's alone, as ANY LENGTH's is above (kb/Work PB7430).
+        bool dynamicLengthWritten = isDynamicLength;
         if (isDynamicLength && Edition.GateRefuses(Constructs.DynamicLengthItem2014)) isDynamicLength = false;
         if (isDynamicLength)
         {
@@ -3382,6 +3418,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             }
         }
         item.IsDynamicLength = isDynamicLength;
+        if (dynamicLengthWritten && !isDynamicLength) item.RefuseLengthClause();
         if (isDynamicLength)
         {
             // §2023:8.5.1.10.1 — the item's MAXIMUM SIZE "is smallest of" the LIMIT phrase value, the largest
@@ -3543,12 +3580,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         if (subject.IsAnyLength)
         {
             RefuseAnyLengthCompany(where, fault);
-            subject.IsAnyLength = false;
+            subject.RefuseLengthClause();
         }
         else
         {
             RefuseDynamicLengthCompany(where, fault);
-            subject.IsDynamicLength = false;
+            subject.RefuseLengthClause();
         }
     }
 

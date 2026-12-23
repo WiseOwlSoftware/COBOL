@@ -191,7 +191,7 @@ public static class OoConformance
                         // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
                         // expansion (§2023:9.3.8.2.4): a prototype it does not define may be the actual's, so the missing-method
                         // question is each expansion's, as ResolveOverrides leaves the override question.
-                        if (cls.FormalBaseName is not null) continue;
+                        if (cls.FormalBaseName is not null || cls.LineageUndecided) continue;
                         using var atClass = edition.At(sources.Of(cls).classIdParagraph().className(0));
                         edition.Error(DiagnosticCatalog.InterfaceNotImplemented,
                             $"class '{cls.DisplayName}': the {side}interface '{iface.DisplayName}' requires a method "
@@ -374,6 +374,7 @@ public static class OoConformance
                     && CobolNames.Same(u.Name, c.Name)))
                 return true;
         if (cls is null) return false;
+        if (cls.LineageUndecided) return true;   // it may inherit from the class, or implement the interface, the phrase lists
         var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory: t.Factory);
         return other.Any(u => u.Kind is RaisingTargetKind.Interface
             && implemented.Any(i => CobolNames.Same(i.Name, u.Name)));
@@ -497,6 +498,7 @@ public static class OoConformance
     /// by <paramref name="firstRole"/> and <paramref name="secondRole"/>.</summary>
     public static string? SignatureDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (ActivationDescriptions.Of(first, classes: null, edition, everyClause: true) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.Of(second, classes: null, edition, everyClause: true) is not { } b)
@@ -521,6 +523,7 @@ public static class OoConformance
     /// false of such a group even against itself). Null when the two are the same.</summary>
     public static string? DescriptionDifference(DataItem first, DataItem second, string firstRole, string secondRole, EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (SignatureDifference(first, second, firstRole, secondRole, edition) is { } difference) return difference;
         if (first.IsPlainGroup && second.IsPlainGroup)
             return StrongTypeModel.SameElementaryLayout(first, second, EditionInfo.Latest)
@@ -553,6 +556,7 @@ public static class OoConformance
     internal static string? InterfaceConformanceDifference(DataItem first, DataItem second, string firstRole, string secondRole,
         EditionInfo edition)
     {
+        if (ActivationDescriptions.EitherRefused(first, second)) return null;
         if (ActivationDescriptions.OfInterfaceConformance(first, edition) is not { } a)
             return ActivationDescriptions.NoDescriptionReason(first, firstRole);
         if (ActivationDescriptions.OfInterfaceConformance(second, edition) is not { } b)
@@ -693,7 +697,17 @@ public static class OoConformance
     {
         // A formal side stands for the actual most favourable to the pair (ObjectReferenceFacts.SetOperands).
         var (s, r) = ObjectReferenceFacts.SetOperands(table, send, recv);
-        return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted);
+        return ObjectReferenceSet.Refusal(s, r, setRules, activeClassSenderAdmitted) is { } refusal && !Undecided(table, send, recv) ? refusal : null;
+    }
+
+    /// <summary>Can the relation of two object references not be told because a name one of them rests on was refused? The class or interface a
+    /// USAGE clause names is not defined (COBOL0813), or the sender's class or interface inherits from one that is not
+    /// (<see cref="OoClassSymbol.LineageUndecided"/>), which may be the receiver's or implement it.</summary>
+    private static bool Undecided(OoClassTable table, ObjectRefDescriptor send, ObjectRefDescriptor recv)
+    {
+        if (send.NameRefused || recv.NameRefused) return true;
+        return send.Kind is ObjectRefKind.Interface ? table.Names.InterfaceOf(send) is { ClosureUndecided: true }
+            : table.Names.ClassOf(send) is { LineageUndecided: true };
     }
 
     /// <summary>
