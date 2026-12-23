@@ -9,8 +9,6 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ReportSection;
 
-using static WiseOwl.Cobol.Compiler.Binding.ReportSection.ReportGroupRules;
-
 using Core = CobolParserCore;
 using WiseOwl.Cobol.Runtime;
 
@@ -176,12 +174,6 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             };
             occurrence.Varyings.AddRange(varyings);
             st.Present(occurrence, ownCond, varyings);
-            occurrence.VaryingDependent = occurrence.Source switch
-            {
-                FieldReferenceSource rs => varyings.Any(u => HasWord(rs.Ref, u.Counter.Name)),
-                FieldComputeSource cs => varyings.Any(u => HasWord(cs.Ctx, u.Counter.Name)),
-                _ => false,
-            };
             family.Occurrences.Add(occurrence);
             model.ItemOccurrences.Add(occurrence);
         }
