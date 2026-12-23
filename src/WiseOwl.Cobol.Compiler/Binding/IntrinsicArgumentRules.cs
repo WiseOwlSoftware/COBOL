@@ -309,6 +309,17 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
     /// the declared positions with no variadic tail. The parse-tree walks ask this.</summary>
     public ArgRule? WrittenAt(int written) => written < Positions.Length ? Positions[written] : Tail;
 
+    /// <summary>The number the general format gives OPERAND <paramref name="operand"/> (0-based, as <see cref="At"/> counts), which a
+    /// message names it by. A name position counts, written or not: STANDARD-COMPARE's format is "argument-1 argument-2
+    /// [ ordering-name-1 ] [ argument-4 ]" (§2023:15.85.2), so its third operand is argument-4 always. An operand of the repeated tail
+    /// is numbered on from the declared positions, by its place in the list.</summary>
+    public int NumberOf(int operand)
+    {
+        for (int written = 0; written < Positions.Length; written++)
+            if (!IntrinsicArgumentRules.IsName(Positions[written].Class) && operand-- == 0) return written + 1;
+        return Positions.Length + operand + 1;
+    }
+
     /// <summary>The number of DECLARED operand positions — the declared positions that are no name.</summary>
     public int OperandCount
     {
@@ -1930,9 +1941,9 @@ internal static partial class IntrinsicArgumentRules
             common = common is null ? cs : [.. common.Intersect(cs)];
             if (common.Length == 0)
                 return schema.Cross == CrossArgRule.AllSameClass
-                    ? $"argument-{i + 1} is of class {Describe(cs)}, which cannot agree with the earlier "
+                    ? $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with the earlier "
                       + $"arguments; {EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires all arguments to be of the same class"
-                    : $"argument-{i + 1} is of class {Describe(cs)}, which cannot agree with argument-1; "
+                    : $"argument-{schema.NumberOf(i)} is of class {Describe(cs)}, which cannot agree with argument-1; "
                       + $"{EditionInfo.Designated(IntrinsicCitations.Clause(edition, function, schema.CrossClause))} requires it to be of the same class as argument-1";
         }
         return null;
