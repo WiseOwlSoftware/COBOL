@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-30",
+ "rule-digest": "886d7c1b1006",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenContentEntries",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb5577-valid-and-invalid; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-20",
+ "notes": "§2014:13.18.63.2 SR30. Arms: both phrases on one conditional variable refused (COBOL9446); VALID on one and INVALID on another accepted (2002-SR-20, WS-A and WS-B)."
+}

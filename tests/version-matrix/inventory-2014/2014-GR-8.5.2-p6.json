@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2-p6",
+ "rule-digest": "b49f3e1ed0af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.2-p6",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.5.2-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence says how to read the names in the other rules; a compiler that applied a category rule to the whole class would violate the rule that uses the name, which has its own row (§2014:8.5.2 p6)."
+}

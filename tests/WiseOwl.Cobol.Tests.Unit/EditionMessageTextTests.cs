@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// A message states the source and the rule as they are at the edition in force: it cites that edition's own rule, in
-/// that edition's terms, and names what the source wrote (kb/Work PB7377, PB7388). Each row compiles one program at one
+/// that edition's terms, and names what the source wrote (kb/Work PB7377, PB7388, PB7772). Each row compiles one program at one
 /// edition and asks that the code's message carries the edition's citation or wording and not the other edition's. A COMP
 /// item is named USAGE COMPUTATIONAL at every edition: COMPUTATIONAL is its own usage, which COMP abbreviates
 /// (§2023:13.18.60.3 SR6, §1985:VI.5.14.3 SR4), whatever representation the implementor gives it (kb/Work PB7421).
@@ -139,6 +139,151 @@ public sealed class EditionMessageTextTests
            STOP RUN.
 """;
 
+    private const string RefModZeroLength = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RMZERO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T               PIC X(4) VALUE "ABCD".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY T(2:0)
+           STOP RUN.
+""";
+
+    private const string StandardBinaryArithmetic = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. STDBIN.
+       OPTIONS. ARITHMETIC IS STANDARD-BINARY.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+""";
+
+    private const string FunctionWordOmitted = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOFUNC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  T               PIC X(4) VALUE "ABCD".
+       01  N               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE N = ORD (T(1:1))
+           STOP RUN.
+""";
+
+    private const string SumWithoutFunction = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOFSUM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  N               PIC 99.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           COMPUTE N = SUM (1 2)
+           STOP RUN.
+""";
+
+    private const string PointerInGroup = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PTRGRP.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G.
+           05  P           USAGE POINTER.
+           05  X           PIC X.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY X
+           STOP RUN.
+""";
+
+    private const string IndexInConstantRecord = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IXCONST.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G CONSTANT RECORD.
+           05  X           PIC X VALUE "A".
+           05  IX          USAGE INDEX.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY X
+           STOP RUN.
+""";
+
+    private const string ProgramPointerPicture = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PPPIC.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  PP              PIC X(8) USAGE PROGRAM-POINTER.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+""";
+
+    private const string FloatValueOutOfRange = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. FLTVAL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  F               USAGE FLOAT-SHORT VALUE 1.0E+39.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+""";
+
+    private const string NoSignOnBinary = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOSIGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  B               PIC 9(4) USAGE BINARY WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+""";
+
+    private const string UnsignedOnComp = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. UNSGN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  B               PIC 9(4) USAGE COMP UNSIGNED.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY "X"
+           STOP RUN.
+""";
+
+    private const string PageCounterInString = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PGCTR.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT PRT ASSIGN TO "PGCTR.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  PRT REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  T               PIC X(9).
+       REPORT SECTION.
+       RD  R1 PAGE LIMIT IS 20 LINES.
+       01  TYPE IS DETAIL LINE PLUS 1.
+           05  COLUMN 1 PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STRING PAGE-COUNTER DELIMITED BY SIZE INTO T
+           STOP RUN.
+""";
+
     public static TheoryData<string, int, string, string, string> Rows => new()
     {
         // COBOL1935: the precedence of the picture symbols is §1985:VI.5.9.6's chart at 85, §2002:13.16.38.5 Table 11 at
@@ -176,6 +321,37 @@ public sealed class EditionMessageTextTests
         // COBOL1927 (§1985:VI.5.14.3 SR2, §2023:13.18.60.3 SR2): the group's usage is named as the group declares it.
         { nameof(PackedUnderCompGroup), 85, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
         { nameof(PackedUnderCompGroup), 2023, "COBOL1927", "contradicts the USAGE COMPUTATIONAL", "USAGE BINARY" },
+        // ⛔ A MESSAGE NEVER SENDS A PROGRAM TO A FACILITY ITS EDITION LACKS (kb/Work PB7772). COBOL2670: the REF-MOD-ZERO-LENGTH
+        // directive begins in 2023 (§2023:7.3.23); before it GR5c has no exception.
+        { nameof(RefModZeroLength), 85, "COBOL2670", "§1985:IV.4.3.8.4.4 GR4b)", "REF-MOD-ZERO-LENGTH" },
+        { nameof(RefModZeroLength), 2002, "COBOL2670", "§2002:8.4.2.3.3 GR5c)", "REF-MOD-ZERO-LENGTH" },
+        { nameof(RefModZeroLength), 2014, "COBOL2670", "§2014:8.4.2.3.3 GR5c)", "REF-MOD-ZERO-LENGTH" },
+        { nameof(RefModZeroLength), 2023, "COBOL2670", "REF-MOD-ZERO-LENGTH is not on", "§2014" },
+        // COBOL0806: §2002:11.8.4.1 prints NATIVE | STANDARD; STANDARD-DECIMAL is COBOL-2014's.
+        { nameof(StandardBinaryArithmetic), 2002, "COBOL0806", "Use NATIVE or STANDARD", "STANDARD-DECIMAL" },
+        { nameof(StandardBinaryArithmetic), 2014, "COBOL0806", "Use NATIVE or STANDARD-DECIMAL", "§2023" },
+        // COBOL1543: the REPOSITORY FUNCTION entry begins in 2002 (§2002:12.2.7.1).
+        { nameof(SumWithoutFunction), 85, "COBOL1543", "so write 'FUNCTION SUM'", "INTRINSIC.'" },
+        { nameof(FunctionWordOmitted), 2002, "COBOL1543", "REPOSITORY. FUNCTION ORD INTRINSIC.", "introduction" },
+        // COBOL1724: §2002:13.16.58.2 SR13 names three usages, §2014:13.18.60.2 SR14 four and §2023:13.18.60.3 SR14 five.
+        { nameof(PointerInGroup), 2002, "COBOL1724", "with the OBJECT REFERENCE, POINTER, or PROGRAM-POINTER phrase", "FUNCTION-POINTER" },
+        { nameof(PointerInGroup), 2014, "COBOL1724", "with the OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER phrase", "MESSAGE-TAG" },
+        { nameof(PointerInGroup), 2023, "COBOL1724", "with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or", "§2014" },
+        // COBOL1726: §2014:13.18.60.2 SR4 names INDEX, OBJECT REFERENCE, POINTER, FUNCTION-POINTER and PROGRAM-POINTER.
+        { nameof(IndexInConstantRecord), 2014, "COBOL1726", "the INDEX, OBJECT REFERENCE, POINTER,", "MESSAGE-TAG" },
+        { nameof(IndexInConstantRecord), 2023, "COBOL1726", "the INDEX, MESSAGE-TAG, OBJECT REFERENCE,", "§2014" },
+        // COBOL0881 and COBOL1661 name the usage the entry declares, which its edition has.
+        { nameof(ProgramPointerPicture), 2002, "COBOL0881", "USAGE PROGRAM-POINTER", "FUNCTION-POINTER" },
+        { nameof(FloatValueOutOfRange), 2002, "COBOL1661", "FLOAT-SHORT", "FLOAT-BINARY-32" },
+        { nameof(FloatValueOutOfRange), 2014, "COBOL1661", "FLOAT-SHORT", "FLOAT-BINARY-32" },
+        // COBOL1565 and COBOL4733: WITH NO SIGN begins in 2023 (§2023:13.18.60.2), SIGNED and UNSIGNED in 2002 (§2002:13.16.58.1).
+        { nameof(NoSignOnBinary), 2002, "COBOL1565", "the USAGE clause of COBOL-2002 has no WITH NO SIGN phrase", "PACKED-DECIMAL" },
+        { nameof(NoSignOnBinary), 2014, "COBOL1565", "the USAGE clause of COBOL-2014 has no WITH NO SIGN phrase", "PACKED-DECIMAL" },
+        { nameof(NoSignOnBinary), 2023, "COBOL1565", "is written only with USAGE PACKED-DECIMAL", "introduction" },
+        { nameof(UnsignedOnComp), 85, "COBOL4733", "the USAGE clause of COBOL-85 has no SIGNED / UNSIGNED phrase", "BINARY-CHAR" },
+        { nameof(UnsignedOnComp), 2002, "COBOL4733", "is written only with USAGE BINARY-CHAR", "introduction" },
+        // COBOL1626: the register's usage is a COBOL word.
+        { nameof(PageCounterInString), 2023, "COBOL1626", "USAGE BINARY-LONG", "BinaryLong" },
     };
 
     private static readonly Dictionary<string, string> Sources = new()
@@ -190,6 +366,17 @@ public sealed class EditionMessageTextTests
         [nameof(StringIntoComp)] = StringIntoComp,
         [nameof(CompAlphanumericPicture)] = CompAlphanumericPicture,
         [nameof(PackedUnderCompGroup)] = PackedUnderCompGroup,
+        [nameof(RefModZeroLength)] = RefModZeroLength,
+        [nameof(StandardBinaryArithmetic)] = StandardBinaryArithmetic,
+        [nameof(FunctionWordOmitted)] = FunctionWordOmitted,
+        [nameof(SumWithoutFunction)] = SumWithoutFunction,
+        [nameof(PointerInGroup)] = PointerInGroup,
+        [nameof(IndexInConstantRecord)] = IndexInConstantRecord,
+        [nameof(ProgramPointerPicture)] = ProgramPointerPicture,
+        [nameof(FloatValueOutOfRange)] = FloatValueOutOfRange,
+        [nameof(NoSignOnBinary)] = NoSignOnBinary,
+        [nameof(UnsignedOnComp)] = UnsignedOnComp,
+        [nameof(PageCounterInString)] = PageCounterInString,
     };
 
     [Theory]

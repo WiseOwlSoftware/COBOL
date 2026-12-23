@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-11",
+ "rule-digest": "c84f04551f49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-11; conformance:cases/13.18.54-SUM/pb1294_report_rolled_repeating; conformance:cases/13.18.64-VARYING/pb5624-present-when-varying-counter",
+ "notes": "§2014:13.18.38.3 GR11. Each repetition takes the entry's clauses: SIGN, JUSTIFIED, BLANK WHEN ZERO, GROUP INDICATE, USAGE, SUM and PRESENT WHEN (placed case), SUM and SOURCE (pb1294), and the VARYING sentence (pb5624-present-when-varying-counter)."
+}

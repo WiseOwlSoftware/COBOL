@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.8.3-2",
+ "rule-digest": "fb5cac0db01b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#FormatFloatCore; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#RenderFloat",
+ "test-ref": "conformance:cases/14.6.8@2014-Alignment-and-transfer-of-data-into/2014-GR-14_6_8_3-2; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb3829_float_edited_small_magnitude; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store; conformance:cases/14.5@2002-Execution/2002-GR-14_5_8-4",
+ "notes": "§2014:14.6.8.3 GR2. Truncation: pb3829_float_edited_small_magnitude, pb2638_float_edited_rounded_store. Zero fill: pb3829. Exponent adjusted for alignment: 2002-GR-14_5_8-4. Insertion editing of the significand, TYPE and SAME AS copies included: first draft. DECIMAL-POINT IS COMMA, edited and de-edited: second draft."
+}

@@ -128,7 +128,59 @@ internal sealed class ResimulationWalk : ParserATNSimulator
         var configs = walk._configs;
         var tokens = TokensOf(configs);
         return new Admitted(tokens, walk._closureWords ?? [], type => walk.WordChangesNothing(configs, tokens, type),
-            EveryWordStandsForALiteral(recognizer.Atn, configs));
+            EveryWordStandsForALiteral(recognizer.Atn, configs), walk.TakenOnlyAt);
+    }
+
+    /// <summary>The tokens the position takes at <paramref name="places"/> alone: every configuration that takes the token stands at
+    /// one of them (kb/Work PB7773). A syntax diagnostic does not name them as expected where the edition prints nothing at
+    /// those places.</summary>
+    private IntervalSet TakenOnlyAt(EditionPlace[] places)
+    {
+        var there = new IntervalSet();
+        if (places.Length == 0) return there;
+        var elsewhere = new IntervalSet();
+        var entered = _entered.Select(c => c.context).ToHashSet();
+        foreach (var c in _configs.Elements)
+            for (int i = 0; i < c.state.NumberOfTransitions; i++)
+            {
+                if (c.state.Transition(i) is not { IsEpsilon: false } t || t is NotSetTransition || t.Label is not { } label) continue;
+                foreach (int type in label.ToIntegerList())
+                    (StandsAt(places, c.state.ruleIndex, c.context, type, entered) ? there : elsewhere).Add(type);
+            }
+        // Everything the position takes is at those places: the program has written the element (USE FOR), its own gate reports
+        // that, and what follows the word is what the element's rule says.
+        return elsewhere.IsNil ? elsewhere : there.Subtract(elsewhere);
+    }
+
+    /// <summary>Does the token <paramref name="type"/>, taken in <paramref name="rule"/> on the stack <paramref name="stack"/>, stand at one
+    /// of <paramref name="places"/>, whichever branch of a merged stack is read? The rules asked are those entered since the
+    /// last token (<paramref name="entered"/> holds the stacks before the closure). A rule entered earlier holds a word the
+    /// program has written; of it only a place that names the token is asked.</summary>
+    private bool StandsAt(EditionPlace[] places, int rule, PredictionContext stack, int type, HashSet<PredictionContext> entered)
+    {
+        bool enteredBefore = entered.Contains(stack);
+        foreach (var p in places)
+            if (p.Rule == rule && (p.Token == EditionPlace.AnyToken ? !enteredBefore : p.Token == type)
+                && (p.Under == EditionPlace.AnyRule || IsUnder(p.Under, stack, entered)))
+                return true;
+        return !enteredBefore && EveryCaller(stack, (caller, beneath) => StandsAt(places, caller, beneath, type, entered));
+    }
+
+    /// <summary>Is <paramref name="rule"/> on every branch of <paramref name="stack"/>, down to the rule that took the last token?</summary>
+    private bool IsUnder(int rule, PredictionContext stack, HashSet<PredictionContext> entered) =>
+        !entered.Contains(stack)
+        && EveryCaller(stack, (caller, beneath) => caller == rule || IsUnder(rule, beneath, entered));
+
+    /// <summary>Does <paramref name="holds"/> hold of the caller on every branch of <paramref name="stack"/>? False at the bottom of the
+    /// stack.</summary>
+    private bool EveryCaller(PredictionContext stack, Func<int, PredictionContext, bool> holds)
+    {
+        if (stack.IsEmpty) return false;
+        for (int i = 0; i < stack.Size; i++)
+            if (stack.GetReturnState(i) is var returnState
+                && (returnState == PredictionContext.EMPTY_RETURN_STATE || !holds(atn.states[returnState].ruleIndex, stack.GetParent(i))))
+                return false;
+        return true;
     }
 
     /// <summary>⛔ THE RULES WHOSE USER-DEFINED WORD STANDS WHERE A FORMAT SPECIFIES A LITERAL. ISO
@@ -556,9 +608,9 @@ internal sealed class ResimulationWalk : ParserATNSimulator
 /// tested; <c>WordChangesNothing</c> says whether a word of the set is an optional word, one after
 /// which the walk admits exactly the set without it. <c>WordsStandForLiterals</c> says that every
 /// configuration taking a user-defined word takes it where a format specifies a literal, so the word is a
-/// constant-name.</summary>
+/// constant-name. <c>TakenOnlyAt</c> gives the tokens the position takes at the given places alone.</summary>
 internal readonly record struct Admitted(IntervalSet Tokens, IReadOnlyCollection<string> Words,
-    Func<int, bool> WordChangesNothing, bool WordsStandForLiterals);
+    Func<int, bool> WordChangesNothing, bool WordsStandForLiterals, Func<EditionPlace[], IntervalSet> TakenOnlyAt);
 
 /// <summary>What the final closure of <see cref="ClosedFormatResidue"/> found: the innermost closed format whose
 /// error production it reached, the form of the production that list calls, and the tokens that may follow a

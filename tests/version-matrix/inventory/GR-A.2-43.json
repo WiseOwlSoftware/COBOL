@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-43",
+ "rule-digest": "9e402a1616b5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read",
+ "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/pb327_national_line_sequential_fill",
+ "editions": "2002,2014,2023",
+ "notes": "Carried by §2023:14.9.30.4 GR14 (the annex cites General rule 17, which is stale; GR15 defines space padding for line sequential)."
+}

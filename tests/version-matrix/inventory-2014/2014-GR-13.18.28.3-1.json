@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.28.3-1",
+ "rule-digest": "56ea4c885540",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ArmGroupIndicate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentBody",
+ "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/l1c12_group_indicate; conformance:cases/13.18.28-GROUP-INDICATE/pb1244_group_indicate_per_detail_group; conformance:cases/13.16.26@2002-GROUP-INDICATE-CLAUSE/g2-group-indicate-source-value; conformance:cases/13.18.28-GROUP-INDICATE/pb5246_group_indicate_suppressed_generate; conformance:cases/13.18.28-GROUP-INDICATE/pb1652_group_indicate_suppressed_generate",
+ "notes": "§2014:13.18.28.3 GR1. a) INITIATE, a second one printing the item again (g2-group-indicate-source-value, l1c12_group_indicate); c) control break (l1c12_group_indicate); b) page advance and per detail group (pb1244_group_indicate_per_detail_group); the first GENERATE whose presentation is suppressed (pb5246_group_indicate_suppressed_generate, pb1652_group_indicate_suppressed_generate)."
+}

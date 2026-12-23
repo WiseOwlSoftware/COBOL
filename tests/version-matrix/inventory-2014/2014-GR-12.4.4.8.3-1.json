@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.8.3-1",
+ "rule-digest": "2eb2e733b8fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RegisterSharing; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ShareOf; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ImplementorDefaultShare; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#SharingRegistration",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1_lock_mode_omitted_sets_no_lock; conformance:cases/12.4.5.9-LOCK-MODE/gn1_lock_mode_omitted_implementor_default",
+ "notes": "§2014:12.4.4.8.3 GR1. Arms: a) SHARING clause (A2=00 would be 51); b1) OPEN SHARING phrase (B2=00); b2) neither, the implementor default of no locking (gn1 X2=00, with M2=51 showing locks work)."
+}

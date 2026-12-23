@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.5.3-3",
+ "rule-digest": "494f39435471",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb3468_figurative_constant_receivers; conformance:cases/8.3.3.6-Figurative-constant-values/pb6256_figurative_zero_numeric_relation; conformance:cases/8.3.3.6-Figurative-constant-values/pb3962_figurative_zero_before_a_signed_literal",
+ "notes": "Arms: character 0 (pb3468 X=[00000], N=[00000]); boolean 0 (pb3468 B and BU=[00000]); numeric value 0 (pb6256, pb3962). All three accept 2014."
+}

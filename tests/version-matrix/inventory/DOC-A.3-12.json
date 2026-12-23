@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-12",
  "rule-digest": "1648aca07dab",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-12; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#Apply; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage",
+ "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb164_float_hor_image; conformance:cases/_unassigned/l1_float_binary_default_endianness",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 12. Claimed, both phrases. The HIGH-ORDER-RIGHT byte image and its default twin differ at the same ORD positions.",
  "enumerates": "none"
 }

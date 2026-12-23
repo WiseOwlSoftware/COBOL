@@ -182,7 +182,7 @@ public static partial class CldrTailoringBuilder
             {
                 newGroups = new ReorderGroup[groups.Length];
                 for (int i = 0; i < groups.Length; i++)
-                    newGroups[i] = new ReorderGroup(groups[i].Codes, mapP(groups[i].FirstPrimary), mapP(groups[i].LastPrimary));
+                    newGroups[i] = groups[i].On(mapP);
             }
 
             // ---- the plan ------------------------------------------------------------------------------------

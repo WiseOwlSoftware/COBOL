@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.14-p1",
+ "rule-digest": "aac1de68ffac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.LocaleBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#SpecialNamesBinder.ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1-alphabet-locale-name-undeclared",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.14: \"A locale-name identifies a locale that specifies a set of cultural elements\". Both sentences: the locale-names BM, TR and MD are defined in SPECIAL-NAMES, and TR and MD give different comparisons (TRAD=>, MODERN=<)."
+}

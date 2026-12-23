@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-10",
+ "rule-digest": "9c68018d516b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence",
+ "test-ref": "conformance:cases/13.15-Report-group-description/pb853-report-column-no-operand; conformance:cases/13.15-Report-group-description/pb853-report-column-no-operand-no-picture; conformance:cases/13.15-Report-group-description/SR-13_15_3-10; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rgd-elementary-clauses",
+ "notes": "§2014:13.15.2 SR10. Arms: COLUMN with none of SOURCE, VALUE, SUM refused, with and without PICTURE (pb853 pair); SOURCE and VALUE accepted (SR-13_15_3-10); SUM accepted (g2-rgd-elementary-clauses line TOT 07 20)."
+}

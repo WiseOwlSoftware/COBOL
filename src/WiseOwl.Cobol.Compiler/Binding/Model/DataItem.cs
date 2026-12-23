@@ -320,8 +320,8 @@ public sealed class DataItem
     /// <summary>True once any TYPE clause in the source unit — on a storage item or on a member of another type
     /// declaration — references this TYPE DECLARATION: the antecedent of ISO §2023:8.4.2.2.1 SR4's exemption ("Any
     /// other definition of the name is subordinate to a type declaration entry for which the type-name is not
-    /// referenced in any TYPE clause in the source unit"). Written by <c>TypeExpansion.ExpandType</c>, which every TYPE
-    /// clause passes through.</summary>
+    /// referenced in any TYPE clause in the source unit"). Written by <c>ExpandTypesPass.Run</c>
+    /// of the element that declares it, from its own TYPE clauses and those of the programs it contains.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
         "a fact about the type DECLARATION's references, never a clause of the entry")]
     public bool ReferencedByTypeClause { get; set; }
@@ -634,6 +634,12 @@ public sealed class DataItem
     public OccursSpec? OccursSpec { get => _occursSpec; init => _occursSpec = value; }
     private OccursSpec? _occursSpec;
 
+    /// <summary>The dynamic-capacity table whose CAPACITY register this item is (§2023:13.18.38.3 SR30), or <see langword="null"/> for
+    /// every item a data description entry describes. A register has no storage: its place is a view over the table
+    /// (<see cref="CapacityRegisterPlace"/>).</summary>
+    [DescriptionCopy(DescriptionCopyKind.None, "a register is minted per placed table, never copied")]
+    public DataItem? CapacityOf { get; init; }
+
     /// <summary>True while this item's OCCURS clause is written but its bounds are not yet evaluated: the item of a
     /// data description entry exists, linked into its record, BEFORE its table bounds are, because a bound may be a
     /// constant-name whose LENGTH OF operand is subordinate to this very entry (ISO §2023:13.10.3 SR4 —
@@ -772,6 +778,17 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.Clause,
         "BLANK WHEN ZERO (ISO §2023:13.18.8) — in neither GR-1 exclusion list")]
     public bool BlankWhenZero { get; set; }
+
+    /// <summary>The validation-clauses that describe the item (§2023:13.16.2: CLASS, DEFAULT, DESTINATION, INVALID, PRESENT WHEN, VARYING,
+    /// VALIDATE-STATUS) and the content-validation entries that follow its entry, or null when there are none. A field of the description like
+    /// every other clause, so the one description copy carries it.</summary>
+    [DescriptionCopy(DescriptionCopyKind.EntryOnly,
+        "the validation-clauses (ISO §2023:13.16.2) — in neither GR-1 exclusion list; a temporary is the operand of no VALIDATE statement")]
+    internal ValidationClauses? Validation { get; set; }
+
+    /// <summary>Whether one of the validation-clauses describes the item: what a rule about the COMPOSED entry asks (§2023:13.16.3 SR13 of an
+    /// entry subordinate to a CONSTANT RECORD, kb/Work PB7705).</summary>
+    public bool HasValidationClauses => Validation is { Written.Count: > 0 };
 
     /// <summary>The form of the SYNCHRONIZED clause that describes the item (ISO §2023:13.18.55), or null when none does.
     /// Changes no offset and no width (the one-byte natural boundary, docs/CONFORMANCE.md DOC-A.1-195/197), so it is
@@ -1314,6 +1331,14 @@ public sealed class DataItem
     [DescriptionCopy(DescriptionCopyKind.None,
         "a synthesized-temp discrimination (kb/Work PB1606), set on the materialized temp, not a data description clause")]
     public bool HoldsApproximation { get; internal set; }
+
+    /// <summary>⛔ THIS TEMPORARY HOLDS A VALUE THAT NATIVE ARITHMETIC PRODUCED UNDER ARITHMETIC IS STANDARD: the intermediate an
+    /// EVALUATE subject is held in for its later WHEN phrases (<c>SendingValueTemp</c>). It stands for the subject written, so a
+    /// comparison with it "proceeds by the rules of native arithmetic" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3), which its own
+    /// implementor-chosen description cannot say. Read by <c>NativeArithmeticOperations.IsNativeOperand</c>.</summary>
+    [DescriptionCopy(DescriptionCopyKind.None,
+        "a synthesized-temp discrimination (kb/Work PB7740), set on the materialized temp, not a data description clause")]
+    public bool HoldsNativeArithmeticValue { get; internal set; }
 
     /// <summary>True for a group item (has children, no PICTURE).
     /// <para>⛔ THIS IS THE COMPLETED FORM. Entry bind synthesizes a picture-less usage's profile onto an entry before its

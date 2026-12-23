@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.7-p1",
+ "rule-digest": "08e563a8a068",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#PrototypeUnitRules.ScreenBody",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/l1c22-method-prototype-statement; conformance:cases/11.8-OBJECT/GR-11_8_4-2; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.7. A statement in a prototype is refused COBOL2272 (l1c22); a header-only prototype is implemented and invoked (GR-11_8_4-2); a method that differs from the prototype is refused (pb7269-shorter)."
+}

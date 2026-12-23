@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.5",
+ "rule-digest": "75cc7f10a053",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#AWAY_FROM_ZERO",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/rounded_modes",
+ "notes": "§2014:8.10. Not recognizing AWAY-FROM-ZERO in the ROUNDED phrase would refuse the case. Arms: keyword in ROUNDED: the AWAY line of rounded_modes; user-defined word elsewhere: probe only (ctx-words matches)."
+}

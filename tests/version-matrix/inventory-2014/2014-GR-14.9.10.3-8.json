@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-8",
+ "rule-digest": "e00781527a76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; docs/CONFORMANCE.md#2014-DOC-A.1-51",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-7",
+ "notes": "§2014:14.9.10.3 GR8. No UPON goes to standard output (2014-DOC-A.1-51): the no-UPON lines of both cases would be missing from stdout otherwise. Both passed at 2014."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.2-p2",
+ "rule-digest": "3a9b0efada9d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.2. CAL-E=1874-10-16 carries both hyphens; AR-15_48_3-1 line 365 reads 1601-12-31. A chimera format is refused (wiseowl pb11-format-kind-chimera covers the combined form)."
+}

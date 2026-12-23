@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-9.1.13-p3",
  "rule-digest": "4cd23496a060",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
  "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1c11_invalid_key_no_phrase_no_use; conformance:cases/14.9.41-START/pb870_start_first_last_relative_exceptions; conformance:cases/14.9.41-START/pb870_start_first_last_relative_nofs_nouse",
- "notes": "Own verdict from the read lineage-reads-2002/x-27.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.14-4, witnessed at 2002 by the cases test-ref names. The read: The same words in all three editions; 2023 carries the paragraph as the trailing text of GR-9.1.14-4 (the 1985 IX-3 record says so). The list it introduces is L2.1/L2.2, read above. Cited: §2002:9.1.13 p3."
+ "notes": "Own verdict from the read lineage-reads-2002/x-27.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-9.1.14-4, witnessed at 2002 by the cases test-ref names. The read: The same words in all three editions; 2023 carries the paragraph as the trailing text of GR-9.1.14-4 (the 1985 IX-3 record says so). The list it introduces is L2.1/L2.2, read above. Cited: §2002:9.1.13 p3. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid (EmitInvalid is now SequentialIoEmitter.InvalidPhrase (kb/Work PB7884))"
 }

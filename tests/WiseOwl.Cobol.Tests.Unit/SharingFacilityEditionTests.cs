@@ -159,7 +159,11 @@ public sealed class SharingFacilityEditionTests
     public void AnOutsiderHoldingTheFile_RefusesWith30AtCobol85And61From2002(FileOrg org, FileOpenMode mode)
     {
         Assert.True(HostCapability.Sharing.EnforcesExclusiveAccess, HostCapability.Sharing.Because);
-        foreach (var (edition, expected) in new[] { (Cobol85, FileStatusCode.PermanentError), (2002, FileStatusCode.FileSharingConflict) })
+        foreach (var (edition, expected) in new[]
+        {
+            (Cobol85, FileStatusCode.PermanentError), (2002, FileStatusCode.FileSharingConflict),
+            (2014, FileStatusCode.FileSharingConflict),
+        })
         {
             string host = FileHarness.Tmp($"pb670-outsider-{org}-{mode}-{edition}");
             try

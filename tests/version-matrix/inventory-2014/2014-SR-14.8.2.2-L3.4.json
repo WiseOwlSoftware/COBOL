@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L3.4",
+ "rule-digest": "c086e4369508",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.8.3.3-Elementary-items/pb1167-returning-fixed-sender-any-length-receiver; conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning",
+ "notes": "§2014:14.8.2.2 SRL3.4. ANY LENGTH receiver with a fixed sender refused (COBOL0828); ANY LENGTH on both accepted. Passed at 2014."
+}

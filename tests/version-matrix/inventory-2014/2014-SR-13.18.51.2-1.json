@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.51.2-1",
+ "rule-digest": "d928083635a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SelectWhen.cs#DataBinder.BindSelectWhen",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-1; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr1_not_level_01; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:cases/13.16.49@2002-SELECT-WHEN-CLAUSE/g2sw02_select_when_storage_sections_no_effect",
+ "notes": "§2014:13.18.51.2 SR1. Arms: level 05 refused (select_when_sr1_not_level_01); level 77 refused (the placed program); the file section accepted (select_when_selects_record); working-storage, local-storage and linkage accepted (g2sw02_select_when_storage_sections_no_effect)."
+}

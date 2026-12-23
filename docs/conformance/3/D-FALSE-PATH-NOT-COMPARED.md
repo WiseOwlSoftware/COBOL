@@ -15,8 +15,9 @@
   of COBOL-2002 (`§2002:7.1`, `§2002:7.2.13.3 GR3`) and COBOL-2014 (`§2014:7.2`, `§2014:7.3.14.3 GR3`) are the same. Decided:
   reading Q. GnuCOBOL 3.2.0, measured (`-std=cobol2002`), gives reading Q for a match across, into and out of an omitted
   `>>IF` block; it does not implement `>>EVALUATE`.
-  What is still judged on the library text as written, a false path's lines included: that a constant entry with a FROM
-  phrase is "syntactically correct in the initial source text and library text" (`§2023:7.2.1`), and that library text
+  What is still judged on the library text as written, a false path's lines included: that a literal and a
+  constant entry with a FROM phrase are "syntactically correct in the initial source text and library text" (`§2023:7.2.1`), so no
+  replacing action makes one correct, on a compiled path either (`ReplacedElementSyntax`), and that library text
   copied with a REPLACING phrase "shall not contain a COPY statement" (`§2023:7.2.3.4 GR10`).
   Code: `ConditionalCompilationProcessor.Run.RenderCopybook` selects the lines and `Run.ReplaceSelected` then has the phrase
   applied; REPLACE statements act on the selected text of the whole compilation group. Witnesses:

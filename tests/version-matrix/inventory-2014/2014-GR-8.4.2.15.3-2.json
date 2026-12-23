@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.15.3-2",
+ "rule-digest": "60f15f61ddfe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PageFeed; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#ApplyNextGroup",
+ "test-ref": "conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08",
+ "notes": "§2014:8.4.2.15.3 GR2. Arms: INITIATE sets 1 (g85_f29_08: MOVE 9 TO PAGE-COUNTER then INITIATE shows PC 1); plus 1 at each page advance (pb957 PH 1 then PH 2); NEXT GROUP WITH RESET sets 1 (pb957 third page shows PH 1 again). The moment of the reset is the next page advance (§2014:13.18.37)."
+}

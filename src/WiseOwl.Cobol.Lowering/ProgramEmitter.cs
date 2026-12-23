@@ -31,6 +31,7 @@ internal sealed class ProgramEmitter
     // on each; NameAllocator is ONE per run unit so unique-name sequences span units (Step 9a).
     private readonly NameAllocator _names = new(NameLifetime.RunUnit);
     private readonly GroupAtomTable _atoms = new();   // ONE per run unit, like _names
+    private readonly MethodResolutionTable _resolution = new();   // ONE per run unit, like _atoms
     private readonly DispatchState _dispatchState = new();
     private readonly EcState _ecState = new();
     private OoEmitter _oo = null!;
@@ -101,7 +102,7 @@ internal sealed class ProgramEmitter
     internal EmitModule Emit(BoundCompilation comp, string assemblySimpleName)
     {
         _ecState.Active = comp.EcActive;
-        _oo = new OoEmitter(_dispatchState, _ecState, this, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
+        _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
         _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
             new ActivatedFormalEmitter(_atoms, _oo));
@@ -219,6 +220,7 @@ internal sealed class ProgramEmitter
             Unit("module trailer", null,
                 ModuleRegistrarEmitter.EmitEntryWrapper(units, comp.MainUnit, anyFiles, ns, units.Any(u => !u.IsPrototype) ? Current.Call : null));
         }
+        Unit("method resolution", null, _resolution.Emit());   // every invocation and returning description §2023:9.3.6 reads at run time, once, after the units that named them
         Unit("group atoms", null, _atoms.Emit());   // every §2023:8.5.1.12 atom array a unit named, once, after the declared registrar and entry, where the atoms always stood
         return new EmitModule(emitted, b.Stamp(new ModuleDecl(assemblySimpleName, types.ToImmutable(), [attribute])
         {

@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.84.1-p2",
  "rule-digest": "887a8b02549b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.84-SQRT-function/RV-15_84_4-1; conformance:cases/14.9.28-PERFORM/pb86-perform-times-non-integer-function; conformance:cases/14.9.25-MOVE/pb73-move-numeric-function-to-alphanumeric",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.2 item 4. SQRT is Numeric in the catalog; the case fails if the result is not usable as a numeric operand. Not-an-integer arm: PERFORM FUNCTION SQRT(2) TIMES is refused.",
  "facility": "function:SQRT"
 }

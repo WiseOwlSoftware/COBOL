@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-17",
+ "rule-digest": "f80bfa699057",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.60-USAGE/a42-screen-usage",
+ "notes": "Screen description entries are not claimed at 2014; the case is the refusal of USAGE there (COBOL1560)."
+}

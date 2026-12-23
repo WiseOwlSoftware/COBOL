@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.27.2-4",
+ "rule-digest": "2ba710c1eb78",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#ScreenGlobalClauses",
+ "test-ref": "conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-4; conformance:cases/13.18.27-GLOBAL/pb1045-global-constant-in-object; conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-4-2",
+ "notes": "§2014:13.18.27.2 SR4. GLOBAL refused in an instance definition (pb1045-global-constant-in-object), a factory definition and a method definition (the placed programs, COBOL1520)."
+}

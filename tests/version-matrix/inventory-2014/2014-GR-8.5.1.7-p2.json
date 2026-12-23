@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7-p2",
+ "rule-digest": "7a291019b096",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.MaxSizeOf",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit",
+ "notes": "The maximum is the smallest of LIMIT, the PREFIXED length field and the implementor ceiling (§2014:8.5.1.7): skipping one would change the 65535, 32767 or LIMIT 10 lines."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-38",
+ "rule-digest": "c752e3645415",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Sending",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/w70c_pb1117_item_identification_incompatible; conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-2",
+ "editions": "2023",
+ "notes": "Non-numeric PERFORM control variable: undefined; the one observable effect, EC-DATA-INCOMPATIBLE, is carried by the §2023:14.6.13.2 rows (witness: cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-2)."
+}

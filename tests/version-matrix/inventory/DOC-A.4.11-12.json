@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-12",
  "rule-digest": "4a9a0ef8b76d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-10",
+ "editions": "2014,2023",
+ "notes": "Claimed; A B B B is the repeated printable item.",
  "enumerates": "none"
 }

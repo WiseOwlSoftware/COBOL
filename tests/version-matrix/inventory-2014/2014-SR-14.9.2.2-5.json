@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.2.2-5",
+ "rule-digest": "3a0f6596d08c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding",
+ "test-ref": "conformance:cases/14.9.2-ADD/SR-14_9_2_3-5",
+ "notes": "§2014:14.9.2.2 SR5. One case writes ADD CORR then ADD CORRESPONDING on the same groups; the second output line would change if either word were not accepted or differed. Passed at 2014."
+}

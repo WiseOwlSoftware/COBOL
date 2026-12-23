@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-17",
+ "rule-digest": "43835dbe6362",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RaiseImplicitOverflow",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17; conformance:cases/14.9.39-SET/pb460_ec_bound_set",
+ "notes": "Arms: exceeding integer-5 by growth raises EC-BOUND-OVERFLOW and succeeds (CAP 4 DDD); exceeding it by SET raises EC-BOUND-SET (pb460 S2)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.16.3-1",
+ "rule-digest": "aada90d63f1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#BoundGoTo; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/GR-14_9_17_4-1; conformance:cases/14.9.17-GO-TO/pb413_go_to_out_of_inline_perform",
+ "notes": "Single arm, unconditional transfer: a GO TO inside an inline PERFORM that only left the loop would change pb413's output."
+}

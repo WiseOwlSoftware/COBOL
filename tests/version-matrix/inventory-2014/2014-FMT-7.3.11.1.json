@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.11.1",
+ "rule-digest": "d04f19bf526c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#TryParse; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#Process",
+ "test-ref": "conformance:cases/7.3.11@2014-FLAG-02-directive/2014-FMT-7_3_11_1; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-ec-program; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-io-status-07; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-move-same-name; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-range-index; conformance:cases/7.3.14-FLAG-02/2014-GR-7_3_11_3-1-terminate-varying; conformance:cases/7.3.14-FLAG-02/pb1374_flag02_defaults; conformance:cases/7.3.14-FLAG-02/FMT-7_3_14_2; conformance:cases/7.3.14-FLAG-02/pb1374-flag02-all-repeated; conformance:cases/7.3.11@2014-FLAG-02-directive/2014-FMT-7_3_11_1-2; conformance:cases/7.3.11@2014-FLAG-02-directive/2014-FMT-7_3_11_1-3; conformance:cases/7.3.11@2014-FLAG-02-directive/2014-FMT-7_3_11_1-4",
+ "notes": "§2014:7.3.11.1 general format. Each of the five options flags its construct: the five 2014-GR-7_3_11_3-1 cases; ON/OFF omitted, OFF, several options, none: pb1374_flag02_defaults; ALL ON: FMT-7_3_14_2; a repeated ALL refused: pb1374-flag02-all-repeated; ALL with an option, one option twice, ON with OFF and a word that is no option refused (COBOL1622): the four placed programs."
+}

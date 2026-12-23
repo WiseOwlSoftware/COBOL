@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.10.3-2",
+ "rule-digest": "f94b6d47c2b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantStringLiteral; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantArithmetic",
+ "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-2; conformance:cases/8.8.3-Concatenation-expressions/pb1406_concat_word_operands; conformance:cases/7.3.11-DEFINE/pb1368_constant_from_compilation_variable",
+ "notes": "§2014:13.10.3 GR2. Arms: numeric and alphanumeric (GR-13_10_4-2), national and boolean (pb1406: the concatenations would be refused on a class change), class taken from a compilation variable (pb1368)."
+}

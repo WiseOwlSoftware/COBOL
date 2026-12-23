@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-106",
+ "rule-digest": "d992a751c0a2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-106; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateRegistry.cs#ListingDirective2002; src/WiseOwl.Cobol.Cli/Program.cs",
+ "test-ref": "conformance-test:Listing2014Tests.APageDirective_WithNoListing_HasNoEffect; conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed; conformance-test:Listing2014Tests.ASlantLine_StartsAPage_AndAnAsteriskLineFollowsItsPredecessor",
+ "notes": "§2014:A.1 item 106. No request, no listing; a request produces one in which the LISTING lines and the comment lines appear as the source has them. The tests compile at 2014."
+}

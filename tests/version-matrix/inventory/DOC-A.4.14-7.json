@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.14-7",
  "rule-digest": "c1b3ccd03a01",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.14; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage",
+ "editions": "2014,2023",
+ "notes": "VALUE format 5: the content-stage lines change if the content-validation entry is ignored. docs/CONFORMANCE.md A.4.14 claims every element of the module (§2023:4.2.7).",
  "enumerates": "none"
 }

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.7-p7",
+ "rule-digest": "6aaa58c0d067",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation.Compare",
+ "test-ref": "conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_7-p7",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.7. EC-LOCALE-INCOMPATIBLE."
+}

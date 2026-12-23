@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.14.2-1",
+ "rule-digest": "83191232a875",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindFree; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrResolvePointer",
+ "test-ref": "conformance:cases/14.8.14@2002-FREE-STATEMENT/2002-SR-14_8_14_2-1; conformance:cases/14.9.15-FREE/free-non-pointer",
+ "notes": "§2014:14.9.14.2 SR1. Arms: data-pointer accepted; alphanumeric operand refused (COBOL0869); program-pointer: probe only (refused COBOL0869, draft 2014-SR-14.9.14.2-1 with control)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.9.2-4",
+ "rule-digest": "402e6b44c3ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.4.5.10-ORGANIZATION/GR-12_4_5_10_3-5; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "§2014:12.4.4.9.2 GR4. Arms: identified by one key (GR-3_5 random reads) and by more than one (pb1099 R1 by alternate, R2 by prime)."
+}

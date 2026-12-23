@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-3",
+ "rule-digest": "a54b5d04432d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#AddSkeleton",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-3; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-3-2",
+ "notes": "§2014:12.3.7.2 SR3 \"The EXPANDS phrase shall not be specified in the\". A class name of a parameterized class without EXPANDS is refused (2002-SR-12_2_7_2-3-2); the interface arm is refused (placed, COBOL2239)."
+}

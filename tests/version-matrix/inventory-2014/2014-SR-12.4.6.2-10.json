@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.6.2-10",
+ "rule-digest": "d9d7bd4ef302",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#ScreenSameClauses",
+ "test-ref": "conformance:cases/12.4.6@2014-SAME-clause/2014-SR-12_4_6_2-10; conformance:cases/12.4.6.4-SAME/pb1087-same-file-area-partly-in-sort-area; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal",
+ "notes": "§2014:12.4.6.2 SR10. A file of a file-area clause partly present in a sort-merge-area clause is refused (pb1087-same-file-area-partly-in-sort-area). A second sort-merge-area clause omitting a file is refused when the first is complete (the placed refusal). Complete clauses accepted: pb1087_same_clauses_legal."
+}

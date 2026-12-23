@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.55.3-7",
+ "rule-digest": "929309b4f941",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-195; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#IsSynchronizedBit",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align; conformance:cases/13.18.55-SYNCHRONIZED/pb7874_sync_bit_item_own_bytes",
+ "notes": "§2014:13.18.55.3 GR7. Arms: a) the clause applies to each occurrence, written on the OCCURS entry or below it, for byte and bit items (l1_sync_occurs, pb7874 T=04); b) filler for the other items of the table is generated for each occurrence (pb7874 U=07)."
+}

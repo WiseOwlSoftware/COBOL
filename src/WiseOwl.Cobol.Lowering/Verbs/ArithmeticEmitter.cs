@@ -47,9 +47,23 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
 
     // ── the statements ────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>In-place arithmetic (ADD TO / SUBTRACT FROM / MULTIPLY BY): each receiver ← receiver op Σoperands,
-    /// rounded by the receiver's ROUNDED mode (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any.</summary>
-    public ImmutableArray<EmitStmt> EmitInPlace(IReadOnlyList<Receiver> targets, string op, IReadOnlyList<BoundExpr> operands, SizeErrorPhrase? sizeErr)
+    /// <summary>The in-place sum (ADD TO, SUBTRACT FROM): each receiver ← receiver <paramref name="op"/> Σoperands, with every digit of both
+    /// (<see cref="NumericRenderer.Sum"/>, <see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>).</summary>
+    public ImmutableArray<EmitStmt> EmitSumInPlace(IReadOnlyList<Receiver> targets, string op, IReadOnlyList<BoundExpr> operands, SizeErrorPhrase? sizeErr) =>
+        EmitInPlace(targets, op, rcv => num.Sum(operands, rcv, BinaryResultants(targets)), sizeErr);
+
+    /// <summary>MULTIPLY BY without GIVING: each receiver ← receiver × <paramref name="operand"/>.
+    /// ⛔ KEPT EXACT: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
+    /// receiver's Combine as itself, which settles it once at the final transfer, as MULTIPLY ... GIVING and COMPUTE do.</summary>
+    public ImmutableArray<EmitStmt> EmitMultiplyInPlace(IReadOnlyList<Receiver> targets, BoundExpr operand, SizeErrorPhrase? sizeErr) =>
+        EmitInPlace(targets, "*", rcv => num.Render(operand, rcv, keepWide: true), sizeErr);
+
+    /// <summary>Whether every resultant is a binary floating-point item (<c>NumericRenderer.SumOperand</c>).</summary>
+    private static bool BinaryResultants(IReadOnlyList<Receiver> targets) => targets.All(t => t.Place.Item.Pic is { IsFloat: true });
+
+    /// <summary>In-place arithmetic: each receiver ← receiver op <paramref name="initial"/>, rounded by the receiver's ROUNDED mode
+    /// (ISO §2023:14.7.4), under the statement's ON SIZE ERROR phrase if any.</summary>
+    private ImmutableArray<EmitStmt> EmitInPlace(IReadOnlyList<Receiver> targets, string op, Func<ReceiverContext, NumX> initial, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -57,11 +71,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             // must be materialized, or a receiver that aliases an operand (ADD A TO B A C) would poison the
             // receivers stored after it when the inlined expression re-reads the field — and with one receiver that
             // identifies at run time it is materialized too, so the operands are evaluated before the receiver is
-            // read or identified (MaterializesInitialEvaluation). The fold itself is
+            // read or identified (MaterializesInitialEvaluation). The evaluation itself is
             // receiver-INDEPENDENT (GR4 -- the initial evaluation precedes any receiver's involvement): None.
-            // ⛔ KEPT EXACT: a FUNCTION operand of an exact wide value (`MULTIPLY FUNCTION ABS (A * A * A) BY R`) reaches the
-            // receiver's Combine as itself, which settles it once at the final transfer, as MULTIPLY ... GIVING and COMPUTE do.
-            NumX value = num.Fold(operands, ReceiverContext.None with { Checks = scope.TakenBy(ise) }, keepWide: true);
+            NumX value = initial(ReceiverContext.None with { Checks = scope.TakenBy(ise) });
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(value, out value));
             // Each receiver's FieldNum read is ALSO a sending reference (A = A + value; §2023:14.6.13.2 NOTE 2), so a
             // non-finite float receiver is caught by its CobolFloat.Sending wrap. With MULTIPLE float receivers under
@@ -76,7 +88,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// size-error guard (<see cref="GuardedStore"/>). The ONE shape of the in-place store, asked by
     /// <see cref="EmitInPlace"/> per receiver and by <see cref="CorrespondingEmitter.Emit"/> per corresponding pair.
     /// <para>The combine IS the final transfer to the receiver: outermost, so a MULTIPLY BY product past the carrier rounds
-    /// once at the receiver's scale with its mode (<see cref="NumericRenderer.Combine"/>).</para>
+    /// once at the receiver's scale with its mode (<see cref="NumericRenderer.Combine"/>); a sum is <see cref="NumericRenderer.SumInto(Place, string, NumX, in ReceiverContext)"/>'s.</para>
     /// <para>⛔ A CORRESPONDING PAIR IS A SEPARATE STATEMENT, SO IT GETS THE SEPARATE STATEMENT'S STORE.
     /// ISO §2023:14.9.2.4 GR5 (and §2023:14.9.44.4 GR5 for SUBTRACT): "The results are the same as if the user had referred to each
     /// pair of corresponding identifiers in separate ADD statements", and §2023:14.7.6 runs the SIZE ERROR imperative "after
@@ -87,11 +99,14 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
 
     private ImmutableArray<EmitStmt> StoreInPlaceCore(Receiver r, string op, NumX value, bool inSizeError)
         => scope.GuardedStore(inSizeError, r.Place, r.Rounding, at =>
-            store.StoreNodes(at, num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true), r.Rounding));
+            store.StoreNodes(at, op == "*"
+                ? num.Combine(num.FieldNum(at), op, value, RcvFor(r, inSizeError), outermost: true)
+                : num.SumInto(at, op, value, RcvFor(r, inSizeError)), r.Rounding));
 
-    /// <summary>GIVING arithmetic: the value is computed once and stored into each receiver, rounded by that
+    /// <summary>ADD and SUBTRACT GIVING: the sum <paramref name="value"/> gives for the receiver set (and whether that set is binary
+    /// floating-point alone, <see cref="BinaryResultants"/>) is computed once and stored into each receiver, rounded by that
     /// receiver's own ROUNDED mode (ISO §2023:14.7.5 rule 4 — one value, stored left-to-right into each resultant).</summary>
-    public ImmutableArray<EmitStmt> EmitGiving(IReadOnlyList<Receiver> targets, Func<ReceiverContext, NumX> value, SizeErrorPhrase? sizeErr)
+    public ImmutableArray<EmitStmt> EmitGiving(IReadOnlyList<Receiver> targets, Func<ReceiverContext, bool, NumX> value, SizeErrorPhrase? sizeErr)
         => scope.EmitArith(sizeErr, ise =>
         {
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
@@ -99,7 +114,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             // receiver is float -- the §2023:14.7.7 GR4 one-initial-evaluation shape. The float-quantization headroom is the
             // MOST CONSTRAINING receiver's — the widest integer part — since one rendered value has to land in all of them.
             var rcv = SetRcv(targets, ise);
-            NumX v = value(rcv);
+            NumX v = value(rcv, BinaryResultants(targets));
             // ONE initial evaluation (§2023:14.7.7 GR4 + NOTE 3): materialized with several receivers so a receiver
             // aliasing a sender cannot change the value the remaining receivers store.
             if (MaterializesInitialEvaluation(targets)) run.Add(Snapshot(v, out v));
@@ -303,7 +318,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// numeric-edited receiver its mask's SIGNIFICAND scale — a working-scale hint, not a scale the ROUNDED
     /// transfer rounds at (that resultant normalizes into the mask instead, D21).</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
-        ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, r.Rounded, scope.TakenBy(inSizeError));
+        ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, r.Rounded, scope.TakenBy(inSizeError), underflowIsSizeError: null);
 
     /// <summary>⛔ IS THE INITIAL EVALUATION MATERIALIZED BEFORE THE FIRST RECEIVER IS STORED? ISO §2023:14.7.7 GR4 orders an
     /// arithmetic statement: a) "The initial evaluation of the statement is done and the result of this operation is placed

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.43.2-2",
+ "rule-digest": "578f6994fe90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordClauseRules.cs#RecordClauseRules.Screen",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb721-record-contains-larger-record; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2-record-contains-odo-maximum-over; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2-record-contains-odo-maximum",
+ "notes": "§2014:13.18.43.2 SR2. Arms: a record larger than integer-1 refused COBOL2010; an occurs-depending record counted at its maximum (odo-maximum-over would be accepted if not); a record equal to integer-1 accepted (odo-maximum output)."
+}

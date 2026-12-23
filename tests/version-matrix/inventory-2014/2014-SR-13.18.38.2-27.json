@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-27",
+ "rule-digest": "0141878b947c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-27; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-27; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-27-legal",
+ "notes": "§2014:13.18.38.2 SR27. A non-subordinate entry following a report DEPENDING entry is refused (placed case, COBOL2021); a subordinate follower is accepted (SR-13_18_38_3-27 and the placed control)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.6-p1",
+ "rule-digest": "86e24f1b4f5d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/14.6-Execution/GR-14_6_6-1",
+ "editions": "2002,2014,2023",
+ "notes": "Defines locale identification and introduces its numbered rules (§2023:14.6.6 p1 \"Locale identification is the process of identifying a specific locale\"); those rows carry the effect."
+}

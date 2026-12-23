@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.15",
+ "rule-digest": "9551f4a44231",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_15",
+ "editions": "2023",
+ "notes": "The name is accepted by TURN and RAISE; execution follows Table 13."
+}

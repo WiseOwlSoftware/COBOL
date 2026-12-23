@@ -7,6 +7,8 @@ using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
+
 /// <summary>
 /// ⛔ THE OPERAND-EVALUATION WINDOW: the one protocol by which an operand that must run code before
 /// its statement (a user-function activation, an inline method invocation, a §2023:15.4 function-bearing subscript's
@@ -16,7 +18,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 /// conditionally (<see cref="AttachPerEvaluation(BoundCondition, PendingMark)"/>, §2023:8.8.4.13 GR2). Every drained
 /// step is stamped as an operand evaluation of the statement now binding (<see cref="OperandSteps"/>).
 /// <para>Four producers feed the lists (<see cref="UdfBinder"/>, the inline-invocation and property arms of
-/// <see cref="OoBinder"/>, <see cref="ArgumentOrder"/>'s subscript temps) and the statement funnel plus the condition,
+/// <see cref="OoBinder"/>, <see cref="OperandOrder"/>'s subscript temps) and the statement funnel plus the condition,
 /// PERFORM, EVALUATE, SEARCH and report binders consume it, so it is owned by none of them: owned by <c>UdfBinder</c> it would read as the function binder's private mechanism,
 /// and a property in <c>PERFORM UNTIL P OF S &gt; 3</c> would be fetched once for the whole loop.</para>
 /// </summary>
@@ -85,6 +87,14 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// its suffix stays for the statement's own property wrap, which classifies each reference by polarity.</summary>
     internal List<BoundStatement>? TakeOperandSteps(PendingMark mark) => DrainPending(mark.PreOps);
 
+    /// <summary>Forget everything registered past <paramref name="mark"/> on both lists: the operand was bound only to ask a question of it
+    /// (the method search of an INVOKE), and the binding that stands registers its own steps.</summary>
+    internal void Discard(PendingMark mark)
+    {
+        if (Pending.AnyAfter(mark.PreOps)) _ = Pending.DrainFrom(mark.PreOps);
+        _ = TakePropertyOps(mark.PropertyOps);
+    }
+
     /// <summary>Bind with <paramref name="bind"/> and take what it registered on the pre-op list as its own OPERAND-EVALUATION
     /// steps (<see cref="TakeOperandSteps"/>), the receiver's identification bracket that runs at its store
     /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>). A bind that answers null (reported) takes nothing,
@@ -96,10 +106,27 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     }
 
     /// <summary>Move the GETs of the object properties a FUNCTION ARGUMENT named since <paramref name="before"/> onto the pre-op
-    /// list, at the argument's position (<see cref="ArgumentOrder.Record"/>): §2023:8.4.3.9.4 GR1's GET precedes
+    /// list, at the argument's position (<see cref="OperandOrder.Record"/>): §2023:8.4.3.9.4 GR1's GET precedes
     /// the activation that consumes the argument's temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).</summary>
     internal void PlacePropertyGetsAtArgument(PendingMark before) =>
         Pending.AddRange(host.Oo.OoDrainPropertyGets(before.PropertyOps));
+
+    /// <summary>Whether evaluating the operands written under <paramref name="written"/> may run code of the program's: a user-defined
+    /// function's activation, with or without the word FUNCTION, an inline method invocation or an object property's method. A routing
+    /// question, asked before the operand is bound: it binds nothing and reports nothing.</summary>
+    internal bool MayActivate(Antlr4.Runtime.Tree.IParseTree written)
+    {
+        if (written switch
+        {
+            Core.InlineMethodInvocationContext => true,
+            Core.FunctionCallContext call => host.Intrinsic.SignatureOf(call) is not null,
+            Core.DataReferenceContext reference => ctx.Refs.ObjectProperties.IsObjectPropertyReference(reference)
+                || (host.Intrinsic.IsKeywordOmittedFunction(reference) && host.Intrinsic.SignatureOf(reference.cobolWord().Start) is not null),
+            _ => false,
+        }) return true;
+        for (int i = 0; i < written.ChildCount; i++) if (MayActivate(written.GetChild(i))) return true;
+        return false;
+    }
 
     /// <summary>Stamp <paramref name="taken"/> as OPERAND-EVALUATION steps of the statement now binding (see
     /// <see cref="DrainPending"/>): each step is marked, an activation is given the statement's checking profile, and
@@ -128,7 +155,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
 
     /// <summary>Drain one per-evaluation window's suffix of BOTH lists (<see cref="Mark"/>): the object-property
     /// GETs first — the statement-level order, where the property wrap is the OUTER sequence — then the pre-ops, in
-    /// registration order. A property written in a FUNCTION ARGUMENT is not among those GETs: ArgumentOrder moved its
+    /// registration order. A property written in a FUNCTION ARGUMENT is not among those GETs: OperandOrder moved its
     /// GET onto the pre-op list at the argument's position, so it precedes the activation that
     /// consumes its temp and follows every argument to its left (§2023:8.4.3.2.4 GR2).
     /// Every property reference a window drains is a SENDING operand (a condition or an arithmetic expression
@@ -143,7 +170,7 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     /// is never a receiving operand (§2023:8.4.3.2.3 SR1), so unlike property references there is no polarity
     /// classification and no post-ops. Runs INSIDE the property-op wrap at the BindStatement chokepoint; a
     /// property-reference ARGUMENT's GET is not in that wrap but on this list, at its argument's position
-    /// (ArgumentOrder), so it precedes the activation that consumes its temp and follows the
+    /// (OperandOrder), so it precedes the activation that consumes its temp and follows the
     /// arguments to its left. The hoist is EXACT here: every conditionally- or repeatedly-evaluated window
     /// already drained its own suffix into a per-evaluation <see cref="BoundUdfEvaluated"/> wrapper BEFORE the
     /// statement completed

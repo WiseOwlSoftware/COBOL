@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-147",
+ "rule-digest": "9fc2ac099018",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-147; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#Retry",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
+ "notes": "§2014:A.1 item 147. The test measures the maximum time-out of a RETRY phrase."
+}

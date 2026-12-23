@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-4",
+ "rule-digest": "054bbd3eda5a",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-relation-stage",
+ "notes": "§2014:A.4.13 item 4. Claimed. INVALID and the relation checks: pb5577-validate-relation-stage."
+}

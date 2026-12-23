@@ -91,7 +91,7 @@ pointer leaf across the boundary; no leaf vector is on the program ABI (§21).
 7. **Attributes, not custom modifiers; Roslyn stays; direct IL stays a free axis** (§3.3, §3.9).
 8. **ONE resolver, two providers, documented search order; first match wins; a differing shadowed entry warns**
    (§8.6). Details are taken by EXTERNALIZED NAME, for programs and functions alike (GR10/GR11 a)–c) literally);
-   when all three miss, the function WORD is honored — the group's definition, then the repository's recorded word
+   when all three miss and the specifier writes no literal, the function WORD is honored — the group's definition, then the repository's recorded word
    (§2023:8.4.6.7); whenever the externalized-name step selects one function and a DIFFERENT function carries the word,
    the externalized name wins, as GnuCOBOL 3.2 does, with warning REPO-13 — in one group or across the repository
    (determination D-R3, §8.3; owner decision).
@@ -191,10 +191,10 @@ Each quotation was run through `cite.py --check`. **(group)** marks a row the in
 | §2023:12.3.8.4 GR10b | "the details are taken from that program prototype definition and the details in the external repository are ignored" | §8.2 step 2 |
 | §2023:12.3.8.4 GR10c | "the details are taken from the external repository for the program with the same name as the externalized name of the program prototype" | §8.2 step 3 — the record decoded from the entry's host-entry method (§5.3) |
 | §2023:12.3.8.4 GR10 NOTE 1 | "Literal-3, if specified, is the externalized name of the program prototype; otherwise, the externalized name is program-prototype-name-1" | `ProgramSpecifier.ExternalizedName` |
-| §2023:12.3.8.4 GR11 a)–c) | the function twin: "if the externalized name of the function prototype is the externalized name of a function definition specified previously in the same compilation group" … "the details are taken from the external repository for the function with the same name as the externalized name of the function prototype" | §8.3 (externalized name; SR10's word alternative when all three miss — determination D-R3) |
+| §2023:12.3.8.4 GR11 a)–c) | the function twin: "if the externalized name of the function prototype is the externalized name of a function definition specified previously in the same compilation group" … "the details are taken from the external repository for the function with the same name as the externalized name of the function prototype" | §8.3 (externalized name; SR10's word alternative when all three miss and no literal is written — determination D-R3) |
 | §2023:12.3.8.4 GR12–GR14 | intrinsic precedence / keyword omission / ALL | (group) |
 | §2023:12.3.8.4 GR15 | "Property-name-1 is the name of an object property that may be used throughout the scope of the containing environment division" | §8.5 |
-| §2023:8.4.6.7 | "A user-function-name may be referenced in the REPOSITORY paragraph of any source element that follows that function definition" … "if the external repository is updated, in any subsequently-compiled source unit that specifies that user-function-name as a function-prototype-name in its REPOSITORY paragraph" | §8.3 D-R3 — the record carries the user-function-name beside the externalized name and the provider answers a word lookup (`FunctionByWord`) when GR11 a)–c) miss; REPO-13 when the externalized-name step and the word name different functions |
+| §2023:8.4.6.7 | "A user-function-name may be referenced in the REPOSITORY paragraph of any source element that follows that function definition" … "if the external repository is updated, in any subsequently-compiled source unit that specifies that user-function-name as a function-prototype-name in its REPOSITORY paragraph" | §8.3 D-R3 — the record carries the user-function-name beside the externalized name and the provider answers a word lookup (`FunctionByWord`) when GR11 a)–c) miss for a specifier without a literal; REPO-13 when the externalized-name step and the word name different functions |
 | §2023:13.7.3 SR2 | "The description of the formal parameters and the returning item that appear in the linkage section of a function prototype or a program prototype shall match the description of the formal parameters and the returning item in the corresponding function definition or program definition" | (group) `PrototypeSignatures.Same` → COBOL1513; across units the same comparator over the decoded record (§9.2, REPO-9) |
 | §2023:10.6.3 GR1 | "Compilation of a program prototype definition or a function prototype definition generates information required for the external repository" | §7.2 — a prototype unit compiles to its host-entry class carrying the signature, and its index entry |
 | §2023:10.6.2 SR2/SR3 | "If a compilation group contains both a program definition and a program prototype definition with the same externalized name, the signatures of these two compilation units shall be the same" (and the function twin) | (group) COBOL1513 — within ONE compilation group only; across groups a difference is §2023:8.13 ¶4's "flag differences" (REPO-9, §9.2), never an error |
@@ -1004,7 +1004,9 @@ prototype's formals and entries are joined by the prototype's index and the form
   CARRIER, the triple's first parameter, the one that names the formal; the area and the omitted flag carry nothing
   (both are functions of the formal's description and mode). The trailing `int __retLen` of a method whose RETURNING
   item is ANY LENGTH (`OoEmitter.RetLenParam`, §2023:13.18.2.4 GR1b) carries nothing either: it is a fact of the
-  RETURNING description, which the return value's tree records. Property accessors are methods and carry
+  RETURNING description, which the return value's tree records. The last parameter `MethodInvocation? __invocation` of a method whose name can
+  have a second signature (`OoMethodSymbol.TakesInvocation`; OO_DESIGN, "Method resolution") carries nothing: whether a method has it follows from
+  the description of its formals and returning item, so an importing module derives it. Property accessors are methods and carry
   `[CobolMethod(Accessor, PropertyName)]` beside the same parameter attributes. An interface's members are emitted by the
   same `OoSignatureNodes` and carry the same attributes on the interface's own CLR methods. The covariant-return adapters
   (explicit interface implementations, §2023:9.3.8.2.3 5a / 5c2) are no COBOL method: they carry no `[CobolMethod]` and the
@@ -1061,7 +1063,7 @@ writes it. Four rules map the model of §6.1 onto that, and `RepositoryAttribute
 
 ### 6.3 The schema is what the comparators read
 Comparators (as the tree has them): `PrototypeSignatures.Same` →
-`OoConformance.SignatureDifference` + `StrongTypeModel.SameElementaryLayout` (the latter for two plain groups only);
+`OoConformance.DescriptionDifference` (`SignatureDifference` + the SYNCHRONIZED clause) + `StrongTypeModel.SameElementaryLayout` (the latter for two plain groups only);
 `OoConformance.SignatureDifference(DataItem, DataItem)` builds two run-time `ActivationDescription`s
 (`ActivationDescriptions.Of`, with the group's class table for `ObjectClasses` / `ObjectInterfaces`) and asks the
 runtime's ONE pair-mode relation, `ActivationSignature.SignatureDifference`; the description builder reads
@@ -1492,7 +1494,9 @@ GR11 reads literally, keyed by EXTERNALIZED NAME: a) "if the externalized name o
 externalized name of a function definition specified previously in the same compilation group" (NOTE 2 makes a no-AS
 prototype's externalized name its word); b) a function prototype definition in the group with that externalized name;
 c) "the details are taken from the external repository for the function with the same name as the externalized name
-of the function prototype". SR10 states LEGALITY with three alternatives, one of which is the WORD: "the name of a
+of the function prototype". SR10 states LEGALITY with three alternatives of "Literal-5, if specified, or
+function-prototype-name-1, if literal-5 is not specified": with a literal the three ask the literal and the word names
+nothing; without one the WORD may be "the name of a
 function definition specified previously in this compilation group". The two can part: `FUNCTION F` with the group
 definition `FUNCTION-ID. F AS "G"` is SR10-legal by its second alternative, yet GR11 a) fails ("F" ≠ "G"), b) has no
 prototype, and c) has details only if some repository function is externalized "F".
@@ -1511,12 +1515,16 @@ conflict it answers, and on the word-only case it has nothing to follow and ISO 
 **Determination D-R3 (owner decision):**
 1. GR11 a)–c) are applied exactly as written, keyed by externalized name. Whichever of them hits names the function
    (GnuCOBOL's answer and the standard's text).
-2. When all three miss and the specifier is legal by SR10's word alternative or by §2023:8.4.6.7, the details are taken
+2. When all three miss, the specifier writes no `AS` literal, and it is legal by SR10's word alternative or by §2023:8.4.6.7, the details are taken
    from the function the WORD names: the group definition (specified previously) whose user-function-name is F (its
    externalized name "G" is what is activated), else the group prototype of that name (SR10's first alternative — the
    same word's other legal reading; slice 6 added it: without it `FUNCTION F` naming only a prototype `F AS "G"` was
    refused), else the repository entry whose recorded word is F (`FunctionByWord`; every entry carries the word beside
-   the externalized name, §5.3) — so `FUNCTION F` in a later-compiled unit never draws REPO-1 on legal source.
+   the externalized name, §5.3) — so `FUNCTION F` in a later-compiled unit never draws REPO-1 on legal source. A
+   specifier with a literal that names nothing is REPO-1 whatever carries its word (the same in every edition:
+   §2002:12.2.7.2 SR10 and §2014:12.3.7.2 SR10 call the literal literal-3). The class, interface, program and property
+   specifiers state the same split (SR6, SR9, SR14, SR16), a parameterized definition included: `CLASS P AS "X"` names the
+   parameterized class externalized "X", never the one whose word is P (`ExpansionNames.SpecifiedSkeleton`).
 3. **Whenever step 1 selects a function and a DIFFERENT function whose user-function-name is F exists** — in the
    compilation group (preceding the specifier) or in the repository — the compile warns **REPO-13** naming both
    functions and both clauses ("`FUNCTION F` activates the function externalized "F" (§2023:12.3.8.4 GR11); the function
@@ -1678,7 +1686,7 @@ is thrown after the other write-backs. GOBACK and EXIT PROGRAM return normally (
 condition that terminates the run unit end the run unit as item 167 states. **Omission of parameters:** an OPTIONAL
 formal is a nullable `ref` parameter, and `null` passes OMITTED (§2023:14.9.4.4 GR11). Same in every edition."
 
-**`docs/CONFORMANCE.md` §3, D-R3 (the function-name determination).** Written for the group arms (COBOL2969); its text follows this design's statement — GR11 a)–c) by externalized name; when they miss, the
+**`docs/CONFORMANCE.md` §3, D-R3 (the function-name determination).** Written for the group arms (COBOL2969); its text follows this design's statement — GR11 a)–c) by externalized name; when they miss and the specifier writes no literal, the
 function the word names (the earlier group definition, else the group prototype of that name); whenever GR11 selects a
 function externalized "F" while a different function carries the word F, the externalized name is used, as GnuCOBOL
 3.2.0 does, with COBOL2969 naming both; legal source never rejected. Slice 7 adds the repository arms to the same bullet:
@@ -2587,7 +2595,7 @@ expansion assembly from two different expanding groups (slice 8).
   capacity and character-length losses are all refused with `ArgumentOutOfRangeException` before activation; no
   silent narrowing at the host door (§4.3, r7-brk). Cost: a host that wants COMPUTE truncation does it itself.
 - **D-R3 — the function-name determination** (§8.3; owner decision): GR11 a)–c) by externalized name; the
-  word when they miss (group definition, then the repository's recorded word, §2023:8.4.6.7); whenever the externalized-name
+  word when they miss and no literal is written (group definition, then the repository's recorded word, §2023:8.4.6.7); whenever the externalized-name
   step and the word name different functions, the externalized name, as GnuCOBOL 3.2.0 does, with REPO-13 — in one
   group or across the repository. Legal source is never rejected.
 - **Q4 — AS-literal comparison: the Annex C fold everywhere** (owner decision; DOC-A.1-68). **Q5 — a Format-1 `CALL "LIT"` does not consult the repository to warn on arity** (owner:

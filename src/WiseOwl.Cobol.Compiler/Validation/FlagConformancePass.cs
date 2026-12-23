@@ -36,6 +36,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
 {
     private readonly FlagState _flag;
     private readonly IDiagnosticSink _sink;
+    private readonly EditionInfo _edition;
     // ⛔ THE PASS RESOLVES NOTHING (it knows no name set either). Every detector that
     // needs a model fact — the FILE a WRITE targets (m WRITE-END-OF-PAGE: LINAGE), the REPORT a TERMINATE names (FLAG-02 f:
     // VARYING), the data item and the condition-name a FLAG-14 e/f test references (I-O-STATUS-04/07: a FILE STATUS item,
@@ -85,12 +86,13 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
         new HashSet<string>(CobolNames.Comparer)
         { "EC-ALL", "EC-PROGRAM", "EC-PROGRAM-ARG-OMITTED", "EC-PROGRAM-NOT-FOUND" };
 
-    private FlagConformancePass(FlagState flag, IDiagnosticSink sink,
+    private FlagConformancePass(FlagState flag, EditionInfo edition, IDiagnosticSink sink,
         OnOffDirectiveState refModZl, TurnState turn, ResolvedOperands resolved, IReadOnlySet<object> activationSites,
         Func<CobolParserCore.DataDescriptionEntryContext, DataItem?> itemOf) : base(sink)
     {
         _itemOf = itemOf;
         _flag = flag;
+        _edition = edition;
         _sink = sink;
         _refModZl = refModZl;
         _turn = turn;
@@ -101,7 +103,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <summary>Flag every construct an active FLAG option covers. A no-op (no walk) when no FLAG directive is
     /// present — the zero-overhead invariant: a source with no <c>&gt;&gt;FLAG</c> line is byte-identical to a
     /// build without this pass.</summary>
-    public static void Run(GroupBindContext group, FlagState flag, IDiagnosticSink sink)
+    public static void Run(GroupBindContext group, FlagState flag, EditionContext sink)
     {
         if (!flag.Any) return;
 
@@ -121,7 +123,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
                 if (demand.ItemOf(entry) is { } item) return item;
             return null;
         }
-        var pass = new FlagConformancePass(flag, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites, ItemOf);
+        var pass = new FlagConformancePass(flag, sink.Edition, sink, group.Session.RefModZeroLength, group.Session.Turn, resolved, activationSites, ItemOf);
         pass.VisitPositioned(group.Tree);
         pass.FlagEcProgramDirectives();   // b EC-PROGRAM-EXCEPTIONS — cross-ref >>TURN lines with the source elements that call/invoke
     }
@@ -209,8 +211,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitFunctionCall(CobolParserCore.FunctionCallContext ctx)
     {
         NoteActivation();
-        FlagFunctionCall85(ctx);
-        FlagNativeArithmeticFunction(ctx);
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
     }
 
@@ -223,6 +224,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitInlineMethodInvocation(CobolParserCore.InlineMethodInvocationContext ctx)
     {
         NoteActivation();
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
     }
 
@@ -231,8 +233,18 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     public override object? VisitDataReference(CobolParserCore.DataReferenceContext ctx)
     {
         if (IsActivation(ctx)) NoteActivation();
-        FlagZeroLengthReference(ctx);   // FLAG-85 k ZERO-LENGTH
+        FlagReference(ctx);
         return base.VisitChildren(ctx);
+    }
+
+    /// <summary>⛔ THE ONE DOOR FOR EVERY WRITTEN REFERENCE TO A DATA ITEM OR A FUNCTION, whichever node the parser gave it: the word
+    /// FUNCTION written, omitted (a data reference to the parser, §2002:8.4.2.2.2 SR2), or an inline method invocation. Each option
+    /// that names a function or a referenced item is asked here, of what the binder resolved the node to.</summary>
+    private void FlagReference(ParserRuleContext reference)
+    {
+        FlagFunctionReference85(reference);       // FLAG-85 g NUMVAL, e FUNCTION-ARGUMENT
+        FlagNativeArithmeticFunction(reference);  // FLAG-NATIVE-ARITHMETIC
+        FlagZeroLengthReference(reference);       // FLAG-85 k ZERO-LENGTH
     }
 
     private void NoteActivation()
@@ -244,7 +256,7 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     /// <paramref name="line"/>, positioned where the sink's cursor stands (the walk follows the construct).</summary>
     private void Flag(FlagOption option, int line, string where)
     {
-        if (_flag.IsOnAt(line, option)) _sink.Report(FlagOptions.Warning(option, where));
+        if (_flag.IsOnAt(line, option)) _sink.Report(FlagOptions.Warning(option, where, _edition));
     }
 
     /// <summary><see cref="Flag"/> for a construct that is NOT a parse node of the walk — a compiler directive (the
@@ -488,36 +500,18 @@ internal sealed partial class FlagConformancePass : CursorFollowingVisitor   // 
     //    item is subordinate to it. Each operand is the data item the binder resolved it to. ──
     public override object? VisitMoveStatement(CobolParserCore.MoveStatementContext ctx)
     {
-        FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE
-        var (send, recvs) = MoveOperands(ctx);
-        if (send is not null && _resolved.ItemOf(send) is { } sendItem)
-            foreach (var recv in recvs)
-                if (_resolved.ItemOf(recv) is { } recvItem && ReferenceEquals(sendItem, recvItem)
-                    && MoveToSameNameFlaggable(sendItem, operandsRefModified: ReferenceResolver.ReadWritten(send).IsReferenceModified || ReferenceResolver.ReadWritten(recv).IsReferenceModified))
-                {
-                    Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
-                        "the MOVE whose sending and receiving operands are the same data description entry");
-                    break;   // GR4 d flags the MOVE once, however many receivers share the sender's DDE
-                }
+        FlagMove85(ctx);   // FLAG-85 b CORRESPONDING, c DE-EDITING, f MOVE, k ZERO-LENGTH
+        // The pairs the binder moved, of either format; with the CORRESPONDING phrase its two groups as written are operands too.
+        // GR4 d flags the MOVE once, however many pairs share a data description entry.
+        if (_resolved.PairsOf(ctx).Any(pair => pair.Sending is BoundFieldOperand { Place: var sending }
+                && ReferenceEquals(sending.Item, pair.Receiving.Item)
+                && MoveToSameNameFlaggable(sending.Item, operandsRefModified: sending is RefModPlace || pair.Receiving is RefModPlace))
+            || ctx.dataReference() is { } from && ctx.receivingIdentifier()?.dataReference() is { } to
+                && _resolved.ItemOf(from) is { } group && ReferenceEquals(group, _resolved.ItemOf(to))
+                && MoveToSameNameFlaggable(group, operandsRefModified: false))
+            Flag(FlagOption.Flag02MoveToSameName, ctx.Start.Line,
+                "the MOVE whose sending and receiving operands are the same data description entry");
         return base.VisitChildren(ctx);
-    }
-
-    /// <summary>The MOVE's sending operand (null when it is a literal / function activation — never the same DDE as
-    /// a receiver) and its receiving operands, across BOTH forms: <c>MOVE CORRESPONDING a TO b</c> (the CORR keyword
-    /// sits on the statement) and the plain <c>MOVE a TO b…</c> (one or more receivers).</summary>
-    private static (CobolParserCore.DataReferenceContext? Send, IReadOnlyList<CobolParserCore.DataReferenceContext> Recvs)
-        MoveOperands(CobolParserCore.MoveStatementContext ctx)
-    {
-        if (ctx.CORRESPONDING() is not null || ctx.CORR() is not null)   // MOVE CORRESPONDING dref TO dref
-        {
-            return ctx.dataReference() is { } s && ctx.receivingIdentifier()?.dataReference() is { } r
-                ? (s, [r]) : (null, []);
-        }
-        var send = ctx.sendingOperand()?.sendingIdentifier()?.dataReference();
-        // A receiver that is no data reference (SELF, NULL, a view, an address-identifier) was refused at bind and shares no data description entry with anything.
-        IReadOnlyList<CobolParserCore.DataReferenceContext> recvs = ctx.moveReceivingPhrase()?.receivingIdentifier()
-            .Select(r => r.dataReference()).OfType<CobolParserCore.DataReferenceContext>().ToList() ?? [];
-        return (send, recvs);
     }
 
     /// <summary>Whether a same-DDE MOVE operand triggers GR4 d: (1) the OPERANDS are category alphanumeric-edited (the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.15.2-1",
+ "rule-digest": "2a01b652114f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "test-ref": "conformance:cases/13.18.15@2014-CONSTANT-RECORD-clause/2014-SR-13_18_15_2-1; conformance:cases/13.18.15-CONSTANT-RECORD/l1c04-constant-record-file-section; conformance:cases/13.18.15-CONSTANT-RECORD/l1c04-constant-record-linkage; conformance:cases/13.18.15-CONSTANT-RECORD/l1c04_constant_record_ws_ls",
+ "notes": "§2014:13.18.15.2 SR1. Accepted in working-storage and local-storage (l1c04_constant_record_ws_ls); refused in the file and linkage sections (l1c04-constant-record-file-section, l1c04-constant-record-linkage) and in the report section (the placed program, COBOL0001). The screen section is refused whole as not claimed."
+}

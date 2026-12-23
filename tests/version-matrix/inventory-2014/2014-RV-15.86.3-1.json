@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.86.3-1",
+ "rule-digest": "4da3ef441e25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.TestNumval",
+ "test-ref": "conformance:cases/15.90.4-Returned-value-rule/intrinsics_test_validators; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_leg_c_and_national; conformance:cases/15.93.4-Returned-value-rule/pb256_test_numval_standard_decimal; conformance:cases/15.67.3-Argument-rules/pb33_numval_family_digit_cap",
+ "notes": "§2014:15.86.3 RV1. Arms: a) 0 (N1-N4); b) first character in error (N5-N7, the note 1 example is N5=3); 32nd digit (N10=32); standard-decimal 35th digit (pb256 standard_decimal); c) LENGTH+1 (N8, N9; pb256 INC line); national argument (pb256 NA to NL); zero-length argument (probe only: 1). Standard-binary arithmetic (note 3) is declined by the compiler."
+}

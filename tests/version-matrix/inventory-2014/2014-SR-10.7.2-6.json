@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-6",
+ "rule-digest": "6370e1ae1ea2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenInterface",
+ "test-ref": "conformance:cases/10.7@2014-End-markers/2014-SR-10_7_2-6; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7-End-markers/SR-10_7_3-6",
+ "notes": "§2014:10.7.2 SR6. An END INTERFACE name that differs from the INTERFACE-ID is refused (the placed program, COBOL2793); a matching name is accepted (pb988_end_markers)."
+}

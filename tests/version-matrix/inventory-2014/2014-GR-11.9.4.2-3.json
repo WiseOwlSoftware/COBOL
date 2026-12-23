@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.9.4.2-3",
+ "rule-digest": "87b67ef15055",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1-divide-arithmetic-standard-binary; conformance:cases/15.3-Arguments/pb5891-standard-binary-argument",
+ "notes": "STANDARD-BINARY is processor-dependent (§2014 Annex A.3 item 2) and not claimed (docs/conformance/2/DOC-A.3-2.md); the witnesses are refused at 2014 with COBOL0806."
+}

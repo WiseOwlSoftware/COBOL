@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.4.2-2",
+ "rule-digest": "9cf85c1c57c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#MembershipTest; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#StringMembershipOperand; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#StringRange",
+ "test-ref": "conformance:cases/8.8.4.1.4@2002-CONDITION-NAME-CONDITION/g2_condition_name_values; conformance:cases/8.8.4.5-Simple-condition-name-condition/pb728_condition_name_group_subject_class; conformance:cases/8.8.4.5-Simple-condition-name-condition/pb1477_cond88_odo_figurative",
+ "notes": "§2014:8.8.4.1.4.2 GR2: same words. Arms: numeric values compared algebraically (C1, C2), shorter alphanumeric and national values space-extended (C3, C7), program collating sequence for alphanumeric and national (pb728 A-GRP=T, N-GRP=F), figurative sized to the variable (pb1477)."
+}

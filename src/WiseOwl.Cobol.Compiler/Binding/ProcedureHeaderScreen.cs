@@ -19,7 +19,8 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <item><b>SR1</b> — "A particular user-defined word shall not appear more than once as data-name-1", and the entry
 /// "shall not contain a BASED clause or a REDEFINES clause" (<see cref="AdmitFormal"/>).</item>
 /// <item><b>SR5</b> — the RETURNING item's entry shall not contain a BASED or REDEFINES clause; <b>SR6</b> — it shall
-/// not be the same as a formal (<see cref="CheckReturning"/>).</item>
+/// not be the same as a formal; and it shall not be an index data item, except a method's
+/// (<see cref="CheckReturning"/>).</item>
 /// <item><b>§2023:14.2.1</b> — OPTIONAL is printed only in the BY REFERENCE alternative (<see cref="OptionalNeedsByReference"/>).</item>
 /// </list>
 /// One instance screens one header; the level-01/77-in-the-LINKAGE-SECTION half of SR1 / SR5 is the caller's, because
@@ -67,9 +68,15 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         return admitted;
     }
 
-    /// <summary>Screen the RETURNING item (data-name-2) against SR5 and SR6, after every formal was admitted.</summary>
-    public void CheckReturning(string written, DataItem item)
+    /// <summary>Screen the RETURNING item (data-name-2) against SR5 and SR6, after every formal was admitted, and against the
+    /// USAGE clause's list of the places an index data item may be referenced in (<see cref="ReturningIndexItem"/>), which no
+    /// rule widens for a program or a function. For a method (<paramref name="method"/>) §2023:9.3.6 rule 6 does ("If the
+    /// invocation specifies a returning item and the returning item is usage … INDEX"; §2014:9.3.6 rule 6), and at every
+    /// edition the PROPERTY clause defines a GET method of an index item as one whose header has
+    /// <c>RETURNING LS-data-name</c> (§2002:13.16.40.3 GR1, §2023:13.18.42.4 GR1).</summary>
+    public void CheckReturning(string written, DataItem item, bool method)
     {
+        if (!method) ReturningIndexItem(edition, item, $"{where}: RETURNING item '{written}'");
         if (item.RedefinesTargetName is not null)
             Refuse($"RETURNING item '{written}' shall not contain a REDEFINES clause — \"The data description entry "
                 + "for data-name-2 shall not contain a BASED clause or a REDEFINES clause\"", "SR5");
@@ -82,6 +89,23 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
         if (_formals.Contains(item))
             Refuse($"RETURNING item '{written}' is also a formal parameter — \"Data-name-2 shall not be the same as "
                 + "data-name-1\"", "SR6");
+    }
+
+    /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a CALL statement or of a program's or function's procedure
+    /// division header. §2023:13.18.60.3 SR10 (§2014:13.18.60.2 SR10, §2002:13.16.58.2 SR9) closes the list: "An index data item
+    /// may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an
+    /// inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or
+    /// INVOKE statement". The rules beside it admit a pointer in "a CALL statement" and "a procedure division header" whole
+    /// (SR8, SR9), so the USING phrase is named here because the other one is not meant.</summary>
+    /// <param name="edition">The edition in force and its diagnostics.</param>
+    /// <param name="item">The data item the RETURNING phrase names.</param>
+    /// <param name="subject">The reference, as the message opens.</param>
+    internal static void ReturningIndexItem(EditionContext edition, DataItem item, string subject)
+    {
+        // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
+        if (edition.Edition.Has(2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)
+            edition.Error(DiagnosticCatalog.IndexDataItemContext, $"{subject} is an index data item "
+                + $"({EditionInfo.Designated(MoveTable16.IndexExplicitReferenceRule(edition.Edition, procedureDivisionStatement: true))})");
     }
 
     /// <summary>§2023:14.2.2 SR2 — "Each data-name-1 specified in a BY VALUE phrase shall be defined as a data item of class

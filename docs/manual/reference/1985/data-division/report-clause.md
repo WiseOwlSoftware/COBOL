@@ -56,7 +56,7 @@ associated with it must describe it as a report file ([§1985:XIII.3.3.4 GR3](..
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 <!-- /generated:specifics -->
 
@@ -158,13 +158,15 @@ ORDER RULER
 - [COBOL1639](../../../../reference/diagnostics/cobol1639/) (error): A statement or clause references a name that no declaration in the source element defines, or that the written…
 - [COBOL2577](../../../../reference/diagnostics/cobol2577/) (error): A statement references a REPORT FILE — a file whose file description entry specifies a REPORT clause — where the…
 - [COBOL2714](../../../../reference/diagnostics/cobol2714/) (error): A REPORT clause and the report description entries disagree: each report-name-1 of a REPORT clause shall be the subject…
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-GR-XIII_3_3_4-2`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/1985-SR-XIII_3_3_3-3`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/g85_bf22_06`

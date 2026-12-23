@@ -47,7 +47,7 @@ public static class CobolBool
         if (ExceptionState.DataIncompatibleChecking && CobolClass.HasNonBooleanPosition(v))
             ExceptionState.DataIncompatibleError(
                 "the content of a boolean sending item is not valid for its data description "
-                + "(ISO §2023:14.6.13.2 rule 1 — it would evaluate to false in a boolean class condition)");
+                + "(ISO §2023:14.6.13.2 GR1 — it would evaluate to false in a boolean class condition)");
         return v ?? "";
     }
 

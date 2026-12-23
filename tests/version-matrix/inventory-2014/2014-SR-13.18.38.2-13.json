@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-13",
+ "rule-digest": "6b7be26f004e",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.38-OCCURS/a42-screen-occurs",
+ "notes": "§2014:A.4.1 makes the screen module optional and docs/conformance records it as not claimed at 2014 (2014-DOC-A.4.1-*); the TO/FROM/USING table-shape rule governs only a screen description entry, which is refused: a42-screen-occurs draws COBOL1560 naming the OCCURS clause of a screen description entry at --std 2014; it would compile if the refusal broke."
+}

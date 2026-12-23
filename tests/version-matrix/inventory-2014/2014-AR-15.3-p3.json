@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-p3",
+ "rule-digest": "34a2d8690e6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15.3-Arguments/pb124-vlg-function-argument; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1042_external_dynamic_table",
+ "notes": "§2014:15.3 p3. Arms: a function that does not permit it refuses a variable-length group (pb124, COBOL1627 citing §2014 at 2014; its record names 2023 only); LENGTH, which permits it, accepts (pb1042 A4 0025). Probes showed the same refusal for the other 2014 functions tried."
+}

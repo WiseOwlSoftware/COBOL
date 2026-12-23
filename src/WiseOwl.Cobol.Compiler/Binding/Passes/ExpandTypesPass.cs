@@ -2,13 +2,18 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Cst;
+using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
+
+using Core = CobolParserCore;
 
 /// <summary>
 /// The ExpandTypes pass: row 2 of the per-unit resolve pipeline (None to TypesExpanded).
 /// </summary>
-internal sealed class ExpandTypesPass : IDescriptionCompletion
+/// <param name="program">The unit's program context: the TYPE clauses of the programs it contains reference its GLOBAL type declarations.</param>
+internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescriptionCompletion
 {
     /// <inheritdoc/>
     public string Name => "ExpandTypes";
@@ -63,6 +68,7 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
         foreach (var written in binder.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
                 decl.ReferencedByTypeClause = true;
+        RecordContainedReferences(binder);
         foreach (var template in binder.AllTypeDecls().ToList())
             binder.Expansion.ExpandTemplate(template);
         foreach (var item in binder.AllItems().Where(i => i.TypeRefName is not null).ToList())
@@ -78,6 +84,48 @@ internal sealed class ExpandTypesPass : IDescriptionCompletion
         foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);
         ResolveRestrictedTypes(binder);
         IndexLapsedTypeMembers(binder);
+        binder.State.Clauses.SettleValidationClauses(binder.CompositionForest());
+    }
+
+    /// <summary>Record the TYPE clauses of the CONTAINED programs that reference a GLOBAL type declaration of this one: §2023:8.4.2.2.1
+    /// SR4 asks for "any TYPE clause in the source unit", and a source unit is taken with "any contained source units" (kb/Work
+    /// PB7704). The contained programs bind after this one, so their clauses are read from the parse tree, as the ADDRESS OF
+    /// operands of the contained programs are (<see cref="PtrBindBasedAndAddressablesPass"/>). Free for a unit whose GLOBAL type
+    /// declarations, if any, are all referenced already.</summary>
+    private void RecordContainedReferences(DataBinder binder)
+    {
+        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.HasGlobalClause && !d.ReferencedByTypeClause && d.CobolName is not null)
+            .ToDictionary(d => NameKeys.Key(d.CobolName!));
+        if (unreferenced.Count == 0) return;
+        foreach (var contained in program.nestedProgram()) Record(contained, unreferenced);
+
+        static void Record(Core.NestedProgramContext contained, Dictionary<CobolName, DataItem> visible)
+        {
+            // A type-name the contained program declares names its own declaration there (§2023:8.4.6.2.1 GR3a), and in the
+            // programs IT contains only when it is GLOBAL.
+            var here = visible;
+            var below = visible;
+            var entries = contained.dataDivision() is { } data
+                ? ParseTreeWalk.Descendants(data).OfType<Core.DataDescriptionEntryContext>().ToList() : [];
+            foreach (var entry in entries)
+                if (ClausesOf(entry) is { Length: > 0 } clauses && clauses.Any(static c => c.typedefClause() is not null)
+                    && entry.dataName()?.GetText() is { } own && visible.ContainsKey(NameKeys.Key(own)))
+                {
+                    here = Without(here, NameKeys.Key(own));
+                    if (clauses.Any(static c => c.globalClause() is not null)) below = Without(below, NameKeys.Key(own));
+                }
+            foreach (var entry in entries)
+                foreach (var clause in ClausesOf(entry))
+                    if (clause.TypeRefName() is { } type && here.TryGetValue(NameKeys.Key(type), out var declaration))
+                        declaration.ReferencedByTypeClause = true;
+            foreach (var deeper in contained.nestedProgram()) Record(deeper, below);
+        }
+
+        static Core.DataDescriptionClauseContext[] ClausesOf(Core.DataDescriptionEntryContext entry) =>
+            entry.dataDescriptionBody()?.dataDescriptionClauses()?.dataDescriptionClause() ?? [];
+
+        static Dictionary<CobolName, DataItem> Without(Dictionary<CobolName, DataItem> names, CobolName name) =>
+            names.Where(n => n.Key != name).ToDictionary();
     }
 
     /// <summary>Attach the TYPE DECLARATION a restricted data-pointer's <c>USAGE POINTER TO type-name-1</c> names

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.15.2-3",
+ "rule-digest": "acd0bca7353d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs",
+ "test-ref": "conformance:cases/13.15@2014-Report-group-description-entry/2014-SR-13_15_2-3; conformance:cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3; conformance:cases/13.15-Report-group-description/pb5316_level_49_format_3; conformance:cases/13.15-Report-group-description/pb485-level-66-report-group",
+ "notes": "§2014:13.15.2 SR3. Level-numbers 1 through 49 in a report group: 49 accepted (pb5316_level_49_format_3); 50 refused (1985-SR-XIII_3_9_3-3), 66 refused (pb485-level-66-report-group), 0 refused (the placed refusal)."
+}

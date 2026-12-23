@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.3-p13",
+ "rule-digest": "5610419b51e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
+ "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.18.15-CONSTANT-RECORD/pb416-initialize-target-constant-record",
+ "notes": "§2014:8.6.3 p13. A structured constant not in its initial state would change constant_record's REC=COBL23--KONST line. Arms: holds its VALUE content: constant_record; cannot be changed: pb416 (COBOL1548; a probe shows BY REFERENCE passing refused too); static against automatic is not observable for unmodifiable content."
+}

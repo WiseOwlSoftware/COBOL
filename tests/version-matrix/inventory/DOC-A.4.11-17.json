@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-17",
  "rule-digest": "5c6131a370a0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#AddSum",
+ "test-ref": "conformance:cases/13.18.54-SUM/GR-13_18_54_4-1",
+ "editions": "2014,2023",
+ "notes": "Claimed; the sum counter is -3 after details of 5 and -8.",
  "enumerates": "none"
 }

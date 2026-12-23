@@ -28,7 +28,7 @@ public static class SetIndexTableRange
     public static bool WithinTable(long occurrence, long highest, string detail)
     {
         if (CobolTable.Permissible(occurrence, highest)) return true;
-        ExceptionState.SubscriptError(OutsideTableDetail(occurrence, highest, detail, "14.8.35.3 GR2a.1"));
+        ExceptionState.SubscriptError(OutsideTableDetail(occurrence, highest, detail, "§2002:14.8.35.3 GR2a.1"));
         return !ExceptionState.BoundSubscriptChecking;
     }
 
@@ -44,12 +44,12 @@ public static class SetIndexTableRange
         Int128 r = down ? (Int128)index - amount : (Int128)index + amount;
         if (ExceptionState.BoundSubscriptChecking && (r < 1 || r > highest))
         {
-            ExceptionState.SubscriptError(OutsideTableDetail(r, highest, detail, "14.8.35.3 GR3b"));
+            ExceptionState.SubscriptError(OutsideTableDetail(r, highest, detail, "§2002:14.8.35.3 GR3b"));
             return index;
         }
         return CobolIndex.Augment(index, amount, down, detail);
     }
 
     private static string OutsideTableDetail(Int128 occurrence, long highest, string detail, string rule) =>
-        $"{detail} — the occurrence number {occurrence} is outside 1..{highest} (ISO 2002 {rule} / 8.4.1.2.3 GR2)";
+        $"{detail} — the occurrence number {occurrence} is outside 1..{highest} (ISO {rule} / §2002:8.4.1.2.3 GR2)";
 }

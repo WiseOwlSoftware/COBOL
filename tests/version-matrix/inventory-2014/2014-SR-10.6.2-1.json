@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.6.2-1",
+ "rule-digest": "a0e7078683c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs#ScreenOrder",
+ "test-ref": "conformance:cases/10.6@2014-COBOL-compilation-group/2014-SR-10_6_2-1; conformance:cases/10.6-COBOL-compilation-group/pb894-prototype-after-definition; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.6.2 SR1. A program prototype after a program definition is refused (pb894-prototype-after-definition) and a function prototype after a class definition (the placed program, COBOL2273); program and function prototypes ahead of the other units are accepted (pb988_end_markers)."
+}

@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.76.1-T1.2",
  "rule-digest": "14a4c9e70184",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.76-RANGE-function/AR-15_76_3-1; conformance:cases/15.76-RANGE-function/rv_range_mixed_is_no_integer_operand; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.76.1. RANGE of an integer and a non-integer argument is a numeric function: the named program shows its value, the refusal case shows it barred from an integer operand (§2023:8.4.3.2.3 SR11, COBOL1627) and the unit test compares the type of the bound call.",
  "facility": "function:RANGE"
 }

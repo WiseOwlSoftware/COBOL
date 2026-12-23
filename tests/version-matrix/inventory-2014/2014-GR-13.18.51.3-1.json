@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.51.3-1",
+ "rule-digest": "0f84daeb35a0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.RecordFormatRegistration",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-1; conformance:cases/9.1.12@2014-I-O-status/2014-GR-9_1_12_6-5; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-1-2",
+ "notes": "§2014:13.18.51.3 GR1. Arms: READ (select_when_selects_record, 2014-GR-9_1_12_6-5); WRITE FILE with CODE-SET (2014-GR-9_1_12_6-5) and with FORMAT (the second placed program); REWRITE FILE with CODE-SET (the first placed program). REWRITE FILE with FORMAT cannot be reached: OPEN I-O is refused for a FORMAT file."
+}

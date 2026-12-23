@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.62.2-5",
+ "rule-digest": "eaac3672c9e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-ref-modified; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-4",
+ "notes": "A reference-modified identifier-2 is refused with COBOL9097; the qualified unmodified control prints AMT Y."
+}

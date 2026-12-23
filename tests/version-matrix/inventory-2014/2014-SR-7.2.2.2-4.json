@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-4",
+ "rule-digest": "65f23e0650c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ReadCopyName; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
+ "test-ref": "conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-4; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-1-concatenation-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-2-figurative-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-3-concatenation-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-3-figurative-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-4-concatenation-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/g2-copy-literal-4-figurative-refused; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-SR-7_1_2_2-4-legal; conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-4-2",
+ "notes": "§2014:7.2.2.2 SR4. No concatenation expression and no figurative constant as literal-1 through literal-4. Concatenation as literal-1, figurative constant as literal-2, both forms as literal-3 and literal-4: the six g2 refusals (COBOL2450 or COBOL2449, each gone if the operand were accepted). Figurative literal-1 and concatenated literal-2: the placed refusals (COBOL2450). Accepted side: 2002-SR-7_1_2_2-4-legal."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-5",
+ "rule-digest": "4660bc0adee9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSourceClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSourceOperand; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenSourceOperandParens",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb852_report_source_expression; conformance:cases/13.18.53-SOURCE/pb7872-source-rounded-operands-parens; conformance:cases/13.18.53-SOURCE/pb7872_source_rounded_operands_parens",
+ "notes": "§2014:13.18.53.2 SR5. Arms: identifier-1 with ROUNDED is computed as an expression (pb852: 002, where a MOVE gives 001); it counts as an expression for SR7, so two rounded identifiers without parentheses are refused (COBOL2142) and in parentheses accepted."
+}

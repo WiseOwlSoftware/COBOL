@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-139",
+ "rule-digest": "891fc209d05f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-139; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#IsFixedForm",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area; conformance:cases/A.1-Implementor-defined-language-element-list/pb2555_text_past_margin_r_is_ignored; conformance:cases/A.1-Implementor-defined-language-element-list/pb2555-statement-cut-at-margin-r; conformance:cases/A.1-Implementor-defined-language-element-list/pb2555-word-cut-by-margin-r; conformance:cases/A.1-Implementor-defined-language-element-list/pb4372-statement-only-past-margin-r; conformance:cases/_unassigned/pb1362_fixed_form_default",
+ "notes": "§2014:A.1 item 139. The accept cases MATCH at 2014 and the three refusals are refused there; another margin position changes which text is read."
+}

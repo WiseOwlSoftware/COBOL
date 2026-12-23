@@ -118,7 +118,8 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         if (DynamicCapacityKind(item) is { } kind)
         {
             Report(DiagnosticCatalog.AddressOfOperandKind, text,
-                $"is {kind}, so it shall not be the identifier-1 of ADDRESS OF (ISO §2023:8.4.3.11.3 SR6)");
+                $"is {kind}, so it shall not be the identifier-1 of ADDRESS OF "
+                + $"({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.11.2 SR7", "§2023:8.4.3.11.3 SR6")})");
             ok = false;
         }
 
@@ -128,7 +129,7 @@ internal sealed class AddressOfOperandScreen(BinderContext ctx)
         {
             Place proof = operand.RefMod is { } rm ? new RefModPlace(place, rm.Start, rm.Length) : place;
             var rule = BitAlignmentRule.For(BitAlignmentStatement.AddressOf, ctx.Edition.Edition.Year);
-            var start = ParameterConformance.BitStartOf(proof, rule.WholeRefMod);
+            var start = ParameterConformance.BitStartOf(proof, rule);
             switch (start.Fault)
             {
                 case ParameterConformance.BitStartFault.NonLiteralRefMod:

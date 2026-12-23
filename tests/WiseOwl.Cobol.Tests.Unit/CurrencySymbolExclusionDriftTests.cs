@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Runtime;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -59,28 +61,71 @@ public sealed class CurrencySymbolExclusionDriftTests
     [InlineData(2002, 'm', false)]
     [InlineData(2023, 'L', false)]
     [InlineData(2023, '=', true)]
-    // LATIN SMALL LETTER LONG S (U+017F), invariant upper case S: no basic letter, so no equivalent of S in the 1985 and 2002
-    // texts (§2002:8.1.2.1 GR3); excluded from 2014, where the implementor specifies the prohibited characters.
+    // LATIN SMALL LETTER LONG S (U+017F): no edition's case mapping pairs it with S, so it is no "lowercase equivalent" of S.
     [InlineData(85, 'ſ', false)]
     [InlineData(2002, 'ſ', false)]
-    [InlineData(2014, 'ſ', true)]
-    [InlineData(2023, 'ſ', true)]
+    [InlineData(2014, 'ſ', false)]
+    [InlineData(2023, 'ſ', false)]
     [InlineData(2002, 'é', false)]
     public void ForTheEdition_ExcludesTheRuleCharacters(int year, char c, bool excluded) =>
         Assert.Equal(excluded, CurrencySymbolExclusion.For(year).Excludes(c));
 
-    [Theory] // the one case equivalence the key, the picture fold and the exclusion test share
-    [InlineData(2002, 's', 'S')]
-    [InlineData(2002, 'ſ', 'ſ')]
-    [InlineData(2014, 'ſ', 'S')]
-    // é and É are characters outside the repertoire: 2014's SR20 grants their equivalence to the implementor, and neither the
-    // 1985 text (§1985:VI.5.9.3 SR3) nor the 2002 text grants any (kb/Work PB6130).
-    [InlineData(2002, 'é', 'é')]
-    [InlineData(85, 'é', 'é')]
-    [InlineData(2014, 'é', 'É')]
-    [InlineData(2023, 'é', 'É')]
-    public void TheCurrencyEquivalence_FoldsNonCobolLettersFrom2014(int year, char c, char folded) =>
-        Assert.Equal(folded, CurrencySymbolEquivalence.Fold(c, year));
+    /// <summary>The one case equivalence the key, the picture fold and the exclusion test share. A character of the
+    /// edition's repertoire follows that edition's own case mapping (Annex D of 2002, Annex C of 2014 and 2023; §2002:12.2.6.3
+    /// GR13, §2014:12.3.6.2 SR20, §2023:12.3.7.3 SR20); one outside it is the implementor's from 2014 (DOC-A.1-43) and only
+    /// itself below.</summary>
+    [Theory]
+    [InlineData(1985, 's', 'S', true)]
+    [InlineData(2023, 's', 'S', true)]
+    [InlineData(1985, 'é', 'É', false)]        // no extended letters (§1985:VI.5.9.3 SR3)
+    [InlineData(2002, 'é', 'É', true)]         // (00C9,00E9)
+    [InlineData(2014, 'é', 'É', true)]
+    [InlineData(2023, 'é', 'É', true)]
+    [InlineData(2002, 'ſ', 'S', false)]        // in no mapping
+    [InlineData(2014, 'ſ', 'S', false)]
+    [InlineData(2023, 'ſ', 'S', false)]
+    [InlineData(2014, '\u00B5', '\u03BC', false)]   // MICRO SIGN and mu: in no mapping
+    [InlineData(2023, '\u00B5', '\u03BC', false)]
+    [InlineData(2002, '\u212B', '\u00E5', false)]   // ANGSTROM SIGN: Annex D has no pair of it, Annex C has (212B,00E5)
+    [InlineData(2014, '\u212B', '\u00E5', true)]
+    [InlineData(2023, '\u212B', '\u00C5', true)]
+    [InlineData(2002, 'ς', 'σ', true)]         // (03C2,03C3), deleted by E.2 item 14 of 2023
+    [InlineData(2014, 'ς', 'σ', true)]
+    [InlineData(2023, 'ς', 'σ', false)]
+    [InlineData(2023, '\u212A', 'k', false)]   // KELVIN SIGN: a pair with a basic letter is not applied, as in a word
+    [InlineData(2002, '\u24D0', '\u24B6', false)]   // circled a: outside every repertoire
+    [InlineData(2014, '\u24D0', '\u24B6', true)]
+    [InlineData(2023, '\u24D0', '\u24B6', true)]
+    [InlineData(2014, 'ｅ', 'Ｅ', true)]        // full width: outside 2014's repertoire, (FF25,FF45) at 2023
+    [InlineData(2023, 'ｅ', 'Ｅ', true)]
+    [InlineData(2023, 'ｅ', 'e', false)]
+    [InlineData(2014, '\u04CF', '\u04C0', true)]   // Annex C pairs the letter with a character outside its own Annex B
+    [InlineData(2014, '\u13F8', '\u13F0', false)]  // a host pair across the boundary, which Annex C lacks
+    public void TheCurrencyEquivalence_IsTheEditionsCaseMapping(int year, char a, char b, bool same) =>
+        Assert.Equal(same, CurrencySymbolEquivalence.Fold(a, year) == CurrencySymbolEquivalence.Fold(b, year));
+
+    /// <summary>Every character of the BMP keeps its class: a character of the repertoire and one outside it have one key only
+    /// where the edition's own mapping gives it, and the key of a key is that key.</summary>
+    [Theory]
+    [InlineData(1985)]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void NoCharacterOutsideTheRepertoire_IsEquivalentToOneInsideItByTheHostsMapping(int year)
+    {
+        var insideByKey = new Dictionary<char, char>();
+        for (int c = 0; c <= char.MaxValue; c++)
+            if (!CobolCharacterRepertoire.IsOutsideRepertoire(c, year)) insideByKey.TryAdd(CurrencySymbolEquivalence.Fold((char)c, year), (char)c);
+        for (int c = 0x80; c <= char.MaxValue; c++)
+        {
+            char key = CurrencySymbolEquivalence.Fold((char)c, year);
+            // Annex D of 2002 prints (0256,0189) beside (0189,0256), so there those two are two letters, each the other's key.
+            if (year != 2002 || c is not (0x0189 or 0x0256))
+                Assert.Equal(key, CurrencySymbolEquivalence.Fold(key, year));
+            if (CobolCharacterRepertoire.IsOutsideRepertoire(c, year) && insideByKey.TryGetValue(key, out char inside))
+                Assert.Equal(c, CobolNames.Fold(inside, year));
+        }
+    }
 
     private static SortedSet<char> Set(string chars) => new(chars);
 }

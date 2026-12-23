@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages — FLOAT-BINARY-32, FLOAT-BINARY-64, FLOAT-BINARY-128, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34. §2023:13.18.60.4 general rule 19 scopes its meaning the same way: c) \"For the standard binary floating-point usages, if neither the HIGH-ORDER-LEFT phrase nor the HIGH-ORDER-RIGHT phrase is specified, 11.9.8, FLOAT-BINARY clause, specifies which of these phrases is implied.\" and d) its standard-decimal twin. The implementor-defined float usages (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED) are outside both — GR13/GR21 leave their representation to the implementor, and WiseOwl COBOL pins them big-endian (Annex A.1 item 48).",
       "rule": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR19c-d",
-      "no1985Rule": "The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+      "rule1985": "§1985:VI.5.14.2"
     }
   ]
 }

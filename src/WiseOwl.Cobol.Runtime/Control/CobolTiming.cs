@@ -15,21 +15,28 @@ public static class CobolTiming
     /// non-blocking-forever cap.</summary>
     public const long MaxSeconds = 86_400;
 
+    /// <summary>The implementor's value of m (§2023:14.9.9.4 GR1: the suspension is stored in "a temporary data item whose
+    /// picture is 9(n)V9(m)"): three fraction digits, a suspension in whole milliseconds. "Any value of m that is greater than 2 is
+    /// processor-dependent" (Annex A.3 item 8); the conformance statement claims it (DOC-A.3-8, DOC-A.1-39).</summary>
+    public const int FractionDigits = 3;
+
+    /// <summary><see cref="MaxSeconds"/> in the unit an interval is held in.</summary>
+    private const long MaxMilliseconds = MaxSeconds * 1000;
+
     // ⛔ ONE SUSPENSION RULE, ONE OVERLOAD PER CARRIER. The interval is the value of an
     // arithmetic expression, and the emitter hands it over on the carrier it evaluated on: the scaled Int128, the
     // unsigned-wide UInt128, the SDIDI CobolDec or binary64 (the NumXCarrier family). Each overload takes the sign
-    // (GR1 a-c) and the whole seconds (GR1's implicit COMPUTE without ROUNDED, m = 0) from the value IN ITS OWN
-    // DOMAIN, exactly, and narrows through the carrier's saturating position reader (CobolNum.PositionOf). A value
+    // (GR1 a-c) and the milliseconds (GR1's implicit COMPUTE without ROUNDED, m = 3) from the value IN ITS OWN
+    // DOMAIN, exactly, and narrows through the carrier's saturating reader (CobolNum.PositionOf). A value
     // past the long range therefore stays "greater than the maximum meaningful value" and is replaced by it, where
     // an emitter-side (long) cast, or the low-order-digits landing a store may take (CobolDec.ToUnscaled), wrapped a
-    // huge interval into a short or a zero suspension. The value is evaluated ONCE (the former exact lane rendered
-    // the expression twice, once for its sign and once for its seconds).
+    // huge interval into a short or a zero suspension. The value is evaluated ONCE.
 
     /// <summary>
     /// CONTINUE AFTER n SECONDS (ISO §2023:14.9.9.4 GR1) for a BINARY64 interval: suspend execution for
     /// <paramref name="seconds"/> seconds, then continue with the next statement. The implementor value of m (the
-    /// fractional digit count of the temporary 9(n)V9(m) item) is 0 — fractional seconds truncate toward zero (the
-    /// implicit COMPUTE without ROUNDED). GR1a — a value below zero is forced to 0; GR1b — when
+    /// fractional digit count of the temporary 9(n)V9(m) item) is <see cref="FractionDigits"/> — the interval is whole
+    /// milliseconds, a finer fraction truncated toward zero (the implicit COMPUTE without ROUNDED). GR1a — a value below zero is forced to 0; GR1b — when
     /// <paramref name="checkLessThanZero"/> (EC-CONTINUE-LESS-THAN-ZERO checking was enabled at the statement), the
     /// nonfatal EC-CONTINUE-LESS-THAN-ZERO is set to exist and REPORTED to the site by the return value, which runs
     /// the §2023:14.6.13.1.4 USE-declarative selection. A value above <see cref="MaxSeconds"/> suspends
@@ -47,60 +54,74 @@ public static class CobolTiming
         // (determination: an infinity is a number in ISO/IEC 60559, a NaN is not):
         //   -Infinity  a value less than zero → GR1 a-c (the sign test below, the saturating reader gives long.MinValue);
         //   +Infinity  a number greater than the maximum meaningful value → the maximum (MaxSeconds), like 1E30;
-        //   NaN        no number, so no seconds: CobolNum.PositionOf reads it as 0 (the disposition CobolFloat.ToScaled
+        //   NaN        no number, so no seconds: the interval is 0 (the disposition CobolFloat.ToScaled
         //              gives a NaN landing in a fixed-point receiver), which is a zero interval — no suspension and
         //              no condition (`seconds < 0.0` is false for a NaN).
-        // GR1a/GR1b operate on arithmetic-expression-1's EVALUATED value (the sign test precedes the m=0
-        // truncation), so a negative FRACTIONAL interval in (-1, 0) must still set the exception.
-        return Continue(Interval(seconds), checkLessThanZero);
+        // GR1a/GR1b operate on arithmetic-expression-1's EVALUATED value (the sign test precedes the
+        // truncation), so a negative interval in (-0.001, 0) must still set the exception.
+        return Continue(IntervalMilliseconds(seconds), checkLessThanZero);
     }
 
     /// <summary>The scaled-<see cref="Int128"/> interval (a fixed-point item or expression: <paramref name="unscaled"/>
-    /// × 10^-<paramref name="scale"/>). The sign is the unscaled value's, exactly, so a fraction in (-1, 0) still
-    /// raises GR1b while truncating to 0 seconds, and a binary64 image that would round across an integer boundary
+    /// × 10^-<paramref name="scale"/>). The sign is the unscaled value's, exactly, so a value in (-0.001, 0) still
+    /// raises GR1b while truncating to 0, and a binary64 image that would round across a millisecond boundary
     /// is never consulted.</summary>
     [GeneratedCodeCallable]
-    public static bool ContinueAfter(Int128 unscaled, int scale, bool checkLessThanZero) => Continue(Interval(unscaled, scale), checkLessThanZero);
+    public static bool ContinueAfter(Int128 unscaled, int scale, bool checkLessThanZero) => Continue(IntervalMilliseconds(unscaled, scale), checkLessThanZero);
 
     /// <summary>The unsigned-wide interval (a 16-byte unsigned COMP-5 item's full [0, 2^128) range, kb/Work R10):
     /// never negative, and every value past the <see cref="long"/> range is above the maximum.</summary>
     [GeneratedCodeCallable]
-    public static bool ContinueAfter(UInt128 unscaled, int scale, bool checkLessThanZero) => Continue(Interval(unscaled, scale), checkLessThanZero);
+    public static bool ContinueAfter(UInt128 unscaled, int scale, bool checkLessThanZero) => Continue(IntervalMilliseconds(unscaled, scale), checkLessThanZero);
 
     /// <summary>The standard-decimal interval (§2023:8.8.1.5 SDIDI: an expression the arithmetic planner lifted to
-    /// <see cref="CobolDec"/>). The sign is the significand's and the whole seconds are the saturating truncation
+    /// <see cref="CobolDec"/>). The sign is the significand's and the milliseconds are the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 suspends for the maximum and not for the zero its
     /// 38 low-order digits make.</summary>
     [GeneratedCodeCallable]
-    public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(Interval(seconds), checkLessThanZero);
+    public static bool ContinueAfter(CobolDec seconds, bool checkLessThanZero) => Continue(IntervalMilliseconds(seconds), checkLessThanZero);
 
     // ⛔ THE INTERVAL RULE, SPLIT FROM THE SUSPENSION SO ITS OTHER READER SHARES IT (DESIGN-message-control.md section 0 Q5, section 5.4.4). CONTINUE AFTER
-    // arithmetic-expression-1 SECONDS of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole seconds
-    // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxSeconds. The
+    // arithmetic-expression-1 SECONDS of a RECEIVE evaluates its interval by this rule and not by a second copy: GR1's sign test, its truncation to whole milliseconds
+    // and its replacement of a value above the maximum meaningful value. An interval is -1 for a value below zero (GR1 a-c), else 0 to MaxMilliseconds. The
     // non-finite dispositions of ContinueAfter(double, bool) are the rule's too.
 
-    /// <summary>The interval of a BINARY64 value.</summary>
+    /// <summary>The interval of a BINARY64 value, in milliseconds: the exact value cut after three fraction digits, as a COMPUTE stores a
+    /// floating-point item (<see cref="CobolFloat.TryExactScaled"/>), so an item holding the binary64 nearest 2.9, which is below 2.9, is
+    /// 2899. The value is compared with the maximum before it is landed, so no magnitude leaves the carrier.</summary>
     [GeneratedCodeCallable]
-    public static long Interval(double seconds) => IntervalOf(seconds < 0.0, CobolNum.PositionOf(seconds));
+    public static long IntervalMilliseconds(double seconds)
+    {
+        if (double.IsNaN(seconds)) return 0;                        // no number, so no interval
+        if (seconds < 0.0) return IntervalOf(true, 0);
+        if (seconds >= MaxSeconds) return MaxMilliseconds;
+        return CobolFloat.TryExactScaled(seconds, FractionDigits, CobolRounding.Truncation, out Int128 milliseconds)
+            ? IntervalOf(false, CobolNum.Position(milliseconds))
+            : throw new System.Diagnostics.UnreachableException($"a finite interval below {MaxSeconds} seconds did not land: {seconds:R}");
+    }
 
-    /// <summary>The interval of a scaled <see cref="Int128"/> value.</summary>
+    // A value of `scale` fraction digits is, at three fewer, its thousandfold: the three fixed-point carriers read their milliseconds as the whole part of
+    // that reading, so no product is formed and none can leave the carrier.
+
+    /// <summary>The interval of a scaled <see cref="Int128"/> value, in milliseconds.</summary>
     [GeneratedCodeCallable]
-    public static long Interval(Int128 unscaled, int scale) => IntervalOf(unscaled < 0, CobolNum.PositionOf(unscaled, scale));
+    public static long IntervalMilliseconds(Int128 unscaled, int scale) => IntervalOf(unscaled < 0, CobolNum.PositionOf(unscaled, scale - FractionDigits));
 
-    /// <summary>The interval of an unsigned-wide value, never below zero.</summary>
+    /// <summary>The interval of an unsigned-wide value, in milliseconds, never below zero.</summary>
     [GeneratedCodeCallable]
-    public static long Interval(UInt128 unscaled, int scale) => IntervalOf(false, CobolNum.PositionOf(unscaled, scale));
+    public static long IntervalMilliseconds(UInt128 unscaled, int scale) => IntervalOf(false, CobolNum.PositionOf(unscaled, scale - FractionDigits));
 
-    /// <summary>The interval of a standard-decimal value.</summary>
+    /// <summary>The interval of a standard-decimal value, in milliseconds.</summary>
     [GeneratedCodeCallable]
-    public static long Interval(CobolDec seconds) => IntervalOf(seconds.Sig < 0, CobolNum.PositionOf(seconds));
+    public static long IntervalMilliseconds(CobolDec seconds) =>
+        IntervalOf(seconds.Sig < 0, CobolNum.PositionOf(new CobolDec(seconds.Sig, seconds.Exp + FractionDigits)));
 
-    private static long IntervalOf(bool negative, long wholeSeconds) =>
-        negative ? -1 : System.Math.Clamp(wholeSeconds, 0, MaxSeconds);
+    private static long IntervalOf(bool negative, long milliseconds) =>
+        negative ? -1 : System.Math.Clamp(milliseconds, 0, MaxMilliseconds);
 
     /// <summary>GR1 a-c and the suspension, once: a value below zero (interval -1) is set to 0 and raises the nonfatal
     /// EC-CONTINUE-LESS-THAN-ZERO when its checking is enabled (the return value reports it to the site); any
-    /// other value suspends for its whole seconds, never above <see cref="MaxSeconds"/>.</summary>
+    /// other value suspends for its milliseconds, never above <see cref="MaxSeconds"/>.</summary>
     private static bool Continue(long interval, bool checkLessThanZero)
     {
         if (interval < 0)
@@ -109,7 +130,7 @@ public static class CobolTiming
             return false;                                           // GR1a - value set to 0 → no suspension
         }
         if (interval == 0) return false;                            // GR1 - no suspension for a zero interval
-        int ms = (int)interval * 1000;
+        int ms = (int)interval;                                     // at most MaxMilliseconds, inside an int
         if (SuspensionObserver.Value is { } observe) { observe(ms); return false; }
         System.Threading.Thread.Sleep(ms);
         return false;

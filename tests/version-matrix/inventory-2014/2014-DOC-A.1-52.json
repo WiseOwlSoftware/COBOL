@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-52",
+ "rule-digest": "dc42d0b67286",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-52; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#MaxOccurrences; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1264-occurs-dynamic-from-above-maximum; conformance:cases/13.18.38-OCCURS/pb1264_occurs_dynamic_maximum_is_legal",
+ "notes": "§2014:A.1 item 52. The maximum is reached as a written bound: pb1264_occurs_dynamic_maximum_is_legal compiles at 2014 and one above it draws COBOL2647."
+}

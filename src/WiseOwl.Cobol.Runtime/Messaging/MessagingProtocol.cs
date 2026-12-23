@@ -223,7 +223,7 @@ internal sealed class MessagingProtocol
         }
         _receive = receive;
         if (wait.AsksOnce) receive.DeadlinePassed = true;
-        else if (wait.Kind == MessageWaitKind.Seconds) _actions.Add(new ArmDeadline(receive.Token, wait.Seconds));
+        else if (wait.Kind == MessageWaitKind.Seconds) _actions.Add(new ArmDeadline(receive.Token, wait.Milliseconds));
         AdvanceReceive(receive);
         return Flush();
     }

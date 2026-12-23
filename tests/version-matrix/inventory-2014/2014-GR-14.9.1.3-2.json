@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-2",
+ "rule-digest": "0b0ce06c66b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Device; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitAcceptDevice",
+ "test-ref": "conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06; conformance:cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08",
+ "notes": "§2014:14.9.1.3 GR2. The defined size is 80-character records; another size changes the lines g85_z06 and g85_z08 print for long input lines."
+}

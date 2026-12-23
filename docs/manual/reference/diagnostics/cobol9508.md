@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6); [§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-An argument of an INVOKE statement conforms to the formal parameter of the invoked method ([§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2)), so the statement is legal, but it does not match that formal parameter under the method resolution rules: "For each parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 3 e)). An alphanumeric group has none of those clauses, so it never matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The method is located by those rules when the statement runs ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)), no method of that name matches, and the EC-OO-METHOD exception condition is set to exist each time ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) resolution step 6). Describe the argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the argument BY CONTENT, whose match is a MOVE's validity ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 4 d)).
+An argument of an INVOKE statement conforms to the formal parameter of the invoked method ([§2023:14.8.2](../../../standard/2023/clause-14-8/#14-8-2)), so the statement is legal, but it does not match that formal parameter under the method resolution rules: "For each parameter of the invocation that is passed by reference there shall be a corresponding parameter in the invoked method that ... has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, and USAGE clauses" ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 3 e)). An alphanumeric group has none of those clauses, so it never matches an elementary formal parameter, and an elementary argument never matches a group formal parameter. The method is located by those rules when the statement runs ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)), no method of that name matches, and the EC-OO-METHOD exception condition is set to exist each time ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) resolution step 6). Through an object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype may match no method of a class that implements the interface. Describe the argument and the formal parameter alike (both groups, or both elementary with the same clauses), or pass the argument BY CONTENT, whose match is a MOVE's validity ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6) match rule 4 d)).
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -35,9 +35,16 @@ The method is located when the statement runs, by the method resolution rules
 ([§2023:14.9.23.4 GR7b](../../../standard/2023/clause-14-9-23/#14-9-23-4-gr7)). For an argument passed by reference,
 those rules ask for the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE
 clauses on both sides ([§2023:9.3.6](../../../standard/2023/clause-9/#9-3-6), match rule 3 e). A group has none of
-them, so it never matches an elementary formal parameter. No method of the name matches, and the statement sets the
-EC-OO-METHOD exception condition each time it runs. With checking for EC-OO-METHOD not enabled, the run unit ends.
-The compiler reports this as a warning because every method of the name has the formal parameter it sees.
+them, so it never matches an elementary formal parameter. No method of the name in the class or its superclasses matches,
+and the statement sets the EC-OO-METHOD exception condition each time it runs. With checking for EC-OO-METHOD not
+enabled, the run unit ends. When a subclass has another method of the name that does match, the warning says that the
+statement sets EC-OO-METHOD unless the object is of such a class.
+
+Through an object reference described with an interface-name the compiler also looks at the classes of the compilation that
+implement the interface, because the class of the object locates the method. The parameter of the prototype can be an
+elementary item where that of the implementing method is a group, or the reverse. An argument described like the parameter
+of the prototype then matches no method of that class, and the warning names the class. The same is reported for an object
+property that is a receiving item, whose set property method the statement invokes.
 
 With `--conformance-checking off` the compiler does not check that arguments and returning items conform
 ([§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2)). A program whose argument has a different PICTURE, that passes

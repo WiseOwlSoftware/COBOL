@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-6",
+ "rule-digest": "84b61b2ca5d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ReportOperandBinder.ScreenRepeatingOperandCount; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ReportOperandBinder.RepetitionChain",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-SR-13_18_53_2-6; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/2002-SR-13_16_51_2-6-2; conformance:cases/13.18.53-SOURCE/pb506-report-source-operand-count; conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-6; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src04_source_suppressed_before_printed; conformance:cases/13.18.53@2014-SOURCE-clause/2014-SR-13_18_53_2-6-legal",
+ "notes": "§2014:13.18.53.2 SR6. Arms: a non-repeating entry refused (2002-SR-13_16_51_2-6-2); count mismatch refused (pb506-report-source-operand-count); equal count accepted (SR-13_18_53_3-6); a multiplied count accepted (g2src04_source_suppressed_before_printed); a multiple that skips a level refused (first placed program); an entry only subordinate to a repeating entry accepted (second placed program)."
+}

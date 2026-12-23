@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.2-1",
+ "rule-digest": "03988636df33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#WS; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SEMICOLON; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#FNARG_SEPARATOR",
+ "test-ref": "conformance:cases/8.3.5-Separators/l1c17_separator_spaces",
+ "notes": "An extra space after a separator or word becoming significant changes the N= and D= lines or the parse. Arms: several spaces as one; after comma, semicolon and period."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.18.2-3",
+ "rule-digest": "4bb6d1dd0cf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.LocalNameInPositions",
+ "test-ref": "conformance:cases/13.18.18@2014-DESTINATION-clause/2014-SR-13_18_18_2-3; conformance:cases/13.18.18-DESTINATION/pb5577-destination-global-subject; conformance:cases/13.18.18-DESTINATION/pb5577-destination-global-subscript; conformance:cases/13.16.17@2002-DESTINATION-clause/2002-SR-13_16_17_2-3",
+ "notes": "§2014:13.18.18.2 SR3. A non-global identifier-1 (pb5577-destination-global-subject) and subscript (pb5577-destination-global-subscript) refused; a non-global name in a reference modifier refused (the placed program, COBOL9097); the conforming form accepted (2002-SR-13_16_17_2-3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-25",
+ "rule-digest": "998d8de13e42",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2002-pic-cd-sr24-one-float-or-suppress-ws; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-24; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-17; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-3; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-4; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-5; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-6; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-25-7",
+ "notes": "§2014:13.18.40.2 SR25. Only one of '+', '-', the currency symbol, Z and '*' may be floating or suppressing: accepted singly (g2002-pic-cd-sr24-one-float-or-suppress-ws, to be widened); '+' with currency (2002-SR-13_16_38_2-24) and Z with '*' (2002-SR-13_16_38_2-17), both to be widened, and currency with '-', Z or '*', '-' with '*' or Z, and '+' with Z or '*' (placed cases, COBOL1935) are refused. '+' with '-' is refused under SR20 and Z with '*' under SR18."
+}

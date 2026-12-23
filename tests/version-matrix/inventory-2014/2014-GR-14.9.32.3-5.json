@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.32.3-5",
+ "rule-digest": "c7fb2ddf63a2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindIntoPhrase",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb348_from_into_move_rules_2023; conformance:cases/14.9.34-RETURN/pb722_return_into_unsuccessful; conformance:cases/14.9.34-RETURN/pb5386_return_into_subscript_after_return",
+ "notes": "§2014:14.9.32.3 GR5. Arms: record moved by MOVE rules, available in both areas: pb348 RET lines; no move when unsuccessful: pb722; identification after the record is read: pb5386; VARYING alphanumeric group move: probe only (draft [123     ])."
+}

@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// which the dispatch in <see cref="ConditionBinder"/> threads through every condition it binds. One of the four parts
 /// <see cref="ConditionBinder"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBinder cond)
+internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBinder host, ConditionBinder cond)
 {
 
     /// <summary>⛔ ISO §2023:14.9.13.3 SR8 — THE partial-expression rewrite, and the only place it happens: "If a
@@ -294,8 +294,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         // The relational shape. SR8's splice and §2023:8.8.4.12.4 GR1's subject insertion are the SAME operation, so
         // the subject is seeded as the carried subject and the ordinary abbreviated-relation arm does the rest —
         // which is also what carries it on to a following `AND < 10`.
-        carry.Subject = subj.Value;
-        carry.SubjectNode = subj.Node;
+        carry.StateSubject(subj.Value, subj.Node, evaluateAgain: null);   // one value for the whole statement (§2023:14.9.13.4 GR3)
         var spliced = BindAbbreviatedRelation(pc.abbreviatedRelation(), carry, out var statedObject);
         // The spliced relation IS relation-condition-1 (SR8: the subject precedes the partial-expression), so it is
         // the NEXT abbreviation that §2023:8.8.4.12.3 SR1 refuses after a boolean one — set after this one is bound, and
@@ -339,7 +338,7 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         statedObject = null;
         if (carry.BooleanRelation)
             return RefuseAbbreviationAfterBooleanRelation(WrittenSource.Of(ar), () => cond.Relation.ComparisonOperand(ar.comparisonOperand()));
-        if (carry.Subject is not { } subject)
+        if (carry.Subject is null)
         {
             _ = cond.Relation.ComparisonOperand(ar.comparisonOperand());   // its object's own faults are not hidden by the missing subject
             ReportAbbreviatedRelationWithoutSubject(ar);
@@ -348,9 +347,12 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
         RelationalOperator written = RelationalOperators.Of(ar.comparisonOperator());
         RelationalOperator op = negateOperator ? written.Negated() : written;
         carry.Op = op;
-        statedObject = cond.Relation.ComparisonOperand(ar.comparisonOperand());
+        // The inserted subject is this relation's first operand, evaluated anew and before its object (§2023:14.6.4 GR7).
+        var order = host.OperandOrder.Operands();
+        var subject = order.Operand(carry.InsertedSubject);
+        statedObject = order.Operand(() => cond.Relation.ComparisonOperand(ar.comparisonOperand()));
         RecordInsertedSubject(ar.comparisonOperand().valueOperand(), carry);
-        return cond.Relation.WrittenRelational(subject, op, statedObject);
+        return cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, subject), op, statedObject);
     }
 
     /// <summary>Record, for the post-bind reader (<see cref="ResolvedOperands.InsertedSubjectOf"/>), the written
@@ -393,7 +395,10 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, ConditionBin
     /// (<see cref="RecordInsertedSubject"/>).</summary>
     internal BoundCondition BindObjectOfRelation(Core.ValueOperandContext? vo, System.Func<BoundOperand> bindOperand, AbbrevCarry carry)
     {
-        var bound = cond.Relation.WrittenRelational(carry.Subject!, carry.Op!.Value, bindOperand());
+        var order = host.OperandOrder.Operands();   // as BindAbbreviatedRelation's
+        var subject = order.Operand(carry.InsertedSubject);
+        var right = order.Operand(bindOperand);
+        var bound = cond.Relation.WrittenRelational(cond.Relation.HeldBefore(order, subject), carry.Op!.Value, right);
         RecordInsertedSubject(vo, carry);
         return bound;
     }

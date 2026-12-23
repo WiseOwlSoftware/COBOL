@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.5.2-3",
+ "rule-digest": "30e261b648a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Locales.cs#ResolveLocaleName",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-3; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t5-classification-name-undeclared; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/2002-SR-12_2_5_2-3-2; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-SR-12_3_5_2-3-legal",
+ "notes": "§2014:12.3.5.2 SR3. locale-name-1 and locale-name-2 are declared locale names: accepted (pb64t5_character_classification), an undeclared locale-name-1 refused (pb64t5-classification-name-undeclared) and locale-name-2 (placed, COBOL1664)."
+}

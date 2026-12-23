@@ -174,7 +174,7 @@ reallocated.
    > ⚖ **A.4.9 item 11 IS IMPLEMENTED — `STANDARD-COMPARE` and the `ORDER TABLE` clause** (owner decision Q4;
    > `docs/rearchitecture/DESIGN-locale-facility.md` §4.9). The
    > conformance statement WiseOwl COBOL makes, verbatim: **"Implements collation behavior consistent with ISO/IEC
-   > 14651 through derived tables and CLDR/UCA data."** §2 row 25 (A.3 item 25) carries the same claim and the
+   > 14651 through derived tables and CLDR/UCA data."** DOC-A.3-25 carries the same claim and the
    > details; `src/WiseOwl.Cobol.Runtime/Collation/README.md` is the engine's design and legal posture. Three
    > consequences for this list: the function is accepted, the SPECIAL-NAMES `ORDER TABLE
    > ordering-name-1 IS literal-9` clause parses and binds (§2023:12.3.7.2; §2023:12.3.7.3 SR9/SR10/SR11; §2023:12.3.7.4 GR17),

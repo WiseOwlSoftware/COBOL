@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-5",
+ "rule-digest": "a7eda9e258d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#SuperordinateWithRepresentationClause",
+ "test-ref": "conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-5; conformance:cases/13.18.57-TYPE/pb889-group-usage-over-type; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-5; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-5; conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-5-2",
+ "notes": "§2014:13.18.57.2 SR5. GROUP-USAGE above a TYPE entry: pb889-group-usage-over-type. USAGE: 2002-SR-13_16_55_2-5 (to widen). SIGN, and a clause two levels up: the two placed refusals. Accepted side: SR-13_18_57_3-5 (to widen)."
+}

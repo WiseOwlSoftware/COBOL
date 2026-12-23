@@ -640,7 +640,7 @@ fixed-point window would cut a FLOAT-LONG beside a `PIC S9(3)V99` to 12 integer 
 as 0 in a FLOAT-SHORT and a FLOAT-LONG); otherwise, for an INTEGER function, the whole 38-digit carrier at scale 0 (`IntegerIntermediatePic`: a 31-digit
 integer reaches every receiver whole). The `double` is chosen for a value the
 renderer returns as a binary64 (`FunctionValueLane.ReturnsBinary64`: the §2023:15.4.1 float family and any numeric-argument
-function given a binary64 argument, under native arithmetic, unless a floating-point LITERAL argument takes a function
+function given a binary64 argument, under native arithmetic, unless an SDIDI-carried argument (a NUMVAL value) takes a function
 with an SDIDI body onto the SDIDI; the argument carriers are read by a visitor over the same generated visitor
 interfaces `NumericRenderer` implements; the rules it shares with the renderer — the cross-aligned arms, the
 value-fixed-by-definition pair, the carrier-escape bound, the native SDIDI bodies and the selection set — are `IntrinsicCarrierRules` in `compiler.bound`, and a
@@ -726,7 +726,7 @@ with identifier-3's evaluation into the identified-object temporary and the GET 
 (`MOVE X (1:L) TO P OF R (I)` raised R's EC-BOUND-SUBSCRIPT first; golden `2002/pb370_move_property_receiver_order`).
 The bracket's steps and that question read the same `OoPendingPropertyOp` members (`IdentifiedReceiver`,
 `GetsBefore`). The freeze is placed on the pending list at the point the sender finished binding
-(`SendingValueTemp.Positioned`, the one placement `ArgumentOrder` uses for a function argument too - a scalar argument through
+(`SendingValueTemp.Positioned`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
 `Materialize`, a table(ALL) argument as a compiler-temporary TABLE of its elements through `MaterializeTableAll`, whose
 `BoundHoldTableAll` pre-op copies them in §2023:15.3's order), so it also
 precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier's temporary is described for the MOVE's receivers by the ONE description of the
@@ -961,6 +961,8 @@ public sealed record PositionLocalElement(LocalVector Vector, int Index) : Posit
 public sealed record PositionBinary(Position Left, PositionOperator Op, Position Right) : Position;   // + - *
 public sealed record PositionNegate(Position Operand) : Position;
 public sealed record PositionGroup(Position Inner) : Position;     // a WRITTEN parenthesis, kept so the order is the source's
+public sealed record PositionLiteralExpression(Position Value, LiteralOperands Operands, long? Integer, bool? IsPositive) : Position;
+        // numeric literals alone, with a division or a decimal or floating-point literal: what it is written with, beside where its value is read
 public sealed record PositionPointerOffset(string PointerField) : Position;   // CobolPtr.OffsetOf(pointer), a BASED displacement
 public sealed record PositionPointerDynBase(string PointerField) : Position;   // CobolPtr.DynBaseOf(pointer), its ordinal twin
 public sealed record PositionOffset(Position Origin, IReadOnlyList<OffsetTerm> Terms) : Position;
@@ -1006,7 +1008,11 @@ positions arithmetic expressions. The node set is the set of shapes that RENDER 
 arithmetic expression (a function-identifier, `/`, `**`, a decimal literal, a scaled operand inside a compound, a
 floating-point or group operand, the figurative ZERO) is bound by the ONE `ExpressionBinder.BindExpr` into the §2023:15.4
 position temporary (`BoundPositionValue`) and is then a `PositionItemRead` of that temporary. The
-integrality rule of §2023:8.4.2.3.4 GR1b is therefore asked once, of the result.
+integrality rule of §2023:8.4.2.3.4 GR1b is therefore asked once, of the result. An expression of numeric literals alone (`T (4 / 2)`,
+`T (1.5 + 0.5)`) is a `PositionLiteralExpression`, read from the parse tree by `LiteralExpressionReader`: its value is a constant when
+every arithmetic mode computes the same integer, and the temporary's read otherwise (`T (7 / 2)`). It keeps what the expression is
+written with, because the rules that place a bit data item on a byte boundary ask that and not the value (`BitAlignmentRule.Admits`):
+fixed-point literals and no exponentiation, and in COBOL-2023's CALL, INVOKE and function-identifier a positive integer result.
 
 Two structural questions are answered by the node, never by text: `Position.ConstantValue` (the compile-time value of
 a position built only from constants, an offset included — what the §2023:14.9.4.3 SR6 / SR8 bit-alignment proof asks of
@@ -1115,6 +1121,22 @@ their own: MOVE in COBOL-85, where "any length evaluation or subscripting associ
 before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), and INITIALIZE's implicit statement per identifier-1
 (§2023:14.9.20.4 GR3; at 85 §1985:VI.6.17.4 GR2, "as if a series of MOVE statements had been written", with §1985:VI.6.19.4 GR2, the
 "otherwise specified" of §1985:IV.4.3.8: docs/conformance/3/D-INIT85.md).
+
+**The value of a sending operand is part of its evaluation.** §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose value is passed)
+apart from "item identification is done" (identifier-3, passed by reference), and a function's value "is determined when the function is
+referenced at runtime" (§2023:8.4.3.2.4 GR1). A user-defined function's activation, an inline method invocation and a property's get method
+are pre-ops of the statement, so an operand to their left that the statement reads in place would be read after them. The binder of every
+statement, expression and relation that has a list of sending operands therefore binds them through one `OperandOrder.Sequence`
+(`host.OperandOrder.Operands()`): it notes where each operand's pre-ops end, and an operand that a later operand's pre-ops would overtake is
+held in an intermediate result item stored at that place (item by item in an expression; a function by holding its arguments, and by its value
+when it reads the clock, the random sequence or the current locale). A list whose operands activate nothing holds nothing. The binder asks
+its operand rules of the operands as written and builds its node from the held ones (`Sequence.Of`). What is bound inside the sequence is
+`SendingIdentifierBinder`'s (DESIGN-frontend-grammar.md §3.15): the sequence orders operands and never reads the format one is written in. A receiving operand and a BY REFERENCE
+argument are identified and not held; the second and later operands of AND and OR keep their own evaluation window (§2023:8.8.4.13 GR2);
+an arithmetic receiver is identified at its store. A property that an invocation, an object view or a computed position reads is fetched
+immediately ahead of that step (`OperandEvaluationWindow.PlacePropertyGetsAtArgument`), so it moves with the operand. EVALUATE assigns its
+subjects' values itself (§2023:14.9.13.4 GR3, `EvaluateSubjectBinder`), left to right by the same rule: a property that a subject after the first
+reads is fetched ahead of that subject's store.
 
 **One mechanism, in the bound tree.** An identification point is two bound facts and nothing rendered:
 

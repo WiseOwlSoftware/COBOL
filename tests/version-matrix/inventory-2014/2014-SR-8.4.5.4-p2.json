@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5.4-p2",
+ "rule-digest": "7c508013aad5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_4-p2-legal",
+ "notes": "§2014:8.4.5.4 p2. Arms: a second method of one name in one definition refused (p2, COBOL0822); a subclass method with the superclass's signature accepted (p2-legal, DOG GREET). Parametric polymorphism is optional (§2014:9.3.5.2) and not claimed, so the signature is the name. Reading: a factory method and an object method of one name are accepted (probe SR-8.4.5.4-p2-fo.cob), the two having separate interfaces."
+}

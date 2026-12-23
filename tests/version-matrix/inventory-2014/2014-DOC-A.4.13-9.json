@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-9",
+ "rule-digest": "b0666a72eb51",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-9; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-format-stage; conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage",
+ "notes": "§2014:A.4.13 item 9. Claimed. VALIDATE statement: the format and content stages of the two pb5577 cases."
+}

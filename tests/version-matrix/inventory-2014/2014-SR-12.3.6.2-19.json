@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-19",
+ "rule-digest": "060cb2f10b91",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb791-currency-hexadecimal-literal-7-without-picture-symbol; conformance:cases/12.3.7-SPECIAL-NAMES/pb791_currency_literal_forms",
+ "notes": "If the check broke, the hexadecimal literal without PICTURE SYMBOL would compile. Arms: alphanumeric hexadecimal, the refusal case; national hexadecimal, probe only."
+}

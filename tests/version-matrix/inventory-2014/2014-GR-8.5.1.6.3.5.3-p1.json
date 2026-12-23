@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.3-p1",
+ "rule-digest": "c579ef5690f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.SpaceFillElements; src/WiseOwl.Cobol.Runtime/Values/VarGroupConversion.cs#VarGroupConversion.Reshape",
+ "test-ref": "conformance:cases/8.5.1.6.3.5@2014-Operations-on-entire-tables/2014-GR-8_5_1_6_3_5_3-p1; conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table",
+ "notes": "§2014:8.5.1.6.3.5.3 p1. Capacity unaffected above the minimum (5 over FROM 2) and with no minimum (3), elements spaced: this case; blanking the elements also pb393 line X."
+}

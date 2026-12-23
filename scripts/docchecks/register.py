@@ -1,5 +1,5 @@
 """docchecks/register.py — docs/CONFORMANCE.md's registers (§2 Annex A.3, §5 Annex A.4, §7 Annex A.1, §8 derivations, §10
-and §11 the 2002 Annexes B.1 and B.3),
+and §11 the 2002 Annexes B.1 and B.3, §12 to §14 the 2014 Annexes A.1, A.3 and A.4),
 the README that summarizes them, and the conformance suite's profile.
 
 Four Unit tests and one Conformance test read these registers as Markdown (AnnexA3RegisterDriftTests,
@@ -29,8 +29,9 @@ EDITIONS = ["85", "2002", "2014", "2023"]
 CODE = re.compile(r"COBOL[0-9]{4}")
 #: An unresolved citation: a clause path whose last component is the literal `x` standing in for the part nobody derived.
 PLACEHOLDER = re.compile(r"[0-9]\.x(?![0-9A-Za-z])", re.IGNORECASE)
-A3_REFERENCE = re.compile(r"A\.3 items? (?P<list>[0-9]+(?:–[0-9]+)?(?:(?:,| and) [0-9]+(?:–[0-9]+)?)*)")
-A3_ITEM = re.compile(r"[0-9]+(?:–[0-9]+)?")
+#: The README names each item by its number (`A.3 items 1, 28 and 33`), so a range names only its first.
+A3_REFERENCE = re.compile(r"A\.3 items? (?P<list>[0-9]+(?:(?:,| and) [0-9]+)*)")
+A3_ITEM = re.compile(r"[0-9]+")
 A4_REFERENCE = re.compile(r"A\.4\.[0-9]+")
 #: Annex A.3 lists 46 numbered items (ISO Annex A.3), and §2 documents every one (§2023:4.2.6).
 A3_ITEMS = range(1, 47)
@@ -43,7 +44,7 @@ LEAD_LENGTH = 64
 
 
 def a3_rows(conformance: Conformance) -> list[dict[str, str]]:
-    """§2's table: the A.3 item cell (which may name a range, `28–30`), the element, the § citation, the disposition and
+    """§2's table, one row an A.3 item: its key (`DOC-A.3-<n>`), the item's number, the element, the § citation, the disposition and
     the note. The section ends at the next heading, so a pipe table elsewhere is never mistaken for the register."""
     return conformance.a3_dispositions()
 
@@ -69,7 +70,7 @@ def claims_support(disposition: str) -> bool:
 # ── the extract the compiler tests read ───────────────────────────────────────────────────────────────────────────
 
 def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
-    """The register rows as data: §2, §5, §7 (the A.1 determinations), §10 and §11 (2002's B.1 and B.3), the keys of
+    """The register rows as data: §2, §5, §7 (the A.1 determinations), the older editions' annex registers (§10 to §14), the keys of
     sections 3 and 3.1 (the determinations) and §8 (the signed derivations), and the
     diagnostic codes §2 and §5 name. The rows stand in natural key order whatever order the document holds them in, so
     the extract is order-stable: the document's own order is `conformance_source.check`'s to hold."""
@@ -80,7 +81,7 @@ def build_extract(conformance: Conformance, derivation_heading: str) -> dict:
                    "every schema determination-prefix; the prose behind it is not data and is not here. determinations "
                    "carries the key of each section 3 and 3.1 determination (D-<NAME>), which a derivation of the "
                    "unfalsifiable-under-determination arm names (kb/Work PB5831). olderAnnexes carries each row of an "
-                   "older edition's annex register (§10, §11): its key (the rule-id it determines), its section, the keys "
+                   "older edition's annex register (§10 to §14): its key (the rule-id it determines), its section, the keys "
                    "it shares and its entry's lead.",
         "annexA1": [{"key": r.key, "lead": schema.plain(r.determination)[:LEAD_LENGTH]}
                     for r in sorted(conformance.a1_rows(), key=lambda r: conformance_source.natural_key(r.key))],
@@ -141,16 +142,17 @@ def register_extract_fresh(root: Path) -> list[str]:
     return []
 
 
-# ── the older editions' annex registers (§10 2002's B.1, §11 2002's B.3) ─────────────────────────────────────────────
+# ── the older editions' annex registers (`conformance_source.OLDER_ANNEXES`) ───────────────────────────────────────────
 
 def older_annex_problems(conformance: Conformance, annex: conformance_source.OlderAnnex, catalog: list[dict]) -> list[str]:
     """An older edition's annex register held to that edition's catalog and to the 2023 section it shares: each key is the
-    rule-id of an item of the annex (one row an item: the key is the anchor `kinds.DOC.anchor-template` computes for the
-    row, so a further row would anchor nothing), its Element cell cites `§<edition>:<annex> item <n>` and, where the
+    rule-id of an item of the annex or of a list under it (one row an item: the key is the anchor `kinds.DOC.anchor-template` computes for the
+    row, so a further row would anchor nothing), its Element cell cites `§<edition>:<list> item <n>` and, where the
     catalog gives the item a subject, opens with it in bold (2002's B.3 items print no header, and their catalog subject is
     the extractor's `?`), its Shares cell is `—` or names rows the shared section carries, and it states an entry."""
-    prefix = f"{annex.edition}-DOC-{annex.annex}-"
-    items = {r["id"]: r for r in catalog if r.get("kind") == "DOC" and r.get("section") == annex.annex}
+    prefix = f"{annex.edition}-DOC-{annex.annex}"
+    items = {r["id"]: r for r in catalog
+             if r.get("kind") == "DOC" and (r["section"] == annex.annex or r["section"].startswith(annex.annex + "."))}
     shared = {c[0] for c in conformance.rows(annex.shares)}
     out: list[str] = []
     seen: set[str] = set()
@@ -158,15 +160,20 @@ def older_annex_problems(conformance: Conformance, annex: conformance_source.Old
         where = f"{conformance_source.PATH_REL} §{annex.section} row {row.key}"
         if row.key not in items:
             out.append(f"{where}: the key is not the rule-id of an item of {annex.edition}'s Annex {annex.annex} "
-                       f"({prefix}<n>, {len(items)} items in the {annex.edition} catalog)")
+                       f"({prefix}…, {len(items)} items in the {annex.edition} catalog)")
             continue
         if row.key in seen:
             out.append(f"{where}: a second row of the item (one row an item: the key is the row's anchor)")
         seen.add(row.key)
         subject = items[row.key].get("subject", "?")
+        # The catalog cuts a subject at 120 characters; the statement prints the item's heading whole.
+        if subject != "?" and items[row.key].get("text", "").startswith(subject):
+            subject = items[row.key]["text"].split(".")[0]
         if subject != "?" and not row.element.startswith(f"**{subject}**"):
             out.append(f"{where}: the Element cell does not open with the item's subject **{subject}**")
-        cite = f"§{annex.edition}:{annex.annex} item {row.key[len(prefix):]}"
+        section = items[row.key]["section"]
+        label = row.key[len(f"{annex.edition}-DOC-{section}-"):]
+        cite = f"§{annex.edition}:{section} " + (label if label.startswith("p") else f"item {label}")
         if cite not in row.element:
             out.append(f"{where}: the Element cell does not cite {cite}")
         if not row.shares.strip():
@@ -191,19 +198,18 @@ def a3_covers_every_item(rows: list[dict[str, str]]) -> list[str]:
     """§2023:4.2.6: the implementor shall document every processor-dependent element, claimed or absent."""
     findings: list[str] = []
     need(findings, len(rows) >= 40, f"{conformance_source.PATH_REL} §2 parsed to only {len(rows)} row(s): the table scanner is broken")
-    covered: set[int] = set()
-    for r in rows:
-        covered.update(int(n) for n in re.findall(r"[0-9]+", r["items"]))
-        m = re.fullmatch(r"([0-9]+)\s*[–—-]\s*([0-9]+)", r["items"])
-        if m:
-            covered.update(range(int(m.group(1)), int(m.group(2)) + 1))
-    missing = [n for n in A3_ITEMS if n not in covered]
-    need(findings, not missing, f"{conformance_source.PATH_REL} §2 has no row for Annex A.3 item(s) {', '.join(map(str, missing))}")
+    wanted = [conformance_source.A3_KEY + str(n) for n in A3_ITEMS]
+    keys = [r["key"] for r in rows]
+    missing = [k for k in wanted if k not in keys]
+    need(findings, not missing, f"{conformance_source.PATH_REL} §2 has no row for {', '.join(missing)}")
+    findings += [f"{conformance_source.PATH_REL} §2 row '{k}' is no item of Annex A.3 ({wanted[0]} to {wanted[-1]}, one row an item)"
+                 for k in keys if k not in wanted]
+    findings += [f"{conformance_source.PATH_REL} §2 has more than one row {k}" for k in sorted({k for k in keys if keys.count(k) > 1})]
     return findings
 
 
 def a3_cites_resolved_clauses(rows: list[dict[str, str]]) -> list[str]:
-    return [f"{conformance_source.PATH_REL} §2 item {r['items']} ({r['element']}) cites '{r['section']}', an unresolved clause "
+    return [f"{conformance_source.PATH_REL} §2 row {r['key']} ({r['element']}) cites '{r['section']}', an unresolved clause "
             "placeholder: derive the clause from specs/ISO_COBOL_2023.md and validate it with `python scripts/spec/cite.py "
             "--check`" for r in rows if PLACEHOLDER.search(r["section"])]
 
@@ -213,10 +219,10 @@ def a3_codes_are_emitted(rows: list[dict[str, str]], emitted: set[str]) -> list[
     OBSERVE the disposition, so a stale code turns an observable claim into an unobservable one)."""
     findings: list[str] = []
     need(findings, len(emitted) >= 200, f"only {len(emitted)} diagnostic code(s) found in src/: the source scan is broken")
-    cited = [(r["items"], c) for r in rows for c in CODE.findall(r["note"] + " " + r["disposition"])]
+    cited = [(r["key"], c) for r in rows for c in CODE.findall(r["note"] + " " + r["disposition"])]
     need(findings, len(cited) >= 4, f"only {len(cited)} diagnostic code(s) found in §2: the table scanner is broken")
-    findings += sorted({f"{conformance_source.PATH_REL} §2 item {item} names {c}, which nothing in src/ spells"
-                        for item, c in cited if c not in emitted})
+    findings += sorted({f"{conformance_source.PATH_REL} §2 row {key} names {c}, which nothing in src/ spells"
+                        for key, c in cited if c not in emitted})
     return findings
 
 
@@ -246,15 +252,15 @@ def readme_status(readme: str) -> str:
 def readme_disagreements(status: str, a3: list[dict[str, str]], a4: list[dict[str, str]]) -> list[str]:
     named_a3 = {c for m in A3_REFERENCE.finditer(status) for c in A3_ITEM.findall(m.group("list"))}
     named_a4 = {m.group(0) for m in A4_REFERENCE.finditer(status)}
-    declined_a3 = {r["items"] for r in a3 if not is_claimed(r["disposition"])}
+    declined_a3 = {r["item"] for r in a3 if not is_claimed(r["disposition"])}
     problems: list[str] = []
     for r in a3:
-        if not is_claimed(r["disposition"]) and r["items"] not in named_a3:
-            problems.append(f"§2 item {r['items']} ({r['element']}) is '{r['disposition']}' and the README does not name "
-                            f"'A.3 item {r['items']}'")
+        if not is_claimed(r["disposition"]) and r["item"] not in named_a3:
+            problems.append(f"§2 row {r['key']} ({r['element']}) is '{r['disposition']}' and the README does not name "
+                            f"'A.3 item {r['item']}'")
     for item in sorted(i for i in named_a3 if i not in declined_a3):
-        problems.append(f"the README names 'A.3 item {item}', which is no row of §2 that declines anything (a claimed row, "
-                        "or not a row's item cell as §2 writes it)")
+        problems.append(f"the README names 'A.3 item {item}', which is no row of §2 that declines anything (a claimed row, or no "
+                        "item of the annex)")
     for r in a4:
         if not is_claimed(r["disposition"]) and r["clause"] not in named_a4:
             problems.append(f"§5 {r['clause']} is '{r['disposition']}' and the README does not name it")
@@ -269,7 +275,7 @@ def readme_matches_registers(conformance: Conformance, readme: str) -> list[str]
     need(findings, len(a3) >= 40, f"§2 parsed to {len(a3)} row(s); the scanner is broken")
     need(findings, len(a4) >= 13, f"§5 parsed to {len(a4)} row(s); the scanner is broken")
     need(findings, sum(not is_claimed(r["disposition"]) for r in a3) >= 10
-         and sum(not is_claimed(r["disposition"]) for r in a4) >= 5,
+         and sum(not is_claimed(r["disposition"]) for r in a4) >= 3,
          "too few declined rows parsed: the disposition reading is broken and the check would pass vacuously")
     need(findings, bool(status), "README.md has no '## Status' section to check")
     return findings + [f"README.md's Status section disagrees with {conformance_source.PATH_REL} §2/§5: {p}"
@@ -277,13 +283,6 @@ def readme_matches_registers(conformance: Conformance, readme: str) -> list[str]
 
 
 # ── the conformance suite's profile against §2 and §5 (ConformanceSuiteProfileDriftTests) ─────────────────────────
-
-def item_names(items: str) -> list[str]:
-    ends = items.split("–")
-    first = int(ends[0].strip())
-    last = int(ends[1].strip()) if len(ends) > 1 else first
-    return [f"A.3-{n}" for n in range(first, last + 1)]
-
 
 def profile_disagreements(conformance: Conformance, profile: dict) -> list[str]:
     a3, a4 = a3_rows(conformance), a4_rows(conformance)
@@ -294,7 +293,7 @@ def profile_disagreements(conformance: Conformance, profile: dict) -> list[str]:
          and sum(not claims_support(r["disposition"]) for r in a3) >= 5,
          "too few claiming or declining §2 rows: the disposition reading is broken")
     want_modules = {r["clause"] for r in a4 if claims_support(r["disposition"])}
-    want_elements = {n for r in a3 if claims_support(r["disposition"]) for n in item_names(r["items"])}
+    want_elements = {f"A.3-{r['item']}" for r in a3 if claims_support(r["disposition"])}
     modules, elements = set(profile["modules"]), set(profile["elements"])
     findings += [f"§5 claims {m}; the profile's modules do not" for m in sorted(want_modules - modules)]
     findings += [f"the profile claims {m}, which §5 does not claim" for m in sorted(modules - want_modules)]
@@ -328,8 +327,9 @@ def _shape(root: Path) -> list[str]:
 CHECKS = (
     Check("CONFORMANCE SOURCES (docs/conformance/ reads: every file one keyed entry named by its key, and the rendered whole "
           "regular; conformance_doc.py --check)", _shape),
-    Check("ANNEX A.3 REGISTER (§2 covers every item, cites resolved clauses, names emitted codes)", _a3),
-    Check("OLDER ANNEX REGISTERS (§10 and §11 rows are 2002 B.1 and B.3 items, cite their item, share only §7 and §2 rows)",
+    Check("ANNEX A.3 REGISTER (§2 has one row for every item, cites resolved clauses, names emitted codes)", _a3),
+    Check("OLDER ANNEX REGISTERS (§10 to §14: the rows are items of 2002's B.1 and B.3 and 2014's A.1, A.3 and A.4, cite their item, "
+          "share only rows of §7, §2 and §5)",
           _older_annexes),
     Check("README STATUS against §2/§5", _readme),
     Check("CONFORMANCE SUITE PROFILE against §2/§5", _profile),
@@ -341,20 +341,26 @@ CHECKS = (
 # ── the self-test: every guard fails on a planted case, for its own reason ────────────────────────────────────────
 
 def _fabricated_register() -> str:
-    a3 = "\n".join(f"| {n} | element {n} | 13.18.{n} | **Claimed** | note |" for n in range(1, 47))
-    return (f"## 2. Annex A.3 x\n\n| A.3 # | Element | § | Disposition | Note |\n| --- | --- | --- | --- | --- |\n{a3}\n\n"
+    a3 = "\n".join(f"| DOC-A.3-{n} | element {n} | 13.18.{n} | **Claimed** | note |" for n in range(1, 47))
+    return (f"## 2. Annex A.3 x\n\n| A.3 item | Element | § | Disposition | Note |\n| --- | --- | --- | --- | --- |\n{a3}\n\n"
             "## 3. next\n\n## 5. Annex A.4 x\n\n| A.4 # | Module | Disposition | Note |\n| --- | --- | --- | --- |\n"
             "| A.4.1 | m | Not claimed | n |\n| A.4.2 | m | **Claimed** | n |\n")
 
 
-_B1, _B3 = conformance_source.OLDER_ANNEXES
-_B1_TEXT = ("## 2. Annex A.3\n| A.3 # | E | § | D | N |\n|---|---|---|---|---|\n| 28–30 | e | s | d | n |\n\n"
+_B1, _B3, _, _, _A4 = conformance_source.OLDER_ANNEXES
+_A4_TEXT = ("## 5. Annex A.4\n| A.4 § | M | D | N |\n|---|---|---|---|\n| A.4.3 | m | **Claimed** | n |\n\n"
+            "## 14. Annex A.4 of 2014\n| A.4 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
+            "| 2014-DOC-A.4-p3 | §2014:A.4 p3: x | — | own | — |\n"
+            "| 2014-DOC-A.4.2-1 | §2014:A.4.2 item 1: x | `A.4.3` | **Shared** | — |\n")
+_A4_CATALOG = [{"id": "2014-DOC-A.4-p3", "kind": "DOC", "section": "A.4", "subject": "?"},
+               {"id": "2014-DOC-A.4.2-1", "kind": "DOC", "section": "A.4.2", "subject": "?"}]
+_B1_TEXT = ("## 2. Annex A.3\n| A.3 item | E | § | D | N |\n|---|---|---|---|---|\n| DOC-A.3-28 | e | s | d | n |\n\n"
             "## 7. Annex A.1\n| A.1 item | E | D | P |\n|---|---|---|---|\n| DOC-A.1-1 | E | d | — |\n\n"
             "## 10. Annex B.1 of 2002\n| B.1 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
             "| 2002-DOC-B.1-1 | **One (a)**, §2002:B.1 item 1 (x) | `DOC-A.1-1` | **Shared with A.1 item 1** (§7). | — |\n"
             "| 2002-DOC-B.1-2 | **Two (b)**, §2002:B.1 item 2 (x) | — | own | — |\n\n"
             "## 11. Annex B.3 of 2002\n| B.3 item | Element | Shares | D | P |\n|---|---|---|---|---|\n"
-            "| 2002-DOC-B.3-12 | §2002:B.3 item 12: x | `28–30` | **Shared with A.3 items 28 to 30** (§2). | — |\n")
+            "| 2002-DOC-B.3-12 | §2002:B.3 item 12: x | `DOC-A.3-28` | **Shared with A.3 item 28** (§2). | — |\n")
 _B1_CATALOG = [{"id": "2002-DOC-B.1-1", "kind": "DOC", "section": "B.1", "subject": "One (a)"},
                {"id": "2002-DOC-B.1-2", "kind": "DOC", "section": "B.1", "subject": "Two (b)"},
                {"id": "2002-DOC-B.3-12", "kind": "DOC", "section": "B.3", "subject": "?"}]
@@ -364,29 +370,30 @@ def self_test() -> list[str]:
     text = _fabricated_register()
     reg = conformance_source.parse(text)
     rows = a3_rows(reg)
-    short = text.replace("| 7 | element 7 | 13.18.7 | **Claimed** | note |\n", "")
-    placeholder = text.replace("| 9 | element 9 | 13.18.9 |", "| 9 | element 9 | 12.4.x |")
-    ranged = text.replace("| 28 | element 28 |", "| 28–30 | element 28 |").replace("| 29 | element 29 | 13.18.29 | **Claimed** | note |\n", "") \
-        .replace("| 30 | element 30 | 13.18.30 | **Claimed** | note |\n", "")
-    declined = text.replace("| 3 | element 3 | 13.18.3 | **Claimed** |", "| 3 | element 3 | 13.18.3 | Not claimed |")
+    short = text.replace("| DOC-A.3-7 | element 7 | 13.18.7 | **Claimed** | note |\n", "")
+    placeholder = text.replace("| DOC-A.3-9 | element 9 | 13.18.9 |", "| DOC-A.3-9 | element 9 | 12.4.x |")
+    ranged = text.replace("| DOC-A.3-28 |", "| DOC-A.3-28–29 |").replace("| DOC-A.3-29 | element 29 | 13.18.29 | **Claimed** | note |\n", "")
+    twice = text.replace("| DOC-A.3-28 | element 28 |", "| DOC-A.3-29 | element 28 |")
+    declined = text.replace("| DOC-A.3-3 | element 3 | 13.18.3 | **Claimed** |", "| DOC-A.3-3 | element 3 | 13.18.3 | Not claimed |")
     readme = "## Status\nA.3 items 3; A.4.1.\n## Next\n"
     profile = {"editions": EDITIONS, "modules": ["A.4.2"], "elements": [f"A.3-{n}" for n in range(1, 47)]}
     return common.self_test_arms([
         ("§2 parses 46 rows", len(rows), 46),
-        ("§2 stops at the next heading (the §5 rows are not §2 rows)", len(a3_rows(conformance_source.parse(text + "| 99 | x | y | z | w |\n"))), 46),
+        ("§2 stops at the next heading (the §5 rows are not §2 rows)", len(a3_rows(conformance_source.parse(text + "| DOC-A.3-99 | x | y | z | w |\n"))), 46),
         ("§5 rows", [r["clause"] for r in a4_rows(reg)], ["A.4.1", "A.4.2"]),
         ("a complete §2 covers every item", a3_covers_every_item(rows), []),
         ("a missing item is named", len(a3_covers_every_item(a3_rows(conformance_source.parse(short)))), 1),
-        ("a range row covers its endpoints' span", a3_covers_every_item(a3_rows(conformance_source.parse(ranged))), []),
+        ("a row that names a range is no item's row, and leaves both unanswered", len(a3_covers_every_item(a3_rows(conformance_source.parse(ranged)))), 2),
+        ("a second row of one item is a finding beside the item it leaves out", len(a3_covers_every_item(a3_rows(conformance_source.parse(twice)))), 2),
         ("a placeholder clause is a finding", len(a3_cites_resolved_clauses(a3_rows(conformance_source.parse(placeholder)))), 1),
         ("a real clause path is not", a3_cites_resolved_clauses(rows), []),
         ("the placeholder pattern fires on 13.x, 8.x, 12.4.x and not on real paths",
          [bool(PLACEHOLDER.search(s)) for s in ("13.x", "8.x", "12.4.x", "12.4.5.12.2 / 12.4.5.6.2", "13.18.43.3 SR7/SR8")],
          [True, True, True, False, False]),
         ("a dangling code is a finding",
-         len(a3_codes_are_emitted([{"items": "2", "element": "e", "section": "1", "disposition": "d", "note": "COBOL9999"}] * 4,
+         len(a3_codes_are_emitted([{"key": "DOC-A.3-2", "item": "2", "element": "e", "section": "1", "disposition": "d", "note": "COBOL9999"}] * 4,
                                   {f"COBOL{n:04d}" for n in range(1, 300)} - {"COBOL9999"})), 1),
-        ("a live code is not", a3_codes_are_emitted([{"items": "2", "element": "e", "section": "1", "disposition": "d",
+        ("a live code is not", a3_codes_are_emitted([{"key": "DOC-A.3-2", "item": "2", "element": "e", "section": "1", "disposition": "d",
                                                       "note": "COBOL0100"}] * 4, {f"COBOL{n:04d}" for n in range(1, 300)}), []),
         ("the README names every declined row", readme_disagreements(readme_status(readme), a3_rows(conformance_source.parse(declined)), a4_rows(reg)), []),
         ("a declined row the README omits is a finding",
@@ -399,7 +406,8 @@ def self_test() -> list[str]:
          any("which §5 does not claim" in f for f in profile_disagreements(reg, {**profile, "modules": ["A.4.1", "A.4.2"]})), True),
         ("a profile that drops an edition is a finding",
          any("not every edition" in f for f in profile_disagreements(reg, {**profile, "editions": ["2023"]})), True),
-        ("an item range names each item", item_names("28–30"), ["A.3-28", "A.3-29", "A.3-30"]),
+        ("a range in the README names its first item alone",
+         len(readme_disagreements(readme_status("## Status\nA.3 items 2–3; A.4.1.\n"), a3_rows(conformance_source.parse(declined)), a4_rows(reg))), 2),
         # The escaped-pipe case, which is why the split is not a bare '|': item 82's determination writes an absolute value
         # as \|v\|, and a naive split gives that row two extra cells and mis-places the rest.
         ("an escaped pipe stays inside its cell",
@@ -424,20 +432,28 @@ def self_test() -> list[str]:
          len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("2002-DOC-B.1-2 |", "2002-DOC-B.1-9 |")
                                                        .replace("`DOC-A.1-1`", "`DOC-A.1-3`")
                                                        .replace("**One (a)**", "**One**")), _B1, _B1_CATALOG)), 3),
+        ("a §10 row opens with the item's whole heading, not with the catalog's cut of it",
+         [len(older_annex_problems(conformance_source.parse(_B1_TEXT), _B1,
+                                   [_B1_CATALOG[0] | {"text": text}, *_B1_CATALOG[1:]]))
+          for text in ("One (a). This item is required.", "One (a) and more. This item is required.")], [0, 1]),
         ("a §10 row with an empty Shares cell is a finding",
          len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("| — | own |", "|  | own |")), _B1, _B1_CATALOG)), 1),
         ("a §11 row (an item with no catalog subject) that shares a §2 row by its key is clean",
          older_annex_problems(conformance_source.parse(_B1_TEXT), _B3, _B1_CATALOG), []),
+        ("a §14 row is an item of a list under A.4, or a paragraph of A.4 itself, and cites it there",
+         older_annex_problems(conformance_source.parse(_A4_TEXT), _A4, _A4_CATALOG), []),
+        ("a §14 row citing the clause above its list is a finding",
+         len(older_annex_problems(conformance_source.parse(_A4_TEXT.replace("§2014:A.4.2 item", "§2014:A.4 item")), _A4, _A4_CATALOG)), 1),
         ("a §11 row sharing a key §2 lacks, or not citing its item, is a finding each",
-         len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("`28–30`", "`28`")
+         len(older_annex_problems(conformance_source.parse(_B1_TEXT.replace("`DOC-A.3-28`", "`DOC-A.3-29`")
                                                            .replace("§2002:B.3 item 12", "§2002:B.3 item 13")),
                                   _B3, _B1_CATALOG)), 2),
         ("the extract keeps each older annex row's key, section, shared keys and lead",
          build_extract(conformance_source.parse("## 3. D\n\n## 3.1 M\n\n" + _B1_TEXT), "## 8. Rules")["olderAnnexes"],
          [{"key": "2002-DOC-B.1-1", "section": "10", "shares": ["DOC-A.1-1"], "lead": "Shared with A.1 item 1** (§7)."},
           {"key": "2002-DOC-B.1-2", "section": "10", "shares": [], "lead": "own"},
-          {"key": "2002-DOC-B.3-12", "section": "11", "shares": ["28–30"],
-           "lead": "Shared with A.3 items 28 to 30** (§2)."}]),
+          {"key": "2002-DOC-B.3-12", "section": "11", "shares": ["DOC-A.3-28"],
+           "lead": "Shared with A.3 item 28** (§2)."}]),
         ("the extract keeps the key of each section 3 and 3.1 determination, in natural key order (kb/Work PB5831)",
          build_extract(conformance_source.parse(
              "## 3. Determinations\n\n- **D-B10 — b**: text\n\n- **D-B2 — a**: text\n\n## 3.1 More\n\n- **D-A — c**: text\n\n"

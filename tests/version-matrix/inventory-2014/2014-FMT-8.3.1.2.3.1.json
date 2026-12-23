@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.3.1.2.3.1",
+ "rule-digest": "5613699d1686",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOL_BODY; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#BOOLLIT; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode",
+ "test-ref": "conformance:cases/8.3.3.4-Boolean-literals/l1c02_boolean_literal_forms; conformance:cases/8.3.1.2.3@2002-BOOLEAN-LITERALS/g2002_boolean_literal_forms; conformance:cases/8.3.3.4-Boolean-literals/w73a-boolean-literal-non-boolean-character; conformance:cases/8.3.3.4-Boolean-literals/w73a-hex-boolean-literal-non-hex-digit",
+ "notes": "§2014:8.3.1.2.3.1 general format. B\"...\" and B'...', BX\"...\" and BX'...', each also with no character: l1c02_boolean_literal_forms and g2002_boolean_literal_forms; a character that is no boolean character or no hexadecimal digit refused (COBOL2630): the two w73a cases."
+}

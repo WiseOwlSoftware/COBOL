@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.8.2-5",
+ "rule-digest": "29c8351a005c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot",
+ "test-ref": "conformance:wiseowl/cases/8.4.3.8-SELF-and-SUPER/oo-multi-base-super; conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/2002-SR-8_4_2_8_2-5",
+ "notes": "§2014:8.4.2.8.2 SR5. Unqualified SUPER in a class with two base classes pins COBOL8990 (oo-multi-base-super); 2002-SR-8_4_2_8_2-5 is the qualified control. Both run at 2014. The property and inline homes of an unqualified SUPER are probe only."
+}

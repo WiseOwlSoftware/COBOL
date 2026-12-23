@@ -1571,7 +1571,7 @@ internal static class CilWitnesses
             STOP RUN.
         """), "§2023:14.7.5, §2023:14.6.13.1.3 GR7 (DOC-A.1-70)", "BEFORE\n", ExitCode: 1)
     {
-        Stderr = "abnormal run-unit termination: EC-SIZE-TRUNCATION (fatal): size error and not resumed (ISO 14.7.5; 14.6.13.1.3 #5/#7)\n",
+        Stderr = "abnormal run-unit termination: EC-SIZE-TRUNCATION (fatal): size error and not resumed (ISO §2023:14.7.5; §2023:14.6.13.1.3 GR5/GR7)\n",
     };
 
     /// <summary>VALIDATE steps through T's occurrences with a captured counter, <c>__val0++</c> on a field of the closure environment whose lambda evaluates the WHEN condition.
@@ -2273,6 +2273,100 @@ internal static class CilWitnesses
         """), "§2023:14.9.23.4 GR6a1, §2023:14.2.3 GR8",
         "TG:ABCD\nLA=wxyzEFGHIJ\nTG:EFGH\nLA=wxyzwxyzIJ\nG=wxyzwxyzIJ\n");
 
+    /// <summary>oocopygroup: two classes that inherit the same two in either order, one of which has a group in its object data and in a method's LOCAL-STORAGE SECTION, so the
+    /// structs of the class carried as a second superclass are declared in its copy too (kb/Work PB7815). Each activation of VIAG has its VALUEs (§2023:14.6.2.3.3) and stores
+    /// 3 into the second occurrence; each object has its own copy of the inherited data (§2023:9.3.9): O1 counts 11, 12, and O2 11.</summary>
+    public static readonly CilWitnessProgram GroupsOfASecondSuperclass = new("oocopygroup", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. Q7E INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. N.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01  P PIC X(4).
+        PROCEDURE DIVISION USING P.
+            DISPLAY "E-N".
+        END METHOD N.
+        END OBJECT.
+        END CLASS Q7E.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. Q7G INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        OBJECT.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  OG.
+            05  OT PIC X(2) VALUE "O=".
+            05  ON-1 PIC 99 VALUE 10.
+        PROCEDURE DIVISION.
+        METHOD-ID. VIAG.
+        DATA DIVISION.
+        LOCAL-STORAGE SECTION.
+        01  GR.
+            05  GR1 PIC X(4) VALUE "GRUP".
+            05  GRT OCCURS 2.
+                10  GRN PIC 9 VALUE 7.
+        PROCEDURE DIVISION.
+            MOVE 3 TO GRN (2).
+            DISPLAY GR.
+        END METHOD VIAG.
+        METHOD-ID. COUNTUP.
+        PROCEDURE DIVISION.
+            ADD 1 TO ON-1.
+            DISPLAY OG.
+        END METHOD COUNTUP.
+        END OBJECT.
+        END CLASS Q7G.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. Q7EG INHERITS Q7E Q7G.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS Q7E
+            CLASS Q7G.
+        END CLASS Q7EG.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. Q7GE INHERITS Q7G Q7E.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS Q7G
+            CLASS Q7E.
+        END CLASS Q7GE.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. PBQ7.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS Q7EG
+            CLASS Q7GE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01  O1 USAGE OBJECT REFERENCE Q7EG.
+        01  O2 USAGE OBJECT REFERENCE Q7GE.
+        PROCEDURE DIVISION.
+            INVOKE Q7EG "NEW" RETURNING O1
+            INVOKE Q7GE "NEW" RETURNING O2
+            INVOKE O1 "VIAG"
+            INVOKE O2 "VIAG"
+            INVOKE O1 "COUNTUP"
+            INVOKE O1 "COUNTUP"
+            INVOKE O2 "COUNTUP"
+            STOP RUN.
+        END PROGRAM PBQ7.
+        """), "§2023:9.3.9, §2023:14.9.11.4 GR10",
+        "GRUP73\nGRUP73\nO=11\nO=12\nO=11\n");
+
     /// <summary>dyngroup: a strongly typed group holding a dynamic-capacity table of groups with an object reference leaf, passed BY REFERENCE and returned (kb/Work PB7251
     /// IL closures). The argument's setter, a lambda of a closure environment, recreates the table through a lambda that captures nothing, which is made once, as C# makes it;
     /// the returned group is rebuilt through the table's Recreated, called on the table's reference. G's table starts at its minimum capacity, 1 (§2023:14.6.2.3.2 GRL2.6),
@@ -2864,7 +2958,7 @@ internal static class CilWitnesses
          AddSizeError, DivideRemainder, DivideByZeroRemainder, ComputeSizeError, RoundedModes, ComputeExpressions,
          RaiseDeclarative, RaiseResumeNext, PointerForms, PointerBased, FreeNotAllocated, ExternalAndGlobal, GlobalConditionStore, CallForms, CallChecked, CallUsing, PublishedGroup, LinkageFormals,
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
-         OoForms, OoImport, OoMulti, OoLater, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
+         OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,
          SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed];
 }

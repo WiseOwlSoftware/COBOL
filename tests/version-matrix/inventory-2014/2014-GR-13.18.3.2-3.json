@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.3.2-3",
+ "rule-digest": "6bb19d4bbacb",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto",
+ "notes": "Screen rule (§2014:13.18.3); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-p1",
+ "rule-digest": "07ed88304040",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
+ "test-ref": "conformance:cases/14.9.26-MULTIPLY/l1c19_multiply_standard_decimal; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/14.9.2-ADD/pb228_add_standard_decimal",
+ "notes": "§2014:8.8.1.5.1 p1. The decimal128 item is signed and floating with a base-10 significand of 34 digits: pb145_round_away TIE=3 and GIV-1 of pb228_add_standard_decimal would differ with a binary significand; l1c19 NEG shows the sign."
+}

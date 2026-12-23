@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.9.3-2",
+ "rule-digest": "7a52d4721da2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CompilationVariableEvent.cs#DefinitionAt; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom",
+ "test-ref": "conformance:cases/7.3.9@2014-DEFINE-directive/2014-GR-7_3_9_3-2; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-after-define-off; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2df02_off_defined_condition_redefine; conformance:cases/7.3.9@2014-DEFINE-directive/2014-GR-7_3_9_3-2-2",
+ "notes": "§2014:7.3.9.3 GR2. After OFF the name is used only in a defined condition: refused in CONSTANT FROM (pb1368-constant-from-after-define-off) and as a directive operand in >>IF and >>DEFINE (the placed refusals, COBOL1619); a defined condition and redefinition are allowed (g2df02_off_defined_condition_redefine)."
+}

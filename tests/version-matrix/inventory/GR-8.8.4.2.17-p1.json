@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.17-p1",
+ "rule-digest": "951cc8fc9bf4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation",
+ "editions": "2014,2023",
+ "notes": "Comparison of variable-length groups; the case compares groups holding dynamic-length items and dynamic tables."
+}

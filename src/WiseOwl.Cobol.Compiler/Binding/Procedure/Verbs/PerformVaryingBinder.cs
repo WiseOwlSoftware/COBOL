@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Expressions;
@@ -107,11 +106,11 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     /// omitted, the augment value is 1", and the SR4 c) / SR5 c) / SR6 rules all speak of "the literal in the BY
     /// phrase", which an omitted phrase does not have.</param>
     private readonly record struct VaryingOperand(
-        VaryingOperandKind Kind, BoundExpr Expr, decimal? Literal, bool IsInteger, string Text, bool Present = true);
+        VaryingOperandKind Kind, BoundExpr Expr, CobolDec? Literal, bool IsInteger, string Text, bool Present = true);
 
     /// <summary>The omitted BY phrase: augment value 1 (§2023:14.9.28.4 GR12), subject to no operand rule.</summary>
     private static readonly VaryingOperand OmittedBy =
-        new(VaryingOperandKind.Literal, new BoundNumLiteral("1"), 1m, true, "1", Present: false);
+        new(VaryingOperandKind.Literal, new BoundNumLiteral("1"), new CobolDec(1, 0), true, "1", Present: false);
 
     /// <summary>One induction level: the variable is a SET-style target (index-name or data item); the operand
     /// array is [FROM] or [FROM, BY].</summary>
@@ -227,22 +226,22 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
     /// what the <c>is BoundNumRef</c> test it replaced could never be. A leading sign is part of
     /// the numeric literal (§2023:8.3.3.3.2 SR2), so a negated literal is a literal and a negated identifier is
     /// not an identifier.</para></summary>
-    private static (VaryingOperandKind Kind, decimal? Literal) Classify(BoundExpr e) => e switch
+    private static (VaryingOperandKind Kind, CobolDec? Literal) Classify(BoundExpr e) => e switch
     {
         BoundUdfEvaluatedExpr w => Classify(w.Inner),   // the per-evaluation carrier is transparent to the KIND
         BoundNumLiteral l => (VaryingOperandKind.Literal, ParseLiteral(l.Text)),
         BoundNegate n when Classify(n.Operand) is (VaryingOperandKind.Literal, var v) =>
-            (VaryingOperandKind.Literal, -v),
+            (VaryingOperandKind.Literal, v is { } value ? CobolDec.Negate(value) : null),
         BoundIndexRef => (VaryingOperandKind.IndexName, null),
         BoundBinary or BoundPower or BoundNegate or BoundExprError => (VaryingOperandKind.Invalid, null),
         _ => (VaryingOperandKind.Identifier, null),
     };
 
-    /// <summary>A numeric literal's value, or null when the text is not a value this screen can read (a
-    /// floating-point literal's exponent form, a DECIMAL-POINT IS COMMA spelling). Null suppresses only the
-    /// VALUE tests — SR4 b), SR4 c) and SR6 — never the integer tests, which read the literal's FORM.</summary>
-    private static decimal? ParseLiteral(string text) =>
-        decimal.TryParse(text, NumberStyles.Number, CultureInfo.InvariantCulture, out decimal d) ? d : null;
+    /// <summary>A numeric literal's value in the compile-time carrier (<see cref="CtNumeric.TryParseLiteral"/>): exact for all 31 digits of a
+    /// fixed-point literal and for the floating-point form, so SR4 b), SR4 c) and SR6 are asked of every literal. The bound text is
+    /// canonical dot-decimal whatever the program's DECIMAL-POINT mode. Null only for a literal its own rules have refused.</summary>
+    private static CobolDec? ParseLiteral(string text) =>
+        CtNumeric.TryParseLiteral(text, out CobolDec value) ? value : null;
 
     /// <summary>ISO §2023:14.9.28.3 SR4, SR5 and SR6 over one bound level.
     ///
@@ -272,7 +271,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
                 "The identifier in the associated FROM and BY phrases shall reference an integer data item",
                 "SR7a", "The identifier in the associated FROM and BY phrases must reference an integer data item");
             // b) "The literal in the associated FROM phrase shall be a positive integer."
-            if (from.Kind is VaryingOperandKind.Literal && !(from.IsInteger && from.Literal is > 0m))
+            if (from.Kind is VaryingOperandKind.Literal && !(from.IsInteger && from.Literal is { Sig: var fromSign } && fromSign > 0))
                 Sr(from.Text, "FROM", "SR4 b)", "The literal in the associated FROM phrase shall be a positive integer",
                     "SR7b", "The literal in the associated FROM phrase must be a positive integer");
         }
@@ -294,7 +293,7 @@ internal sealed class PerformVaryingBinder(BinderContext ctx, StatementBinder ho
             // SR6 first — it is unconditional, and where SR4 c) also applies it is the stronger statement of the
             // same defect. §2023:14.9.28.4 GR12 makes the consequence concrete: the augment value would be 0, so no
             // induction variable ever changes and the UNTIL condition can never become true through the phrase.
-            if (by.Literal is 0m)
+            if (by.Literal is { } augment && augment.Sig == 0)
                 Sr(by.Text, "BY", "SR6", "The literal in the BY phrase shall not be zero",
                     "SR9", "Literal in the BY phrase must not be zero");
             // c) of SR4 ("a nonzero integer") and of SR5 ("an integer") — the residue once zero is out.

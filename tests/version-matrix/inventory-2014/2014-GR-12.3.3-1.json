@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.3-1",
+ "rule-digest": "e0d668aa4417",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#BindUnitData; src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
+ "test-ref": "conformance:cases/12.3@2014-Configuration-section/2014-GR-12_3_3-1; conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance; conformance:cases/12.3.6-OBJECT-COMPUTER/pb111_class_object_computer; conformance:cases/12.3.8-REPOSITORY/pb1083-contained-program-intrinsic-name; conformance:cases/12.3-Configuration-section/SR-12_3_3-1; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj01_object_computer_contained",
+ "notes": "§2014:12.3.3 GR1. SPECIAL-NAMES and OBJECT-COMPUTER entries reach a directly contained program (pb60_nested_configuration_inheritance), a class, factory, object and method (pb111_class_object_computer), REPOSITORY a contained program (pb1083), and a program contained in a contained program (the placed program: collating sequences, classification, class-name, currency sign, decimal comma, symbolic-character, mnemonic-name, FUNCTION ALL INTRINSIC)."
+}

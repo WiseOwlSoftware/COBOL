@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.1-1",
+ "rule-digest": "18305f0a1096",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#FromParsed; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.DecOperand",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_trunc; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib",
+ "notes": "§2014:8.8.1.5.1 GR1. An inexact 36-digit literal is rounded per INTERMEDIATE ROUNDING: each mode's case would print a different result if conversion ignored the mode. All four run MATCH at 2014."
+}

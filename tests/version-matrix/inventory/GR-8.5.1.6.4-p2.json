@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.4-p2",
+ "rule-digest": "b224da4facba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SynchronizedClause.cs",
+ "test-ref": "conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_sync_occurs_and_no_auto_align",
+ "editions": "2002,2014,2023",
+ "notes": "Says why natural-boundary alignment can help and obliges nothing. The effect is in the SYNCHRONIZED clause rows (§2023:13.18.55.1 'specifies the alignment of an elementary item on the natural boundaries'). (§2023:13.18.55.1 \"specifies the alignment of an elementary item on the natural boundaries\")"
+}

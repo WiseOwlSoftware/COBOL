@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.8.3-2",
+ "rule-digest": "cde28cc30641",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs; src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#BlankWhenZeroViolation",
+ "test-ref": "conformance:cases/8.5.2.12-Numeric-category/l1c04-bwz-not-numeric-operand; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb508_blank_when_zero_national_resultant",
+ "notes": "§2014:13.18.8.3 GR2. A compiler keeping the item numeric would accept it as a numeric operand: l1c04-bwz-not-numeric-operand (usage display, COBOL0844) and pb508_blank_when_zero_national_resultant (usage national, COBOL1675) would compile."
+}

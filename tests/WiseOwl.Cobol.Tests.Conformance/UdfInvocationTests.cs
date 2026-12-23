@@ -472,11 +472,12 @@ public sealed class UdfInvocationTests
 
     /// <summary>The RETURNING category channel (§2023:8.4.3.2.4 GR1 / §2023:14.2.2 SR5 — NO category restriction on a
     /// function's RETURNING item): EVERY category compiles end-to-end — elementary fixed-point numeric,
-    /// alphanumeric, numeric-edited, national, FLOAT, BOOLEAN, INDEX, data POINTER, and groups of every shape
+    /// alphanumeric, numeric-edited, national, FLOAT, BOOLEAN, data POINTER, and groups of every shape
     /// (character image, binary leaf, internal REDEFINES, OCCURS DEPENDING, strongly typed). The runtime
     /// behavior is the udf_returning_categories and udf_returning_every_category goldens; this theory pins that no
     /// category is refused, so no per-shape COBOL1510 residue list exists. <paramref name="consumer"/> is the one statement that reads the
-    /// result in the way its class admits (DISPLAY is not a reader of a pointer or an index).</summary>
+    /// result in the way its class admits (DISPLAY is not a reader of a pointer). An index data item is no RETURNING
+    /// item of a function (§2002:13.16.58.2 SR9; case pb7882-function-returning-index).</summary>
     [Theory]
     [InlineData("ALN", "01 L-R PIC X(4).", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
     [InlineData("GRP", "01 L-R.\n               05 L-R-A PIC 9(2).\n               05 L-R-B PIC 9(2).", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
@@ -486,7 +487,6 @@ public sealed class UdfInvocationTests
     [InlineData("BOL", "01 L-R PIC 1(4).", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
     [InlineData("BIN", "01 L-R.\n               05 L-R-A PIC X(2).\n               05 L-R-B PIC 9(4) USAGE BINARY.", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
     [InlineData("PTR", "01 L-R USAGE POINTER.", "IF FUNCTION UDFXTAGP10UR(1) = NULL DISPLAY \"N\"")]
-    [InlineData("IDX", "01 L-R USAGE INDEX.", "IF FUNCTION UDFXTAGP10UR(1) = WS-IX DISPLAY \"N\"")]
     [InlineData("RED", "01 L-R.\n               05 L-R-A PIC X(4).\n               05 L-R-B REDEFINES L-R-A PIC 9(4).", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
     [InlineData("ODO", "01 L-R.\n               05 L-R-N PIC 9.\n               05 L-R-T PIC X OCCURS 1 TO 5 DEPENDING ON L-R-N.", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
     [InlineData("STR", "01 L-T TYPEDEF STRONG.\n               05 L-T-A PIC 9(2).\n            01 L-R TYPE L-T.", "DISPLAY FUNCTION UDFXTAGP10UR(1)")]
@@ -516,7 +516,6 @@ public sealed class UdfInvocationTests
             DATA DIVISION.
             WORKING-STORAGE SECTION.
             01 WS-D PIC X(1).
-            01 WS-IX USAGE INDEX.
             PROCEDURE DIVISION.
             MAIN.
                 {{read}}.

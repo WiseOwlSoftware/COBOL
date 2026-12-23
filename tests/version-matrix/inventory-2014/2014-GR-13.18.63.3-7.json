@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-7",
+ "rule-digest": "0742949108a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ws-report-no-editing; conformance:cases/13.18.63-VALUE/pb876_national_value_no_editing_bwz_inert; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-4-legal; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-5-legal",
+ "notes": "§2014:13.18.63.3 GR7. Arms: alignment per 14.6.8 (decimal point WN1=0150, alphanumeric and national space fill in the -legal cases); JUSTIFIED has no effect in formats 1, 2 and 4 (WJ1=[AB  ], WJ, report column 1); no editing (WE1, report XXBXX, national-edited NE)."
+}

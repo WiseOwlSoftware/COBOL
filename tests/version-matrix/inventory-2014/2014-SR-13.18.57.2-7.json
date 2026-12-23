@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-7",
+ "rule-digest": "e03920ea1ff0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-7; conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-7-legal; conformance:cases/13.16.55@2002-TYPE-CLAUSE/g2-type-level77-group; conformance:cases/13.18.57-TYPE/SR-13_18_57_3-7",
+ "notes": "Level-77 TYPE of a group type is refused and of an elementary type accepted; admitting a group at level 77 would compile the refused programs."
+}

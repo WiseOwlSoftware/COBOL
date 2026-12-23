@@ -59,10 +59,10 @@ internal sealed partial class OoBinder
         }
         if (probe)
             return po.objectView() is { } pv ? DescribedByView(pv)
-                : po.functionCall()?.functionName() is { } fn ? DescribedByFunction(fn.Start) : null;
+                : po.functionCall() is { } fc ? DescribedByFunction(host.Intrinsic.SignatureOf(fc)) : null;
 
         BoundExpr bound = po.objectView() is { } ov ? OoBindObjectView(ov) : host.Intrinsic.BindIntrinsic(ObjectPropertyResolver.WithoutResultRefMods(po).functionCall()!);
-        return ReceiverOf(bound, po);
+        return ComputedPropertyObject(bound, po);
 
         // A probe's reading of a view: the roster its LAST phrase describes, looked up without a diagnostic (the ONE reading
         // the invocation probe asks too).
@@ -70,32 +70,32 @@ internal sealed partial class OoBinder
             ViewTarget(view) is { } target ? new(InvokeForm.Instance, null, target.Class, target.Interface, target.Factory) : null;
     }
 
-    /// <summary>Bind identifier-3 written as <paramref name="written"/> when it is a function-identifier without the word FUNCTION
-    /// (§2023:8.4.3.2.3 SR2; <paramref name="isFunction"/>), exactly as the one written with it.</summary>
-    internal PropertyReceiver? OoBindPropertyFunction(Core.DataReferenceContext written, bool probe, out bool isFunction)
+    /// <summary>The property object that is a function-identifier written without the word FUNCTION (<c>P OF OBJF</c>, ISO §2023:8.4.3.2.3 SR2),
+    /// which parses as a word of the reference's chain: true when <paramref name="written"/> is one, with <paramref name="receiver"/> as
+    /// <see cref="OoBindPropertyObject"/> answers it for the form with the word.</summary>
+    internal bool OoTryBindPropertyFunction(Core.DataReferenceContext written, bool probe, out PropertyReceiver? receiver)
     {
-        var name = host.Intrinsic.KeywordOmittedFunctionName(written);
-        isFunction = name is not null;
-        if (name is null) return null;
-        if (probe) return DescribedByFunction(name);
-        return host.Intrinsic.KeywordOmittedFunction(written) is { } bound ? ReceiverOf(bound, written) : null;
+        receiver = null;
+        if (!host.Intrinsic.IsKeywordOmittedFunction(written)) return false;
+        receiver = probe ? DescribedByFunction(host.Intrinsic.SignatureOf(written.cobolWord().Start))
+            : host.Intrinsic.KeywordOmittedFunction(written) is { } bound ? ComputedPropertyObject(bound, written) : null;
+        return true;
     }
 
-    /// <summary>The bound object as an ordinary instance receiver over its temporary (§2023:8.4.3.9.3 SR2), or null having reported.</summary>
-    private PropertyReceiver? ReceiverOf(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written) =>
+    /// <summary>The receiver a computed property object is: the temporary it references, which shall be an object reference.</summary>
+    private PropertyReceiver? ComputedPropertyObject(BoundExpr bound, Antlr4.Runtime.ParserRuleContext written) =>
         OoObjectReferenceTemporary(bound, written, DiagnosticCatalog.PropertyObject.Code,
                 "identifier-1 of an object property shall be an object reference (ISO §2023:8.4.3.9.3 SR2)") is { } temp
             ? new(InvokeForm.Instance, temp, null, null, false)
             : null;
 
-    // A probe's reading of a function-identifier: activating it is a side effect, so the probe takes
-    // the description its result temporary WOULD carry — §2023:8.4.3.2.4 GR1: "the description, class, and category of
-    // the temporary data item is that specified by the description in the linkage section of the item specified in
-    // the RETURNING phrase" of the function (prototype) — and the resolver reads the roster off it, the same fact
-    // the committing arm reads off the bound temporary. An intrinsic function, or one that returns no object
-    // reference, answers null: it is no property's object.
-    private PropertyReceiver? DescribedByFunction(Antlr4.Runtime.IToken name) =>
-        host.Intrinsic.SignatureOf(name)?.Returning is { Pic.Category: PicCategory.ObjectReference } item
+    /// <summary>A probe's reading of a function-identifier: activating it is a side effect, so the probe takes the description its result
+    /// temporary WOULD carry — §2023:8.4.3.2.4 GR1: "the description, class, and category of the temporary data item is that specified by the
+    /// description in the linkage section of the item specified in the RETURNING phrase" of the function (prototype) — and the resolver reads
+    /// the roster off it, the same fact the committing arm reads off the bound temporary. An intrinsic function, or one that returns no object
+    /// reference, answers null: it is no property's object.</summary>
+    private static PropertyReceiver? DescribedByFunction(UserFunctionSignature? function) =>
+        function?.Returning is { Pic.Category: PicCategory.ObjectReference } item
             ? new(InvokeForm.Instance, null, null, null, false, item)
             : null;
 }

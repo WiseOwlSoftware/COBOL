@@ -531,9 +531,12 @@ def _title_of(key: str, text: str) -> str:
     body = ref_pages.FRONTMATTER.sub("", text)
     cells = re.search(r"^cells: (\[.*\])$", text, re.MULTILINE)
     row = [c for c in json.loads(cells.group(1))[1:] if isinstance(c, str)] if cells else []
-    bold = next((m.group(1) for c in row if (m := re.search(r"\*\*(.+?)\*\*", c))), None)
     if row:
-        title = bold or row[0]          # a table row: its first bold cell text, else its second cell
+        # A table row is titled by its second cell, the element it is about: the cell's bold text, else the cell. A derivation's
+        # second cell is its arm, so its title is the first bold text of the row, the rule it derives.
+        about = " ".join(row) if key.startswith("DRV-") else row[0]
+        bold = re.search(r"\*\*(.+?)\*\*", about)
+        title = bold.group(1) if bold else row[0]
     else:
         m = re.search(r"\*\*(.+?)\*\*", body, re.DOTALL)
         title = m.group(1) if m else body

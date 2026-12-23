@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.2.2-4",
+ "rule-digest": "bd1d55785a2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb128_resultant_categories; conformance:cases/14.9.2-ADD/ca4_giving_composite; conformance:cases/14.9.2-ADD/pb236-add-giving-alphanumeric; conformance:cases/14.9.2-ADD/pb236-add-giving-reference-modified",
+ "notes": "§2014:14.9.2.2 SR4. Arms: numeric identifier-3 (ca4, its sum lines), numeric-edited (pb128_resultant_categories 'G=  3'), neither: alphanumeric (pb236-add-giving-alphanumeric, COBOL1675) and reference-modified numeric (pb236-add-giving-reference-modified). All passed at 2014. Probes: group, national, boolean, index, pointer, strong group and literal receivers refused."
+}

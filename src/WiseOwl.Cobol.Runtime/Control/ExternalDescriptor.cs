@@ -18,8 +18,8 @@ public closed record ExternalDescriptor;
 /// OWN VALUE clause specification as a canonical KEY, else null (GR6's "identical VALUE clause specification": the clause's
 /// words are case-folded, a literal's characters are kept exactly, <c>ExternalRecordDescription.ValueSpecificationKey</c>; it
 /// is NOT a composed image); a complete-record REDEFINES contributes nothing (GR6 exempts it for records that are not
-/// strongly typed, so the description is built from the base record only). <see cref="StrongTypeKey"/> is the external
-/// strong TYPE name (null when not strongly typed) and <see cref="ConstantRecord"/> the CONSTANT RECORD presence
+/// strongly typed, so the description is built from the base record only). <see cref="StrongTypeKey"/> is the identity of the external
+/// strong type declaration (§2023:8.5.3.1's equivalence as one key; null when not strongly typed) and <see cref="ConstantRecord"/> the CONSTANT RECORD presence
 /// (§2023:14.8.4.3).
 /// <para>⛔ THE ONE AGREEMENT RULE of two descriptions of one external record is <see cref="Disagreement"/>, which the run
 /// time's EC-EXTERNAL-FORMAT-CONFLICT check (<see cref="ExternalTable.Describe"/>) and the compile-time agreement of one

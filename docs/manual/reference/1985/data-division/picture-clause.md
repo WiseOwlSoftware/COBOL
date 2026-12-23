@@ -173,8 +173,8 @@ unseparated sign on the [SIGN clause](../sign-clause/) page (**DOC-A.1-177**).
 **The editing sign of zero (D-EDIT-SIGN-ZERO).** An editing sign follows the value the item holds after alignment and
 truncation. A negative value that truncates to zero edits as zero: `MOVE -0.001` to `PIC -9.99` gives ` 0.00`.
 
-**The currency symbol (DOC-A.1-43).** A currency symbol outside the COBOL character set matches only itself and the
-characters with the same invariant uppercase mapping, so `é` and `É` are the same symbol.
+**The currency symbol.** A currency symbol that is not a COBOL character matches only itself: under
+`CURRENCY SIGN IS "é"` the PICTURE writes `é`, and `É` is not a picture symbol.
 
 **Size of an item (D-ITEM-SIZE).** The standard sets no maximum size for an item. WiseOwl COBOL allows up to
 134,217,728 character positions.
@@ -326,10 +326,12 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
+- `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
+- `conformance-suite/cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`

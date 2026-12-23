@@ -25,6 +25,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
         // single alternative shall be specified only once" are ONE rule over ONE accumulator: the union of every
         // category already named in this phrase, whether by an earlier item or by an earlier word of THIS item.
         var namedSoFar = default(InitializeCategorySet);
+        var order = host.OperandOrder.Operands();   // the sending operands, as written (§2023:14.6.4 GR7)
         foreach (var item in replacing.initializeReplacingItem())
         {
             var cats = CategorySetOf(item.initializeCategory(), ref namedSoFar);
@@ -36,8 +37,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // (§2023:8.4.3.1.2 Format 8) carried on that slot.
             var send = item.sendingOperand();
             var lit = send?.literal();
-            BoundOperand value = lit is not null ? host.Expr.NullAdmittingOperand(lit)
-                : host.SendingId.Bind(send, "INITIALIZE REPLACING");
+            BoundOperand value = order.Operand(() => lit is not null ? host.Expr.NullAdmittingOperand(lit)
+                : host.SendingId.Bind(send, "INITIALIZE REPLACING"));
             // ISO §2023:14.9.20.3 SR3 — "for each DATA-POINTER, FUNCTION-POINTER, MESSAGE-TAG, OBJECT-REFERENCE,
             // or PROGRAM-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2
             // shall be specified". literal-1 is what the rule excludes, and it excludes it because GR4 makes
@@ -57,6 +58,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             CheckReplacingMoveValidity(cats, value, senderText);
             replacements.Add(new InitializeReplacingItem(cats, value));
         }
+        for (int i = 0; i < replacements.Count; i++) replacements[i] = replacements[i] with { Sender = order.Of(replacements[i].Sender) };
         return replacements;
     }
 
@@ -79,7 +81,13 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // table gives it as the default of every one (the address NULL of §2023:8.4.3.10.4 GR1–GR4, the null object
             // reference of §2023:8.4.3.7), so `SET <an item of the category> TO NULL` is valid, which is SR4's question.
             if (value is BoundPredefinedNull) continue;
-            var senderCat = value is BoundFieldOperand { Place.Item: { } si } ? InitializeCategories.InitializeItemCategory(si) : null;
+            InitializeCategory? senderCat = value switch
+            {
+                BoundFieldOperand { Place.Item: { } si } => InitializeCategories.InitializeItemCategory(si),
+                // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1: the unique data item of an address-identifier.
+                BoundAddressOperand address => address.Data is not null ? InitializeCategory.DataPointer : InitializeCategory.ProgramPointer,
+                _ => null,
+            };
             if (senderCat != cat)
                 ctx.Validation.CheckInitializeReplacingSetCategoryAgrees(cat, senderCat, senderText);
         }

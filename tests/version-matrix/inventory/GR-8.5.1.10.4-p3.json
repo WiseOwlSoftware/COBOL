@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.10.4-p3",
+ "rule-digest": "de12408907f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.10.4: MOVE truncates on the right at the maximum (L[ABCDE], LLEN=05). STRING receiver and national truncation: probe only. Add 2023 to dynamic_length_limit."
+}

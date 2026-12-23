@@ -58,7 +58,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -184,6 +184,7 @@ page whose heading shows page 2.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1559](../../../../reference/diagnostics/cobol1559/) (error): A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall…
 - [COBOL2144](../../../../reference/diagnostics/cobol2144/) (error): An identifier inside a report value clause's arithmetic-expression operand references a data item its clause does not…
 - [COBOL2770](../../../../reference/diagnostics/cobol2770/) (error): A SOURCE clause identifier-1 violates one of its operand syntax rules.
 <!-- /generated:diagnostics -->

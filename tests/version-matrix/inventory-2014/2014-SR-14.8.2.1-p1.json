@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.1-p1",
+ "rule-digest": "de3b04ad5cb1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#ReturningConformance",
+ "test-ref": "conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p1; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p1-2; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_1-p3-2; conformance:cases/_unassigned/pb1040_returning_length_conformance; conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations; conformance:cases/13.18.2-ANY-LENGTH/pb1167_any_length_returning",
+ "notes": "§2014:14.8.2.1 p1. Arms: equal-length groups accepted (p1); unequal groups refused (p1-2); group against shorter elementary refused (p3-2); run-time mismatch (pb1040 D-MISMATCH); group and elementary alphanumeric of equal length accepted in both directions: probe only; group against a non-alphanumeric elementary refused: probe only."
+}

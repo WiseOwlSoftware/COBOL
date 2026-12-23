@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.26",
+ "rule-digest": "33107f43daee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#HIGH_ORDER_LEFT",
+ "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary; conformance:cases/11.9.9-FLOAT-DECIMAL/pb7724_float_decimal_clause_warned; conformance:cases/13.18.60-USAGE/pb174_float_item_endianness",
+ "notes": "§2014:8.10. Not recognizing HIGH-ORDER-LEFT would refuse the cases or change the L line of pb174. Arms: FLOAT-BINARY clause: pb4464; FLOAT-DECIMAL clause: pb7724; USAGE clause: pb174_float_item_endianness; user-defined word elsewhere: probe only (ctx-words matches)."
+}

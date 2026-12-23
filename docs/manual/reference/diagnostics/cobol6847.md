@@ -15,9 +15,9 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `external-file-entry-disagreement`
-- **Rule:** ISO [§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1); [§2002:12.3.4.3 GR1](../../../standard/2002/clause-12/#12-3-4-3-gr1); [§1985:VII.2.3.4 GR1](../../../standard/1985/section-vii/#vii-2-3-4-gr1); [§1985:VII.2.4.3 GR3](../../../standard/1985/section-vii/#vii-2-4-3-gr3); [§1985:VII.2.7.4 GR6](../../../standard/1985/section-vii/#vii-2-7-4-gr6); [§1985:VIII.2.3.4 GR1](../../../standard/1985/section-viii/#viii-2-3-4-gr1); [§1985:IX.2.3.4 GR1](../../../standard/1985/section-ix/#ix-2-3-4-gr1); [§1985:IX.2.5.4 GR5](../../../standard/1985/section-ix/#ix-2-5-4-gr5)
+- **Rule:** ISO [§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1); [§2023:13.4.5.4 GR2](../../../standard/2023/clause-13-4/#13-4-5-4-gr2); [§2002:12.3.4.3 GR1](../../../standard/2002/clause-12/#12-3-4-3-gr1); [§1985:VII.2.3.4 GR1](../../../standard/1985/section-vii/#vii-2-3-4-gr1); [§1985:VII.2.4.3 GR3](../../../standard/1985/section-vii/#vii-2-4-3-gr3); [§1985:VII.2.7.4 GR6](../../../standard/1985/section-vii/#vii-2-7-4-gr6); [§1985:VIII.2.3.4 GR1](../../../standard/1985/section-viii/#viii-2-3-4-gr1); [§1985:IX.2.3.4 GR1](../../../standard/1985/section-ix/#ix-2-3-4-gr1); [§1985:IX.2.5.4 GR5](../../../standard/1985/section-ix/#ix-2-5-4-gr5)
 
-Two file control entries of the run unit describe the same external file connector and specify a clause differently. [§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1): "If the file connector referenced by file-name-1 is an external file connector (see 13.18.22, EXTERNAL clause), all file control entries in the run unit that reference this file connector shall have" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD DELIMITER phrase, the same RESERVE integer, organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and COBOL-2002 state the same rule and add the PADDING CHARACTER clause ([§1985:VII.2.7.4 GR6](../../../standard/1985/section-vii/#vii-2-7-4-gr6), [§2002:12.3.4.3 GR1h](../../../standard/2002/clause-12/#12-3-4-3-gr1)). WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same specification as written. Write the clause the same way in every program that describes the file.
+Two file control entries of the run unit describe the same external file connector and specify a clause differently. [§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1): "If the file connector referenced by file-name-1 is an external file connector (see 13.18.22, EXTERNAL clause), all file control entries in the run unit that reference this file connector shall have" the same OPTIONAL phrase, a consistent ASSIGN clause and RECORD DELIMITER phrase, the same RESERVE integer, organization, access mode, COLLATING SEQUENCE clauses, record keys, sharing mode and lock mode. COBOL-85 and COBOL-2002 state the same rule and add the PADDING CHARACTER clause ([§1985:VII.2.7.4 GR6](../../../standard/1985/section-vii/#vii-2-7-4-gr6), [§2002:12.3.4.3 GR1h](../../../standard/2002/clause-12/#12-3-4-3-gr1)). WiseOwl COBOL's consistency rule for the implementor-defined operands (ASSIGN, RECORD DELIMITER) is the same specification as written. The file description entries agree too: from COBOL-2002 every entry writes the BLOCK CONTAINS, CODE-SET, LINAGE and REPORT clauses if any does, with the same specification, and "All file description entries shall have the same smallest and largest record size" ([§2023:13.4.5.4 GR2](../../../standard/2023/clause-13-4/#13-4-5-4-gr2)); at COBOL-85 each clause states its own rule. Write the clause the same way in every program that describes the file.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -37,7 +37,13 @@ clauses, the sharing mode and the lock mode
 ([§2023:12.4.5.3 GR1](../../../standard/2023/clause-12/#12-4-5-3-gr1)). For the ASSIGN and RECORD DELIMITER clauses
 the standard leaves the consistency rule to the implementor; WiseOwl COBOL requires them to be written the same way.
 
-To fix it, write the file control entry the same way in every program that describes the external file. Copying the
+The file description entries must agree too. From COBOL-2002, when one entry has a BLOCK CONTAINS, CODE-SET, LINAGE or
+REPORT clause, all have it with the same specification, and "All file description entries shall have the same smallest
+and largest record size"
+([§2023:13.4.5.4 GR2](../../../standard/2023/clause-13-4/#13-4-5-4-gr2)). At COBOL-85 the clauses state rules of their
+own.
+
+To fix it, write the file control entry and the file description entry the same way in every program that describes the external file. Copying the
 entry from one library text with a COPY statement keeps the programs in step.
 <!-- /hand:cause -->
 

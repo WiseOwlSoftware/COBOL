@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-18",
+ "rule-digest": "8319930b5280",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.29.3-18",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-14.9.29.3-18 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is a condition on the file the user's run unit reads backwards, a single reel/unit mass storage file, and states no outcome (§2014:14.9.29.3 GR18). Which record PREVIOUS selects is carried by 2014-GR-14.9.29.3-19."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.16.2-4",
+ "rule-digest": "61277e4c344d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply",
+ "test-ref": "conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed; conformance-test:Listing2014Tests.APageDirective_EjectsAPage_ThenIsListed_ButNotUnderListingOff",
+ "notes": "Arms: lines after OFF are not listed until ON or the bare form (HIDDEN-1/2); a second OFF is still listed; a PAGE line under OFF is not listed. Listing2014Tests compiles at --std 2014 with a listing; its 7 methods passed on the rerun-2014 test build."
+}

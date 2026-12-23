@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.2.2-1",
+ "rule-digest": "ab7b2fcbd21b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb4463-using-parameter-not-linkage-root; conformance:cases/14.2-Procedure-division-structure/pb1145-procedure-header-formal-repeated; conformance:cases/14.2-Procedure-division-structure/pb1145-method-header-redefines-formal; conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-1",
+ "notes": "§2014:14.2.2 SR1. Not a linkage 01/77 (pb4463), repeated name (formal-repeated), REDEFINES (method header) refused; 01/77 accepted (SR-14_2_2-1). BASED, a subordinate linkage item, and a later REDEFINES of the formal: probe only (refused COBOL2648, 0888; accepted)."
+}

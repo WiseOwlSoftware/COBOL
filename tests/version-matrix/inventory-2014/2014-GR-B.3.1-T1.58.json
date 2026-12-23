@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.58",
+ "rule-digest": "8b182342389c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Special",
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_58; conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_26; conformance:cases/8.1.3-COBOL-character-repertoire/pb6221-annex-b-special-character-first-in-a-word-2014; conformance:cases/8.1.3-COBOL-character-repertoire/pb6221-annex-b-special-character-last-in-a-word-2014; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_58-2; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_58-3",
+ "notes": "§2014:B.3.1 Table 1 row 58. The compiler's 2014 table equals the row code point for code point. Placed: data-names holding the first, a middle and the last code point of every range of the row (or the whole row) are declared, stored into and tested; refused written first and written last of a word (COBOL2773), one program each with a control that runs. Further cases kept: 2002-GR-C_2_1-T1_26, pb6221-annex-b-special-character-first-in-a-word-2014, pb6221-annex-b-special-character-last-in-a-word-2014 (they use only part of the row)."
+}

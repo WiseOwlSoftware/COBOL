@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -133,14 +134,14 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <see cref="RefModPlace.PositionBits"/> says a position is. A bit item also starts at some bit of its first
     /// byte; SR4 b)'s proof (<see cref="AddressOfOperandScreen"/>) has already established that the slice itself is
     /// byte-aligned, so (lead + (leftmost − 1)) divides exactly.</summary>
-    private static AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
+    private AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
     {
         if (r.RefMod is not { } spec) return null;
         var item = r.Item;
         // The size a reference modifier is range-checked against is the positions of identifier-1's DESCRIPTION; an
         // ANY LENGTH item's is a run-time fact (the lower bound alone is checked then).
         int? positions = item.IsAnyLength ? null : RefModPlace.PositionCount(item);
-        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, wholeRefMod: true).Bits is { } start
+        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, BitAlignmentRule.For(BitAlignmentStatement.AddressOf, ctx.Edition.Edition.Year)).Bits is { } start
             ? (int)(start % BitLayout.BitsPerCharacter) : 0;
         return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), lead, r.CurrentExtent);
     }
@@ -177,7 +178,9 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         if (host.SendingId.Temporary(identifier, $"{site} ADDRESS OF FUNCTION {wordWritten}:") is { } temporary)
             return AddressNameOfTemporary(temporary, wordWritten, $"{site} ADDRESS OF FUNCTION {wordWritten}",
                     DiagnosticCatalog.FunctionAddressOperand, FunctionAddressRule1) is { } idName
-                ? new FunctionAddressOperand(idName.Literal, idName.Place, null, null)
+                ? new FunctionAddressOperand(idName.Literal is { } value ? ExternalizedNames.OfFunctionPrototype(
+                        ExternalizedNames.FormInEdition(value, ctx.Edition.Edition.Year), RenamedFunctionPrototypes()) : null,
+                    idName.Place, null, null)
                 : null;
         // The IDENTIFIER arm (§2023:8.4.3.12.3 SR1): "Identifier-1 shall be of category alphanumeric or national."
         // A DEFERRED shape is the resolver's to announce; only a word that identifies nothing earns SR2's reading.
@@ -201,6 +204,13 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         return new FunctionAddressOperand(null, namePlace, null, null);
     }
 
+    /// <summary>The function-prototype-names in scope whose externalized name is another word, each followed by that name, as
+    /// <see cref="ExternalizedNames.OfFunctionPrototype"/> reads them (§2023:8.4.3.12.4 GR1a. The PROGRAM-address-identifier has no
+    /// twin: §2023:8.3.2.2 lists it among the places an externalized name is written in, and maps identifier-1's value as "a
+    /// program-name for which no AS phrase is specified", never through the REPOSITORY paragraph.</summary>
+    internal string[] RenamedFunctionPrototypes() =>
+        [.. ctx.Symbols.Prototypes.RenamedFunctionPrototypes().SelectMany(static p => new[] { p.Word, p.Externalized })];
+
     /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER OPERAND — the SET
     /// Format-9 sender and the CALL argument (§2023:14.9.4.3 SR3/SR4, an address-identifier being §2023:8.4.3.1.2
     /// identifier Format 9) both bind through it, so the three braced arms and their three syntax rules are
@@ -216,7 +226,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, nn.GetText())
+        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, WrittenSource.Of(nn))
             : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
             : null;
         if (literal1 is { } lit)
@@ -247,7 +257,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             if (ctx.Edition.NoteCauseReportedAtEntry(ctx.Symbols.Prototypes.LiteralRefusedProgramSpecifier(word))) return null;   // reported at the specifier
             ctx.Edition.Error(DiagnosticCatalog.ProgramAddressOperand,
                 $"{site} ADDRESS OF PROGRAM {wordWritten}: '{wordWritten}' is no program-prototype-name here — "
-                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
+                + $"{ctx.Symbols.Prototypes.WhyNoPrototype(word, ctx.Edition.Edition)} ({ProgramAddressRule3}) — and no resolvable identifier (SR1)");
             return null;
         }
         // ── ARM 1: identifier-1 (§2023:8.4.3.13.3 SR1 / §2023:8.4.3.13.4 GR1a) ───────────────────────────────────────
@@ -281,9 +291,8 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         "§2002:8.4.2.12.2 SR2; §2002:8.3.1.2.1.2 SR1", "§2023:8.4.3.13.3 SR2", y2014: "§2014:8.4.2.13.2 SR2");
 
     /// <summary>§2023:8.4.3.13.3 SR2 over the literal arm of a program-address-identifier: "Literal-1 shall be an
-    /// alphanumeric or national literal whose length is not zero." The figurative constants and the boolean
-    /// literal are excluded by the same sentence — none of them is an alphanumeric or national literal — and a
-    /// §2023:8.8.3 concatenation expression has folded, because §2023:8.8.3.3 GR3 makes it "equivalent to a literal of
+    /// alphanumeric or national literal whose length is not zero." The boolean literal is excluded by the sentence, a
+    /// figurative constant is not (§2023:8.3.3.6.3 SR1), and a §2023:8.8.3 concatenation expression has folded, because §2023:8.8.3.3 GR3 makes it "equivalent to a literal of
     /// the same class and value". The name is FORMED by the ONE program-name reader CALL and CANCEL use
     /// (<see cref="ProgramNameLiteral"/>): GR1 sends literal-1 through 8.3.2.2 exactly as §2023:14.9.4.4 GR3b does.
     /// Returns null having reported.</summary>

@@ -88,7 +88,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RELCLASS** (determination): a relation outside [§2023:8.8.4.2.1](../../../../standard/2023/clause-8-8/#8-8-4-2-1)'s "Comparisons are defined for the following:" list is refused
 - **D-TERMINATION-STATUS** (determination): STOP RUN / GOBACK termination status ([§2023:14.9.42.4 GR5](../../../../standard/2023/clause-14-9-42/#14-9-42-4-gr5) / [§2023:14.9.18.4 GR10](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr10) — Annex A required items 192/193)
 - **ALLOCATE-FILL** (documented non-support): ALLOCATE's GR8/GR9 fill keys on the OPTIONS INITIALIZE clause's PRESENCE, not its &gt; section list
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-181** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph — allowable locale-names and literal values of the LOCALE clause
 - **DOC-A.1-31** (Annex A.1, implementor-defined): Computer's coded character set — the characters in and the encoding of the alphanumeric and national coded character sets, and the encoding for USAGE DISPLAY and USAGE NATIONAL
 - **DOC-A.1-42** (Annex A.1, implementor-defined): Cultural ordering table — allowable content of the literal that identifies it
@@ -174,7 +174,7 @@ ABABA
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
@@ -196,6 +196,7 @@ ABABA
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_01`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf03_09`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7790_value_all_multichar_edited_85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_2-1-sign-separate`
 - `conformance-suite/wiseowl/cases/8.3.3.6-Figurative-constant-values/pb732_value_symbolic_character`

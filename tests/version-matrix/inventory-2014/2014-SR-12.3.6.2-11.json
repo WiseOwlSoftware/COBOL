@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-11",
+ "rule-digest": "99467bdc037c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#OrderTableBind; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#TryClauseTextLiteral; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#LiteralPhraseOperand",
+ "test-ref": "conformance:cases/_unassigned/pb1537-order-table-symbolic-character-figurative; conformance:cases/12.3.7-SPECIAL-NAMES/pb3218-alphabet-zero-length-concatenation; conformance:cases/12.3.7-SPECIAL-NAMES/pb3218-class-zero-length-concatenation; conformance:cases/12.3.7-SPECIAL-NAMES/pb3218-class-through-zero-length-concatenation",
+ "notes": "§2014:12.3.6.2 SR11: zero-length literals exist from 2014, so both arms are live; the witnesses are refused at 2014 (run). Probed: literal-1/2/3/4/5/9 empty and ALL symbolic-character in ALPHABET, CLASS and LOCALE are refused."
+}

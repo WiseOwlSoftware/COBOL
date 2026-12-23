@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.16.55.2-2",
  "rule-digest": "f32c0adae69c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
- "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-2-2",
- "notes": "§2002:13.16.55.2 SR2. Refused at 2002 with COBOL1537 at line 15; the level-88 leg is refused the same way. DataBinder.BindEntries. Message cites §2023 (message only)."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RefuseLevel88AfterType",
+ "test-ref": "conformance:cases/13.16.55@2002-TYPE-CLAUSE/2002-SR-13_16_55_2-2-2; conformance:cases/13.18.57-TYPE/pb7896-content-entry-after-type; conformance:cases/13.18.57-TYPE/pb7896_content_entry_in_the_type",
+ "notes": "§2002:13.16.55.2 SR2. Refused at 2002 with COBOL1537 at line 15; the level-88 leg is refused the same way. DataBinder.BindEntries. Message cites §2023 (message only). kb/Work PB7896: a level 88 entry that writes no condition-name is refused too."
 }

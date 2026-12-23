@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-L3.1",
+ "rule-digest": "07a77007ecae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolPower.cs#ScreenRule6; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L3_1-2",
+ "notes": "§2014:14.7.4 GRL3.1. Arms: zero raised to a negative power and a negative base with a fractional exponent, both in the case; the RAISED EC-SIZE-EXPONENTIATION lines would change. Passed at 2014."
+}

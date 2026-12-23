@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-15",
+ "rule-digest": "f27fdd64a4dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckUsageDeclarationsPass.cs#CheckUsageDeclarationsPass; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#IsInFileSectionRecord",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb183-usage-objref-file-section; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-15",
+ "notes": "An object reference in a file record is refused; dropping the check compiles the refusal program."
+}

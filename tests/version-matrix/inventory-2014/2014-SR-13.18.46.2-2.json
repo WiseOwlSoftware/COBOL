@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.46.2-2",
+ "rule-digest": "18ae91ec379d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ScreenReportClauseNames",
+ "test-ref": "conformance:cases/13.14-Report-description/pb1285-report-in-two-clauses; conformance:cases/13.18.46-REPORT/SR-13_18_46_3-2; conformance:cases/13.18.46-REPORT/pb7867_report_named_twice_in_one_clause",
+ "notes": "§2014:13.18.46.2 SR2. Arms: one report-name in two REPORT clauses refused (COBOL2714); one name per clause in two files accepted; a name written twice in the one clause accepted (pb7867)."
+}

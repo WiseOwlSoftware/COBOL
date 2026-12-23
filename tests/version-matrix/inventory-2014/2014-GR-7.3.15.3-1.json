@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.15.3-1",
+ "rule-digest": "028c0430bdad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor.Process",
+ "test-ref": "conformance:cases/7.3.17-LEAP-SECOND/l1_fdt_argument3_time_form; conformance:cases/7.3.17-LEAP-SECOND/pb1378_leap_second_between_units",
+ "notes": "§2014:7.3.15.3 GR1: with no directive OFF is in effect: seconds 86400 is refused (l1_fdt line 4 CAUGHT) and \"235960\" is 0 in the unit before the directive (pb1378 A). Under an implied ON both change. Widen both to 2014."
+}

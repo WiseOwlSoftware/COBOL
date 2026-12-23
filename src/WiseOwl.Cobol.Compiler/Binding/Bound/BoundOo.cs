@@ -73,6 +73,15 @@ public sealed record BoundInvoke(
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
         => this with { CheckingProfile = profile };
 
+    /// <summary>⛔ WHAT THE INVOCATION TELLS THE CLASS OF THE OBJECT, which resolves the method (§2023:9.3.6): the last argument of a method that takes it
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Null when the object's class is known and has one method of the name, and at COBOL-2002,
+    /// which binds by the name (§2002:9.3.5).</summary>
+    public InvocationMatch? Invocation { get; init; }
+
+    /// <summary>The first method of the name in the described class, whose CLR member the call names: <see cref="Method"/> itself unless the invocation
+    /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
+    public OoMethodSymbol? Presented { get; init; }
+
     /// <summary>The class the method was resolved in (§2023:9.3.6): the receiver's class for an INVOKE through a typed object reference or a class-name, null when the method
     /// was found otherwise (SELF, SUPER, an interface's prototype, a property's accessor). Its emitted derivation names the type that declares the method's C# member
     /// (<c>OoClassSymbol.DefinitionSite</c>): a class that carries its superclass as a copy declares the copy's methods in a type of its own.</summary>
@@ -99,6 +108,18 @@ public sealed record BoundInvoke(
     public string? NoMatch => InvocationNoMatch ?? Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
 
+/// <summary>How an invocation meets the methods of its name that the class of its object can have, which generated code states as a
+/// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
+/// <paramref name="Returning"/> item's description when it can decide (<see cref="OoMethodSymbol.ReturningVaries"/>), and why the method the compiler sees does not match
+/// (<paramref name="NoMatch"/>), null when it does.</summary>
+public sealed record InvocationMatch(string Elementary, string Group, WiseOwl.Cobol.Runtime.ActivationDescription? Returning, string? NoMatch)
+{
+    /// <summary>Whether every argument matches its parameter in a method whose parameters are of <paramref name="kinds"/>
+    /// (<see cref="OoMethodSymbol.ParameterKinds"/>), the question <see cref="WiseOwl.Cobol.Runtime.MethodInvocation.Select"/> asks when the statement runs.</summary>
+    public bool MatchesParameters(string kinds) => !kinds.Where((kind, i) =>
+        (kind is WiseOwl.Cobol.Runtime.MethodInvocation.GroupKind ? Group : Elementary)[i] is WiseOwl.Cobol.Runtime.MethodInvocation.NoMatch).Any();
+}
+
 /// <summary>One bound INVOKE argument (deep-dive D6; §2023:14.9.23.4 GR6): the FORMAL it corresponds to
 /// positionally (its description drives the marshaling — §2023:14.8.2's strict conformance was validated at bind,
 /// so the crossing is type-preserving), the identifier source place OR the literal (the bound nonnumeric literal,
@@ -121,7 +142,7 @@ public sealed record BoundInvokeArg(
     /// </remarks>
     public BoundExpr? ContentExpr { get; init; }
 
-    /// <summary>True when <see cref="ContentExpr"/> is a sole FUNCTION-IDENTIFIER's value rather than an arithmetic expression
+    /// <summary>True when <see cref="ContentExpr"/> is a sole FUNCTION-IDENTIFIER's or counter register's value rather than an arithmetic expression
     /// (<see cref="BoundComputedOperand.FunctionValue"/>): a MOVE sender (§2023:14.9.25.4 GR1) that crosses into a plain-group formal
     /// as the digits GR4's move stores.</summary>
     public bool ContentFunctionValue { get; init; }
@@ -170,9 +191,23 @@ public sealed record BoundInvokeArg(
     public bool SelfObject { get; init; }
 
     /// <summary>Why this BY REFERENCE argument, which conforms to <see cref="Formal"/> (§2023:14.8.2), does not MATCH it under §2023:9.3.6 match rule 3 — an
-    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. Every method of the name has this formal, so the invocation never
-    /// locates a method (<see cref="BoundInvoke.NoMatch"/>).</summary>
+    /// alphanumeric group opposite an elementary alphanumeric formal — or null when it matches. No method the search inspects matches (<c>OoBinder.OoBindSearchedInvoke</c>),
+    /// so the invocation never locates one (<see cref="BoundInvoke.NoMatch"/>).</summary>
     public string? NoMatch { get; init; }
+
+    /// <summary>Whether the argument matches its formal EXACTLY (§2023:9.3.6): every argument passed by reference or omitted, and one passed by
+    /// content or by value whose description is the formal's. Read by the method search alone.</summary>
+    public bool MatchesExactly { get; init; }
+
+    /// <summary>How the argument meets the parameter of a method of the name whose parameter is of the other kind (<see cref="OoMethodSymbol.ParameterKinds"/>):
+    /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal
+    /// of one kind.</summary>
+    public MethodMatch OfOtherKind { get; init; }
+
+    /// <summary>For a BY CONTENT argument whose value differs between the two kinds of parameter, an item described as the other kind, which the value for a method of
+    /// that kind is converted to: the activating element allocates the record the method it activates describes (§2023:14.2.3 GR9), and
+    /// the class of the object selects that method. Null when the two values are the same.</summary>
+    public DataItem? ConvertedForOtherKind { get; init; }
 }
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE (deep-dive D10/D-U5): there is NO formal roster at compile

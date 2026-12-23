@@ -1,13 +1,15 @@
-- **D-FLOAT-EC-DATA — EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW applied to EVERY floating-point usage (§2023:14.6.13.2 GR3 / §2023:14.9.25.4
-  GR6 d)4.a)**: the standard scopes these to a "standard floating-point usage" (the ISO/IEC 60559 FLOAT-BINARY-32/64/128
-  and FLOAT-DECIMAL-16/34 forms — §2023:13.18.60 item 19; FLOAT-SHORT/-LONG/-EXTENDED and COMP-1/COMP-2 have
-  implementor-defined representation, §2023:13.18.60 item 21, with implementor-specified exception conditions per
-  §2023:14.6.13.1). In the typed-native model EVERY floating-point usage is a native IEEE `float`/`double`, so **pinned
-  choice: WiseOwl COBOL raises both ECs for all floating-point usages uniformly** — mandatory for the standard usages,
-  an implementor determination (which the standard delegates) for FLOAT-SHORT/-LONG/-EXTENDED and COMP-1/COMP-2.
-  EC-DATA-NOT-FINITE (fatal) fires when a NaN/±Infinity float sending operand is referenced (both the numeric-value and
-  the string-image read paths) except in a class condition, a sign condition, a same-usage MOVE, or VALIDATE;
-  EC-DATA-OVERFLOW (fatal) fires when a MOVE's algebraic value is farther from zero than the receiver's usage
+- **D-FLOAT-EC-DATA — which floating-point usages EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW apply to (§2023:14.6.13.2 GR3 / §2023:14.9.25.4
+  GR6 d)4.a)**: the standard floating-point usages are the ISO/IEC 60559 forms FLOAT-BINARY-32/64/128 and FLOAT-DECIMAL-16/34
+  (§2023:13.18.60 item 19); FLOAT-SHORT, FLOAT-LONG and FLOAT-EXTENDED have an implementor-defined representation
+  (§2023:13.18.60 item 21), and so have COMP-1 and COMP-2. **EC-DATA-NOT-FINITE is for the standard usages alone**:
+  §2023:14.6.13.2 GR3 (§2014:14.6.12.2 GR3) is written for "a sending operand" that is "described with a standard floating-point usage",
+  so a FLOAT-LONG or COMP-2 item holding a NaN or an infinity is sent without it (`SendingRefRules.FloatChecked`; case
+  `pb1684_implementor_float_is_not_checked_for_nonfinite`). It is fatal and fires when such an operand holding a NaN or ±Infinity is
+  referenced (both the numeric-value and the string-image read paths) except in a class condition, a sign condition, a same-usage MOVE, or
+  VALIDATE. What the implementor usages' non-finite contents do in standard-decimal arithmetic is D-FLOAT-TO-SDIDI.
+  **EC-DATA-OVERFLOW is raised for every floating-point receiver**: §2023:14.9.25.4 GR6 d)4.a, whose text names no usage, is
+  mandatory for the standard ones (Table 13's description), and for the others the conversion's exception conditions are the
+  implementor's (§2023:14.6.8.3 GR1), which are the same one here. It is fatal and fires when a MOVE's algebraic value is farther from zero than the receiver's usage
   permits — §2023:14.9.25.4 GR6d.4.a verbatim: "If the algebraic value of the sending operand is farther from zero
   than is permitted by the usage specifications of the receiving data item, the EC-DATA-OVERFLOW exception
   condition is set to exist, and the content of the receiving data item is undefined." Both default OFF.

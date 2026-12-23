@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.2.3-7",
+ "rule-digest": "bd03f9f6ad54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ExpandCopiesOneLevel; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#NormalizeCopybookMapped; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.2.2@2014-COPY-statement/2014-GR-7_2_2_3-7; conformance:cases/7.1.2@2002-COPY-STATEMENT/2002-GR-7_1_2_3-1; conformance:wiseowl/cases/7.2.3-COPY/pb1355_library_text_literal; conformance:cases/7.2.3-COPY/copy_nested_five_levels",
+ "notes": "§2014:7.2.2.3 GR7. Without REPLACING the library text is included unchanged: 2002-GR-7_1_2_3-1, pb1355_library_text_literal, copy_nested_five_levels; the placed program copies text holding runs of spaces, lower case, doubled quotation symbols and *> == COPY inside literals, after a COPY REPLACING of the same text, so a normalization or a leaked replacement changes a line."
+}

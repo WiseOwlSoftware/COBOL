@@ -3,7 +3,7 @@
  "rule-digest": "2fcc72359d29",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
- "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-constant-record-without-no-set; conformance:cases/13.18.42-PROPERTY/pb1273_property_subject",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-constant-record-without-no-set; conformance:cases/13.18.42-PROPERTY/pb1273_property_subject; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-in-constant-record; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-in-constant-record; conformance:cases/13.18.42-PROPERTY/pb7851_property_constant_record_no_set",
  "editions": "2014,2023",
  "notes": "kb/Work PB1273: an item in or under a CONSTANT RECORD whose PROPERTY clause lacks WITH NO SET is refused COBOL2563; with WITH NO SET it defines the GET accessor only. retired-witness: src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Oo.cs#OoBindPropertyClauses (kb/Work PB2360 dissolved DataBinder.Oo.cs: the rule is asked by the same code, moved unchanged into the OO binder, the compiler temps or the method name scope)",
  "restricts": "yes",

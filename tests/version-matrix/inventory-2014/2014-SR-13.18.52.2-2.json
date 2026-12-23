@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.52.2-2",
+ "rule-digest": "4f1ee00b521e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClauseSubjectRules.cs#ClauseSubjectRules.SignClauseElementaryDefect",
+ "test-ref": "conformance:cases/13.18.52-SIGN/SR-13_18_52_3-2; conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_2014; conformance-test:ReportClauseFormatScreenTests.SignClause_IllegalSubject_2422_AllEditions",
+ "notes": "§2014:13.18.52.2 SR2. COMP, COMP-3 and group-inherited COMP items with SIGN would compile if the check broke (the unit theory, compiled at 2014 one entry at a time). Arms: display accepted (SR-13_18_52_3-2); national accepted (NSGN in pb646_national_form_numeric_2014); other usage, written or inherited, refused (theory)."
+}

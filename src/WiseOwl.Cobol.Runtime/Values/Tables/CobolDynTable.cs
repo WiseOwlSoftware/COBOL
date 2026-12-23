@@ -91,7 +91,7 @@ public sealed class CobolDynTable<T>
     {
         long occ = occurrence.Value;
         if (CobolTable.Permissible(occ, _count)) return ref _store[(int)(occ - 1)];
-        CobolTable.SubscriptOutOfRange(occurrence, _count, range: "the current capacity", clause: "8.5.1.9.2");
+        CobolTable.SubscriptOutOfRange(occurrence, _count, range: "the current capacity", clause: "§2023:8.5.1.9.2");
         return ref OutOfRange(occ);
     }
 
@@ -159,7 +159,7 @@ public sealed class CobolDynTable<T>
     {
         if (_expected is { } exp && newCapacity > exp && _count <= exp)
             ExceptionState.BoundOverflowError(
-                $"OCCURS DYNAMIC {operation} to {shown ?? newCapacity.ToString()} exceeds the expected capacity {exp} (ISO §2023:8.5.1.9.6 1))");
+                $"OCCURS DYNAMIC {operation} to {shown ?? newCapacity.ToString()} exceeds the expected capacity {exp} (ISO §2023:8.5.1.9.6 GR1)");
     }
 
     /// <summary>Raise the current capacity to <paramref name="newCount"/>, seeding new occurrences [old..new)
@@ -206,7 +206,7 @@ public sealed class CobolDynTable<T>
     /// condition for the statement's EC dispatch.</summary>
     private static void TableLimit(string requested, string limit) =>
         ExceptionState.BoundTableLimitError(
-            $"OCCURS DYNAMIC growth to {requested} exceeds {limit} — ISO §2023:8.5.1.9.6 2)");
+            $"OCCURS DYNAMIC growth to {requested} exceeds {limit} — ISO §2023:8.5.1.9.6 GR2");
 
     /// <summary>A store at least <paramref name="target"/> long holding <paramref name="store"/>'s occurrences —
     /// doubled for amortized growth, and when the doubled size cannot be allocated, exactly

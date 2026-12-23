@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.2.3-1",
+ "rule-digest": "f33ed1f6ea86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/CompilerTemps.cs#Create; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#IsBooleanFunction",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/udf_returning_every_category; conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-GR-8_4_2_2_3-1-2; conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
+ "notes": "§2014:8.4.2.2.3 GR1. The temporary takes the RETURNING description of the prototype (each category line) or of the pointer's TO prototype (pb847); intrinsic descriptions are clause 15's rows."
+}

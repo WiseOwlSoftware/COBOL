@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3-1",
+ "rule-digest": "d4b46e27d854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#Walk",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_1-1",
+ "notes": "§2014:8.5.1.6.3 GR1. Occurrences are created by use: MOVE 42 TO WS-E(5) raises the capacity to 5 (dyn_implicit_grow, the CAP line) and MOVE \"A\" TO ELEM(3) raises it from 1 to 3 (GR-8_5_1_9_1-1); a table that did not grow would change those lines."
+}

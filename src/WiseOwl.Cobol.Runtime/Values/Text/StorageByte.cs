@@ -58,7 +58,7 @@ public static class StorageByte
     {
         if (c == NativeCollatingSequence.HighValue) return 0xFF;
         Exceptions.ExceptionState.DataConversionError(
-            "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 1; CONFORMANCE.md items 31, 46, 209)");
+            "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 GR1; CONFORMANCE.md DOC-A.1-31, DOC-A.1-46, DOC-A.1-209)");
         return SubstituteByte;
     }
 

@@ -575,12 +575,10 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("abnormal run-unit termination: EC-BOUND-REF-MOD (fatal)", stderr);
     }
 
-    /// <summary>The native carrier's receiverless-lane raise (§2023:8.8.1 alignment past the Int128 escape boundary —
-    /// <c>CobolNum.RescaleEscape</c>, which stays loud) is the same condition and takes the same
-    /// disposition: a subscript expression whose alignment overflows terminates loudly, not with a stack trace.
-    /// The statement that reaches the lane is a numeric CONDITION: DISPLAY of a selecting function does not align its
-    /// arguments - it shows the selected argument's own item, so <c>DISPLAY FUNCTION MAX(BIG F)</c> prints
-    /// BIG whole, not terminating for a value that is perfectly representable.</summary>
+    /// <summary>A native intermediate with no receiver that passes the implementor-defined range (§2023:14.7.5 GR5) is the same
+    /// condition and takes the same disposition: the statement ends the run unit naming EC-SIZE-OVERFLOW, not with a
+    /// stack trace. A value of the mixed-scale list alone is in range (31 digits and 9 decimal places are one exact
+    /// number), so the first condition is true.</summary>
     [Fact]
     public void NativeReceiverlessOverflow_TerminatesLoudly()
     {
@@ -597,12 +595,16 @@ public sealed class SizeErrorDispositionTests
                    MAIN-P.
                        DISPLAY "BEFORE".
                        IF FUNCTION MAX(BIG F) > 0 DISPLAY "POSITIVE" END-IF.
+                       IF FUNCTION MAX(BIG F) ** 300 > 0
+                           DISPLAY "UNREACHED" END-IF.
                        DISPLAY "AFTER".
                        STOP RUN.
             """;
         var (exit, stdout, stderr) = Run(src);
         Assert.Equal(1, exit);
         Assert.Contains("BEFORE", stdout);
+        Assert.Contains("POSITIVE", stdout);
+        Assert.DoesNotContain("UNREACHED", stdout);
         Assert.Contains("abnormal run-unit termination: EC-SIZE-OVERFLOW (fatal)", stderr);
         Assert.DoesNotContain("Unhandled exception", stderr);
     }

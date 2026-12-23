@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9-1",
+ "rule-digest": "1ef738452738",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Walk; src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Tail",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-table-correspondence; conformance:cases/14.8.2.2-Group-items/pb965-fixed-table-off-position; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary",
+ "notes": "§2014:8.5.1.9 GR1. Arms of 'either group': a table only in the sender is refused (pb204-nested-vlg-table-correspondence); a table only in the receiving formal is refused (pb965-fixed-table-off-position, the formal's table has no table at position 2 opposite it); corresponding tables are accepted (pb204_vlg_boundary)."
+}

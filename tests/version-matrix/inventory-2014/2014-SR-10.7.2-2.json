@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-10.7.2-2",
+ "rule-digest": "10c0dd6741cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenPrograms",
+ "test-ref": "conformance:cases/10.7-End-markers/pb7022-end-marker-name-cites-2014; conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch; conformance:cases/10.7-End-markers/pb988_end_markers",
+ "notes": "§2014:10.7.2 SR2. Arms: another name refused (pb7022-end-marker-name-cites-2014 pins COBOL2793 with this rule; pb988-end-program-name-mismatch); the same name in another letter case accepted (pb988_end_markers). retired-witness: src/WiseOwl.Cobol.Compiler/Validation/EndMarkerPass.cs#ScreenProgram (ScreenProgram is now EndMarkerPass.ScreenPrograms (kb/Work PB7884))"
+}

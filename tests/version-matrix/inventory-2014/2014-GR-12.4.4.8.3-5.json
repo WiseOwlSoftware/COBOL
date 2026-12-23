@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.8.3-5",
+ "rule-digest": "4a072a214e4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadSetsRecordLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#RewriteShared",
+ "test-ref": "conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_manual_explicit_only; conformance:cases/12.4.5.9-LOCK-MODE/GR-12_4_5_9_4-5; conformance:cases/14.9.6-CLOSE/file_sharing_seq; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release",
+ "notes": "§2014:12.4.4.8.3 GR5 \"If the MANUAL phrase is specified, the lock mode\". No lock without the phrase (l1c17 A-READ1=00, A-READ5=00 after READ and WRITE; GR-12_4_5_9_4-5 NOLOCK 00 00); lock with the phrase on READ (LOCK 00 51), on WRITE (file_sharing_seq: WRC=00 then READD4=51) and on REWRITE (l1c25 S2 Q1=51)."
+}

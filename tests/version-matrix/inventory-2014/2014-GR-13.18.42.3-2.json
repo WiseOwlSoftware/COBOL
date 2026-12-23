@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.42.3-2",
+ "rule-digest": "17a1ccdaa558",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-implicit-accessor-arms",
+ "notes": "§2014:13.18.42.3 GR2 (SET). Arms: index, object, pointer (IX/OB/PT lines), alphanumeric-, national- and numeric-edited moved through (1:) (AE would print 'AB  C' if re-edited; NE, E), otherwise a plain MOVE (N=, FP=). LS description without REDEFINES: probe only; without PROPERTY and VALUE: not observable through the accessor."
+}

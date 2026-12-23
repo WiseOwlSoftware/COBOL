@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.2",
+ "rule-digest": "ac87fce390fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb370_move_first_condition",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-ARGUMENT: level-2 name. case G: >>TURN EC-ARGUMENT alone enables the function check, shown by its SELECTED EC-ARGUMENT-FUNCTION line (header [2002]; run at 2023 here: MATCH)."
+}

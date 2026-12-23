@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-10",
+ "rule-digest": "d3d8d090b9f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs",
+ "test-ref": "conformance:cases/13.18.43-RECORD/GR-13_18_43_4-10; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2-record-varying-unstated-max; conformance:cases/13.18.43-RECORD/pb1276_varying_unstated_max_dynamic",
+ "notes": "§2014:13.18.43.3 GR10. No integer-3: greatest described record is the maximum (W25=00, W26=44; dynamic-length member at its limit, F2-23=00, F2-24=44)."
+}

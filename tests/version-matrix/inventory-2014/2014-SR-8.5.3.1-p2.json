@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.5.3.1-p2",
+ "rule-digest": "28bf81843847",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandType",
+ "test-ref": "conformance:cases/8.5.3@2002-Types/2002-SR-8_5_3_1-p2",
+ "notes": "§2014:8.5.3.1 p2. A weakly-typed group is usable as an untyped one: 2002-SR-8_5_3_1-p2 moves a literal to a weakly-typed group and uses weak elementary items in MOVE and ADD (prints 042/043/AB/13); treating it as strong would refuse the program."
+}

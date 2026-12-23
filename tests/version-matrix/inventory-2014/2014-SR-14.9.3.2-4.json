@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.3.2-4",
+ "rule-digest": "cfad9d38dda8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindAllocate",
+ "test-ref": "conformance:cases/14.9.3@2014-ALLOCATE-statement/2014-SR-14_9_3_2-4; conformance:cases/14.9.3-ALLOCATE/pb153-allocate-restricted-returning-untyped; conformance:cases/13.18.60-USAGE/pb153_restricted_pointer; conformance:cases/14.9.3@2014-ALLOCATE-statement/2014-SR-14_9_3_2-4-2",
+ "notes": "§2014:14.9.3.2 SR4. A restricted RETURNING pointer requires data-name-1: an untyped data-name-1 refused (pb153-allocate-restricted-returning-untyped), the matching type accepted (pb153_restricted_pointer), CHARACTERS refused (characters draft, COBOL0869), another type refused (othertype draft, COBOL0869). Copies made by SAME AS: probe only."
+}

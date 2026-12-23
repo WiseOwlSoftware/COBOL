@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.32.3-2",
+ "rule-digest": "148bbf912e46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#CharacterStore",
+ "test-ref": "conformance:cases/13.18.32@2014-JUSTIFIED-clause/2014-GR-13_18_32_3-2; conformance:cases/13.18.32-JUSTIFIED/boolean_data",
+ "notes": "§2014:13.18.32.3 GR2. A shorter sending operand is right aligned with boolean zero fill in a national-usage boolean item (placed case prints [0001]); display-usage boolean zero fill is in boolean_data."
+}

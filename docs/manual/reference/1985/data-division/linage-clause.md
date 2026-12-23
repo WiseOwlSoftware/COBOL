@@ -106,7 +106,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **LINAGE-PAGE-BOUNDARY** (documented non-support): the [§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26) a)/b) boundary at LINAGE-COUNTER = page size
@@ -263,6 +263,7 @@ WRITE STATUS 48
 - [COBOL2026](../../../../reference/diagnostics/cobol2026/) (error): LINAGE-COUNTER is referenced as a receiving operand.
 - [COBOL2121](../../../../reference/diagnostics/cobol2121/) (error): An explicitly referenced procedure-name does not identify exactly one procedure.
 - [COBOL5997](../../../../reference/diagnostics/cobol5997/) (error): LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more…
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -480,7 +480,8 @@ public sealed partial class FileControlBinder
         // §1985:VII.3.3.3 GR5: an external connector's BLOCK CONTAINS clauses "must have the same value for integer-1 and integer-2".
         if (values.All(v => v is not null))
         {
-            string block = string.Join("..", values);
+            // The unit is part of the value for the later editions' rule, "the same minimum and maximum size of the physical record" (§2023:13.4.5.4 GR2a).
+            string block = string.Join("..", values) + (bc.RECORDS() is null ? "" : FileDescriptionIdentity.BlockInRecords);
             file.FdClauses[FdClause.Block] = new(block, block, Edition.Cursor);
         }
     }
@@ -608,7 +609,7 @@ public sealed partial class FileControlBinder
     /// REWRITE, a record character outside the set. <c>NotProvided</c> (a literal-phrase
     /// alphabet's remapped ordinals; UTF-8 / UCS-4 as variable-width medium encodings) is the DOCUMENTED A.3
     /// item 27 non-support (COBOL1672 — "dependent upon a device capable of supporting the specified code";
-    /// CONFORMANCE.md §2 row 27), never a silent identity.</summary>
+    /// CONFORMANCE.md DOC-A.3-27), never a silent identity.</summary>
     private void BindCodeSetClause(Core.CodeSetClauseContext cs, FileModel file)
     {
         using var _ = Edition.At(cs);
@@ -661,10 +662,10 @@ public sealed partial class FileControlBinder
                     + "an implementor-name");
             else if (set.Medium is CodeSetMedium.NotProvided)
                 Edition.Error(DiagnosticCatalog.CodeSetClauseViolation, $"CODE-SET {name}: the {set.Phrase} coded "
-                    + "character set's on-medium representation differs from the native encoding, and this processor "
-                    + $"does not provide alternate device code sets ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: "Annex B §2002:B.3 item 11", y2014: "Annex A §2014:A.3 item 21")} — documented non-support, "
-                    + "CONFORMANCE.md §2 row 27); NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII code-name "
-                    + "convert as the identity, and the EBCDIC code-name converts through its GR7 i correspondence");
+                    + "character set has no representation on the medium that WiseOwl COBOL provides, so the clause's conversion "
+                    + $"cannot be done ({Edition.Edition.Cite("§1985:C.3 item 8", "Annex A §2023:A.3 item 27", y2002: "Annex B §2002:B.3 item 11", y2014: "Annex A §2014:A.3 item 21")} ; "
+                    + "the conformance statement, DOC-A.3-27). The code sets provided on a medium are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and "
+                    + "the ASCII and EBCDIC code-names");
             else if (set.Medium is CodeSetMedium.Translated)
                 // GR1/GR2 — the alphabet the medium's data is represented in, from the successful OPEN onwards.
                 file.CodeSetCorrespondence = set.MediumCorrespondence;

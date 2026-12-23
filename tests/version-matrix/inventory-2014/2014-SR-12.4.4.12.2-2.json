@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.12.2-2",
+ "rule-digest": "4d3ed0d608ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:wiseowl/cases/12.4.4.12@2014-RELATIVE-KEY-clause/2014-SR-12_4_4_12_2-2-decimal; conformance:wiseowl/cases/12.4.4.12@2014-RELATIVE-KEY-clause/2014-SR-12_4_4_12_2-2-pictureP; conformance:wiseowl/cases/12.4.4.12@2014-RELATIVE-KEY-clause/2014-SR-12_4_4_12_2-2-alphanumeric; conformance:cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer",
+ "notes": "§2014:12.4.4.12.2 SR2 \"Data-name-1 shall reference an unsigned integer data item whose\". A signed item (pb699-relative-key-not-unsigned-integer), a non-integer, one with P and a non-numeric one (the three cases) are each refused."
+}

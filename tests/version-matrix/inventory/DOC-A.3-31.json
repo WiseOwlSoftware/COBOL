@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-31",
  "rule-digest": "056673824acb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-31; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#DeleteShared",
+ "test-ref": "conformance:cases/14.9.10-DELETE/GR-14_9_10_4-4",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 31. Claimed. DEL2 OK, then DEL2 AGAIN INVALID and READ2 MISSING.",
  "enumerates": "none"
 }

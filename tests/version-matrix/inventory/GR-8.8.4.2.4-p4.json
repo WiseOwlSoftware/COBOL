@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.4-p4",
+ "rule-digest": "1eef7bb13c0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer",
+ "test-ref": "conformance:cases/8.8.4.2.4-Simple-relation-conditions/GR-8_8_4_2_4-p4",
+ "editions": "2014,2023",
+ "notes": "An operand that needs the conversion before the comparison. The program passes at 2023."
+}

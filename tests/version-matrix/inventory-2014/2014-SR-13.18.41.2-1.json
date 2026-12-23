@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.41.2-1",
+ "rule-digest": "4066f20f767a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry",
+ "test-ref": "conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-SR-13_18_41_2-1; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-SR-13_16_39_2-1; conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-SR-13_18_41_2-1-2",
+ "notes": "§2014:13.18.41.2 SR1. Arms: an item subordinate to a strongly-typed group refused and a strongly-typed group item refused (the placed programs, COBOL9097); a weak type accepted (2002-SR-13_16_39_2-1). The group item cannot be shown alone: §2014:13.18.57.2 SR6 leaves only shapes that break another rule or are subordinate too."
+}

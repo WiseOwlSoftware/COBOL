@@ -9305,6 +9305,24 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. DIRTYPO.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n       >>DISPLAY \"COMPILING DIRTYPO\"\n           DISPLAY \"DONE\".\n           STOP RUN.\n",
       "expected": "DONE\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9511_1",
+      "page": "docs/manual/reference/diagnostics/cobol9511.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PAGECALL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"PAGECALL.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE REPORT PAGES.\n       REPORT SECTION.\n       RD  PAGES PAGE LIMIT 20.\n       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.\n           05  COLUMN 1    PIC X(4) VALUE \"LINE\".\n       PROCEDURE DIVISION.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE PAGES\n           GENERATE DETAIL-LINE\n           CALL \"SHOWPAGE\" AS NESTED USING\n               BY CONTENT PAGE-COUNTER\n           TERMINATE PAGES\n           CLOSE PRINT-FILE\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWPAGE.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  PAGE-NUMBER     PIC 9(4).\n       PROCEDURE DIVISION USING PAGE-NUMBER.\n           DISPLAY PAGE-NUMBER\n           GOBACK.\n       END PROGRAM SHOWPAGE.\n       END PROGRAM PAGECALL.\n",
+      "expected": "0001\n",
+      "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9540_1",
+      "page": "docs/manual/reference/diagnostics/cobol9540.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. ONEMS.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CONTINUE AFTER 0.001 SECONDS\n           DISPLAY \"CONTINUED\"\n           STOP RUN.\n",
+      "expected": "CONTINUED\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20558,6 +20576,32 @@
         {
           "code": "COBOL9509",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9511_0",
+      "page": "docs/manual/reference/diagnostics/cobol9511.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. PAGECALL.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT PRINT-FILE ASSIGN TO \"PAGECALL.TXT\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  PRINT-FILE REPORT PAGES.\n       REPORT SECTION.\n       RD  PAGES PAGE LIMIT 20.\n       01  DETAIL-LINE TYPE DETAIL LINE PLUS 1.\n           05  COLUMN 1    PIC X(4) VALUE \"LINE\".\n       PROCEDURE DIVISION.\n           OPEN OUTPUT PRINT-FILE\n           INITIATE PAGES\n           GENERATE DETAIL-LINE\n           CALL \"SHOWPAGE\" AS NESTED USING PAGE-COUNTER\n           TERMINATE PAGES\n           CLOSE PRINT-FILE\n           STOP RUN.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SHOWPAGE.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  PAGE-NUMBER     PIC 9(4).\n       PROCEDURE DIVISION USING PAGE-NUMBER.\n           DISPLAY PAGE-NUMBER\n           GOBACK.\n       END PROGRAM SHOWPAGE.\n       END PROGRAM PAGECALL.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9511",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9540_0",
+      "page": "docs/manual/reference/diagnostics/cobol9540.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. TOOFINE.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           CONTINUE AFTER 0.0004 SECONDS\n           DISPLAY \"CONTINUED\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9540",
+          "severity": "warning"
         }
       ]
     }

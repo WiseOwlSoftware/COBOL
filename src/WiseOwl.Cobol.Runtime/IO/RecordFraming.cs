@@ -67,7 +67,7 @@ internal interface IFrameMedium
 /// implementor may add to the record on the physical storage medium (such as record length headers)" — this
 /// prefix IS that header. §2023:12.4.5.11.4 GR5 makes the same grant for the variable-length case where no RECORD
 /// DELIMITER clause governs, which for WiseOwl COBOL is EVERY case (the clause is declined whole — COBOL1778,
-/// docs/CONFORMANCE.md §2 row 26), and the determination is filed as Annex A.1 item 151 in
+/// docs/CONFORMANCE.md DOC-A.3-26), and the determination is filed as Annex A.1 item 151 in
 /// docs/CONFORMANCE.md §7. §12.4.5.11.4 GR1 is what this framing must not violate — "Any method used shall not
 /// be reflected in the record area or the record size used within the function, method, or program" — so the
 /// prefix is stripped before the record area is filled and never enters a record size a program can read.</para>

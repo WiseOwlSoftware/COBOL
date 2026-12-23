@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.8-p1",
+ "rule-digest": "fb0db1fa9891",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#DynamicLengthStructureBind",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure; conformance:cases/12.3.7-SPECIAL-NAMES/pb1094_dynamic_length_structure_record_image",
+ "editions": "2014,2023",
+ "notes": "§2023:8.3.2.2.8 p1. A dynamic-length-structure-name names a structure used by DYNAMIC LENGTH items."
+}

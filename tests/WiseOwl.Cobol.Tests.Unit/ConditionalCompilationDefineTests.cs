@@ -14,10 +14,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </summary>
 public sealed class ConditionalCompilationDefineTests
 {
-    private static (string Text, DiagnosticBag Diags) Run(string src)
+    private static (string Text, DiagnosticBag Diags) Run(string src, int? edition = null)
     {
         var bag = new DiagnosticBag();
-        string outp = ConditionalCompilationProcessor.Process(src, diagnostics: bag, sourcePath: "t.cob");
+        string outp = edition is { } level
+            ? ConditionalCompilationProcessor.Process(src, diagnostics: bag, sourcePath: "t.cob", dialectLevel: level)
+            : ConditionalCompilationProcessor.Process(src, diagnostics: bag, sourcePath: "t.cob");
         return (outp, bag);
     }
 
@@ -51,26 +53,38 @@ public sealed class ConditionalCompilationDefineTests
         Assert.False(Has1618(diags));
     }
 
-    [Fact] // GR4 — AS PARAMETER sources the value from the operating environment (numeric here). The compilation-
-           // variable-name is a COBOL user-defined word (§2023:8.3.2.1 — letters, digits, hyphen and underscore;
-           // ⚠ the lexer does not yet accept the underscore §2023:8.3.2.1 permits).
-    public void Parameter_SourcesFromEnvironment()
+    [Theory] // §2014:7.3.9.3 GR4, §2023 GR4 — AS PARAMETER sources the value from the operating environment (numeric and
+             // alphanumeric). The compilation-variable-name is a COBOL user-defined word (§2023:8.3.2.1 — letters, digits,
+             // hyphen and underscore; ⚠ the lexer does not yet accept the underscore §2023:8.3.2.1 permits).
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void Parameter_SourcesFromEnvironment(int edition)
     {
         Environment.SetEnvironmentVariable("CN-CC-TEST-PARAM", "42");
+        Environment.SetEnvironmentVariable("CN-CC-TEST-ALN", "HELLO");
         try
         {
-            var (text, diags) = Run(">>DEFINE CN-CC-TEST-PARAM AS PARAMETER\n>>IF CN-CC-TEST-PARAM = 42\nKEEP\n>>END-IF\n");
-            Assert.False(Has1618(diags));
-            Assert.Contains("KEEP", text);   // the >>IF matched → the guarded line survives
+            var (text, diags) = Run(
+                ">>DEFINE CN-CC-TEST-PARAM AS PARAMETER\n>>IF CN-CC-TEST-PARAM = 42\nKEEP\n>>END-IF\n"
+                + ">>DEFINE CN-CC-TEST-ALN AS PARAMETER\n>>IF CN-CC-TEST-ALN = \"HELLO\"\nKEEPALN\n>>END-IF\n", edition);
+            Assert.False(diags.HasErrors, string.Join("\n", diags.Diagnostics));
+            Assert.Contains("KEEP", text);      // the >>IF matched → the guarded line survives
+            Assert.Contains("KEEPALN", text);   // the alphanumeric value compares equal to its literal
         }
-        finally { Environment.SetEnvironmentVariable("CN-CC-TEST-PARAM", null); }
+        finally
+        {
+            Environment.SetEnvironmentVariable("CN-CC-TEST-PARAM", null);
+            Environment.SetEnvironmentVariable("CN-CC-TEST-ALN", null);
+        }
     }
 
-    [Fact] // GR4 — when the environment supplies no value, the variable is NOT defined.
-    public void Parameter_Unavailable_NotDefined()
+    [Theory] // §2014:7.3.9.3 GR4 — when the environment supplies no value, the variable is NOT defined.
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void Parameter_Unavailable_NotDefined(int edition)
     {
         Environment.SetEnvironmentVariable("CN-CC-TEST-UNSET", null);
-        var (text, _) = Run(">>DEFINE CN-CC-TEST-UNSET AS PARAMETER\n>>IF CN-CC-TEST-UNSET DEFINED\nKEEP\n>>END-IF\n");
+        var (text, _) = Run(">>DEFINE CN-CC-TEST-UNSET AS PARAMETER\n>>IF CN-CC-TEST-UNSET DEFINED\nKEEP\n>>END-IF\n", edition);
         Assert.DoesNotContain("KEEP", text);   // undefined → the >>IF DEFINED is false → the line drops
     }
 

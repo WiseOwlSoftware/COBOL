@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p17",
+ "rule-digest": "abb19507e534",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; docs/CONFORMANCE.md#DOC-A.1-34",
+ "test-ref": "conformance:wiseowl/cases/8.1.2-Computer-s-coded-character-set/GR-8_1_2-p17",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.1.2 p17. The euro sign in both literal classes, X\"41\" and NX\"20AC\" (GR-8_1_2-p17)."
+}

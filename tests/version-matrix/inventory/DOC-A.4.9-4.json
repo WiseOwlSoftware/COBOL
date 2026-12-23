@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.9-4",
  "rule-digest": "22fac16571e5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#FormatTime",
+ "test-ref": "conformance:cases/15.53-LOCALE-TIME-function/FMT-15_53_2; conformance:cases/15.53-LOCALE-TIME-function/RV-15_53_4-2",
+ "editions": "2014,2023",
+ "notes": "Claimed; the SHOWN lines change if hours, minutes or seconds are not formatted.",
  "enumerates": "none"
 }

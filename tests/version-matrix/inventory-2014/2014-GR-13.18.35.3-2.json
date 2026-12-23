@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-2",
+ "rule-digest": "893af88a882e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportPageLimitError; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-GR-13_16_33_3-4-2",
+ "notes": "Arms: a violating group sets EC-REPORT-PAGE-LIMIT (pb1188 'EC EC-REPORT-PAGE-LIMIT' after GENERATE DE-L); a group is not split, the whole body group moves (2002-GR-13_16_33_3-4-2 P04 L03). Results after a violation are undefined."
+}

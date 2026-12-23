@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.7-p4",
+ "rule-digest": "5f0d4b372ea8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
+ "test-ref": "conformance:cases/8.8.4.2.7-Comparison-of-alphanumeric-operands/GR-8_8_4_2_7-p4",
+ "editions": "2002,2014,2023",
+ "notes": "Comparison by the locale with trailing spaces. The program passes at 2023."
+}

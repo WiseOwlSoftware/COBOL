@@ -235,6 +235,17 @@ public static class NumericLiteral
         return d != 0d || zeroLiteral;
     }
 
+    /// <summary>False for an integer literal ("a fixed-point numeric literal that contains no decimal point", §2023:8.3.3.3.2) whose value the IEEE
+    /// binary64 (<paramref name="single"/>: binary32) format cannot hold exactly: more significant bits than its 53 (24) once the trailing zero
+    /// bits are dropped. True for every other text; the range is <see cref="FitsBinaryFloat"/>'s.</summary>
+    public static bool IntegerIsExactInBinaryFloat(string text, bool single)
+    {
+        if (!TryParse(text, out var p) || p.IsFloating || p.Scale > 0 || p.IsZero) return true;
+        var value = System.Numerics.BigInteger.Parse(p.Digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture);
+        long significant = (long)value.GetBitLength() - (long)System.Numerics.BigInteger.TrailingZeroCount(value);
+        return significant <= (single ? 24 : 53);
+    }
+
     /// <summary>The EXACT value of a canonical numeric literal of EITHER form as a significand and a power of ten
     /// (ISO §2023:8.3.3.3.3 GR5 for the floating form; a fixed-point literal is its unscaled digits at 10^−scale) — the ONE
     /// exact parser the binder's range checks, the standard-decimal literal operand and the VALUE initializer share.

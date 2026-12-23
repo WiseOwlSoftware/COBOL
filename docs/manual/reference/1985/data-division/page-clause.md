@@ -92,7 +92,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
 - **REPORT-LAYOUT-SCREENS** (documented non-support): the compile-time screens of the report layout rules refuse what no presentation can excuse &gt; ([§2023:13.18.14.3 SR7](../../../../standard/2023/clause-13-18-14/#13-18-14-3-sr7)/SR8, [§2023:13.18.35.3 SR6](../../../../standard/2023/clause-13-18-35/#13-18-35-3-sr6), [§2023:13.18.57.4 GR7](../../../../standard/2023/clause-13-18-57/#13-18-57-4-gr7)/GR8)
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 <!-- /generated:specifics -->
 

@@ -187,7 +187,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
     /// <summary>⛔ SETTLE AN EXACT INTERMEDIATE (<see cref="NumX.Wide"/>, and the run-time-scaled
-    /// <see cref="NumX.Exact"/>) — THE ONE PLACE it leaves the renderer. Every public entry (<see cref="Render"/>, <see cref="AsNum"/>, <see cref="Fold"/>,
+    /// <see cref="NumX.Exact"/>) — THE ONE PLACE it leaves the renderer. Every public entry (<see cref="Render"/>, <see cref="AsNum"/>, <see cref="SumInto(Place, string, NumX, in ReceiverContext)"/>,
     /// <see cref="Combine"/>) calls it on its result, so no consumer ever dispatches on a carrier it does not know:
     /// <list type="bullet">
     ///   <item><b>The final transfer to ONE fixed-point resultant</b> (<paramref name="outermost"/>, a receiver that is
@@ -196,9 +196,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///         ROUNDED to the final transfer only, and the receiver's own rounding must see every digit.</item>
     ///   <item><b>The final transfer to a FLOAT receiver</b> (<paramref name="outermost"/>, <see cref="ReceiverContext.LandsAsBinary64"/>)
     ///         - the exact value is rounded ONCE into the binary64 or binary32 item by the receiver's mode, from ALL
-    ///         its digits (<c>FloatResultant.FromExact</c>): a float item's content selected by MAX keeps its 41-digit expansion to
+    ///         its digits (<c>FloatResultant.FromExact</c>): by the resultant's store, or here for an argument crossing
+    ///         (<see cref="ReceiverContext.UnderflowIsSizeError"/>). A float item's content selected by MAX keeps its 41-digit expansion to
     ///         the item, where the SDIDI's 34 digits (truncated) sat one binary64 below it.</item>
-    ///   <item><b>Anything else</b> (a receiver-less render, a float-edited receiver, an intermediate with no transfer) - it is
+    ///   <item><b>The final transfer to a FLOATING-POINT NUMERIC-EDITED receiver</b> - its significand holds up to 36 digits
+    ///         (§2023:13.18.40.3 SR15), past the SDIDI's 34, so the edit takes the exact value whole and rounds it once
+    ///         (<c>CobolEdit.FormatFloatStoreExact</c>).</item>
+    ///   <item><b>Anything else</b> (a receiver-less render, an intermediate with no transfer) - it is
     ///         lowered to the SDIDI by ROUND-TO-ODD (<see cref="LowerWide"/>), exactly the intermediate a nested product
     ///         was before the wide form existed, so whatever consumes it next rounds it in any mode as the exact value.</item>
     /// </list>
@@ -212,19 +216,47 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
             : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv))
             : outermost && rcv.LandsAsBinary64
-                ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv)), 0, Real: true)
+                ? rcv.UnderflowIsSizeError is { } underflow
+                    ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), underflow), 0, Real: true)
+                    : ExactWhole(x)   // the resultant's store makes the transfer
+            : outermost && rcv is { Receiverless: false, FloatEdited: true } ? ExactWhole(x)   // the edit rounds the significand from every digit
             : LowerWide(x);
     }
 
-    /// <summary>§2002:8.8.1.3.1.3 situation 3 — a standard intermediate data item "being moved to a resultant-identifier for which the
+    /// <summary>An exact intermediate (<see cref="NumX.Wide"/> or <see cref="NumX.Exact"/>) on the run-time-scaled exact carrier with every digit, for a
+    /// floating-point resultant's own transfer; every other value passes through.</summary>
+    internal static NumX ExactWhole(NumX x) => x.Wide || x.Exact ? new NumX(ExactOperandNode(x), 0, Exact: true) : x;
+
+    /// <summary>⛔ THE TRANSFER OF AN ARITHMETIC EXPRESSION OF A STANDARD MODE. An expression of ONE operand is an operand of an arithmetic
+    /// expression too (§2002:8.8.1.3.1, item 1's NOTE: "an arithmetic expression that contains only one operand and no operator. For example, IF (A = 1) and
+    /// COMPUTE A = B"), so a fixed-point value the intermediate may not hold exactly (<see cref="StandardConversionRounds"/>) is converted into it before the
+    /// transfer (§2023:8.8.1.5.2 GR1), as <see cref="DecOperandNode"/> converts it beside an operator.
+    /// <para>§2002:8.8.1.3.1.3 situation 3 — a standard intermediate data item "being moved to a resultant-identifier for which the
     /// ROUNDED phrase has not been specified" is rounded to 31 digits first (<see cref="SidiRoundedNode"/>); with ROUNDED the receiver
     /// rounds the whole 32-digit item itself (§2002:14.6.3). Whether the phrase is written is <see cref="ReceiverContext.Rounded"/>,
     /// never the mode: ROUNDED MODE IS TRUNCATION is a written phrase whose mode is no phrase's (§2014:8.8.1.3.1.3.1 situation 3: "for
-    /// which the ROUNDED phrase has not been specified").</summary>
-    private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost) =>
-        outermost && x.Dec && rcv.RoundsAtItsScale && !rcv.Rounded
-            ? x with { Node = SidiRoundedNode(x) }
-            : x;
+    /// which the ROUNDED phrase has not been specified"). The receiver's form plays no part: a floating-point numeric-edited one keeps
+    /// fewer digits than the 31, and 1.9999…95 of 32 digits is 2 there too. A binary floating-point one makes the statement's arithmetic
+    /// native (§2002:8.8.1.3), so its value is no standard intermediate data item.</para></summary>
+    private NumX SidiAtTransfer(NumX x, in ReceiverContext rcv, bool outermost)
+    {
+        if (!outermost || rcv.Receiverless) return x;
+        if (StandardConversionRounds(x.Shape)) x = new NumX(DecOperandNode(x), 0, Dec: true);
+        return rcv.Rounded ? x : SidiMovedUnrounded(x);
+    }
+
+    /// <summary>⛔ MAY THE CONVERSION OF THIS OPERAND INTO THE STANDARD MODE'S INTERMEDIATE CHANGE ITS VALUE? A fixed-point value (a data item, a literal, a
+    /// function's value) whose digit bound is past what the intermediate keeps, or not known: the SDIDI's 34 digits (§2023:8.8.1.5.2 GR1), or the 31 a
+    /// standard intermediate data item is compared and moved with (§2002:8.8.1.3.1.3). An expression of one operand (<see cref="SidiAtTransfer"/>) and a
+    /// relation (<c>ConditionRenderer.NumericRelationalNode</c>) convert it; a value within the bound is the same either way and stays on its own
+    /// lane. False under native arithmetic.</summary>
+    internal bool StandardConversionRounds(NumShape x) =>
+        StandardDecimal && !x.Dec && !x.Real && !x.Wide && !x.Exact
+        && !(x.Digits >= 1 && x.Digits <= (StandardIntermediate ? CobolDec.SidiDigits - 1 : SdidiDigits));
+
+    /// <summary>The value of a standard intermediate data item as it is moved to a resultant without the ROUNDED phrase (<see cref="SidiAtTransfer"/>), for a
+    /// transfer whose own emitter owns the landing: the REPORT SECTION's implicit COMPUTE (§2002:13.16.51.3 GR2).</summary>
+    internal NumX SidiMovedUnrounded(NumX x) => x.Dec ? x with { Node = SidiRoundedNode(x) } : x;
 
     /// <summary>⛔ THE TRANSFER OF AN EXACT WIDE VALUE INTO ONE FIXED-POINT RECEIVER: the value moved to the
     /// receiver's <paramref name="toScale"/> and rounded ONCE with <paramref name="mode"/> (<c>CobolWide.ToUnscaled</c>), with the
@@ -253,7 +285,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>The wide-lane spelling of an exact operand: a wide value as itself, an <c>Int128</c>-lane value lifted, an
     /// unsigned-wide one lifted by its own name (the full <c>UInt128</c> container, no Widen funnel: the wide form holds it).</summary>
-    private static EmitExpr WideOperand(NumX x)
+    internal static EmitExpr WideOperand(NumX x)
     {
         using var scope = Numeric();
         return x.Wide ? x.Node : x.U ? K.WideFromUnsigned(x.Node) : K.WideFrom(x.Node);
@@ -297,7 +329,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <c>Int128</c> is exact and the comparison never aligns past the 256-bit range); beside an SDIDI, an unsigned 16-byte
     /// container or a run-time-scaled exact value it compares the two EXACT values (<c>CobolExact.Compare</c>):
     /// the round-to-odd image of a 39-digit P is one unit of its 34th digit above P's truncation, so it EQUALS a
-    /// 34-digit literal that P is below, and <c>IF P &lt; 2.0E0 + P</c> compared two equal images.</summary>
+    /// 34-digit literal that P is below, and <c>IF P &lt; FUNCTION NUMVAL ("2") + P</c> compared two equal images.</summary>
     public EmitExpr? CompareWideNode(NumX l, NumX r)
     {
         if (!(l.Wide || r.Wide || l.Exact || r.Exact) || l.Real || r.Real) return null;
@@ -365,47 +397,35 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : new NumX(K.FloatFromBits(BitConverter.DoubleToUInt64Bits(double.Parse(text, Float)), single: false), 0, Real: true);
     }
 
-    /// <summary>⛔ THE ONE numeric-literal → <see cref="NumX"/> rendering, for EVERY position and EVERY arithmetic
-    /// mode (D-B). A FLOATING-POINT literal is its EXACT
-    /// ISO §2023:8.3.3.3.3 rule-5 value — "the algebraic product of the value of its significand and the quantity derived
-    /// by raising ten to the power of the exponent" — carried on the Dec (SDIDI) lane; a fixed-point literal is the
-    /// scaled-integer rendering of <see cref="EmitText.UnscaledLit"/>, unchanged.
-    /// <para>WHY THE NATIVE ARM IS EXACT TOO. §2023:14.9.2.4 GR4 (and its §2023:14.9.44.4 GR4 SUBTRACT twin) says: "When
-    /// native arithmetic is in effect and none of the operands is described with usage binary-char, binary-short,
-    /// binary-long, binary-double, float-short, float-long, or float-extended, enough places shall be carried so as
-    /// not to lose any significant digits during execution." A LITERAL is not "described with usage" anything, and
-    /// §2023:14.7.7 SR2 proves the drafters spell a float literal out as its OWN bullet when they mean to include it —
-    /// GR4 does not. So `ADD 1.0E+0 TO W` over a PIC 9(20) holding 12345678901234567890 owed …891 and a binary64
-    /// operand delivered …168. Numeric design D16's §2023:8.8.1.3 latitude is therefore NARROWED to what it always
-    /// described: an expression touching a float ITEM or a float RECEIVER still evaluates in IEEE binary64 (the
-    /// <c>Real</c> lane keeps precedence in <see cref="CombineCore"/> — untouched by D-B).</para>
-    /// <para>⛔ THE INVARIANT THIS BUYS, STATED EXACTLY (it was written as "a literal's NOTATION never changes the
-    /// arithmetic — only its VALUE does", and that sentence is FALSE): the VALUE a literal
-    /// contributes is its exact §2023:8.3.3.3.3 rule-5 value, in every position and every arithmetic mode, and no
-    /// operand ever arrives rounded to binary64. `ADD 1.0E+0` computes what `ADD 1.0` computes and
-    /// `2 ** 0.5E+0` what `2 ** 0.5` computes, because those are the same VALUES.</para>
-    /// <para>What the notation still selects, under NATIVE arithmetic, is the INTERMEDIATE LANE, and that is a
-    /// published §2023:8.8.1.3 determination rather than an invariant (CONFORMANCE.md A.1 item 82): a float literal
-    /// operand routes the statement onto the decimal128 lane (34 significant digits) where a fixed-point literal
-    /// keeps the Int128 one (~38), so `A * B + 0.0E+0` and `A * B + 0.0` differ for 18-digit A and B — and
-    /// INTERMEDIATE ROUNDING (§2023:11.9.11) reaches the first and not the second. See <see cref="CombineCore"/>.</para>
-    /// <para>Residual, documented (CONFORMANCE.md §7 / A.1 item 82): §2023:8.3.3.3.3 SR2 admits a 36-digit
-    /// significand and the SDIDI carrier holds 34, so a 35th/36th significand digit rounds at
-    /// <c>CobolDec.FromParsed</c>.</para>
-    /// <para>Every consumer of the Dec lane already exists — the landing/store funnel; <see cref="Real"/>
-    /// converts it where a binary64 body wants a double; <see cref="DecOperand"/> where an SDIDI body does.</para>
-    /// <para>⛔ ITS PRECISION IS ITS WRITTEN SCALE, KNOWN AT COMPILE TIME:
-    /// <c>CobolDec.FractionDigits</c> of the literal's (significand, exponent) pair as written — the significand's places
-    /// less the exponent — the same rule a run-time SDIDI value's precision follows, so `2.50E0` carries the 2 places `2.50`
-    /// and a <c>PIC 9V99</c> item do and `1.0E-15` the 16 of `0.0000000000000010`, and a nested quotient over it keeps
-    /// them (`IF 1.0E-15 / 2 > 0` was NOT GREATER at a working scale of 14; `2.50E0 / 3 * 1000000000000000` was truncated
-    /// one place sooner than `2.50 / 3 * 1000000000000000` while the trailing zero was dropped).</para></summary>
-    private NumX LiteralNum(string text) =>
-        WiseOwl.Cobol.Frontend.Common.NumericLiteral.IsFloatingPointForm(text)
-            && WiseOwl.Cobol.Frontend.Common.NumericLiteral.TryParseExact(text, out var sig, out int exp10)
-        ? new NumX(K.DecFromParsedLiteral(sig, exp10, IntermediateModeNode), 0, Dec: true,
-            Precision: CobolDec.FractionDigits(new CobolDec(sig, exp10)))
-        : EmitText.UnscaledLit(text);
+    /// <summary>⛔ THE ONE numeric-literal → <see cref="NumX"/> rendering, for EVERY position, EITHER notation and EVERY arithmetic mode: the
+    /// literal's exact value, its unscaled digits at a scale known at compile time (<see cref="EmitText.UnscaledLit"/>). A FLOATING-POINT literal's
+    /// value is "the algebraic product of the value of its significand and the quantity derived by raising ten to the power of the exponent"
+    /// (§2023:8.3.3.3.3 GR5; §2014:8.3.1.2.2.2, item 5), so <c>1.5E+3</c> is the operand <c>1500</c> is, and its notation changes nothing: not the
+    /// value, not the lane, not the rounding of an intermediate.
+    /// <para>WHY EXACT, AND NOT THE SDIDI UNDER NATIVE ARITHMETIC. A significand holds up to 36 digits (§2023:8.3.3.3.3 SR2) and the SDIDI 34. No rule
+    /// rounds the value of a literal that is moved, and §2023:14.9.2.4 GR4 (its SUBTRACT twin §2023:14.9.44.4 GR4) requires of a native ADD whose
+    /// operands have no native binary or floating-point usage that "enough places shall be carried so as not to lose any significant digits
+    /// during execution": a literal is not "described with usage" anything, and §2023:14.7.7 SR2 lists a floating-point literal as its own bullet
+    /// where it means one. As an SDIDI operand 1.99999999999999999999999999999999999E+0 would be 2, and an SDIDI sum would make
+    /// 100000000000000 + 0.9999999999999999999999999999999999E+0 100000000000001.</para>
+    /// <para>WHERE A STANDARD MODE ROUNDS IT. "Any operand of an arithmetic expression that is not already in SDIDI form is converted into this
+    /// form. If the operand value cannot be expressed exactly in an SDIDI, the value is rounded" (§2023:8.8.1.5.2 GR1; §2014:8.8.1.5.1, item 1), and
+    /// under ARITHMETIC IS STANDARD the operand is converted into the 32-digit standard intermediate data item (§2014:8.8.1.3.1, item 1). That
+    /// conversion belongs to the OPERATION (<see cref="DecOperandNode"/>), to a relation and to an expression of one operand
+    /// (<see cref="SidiAtTransfer"/>), as it does for every fixed-point operand.</para>
+    /// <para>A literal whose exponent places it past the Int128 lane (<see cref="NumericLanes.LiteralLeavesScaledLane"/>) is the run-time-scaled exact
+    /// value (<see cref="NumX.Exact"/>), its fraction digits as written the precision a nested quotient reads; a decimal engine converts it here, unless
+    /// it is a MOVE's sending operand (<paramref name="moved"/>), which is no operand of an arithmetic expression and is transferred with every digit
+    /// (§2023:14.6.8.2 GR4; §2014:14.6.8.1 GR4).</para></summary>
+    private NumX LiteralNum(string text, bool moved = false)
+    {
+        var literal = EmitText.UnscaledLit(text);
+        if (literal.Real || !NumericLanes.LiteralLeavesScaledLane(text, literal.Scale)) return literal;
+        int precision = Math.Max(0, literal.Scale);
+        if (!StandardDecimal || moved) return new NumX(K.ExactFrom(literal.Node, literal.Scale, precision), 0, Exact: true, Precision: precision);
+        var converted = K.DecLiftRounded(literal.Node, literal.Scale, IntermediateModeNode);
+        return new NumX(StandardIntermediate ? K.DecToSidi(converted, IntermediateModeNode) : converted, 0, Dec: true, Precision: precision);
+    }
     public NumX Visit(BoundNumRef n) => FieldNum(n.Place);
         public NumX Visit(BoundIndexRef n)
     {
@@ -577,7 +597,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         + "(ISO §2023:14.9.28.4 GR12) — the activations must be emitted at the operation");
 
     // ── IBoundOperandVisitor<NumX> ───────────────────────────────────────────────────────────────────────────
-    public NumX Visit(BoundNumericLiteral n) => LiteralNum(n.Text);   // the SAME rendering as the expression arm (D-B)
+    public NumX Visit(BoundNumericLiteral n) =>   // the SAME rendering as the expression arm (D-B)
+        LiteralNum(n.Text, moved: _sending == SendingRef.MoveToNumeric);
     public NumX Visit(BoundFieldOperand n) => FieldNum(n.Place);
     public NumX Visit(BoundComputedOperand n)
     {
@@ -685,8 +706,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             ? places.CurrentImage(p, transfer: true, NumericGroupUse) : places.SendingGroupValue(p, NumericGroupUse, transfer: true)), sending).Node);
         // ⛔ EVERY WINDOWED (StoreAsImage) numeric leaf decodes through THE ONE windowed reader, WindowedNode — float, unsigned-wide and the signed
         // Int128 lane alike. It precedes the native float arm: with the order reversed, a Tier-B float view rendered the float read of a string window.
+        // An operand of standard-decimal arithmetic is read from its own carrier: which NaN it is decides an exception (CobolFloat.SignalInvalid).
+        bool ownCarrier = pic.IsSingle && StandardDecimalOperands;
         if (p.Item.StoreAsImage)
-            return new(WindowedShape(p.Item, pic), () => WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
+            return new(WindowedShape(p.Item, pic), () => ownCarrier
+                ? K.FloatWidenContent(WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Content).Node)
+                : WindowedNode(PlaceValue(p), p.Item, pic, sending, WindowedRead.Arithmetic).Node);
         // A float leaf (COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED, D16) enters the arithmetic pipeline as a native IEEE double — NOT truncated to (long) at scale 0.
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) UNLESS this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
@@ -695,7 +720,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
-                    var real = K.AsDouble(PlaceValue(p));
+                    var real = ownCarrier ? K.FloatWidenContent(PlaceValue(p)) : K.AsDouble(PlaceValue(p));
                     return sending.FloatChecked(pic) ? K.FloatSending(real) : real;
                 }
             });
@@ -836,30 +861,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     }
 
 
-    /// <summary>Left-fold a list of bound expressions with <c>+</c> (the addends of an ADD / minuends of a SUBTRACT).
-    /// <para>⛔ SAVES AND RESTORES the ambient receiver, exactly as <see cref="Render"/> and <see cref="AsNum"/> do.
-    /// It did not, and that was a real defect rather than a tidiness point: <c>_rcv</c> is a per-unit MUTABLE field,
-    /// so an ADD left its receiver LATCHED on the renderer and the next receiver-less render — a numeric FUNCTION in
-    /// a DISPLAY or a text MOVE — silently inherited it. `DISPLAY FUNCTION SQRT(2)` printed `1.414213562`, then
-    /// `1.414213562373` after an unrelated `ADD 1 TO R`, because the intrinsic's landing derives from the receiver
-    /// (<c>ReceiverContext.FloatLanding</c>; then a working scale of <c>max(Receiver.Scale, 9)</c>). A public entry that mutates ambient state must restore it or the
-    /// next caller reads someone else's context.</para></summary>
-    public NumX Fold(IReadOnlyList<BoundExpr> xs, in ReceiverContext rcv, bool keepWide = false)
-    {
-        using var scope = Numeric();
-        var saved = _rcv; bool savedOut = _outermost;
-        _rcv = rcv;
-        _outermost = false;   // an ADD/SUBTRACT operand is never a final-transfer division (its result feeds the fold)
-        try
-        {
-            if (xs.Count == 0) return new NumX(K.L(0), 0);
-            NumX acc = xs[0].Accept(this);
-            for (int i = 1; i < xs.Count; i++) acc = CombineCore(acc, "+", xs[i].Accept(this));
-            return keepWide ? acc : Settle(acc, rcv, outermost: false);
-        }
-        finally { _rcv = saved; _outermost = savedOut; }
-    }
-
     /// <summary>Combine two scaled values with a COBOL operator, tracking the result scale (ISO §2023:8.8.1). EVERY
     /// operation runs in <see cref="Int128"/> — the carrier (DESIGN §18 #4 / numeric design D1): a product
     /// of two 18-digit operands is 36 digits and an aligned sum 19+, both past the long range MID-computation even
@@ -867,7 +868,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// types; storage stays narrow (the store path truncates/rounds once, at the receiver).</summary>
     public NumX Combine(NumX a, string op, NumX b, in ReceiverContext rcv, bool outermost = false, bool keepWide = false)
     {
-        // Saves/restores the ambient receiver for the same reason Fold does — see its remark.
+        // Saves/restores the ambient receiver, as Sum does (its remark says why).
         using var scope = Numeric();
         var saved = _rcv; bool savedOut = _outermost;
         _rcv = rcv;
@@ -884,11 +885,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         // ⛔ AN APPROXIMATION THE ENGINE RETURNED IS NOT A FLOAT OPERAND. D16 evaluates an
         // expression in binary64 when an operand is a floating-point DATA ITEM, a float literal carrier or a float
-        // RECEIVER — the operands §2023:14.9.2.4 GR4 and §2023:14.9.44.4 GR4 (ADD and SUBTRACT; the other statements' native
-        // rule is the implementor's, §2023:8.8.1.3) except from "enough places shall be carried so as not to lose
-        // significant digits": those with usage binary-char, binary-short, binary-long, binary-double, float-short,
-        // float-long or float-extended (§2023:14.7.7 SR2 lists them, a floating-point literal and an intrinsic function as
-        // separate bullets). A function's returned value is described with no usage at all — §2023:15.4.1 leaves "the
+        // RECEIVER, on the implementor's latitude (§2023:8.8.1.3). The sum of an ADD or SUBTRACT statement has a rule of its own
+        // and is not formed here (SumCore). §2023:14.7.7 SR2 lists the floating-point usages, a floating-point literal and an
+        // intrinsic function as separate bullets. A function's returned value is described with no usage at all — §2023:15.4.1 leaves "the
         // characteristics and representation of the returned value" to the implementor — and a non-integer native
         // power is an engine-computed approximation too (§2023:8.8.1.3: under native arithmetic the method of
         // evaluation is the implementor's). Beside operands that are NOT floats nothing licenses carrying them in
@@ -921,30 +920,20 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // SDIDI one. A float item that is the WHOLE expression (`COMPUTE R = F`) converts through the same function,
         // at the store (NumericStoreEmitter.StoreArith).
         // ⛔ AND A NATIVE OPERATION WITH AN SDIDI-CARRIED OPERAND EVALUATES ON THE SDIDI TOO. The
-        // Dec producers under NATIVE arithmetic are THREE, not one (D-B makes the third the common case):
-        //   · a power with an exact base (CobolExact.Pow for every base shape — exact while it fits the wide form, exact on the
-        //     arbitrary-precision form past it and reduced once where lowered, the reciprocal for a negative exponent);
-        //   · a floating-point numeric-EDITED sender, lifted onto the Dec lane by FieldNum in every mode;
-        //   · a FLOATING-POINT LITERAL operand (LiteralNum — for an operand, and for every position per
-        //     D-B), which is much the most common of the three.
-        // The reason is the same for all three and is why the branch tests the CARRIER: a Dec has no compile-time
+        // Dec producers under NATIVE arithmetic are a floating-point numeric-EDITED sender, lifted onto the Dec lane by FieldNum in
+        // every mode, and a function's or a power's SDIDI value (an approximation's shortest decimal, NUMVAL's parse, a quotient). A LITERAL IS
+        // NOT ONE: LiteralNum holds it exactly in either notation, so `A * B + 0.0E+0` is `A * B + 0.0` and INTERMEDIATE ROUNDING
+        // reaches neither (CONFORMANCE.md A.1 items 82 and 123).
+        // The branch tests the CARRIER: a Dec has no compile-time
         // scale, and landing it into Int128 at the operation's static scale truncated `2 ** -2 + 1` to 1 (the
         // additive arm) and did not compile at all for `*` and `/` (a raw Dec into an Int128 slot — CS1503). The
-        // SDIDI carries the exact power, the approximation and the literal's exact value alike, so the operation
+        // SDIDI carries the power and the approximation alike, so the operation
         // computes there and the result lands ONCE at the receiver (TryStore(CobolDec), checked). The float lane
         // keeps precedence when a float operand or a float receiver is present (native float arithmetic is IEEE,
         // D16).
-        // ⚠ COST, AND IT IS A PUBLISHED DETERMINATION (§2023:8.8.1.3 leaves "the method of evaluating an arithmetic
-        // statement" to the implementor; CONFORMANCE.md A.1 item 82): this lane carries 34 significant digits
-        // where CombineNative's Int128 carries ~38, so an expression whose exact intermediate needs 35–38 digits
-        // rounds here and not there. That is observable — `A * B + 0.0E+0` differs from `A * B + 0.0` for
-        // 18-digit A and B — so it is NOT covered by "a literal's notation never changes the arithmetic"; the
-        // literal's VALUE is exact either way, and the LANE is the determination. It also means INTERMEDIATE
-        // ROUNDING (§2023:11.9.11) reaches a native statement carrying a float literal, PROHIBITED included — also when its dividend is an
-        // exact wide value: the exact arm below screens that quotient (ExactFinalQuotient takes the mode).
-        // MOD/REM keep exact integers exact through their own integer fast path.
+        // MOD and REM with such an operand form the remainder of the exact values (IntrinsicBody.ModWhole, RemWhole).
         // ⛔ EXCEPT A NESTED QUOTIENT, WHICH HAS ONE RULE ON EVERY NATIVE LANE (CONFORMANCE.md DOC-A.1-123): the quotient truncated at the working scale (Divide). An SDIDI-carried operand is
-        // not only a float literal or a power: a product the compiler cannot bound within 77 digits (two intrinsic
+        // not only a function's or an approximation's: a product the compiler cannot bound within 77 digits (two intrinsic
         // values, an intrinsic beside a wide item) is formed there too (Multiply), and its quotient taken here at 34
         // digits under the INTERMEDIATE ROUNDING mode made `FUNCTION INTEGER (X) * FUNCTION INTEGER (Y) / 7 * 7` 2.000000
         // where `X * Y / 7 * 7` is 1.999999. A literal's notation does not change that rule either: `2.0E0 / 7 * 7` is
@@ -952,9 +941,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         if (lane == NumericLane.Sdidi && StandardDecimal) return DecBinary(op, a, b);
         // ⛔ AN EXACT WIDE INTERMEDIATE BESIDE AN SDIDI-CARRIED OPERAND KEEPS EVERY DIGIT (DOC-A.1-123). A nested
         // product past the Int128 carrier is exact on the wide form, and the sums, differences and products above it stay exact
-        // — but the wide form's scale is the compiler's and an SDIDI value's (a floating-point literal, a power,
+        // — but the wide form's scale is the compiler's and an SDIDI value's (a power,
         // a function's SDIDI value) is a run-time fact, so the pair on the SDIDI lane below would lower the wide value to its
-        // 34-digit round-to-odd image: `(P + 2.0E0) - P` of a 39-digit P would store 0 and `IF P - 1 < 2.0E0 + P` would be false. Native
+        // 34-digit round-to-odd image: `(P + FUNCTION NUMVAL ("2")) - P` of a 39-digit P would store 0. Native
         // evaluation is the implementor's (§2023:8.8.1.3) and CLAUDE.md rule 1 sends the latitude to GnuCOBOL, whose cob_decimal sum,
         // difference and product are exact. So the operation forms the run-time-scaled exact value (NumX.Exact, CobolExact):
         // exact on the wide form, the SDIDI only past its 77 digits; every +, - and * over it stays there, and it settles like a
@@ -1142,10 +1131,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <see cref="SidiRoundedNode"/> is the 31-digit rounding.</summary>
     internal bool StandardIntermediate => ctx.CurrentOptions.Arithmetic == ArithmeticMode.Standard;
 
+    /// <summary>Is the decimal engine in force for a mode whose operands are decimal128's, with its exception conditions
+    /// (§2014:8.8.1.5.1, §2023:8.8.1.5.2)? Not under ARITHMETIC IS STANDARD, whose intermediate is no ISO/IEC 60559 item.</summary>
+    private bool StandardDecimalOperands => StandardDecimal && !StandardIntermediate;
+
     /// <summary>The mode the decimal engine's own operations run at: the program's INTERMEDIATE ROUNDING, except under standard
     /// arithmetic, whose operation results are TRUNCATED (§2002:8.8.1.3.2) — PROHIBITED excepted, which stays PROHIBITED so an
     /// inexact result is the size error §2014:8.8.1.3.1.3.3 names.</summary>
-    internal EmitExpr IntermediateModeNode => K.Mode(IntermediateRoundingOf(ctx.CurrentOptions));
+    internal EmitExpr IntermediateModeNode => K.Mode(ArithmeticModes.IntermediateRoundingOf(ctx.CurrentOptions));
 
     /// <summary>The arithmetic a decimal intrinsic body evaluates its equivalent arithmetic expression in, as a node: <c>DecArithmetic.Sdidi(mode)</c>, the 34-digit SDIDI (§2023:8.8.1.5.2), or under ARITHMETIC IS STANDARD
     /// <c>DecArithmetic.Standard(mode, rounding)</c>, the 32-digit standard intermediate data item (§2002:8.8.1.3), each operation at <see cref="IntermediateModeNode"/>; <c>rounding</c> is the mode
@@ -1164,19 +1157,15 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         }
     }
 
-    /// <summary>⛔ THE ONE RULE OF the decimal engine's mode under the options in force, as the typed value an emit-tree node
-    /// states (<c>NumericMove</c>'s floating-point literal).</summary>
-    internal static CobolRounding IntermediateRoundingOf(OptionsModel options) =>
-        options.Arithmetic == ArithmeticMode.Standard && options.IntermediateRounding != CobolRounding.Prohibited
-            ? CobolRounding.Truncation
-            : options.IntermediateRounding;
-
-
     /// <summary>The rounding a standard intermediate data item takes where §2002:8.8.1.3.1.3 rounds it to 31 digits — "as described
     /// for the ROUNDED phrase", so NEAREST-AWAY-FROM-ZERO — or, in 2014, the INTERMEDIATE ROUNDING mode in effect
-    /// (§2014:8.8.1.3.1.3.1 to .4; the TRUNCATION one, §2014:8.8.1.3.1.3.4, rounds "as described for the ROUNDED phrase" too).</summary>
+    /// (§2014:8.8.1.3.1.3.1 to .4). ⛔ THE TRUNCATION ONE NAMES THE PHRASE ALONE: "the rounding shall occur as described for the ROUNDED
+    /// phrase" (§2014:8.8.1.3.1.3.4), without the "NEAREST-AWAY-FROM-ZERO clause of" its sibling has, and "If the MODE phrase is not
+    /// specified, the form of rounding is as described in 11.9.5, DEFAULT ROUNDED clause" (§2014:14.7.3.2 GR1): the DEFAULT ROUNDED mode,
+    /// NEAREST-AWAY-FROM-ZERO when the clause is absent (§2014:11.9.5.2 GR2). COBOL-2002 has neither clause, so both arms give its
+    /// one mode there.</summary>
     private CobolRounding SidiRoundingOf => ctx.CurrentOptions.IntermediateRounding == CobolRounding.Truncation
-        ? CobolRounding.NearestAwayFromZero
+        ? ctx.CurrentOptions.DefaultRounding
         : ctx.CurrentOptions.IntermediateRounding;
 
     /// <summary>The decimal text <paramref name="x"/> has where standard arithmetic ROUNDS a standard intermediate data item to
@@ -1203,7 +1192,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     // `CobolDec.From` put such a significand INTO the intermediate unrounded, past the 34-digit invariant every
     // CobolDec operation assumes, and the next operation took Int128.MinValue's magnitude and raised a size error for
     // `COMPUTE R = S + 1` whose value R holds. The lane is the SDIDI's under STANDARD-DECIMAL and under a NATIVE
-    // statement that carries a Dec operand (CombineCore: a float literal, an integer power); both round, at the lift,
+    // statement that carries a Dec operand (CombineCore: a NUMVAL value, an approximation); both round, at the lift,
     // an operand the lane cannot carry exactly — past 34 digits under STANDARD-DECIMAL, past the native lane's 38-digit
     // exact scratch otherwise (ExactLiftDigits; CONFORMANCE.md DOC-A.1-123). The ROUND-TO-ODD consumers (the
     // exact product and quotient, DecOperandExact) keep the exact lift ON PURPOSE: they reduce the exact value ONCE,
@@ -1250,8 +1239,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// own 34 (§2023:8.8.1.5.2 GR1 rounds every wider operand). Under NATIVE arithmetic the Dec lane (DOC-A.1-82) carries an
     /// exact operand of up to 38 digits — <c>CobolDec.AddSigned</c>'s wide scratch — and reduces it ONCE
     /// at the result, and a native relation compares such a value exactly (DOC-A.1-179 (3)); pre-rounding a 35- to
-    /// 38-digit product to 34 there rounded it twice and turned `A18 * B18 + 0.0E+0 = A18 * B18` true (pb156's LANE
-    /// leg). Only a bound past that scratch — a 16-byte container's 39th digit, or an unknown bound — rounds at the lift
+    /// 38-digit product to 34 there rounded it twice and made `A18 * B18 + FUNCTION NUMVAL ("0") = A18 * B18` true. Only a bound past that scratch — a 16-byte container's 39th digit, or an unknown bound — rounds at the lift
     /// in a native statement.</summary>
     private int ExactLiftDigits => StandardDecimal ? SdidiDigits : NativeDecExactDigits;
 
@@ -1264,7 +1252,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         { Dec: true } d => d.Node,
         { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node),
-        { Real: true } r => K.DecFromBinary64(r.Node, IntermediateModeNode),   // a float ITEM: its exact value, rounded once
+        // a float ITEM: its exact value, rounded once; under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1)
+        { Real: true } r => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(r.Node) : r.Node, IntermediateModeNode),
         { Wide: true } w => K.WideToDec(w.Node, w.Scale),   // the lowering: round-to-odd, 34 digits
         { Exact: true } e => K.ExactImage(e.Node),          // the same lowering of a run-time-scaled one
         var v => K.DecFrom(v.Node, v.Scale),
@@ -1401,7 +1390,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     ///         beside `X / 7 * 7`'s 1.999999.</item>
     ///   <item><b>Every other nested quotient</b> — one whose bound passes 77 digits (an intrinsic's value times a wide
     ///         item), or one with an SDIDI-carried operand (a product of two intrinsic values the bounds cannot fit in 77
-    ///         digits, a float literal, a power; <see cref="CombineCore"/> routes it here): the SAME truncated quotient at
+    ///         digits, a NUMVAL value, an approximation; <see cref="CombineCore"/> routes it here): the SAME truncated quotient at
     ///         <c>w</c> on the SDIDI, held to its 34 significant digits by ROUND-TO-ODD (<c>CobolDec.DivTruncatedToOdd</c>),
     ///         so a quotient of at most 34 digits is exact and equal to the other lanes' (the SDIDI's own quotients would make
     ///         `FUNCTION INTEGER(X) * FUNCTION INTEGER(Y) / 7 * 7` 2.000000).</item>
@@ -1660,16 +1649,18 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return K.HostInt32(AlignNode(x, 0));
     }
 
-    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER (the node twin of the former text). §2023:14.9.9.4 GR1: the sign test (GR1a/GR1b: a fractional (-1,0) still sets the EC)
-    /// and the m=0 truncation (the implicit COMPUTE without ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to the maximum meaningful
+    /// <summary>⛔ THE CONTINUE AFTER SUSPENSION CALL, ONE ARM PER CARRIER (the node twin of the former text). §2023:14.9.9.4 GR1: the sign test (GR1a/GR1b: a value in (-0.001, 0) still sets the EC)
+    /// and the truncation to whole milliseconds (m = 3, the implicit COMPUTE without ROUNDED) are taken by <c>CobolTiming.ContinueAfter</c> from the value in ITS OWN DOMAIN, which then clamps to the maximum meaningful
     /// value through the carrier's SATURATING position reader. The emitter narrows nothing: a <c>(long)</c> cast wrapped 2^64 seconds to 0, the SDIDI low-digit landing turned 10^40 into 0,
     /// an <c>(Int128)</c> cast of a UInt128 at or above 2^127 went negative, and a binary64 image rounds 0.999... up to 1.0. A carrier this switch does not map throws, so the carrier drift
-    /// test (every <see cref="NumXCarrier"/> calls its own overload) fails the build of a fifth carrier before a user meets it.</summary>
+    /// test (every <see cref="NumXCarrier"/> calls its own overload) fails the build of a fifth carrier before a user meets it. An engine's approximation (<see cref="NumX.Approximate"/>) is its
+    /// shortest decimal here as it is where a COMPUTE stores it, so <c>FUNCTION EXP10 (-2)</c> is 10 milliseconds.</summary>
     public static EmitExpr ContinueAfterNode(NumX x, bool checkLessThanZero)
     {
         using var scope = Numeric();
         var b = K.B;
         var check = b.Constant(NumNodes.Bool, checkLessThanZero);
+        x = LiftApproximation(x);
         return x.Carrier switch
         {
             NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_Double_Boolean, null, x.Node, check),
@@ -1700,19 +1691,20 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : throw new InvalidOperationException($"unsigned-wide operand survived the Widen funnel ({a.Carrier})");
     }
 
-    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.Interval</c>
-    /// takes CONTINUE AFTER's sign and whole seconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
+    /// <summary>⛔ THE INTERVAL OF A RECEIVE'S WAIT, ONE ARM PER CARRIER, THE SIBLING OF <see cref="ContinueAfterNode"/> (DESIGN-message-control.md §0 Q5): <c>CobolTiming.IntervalMilliseconds</c>
+    /// takes CONTINUE AFTER's sign and whole milliseconds (§2023:14.9.9.4 GR1) from the value in its own domain, the rule CONTINUE AFTER suspends by, so a RECEIVE waits exactly as long as the CONTINUE
     /// statement would. A carrier this switch does not map throws.</summary>
     public static EmitExpr IntervalNode(NumX x)
     {
         using var scope = Numeric();
         var b = K.B;
+        x = LiftApproximation(x);
         return x.Carrier switch
         {
-            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.Interval_Double, null, x.Node),
-            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.Interval_CobolDec, null, x.Node),
-            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.Interval_UInt128_Int32, null, x.Node, K.I(x.Scale)),
-            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.Interval_Int128_Int32, null, K.W(x.Node), K.I(x.Scale)),
+            NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_Double, null, x.Node),
+            NumXCarrier.Sdidi => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_CobolDec, null, x.Node),
+            NumXCarrier.UnsignedWide => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_UInt128_Int32, null, x.Node, K.I(x.Scale)),
+            NumXCarrier.Scaled => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_Int128_Int32, null, K.W(x.Node), K.I(x.Scale)),
             _ => throw new InvalidOperationException($"a RECEIVE's wait: no interval call for the carrier {x.Carrier}"),
         };
     }

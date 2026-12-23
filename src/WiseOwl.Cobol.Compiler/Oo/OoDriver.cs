@@ -65,7 +65,7 @@ internal sealed class OoDriver(BindSession session)
     private DataBinder BindInterface(OoInterfaceSymbol iface)
     {
         var definition = session.Sources.Of(iface);
-        var data = ElementBinder(definition, definition, ownerClassName: null, session.Sources.ExpansionOf(iface));
+        var data = ElementBinder(definition, definition, ownerClass: null, session.Sources.ExpansionOf(iface));
         data.CallSeedUids(session.TakeUidBand());
         // §2023:10.6.1 / §2023:11.9.4 GR1: the INTERFACE skeleton carries its own OPTIONS paragraph, which BindDeclarations binds
         // — unbound, its clauses would have no effect on the prototypes AND, because OptionsBinder is where the
@@ -120,7 +120,7 @@ internal sealed class OoDriver(BindSession session)
         // names, an alphabet SPECIAL-NAMES declares or the CLASS-ID itself (COBOL2692) on legal source.
         // Nothing here draws a uid (the division declares names, never data items), so it takes no uid band.
         var expansion = session.Sources.ExpansionOf(cls.Symbol);
-        var classData = ElementBinder(classCtx, classCtx, cls.Name, expansion);
+        var classData = ElementBinder(classCtx, classCtx, cls.Symbol, expansion);
         // §2023:10.6.1 / §2023:11.9.4 GR1: the class skeleton's OPTIONS paragraph is the contained
         // definitions' baseline (ConfigurationStep carries the class OPTIONS model to them); the OBJECT and FACTORY
         // paragraphs' own override it clause by clause. Each binds in its binder's BindDeclarations, after the
@@ -134,7 +134,7 @@ internal sealed class OoDriver(BindSession session)
 
         // The INSTANCE half: the OBJECT paragraph's own source element.
         var obj = classCtx.objectParagraph();
-        var data = ElementBinder(obj, classCtx, cls.Name, expansion);
+        var data = ElementBinder(obj, classCtx, cls.Symbol, expansion);
         data.CallSeedUids(session.TakeUidBand());
         // The class's configuration and OPTIONS model (the §2023:11.9.4 GR1 baseline), then the half's own OPTIONS paragraph.
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, obj?.optionsParagraph()), data, session.DebuggingMode.IsOn(classCtx));
@@ -143,9 +143,8 @@ internal sealed class OoDriver(BindSession session)
         data.BindDeclarations(synthetic);
         foreach (var m in cls.Symbol.Methods.ToList())   // snapshot — property synthesis appends accessors
             data.Oo.BindMethodData(m, session.Sources.Of(m));
-        data.Oo.BindPropertyClauses(cls.Symbol, factory: false);
         data.BindResolve(synthetic);
-        data.Oo.CheckPropertySubjectNames(cls.Symbol, factory: false);
+        data.Oo.BindPropertyClauses(cls.Symbol, factory: false);   // over the composed data: a TYPE or SAME AS clause brings PROPERTY clauses in
         // The class's symbolic-characters an OBJECT data-name of the spelling hides (§2023:8.4.6.1).
         InheritStep.DropShadowed(data);
         session.Binders.AddObject(cls, data);
@@ -155,7 +154,7 @@ internal sealed class OoDriver(BindSession session)
         // like method scoping: a second binder, never a merged namespace. SR 10 (INVOKE-argument ban on
         // factory WS) works free: the factory binder's WS roots are not method-scoped → OoDataBinder.IsObjectData.
         var fac = classCtx.factoryParagraph();
-        var fdata = ElementBinder(fac, classCtx, cls.Name, expansion);
+        var fdata = ElementBinder(fac, classCtx, cls.Symbol, expansion);
         fdata.CallSeedUids(session.TakeUidBand());
         ConfigurationStep.Produce(new ConfigurationSource.ClassHalf(classConfiguration, fac?.optionsParagraph()), fdata, session.DebuggingMode.IsOn(classCtx));   // §2023:11.9.4 GR1
         var fsynthetic = OoReparent(fac?.environmentDivision(), fac?.dataDivision());
@@ -163,9 +162,8 @@ internal sealed class OoDriver(BindSession session)
         fdata.BindDeclarations(fsynthetic);
         foreach (var m in cls.Symbol.FactoryMethods.ToList())
             fdata.Oo.BindMethodData(m, session.Sources.Of(m));
-        fdata.Oo.BindPropertyClauses(cls.Symbol, factory: true);
         fdata.BindResolve(fsynthetic);
-        fdata.Oo.CheckPropertySubjectNames(cls.Symbol, factory: true);
+        fdata.Oo.BindPropertyClauses(cls.Symbol, factory: true);
         InheritStep.DropShadowed(fdata);   // …and a FACTORY data-name, likewise
         session.Binders.AddFactory(cls, fdata);
     }
@@ -251,10 +249,10 @@ internal sealed class OoDriver(BindSession session)
     /// §2023:8.3.2.2 census the binder declares into (<see cref="Binding.SourceElementScopes.CensusOf"/>, the census the element's
     /// class-name references record into too; a null node, an absent FACTORY or OBJECT paragraph, gets a census of
     /// its own), <paramref name="definition"/> the class or interface definition whose first line decides the
-    /// >>LEAP-SECOND state, and <paramref name="ownerClassName"/> what USAGE OBJECT REFERENCE [FACTORY OF]
+    /// >>LEAP-SECOND state, and <paramref name="ownerClass"/> what USAGE OBJECT REFERENCE [FACTORY OF]
     /// ACTIVE-CLASS binds to — §2023:13.18.60.4 GR22e, the class of the object that invoked the containing method;
     /// null for an interface; <paramref name="expansion"/> what made the definition an expansion, if it is one.</summary>
     private DataBinder ElementBinder(Antlr4.Runtime.RuleContext? element, Antlr4.Runtime.ParserRuleContext definition,
-        string? ownerClassName, ExpansionOrigin? expansion) =>
-        session.NewDataBinder(element, definition.Start.Line, new SourceElementFacts(OoRole: new OoUnitRole(ownerClassName), Expansion: expansion));
+        OoClassSymbol? ownerClass, ExpansionOrigin? expansion) =>
+        session.NewDataBinder(element, definition.Start.Line, new SourceElementFacts(OoRole: new OoUnitRole(ownerClass), Expansion: expansion));
 }

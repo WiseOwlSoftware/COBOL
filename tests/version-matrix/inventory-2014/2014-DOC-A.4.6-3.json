@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-3",
+ "rule-digest": "3ca6c2ae426c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-3; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/12.4.5.9-LOCK-MODE/pb3794_multiple_data_item_lock_on_multiple",
+ "notes": "§2014:A.4.6 item 3. Claimed: the lock-mode clause and its multiple-record locking; the status lines of the named cases change without them."
+}

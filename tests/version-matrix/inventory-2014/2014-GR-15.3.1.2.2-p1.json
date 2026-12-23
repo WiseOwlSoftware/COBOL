@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.2-p1",
+ "rule-digest": "73a7927a5597",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.ZoneOfWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.Tokenize",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "notes": "§2014:15.3.1.2.2. Arms: basic local format carries only the common part - NAT-BAS=[123456]; extended - NAT-EXT=[12:34:56]. A suffix or offset added to a local format would change both."
+}

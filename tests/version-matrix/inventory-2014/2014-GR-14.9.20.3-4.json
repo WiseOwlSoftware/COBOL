@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.20.3-4",
+ "rule-digest": "fd644e9523b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2_initiate_active_state",
+ "notes": "A successful INITIATE makes the report active: the second raises EC-REPORT-ACTIVE and GENERATE raises nothing; after TERMINATE a new INITIATE succeeds."
+}

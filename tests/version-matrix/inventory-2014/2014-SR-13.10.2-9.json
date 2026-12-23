@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-9",
+ "rule-digest": "2098bd8bc014",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordSequence; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#BindConstantEntry; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#BindDeclaredConstant; src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#WrittenSpecification",
+ "test-ref": "conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-9; conformance:cases/13.10-Constant/constant-dup-mismatch; conformance:cases/13.10-Constant/pb1230-constant-dup-same-value; conformance:cases/13.10-Constant/pb1230_constant_literal_as_written; conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-9-2; conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-9-3",
+ "notes": "§2014:13.10.2 SR9. A duplicated constant-name must have the same specification: literal-1 and arithmetic-expression-1 (constant-dup-mismatch, pb1230-constant-dup-same-value), data-name-2, compilation-variable-name-1 and data-name-1 (the placed refusals, COBOL1547 each). Identical duplicates accepted: pb1230_constant_literal_as_written and the placed controls."
+}

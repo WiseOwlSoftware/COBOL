@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.39.3-5",
+ "rule-digest": "ea41c0b3badd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportModel.cs#DefaultPageWidth; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/suite02-column-past-page-width-control; conformance:cases/13.18.14-COLUMN/pb1059-column-beyond-assumed-page-width",
+ "notes": "§2014:13.18.39.3 GR5. Arms: a column ending at 999 accepted (control); column 1000 refused naming the assumed 999. A smaller default fails the first, a larger one the second."
+}

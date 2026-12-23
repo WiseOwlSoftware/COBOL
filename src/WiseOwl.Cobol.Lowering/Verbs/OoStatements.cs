@@ -116,12 +116,22 @@ internal sealed partial class OoEmitter
             if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable)
                 body.Add(b.Commented(b.Do(RequireNonNull(b, tree.Places.Read(nullable), ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
             body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.NoMatchingMethod, null, b.Constant(Str, m.DisplayName), b.Constant(Str, noMatch))),
-                "§2023:9.3.6 6); §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
+                "§2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
             return body.ToImmutable();
         }
         int id = Ctx.Names.Ordinal(NameSequence.Invoke);
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
         var args = inv.Args ?? [];
+        // What the invocation tells the class of the object (§2023:9.3.6). An argument whose value depends on the kind of the parameter the object's method has waits in the
+        // carrier for the answer, which the invocation then records: that one is this call's own.
+        var presented = inv.Presented ?? m;
+        EmitExpr Invocation() => inv.Invocation is { } stated ? resolution.Invocation(b, stated) : NoInvocation(b);
+        Local? answered = null;
+        if (inv.Invocation is not null && args.Any(a => a.ConvertedForOtherKind is not null))
+        {
+            answered = b.NewLocal(NameStems.InvokeInvocation.At(id), RuntimeRefs.Types.MethodInvocation);
+            body.Add(b.LocalDecl(answered, b.Call(RuntimeRefs.MethodInvocation.ForOneCall, Invocation())));
+        }
         for (int i = 0; i < args.Count; i++)
         {
             var a = args[i];
@@ -152,7 +162,11 @@ internal sealed partial class OoEmitter
             }
             var tmp = b.NewLocal(NameStems.InvokeArgument.At(id, i), crossing);
             body.Add(b.LocalDecl(tmp, forwarded is null ? value : b.Conditional(Presence(), b.Default(crossing), value)));
-            argList.Add(b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
+            argList.Add(answered is not null && a.ConvertedForOtherKind is { } other
+                ? b.Call(RuntimeRefs.MethodInvocation.Content, b.Load(b.LocalAt(answered)), b.Constant(Int, i), b.Load(b.LocalAt(tmp)),
+                    b.Constant(new PrimitiveType(Primitive.Char), other.IsGroup ? MethodInvocation.GroupKind : MethodInvocation.ElementaryKind),
+                    ArgumentValue(b, tree, a with { Formal = other }, crossing, null))
+                : b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Load(b.LocalAt(tmp))));
             argList.Add(NoArea(b));
             argList.Add(Presence());
         }
@@ -162,7 +176,9 @@ internal sealed partial class OoEmitter
         if (inv.ReturningSource is { IsAnyLength: true, Pic: { } anyRetPic })
             argList.Add(inv.Returning is { } anyRecv ? ReceiverLength(b, tree, anyRecv) : b.Constant(Int, Math.Max(1, anyRetPic.Length)));
 
-        var call = InvokeCall(b, tree, inv, m, argList.ToImmutable());
+        if (presented.TakesInvocation) argList.Add(answered is not null ? b.Load(b.LocalAt(answered)) : Invocation());
+
+        var call = InvokeCall(b, tree, inv, presented, argList.ToImmutable());
         if (inv.ReturningSource is { } rs && inv.Returning is { } recv)
         {
             // GR8 — capture the result AT RETURN and store into identifier-4 LAST (the final effect of the INVOKE; every BY REFERENCE argument already holds the method's
@@ -173,8 +189,11 @@ internal sealed partial class OoEmitter
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
                 // own description, then MOVEd (kb/Work PB7521).
-                body.Add(ReturningDelivery(b, tree, rs, via, b.Load(b.LocalAt(result))));
-                body.Add(tree.Places.Write(recv, U.Converter.Convert(new BoundFieldOperand(via), recv.Item)));
+                // An ANY LENGTH result has the length of identifier-4 already (§2023:13.18.2.4 GR1b, __retLen above), which the temporary takes with it.
+                var received = b.Load(b.LocalAt(result));
+                body.Add(rs.IsAnyLength ? tree.Places.Write(via, received) : ReturningDelivery(b, tree, rs, via, received));
+                var sent = new BoundFieldOperand(via);
+                body.Add(tree.Places.Write(recv, recv is RefModPlace ? U.Converter.SendingCharacters(sent, recv) : U.Converter.Convert(sent, recv.Item)));
             }
             else
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
@@ -191,7 +210,6 @@ internal sealed partial class OoEmitter
     /// an interface's prototype in the interface, any other in the type that renders its owner's definitions.</summary>
     private Call InvokeCall(EmitBuilder b, TreeEmission tree, BoundInvoke inv, OoMethodSymbol m, ImmutableArray<EmitExpr> args)
     {
-        string name = inv.MethodClrName!;
         switch (inv.Form)
         {
             case InvokeForm.Super:
@@ -206,7 +224,7 @@ internal sealed partial class OoEmitter
             }
             default:
             {
-                var recv = inv.Receiver ?? throw new InvalidOperationException($"OoEmitter: the instance INVOKE of '{name}' names no receiver");
+                var recv = inv.Receiver ?? throw new InvalidOperationException($"OoEmitter: the instance INVOKE of '{m.Name}' names no receiver");
                 var target = RequireNonNull(b, tree.Places.Read(recv), ObjectTypeOf(recv));
                 return b.Call(InvokedMethod(inv, m, recv), target, args);
             }
@@ -222,9 +240,9 @@ internal sealed partial class OoEmitter
     /// an accessor's class).</summary>
     private MethodRef InvokedMethod(BoundInvoke inv, OoMethodSymbol m, Place? receiver)
     {
-        string name = inv.MethodClrName ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{m.Name}' names no C# method");
+        string name = m.ClrName;
         if (inv.ReceiverInterface is { } through) return MethodRefOf(CarrierTypes.OfInterface(through.Presenting(m).ClrName), name, m);
-        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: OverriddenRoot(m));
+        if (receiver?.Item.Pic?.ObjectRef is { IsClrInterface: true }) return MethodRefOf(ObjectTypeOf(receiver), name, m, typed: m.OverriddenRoot);
         if (m.Standard is not StandardMethod.None) return MethodRefOf(m.IsFactory ? RuntimeRefs.Types.__FACTORY_BASE : RuntimeRefs.Types.BASE, name, m);
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
         if (_frame is { } f && m.Owner is not null)
@@ -269,12 +287,13 @@ internal sealed partial class OoEmitter
             // §2023:14.8.2.2's variable-length sentence at the INVOKE boundary: the carrier is the group's §2023:8.5.1.12 components, not a width-fitted image. ⛔ A FIXED-length
             // group argument is admitted too (§2023:8.5.1.12.1 "only one of the operands may be a variable-length group"): its image is a carrier in its OWN shape, reshaped into
             // the formal's by the same two-shape conversion a MOVE uses. Two variable-length groups of DIFFERENT shapes: the argument's carrier is rebuilt in the formal's.
+            // The formal is the method's the compiler sees; the one that runs may describe a longer group (§2023:9.3.8.2.3), so both keep the whole of the argument's last run.
             if (a.Source is not { } vgp) return b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
             if (FixedArgumentShapes(vgp, a.Formal) is var (argImageShape, formalShapeOfFixed))
-                return b.Call(RuntimeRefs.VarGroupConversion.FromImage, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
+                return b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
             var carrier = places.VarGroupBoundaryImage(vgp, "INVOKE argument", byReference: a.WriteBack);
             return VarGroupShapes(vgp, a.Formal) is var (argShape, formalShape)
-                ? b.Call(RuntimeRefs.VarGroupConversion.Reshape, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
+                ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
                 : carrier;
         }
         // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table
@@ -292,7 +311,8 @@ internal sealed partial class OoEmitter
             NumX fv = a.Source is { } lsrc ? Num.AsNum(new BoundFieldOperand(lsrc), ReceiverContext.None)
                 : a.ContentExpr is { } fex ? FormalValue(fex, fpF)
                 : UnscaledLit(a.NumericLiteral!);
-            var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking);
+            var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
+                FloatUnderflow.IsSizeError(Ctx, fpF, phrase: false));
             var carrierType = CarrierTypes.Of(fpF.Carrier);
             var algebraic = b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
             return stringCarried ? NumValue.ImageOfCarrier(b, algebraic, a.Formal, Required(profile, a)) : algebraic;
@@ -323,7 +343,7 @@ internal sealed partial class OoEmitter
                 cast: EmitTypeText.Same(crossing, RuntimeRefs.Types.CobolObject) && a.Source!.Item.Pic?.ObjectRef is { IsClrInterface: true });
         // Same-usage float — a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier of the formal's own usage (every other BY CONTENT shape took
         // IsFloatLanding above): the float value on the item's OWN carrier, a same-usage transfer being §2023:14.9.25.4 GR6c's "without change".
-        if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!);
+        if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!, a.ByContent ? SendingRef.Normal : SendingRef.SameUsageMove);
         var element = a.Formal.ElementTreeType();
         // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2) — §2023:14.8.2.3.3 2) a) and §2023:14.2.3 GR9: the formal's record is filled by "a COMPUTE statement without the
         // ROUNDED phrase", rescaled and truncated into the formal's description through the OWNER's profile, by the ONE store (NumericRenderer.StoreNode).
@@ -402,6 +422,9 @@ internal sealed partial class OoEmitter
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
+        // a floating-point formal carried as its image, from an item of its own usage (IsFloatLanding took every other sender)
+        if (fp.IsFloat && sp.DescribedItem is { Pic.IsFloat: true })
+            return NumValue.ImageOfCarrier(b, FloatContent(b, tree, sp, SendingRef.Normal), a.Formal, Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
             ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
             : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
@@ -409,13 +432,14 @@ internal sealed partial class OoEmitter
 
     /// <summary>A same-usage floating-point argument's value on the item's OWN carrier (§2023:14.9.25.4 GR6c's "without change", which a windowed binary32 decoded through binary64
     /// is not): a windowed item through the one windowed reader as a content read, any other through the §2023:14.6.13.2 GR3 read check when its sending reference is not exempt
-    /// (<c>NumericRenderer.FloatCarrier</c>'s rule).</summary>
-    private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p)
+    /// (<c>NumericRenderer.FloatCarrier</c>'s rule). ⛔ BY CONTENT and BY VALUE the argument is the sending operand of a COMPUTE (§2023:14.2.3 GR9, GR10), and GR3's third exemption
+    /// names a MOVE only, so <paramref name="sending"/> is an ordinary reference there; BY REFERENCE sends nothing (GR8).</summary>
+    private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p, SendingRef sending)
     {
         var pic = p.Item.Pic!;
         var read = tree.Places.Read(p);
-        if (p.Item.StoreAsImage) return NumericRenderer.WindowedNode(read, p.Item, pic, SendingRef.SameUsageMove, WindowedRead.Content, tree.Places.Profile(p.Item)).Node;
-        return SendingRef.SameUsageMove.FloatChecked(pic) ? new NumNodes(b).FloatSending(read) : read;
+        if (p.Item.StoreAsImage) return NumericRenderer.WindowedNode(read, p.Item, pic, sending, WindowedRead.Content, tree.Places.Profile(p.Item)).Node;
+        return sending.FloatChecked(pic) ? new NumNodes(b).FloatSending(read) : read;
     }
 
     /// <summary>A native numeric value as the formal's carrier <paramref name="element"/>: the value itself, or the C# cast the activation states (<c>(T)(value)</c>).</summary>
@@ -575,7 +599,7 @@ internal sealed partial class OoEmitter
     /// TRANSFER into a resultant of the formal's description (<see cref="ReceiverContext.Of"/>), never receiver-less at the 6-digit working scale. Checking is the ambient EC-SIZE
     /// state.</summary>
     private NumX FormalValue(BoundExpr expr, PicInfo formalPic) =>
-        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks), outermost: true);
+        Num.Render(expr, ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(Ctx, formalPic, phrase: false)), outermost: true);
 
     /// <summary>The stored unscaled VALUE a literal-2 or arithmetic-expression-1 argument takes in a fixed-point numeric method formal: §2023:14.2.3 GR9's "COMPUTE statement without
     /// the ROUNDED phrase", the ONE numeric store (<see cref="NumericRenderer.StoreNode"/> — its SDIDI lane and raising kernel) into the formal's scale through the OWNER's profile,
@@ -639,7 +663,7 @@ internal sealed partial class OoEmitter
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
-            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(rd))
+            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.ReceiverDescription(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector = u.MethodLiteral is { } lit
             ? b.Constant(Str, lit)

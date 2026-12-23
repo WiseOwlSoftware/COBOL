@@ -9,10 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// The DECLARATIVE ACTIVATION RECORD (ISO §2023:14.6.13.1.2 GR1): a declarative does not complete
 /// normally when "a RESUME … that is specified in this … program is executed, or a fatal exception occurs within the
-/// scope of the declarative". The emitted <c>__RunUse</c> opens a record with <c>EnterDeclarative</c>, asks
+/// scope of the declarative", the second condition at COBOL-2023 only (§2014:14.6.12.1.1 GR1, §2002:14.5.12.1.1 GR1). The emitted <c>__RunUse</c> opens a record with <c>EnterDeclarative</c>, asks
 /// <c>DeclarativeNotNormal</c> when the range falls off its end, and closes it in a <c>finally</c>; the fatal raise
-/// funnel (<c>Set(…, fatal: true)</c>) and a RESUME that §2023:14.9.33.4 GR1 made a CONTINUE
-/// (<c>MarkDeclarativesNotNormal</c>) are the two marks. These drive the engine directly, because the golden
+/// funnel (<c>Set(…, fatal: true)</c>) and an executed RESUME (<c>MarkDeclarativesNotNormal</c>) are the two marks. These drive the engine directly, because the golden
 /// <c>2002/pb1122_declarative_fatal_in_scope_merge</c> can only show the consumer's end of it.
 /// </summary>
 public sealed class DeclarativeActivationRecordTests
@@ -20,20 +19,59 @@ public sealed class DeclarativeActivationRecordTests
     private static readonly object OwnerA = new();
     private static readonly object OwnerB = new();
 
+    /// <summary>The engine of a run unit whose running element is of <paramref name="edition"/>.</summary>
+    private static ExceptionEngine Engine(int edition = 2023)
+    {
+        var activations = new ModuleStack();
+        activations.PushMain("MAIN", recursive: false, new ActivationContext { Edition = edition });
+        return new ExceptionEngine(activations);
+    }
+
     [Fact]
     public void FatalRaiseWithinTheScope_MarksTheOpenDeclarative()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
         Assert.True(e.DeclarativeNotNormal(tok));
     }
 
+    /// <summary>COBOL-2002 and COBOL-2014 list statements only (§2002:14.5.12.1.1 GR1, §2014:14.6.12.1.1 GR1): a declarative
+    /// that survives a fatal exception completes normally, and one of whose program's RESUME statements was executed does not.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void BeforeCobol2023_AFatalRaiseDoesNotMark_AndAResumeDoes(int edition)
+    {
+        var e = Engine(edition);
+        int tok = e.EnterDeclarative(OwnerA);
+        e.Set("EC-SIZE-TRUNCATION", fatal: true);
+        Assert.False(e.DeclarativeNotNormal(tok));
+        e.MarkDeclarativesNotNormal(OwnerA);
+        Assert.True(e.DeclarativeNotNormal(tok));
+    }
+
+    /// <summary>Each declarative is judged by its own element's edition: a fatal raised in a COBOL-2014 program CALLed by a
+    /// COBOL-2023 program's declarative marks the caller's and not the called program's.</summary>
+    [Fact]
+    public void AMixedRunUnit_JudgesEachDeclarativeByItsOwnEdition()
+    {
+        var activations = new ModuleStack();
+        activations.PushMain("MAIN", recursive: false, new ActivationContext { Edition = 2023 });
+        var e = new ExceptionEngine(activations);
+        int newer = e.EnterDeclarative(OwnerA);
+        activations.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext { Edition = 2014 });
+        int older = e.EnterDeclarative(OwnerB);
+        e.Set("EC-SIZE-TRUNCATION", fatal: true);
+        Assert.True(e.DeclarativeNotNormal(newer));
+        Assert.False(e.DeclarativeNotNormal(older));
+    }
+
     [Fact]
     public void NonfatalRaise_DoesNotMark()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int tok = e.EnterDeclarative(OwnerA);
         e.Set("EC-DATA-TRUNCATION", fatal: false);
         Assert.False(e.DeclarativeNotNormal(tok));
@@ -44,7 +82,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedInANestedDeclarative_MarksEveryOpenOne_AndSurvivesTheInnerLeaving()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
@@ -58,7 +96,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void FatalRaisedBeforeTheDeclarativeOpens_DoesNotMarkIt()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         e.Set("EC-BOUND-SUBSCRIPT", fatal: true);
         int tok = e.EnterDeclarative(OwnerA);
         Assert.False(e.DeclarativeNotNormal(tok));
@@ -69,7 +107,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void ResumeContinue_MarksOnlyItsOwnPrograms()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int a = e.EnterDeclarative(OwnerA);
         int b = e.EnterDeclarative(OwnerB);
         e.MarkDeclarativesNotNormal(OwnerA);
@@ -82,7 +120,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void ANonDeclarativeToken_IsInert()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int tok = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(-1);
         Assert.False(e.DeclarativeNotNormal(-1));
@@ -94,7 +132,7 @@ public sealed class DeclarativeActivationRecordTests
     [Fact]
     public void LeavingAnOuterRecord_ClosesAnyRecordAboveIt()
     {
-        var e = new ExceptionEngine(new ModuleStack());
+        var e = Engine();
         int outer = e.EnterDeclarative(OwnerA);
         int inner = e.EnterDeclarative(OwnerA);
         e.LeaveDeclarative(outer);

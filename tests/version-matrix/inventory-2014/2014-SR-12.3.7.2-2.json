@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-2",
+ "rule-digest": "eddaa1ff91e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalizedName.cs#Screen; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Configuration.cs#BindSpecifierExternalizedName",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-2; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-3; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-4; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-5; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-6; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-7; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-8; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-9; conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-SR-12_3_7_2-2-10",
+ "notes": "§2014:12.3.7.2 SR2 \"Literal-1, literal-2, literal-3, literal-4, and literal-5 shall be alphanumeric\". National literals accepted as literal-1 and literal-3 (placed national case) and as literal-2, -4 and -5 (placed national-ipp case). Refused, one program each (COBOL1761): boolean, figurative and numeric literal; zero-length literal in the class, interface, function, program and property specifiers. The cases pin the code only."
+}

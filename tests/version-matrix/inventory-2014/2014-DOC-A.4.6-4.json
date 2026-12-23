@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-4",
+ "rule-digest": "df368c7fbea0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/14.9.30-READ/pb346_read_retry_record_conflict_2014; conformance:cases/12.4.5.9-LOCK-MODE/pb3794_multiple_data_item_lock_on_multiple",
+ "notes": "§2014:A.4.6 item 4. Claimed: record locking in the input-output statements; the conflict statuses of the two cases change if a lock were not taken."
+}

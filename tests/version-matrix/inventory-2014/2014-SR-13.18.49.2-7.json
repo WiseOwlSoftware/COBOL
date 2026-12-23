@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.49.2-7",
+ "rule-digest": "00fdc5435c02",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAsEntry",
+ "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-SR-13_18_49_2-7; conformance:cases/13.18.49-SAME-AS/pb3682_same_as_leaf_under_group_usage; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-2; conformance:cases/13.18.49-SAME-AS/pb7724-same-as-subordinate-group; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/g2-same-as-excluded-clauses; conformance:cases/11.7-METHOD-ID/pb3192_method_typedef_scope; conformance:cases/13.18.49@2014-SAME-AS-clause/2014-SR-13_18_49_2-7-2; conformance:cases/13.18.49@2014-SAME-AS-clause/2014-SR-13_18_49_2-7-3",
+ "notes": "§2014:13.18.49.2 SR7. Arms: an elementary target (pb3682_same_as_leaf_under_group_usage); a level-1 group (SR-13_18_49_3-2); a group that is not level 1 refused (pb7724-same-as-subordinate-group); a file target (g2-same-as-excluded-clauses); local-storage (pb3192_method_typedef_scope and the placed sections program); the linkage section (the first placed program, which passes an argument through the copy); a report group item, outside the four sections, refused (the placed refusal, COBOL1556)."
+}

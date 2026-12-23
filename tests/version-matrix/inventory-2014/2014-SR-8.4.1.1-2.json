@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1-2",
+ "rule-digest": "086b254bf115",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb1280_redefines_entry_rules_legal",
+ "notes": "Requiring qualification of data-name-2 in REDEFINES N refuses M REDEFINES N (output \"A WX PQ\"). Header needs 2014 added; matches at 2014."
+}

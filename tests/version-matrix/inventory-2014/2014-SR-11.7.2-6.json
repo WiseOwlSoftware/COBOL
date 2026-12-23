@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.7.2-6",
+ "rule-digest": "18207c350655",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#ScreenPropertyMethodHeader",
+ "test-ref": "conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-SR-11_7_2-6; conformance:cases/11.7-METHOD-ID/pb1503-get-property-active-class; conformance:cases/11.7-METHOD-ID/SR-11_7_3-6; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-SR-11_7_2-6-legal; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-SR-11_7_2-6-2",
+ "notes": "§2014:11.7.2 SR6. A get property method with a USING parameter or without a RETURNING item is refused (placed, COBOL2790), an ACTIVE-CLASS returning item too (pb1503-get-property-active-class); the conforming form runs (SR-11_7_3-6, placed control)."
+}

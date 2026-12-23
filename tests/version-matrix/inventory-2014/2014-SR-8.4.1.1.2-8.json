@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-8",
+ "rule-digest": "77e0e98774a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb5166-linage-counter-visible-files-2014; conformance:cases/8.4.2.2-Qualification/pb5787-linage-counter-nearest-container-2014; conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_3-8",
+ "notes": "Arms: unqualified with two referenceable LINAGE files refused (COBOL5997, both refuse-at 2014, files visible through containment); qualified with OF and IN accepted (SR-8_4_2_2_3-8, needs 2014 added; matches at 2014)."
+}

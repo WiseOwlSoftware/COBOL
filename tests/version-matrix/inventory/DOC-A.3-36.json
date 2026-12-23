@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-36",
  "rule-digest": "6713c107d7b2",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-36; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse",
+ "test-ref": "conformance:cases/14.9.49-USE/l1_use_four_mode_phrases",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 36. Claimed. The I-O declarative runs on the failing OPEN I-O.",
  "enumerates": "none"
 }

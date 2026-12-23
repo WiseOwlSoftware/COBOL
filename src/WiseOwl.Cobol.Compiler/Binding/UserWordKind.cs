@@ -1,5 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
+
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>
@@ -137,8 +139,9 @@ public static class UserWordKinds
     /// words below COBOL-2002 only (<see cref="Editions.EditionInfo.CopyNamesAreUserDefinedWords"/>).</summary>
     public static bool IsCopyName(UserWordKind kind) => kind is UserWordKind.TextName or UserWordKind.LibraryName;
 
-    /// <summary>The standard's own name for the type (<c>AlphabetName</c> → <c>alphabet-name</c>).</summary>
-    public static string Spelling(this UserWordKind kind) =>
-        string.Concat(kind.ToString().Select((c, i) =>
+    /// <summary>The standard's own name for the type (<c>AlphabetName</c> → <c>alphabet-name</c>), as <paramref name="edition"/>'s list
+    /// of the types writes it (<see cref="EditionInfo.ObjectClassName"/>).</summary>
+    public static string Spelling(this UserWordKind kind, EditionInfo edition) =>
+        kind is UserWordKind.ObjectClassName ? edition.ObjectClassName : string.Concat(kind.ToString().Select((c, i) =>
             char.IsUpper(c) && i > 0 ? "-" + char.ToLowerInvariant(c) : char.ToLowerInvariant(c).ToString()));
 }

@@ -49,7 +49,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// method was invoked on — the description ACTIVE-CLASS spells (§2023:13.18.60.4 GR22e), FACTORY OF in a factory
     /// method.</summary>
     internal DataItem ForSelf(OoClassSymbol containingClass, bool factory) =>
-        ForObjectReference(ObjectRefDescriptor.ActiveClass(containingClass.Name, factory) with { Carried = containingClass.IsCarried },
+        ForObjectReference(containingClass.ActiveClass(factory),
             "__SELF-TEMP-", "__self");
 
     /// <summary>Synthesize the "unique data item of class pointer" an address-identifier creates (§2023:8.4.3.11.4 GR1,
@@ -88,6 +88,21 @@ internal sealed class CompilerTemps(DataBinder data)
             Pic = PicInfo.ObjectReferenceItem(description),
         };
         return Create(model, cobolPrefix, csPrefix, description.Name ?? "UNIVERSAL");
+    }
+
+    /// <summary>Synthesize the item a BY CONTENT argument is converted to for a method whose parameter is of the other kind than <paramref name="formal"/>
+    /// (<see cref="Bound.BoundInvokeArg.ConvertedForOtherKind"/>): the elementary <c>PIC X(n)</c> item an alphanumeric group of n positions is equivalent to
+    /// (§2023:9.3.8.2.3), and an alphanumeric group of n positions for an elementary item.</summary>
+    internal DataItem ForArgumentOfOtherKind(DataItem formal)
+    {
+        DataItem Elementary(int level, int length) => new()
+        {
+            Level = level, CobolName = "FILLER", ClrName = "__content",
+            Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display, length, Digits: 0, Scale: 0, Signed: false),
+        };
+        var model = formal.IsGroup ? Elementary(1, formal.ImageWidth) : new DataItem { Level = 1, CobolName = "FILLER", ClrName = "__content" };
+        if (!formal.IsGroup) model.AddMember(Elementary(2, formal.Pic!.Length));
+        return Create(model, "__ARG-TEMP-", "__arg", "OTHER-KIND");
     }
 
     /// <summary>The (temp, model) clone pairs <see cref="Create"/> produced — consumed by the

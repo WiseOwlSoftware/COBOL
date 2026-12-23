@@ -158,7 +158,7 @@ internal static class OptionsBinder
     /// obligation to warn and to document. Obsolescence grants nothing — F.2 says a conforming implementation
     /// "shall support obsolete language elements EXCEPT for elements that are also optional or
     /// processor-dependent", so it is the processor-dependence that carries this, and F.2 item 3's
-    /// reevaluation note is why the decline is recorded as REVISITABLE. docs/CONFORMANCE.md §2 row 2.</para>
+    /// reevaluation note is why the decline is recorded as REVISITABLE. docs/CONFORMANCE.md DOC-A.3-2.</para>
     ///
     /// <para>Screening the CLAUSE rather than the resulting model also keeps §2023:11.9.4 GR1 inheritance quiet: a
     /// contained unit that merely inherits the container's mode has written nothing, and is not diagnosed twice.</para>
@@ -181,7 +181,10 @@ internal static class OptionsBinder
                     + "for which support is not claimed",
                     y2014: "is a processor-dependent language element (ISO Annex A.3 item 2) for which support is not claimed "
                     + "(§2014:3.2.5)")
-                + ". Use NATIVE or STANDARD-DECIMAL");
+                // the methods the edition's own clause offers (§2002:11.8.4 prints NATIVE | STANDARD; STANDARD-DECIMAL begins in 2014);
+                // COBOL-85 has no OPTIONS paragraph (COBOL0804)
+                + edition.Edition.Choose("", ". Use NATIVE or STANDARD-DECIMAL",
+                    y2002: ". Use NATIVE or STANDARD", y2014: ". Use NATIVE or STANDARD-DECIMAL"));
             return ArithmeticMode.StandardBinary;
         }
         return m.STANDARD_DECIMAL() is not null ? ArithmeticMode.StandardDecimal

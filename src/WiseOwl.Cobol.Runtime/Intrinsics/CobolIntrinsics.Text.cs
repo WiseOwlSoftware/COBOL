@@ -72,7 +72,7 @@ public static partial class CobolIntrinsics
             // returned length is fixed by the FUNCTION at one character position (§2023:15.15.4), not by the rejected
             // argument, so the row's zero-length class does not reach here.
             return Exceptions.ExceptionState.ArgumentErrorSpaces(
-                $"CHAR argument {n} outside the collating sequence of {positions} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 rule 2")})", CharPositions);
+                $"CHAR argument {n} outside the collating sequence of {positions} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -98,7 +98,7 @@ public static partial class CobolIntrinsics
         {
             return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause — §2023:15.15.4 fixes the length at 1
                 $"CHAR argument {n} outside the collating sequence of "
-                + $"{collation.PositionCount} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 rule 2")})", CharPositions);
+                + $"{collation.PositionCount} positions ({Exceptions.ExceptionState.EditionRule("§1989:A.2.9.3 AR2", "§2023:15.15.3 AR2")})", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -118,7 +118,7 @@ public static partial class CobolIntrinsics
         if (c is < 0 or >= NativeCollatingSequence.Positions)
         {
             return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause — §2023:15.16.4 fixes the length at 1
-                $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 rule 2)", CharPositions);
+                $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 AR2)", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -133,7 +133,7 @@ public static partial class CobolIntrinsics
         if (c < 0)
         {
             return Exceptions.ExceptionState.ArgumentErrorSpaces(     // row DOC-A.1-90's general clause — §2023:15.16.4 fixes the length at 1
-                $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 rule 2)", CharPositions);
+                $"CHAR-NATIONAL argument {n} outside the national collating sequence (§2023:15.16.3 AR2)", CharPositions);
         }
         return ((char)c).ToString();
     }
@@ -227,10 +227,12 @@ public static partial class CobolIntrinsics
     /// argument-2 (rules 1 &amp; 4). Each argument arrives as its fixed-width display IMAGE (trailing padding
     /// included — §2023:15.18.4 RV1 "all of the characters"), so the result length is the sum of the argument
     /// widths. That sum is the one CONCAT length that can pass the §2023:15.4 maximum (<see cref="ReturnedValueMaximum"/>),
-    /// so it is measured before the value is built.</summary>
+    /// so it is measured before the value is built. The format's argument-2 is required (§2023:15.18.2), so a table(ALL) that
+    /// is the whole list and has one element in its range gives a list with no argument-2.</summary>
     [GeneratedCodeCallable]
     public static string Concat(params ReadOnlySpan<string> parts)
     {
+        IntrinsicArguments.RequireArguments(parts.Length - 1, "CONCAT");
         long length = 0;
         foreach (var part in parts) length += part.Length;
         return ReturnedValueOverMaximum("CONCAT", length) ?? string.Concat(parts);
@@ -252,19 +254,19 @@ public static partial class CobolIntrinsics
     {
         if (fromBase is < 2 or > 16 || toBase is < 2 or > 16)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 rule 1)");
+                $"BASECONVERT base(s) {fromBase}/{toBase} out of the range 2..16 (§2023:15.12.3 AR1)");
         // §2023:15.12.3 AR1 — "with UNEQUAL values": the runtime twin of the compile-time equal-literals screen;
         // reachable only through data-item bases the binder cannot read.
         if (fromBase == toBase)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 rule 1)");
+                $"BASECONVERT argument-2 and argument-3 shall have unequal values — both are {fromBase} (§2023:15.12.3 AR1)");
         // §2023:15.12.3 AR1 — "if the base specified in argument-2 is less than 11, [argument-1] shall also be an unsigned
         // integer data item or literal": the runtime twin of the compile-time screen of a literal base.
         if (fromBase < 11 && !integerSource)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"BASECONVERT argument-2 is {fromBase}, less than 11, and argument-1 is not an unsigned integer data item or literal (§2023:15.12.3 rule 1)");
+                $"BASECONVERT argument-2 is {fromBase}, less than 11, and argument-1 is not an unsigned integer data item or literal (§2023:15.12.3 AR1)");
         if (BaseConvertDigitViolation(value, fromBase) is { } bad)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 rule 2)");
+            return Exceptions.ExceptionState.ArgumentErrorZeroLength($"BASECONVERT argument-1 {bad} (§2023:15.12.3 AR2)");
         System.Numerics.BigInteger acc = 0;
         foreach (char ch in value)
             acc = acc * fromBase + DigitValue(ch);
@@ -346,7 +348,7 @@ public static partial class CobolIntrinsics
             // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
             // returned length derives from the very argument being rejected and nothing survives to size it.
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "FUNCTION CONVERT argument-1 is of zero length (§2023:15.19.3 rule 1)");
+                "FUNCTION CONVERT argument-1 is of zero length (§2023:15.19.3 AR1)");
         }
 
         // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX — the ONE item-33 correspondence
@@ -514,7 +516,7 @@ public static partial class CobolIntrinsics
             // §2023:15.87.4 RV1 states the result itself — "the returned value is of zero length" — so this arm does
             // NOT rest on an implementor determination; it shares only the mechanism.
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "SUBSTITUTE argument-1 or an argument-2 is of zero length (§2023:15.87.4 rule 1)");
+                "SUBSTITUTE argument-1 or an argument-2 is of zero length (§2023:15.87.4 RV1)");
         }
         int k = froms.Length;
         // ANYCASE (rule 5) folds via LOWER-CASE without the LOCALE argument - the ONE fold every ANYCASE matcher
@@ -558,20 +560,23 @@ public static partial class CobolIntrinsics
         return sb.ToString();
     }
 
-    /// <summary>SUBSTITUTE with a table(ALL) among its argument-2 / argument-3 pairs (ISO §2023:15.3 over §2023:15.87.2's
-    /// `{ argument-2 argument-3 } …` repetition): the pairing is a RUN-TIME fact. Each
-    /// <paramref name="parts"/> entry is a written operand (a singleton) or an enumerated table(ALL); the elements are
-    /// paired in order — an even-position element is an argument-2, the next its argument-3 — and each pair's mode is
+    /// <summary>SUBSTITUTE with a table(ALL) argument (ISO §2023:15.3 over §2023:15.87.2's
+    /// `argument-1 { argument-2 argument-3 } …`): which argument an element is, is a RUN-TIME fact. Each
+    /// <paramref name="parts"/> entry is a written operand (a singleton) or an enumerated table(ALL); the first element
+    /// of all is argument-1, wherever the table(ALL) stands, and the rest are
+    /// paired in order — the first of two is an argument-2, the next its argument-3 — and each pair's mode is
     /// the flag on the part whose FIRST element opens the pair (<paramref name="partFlags"/>, the keywords that preceded
     /// it in the source; the keywords precede argument-2). The §2023:15.87.2 shapes the binder cannot decide statically are
     /// decided here and set EC-ARGUMENT-FUNCTION with a zero-length result: an odd element count (an argument-2 without
-    /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. The substitution itself is
+    /// its argument-3), a keyword flag on an argument-3 element, or FIRST together with LAST. A list of argument-1 alone
+    /// is the empty argument list of <see cref="IntrinsicArguments.RequireArguments"/>. The substitution itself is
     /// the ONE <see cref="Substitute"/> kernel.</summary>
     [GeneratedCodeCallable]
-    public static string SubstituteFlat(string source, string[][] parts, int[] partFlags, LocaleFacts? classification = null)
+    public static string SubstituteFlat(string[][] parts, int[] partFlags, LocaleFacts? classification = null)
     {
-        int n = 0;
+        int n = -1;                                                              // argument-1 is of no pair
         foreach (var p in parts) n += p.Length;
+        IntrinsicArguments.RequireArguments(n, "SUBSTITUTE");
         if (n % 2 != 0)
         {
             // Row DOC-A.1-90's ZERO-LENGTH class for all three shape screens here: §2023:15.87.4 RV3 populates the
@@ -585,10 +590,12 @@ public static partial class CobolIntrinsics
         var froms = new string[n / 2];
         var tos = new string[n / 2];
         var modes = new int[n / 2];
-        int at = 0;
+        string source = parts[0][0];                                             // an enumeration is never empty (AllArgs)
+        int at = -1;
         for (int p = 0; p < parts.Length; p++)
             for (int e = 0; e < parts[p].Length; e++, at++)
             {
+                if (at < 0) continue;                                            // argument-1
                 int flag = e == 0 ? partFlags[p] : 0;
                 if ((at & 1) == 0)
                 {
@@ -650,6 +657,18 @@ public static partial class CobolIntrinsics
         return positions[last ? positions.Count - 1 - s : s];                    // rule 1 (first/LAST) + rule 2 (ignore skip)
     }
 
+    /// <summary>TRIM whose LEADING or TRAILING keyword follows a table(ALL) in argument-1's place (§2023:15.96.2's
+    /// `argument-1 [LEADING|TRAILING] [ argument-2 ] …` over §2023:15.3): one element in the range is argument-1 and the
+    /// keyword stands where the format prints it. A second element is an argument-2 before the keyword, a list the format
+    /// does not have: EC-ARGUMENT-FUNCTION, and unchecked the zero-length value (row DOC-A.1-90: the returned length comes
+    /// from the rejected list), as <see cref="SubstituteFlat"/> answers a keyword at the wrong element.</summary>
+    [GeneratedCodeCallable]
+    public static string TrimEnumerated(string[] lead, long mode, params ReadOnlySpan<string> chars) =>
+        lead.Length == 1 ? Trim(lead[0], mode, chars)
+            : Exceptions.ExceptionState.ArgumentErrorZeroLength(
+                "TRIM: the LEADING / TRAILING keyword follows an argument-2 — the table(ALL) before it has " + lead.Length
+                + " elements in its range, and the keyword follows argument-1 (ISO §2023:15.96.2 over §2023:15.3)");
+
     /// <summary>TRIM (§2023:15.96.4): the argument with LEADING (<paramref name="mode"/> 1), TRAILING (2), or BOTH
     /// (0) characters that match the delete set removed. The delete set is each argument-2's single character
     /// (§2023:15.96.3 AR2); with no argument-2 it is a space (rule 3.a). An argument consisting only of delete-set
@@ -690,7 +709,7 @@ public static partial class CobolIntrinsics
             if (c.Length != 1)
                 return Exceptions.ExceptionState.ArgumentErrorZeroLength(
                     $"FUNCTION TRIM argument-2 is {c.Length} character positions, not the single character "
-                    + "ISO §2023:15.96.3 rule 2 requires");
+                    + "ISO §2023:15.96.3 AR2 requires");
             r = TrimOne(r, mode, c[0]);
         }
         return r;
@@ -736,7 +755,7 @@ public static partial class CobolIntrinsics
     /// (<c>LocaleCollation.TrimForLocale</c>), never a second copy. Note it is not a plain trim: <c>"    "</c>
     /// becomes <c>" "</c>, not <c>""</c>.</para>
     /// <para><b>The alternate handling is SHIFTED</b>, at every level: that is the ISO/IEC 14651 default the
-    /// default ordering table names — variable elements (space, punctuation, symbols) ignored through level 3
+    /// default ordering table names — variable elements (space, punctuation, symbols other than currency signs) ignored through level 3
     /// and weighted at level 4 — so <c>"a-b"</c> and <c>"ab"</c> compare equal at levels 1–3 and differ at 4.</para>
     /// </remarks>
     [GeneratedCodeCallable]
@@ -814,7 +833,7 @@ public static partial class CobolIntrinsics
         // FORMATTED-DATE / FORMATTED-DATETIME / FORMATTED-TIME / BASECONVERT siblings give.
         if (length < 1)
             return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                $"FUNCTION BOOLEAN-OF-INTEGER argument-2 {length} shall be a positive nonzero integer (§2023:15.13.3 r2)");
+                $"FUNCTION BOOLEAN-OF-INTEGER argument-2 {length} shall be a positive nonzero integer (§2023:15.13.3 AR2)");
 
         // ── §2023:15.4 — a RETURNED-VALUE-LENGTH rule, NOT an argument rule. Any length past the maximum *is* a
         // positive nonzero integer, so §2023:15.13.3 AR2 is satisfied; what is violated is "the maximum length specified
@@ -831,7 +850,7 @@ public static partial class CobolIntrinsics
         if (value < 0)
         {
             Exceptions.ExceptionState.ArgumentError(
-                $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 r1)");
+                $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
             return new string('0', (int)length);
         }
         var chars = new char[length];
@@ -860,7 +879,7 @@ public static partial class CobolIntrinsics
         {
             if (c is not ('0' or '1'))
                 return Exceptions.ExceptionState.ArgumentError(
-                    "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 r1)");
+                    "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
             if (v > Int128.MaxValue >> 1)
                 throw CobolSizeError.Overflow("FUNCTION INTEGER-OF-BOOLEAN: the unsigned binary value exceeds "
                     + "the Int128 intermediate (the D1 escape boundary — EC-SIZE-OVERFLOW)");

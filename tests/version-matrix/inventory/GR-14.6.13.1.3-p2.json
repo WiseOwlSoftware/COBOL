@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.3-p2",
+ "rule-digest": "ec09aec49542",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModLiterals",
+ "test-ref": "conformance:cases/_unassigned/pb1707-refmod-literal-out-of-range; conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.3 p2 (DOC-A.1-69): at 2023 pb1707 is refused COBOL2670 (detected at compile time, no code); l1_fatal shows the violations raised at run time with checking on."
+}

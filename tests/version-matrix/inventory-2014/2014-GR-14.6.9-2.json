@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.9-2",
+ "rule-digest": "7caddc0cc830",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.6.10-Overlapping-operands/l1c09_overlap_same_entry; conformance:cases/14.6-Execution/GR-14_6_10-2",
+ "notes": "§2014:14.6.9 GR2. A store per addend would print N=80 instead of N=40 in l1c09. Arms: ADD, MULTIPLY, DIVIDE, SUBTRACT, COMPUTE, MOVE of one occurrence and MOVE of a group to itself: l1c09."
+}

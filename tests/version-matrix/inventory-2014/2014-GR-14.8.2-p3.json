@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.8.2-p3",
+ "rule-digest": "f63375222b7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.8.2-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.8.2-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence introduces the rules for group and for elementary returning items; the rules are §2014:14.8.2.1 and §2014:14.8.2.2, and the match of a bit or national group with an elementary item is 2014-SR-14.8.2.2-L3.2 and -L3.3 (§2014:14.8.2 p3)."
+}

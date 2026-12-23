@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.68.2-2",
+ "rule-digest": "0b65d4d52778",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.Pi",
+ "test-ref": "conformance:cases/15.68@2014-PI-function/2014-RV-15_68_2-2",
+ "notes": "§2014:15.68.2 RV2. The value of PI under standard arithmetic: this case; another approximation changes the line."
+}

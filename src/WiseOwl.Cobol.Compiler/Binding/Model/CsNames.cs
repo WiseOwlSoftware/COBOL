@@ -49,7 +49,7 @@ public static class CsNames
     /// <summary>The members a program class carries that are not its records: the <c>ICobolProgram</c> surface the
     /// emitter implements (<c>ProgramClassEmitter</c>; <c>WiseOwl.Cobol.Runtime.ICobolProgram</c> and its base <c>INonfatalSelector</c>).</summary>
     public static readonly FrozenSet<string> ProgramClassMembers = FrozenSet.ToFrozenSet(
-        ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "IsCobol85", "NonfatalDispatch"], StringComparer.Ordinal);
+        ["Call", "CloseFiles", "EndStorage", "Activate", "DescribeExternals", "Edition", "NonfatalDispatch"], StringComparer.Ordinal);
 
     /// <summary>The members a generated HOST-ENTRY class carries (<c>HostEntryEmitter</c>; DESIGN-external-repository
     /// §2023:4.3): <c>Call</c>, the .NET counterpart of a CALL statement, and <c>Cancel</c>, of a CANCEL statement. Its
@@ -206,10 +206,14 @@ public sealed record ModuleNamespace(string ClrName)
     /// never begins with an underscore followed by a letter, ISO §2023:8.3.2.1), like the registrar's.</summary>
     public const string GroupAtomsClass = "__GroupAtoms";
 
+    /// <summary>The static class a back end may add for what method resolution reads at run time (<c>MethodResolutionTable</c>), a name no COBOL word spells,
+    /// like <see cref="GroupAtomsClass"/>.</summary>
+    public const string MethodResolutionClass = "__MethodResolution";
+
     /// <summary>⛔ THE TYPE NAMES EVERY BACK END RESERVES IN A MODULE'S NAMESPACE, whether
     /// or not it emits each: a program of one of these names is published under the same allocated name by every back
     /// end, so the names a host binds to do not depend on the back end that compiled the module.</summary>
-    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass];
+    public static readonly IReadOnlyList<string> ReservedTypeNames = [RegistrarClass, MainClass, GroupAtomsClass, MethodResolutionClass];
 }
 
 /// <summary>One CLR name scope (the members of one record struct, or of one program class): the names already

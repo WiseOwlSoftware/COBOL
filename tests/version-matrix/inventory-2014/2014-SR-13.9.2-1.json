@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.9.2-1",
+ "rule-digest": "136e8c5350ab",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "§2014:13.9.2 SR1. The screen section belongs to the ACCEPT and DISPLAY screen handling element (§2014:A.4.1), an optional element not claimed (docs/CONFORMANCE.md section 4 item 4, At --std 2014): every screen section is refused by COBOL1560, so its placement rule is not reachable."
+}

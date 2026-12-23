@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L3.4",
+ "rule-digest": "9b829bfc48fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ContentMatchViolation; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#ActivationClauses.MaySet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#ContentArgumentVerdict",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb1630_null_argument_crossing; conformance:cases/9.3.6-Method-invocation/pb7700_null_to_function_pointer; conformance:cases/9.3.6-Method-invocation/pb1063_restricted_pointer_by_content; conformance:cases/9.3.6-Method-invocation/pb1113_content_compute_move_regime; conformance:cases/9.3.6-Method-invocation/pb1114_invoke_content_float_formal; conformance:cases/14.8.2.2-Group-items/pb878_invoke_content_move_rules; conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7819_active_class_content_only",
+ "notes": "§2014:9.3.6 match rule 4. a) a BY VALUE formal does not match a content argument: probe only; b) OMITTED cannot be passed by content; c) SET-receivable pointer and object formals, NULL included: pb1630, pb7700 (the run would abort), pb1063; INDEX formal and a non-SET-receivable object: probe only; d) MOVE- or COMPUTE-receivable: pb1113, pb1114, pb878; a truncating literal still binds (method resolution step 5): probe only. c) of an ACTIVE-CLASS formal: the SET is the one §2014:14.8.1.2.2's ACTIVE-CLASS paragraph names, so a class-name ONLY argument matches (kb/Work PB7819, D-ACTIVE-CLASS-MATCH): pb7819_active_class_content_only."
+}

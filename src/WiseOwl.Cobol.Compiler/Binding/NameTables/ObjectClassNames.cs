@@ -40,8 +40,8 @@ internal sealed class ObjectClassNames
     /// resolves in and the §2023:8.3.2.2 census a reference records into.</summary>
     private readonly SourceElementScopes _elements;
 
-    /// <summary>The classes of the group (a CLASS-ID's object-class-name), and each IMPORTED class under its table key
-    /// (<see cref="OoClassTable.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
+    /// <summary>The classes of the group (a CLASS-ID's object-class-name; an expansion's <see cref="ExpansionNames.GroupNameOf"/>), and each
+    /// IMPORTED class under its table key (<see cref="OoClassTable.ImportedKey"/>). Classes and interfaces share ONE name namespace (§2023:8.3.2.2).</summary>
     private readonly Dictionary<CobolName, OoClassSymbol> _classes = [];
 
     /// <summary>The interfaces of the group, and each imported interface under its table key.</summary>
@@ -101,8 +101,8 @@ internal sealed class ObjectClassNames
     internal bool TryDeclareClass(OoClassSymbol symbol, IToken word)
     {
         if (!_classes.TryAdd(NameKeys.Key(symbol.Name), symbol)) return false;
-        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.Name, new(word.Line, word.Column), symbol,
-            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.Name));
+        _elements.Entries.Enter(null, NameClass.ObjectClass, symbol.DeclaredName, new(word.Line, word.Column), symbol,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.DeclaredName));
         return true;
     }
 
@@ -111,8 +111,8 @@ internal sealed class ObjectClassNames
     internal void DeclareInterface(OoInterfaceSymbol symbol, IToken word)
     {
         _interfaces.Add(NameKeys.Key(symbol.Name), symbol);
-        _elements.Entries.Enter(null, NameClass.Interface, symbol.Name, new(word.Line, word.Column), symbol,
-            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.Name));
+        _elements.Entries.Enter(null, NameClass.Interface, symbol.DeclaredName, new(word.Line, word.Column), symbol,
+            Frontend.Common.CobolWordRule.WrittenSpelling(word, symbol.DeclaredName));
     }
 
     /// <summary>Declare the parameter-names of a parameterized class or interface definition bound as itself (§2023:11.3.2 /

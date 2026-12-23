@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.6-p1",
+ "rule-digest": "f289ae8a09fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.ScreenEntryConvention",
+ "test-ref": "conformance:cases/11.9.7-ENTRY-CONVENTION/pb232-entry-convention-name; conformance:cases/11.9.7-ENTRY-CONVENTION/GR-11_9_7_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.3.6. An entry-convention-name other than the implemented one is refused (pb232); GR-11_9_7_4-2 runs with the default."
+}

@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.66.1-p2",
  "rule-digest": "8addd57813fd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8_refmod_function_result",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.66.1. DISPLAY-OF(FUNCTION NATIONAL-OF(..)(2:3)) requires a national argument.",
  "facility": "function:NATIONAL-OF"
 }

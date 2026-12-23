@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-7",
+ "rule-digest": "be9870a5d426",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckConditionNameSide; src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#CheckKeySubscript; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-multivalue; conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-not-key; conformance:cases/14.9.37-SEARCH/pb445-search-all-condition-name-index-plus; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
+ "notes": "§2014:14.9.34.2 SR7: single value, KEY data-name, first index-name, no '+' or '-'. Each is COBOL1965 citing SR7 at 2014. A probe also refused a two-value condition-name and a literal subscript."
+}

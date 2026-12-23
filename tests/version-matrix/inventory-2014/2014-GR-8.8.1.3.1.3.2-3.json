@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.1.3.2-3",
+ "rule-digest": "0c5aa485b891",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#NumericRenderer.SidiRoundingOf",
+ "test-ref": "conformance:cases/8.8.1.3.1.3@2014-Standard-intermediate-data-item/2014-GR-8_8_1_3_1_3_2-3",
+ "notes": "§2014:8.8.1.3.1.3.2 GR3 under ARITHMETIC IS STANDARD with INTERMEDIATE ROUNDING IS NEAREST-EVEN: lines A and B keep the even neighbour (away from zero gives ...003) and line C raises the size error."
+}

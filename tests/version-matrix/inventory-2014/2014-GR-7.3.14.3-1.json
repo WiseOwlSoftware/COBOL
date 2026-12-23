@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.14.3-1",
+ "rule-digest": "d6c1d360bfe9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Flush",
+ "test-ref": "conformance:cases/7.3.14@2014-IF-directive/2014-GR-7_3_14_3-1; conformance:cases/7.3.16-IF/GR-7_3_16_4-1; conformance:cases/7.2.3-COPY/pb1352_directive_lines_not_replaced",
+ "notes": "§2014:7.3.14.3 GR1 \"Text-1 and text-2 are not part of the IF\". REPLACE and COPY REPLACING act on text-1 and text-2 and leave the >>IF line alone (the placed case); REPLACE on text-1 (GR-7_3_16_4-1); directive lines are not replaced (pb1352_directive_lines_not_replaced)."
+}
