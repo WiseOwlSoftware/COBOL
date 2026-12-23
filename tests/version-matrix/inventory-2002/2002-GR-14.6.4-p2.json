@@ -3,6 +3,6 @@
  "rule-digest": "9afb96ef4c73",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
- "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-p2-2",
- "notes": "§2002:14.6.4 p2. MATCH at --std 2002: SIZE ERROR 1 / A=50 / DECL EC-BOUND-SUBSCRIPT / A=50. The cited case has no EC-SIZE declarative and no item-identification exception. SizeErrorScope.EmitArith sends size errors to the phrase and evaluates item identification outside the size-error scope."
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-p2-2; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_size_error_in_item_identification; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_nonfatal_condition_in_item_identification; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb8201_object_operands_in_item_identification",
+ "notes": "§2002:14.6.4 p2. MATCH at --std 2002: SIZE ERROR 1 / A=50 / DECL EC-BOUND-SUBSCRIPT / A=50. The cited case has no EC-SIZE declarative and no item-identification exception. SizeErrorScope.EmitArith sends size errors to the phrase and evaluates item identification outside the size-error scope. An exception of item identification, a function evaluation included, bypasses the phrase and ends the statement: the pb8201 cases."
 }

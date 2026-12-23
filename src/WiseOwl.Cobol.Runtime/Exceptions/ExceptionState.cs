@@ -545,9 +545,32 @@ public sealed class ExceptionEngine
         // Normal (#3, the declarative completed normally; NotNormal, it fell off its end after a fatal exception in its
         // scope — §2023:14.6.13.1.2 GR1, which no rule of THIS statement keys on) and NoHandler (#4, none qualified) all
         // leave the statement to finish under its own rules; only an explicit RESUME transfers control out of it.
-        if (DispatchResult.FinishesStatement(r)) return;
+        if (DispatchResult.FinishesStatement(r))
+        {
+            if (!nextStatementContinues) EndIdentifyingStatement();   // §2023:8.5.1.9.6: a dynamic-capacity table's overflow lets the operation continue
+            return;
+        }
         if (nextStatementContinues && r == DispatchResult.ResumeNext) return;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
+    }
+
+    /// <summary>True while an arithmetic statement with a SIZE ERROR phrase runs: a condition raised while it identifies its operands is processed and then "execution of the
+    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). Every nonfatal condition such a statement can raise is one of its operands'
+    /// identification (its own arithmetic raises the EC-SIZE names, which are fatal), so the whole statement stands under it; the statements of its phrases do not
+    /// (<see cref="PushAllCheckingOff"/>).</summary>
+    public bool IdentificationEndsStatement
+    {
+        get => _checking.IdentificationEndsStatement;
+        set => _checking.IdentificationEndsStatement = value;
+    }
+
+    /// <summary>⛔ THE ONE PLACE A PROCESSED NONFATAL CONDITION ENDS THE STATEMENT IT WAS RAISED IN: under <see cref="IdentificationEndsStatement"/> the rest of the statement is
+    /// unwound to its landing (<see cref="RaiseResumeSignal"/>), which goes on with the next statement; otherwise it returns and the statement finishes (§2023:14.6.13.1.4 3)
+    /// and 4)). Asked by <see cref="NonfatalIfEnabled"/> for a condition the run time raises and by generated code for one an activation propagates.</summary>
+    /// <exception cref="RaiseResumeSignal">The statement ends.</exception>
+    public void EndIdentifyingStatement()
+    {
+        if (IdentificationEndsStatement) throw new RaiseResumeSignal(DispatchResult.ResumeNext);
     }
 
     // ── EC-ARGUMENT-FUNCTION ambient statement gate ───────────────────────────────────────────────────────────
@@ -2715,6 +2738,18 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailError"/>
     public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.IdentificationEndsStatement"/>
+    [GeneratedCodeCallable]
+    public static bool IdentificationEndsStatement
+    {
+        get => E.IdentificationEndsStatement;
+        set => E.IdentificationEndsStatement = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.EndIdentifyingStatement"/>
+    [GeneratedCodeCallable]
+    public static void EndIdentifyingStatement() => E.EndIdentifyingStatement();
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     [GeneratedCodeCallable]

@@ -1834,11 +1834,13 @@ public sealed record SizeErrorPhrase(IReadOnlyList<BoundStatement>? OnError, IRe
 /// and stores in the §2023:14.7.5 shape (the SIZE ERROR phrase, the EC-SIZE handling, the fatal default), so the generic
 /// EC-SIZE statement guard skips them (otherwise a size error dispatched by the statement would be
 /// dispatched again by the guard). A structural marker, not a name list: a new arithmetic statement declares it beside
-/// its <see cref="SizeErrorPhrase"/> member and is excluded by construction. The marker carries no member: its only
-/// reader is a type test (<c>EcEmitter</c>'s <c>ec.Inner is IArithmeticStatement</c>), every consumer of the phrase reads
-/// the concrete node's own <c>SizeError</c>, and <c>EcSizeGuardDriftTests</c> holds marker and phrase in step in both
-/// directions.</summary>
-public interface IArithmeticStatement;
+/// its <see cref="SizeErrorPhrase"/> member and is excluded by construction. <c>EcSizeGuardDriftTests</c> holds
+/// marker and phrase in step in both directions.</summary>
+public interface IArithmeticStatement
+{
+    /// <summary>The statement's SIZE ERROR phrase, ON, NOT or both; null when it has none.</summary>
+    SizeErrorPhrase? SizeError { get; }
+}
 
 /// <summary><c>ADD addends TO targets</c> — each target ← target + Σ addends.</summary>
 public sealed record BoundAddTo(IReadOnlyList<BoundExpr> Addends, IReadOnlyList<Receiver> Targets, SizeErrorPhrase? SizeError) : BoundStatement, IArithmeticStatement;
@@ -2659,7 +2661,15 @@ public sealed record BoundTerminate(IReadOnlyList<ReportModel> Reports) : BoundS
 public sealed record EcStatementInfo(
     IReadOnlyList<(string Ec, FileModel? File, bool WithLocation)> Enabled,
     string StatementName,
-    string Location);
+    string Location)
+{
+    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT. True of an arithmetic statement with a SIZE ERROR phrase from COBOL-2002:
+    /// "Any exception condition, including EC-SIZE, that is raised during item identification for the operands … is processed as defined for that exception condition and
+    /// execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). A fatal condition ends every statement; this is what a NONFATAL
+    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
+    /// <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
+    public bool IdentificationEndsStatement { get; init; }
+}
 
 /// <summary>A statement bound under ENABLED exception-condition checking (>>TURN … CHECKING ON in scope at its
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the

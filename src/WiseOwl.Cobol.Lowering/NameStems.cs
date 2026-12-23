@@ -59,6 +59,7 @@ internal static class NameStems
     public static readonly NameStem SavedChecking = new("__ck", NameSequence.Exception);
     public static readonly NameStem SizeErrorCaught = new("__cse", NameSequence.Exception);
     public static readonly NameStem DebugWasStored = new("__dbgWas", NameSequence.Exception);
+    public static readonly NameStem SizeErrorIdentifying = new("__sizeId", NameSequence.Exception);
     public static readonly NameStem SizeErrorCondition = new("__sizeEc", NameSequence.Exception);
     public static readonly NameStem CallProgramException = new("__cp", NameSequence.Exception);
     public static readonly NameStem CallException = new("__ce", NameSequence.Exception);
