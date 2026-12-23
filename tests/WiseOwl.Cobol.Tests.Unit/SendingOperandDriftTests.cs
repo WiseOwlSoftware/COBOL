@@ -9,10 +9,9 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// ⛔ THE SENDING OPERAND <c>{identifier-n | literal-n}</c> IS <c>sendingOperand</c>, AND A RECEIVING OPERAND IS NEITHER
 /// COMPUTED IDENTIFIER FORMAT.
-/// <para>A general format that writes an operand as <c>identifier-n | literal-n</c> in a SENDING role admits five grammar
-/// shapes: a literal, a data reference, a function-identifier (ISO §2023:8.4.3.1.2 Format 1), an inline method
-/// invocation (§2023:8.4.3.1.2 Format 4), and an identifier of class object or pointer (SELF and SUPER, Format 6; an
-/// address-identifier, Format 9), which the statement's own class rule admits or refuses. A RECEIVING operand admits neither the function-identifier (§2023:8.4.3.2.3 SR1)
+/// <para>A general format that writes an operand as <c>identifier-n</c> in a SENDING role admits every identifier format its
+/// rules allow (ISO §2023:8.4.3.1.3 SR1), so the formats are listed once, in <c>sendingIdentifier</c>, and
+/// <c>identifier-n | literal-n</c> is <c>sendingOperand</c>. A RECEIVING operand admits neither the function-identifier (§2023:8.4.3.2.3 SR1)
 /// nor the inline method invocation (§2023:8.4.3.4.3 SR1), so a grammar that offered either would accept illegal
 /// source.</para>
 /// <para>⚠ It reads the GRAMMAR SOURCE, not the generated parser.</para>
@@ -21,7 +20,16 @@ public sealed class SendingOperandDriftTests
 {
     private const string SendingRule = "sendingOperand";
 
-    private static readonly string[] SendingShapes = ["literal", "functionCall", "inlineMethodInvocation", "classObjectOrPointerIdentifier", "dataReference"];
+    /// <summary>The formats of §2023:8.4.3.1.2 as grammar shapes. NULL (Formats 6 and 8) reaches the literal arm.</summary>
+    private static readonly string[] IdentifierShapes =
+        ["addressIdentifier", "functionCall", "inlineMethodInvocation", "dataReference", "objectView", "selfAndSuper"];
+
+    /// <summary>The rules that list identifier formats of their own, each because its operand set is NOT a sending identifier: the
+    /// expression tier's primary (no address is an expression operand), the object-reference receiver's term, Format 7's
+    /// identifier-3 (§2023:8.4.3.1.4 GR1's order of components), the arithmetic verbs' receiver-or-sender union, and DISPLAY,
+    /// whose inline list keeps its error-recovery boundary (DESIGN-frontend-grammar §3.15).</summary>
+    private static readonly string[] OwnFormatLists =
+        ["primaryExpression", "objectReferenceTerm", "propertyObject", "arithmeticPhraseOperand", "displayStatement"];
 
     /// <summary>rule-name → body, over every grammar file, comments stripped.</summary>
     private static Dictionary<string, string> GrammarRules()
@@ -76,12 +84,24 @@ public sealed class SendingOperandDriftTests
     }
 
     [Fact]
-    public void TheSendingOperandRule_OffersExactlyItsShapes()
+    public void TheSendingRules_OfferALiteralAndEveryIdentifierFormat()
     {
         var rules = GrammarRules();
         Assert.True(rules.TryGetValue(SendingRule, out string? body), $"the {SendingRule} rule is gone");
         var alts = AlternativeLists(body!).First();
-        Assert.Equal(SendingShapes.Order(StringComparer.Ordinal), alts.Order(StringComparer.Ordinal));
+        Assert.Equal(["literal", "sendingIdentifier"], alts.Order(StringComparer.Ordinal));
+        Assert.Equal(IdentifierShapes.Order(StringComparer.Ordinal),
+            AlternativeLists(rules["sendingIdentifier"]).First().Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>A position that lists identifier formats by hand lacks the ones nobody thought of (an INITIALIZE BY without a view,
+    /// a CALL target without a function), so a new rule refers to <c>sendingIdentifier</c>.</summary>
+    [Fact]
+    public void NoOtherRule_ListsIdentifierFormats()
+    {
+        var listing = GrammarRules().Where(r => r.Key != "functionCall" && Regex.IsMatch(r.Value, @"\bfunctionCall\b"))
+            .Select(r => r.Key).Order(StringComparer.Ordinal);
+        Assert.Equal(OwnFormatLists.Append("sendingIdentifier").Order(StringComparer.Ordinal), listing);
     }
 
     /// <summary>The receiving side admits neither identifier format — ISO §2023:8.4.3.2.3 SR1, "A function-identifier

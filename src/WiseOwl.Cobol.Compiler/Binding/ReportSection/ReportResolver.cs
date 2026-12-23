@@ -98,26 +98,26 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // in the procedure phase through the ONE sending-operand resolution (`ReportCodeModel.Value`), where the
         // resolver also asks §2023:8.4.2.3.3 SR3's subscript count — so an unsubscripted reference to a table element is
         // refused THERE (SR5), and a subscripted one is legal source.
-        var codeOperand = DataBinder.KeyReference(code.Reference!);
-        using var codeAt = Edition.At(code.Reference!);   // identifier-1 as written
+        if (code.Identifier!.dataReference() is not { } reference) return;   // the procedure phase sizes a temporary item
+        var codeOperand = DataBinder.KeyReference(reference);
+        using var codeAt = Edition.At(reference);   // identifier-1 as written
         string where = $"RD '{model.DisplayName}': the CODE clause";
         code.Item = _names.LookupQualified(codeOperand, where, out bool ambiguous);
         if (code.Item is not { } item)
         {
             // A report entry's data-name is declared, and §2023:13.15.3 SR7 bars this clause from naming it:
             // the one report-item refusal, under the report section's own rule, not "does not resolve".
-            if (!ambiguous
-                && !_d.ReportReferences.ReportEntryReferenceRefused(default, $"{where} '{code.Written}'", codeOperand.Name, codeOperand.Qualifiers, inReportSection: true))
-                Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{code.Written}', which does not resolve "
-                    + $"to a data item ({Edition.Edition.CiteRuleFrom2002("§2002:8.4.1; identifier-1 of §2002:13.16.12.1",
-                        "§2023:8.4.2.1; identifier-1 of §2023:13.18.12.2", y2014: "§2014:8.4.1; identifier-1 of §2014:13.18.12.1")})");
+            // A word that names no data item may be a function written without FUNCTION, or a property of an object: the
+            // procedure phase's one identifier resolution answers, and reports a word that is none of them.
+            code.Refused = ambiguous
+                || _d.ReportReferences.ReportEntryReferenceRefused(default, $"{where} '{code.Written}'", codeOperand.Name, codeOperand.Qualifiers, inReportSection: true);
             return;
         }
         // A reference-modified identifier-1 references the §2023:8.4.3.3.4 GR5 unique data item, which GR6 c) makes alphanumeric
         // whatever the base's category — so the CLASS half of SR2 is asked of the base item only when no
         // reference-modification is written, and the length is the slice's, which the logical record size needs FIXED
         // (GR2) — an integer-literal position and length, as the CONTROL operand's ref-mod requires.
-        var codeSfx = RefModBinder.ReadOperandSuffixes(code.Reference!);
+        var codeSfx = RefModBinder.ReadOperandSuffixes(reference);
         bool codeRefMod = codeSfx.RefMods > 0;
         // ⛔ "AN ALPHANUMERIC DATA ITEM" IS THE CATEGORY (§2023:8.5.2.1: a class or category named in the rules of COBOL
         // "refers to the category unless class is specifically indicated"), so it asks the ONE category reader every
@@ -137,18 +137,51 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
             : null;
         if (why is not null)
         {
-            const string from2014 = "shall reference an alphanumeric data item that is not an occurs-depending-on group item, a "
-                + "variable-length group, or a dynamic-length elementary item";
-            Edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"{where} names '{code.Written}', which {why}: identifier-1 "
-                // COBOL-2002 words the rule otherwise.
-                + Edition.Edition.Choose("shall represent an alphanumeric data item and shall not be a variable-length data item",
-                    from2014, y2014: from2014)
-                + $" ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR2", "§2023:13.18.12.3 SR2", y2014: "§2014:13.18.12.2 SR2")})");
+            RefuseCodeIdentifier(Edition, model, code, why);
             return;
         }
         code.Length = codeRefMod
             ? Math.Max(0, codeSfx.Length ?? item.DisplayTextWidth - codeSfx.Start!.Value + 1)
             : item.DisplayTextWidth;
+    }
+
+    /// <summary>Report the CODE clause's identifier-1 refused by SR2 for the reason <paramref name="why"/>, whichever phase asked the rule.</summary>
+    internal static void RefuseCodeIdentifier(EditionContext edition, ReportModel model, ReportCodeModel code, string why)
+    {
+        const string from2014 = "shall reference an alphanumeric data item that is not an occurs-depending-on group item, a "
+            + "variable-length group, or a dynamic-length elementary item";
+        code.Refused = true;
+        edition.Error(DiagnosticCatalog.ReportCodeClauseRule, $"RD '{model.DisplayName}': the CODE clause names '{code.Written}', which {why}: identifier-1 "
+            // COBOL-2002 words the rule otherwise.
+            + edition.Edition.Choose("shall represent an alphanumeric data item and shall not be a variable-length data item",
+                from2014, y2014: from2014)
+            + $" ({edition.Edition.CiteRuleFrom2002("§2002:13.16.12.2 SR2", "§2023:13.18.12.3 SR2", y2014: "§2014:13.18.12.2 SR2")})");
+    }
+
+    /// <summary>Size the line of a report whose file's RECORD clause gives the logical record size. §2023:13.18.12.4 GR2 — the CODE characters
+    /// "are not included in the descriptions of the lines in the report,
+    /// but are included in the logical record size": the record is the code PLUS the line. The record's size is
+    /// the maximum the RECORD clause establishes (§2023:14.9.30.4 GR6) in ANY of its three formats (§2023:13.18.43.4 GR6
+    /// integer-1, GR7 integer-3, GR18 integer-5), the one reading FileModel.RecordClause gives
+    /// every consumer.
+    /// A column past it is cut from the record (the Annex A.1 159) latitude, docs/CONFORMANCE.md DOC-A.1-159) —
+    /// the occupancy GR4 reads is NOT cut with it (ReportLineImage).
+    /// <para>The record holds the CODE characters first (§1985:XIII.3.6.4 GR1, §2023:13.18.12.4 GR1), so a record shorter than
+    /// the code cannot hold it: refused (COBOL7441), never written longer than the record. A record
+    /// exactly the code's size leaves the line no column: the record is the code alone.</para>
+    /// <para>Asked again by the procedure phase for a code whose length only the binding of identifier-1 gives.</para></summary>
+    internal static void SizeLineOfRecord(EditionContext edition, ReportModel model)
+    {
+        if (model.File?.RecordClause?.Upper is not { } record) return;
+        int codeLength = model.Code?.Length ?? 0;
+        if (record < codeLength && model.Code is { } code)
+        {
+            edition.Error(DiagnosticCatalog.ReportRecordShorterThanCode, $"RD '{model.DisplayName}': the CODE clause "
+                + $"{code.Written} places {codeLength} character{(codeLength == 1 ? "" : "s")} at the start of every logical record, "
+                + $"and the RECORD clause of file '{model.File.DisplayName}' gives a record of {record} "
+                + edition.Edition.Cite("(§1985:XIII.3.6.4 GR1)", "(ISO §2023:13.18.12.4 GR1)", y2002: "(ISO §2002:13.16.12.3 GR1)", y2014: "(ISO §2014:13.18.12.3 GR1)"));
+        }
+        model.LineWidth = Math.Max(0, record - codeLength);
     }
 
     /// <summary>The occurrence of a report OCCURS DEPENDING ON object its subscripts name (COBOL-2002, §2002:13.16.36.2 SR2): literals
@@ -482,29 +515,8 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
                     }
                     _layout.ScreenReportColumnArrangement(model, ln, arrangementReported);
                 }
-            // §2023:13.18.12.4 GR2 — the CODE characters "are not included in the descriptions of the lines in the report,
-            // but are included in the logical record size": the record is the code PLUS the line. The record's size is
-            // the maximum the RECORD clause establishes (§2023:14.9.30.4 GR6) in ANY of its three formats (§2023:13.18.43.4 GR6
-            // integer-1, GR7 integer-3, GR18 integer-5), the one reading FileModel.RecordClause gives
-            // every consumer.
-            // A column past it is cut from the record (the Annex A.1 159) latitude, docs/CONFORMANCE.md DOC-A.1-159) —
-            // the occupancy GR4 reads is NOT cut with it (ReportLineImage).
-            // The record holds the CODE characters first (§1985:XIII.3.6.4 GR1, §2023:13.18.12.4 GR1), so a record shorter than
-            // the code cannot hold it: refused (COBOL7441), never written longer than the record. A record
-            // exactly the code's size leaves the line no column: the record is the code alone.
-            int codeLength = model.Code?.Length ?? 0;
-            if (model.File?.RecordClause?.Upper is { } record)
-            {
-                if (record < codeLength && model.Code is { } code)
-                {
-                    Edition.Error(DiagnosticCatalog.ReportRecordShorterThanCode, $"RD '{model.DisplayName}': the CODE clause "
-                        + $"{code.Written} places {codeLength} character{(codeLength == 1 ? "" : "s")} at the start of every logical record, "
-                        + $"and the RECORD clause of file '{model.File.DisplayName}' gives a record of {record} "
-                        + Edition.Edition.Cite("(§1985:XIII.3.6.4 GR1)", "(ISO §2023:13.18.12.4 GR1)", y2002: "(ISO §2002:13.16.12.3 GR1)", y2014: "(ISO §2014:13.18.12.3 GR1)"));
-                }
-                model.LineWidth = Math.Max(0, record - codeLength);
-            }
-            else model.LineWidth = widest;
+            model.LineWidth = widest;
+            SizeLineOfRecord(Edition, model);
         }
         // SR4 e) is asked of the references of EVERY report at once: a chain may leave one report description and
         // come back (SR4 g) lets data-name-1 name an entry of a different one). SR4 e) is COBOL-2002's

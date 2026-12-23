@@ -823,6 +823,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// arguments') and takes the §2023:8.5.1.10.4 carrier.</summary>
     private TempModel? OfComputed(BoundComputedOperand c, ValueUse use)
     {
+        // A counter register is the unsigned integer data item §2023:8.4.3.14.4 GR1 and §2023:8.4.3.15.4 GR1 describe, so its intermediate has
+        // that description and moves its digits, never a function value's literal form.
+        if (AlgebraicRanges.CounterRegisterDescription(c.Expr) is { } counter)
+            return new TempModel(new DataItem { Level = 1, CobolName = "__SENDVAL-COUNTER", ClrName = "__sendvalCounter", Pic = counter }, DynLimit: 0);
         // §2023:15.2 classifies every function; the bound node carries the call's RESOLVED category
         // (BoundIntrinsicCall.ResultCategory — never the declared column, for the twenty argument-typed rows).
         // A folded arithmetic sum (FUNCTION LENGTH of a variable-length group, §2023:15.50.4 RV7) and every other

@@ -18,12 +18,11 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// invocation shall not be specified as a receiving operand" — so the set of positions that admits one
 /// admits the other, and the receiving rules admit neither.</para>
 ///
-/// <para><b>Why a test as well as a shared rule.</b> The <c>{identifier | literal}</c> sending positions share ONE
-/// rule, <c>sendingOperand</c>, which offers both formats (<c>SendingOperandDriftTests</c> keeps it
-/// the only copy). The positions with a DIFFERENT operand set still name the two formats per site: the expression
-/// spine's primary, an identifier-only position (INSPECT's identifier-1, GO TO DEPENDING, STRING/UNSTRING's
-/// sender), an identifier-or-integer one (PERFORM TIMES, WRITE ADVANCING) and the arithmetic receiver-or-sender
-/// unions. This test makes their pairing mechanical instead of a hand-maintained list (CLAUDE.md rule 5): the next
+/// <para><b>Why a test as well as a shared rule.</b> The sending positions share ONE
+/// rule, <c>sendingIdentifier</c>, which offers both formats (<c>SendingOperandDriftTests</c> keeps it
+/// the only list but for the rules it names). Those few still name the two formats themselves: the expression
+/// spine's primary, the object-reference operand, DISPLAY and the arithmetic receiver-or-sender
+/// union. This test makes their pairing mechanical instead of a hand-maintained list (CLAUDE.md rule 5): the next
 /// rule to gain <c>functionCall</c> fails here until it gains Format 4 too.</para>
 ///
 /// <para>⚠ It reads the GRAMMAR SOURCE, not the generated parser: the property is about what the <c>.g4</c>
@@ -93,7 +92,7 @@ public sealed class InlineMethodInvocationOperandDriftTests
             + "admits both or neither. Add `| inlineMethodInvocation` and the binder arm that reads it.");
         // The guard is worthless if the pairing is vacuous, so assert the population it measured.
         int paired = rules.Count(kv => !Definitions.Contains(kv.Key) && Mentions(kv.Value, "functionCall"));
-        Assert.True(paired >= 12,
+        Assert.True(paired >= 4,
             $"only {paired} operand rules offer functionCall — the sweep lost sites, so the pairing above "
             + "proved nothing (feedback_verdict_evidence_invariant).");
     }

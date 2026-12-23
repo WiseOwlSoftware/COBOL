@@ -73,7 +73,7 @@ positions: at --std 85 the standard data format characters of §1985:IV.4.3.4, `
 `CommunicationBinder` builds one `BoundCommunicationStatement` per statement, carrying `Cd.Area`'s place: they are one operation over one area, and the optional members are the operands
 each format prints. COBOL6170 is a name that is no cd-name, or a cd-name of a format the statement's rule does not admit. COBOL6171 is an operand of the wrong class or category.
 
-The operand rules by edition. SEND's identifier-1, identifier-2 and identifier-3 are one grammar rule, `sendIdentifier` (a function-identifier, an inline method invocation or a data reference: §2002:8.4.2.1.1 Formats 1 and 4), bound through one door (`CommunicationBinder.BindSendIdentifier`), and each position's rule is asked of the operand it binds to. A numeric or integer function-identifier there is refused at `--std 85` by the one function door; an inline invocation is refused at 85 with the OO facility.
+The operand rules by edition. SEND's identifier-1, identifier-2 and identifier-3 are the one sending identifier of the grammar, `sendingIdentifier` (every format of §2002:8.4.2.1.1), bound by `SendingIdentifierBinder`, and each position's rule is asked of the operand it binds to. A numeric or integer function-identifier there is refused at `--std 85` by the one function door; an inline invocation is refused at 85 with the OO facility.
 
 | Operand | 85 | 2002 |
 |---|---|---|
