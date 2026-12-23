@@ -266,12 +266,13 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         // A reserved word where the entry's name is due is a name written, whatever verb or gated word it is not.
         // Where the slot yields to what follows the entry it is neither, and a header keyword a period lets follow is the
         // period's wherever it stands: `01 LOCAL-STORAGE SECTION.`, `01 A PIC X` then `LOCAL-STORAGE SECTION.`.
+        // `LOCALE DE IS "de-DE"`: the word directly after the LOCALE clause's keyword is written as its locale-name, a name only too.
+        bool isTheLocaleName = at.LocaleClauseRun is { ChildCount: 1 };
         if (recognizer is not CobolParserCoreBase parser || at.EntrySlotYields
             || (at.WritesAHeader && ParserGrammarFacts.HeaderWords.Contains(at.Token.Type) && at.APeriodLetsTheSentenceFollow())
-            || parser.ReservedUserWordViolation(at.Token, atAName: at.EntryNameIsDue) is not { } violation)
+            || parser.ReservedUserWordViolation(at.Token, atAName: at.EntryNameIsDue || isTheLocaleName) is not { } violation)
             return null;
-        // `LOCALE DE IS "de-DE"`: the word directly after the LOCALE clause's keyword is written as its locale-name.
-        if (at.LocaleClauseRun is { ChildCount: 1 }) return violation;
+        if (isTheLocaleName) return violation;
         // No terminator ends a statement where an entry's name is due: END-IF there is a reserved word written as a name.
         if (!at.EntryNameIsDue && ParseErrorDiagnoses.UnownedScopeTerminator(at.Token.Type, at.OpenRules()) is not null && at.AStatementMayEndBefore())
             return null;

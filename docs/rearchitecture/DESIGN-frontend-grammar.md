@@ -3418,12 +3418,12 @@ the smallest lexer assist the spec compels.
   carrier, one `RefModBinder.ReadRefMod`.
 - **D10.3** — `subscriptPart : REF_LPAREN subscriptList? REF_RPAREN`, `subscriptList : subscriptItem ((FNARG_SEPARATOR |
   COMMA)? subscriptItem)*`, `subscriptItem : ALL | functionArgument` (the superset: the same paren carries a keyword-omitted
-  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). `WrittenListReader.SegmentsOf` takes one
-  token segment per item and applies the declaration-informed cut on the TREE (a dataReference at the item's own
-  level whose name cannot be subscripted gives its paren to a new subscript). Each segment carries its parse node, which
-  the second half's position walk reads. The cut is ONE list reader shared with the argument lists
-  (`WrittenListReader.GiveAwayClosingList`), and the paren it gives away is marked on the parse node
-  (`SubscriptPartOwnership.GiveToNextItem`) so every reader of the reference agrees (DESIGN-binder-bound-tree.md §3.9.2).
+  argument list; a bare COMMA parses so SeparatorRule names it, COBOL2631). An ALL directly before a literal or a
+  figurative-constant word is the figurative constant's (`allFigurativeAhead`), never the subscript. `WrittenListReader.SegmentsOf` takes one
+  token segment per item, and each segment carries its parse node, which the position walk reads. Which item owns a paren written
+  after a name is the declarations' to say, so ONE list reader shared with the argument lists (`WrittenListReader.ReadByDeclarations`) parses the
+  list again with a paren the name cannot own as the next item's, and puts that list in the tree (`ListReading`,
+  DESIGN-binder-bound-tree.md §3.9.2).
 - **D10.4** — the keyword-omitted channel binds the parsed `functionArgument` items (`IntrinsicBinder.ArgumentsOf`);
   `FunctionArgFragment`, `functionArgListFragment` and the lexer's `PrimeFunctionArgs` are deleted.
 - **D10.5** — the `mode SUBSCRIPT` block, `SUB_DEBUG_LINE` (a debugging line inside a subscript is lexed like any

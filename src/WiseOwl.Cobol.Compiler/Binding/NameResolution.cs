@@ -281,7 +281,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over OCCURS DEPENDING ON objects a statement
     /// reads beside its operand's place: the SEARCH statement's, whose search ends at the table's current number of
-    /// occurrences (<see cref="BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
+    /// occurrences (<see cref="Bound.BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
     internal void ScreenImplicitLinkageObjects(Core.DataReferenceContext dref, IEnumerable<Place> objects)
     {
         if (!data.Linkage.HasUnreferenceableLinkage) return;

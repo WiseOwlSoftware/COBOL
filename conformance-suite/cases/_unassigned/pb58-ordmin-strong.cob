@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-ordmin-strong
-*> rules: []
+*> rules: [AR-15.72.3-1]
 *> source-format: free
 *> portable: unverified
 *>---
