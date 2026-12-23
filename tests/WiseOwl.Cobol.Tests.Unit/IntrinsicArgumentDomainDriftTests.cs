@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
 /// ⛔ THE ARGUMENT-1 VALUE DOMAINS OF THE binary64 FAMILY, HELD TO THE STANDARD AND TO THE EXACT OPERAND. ISO §2023:15.3 AR14 sets EC-ARGUMENT-FUNCTION for "an incorrect value for that argument", and the seven
-/// §15.x.3 rules that state such a value domain for a <c>Float: true</c> catalog row are ONE catalog column
+/// §15.x.3 rules that state such a value domain for a function of <c>NativeFamily.Binary64</c> are ONE catalog column
 /// (<see cref="IntrinsicSig.Domain"/>) screened by ONE runtime seam on the argument's own carrier BEFORE the
 /// binary64 conversion — because a correctly-rounded conversion moves a value across the bound (ASIN(1 + 10^-18)
 /// answered π/2 under armed checking).
@@ -45,7 +45,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
         string spec1985 = File.ReadAllText(TestRepo.Specs("ANSI_COBOL_1985.md")).Replace("\r\n", "\n");
         var sections = SpecClauseText.FunctionSections(spec)
             .ToDictionary(f => f.Name, f => f.Section, StringComparer.OrdinalIgnoreCase);
-        var rows = IntrinsicCatalog.All.Where(s => s.Float).ToList();
+        var rows = IntrinsicCatalog.All.Where(s => s.IsOfTheBinary64Family).ToList();
         Assert.True(rows.Count >= 18, $"only {rows.Count} Float catalog rows found — §2023:15.4.1's floating-math family has eighteen.");
         var problems = new List<string>();
         int withRule = 0;
@@ -101,7 +101,7 @@ public sealed class IntrinsicArgumentDomainDriftTests
         string spec = File.ReadAllText(year == 2002 ? TestRepo.Specs("ISO_COBOL_2002.md") : TestRepo.Specs("ISO_COBOL_2014.md")).Replace("\r\n", "\n");
         var problems = new List<string>();
         int checkedRows = 0;
-        foreach (var sig in IntrinsicCatalog.All.Where(s => s.Float))
+        foreach (var sig in IntrinsicCatalog.All.Where(s => s.IsOfTheBinary64Family))
         {
             string name = sig.Name;
             if (sig.Domain is IntrinsicDomain.None) continue;

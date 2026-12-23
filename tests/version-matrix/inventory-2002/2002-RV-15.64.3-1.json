@@ -2,7 +2,7 @@
  "rule-id": "2002-RV-15.64.3-1",
  "rule-digest": "77f6893ed9f0",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#ValueStandsAtTheCommonScale; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#RemWhole",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Compiler/Binding/Bound/NumericProfile.cs#WholeAligned; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#RemWhole",
  "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-rt-std-arith-32-digit-truncation; conformance:cases/15.77-REM-function/pb7933_rem_31_digit_dividend",
  "notes": "§2002:15.64.3 RV1: REM is ((argument-1) - ((argument-2) * FUNCTION INTEGER-PART ((argument-1) / (argument-2)))). FUNCTION REM(B * 100 + 9 - B * 100 + 7, 4) has argument-1 = 7 and returns 3 (34 digits: 16 and 0). kb/Work PB7933: REM (9 * 10**30 + 1, 1.00000001) = 0.08999999, whose dividend needs 39 digits at the common scale, is the remainder of the exact values (pb7933). retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#RenderNum (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
 }
