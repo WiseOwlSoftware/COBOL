@@ -430,16 +430,19 @@ public static partial class ConditionalCompilationProcessor
                 // switch below alike. It routes through the ONE ConstructRegistry funnel, so the introduction
                 // edge is COBOL0900, a removal COBOL0902 and an obsolete use COBOL0903, with the
                 // §2023:4.2 severity decided by the ONE EditionSeverityPolicy — never a local `if (dialect < N)`.
-                // A directive in an OMITTED branch is not compiled, so it is not gated (it drops with its
-                // branch, like every other omitted line). Its SYNTAX is another matter (§2023:7.2.1): the
+                // A directive in an OMITTED branch is not compiled, but its SYNTAX is judged (§2023:7.2.1): the
                 // standard requires "compiler directives" to be "syntactically correct in the initial source text and
-                // library text", and the false path of an IF or EVALUATE is part of that text. So the OPERAND below is
+                // library text", and the false path of an IF or EVALUATE is part of that text. So the WORD is asked there
+                // too: one the targeted edition has no directive for heads no compiler-instruction (SR6), and it is refused
+                // as in a compiled branch, a word no edition has in the switch's default arm (kb/Work PB8235). An obsolete
+                // directive is one the edition has, and its COBOL0903 stays with the compiled branches. The OPERAND below is
                 // asked of every directive line whichever branch it is in, and the conditional-compilation arms parse
                 // their operands in an omitted branch too (they only EVALUATE them in a compiled one).
                 if (_bag is not null)
                 {
                     var sink = new BagSink(_bag, _diag.At);
-                    if (emitting) CompilerDirectiveCatalog.Check(keyword, _edition, sink);
+                    if (emitting || (_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsInForce(keyword, _edition)))
+                        CompilerDirectiveCatalog.Check(keyword, _edition, sink);
                     // ── AND THE OPERAND, from the same row ───────────────────────────────
                     // §2023:7.3.3 SR6 composes compiler-instruction "as specified in the syntax of each directive",
                     // so "may this word head a >> line" and "may these words follow it" are two questions with
@@ -610,6 +613,13 @@ public static partial class ConditionalCompilationProcessor
                             _directiveState.Apply(stackOp);
                             changesState = true;
                         }
+                        // A >> word that is no directive's (a typo like >>IFF), or no word at all, is refused in every branch and
+                        // the line consumed: the rule is of the initial source text and library text (§2023:7.2.1). >>IMP is refused
+                        // in a compiled branch alone: this implementor defines no IMP directive, but the word is a
+                        // compiler-directive word whose syntax the standard leaves to the implementor (§2023:7.3.3 SR9), so
+                        // no rule makes an omitted one incorrect (DOC-A.1-30).
+                        if (_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsDirective(keyword) && (emitting || keyword != "IMP"))
+                            _diag.UnknownDirective(keyword);
                         if (!emitting) emit = "";
                         else if (_leave.Contains(keyword))
                         {
@@ -631,16 +641,10 @@ public static partial class ConditionalCompilationProcessor
                         }
                         // A recognized ISO §2023:7.3 directive with no downstream stage: CONSUME it (the program
                         // compiles with the default behaviour) — the roster is the construct catalogue rows, never a
-                        // hand-kept name set. A >> word that is no directive's (a typo like >>IFF, or >>IMP,
-                        // which this implementor defines no directive for) is refused here and the line consumed.
-                        // COBOL-85 has no directives: there a line that begins with >> is program text (§1985:III.2 GRL4.3),
-                        // which a REPLACE statement may match, so it stays.
+                        // hand-kept name set. COBOL-85 has no directives: there a line that begins with >> and heads none is
+                        // program text (§1985:III.2 GRL4.3), which a REPLACE statement may match, so it stays.
                         else if (!_edition.HasCompilerDirectives && !CompilerDirectiveCatalog.IsDirective(keyword)) emit = line;
-                        else
-                        {
-                            if (!CompilerDirectiveCatalog.IsDirective(keyword)) _diag.UnknownDirective(keyword);
-                            emit = "";
-                        }
+                        else emit = "";
                         break;
                 }
                 // The literals of the operand and the separators beside them, for every directive and in every branch: the operand is

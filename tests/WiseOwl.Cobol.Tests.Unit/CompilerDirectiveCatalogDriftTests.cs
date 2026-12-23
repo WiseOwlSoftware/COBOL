@@ -490,8 +490,9 @@ public sealed class CompilerDirectiveCatalogDriftTests
     }
 
     /// <summary>A <c>&gt;&gt;</c> word that is no directive's is refused by name (COBOL9509), which is what catches a typo like
-    /// <c>&gt;&gt;IFF</c>, and its line is consumed, so the parser adds no error of its own. In an omitted branch it is not
-    /// compiled, so nothing is reported.</summary>
+    /// <c>&gt;&gt;IFF</c>, and its line is consumed, so the parser adds no error of its own. In an omitted branch, which is initial
+    /// source text (§2023:7.2.1), it is refused alike; <c>&gt;&gt;IMP</c>, whose syntax is the implementor's (§2023:7.3.3 SR9), is
+    /// accepted there.</summary>
     [Theory]
     [InlineData(">>IFF X", ">>IFF is not a compiler directive")]
     [InlineData(">>IMP X", "WiseOwl COBOL defines none")]
@@ -507,16 +508,58 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.Equal("COBOL9509", only.Code);
         Assert.Contains(message, only.Message);
 
-        var omitted = new DiagnosticBag();
-        ConditionalCompilationProcessor.Process(
-            $">>IF 1 = 2\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, omitted, "t.cob",
-            dialectLevel: 2023);
-        Assert.Empty(omitted.Diagnostics);
+        foreach (int edition in (int[])[2002, 2014, 2023])
+        {
+            var omitted = DiagnoseOmitted(line, edition);
+            if (line.StartsWith(">>IMP", StringComparison.Ordinal)) Assert.Empty(omitted);
+            else
+            {
+                var refused = Assert.Single(omitted);
+                Assert.Equal("COBOL9509", refused.Code);
+                Assert.Contains(message, refused.Message);
+                Assert.Equal(1, refused.Location?.Line);   // the directive's own line, the second, counted from 0
+            }
+        }
 
         // COBOL-85 has no compiler directives: the line is program text (§1985:III.2 GRL4.3), left as written.
         var at85 = new DiagnosticBag();
         Assert.Contains(line, ConditionalCompilationProcessor.Process(
             line + "\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, at85, "t.cob", dialectLevel: 85));
         Assert.Empty(at85.Diagnostics);
+        // …and in a branch the >>IF line leaves out it stays unexamined: the refusal of that line is the only one.
+        Assert.Equal("COBOL0900", Assert.Single(DiagnoseOmitted(line, 85)).Code);
+    }
+
+    /// <summary>A directive the edition does not have is refused in an omitted branch by the code a compiled branch gives it, and one
+    /// it has is accepted there, an obsolete one without its COBOL0903: for every directive word of the catalog and every
+    /// edition with directives (§2023:7.2.1, §2002:7.1, §2014:7.2 with the edition's own clause 8.12).</summary>
+    [Fact]
+    public void DirectiveOfAnotherEdition_IsRefusedInAnOmittedBranch()
+    {
+        string[] structural = ["IF", "ELSE", "END-IF", "EVALUATE", "WHEN", "END-EVALUATE", "SOURCE"];   // the frame's own, and the reference-format stage's
+        var bad = new List<string>();
+        int refused = 0;
+        foreach (string word in CompilerDirectiveCatalog.Words.Except(structural))
+            foreach (int edition in (int[])[2002, 2014, 2023])
+            {
+                var gate = new[] { "COBOL0900", "COBOL0902" };
+                string[] compiled = [.. Diagnose(word, "", edition).Select(d => d.Code).Where(gate.Contains)];
+                string[] omitted = [.. DiagnoseOmitted(">>" + word, edition).Select(d => d.Code).Where(c => c is "COBOL0900" or "COBOL0902" or "COBOL0903")];
+                refused += omitted.Length;
+                if (!compiled.SequenceEqual(omitted)) bad.Add($"{word} at {edition}: compiled [{string.Join(' ', compiled)}], omitted [{string.Join(' ', omitted)}]");
+            }
+        Assert.True(bad.Count == 0, string.Join('\n', bad));
+        // Six words are 2023's alone (COBOL-WORDS, DISPLAY, FLAG-14, POP, PUSH, REF-MOD-ZERO-LENGTH), refused at two editions each;
+        // FLAG-02 is refused at 2002, and FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2023.
+        Assert.Equal(6 * 2 + 1 + 2, refused);
+    }
+
+    private static IReadOnlyList<Diagnostic> DiagnoseOmitted(string line, int edition)
+    {
+        var bag = new DiagnosticBag();
+        ConditionalCompilationProcessor.Process(
+            $">>IF 1 = 2\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
+            dialectLevel: edition);
+        return bag.Diagnostics;
     }
 }
