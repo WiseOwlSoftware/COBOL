@@ -192,7 +192,7 @@ internal static class StatementForms
             new("CALL-NOT-FOUND-NOT-PHRASE", "CALL PN USING BY CONTENT E(TR(1)) BY REFERENCE B(TR(2)) NOT ON EXCEPTION DISPLAY \"NOE\" END-CALL",
                 Sub(1, Rules.CallArguments), Sub(2, Rules.CallArguments), new Meets(NotFound(null), static _ => { }), Shows("in-SUBP1"), Add("B2", 1), new NotPhrase("NOE"))
             { Rule = StatementRule.Call, Provoke = nope },
-            new("INVOKE", "INVOKE OB \"M\" USING E(TR(1)) B(TR(2))",
+            new("INVOKE", "INVOKE CLS \"M\" USING E(TR(1)) B(TR(2))",
                 Sub(1, Rules.InvokeArguments), Sub(2, Rules.InvokeArguments), Shows("in-M1"), Add("B2", 1)) { Rule = StatementRule.Invoke },
         ];
     }
@@ -309,7 +309,7 @@ internal static class StatementForms
             new("SORT-RELEASE-FROM", "SORT SF ON ASCENDING KEY SREC INPUT PROCEDURE IS IN-FROM OUTPUT PROCEDURE IS OUT-LIST",
                 new Separate([Sub(1, Rules.ReleaseFrom), Set("OUT", "x1")]), Shows("in")) { Without = s_insideSort, Open = [s_moveOfFrom] },
             new("SORT-RETURN-INTO", "SORT SF ON ASCENDING KEY SREC INPUT PROCEDURE IS IN-PLAIN OUTPUT PROCEDURE IS OUT-INTO", Returned("s1", "s2")) { Without = s_insideSort },
-            new("MERGE-RETURN-INTO", "MERGE SF ON ASCENDING KEY SREC USING F G OUTPUT PROCEDURE IS OUT-INTO", Returned("g1", "r1"))
+            new("MERGE-RETURN-INTO", "MERGE MF ON ASCENDING KEY TREC USING F G OUTPUT PROCEDURE IS OUT-MERGED", Returned("g1", "r1"))
             {
                 Without = s_insideSort, Arrange = ("PERFORM MAKE-F PERFORM MAKE-G MOVE \"--\" TO FS GS", static _ => { }),
                 Open = [new(_ => true, "the status the implicit CLOSE and READ statements of a MERGE leave is not the cell's question", ["FS", "GS", "HS"])],
