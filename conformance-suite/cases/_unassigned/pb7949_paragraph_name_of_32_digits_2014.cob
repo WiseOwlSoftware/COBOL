@@ -1,7 +1,9 @@
       *>--- conformance-case
-      *> id: pb7949_procedure_name_of_30_digits
-      *> rules: [1985-SR-IV.4.2.2.1-p1]
-      *> accept: {from: 85}
+      *> id: pb7949_paragraph_name_of_32_digits_2014
+      *> rules: []
+      *> flag: {kind: syntax, at: [2014], why: "the length of a
+      *>     word is read in the text"}
+      *> control: pb7949_procedure_name_of_31_digits_2014
       *> source-format: fixed
       *>---
       *> kb/Work PB7949 - 8.3.2.1: "A COBOL word is a character-string
@@ -11,20 +13,15 @@
       *> COBOL-2002 and 2014, 8.3.1.1: 31 characters. COBOL-85,
       *> IV.4.2.2.1: 30 characters. A paragraph-name and a section-name
       *> may hold no letter (8.3.2.2), and are words all the same.
-      *> The control: a paragraph-name of 30 digits, the limit of
-      *> COBOL-85.
+      *> A paragraph-name of 32 digits (its sequence number area reads
+      *> <<).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7949A.
+       PROGRAM-ID. PB7949BP.
        PROCEDURE DIVISION.
-       M SECTION.
-       M-P.
-           PERFORM
-           123456789012345678901234567890.
-           PERFORM 999999999999999999999999999999.
+       M.
+           GO TO E.
+<<     12345678901234567890123456789012.
+           DISPLAY "digits".
+       E.
+           DISPLAY "end".
            STOP RUN.
-       S SECTION.
-       123456789012345678901234567890.
-           DISPLAY "paragraph".
-       999999999999999999999999999999 SECTION.
-       T-P.
-           DISPLAY "section".

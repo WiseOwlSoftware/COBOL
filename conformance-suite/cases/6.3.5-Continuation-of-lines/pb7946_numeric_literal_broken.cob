@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7946_numeric_literal_broken
-      *> rules: [1985-SR-IV.7.2.2-p1, 2002-SR-6.2.4-p2]
+      *> rules: [SR-6.3.5-1, 1985-SR-IV.7.2.2-p1,
+      *>    2002-SR-6.2.4-p2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
