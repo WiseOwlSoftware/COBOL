@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.25-p1",
+ "rule-digest": "79a72bf7b87b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#ReportWriterBinder",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_25-p1",
+ "notes": "§2014:8.3.1.1.1.25 p1: The report-name selects the report: LINE-COUNTER 2 and 0."
+}

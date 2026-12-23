@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.6-p1",
+ "rule-digest": "c19bae2ead27",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantEntryBinder.cs#ConstantEntryBinder.DeclareConstant; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConstantNames.cs#ConstantNames",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_7-p1",
+ "notes": "§2014:8.3.1.1.1.6 p1: The constant entries supply 84 and HELLO."
+}

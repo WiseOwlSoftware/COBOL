@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-p2",
+ "rule-digest": "ed7fcbcdec73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/6@2002-Reference-format/2002-GR-6_4-10",
+ "notes": "§2014:6.5 p2. Lines of source and library text are converted in the order obtained: pb1067 switches format inside COPY text and prints six lines in that order (a wrong order or mode changes or refuses them); 6_4-10 concatenates continuation lines in order."
+}

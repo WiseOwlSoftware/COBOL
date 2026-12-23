@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.26-p1",
+ "rule-digest": "274856da540a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
+ "notes": "§2014:8.3.1.1.1.26 p1: screen handling is not claimed (docs/conformance/14/2014-DOC-A.4.1-20.md and 2014-DOC-A.4.1-22.md), so no screen-name can be declared. a42-screen-section is refused at 2014 with COBOL1560."
+}

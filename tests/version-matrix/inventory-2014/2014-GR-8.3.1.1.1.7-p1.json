@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.7-p1",
+ "rule-digest": "7f08fe46608b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#DataNames.DeclareDataName",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_8-p1",
+ "notes": "§2014:8.3.1.1.1.7 p1: Arms: data item (elementary and level 77) and record (DISPLAY of the record prints ABC42 then XYZ07)."
+}

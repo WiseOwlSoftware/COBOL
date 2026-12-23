@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.4.3-p4",
+ "rule-digest": "a8db0e43ddd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "notes": "§2014:6.4.3 p4, same words as 2002. Arms: comment line (lines before IDENTIFICATION DIVISION and between PIC and its string; output [PQRS] changes if they are read as code); inline comment (after DISPLAY and VALUE; the [*>'X] line)."
+}

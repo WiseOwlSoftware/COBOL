@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.1.1-p1",
+ "rule-digest": "91484f93f30c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002",
+ "notes": "§2014:7.2.1.1 p1. Arms: COPY (two COPY statements, the [HELLO] lines); REPLACE (the [A] [ABZZ] [AC] lines)."
+}

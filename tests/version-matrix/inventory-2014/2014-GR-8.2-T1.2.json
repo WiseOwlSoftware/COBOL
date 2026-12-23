@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-T1.2",
+ "rule-digest": "1ee7f417017d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#CobolLocale.UpperCase",
+ "test-ref": "conformance:cases/8.2@2002-Locales/2002-GR-8_2-T1_2-2; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification",
+ "notes": "§2014:8.2 table: LC_CTYPE. Arms: case conversion (UP=DOTTED only after SET LC_CTYPE); classification (ALPHA-TR=yes under a Turkish classification)."
+}

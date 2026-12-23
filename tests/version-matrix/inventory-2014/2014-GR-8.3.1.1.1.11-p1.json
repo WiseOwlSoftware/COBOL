@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.11-p1",
+ "rule-digest": "36fb670bd322",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexNames.IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexNames.DeclareIndex",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_11-p1",
+ "notes": "§2014:8.3.1.1.1.11 p1: Each index belongs to its table: lines CC and XX change otherwise."
+}
