@@ -659,6 +659,22 @@ public readonly struct CobolExact
     /// rule), then negative infinity, every finite value (0), and positive infinity.</summary>
     private int BeyondFinite => !IsNaN ? 0 : !IsInfinite ? -2 : _binary64 < 0 ? -1 : 1;
 
+    /// <summary>⛔ THE ORDER OF A BINARY64 AND AN EXACT VALUE UNDER NATIVE ARITHMETIC (§2023:8.8.4.2.4), as the binary64 -1, 0 or +1 that a relation
+    /// compares with zero, or a NaN for a NaN, of which every relation but NOT = is false. The exact value takes part as its nearest binary64, as
+    /// it does in a binary64 operation, except beside an infinity: that is farther from zero than every finite value, and a finite value past the
+    /// range of binary64, 10 ** 400, has the infinity for its nearest binary64.</summary>
+    [GeneratedCodeCallable]
+    public static double OrderBinary64(double a, CobolExact b)
+    {
+        if (double.IsInfinity(a) && !b.IsNonFinite(out _)) return a > 0 ? 1 : -1;
+        double y = b.ToDouble();
+        return a < y ? -1 : a > y ? 1 : a == y ? 0 : double.NaN;
+    }
+
+    /// <summary><see cref="OrderBinary64"/> of a relation whose left operand is the exact value.</summary>
+    [GeneratedCodeCallable]
+    public static double OrderWithBinary64(CobolExact a, double b) => -OrderBinary64(b, a);
+
     /// <summary>⛔ THE ALGEBRAIC COMPARISON OF TWO EXACT VALUES (−1/0/+1; ISO §2023:8.8.4.2.4: "a comparison is made with respect to the
     /// algebraic value of the operands"), never of an image, and exact for every pair: two SDIDI values by their own compare, two wide
     /// values on the wide form at their own scales (<see cref="CobolWide.Compare"/>, which never aligns past the range), a mixed
