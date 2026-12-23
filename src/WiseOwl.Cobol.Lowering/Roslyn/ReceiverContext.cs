@@ -53,7 +53,8 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// </param>
 /// <param name="KeepsSignificance">
 /// True for an intrinsic function's argument whose function value a floating-point receiver takes
-/// (<c>NumericLanes.ArgumentKeepsSignificance</c>): a quotient in it that may not terminate is the final quotient on the
+/// (<c>NumericLanes.ArgumentKeepsSignificance</c>), and for the sending operand of a MOVE to a floating-point receiver
+/// (<see cref="SendingTo"/>), whose arguments are such ones: a quotient in it that may not terminate is the final quotient on the
 /// SDIDI (<c>NumericLanes.QuotientIsFinal</c>), so the argument keeps 34 significant digits at every magnitude. The argument context
 /// itself is never floating-point (<c>NumericRenderer.ArgumentReceiver</c>).
 /// </param>
@@ -80,6 +81,12 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// (DOC-A.1-208): the final transfer of an exact value, a product or a quotient lands in it as a magnitude (<c>CobolExact.ToUnscaledMagnitude</c>),
 /// because an <c>Int128</c> holds none of the values from 2^127 up.
 /// </param>
+/// <param name="FloatInSet">
+/// True for a SET of resultants (<see cref="OfSet"/>) with a binary64 or binary32 item beside a receiver of another kind. The expression is
+/// evaluated once for all of them on the fixed family's lanes, and a function's value in it goes to the floating-point one too, so the
+/// function's arguments keep significance (<see cref="ArgumentsKeepSignificance"/>); a quotient of the expression itself keeps the set's
+/// working scale (DOC-A.1-123).
+/// </param>
 /// <param name="LowOrderBits">
 /// The container's bits when the final transfer of a value past the <c>Int128</c> carrier keeps the value's low-order BITS: a native binary resultant
 /// (<c>PicInfo.NativeBinaryBits</c>) whose landing is unchecked (DOC-A.1-70). 0 when it keeps low-order digits, is checked, or refuses the value (ROUNDED
@@ -89,12 +96,31 @@ internal readonly record struct ReceiverContext(
     int Scale, bool Real, CobolRounding Rounding, SizeChecks Checks, int IntegerDigits = 0,
     bool Receiverless = false, bool FloatEdited = false, bool Single = false, int FloatSignificandDigits = 0,
     bool KeepsSignificance = false, bool Rounded = false, bool? UnderflowIsSizeError = null, bool StandardFloat = false,
-    bool UnsignedWide = false, int LowOrderBits = 0)
+    bool UnsignedWide = false, int LowOrderBits = 0, bool FloatInSet = false)
 {
     /// <summary>⛔ THE ONE PREDICATE "THIS RESULTANT IS FLOATING-POINT": a binary64 or binary32 item (every FLOAT usage, COMP-1, COMP-2:
     /// <see cref="Real"/>) or a floating-point numeric-edited item (<see cref="FloatEdited"/>). <see cref="RoundsAtItsScale"/> is its
     /// complement among receivers, and an intrinsic function's argument asks it (<c>NumericRenderer.ArgumentReceiver</c>).</summary>
     public bool IsFloatingPoint => Real || FloatEdited;
+
+    /// <summary>Does a floating-point receiver take the value rendered in this context, alone or among others, so that a function's argument at a
+    /// numeric position keeps significance (<c>NumericLanes.ArgumentKeepsSignificance</c>)?</summary>
+    public bool ArgumentsKeepSignificance => IsFloatingPoint || KeepsSignificance || FloatInSet;
+
+    /// <summary>⛔ THE CONTEXT OF THE SENDING OPERAND OF A MOVE TO A RECEIVER DESCRIBED BY <paramref name="pic"/>. <see cref="Receiverless"/>
+    /// STAYS TRUE: the MOVE's own store lands the value, and the float family keeps its binary64 sending value. The context carries the SCALE and
+    /// the integer digits of the receiver, by <see cref="Of"/>'s rule (a numeric-edited receiver's scale is its mask's; <c>DigitPositions</c>, never
+    /// the '9' count), so an exact-family function is evaluated at the precision the receiver can store: §2023:15.68.4 RV1 has no channel
+    /// qualification, and <c>MOVE FUNCTION NUMVAL-C ("$0.123456789") TO</c> a PIC S9(4)V9(9) stores what the COMPUTE stores. A FLOATING-POINT
+    /// receiver has no scale to give, and the sender keeps significance instead, as the COMPUTE's function arguments do; the call itself is not
+    /// taken onto binary64.</summary>
+    public static ReceiverContext SendingTo(PicInfo? pic)
+    {
+        if (pic is null) return None;
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale): pic.Scale alone is 0 for a format-2 LOCALE item, which would truncate a fractional sender.
+        int scale = pic.ReceiverScale();
+        return None with { Scale = scale, IntegerDigits = Math.Max(0, pic.DigitPositions - scale), KeepsSignificance = pic.IsFloatingPointReceiver };
+    }
 
     /// <summary>The receiver-less context: scale 0, no capacity, not floating, TRUNCATION, no size-error checking.</summary>
     public static readonly ReceiverContext None =
@@ -137,15 +163,16 @@ internal readonly record struct ReceiverContext(
     public static ReceiverContext OfSet(IReadOnlyList<PicInfo?> pics, SizeChecks checks)
     {
         var (scale, integerDigits) = PicInfo.WidestReceiving(pics);
-        bool allFloat = true, anyFloatEdited = false, anyStandardFloat = false;
+        bool allFloat = true, anyFloat = false, anyFloatEdited = false, anyStandardFloat = false;
         foreach (var pic in pics)
         {
             allFloat &= pic is { IsFloat: true };
+            anyFloat |= pic is { IsFloat: true };
             anyFloatEdited |= pic is { IsFloatEdited: true };
             anyStandardFloat |= IsStandardFloat(pic);
         }
         return new ReceiverContext(scale, allFloat, CobolRounding.Truncation, checks, integerDigits,
-            FloatEdited: anyFloatEdited, StandardFloat: allFloat && anyStandardFloat);
+            FloatEdited: anyFloatEdited, StandardFloat: allFloat && anyStandardFloat, FloatInSet: anyFloat && !allFloat);
     }
 
     private static bool IsStandardFloat(PicInfo? pic) => pic is { IsFloat: true } && UsageFamilies.IsStandardFloat(pic.Usage);

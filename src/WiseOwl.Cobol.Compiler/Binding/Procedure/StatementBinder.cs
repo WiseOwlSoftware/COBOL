@@ -650,7 +650,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         core = WrapReceiverIdentifications(core, identificationMark);
         core = Window.Hoist(core, marks.PreOps);
         core = Oo.OoWrapPropertyOps(core, marks.PropertyOps);
-        return data.Procedure.OperandEvaluations.Current is { Steps: > 0 } count ? new BoundActivationSite(core) { EvaluatesClauses = count.OfClauses } : core;
+        return data.Procedure.OperandEvaluations.Current is { Steps: > 0 } count ? new BoundActivationSite(core) { EvaluatesClauses = count.OfClauses, EvaluatesArguments = count.OfArguments } : core;
     }
 
     /// <summary>⛔ ONE IMPLICIT STATEMENT OF A MULTI-OPERAND STATEMENT, WITH ITS OWN OPERANDS' EVALUATION: INITIALIZE (ISO §2023:14.9.20.4 GR3), FREE

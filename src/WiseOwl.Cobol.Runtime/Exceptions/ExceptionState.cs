@@ -576,14 +576,21 @@ public sealed class ExceptionEngine
     /// </list>
     /// After a procedure the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
     /// <see cref="ActivationContext.HandledNonfatals"/> tells it.</summary>
-    private int NonfatalOutcome(int selected, AfterProcedure after)
+    private int NonfatalOutcome(int selected, AfterProcedure after) => NonfatalOutcome(selected, after, IdentificationEndsStatement, DispatchResult.ResumeNext);
+
+    /// <summary><inheritdoc cref="NonfatalOutcome(int, AfterProcedure)"/></summary>
+    /// <param name="selected">The selection's result.</param>
+    /// <param name="after">What the condition's own rule says.</param>
+    /// <param name="ends">Whether the condition ends what is being evaluated: the statement's identification, or an argument.</param>
+    /// <param name="left">The answer then.</param>
+    private int NonfatalOutcome(int selected, AfterProcedure after, bool ends, int left)
     {
         if (DispatchResult.IsTransfer(selected)) return selected;
         bool continuesAfterResumeNext = after is AfterProcedure.GoesOnAfterResumeNext or AfterProcedure.GoesOnEitherWay;
         if (selected == DispatchResult.ResumeNext && !continuesAfterResumeNext) return selected;
         if (selected != DispatchResult.NoHandler) NoteHandledNonfatal();
         if (selected == DispatchResult.ResumeNext) return DispatchResult.Normal;
-        if (IdentificationEndsStatement && !continuesAfterResumeNext) return DispatchResult.ResumeNext;
+        if (ends && !continuesAfterResumeNext) return left;
         bool goesOn = selected == DispatchResult.NoHandler || after is AfterProcedure.GoesOn or AfterProcedure.GoesOnEitherWay || NonfatalGoesOnChecking
             || !DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
         return goesOn ? selected : DispatchResult.ResumeNext;
@@ -593,12 +600,22 @@ public sealed class ExceptionEngine
     /// element propagated, or a message control statement set, is fatal, which is known at run time only; its result stands.</summary>
     public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement);
 
+    /// <summary>⛔ THE OUTCOME OF A NONFATAL CONDITION RAISED WHILE AN ARGUMENT OF A FUNCTION OR OF AN INLINE METHOD INVOCATION IS EVALUATED: "no function is activated and execution
+    /// proceeds as specified in General rule 6f" (§2023:8.4.3.2.4 GR6a; §2014:8.4.2.2.3 GR6a; §2002:8.4.2.2.3 GR5a, 5f). The function-identifier references "a temporary data item
+    /// whose value is determined when the function is referenced" (GR1), which then has no value, and no statement has a rule for an operand without one: the statement is left, whether
+    /// or not a procedure ran (determination D-FUNCTION-NOT-ACTIVATED). <paramref name="left"/> is <see cref="DispatchResult.ResumeNext"/>, or
+    /// <see cref="DispatchResult.NextReportItem"/> for an operand of a report item. <paramref name="fatal"/> as in <see cref="NonfatalOutcomeOf"/>.</summary>
+    public int ArgumentOutcomeOf(int selected, bool fatal, int left) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement, ends: true, left);
+
+    /// <summary><see cref="ArgumentOutcomeOf"/> for an exception object (<see cref="ObjectOutcomeOf"/>).</summary>
+    public int ArgumentObjectOutcomeOf(int selected, int left) => DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? left : selected;
+
     /// <summary>The result of the selection for an exception object an activation propagated to the evaluation of an operand. An object is not one of the conditions
     /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
     /// (§2023:14.6.13.1.5), except that a statement which such a condition ends while it identifies its operands is left (<see cref="IdentificationEndsStatement"/>). One no
     /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
     public int ObjectOutcomeOf(int selected) =>
-        IdentificationEndsStatement && DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? DispatchResult.ResumeNext : selected;
+        IdentificationEndsStatement ? ArgumentObjectOutcomeOf(selected, DispatchResult.ResumeNext) : selected;
 
     /// <summary>True while a statement runs whose own rule ends it when a condition was raised while its operands were identified (<see cref="NonfatalOutcome(int, AfterProcedure)"/>):
     /// an arithmetic statement with a SIZE ERROR phrase, of which "execution … ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2), and a CALL or INVOKE statement until
@@ -2854,6 +2871,14 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.ObjectOutcomeOf"/>
     [GeneratedCodeCallable]
     public static int ObjectOutcomeOf(int selected) => E.ObjectOutcomeOf(selected);
+
+    /// <inheritdoc cref="ExceptionEngine.ArgumentOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int ArgumentOutcomeOf(int selected, bool fatal, int left) => E.ArgumentOutcomeOf(selected, fatal, left);
+
+    /// <inheritdoc cref="ExceptionEngine.ArgumentObjectOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int ArgumentObjectOutcomeOf(int selected, int left) => E.ArgumentObjectOutcomeOf(selected, left);
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     [GeneratedCodeCallable]

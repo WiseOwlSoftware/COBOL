@@ -158,7 +158,7 @@ internal sealed class TraceInterpreter
         _trace.Add($"f{identify.Position}{(_notActivated ? Optional : "")}");
         if (_cell.Point.Position != identify.Position) return Flow.GoesOn;
         Apply(identify.Rule);
-        if (_cell.Point.Kind == PointKind.Raises) return Nonfatal("EC-USER-A", identifying: true);
+        if (_cell.Point.Kind == PointKind.Raises) return Nonfatal("EC-USER-A", identify.Argument ? StatementRule.Argument : _cell.Form.Rule);
         Apply(Rules.Subscript);
         return Fatal("EC-BOUND-SUBSCRIPT");
     }
@@ -179,20 +179,20 @@ internal sealed class TraceInterpreter
             Apply(condition.EndRule!);
             return Flow.Left;
         }
-        Flow flow = Nonfatal(condition.Name, identifying: false);
+        Flow flow = Nonfatal(condition.Name, StatementRule.ByEdition);
         if (flow != Flow.GoesOn) return flow;
         Apply(condition.EndRule!);     // the statement goes on with what its rules give for the condition: its end
         return Flow.Left;
     }
 
-    /// <summary>A nonfatal condition: the edition's general rule, unless the statement has one of its own.</summary>
-    private Flow Nonfatal(string condition, bool identifying)
+    /// <summary>A nonfatal condition: the edition's general rule, unless there is a rule of its own, <paramref name="own"/>, of the statement or of the function whose argument is
+    /// evaluated.</summary>
+    private Flow Nonfatal(string condition, StatementRule own)
     {
-        StatementRule own = identifying ? _cell.Form.Rule : StatementRule.ByEdition;
         switch (_cell.Handler)
         {
             case Handler.Unchecked:
-                if (own is StatementRule.Call or StatementRule.Invoke)
+                if (own is StatementRule.Call or StatementRule.Invoke or StatementRule.Argument)
                     _open = "the statement's rule says that no element is activated when a condition exists, and the general rule says that execution continues as if it did not; neither yields";
                 Apply(Rules.NotChecked);
                 return Flow.GoesOn;
@@ -242,6 +242,10 @@ internal sealed class TraceInterpreter
                 return NotActivated(Rules.CallArguments);
             case StatementRule.Invoke:
                 return NotActivated(Rules.InvokeArguments);
+            case StatementRule.Argument:
+                Apply(Rules.FunctionArguments);
+                Apply(Rules.FunctionValue);
+                return Flow.Left;
             case StatementRule.Generate:
                 Apply(Rules.GenerateItems);
                 return Flow.ItemLeft;

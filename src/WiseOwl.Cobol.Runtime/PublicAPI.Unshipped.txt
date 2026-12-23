@@ -2244,3 +2244,8 @@ static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
 static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NextReportItem = -6 -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected, int left) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected, int left) -> int

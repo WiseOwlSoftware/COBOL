@@ -27,13 +27,15 @@ internal static class StatementForms
     /// <summary>Every form, in the order of the test list.</summary>
     public static readonly IReadOnlyList<StatementForm> All =
     [
-        .. Moves(), .. Arithmetic(), .. SizeErrors(), .. Strings(), .. Sets(), .. Control(), .. Activations(), .. Storage(), .. SequentialFiles(), .. RelativeFiles(), .. OpenAndClose(),
+        .. Moves(), .. Arithmetic(), .. SizeErrors(), .. Strings(), .. Sets(), .. Control(), .. Arguments(), .. Activations(), .. Storage(), .. SequentialFiles(), .. RelativeFiles(), .. OpenAndClose(),
         .. Sorts(), .. Reports(),
     ];
 
     private static Step F(int position, Rule rule) => new Identify(position, Subscript: false, rule);
 
     private static Step Sub(int position, Rule rule) => new Identify(position, Subscript: true, rule);
+
+    private static Step Arg(int position) => new Identify(position, Subscript: false, Rules.LeftToRight, Argument: true);
 
     private static Step Set(string item, string value) => new Do(w => w[item] = value);
 
@@ -177,6 +179,22 @@ internal static class StatementForms
         new("PERFORM-TIMES", "PERFORM TR(2) TIMES DISPLAY \"body\" END-PERFORM", F(2, Rules.PerformTimes), Shows("body"), Shows("body")),
         new("SEARCH", "SEARCH E AT END DISPLAY \"AE\" WHEN E(IX) = TR(2) DISPLAY \"found\" END-SEARCH",
             F(2, Rules.SearchCondition), F(2, Rules.SearchCondition), Shows("found")),   // E holds 1, 2, 3 and the search begins at the first
+    ];
+
+    /// <summary>The statements that reference a function, or a method in line, whose argument references one. A condition in the inner one, a <see cref="Arg"/>, leaves the outer one
+    /// without a value; a condition the outer one propagates is one of the statement's operand.</summary>
+    private static IEnumerable<StatementForm> Arguments() =>
+    [
+        new("MOVE-ARGUMENT", "MOVE TR(TR(1) + 1) TO A B(TR(3))", Arg(1), F(2, Rules.MoveSender), Num("A", 2), Sub(3, Rules.MoveReceiver), Num("B3", 2)),
+        new("MOVE-ARGUMENT-NESTED", "MOVE TR(TR(TR(1) + 1) + 1) TO A", Arg(1), Arg(2), F(3, Rules.MoveSender), Num("A", 3)),
+        new("COMPUTE-ARGUMENT-INTRINSIC", "COMPUTE A = FUNCTION ABS(TR(1)) + TR(2)", Arg(1), F(2, Rules.InitialEvaluation), Num("A", 3)),
+        new("DISPLAY-ARGUMENT", "DISPLAY \"d\" TR(TR(1) + 1)", Arg(1), F(2, Rules.LeftToRight), Shows("d2")),
+        new("IF-ARGUMENT", "IF TR(TR(1) + 1) = 2 AND TR(3) = 3 DISPLAY \"THEN\" ELSE DISPLAY \"ELSE\" END-IF",
+            Arg(1), F(2, Rules.ConnectedConditions), F(3, Rules.ConnectedConditions), Shows("THEN")),
+        new("EVALUATE-ARGUMENT", "EVALUATE TRUE WHEN TR(TR(1) + 1) = 2 DISPLAY \"W1\" WHEN OTHER DISPLAY \"WO\" END-EVALUATE", Arg(1), F(2, Rules.EvaluateObjects), Shows("W1")),
+        new("PERFORM-UNTIL-ARGUMENT", "PERFORM UNTIL TR(TR(1) + 1) > A DISPLAY \"body\" MOVE 1 TO A END-PERFORM",
+            new Until([Arg(1), F(2, Rules.PerformCondition)], w => w.Number("A") < 2, [Shows("body"), Num("A", 1)])),
+        new("INVOKE-IN-LINE", "MOVE CLS :: \"N\" (TR(1)) TO A", Arg(1), Shows("in-N1"), Num("A", 1)),
     ];
 
     private static IEnumerable<StatementForm> Activations()
