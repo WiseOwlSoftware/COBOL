@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-78",
+ "rule-digest": "4b036c98c58f",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-78; docs/CONFORMANCE.md#DOC-A.1-85; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#TextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#ImageOf",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-78-filler; conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-78-code-set; conformance:cases/A@2014-Rules/2014-DOC-A_1-78-signs; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_every_content; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_signed_values",
+ "notes": "§2014:A.1 item 78, §2014:13.18.24.3 GR11: optional, documented where provided. The entry names two exclusions. (a) The filler bits of bit items are restored as zero: 2014-DOC-A_1-78-filler sets the bit before the WRITE and shows FILLER ZERO AFTER with both items the same; a compiler that kept the bit loses that line. (b) Under a CODE-SET clause the character of the alphabet's highest code unit reads back as HIGH-VALUE: 2014-DOC-A_1-78-code-set shows HIGH-VALUE AFTER for X\"9F\" in an EBCDIC file, the other two items the same. The entry says that every other bit is restored whatever the item holds: 2014-DOC-A_1-78-signs (\"12\" in S99, X\"123F\" and X\"123C\" packed come back; a compiler that formats by value shows G1=[1B], P NOW C, U NOW F) and pb8241_format_restores_every_content (17 contents: spaces, letters, negative zeros of display, packed and floating-point items, binary limit, national spaces). The control pb8241_format_restores_signed_values holds the values a MOVE stores."
+}
