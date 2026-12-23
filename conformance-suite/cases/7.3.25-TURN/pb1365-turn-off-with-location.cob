@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1365-turn-off-with-location
-*> rules: [FMT-7.3.25.2]
+*> rules: [FMT-7.3.25.2,
+*>    2014-FMT-7.3.20.1]
 *> source-format: free
 *> portable: unverified
 *>---

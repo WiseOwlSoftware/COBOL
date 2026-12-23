@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb2671_omitted_formal_category_default
-      *> rules: [DOC-A.1-116]
-      *> accept: [2002]
+      *> rules: [DOC-A.1-116,
+      *>    2014-DOC-A.1-105]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
