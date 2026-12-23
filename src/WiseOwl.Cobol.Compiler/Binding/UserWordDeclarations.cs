@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -148,17 +149,14 @@ internal sealed class UserWordDeclarations(DataBinder data)
     /// user-defined word shall contain at least one basic letter or extended letter</i>". The lexer
     /// cannot ask it — a paragraph-name <c>1-2</c> is legal and a letterless word is the same IDENTIFIER token — so it
     /// is asked here, at the ONE declaration funnel, for every type not in <see cref="UserWordKinds.MayBeLetterless"/>:
-    /// <c>01 1-2 PIC X</c> compiled and ran. A letter is a basic letter or an extended letter — Annex B.1 makes every
-    /// character of the repertoire beyond the basic ones an extended letter, a combining mark or another script's digit
-    /// included (<see cref="CobolCharacterRepertoire.IsLetter"/>, not char.IsLetter, which
-    /// such a character is not).</summary>
+    /// <c>01 1-2 PIC X</c> compiled and ran. The rule and its words are <see cref="CobolWordRule.LetterViolation"/>'s, which the
+    /// compiler directives ask of a compilation-variable-name.</summary>
     private void CheckLetter(string word, UserWordKind kind)
     {
-        if (UserWordKinds.MayBeLetterless.Contains(kind) || word.Any(CobolCharacterRepertoire.IsLetter) || !data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
-        data.Edition.Error(DiagnosticCatalog.UserWordWithoutLetter,
-            $"the {kind.Spelling(data.Edition.Edition)} '{word}' contains no letter — with the exception of section-names, paragraph-names "
-            + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
-            + $"({data.Edition.Edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2", y2002: "§2002:8.3.1.1.1", y2014: "§2014:8.3.1.1.1")})");
+        if (UserWordKinds.MayBeLetterless.Contains(kind)
+            || CobolWordRule.LetterViolation(word, kind.Spelling(data.Edition.Edition), data.Edition.Edition) is not { } violation
+            || !data.Symbols.Refusals.FirstRefusal(DeclarationRefusal.Letterless, word)) return;
+        data.Edition.Error(DiagnosticCatalog.UserWordWithoutLetter, violation);
     }
 
     /// <summary>Declare the unit's OWN name — the program-name of a PROGRAM-ID paragraph or the user-function-name of
