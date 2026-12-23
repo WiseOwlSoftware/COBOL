@@ -3,7 +3,6 @@
 using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Roslyn;
@@ -13,10 +12,10 @@ namespace WiseOwl.Cobol.Lowering.Roslyn;
 /// same-type MOVE "of the same type", and the vector (<c>object?[]</c>, one entry a member) is the neutral carrier between their storage forms. A record struct answers it through its
 /// generated <c>AsLeaves()</c> and takes it back through <c>WithLeaves</c> (<see cref="RecordStructMembers"/>). A group in a storage cell (a parameter that "operates as if the
 /// formal parameter occupies the same storage area as the argument", §2023:14.6.4) is a class whose members are windows over the cell's image and its managed slots, so its vector is
-/// composed member by member through <see cref="PlaceCursor"/>, the one walk from a resolved group place down to its subordinates, in the order and the carrier forms the record
-/// struct's <c>AsLeaves()</c> boxes its physical fields (<c>RecordStructEmitter.LeafMembers</c>): a nested group as its own vector, a fixed table as an array of its occurrences (a
-/// table of groups as an array of their vectors), a dynamic-capacity table as its current occurrences, an elementary item as its field value, and after the members the implicit
-/// fillers of a bit group (§2023:8.5.1.6.3), one string of boolean positions an entry.
+/// composed member by member through <see cref="PlaceCursor"/>, the one walk from a resolved group place down to its subordinates, in the order and the entry forms of the record
+/// struct's <c>AsLeaves()</c> (<c>RecordStructEmitter.LeafMembers</c>): a nested group as its own vector, a fixed table as an array of its occurrences (a
+/// table of groups as an array of their vectors), a dynamic-capacity table as its current occurrences, an elementary item in the form <see cref="LeafEntry"/> gives its description,
+/// and after the members the implicit fillers of a bit group (§2023:8.5.1.6.3), one string of boolean positions an entry.
 /// </summary>
 internal sealed partial class PlaceTree
 {
@@ -62,13 +61,14 @@ internal sealed partial class PlaceTree
     /// "an item subordinate to a strongly-typed group item", and only a strongly-typed group is leaf-carried.</summary>
     private static IEnumerable<DataItem> LeafFieldsOf(DataItem group) => group.Children.Where(c => c.IsGroup || c.IsElementary);
 
-    /// <summary>The leaf vector of the cell-backed group at <paramref name="cur"/> (<see cref="GroupLeaves"/>). <paramref name="depth"/> keeps the occurrence variables of nested
+    /// <summary>The leaf vector of the cell-backed group at <paramref name="cur"/> (<see cref="GroupLeaves"/>). An elementary member is its window's read, which is its entry
+    /// (<see cref="LeafEntry"/>) as it stands: a numeric item's storage image whatever carrier a field of the item would have, characters, a boolean string, a managed slot. <paramref name="depth"/> keeps the occurrence variables of nested
     /// tables apart; <paramref name="slotsFromPositions"/> reads a token-carrying slot leaf from its positions (<see cref="ImagedGroupLeaves"/>).</summary>
     private EmitExpr CellLeaves(PlaceCursor cur, int depth, bool slotsFromPositions)
     {
         EmitExpr Leaf(Place p) => slotsFromPositions && p is RedefViewPlace { Coding: SlotWindow } v && SlotWindow.CarriesTokenImage(v.ViewItem)
             ? SlotFromImage(v)
-            : LeafCarrierRead(p);
+            : Read(p);
         var parts = new List<EmitExpr>();
         foreach (var c in LeafFieldsOf(cur.Item))
         {
@@ -81,13 +81,13 @@ internal sealed partial class PlaceTree
                 var table = CellTable(at);
                 var count = _b.Convert(_b.Call(Instance(DynTableCapacity, (GenericInstance)table.Type), table), Int, ConversionKind.NumericNarrowUnchecked);
                 parts.Add(Occurrences(k, count, NullableObject,
-                    () => c.IsGroup ? Boxed(CellLeaves(element, depth + 1, slotsFromPositions)) : Boxed(As(Leaf(element.ToPlace()), c.ElementTreeType()))));
+                    () => Boxed(c.IsGroup ? CellLeaves(element, depth + 1, slotsFromPositions) : Leaf(element.ToPlace()))));
             }
             else if (c.Occurs is int n)
             {
                 parts.Add(c.IsGroup
                     ? Occurrences(k, _b.Constant(Int, n), NullableObject, () => Boxed(CellLeaves(at.Indexed(CSharpLocal.Position(k)), depth + 1, slotsFromPositions)))
-                    : Occurrences(k, _b.Constant(Int, n), c.ElementTreeType(), () => As(Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace()), c.ElementTreeType())));
+                    : Occurrences(k, _b.Constant(Int, n), LeafEntry.TypeOf(c), () => As(Leaf(at.Indexed(CSharpLocal.Position(k)).ToPlace()), LeafEntry.TypeOf(c))));
             }
             else parts.Add(c.IsGroup ? CellLeaves(at, depth + 1, slotsFromPositions) : Boxed(Leaf(at.ToPlace())));
         }
@@ -149,11 +149,11 @@ internal sealed partial class PlaceTree
                 var indexed = at.Indexed(CSharpLocal.Position(occurrence.Name));
                 var body = c.IsGroup
                     ? CellLeavesStore(indexed, _b.Load(_b.ElementAt(_b.Convert(slot, LeafVector, ConversionKind.Reference), index)), depth + 1)
-                    : [LeafCarrierWrite(indexed.ToPlace(), _b.Load(_b.ElementAt(_b.Convert(slot, new ArrayType(c.ElementTreeType()), ConversionKind.Reference), index)))];
+                    : [Write(indexed.ToPlace(), _b.Load(_b.ElementAt(_b.Convert(slot, new ArrayType(LeafEntry.TypeOf(c)), ConversionKind.Reference), index)))];
                 statements.Add(_b.For([_b.LocalDecl(occurrence, _b.Constant(Int, 1))], _b.Binary(BinaryOp.LessOrEqual, k, _b.Constant(Int, n)), _b.PostIncrement(occurrence),
                     _b.Block(body)));
             }
-            else statements.Add(c.IsGroup ? _b.Block(CellLeavesStore(at, slot, depth + 1)) : LeafCarrierWrite(at.ToPlace(), Unboxed(slot, c.ElementTreeType())));
+            else statements.Add(c.IsGroup ? _b.Block(CellLeavesStore(at, slot, depth + 1)) : Write(at.ToPlace(), Unboxed(slot, LeafEntry.TypeOf(c))));
         }
         // the inverse of the filler entries CellLeaves appends: a table's pad takes its gaps from the entry in turn
         foreach (var filler in BitLayout.WindowFillersOf(cur.Item))
@@ -187,7 +187,7 @@ internal sealed partial class PlaceTree
         using (Bind(new CSharpLocal(cell.Name), _b.LocalAt(cell)))
         {
             var element = ViewCursor.AtElementCell(c, new CSharpLocal(cell.Name));
-            store = c.IsGroup ? CellLeavesStore(element, partValue, depth + 1) : [LeafCarrierWrite(element.ToPlace(), Unboxed(partValue, c.ElementTreeType()))];
+            store = c.IsGroup ? CellLeavesStore(element, partValue, depth + 1) : [Write(element.ToPlace(), Unboxed(partValue, LeafEntry.TypeOf(c)))];
         }
         var lambda = Closures.Lambda(_b, [cell, part], [_b.If(_b.IsNull(partValue, negated: true), _b.Block(store), null), _b.Return(_b.Load(_b.LocalAt(cell)))],
             new GenericInstance(RuntimeRefs.Types.Func_3, [cellType, NullableObject, cellType]), isStatic: false);
@@ -209,18 +209,6 @@ internal sealed partial class PlaceTree
     private EmitExpr CellTable(PlaceCursor at) =>
         Value(Walk(at.StoragePath ?? throw new InvalidOperationException($"no table path reaches '{at.Item.CobolName}' (kb/Work PB3139)"), AccessDir.Sending));
 
-    /// <summary>An elementary member's value in its RECORD-STRUCT carrier form. A window over the cell's bytes reads a native fixed-point or floating-point member as its storage
-    /// image, so it is decoded to the native carrier through the one crossing decode (<see cref="NumValue.CarrierOfImage"/>); every other member's window already reads its field's
-    /// form (characters, a boolean string, a managed slot).</summary>
-    private EmitExpr LeafCarrierRead(Place p) => IsNativeImageWindow(p) ? NumValue.CarrierOfImage(_b, Read(p), p.Item, Profile(p.Item)) : Read(p);
-
-    /// <summary>The inverse of <see cref="LeafCarrierRead"/>: a record-struct carrier value stored into the member.</summary>
-    private EmitStmt LeafCarrierWrite(Place p, EmitExpr value) => IsNativeImageWindow(p) ? WriteCarrier(p, value) : Write(p, value);
-
-    /// <summary>True for an identity-coded cell window over a member whose record-struct field is a native numeric carrier (the <c>PhysicalModel</c> numeric-leaf test: not
-    /// string-stored, with an image byte form).</summary>
-    private static bool IsNativeImageWindow(Place p) => p is RedefViewPlace { Coding: null } && p.Item is { StoreAsImage: false, Pic.HasImageByteForm: true };
-
     /// <summary>A token-carrying slot leaf decoded from the eight positions its window holds (DOC-A.1-212, DOC-A.1-216): a message tag by <c>MessageTagImage.TagOf</c>, a pointer by
     /// <c>PointerImage</c>'s decode of its kind.</summary>
     private EmitExpr SlotFromImage(RedefViewPlace v)
@@ -240,7 +228,7 @@ internal sealed partial class PlaceTree
     /// to the nullable form of a reference type; any other pair is a defect of the leaf's read.</summary>
     private EmitExpr As(EmitExpr value, EmitType type) => value.Type == type ? value
         : type is NullableType { Inner: var inner } && inner == value.Type ? _b.Convert(value, type, ConversionKind.Reference, isImplicit: true)
-        : throw new InvalidOperationException($"a leaf read as {EmitTypeText.Format(value.Type)} where its record-struct field is {EmitTypeText.Format(type)}");
+        : throw new InvalidOperationException($"a leaf read as {EmitTypeText.Format(value.Type)} where its entry of the vector is {EmitTypeText.Format(type)}");
 
     /// <summary>The vector entry <paramref name="slot"/> as the elementary field type <paramref name="type"/>: unboxed when a value type, cast when a reference.</summary>
     private EmitExpr Unboxed(EmitExpr slot, EmitType type) =>

@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -92,13 +93,11 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         return body.ToImmutable();
     }
 
-    /// <summary>The bracket steps <paramref name="steps"/>, each lowered as the statement it is, in order.</summary>
-    private ImmutableArray<EmitStmt> Steps(IEnumerable<BoundStatement> steps)
-    {
-        var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var step in steps) body.AddRange(statements.EmitStatement(step).Statements);
-        return body.ToImmutable();
-    }
+    /// <summary>The bracket steps <paramref name="steps"/>, lowered in order as the one sequence they are: an accessor's invocation reads the identification its own step declared ahead of
+    /// it, from inside a lambda when the argument is a table-bearing leaf vector (§2023:14.9.23.4 GR7a), so the sequence is the capture frame of both. It is a frame of its own,
+    /// never the enclosing statement's, because a store may place the steps in a block that frame does not declare (<see cref="PlaceIdentification.OutsideFrame"/>).</summary>
+    private ImmutableArray<EmitStmt> Steps(IReadOnlyList<BoundStatement> steps) =>
+        steps.Count == 0 ? [] : PlaceIdentification.OutsideFrame(ctx.Tree, () => statements.EmitStatement(new BoundSequence(steps))).Statements;
 
     /// <summary>One receiver's access-and-store (<paramref name="store"/>) with its object-property accessors around
     /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already placed them, the CLOSE steps after.
@@ -110,7 +109,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store, bool storesOnly = false,
         Func<ImmutableArray<EmitStmt>, ImmutableArray<EmitStmt>>? around = null)
     {
-        ImmutableArray<EmitStmt> Accessors(IEnumerable<BoundStatement> steps) => around is null ? Steps(steps) : around(Steps(steps));
+        ImmutableArray<EmitStmt> Accessors(IReadOnlyList<BoundStatement> steps) => around is null ? Steps(steps) : around(Steps(steps));
         var found = Find(receiver);
         if (found.Count == 0) return store();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();

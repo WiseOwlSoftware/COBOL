@@ -157,7 +157,10 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (slotsOnly && !ActivationCrossing.LeafCarried(hit)) continue;
             DataItem root = hit.Root;
             if (contained && !binder.Linkage.GlobalRoots.Contains(root)) continue;
-            if (binder.AlreadyInACell(root) || root.Section is EntrySection.Linkage || !DataBinder.CellCanCarry(root)) continue;
+            // A linkage item is its activator's storage, but for a method's RETURNING item: the activation owns it and delivers it at return.
+            // A program's or a function's is claimed below.
+            bool ownReturningItem = ReferenceEquals(method?.Binding?.Returning, root) && ActivationCrossing.LeafCarried(root);
+            if (binder.AlreadyInACell(root) || root.Section is EntrySection.Linkage && !ownReturningItem || !DataBinder.CellCanCarry(root)) continue;
             // Object data never crosses an INVOKE BY REFERENCE (§2023:14.9.23.3 SR10: "Identifier-3 shall not reference a data
             // item defined in the file or working-storage section of a factory or instance object"), so a bare one is
             // passed BY CONTENT (GR6 a) 2.) and needs no cell.

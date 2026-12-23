@@ -12,7 +12,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <para>The decision is frozen at lex time and cannot be repaired later: a '(' after a word that can name a data item
 /// is a REFERENCE paren (<c>REF_LPAREN</c> … <c>REF_RPAREN</c>) whose content the parser reads as a subscript list, a
 /// reference modifier or a keyword-omitted argument list; a '(' after <c>FUNCTION name</c> is the argument-list paren
-/// (<c>FNARG_LPAREN</c>); anything else is a grouping <c>LPAREN</c>. By owner ruling D10 no paren
+/// (<c>FNARG_LPAREN</c>), and so is the one after the literal-1 of an inline method invocation; anything else is a grouping <c>LPAREN</c>. By owner ruling D10 no paren
 /// changes the lexer MODE: the tokens inside every one are the ordinary vocabulary, and the two list regions (argument
 /// and reference) differ from a group only in keeping the §2023:8.3.5 separator and the sign-adjacent literal.</para>
 /// <para>⛔ WHY THIS TEST EXISTS. The PB8 fix-queue entry recorded the root cause of "reference-modifying a function
@@ -145,6 +145,20 @@ public sealed class CobolLexerModeDriftTests
         int close = Array.FindLastIndex(names, n => n is "REF_RPAREN" or "FNARG_RPAREN");
         Assert.Equal(expectedRegion, string.Join(' ', names[open..(close + 1)]));
     }
+
+    /// <summary>⛔ THE LIST OF AN INLINE METHOD INVOCATION IS AN ARGUMENT LIST, IN EVERY SPELLING OF literal-1 (§2023:8.4.3.4.2: a literal, a
+    /// constant-name by §2023:13.10.3 SR2, a concatenation by §2023:8.8.3.3 GR3), so inside another list its separators are its own
+    /// (§2023:8.3.5 SR2) and a sign that touches its digits is a literal's. A '(' after any later token is not the invocation's.</summary>
+    [Theory]
+    [InlineData("COMPUTE N = O :: \"M\" (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" (A -1)", "FNARG_LPAREN IDENTIFIER SIGNED_INTEGERLIT FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: K (A; B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: \"M\" & \"N\" (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("COMPUTE N = O :: K & \"N\" & K (A, B)", "FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("MOVE T (O :: \"M\" (A, B)) TO N", "REF_LPAREN IDENTIFIER COLONCOLON STRINGLIT FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN REF_RPAREN")]
+    [InlineData("MOVE FUNCTION F (O :: K (A, B), C) TO N", "FNARG_LPAREN IDENTIFIER COLONCOLON IDENTIFIER FNARG_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN FNARG_SEPARATOR IDENTIFIER FNARG_RPAREN")]
+    [InlineData("IF O :: \"M\" = T (I, J)", "REF_LPAREN IDENTIFIER FNARG_SEPARATOR IDENTIFIER REF_RPAREN")]
+    public void InlineInvocationList_IsAListRegion(string src, string expectedRegion) => ListSeparator_IsKeptOnlyBetweenTwoItems(src, expectedRegion);
 
     /// <summary>Every token after which an operand must follow drops a separator written after it, in a list region —
     /// the lexer's <c>ListOperandFollows</c>, asked member by member, so a token added to it or dropped from it is seen.</summary>
