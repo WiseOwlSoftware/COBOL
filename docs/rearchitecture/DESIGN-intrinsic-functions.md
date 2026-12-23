@@ -93,7 +93,7 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | A function used as a key | every table, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile |
 | The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
 | The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
-| "A binary64 argument makes the call a binary64" | `CarrierColumns.Binary64`; `IntrinsicArgumentRules.ArgumentRunIsAllNumeric`, which the law asks | `FunctionCarrierLawTests` for the functions that have a runtime body; nothing for LENGTH and BYTE-LENGTH, where the two differ (kb/Work PB8360) |
+| "A binary64 argument makes the call a binary64" | `CarrierColumns.Binary64` | `IntrinsicFloatLaneArgumentRunDriftTests`: only a function whose every argument position is numeric declares the column |
 | An argument position is an integer position | the schema; `IntrinsicCarrierFacts.IntegerPositions`; the choice of `IntArg`, `IntArgWide` or `IntArgWideSaturating` in each emission arm | nothing for the third |
 | The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing (kb/Work PB4125) |
 | A phrase a function accepts | the bespoke binder; the message of a refused word | nothing |

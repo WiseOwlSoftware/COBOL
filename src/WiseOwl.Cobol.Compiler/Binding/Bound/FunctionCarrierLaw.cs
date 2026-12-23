@@ -26,7 +26,9 @@ internal enum CarrierColumns
     StandardSdidi = 32,
     /// <summary>The equivalent expression a standard mode evaluates in place of a body (E, PI, EXP, EXP10).</summary>
     StandardExpression = 64,
-    /// <summary>The binary64 body.</summary>
+    /// <summary>The binary64 body, which takes every argument as its binary64, so only a function whose every argument position is numeric
+    /// (§2023:15.3 types 6 and 10) has one. LENGTH and BYTE-LENGTH measure an argument of any class and have none: their value is an integer
+    /// whatever carries the argument (§2023:15.50.4 RV3, §2023:15.14.4 RV1).</summary>
     Binary64 = 128,
 }
 
@@ -222,8 +224,8 @@ internal static class FunctionCarrierLaw
         return work <= CobolWide.MaxDigits ? new OnWide(work) : new OnPastWide();
     }
 
-    /// <summary>⛔ IS THE CALL A BINARY64 UNDER NATIVE ARITHMETIC? The §2023:15.4.1 floating-math family is, and so is a function of an
-    /// all-numeric argument run with a binary64 argument (its equivalent expression is then a binary64 evaluation), unless an argument proven
+    /// <summary>⛔ IS THE CALL A BINARY64 UNDER NATIVE ARITHMETIC? The §2023:15.4.1 floating-math family is, and so is a function with
+    /// a binary64 body when an argument is a binary64 (its equivalent expression is then a binary64 evaluation), unless an argument proven
     /// to be on the SDIDI takes the function's SDIDI body, the value outgrows its argument, or a selection must deliver arguments of several
     /// kinds. Read from <see cref="ArgumentCarrier.Lane"/> alone.</summary>
     private static bool IsBinary64(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments)
@@ -232,7 +234,7 @@ internal static class FunctionCarrierLaw
         if (function.Facts.ValueMayLeaveCarrier) return false;
         if (sdidiBody && arguments.Any(a => a.Lane == NumericLane.Sdidi)) return false;
         if (sdidiBody && function.Selects && SelectionNeedsExactLane(function, arguments)) return false;
-        return function.IsOfTheBinary64Family || (function.Facts.ArgumentRunAllNumeric && arguments.Any(a => NumericLanes.IsBinary64(a.Lane)));
+        return function.IsOfTheBinary64Family || (function.Has(CarrierColumns.Binary64) && arguments.Any(a => NumericLanes.IsBinary64(a.Lane)));
     }
 
     private static bool SelectionNeedsExactLane(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>

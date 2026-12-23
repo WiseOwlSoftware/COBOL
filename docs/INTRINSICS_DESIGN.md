@@ -722,10 +722,10 @@ the wrong stage. It should not exist: §2023:15.37.4's returned value is a chara
 arithmetic expression, so §2023:15.4.1's "implementor-defined approximation of the value of that expression" — the
 whole licence the lane rests on — is not granted for it.
 
-**The rule now:** `IntrinsicArgumentRules.ArgumentRunIsAllNumeric` derives the precondition from the SPEC-VERIFIED
-`Verified` schema (`Admissible(kind) is [Numeric]`, i.e. §2023:15.3 types 6 and 10) and **fails open** — an unscreened
-function, an undeclared position and the `'p'` negative-list kind all answer *yes*, so it can only ever take a
-call OUT of the lane on the authority of a cited §15.x.3 rule. ⛔ It is a question about the POSITION and
+**The rule:** a call takes the lane only when the function's `NumericProfile` declares a binary64 body
+(`CarrierColumns.Binary64`), and only a function whose every argument position is numeric (§2023:15.3 types 6 and 10) declares one
+(`IntrinsicFloatLaneArgumentRunDriftTests` holds the column to the argument schemas). LENGTH and BYTE-LENGTH, which measure an argument of any
+class, have none, so `LENGTH(SQRT(F))` is an integer. ⛔ It is a question about the function and
 deliberately not about the operand's class: under `--permissive` the DA6 leniency admits an alphanumeric operand
 at a numeric position and digit-decodes it, so `REM(<PIC X item> <COMP-2>)` (type 10 at both positions; MOD is not the example, its positions are type 6) must keep the lane, and reading the
 operand would have reopened PB2's CS1503. The lane's TRIGGER is a binary64 operand at a type-10 position only: a

@@ -3591,8 +3591,8 @@ argument-2). The lane is witnessed in `FloatIntegerArgumentPermissiveTests`, the
 
 ⛔ **WHICH bodies owe a `…Real` twin is likewise derived, and FIND-STRING owes none.** The
 binary64 lane renders every argument through one `double` conversion, so it is enterable only for a call whose
-whole §2023:15.3 argument run is numeric (types 6 and 10) — `IntrinsicArgumentRules.ArgumentRunIsAllNumeric`, the
-predicate `IntrinsicRenderer.RenderNum`'s float dispatch now tests. A function with a string, boolean or
+whole §2023:15.3 argument run is numeric (types 6 and 10): those are the functions whose `NumericProfile` declares a binary64 body
+(`CarrierColumns.Binary64`), which `FunctionCarrierLaw` asks. A function with a string, boolean or
 reference position renders on its own arm whatever its operands are, so `FindStringReal`, `OrdReal`,
 `TestNumvalReal` and `IntegerOfBooleanReal` must not be written; they were all four emitted, and all four failed
 Roslyn with CS0117, while the dispatch asked only whether SOME argument was floating.

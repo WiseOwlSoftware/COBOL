@@ -72,20 +72,19 @@ public sealed class FunctionCarrierLawTests
 
     private static readonly ArithmeticMode[] Modes = [ArithmeticMode.Native, ArithmeticMode.Standard, ArithmeticMode.StandardDecimal];
 
-    /// <summary>Every numeric function the renderer evaluates (LENGTH and the ALGEBRAIC family measure or describe their argument), with each value of the facts of a call the arguments' carriers do not give.</summary>
+    /// <summary>Every numeric function the renderer evaluates (the ALGEBRAIC family is folded in every call; LENGTH and BYTE-LENGTH fold where the length is known when the program is compiled), with each value of the facts of a call the arguments' carriers do not give.</summary>
     private static IEnumerable<CarrierProfile> Functions(int count)
     {
         foreach (var sig in IntrinsicCatalog.All)
         {
             bool numeric = sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer || (NumericProfiles.Of(sig.Id)?.Shape.Selects() ?? false);
-            if (!numeric || sig.Bind != IntrinsicBind.Runtime || count < sig.MinArgs || (sig.MaxArgs >= 0 && count > sig.MaxArgs)) continue;
+            if (!numeric || (sig.Bind != IntrinsicBind.Runtime && sig.Id is not (IntrinsicFunction.Length or IntrinsicFunction.ByteLength)) || count < sig.MinArgs || (sig.MaxArgs >= 0 && count > sig.MaxArgs)) continue;
             bool outgrows = sig.Id is IntrinsicFunction.Factorial or IntrinsicFunction.IntegerOfBoolean;
             foreach (bool mayLeave in outgrows ? new[] { false, true } : [false])
                 foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
                     foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
                         yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
-                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
-                            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, count), mayLeave), strings, mean);
+                            [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))], mayLeave), strings, mean);
         }
     }
 
@@ -190,7 +189,7 @@ public sealed class FunctionCarrierLawTests
     public void AnExactCarrier_HoldsEveryDigitOfItsArguments()
     {
         for (int count = 1; count <= 2; count++)
-            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Facts.ArgumentRunAllNumeric))
+            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Function.Bound is not ValueBound.ByBooleanPositions))
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list))
                     {
@@ -220,7 +219,7 @@ public sealed class FunctionCarrierLawTests
     {
         var grown = new SortedSet<IntrinsicFunction>();
         for (int count = 1; count <= 2; count++)
-            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Facts.ArgumentRunAllNumeric && !f.ComparesStrings))
+            foreach (var function in Functions(count).Where(f => f.Has(CarrierColumns.NativeSdidi) && f.Function.Bound is not ValueBound.ByBooleanPositions && !f.ComparesStrings))
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list).Where(r => r.All(a => a is { Held: NumericLane.Scaled, Lane: NumericLane.Scaled, Stated: not null })))
                     {
