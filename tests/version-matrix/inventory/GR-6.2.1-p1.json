@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.1-p1",
+ "rule-digest": "2dcce88fff5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-1; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1",
+ "editions": "2002,2014,2023",
+ "notes": "Defines indicators, fixed and floating; the effect is carried by the fixed-indicator rows of §2023:6.2.2 and the floating-indicator rows of §2023:6.2.3."
+}

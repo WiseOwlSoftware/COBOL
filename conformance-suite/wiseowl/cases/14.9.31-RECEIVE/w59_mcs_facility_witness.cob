@@ -8,7 +8,7 @@
       *> kb/Work R43, PB1198, PB4744 - the asynchronous messaging (MCS)
       *> facility, one run unit, no server anywhere. Annex A.3 item 4
       *> makes the facility processor-dependent; WiseOwl COBOL provides
-      *> it (docs/CONFORMANCE.md section 2 row 4). EXPECTED VALUES,
+      *> it (docs/CONFORMANCE.md DOC-A.3-4). EXPECTED VALUES,
       *> DERIVED:
       *>   RECEIVE data-name-1 is NULL (13.18.63.4 GR4) in a run unit
       *>   that serves no server name, so no requestor can address it:

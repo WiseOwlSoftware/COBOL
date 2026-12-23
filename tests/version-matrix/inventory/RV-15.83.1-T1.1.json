@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.83.1-T1.1",
  "rule-digest": "76f1f9f390a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/15.76-RANGE-function/rv_argument_dependent_integer_types; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "2023",
+ "notes": "§2023:15.83.1. SMALLEST-ALGEBRAIC of an integer item (S9(3), 9P) is an integer function and stands as an argument of MOD (§2023:8.4.3.2.3 SR11).",
  "facility": "function:SMALLEST-ALGEBRAIC"
 }

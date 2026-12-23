@@ -239,7 +239,7 @@ An OPEN that names several files has the same effect as a separate OPEN for each
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **33-34** (Annex A.3, processor-dependent): ACCEPTED and executes [§2023:14.9.27.4 GR11](../../../../standard/2023/clause-14-9-27/#14-9-27-4-gr11) exactly
+- **DOC-A.3-33** (Annex A.3, processor-dependent): WITH NO REWIND phrase of the OPEN statement
 - **D-85-OPEN-OF-AN-OPEN-FILE** (determination): a second file connector's OPEN of a physical file another connector of the run unit holds open, each edition by its own text (the owner's decision at COBOL-85)
 - **D-MEDIUM-85** (determination): the storage medium of a file at COBOL-85
 - **D-REVERSED-LINE-DELIMITED-85** (determination): COBOL-85 OPEN ... REVERSED of a sequential file whose RECORD DELIMITER IS LINE-SEQUENTIAL ([§1985:VII.4.3.4 GR10](../../../../standard/1985/section-vii/#vii-4-3-4-gr10))
@@ -253,8 +253,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **11** (Annex A.3, processor-dependent): Claimed
-- **41-42** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-11** (Annex A.3, processor-dependent): I-O status '37' for insufficient authority
 - **D-F3S** (determination): the reach of an exception-checking PERFORM's WHEN phrase: dynamic within the activation, bounded by it ([§2023:14.9.28.4 GR1](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr1), GR17, GR20; [§2023:14.6.13.1.4 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-4-gr2); [§2023:9.1.12 GR1](../../../../standard/2023/clause-9/#9-1-12-gr1); the clauses word the…
 - **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3))
 - **D-IO-STATUS-07-OPEN-CLOSE** (determination): I-O status '07' restricted to OPEN/CLOSE ([§2023:9.1.13.2 GR6](../../../../standard/2023/clause-9/#9-1-13-2-gr6); E.2 item 16)

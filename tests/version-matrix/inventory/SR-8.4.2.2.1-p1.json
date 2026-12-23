@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.2.2.1-p1",
  "rule-digest": "2d7e8898d618",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#DataNameCandidates; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#ReferencedByTypeClause",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/SR-8_4_2_2_1-2; conformance:cases/8.4.2.2-Qualification/pb5775-move-homonym; conformance:cases/8.4.2.2-Qualification/qualified-ambiguous-match; conformance:cases/8.4.2.2-Qualification/pb1476-type-member-lapse; conformance:cases/8.4.2.2-Qualification/pb7704-type-referenced-in-contained-program",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.2.2.1. Identical names are told apart by qualification, and a reference that stays ambiguous is refused (COBOL1639), also when the only TYPE clause of a GLOBAL type declaration is in a contained program. The exceptions of rules 2-6 are their own rows.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

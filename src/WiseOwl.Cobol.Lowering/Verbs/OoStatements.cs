@@ -343,7 +343,7 @@ internal sealed partial class OoEmitter
                 cast: EmitTypeText.Same(crossing, RuntimeRefs.Types.CobolObject) && a.Source!.Item.Pic?.ObjectRef is { IsClrInterface: true });
         // Same-usage float — a BY REFERENCE pairing (§2023:14.8.2.3.2, bind-enforced), or a BY CONTENT identifier of the formal's own usage (every other BY CONTENT shape took
         // IsFloatLanding above): the float value on the item's OWN carrier, a same-usage transfer being §2023:14.9.25.4 GR6c's "without change".
-        if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!);
+        if (a.Formal.Pic is { IsFloat: true }) return FloatContent(b, tree, a.Source!, a.ByContent ? SendingRef.Normal : SendingRef.SameUsageMove);
         var element = a.Formal.ElementTreeType();
         // BY CONTENT arithmetic-expression-1 (§2023:14.9.23.2) — §2023:14.8.2.3.3 2) a) and §2023:14.2.3 GR9: the formal's record is filled by "a COMPUTE statement without the
         // ROUNDED phrase", rescaled and truncated into the formal's description through the OWNER's profile, by the ONE store (NumericRenderer.StoreNode).
@@ -422,6 +422,9 @@ internal sealed partial class OoEmitter
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
+        // a floating-point formal carried as its image, from an item of its own usage (IsFloatLanding took every other sender)
+        if (fp.IsFloat && sp.DescribedItem is { Pic.IsFloat: true })
+            return NumValue.ImageOfCarrier(b, FloatContent(b, tree, sp, SendingRef.Normal), a.Formal, Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
             ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
             : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
@@ -429,13 +432,14 @@ internal sealed partial class OoEmitter
 
     /// <summary>A same-usage floating-point argument's value on the item's OWN carrier (§2023:14.9.25.4 GR6c's "without change", which a windowed binary32 decoded through binary64
     /// is not): a windowed item through the one windowed reader as a content read, any other through the §2023:14.6.13.2 GR3 read check when its sending reference is not exempt
-    /// (<c>NumericRenderer.FloatCarrier</c>'s rule).</summary>
-    private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p)
+    /// (<c>NumericRenderer.FloatCarrier</c>'s rule). ⛔ BY CONTENT and BY VALUE the argument is the sending operand of a COMPUTE (§2023:14.2.3 GR9, GR10), and GR3's third exemption
+    /// names a MOVE only, so <paramref name="sending"/> is an ordinary reference there; BY REFERENCE sends nothing (GR8).</summary>
+    private EmitExpr FloatContent(EmitBuilder b, TreeEmission tree, Place p, SendingRef sending)
     {
         var pic = p.Item.Pic!;
         var read = tree.Places.Read(p);
-        if (p.Item.StoreAsImage) return NumericRenderer.WindowedNode(read, p.Item, pic, SendingRef.SameUsageMove, WindowedRead.Content, tree.Places.Profile(p.Item)).Node;
-        return SendingRef.SameUsageMove.FloatChecked(pic) ? new NumNodes(b).FloatSending(read) : read;
+        if (p.Item.StoreAsImage) return NumericRenderer.WindowedNode(read, p.Item, pic, sending, WindowedRead.Content, tree.Places.Profile(p.Item)).Node;
+        return sending.FloatChecked(pic) ? new NumNodes(b).FloatSending(read) : read;
     }
 
     /// <summary>A native numeric value as the formal's carrier <paramref name="element"/>: the value itself, or the C# cast the activation states (<c>(T)(value)</c>).</summary>

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: qualified-ambiguous-match
-*> rules: [SR-8.4.2.2.3-4, 2014-FMT-8.4.1.1.1, 2014-SR-8.4.1.1.2-1]
+*> rules: [SR-8.4.2.2.3-4, 2014-FMT-8.4.1.1.1, 2014-SR-8.4.1.1.2-1,
+*>    SR-8.4.2.2.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

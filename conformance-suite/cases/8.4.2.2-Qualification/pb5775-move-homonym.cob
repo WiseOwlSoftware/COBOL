@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5775-move-homonym
-      *> rules: [SR-8.4.2.2.3-1, GR-8.4.3.1.1-p1]
+      *> rules: [SR-8.4.2.2.3-1, GR-8.4.3.1.1-p1, SR-8.4.2.2.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

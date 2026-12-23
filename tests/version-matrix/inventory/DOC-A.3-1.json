@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-1",
  "rule-digest": "d88436fa7014",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-1; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#FloatingFormIssue; src/WiseOwl.Cobol.Compiler/Binding/ValueClauseImage.cs#TryParseFloatLiteral",
+ "test-ref": "conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb99_floating_literal_extremes",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 1. Claimed (all four, a-d). pb99_floating_literal_extremes keeps a 36-digit significand with exponent +9999 as a literal and in a 9.9(35)E+9999 picture (lines E1, E2, E3). Standard-decimal arithmetic and binary32/64 are provided, so the latitude of item 1 does not apply.",
  "enumerates": "none"
 }

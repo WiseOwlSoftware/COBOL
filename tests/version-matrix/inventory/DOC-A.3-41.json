@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-41",
  "rule-digest": "5508332a1592",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-41; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.ResolveKeyCollating",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_literal_key_sequence; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7695_national_locale_key_sequence",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 41. Claimed for alphabets defined by literals (pb7695_national_literal_key_sequence) and by LOCALE (pb7695_national_locale_key_sequence; pb3331_locale_key_sequence_fixed_at_open).",
  "enumerates": "none"
 }

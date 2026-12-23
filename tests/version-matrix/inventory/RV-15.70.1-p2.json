@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.70.1-p2",
  "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.63.4-Returned-value-rules/da2_function_as_text; conformance:cases/15.3-Arguments/pb5886_integer_term_shapes; conformance:cases/15.90-TEST-DATE-YYYYMMDD-function/integer_functions_in_integer_positions",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.2 item 5. da2 moves FUNCTION ORD to PIC X(10), and pb5886 uses ORD in an integer argument of MOD; a non-integer numeric type is refused in both places.",
  "facility": "function:ORD"
 }

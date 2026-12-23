@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: numval_argument_formats
-*> rules: [FMT-15.67.2, RV-15.6-T21.61, 2014-AR-15.62.2-1]
+*> rules: [FMT-15.67.2, RV-15.6-T21.61, 2014-AR-15.62.2-1,
+*>    RV-15.67.1-p1, RV-15.67.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

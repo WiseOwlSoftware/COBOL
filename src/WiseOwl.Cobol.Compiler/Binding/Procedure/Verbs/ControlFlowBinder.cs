@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
@@ -97,8 +98,19 @@ internal sealed class ControlFlowBinder(BinderContext ctx, StatementBinder host)
     {
         if (cont.arithmeticExpression() is not { } secs) return new BoundNop();   // no-op: plain CONTINUE (§2023:14.9.9)
         bool checkLtz = ctx.EcState.Turn.Enabled("EC-CONTINUE-LESS-THAN-ZERO", null, cont.Start.Line);
-        return new BoundContinueAfter(host.Expr.BindExpr(secs), checkLtz);
+        var interval = host.Expr.BindExpr(secs);
+        if (ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.ContinueAfter2023) && IsFinerThanAMillisecond(interval))
+            using (ctx.Edition.At(secs)) ctx.Edition.Declined(DiagnosticCatalog.ContinueIntervalPrecision);
+        return new BoundContinueAfter(interval, checkLtz);
     }
+
+    /// <summary>True for an interval written as a numeric literal with a nonzero digit after the last fraction digit a suspension has
+    /// (<see cref="CobolTiming.FractionDigits"/>). §2023:A.3 item 8 makes the precision processor-dependent and §2023:4.2.6 asks for a warning
+    /// where its use is syntactically detectable, which a literal's is; what a data item or a computed interval holds is known only at run time.</summary>
+    private static bool IsFinerThanAMillisecond(BoundExpr interval) =>
+        interval is BoundNumLiteral { FunctionValue: false } literal
+        && NumericLiteral.TryParseExact(literal.Text, out var significand, out int exponent)
+        && new CobolDec(significand, exponent + CobolTiming.FractionDigits).HasFraction;
 
     /// <summary>Bind a GO TO statement — ONE ARM PER PRINTED GENERAL FORMAT (ISO §2023:14.9.17.2).
     /// <para>⛔ The format is not reconstructed here from optional children: <c>goToStatement</c> carries

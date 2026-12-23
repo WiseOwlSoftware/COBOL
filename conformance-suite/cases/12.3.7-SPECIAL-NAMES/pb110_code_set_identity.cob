@@ -2,7 +2,7 @@
 *> id: pb110_code_set_identity
 *> rules: [GR-12.3.7.4-7, SR-13.18.13.3-1, SR-13.18.13.3-3,
 *>    GR-13.18.13.4-1, GR-13.18.13.4-2, GR-13.18.13.4-7, FMT-13.18.13.2,
-*>    DOC-A.1-187]
+*>    DOC-A.1-187, DOC-A.3-27]
 *> accept: {from: 2023}
 *> requires: [A.3-27]
 *> source-format: free
@@ -11,7 +11,7 @@
       *> the 2002 FOR format was a parse error). GR2: on OPEN the on-medium coded character set is the one referenced
       *> by alphabet-name-1; GR7 c (12.3.7.4) makes STANDARD-1's correspondence to the native set the IDENTITY on the
       *> ISO 646 characters, so the conversion is the identity and the round trip is byte-exact - the CLAIMED case
-      *> (CONFORMANCE.md section 2 row 27; an alphabet whose on-medium representation would differ is the documented
+      *> (CONFORMANCE.md DOC-A.3-27; an alphabet whose on-medium representation would differ is the documented
       *> A.3 item 27 non-support, COBOL1672 - negative pb110-code-set-nonidentity). SR1 is checked (a FOR NATIONAL
       *> alphabet here is 1672; a LOCALE alphabet is 1669 - negative pb110-code-set-locale-alphabet).
        IDENTIFICATION DIVISION.
