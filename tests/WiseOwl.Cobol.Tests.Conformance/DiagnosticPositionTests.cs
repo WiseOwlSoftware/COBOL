@@ -538,7 +538,7 @@ public sealed class DiagnosticPositionTests : IDisposable
     [Fact]
     public void FixedForm_IndicatorGates_NameColumn7_WhateverTheSequenceAreaHolds()
     {
-        // six supplementary-plane characters in the sequence area; the hyphen indicator continues a NATIONAL literal (§2023:6.3.5 SR2)
+        // six supplementary-plane characters in the sequence area; the hyphen indicator continues a NATIONAL literal (§2023:6.3.5 p5)
         string sequence = string.Concat(Enumerable.Repeat("\U0001D400", 6));
         Write("seq.cob", Head + $"       PROCEDURE DIVISION.\n           DISPLAY N\"A\n{sequence}-    \"B\".\n           STOP RUN.\n");
         var (ok, lines) = Compile("seq.cob", format: InitialReferenceFormat.Fixed);
@@ -569,7 +569,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Assert.False(ok);
         Assert.Contains(lines, d => d.Contains("DBG.CPY(2,7): error COBOL3473"));
         Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
-        // without the clause the same line is a comment (§2023:6.3.5 SR2), the literal is joined and the program is accepted
+        // without the clause the same line is a comment (§2023:6.3.5 p7), the literal is joined and the program is accepted
         Write("dbgoff.cob", unit(""));
         (ok, lines) = Compile("dbgoff.cob", edition: 85, format: InitialReferenceFormat.Fixed);
         Assert.True(ok, string.Join("\n", lines));

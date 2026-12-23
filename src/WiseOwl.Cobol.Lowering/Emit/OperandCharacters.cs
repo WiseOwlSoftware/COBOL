@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -132,7 +133,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
     public EmitExpr AsComparisonString(BoundOperand op, bool deSign, int dialectLevel)
     {
         deSign |= op is BoundNumericLiteral;
-        return dialectLevel < 2002 ? AsComparisonTemporary1985(op, deSign) : AsString(op, deSign);
+        return DialectBehaviors.IsActive(DialectBehavior.NumericComparandIsSizedInDigits, dialectLevel) ? AsString(op, deSign) : AsComparisonTemporary1985(op, deSign);
     }
 
     /// <summary>The characters of a boolean item <paramref name="p"/>: a bit group's boolean image (<see cref="FieldImage"/>), an elementary boolean item's own read.</summary>

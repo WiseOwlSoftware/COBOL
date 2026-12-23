@@ -32,6 +32,10 @@ public static partial class IsoCitations
     /// <summary>The 1985 rule at COBOL-85, else <paramref name="later"/> (<see cref="ExceptionEngine.EditionRule"/>).</summary>
     internal static string Choose(int edition, string rule1985, string later) => edition == 85 ? rule1985 : later;
 
+    /// <summary>The citations of COBOL-2002, of COBOL-2014, or <paramref name="later"/>: COBOL-2023's, which an element of an edition with no
+    /// text of its own for the rule reads too.</summary>
+    internal static T OfEdition<T>(int edition, T y2002, T y2014, T later) => edition switch { 2002 => y2002, 2014 => y2014, _ => later };
+
     /// <summary>A run-time message in the edition of the element that is running (<see cref="ExceptionEngine.Edition"/>): at COBOL-2002
     /// and COBOL-2014 each 2023 citation of it is restated from the run time's own table; at COBOL-85, whose texts a site chooses with
     /// <see cref="ExceptionEngine.EditionRule"/>, and at COBOL-2023 it is <paramref name="message"/>.</summary>

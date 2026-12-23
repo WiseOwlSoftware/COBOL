@@ -42,7 +42,7 @@ internal static class AllOrNothingClass
         // Classes national and boolean begin in COBOL-2002: below it no operand has them, and a program that writes
         // one (an N"..." literal, a PIC N or USAGE BIT item) is already refused at its own gate (COBOL0900), so a
         // class mix there would cite a 2023 rule about a class 1985 does not have.
-        if (!edition.Has(2002)) return false;
+        if (!edition.HasClassNational) return false;
         bool triggered = false;
         foreach (var c in triggers ?? all)
             if (c is { } t && IntrinsicArgumentRules.TableTwoClass(t) == governing) { triggered = true; break; }

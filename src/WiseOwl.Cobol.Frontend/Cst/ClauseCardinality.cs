@@ -31,7 +31,7 @@ public sealed record ClauseList(GeneralFormat Format, ClauseFigure Figure, Earli
     public ClauseFigure At(int year)
     {
         var figure = Figure;
-        for (var earlier = Earlier; earlier is not null && year < earlier.Until; earlier = earlier.Earlier)
+        for (var earlier = Earlier; earlier is not null && !new Editions.EditionWindow(earlier.Until).IsInForceAt(year); earlier = earlier.Earlier)
             figure = earlier.Figure;
         return figure;
     }

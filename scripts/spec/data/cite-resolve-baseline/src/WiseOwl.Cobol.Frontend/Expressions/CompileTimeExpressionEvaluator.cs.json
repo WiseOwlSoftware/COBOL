@@ -1,11 +1,5 @@
 [
  {
-  "line": 122,
-  "citation": "§2023:8.8.1.5.2",
-  "kind": "designator-not-canonical",
-  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
- },
- {
   "line": 452,
   "citation": "§2023:8.8.2",
   "kind": "designator-not-canonical",

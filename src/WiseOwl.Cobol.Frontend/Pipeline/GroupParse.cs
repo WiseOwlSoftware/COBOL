@@ -210,7 +210,7 @@ internal sealed class GroupParse(FrontendOptions options)
         // carry the facility as obsolete or not at all (docs/CONFORMANCE.md D-DEBUG).
         // A reading that parses clean goes on to the binder's syntax rules (OtherDebuggingReading).
         List<OtherDebuggingReading> otherReadings = [];
-        if (options.DialectLevel < 2002)
+        if (edition.ProgramIsCorrectWithoutDebuggingLines)
         {
             if (parser.NumberOfSyntaxErrors == 0 && !embeddedBlocks.Any
                 && DebuggingLineSyntax.ReportBreakingTheProgram(tree, tokens.GetTokens(), sourceDebuggingLines, retypes, edition, cobolWordsMap,

@@ -107,7 +107,7 @@ word that is a user-defined word in an earlier edition is reserved here, which n
 parse itself depends on it: `reservedHere`, `facilityWord`, `screenPositionAhead`, `entryNameHere`, `procedureHeaderHere`, `setLocaleAhead`
 (LOCALE and USER-DEFAULT are 1985 user words), the `gatedDeclaration` action, the `NoteGatedOffender` listener call and the error strategy's
 `ReservedUserWordViolation` report, the `keywordContinuesHere` loop-body predicates of the grammar, and
-two `{isXXXX()}?` spellings (bare LOCATION in PERFORM, OPEN's RETRY phrase). The lexer and the retype stage read it
+the predicates `editionHasExceptionCheckingPerform` (bare LOCATION in PERFORM) and `editionHasRetryPhrase` (OPEN's RETRY phrase). The lexer and the retype stage read it
 too, as word status: the Annex C spelling a word has at the edition (`ApplyEditionSpelling`) and whether the edition
 reserves a subscript trigger (`PreviousTokenCouldBeDataName`, primed by `TokenRetypes.ReservedNonDataNames`). **A
 CONSTRUCT GATE at parse time is a D7 defect**, and none remains: a
