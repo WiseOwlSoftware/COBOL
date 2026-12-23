@@ -255,9 +255,10 @@ statement
     | {wordAhead("SEND") && !communicationNameFollows()}? messagingSendStatement
     //    ⛔ THE COMMUNICATION FACILITY'S STATEMENTS ARE THE UNION GRAMMAR TOO (kb/Work PB4677; CobolCommunication.g4), keyword-led
     //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE parts itself from the 2023
-    //    format by the word after its operand. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
+    //    format by the word after its operand, which communicationReceiveFollows reads so that a malformed RECEIVE of an edition without
+    //    the facility is reported against that edition's one format. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
     //    only the predicate above can read; a SEND that writes an indicator fails the 2023 arm and arrives here whatever x is.
-    | {wordAhead("RECEIVE")}?     communicationReceiveStatement
+    | {wordAhead("RECEIVE") && communicationReceiveFollows()}? communicationReceiveStatement
     | {wordAhead("SEND")}?        communicationSendStatement
     | {wordAhead("ENABLE")}?      enableStatement
     | {wordAhead("DISABLE")}?     disableStatement

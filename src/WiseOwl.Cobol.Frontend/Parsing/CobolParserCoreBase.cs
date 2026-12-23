@@ -142,6 +142,13 @@ public closed class CobolParserCoreBase : Parser
     protected bool communicationNameFollows() =>
         _communicationNames.Count > 0 && TokenStream.LT(2)?.Text is { } word && _communicationNames.Contains(CobolNames.UpperFold(word));
 
+    /// <summary>Whether a RECEIVE can be the communication facility's (ISO/IEC 1989:2002 A.2.5): wherever the edition has the facility, whose
+    /// word SEGMENT is then reserved, and elsewhere only where the source writes that format, a declared cd-name or the word MESSAGE or
+    /// SEGMENT after the operand, so that the edition pass names the removed facility. Any other RECEIVE is the 2023 format's
+    /// (§2023:14.9.31.2), and what it lacks is that format's to say.</summary>
+    protected bool communicationReceiveFollows() =>
+        reservedHere("SEGMENT") || communicationNameFollows() || Word(TokenStream.LT(3), "MESSAGE") || Word(TokenStream.LT(3), "SEGMENT");
+
     /// <summary>X3.23-1985 <c>SEGMENT-LIMIT IS segment-number</c> (§1985:XVI.2.3.2; IS optional) — the word SEGMENT-LIMIT followed
     /// by IS or by the integer. The second-token check is what lets the clause follow PROGRAM COLLATING
     /// SEQUENCE IS alphabet-name-1, whose optional alphabet-name-2 slot asks <see cref="objectComputerClauseAhead"/>, and keeps
