@@ -143,15 +143,17 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01  X-E PIC ZZ9.
+       01  Q-X PIC X(4).
        LINKAGE SECTION.
        01 X PIC 9(3).
        01 Q PIC 1(4).
        PROCEDURE DIVISION USING OPTIONAL X Q.
+           MOVE Q TO Q-X
            IF X IS OMITTED
-               DISPLAY "OPT OMITTED Q=" Q
+               DISPLAY "OPT OMITTED Q=" Q-X
            ELSE
                MOVE X TO X-E
-               DISPLAY "OPT X=" X-E " Q=" Q
+               DISPLAY "OPT X=" X-E " Q=" Q-X
            END-IF.
        END METHOD OPT.
        END OBJECT.

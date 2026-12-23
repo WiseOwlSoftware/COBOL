@@ -45,6 +45,7 @@
        WORKING-STORAGE SECTION.
        01 O  USAGE OBJECT REFERENCE G2CS20.
        01  RN-E PIC ZZZ9.
+       01  RB-X PIC X(4).
        01  TL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
@@ -70,7 +71,8 @@
            DISPLAY "RN=" RN-E
            MOVE B"1010" TO RB
            INVOKE O "SETB" USING BY CONTENT RB B-AND B"0110"
-           DISPLAY "RB=" RB
+           MOVE RB TO RB-X
+           DISPLAY "RB=" RB-X
            MOVE 5 TO TL
            INVOKE O "SETN" USING BY CONTENT TL + 1
            INVOKE O "SETV" USING BY VALUE TL
@@ -127,10 +129,13 @@
        END METHOD SETN.
        METHOD-ID. SETB.
        DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01  LK-B-X PIC X(4).
        LINKAGE SECTION.
        01 LK-B PIC 1(4).
        PROCEDURE DIVISION USING LK-B.
-           DISPLAY "SETB GOT " LK-B
+           MOVE LK-B TO LK-B-X
+           DISPLAY "SETB GOT " LK-B-X
            MOVE B"1111" TO LK-B.
        END METHOD SETB.
        METHOD-ID. TAKE.

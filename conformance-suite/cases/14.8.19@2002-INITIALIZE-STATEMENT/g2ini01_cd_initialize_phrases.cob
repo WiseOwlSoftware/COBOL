@@ -44,11 +44,15 @@
        WORKING-STORAGE SECTION.
        01 W-AL  PIC A(2) VALUE "YY".
        01 W-W   PIC X(2).
+       01 GN-E  PIC Z9.
+       01 W-B   PIC X(2).
        COMMUNICATION SECTION.
        CD CDO FOR OUTPUT.
        01 IR.
-          05 IG.
+          05 FG.
              10 FILLER PIC X VALUE "F".
+             10 FX PIC X VALUE "V".
+          05 IG.
              10 GX  PIC X(2) VALUE "VV".
              10 GN  PIC 9(2) VALUE 7.
              10 GL  PIC A(2) VALUE "AB".
@@ -62,13 +66,13 @@
        PROCEDURE DIVISION.
        MAIN.
            PERFORM SCRAMBLE
-           INITIALIZE IG ALL TO VALUE
+           INITIALIZE FG IG ALL TO VALUE
            DISPLAY "I1 " WITH NO ADVANCING PERFORM SHOW
            PERFORM SCRAMBLE
-           INITIALIZE IG WITH FILLER ALL TO VALUE
+           INITIALIZE FG IG WITH FILLER ALL TO VALUE
            DISPLAY "I2 " WITH NO ADVANCING PERFORM SHOW
            PERFORM SCRAMBLE
-           INITIALIZE IG
+           INITIALIZE FG IG
            DISPLAY "I3 " WITH NO ADVANCING PERFORM SHOW
            PERFORM SCRAMBLE
            INITIALIZE IG NUMERIC TO VALUE
@@ -87,7 +91,7 @@
            DISPLAY "I6 " WITH NO ADVANCING PERFORM SHOW
            STOP RUN.
        SCRAMBLE.
-           MOVE "G" TO IG (1:1)
+           MOVE "GG" TO FG
            MOVE "XX" TO GX
            MOVE 99 TO GN
            MOVE "ZZ" TO GL
@@ -101,6 +105,8 @@
            MOVE "??" TO W-W
            IF GW = N"QQ" MOVE "QQ" TO W-W END-IF
            IF GW = SPACES MOVE "SP" TO W-W END-IF
-           DISPLAY "[" IG (1:1) "][" GX "][" GN "][" GL "][" GK "]["
-               GE "][" GA "][" GB "][" GT (1) GT (2) GT (3) "] "
+           MOVE GN TO GN-E
+           MOVE GB TO W-B
+           DISPLAY "[" FG "][" GX "][" GN-E "][" GL "][" GK "]["
+               GE "][" GA "][" W-B "][" GT (1) GT (2) GT (3) "] "
                W-W.
