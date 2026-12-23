@@ -2714,8 +2714,10 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 /// it is stored — and not at all when that store raised a size error. Two kinds of receiver carry such steps
 /// (<paramref name="Receiver"/>):
 /// <list type="bullet">
-///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation and the §2023:8.4.3.9.4 GR1 GET (the latter only when the
-///     statement also READS the property), Close is the GR2 SET (<c>OoBinder.OoWrapPropertyOps</c>);</item>
+///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation, <paramref name="Fetch"/> the §2023:8.4.3.9.4 GR1 GET (when the
+///     statement also READS the property), Close is the GR2 SET (<c>OoBinder.OoWrapPropertyOps</c>). GR3 gives the GET to the "sending
+///     operations" of a property used both ways, so Fetch runs after Open for an operation that reads the property and not for one that only
+///     stores it: the setting operation of a PERFORM VARYING level, whose augmenting operation reads it (§2023:14.9.28.4 GR12, GR13);</item>
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
@@ -2723,7 +2725,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 ///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
 /// </list></summary>
-public sealed record ReceiverBracket(ReceiverBracketKey Receiver, IReadOnlyList<BoundStatement> Open, IReadOnlyList<BoundStatement> Close);
+public sealed record ReceiverBracket(ReceiverBracketKey Receiver, IReadOnlyList<BoundStatement> Open, IReadOnlyList<BoundStatement> Fetch, IReadOnlyList<BoundStatement> Close);
 
 /// <summary>Which receiving operand a <see cref="ReceiverBracket"/> belongs to — the question the emitter asks of each store
 /// (<see cref="Names"/>).</summary>
@@ -2779,13 +2781,13 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<ReceiverBracket> Brackets) : BoundStatement
 {
     /// <summary>Every statement the brackets hold, in source order of the receivers — what an EC pass must reach.</summary>
-    public IEnumerable<BoundStatement> AllSteps() => Brackets.SelectMany(b => b.Open.Concat(b.Close));
+    public IEnumerable<BoundStatement> AllSteps() => Brackets.SelectMany(b => b.Open.Concat(b.Fetch).Concat(b.Close));
 
     /// <summary>This node with <paramref name="map"/> applied to <see cref="Inner"/> and to every bracket step.</summary>
     public BoundReceiverBrackets Mapped(Func<BoundStatement, BoundStatement> map) => this with
     {
         Inner = map(Inner),
-        Brackets = [.. Brackets.Select(b => b with { Open = [.. b.Open.Select(map)], Close = [.. b.Close.Select(map)] })],
+        Brackets = [.. Brackets.Select(b => b with { Open = [.. b.Open.Select(map)], Fetch = [.. b.Fetch.Select(map)], Close = [.. b.Close.Select(map)] })],
     };
 }
 

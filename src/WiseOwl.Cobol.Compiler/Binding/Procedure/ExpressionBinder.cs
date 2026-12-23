@@ -1058,7 +1058,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         var (place, identification) = host.Window.Capture(resolve);
         if (identification is not null)
-            ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(place!), identification, []));
+            ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(place!), identification, [], []));
         return place;
     }
 

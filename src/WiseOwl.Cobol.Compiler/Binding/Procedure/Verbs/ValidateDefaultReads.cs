@@ -101,16 +101,28 @@ internal static class ValidateDefaultReads
         return place(rewritten, select);
     }
 
-    /// <summary>The <paramref name="activations"/> rewritten, preceded by the selections their references read.</summary>
+    /// <summary>The <paramref name="activations"/> rewritten, each preceded by the selections its references read. A selection reads the reference as
+    /// the activation does, through the locals its identification declared (<see cref="BoundIdentify"/>), so it stands between the two: inside the sequence of an
+    /// invocation, and for a function, whose activation owns its identification, inside the sequence that makes of it.</summary>
     private static IReadOnlyList<BoundStatement> SelectedAhead(IReadOnlyList<BoundStatement> activations, ref State state)
     {
-        var outer = state.Select;
-        state.Select = [];
-        var rewritten = new List<BoundStatement>(activations.Count);
-        foreach (var activation in activations) rewritten.Add((BoundStatement)Policy.Rewrite(activation, typeof(BoundStatement), ref state));
-        var select = state.Select;
-        state.Select = outer;
-        return [.. select, .. rewritten];
+        var placed = new List<BoundStatement>(activations.Count);
+        void Place(BoundStatement activation, ref State selecting) =>
+            placed.Add(Selected(activation, ref selecting, (rewritten, select) => { placed.AddRange(select); return rewritten; }));
+        foreach (var activation in activations)
+            switch (activation)
+            {
+                case BoundSequence sequence:
+                    placed.Add(sequence with { Steps = SelectedAhead(sequence.Steps, ref state) });
+                    break;
+                case BoundCallProgram { Identify: { } identify } call:
+                    placed.Add(new BoundSequence(SelectedAhead([identify, call with { Identify = null }], ref state)));
+                    break;
+                default:
+                    Place(activation, ref state);
+                    break;
+            }
+        return placed;
     }
 
     /// <summary>The rewrite's state: the classifier (one answer per reference, by its node), the selections the references read so far, whether
@@ -143,6 +155,7 @@ internal static class ValidateDefaultReads
                     return new PositionItemRead(selection.Path, selection.MemberItem, position.Form);
                 }
                 case AllCount:
+                case IdentifiedFragment:   // an identification reads the positions of its reference, never the content
                     return Inside(value, ref state);
                 case Place place when !state.InPlace:
                 {

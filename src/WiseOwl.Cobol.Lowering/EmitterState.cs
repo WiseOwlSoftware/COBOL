@@ -356,10 +356,12 @@ internal sealed partial class DispatchState
 
     /// <summary>⛔ THE ONE RESUME LANDING, over a result expression: inside an operand-evaluation step the landing unwinds
     /// (<c>if (DispatchResult.SuppressesFatal(result)) throw new RaiseResumeSignal(result);</c>, §2023:14.9.33.4 GR2a.2), else it is
-    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.</summary>
-    public EmitStmt ResumeLandingNode(EmitExpr result)
+    /// <see cref="ResumeTransferNode"/> with the after-statement debugging sections the statements around the raise site owe.
+    /// <para><paramref name="b"/> is the builder of the member the raise site stands in. An operand-evaluation step needs no dispatch method around it: a report clause's runs in
+    /// a compose method or a presence probe (§2023:13.18.41.4 GR2) and a clause subscript's in a member of its own (<c>ClauseSubscriptMembers</c>), so only the transfer asks for
+    /// the <see cref="Frame"/>.</para></summary>
+    public EmitStmt ResumeLandingNode(EmitBuilder b, EmitExpr result)
     {
-        var b = Builder;
         if (!InOperandEvaluation) return ResumeTransferNode(result, OwedBeforeTransferNodes());
         // RESUME leaves the statement the activation was specified in (§2023:14.9.33.4 GR2a.2)
         return b.If(b.Call(RuntimeRefs.DispatchResult.SuppressesFatal, null, result), b.Block(b.Throw(b.New(RuntimeRefs.RaiseResumeSignal.New, result))));

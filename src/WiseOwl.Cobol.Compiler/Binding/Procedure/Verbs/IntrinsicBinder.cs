@@ -325,23 +325,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// function-pointer of a record the header does not admit (`FUNCTION L-FP (1)`).</summary>
     private Place? FunctionPointerNamed(IToken written, bool report)
     {
-        if (FunctionPointerItemNamed(written, report) is not { } only) return null;
+        if (ctx.Refs.Names.FunctionPointerNamed(written, report) is not { } only) return null;
         if (report) ctx.Refs.Names.ScreenLinkageFunctionPointer(written, only);
         return ctx.Refs.Places.ResolveItem(only);
     }
-
-    /// <summary><see cref="FunctionPointerNamed"/>'s test, answering the declared item itself — for the readers that
-    /// need its description and no <see cref="Place"/> (<see cref="SignatureOf(IToken)"/>). The name is the word the
-    /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName"/>, unqualified: qualification
-    /// is not part of the name form); its candidates are the NEAREST declaring source element's (§2023:8.4.6.2.1 GR3), so a
-    /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
-    /// rival, and the function-pointers are picked from that narrowed set.</summary>
-    private DataItem? FunctionPointerItemNamed(IToken written, bool report) =>
-        ctx.Symbols.IdentifyDataName(new WrittenQualifiedName(written, []), report)
-                .SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { } only
-            && only.SubscriptLevels().Count == 0
-            ? only
-            : null;
 
     /// <summary>Why the data item <paramref name="written"/> names after the word FUNCTION is not function-pointer-name-1
     /// (ISO §2023:8.4.3.2.3 SR4), or null when the word names no data item, or at an edition with no function-pointer.</summary>
@@ -381,7 +368,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     internal UserFunctionSignature? SignatureOf(IToken written)
     {
         if (FunctionPrototypeWritten(written, report: false) is { } function) return function.Signature;
-        return FunctionPointerItemNamed(written, report: false) is { } pointer
+        return ctx.Refs.Names.FunctionPointerNamed(written, report: false) is { } pointer
             ? ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer)?.Signature
             : null;
     }
@@ -637,9 +624,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// diagnostic.</summary>
     private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(Core.SubscriptPartContext sp)
     {
-        if (sp.subscriptList() is not { } list) return [];
         var args = new List<Core.FunctionArgumentContext>();
-        foreach (var item in list.subscriptItem())
+        foreach (var item in FunctionSuffixes.ItemsOf(sp))
         {
             if (item.functionArgument() is { } a) { args.Add(a); continue; }
             ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm, $"malformed function-argument list '{WrittenSource.Of(sp)}' — an "
@@ -721,7 +707,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// function and a function-pointer precede the catalog (§2023:12.3.8.4 GR12). Null for those and for a word that names no intrinsic.</summary>
     private IntrinsicSig? IntrinsicNamedBy(FunctionWord word, IToken written) =>
         word.Canonical is { } name && IntrinsicCatalog.TryGet(name, out var sig)
-        && FunctionPrototypeWritten(written, report: false) is null && FunctionPointerItemNamed(written, report: false) is null
+        && FunctionPrototypeWritten(written, report: false) is null && ctx.Refs.Names.FunctionPointerNamed(written, report: false) is null
             ? sig : null;
 
     /// <summary>⛔ THE INTRINSIC FUNCTION A WRITTEN REFERENCE NAMES, asked before it binds and without a diagnostic: the word FUNCTION
@@ -743,31 +729,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     ? sig : null;
             default:
                 return null;
-        }
-    }
-
-    /// <summary>The parenthesized groups of a data reference that is a function-identifier written without the word FUNCTION, as
-    /// <see cref="KeywordOmittedFunction"/> tells the shapes apart: the argument list, then the reference modification of the result
-    /// (<c>name</c>, <c>name (args)</c>, <c>name (start:length)</c>, <c>name (args) (start:length)</c>).</summary>
-    private readonly record struct FunctionSuffixes(Core.SubscriptPartContext? Arguments, Core.RefModPartContext? ResultRefMod)
-    {
-        /// <summary>False when the suffixes have none of the four shapes: a qualification, a second argument list or a second modifier.</summary>
-        public static bool TryRead(Core.DataReferenceContext dref, out FunctionSuffixes read)
-        {
-            var written = dref.dataReferenceSuffix();
-            read = written switch
-            {
-                [var only] => new(only.subscriptPart(), only.refModPart()),
-                [var args, var modifier] => new(args.subscriptPart(), modifier.refModPart()),
-                _ => default,
-            };
-            return written.Length switch
-            {
-                0 => true,
-                1 => read.Arguments is not null || read.ResultRefMod is not null,
-                2 => read.Arguments is not null && read.ResultRefMod is not null,
-                _ => false,
-            };
         }
     }
 

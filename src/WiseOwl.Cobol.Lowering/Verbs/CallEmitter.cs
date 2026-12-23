@@ -313,7 +313,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
             arm.Add(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
-            arm.Add(b.Commented(dispatch.ResumeLandingNode(Result()), "RESUME AT procedure-name"));
+            arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it; one no declarative took becomes the NAMED EC-OO-EXCEPTION below, raised (and
             // reported) only by the named arm's activator-checking gate.
             var noHandler = b.Constant(Int, WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoHandler);

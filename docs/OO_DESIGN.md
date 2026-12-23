@@ -626,7 +626,7 @@ evaluates identifier-3 once, with its Prelude, into an identified-object tempora
 and both accessors invoke on that temporary, so the GET and the SET reach the same object however the statement changes
 identifier-3's subscripts in between. WHERE the steps go is the statement's: a binder that places its receivers CLAIMS each
 property receiver (`ProcedureBindState.ClaimInterleavedReceiver`), the wrap gives it a `ReceiverBracket` (the OPEN steps: the
-identification and the GET; the CLOSE steps: the SET) under a `BoundReceiverBrackets` node, and `ReceiverBracketEmitter` places
+identification; the FETCH steps: the GET, left out where the operation only stores, as the initial setting of a PERFORM VARYING property does, §2023:8.4.3.9.4 GR2; the CLOSE steps: the SET) under a `BoundReceiverBrackets` node, and `ReceiverBracketEmitter` places
 it at one of two timings. IDENTIFIED AS IT IS STORED (`Receive` opens the bracket just before the receiver's store and closes
 it just after): the arithmetic statements (§2023:14.7.7 GR4b, through `SizeErrorScope.GuardedStore`, skipping the SET for a
 receiver whose store raised a size error), every MOVE built by `MoveBinder.BindMoveOf` — the written MOVE and the implicit

@@ -860,7 +860,7 @@ setLocaleSource
 // ENTRY is a reserved token (not in cobolWord), so no other SET form can claim the `TO ENTRY` prefix. A not-locatable program → EC-PROGRAM-NOT-FOUND + NULL (§2023:8.4.3.13.4 GR4, which
 // governs the shared semantics whichever surface reaches them).
 setEntryStatement
-    : SET setReceivingIdentifier+ TO ENTRY (nonNumericLiteral | refDataReference1=dataReference)
+    : SET setReceivingIdentifier+ TO ENTRY (literal | refDataReference1=dataReference)
     ;
 
 // SET LAST EXCEPTION TO OFF (ISO §2023:14.9.39 Format 13, saved-exception; 2002+ — binder-gated): the last

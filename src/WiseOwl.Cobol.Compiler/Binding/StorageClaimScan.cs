@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Frontend.Expressions;
+using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -28,16 +29,23 @@ internal readonly record struct ByReferenceOperand(WrittenQualifiedName Written,
 /// contained program's whole subtree from EVERY container above it: a chain of N nested programs walked N×(N+1)/2 programs,
 /// through a recursive iterator that charged each node its depth in MoveNext calls on top (558 ms at depth 100, 3,640 ms at 200).
 /// <para>This walks the tree ONCE, with an explicit stack, and records the operands in document order together with the span of
-/// them under every <c>procedureDivision</c> and every <c>nestedProgram</c> — the only two regions anything asks about — so a
+/// them under every <c>dataDivision</c>, <c>procedureDivision</c> and <c>nestedProgram</c> — the regions anything asks about; a data
+/// division holds activations too, in a report's SOURCE, SUM and PRESENT WHEN clauses and in the VALIDATE clauses — so a
 /// question is a slice. The tree is found from the region (its root is the top of its parent chain, and every
 /// region of one compilation shares it), so no element needs to be told which walk is its own.</para>
+/// <para>⛔ THE WALK READS EVERY FORM OF AN ACTIVATION THROUGH THE READER ITS BINDER USES, so the two cannot take different operands
+/// for its arguments: a CALL's modes are <see cref="CallArgumentModes"/>'s, an INVOKE argument and an inline method invocation's
+/// are <see cref="InvocationArg"/>'s, a function-identifier's list without the word FUNCTION is <see cref="FunctionSuffixes"/>'s. The
+/// binder closes the loop from the other side: <c>OperandIdentification.IdentifyShared</c>, which every activation's BY REFERENCE
+/// argument passes, stops the compilation on one whose storage no claim put in a cell, so a form this walk does not know is an
+/// internal error and never a formal over a copy.</para>
 /// <para>One instance lives per compilation (<see cref="BindSession.ClaimScans"/>), because the per-unit binders share one
 /// parse tree; an instance built apart (a binder made outside a session) simply walks for itself.</para></summary>
 internal sealed class StorageClaimScan
 {
     private readonly Dictionary<IParseTree, TreeScan> _byRoot = new(ReferenceEqualityComparer.Instance);
 
-    /// <summary>The data-address-identifier heads under <paramref name="region"/> — a <c>procedureDivision</c> or a
+    /// <summary>The data-address-identifier heads under <paramref name="region"/> — a <c>dataDivision</c>, a <c>procedureDivision</c> or a
     /// <c>nestedProgram</c> (a contained program's whole subtree) — in document order. ⛔ A <c>setAddressReceiver</c> (SET Format 7's
     /// receiving <c>ADDRESS OF data-name-1</c>) is a different rule and is never yielded: it names a BASED item.</summary>
     public IEnumerable<AddressTarget> AddressTargets(IParseTree region)
@@ -47,9 +55,11 @@ internal sealed class StorageClaimScan
     }
 
     /// <summary>The operands under <paramref name="region"/> (as <see cref="AddressTargets"/>) an activation may pass BY REFERENCE, in
-    /// document order: each INVOKE argument passed BY REFERENCE (§2023:14.9.23.4 GR6a.1), each CALL USING operand the one pass-mode
+    /// document order: each argument an INVOKE statement passes BY REFERENCE (§2023:14.9.23.4 GR6a.1) and each of an inline method
+    /// invocation, which §2023:8.4.3.4.4 GR1 defines as that statement, each CALL USING operand the one pass-mode
     /// rule (<see cref="CallArgumentModes"/>: §2023:14.9.4.4 GR5 in Format 1, GR9 in Format 2) may pass BY REFERENCE, and each argument
-    /// of a function <paramref name="isUserFunction"/> says is user-defined, whose identifier argument is passed by reference whenever
+    /// of a function-identifier, with or without the word FUNCTION, whose name <paramref name="activatesFunction"/> says is a user-defined
+    /// function's or a function-pointer's: its identifier argument is passed by reference whenever
     /// its formal is — a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that IS
     /// one identifier (§2023:14.9.4.4 GR8, <see cref="ActivationArguments.Reduce"/>) is recorded: a subscript, a reference
     /// modifier's operands or an arithmetic expression's terms are SENDING operands of the reference, never passed, and an expression
@@ -59,19 +69,26 @@ internal sealed class StorageClaimScan
     /// <para>⛔ A CALL'S FORMAT 2 FORMALS ARE BOUND AFTER THIS CLAIM, so a keyword-less identifier of a Format-2 CALL is claimed as
     /// GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote: a claim the formal
     /// turns out not to need costs a cell, a missing one breaks §2023:14.2.3 GR8's one storage area.</para>
-    /// <para>Two facts are the ASKING element's, which is why the walk records the operands they decide untested: whether a function
-    /// name is a user-defined function (<paramref name="isUserFunction"/>, §2023:8.4.6.6: a prototype name or the containing
-    /// definition's own name), and whether the bare word a CALL without the AS phrase names is a program-prototype-name, which makes
+    /// <para>Two facts are the ASKING element's, which is why the walk records the operands they decide untested: whether a name
+    /// activates a user-defined function (<paramref name="activatesFunction"/>, §2023:8.4.3.2.2: a function-prototype-name of
+    /// §2023:8.4.6.6 or a function-pointer data item), and whether the bare word a CALL without the AS phrase names is a program-prototype-name, which makes
     /// it Format 2 (<paramref name="isProgramPrototype"/>, §2023:8.4.6.8; §2023:14.9.4.2 spelling (b), <c>CallBinder.BindCall</c>).</para></summary>
-    public IEnumerable<ByReferenceOperand> ByReferenceOperands(IParseTree region, Func<string, bool> isUserFunction,
+    public IEnumerable<ByReferenceOperand> ByReferenceOperands(IParseTree region, Func<IToken, bool> activatesFunction,
         Func<string, bool> isProgramPrototype)
     {
         var scan = ScanOf(region, out var span);
         for (int i = span.OperandStart; i < span.OperandEnd; i++)
         {
             var entry = scan.Operands[i];
-            var claim = entry.Asked is not { } asked || asked.NamesContainingProgram
-                || (asked.Function ? isUserFunction : isProgramPrototype)(asked.Word)
+            if (entry.Function is { } function)
+            {
+                if (!activatesFunction(function.Name)) continue;
+                foreach (var argument in function.Arguments)
+                    if (Head(ActivationArguments.Reduce(null, null, argument.booleanExpression(), argument.arithmeticExpression()).Reference) is { } head)
+                        yield return new ByReferenceOperand(head, Invoke: false, SlotsOnly: false);
+                continue;
+            }
+            var claim = entry.Asked is not { } asked || asked.NamesContainingProgram || isProgramPrototype(asked.Word)
                 ? entry.Claim : entry.Otherwise;
             if (claim is { } operand) yield return operand;
         }
@@ -86,6 +103,11 @@ internal sealed class StorageClaimScan
         for (int i = span.CommitStart; i < span.CommitEnd; i++) yield return scan.Commits[i];
     }
 
+    /// <summary>Whether the compilation <paramref name="region"/> is in describes a FUNCTION-POINTER data item at all. A container claims
+    /// for a contained program before that program's data division is bound, so it cannot know which of its names are
+    /// function-pointers; where the compilation has none, no name is one.</summary>
+    public bool DescribesFunctionPointer(IParseTree region) => ScanOf(region, out _).DescribesFunctionPointer;
+
     /// <summary>How many parse trees this instance has walked: one per compilation, however many elements ask and in whatever
     /// order — the figure a test pins, so the cost stays a count and never a clock.</summary>
     internal int TreesWalked => _byRoot.Count;
@@ -97,7 +119,7 @@ internal sealed class StorageClaimScan
         if (!_byRoot.TryGetValue(root, out var scan)) _byRoot[root] = scan = TreeScan.Walk(root);
         if (!scan.Spans.TryGetValue(region, out span))
             throw new InvalidOperationException(
-                $"StorageClaimScan was asked about a {region.GetType().Name}; only a procedure division or a contained program is a region (kb/Work PB4302)");
+                $"StorageClaimScan was asked about a {region.GetType().Name}; only a data division, a procedure division or a contained program is a region (kb/Work PB4302)");
         return scan;
     }
 
@@ -105,10 +127,16 @@ internal sealed class StorageClaimScan
     private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd, int CommitStart, int CommitEnd);
 
     /// <summary>One recorded operand: its <paramref name="Claim"/> when nothing is <paramref name="Asked"/> or the asked word holds,
-    /// else <paramref name="Otherwise"/>; null is no claim.</summary>
-    private readonly record struct Entry(ByReferenceOperand? Claim, ByReferenceOperand? Otherwise = null, AskedWord? Asked = null);
+    /// else <paramref name="Otherwise"/>; null is no claim. Or one recorded <paramref name="Function"/>-identifier.</summary>
+    private readonly record struct Entry(ByReferenceOperand? Claim, ByReferenceOperand? Otherwise = null, AskedWord? Asked = null,
+        WrittenFunction? Function = null);
 
-    /// <summary>A word only the asking element can judge: a function name (<paramref name="Function"/>) or a CALL's bare target word.
+    /// <summary>A reference that is a function-identifier with arguments when the asking element says <paramref name="Name"/> activates a
+    /// function: a written FUNCTION, or a data reference followed by a parenthesized list, which is a subscript list when the name is
+    /// a table's. Its arguments are read only once the name is judged, so a subscripted reference costs one entry.</summary>
+    private readonly record struct WrittenFunction(IToken Name, IEnumerable<Core.FunctionArgumentContext> Arguments);
+
+    /// <summary>A CALL's bare target word, which only the asking element can judge.
     /// <para>⛔ <paramref name="NamesContainingProgram"/>: the CALL's target word is the program-name of a program CONTAINED in the
     /// asking element that contains the CALL (the CALL's own program among them). §2023:8.4.6.8 makes "the program-name of a
     /// containing program definition" a program-prototype-name of the REFERENCING source element, and the asker's own scope
@@ -116,7 +144,7 @@ internal sealed class StorageClaimScan
     /// about a contained program's <c>CALL INNERP</c> inside INNERP answered Format 1 while INNERP's own CALL bind selected Format 2
     /// and passed the keyword-less GLOBAL item BY REFERENCE with no cell. The REPOSITORY half needs no
     /// such fact: a contained program has no configuration section of its own (§2023:12.3.3 SR1) and inherits its container's.</para></summary>
-    private readonly record struct AskedWord(string Word, bool Function, bool NamesContainingProgram = false);
+    private readonly record struct AskedWord(string Word, bool NamesContainingProgram);
 
     private sealed class TreeScan
     {
@@ -124,6 +152,7 @@ internal sealed class StorageClaimScan
         public readonly List<Entry> Operands = [];
         public readonly List<WrittenQualifiedName> Commits = [];
         public readonly Dictionary<IParseTree, Span> Spans = new(ReferenceEqualityComparer.Instance);
+        public bool DescribesFunctionPointer { get; private set; }
 
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
         private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart, int OperandStart, int CommitStart);
@@ -143,7 +172,7 @@ internal sealed class StorageClaimScan
                         frame.CommitStart, scan.Commits.Count);
                     continue;
                 }
-                if (node is Core.ProcedureDivisionContext or Core.NestedProgramContext)
+                if (node is Core.DataDivisionContext or Core.ProcedureDivisionContext or Core.NestedProgramContext)
                     pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count));
                 scan.Record(node);
                 for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false, 0, 0, 0));
@@ -161,25 +190,27 @@ internal sealed class StorageClaimScan
                     if (WrittenQualifiedName.Of(target) is { } head) Addresses.Add(new AddressTarget(head));
                     break;
 
-                // An INVOKE argument (§2023:14.9.23.2): BY REFERENCE, or written with no BY phrase — which §2023:14.9.23.4 GR6a.1
-                // passes BY REFERENCE whenever the formal is BY REFERENCE and the argument is an identifier.
                 case Core.InvokeUsingContext invokeUsing:
-                    foreach (var ia in invokeUsing.invokeArgument())
-                    {
-                        var operand = ia.REFERENCE() is not null ? ia.receivingIdentifier()?.dataReference()
-                            : ia.CONTENT() is null && ia.VALUE() is null
-                                ? ActivationArguments.Reduce(ia.expressionArgument()).Reference
-                                : null;
-                        if (Head(operand) is { } ih)
-                            Operands.Add(new Entry(new ByReferenceOperand(ih, Invoke: true, SlotsOnly: false)));
-                    }
+                    foreach (var argument in invokeUsing.invokeArgument()) RecordInvocationArgument(InvocationArg.OfInvokeArgument(argument));
+                    break;
+
+                case Core.InlineInvocationSegmentContext segment when segment.argumentList() is { } arguments:
+                    foreach (var argument in arguments.argument()) RecordInvocationArgument(InvocationArg.OfInlineArgument(argument));
                     break;
 
                 case Core.FunctionCallContext fc when fc.functionArgList() is { } fargs && fc.functionName() is { } fname:
-                    var function = new AskedWord(fname.GetText(), Function: true);
-                    foreach (var farg in fargs.functionArgument())
-                        if (Head(SoleOperand.DataRef(farg.arithmeticExpression())) is { } h)
-                            Operands.Add(new Entry(new ByReferenceOperand(h, Invoke: false, SlotsOnly: false), Asked: function));
+                    Operands.Add(new Entry(null, Function: new WrittenFunction(fname.Start, fargs.functionArgument())));
+                    break;
+
+                // §2023:8.4.3.2.3 SR2: the word FUNCTION omitted.
+                case Core.DataReferenceContext dref when dref.cobolWord() is { } word && FunctionSuffixes.TryRead(dref, out var suffixes)
+                        && suffixes.Arguments is { } list:
+                    Operands.Add(new Entry(null, Function: new WrittenFunction(word.Start,
+                        FunctionSuffixes.ItemsOf(list).Select(static item => item.functionArgument()).OfType<Core.FunctionArgumentContext>())));
+                    break;
+
+                case ITerminalNode { Symbol.Type: Core.FUNCTION_POINTER }:
+                    DescribesFunctionPointer = true;
                     break;
 
                 case Core.CallReturningPhraseContext ret:
@@ -212,6 +243,15 @@ internal sealed class StorageClaimScan
             }
         }
 
+        /// <summary>An INVOKE argument (§2023:14.9.23.2) or an inline method invocation's (§2023:8.4.3.4.2): BY REFERENCE, or written with
+        /// no BY phrase, which §2023:14.9.23.4 GR6a.1 passes BY REFERENCE whenever the formal is BY REFERENCE and the argument is an
+        /// identifier.</summary>
+        private void RecordInvocationArgument(InvocationArg argument)
+        {
+            if (!argument.ByContentWritten && !argument.ByValueWritten && Head(argument.Reduced.Reference) is { } head)
+                Operands.Add(new Entry(new ByReferenceOperand(head, Invoke: true, SlotsOnly: false)));
+        }
+
         /// <summary>A CALL's USING operands, each claimed by the mode <see cref="CallArgumentModes"/> gives it. Format 2 is selected by
         /// the AS phrase, or, with it omitted, by a bare target word that names a program prototype (§2023:14.9.4.2), which the asking
         /// element judges; a keyword-less identifier whose claim the two formats answer differently is recorded with both.</summary>
@@ -220,7 +260,7 @@ internal sealed class StorageClaimScan
             bool asPhrase = call.callAsPhrase() is not null;
             AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.sendingIdentifier()?.dataReference() is { } target
                 && CallBinder.BarePrototypeWord(target) is { } word
-                    ? new AskedWord(word.GetText(), Function: false, NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
+                    ? new AskedWord(word.GetText(), NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
                     : null;
             var carried = CobolPassMode.Reference;   // GR5: "the BY REFERENCE phrase is assumed" before the first phrase
             foreach (var arg in phrase.callArgument())
@@ -259,8 +299,8 @@ internal sealed class StorageClaimScan
             CobolPassMode.Content => new ByReferenceOperand(head, Invoke: false, SlotsOnly: true),
             _ => null,
         };
-
-        private static WrittenQualifiedName? Head(Core.DataReferenceContext? operand) =>
-            operand is null ? null : WrittenQualifiedName.Of(operand);
     }
+
+    private static WrittenQualifiedName? Head(Core.DataReferenceContext? operand) =>
+        operand is null ? null : WrittenQualifiedName.Of(operand);
 }

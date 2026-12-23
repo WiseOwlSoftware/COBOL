@@ -3,6 +3,6 @@
  "rule-digest": "58bdcbf352e2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#BeginPresentation; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#Presence",
- "test-ref": "conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-GR-13_18_41_3-2; conformance:cases/13.18.41-PRESENT-WHEN/pb1272_present_when_snapshot; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-1",
+ "test-ref": "conformance:cases/13.18.41@2014-PRESENT-WHEN-clause/2014-GR-13_18_41_3-2; conformance:cases/13.18.41-PRESENT-WHEN/pb1272_present_when_snapshot; conformance:cases/13.16.39@2002-PRESENT-WHEN-clause/2002-GR-13_16_39_3-1; conformance:cases/13.18.41-PRESENT-WHEN/pb8062_report_condition_user_function_with_declarative; conformance:cases/13.18.41-PRESENT-WHEN/pb8063_present_when_condition_evaluated_once",
  "notes": "§2014:13.18.41.3 GR2. Arms: the condition is evaluated before LINE processing (pb1272_present_when_snapshot); a) true and b) false elementary item (same); a false level-01 entry omits the group (2002-GR-13_16_39_3-1); a false group entry omits a subordinate whose own condition is true (the placed program: LC= 1, an ignored parent gives 4)."
 }
