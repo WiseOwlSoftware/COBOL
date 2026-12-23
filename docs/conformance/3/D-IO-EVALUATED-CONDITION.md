@@ -17,7 +17,7 @@
     (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).
 
   The I-O status is not changed by **the FROM phrase**: a WRITE or REWRITE with it is a MOVE statement followed by the same
-  statement without it (§2023:14.9.51.4 GR5, §2023:14.9.35.4 GR7), and a condition of the MOVE ends the statement before the WRITE or REWRITE
+  statement without it (§2023:14.9.51.4 GR5 and GR8, §2023:14.9.35.4 GR7 and GR9), and a condition of the MOVE ends the statement before the WRITE or REWRITE
   begins. A condition met **after the operation** (storing the record length or the relative key a READ returns, an INTO phrase) finds the
   status of the operation, a successful one. **A nonfatal condition met during the evaluation** (EC-RANGE-INVALID in a SELECT WHEN condition) is
   processed where it occurs, and the evaluation then goes on ("upon completion of any exception processing, execution proceeds as if
@@ -27,4 +27,4 @@
   `conformance:cases/13.18.34-LINAGE/pb7912_linage_operand_condition`, `pb7912_linage_condition_sort_and_open_series`,
   `conformance:cases/13.18.51-SELECT-WHEN-clause/pb7912_select_when_condition`,
   `conformance:wiseowl/cases/9.1.13.11-Implementor-defined-condition/pb7912_condition_status_values`,
-  `unit:EvaluatedConditionIoStatusTests`.
+  `conformance:cases/14.9.51-WRITE/file_phrase_operand_condition_leaves_status`, `unit:EvaluatedConditionIoStatusTests`.
