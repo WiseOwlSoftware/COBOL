@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -289,7 +290,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // with the same diagnostic BindEntry reports for the written clause (the acquired spelling
         // would compile clean and seed the index item). The value is dropped after the report, as there.
         if (acquired && UsageFamilies.AdmitsNoValueLiteral(effective)
-            && (data.State.Clauses.ValueClauseWritten.Contains(item) || item.RawValue is not null || item.TableValues is not null))
+            && (item.Writes(DataClauseKind.Value) || item.RawValue is not null || item.TableValues is not null))
         {
             data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{name}': the VALUE clause shall not "
                 + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "

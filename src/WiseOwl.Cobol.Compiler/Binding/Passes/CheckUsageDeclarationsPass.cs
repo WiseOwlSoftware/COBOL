@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 
@@ -346,7 +347,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// legal (DESIGN-message-control §4.2).</summary>
     private static bool ScreenExternalClassItem(DataBinder binder, DataItem item, string name)
     {
-        if (!(item.HasExternalClause && SlotWindow.CarriedBySlot(item) && item.Pic!.Category is not PicCategory.MessageTag))
+        if (!(item.Writes(DataClauseKind.External) && SlotWindow.CarriedBySlot(item) && item.Pic!.Category is not PicCategory.MessageTag))
             return false;
         binder.Edition.Error(DiagnosticCatalog.ExternalPointerOrObjectItem, $"data item '{name}' is described "
             + $"with USAGE {Sr14PhraseNameOf(item)} — of class "

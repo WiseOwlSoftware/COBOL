@@ -170,7 +170,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // "shall not be specified for ... a strongly-typed group item"): it reaches an entry that writes the clause and not the record
         // of an EXTERNAL file, whose data is external by §2002:13.16.20.3 GR2b and may be strongly typed.
         bool screenExternalRecord = !DataBinder.InTypeDeclaration(item)
-            && (data.Edition.Edition.Has(2023) ? item.HasExternalAttribute : item.HasExternalClause);
+            && (data.Edition.Edition.Has(2023) ? item.HasExternalAttribute : item.Writes(DataClauseKind.External));
         // VCR 16, the STRENGTH half (§2023:13.16.3 SR13 ¶2; Annex E.2 item 10; the P13 review finding C9): "If the
         // CONSTANT RECORD clause is specified with the EXTERNAL clause, there shall also be a TYPE clause that
         // specifies a STRONGLY typed definition." The declaration-site check (BindEntry) can verify only TYPE
@@ -221,7 +221,7 @@ internal sealed class TypeExpansion(DataBinder data)
             // §2023:13.16.3 SR10 — "The VALUE clause shall not be specified for data items of class index, message-tag, object, or
             // pointer": the class is the type declaration's, whose USAGE clause the TYPE clause codes in place.
             if (item.OwnUsage is { } composedUsage && UsageFamilies.AdmitsNoValueLiteral(composedUsage)
-                && data.State.Clauses.ValueClauseWritten.Contains(item))
+                && item.Writes(DataClauseKind.Value))
             {
                 data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{valueWhere}: the VALUE clause shall not be specified with "
                     + $"USAGE {UsageFamilies.UsageWord(composedUsage)}, the usage of its type '{typeName}' ({UsageFamilies.NoValueClauseRule(composedUsage, data.Edition.Edition)}; "
@@ -460,7 +460,7 @@ internal sealed class TypeExpansion(DataBinder data)
             : subject.Property is not null
                 ? "the PROPERTY clause shall not be specified in the same data description entry as a BASED clause "
                   + $"({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR19a", "§2023:13.16.3 SR21a", y2014: "§2014:13.16.2 SR21a")})"
-            : subject.HasExternalClause
+            : subject.Writes(DataClauseKind.External)
                 ? "the EXTERNAL clause shall not be specified in the same data description entry as the BASED "
                   + $"clause ({data.Edition.Edition.CiteRuleFrom2002("§2002:13.14.2 SR5", "§2023:13.16.3 SR5", y2014: "§2014:13.16.2 SR5")})"
             : subject.IsConstantRecord
@@ -603,7 +603,7 @@ internal sealed class TypeExpansion(DataBinder data)
     {
         using var _ = data.Edition.At(item);
         var operand = item.SameAs!.Value;
-        var written = data.State.Clauses.SameAsWritten(item);
+        var written = item.Written?.Get<WrittenSameAsClause>()?.DataName1;
         item.SameAs = null;
         // An operand the capture refused (a special register, a reference-modifier, a subscript the edition's own rule refuses)
         // was reported there, before this expansion counted errors; one fault, one verdict: the subject copies nothing and binds as

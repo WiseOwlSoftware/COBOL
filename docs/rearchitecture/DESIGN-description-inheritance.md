@@ -1,6 +1,6 @@
 # DESIGN — How a data description gets what it does not write itself
 
-Status: design, not implemented. Scope: the clauses and attributes that reach a data item from somewhere other than
+Status: step 1 of §8 is implemented; the rest is design. Scope: the clauses and attributes that reach a data item from somewhere other than
 its own entry (USAGE, GROUP-USAGE, SIGN, the implied PICTURE, VALUE, SYNCHRONIZED and ALIGNED, JUSTIFIED, BLANK WHEN
 ZERO, BASED, ANY LENGTH, DYNAMIC LENGTH, EXTERNAL, GLOBAL, the type identity), through an enclosing group, a TYPE
 clause, a SAME AS clause, an implication rule or a description the compiler makes.
@@ -115,11 +115,13 @@ Because the field cannot say which it holds, the code keeps the answer elsewhere
 | Device | Count | What it records |
 |---|---|---|
 | `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` (`PicPending`) | 15, 8 and about 20 references | whether `Pic` was written, implied by USAGE, implied by VALUE, or is still owed |
-| `ClauseFacts.SignClauseWritten`, `ValueClauseWritten`, `SameAsWritten` | 3 side tables keyed by item | that the entry itself wrote the clause |
 | `ValueCopiedFrom`, `ExternalFromType` | 7 and 20 references | that a clause came through a copy |
 | `DescriptionDemand.PictureAsWritten`, `_picAsWrittenAhead`, `_completedAhead` | 1 snapshot type, 2 tables | what `Pic` was before the usage walk, for a subtree that was completed early |
 | `ClonedFrom`, `ReferenceSite`, `IsCopiedUnder`, `EditionContext.Muted` | 27, 30, 9 and 5 uses | whether a fault belongs to the declaration or to the place of the copy, decided at each rule |
 | Five forest walks (`ConformanceForest`, `CompositionForest`, `DeclaredForest`, `ClauseResolutionForest`, `AllItems`) | 45 calls | whether a rule's subject is the written entry or the composed one, decided by the choice of walk |
+
+Which clauses the entry itself writes needs no such device: it is `DataItem.Written` (§4.1), which nothing copies and nothing
+changes.
 
 Eight readers ask both fields because neither is the usage of an item: `d.Pic?.Usage ?? d.OwnUsage` and its variants
 in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `ResolveRedefinesPass`,
@@ -131,17 +133,17 @@ in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `
 
 | Attribute | Sources | Written by | Read by | Readers want |
 |---|---|---|---|---|
-| USAGE | own; group; GROUP-USAGE implies it; type; SAME AS and its GR3; default DISPLAY; a temporary's model | `BindEntry`; `CopyEntryDescription`; `ExpandSameAsEntry`; `UsageInheritanceWalk` (into `Pic`) | 25 references to `OwnUsage` in 13 files; `Pic.Usage` everywhere | W: the "same usage in both entries" rule, the SR5 and SR9 screens of TYPE and SAME AS, the edition gate. E: every other reader |
+| USAGE | own; group; GROUP-USAGE implies it; type; SAME AS and its GR3; default DISPLAY; a temporary's model | `BindEntry`; `CopyEntryDescription`; `ExpandSameAsEntry`; `UsageInheritanceWalk` (into `Pic`) | 24 references to `OwnUsage` in 12 files; `Pic.Usage` everywhere | W: `Level85Forbidden`. The clause in force, own or copied: the "same usage in both entries" rule, the SR5 and SR9 screens of TYPE and SAME AS, the edition gate, the implied PICTURE. E: every other reader |
 | WITH NO SIGN | part of the USAGE clause | `BindEntry`; `CopyEntryDescription`; `ExpandSameAsEntry`; `ApplyEffectiveNoSign` | 5 references | E |
 | GROUP-USAGE | own; the enclosing GROUP-USAGE group; type; SAME AS GR4 | `BindEntry`; `CopyEntryDescription`; `ImplyGroupUsage`; the elementary refusal | 55 references in 27 files | W: 2 rules of the clause. E: class, category, length, MOVE, comparison |
-| SIGN | own; group; type; SAME AS and its GR5 | `BindEntry`; `CopyEntryDescription`; `ExpandSameAsEntry`; `CheckSignClausesPass`; `InheritSignWalk` (into `Pic`) | 19 references to `OwnSign` in 9 files; `Pic.SignKind` | W: `CheckSignClausesPass`. E: the rest |
+| SIGN | own; group; type; SAME AS and its GR5 | `BindEntry`; `CopyEntryDescription`; `ExpandSameAsEntry`; `CheckSignClausesPass`; `InheritSignWalk` (into `Pic`) | 18 references to `OwnSign` in 9 files; `Pic.SignKind` | W: `CheckSignClausesPass`. E: the rest |
 | PICTURE | own; implied by VALUE; implied by a picture-less USAGE; type; SAME AS | `BindEntry`; `SynthesizeImpliedPicturesPass`; `CopyEntryDescription`; the usage walk; `CheckPictureRequiredPass` | `Pic` (480), `PictureText` (9) | W: "PICTURE shall not be specified" (§2023:13.16.3 SR8), the size rules of a written string. E: the rest |
 | VALUE | own; type; SAME AS; a group VALUE above | `BindEntry`; `CopyEntryDescription`; the usage walk and `ExpandType` (dropped after a refusal) | `RawValue` 22 references in 15 files, `TableValues` 20 in 11 | W: placement rules of the clause. E: initial values, the literal screens |
 | SYNCHRONIZED, ALIGNED | own; group (2023); type members; SAME AS; not onto a TYPE subject | `BindEntry`; `CopyEntryDescription`; `InheritSynchronized`; `CheckClauseSubjectsPass` | 26 and 14 references | W: the group gate, the subject rules. E: layout |
 | JUSTIFIED, BLANK WHEN ZERO | own; type; SAME AS | `BindEntry`; `CopyEntryDescription` | 40 and 43 references | E (W in the entry's own rules) |
 | BASED, ANY LENGTH, DYNAMIC LENGTH | own; type; SAME AS | `BindEntry`; `CopyEntryDescription`; placement sweeps that clear the flag | 28, 46 and 69 references | E |
-| EXTERNAL | own; file; type (GR3); SAME AS of an item whose type is external | `BindEntry`; `AcquireExternalFromType` | `HasExternalClause` 6, `ExternalFromType` 20 | W: the rules of the clause's own entry. E: is the record external |
-| GLOBAL | own; the record above; the file | `BindEntry`; `CallBindExternalAndGlobalPass` | `HasGlobalClause` 6 | W and E |
+| EXTERNAL | own; file; type (GR3); SAME AS of an item whose type is external | `BindEntry`; `AcquireExternalFromType`; the importer (`IsImportedExternal`) | `Writes(External)` 7, `ExternalFromType` 20 | W: the rules of the clause's own entry. E: is the record external |
+| GLOBAL | own; the record above; the file | `BindEntry`; `CallBindExternalAndGlobalPass` | `Writes(Global)` 5 | W and E |
 | Type identity (`TypeName`, `TypeDeclaration`, `StrongType`) | TYPE; SAME AS of a typed item | `ExpandType`; `CopyEntryDescription` | 49, 13 and 19 references | E |
 
 ### 3.4 The copiers
@@ -171,7 +173,7 @@ pass reads.
 A constant entry may measure an item before the pipeline runs. `DescriptionDemand.CompleteDescriptionAhead` then runs
 the four completion steps on one subtree, records the subtree, and the pipeline's walks skip it. A later copy of an
 entry in that subtree must read `Pic` as it was before, from the snapshot table. `InheritSynchronized` is not among
-the steps run ahead (it changes no length on this implementation today).
+the steps run ahead.
 
 A TYPE clause in a contained program copies a GLOBAL declaration its container has already completed, so the walks
 must give the same result when they run over their own output.
@@ -187,35 +189,37 @@ division what that function does for report entries.
 In `WiseOwl.Cobol.Compiler.Binding.Model`:
 
 ```csharp
-/// Every clause of the data description entry's general format. Closed.
-public enum ClauseKind
-{
-    Aligned, AnyLength, Based, BlankWhenZero, ConstantRecord, DynamicLength, External, Global, GroupUsage,
-    Justified, Occurs, Picture, Property, Redefines, SameAs, SelectWhen, Sign, Synchronized, Type, Typedef,
-    Usage, Validation, Value,
-}
+/// One clause as the programmer wrote it. Immutable. A clause whose operand a rule reads as written is a derived record.
+public record WrittenClause(DataClauseKind Kind, DiagnosticCursor At);
+public sealed record WrittenUsageClause(Usage Usage, DiagnosticCursor At) : WrittenClause(DataClauseKind.Usage, At);
+public sealed record WrittenTypeClause(string TypeName, DiagnosticCursor At) : WrittenClause(DataClauseKind.Type, At);
+public sealed record WrittenSameAsClause(DataReferenceContext DataName1, DiagnosticCursor At) : WrittenClause(DataClauseKind.SameAs, At);
 
-/// One clause as the programmer wrote it. Immutable. One sealed record per kind.
-public abstract record WrittenClause(ClauseKind Kind, DiagnosticCursor At);
-public sealed record UsageClause(Usage Usage, UsagePhrases Phrases, DiagnosticCursor At) : WrittenClause(ClauseKind.Usage, At);
-public sealed record SignClause(SignSpec Sign, DiagnosticCursor At) : WrittenClause(ClauseKind.Sign, At);
-public sealed record PictureClause(string Text, EditingPhrases? Editing, LocaleEditSpec? Locale, DiagnosticCursor At)
-    : WrittenClause(ClauseKind.Picture, At);
-public sealed record ValueClause(ValueForm Form, DiagnosticCursor At) : WrittenClause(ClauseKind.Value, At);
-// ... one for each kind
-
-/// One entry as written: level, name, section, and at most one clause of each kind. Immutable.
+/// The clauses one entry writes. Immutable.
 public sealed class WrittenEntry
 {
-    public int Level { get; }
-    public string? Name { get; }
-    public EntrySection Section { get; }
-    public DiagnosticCursor At { get; }
     public ImmutableArray<WrittenClause> Clauses { get; }
+    public DataClauseKind Kinds { get; }
+    public bool Writes(DataClauseKind kind);
     public T? Get<T>() where T : WrittenClause;
-    public bool Writes(ClauseKind kind);
 }
 ```
+
+The closed list of clauses is the front end's `DataClauseKind` (`Frontend/Cst/DataClauseKind.cs`), which
+`DataClauseKindDriftTests` holds equal to the grammar's alternatives. There is no second list. It is a flags enum, so a
+set of clauses is a value of it. Two members are not clauses: `None`, the empty set, and `Unrecognized`, a word the
+grammar recovers from.
+
+Three facts of the entry shape `WrittenEntry`:
+
+- It holds the clauses that the entry's composition and placement screens admitted. A refused clause is reported there
+  and dropped, so that no later rule is asked of it: EXTERNAL refused beside REDEFINES must not make the record external.
+- An entry holds one clause of each kind, except the validation-clauses, which are one kind for a group of clauses. Of a
+  clause the entry repeats, it holds the one the entry binds.
+- The level, the name, the section and the position are the item's own, which nothing rewrites. They are not kept twice.
+
+PICTURE, SIGN, VALUE and the usage phrases become derived records in step 4, when the `Describer` reads their operands. An
+item with no entry of its own (a reproduced subordinate, a temporary, a register, an imported item) has no `WrittenEntry`.
 
 Where a description comes from, one case per kind of item:
 
@@ -302,33 +306,36 @@ The stored fields of §3.2 and §3.3 become read-only projections of `Effective`
 
 ### 4.2 The rule set, checked by the compiler
 
-One record per edition states how each clause kind travels. Every member is a `switch` expression over `ClauseKind`
-with no discard arm. The build treats warnings as errors, so a `ClauseKind` with no arm does not compile (CS8509).
+One record per edition states how each clause kind travels. Every member is a `switch` expression over `DataClauseKind`
+with no discard arm. The build treats warnings as errors, so a named member with no arm does not compile (CS8509). A
+switch that has an arm for every named member still draws CS8524, for a value no name has; the file of the rule set
+disables that warning alone, and such a value (a set of two clauses) throws `SwitchExpressionException`. `None` and
+`Unrecognized` have an arm that throws.
 
 ```csharp
 public sealed class DescriptionRuleSet(EditionInfo edition)
 {
     /// §2023:13.18.57.4 GR1's list, and each edition's own.
-    public Carry OntoTypeSubject(ClauseKind kind) => kind switch
+    public Carry OntoTypeSubject(DataClauseKind kind) => kind switch
     {
-        ClauseKind.Synchronized or ClauseKind.Aligned => Carry.Excluded("alignment"),
-        ClauseKind.Global or ClauseKind.SelectWhen or ClauseKind.Typedef => Carry.Excluded("named in GR1"),
-        ClauseKind.Value => Carry.SubjectsOwnIsUsed,      // §2023:13.18.57.4 GR3
-        ClauseKind.Based => Carry.SubjectsOwnApplies,     // §2023:13.18.57.4 GR4
-        ClauseKind.Validation => Carry.EachOnce,
-        ClauseKind.Occurs or ClauseKind.Redefines or ClauseKind.Type or ClauseKind.SameAs => Carry.Structure,
-        ClauseKind.Usage or ClauseKind.GroupUsage or ClauseKind.Sign or ClauseKind.Picture or ClauseKind.Justified
-            or ClauseKind.BlankWhenZero or ClauseKind.AnyLength or ClauseKind.DynamicLength or ClauseKind.External
-            or ClauseKind.Property or ClauseKind.ConstantRecord => Carry.Carried,
+        DataClauseKind.Synchronized or DataClauseKind.Aligned => Carry.Excluded("alignment"),
+        DataClauseKind.Global or DataClauseKind.SelectWhen or DataClauseKind.Typedef => Carry.Excluded("named in GR1"),
+        DataClauseKind.Value => Carry.SubjectsOwnIsUsed,      // §2023:13.18.57.4 GR3
+        DataClauseKind.Based => Carry.SubjectsOwnApplies,     // §2023:13.18.57.4 GR4
+        DataClauseKind.Validation => Carry.EachOnce,
+        DataClauseKind.Occurs or DataClauseKind.Redefines or DataClauseKind.Type or DataClauseKind.SameAs => Carry.Structure,
+        DataClauseKind.Usage or DataClauseKind.GroupUsage or DataClauseKind.Sign or DataClauseKind.Picture or DataClauseKind.Justified
+            or DataClauseKind.BlankWhenZero or DataClauseKind.AnyLength or DataClauseKind.DynamicLength or DataClauseKind.External
+            or DataClauseKind.Property or DataClauseKind.ConstantRecord => Carry.Carried,
     };
-    public Carry OntoSameAsSubject(ClauseKind kind) => ...;   // §2023:13.18.49.4 GR1; the 2002 and 2014 lists differ
-    public Carry OntoTemporary(ClauseKind kind) => ...;       // VALUE, ANY LENGTH, BASED, PROPERTY, validation stay behind
-    public Descent FromGroup(ClauseKind kind) => ...;         // to elementary items, to numeric items, to groups, to all, none
-    public GroupKinds SameAsTransfersFrom(ClauseKind kind) => ...;   // §2023:13.18.49.4 GR3, GR4, GR5
+    public Carry OntoSameAsSubject(DataClauseKind kind) => ...;   // §2023:13.18.49.4 GR1; the 2002 and 2014 lists differ
+    public Carry OntoTemporary(DataClauseKind kind) => ...;       // VALUE, ANY LENGTH, BASED, PROPERTY, validation stay behind
+    public Descent FromGroup(DataClauseKind kind) => ...;         // to elementary items, to numeric items, to groups, to all, none
+    public GroupKinds SameAsTransfersFrom(DataClauseKind kind) => ...;   // §2023:13.18.49.4 GR3, GR4, GR5
 }
 ```
 
-Adding a clause is: one member of `ClauseKind`, one `WrittenClause` record, one arm in each switch (the build names
+Adding a clause is: one member of `DataClauseKind`, one `WrittenClause` record, one arm in each switch (the build names
 each missing one), one `required` member of the effective record if the clause has an effect to read (the build then
 names each place that makes a description: the `Describer`'s two constructions, the factory for synthesized items,
 the importer). `Effective.ForTemporary()` and a member's description use `with` on the record, so a new member is
@@ -375,8 +382,9 @@ returns a default.
 
 ### 4.4 Ownership and dependency direction
 
-- `compiler.model` owns `ClauseKind`, `WrittenClause`, `WrittenEntry`, `EntrySource`, `ClauseOrigin`, `Effective<T>`,
-  `GroupContext`, `EffectiveDescription` and its two cases. These are data. They depend on `editions` only.
+- `frontend` owns `DataClauseKind`. `compiler.model` owns `WrittenClause`, `WrittenEntry`, `EntrySource`, `ClauseOrigin`, `Effective<T>`,
+  `GroupContext`, `EffectiveDescription` and its two cases. These are data. They depend on `editions` and on
+  `frontend` (the clause list, the parse context of an operand that is resolved later).
 - `compiler.binding` owns `DescriptionRuleSet`, `Composer`, `Describer` and `DescriptionDiagnostics`. The `Describer`
   is one class in one folder (`Binding/Description/`), a file per clause family: usage and group usage, sign, picture,
   value, alignment, record attributes.
@@ -427,8 +435,7 @@ The edition enters in two places only:
 ### 4.7 What is deleted
 
 - `DataItem`: `OwnUsage`, `OwnSign`, `OwnNoSign`, `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` and
-  `PicPending`, `PictureText`, `ValueCopiedFrom`, `ExternalFromType`, `HasExternalClause`, `HasGlobalClause`,
-  `WrittenTypeName`; the setters of `Pic`, `GroupUsage`, `Synchronized`, `RawValue`, `TableValues`, `Justified`,
+  `PicPending`, `ValueCopiedFrom`, `ExternalFromType`; the setters of `Pic`, `GroupUsage`, `Synchronized`, `RawValue`, `TableValues`, `Justified`,
   `BlankWhenZero`, `IsAligned`, `AlignedAsLevelOne`, `IsBased`, `IsAnyLength`, `IsDynamicLength`, `TypeName`,
   `TypeDeclaration`, `StrongType`.
 - `DescriptionCopyAttribute`, `DescriptionCopyKind`, `DescriptionCopyScope`, `CopyEntryDescription`,
@@ -438,8 +445,10 @@ The edition enters in two places only:
   `IDescriptionCompletion`, `DescriptionStage`, `BindPipeline.DescriptionCompletion` and its validation.
 - `DescriptionDemand.CompleteDescriptionAhead`, `ComposeAhead`, `PictureAsWritten`, `_picAsWrittenAhead`,
   `_completedAhead`. The entry-order half of the class stays.
-- `ClauseFacts.SignClauseWritten`, `ValueClauseWritten`, `SameAsWritten`.
 - The per-rule copy tests named in §4.5.
+
+`PictureText` is not in this list. It is the text of the PICTURE in force, copied with the PICTURE and set by the
+implication of §2023:13.16.3 SR9 and by the report and communication binders, not the text the entry writes.
 
 ## 5. Real defects, by structural cause
 
@@ -461,7 +470,7 @@ means a behavior test of this design catches it. "Not affected" means the design
 | PB3682 | GROUP-USAGE rules ran over storage roots only, so a type declaration was not screened | Impossible: a declaration is described like any tree; which trees a rule visits is not chosen per rule |
 | PB7895 (the half "a TYPE clause brings it") | A rule of the composed entry was asked of written entries only | Impossible: the rule takes the placed item; §4.5 decides who reports |
 | PB7895 (the other half), PB7896 | The check looked for condition-names and missed level 88 entries without one | Not affected |
-| PB889 | A rule names three clauses and the walk tested two | Not affected by the types. The set is written once, as a `ClauseKind` set beside its citation, instead of twice |
+| PB889 | A rule names three clauses and the walk tested two | Not affected by the types. The set is written once, as a `DataClauseKind` set beside its citation, instead of twice |
 | PB836 | A REDEFINES clause the compiler supplied was judged by the syntax rules of a written one | Impossible in kind: a syntax rule takes a `WrittenClause`, which only a written entry has |
 | PB8190 | The type comparison read no OCCURS | Not affected: the comparison walks structure. The rule set makes the question visible, no more |
 | PB7957 | The external record's key was the type-name, not the declaration | Not affected |
@@ -499,7 +508,7 @@ before or after it.
 EXTERNAL is not in TYPE's exclusion list, so it is in force at `XR` with origin `Composed(Own(ST's clause), Site:
 XR)`, and `XR.Effective.External` is true. The rules of an external record take `Effective<bool> External` and so
 apply to `XR`. "Is the record external because of its type" is `External.Origin is Composed`. §2023:13.18.22.3 SR5
-reads the record's `Effective.External` and the declaration's `Written.Writes(ClauseKind.External)`.
+reads the record's `Effective.External` and the declaration's `Written.Writes(DataClauseKind.External)`.
 
 **A type in another compilation group.** No clause names a type of another compilation group. Such a type is in a
 repository record because a formal or a returning item is described with it. The importer makes items with `Source =
@@ -561,7 +570,7 @@ This is a real option, and steps 1 and 2 of §8 are close to it.
 
 What it is: `DataItem` keeps its mutable fields and the passes keep their order. Each pass receives a view type
 (`AsWritten`, `Composed`, `Described`) that exposes only the fields valid in its phase. The copier iterates
-`ClauseKind` through the exhaustive switches of §4.2, and the attributes go.
+`DataClauseKind` through the exhaustive switches of §4.2, and the attributes go.
 
 What it gives: a new clause is one compiler-checked change (the same as §4.2). The copier class (PB522, PB888) is
 closed. A pass cannot read `Pic` before the usage walk through its view.
@@ -592,7 +601,7 @@ to fix or a defect to name in the step.
 
 | Step | What | Size | Model | Changes behavior |
 |---|---|---|---|---|
-| 1 | `ClauseKind`, `WrittenClause`, `WrittenEntry`. `BindEntry` builds the entry beside the fields. Readers that mean "written" move to it: the three side tables, `HasExternalClause`, `HasGlobalClause`, `PictureText`, `WrittenTypeName`, the written readers of `OwnUsage` and `OwnSign` | 3 new files, about 20 changed, 1,000 to 1,300 lines | Opus | no |
+| 1 (done) | `WrittenClause`, `WrittenEntry`. `BindEntry` builds the entry beside the fields. Readers that mean "written" read it: SIGN, VALUE, SAME AS, EXTERNAL, GLOBAL and TYPE as written, and the one written reader of `OwnUsage`. The readers of `OwnUsage`, `OwnSign` and `PictureText` that mean the clause in force wait for step 4 | 1 new file, 18 changed, about 200 lines | Opus | no |
 | 2 | `DescriptionRuleSet` per edition with the exhaustive switches. `CopyEntryDescription` and the two structure cloners are driven by it. The `[DescriptionCopy]` attributes and their two enums go | 2 new files, 6 changed, about 600 lines | Sonnet | no |
 | 3 | `EntrySource` and `ClauseOrigin` on the item; `DescriptionDiagnostics.Report`. `ClonedFrom`, `IsCompilerTemp`, `IsImported`, `ValueCopiedFrom` and `ExternalFromType` become projections of `Source` and of origins. The copy tests of §4.5 move to the one function | 3 new files, about 25 changed, 800 to 1,000 lines | Opus | only where a copy's diagnostic is reported twice or at the wrong entry; each such case is named |
 | 4a | `GroupContext`, `EffectiveDescription`, the `Describer` for USAGE, GROUP-USAGE, SIGN and PICTURE, computed beside the passes. A checking build compares, for every elementary item of the population, the `Describer`'s `Profile` with the `Pic` the passes left, and the set of diagnostics | 8 new files, about 1,500 new lines, 5 changed | Opus | no (the comparison is the proof) |
@@ -639,8 +648,6 @@ about the same; what changes is the kind of code.
 - **Cost.** A member is described where it is placed, so a type used a thousand times is analyzed a thousand times.
   The analysis is cheap and its result for equal inputs is equal, so it can be kept by (entry, received context) if
   the compile time of the largest suite programs moves. Measure in 4a.
-- **CS8509.** The build check of §4.2 rests on the compiler reporting a switch expression over an enum that misses a
-  named member, and on warnings being errors. Step 2 confirms it with the first arm left out.
 - **Readers of `Pic` on a group.** Entry bind today leaves a profile on a group header until the usage walk removes
   it. Code that reads it in between would change. Step 4a's comparison finds each.
 
