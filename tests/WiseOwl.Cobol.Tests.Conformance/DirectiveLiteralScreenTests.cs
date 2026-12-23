@@ -112,17 +112,19 @@ public sealed class DirectiveLiteralScreenTests
     }
 
     /// <summary>The edition gate of the literal's FORMAT (§2023:8.3.3.1: the zero-length literal is a COBOL-2014 introduction,
-    /// VCR row 7.30) reaches a directive operand in a COMPILED branch — and only there, as the directive's
-    /// own gate and the boolean-operator gate do: an omitted branch is not compiled.</summary>
+    /// VCR row 7.30) reaches a directive operand in a compiled branch and in an omitted one: compiler directives and literals "shall be
+    /// syntactically correct in the initial source text and library text" (§2002:7.1), and COBOL-2002 has no such literal.</summary>
     [Theory]
     [InlineData(2002, ">>DEFINE ZL AS \"\"", false)]
     [InlineData(2014, ">>DEFINE ZL AS \"\"", true)]
     [InlineData(2023, ">>DEFINE ZL AS \"\"", true)]
     [InlineData(2002, ">>DEFINE V AS \"A\"\n>>IF V = \"\"\n>>END-IF", false)]
     [InlineData(2002, ">>DEFINE V AS X\"41\"", true)]
-    [InlineData(2002, ">>IF 1 = 2\n>>DEFINE ZL AS \"\"\n>>END-IF", true)]
-    [InlineData(2002, ">>IF 1 = 2\n>>IF \"A\" = \"\"\n>>END-IF\n>>END-IF", true)]
-    public void LiteralFormatEdition_IsGatedInACompiledBranchOnly(int edition, string directives, bool legal)
+    [InlineData(2002, ">>IF 1 = 2\n>>DEFINE ZL AS \"\"\n>>END-IF", false)]
+    [InlineData(2014, ">>IF 1 = 2\n>>DEFINE ZL AS \"\"\n>>END-IF", true)]
+    [InlineData(2002, ">>IF 1 = 2\n>>IF \"A\" = \"\"\n>>END-IF\n>>END-IF", false)]
+    [InlineData(2023, ">>IF 1 = 2\n>>IF \"A\" = \"\"\n>>END-IF\n>>END-IF", true)]
+    public void LiteralFormatEdition_IsGatedInEitherBranch(int edition, string directives, bool legal)
     {
         var (ok, errors, _) = EditionHarness.CompileFull(Program("DLG" + edition, directives), edition);
         if (legal) Assert.True(ok, string.Join("\n", errors));

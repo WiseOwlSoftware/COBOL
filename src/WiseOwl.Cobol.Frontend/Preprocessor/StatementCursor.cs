@@ -107,23 +107,23 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
             int p = Pos;
             if (!TextWordScanner.TryNext(Text, ref p, out word, edition.HasCompilerDirectives)) return false;
             Pos = p;
-            ScreenLiteral(word);
+            ScreenLiteral(word, pseudoText: true);
             return true;
         }
 
         public void Advance(in TextWord word)
         {
             Pos = word.End;
-            ScreenLiteral(word);
+            ScreenLiteral(word, pseudoText: false);
         }
 
-        private void ScreenLiteral(in TextWord word)
+        private void ScreenLiteral(in TextWord word, bool pseudoText)
         {
             if (HasError || word.Kind != TextWordKind.Literal) return;
-            foreach (var v in InitialTextLiterals.OfStatement(word, edition))
+            foreach (var v in InitialTextLiterals.OfStatement(word, edition, pseudoText))
             {
-                diagnostics?.ReportError(v.Descriptor.Code, v.Message, mapped.LocateAt(v.At), default);
-                HasError |= v.Descriptor == Editions.Diagnostics.DiagnosticCatalog.LiteralUnterminated;
+                diagnostics?.Report(v.Code, v.Severity, v.Message, mapped.LocateAt(v.At), default, v.Flag);
+                HasError |= v.Code == Editions.Diagnostics.DiagnosticCatalog.LiteralUnterminated.Code;
             }
         }
 

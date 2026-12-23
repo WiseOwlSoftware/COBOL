@@ -105,7 +105,7 @@ public static partial class ConditionalCompilationProcessor
         var trace = copyProcessor.Trace;
         var resultant = ReplaceStatementProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
             trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null);
-        if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records) return new ConditionalCompilationResult(resultant, [], []);
+        if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records) return new ConditionalCompilationResult(resultant, [], []) { OmittedCobolWords = run.OmittedCobolWords };
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
         // and each inclusion range the source listing reads (DESIGN-listing.md section 4.4).
@@ -115,7 +115,7 @@ public static partial class ConditionalCompilationProcessor
             .Select(e => new StateEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
         var compilationVariables = run.CompilationVariables
             .Select(e => e with { Line = resultantLine[e.Line] + 1 }).ToArray();
-        return new ConditionalCompilationResult(resultant, encounters, compilationVariables);
+        return new ConditionalCompilationResult(resultant, encounters, compilationVariables) { OmittedCobolWords = run.OmittedCobolWords };
     }
 
     /// <summary>
@@ -209,6 +209,16 @@ public static partial class ConditionalCompilationProcessor
         // The compilation's ambient-input gateway — a >>DEFINE … PARAMETER value is read from the
         // environment THROUGH it, so the variable and its value are part of the compilation's recorded inputs.
         private readonly CompilationInputs _inputs;
+        // The operands of the directives that conditional compilation leaves out, asked of their written form alone
+        // (CompileTimeExpressionEvaluator.ReadsNoNames).
+        private readonly CompileTimeExpressionEvaluator _omittedEvaluator;
+        private readonly OmittedDirectives _omittedDirectives;
+
+        /// <summary>The well-formed COBOL-WORDS directives met in omitted branches.</summary>
+        public IReadOnlyList<OmittedCobolWords> OmittedCobolWords => _omittedDirectives.CobolWords;
+
+        /// <summary>The evaluator of a directive's operands: <paramref name="compiled"/> when the directive is in a selected branch.</summary>
+        private CompileTimeExpressionEvaluator EvaluatorFor(bool compiled) => compiled ? _evaluator : _omittedEvaluator;
 
         public Run(IReadOnlySet<string>? leaveDirectives,
             DiagnosticBag? diagnostics, string? sourcePath, CopyProcessor? copy,
@@ -224,12 +234,15 @@ public static partial class ConditionalCompilationProcessor
             // The ONE shared compile-time expression evaluator (ledger C2). Name resolution reads the CURRENT
             // `_defines` (a directive may reference a variable an earlier directive — or a copybook — set); the
             // frontend routes every formation diagnostic to COBOL1619; a directive operand is dot-decimal (§2023:5.3).
+            _omittedDirectives = new OmittedDirectives(_edition, _diag.IsReservedName);
+            var vocabulary = new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + "");
+            _omittedEvaluator = new CompileTimeExpressionEvaluator(_edition, _ => null, _diag, vocabulary, decimalPointIsComma: false) { ReadsNoNames = true };
             _evaluator = new CompileTimeExpressionEvaluator(
                 edition: _edition,
                 resolveName: w => _defines.TryGetValue(w.GetText(), out var v) ? v : null,
                 isRefusedName: _refusedDefines.Contains,
                 diag: _diag,
-                vocab: new CtOperandVocabulary("previously defined numeric compilation variables", "ISO " + _edition.CiteFrom2002("§2002:7.2.5.1 SR1b", "§2023:7.3.6.2 SR1b", y2014: "§2014:7.3.5.1 SR1b") + ""),
+                vocab: vocabulary,
                 decimalPointIsComma: false);
             _copy = copy;
             _trace = copy?.Trace ?? TextStageTrace.None;
@@ -454,7 +467,7 @@ public static partial class ConditionalCompilationProcessor
                     CompilerDirectiveCatalog.CheckOperand(keyword, rest, _edition, sink);
                     // The directives a DOWNSTREAM stage parses never reach that stage from an omitted branch (the line is
                     // consumed below), so the stage's own syntax-only entry asks their operand here.
-                    if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.At);
+                    if (!emitting) StageOperandChecks.CheckOmitted(keyword, rest, _dialectLevel, _bag, _diag.At, _omittedDirectives);
                 }
                 string emit = "";   // directives are consumed by default (output blank line)
                 switch (keyword)
@@ -462,8 +475,7 @@ public static partial class ConditionalCompilationProcessor
                     case "IF":
                     {
                         bool parentActive = _stack.Count == 0 || _stack.Peek().Emitting;
-                        if (!parentActive) CheckCceSyntax(rest, _diag, ">>IF");   // omitted branch: parsed (§2023:7.2.1), never evaluated
-                        bool cond = parentActive && EvaluateCceText(rest, _evaluator, _diag, ">>IF");
+                        bool cond = EvaluateCceText(rest, EvaluatorFor(parentActive), _diag, ">>IF") && parentActive;   // an omitted one is asked its rules (§2023:7.2.1), and selects nothing
                         _stack.Push(new Frame { Kind = FrameKind.If, Phase = FramePhase.IfThen, TextId = _currentText,
                             ParentActive = parentActive, Emitting = cond, BranchTaken = cond, Start = at });
                         break;
@@ -493,8 +505,7 @@ public static partial class ConditionalCompilationProcessor
                             Start = at, EvaluateFlagOn = _flagScan.IsOn(FlagOption.Flag14Evaluate) };   // c anchor (§2023:7.3.15.4 GR4c)
                         string subj = rest.TrimSpaces();
                         if (CobolKeywords.Same(subj, "TRUE")) f.TruthForm = true;
-                        else if (parentActive) f.Subject = EvaluateOperandText(subj, _evaluator, _diag, ">>EVALUATE");
-                        else CheckOperandSyntax(subj, _diag, ">>EVALUATE");   // omitted branch: parsed (§2023:7.2.1), never evaluated
+                        else f.Subject = EvaluateOperandText(subj, EvaluatorFor(parentActive), _diag, ">>EVALUATE");
                         _stack.Push(f);
                         break;
                     }
@@ -532,14 +543,12 @@ public static partial class ConditionalCompilationProcessor
                                 // §2023:7.3.13.3 SR3/SR11/SR12/SR14-16 are properties of EVERY >>WHEN of the directive, not of the
                                 // branch §2023:7.3.13.4 GR4 selects: the operand is parsed and category-checked
                                 // whenever the directive itself is being compiled; only the EMIT decision is gated on an earlier match.
-                                bool match;
-                                if (evalFrame.TruthForm)                                                  // Format 2: constant-conditional-expression
-                                {
-                                    if (evalFrame.ParentActive) match = EvaluateCceText(obj, _evaluator, _diag, ">>WHEN");
-                                    else { CheckCceSyntax(obj, _diag, ">>WHEN"); match = false; }         // omitted branch: parsed, never evaluated
-                                }
-                                else match = MatchWhen(evalFrame.Subject, obj, _evaluator, _diag);        // Format 1: subject = object [THRU object3]
-                                evalFrame.Emitting = match && !evalFrame.BranchTaken;
+                                // A directive in an omitted branch is asked them of its written form, and selects nothing.
+                                var evaluator = EvaluatorFor(evalFrame.ParentActive);
+                                bool match = evalFrame.TruthForm
+                                    ? EvaluateCceText(obj, evaluator, _diag, ">>WHEN")                    // Format 2: constant-conditional-expression
+                                    : MatchWhen(ref evalFrame.Subject, obj, evaluator, _omittedEvaluator, _diag);   // Format 1: subject = object [THRU object3]
+                                evalFrame.Emitting = match && evalFrame.ParentActive && !evalFrame.BranchTaken;
                                 if (evalFrame.Emitting) evalFrame.BranchTaken = true;
                             }
                         }
@@ -562,7 +571,7 @@ public static partial class ConditionalCompilationProcessor
                         // compilation-variable timeline, recorded at this directive's output-frame line (the encounter's,
                         // below) so the CONSTANT FROM and directive-literal uses can read the table as of their own line
                         // (§2023:7.3.11.4 GR1).
-                        if (ApplyDefine(rest, _defines, _evaluator, _diag, _dialectLevel, _inputs, apply: emitting) is var (defined, written, refused))
+                        if (ApplyDefine(rest, _defines, EvaluatorFor(emitting), _diag, _dialectLevel, _inputs, apply: emitting) is var (defined, written, refused))
                         {
                             // The live set the evaluator reads and the timeline the later stages read record the SAME fact:
                             // this directive refused the name, or wrote it and ended any earlier refusal.
@@ -575,9 +584,8 @@ public static partial class ConditionalCompilationProcessor
                     case "DISPLAY":
                         // §2023:7.3.12.4 GR1: the operands are transferred when the directive is processed — in an emitting branch
                         // only, like every directive (an omitted branch is not compiled). The line itself is consumed.
-                        if (emitting) ApplyDisplay(rest, _evaluator, _diag, _inputs, _bag, _trace, origin.Origin);
-                        else if (rest.Length > 0)
-                            ParseDisplayFragment(rest, _diag, ">>DISPLAY", compiled: false);   // omitted branch: nothing is transferred, but the operands are still parsed (§2023:7.2.1)
+                        // In an omitted branch nothing is transferred, and the operands and the UPON phrase are asked their rules (§2023:7.2.1).
+                        ApplyDisplay(rest, EvaluatorFor(emitting), _diag, _inputs, _bag, _trace, origin.Origin);
                         break;
                     case "LISTING":
                         // §2023:7.3.18.3 GR4, GR5: OFF stops the listing of the source lines after it, ON (written, or implied by a
@@ -652,7 +660,7 @@ public static partial class ConditionalCompilationProcessor
                 // separator the directive could not be read without (>>DEFINE V AS"X") is already the reported fault.
                 if (_bag is not null && CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
                     foreach (var v in InitialTextLiterals.OfDirectiveLine(line, keyword, _edition))
-                        _bag.ReportError(v.Descriptor.Code, v.Message, origin.Locate(v.At), default);
+                        _bag.Report(v.Code, v.Severity, v.Message, origin.Locate(v.At), default, v.Flag);
                 _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
                 output.Add(emit);
                 outputOrigins.Add(emit.Length == 0 ? origin.AsConsumedDirective() : origin);
@@ -926,7 +934,7 @@ public static partial class ConditionalCompilationProcessor
         {
             // A DEFINE in an omitted branch changes nothing, but it is still a directive in the initial source text, so its
             // general format, its name and the syntax of its operand are held to §2023:7.3.11.2 / §2023:7.2.1 like any other's.
-            if (kind == DefineKind.Value) CheckOperandSyntax(operand, diag, $">>DEFINE {name}");
+            if (kind == DefineKind.Value) EvaluateOperandText(operand, evaluator, diag, $">>DEFINE {name}", defineValue: true);
             return null;
         }
         switch (kind)
@@ -989,37 +997,29 @@ public static partial class ConditionalCompilationProcessor
     /// syntax error is reported as COBOL1619; a formation error is reported by the evaluator).</summary>
     /// <param name="defineValue">The operand is the value of a <c>&gt;&gt;DEFINE</c>, whose format admits a boolean
     /// EXPRESSION only from COBOL-2023; an EVALUATE subject or WHEN object admits one from 2002.</param>
+    /// <remarks>An operand in an omitted branch comes here with the evaluator that reads no names
+    /// (<see cref="CompileTimeExpressionEvaluator.ReadsNoNames"/>), so it is asked the rules a compiled one is; its value is one only
+    /// when no name decides it.</remarks>
     private static CtValue? EvaluateOperandText(string text, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag, string where, bool defineValue = false)
     {
-        if (ParseOperandFragment(text, diag, where, compiled: true) is not { } frag) return null;
+        bool compiled = !evaluator.ReadsNoNames;
+        if (ParseOperandFragment(text, diag, where, compiled) is not { } frag || !(compiled || diag.JudgesOmittedText)) return null;
         var operand = frag.compileTimeOperand();
-        diag.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
-        diag.GateBooleanOperators(operand);
+        if (compiled) diag.FlagArithmetic(operand);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
         // A refusal of the DEFINE format still evaluates the operand, so every violation of it is reported, not the first
         // (as the operator gates above report and continue); the directive then defines nothing.
-        bool admitted = !defineValue || diag.GateDefineBooleanExpression(operand);
         var value = evaluator.EvaluateOperand(operand, where);
-        return admitted ? value : null;
+        return !defineValue || diag.GateDefineBooleanExpression(operand, value) ? value : null;
     }
-
-    /// <summary>Fragment-parse a compile-time operand WITHOUT evaluating it — the syntax check of a directive in an omitted
-    /// branch (ISO §2023:7.2.1: compiler directives shall be syntactically correct in the initial source text, and the false
-    /// path of an IF or EVALUATE is part of it). A syntax error is COBOL1619, exactly as in a compiled branch;
-    /// evaluation errors (undefined name, category, division) need values and belong to a compiled branch only.</summary>
-    private static void CheckOperandSyntax(string text, DirectiveDiag diag, string where) =>
-        ParseOperandFragment(text, diag, where, compiled: false);
-
-    /// <summary>The constant-conditional-expression twin of <see cref="CheckOperandSyntax"/>.</summary>
-    private static void CheckCceSyntax(string text, DirectiveDiag diag, string where) =>
-        ParseCceFragment(text, diag, where, compiled: false);
 
     // ── ⭐ THE THREE DIRECTIVE-FRAGMENT PARSE FUNNELS ───────────────────────────────────────────
     // A directive operand is lexed apart from the unit, so no tree walk of the unit reaches it. Every fragment this stage
     // parses comes through one of these three, and each asks the same two things of it: is it SYNTACTICALLY a fragment
-    // (COBOL1619 when not), and is every literal in it sound (the literal's own §2023:8.3.3 rules, always; the edition gates
-    // of its format, in a COMPILED branch). A fragment that fails either has no value and is returned as null — the
-    // "already reported" result every caller keeps. A fourth parse site calls a funnel, never DirectiveExpressionFragment.
+    // (COBOL1619 when not), and is every literal in it sound (the literal's own §2023:8.3.3 rules). A fragment that fails
+    // either has no value and is returned as null — the "already reported" result every caller keeps. Each asks the edition
+    // gates of the literals' formats and of the operators too, in every branch (DirectiveDiag.ScreenFragment); a gate leaves
+    // the value intact. A fourth parse site calls a funnel, never DirectiveExpressionFragment.
 
     /// <summary>Report a directive fragment that does not parse. When it parses with some word the edition reserves read as a
     /// name (<paramref name="parses"/> of the text with that word replaced by a word no edition reserves), the fault is that word
@@ -1115,6 +1115,9 @@ public static partial class ConditionalCompilationProcessor
             ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseDisplay(t, diag.Edition) is not null);
             return null;
         }
+        if (!compiled)
+            foreach (var operand in frag.displayDirectiveOperand())
+                if (operand.compileTimeOperand() is { } compileTime) diag.ScreenNames(compileTime, definedConditionsOnly: false);
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -1123,53 +1126,50 @@ public static partial class ConditionalCompilationProcessor
     private static bool EvaluateCceText(string text, CompileTimeExpressionEvaluator evaluator,
         DirectiveDiag diag, string where)
     {
-        if (ParseCceFragment(text, diag, where, compiled: true) is not { } frag) return false;
+        bool compiled = !evaluator.ReadsNoNames;
+        if (ParseCceFragment(text, diag, where, compiled) is not { } frag || !(compiled || diag.JudgesOmittedText)) return false;
         var cce = frag.constantConditionalExpression();
-        diag.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
-        diag.GateBooleanOperators(cce);
-        diag.GateLogicalOperators(cce);
-        diag.GateRelationalOperators(cce);
+        if (compiled) diag.FlagArithmetic(cce);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b) — evaluated context
         return evaluator.EvaluateCce(cce, where) ?? false;
     }
 
     /// <summary>Format-1 WHEN match (§2023:7.3.13.4 GR4): subject == object, or (with THROUGH/THRU) the subject in the
     /// inclusive NUMERIC range [object, object3] (SR12 — a range requires numeric operands). Non-numeric equality
-    /// is category-aware and length-sensitive (GR7).
-    /// <para>⛔ CA1508 IS A FALSE POSITIVE HERE: it reads the third SR12 term, <c>hi.Category !=
-    /// CtCategory.Numeric</c>, as always false, but <c>&gt;&gt;WHEN 2 THRU "Z"</c> reaches it with a numeric subject and
-    /// object and an alphanumeric object-3, and only that term refuses the range (the pb1364 negative golden,
-    /// conformance-suite/cases/7.3.13-EVALUATE/pb1364-when-after-match-through-non-numeric.cob). The analyzer's code fix
-    /// would delete a spec rule; the solution turns the rule off for this guard idiom
-    /// (WiseOwl.Cobol.globalconfig).</para></summary>
-    private static bool MatchWhen(CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
-        DirectiveDiag diag)
+    /// is category-aware and length-sensitive (GR7).</summary>
+    /// <param name="subject">The selection subject. One a compilation-variable-name in left-out text decides takes the category of
+    /// the first object that has one, since every object is of the subject's category (§2023:7.3.13.3 SR11).</param>
+    /// <param name="writtenForm">The evaluator that asks an operand the rules of its written form alone.</param>
+    private static bool MatchWhen(ref CtValue? subject, string whenText, CompileTimeExpressionEvaluator evaluator,
+        CompileTimeExpressionEvaluator writtenForm, DirectiveDiag diag)
     {
         var (loText, hiText) = SplitRange(whenText);
         if (subject is null)
         {
-            // No subject value to compare with: the directive is in an omitted branch (its Subject is never evaluated
-            // there; §2023:7.2.1 still requires it syntactically correct) or its subject was malformed (already reported).
-            // The objects are parsed all the same.
-            CheckOperandSyntax(loText, diag, ">>WHEN");
-            if (hiText is not null) CheckOperandSyntax(hiText, diag, ">>WHEN");
+            // The subject broke a rule (already reported), so there is none to compare with; the objects are asked their own
+            // rules all the same.
+            EvaluateOperandText(loText, writtenForm, diag, ">>WHEN");
+            if (hiText is not null) EvaluateOperandText(hiText, writtenForm, diag, ">>WHEN");
             return false;
         }
         if (EvaluateOperandText(loText, evaluator, diag, ">>WHEN") is not { } lo) return false;
         // §2023:7.3.13.3 SR11 — all selection subjects and objects shall be of the same category.
-        if (subject.Category != lo.Category)
+        if (subject.IsOfAnotherCategoryThan(lo))
         {
             diag.Report(CtDiagCode.DirectiveRule,
-                ">>WHEN: a selection object shall be of the same category as the selection subject (ISO §2023:7.3.13.3 SR11)");
+                $">>WHEN: a selection object shall be of the same category as the selection subject (ISO {EvaluateRule(diag.Edition, "SR11")})");
             return false;
         }
+        if (subject.Category == CtCategory.Unread) subject = CtValue.Unread(lo.Category);
         if (hiText is null) return subject.RelationalEquals(lo);   // GR4a — subject == object (boolean right-extends, §2023:8.8.4.2.8)
         if (EvaluateOperandText(hiText, evaluator, diag, ">>WHEN") is not { } hi) return false;
         // GR4b / SR12 — an inclusive NUMERIC range.
-        if (subject.Category != CtCategory.Numeric || lo.Category != CtCategory.Numeric || hi.Category != CtCategory.Numeric)
+        if (subject.IsNonNumeric || lo.IsNonNumeric || hi.IsNonNumeric)
         {
-            diag.Report(CtDiagCode.DirectiveRule, ">>WHEN: a THROUGH range requires numeric operands (ISO §2023:7.3.13.3 SR12)");
+            diag.Report(CtDiagCode.DirectiveRule, $">>WHEN: a THROUGH range requires numeric operands (ISO {EvaluateRule(diag.Edition, "SR12")})");
             return false;
         }
+        if (subject.Category == CtCategory.Unread) subject = CtValue.Unread(CtCategory.Numeric);   // SR12 says so
+        if (!subject.HasValue || !lo.HasValue || !hi.HasValue) return false;
         return CobolDec.Compare(subject.Number, lo.Number) >= 0 && CobolDec.Compare(subject.Number, hi.Number) <= 0;
     }
 
@@ -1289,7 +1289,7 @@ public static partial class ConditionalCompilationProcessor
                 FlagWarning(FlagOption.Flag14CompileTimeArithmeticExpressions, "a compile-time arithmetic expression", At);
         }
 
-        /// <summary>The boolean-operator introduction gate over an evaluated directive fragment: a
+        /// <summary>The boolean-operator introduction gate over a directive fragment: a
         /// compile-time boolean expression is "formed in accordance with 8.8.2" (ISO §2023:7.3.7.2 SR1) OF THE TARGETED
         /// EDITION, so a B-SHIFT-* below COBOL-2023 is the same COBOL0900 its runtime twin draws — asked through
         /// the ONE body the compilation-unit walk uses (<see cref="BooleanOperatorGate"/>), once per fragment.</summary>
@@ -1302,13 +1302,17 @@ public static partial class ConditionalCompilationProcessor
         /// alternative of the DEFINE general format only in §2023:7.3.11.2 (SR4, GR7); §2002:7.2.9.1 and §2014:7.3.9.1 print
         /// arithmetic-expression-1, literal-1, PARAMETER and OFF, though a compile-time boolean expression is still admitted in
         /// an EVALUATE directive and a constant conditional expression (§2002:7.2.6) — so this is asked at the DEFINE operand
-        /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean LITERAL is literal-1 and is not
-        /// an expression (the grammar enters <c>booleanExpression</c> only for an operator or a parenthesized literal).
+        /// alone, not through <see cref="GateBooleanOperators"/>' per-operator gate. A boolean LITERAL, or the name of a boolean
+        /// variable standing for one, is literal-1 and is not an expression: an operator or parentheses make one (§2023:8.8.2). The
+        /// grammar enters <c>booleanExpression</c> for both but a name in parentheses, whose category only its
+        /// <paramref name="value"/> tells.
         /// Returns false, reported through the ONE <see cref="ConstructRegistry"/> funnel, when the edition lacks the
         /// alternative: the directive then matches no format and defines nothing.</summary>
-        public bool GateDefineBooleanExpression(CobolParserCore.CompileTimeOperandContext operand)
+        public bool GateDefineBooleanExpression(CobolParserCore.CompileTimeOperandContext operand, CtValue? value)
         {
-            if (operand.booleanExpression() is null
+            bool nameInParentheses = value is { Category: CtCategory.Boolean } && operand.arithmeticExpression() is { } ae
+                && SoleOperand.DataRef(ae) is null;
+            if ((operand.booleanExpression() is null && !nameInParentheses)
                 || ConstructRegistry.IsAvailable(edition, Constructs.DefineBooleanExpression2023)) return true;
             if (bag is not null)
                 ConstructRegistry.Check(edition, new BagSink(bag, At), Constructs.DefineBooleanExpression2023,
@@ -1316,7 +1320,7 @@ public static partial class ConditionalCompilationProcessor
             return false;
         }
 
-        /// <summary>The logical-operator introduction gate over an evaluated constant-conditional-expression
+        /// <summary>The logical-operator introduction gate over a constant-conditional-expression
         /// fragment: a >>IF operand is "a complex condition as specified in 8.8.4.9" (ISO §2023:7.3.8.2
         /// SR1 d)) of the targeted edition, so an XOR / EXCLUSIVE-OR connective below COBOL-2023 is the same
         /// COBOL0900 its runtime twin draws — asked through the ONE body the compilation-unit walk uses
@@ -1326,7 +1330,7 @@ public static partial class ConditionalCompilationProcessor
             if (bag is not null) LogicalOperatorGate.Check(edition, new BagSink(bag, At), fragment);
         }
 
-        /// <summary>The relational-operator introduction gate over an evaluated constant-conditional-expression fragment:
+        /// <summary>The relational-operator introduction gate over a constant-conditional-expression fragment:
         /// a >>IF operand is "formed according to the rules in 8.8.4.2" (ISO §2023:7.3.8.2 SR1a) of the
         /// targeted edition, so the symbol <c>&lt;&gt;</c> below COBOL-2014 is the same COBOL0900 its runtime twin draws
         /// — asked through the ONE body the compilation-unit walk uses (<see cref="RelationalOperatorGate"/>), once per
@@ -1339,9 +1343,14 @@ public static partial class ConditionalCompilationProcessor
         /// <summary>The syntax-level screens of a parsed directive fragment, once per fragment, at the directive's line:
         /// the arithmetic operators' own separator context (§2023:8.7.1, through <see cref="SeparatorRule"/> — the ONE body
         /// the compilation-unit parse uses; it reports and leaves the value intact, as a format gate
-        /// does) and the operand's literals against their own §2023:8.3.3 syntax rules and — in a COMPILED branch — the
+        /// does), the operand's literals against their own §2023:8.3.3 syntax rules and the
         /// edition gates of their format, through the ONE body the compilation-unit walk uses
-        /// (<see cref="LiteralScreen"/>). True when every literal is sound; a fragment holding one that is not has no
+        /// (<see cref="LiteralScreen"/>), and the introduction gates of the boolean, logical and relational operators. An operator or
+        /// a literal format the edition lacks is no part of its directive's syntax, and "compiler directives" shall be "syntactically
+        /// correct in the initial source text and library text" (§2023:7.2.1; §2014:7.2; §2002:7.1), so the gates are asked in an
+        /// omitted branch as in a compiled one (<see cref="JudgesOmittedText"/>). The digit capacity of a numeric literal is a
+        /// limit of this compiler and no syntax rule, so it is asked in a compiled branch alone.
+        /// True when every literal is sound; a fragment holding one that is not has no
         /// value and is never evaluated. With no bag the diagnostics have nowhere to go, but the verdict is still the
         /// rule's (the evaluator must not take an unsound literal's empty decoding for the operand's value).
         /// <paramref name="text"/> is the exact text the fragment was lexed from.</summary>
@@ -1350,8 +1359,21 @@ public static partial class ConditionalCompilationProcessor
             // A literal the directive line ends inside (§2023:6.4.2) has no value either.
             bool closed = LiteralScreen.ReportUnterminated(fragment, edition, v => Emit(v.Descriptor.Code, v.Message));
             foreach (var v in SeparatorRule.ArithmeticOperatorViolations(text, fragment, edition)) Emit(v.Descriptor.Code, v.Message);
-            return LiteralScreen.Run(fragment, edition, new BagSink(bag ?? new DiagnosticBag(), At), compiled) && closed;
+            bool gated = compiled || JudgesOmittedText;
+            if (!LiteralScreen.Run(fragment, edition, new BagSink(bag ?? new DiagnosticBag(), At), gated, limitDigits: compiled) || !closed)
+                return false;
+            if (gated)
+            {
+                GateBooleanOperators(fragment);
+                GateLogicalOperators(fragment);
+                GateRelationalOperators(fragment);
+            }
+            return true;
         }
+
+        /// <summary>Whether the edition's directives are judged in an omitted branch. COBOL-85 has no compiler directives, so there the
+        /// refused line that opened the branch is the whole report.</summary>
+        public bool JudgesOmittedText => edition.HasCompilerDirectives;
 
         public void Report(CtDiagCode code, string message) => Emit(
             code == CtDiagCode.DirectiveWordAsName

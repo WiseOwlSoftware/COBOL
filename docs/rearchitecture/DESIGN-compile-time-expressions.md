@@ -86,18 +86,29 @@ EVALUATE is part of that text). So the driver keeps three questions apart:
 that heads the line: a `>>` line with no word or a word that heads no directive is COBOL9509 in every branch, and a directive
 the targeted edition does not have draws the edition gate's code there too, kb/Work PB8235; `>>IMP` alone is accepted in an omitted branch, DOC-A.1-30),
 *operand syntax* (every directive line is asked of `CompilerDirectiveCatalog.CheckOperand` in every branch, and the
-conditional-compilation arms fragment-parse their operands in an omitted branch with `CheckOperandSyntax` /
-`CheckCceSyntax`, which report a malformed operand as COBOL1619 and never need a value) and *evaluation* (names,
-categories, division, which WHEN matches — a compiled branch only, because an omitted branch's `Q` need not be a
-compilation variable). A `>>DEFINE` in an omitted branch is checked against its general format and its operand is
-parsed, but it applies nothing.
+conditional-compilation arms ask the same functions of an operand in an omitted branch as in a compiled one, with an evaluator that
+reads no names, below) and *effect* (what a name stands for, which WHEN matches, what a DEFINE assigns and a DISPLAY transfers — a
+compiled branch only, because an omitted branch's `Q` need not be a compilation variable).
+
+**The rules of an omitted operand's written form (kb/Work PB8237).** The rules of §2023:7.3.3 SR10, §2023:7.3.6.2, §2023:7.3.7.2, §2023:7.3.8.2,
+§2023:7.3.13.3 SR11 and SR12 and §2023:7.3.12.2 are of the initial source text, so the evaluator that reports them for a compiled operand
+walks an omitted one too: `Run._omittedEvaluator`, the evaluator with `ReadsNoNames`. A name there is unread: it has no value
+(`CtValue.HasValue`) and, alone or in parentheses, the category `CtCategory.Unread`; an arithmetic expression that holds one is numeric and
+a boolean expression boolean, with no value. The walk goes on past it, so `ZZ / 0`, `ZZ + 2 ** 2`, `ZZ + 1 = "A"` and `ZZ > "A"` are
+refused whatever ZZ stands for, and a rule that a value or a category of ZZ would decide is silent. An EVALUATE whose subject is
+unread takes the category of the first object that has one (SR11 is about all of them). The digit capacity of a numeric literal and of the
+integer an expression results in is a limit of this compiler (§2023:8.3.3.3.2) and is not asked there. Three things stay with a compiled branch because
+only the processed directives decide them: a name's definition, the redefinition of §2023:7.3.11.3 SR2, and a POP with nothing to restore. So does the
+PLACE of a directive (§2023:7.3.21.3, §2023:7.3.17.3 SR1, §2023:7.3.10.3 SR1, SR5; COBOL2652, COBOL2344): the rules place it in or out of a
+compilation unit, between clauses or statements, or once in the compilation group, and "references to a compilation group after text
+manipulation processing are to the structured compilation group", which does not hold the line.
 
 **Two edition-keyed facts of the DEFINE**. (1) `boolean-expression-1` is an operand of the DEFINE
 general format only from COBOL-2023 (§2023:7.3.11.2); §2002:7.2.9.1 and §2014:7.3.9.1 print arithmetic-expression-1, literal-1,
 PARAMETER and OFF, though a compile-time boolean expression stays admitted in an EVALUATE directive and a constant
 conditional expression (§2002:7.2.6). The gate is the construct row `define-boolean-expression-2023`, asked at the DEFINE operand
-alone by `DirectiveDiag.GateDefineBooleanExpression` (a compiled branch, as every operand gate); a refused operand is a
-refused DEFINE. A boolean LITERAL is literal-1 in every edition. (2) "Shall not be the same as a compiler-directive word"
+alone by `DirectiveDiag.GateDefineBooleanExpression` (in every branch; what a name in parentheses stands for is
+known only in a compiled one); a refused operand is a refused DEFINE. A boolean LITERAL is literal-1 in every edition. (2) "Shall not be the same as a compiler-directive word"
 asks the targeted edition's own clause-8.12 table (`CompilerDirectiveWords.IsReserved(word, edition)`): §2002:8.12, §2014:8.12 and
 §2023:8.12 are three lists, each word carrying the window of editions that print it.
 
@@ -125,8 +136,11 @@ in it sound. A directive operand is lexed apart from the unit, so the unit-tree 
 literals; the funnel hands the fragment to `LiteralScreen`, the body the unit walk uses, so a directive literal draws the
 codes the same literal draws in the program text — COBOL0814 (length), COBOL1635 (hexadecimal grouping),
 COBOL2630 (repertoire) — in a compiled branch and an omitted one alike (§2023:7.2.1). The edition gates of a literal's
-FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) are asked in a compiled branch only,
-as `BooleanOperatorGate`, `LogicalOperatorGate` and `RelationalOperatorGate` are (open: kb/Work PB8236). A fragment holding an unsound literal is never evaluated, so
+FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) and of the operators
+(`BooleanOperatorGate`, `LogicalOperatorGate`, `RelationalOperatorGate`) are asked in the same place, `DirectiveDiag.ScreenFragment`,
+in both kinds of branch: an element the edition lacks is no part of its directive's syntax. At COBOL-85, which has no compiler
+directives, an omitted branch is not judged. The FLAG-14 flag and the
+digit capacity, a limit of this compiler, belong to a compiled branch. A fragment holding an unsound literal is never evaluated, so
 the evaluator's decoders (which answer "" for such a literal) can never supply an operand's value. Words whose operand a downstream stage parses (`TURN`, `FLAG-02`, `FLAG-14`,
 `COBOL-WORDS`) go another way: their stage runs on the FINAL text and never sees an omitted line, so the driver asks the
 stage's check-only entry there (`StageOperandChecks`).
@@ -405,7 +419,8 @@ output device-names CONSOLE and SYSOUT are the compiler's standard output, SYSER
 the ONE `ImplementorNames` table (which therefore lives in `WiseOwl.Cobol.Editions`, beside the directive catalog, where the
 front end and the binder both read it); §2023:5.2.6.4's choice indicators — the device group and LISTING each at most once, in any
 order — are checked once per phrase (COBOL2698). A PARAMETER value that the environment does not supply makes the whole
-directive transfer nothing (GR3). A violation reports and transfers nothing; a directive in an omitted branch does not run.
+directive transfer nothing (GR3). A violation reports and transfers nothing; a directive in an omitted branch does not run, and
+its operands and its UPON phrase are asked the same rules.
 Presence of an operand is the catalog's (`directiveOperand.operandRequired`, COBOL1911), content is the stage's.
 
 ## 9. Compilation-variable value model
