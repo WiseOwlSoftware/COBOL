@@ -326,6 +326,10 @@ public sealed class CobolReport
     [GeneratedCodeCallable]
     public void SetCode(Func<string> read) => _presentation.SetCode(read);
 
+    /// <inheritdoc cref="ReportGroupPresentation.CodeInForce"/>
+    [GeneratedCodeCallable]
+    public string CodeInForce(int positions) => _presentation.CodeInForce(positions);
+
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
     /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2;
     /// <see cref="ReportGroupPresentation.IsPresent"/>).</summary>

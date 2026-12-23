@@ -91,6 +91,8 @@ internal static class InterruptionProgram
             05 RW OCCURS 3.
                10 CE PIC 9 OCCURS 3.
         01 J PIC 9.
+        01 BX PIC X.
+        01 BN REDEFINES BX USAGE BINARY-CHAR UNSIGNED.
         REPORT SECTION.
         RD RP PAGE LIMIT 60 LINES.
         01 DTL TYPE DETAIL LINE PLUS 1.
@@ -102,6 +104,17 @@ internal static class InterruptionProgram
         01 TYPE CONTROL FOOTING FINAL LINE PLUS 1.
             05 COLUMN 1 PIC 99 SOURCE B(TR(1)).
             05 COLUMN 5 PIC 99 SOURCE B(TR(2)).
+        RD RS CONTROL FINAL PAGE LIMIT 60 LINES.
+        01 DTS TYPE DETAIL.
+            05 LINE PLUS 1 PRESENT WHEN TR(TR(1) + 1) = 2.
+                10 COLUMN 1 PIC X VALUE "P".
+            05 LINE PLUS 1.
+                10 COLUMN 1 PIC 9 SOURCE TR(TR(3) + 1).
+                10 COLUMN 3 PIC 9 SOURCE TR(5).
+        01 DTT TYPE DETAIL LINE PLUS 1.
+            05 COLUMN 1 PIC X VALUE "D".
+        01 TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+            05 CNT COLUMN 1 PIC 99 SUM TR(TR(1) + 1) A UPON DTT.
 
         """;
 
@@ -121,6 +134,7 @@ internal static class InterruptionProgram
             SELECT MF ASSIGN TO "t.tmp".
             SELECT RPF ASSIGN TO "rp.txt" FILE STATUS RFS.
             SELECT RQF ASSIGN TO "rq.txt" FILE STATUS RFS.
+            SELECT RSF ASSIGN TO "rs.txt" FILE STATUS RFS.
         DATA DIVISION.
         FILE SECTION.
         FD F.
@@ -137,6 +151,7 @@ internal static class InterruptionProgram
         01 TREC PIC X(2).
         FD RPF REPORT RP.
         FD RQF REPORT RQ.
+        FD RSF REPORT RS.
         WORKING-STORAGE SECTION.
 
         """;
@@ -160,7 +175,8 @@ internal static class InterruptionProgram
             MOVE "321321321" TO ST
             MOVE "--" TO FS GS MS SS HS SG SM SR
             MOVE SPACES TO OUTX MOVE 1 TO OP MOVE 0 TO LC
-            MOVE "m.dat" TO MN.
+            MOVE "m.dat" TO MN
+            MOVE X"02" TO BX.
         SHOW-P.
             SET IY TO ID1(1) SET J TO IY MOVE J TO IDS(1:1)
             SET IY TO ID1(2) SET J TO IY MOVE J TO IDS(2:1)
@@ -296,7 +312,7 @@ internal static class InterruptionProgram
     private const string OperandConditions = "EC-USER-A EC-BOUND-SUBSCRIPT";
 
     /// <summary>The conditions of the operations. Checking for them is enabled only in the units of the forms that have one, because every enabled name adds to the code of every statement.</summary>
-    private const string OperationConditions = "EC-SIZE-ZERO-DIVIDE EC-SIZE-TRUNCATION EC-OVERFLOW EC-I-O EC-PROGRAM-NOT-FOUND";
+    private const string OperationConditions = "EC-SIZE-ZERO-DIVIDE EC-SIZE-TRUNCATION EC-OVERFLOW EC-I-O EC-PROGRAM-NOT-FOUND EC-DATA-CONVERSION";
 
     /// <summary>Checking is enabled at the statements of the cells and nowhere else. The compiler looks through every directive before a statement, so a unit has few of them.</summary>
     private const string CheckingOff = ">>TURN EC-ALL CHECKING OFF\n";
