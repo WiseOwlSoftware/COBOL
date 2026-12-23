@@ -945,8 +945,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         var lane = NumericLanes.Combine(LaneOf(a), LaneOf(b), _rcv.Real, StandardDecimal);
         if (!StandardDecimal && !FloatItemLane(a, b))
         {
-            a = LiftApproximation(a);
-            b = LiftApproximation(b);
+            a = LiftApproximation(a, native: !StandardDecimal);
+            b = LiftApproximation(b, native: !StandardDecimal);
         }
         // STANDARD / STANDARD-DECIMAL arithmetic (§2023:8.8.1.5): every operation of an arithmetic expression
         // evaluates in SDIDI form (decimal128 semantics), rounded per-op to 34 significant digits with the
@@ -1135,8 +1135,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>An engine-produced binary64 approximation as the SDIDI of its shortest round-trip decimal
     /// (<c>CobolDec.FromApproximation</c>, which <see cref="DecOperandExact"/> applies to the same operand — the VALUE is
     /// unchanged); every other operand passes through.</summary>
-    private static NumX LiftApproximation(NumX x) =>
-        x is { Real: true, Approximate: true } ? new NumX(K.DecFromApproximation(x.Node), 0, Dec: true) : x;
+    private static NumX LiftApproximation(NumX x, bool native) =>
+        x is { Real: true, Approximate: true } ? new NumX(K.DecFromApproximation(x.Node, native), 0, Dec: true) : x;
 
     /// <summary>The binary64 lane of <see cref="CombineCore"/> — the floating arm of the native dispatch whose other
     /// arm is <see cref="CombineNative"/>, and it owes the SAME size-error rules (the
@@ -1290,7 +1290,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private EmitExpr DecOperandExact(NumX x) => DeU(x) switch
     {
         { Dec: true } d => d.Node,
-        { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node),
+        { Real: true, Approximate: true } r => K.DecFromApproximation(r.Node, native: !StandardDecimal),
         // a float ITEM: its exact value, rounded once; under STANDARD-DECIMAL a signaling NaN is the invalid operation (§2023:8.8.1.5.1)
         { Real: true } r => K.DecFromBinary64(StandardDecimalOperands ? K.FloatSignalInvalid(r.Node) : r.Node, IntermediateModeNode),
         { Wide: true } w => K.WideToDec(w.Node, w.Scale),   // the lowering: round-to-odd, 34 digits
@@ -1706,7 +1706,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         using var scope = Numeric();
         var b = K.B;
         var check = b.Constant(NumNodes.Bool, checkLessThanZero);
-        x = LiftApproximation(x);
+        x = LiftApproximation(x, native: false);   // an interval is a finite value
         return x.Carrier switch
         {
             NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.ContinueAfter_Double_Boolean, null, x.Node, check),
@@ -1744,7 +1744,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         using var scope = Numeric();
         var b = K.B;
-        x = LiftApproximation(x);
+        x = LiftApproximation(x, native: false);   // an interval is a finite value
         return x.Carrier switch
         {
             NumXCarrier.Binary64 => b.Call(RuntimeRefs.CobolTiming.IntervalMilliseconds_Double, null, x.Node),

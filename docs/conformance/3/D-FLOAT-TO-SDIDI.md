@@ -54,7 +54,7 @@
   0.1 is the size error (the value is not representable in the mask), as it already was for a fixed-point
   receiver. That exact reading is for a floating-point DATA ITEM alone: a fixed-point sender (a BY CONTENT argument at
   §2023:14.2.3 GR9's activation boundary, `MoveSending.ExactValue`) is edited by its own decimal digits, and an
-  approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.ApproximationToEdit`), so
+  approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.FromNativeApproximation`), so
   neither shows the binary noise of a double (0.3 is `+3.0000000000000000E-01`, never `+2.9999999999999998E-01`).
   The value a multi-receiver MOVE holds for its receivers (§2023:14.9.25.4 GR1's "temp", "an intermediate
   result item provided by the implementor") is held as the approximation it is (`BoundHeldValue`), so

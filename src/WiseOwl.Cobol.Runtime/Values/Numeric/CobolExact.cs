@@ -110,7 +110,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact FromDec(CobolDec value, int? precision = null)
     {
-        return value.IsNaN ? NaN : new(value, precision ?? CobolDec.FractionDigits(value));
+        return value.IsNonFinite ? NonFinite(value.ToDouble()) : new(value, precision ?? CobolDec.FractionDigits(value));
     }
 
     /// <summary>An SDIDI value whose precision only the run time knows, in the spelling that carries it.</summary>
@@ -291,7 +291,7 @@ public readonly struct CobolExact
     /// boundary: the lowering of an exact value a consumer with no exact form takes (<c>NumericRenderer.LowerWide</c>) and the operand
     /// of an SDIDI body.</summary>
     [GeneratedCodeCallable]
-    public CobolDec Image => IsNonFinite(out double binary64) ? CobolDec.FromBinary64(binary64, CobolRounding.Truncation) : _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _sdidi ? _dec : _wide.ToDec(_scale);
+    public CobolDec Image => IsNonFinite(out double binary64) ? CobolDec.OfNative(binary64, CobolRounding.Truncation) : _isBig ? _big.ToDec(CobolRounding.Truncation, jam: true) : _sdidi ? _dec : _wide.ToDec(_scale);
 
     /// <summary><see cref="Image"/> with the precision this value carries: the dividend or divisor of a nested native quotient
     /// (<c>CobolDecWithPrecision.DivTruncatedToOdd</c>), whose working scale is read from it.</summary>
@@ -369,9 +369,9 @@ public readonly struct CobolExact
     /// truncation can lie one unit below it (4.99999 for the binary64 quotient 5) and leave the remainder the difference.</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact SubsidiaryQuotient(CobolExact a, CobolExact b, int scale) =>
-        TryBinary64Operands(a, b, out double x, out double y)
-            ? TruncatedQuotient(FromBinary64(CobolFloat.Div(x, y)), From(1, 0), scale, scale)
-            : TruncatedQuotient(a, b, scale, scale);
+        !TryBinary64Operands(a, b, out double x, out double y) ? TruncatedQuotient(a, b, scale, scale)
+            : FromBinary64(CobolFloat.Div(x, y)) is var quotient && quotient.IsNonFinite(out _) ? quotient   // no digits to truncate
+            : TruncatedQuotient(quotient, From(1, 0), scale, scale);
 
     /// <summary>The quotient truncated toward zero at <paramref name="w"/> fraction digits, carrying <paramref name="precision"/>: exact
     /// on the wide form while the dividend's alignment fits it (<see cref="CobolWide.DivTruncated"/>), else exact on the
@@ -554,7 +554,6 @@ public readonly struct CobolExact
             (false, SizeChecks.None) => CobolPower.Binary64(x, y),
             (false, _) => CobolPower.Binary64Checked(x, y, taken),
         };
-        if (!double.IsInfinity(x) && !double.IsInfinity(y)) CobolDec.RejectInfinity(r);   // as OfBinary64Operation
         return OfBinary64Result(r, floatItem);
     }
 
@@ -708,9 +707,13 @@ public readonly struct CobolExact
         _isBig ? _big.ToDec(mode, jam: false) : _sdidi ? _dec : _wide.ToDecRounded(_scale, mode);
 
     /// <summary>The truncated remainder (<c>REM</c>) or the floored modulus (<c>MOD</c>) of two exact values past the wide form, exact
-    /// (<see cref="CobolBig.Remainder"/>) at their larger scale; the caller owns the zero-divisor rule.</summary>
+    /// (<see cref="CobolBig.Remainder"/>) at their larger scale; the caller owns the zero-divisor rule. Over an infinity or a NaN it is the
+    /// binary64 remainder the item holding it has (<see cref="CobolIntrinsics.RemReal"/>); a MOD never meets one, because its arguments are
+    /// integers (<see cref="CobolIntrinsics.IntegerArgExact"/>).</summary>
     internal static CobolExact Remainder(CobolExact a, CobolExact b, bool floored) =>
-        Of(CobolBig.Remainder(a.AsBig(), b.AsBig(), floored), 0);
+        a.IsNonFinite(out _) || b.IsNonFinite(out _)
+            ? FromBinary64(CobolIntrinsics.RemReal(a.AsBinary64(), b.AsBinary64()))
+            : Of(CobolBig.Remainder(a.AsBig(), b.AsBig(), floored), 0);
 
     /// <summary>The integer part of an arbitrary-precision value (truncation toward zero, or the floor) held at precision 0, and whether
     /// a fraction was dropped (§2023:15.3 type 6's integrality test).</summary>
