@@ -207,9 +207,9 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <c>ReceiverContext.WorkingScale</c> keep) but never below the 17 fraction digits that item holds, and the
     /// fraction takes what the integer part leaves — so <c>PIC 9V9(19)</c> times <c>PIC 9V9(19)</c> (bound 2 + 38) is
     /// S9(2)V9(36) and holds 12 whole, where cutting the integer part to keep all 38 fraction digits would hold 2. A value
-    /// that really has more digits than the carrier holds is cut, as every fixed-point intermediate is.</para>
-    /// Any other value (an expression with a quotient, a power or a function in it, a function value itself) keeps
-    /// <see cref="ValueOperandPic"/>, the widest scaled item with the returned-value item's 21 integer digits.</summary>
+    /// this item is not known to hold is held with every digit instead (<see cref="MayPassTheScaledItem"/>); the item then states its scale.</para>
+    /// Any other value (an expression with a quotient, a power or a function in it, a function value itself) has
+    /// <see cref="ValueOperandPic"/>, the widest scaled item with the returned-value item's 21 integer digits, for its description.</summary>
     private static PicInfo ValueOperandPicOf(BoundOperand c)
     {
         if (c is not BoundComputedOperand { Expr: var expression and not BoundIntrinsicCall }
@@ -303,7 +303,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// value-operand item. The decimal floating-point item holds every value the exact
     /// lanes produce (an SDIDI's 34 digits, NUMVAL's 31) whole, so each receiver's store from it is the one conversion its
     /// single-receiver MOVE makes; an exact value of 37 or 38 significant digits, which only the <c>Int128</c> scaled
-    /// lane carries, is cut to 36 — the carrier limit.</summary>
+    /// lane carries, or more, is held with every digit instead (<see cref="MayPassTheScaledItem"/>).</summary>
     private static bool FloatingPointNumericSet(IReadOnlyList<Place>? receivers) =>
         receivers is { Count: > 0 }
         && receivers.All(r => r.DenotedItem is not null
@@ -860,8 +860,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         if (cat is PicCategory.Numeric)
         {
             var pic = IntermediatePic(c, use);
-            // the description carries the class and the scale-0 fact; the value is held with every digit where 38 are not known to hold it
-            bool exact = (ReferenceEquals(pic, IntegerIntermediatePic) || use is { Receivers: not { Count: > 0 }, AsText: false } && !pic.IsFloat) && MayPassTheScaledItem(c);
+            // the description carries the class and the scale-0 fact; the value is held with every digit where the description is not known to hold it: an
+            // integer function's, a value operand's, and the one several numeric receivers with a floating-point one among them share (WidestFloatEditedPic)
+            bool exact = (ReferenceEquals(pic, IntegerIntermediatePic) || pic.IsFloatEdited || use is { Receivers: not { Count: > 0 }, AsText: false } && !pic.IsFloat) && MayPassTheScaledItem(c);
+            if (exact && pic.IsFloatEdited) pic = ValueOperandPic;   // held as the number itself, never as an edited image
             return new TempModel(
                 new DataItem { Level = 1, CobolName = "__SENDVAL-FN", ClrName = "__sendvalFn", Pic = pic },
                 DynLimit: 0, FunctionValue: true, Approximation: pic.IsFloat && ReturnsApproximationValue(c),

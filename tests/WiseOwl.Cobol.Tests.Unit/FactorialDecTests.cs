@@ -9,8 +9,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// FACTORIAL on the SDIDI lane (ISO §2023:15.36.4 RV1c — the equivalent arithmetic expression
 /// n × (n−1) × … × 1 in standard-decimal arithmetic). Expected values hand-derived: 34! =
 /// 295232799039604140847618609643520000000 — 39 digits with 7 trailing zeros, so every intermediate product
-/// fits decimal128 exactly (the dropped digits are always trailing zeros) and the result is EXACT, where the
-/// Int128 native lane's documented 33 cap answered the §2023:15.3 default 0 for a conforming argument.
+/// fits decimal128 exactly (the dropped digits are always trailing zeros) and the result is EXACT. The native half is
+/// the exact product at any size (§2023:15.36.4 RV1 sets no limit; DOC-A.1-123).
 /// </summary>
 public sealed class FactorialDecTests
 {
@@ -50,12 +50,23 @@ public sealed class FactorialDecTests
     }
 
     [Fact]
-    public void NativeFactorial_PastInt128_RaisesSizeOverflow_NotArgumentError()
+    public void NativeFactorial_PastInt128_IsTheExactProduct()
     {
-        // The NATIVE half: 34 CONFORMS to §2023:15.36.3 AR1, so an EC-ARGUMENT-FUNCTION default 0
-        // would be a silent wrong answer — the value exceeds the native Int128 intermediate, which is the SIZE
-        // error class (CONFORMANCE.md items 70/179). 33! stays exact on the carrier.
-        Assert.Throws<CobolSizeError>(() => CobolIntrinsics.Factorial(34));
+        // 33! is the last one the Int128 body is called for; 34! = 295232799039604140847618609643520000000 fits neither
+        // 38 digits nor Int128. Expected values from an arbitrary-precision product.
         Assert.Equal(Int128.Parse("8683317618811886495518194401280000000"), CobolIntrinsics.Factorial(33));
+        Assert.Equal(0, CobolExact.Compare(CobolIntrinsics.FactorialExact(34), CobolExact.FromDec(D("2952327990396041408476186096435200", 5))));
+        Assert.Equal(UInt128.Parse("295232799039604140847618609643520000000"),
+            CobolIntrinsics.FactorialExact(34).ToUnscaledMagnitude(0, CobolRounding.Truncation, checkedTransfer: true));
+        // 40! = 815915283247897734345611269596115894272000000000, its low-order 38 digits in an unchecked transfer.
+        Assert.Equal(Int128.Parse("47897734345611269596115894272000000000"),
+            CobolIntrinsics.FactorialExact(40).ToUnscaled(0, CobolRounding.Truncation, checkedTransfer: false));
+    }
+
+    [Fact]
+    public void NativeFactorial_PastThePublishedRange_RaisesSizeOverflow()
+    {
+        // 2200! has 6400 digits, past the 10^6145 of DOC-A.1-179.
+        Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolIntrinsics.FactorialExact(2200)).EcName);
     }
 }
