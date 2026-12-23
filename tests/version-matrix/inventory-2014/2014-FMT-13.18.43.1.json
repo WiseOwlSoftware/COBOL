@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.43.1",
+ "rule-digest": "00015ecc16c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#recordClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitRecordClause",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-FMT-13_18_43_1; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2002-record-formats-accepted; conformance:cases/13.16.41@2002-RECORD-CLAUSE/2002-FMT-13_16_41_1; conformance:cases/13.16.41@2002-RECORD-CLAUSE/g2-record-varying-unstated-max; conformance:cases/13.18.43-RECORD/l1c23_record_format3_variable; conformance:cases/13.18.43-RECORD/pb721-record-bytes-below-2023; conformance:cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7199_report_fd_varying_85; conformance:cases/13.18.43@2014-RECORD-clause/2014-FMT-13_18_43_1-legal",
+ "notes": "§2014:13.18.43.1. The formats with their optional words: g2002-record-formats-accepted, l1c23_record_format3_variable, g2-record-varying-unstated-max and pb7199_report_fd_varying_85. A constant-name as an integer: the placed accepted case, whose RECORD K1 prints ABCDEFGHIJ. Outside the format: 2002-FMT-13_16_41_1, pb721-record-bytes-below-2023 and the placed refusal (COBOL1970)."
+}

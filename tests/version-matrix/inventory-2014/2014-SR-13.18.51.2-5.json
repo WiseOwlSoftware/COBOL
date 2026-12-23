@@ -3,6 +3,6 @@
  "rule-digest": "e3562f892add",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#ResolveRecordFormatPass.Screen",
- "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr5_first_elementary_item; conformance:cases/13.18.51-SELECT-WHEN-clause/SR-13_18_51_3-5",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr5_first_elementary_item; conformance:cases/13.18.51-SELECT-WHEN-clause/SR-13_18_51_3-5; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5-subscript; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5-subscript-control",
  "notes": "§2014:13.18.51.2 SR5. Arms: with FORMAT the variable not the first item refused (select_when_sr5_first_elementary_item) and the first item accepted (SR-13_18_51_3-5); without FORMAT the variable may stand elsewhere (the placed program)."
 }

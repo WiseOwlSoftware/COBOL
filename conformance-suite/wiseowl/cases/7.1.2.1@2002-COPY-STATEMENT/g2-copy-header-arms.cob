@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-copy-header-arms
-      *> rules: [2002-FMT-7.1.2.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-7.1.2.1, 2014-FMT-7.2.2.1]
+      *> accept: [2002, 2014]
       *> files: [G2CPL.cpy, G2LIB/G2CPL.cpy]
       *> source-format: fixed
       *> portable: unverified

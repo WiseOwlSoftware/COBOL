@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1354_copy_header_syntax
-      *> rules: [FMT-7.2.3.2]
+      *> rules: [FMT-7.2.3.2, 2014-FMT-7.2.2.1]
       *> source-format: fixed
       *> portable: unverified
       *>---
