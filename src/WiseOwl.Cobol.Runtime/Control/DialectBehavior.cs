@@ -811,17 +811,12 @@ public enum DialectBehavior
     /// outside the intermediate's range is legal. The consumer is <c>IntrinsicBinder</c>'s algebraic-range screen
     /// (COBOL1660).</summary>
     AlgebraicArgumentInArithmeticRange = 86,
-    /// <summary>§1985:II.2.1.4.1 — at COBOL-85 a Format 1 file has ONE record size ("All input-output operations on the file can
-    /// process only this one record size", Format 1 applying "regardless of the individual record descriptions"), and the 1985 RECORD
-    /// clause sizes a record by its description only when no RECORD clause is written (§1985:VII.3.8.4 GR1), so the record a
-    /// sequential REWRITE releases through a shorter description is the file's integer-1 positions and §1985:VII.4.5.4 GR10's size
-    /// test is met. §2002:13.16.41.3 GR3 sizes every record, in every format, by its description ("The size of a record is
-    /// determined by the sum of the number of bytes in all fixed length elementary items"; §2014 and §2023:13.18.43.4 GR3 the same)
-    /// and leaves the 1985 sentence to the informative annex (§2002:E.1.1.4.1), so from 2002 §2002:14.8.33.3 GR16 counts the
-    /// description's size and a shorter description is refused '44'. The Format 1 rule and the REWRITE size test
-    /// read the same in every edition and are not the edge (determination D-FIXED-REWRITE-SIZE; VCR row 7.143).
-    /// The consumer is <c>WriteEmitter.RewriteLengthArg</c>.</summary>
-    FixedFileRewriteCountsFileRecordSize = 87,
+    /// <summary>§2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 — after the procedure of a nonfatal exception condition completes normally, control goes to an
+    /// implicit CONTINUE statement after the interrupted statement, so what that statement had not done is not done. §2002:14.5.12.1.3 2) and
+    /// §2014:14.6.12.1.3 2) go on "as specified in the statement for normal execution" and their USE statements say nothing else of a condition
+    /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
+    /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
+    NonfatalProcedureLeavesTheStatement = 87,
     /// <summary>§2002:8.3.1.2.5.3 GR2b — a figurative constant used "in association with a data item, literal, or intermediate result" is
     /// repeated to "the number of character positions in the associated data item, literal, or intermediate result" (§2023:8.3.3.6.4
     /// GR2 the same). §1985:IV.4.2.2.2.3 GRL2.1 repeats it only to "the associated data item" and GRL2.3 gives <c>ALL literal</c> "not
@@ -881,12 +876,6 @@ public enum DialectBehavior
     /// numeric item, the SIGN phrase shall not be specified", so <c>--std 2014</c> refuses the phrase there. §2023:14.9.39.3 SR31 keeps only
     /// the two arms for a signed item, so from 2023 the phrase is admitted (VCR row 7.152). The consumer is <c>SetContentBinder.BindSetContent</c>.</summary>
     SetContentSignOfUnsignedAdmitted = 96,
-    /// <summary>§2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 — after the procedure of a nonfatal exception condition completes normally, control goes to an
-    /// implicit CONTINUE statement after the interrupted statement, so what that statement had not done is not done. §2002:14.5.12.1.3 2) and
-    /// §2014:14.6.12.1.3 2) go on "as specified in the statement for normal execution" and their USE statements say nothing else of a condition
-    /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
-    /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
-    NonfatalProcedureLeavesTheStatement = 97,
 }
 
 /// <summary>
@@ -1306,11 +1295,10 @@ public static class DialectBehaviors
             "7.142", "§2014:15.39.3 RV1", "§2002:15.33.3 RV1",
             "the entry of a floating-point numeric-edited argument of HIGHEST-ALGEBRAIC or LOWEST-ALGEBRAIC shall be such that its "
             + "extreme passes an IN-ARITHMETIC-RANGE test only from COBOL-2014; COBOL-2002 has no such test and no such rule"),
-        new(DialectBehavior.FixedFileRewriteCountsFileRecordSize, "fixed-file-rewrite-counts-file-record-size", 2002,
-            "7.143", "§2002:13.16.41.3 GR3", "§1985:II.2.1.4.1",
-            "a sequential REWRITE of a record description shorter than the fixed record size of its file is refused '44' only from "
-            + "COBOL-2002, which sizes every record by its description; COBOL-85 lets a fixed file process only its one record size, so the "
-            + "record released equals the one replaced"),
+        new(DialectBehavior.NonfatalProcedureLeavesTheStatement, "nonfatal-procedure-leaves-the-statement", 2023,
+            "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
+            "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
+            + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
         new(DialectBehavior.FigurativeAssociatesWithLiteral, "figurative-associates-with-literal", 2002,
             "7.144", "§2002:8.3.1.2.5.3 GR2b", "§1985:IV.4.2.2.2.3 GRL2.1",
             "a figurative constant opposite a literal is repeated to the literal's size only from COBOL-2002; COBOL-85 repeats "
@@ -1349,10 +1337,6 @@ public static class DialectBehaviors
             "7.152", "§2023:14.9.39.3 SR31", "§2014:14.9.35.2 SR31a",
             "the SIGN phrase of SET CONTENT TO FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is admitted for an unsigned item only from "
             + "COBOL-2023; COBOL-2014 forbids it"),
-        new(DialectBehavior.NonfatalProcedureLeavesTheStatement, "nonfatal-procedure-leaves-the-statement", 2023,
-            "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
-            "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
-            + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
     ];
 
     static DialectBehaviors()
