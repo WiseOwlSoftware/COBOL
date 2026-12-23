@@ -48,10 +48,17 @@ public static class MarginRCutScreen
                 var at = cut.CutLocation;
                 if (Holds(reported, DiagnosticCatalog.ProgramTextPastMarginR.Code, at)
                     || Holds(warnings, DiagnosticCatalog.TokenCutAtMarginR.Code, at)) continue;
+                string position = $"position {cut.Cut.LastProgramTextPosition}";
+                // Only the token's last segment ends it; the program-text area of an earlier one runs to margin R and the next
+                // line goes on with the token (§2023:6.3.5).
+                string reading = offset == token.StopIndex - token.StartIndex
+                    ? $"ends at {position} with the cut text right after it and no space between, so the compiler read the token as far "
+                        + "as it was written within the program-text area"
+                    : $"runs to {position} of this line with the cut text right after it and goes on in the continuation line, so the "
+                        + "compiler read the token without the cut text";
                 warnings.Add(new Diagnostic(DiagnosticCatalog.TokenCutAtMarginR.Code, DiagnosticSeverity.Warning,
-                    $"{cut.Cut.AccountAt(edition)} The token '{WrittenSource.Of(token)}' ends at position {cut.Cut.LastProgramTextPosition} with the "
-                    + "cut text right after it and no space between, so the compiler read the token as far as it was written within "
-                    + $"the program-text area, which may not be the token meant. {cut.Cut.Remedy}", at, TextSpan.Empty));
+                    $"{cut.Cut.AccountAt(edition)} The token '{WrittenSource.Of(token)}' {reading}, which may not be the token meant. "
+                    + cut.Cut.Remedy, at, TextSpan.Empty));
             }
         }
         return warnings;
