@@ -312,7 +312,7 @@ public sealed class ReferenceResolver
             if (report && Site is not null && answer.Place is { } place)
             {
                 if (_data.EvaluatedOdoItems.Contains(place.Item) || _data.IsUnderContainerTableEvaluatedAtReference(place.Item))
-                    _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current + 1);
+                    _data.Procedure.OperandEvaluations.Advance(_data.Procedure.OperandEvaluations.Current.PlusClause());
             }
             return answer;
         }
@@ -764,8 +764,13 @@ public sealed class ReferenceResolver
         occursLevels.Reverse();
         if (occursLevels.Count != exprs.Count) return null;   // wrong subscript count → loud
         // The ONE displacement term of a fixed level (WindowScope.FixedLevelTerm), the one the Tier-B view window takes, with the
-        // subscript checks a reference's term carries (PlaceBuilder.BoundOf).
-        var disp = occursLevels.Select((lv, k) => WindowScope.FixedLevelTerm(lv, exprs[k], PlaceBuilder.BoundOf(lv, Places.OdoReferenceCheckFor))).ToList();
+        // subscript checks a reference's term carries (PlaceBuilder.BoundOf); in bits for a bit item, whose occurrences share bytes.
+        bool bits = BitLayout.IsBitItem(item);
+        var disp = occursLevels.Select((lv, k) =>
+        {
+            var bound = PlaceBuilder.BoundOf(lv, Places.OdoReferenceCheckFor);
+            return bits ? WindowScope.FixedLevelBitTerm(lv, exprs[k], bound) : WindowScope.FixedLevelTerm(lv, exprs[k], bound);
+        }).ToList();
         return new AddressOfOperand(item, disp, refMod, bitPlace, extent, operandPlace);
     }
 
@@ -776,7 +781,8 @@ public sealed class ReferenceResolver
     /// modifier (§2023:8.4.3.3.4 GR5) — "a position outside the area of identifier-1", the area being the group's current
     /// size under §2023:13.18.38.4 GR8); null for every operand whose size is a compile-time fact.</param>
     /// <param name="Item">The data item the reference names (the table ELEMENT's item for a subscripted one).</param>
-    /// <param name="OccursDisplacement">The <c>(idx − 1) × width</c> byte terms within the item's storage class, or null
+    /// <param name="OccursDisplacement">The <c>(idx − 1) × width</c> terms within the item's storage class, in bytes and for a bit item in
+    /// bits (<see cref="WindowScope.FixedLevelBitTerm"/>), or null
     /// for an unsubscripted reference — and for an item at or under a dynamic-capacity table, which §2023:8.4.3.11.3 SR6
     /// refuses before any address is formed (no occurrence of one has a fixed stride).</param>
     /// <param name="RefMod">The screened reference modifier, or null when none is written. §2023:8.4.3.11.4 GR1's
@@ -916,7 +922,7 @@ public sealed class ReferenceResolver
     /// §2023:8.4.3.6.2's general format is the bare word, so a suffixed occurrence is some other (undefined)
     /// reference and must keep the ordinary resolution.</para></summary>
     internal bool IsExceptionObjectRegister(Core.DataReferenceContext dref) =>
-        _data.Edition.Edition.Has(2002)
+        ReservedWords.Find("EXCEPTION-OBJECT")!.IsReservedAt(_data.Edition.DialectLevel)
         && dref.dataReferenceSuffix().Length == 0
         && Procedure.Verbs.OoBinder.OoIsExceptionObject(dref.GetText(), _data.CobolWords);
 
@@ -1013,7 +1019,7 @@ public sealed class ReferenceResolver
         _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
             $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
             + $"table, so {RegisterDefinitionRule} places the register inside that outer table. "
-            + $"{_data.Edition.Edition.CiteRuleFrom2014("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {RegisterSubscriptRule} "
+            + $"{_data.Edition.Edition.CiteRule("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5", y2002: "§2002:8.4.1.2.2 SR3 and SR5", y2014: "§2014:8.4.1.2.2 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {RegisterSubscriptRule} "
             + "forbids subscripting data-name-3 — no reference form is writable. Name the register only on "
             + "a dynamic-capacity table that has no table ancestor, or read the capacity with FUNCTION "
             + "LENGTH over the subscripted inner table instead.");

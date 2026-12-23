@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
@@ -364,11 +365,11 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// is required "even though a particular reference … might yield an integer value".</summary>
     public IntrinsicType? FunctionType { get; init; }
 
-    /// <summary>The name of the folded function (<c>LENGTH</c>, <c>HIGHEST-ALGEBRAIC</c> …), set where the fold is made
+    /// <summary>The folded function (LENGTH, HIGHEST-ALGEBRAIC …), set where the fold is made
     /// (<c>IntrinsicBinder.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
     /// makes too (<see cref="FunctionDeviceForm.Literal"/>) shows as the literal it is, and any other folded value shows as the
     /// returned value of the call it replaced.</summary>
-    public string? FoldedFunction { get; init; }
+    public IntrinsicFunction? FoldedFunction { get; init; }
 
     /// <summary>The decimal separator the source wrote the literal with — see
     /// <see cref="BoundNumericLiteral.DecimalSeparator"/>, to which <c>IntrinsicBinder.OperandOf</c> carries it.</summary>
@@ -708,13 +709,37 @@ public sealed record BoundIntrinsicCall(
     /// at the activation of the runtime element (§2023:14.6.6 GR2), as the ANYCASE keyword's folding does. The functions of the program collating
     /// sequence (MAX, MIN, ORD-MAX, ORD-MIN, ORD, CHAR, CHAR-NATIONAL) compare by "the locale current at the time the collating sequence is used
     /// at runtime" (§2023:12.3.6.4 GR12), a time of its own, as the editing of a LOCALE picture is (§2023:14.6.6 GR6).</para></summary>
-    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Name switch
+#pragma warning disable CS8524 // every member has an arm, and Sig.Id holds no other value
+    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Id switch
     {
-        "LOCALE-COMPARE" => LocaleCategory.Collate,
-        "LOCALE-DATE" or "LOCALE-TIME" or "LOCALE-TIME-FROM-SECONDS" => LocaleCategory.Time,
-        "NUMVAL-C" or "TEST-NUMVAL-C" when LocaleWritten => LocaleCategory.Monetary,
-        _ => null,
+        IntrinsicFunction.LocaleCompare => LocaleCategory.Collate,
+        IntrinsicFunction.LocaleDate or IntrinsicFunction.LocaleTime or IntrinsicFunction.LocaleTimeFromSeconds => LocaleCategory.Time,
+        IntrinsicFunction.NumvalC or IntrinsicFunction.TestNumvalC => LocaleWritten ? LocaleCategory.Monetary : null,
+        IntrinsicFunction.Abs or IntrinsicFunction.Acos or IntrinsicFunction.Annuity or IntrinsicFunction.Asin or IntrinsicFunction.Atan
+            or IntrinsicFunction.Baseconvert or IntrinsicFunction.BooleanOfInteger or IntrinsicFunction.ByteLength or IntrinsicFunction.Char
+            or IntrinsicFunction.CharNational or IntrinsicFunction.CombinedDatetime or IntrinsicFunction.Concat or IntrinsicFunction.Convert
+            or IntrinsicFunction.Cos or IntrinsicFunction.CurrentDate or IntrinsicFunction.DateOfInteger or IntrinsicFunction.DateToYyyymmdd
+            or IntrinsicFunction.DayOfInteger or IntrinsicFunction.DayToYyyyddd or IntrinsicFunction.DisplayOf or IntrinsicFunction.E
+            or IntrinsicFunction.ExceptionFile or IntrinsicFunction.ExceptionFileN or IntrinsicFunction.ExceptionLocation
+            or IntrinsicFunction.ExceptionLocationN or IntrinsicFunction.ExceptionStatement or IntrinsicFunction.ExceptionStatus
+            or IntrinsicFunction.Exp or IntrinsicFunction.Exp10 or IntrinsicFunction.Factorial or IntrinsicFunction.FindString
+            or IntrinsicFunction.FormattedCurrentDate or IntrinsicFunction.FormattedDate or IntrinsicFunction.FormattedDatetime
+            or IntrinsicFunction.FormattedTime or IntrinsicFunction.FractionPart or IntrinsicFunction.HighestAlgebraic or IntrinsicFunction.Integer
+            or IntrinsicFunction.IntegerOfBoolean or IntrinsicFunction.IntegerOfDate or IntrinsicFunction.IntegerOfDay
+            or IntrinsicFunction.IntegerOfFormattedDate or IntrinsicFunction.IntegerPart or IntrinsicFunction.Length or IntrinsicFunction.Log
+            or IntrinsicFunction.Log10 or IntrinsicFunction.LowerCase or IntrinsicFunction.LowestAlgebraic or IntrinsicFunction.Max
+            or IntrinsicFunction.Mean or IntrinsicFunction.Median or IntrinsicFunction.Midrange or IntrinsicFunction.Min or IntrinsicFunction.Mod
+            or IntrinsicFunction.ModuleName or IntrinsicFunction.NationalOf or IntrinsicFunction.Numval or IntrinsicFunction.NumvalF
+            or IntrinsicFunction.Ord or IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin or IntrinsicFunction.Pi
+            or IntrinsicFunction.PresentValue or IntrinsicFunction.Random or IntrinsicFunction.Range or IntrinsicFunction.Rem
+            or IntrinsicFunction.Reverse or IntrinsicFunction.SecondsFromFormattedTime or IntrinsicFunction.SecondsPastMidnight
+            or IntrinsicFunction.Sign or IntrinsicFunction.Sin or IntrinsicFunction.SmallestAlgebraic or IntrinsicFunction.Sqrt
+            or IntrinsicFunction.StandardCompare or IntrinsicFunction.StandardDeviation or IntrinsicFunction.Substitute or IntrinsicFunction.Sum
+            or IntrinsicFunction.Tan or IntrinsicFunction.TestDateYyyymmdd or IntrinsicFunction.TestDayYyyyddd
+            or IntrinsicFunction.TestFormattedDatetime or IntrinsicFunction.TestNumval or IntrinsicFunction.TestNumvalF or IntrinsicFunction.Trim
+            or IntrinsicFunction.UpperCase or IntrinsicFunction.Variance or IntrinsicFunction.WhenCompiled or IntrinsicFunction.YearToYyyy => null,
     };
+#pragma warning restore CS8524
 
     /// <summary>A call that reads the current locale (<see cref="CurrentLocaleCategory"/>) and whose arguments activate a function: the data-pointer
     /// temporary into which the statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead
@@ -848,8 +873,8 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
     /// <summary>The folded function's §2023:15.2 type — see <see cref="BoundNumLiteral.FunctionType"/>.</summary>
     public IntrinsicType? FunctionType { get; init; }
 
-    /// <summary>The folded function's name - see <see cref="BoundNumLiteral.FoldedFunction"/>.</summary>
-    public string? FoldedFunction { get; init; }
+    /// <summary>The folded function: see <see cref="BoundNumLiteral.FoldedFunction"/>.</summary>
+    public IntrinsicFunction? FoldedFunction { get; init; }
 
     /// <summary>The decimal separator the SOURCE wrote this literal with: the comma under DECIMAL-POINT IS COMMA
     /// (ISO §2023:12.3.7.4 GR14a): "The character written in numeric literals to represent the decimal separator shall
@@ -1143,13 +1168,12 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
 /// <summary>A boolean expression used as a RELATION operand (ISO §2023:8.8.4.2.2) — the ONE carrier that lets a
 /// boolean expression sit in a <see cref="BoundRelational"/> beside another boolean operand (item↔item compares
 /// ride the SAME BoundRelational + renderer branch, never a parallel node; feedback_one_mechanism_per_job).
-/// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
-/// argument of a CALL or INVOKE: §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
-/// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
-/// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
-/// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>)
-/// like every other sender, instead of a second store written beside it.</para></summary>
-public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
+/// <para>It is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2 argument of a CALL, an INVOKE or a function too:
+/// §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement with the argument as the sending operand", so the
+/// argument rides the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>) like every other sender. Its value has the length §2023:8.8.2
+/// gives the expression, a literal's positions counted: the narrower width of §2023:14.9.8.4 GR3 is a rule of COMPUTE alone
+/// (<see cref="BoundComputeBoolean"/>).</para></summary>
+public sealed record BoundBoolOperand(BoundBoolExpr Expr) : BoundOperand;
 
 // ── Conditions ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1320,6 +1344,13 @@ public closed record BoundStatement
     /// Set at exactly two places — <c>OperandEvaluationWindow.DrainPending</c> and <c>OoBinder.OoWrapPropertyOps</c> — never by a
     /// construction site remembering to.</summary>
     public bool OperandEvaluation { get; init; }
+
+    /// <summary>⛔ TRUE WHEN THIS OPERAND-EVALUATION STEP BELONGS TO AN ARGUMENT OF A FUNCTION-IDENTIFIER OR OF AN INLINE METHOD INVOCATION (or to the object the method is
+    /// invoked on). A condition it raises means that the element is not activated: "If an exception condition exists, no function is activated"
+    /// (ISO §2023:8.4.3.2.4 GR6a; §2014:8.4.2.2.3 GR6a; §2002:8.4.2.2.3 GR5a), "no method is invoked" (§2023:14.9.23.4 GR7a by §2023:8.4.3.4.4 GR1). The identifier then
+    /// references no value, and the statement it is written in ends (determination D-FUNCTION-NOT-ACTIVATED). Set by
+    /// <c>OperandEvaluationWindow.MarkArgumentSteps</c> alone, when the argument list is bound.</summary>
+    public bool ArgumentEvaluation { get; init; }
 
     /// <summary>⛔ WHERE THE STATEMENT IS WRITTEN — ON EVERY STATEMENT NODE, STAMPED BY THE ONE FUNNEL. A rule asked AFTER binding, from the bound tree (every gate of
     /// <c>VersionConformancePass</c>'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement rules, the SET and MOVE
@@ -1887,8 +1918,10 @@ public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod
 /// ITEM referenced in the expression (§2023:14.9.8.4 GR3 — literal-only larger sides don't count), left-aligned /
 /// right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The width is NOT a member:
 /// an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary
-/// item), so the emitter carries it at run time (<c>BooleanRenderer.RenderAtItemWidth</c>).</summary>
-public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets) : BoundStatement;
+/// item), so the emitter carries it at run time (<c>BooleanRenderer.NodeAtItemWidth</c>).
+/// <para><paramref name="Holds"/>: the store is no COMPUTE statement but the compiler's, of a value an argument or an EVALUATE subject is held at
+/// (<c>SendingValueTemp.MaterializeBoolean</c>), so GR3 does not apply and the value keeps the length §2023:8.8.2 gives the expression.</para></summary>
+public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets, bool Holds = false) : BoundStatement;
 
 /// <summary><c>IF cond THEN then-stmts [ELSE else-stmts]</c>.</summary>
 public sealed record BoundIf(
@@ -2146,7 +2179,8 @@ public sealed record BoundSetPointer(
 /// BASED item the value IS its implicit data-address pointer (§2023:8.6.5 :8791); for a cell-backed record the
 /// emitter renders <c>ManagedPointer.At(cell, classOffset)</c> over the item's forced/EXTERNAL storage cell.
 /// <paramref name="OccursDisplacement"/> carries a SUBSCRIPTED operand's occurrence displacement — the typed
-/// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) of character positions added to the item's class offset
+/// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) added to the item's class offset, in bytes and for a bit item in bits,
+/// as its class offset then is (<see cref="DataItem.ClassBitOffset"/>; §2023:8.5.1.6.3)
 /// (the occurrences lie end-to-end in the ONE cell image, §2023:8.4.3.11.4 GR1 — the address OF THE OCCURRENCE); null for an
 /// unsubscripted operand.
 /// <paramref name="RefMod"/> carries a REFERENCE-MODIFIED operand's leftmost position (null when none
@@ -2169,10 +2203,9 @@ public sealed record BoundAddressOf(DataItem Item, IReadOnlyList<OffsetTerm>? Oc
 /// holds an OCCURS DEPENDING ON table (§2023:13.18.38.4 GR8) — it replaces <paramref name="Positions"/>, the
 /// maximum, which a read of the same reference never measures against;
 /// <paramref name="UnitBits"/> the storage width of one position (<see cref="RefModPlace.PositionBits"/>: 8 for a
-/// character, 16 for a national character, 1 for a bit) and <paramref name="LeadBits"/> the bit within its first
-/// byte at which identifier-1 starts (nonzero only for a bit item, whose SR4 b) alignment proof guarantees the
+/// character, 16 for a national character, 1 for a bit item, whose SR4 b) alignment proof guarantees that the
 /// slice itself starts on a byte boundary).</summary>
-public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits, int LeadBits,
+public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits,
     OdoGroupPlace? CurrentExtent = null);
 
 /// <summary>A bound §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER (<c>ADDRESS OF PROGRAM …</c>) as a pointer VALUE: the
@@ -2680,18 +2713,35 @@ public sealed record EcStatementInfo(
     string StatementName,
     string Location)
 {
-    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT. True of an arithmetic statement with a SIZE ERROR phrase from COBOL-2002:
-    /// "Any exception condition, including EC-SIZE, that is raised during item identification for the operands … is processed as defined for that exception condition and
-    /// execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). A fatal condition ends every statement; this is what a NONFATAL
-    /// one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it (§2023:14.6.13.1.5). Set by <c>EcNameSetBinder.EcWrap</c>; the raise sites that read it are
-    /// <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
-    public bool IdentificationEndsStatement { get; init; }
+    /// <summary>What the statement's own rule says of a condition raised while it identifies its operands. Set by <c>EcNameSetBinder.EcWrap</c>.</summary>
+    public IdentificationRule Identification { get; init; }
+
+    /// <summary>⛔ A CONDITION RAISED WHILE THE STATEMENT IDENTIFIES ITS OPERANDS ENDS IT (<see cref="Identification"/>). A fatal condition ends every statement; this is what a
+    /// NONFATAL one needs, whose raise otherwise returns to the statement (§2023:14.6.13.1.4 3) and 4)); an exception object is one, and no TURN enables it
+    /// (§2023:14.6.13.1.5). The raise sites that read it are <c>ExceptionState.IdentificationEndsStatement</c>'s.</summary>
+    public bool IdentificationEndsStatement => Identification is not IdentificationRule.StatementGoesOn;
+}
+
+/// <summary>The rule a statement has of its own for a condition raised while it identifies its operands.</summary>
+public enum IdentificationRule
+{
+    /// <summary>None: the general rule of the condition decides (§2023:14.6.13.1.4).</summary>
+    StatementGoesOn,
+
+    /// <summary>An arithmetic statement with a SIZE ERROR phrase, from COBOL-2002: "Any exception condition, including EC-SIZE, that is raised during item identification for the
+    /// operands … is processed as defined for that exception condition and execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2).</summary>
+    ArithmeticCeases,
+
+    /// <summary>A CALL or an INVOKE statement: its operands are evaluated at its beginning, and "If an exception condition exists, no program is called" (§2023:14.9.4.4 GR3a;
+    /// §2014:14.9.4.3 GR3a; §2002:14.8.4.3 GR3a) and "no method is invoked" (§2023:14.9.23.4 GR7a; §2014:14.9.22.3 GR7a; §2002:14.8.22.3 GR7a). What the element propagates
+    /// is no condition of an operand, so the rule ends where the element returns (<c>EcRaiseSites.ElementReturned</c>).</summary>
+    NothingActivated,
 }
 
 /// <summary>A statement bound under ENABLED exception-condition checking (>>TURN … CHECKING ON in scope at its
 /// line, §2023:7.3.25.4 GR6): the emitter sets the statement EC context, emits <paramref name="Inner"/> with the
-/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round an arithmetic statement that an activation's
-/// exception object can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
+/// per-raise-point guards, and clears it. Absent wherever checking is off — checking-off emits NOTHING new — save round a statement that an exception object an operand's
+/// activation propagates can end (<see cref="EcStatementInfo.IdentificationEndsStatement"/>), for which a group with no EC feature emits nothing either.</summary>
 public sealed record BoundEcChecked(BoundStatement Inner, EcStatementInfo Info) : BoundStatement;
 
 /// <summary>A statement that carries its own §2023:7.3.25 checking state to run time because the exception-name it may raise is NOT known at compile time:
@@ -2735,7 +2785,19 @@ public interface IProfiledStatement
 /// hoisted before the statement, and NOTE 1 places the RESUME AT NEXT STATEMENT "after the END-IF".</para>
 /// <para>Created by <c>StatementBinder.BindStatement</c> exactly when the statement drained an operand-evaluation
 /// step, so a statement without one binds byte-identically.</para></summary>
-public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
+public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
+{
+    /// <summary>True when executing the statement evaluates activations written in a clause (<c>EcCheckingProfile.OfEvaluatingStatement</c>): the statement then hands them
+    /// <see cref="CheckingProfile"/> at run time.</summary>
+    public bool EvaluatesClauses { get; init; }
+
+    /// <summary>True when one of the steps evaluates an argument of a function or a method (<see cref="BoundStatement.ArgumentEvaluation"/>), so that a condition can end
+    /// the statement although no procedure of the unit takes it.</summary>
+    public bool EvaluatesArguments { get; init; }
+
+    /// <summary>The checking state of the statement (<see cref="IProfiledStatement.CheckingProfile"/>).</summary>
+    public WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile CheckingProfile { get; init; } = WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.None;
+}
 
 /// <summary>The steps of ONE receiving operand that run when its statement reaches it, bound to that moment: <paramref name="Open"/> runs immediately before the receiver is accessed, <paramref name="Close"/> immediately after
 /// it is stored — and not at all when that store raised a size error. Two kinds of receiver carry such steps

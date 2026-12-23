@@ -111,6 +111,23 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
     internal void PlacePropertyGetsAtArgument(PendingMark before) =>
         Pending.AddRange(host.Oo.OoDrainPropertyGets(before.PropertyOps));
 
+    /// <summary>⛔ THE ARGUMENT LIST OF A FUNCTION OR OF AN INLINE METHOD INVOCATION IS BOUND: every step registered since <paramref name="mark"/> evaluates one of its arguments, or
+    /// the object a method is invoked on (<see cref="BoundStatement.ArgumentEvaluation"/>). Called before the activation itself is registered, so the activation is marked only when
+    /// it is in its turn part of an argument. An intrinsic function is a function-identifier too, and registers no step of its own.</summary>
+    internal void MarkArgumentSteps(int mark)
+    {
+        Pending.Change(mark, Pending.Mark() - mark, AsArgument);
+    }
+
+    /// <summary><see cref="MarkArgumentSteps"/> of the <paramref name="count"/> steps from <paramref name="position"/> on, which hold the values of a function's arguments. Holding a value
+    /// activates nothing, so the one condition such a step can raise is EC-DATA-CONVERSION of the content it reads; where the group cannot enable it nothing is marked.</summary>
+    internal void MarkHeldArguments(int position, int count)
+    {
+        if (ctx.Data.DataConversionChecking) Pending.Change(position, count, AsArgument);
+    }
+
+    private static BoundStatement AsArgument(BoundStatement step) => step with { ArgumentEvaluation = true };
+
     /// <summary>Whether evaluating the operands written under <paramref name="written"/> may run code of the program's: a user-defined
     /// function's activation, with or without the word FUNCTION, an inline method invocation or an object property's method. A routing
     /// question, asked before the operand is bound: it binds nothing and reports nothing.</summary>
@@ -144,11 +161,11 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
             var step = taken[i] with { OperandEvaluation = true };
             if (step is IProfiledStatement a)
             {
-                profile ??= ctx.EcState.Turn.ProfileAt(host.StatementLine);
+                profile ??= host.StatementLine is { } line ? ctx.EcState.Turn.ProfileAt(line) : EcCheckingProfile.OfEvaluatingStatement;
                 step = a.WithCheckingProfile(profile);
             }
             taken[i] = step;
-            ctx.Data.Procedure.OperandEvaluations.Advance(ctx.Data.Procedure.OperandEvaluations.Current + 1);
+            ctx.Data.Procedure.OperandEvaluations.Advance(ctx.Data.Procedure.OperandEvaluations.Current.Plus(step));
         }
         return taken;
     }

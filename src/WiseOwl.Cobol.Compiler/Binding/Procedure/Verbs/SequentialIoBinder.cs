@@ -48,7 +48,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             var retryMark = host.Window.Mark;
             RetrySpec? retry;
             List<BoundStatement>? retrySteps;
-            using (ctx.Data.Procedure.OperandEvaluations.Enter(0))
+            using (ctx.Data.Procedure.OperandEvaluations.Enter(default))
             {
                 retry = clause.retryPhrase() is { } rp ? host.BindRetry(rp) : null;
                 retrySteps = host.Window.DrainPerEvaluation(retryMark);

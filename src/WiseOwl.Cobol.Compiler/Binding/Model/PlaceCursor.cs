@@ -146,6 +146,15 @@ internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceC
 /// (<see cref="SlotWindow"/>, <see cref="CellComponents"/>) — or a dynamic-capacity table's element cell.</param>
 internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, WindowScope Scope) : PlaceCursor(Item)
 {
+    /// <summary>The bit the cursor entered the scope at and the entry item's static one there, when the entry window is a bit window: a member's
+    /// bit position is displaced by their difference, which <see cref="Base"/> cannot give (<see cref="RedefViewPlace.FirstBit"/>). Null for
+    /// any other entry, which starts at a byte.</summary>
+    private BitEntry? EntryBit { get; init; }
+
+    /// <param name="RunTime">The entry window's first bit.</param>
+    /// <param name="Static">The entry item's static bit offset in the scope.</param>
+    private readonly record struct BitEntry(Position RunTime, int Static);
+
     /// <summary>The cursor over the window <paramref name="rv"/> denotes — re-anchored on its scope's cell, and
     /// positioned at the element when the window is one occurrence of a dynamic-capacity table.</summary>
     public static ViewCursor Over(RedefViewPlace rv)
@@ -154,7 +163,8 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
         var scope = new WindowScope(rv.Cell, rv.Backing, OrdinalBase: null, Entry: null, ScopeTable: item.IsDynamicTable ? item : null)
             { Occurrences = rv.Occurrences };
         if (rv.DynOrdinal is { } o) scope = scope with { Entry = new OrdinalEntry(o, scope.StaticOrdinalOf(item)) };
-        return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope);
+        return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope)
+            { EntryBit = rv.Bit is null ? null : new BitEntry(rv.FirstBit, scope.StaticBitOffsetOf(item)) };
     }
 
     /// <summary>The cursor over <paramref name="child"/> of the structure at <paramref name="path"/> when it is an entry of a Tier-B REDEFINES class, whose one stored string
@@ -180,7 +190,7 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
             ?? throw new InvalidOperationException($"'{Item.DisplayName}' is a dynamic-capacity table in a class with no storage cell "
                 + "(§2023:13.18.44.3 SR17 keeps one out of a REDEFINES; only a cell surface puts it in a class, kb/Work PB1042)");
         return Item.IsDynamicTable
-            ? this with { Scope = next, Base = new PositionConstant(0), BaseOffset = 0 }
+            ? this with { Scope = next, Base = new PositionConstant(0), BaseOffset = 0, EntryBit = null }
             : this with { Scope = next };
     }
 
@@ -216,15 +226,20 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
     public override Place ToPlace()
     {
         int delta = Scope.StaticOffsetOf(Item) - BaseOffset;
-        // ⛔ THROUGH THE ONE WINDOW BUILDER. `Base - BaseOffset` is the entry place's
-        // RUNTIME displacement with its static in-class offset removed — exactly what the builder needs,
-        // because a bit member's own position is already carried in BITS by DataItem.ClassBitOffset and
-        // re-deriving it from a byte expression would round a sub-byte member down to its containing byte.
-        // An entry at its own static offset (a self-evaluating base equal to it) has no runtime displacement.
+        // ⛔ THROUGH THE ONE WINDOW BUILDER, which adds a bit member's static position (DataItem.ClassBitOffset) itself.
         Position origin = delta != 0 ? new PositionBinary(Base, PositionOperator.Add, new PositionConstant(delta)) : Base;
-        Position? displacement = Base.IsSelfEvaluating && Base.ConstantValue == BaseOffset
+        return Scope.ViewOf(Item, new PositionOffset(origin, Scope.Terms), BitDisplacement());
+    }
+
+    /// <summary>How many bits the entry window lies past its item's static position: the entry's RUNTIME displacement, null for an entry at its
+    /// own static offset (a self-evaluating position equal to it).</summary>
+    private Position? BitDisplacement()
+    {
+        if (EntryBit is { } entry) return Displacement(entry.RunTime, entry.Static);
+        return Displacement(Base, BaseOffset) is { } bytes ? RedefViewPlace.BitsOfBytes(bytes) : null;
+
+        static Position? Displacement(Position at, int fromStatic) => at.IsSelfEvaluating && at.ConstantValue == fromStatic
             ? null
-            : new PositionBinary(Base, PositionOperator.Subtract, new PositionConstant(BaseOffset));
-        return Scope.ViewOf(Item, new PositionOffset(origin, Scope.Terms), displacement);
+            : new PositionBinary(at, PositionOperator.Subtract, new PositionConstant(fromStatic));
     }
 }

@@ -34,9 +34,6 @@ using Core = CobolParserCore;
 /// </summary>
 internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
 {
-    /// <summary>The editions that carry the rule: COBOL-85 only (<c>Year &lt; 2002</c>).</summary>
-    private bool InForce => ctx.Edition.Edition.Year < 2002;
-
     /// <summary>Refuse a statement that omits its mandatory exception phrase. Reports and returns false when the rule is
     /// violated; true otherwise (a screen, not a branch: the caller keeps binding).</summary>
     /// <param name="file">The file the statement names.</param>
@@ -46,7 +43,7 @@ internal sealed class ExceptionPhraseRequirement(BinderContext ctx)
     /// phrase alone is not "the phrase": §1985 prints no NOT forms, and COBOL-2002's NOT twins are phrases of their own.</param>
     public bool Require(FileModel file, InvalidKeyVerb verb, Core.ConditionalPhrasesContext? phrases)
     {
-        if (!InForce || Written(file, verb, phrases)) return true;
+        if (!ctx.Edition.Edition.ExceptionPhraseIsRequired || Written(file, verb, phrases)) return true;
         if (!Rule.TryGet(verb, file, out var rule) || HasApplicableUse(file)) return true;
         ctx.Edition.Error(DiagnosticCatalog.IoExceptionPhraseRequired,
             $"{rule.Statement} of {(file.IsSequential ? "sequential" : file.Organization.ToString().ToLowerInvariant())} file '{file.DisplayName}' specifies no "

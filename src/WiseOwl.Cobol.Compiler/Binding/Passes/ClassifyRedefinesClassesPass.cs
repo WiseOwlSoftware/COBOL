@@ -190,7 +190,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
                     + "), so it has no fixed area for the storage association "
-                    + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1")
+                    + binder.Edition.Edition.Cite("§2014:13.18.44.3 GR1", "§2023:13.18.44.4 GR1", y2002: "§2002:13.16.42.3 GR1", y2014: "§2014:13.18.44.3 GR1")
                     + " requires; it shall not be the subject of a REDEFINES");
                 binder.Edition.NoteEntryRefusalReported(dynSubject);
                 tier = RedefinesTier.Rejected;
@@ -488,10 +488,13 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // byte are units here) and, sharing a non-byte unit, on the POSITION COUNT. Everything else drops to
         // Tier B, whose windows carry the unit explicitly. The extent test is ByteWidth for the same reason the
         // class width is.
+        // ⛔ AND NO TABLE AMONG THEM, one of a single occurrence included. OCCURS 1 leaves the entry the canonical's bytes, but a
+        // reference to it carries a subscript, and the canonical's field has no occurrence to select (§2023:13.18.44.3 SR5: data-name-2
+        // has no OCCURS clause). Its occurrence is a window of the one backing, as an occurrence of any other table is.
         DataItem canon = cls.Canonical;
         static bool IsNatLeaf(DataItem d) => NationalWindow.PositionsOf(d) is not null;
         bool allAlias = canon.IsElementary && cls.Members.All(m =>
-            m.IsElementary && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
+            m.IsElementary && !m.IsTable && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
             && BitLayout.IsBitLeaf(m) == BitLayout.IsBitLeaf(canon)
             && (!BitLayout.IsBitLeaf(m) || m.Pic!.Length == canon.Pic!.Length)
             && IsNatLeaf(m) == IsNatLeaf(canon)

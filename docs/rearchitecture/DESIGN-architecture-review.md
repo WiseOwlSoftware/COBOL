@@ -844,6 +844,8 @@ public or internal collection of its own, and a slice's mutator is called only f
   function-result temporaries), and the function-result temporary of a user-defined function whose RETURNING group rides managed
   slots claims a cell (`DataBinder.ClaimTemporarySlotCarriedCell` from `UdfBinder`, §2023:8.4.3.2.4 GR1 → `StorageTierSlice.ClaimTemporaryCell`),
   both after `RouteStaticUnitStoragePass` read the claims. A temporary is per-activation, so neither reaches a static channel.
+  A program's or function's class has one instance per activation, so its temporary is a field; a method's, and a clause operand's, is
+  a local of the code that evaluates it (`ProcedureBindState.TemporaryOwner`), or a cell saved and restored around that code.
   These are the slices' two LATE doors, each a method of its own with its one caller
   (`AddTemporaryRoot` from `CompilerTemps` only,
   `ClaimTemporaryCell` from `DataBinder.Ptr.cs` only, `ClaimTemporarySlotCarriedCell` from `UdfBinder` only, and the data-phase
@@ -908,7 +910,7 @@ It completes each type declaration as a declaration (`ExpandTemplate`, with its 
 (`ExpandType`, `ExpandSameAs`, `CloneItem`, `CloneConditionOnto`, `CloneRenamesOnto`) and holds the composed subject to
 the restrictions the two clauses share through one screen each (`CompositionClause`;
 `ScreenComposedBased`, `ScreenExternalRecordTypes`). It composes over the forest its binder owns, so it takes the binder as
-`LinkageBinder` does; the description copy itself (`CopyEntryDescription`, which the compiler temporaries share), the
+`LinkageBinder` does; the description copy itself (`DescriptionCopier`, which the compiler temporaries share), the
 clause-copy wrapper and the late-binding entry points of the description completion stay with the binder, and
 `InTypeDeclaration`, the model predicate a dozen readers ask, stays a static of `DataBinder`.
 *`DescriptionInheritance` (as built).* `Binding/DescriptionInheritance.cs`, reached as `DataBinder.Inheritance`,
@@ -2211,7 +2213,7 @@ of the clause that defines it, which the list of `CobolProcedure`'s contents bel
 rule whole with its comments and changed no body.
 
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
-disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
+disambiguation (`{boolExprAhead()}?`, `{!numericExpressionAhead()}?` …). **The rule:** EDITION STATE is the
 parser's `Edition` (`Parsing/CobolParserCoreBase.cs:26`, whose getter is `protected` so that nothing outside the
 parser can read it, and which the front end sets, `Pipeline/GroupParse.cs` (`NewParser`), to the
 compile edition for the program and to whatever edition a fragment parse is given), any `EditionInfo` value (a

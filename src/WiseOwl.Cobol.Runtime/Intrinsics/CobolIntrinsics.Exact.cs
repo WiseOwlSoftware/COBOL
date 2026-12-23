@@ -31,7 +31,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// digits, past this carrier entirely, and three aligned 38-digit SUM arguments exceed it while each one passes the
 /// per-argument escape. Bounding one arm at a time cannot catch that, so the always-SDIDI routing is
 /// structural and lives in ONE place — the compiler's
-/// <c>IntrinsicCarrierRules.CrossAligningFunctions</c>: <b>every function whose native arm cross-aligns (MOD · REM · SUM ·
+/// <c>ValueShapes.StandardValueIsTheSdidiBodys</c>: <b>every function whose native arm cross-aligns (MOD · REM · SUM ·
 /// RANGE · MEDIAN · MIDRANGE) routes to its <c>…Dec</c> body under a standard mode</b>, so §2023:15.4.1 r1 is satisfied by the
 /// SDIDI and not by a bound on this carrier; MEAN, whose quotient is inexact, takes <c>MeanDec</c> in every mode.
 /// Under NATIVE arithmetic these bodies keep the exact-Int128 lane unless the aligned arguments may

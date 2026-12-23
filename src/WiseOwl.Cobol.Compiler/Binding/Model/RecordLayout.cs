@@ -164,12 +164,18 @@ internal static class RecordLayout
         : item.HasBitDescendant ? BitLayout.Characters(BitLayout.ExactExtentBits(item))
         : OverStorageChildren(item, ExactByteWidth);
 
-    /// <summary>The bytes every occurrence of <paramref name="item"/> occupies — its <c>ByteWidth</c> times its occurrences: the
-    /// size a REDEFINES class member is compared and allocated by (§2023:13.18.44.4 GR1, in bytes).</summary>
-    public static int OccupiedBytes(DataItem item) => ItemSize(Times(ExactByteWidth(item), item));
+    /// <summary>The bytes every occurrence of <paramref name="item"/> occupies: <see cref="OccupiedBits"/>, rounded up to the byte it
+    /// ends in. The size a REDEFINES class is allocated by and a RENAMES window measured by (§2023:13.18.44.4 GR1). Never the
+    /// occurrence's <c>ByteWidth</c> times the occurrences for a bit item: two occurrences of <c>PIC 1(4) USAGE BIT</c> are one
+    /// byte, not two.</summary>
+    public static int OccupiedBytes(DataItem item) => ItemSize(BitLayout.Characters(OccupiedBits(item)));
 
-    /// <summary><see cref="OccupiedBytes"/> in bits, the unit a REDEFINES overlay of a bit item is measured in (§2023:13.18.44.3 SR8).</summary>
-    public static long OccupiedBits(DataItem item) => Product(Times(ExactByteWidth(item), item), BitLayout.BitsPerCharacter);
+    /// <summary>⛔ THE ONE STORAGE EXTENT OF AN ITEM WITH ITS OCCURRENCES, in bits, the unit §2023:13.18.44.4 GR1 states the storage association
+    /// in ("the number of bits required"): a bit item's occurrences follow one another at the next bit position (§2023:8.5.1.6.3;
+    /// <see cref="BitLayout.RunBits"/>), any other item's at its bytes.</summary>
+    public static long OccupiedBits(DataItem item) =>
+        BitLayout.IsBitItem(item) ? BitLayout.RunBits(item)
+        : Product(Times(ExactByteWidth(item), item), BitLayout.BitsPerCharacter);
 
     /// <summary>The bytes <paramref name="item"/>'s storage spans with every item that redefines within it: a leaf its bytes, a
     /// group the sum over its storage children of the larger of the child's own occupied storage and that of each sibling that
@@ -218,14 +224,16 @@ internal static class RecordLayout
     /// <paramref name="group"/> — see <see cref="ImageWidth"/>: its own width, doubled to storage characters when
     /// the enclosing group is alphanumeric and the child is of class national.</summary>
     private static long ImageContribution(DataItem group, DataItem child)
-    {
-        long w = ExactImageWidth(child);
-        return !InNationalGroup(group) && IsNationalClass(child) ? Product(w, PicInfo.BytesPerPositionOf(Usage.National)) : w;
-    }
+        => InNationalGroup(group) ? ExactImageWidth(child) : StorageCharacters(child);
+
+    /// <summary>ONE occurrence of <paramref name="item"/> in storage characters: its <see cref="ImageWidth"/>, a national position counted as the
+    /// pair it is stored as.</summary>
+    public static long StorageCharacters(DataItem item) =>
+        IsNationalClass(item) ? Product(ExactImageWidth(item), PicInfo.BytesPerPositionOf(Usage.National)) : ExactImageWidth(item);
 
     /// <summary>A national item is an elementary item of usage national or a national group
     /// (§2023:13.18.29.4 GR2b treats the group as an elementary national item).</summary>
-    private static bool IsNationalClass(DataItem item) =>
+    public static bool IsNationalClass(DataItem item) =>
         item.IsElementary ? item.Pic?.Usage is Usage.National : InNationalGroup(item);
 
     /// <summary>The item is a GROUP-USAGE NATIONAL group or beneath one. Asked of the ancestor chain rather than of
@@ -350,7 +358,7 @@ internal static class RecordLayout
             found = off;
             return false;
         });
-        return found is { } at ? ItemSize(at) : null;
+        return found is { } at ? ItemSize(at / BitLayout.BitsPerCharacter) : null;
     }
 
     /// <summary>The item whose place <see cref="OffsetInRootWithEveryIndexOne"/> answers for <paramref name="item"/>: the item
@@ -364,7 +372,7 @@ internal static class RecordLayout
 
     /// <summary>The offset in <paramref name="record"/> of EVERY item of its tree at the item's occurrence whose every subscript
     /// is 1: <see cref="OffsetInRootWithEveryIndexOne"/>'s answer for each item, from one walk, for a caller that places many
-    /// items of one record (the RENAMES window tiler, <c>RenamesWindowTiler</c>). A level-66 alias rides
+    /// items of one record. A level-66 alias rides
     /// <see cref="DataItem.Renames66"/>, not the children, and has no entry. <paramref name="record"/> has no parent.</summary>
     internal static IReadOnlyDictionary<DataItem, int> OffsetsInRootWithEveryIndexOne(DataItem record)
     {
@@ -385,31 +393,55 @@ internal static class RecordLayout
         var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
         WalkEveryIndexOne(group, (node, off) =>
         {
-            offsets[node] = ItemSize(off);
+            offsets[node] = ItemSize(off / BitLayout.BitsPerCharacter);
+            return true;
+        });
+        return offsets;
+    }
+
+    /// <summary><see cref="OffsetsInRootWithEveryIndexOne"/> in BITS, the unit a RENAMES area is tiled in: a bit item may begin inside a byte
+    /// (§2023:8.5.1.6.3), which a byte offset does not tell.</summary>
+    internal static IReadOnlyDictionary<DataItem, long> BitOffsetsInRootWithEveryIndexOne(DataItem record)
+    {
+        if (record.Parent is not null)
+            throw new InvalidOperationException($"'{record.DisplayName}' is subordinate to '{record.Parent.DisplayName}': "
+                + "the offsets of a record's items are measured from the record");
+        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        WalkEveryIndexOne(record, (node, bits) =>
+        {
+            offsets[node] = bits;
             return true;
         });
         return offsets;
     }
 
     /// <summary>⛔ THE ONE OFFSET WALK of a record or group: visits <paramref name="origin"/> (at 0) and every item
-    /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
+    /// beneath it in declaration order with the offset, in BITS, of its every-subscript-1 occurrence, until <paramref name="visit"/>
     /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
-    /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.</summary>
+    /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.
+    /// <para>⛔ THE CHILDREN OF A GROUP THAT HOLDS A BIT ITEM ARE PLACED BY THE BIT WALK (<see cref="BitLayout.ChildStarts"/>), as
+    /// <see cref="PhysicalWidth"/> measures such a group: bit items of one level share bytes (§2023:8.5.1.6.3), so a sum of each
+    /// child's own bytes puts every item after them too far on (a record key after <c>PIC 1 USAGE BIT OCCURS 8</c> at byte 8 of
+    /// a record that holds it at byte 1). In a byte offset taken from the walk an item that begins inside a byte is at
+    /// that byte, as <see cref="DataItem.ClassOffset"/> is.</para></summary>
     private static void WalkEveryIndexOne(DataItem origin, Func<DataItem, long, bool> visit)
     {
-        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        var bits = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
         Walk(origin, 0);
 
-        bool Walk(DataItem node, long off)
+        bool Walk(DataItem node, long at)
         {
-            offsets[node] = off;
-            if (!visit(node, off)) return false;
-            long running = off;
-            foreach (var c in node.Children)
+            bits[node] = at;
+            if (!visit(node, at)) return false;
+            var starts = node.IsGroup && node.HasBitDescendant ? BitLayout.ChildStarts(node) : null;
+            long running = at;
+            for (int i = 0; i < node.Children.Count; i++)
             {
-                long cOff = c.RedefinesTarget is { } t && offsets.TryGetValue(t, out long tOff) ? tOff : running;
-                if (!Walk(c, cOff)) return false;
-                running = Plus(running, ExactPhysicalAdvance(c));
+                var c = node.Children[i];
+                long cAt = starts is not null && starts[i] >= 0 ? Plus(at, starts[i])
+                    : c.RedefinesTarget is { } t && bits.TryGetValue(t, out long tAt) ? tAt : running;
+                if (!Walk(c, cAt)) return false;
+                running = Plus(running, Product(ExactPhysicalAdvance(c), BitLayout.BitsPerCharacter));
             }
             return true;
         }

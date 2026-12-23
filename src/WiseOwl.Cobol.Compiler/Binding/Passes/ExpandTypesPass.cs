@@ -36,11 +36,13 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     public DescriptionStage Stage => DescriptionStage.Composition;
 
     /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
-    /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
+    /// SAME AS source copies its expanded TYPE), then the SYNCHRONIZED clause of a group, which decides the bytes of a bit item
+    /// (§2023:13.18.55.4 GR2). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
         foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
         foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
+        DataBinder.InheritSynchronizedFromGroups(subtree);
     }
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
@@ -63,7 +65,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
         // declaration entry for which the type-name is not referenced in any TYPE clause in the source unit". EVERY
         // written TYPE clause counts — a storage item's, a linkage item's, and a member's of another type
         // declaration, which nothing may ever copy — so the exemption's lapse is a property of the source, never
-        // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.WrittenTypeName), never
+        // of which clones happen to reach the name index. The WRITTEN clause is read (DataItem.Written), never
         // the pending mark: a constant's length phrase may have expanded an entry already.
         foreach (var written in binder.DeclaredForest())
             if (binder.Symbols.Types.TypeDeclarationOf(written, TypeNameCarried.TypeClause) is { } decl)
@@ -81,7 +83,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             binder.Expansion.ExpandSameAs(item, []);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
-        foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);
+        foreach (var root in binder.State.Forest.Roots) binder.CompleteSynchronized(root);
         ResolveRestrictedTypes(binder);
         IndexLapsedTypeMembers(binder);
         binder.State.Clauses.SettleValidationClauses(binder.CompositionForest());
@@ -94,7 +96,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     /// declarations, if any, are all referenced already.</summary>
     private void RecordContainedReferences(DataBinder binder)
     {
-        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.HasGlobalClause && !d.ReferencedByTypeClause && d.CobolName is not null)
+        var unreferenced = binder.State.Forest.TypeDeclarations.Where(d => d.Writes(DataClauseKind.Global) && !d.ReferencedByTypeClause && d.CobolName is not null)
             .ToDictionary(d => NameKeys.Key(d.CobolName!));
         if (unreferenced.Count == 0) return;
         foreach (var contained in program.nestedProgram()) Record(contained, unreferenced);

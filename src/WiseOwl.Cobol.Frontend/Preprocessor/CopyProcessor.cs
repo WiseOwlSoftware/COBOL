@@ -201,7 +201,7 @@ public sealed class CopyProcessor(
         // (GR10, the outer-REPLACING arm of the same rule, is checked below once the library text is read).
         // Not at COBOL-85, where no COPY statement may stand in library text at all (§1985:XII.2.4 GR12): the outer statement's
         // edition gate (CopyNestedLibraryText2002, below) is that refusal, and a second one would cite a 2023 rule.
-        if (inLibraryText && statement.ReplacingSpecified && EditionInfo.Of(dialectLevel, permissive).Has(2002))
+        if (inLibraryText && statement.ReplacingSpecified && ConstructRegistry.IsAvailable(EditionInfo.Of(dialectLevel, permissive), Constructs.CopyNestedLibraryText2002))
             _diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyReplacingNestedCopy.Code,
                 $"COPY {libraryName} REPLACING is written inside library text — ISO " + EditionInfo.Of(dialectLevel, permissive).CiteFrom2002("§2002:7.1.2.3 GR14", "§2023:7.2.3.4 GR12", y2014: "§2014:7.2.2.3 GR13") + $": \"If the REPLACING "
                 + "phrase is not specified, the library text may contain a COPY statement that does not include a "
@@ -276,7 +276,7 @@ public sealed class CopyProcessor(
         // COPY is no text-word to match), but it can make a word the head of a comment-entry paragraph, whose COPY is part
         // of the comment-entry (§1985:XII.2.3 SR10), and the conversion above read the entries of the replaced text
         // (ParagraphWordAsReplaced).
-        if (libraryHoldsCopy && !edition.Has(2002))
+        if (libraryHoldsCopy && !ConstructRegistry.IsAvailable(edition, Constructs.CopyNestedLibraryText2002))
         {
             if (_diagnostics is not null)
                 ConstructRegistry.Check(edition, new BagSink(_diagnostics, at), Constructs.CopyNestedLibraryText2002,
@@ -562,7 +562,7 @@ public sealed class CopyProcessor(
                 y2014: NumericLiteralOperand("§2014:8.3.1.2.2.1", "§2014:7.2.2.2 SR5")));
             name = null;
         }
-        else if (dialectLevel < 2002 && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
+        else if (EditionInfo.Of(dialectLevel).CopyNamesAreUserDefinedWords && !w.Value.Any(CobolCharacterRepertoire.IsLetter))
         {
             // At COBOL-85 text-name-1 and library-name-1 are user-defined words (§1985:IV.4.2.2.1.1 lists both), so one with no
             // letter is none. From COBOL-2002 both are system-names, COBOL words with no letter rule (§2023:8.3.2.3.1).

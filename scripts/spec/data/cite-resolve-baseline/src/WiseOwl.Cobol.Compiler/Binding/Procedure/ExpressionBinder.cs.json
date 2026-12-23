@@ -10,11 +10,5 @@
   "citation": "§2023:8.4.3.2.4 GR5",
   "kind": "designator-not-canonical",
   "reason": "a list of designators: no one designator says it"
- },
- {
-  "line": 1532,
-  "citation": "§2023:8.8.1.5.2",
-  "kind": "designator-not-canonical",
-  "reason": "the same designator text is rewritten two ways, so an expectation of it is ambiguous"
  }
 ]

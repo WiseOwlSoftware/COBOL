@@ -140,7 +140,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// statement local of the type of the carrier the value is computed on holds every digit of it (<see cref="BoundHeldValue"/>). <c>EVALUATE A / B</c> compares the
     /// quotient the arithmetic in force gives (ISO §2023:14.9.13.4 GR3c, GR4a.6), whatever its size.
     /// <para>A parenthesized data item is the item (<see cref="BoundComputedOperand.EnclosedOperand"/>) and is held as it is; a parenthesized literal needs no hold.</para></summary>
-    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null)
+    /// <param name="forFloatReceiver">A floating-point receiver takes the value (<see cref="BoundHeldValue.KeepsSignificance"/>).</param>
+    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null, bool forFloatReceiver = false)
     {
         switch (op)
         {
@@ -152,7 +153,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
                 when !AlgebraicRanges.IsCounterRegister(computed.Expr):
                 var state = ctx.Data.Procedure;
                 var held = new BoundHeldValue(computed.Expr, state.NextHeldValue(), state.ShowsValues.Over(false))
-                    { NativeArithmeticOperation = computed.Expr.NativeArithmeticOperation };
+                    { NativeArithmeticOperation = computed.Expr.NativeArithmeticOperation, KeepsSignificance = forFloatReceiver };
                 state.PendingPreOps.InsertAt(at ?? state.PendingPreOps.Mark(), new BoundHoldValue(held));
                 return computed with { Expr = held };
             default:
@@ -310,8 +311,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// larger item referenced"), into an intermediate boolean item, as a PRE-op on the same
     /// <c>ProcedureBindState.PendingPreOps</c> — so a function argument that IS a boolean expression is evaluated at its place
     /// in the argument list (§2023:8.4.3.2.4 GR2) and not after a later argument's activation changed an item it reads.
-    /// The store is COMPUTE Format 2's own (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
-    /// and <see cref="Materialize"/> deliberately does not reach. Null when the item cannot be resolved.</summary>
+    /// The store is COMPUTE Format 2's (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
+    /// and <see cref="Materialize"/> deliberately does not reach, without that statement's own width rule (<c>Holds</c>). Null when the item cannot be resolved.</summary>
     internal Place? MaterializeBoolean(BoundBoolExpr expr, int positions, string tag, int? at = null) =>
         Positioned(at, () => FreezeBoolean(expr, positions, tag));
 
@@ -324,7 +325,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         };
         var temp = ctx.Data.Temps.Create(model, "__SENDBOOL-", "__sendbool", tag);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
-        ctx.Data.Procedure.PendingPreOps.Add(new BoundComputeBoolean(expr, [place]));
+        ctx.Data.Procedure.PendingPreOps.Add(new BoundComputeBoolean(expr, [place], Holds: true));
         return place;
     }
 

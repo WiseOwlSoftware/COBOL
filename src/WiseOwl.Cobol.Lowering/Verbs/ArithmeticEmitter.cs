@@ -139,6 +139,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             var opRcv = targets.Count == 1 ? RcvFor(targets[0], ise) : SetRcv(targets, ise);
             NumX ax = num.Render(a, opRcv, keepWide: true), bx = num.Render(b, opRcv, keepWide: true);   // every digit into the product
             if (MaterializesInitialEvaluation(targets)) { run.Add(Snapshot(ax, out ax)); run.Add(Snapshot(bx, out bx)); }
+            run.AddRange(SizeErrorOfInitialEvaluation(targets, ax, '*', bx, ise));
             foreach (var r in targets)
                 run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
                     store.StoreNodes(at, num.Combine(ax, "*", bx, RcvFor(r, ise), outermost: true), r.Rounding)));
@@ -167,6 +168,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                     dividendX = snapshot;
                 }
             }
+            if (dividendX is { } formed) run.AddRange(SizeErrorOfInitialEvaluation(targets, formed, '/', divisorX, ise));   // without GIVING each dividend is a receiver, identified before its quotient (§2023:14.9.12.4 GR4b)
             foreach (var r in targets)
             {
                 // The DIVIDE top-level quotient IS the final transfer to r — outermost, so it rounds at r's scale + ROUNDED mode
@@ -188,7 +190,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         num.Combine(dividend, "/", divisor, into, outermost: true);
 
     /// <summary>COMPUTE Format 2 — boolean-compute (ISO §2023:14.9.8): render the boolean RHS ONCE at the §2023:14.9.8.4
-    /// GR3 width (the largest boolean ITEM referenced, carried at run time — <see cref="BooleanRenderer.RenderAtItemWidth"/>;
+    /// GR3 width (the largest boolean ITEM referenced, carried at run time — <see cref="BooleanRenderer.NodeAtItemWidth"/>; a held value, which no COMPUTE stores, keeps its §2023:8.8.2 length;
     /// an all-literal expression keeps its own length and the per-receiver store fits it), then store into each
     /// elementary boolean receiver with the §2023:14.6.8.6 left-align / zero-fill / truncate discipline (the string
     /// store, pad '0'; JUSTIFIED honored). A multi-receiver COMPUTE materializes the value once (the
@@ -196,7 +198,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     public ImmutableArray<EmitStmt> EmitComputeBoolean(BoundComputeBoolean cb) => Entry(() =>
     {
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
-        EmitExpr value = BooleanRenderer.NodeAtItemWidth(cb.Rhs, num);
+        EmitExpr value = cb.Holds ? BooleanRenderer.Node(cb.Rhs, num) : BooleanRenderer.NodeAtItemWidth(cb.Rhs, num);
         // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases), ahead of what identifies any receiver
         // (§2023:14.7.7 GR4a before GR4b).
         if (cb.Targets.Count > 1 || cb.Targets.Any(brackets.HasBrackets))
@@ -252,6 +254,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                     // snapshotted AS ITSELF (keepWide) and the root operation's own arm takes it exact.
                     run.Add(Snapshot(num.Render(root.Left, rcv, keepWide: true), out var ax));
                     run.Add(Snapshot(num.Render(root.Right, rcv, keepWide: true), out var bx));
+                    run.AddRange(SizeErrorOfInitialEvaluation(c.Targets, ax, root.Op, bx, ise));
                     foreach (var r in c.Targets)
                         run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
                             store.StoreNodes(at, num.Combine(ax, rootOp, bx, RcvFor(r, ise), outermost: true), r.Rounding)));
@@ -261,7 +264,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                 run.Add(Snapshot(num.Render(c.Rhs, rcv, keepWide: true), out var v));
                 foreach (var r in c.Targets)
                     run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
-                        store.StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
+                        store.StoreNodes(at, num.SettleOfSet(v, c.Rhs, rcv, RcvFor(r, ise)), r.Rounding)));
                 return run.ToImmutable();
             }
             foreach (var r in c.Targets)
@@ -320,6 +323,26 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     /// transfer rounds at (that resultant normalizes into the mask instead, D21).</remarks>
     public ReceiverContext RcvFor(Receiver r, bool inSizeError) =>
         ReceiverContext.Of(r.Place.Item.Pic, r.Rounding, r.Rounded, scope.TakenBy(inSizeError), underflowIsSizeError: null);
+
+    /// <summary>The size error of a product or quotient of the initial evaluation, met where that evaluation ends, before the first receiver is identified. The operation itself is
+    /// formed at each receiver's scale, so without this its zero divisor, or its result past the range of a floating-point intermediate, would be met after that receiver's
+    /// identification. Nothing where no program can tell.</summary>
+    private ImmutableArray<EmitStmt> SizeErrorOfInitialEvaluation(IReadOnlyList<Receiver> targets, NumX left, char op, NumX right, bool inSizeError)
+    {
+        if (!scope.IdentificationIsObservable(targets)) return [];
+        if (left.Real || right.Real || left.Dec || right.Dec)
+            return [Snapshot(num.Combine(left, op.ToString(), right, SetRcv(targets, inSizeError), keepWide: true), out _)];
+        // a product of the fixed-point carriers is exact
+        if (op != '/') return [];
+        var test = right switch
+        {
+            { Wide: true } => RuntimeRefs.CobolSizeError.RequireDivisor_CobolWide,
+            { Exact: true } => RuntimeRefs.CobolSizeError.RequireDivisor_CobolExact,
+            { U: true } => RuntimeRefs.CobolSizeError.RequireDivisor_UInt128,
+            _ => RuntimeRefs.CobolSizeError.RequireDivisor_Int128,
+        };
+        return [B.Do(B.Call(test, null, NumValue.Widened(B, right.Node) ?? right.Node))];
+    }
 
     /// <summary>⛔ IS THE INITIAL EVALUATION MATERIALIZED BEFORE THE FIRST RECEIVER IS STORED? ISO §2023:14.7.7 GR4 orders an
     /// arithmetic statement: a) "The initial evaluation of the statement is done and the result of this operation is placed

@@ -3687,17 +3687,17 @@ public static class DiagnosticCatalog
         + "continuation line, not a blank line. ISO §2023:6.2.3.2 SR6: \"the first nonblank character of each continuation line "
         + "shall be the quotation symbol used in the opening delimiter of the literal\". Begin the continuation "
         + "line with the same quotation symbol (a quotation mark for a literal opened with one, an apostrophe for "
-        + "one opened with an apostrophe).", "ISO §2023:6.2.3.2 SR6 / §2023:6.3.5 2) / §2023:6.4.2",
+        + "one opened with an apostrophe).", "ISO §2023:6.2.3.2 SR6 / §2023:6.3.5 p4 / §2023:6.4.2",
         Rule1985: "§1985:IV.7.2.2");
 
     /// <summary>COBOL2685 — a national literal continued by the fixed continuation indicator.
-    /// §2023:6.3.5 SR2: "National literals may be continued only with a floating literal continuation indicator."</summary>
+    /// §2023:6.3.5 p5: "National literals may be continued only with a floating literal continuation indicator."</summary>
     public static readonly DiagnosticDescriptor NationalLiteralFixedContinuation = new(
         "COBOL2685", "national-literal-fixed-continuation", DiagnosticSeverity.Error,
         "A national literal is continued with the fixed continuation indicator (a hyphen in column 7). ISO §2023:6.3.5 "
-        + "2): \"National literals may be continued only with a floating literal continuation indicator.\" End the "
+        + "p5: \"National literals may be continued only with a floating literal continuation indicator.\" End the "
         + "continued line with the literal's quotation symbol followed by a hyphen, and begin the continuation line "
-        + "with the quotation symbol.", "ISO §2023:6.3.5 2)",
+        + "with the quotation symbol.", "ISO §2023:6.3.5 p5",
         No1985Rule: No1985National);
 
     /// <summary>COBOL2686 — a floating literal continuation indicator on a line whose fixed continuation indicator
@@ -3750,25 +3750,25 @@ public static class DiagnosticCatalog
         "COBOL2688", "multiple-character-token-split", DiagnosticSeverity.Error,
         "A continuation line completes a multiple-character separator or operator (==, ::, or an opening delimiter of a "
         + "literal such as X\" or NX\", which ISO §2023:8.3.5 SR5 lists among the separators) begun at the end of the "
-        + "line it continues. ISO §2023:6.3.5 2): \"All characters composing any multiple-character separator or "
+        + "line it continues. ISO §2023:6.3.5 p6: \"All characters composing any multiple-character separator or "
         + "multiple-character indicator shall be specified on the same line. All characters forming an invocation "
-        + "operator shall be specified on the same line.\" Write all its characters on one line.", "ISO §2023:6.3.5 2)",
+        + "operator shall be specified on the same line.\" Write all its characters on one line.", "ISO §2023:6.3.5 p6",
         Rule1985: "§1985:IV.7.2.2");
 
     /// <summary>COBOL3473 — a debugging line (indicator <c>D</c>) that is SOURCE, because its source unit's
     /// SOURCE-COMPUTER paragraph says WITH DEBUGGING MODE, written between the parts of a continued literal.
-    /// §2023:6.3.5 SR2 lets only comment lines and blank lines stand there; ISO 2023 has no debugging line, so the
+    /// §2023:6.3.5 p7 lets only comment lines and blank lines stand there; ISO 2023 has no debugging line, so the
     /// choice follows rule 1's precedence to GnuCOBOL 3.2.0, which rejects the program with -fdebugging-line
     /// ("continuation character expected"). Without the clause the same line is a comment and the literal is joined at COBOL-85; from
     /// COBOL-2002 on it is refused there too, because the parts of a literal are joined (§2002:6.4 p1) before a debugging line has the
     /// characteristics of a comment line (§2002:6.2.7 p3).</summary>
     public static readonly DiagnosticDescriptor DebuggingLineBetweenLiteralParts = new(
         "COBOL3473", "debugging-line-between-literal-parts", DiagnosticSeverity.Error,
-        "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 2): "
+        "A debugging line (indicator D or >>D) stands between the parts of a continued literal. ISO §2023:6.3.5 p7: "
         + "\"Comment lines and blank lines may be interspersed among lines containing the parts of a literal\" - a debugging line "
         + "may not: under WITH DEBUGGING MODE it is source, and from COBOL-2002 on the parts of a literal are joined before a "
         + "debugging line without that clause has the characteristics of a comment line. Move the debugging line out of the "
-        + "literal.", "ISO §2023:6.3.5 2)",
+        + "literal.", "ISO §2023:6.3.5 p7",
         Rule1985: "§1985:IV.7.2.2");
 
     /// <summary>COBOL7060 - a debugging line that begins before the end of the program's OBJECT-COMPUTER paragraph.
@@ -6321,7 +6321,7 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7a / §1985:VI.6.21.3 SR9");
     /// <summary>A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of
     /// SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy
-    /// (<c>DataBinder.CopyEntryDescription</c>, whose receiver-wins <c>??=</c> is safe only while neither
+    /// (<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither
     /// subject can own the clauses it carries), so leaving SR14 unenforced did not merely accept illegal source:
     /// the subject's own PICTURE / USAGE / REDEFINES won, and silently DISCARDED the type's declared description
     /// — <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> gave A a 5-digit numeric description the type

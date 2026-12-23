@@ -72,6 +72,9 @@ internal sealed class UnitEmitters
     public DebugRunnerEmitter DebugRunner { get; }
     public DispatchEmitter Dispatch { get; }
 
+    /// <summary>The exception-condition emission state the unit's emitters share.</summary>
+    public EcState EcState { get; }
+
     /// <summary>The members that evaluate the clause operands' subscripts the unit's code reads (<see cref="ClauseSubscriptMembers"/>).</summary>
     public ClauseSubscriptMembers ClauseSubscripts { get; }
 
@@ -82,6 +85,7 @@ internal sealed class UnitEmitters
         IReadOnlyList<DataItem>? classRegisters = null)
     {
         Places = places;
+        EcState = ecState;
         var containerUnits = containers.ToArray();
         Ctx = new EmitContext(data, names, atoms, whenCompiledStamp, rangeCollations, element,
             selfType is null ? null : new TreeEmission(selfType, data.StorageTier.IsStaticMember,

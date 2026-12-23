@@ -134,7 +134,7 @@ internal static class NativeArithmeticOperations
     {
         if (arg.fnArgPhraseWord() is not null) return false;   // LEADING, LAST, START …: a word of the function's format, no operand
         (ParserRuleContext? reference, int position, int count) = ArgumentPosition(arg);
-        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function, position, count);
+        if (reference is not null && facts.IntrinsicOf(reference) is { } function) return IntrinsicArgumentRules.FlagsAsArithmetic(function.Id, position, count);
         // A subscript is a position of the data reference that writes it; an argument of a user-defined function is none.
         return reference is not CobolParserCore.FunctionCallContext && HasOperator(arg);
     }

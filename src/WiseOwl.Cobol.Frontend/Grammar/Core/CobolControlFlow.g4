@@ -64,7 +64,7 @@ performInlineHead
 // LOCATION (the continuity invariant — LOCATION remains a cobolWord at every edition).
 performLocationPhrase
     : WITH LOCATION
-    | {is2023()}? LOCATION
+    | {editionHasExceptionCheckingPerform()}? LOCATION
     ;
 
 // A Format-3 WHEN phrase (§2023:14.9.28.2). Two DISJOINT operand forms; each operand list's CONTINUATION is bounded

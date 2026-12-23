@@ -131,9 +131,9 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
     /// <summary>The leftmost-position facts of a reference-modified operand (<see cref="AddressRefMod"/>), or null when
     /// none is written. §2023:8.4.3.11.4 GR1 makes the address that of identifier-1, which with a reference modifier is
     /// the unique data item §2023:8.4.3.3.4 GR5 creates — so it starts at the leftmost position, in the unit
-    /// <see cref="RefModPlace.PositionBits"/> says a position is. A bit item also starts at some bit of its first
-    /// byte; SR4 b)'s proof (<see cref="AddressOfOperandScreen"/>) has already established that the slice itself is
-    /// byte-aligned, so (lead + (leftmost − 1)) divides exactly.</summary>
+    /// <see cref="RefModPlace.PositionBits"/> says a position is. A bit item may start inside a byte, and its offset is
+    /// counted in bits; SR4 b)'s proof (<see cref="AddressOfOperandScreen"/>) has already established that the slice itself is
+    /// byte-aligned, so the offset plus (leftmost − 1) divides exactly.</summary>
     private AddressRefMod? AddressRefModOf(ReferenceResolver.AddressOfOperand r)
     {
         if (r.RefMod is not { } spec) return null;
@@ -141,9 +141,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // The size a reference modifier is range-checked against is the positions of identifier-1's DESCRIPTION; an
         // ANY LENGTH item's is a run-time fact (the lower bound alone is checked then).
         int? positions = item.IsAnyLength ? null : RefModPlace.PositionCount(item);
-        int lead = r.SubscriptedPlace is { } bit && ParameterConformance.BitStartOf(bit, BitAlignmentRule.For(BitAlignmentStatement.AddressOf, ctx.Edition.Edition.Year)).Bits is { } start
-            ? (int)(start % BitLayout.BitsPerCharacter) : 0;
-        return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), lead, r.CurrentExtent);
+        return new AddressRefMod(spec, positions, RefModPlace.PositionBits(item), r.CurrentExtent);
     }
 
     /// <summary>⛔ THE ONE BINDER FOR A §2023:8.4.3.12 FUNCTION-ADDRESS-IDENTIFIER OPERAND (<c>ADDRESS OF FUNCTION
@@ -194,7 +192,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
             ctx.Edition.Error(DiagnosticCatalog.FunctionAddressOperand,
                 $"{site} ADDRESS OF FUNCTION {wordWritten}: '{wordWritten}' is neither a function-prototype-name declared in "
                 + $"the REPOSITORY paragraph ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:8.4.2.12.2 SR2", "§2023:8.4.3.12.3 SR2")} / "
-                + $"{ctx.Edition.Edition.CiteFrom2014("§2014:8.4.5.5", "§2023:8.4.6.6")}) nor a resolvable identifier "
+                + $"{ctx.Edition.Edition.Cite("§2014:8.4.5.5", "§2023:8.4.6.6", y2002: "§2002:8.4.5.5", y2014: "§2014:8.4.5.5")}) nor a resolvable identifier "
                 + $"({ctx.Edition.Edition.CiteFrom2014("§2014:8.4.2.12.2 SR1", "§2023:8.4.3.12.3 SR1")})");
             return null;
         }

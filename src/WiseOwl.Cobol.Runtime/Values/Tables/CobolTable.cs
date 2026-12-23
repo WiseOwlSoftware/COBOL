@@ -168,6 +168,14 @@ public static class CobolTable
         return Displaced(occurrence.Value, stride);
     }
 
+    /// <summary>The range test of a subscript of a table with no upper bound: a dynamic-capacity table, whose receiving reference grows it to
+    /// any positive occurrence (§2023:8.5.1.9.3) and whose sending reference is compared with the current capacity where the element is read.</summary>
+    [GeneratedCodeCallable]
+    public static void RequirePositiveSubscript(Occurrence occurrence)
+    {
+        if (occurrence.Value < 1) SubscriptOutOfRange(occurrence, null);
+    }
+
     /// <summary>The displacement of an occurrence out of range: exact below 2^54, which no record reaches, and past it a value
     /// the other subscripts of the reference cannot take back into the record. A table has seven dimensions at most, so the
     /// sum of their displacements stays within <c>long</c>, one of 2^60 outweighs six of -2^57, and one of -2^57 outweighs six

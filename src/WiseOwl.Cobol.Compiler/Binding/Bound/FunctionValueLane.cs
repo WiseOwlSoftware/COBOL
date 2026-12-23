@@ -59,14 +59,17 @@ internal static class FunctionValueLane
     }
 
     /// <summary>Each argument's lanes, its intake carrier as its position takes it: at a §2023:15.3 type-6 (integer) position a binary64 or
-    /// fractional fixed-point operand is already its INTEGER on the exact carrier (<c>IntrinsicRenderer.RawArg</c>), so it moves no call onto
-    /// the float lane; an SDIDI operand stays on the SDIDI (as its integer).</summary>
+    /// fractional fixed-point operand is already its INTEGER on an exact carrier (<c>IntrinsicRenderer.RawArg</c>), so it moves no call onto
+    /// the float lane; an SDIDI operand stays on the SDIDI (as its integer). A binary64's integer is on the run-time-scaled exact form, which holds
+    /// every digit of it, so that is a lane of the argument, and the law's widening sees it: COMBINED-DATETIME over it is on the SDIDI.</summary>
     private static List<NodeLane> Read(BoundIntrinsicCall call, LaneContext ctx) =>
         [.. call.Args.Select((a, i) =>
         {
             bool integer = call.CarrierFacts.IsIntegerPosition(i);
             var lane = NumericLanes.LaneOf(a, ctx.ArgumentContext(integer));
             var intake = lane.Intake;
+            if (integer && lane.Lanes.Any(NumericLanes.IsBinary64))
+                lane = NodeLane.Any([.. lane.Lanes.Select(held => NumericLanes.IsBinary64(held) ? NumericLane.Exact : held)]) with { Intake = intake };
             return integer && intake.Lane != NumericLane.Sdidi && !(intake.Lane == NumericLane.Scaled && intake.Integral)
                 ? lane with { Intake = IntakeCarrier.Exact(true) } : lane;
         })];

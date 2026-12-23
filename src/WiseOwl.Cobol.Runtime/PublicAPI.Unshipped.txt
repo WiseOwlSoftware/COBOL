@@ -425,10 +425,12 @@ WiseOwl.Cobol.Runtime.DialectBehavior.BooleanComputeReplicatesPositionlessValue 
 WiseOwl.Cobol.Runtime.DialectBehavior.CallAnyLengthOperandRuleByFormat = 66 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CallRestrictedPointerSignatureSame = 65 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram = 16 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.CaseMappingOf2023 = 100 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CloseWithLockLocksFileConnector = 19 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CompileTimeArithmeticIsStandardDecimal = 22 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ConstantLengthSubscriptsAreLiterals = 68 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ControlFootingPageGroupsSeePriorControlValues = 4 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.CorrespondingMoveIdentifiesOnce = 102 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CurrencyHexadecimalLiteralRules = 60 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.CurrencyPictureSymbolLiteralAlphanumericAndUnique = 72 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.DivideRemainderSignedSubsidiary = 54 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -436,22 +438,23 @@ WiseOwl.Cobol.Runtime.DialectBehavior.EntryClauseImplicitQualifiers = 56 -> Wise
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateObjectsInWhenPhraseOrder = 18 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.EvaluateRefusesLiteralSubjectLiteralObject = 21 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ExceptionStatementIs63Characters = 61 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FatalExceptionEndsDeclarativeAbnormally = 104 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FigurativeAssociatesWithLiteral = 88 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FileSharingFacility = 2 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FillNumberSpansReceiverDigits = 82 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FixedFileRewriteCountsFileRecordSize = 87 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatEditedPictureWideBounds = 63 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.FloatingLiteralWideLimits = 76 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowIsSizeError = 93 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FloatUnderflowNeedsSizeErrorPhrase = 94 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.FloatingLiteralWideLimits = 76 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.FlowGlobalExitIsNeverSet = 62 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.GenerateReportNameSingleDetail = 50 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.GroupComparisonIsElementaryAlphanumeric = 58 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.GroupIndicateAsPresentWhen = 48 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.GroupIndicateConsumedByIssuedGenerate = 10 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ImpliedDollarCurrencyClause = 64 -> WiseOwl.Cobol.Runtime.DialectBehavior
-WiseOwl.Cobol.Runtime.DialectBehavior.IndexNameQualification = 51 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.IndexedDuplicateKeyStatusSequentialOnly = 5 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.IndexNameQualification = 51 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.InspectBeforeFromFirstEligiblePosition = 15 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.InspectFormat3LengthIdentifiedOnce = 7 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.InspectSizeRulesAreGeneralRules = 57 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -470,9 +473,13 @@ WiseOwl.Cobol.Runtime.DialectBehavior.NativeArithmeticComparison = 59 -> WiseOwl
 WiseOwl.Cobol.Runtime.DialectBehavior.NegativeBaseRequiresIntegerExponent = 17 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NextGroupNeedsLineNumber = 41 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NonfatalProcedureLeavesTheStatement = 97 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.NotBeforeIsLedOperatorJoinsIt = 101 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.NumericComparandIsSizedInDigits = 105 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.NumericEditedValueZeroIsEdited = 99 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalCCurrencyContentRules = 12 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 85 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalSpacesBeforeFirstDigitIgnored = 91 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.OdoRecordPastMaximumIsUnsuccessful = 103 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.PageFootingFirstLineAbsolute = 44 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.ParameterNameAppearsOnceInUsingClause = 73 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.PerformVaryingInitInnerBeforeAugmentOuter = 3 -> WiseOwl.Cobol.Runtime.DialectBehavior
@@ -669,6 +676,15 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+static WiseOwl.Cobol.Runtime.GroupCompatibility.CarriedAlike(WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
+WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
+WiseOwl.Cobol.Runtime.GroupAtom.Packed.get -> bool
+WiseOwl.Cobol.Runtime.CobolVarGroup.WithOccurrences(int occurrences) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
+WiseOwl.Cobol.Runtime.GroupAtom.National.get -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.National.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.init -> void
 WiseOwl.Cobol.Runtime.GroupMismatch.Atom.get -> WiseOwl.Cobol.Runtime.GroupAtom?
@@ -1467,6 +1483,8 @@ WiseOwl.Cobol.Runtime.StandardDataPart
 WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, WiseOwl.Cobol.Runtime.NumProfile? profile = null, int count = 1, WiseOwl.Cobol.Runtime.StandardDataPart![]? members = null) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
+WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(System.ReadOnlySpan<long> path, long at, int bits) -> void
+WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(long at, int bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.TypeIdentityText
 WiseOwl.Cobol.Runtime.VarComponent
@@ -1490,6 +1508,7 @@ const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeBoolean = "figurative-b
 const WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSpace = "figurative-space" -> string!
 const WiseOwl.Cobol.Runtime.ActivationCategory.MessageTag = "message-tag" -> string!
 const WiseOwl.Cobol.Runtime.AsyncMessaging.UnboundedCapacity = 2147483647 -> int
+const WiseOwl.Cobol.Runtime.CellGroupShape.DynamicLengthItem = -1 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiDigits = 32 -> int
 const WiseOwl.Cobol.Runtime.CobolDec.SidiRoundedDigits = 31 -> int
 const WiseOwl.Cobol.Runtime.CobolIntrinsics.ScaledBooleanPositions = 127 -> int
@@ -2239,3 +2258,28 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.get -> string!
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ClauseChecking.set -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.Int128 divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(System.UInt128 divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolExact divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolSizeError.RequireDivisor(WiseOwl.Cobol.Runtime.CobolWide divisor) -> void
+static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.Runtime.Occurrence occurrence) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
+static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Unit.get -> int
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Unit.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountUnit.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountUnit.init -> void
+const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoValue = -6 -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.BeginArguments() -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.EndArguments(int outer) -> void
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int outer, T value) -> T
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
+WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!

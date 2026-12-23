@@ -95,13 +95,14 @@ internal sealed class SortKeyColumns
         for (int k = 0; k < _keys.Length; k++)
         {
             ref readonly CobolSort.Key key = ref _keys[k];
-            if (_float[k] is { } fs) fs[slot] = CobolNum.ParseImageFloat(Slice(record, key), key.Profile);
-            else if (_unsignedWide[k] is { } uws) uws[slot] = CobolNum.ParseImageU128(Slice(record, key), key.Profile);
-            else if (_numeric[k] is { } nums) nums[slot] = NumericKey(record, key);
-            else if (_collationKeys[k] is { } ck) ck[slot] = _seq[k]!.KeyOf(Operand(record, key))!;
-            else _slices[k]![slot] = Operand(record, key);
+            string operand = Operand(record, key);   // one read of the window: the key's value and its validity are asked of the same characters
+            if (_float[k] is { } fs) fs[slot] = CobolNum.ParseImageFloat(operand, key.Profile);
+            else if (_unsignedWide[k] is { } uws) uws[slot] = CobolNum.ParseImageU128(operand, key.Profile);
+            else if (_numeric[k] is { } nums) nums[slot] = CobolNum.ParseImage(operand, key.Profile);
+            else if (_collationKeys[k] is { } ck) ck[slot] = _seq[k]!.KeyOf(operand)!;
+            else _slices[k]![slot] = operand;
             if (_invalid[k] is { } invalid)
-                invalid[slot] = _float[k] is { } read ? !double.IsFinite(read[slot]) : !CobolNum.IsNumericImage(Slice(record, key), key.Profile);
+                invalid[slot] = _float[k] is { } read ? !double.IsFinite(read[slot]) : !CobolNum.IsNumericImage(operand, key.Profile);
         }
     }
 
@@ -159,38 +160,23 @@ internal sealed class SortKeyColumns
         _ => null,
     };
 
-    /// <summary>The key's COMPARISON OPERAND out of a record image — the window for every class but national, and for a
-    /// NATIONAL key the window's UTF-16BE byte pairs decoded back to national character positions through the ONE
-    /// decoder <see cref="NationalImage.ReadWindow"/>. §2023:8.8.4.2.9 states the comparison over national character positions
-    /// ("the length of an operand is the number of national character positions in the operand") while the record
-    /// image stores two bytes per position (§2023:13.18.60.4 GR8; D-N1), so comparing the raw window would weigh BYTES — and
-    /// the high byte of every Latin national character is U+0000, which is how a national key silently would compare EQUAL
-    /// across whole records without it.</summary>
-    private static string Operand(in StoredFrame record, in CobolSort.Key k) =>
-        k.Class is CobolSort.KeyClass.National
-            ? NationalImage.ReadWindow(record.Image ?? "", k.At(record.Image ?? "", record.Extents),
-                k.Length / NationalImage.BytesPerNational)
-            : Slice(record, k);
-
-    /// <summary>The key's character window of a record image. A record shorter than the window (a varying record —
-    /// §2023:14.9.40.3 SR6g requires keys within the MINIMUM size, so a conforming program never hits this; the lenient path
-    /// space-extends, matching the §2023:8.8.4.2.1 shorter-operand rule) is padded with spaces.</summary>
-    private static string Slice(in StoredFrame record, in CobolSort.Key k)
+    /// <summary>⛔ THE KEY'S COMPARISON OPERAND OUT OF A RECORD IMAGE, FOR EVERY CLASS OF KEY: the window's bytes, or, for a
+    /// key of usage national (<see cref="CobolSort.Key.Unit"/>), the character positions its UTF-16BE byte pairs hold
+    /// (<see cref="NationalImage.Characters"/>). What the column does with the characters is the class's: a national key
+    /// compares by national character positions (§2023:8.8.4.2.9), and a numeric one decodes through the KEY ITEM'S OWN
+    /// profile (<see cref="CobolNum.ParseImage"/>: zoned digits for USAGE DISPLAY and NATIONAL, radix-2 / BCD for BINARY /
+    /// PACKED), which describes characters, never the byte pairs national characters are stored in. The unit is a fact of the
+    /// USAGE and is not read off the class: the first byte of a national position is zero, so a numeric key decoded from its
+    /// bytes would lose a leading separate sign, and valid content would fail its class test (§2023:14.6.13.2 GR2), while
+    /// §2023:8.8.4.2.4 compares the algebraic value "regardless of the manner in which their usage is described".
+    /// <para>Scale is irrelevant for ordering: every record's key has the one PICTURE, so the unscaled values order as the
+    /// scaled ones do. A profile with NO byte form (<see cref="NumericByteForm.None"/>) throws the codec's loud invariant break
+    /// rather than yielding an invented ordering. A record shorter than the window (a varying record — §2023:14.9.40.3 SR6g
+    /// requires keys within the MINIMUM size, so a conforming program never hits this) is completed with spaces, the
+    /// §2023:8.8.4.2.1 shorter-operand rule.</para></summary>
+    private static string Operand(in StoredFrame record, in CobolSort.Key k)
     {
         string image = record.Image ?? "";
-        int at = k.At(image, record.Extents);
-        int needed = at + k.Length;
-        if (image.Length < needed) image = image.PadRight(needed);
-        return image.Substring(at, k.Length);
+        return NationalImage.Characters(image, k.At(image, record.Extents), k.Length, k.Unit);
     }
-
-    /// <summary>Decode a fixed-point numeric key's window to its algebraic value through the KEY ITEM'S OWN profile —
-    /// the ONE description of what those bytes are (<see cref="CobolNum.ParseImage"/>: zoned digits for USAGE DISPLAY,
-    /// radix-2 / BCD for BINARY / PACKED, V59). A profile rebuilt from the window width alone could only ever describe a
-    /// zoned key, which is how a COMP key would have sorted by its digit characters instead of its value. Scale is
-    /// irrelevant for ordering: both operands of one key share one PICTURE, so the unscaled values order identically to
-    /// the scaled ones. A profile with NO byte form (<see cref="NumericByteForm.None"/> — no shipping usage since R40)
-    /// throws the codec's loud invariant break rather than yielding an invented ordering; float keys and UNSIGNED
-    /// 16-byte binary keys take their own lanes (<see cref="LaneOf"/>), never this one.</summary>
-    private static Int128 NumericKey(in StoredFrame record, in CobolSort.Key k) => CobolNum.ParseImage(Slice(record, k), k.Profile);
 }

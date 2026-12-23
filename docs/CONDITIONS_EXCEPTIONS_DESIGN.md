@@ -604,7 +604,7 @@ A bare operand resolves ONCE. `AnalyzeBareOperand` returns which of the four §2
 
 SR6's length test is `BooleanExpressionBinder.BoolResultLength`, a SIBLING of §2023:14.9.8.4 GR3's COMPUTE width rather than the same question: GR3 counts ITEMS only (a literal contributes none), while a boolean LITERAL's own length is exactly what SR6 needs. A positionless operand (figurative ZERO / `ALL B"…"`), a run-time-length boolean function and a run-time-length reference-modified slice (`B(1:N)`, `B(K:)`) report null and are answered YES — failing OPEN, the direction that cannot refuse legal source; §2023:8.8.4.3.3 SR1's length-1 screen (`BoolExprAllLengthOne`) fails open on the same two run-time shapes. Both static readers take an item's length through ONE reader, `StaticBoolRefLength`, over `RefModPlace.StaticLength` (a literal length, or an omitted length with a literal start).
 
-GR3's width itself is NOT a bind-time number: an operand's length can be a run-time quantity, so `BooleanRenderer.RenderAtItemWidth` carries it BESIDE the value (`CobolBoolSized` — each item leaf `CobolBool.Item`, each literal `CobolBool.Literal`, the operators' overloads keep the max, `CobolBool.ToItemWidth` applies it once). COMPUTE Format 2 and the BY CONTENT boolean argument of CALL and INVOKE all render through it (the bind-time `Gr3Width` it replaced counted `B(1:N)` at the inner item's full length and a run-time-length BOOLEAN-OF-INTEGER as no item).
+GR3's width itself is NOT a bind-time number: an operand's length can be a run-time quantity, so `BooleanRenderer.NodeAtItemWidth` carries it BESIDE the value (`CobolBoolSized` — each item leaf `CobolBool.Item`, each literal `CobolBool.Literal`, the operators' overloads keep the max, `CobolBool.ToItemWidth` applies it once). COMPUTE Format 2 and the BY CONTENT boolean argument of CALL and INVOKE all render through it (the bind-time `Gr3Width` it replaced counted `B(1:N)` at the inner item's full length and a run-time-length BOOLEAN-OF-INTEGER as no item).
 
 GR3 a) — "if the selection subject is a numeric data item or a boolean data item whose length is one boolean position, the selection subject for this evaluation is treated as identifier-1 and not an arithmetic or boolean expression" — is a GENERAL rule scoped to that evaluation: it fixes how the subject's VALUE is obtained (the item's value, not an expression evaluation), realized here by binding a bare boolean reference to a `BoundBoolRef` read. It does not move the operand out of Table 15's boolean-expression column, because §2023:8.8.2 makes "an identifier referencing a boolean data item" a boolean expression and SR6 — a SYNTAX rule, explicitly per-WHEN-phrase — is what classifies it. The other reading leaves SR6 b) with no effect on the shape it plainly mirrors.
 
@@ -742,9 +742,16 @@ exception" (§2023:14.9.49.4 GR13 a); §2023:14.9.28.4 GR20 for a WHEN phrase), 
 AT NEXT STATEMENT leaves it; at COBOL-2002 and 2014 execution goes on "as specified in the statement for normal execution" and the statement
 finishes (`DialectBehavior.NonfatalProcedureLeavesTheStatement`). Two things make a 2023 statement go on: a rule of the condition
 (`AfterProcedure`: the range is empty, the length is 0 or clamped) and a rule of the statement (`NonfatalGoesOnChecking`: GENERATE, TERMINATE,
-VALIDATE). One thing ends it in every edition that has the phrase's rule, with a procedure or without one: a condition raised while an
+VALIDATE). One thing ends it in every edition that has the rule, with a procedure or without one: a condition raised while an
 arithmetic statement with a SIZE ERROR phrase identifies its operands (`IdentificationEndsStatement`; "execution of the arithmetic
-statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
+statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION), or while an argument is evaluated: of a CALL or INVOKE statement (the same
+flag; §2023:14.9.4.4 GR3a), or of a function or a method in line in any statement ("no function is activated", §2023:8.4.3.2.4 GR6a;
+D-FUNCTION-NOT-ACTIVATED). A condition an activation propagates into an argument is known where the pickup is emitted, because the binder marks
+the steps of an argument (`BoundStatement.ArgumentEvaluation`), and the pickup asks `ArgumentOutcomeOf`. EC-DATA-CONVERSION, the one nonfatal condition the run
+time raises while it reads an operand, is known by a count, `CheckingFlags.ArgumentDepth`: `BeginArguments` and `EndArguments` stand round the
+arguments of each function and method, written by one emitter (`ArgumentConditions`) and only where the condition is checked. Every one of these
+raise sites answers the same `DispatchResult.NoValue`, and what stands around the evaluation decides what goes on: a statement's landing, the next
+statement; a report clause, the next report item (`ReportSectionEmitter.WithoutValue`; §2023:14.9.16.4 GR8). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
 `ActivationContext.HandledNonfatals`, and a statement with a NOT phrase compares the count before and after (`ConditionalPhrase.Gated`). The
 determination, with each rule quoted, is D-NONFATAL-PROCEDURE-COMPLETION (`docs/conformance/3/`). A RESUME is different — it is
 an explicit transfer — and it unwinds through `RaiseResumeSignal`, a type DISTINCT from `ResumeSignal` because the

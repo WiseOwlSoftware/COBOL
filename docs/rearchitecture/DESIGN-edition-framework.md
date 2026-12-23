@@ -98,8 +98,8 @@ public readonly record struct EditionInfo(int Year, bool Permissive = false)
 
 `EditionInfo` is the **single source of `DialectLevel`** (fixes P5). It is constructed once in
 `CompilerDriver.Compile` from `Options` and threaded: the parser's base class holds an `EditionInfo`
-(read only by the two load-bearing forward-detect predicates, e.g. `Edition.Has(2002)` in the OPEN
-clause's `{is2002() || retryPhraseAhead()}?`), the frontend preprocessor takes it, and the
+(read only by the two load-bearing forward-detect predicates, e.g. `editionHasRetryPhrase()` in the OPEN
+clause's `{editionHasRetryPhrase() || retryPhraseAhead()}?`), the frontend preprocessor takes it, and the
 compiler driver carries it into the `VersionConformancePass`. No component owns a second settable
 `DialectLevel`.
 
@@ -229,7 +229,7 @@ it *parses*, and the construct is diagnosed by the ONE `VersionConformancePass` 
   prediction.
 - The only surviving predicates are the two **load-bearing forward-detects**, where a construct's
   token is a legal §2023:8.9 user-defined word below its edition and ungating would change tokenization:
-  the OPEN clause's `{is2002() || retryPhraseAhead()}?` and the `boolExprAhead()`-based
+  the OPEN clause's `{editionHasRetryPhrase() || retryPhraseAhead()}?` and the `boolExprAhead()`-based
   boolean-condition ENTRY. They resolve lexical ambiguity only; the edition diagnostic still comes
   from the pass. Fail-safe: a missed detect degrades to a neutral parse error, never a wrong edition
   claim.
@@ -311,7 +311,7 @@ unconditionally through `EditionContext.Removed`) and implementor latitude (`--s
 | create | — | `Editions/Constructs.g.cs` (generated id consts) | Compile-checked ids; greppable to one definition (P3/P7). |
 | move | `Validation/ReservedWords.cs`, `Validation/ReservedWords.Table.cs` | `Editions/ReservedWords.cs`, `Editions/ReservedWords.Table.g.cs` | Reserved-word truth below the frontend (available to the parser's future COBOL-WORDS pass). |
 | delete | `Frontend/Parsing/EditionGateHints.cs` (207 loc) | — (the residue folds into superset parse + bind-time `ConstructRegistry.Check` gating funnelled through the `VersionConformancePass`; the vendor JSON/XML `COBOL0313` disposition relocates to `CobolErrorStrategy` as a token-keyed vendor hint) | Eliminate the reverse-engineering table (P1/P3). |
-| refactor | `Frontend/Parsing/CobolParserCoreBase.cs` | add `EditionInfo Edition`; `is85/2002/2014/2023` delegate to `Edition.Has` (used only by the two load-bearing forward-detects) | Single DialectLevel source (P5). |
+| refactor | `Frontend/Parsing/CobolParserCoreBase.cs` | add `EditionInfo Edition`; `editionHasRetryPhrase` and `editionHasExceptionCheckingPerform` ask its construct rows (used only where the parse depends on the edition) | Single DialectLevel source (P5). |
 | refactor | `Frontend/Preprocessor/ReferenceFormatProcessor.cs` (`EditionGates` inner class) & `CopyProcessor` | consume `EditionSeverityPolicy` + `ConstructRegistry.Check` over a shared sink; delete the inline `if(permissive)` | One severity policy (P2). |
 | refactor (×5) | inline gates `StatementBinder.Accept.cs:45` (0816), `StatementBinder.cs:1229` (0803), `AlterSwitches.cs:119/137` (0811/0810), `Call.cs:176` (0882) | `constructs/` rows (pinned codes) + `ConstructRegistry.Check` call sites | Kill the parallel gating mechanism; put them in the matrix (P4). |
 | absorb + delete | `Validation/EditionValidator.cs` | the `VersionConformancePass` (its §2023:8.9 reserved-word funnel moves into the pass) | One edition-gating funnel; shared metadata + sink (P9). |

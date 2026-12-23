@@ -327,6 +327,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// slice (<see cref="UnitChecking.OdoReferenceChecking"/>, written once by <see cref="CheckingFold"/>).</summary>
     public bool OdoReferenceChecking => State.UnitChecking.OdoReferenceChecking;
 
+    /// <summary>Whether the compilation group can enable a condition an operand's bounds set (<see cref="UnitChecking.OperandBoundsChecking"/>).</summary>
+    public bool OperandBoundsChecking => State.UnitChecking.OperandBoundsChecking;
+
+    /// <summary>Whether the compilation group can enable the condition of a content with no one-byte image (<see cref="UnitChecking.DataConversionChecking"/>).</summary>
+    public bool DataConversionChecking => State.UnitChecking.DataConversionChecking;
+
     /// <summary><see cref="IPlaceFacts"/>: the place of the non-repeating sum counter whose register <paramref name="item"/>
     /// is. A register is a level-49 item with no parent (<c>ReportOperandBinder.SumFamilyOf</c>), which no
     /// written entry is, so every other item is answered by that test alone.</summary>
@@ -385,13 +391,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
 
     /// <summary>The uid the next item takes (<see cref="TakeUid"/> advances it): the compiler temporaries spell it into their names.</summary>
     internal int NextUid => _uidCounter;
-
-    /// <summary>Copy <paramref name="model"/>'s whole data description onto the compiler temporary <paramref name="temp"/>: the
-    /// ONE copy (<see cref="CopyEntryDescription"/>) in its <see cref="DescriptionCopyScope.CompilerTemp"/> scope, the only
-    /// scope <see cref="CompilerTemps"/> copies in (ISO §2023:8.4.3.2.4 GR1: the temporary has "the description, class, and category"
-    /// of the RETURNING item).</summary>
-    internal static void CopyDescriptionToTemp(DataItem model, DataItem temp) =>
-        CopyEntryDescription(model, temp, DescriptionCopyScope.CompilerTemp);
 
     /// <summary>Take the next uid of this binder's band (StructName / ProfileName ride on it): the ONE advancing counter for every item this binder creates, a report's page counter and a sum counter's register included.</summary>
     internal int TakeUid() => _uidCounter++;
@@ -1354,7 +1353,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's {term} may be "
                     + "subscripted ("
-                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
                     + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
                     + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1373,8 +1372,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
                     y2002: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose "
                         + "subscription the clause's own rule restricts",
-                    y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
-                        + "Qualification and Subscripting of data-name-n\")")
+                    y2014: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose "
+                        + "subscription the clause's own rule restricts")
                 + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
         else if (refModified)
             ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1524,7 +1523,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
             + "18 digits, or reads an item of a record held in a storage cell) into a temporary that only a statement holds, and not yet "
             + "on a clause's operand; the clause admits it ("
-            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
             + "). Compute the subscript into a data item and subscript the operand with it.");
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
@@ -1796,124 +1795,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return root.IsTypedef;
     }
 
-    /// <summary>⛔ THE ONE DATA-DESCRIPTION COPY — every clause one entry's description hands to another, for
-    /// all five carriers: <see cref="TypeExpansion.ExpandType"/> (ISO §2023:13.18.58.4 GR3 / §2023:13.18.57.4 GR1),
-    /// <see cref="TypeExpansion.ExpandSameAs"/> (§2023:13.18.49.4 GR1), <c>TypeExpansion.CloneItem</c> (§2023:13.18.58.4 GR1 /
-    /// §2023:13.18.49.4 GR2a — a reproduced SUBORDINATE), and the compiler temporary's root and subtree
-    /// (<see cref="CompilerTemps.Create"/> / <see cref="CompilerTemps.CloneNode"/> — §2023:8.4.3.2.4 GR1's "the description,
-    /// class, and category of the temporary data item is that specified by the description in the linkage
-    /// section of the item specified in the RETURNING phrase", and its §2023:8.4.3.4.4 / §2023:14.9.25.4 twins; a hand list of
-    /// five clauses would bind a function result typed as a
-    /// GROUP-USAGE NATIONAL group as an alphanumeric group and FUNCTION LENGTH would count it in the wrong
-    /// unit). The receiver's OWN clause always wins (<c>??=</c> /
-    /// <c>is None</c> — §2023:13.18.57.4 GR3 for VALUE; a SAME AS / TYPE subject can own almost none of these, since
-    /// §2023:13.16.3 SR12 and SR14 list the few clauses admissible in the same entry and no clause copied here is
-    /// among them).
-    ///
-    /// <para>⛔ WHICH FIELDS TRAVEL IS NOT WRITTEN HERE. Both GR-1s state an EXCLUSION list, so the default is
-    /// "carried", and a field-by-field hand list in an object initializer inverts that default silently: a
-    /// clause absent from the list is simply lost, with no diagnostic and no place the loss is visible. That is
-    /// how <see cref="DataItem.GroupUsage"/> — the one field that makes an item a bit or national group — went
-    /// missing from BOTH copiers, so <c>01 R TYPE T</c> over a <c>GROUP-USAGE NATIONAL</c> template bound as an
-    /// ordinary alphanumeric group with the wrong class, category and LENGTH, and how
-    /// SYNCHRONIZED, ALIGNED, ANY LENGTH and DYNAMIC LENGTH were lost with it. Every stored
-    /// <see cref="DataItem"/> property therefore carries a <see cref="DescriptionCopyAttribute"/> saying what it
-    /// is to this copy and why: adding a field to <see cref="DataItem"/> is a CHOICE, not an omission. A clause the entry walk recorded in a
-    /// side table instead would be lost by every copy, so none is (<see cref="DataItem.Validation"/> is the validation-clauses group).</para></summary>
-    /// <param name="scope">Which copy this is — the one axis on which the rules make the copies differ
-    /// (<see cref="DescriptionCopyScope"/>). The ALIGNMENT clauses — SYNCHRONIZED (§2023:13.18.55) and ALIGNED
-    /// (§2023:13.18.1) — stay behind for a TYPE SUBJECT alone: §2023:13.18.57.4 GR1 is the only GR-1 that excludes
-    /// "alignment" (its GR2d re-aligns that subject "as though it were a level 1 item"); §2023:13.18.49.4 GR1 has no
-    /// alignment exclusion, and a reproduced subordinate carries its own entry's clauses whole. The
-    /// <see cref="DescriptionCopyKind.EntryOnly"/> clauses (VALUE, ANY LENGTH) stay behind for a COMPILER
-    /// TEMPORARY alone — the enum member says why.</param>
-    /// <param name="picAsWritten">The PICTURE side of <paramref name="from"/> as it stood before the usage walk rewrote it,
-    /// when a constant's length phrase completed <paramref name="from"/> ahead of the pipeline
-    /// (<see cref="CopyClauseDescription"/>); null reads the entry as it is.</param>
-    private static void CopyEntryDescription(DataItem from, DataItem to, DescriptionCopyScope scope,
-        DescriptionDemand.PictureAsWritten? picAsWritten = null)
-    {
-        bool entryCopy = scope is not DescriptionCopyScope.CompilerTemp;
-        var pictureSide = picAsWritten ?? new DescriptionDemand.PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending);
-        bool takesPicture = to.Pic is null && pictureSide.Pic is not null;
-        pictureSide.GiveTo(to);
-        if (takesPicture) to.PicIsValueImplied = from.PicIsValueImplied;   // … written or SR9-implied (§2023:13.18.57.4 GR3)
-        // ⛔ The WRITTEN character-string travels on its OWN condition, not on Pic's. §2023:13.16.3 SR8's recovery
-        // clears the analyzed profile while keeping the spelling the later screens have to name, so an entry can
-        // carry PictureText with a NULL Pic; guarding this on `from.Pic is not null` would drop the spelling from
-        // every clone of such an entry and change a downstream diagnostic under an already-failed compile. A
-        // receiver never owns one here anyway — §2023:13.16.3 SR12/SR14 forbid a PICTURE clause in the same entry as
-        // SAME AS or TYPE — so the ??= is the subject-wins discipline, not a second condition.
-        to.PictureText ??= from.PictureText;
-        // ⛔ GROUP-USAGE (§2023:13.18.29) — the clause that makes the item a BIT or NATIONAL group, i.e. its class,
-        // its category and the unit its LENGTH counts in (§2023:8.5.2.5 GR3 / §2023:8.5.2.10 GR3; §2023:15.50.4 RV1/r2).
-        // It is in NEITHER GR-1 exclusion list, and §2023:13.18.49.4 GR4 propagating a GROUP-USAGE from data-name-1's
-        // SUPERORDINATE shows the clause is plainly meant to travel. Losing it did not merely mis-measure the
-        // subject: §2023:13.16.4 GR1/GR2 imply the clause for every SUBORDINATE group, so a false antecedent here
-        // silently re-categorized a whole subtree.
-        if (to.GroupUsage is GroupUsage.None) to.GroupUsage = from.GroupUsage;
-        // The provenance of the VALUE travels with it (DataItem.ValueCopiedFrom): the §2023:13.18.63.3 SR13/SR14
-        // screen's subject is the entry that WROTE the VALUE clause, so a copied one must not re-report the
-        // template's / target's already-screened entry once per reference site.
-        // ⛔ BOTH VALUE CARRIERS, not just the Format-1 one. RawValue and
-        // TableValues are the two spellings of ONE clause (§2023:13.18.63.2 formats 1 and 2, mutually exclusive on the
-        // entry), and copying only the first would silently DROP a table VALUE across every TYPE / SAME AS reference:
-        // `01 TT TYPEDEF. 05 X PIC X(2) OCCURS 3 VALUE "AB" FROM (1). 01 R TYPE TT.` would compose a clone whose
-        // occurrences would all be VALUE-less. §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1 copy the DESCRIPTION, and the VALUE
-        // clause is in neither GR's exclusion list, in either of its formats.
-        if (entryCopy)
-        {
-            if (to.RawValue is null && to.TableValues is null && (from.RawValue is not null || from.TableValues is not null))
-                to.ValueCopiedFrom = from;
-            if (to.RawValue is null && to.TableValues is null) to.TableValues = from.TableValues;
-            to.RawValue ??= from.RawValue;
-        }
-        to.Justified |= from.Justified;                             // JUSTIFIED (§2023:13.18.32)
-        to.BlankWhenZero |= from.BlankWhenZero;                     // BLANK WHEN ZERO (§2023:13.18.8)
-        // ⛔ BOTH ALIGNMENT CLAUSES, not just SYNCHRONIZED: §2023:13.18.57.4 GR1 excludes "alignment", and ALIGNED
-        // (§2023:13.18.1) is the other clause that word names — §2023:13.18.1.3 SR1 admits it on a bit group item or an
-        // elementary bit data item, i.e. exactly on a TYPEDEF member, where dropping it moved every following
-        // bit item (§2023:13.18.1.4 GR1's "first bit of the first available byte boundary", §2023:8.5.1.6.3).
-        if (scope is not DescriptionCopyScope.TypeSubject)
-        {
-            to.Synchronized ??= from.Synchronized;                  // SYNCHRONIZED (§2023:13.18.55), its phrase included
-            to.IsAligned |= from.IsAligned;                         // ALIGNED (§2023:13.18.1)
-            to.AlignedAsLevelOne |= from.AlignedAsLevelOne;         // a TYPE clause's GR2 d) (§2023:13.18.57.4)
-        }
-        to.OwnUsage ??= from.OwnUsage;
-        // The WITH NO SIGN phrase is PART OF the USAGE clause (§2023:13.18.60.2 prints it inside the PACKED-DECIMAL
-        // alternative), so it travels wherever that clause does. Its EFFECT rides on Pic.PackedNoSign, which
-        // UsageInheritancePass has not yet applied when this copy runs (ExpandTypes is the first pass) — copying
-        // the clause fact is what makes `01 TT TYPEDEF USAGE PACKED-DECIMAL WITH NO SIGN. 05 X PIC 9(4).` give
-        // its subject the same 2-byte leaf the template describes.
-        to.OwnNoSign |= from.OwnNoSign;
-        to.OwnSign ??= from.OwnSign;
-        // ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023:13.18.19) are in neither GR-1 exclusion list either, and
-        // both decide the item's LENGTH: a SAME AS of a DYNAMIC LENGTH item that dropped the clause became a
-        // FIXED one-character item. §2023:13.18.2.3 SR2/SR3/SR4 and the DYNAMIC LENGTH shape rules are re-screened at
-        // the copy's own site by the placement sweeps, which CLEAR the flag where the new site fails them.
-        if (entryCopy) to.IsAnyLength |= from.IsAnyLength;   // EntryOnly: §2023:13.18.2.3 SR2's linkage parameter shape
-        if (entryCopy) to.Property ??= from.Property;          // EntryOnly: a temporary is never object data (§2023:13.18.42.3 SR1)
-        // BASED (§2023:13.18.5) is in neither GR-1 exclusion list, so the subject of `01 X TYPE T` over
-        // `01 T TYPEDEF BASED …` IS a based item (§2023:13.18.58.4 GR3). §2023:13.18.57.4 GR4 — "that BASED
-        // clause applies and any BASED clause specified in the description of type-name-1 is ignored for this
-        // entry" — decides only WHOSE clause it is when the subject writes one too, and both clauses mean the
-        // same thing, so the |= is the whole of GR4. The composed entry's placement is screened at the
-        // copy's site (ScreenComposedBased), where the subject's level and section are known.
-        if (entryCopy) to.IsBased |= from.IsBased;           // EntryOnly: a temporary is never a template
-        // The validation-clauses (§2023:13.16.2), which neither GR-1 excludes. EntryOnly: a temporary is no VALIDATE operand.
-        if (entryCopy && from.Validation is { } validation) to.Validation = ValidationClauses.Compose(to, to.Validation, validation);
-        if (!to.IsDynamicLength && from.IsDynamicLength)
-        {
-            to.IsDynamicLength = true;
-            to.DynMaxSize = from.DynMaxSize;    // §2023:8.5.1.10.1's maximum size rides the clause
-            to.DynStructure = from.DynStructure;   // … and so does its dynamic-length-structure-name
-        }
-        to.TypeName ??= from.TypeName;     // a data-name-1 declared with TYPE carries its type identity (§2023:8.5.3)
-        to.TypeDeclaration ??= from.TypeDeclaration;   // … and the declaration that identity names
-        to.StrongType |= from.StrongType;
-    }
-
     /// <summary>Copy an <see cref="OccursSpec"/>'s DECLARED fields for a TYPEDEF clone (D17), leaving the post-build
     /// RESOLVED fields (<c>Depending</c>/<c>CapacityRegister</c>) null so OdoResolve/DynamicResolve re-bind them in
     /// the clone's OWN scope — a shared spec would let sibling clones of the same type collide on those.</summary>
@@ -2109,7 +1990,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                                 // ValueSubject.ForConditionName, which carries the conditional variable's size only at 85
                                 // (the derivation is on that factory).
                                 (rawLo, rawHi) = ValueLiterals.ScreenRangeLiterals(rp, rawLo, rawHi, subject,
-                                    ValueSubject.ForConditionName(rp, Edition.DialectLevel));
+                                    ValueSubject.ForConditionName(rp, Edition.Edition));
                             }
                             cond.Values.Add((rawLo, rawHi));
                         }
@@ -2131,7 +2012,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                                 if (RawValueOperandText(op, subject) is not { } raw) continue;
                                 if (parent.OperandPic is { } sp)
                                     raw = ValueLiterals.ScreenValueLiteral(sp, raw, subject,
-                                        ValueSubject.ForConditionName(sp, Edition.DialectLevel));
+                                        ValueSubject.ForConditionName(sp, Edition.Edition));
                                 cond.Values.Add((raw, null));
                             }
                     }
@@ -2273,7 +2154,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)
-            raw = ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.DialectLevel));
+            raw = ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.Edition));
         cond.FalseValue = raw;
         CheckFalseValueDistinct(cond, parent, where);
     }
@@ -2652,7 +2533,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         List<EditingPhraseSpec>? editingSpecs = null;   // PICTURE EDITING phrases (§2023:13.18.40.2), threaded to PictureAnalyzer
         LocaleEditSpec? pictureLocale = null;           // PICTURE format 2 — the LOCALE phrase (§2023:13.18.40.2)
         List<TableValueSpec>? tableValues = null;       // Format 2 (table) VALUE phrases (§2023:13.18.63.2)
-        bool valueClauseWritten = false;                 // §2023:13.16.3 SR10 asks whether the clause was WRITTEN
         bool gluedMultiLiteral = false;                 // a Format-1 VALUE with >1 operand (no FROM) — the glued-list reject
         Core.OccursClauseContext? occursClause = null;   // its bounds bind after the item (BindTableBounds)
         var indexNames = new List<string>();
@@ -2680,7 +2560,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         bool isConstantRecord = false; // CONSTANT RECORD (ISO §2023:13.18.15 — a structured constant; P10 Step 15)
         string? typeRefName = null;    // TYPE IS type-name — the type this entry clones, expanded post-build (D17)
         WrittenDataName? sameAs = null;   // SAME AS data-name-1 and its OF/IN qualifiers: the entry this one copies, expanded post-build (§2023:13.18.49)
-        Core.DataReferenceContext? sameAsWritten = null;   // data-name-1 as written, its COBOL-2002 subscripts screened at expansion
         bool isAligned = false;        // ALIGNED (ISO §2023:13.18.1 — bit alignment at the first bit of the first available byte)
         SelectWhenSpec? selectWhen = null;   // SELECT WHEN (ISO §2023:13.18.51 — the record description entry's selection condition)
         List<Antlr4.Runtime.ParserRuleContext>? validation = null;          // the validation-clauses group (§2023:13.16.2), in the order written
@@ -2795,7 +2674,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     sameAs = ClauseDataNameSubscripted(sat, $"'{cobolName ?? "FILLER"}' SAME AS", SubscriptedClauseOperand.SameAs,
                         OperandSubscriptRule("", "", "\"Data-name-1 shall not be subscripted\" (ISO §2014:13.18.49.2 SR1)",
                             "\"Data-name-1 shall not be subject to any OCCURS clauses\" (ISO §2023:13.18.49.3 SR1)")).Name;
-                    sameAsWritten = sat;
                 }
                 else if (clause.justifiedClause() is not null)
                     justified = true;   // JUSTIFIED [RIGHT] (ISO §2023:13.18.32 — right-justify alphanumeric receives)
@@ -2875,7 +2753,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 }
                 else if (clause.valueClause() is { } value)
                 {
-                    valueClauseWritten = true;
                     string valueWhere = $"data item '{entryName}'";
                     // ⛔ §2023:13.18.63.3 SR33 — "Formats 3 and 5 may be specified only when the level-number of the
                     // subject of the entry is 88." This arm binds only non-88 entries (BindEntry returns early
@@ -2942,7 +2819,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ⛔ THE CLAUSE-PLACEMENT SCREEN'S ENTRY-LOCAL ROWS (DataBinder.ClausePlacement.cs):
         // EXTERNAL / GLOBAL residence (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format
         // (§2023:13.16.3 SR7) and EXTERNAL×REDEFINES/BASED (§2023:13.16.3 SR5). A refused clause is DROPPED here, so it never
-        // reaches HasExternalClause / HasGlobalClause — the only inputs of CallBindExternalAndGlobal's re-basing
+        // reaches the written entry (WrittenEntry) — the only input of CallBindExternalAndGlobal's re-basing
         // and global-name registration.
         DataClauseKind placementRefused = ScreenClausePlacement(written, level, isFiller, section, entryWhere);
         if ((placementRefused & DataClauseKind.External) != 0) { hasExternal = false; externalClause = null; }
@@ -2964,7 +2841,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 : $"the {section.Words()} of a class definition");
             property = property with { PlacementRefused = true };
         }
-        bool hasGlobal = (written & ~placementRefused & DataClauseKind.Global) != 0;
 
         // Parse the usage keyword ONCE per entry — ParseUsage carries the W2 loud-guard gates (the 2002+
         // skeleton usages error, ISO §2023:13.18.60), and a re-parse would duplicate their diagnostics.
@@ -3070,7 +2946,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // §2023:13.16.3 SR10 is a rule about the SUBJECT — "shall not be specified" — so it keys on the clause having been
         // WRITTEN, not on a value having been read: an operand the literal-position screen refused (`VALUE NULL`,
         // COBOL2576) leaves no value, and the subject's own violation is reported as well.
-        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && valueClauseWritten && !usageRefused)
+        if (UsageFamilies.AdmitsNoValueLiteral(entryUsage) && (written & ~compositionRefused & DataClauseKind.Value) != 0 && !usageRefused)
         {
             Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"{entryWhere}: the VALUE clause shall not be "
                 + $"specified with USAGE {UsageFamilies.UsageWord(entryUsage)} ({UsageFamilies.NoValueClauseRule(entryUsage, Edition.Edition)})");
@@ -3300,10 +3176,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // VCR 16 (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
                 // TYPE" requirement is a COBOL-2023 addition — below 2023 the bare external constant record (no TYPE)
                 // was the legacy accepted form (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
-                // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). Version-conditioned structural SR ⇒ read DialectLevel directly (the
-                // CheckDigitCapacity/binder-reads-edition doctrine), NOT a ConstructRegistry introduction gate.
+                // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). A rule, not a construct: EditionInfo
+                // states it, and no ConstructRegistry row gates it.
                 // The entry a SAME AS clause composes may take the TYPE clause from data-name-1 (TypeExpansion.ScreenExternalConstantRecord).
-                : hasExternal && typeRefName is null && sameAs is null && Edition.DialectLevel >= 2023
+                : hasExternal && typeRefName is null && sameAs is null && Edition.Edition.ExternalConstantRecordNeedsStrongType
                     ? "a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause "
                       + "naming a strongly typed definition (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + " ¶2; ≥2023)"
                 : null;
@@ -3353,26 +3229,17 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             IsTypedef = isTypedef,
             TypedefStrong = typedefStrong,
             IsExternalTypedef = isTypedef && hasExternal,   // §2023:13.18.22.3 SR1 / §2023:13.18.58.3 SR3 (P10 Step 16)
-            HasExternalClause = hasExternal,                // the ADMITTED clause — re-basing input + §2023:13.18.22.3 SR5 pairing check
-            HasGlobalClause = hasGlobal,                    // the ADMITTED clause — global-name registration input
             ExternalizedAs = externalizedAs,                // §2023:13.18.22.4 GR5's literal-1
             IsConstantRecord = isConstantRecord,
             TypeRefName = typeRefName,
-            WrittenTypeName = typeRefName,
             SameAs = sameAs,
+            Written = WrittenEntryOf(entry, compositionRefused | placementRefused, usageCtx, entryUsage),
         };
-        if (sameAsWritten is not null) State.Clauses.RecordSameAsWritten(item, sameAsWritten);
         if (occursClause is not null)
         {
             item.DeferTableBounds();
             Demand.DeferTableBounds(item, occursClause);
         }
-        // §2023:13.18.52.3 SR1/SR2 speak about the entry that WROTE the SIGN clause — screened post-forest by
-        // CheckSignClauses (DataBinder.SignClause.cs), where group-ness and the inherited usage are known.
-        if (ownSign is not null) State.Clauses.RecordSignClauseWritten(item);
-        // §2023:13.16.3 SR10 for the ACQUIRED usage (the post-forest arm below) asks the same question the own-usage arm
-        // asks — was a VALUE clause written on this entry — so it reads this set, never the value.
-        if (valueClauseWritten) State.Clauses.RecordValueClauseWritten(item);
         // The Format 2 (table) VALUE's ALL-FORMATS literal screen (§2023:13.18.63.3 SR2/SR3 + SR16's pull-in). The
         // clause's GEOMETRY (SR18–SR23) and its §2023:13.18.63.4 GR12–GR16 resolution are the post-forest
         // ResolveTableValues pass — they read the entry's OCCURS ANCESTORS, which do not exist yet here.
@@ -3544,6 +3411,32 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         return item;
     }
 
+    /// <summary>The clauses <paramref name="entry"/> writes, less the <paramref name="refused"/> ones, as its item keeps them
+    /// (<see cref="WrittenEntry"/>). <paramref name="usage"/> is the USAGE clause the entry binds (<see cref="BoundUsageClause"/>) and
+    /// <paramref name="boundUsage"/> its usage; of any other clause the entry repeats the last one binds. An unrecognized word is no
+    /// clause.</summary>
+    private static WrittenEntry WrittenEntryOf(Core.DataDescriptionEntryContext entry, DataClauseKind refused,
+        Core.UsageClauseContext? usage, Usage boundUsage)
+    {
+        var clauses = new List<WrittenClause>();
+        foreach (var clause in entry.Clauses())
+        {
+            var kind = clause.Kind();
+            if ((kind & (refused | DataClauseKind.Unrecognized)) != DataClauseKind.None) continue;
+            if (kind is DataClauseKind.Usage && !ReferenceEquals(clause.usageClause(), usage)) continue;
+            if (kind is not DataClauseKind.Validation) clauses.RemoveAll(c => c.Kind == kind);
+            var at = ExpansionToken.CursorOf(clause.Start);
+            clauses.Add(kind switch
+            {
+                DataClauseKind.Usage => new WrittenUsageClause(boundUsage, at),
+                DataClauseKind.Type => new WrittenTypeClause(clause.TypeRefName()!, at),
+                DataClauseKind.SameAs => new WrittenSameAsClause(clause.SameAsTarget()!, at),
+                _ => new WrittenClause(kind, at),
+            });
+        }
+        return new WrittenEntry([.. clauses]);
+    }
+
     /// <summary>ISO §2023:13.18.60.3 syntax rule 21: <i>"If MESSAGE-TAG is specified, no other usage clauses shall
     /// be specified in the data description entry."</i>
     /// <para>⛔ RAISED AS A SYNTAX RULE OF THE USAGE CLAUSE. Without this
@@ -3642,8 +3535,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal void ScreenComposedLengthClause(DataItem subject, string targetName)
     {
         if (!subject.IsAnyLength && !subject.IsDynamicLength) return;
-        var beside = (subject.HasExternalClause ? DataClauseKind.External : DataClauseKind.None)
-            | (subject.HasGlobalClause ? DataClauseKind.Global : DataClauseKind.None)
+        var beside = ((subject.Written?.Kinds ?? DataClauseKind.None) & (DataClauseKind.External | DataClauseKind.Global))
             | (subject.Occurs is not null || subject.OccursSpec is not null ? DataClauseKind.Occurs : DataClauseKind.None);
         if (beside == DataClauseKind.None) return;
         string where = $"data item '{subject.DisplayName}'";

@@ -136,7 +136,7 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
                     + "FLOAT-DECIMAL-16/-34 (" + ctx.Edition.Edition.CiteFrom2014("§2014:4", "§2023:3.167") + "). FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, COMP-1 and COMP-2 "
                     + "are floating-point but not STANDARD floating-point, and carry no ISO/IEC 60559:2020 basic "
                     + "interchange format for the canonical representation to be taken from "
-                    + "(ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.35.2 syntax rule 32", "§2023:14.9.39.3 syntax rule 32") + ")");
+                    + "(ISO " + ctx.Edition.Edition.CiteFrom2014("§2014:14.9.35.2 SR32", "§2023:14.9.39.3 SR32") + ")");
             }
             stores.Add(new SetContentStore(place, Store: null, IeeeBits: IeeeSpecials.Bits(IeeeSpecialOf(v), fpic.IsSingle, negative)));
         }

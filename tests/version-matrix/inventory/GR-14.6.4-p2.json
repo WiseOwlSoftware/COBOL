@@ -3,7 +3,7 @@
  "rule-digest": "10e9296750cf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Roslyn/PlaceIdentification.cs#Declare",
- "test-ref": "conformance:cases/14.6.4-Item-identification/pb1123_unstring_string_item_identification_once; conformance:cases/14.6.4-Item-identification/pb1123_returning_item_identification_once",
+ "test-ref": "conformance:cases/14.6.4-Item-identification/pb1123_unstring_string_item_identification_once; conformance:cases/14.6.4-Item-identification/pb1123_returning_item_identification_once; conformance:cases/14.6.4-Item-identification/pb8290_bounds_are_tested_at_identification; conformance:cases/14.6.4-Item-identification/pb8293_allocate_size_before_returning",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.6.4 p2: identification happens once, first; the pb1123 cases cover UNSTRING, STRING and RETURNING receivers."
 }
