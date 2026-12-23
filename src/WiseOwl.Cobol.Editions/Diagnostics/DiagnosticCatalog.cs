@@ -581,9 +581,11 @@ public static class DiagnosticCatalog
         + "(the 2002 standard's list, Annex E.3.3 item 13 for COBOL-2023, otherwise COBOL-2014): §2023:8.10 treats such a word as a keyword only where the construct is a construct of the edition, "
         + "so ROUNDED MODE names its eight mode words from COBOL-2014 and OPTIONS ARITHMETIC names NATIVE and "
         + "STANDARD at COBOL-2002 and adds STANDARD-BINARY and STANDARD-DECIMAL from COBOL-2014; where no word is left to name, the "
-        + "message is the bare COBOL0001.",
-        "ISO §2023:5.2.1 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.9 · §2023:8.10 · §2023:E.3.3 13)",
-        Rule1985: "§1985:IV.2.1 / §1985:IV.6.4.1.2");
+        + "message is the bare COBOL0001. Where the element stands in a subscript, a reference modifier or a function's argument list that has no "
+        + "right parenthesis, the message names that parenthesis: parentheses \"may appear only in balanced pairs of left and right parentheses\" "
+        + "(§2023:8.3.5 SR4).",
+        "ISO §2023:5.2.1 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.3.5 SR4 · §2023:8.9 · §2023:8.10 · §2023:E.3.3 13)",
+        Rule1985: "§1985:IV.2.1 / §1985:IV.4.2.1 SR4 / §1985:IV.6.4.1.2");
 
     public static readonly DiagnosticDescriptor RedefinesPointerObject = new(
         "COBOL1697", "redefines-pointer-object", DiagnosticSeverity.Error,
