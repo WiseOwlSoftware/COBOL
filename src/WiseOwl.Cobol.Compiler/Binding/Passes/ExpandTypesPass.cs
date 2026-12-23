@@ -36,11 +36,13 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     public DescriptionStage Stage => DescriptionStage.Composition;
 
     /// <summary>The subtree's TYPE and SAME AS expansions in this pass's order: every TYPE clause, then every SAME AS clause (a
-    /// SAME AS source copies its expanded TYPE). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
+    /// SAME AS source copies its expanded TYPE), then the SYNCHRONIZED clause of a group, which decides the bytes of a bit item
+    /// (§2023:13.18.55.4 GR2). An expanded clause is marked expanded, so <see cref="Run"/> passes over it.</summary>
     public void CompleteAhead(DataBinder binder, DataItem subtree)
     {
         foreach (var typed in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.TypeRefName is not null).ToList()) binder.Expansion.ExpandType(typed);
         foreach (var sameAs in DataItem.SelfAndDescendantsOf(subtree).Where(i => i.SameAs is not null).ToList()) binder.Expansion.ExpandSameAs(sameAs, []);
+        DataBinder.InheritSynchronizedFromGroups(subtree);
     }
 
     /// <summary>Post-build TYPE-expansion pass: every <c>TYPE IS type-name</c> reference (a real item in the forest)
@@ -81,7 +83,7 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
             binder.Expansion.ExpandSameAs(item, []);
         // §2023:13.18.55.4 GR1 over the composed storage forest — a TYPE subject or SAME AS subject that writes the clause
         // reaches the leaves it copied (DataBinder.SynchronizedClause.cs; the templates took it in ExpandTemplate).
-        foreach (var root in binder.State.Forest.Roots) binder.InheritSynchronized(root);
+        foreach (var root in binder.State.Forest.Roots) binder.CompleteSynchronized(root);
         ResolveRestrictedTypes(binder);
         IndexLapsedTypeMembers(binder);
         binder.State.Clauses.SettleValidationClauses(binder.CompositionForest());

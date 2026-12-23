@@ -64,7 +64,7 @@ internal sealed class TypeExpansion(DataBinder data)
         // §2023:13.18.55.4 GR1 is part of the declaration's description: its group-level SYNCHRONIZED clause is "instead"
         // the clause of its subordinate elementary items, which a TYPE subject copies even though §2023:13.18.57.4 GR1
         // excludes the declaration's own alignment (DataBinder.SynchronizedClause.cs).
-        data.InheritSynchronized(template);
+        data.CompleteSynchronized(template);
         _templateComplete[template] = true;
         return true;
     }
@@ -740,11 +740,13 @@ internal sealed class TypeExpansion(DataBinder data)
         // ── GR1/GR2: the copy. ──────────────────────────────────────────────────────────────────────────────
         // The entry description (PICTURE/USAGE/SIGN/VALUE/JUSTIFIED/BLANK WHEN ZERO/SYNCHRONIZED + the carried
         // TYPE identity; scope Entry — §2023:13.18.49.4 GR1 does NOT exclude alignment, unlike §2023:13.18.57.4 GR1).
-        // The source as the pipeline has it by now — its §2023:13.16.3 SR9 implied PICTUREs given, its TYPE clauses expanded.
-        // Both hold already inside the pipeline (no-ops there); a subject expanded AHEAD of it for a constant's length
-        // phrase (CompleteDescriptionAhead) may copy a source the pipeline has not reached.
+        // The source's description complete but for what a group hands down as USAGE, GROUP-USAGE and SIGN (GR3 to GR5 below): its
+        // §2023:13.16.3 SR9 implied PICTUREs given, its TYPE clauses expanded, and the SYNCHRONIZED clause of a group it is subordinate to,
+        // which §2023:13.18.55.4 GR1 makes its own. The first two hold already inside the pipeline (no-ops there); a subject expanded
+        // AHEAD of it for a constant's length phrase (CompleteDescriptionAhead) may copy a source the pipeline has not reached.
         SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(data, target);
         foreach (var pending in DataItem.SelfAndDescendantsOf(target).Where(t => t.TypeRefName is not null).ToList()) ExpandType(pending);
+        DataBinder.InheritSynchronizedFromGroups(target);
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
         CopyComposedDescription(target, item, DescriptionReceiver.SameAsSubject, $"SAME AS '{targetName}'");
         data.ScreenComposedLengthClause(item, targetName);
