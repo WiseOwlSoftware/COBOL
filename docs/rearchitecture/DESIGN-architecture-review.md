@@ -2213,7 +2213,7 @@ of the clause that defines it, which the list of `CobolProcedure`'s contents bel
 rule whole with its comments and changed no body.
 
 **Edition reads in the grammar: a rule over bodies, not a list of spellings.** Most semantic predicates are lookahead
-disambiguation (`{boolExprAhead()}?`, `{!numericLiteralIsLeftOperand()}?` …). **The rule:** EDITION STATE is the
+disambiguation (`{boolExprAhead()}?`, `{!numericExpressionAhead()}?` …). **The rule:** EDITION STATE is the
 parser's `Edition` (`Parsing/CobolParserCoreBase.cs:26`, whose getter is `protected` so that nothing outside the
 parser can read it, and which the front end sets, `Pipeline/GroupParse.cs` (`NewParser`), to the
 compile edition for the program and to whatever edition a fragment parse is given), any `EditionInfo` value (a
