@@ -4,7 +4,8 @@
   "form of lineage-screen-triggers-<year>.json: each trigger names a mechanism, its parameters, its source and the reason its flag gives.",
   "A pair of the same words that a trigger flags is decided by a read. `definitions.same` judges the terms whose 2002 and 2014",
   "definitions differ in wording alone, each with why, so a rule using one is not flagged for it; `behaviours` places each dialect",
-  "behaviour that changed at 2014 in the 2002 clauses it sits in."
+  "behaviour that changed at 2014 in the 2002 clauses it sits in and names the source (a Table 7 row) of the register's variant that names its",
+  "rules: the `register` trigger flags exactly those."
  ],
  "definitions": {
   "older": "4",
@@ -141,13 +142,6 @@
    "reason": "the rule names an exception condition whose category or meaning differs"
   },
   {
-   "name": "behaviour-switch",
-   "mechanism": "behaviour-switch",
-   "params": {},
-   "source": "tests/doc-facts/compiler-facts.json dialectBehaviors",
-   "reason": "the rule's clause holds a behaviour the compiler switches between 2002 and 2014"
-  },
-  {
    "name": "standard-arithmetic",
    "mechanism": "text-pattern",
    "params": {
@@ -175,162 +169,188 @@
     "14.8.13.2",
     "14.8.17.2"
    ],
-   "why": "§2002:14.8.13.2 SR5c, the RAISING phrase of EXIT, and GOBACK's twin"
+   "why": "§2002:14.8.13.2 SR5c, the RAISING phrase of EXIT, and GOBACK's twin",
+   "source": "VCR-7.135"
   },
   "algebraic-argument-in-arithmetic-range": {
    "sections": [
     "15.33",
-    "15.47"
+    "15.46"
    ],
-   "why": "§2002:15.33.3 RV1 and its LOWEST-ALGEBRAIC twin"
+   "why": "§2002:15.33.3 RV1 and its LOWEST-ALGEBRAIC twin",
+   "source": "VCR-7.142"
   },
   "any-length-admits-value": {
    "sections": [
     "13.14.2"
    ],
-   "why": "§2002:13.14.2 SR16"
+   "why": "§2002:13.14.2 SR16",
+   "source": "VCR-7.130"
   },
   "boolean-compute-replicates-positionless-value": {
    "sections": [
     "14.8.7"
    ],
-   "why": "§2002:14.8.7.3 GR3"
+   "why": "§2002:14.8.7.3 GR3",
+   "source": "VCR-7.146"
   },
   "call-any-length-operand-rule-by-format": {
    "sections": [
     "14.8.4.2"
    ],
-   "why": "§2002:14.8.4.2 SR10"
+   "why": "§2002:14.8.4.2 SR10",
+   "source": "VCR-7.122"
   },
   "call-restricted-pointer-signature-same": {
    "sections": [
     "14.8.4"
    ],
-   "why": "§2002:14.8.4.3 GR7"
+   "why": "§2002:14.8.4.3 GR7",
+   "source": "VCR-7.121"
   },
   "compile-time-arithmetic-is-standard-decimal": {
    "sections": [
     "7.2.5"
    ],
-   "why": "§2002:7.2.5.2 GR1"
+   "why": "§2002:7.2.5.2 GR1",
+   "source": "VCR-7.77"
   },
   "constant-length-subscripts-are-literals": {
    "sections": [
     "13.9.2"
    ],
-   "why": "§2002:13.9.2 SR3"
+   "why": "§2002:13.9.2 SR3",
+   "source": "VCR-7.124"
   },
   "currency-hexadecimal-literal-rules": {
    "sections": [
     "12.2.6.2"
    ],
-   "why": "§2002:12.2.6.2 SR18 and SR22"
+   "why": "§2002:12.2.6.2 SR18 and SR22",
+   "source": "VCR-7.116"
   },
   "currency-picture-symbol-literal-alphanumeric-and-unique": {
    "sections": [
     "12.2.6.2"
    ],
-   "why": "§2002:12.2.6.2 SR22"
+   "why": "§2002:12.2.6.2 SR22",
+   "source": "VCR-7.128"
   },
   "float-edited-picture-wide-bounds": {
    "sections": [
     "13.16.38"
    ],
-   "why": "§2002:13.16.38.3 GR12 and §2002:13.16.38.2 SR6"
+   "why": "§2002:13.16.38.3 GR12 and §2002:13.16.38.2 SR6",
+   "source": "VCR-7.132"
   },
   "float-underflow-is-size-error": {
    "sections": [
     "14.6.4"
    ],
-   "why": "§2002:14.6.4, the size error condition"
+   "why": "§2002:14.6.4, the size error condition",
+   "source": "VCR-7.149"
   },
   "floating-literal-wide-limits": {
    "sections": [
     "8.3.1.2.2.2"
    ],
-   "why": "§2002:8.3.1.2.2.2"
+   "why": "§2002:8.3.1.2.2.2",
+   "source": "VCR-7.119"
   },
   "implied-dollar-currency-clause": {
    "sections": [
     "12.2.6.2"
    ],
-   "why": "§2002:12.2.6.2 SR24"
+   "why": "§2002:12.2.6.2 SR24",
+   "source": "VCR-7.120"
   },
   "integer-argument-rounded-under-standard-arithmetic": {
    "sections": [
     "15.34"
    ],
-   "why": "§2002:15.34.3 RV1"
+   "why": "§2002:15.34.3 RV1",
+   "source": "VCR-7.81"
   },
   "method-resolution-by-signature-match": {
    "sections": [
     "9.3.5",
     "14.8.22"
    ],
-   "why": "§2002:9.3.5 and the INVOKE statement's method lookup"
+   "why": "§2002:9.3.5 and the INVOKE statement's method lookup",
+   "source": "VCR-7.134"
   },
   "move-sign-is-the-values-sign": {
    "sections": [
     "14.8.24.3"
    ],
-   "why": "§2002:14.8.24.3 GR4b"
+   "why": "§2002:14.8.24.3 GR4b",
+   "source": "VCR-7.85"
   },
   "move-to-boolean-content-unchecked": {
    "sections": [
     "14.8.24.3"
    ],
-   "why": "§2002:14.8.24.3 GR4d"
+   "why": "§2002:14.8.24.3 GR4d",
+   "source": "VCR-7.148"
   },
   "numval-f-exponent-rules": {
    "sections": [
     "15.56",
     "15.77"
    ],
-   "why": "§2002:15.56.2 AR1 and §2002:15.77.3 RV1"
+   "why": "§2002:15.56.2 AR1 and §2002:15.77.3 RV1",
+   "source": "VCR-7.141"
   },
   "numval-spaces-before-first-digit-ignored": {
    "sections": [
     "15.54",
     "15.75"
    ],
-   "why": "§2002:15.54.2 AR1 and TEST-NUMVAL"
+   "why": "§2002:15.54.2 AR1 and TEST-NUMVAL",
+   "source": "VCR-7.147"
   },
   "parameter-name-appears-once-in-using-clause": {
    "sections": [
     "11.2.2",
     "11.5.2"
    ],
-   "why": "§2002:11.2.2 and §2002:11.5.2"
+   "why": "§2002:11.2.2 and §2002:11.5.2",
+   "source": "VCR-7.129"
   },
   "relative-write-key-out-of-range-permanent-error": {
    "sections": [
     "14.8.47.3"
    ],
-   "why": "§2002:14.8.47.3 GR25b"
+   "why": "§2002:14.8.47.3 GR25b",
+   "source": "VCR-7.64"
   },
   "select-when-only-for-file-phrase-statements": {
    "sections": [
     "13.16.49"
    ],
-   "why": "§2002:13.16.49.3 GR1"
+   "why": "§2002:13.16.49.3 GR1",
+   "source": "VCR-7.78"
   },
   "set-index-outside-table-stored": {
    "sections": [
     "14.8.35.3"
    ],
-   "why": "§2002:14.8.35.3 GR2a and GR3b"
+   "why": "§2002:14.8.35.3 GR2a and GR3b",
+   "source": "VCR-7.136"
   },
   "sum-size-error-raised-at-addition": {
    "sections": [
     "13.16.52.3"
    ],
-   "why": "§2002:13.16.52.3 GR3 and GR4"
+   "why": "§2002:13.16.52.3 GR3 and GR4",
+   "source": "VCR-7.83"
   },
   "test-numval-c-imports-numval-c-argument-rules": {
    "sections": [
     "15.76"
    ],
-   "why": "§2002:15.76.2 AR1 and AR2"
+   "why": "§2002:15.76.2 AR1 and AR2",
+   "source": "VCR-7.131"
   }
  }
 }

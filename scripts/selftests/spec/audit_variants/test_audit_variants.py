@@ -27,7 +27,7 @@ def _check(cited, quote):
 
 def _context(**over):
     base = dict(rules_older=OLD, rules_newer=NEW, rules_latest=LATEST, check=_check, real_words=lambda q: len([w for w in q.split() if len(w) > 1]),
-                f1=2, f2=3, flag_options=frozenset({"MOVE"}), vcr_rows=frozenset({"7.1"}),
+                seeds={"F.1": 2, "F.2": 3}, directive="FLAG-85", flag_options=frozenset({"MOVE"}), vcr_rows=frozenset({"7.1"}),
                 refutations=[{"item": i, "outcome": "UPHELD", "reason": "x"} for i in ("A", "B", "C", "D")])
     base.update(over)
     return T.Context(**base)
@@ -122,7 +122,7 @@ def case_04_a_not_variant_names_its_class_and_no_rows(expect):
 def case_05_every_seed_item_is_judged_exactly_once(expect):
     doc = _register()
     doc["items"][1]["sources"] = ["F.1-2"]
-    expect("F.2 item 1 judged by none", _has(_found(doc), "F.2 item 1 of the held 2002 text is judged by no register item"), str(_found(doc)))
+    expect("F.2 item 1 judged by none", _has(_found(doc), "F.2 item 1 of the held newer text is judged by no register item"), str(_found(doc)))
     doc = _register()
     doc["items"][2]["sources"].append("F.1-1")
     expect("a source claimed by two items", _has(_found(doc), "is also A's"), str(_found(doc)))

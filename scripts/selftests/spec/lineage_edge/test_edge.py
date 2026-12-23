@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""The pairs of an edge between two editions the lineage does not link, on planted texts (DESIGN-conformance-suite.md
+section 3.5): the pairing by words, each question the screen asks of what the words refer to, and what becomes of a pair."""
+import sys
+
+import selftest_cases
+from standard_streams import ensure_utf8
+
+T = selftest_cases.subject(__file__)   # scripts/spec/lineage_edge.py
+S = T.screen
+
+
+def _rule(rid, text, section, kind="GR", ordinal=1, subject="MOVE statement", **more):
+    return {"id": rid, "kind": kind, "section": section, "ordinal": ordinal, "subject": subject, "text": text, **more}
+
+
+def _screen(older, newer, own_older=None, own_newer=None, register=None, behaviours=(), placed=None, sources=None):
+    """A screen of planted rules and clause bodies; the triggers are this module's own mechanisms."""
+    def clauses(own):
+        return S.Clauses({c: c for c in own}, own, tuple(own))
+    texts = {2002: clauses(own_older or {}), 2014: clauses(own_newer or {})}
+    table = {"register": register or {}, "register-sources": sources or {}, "behaviours": placed or {},
+             "triggers": [{"name": m, "mechanism": m, "params": {}, "reason": "planted"} for m in T.MECHANISMS]
+             + [{"name": "construct", "mechanism": "pair-match", "params": {"accept": ["exact"]}, "reason": "planted"},
+                {"name": "ambiguous", "mechanism": "pair-targets", "params": {"max": 1}, "reason": "planted"}]}
+    s = S.Screen(2002, 2014, {r["id"]: r for r in older}, {r["id"]: r for r in newer}, [], table, [], texts.__getitem__,
+                 lambda y: "", list(behaviours))
+    s.pairs = T.pairs(s.rules.values(), s.newer_rules.values())
+    return s
+
+
+def _flags(s):
+    return {name: set(m) for name, m in S.text_marks(s).items() if m}
+
+
+def case_00_a_pair_is_the_same_kind_construct_and_words_once_clause_numbers_are_set_aside(expect):
+    old = [_rule("o-1", "The item is moved as in 14.5.9, Overlapping operands.", "14.8.24.3"),
+           _rule("o-2", "The item is moved.", "14.8.24.2", kind="SR"), _rule("o-3", "Shared words.", "14.8.24.3", ordinal=3)]
+    new = [_rule("n-1", "The item is moved as in 14.6.9, Overlapping operands.", "14.9.24.3"),
+           _rule("n-2", "The item is moved.", "14.9.24.3"), _rule("n-3", "Shared words.", "14.9.35.3", subject="SET statement")]
+    got = {p["rule-id"]: (p["to"], p["match"]) for p in T.pairs(old, new)}
+    expect.equal("a renumbered reference pairs, another kind does not, and another construct is marked so", got,
+                 {"o-1": (["n-1"], "exact"), "o-3": (["n-3"], "other-subject")})
+
+
+def case_01_several_rules_of_the_words_are_told_apart_by_clause_title_then_by_place(expect):
+    words = "The type of this function is numeric."
+    old = [_rule(f"o-{n}", words, f"15.{n}", kind="RV", subject="Intrinsic functions") for n in (7, 8)]
+    new = [_rule(f"n-{n}", words, f"15.{n}", kind="RV", subject="Intrinsic functions") for n in (8, 9)]
+    titles = {"15.7": "ACOS function", "15.8": "ANNUITY function"}, {"15.8": "ACOS function", "15.9": "ANNUITY function"}
+    expect.equal("the clause's title decides", {p["rule-id"]: p["to"] for p in T.pairs(old, new, *titles)},
+                 {"o-7": ["n-8"], "o-8": ["n-9"]})
+    expect.equal("with no title the pair is shared", {p["match"] for p in T.pairs(old, new)}, {"shared"})
+    twice = [_rule("o-1", words, "14.8.24.3", ordinal=1), _rule("o-2", words, "14.8.24.3", ordinal=2)]
+    again = [_rule("n-1", words, "14.9.24.3", ordinal=1), _rule("n-2", words, "14.9.24.3", ordinal=2)]
+    expect.equal("one construct's repeated sentence goes by its ordinal",
+                 {p["rule-id"]: (p["to"], p["match"]) for p in T.pairs(twice, again)},
+                 {"o-1": (["n-1"], "exact"), "o-2": (["n-2"], "exact")})
+
+
+def case_02_a_clause_cited_whose_words_differ_flags_the_rule_that_cites_it(expect):
+    old = [_rule("o-1", "See 14.5.9, Overlapping operands.", "14.8.24.3"),
+           _rule("o-2", "See 14.5.4, Items.", "14.8.24.3", ordinal=2)]
+    new = [_rule("n-1", "See 14.6.9, Overlapping operands.", "14.9.24.3"),
+           _rule("n-2", "See 14.6.4, Items.", "14.9.24.3", ordinal=2)]
+    s = _screen(old, new, {"14.5.9": "The result is undefined.", "14.5.4": "Same.", "14.5.4.1": "Below 14.5.9."},
+                {"14.6.9": "The result is defined.", "14.6.4": "Same.", "14.6.4.1": "Below 14.6.9."})
+    expect.equal("only the rule whose cited clause differs; a renumbering inside a clause is no difference", _flags(s),
+                 {"cited-clause": {"o-1"}})
+    gone = _screen(old[:1], new[:1], {"14.5.9": "The result is undefined."}, {})
+    expect.equal("a cited clause the text does not hold is asked about", _flags(gone), {"cited-clause": {"o-1"}})
+
+
+def case_03_a_rule_cited_by_number_must_be_the_same_words_on_the_two_sides(expect):
+    old = [_rule("o-1", "As in general rule 2.", "14.8.24.3"), _rule("o-2", "The sign is kept.", "14.8.24.3", ordinal=2)]
+    new = [_rule("n-1", "As in general rule 2.", "14.9.24.3"), _rule("n-2", "The sign is kept.", "14.9.24.3", ordinal=2)]
+    expect.equal("the rules of the number are one pair", _flags(_screen(old, new)), {})
+    moved = [new[0], _rule("n-2", "Something new.", "14.9.24.3", ordinal=2),
+             _rule("n-3", "The sign is kept.", "14.9.24.3", ordinal=3)]
+    expect.equal("a renumbered rule is asked about", _flags(_screen(old, moved)), {"cited-rule": {"o-1"}})
+
+
+def case_04_an_operand_that_stands_behind_other_keywords_flags_the_rule_that_names_it(expect):
+    old = [_rule("o-f", "MOVE identifier-1 TO identifier-2", "14.8.24.1", kind="FMT"),
+           _rule("o-1", "Identifier-9 aside, identifier-2 receives.", "14.8.24.3"),
+           _rule("o-2", "The operand identifier-1 is sent.", "14.8.24.3", ordinal=2)]
+    new = [_rule("n-f", "MOVE identifier-1 [ LENGTH identifier-3 ] INTO identifier-2", "14.9.24.1", kind="FMT"),
+           _rule("n-1", "Identifier-9 aside, identifier-2 receives.", "14.9.24.3"),
+           _rule("n-2", "The operand identifier-1 is sent.", "14.9.24.3", ordinal=2)]
+    expect.equal("identifier-2 moved, identifier-1 did not", _flags(_screen(old, new)), {"format-operand": {"o-1"}})
+    expect.equal("the places of the operands", T.operand_places([new[0]["text"]]),
+                 {"identifier-1": frozenset({"MOVE"}), "identifier-3": frozenset({"LENGTH"}),
+                  "identifier-2": frozenset({"INTO"})})
+
+
+def case_05_an_exception_condition_whose_table_row_differs_flags_the_rule_that_names_it(expect):
+    row = "| EC-SIZE-{0} | {1} | Too large |"
+    old = [_rule("o-1", "EC-SIZE-A is set.", "14.8.24.3"), _rule("o-2", "EC-SIZE-B is set.", "14.8.24.3", ordinal=2)]
+    new = [_rule("n-1", "EC-SIZE-A is set.", "14.9.24.3"), _rule("n-2", "EC-SIZE-B is set.", "14.9.24.3", ordinal=2)]
+    s = _screen(old, new, {"14.5": row.format("A", "Fatal") + "\n" + row.format("B", "Fatal")},
+                {"14.6": row.format("A", "Nonfatal") + "\n" + row.format("B", "Fatal")})
+    expect.equal("the category of one row changed", _flags(s), {"exception-condition": {"o-1"}})
+
+
+def case_06_a_rule_a_variant_names_is_flagged_and_a_behaviour_needs_its_variant(expect):
+    old, new = [_rule("o-1", "Words.", "14.8.24.3")], [_rule("n-1", "Words.", "14.9.24.3")]
+    for side in ("o-1", "n-1"):
+        expect.equal(f"named by {side}", _flags(_screen(old, new, register={side: ["E.2-1"]})), {"register": {"o-1"}})
+    behaviour = [{"id": "b-1", "changedIn": 2014}, {"id": "later", "changedIn": 2023}]
+    placed = {"b-1": {"sections": ["14.8.24"], "why": "w", "source": "VCR-7.1"}}
+    good = _screen(old, new, behaviours=behaviour, placed=placed, sources={"VCR-7.1": "variant"})
+    expect.equal("a behaviour judged a variant; one of a later edge is not asked", T.behaviour_errors(good), [])
+    for name, p, src in (("a not-variant", placed, {"VCR-7.1": "not-variant"}), ("no source", {"b-1": {}}, {}),
+                         ("no place", {}, {})):
+        found = T.behaviour_errors(_screen(old, new, behaviours=behaviour, placed=p, sources=src))
+        expect(f"{name} is an error", len(found) == 1 and "b-1" in found[0], str(found))
+
+
+def case_07_an_unflagged_pair_continues_and_every_other_newer_rule_is_owed_a_read(expect):
+    old = [_rule("o-1", "Kept.", "14.8.24.3"), _rule("o-2", "See 14.5.9.", "14.8.24.3", ordinal=2),
+           _rule("o-3", "Gone.", "14.8.24.3", ordinal=3)]
+    new = [_rule("n-1", "Kept.", "14.9.24.3"), _rule("n-2", "See 14.6.9.", "14.9.24.3", ordinal=2),
+           _rule("n-3", "Reworded.", "14.9.24.3", ordinal=3)]
+    doc = T.document("2002|2014", _screen(old, new, {"14.5.9": "a b"}, {"14.6.9": "a c"}))
+    expect.equal("continued", doc["continued"], {"n-1": "o-1"})
+    expect.equal("owed, with the flag to answer or no counterpart",
+                 {r: (o["counterpart-2002"], sorted(o["flags"])) for r, o in doc["owed"].items()},
+                 {"n-2": (["o-2"], ["cited-clause"]), "n-3": ([], [])})
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(selftest_cases.run(sys.modules[__name__]))

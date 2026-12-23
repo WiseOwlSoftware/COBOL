@@ -446,7 +446,10 @@
    "id": "E.2-19",
    "sources": [
     "E.2-19",
-    "VCR-7.20"
+    "VCR-7.9",
+    "VCR-7.20",
+    "VCR-7.25",
+    "VCR-7.51"
    ],
    "verdict": "variant",
    "change": "removed",
@@ -731,7 +734,8 @@
   {
    "id": "E.2-29",
    "sources": [
-    "E.2-29"
+    "E.2-29",
+    "VCR-7.79"
    ],
    "verdict": "variant",
    "change": "restricts",
@@ -948,7 +952,8 @@
    "id": "E.3-15",
    "sources": [
     "E.3-15",
-    "E.3-39"
+    "E.3-39",
+    "VCR-7.43"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -1159,7 +1164,8 @@
   {
    "id": "E.3-21",
    "sources": [
-    "E.3-21"
+    "E.3-21",
+    "VCR-7.68"
    ],
    "verdict": "variant",
    "change": "relaxes",
@@ -1194,12 +1200,13 @@
   {
    "id": "E.3-23",
    "sources": [
-    "E.3-23"
+    "E.3-23",
+    "VCR-7.26"
    ],
    "verdict": "not-variant",
    "class": "new-facility",
    "title": "The operator <>",
-   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+   "why": "A form 2002 has no syntax for: a rule reworded to name it is owed a read of its own."
   },
   {
    "id": "E.3-24",
@@ -1364,12 +1371,13 @@
   {
    "id": "E.3-34",
    "sources": [
-    "E.3-34"
+    "E.3-34",
+    "VCR-7.48"
    ],
    "verdict": "not-variant",
    "class": "new-facility",
-   "title": "Structured constants",
-   "why": "A form 2002 has no syntax for: no rule of 2002 states it, and a rule reworded to name it is owed a read of its own."
+   "title": "Structured constants (CONSTANT RECORD)",
+   "why": "A clause 2002 has no syntax for: a rule reworded to name it is owed a read of its own."
   },
   {
    "id": "E.3-35",
@@ -1937,6 +1945,39 @@
      "Leading and trailing spaces in argument-1 are ignored. Embedded spaces in argument-1 are ignored only if they appear before the first digit."
     ]
    ]
+  },
+  {
+   "id": "VCR-7.50",
+   "sources": [
+    "VCR-7.50"
+   ],
+   "verdict": "not-variant",
+   "class": "new-facility",
+   "title": "The COBOL alternative of ENTRY-CONVENTION",
+   "why": "A form 2002 has no syntax for; an entry-convention-name is the implementor's in both editions."
+  },
+  {
+   "id": "VCR-7.49",
+   "sources": [
+    "VCR-7.49",
+    "VCR-7.65",
+    "VCR-7.88",
+    "VCR-7.117",
+    "VCR-7.118",
+    "VCR-7.123",
+    "VCR-7.125",
+    "VCR-7.126",
+    "VCR-7.127",
+    "VCR-7.133",
+    "VCR-7.137",
+    "VCR-7.150",
+    "VCR-7.151",
+    "VCR-7.152"
+   ],
+   "verdict": "not-variant",
+   "class": "later-edge",
+   "title": "Table 7 rows of the edge 2014|2023",
+   "why": "The row is a difference of the 2023 text from the 2014 one; the 2002 and the 2014 texts state the rule alike, or 2002 lacks the element."
   }
  ],
  "flag-02": {

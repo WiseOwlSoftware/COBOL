@@ -38,12 +38,13 @@ it; nothing else spells the rules.
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import html
 import json
 import pathlib
 import re
 import sys
-from typing import Any, Iterable, NamedTuple
+from typing import Any, Container, Iterable, Mapping, NamedTuple
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from inventory_schema import Edition, Schema, edition, load_schema  # noqa: E402  (the schema's `editions.of`, `next`)
@@ -313,9 +314,9 @@ class UpheldRead(NamedTuple):
     counterpart: list[str]
 
 
-def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, UpheldRead]:
+def upheld_reads(year: int, older: int, directory: pathlib.Path | None = None) -> dict[str, UpheldRead]:
     """Each rule of edition `year` whose newest read record is SAME and whose refuter record is UPHELD, with what the read says of
-    it: the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
+    it, its `counterpart` the rules of edition `older` it names: the reads `read_continued_by` credits (kb/Work PB7218). A read a later read names in its `supersedes` is
     replaced by it, as `lineage_reads.supersede` replaces it. The records are read as written here, for the suite's test credit
     alone: `lineage_reads.py --check` is what verifies their digests and normalizes them, and no decision rests on this reading."""
     d = directory or (inventory_schema.REPO / "tests" / "version-matrix" / f"lineage-reads-{year}")
@@ -330,7 +331,7 @@ def upheld_reads(year: int, directory: pathlib.Path | None = None) -> dict[str, 
                 replaced.add((c["supersedes"], c["rule-id"]))
         for c in (doc.get("refute") or {}).get("cases") or []:
             refuted[doc["slice"], c["rule-id"]] = c["verdict"]
-    return {rid: UpheldRead(list(c["to"]), list(c.get("counterpart-1985") or [])) for (s, rid), c in reads.items()
+    return {rid: UpheldRead(list(c["to"]), list(c.get(f"counterpart-{older}") or [])) for (s, rid), c in reads.items()
             if (s, rid) not in replaced and c["verdict"] == "SAME" and refuted.get((s, rid)) == "UPHELD"}
 
 
@@ -353,6 +354,61 @@ def read_continued_by(older: Iterable[dict[str, Any]], upheld: dict[str, UpheldR
         if sources:
             out[rid] = sorted(sources)
     return out
+
+
+@dataclasses.dataclass(frozen=True)
+class EdgeCredit:
+    """What an edge between two adjacent editions credits a test with (`edge_credit`), the editions as a header's `accept` spells
+    them: `continues`, each rule of the newer edition to the rules of the older one it continues unchanged."""
+    older: str
+    newer: str
+    continues: dict[str, tuple[str, ...]]
+
+
+def edge_credit(edge: str, older: list[dict[str, Any]], newer: list[dict[str, Any]], altered: Container[str],
+                computed: Mapping[str, str], upheld: dict[str, UpheldRead], schema: Schema) -> EdgeCredit:
+    """THE CREDIT OF AN EDGE, the one place its three ways meet: a KEPT chain of both rules through the same later rule
+    (`continued_by`), an upheld SAME read (`read_continued_by`), and, for two texts that print most rules in the same words, a pair
+    the edge's file computes (`edge_continued_by`). An older rule in `altered` (a variant of the edge's register names it) is
+    continued by nothing, whichever way pairs it."""
+    found: dict[str, set[str]] = {}
+    ways = (continued_by(older, newer, schema), read_continued_by(older, upheld, schema), {n: [o] for n, o in computed.items()})
+    for way in ways:
+        for rid, sources in way.items():
+            found.setdefault(rid, set()).update(x for x in sources if x not in altered)
+    a, _, b = edge.partition("|")
+    return EdgeCredit(a, b, {rid: tuple(sorted(xs)) for rid, xs in found.items() if xs})
+
+
+def edge_continued_by(path: pathlib.Path | None) -> dict[str, str]:
+    """The computed pairs of an edge whose file `lineage_edge.py --write` keeps (`lineage_edge.py --check` holds it current): each
+    newer rule to the older rule of its words that nothing the words refer to separates. An edge with no file has none."""
+    return dict(json.loads(path.read_text(encoding="utf-8"))["continued"]) if path is not None else {}
+
+
+def continued_through(credits: Iterable[EdgeCredit], edition: str) -> dict[str, tuple[str, ...]]:
+    """Each rule of `edition` to every older rule it continues, through one edge after another: a 2014 rule that continues a 2002 rule
+    continues the 1985 rule that one continues. `credits` are in text order, the oldest edge first."""
+    out: dict[str, tuple[str, ...]] = {}
+    at = None
+    for c in credits:
+        through = out if at == c.older else {}
+        out = {rid: tuple(sorted({*xs, *(y for x in xs for y in through.get(x, ()))})) for rid, xs in c.continues.items()}
+        at = c.newer
+        if at == edition:
+            return out
+    return {}
+
+
+def carried_to(credits: Iterable[EdgeCredit]) -> dict[str, tuple[str, ...]]:
+    """Each older rule to the newer editions it stands at by the credit of the edges, in order: the editions of the rules that
+    continue it, one edge after another. A read of 85|2002 puts a 1985 rule at 2002 and says nothing of 2014."""
+    credits = list(credits)
+    out: dict[str, list[str]] = {}
+    for c in credits:
+        for x in sorted({x for xs in continued_through(credits, c.newer).values() for x in xs}):
+            out.setdefault(x, []).append(c.newer)
+    return {rid: tuple(xs) for rid, xs in out.items()}
 
 
 def band_drift(ed: Edition, rows: Iterable[dict[str, Any]], targets: dict[str, dict[str, Any]],
@@ -620,15 +676,27 @@ def self_test() -> int:
     rec = {"slice": "r-02", "read": {"cases": [
         {"rule-id": "a", "verdict": "SAME", "to": ["T"]}, {"rule-id": "b", "verdict": "SAME", "to": ["T"]},
         {"rule-id": "c", "verdict": "DIFFERENT", "to": []}, {"rule-id": "d", "verdict": "SAME", "to": ["T"]},
-        {"rule-id": "e", "verdict": "SAME", "to": ["T"], "supersedes": "r-01"}]},
+        {"rule-id": "e", "verdict": "SAME", "to": ["T"], "supersedes": "r-01", "counterpart-1985": ["x"], "counterpart-2002": ["y"]}]},
         "refute": {"cases": [{"rule-id": "a", "verdict": "UPHELD"}, {"rule-id": "b", "verdict": "OVERTURNED"},
                              {"rule-id": "e", "verdict": "UPHELD"}]}}
     old = {"slice": "r-01", "read": {"cases": [{"rule-id": "e", "verdict": "SAME", "to": ["U"]}]},
            "refute": {"cases": [{"rule-id": "e", "verdict": "UPHELD"}]}}
     for name, doc in (("r-01", old), ("r-02", rec)):
         (planted / f"{name}.json").write_text(json.dumps(doc), encoding="utf-8", newline="\n")
-    ok(upheld_reads(2002, planted) == {"a": UpheldRead(["T"], []), "e": UpheldRead(["T"], [])},
-       "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing")
+    ok(upheld_reads(2002, 1985, planted) == {"a": UpheldRead(["T"], []), "e": UpheldRead(["T"], ["x"])}
+       and upheld_reads(2002, 2002, planted)["e"].counterpart == ["y"],
+       "the upheld reads: only a SAME its refuter UPHELD, the newest read of a rule (a superseded read is replaced); an OVERTURNED, a DIFFERENT and an unrefuted SAME credit nothing, and a counterpart is the one named for the older edition asked")
+    old_rows = [{"rule-id": r, "next": {}} for r in ("2002-a", "2002-b", "2002-c")]
+    ok(edge_credit("2002|2014", old_rows, [], {"2002-b"}, {"2014-a": "2002-a", "2014-b": "2002-b"},
+                   {"2014-a": UpheldRead([], ["2002-c"]), "2014-c": UpheldRead([], ["2002-b", "2002-c"])}, schema)
+       == EdgeCredit("2002", "2014", {"2014-a": ("2002-a", "2002-c"), "2014-c": ("2002-c",)}),
+       "the credit of an edge joins the computed pairs and the reads, and a rule a variant names is continued by nothing")
+    two = [EdgeCredit("85", "2002", {"2002-a": ("85-a",), "2002-z": ("85-z",)}), EdgeCredit("2002", "2014", {"2014-a": ("2002-a",), "2014-b": ("2002-b",)})]
+    ok(continued_through(two, "2014") == {"2014-a": ("2002-a", "85-a"), "2014-b": ("2002-b",)} and continued_through(two, "2002") == two[0].continues
+       and continued_through(two, "85") == {} and continued_through(two[1:], "2014") == two[1].continues,
+       "a rule continues through one edge after another; an edition no edge ends at continues nothing")
+    ok(carried_to(two) == {"85-a": ("2002", "2014"), "85-z": ("2002",), "2002-a": ("2014",), "2002-b": ("2014",)},
+       "an older rule stands at each newer edition its edges carry it to: a read of 85|2002 alone says nothing of 2014")
     ok(chain_bands(ed, [row(), row(kind="CHANGED", to=["SR-13.18.38.3-2"], reason="x"), dict(row(), next={})], schema)
        == {"SR-13.18.38.3-1": ("85", "2002", "2014")},
        "the band rule: a KEPT chain places its rule at 85 and through the bridge; a CHANGED or unclassified record places "

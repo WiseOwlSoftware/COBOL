@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """The audit of an edition edge's content-variant register (DESIGN-conformance-suite.md section 3.5, slice S12).
 
-    python scripts/spec/audit_variants.py --check        # the register is well formed, every citation checks, every seed item is accounted
-    python scripts/spec/audit_variants.py --index        # the 1985 rules that carry a variant, by change
+    python scripts/spec/audit_variants.py --check [--edge E]   # every edge's register (or E's): well formed, cited, each seed item judged
+    python scripts/spec/audit_variants.py --index [--edge E]   # the older rules that carry a variant, by change
 
 `variants.py` is the register's reader; this module is its check, a gate audit: every item is a variant or a not-variant of a
 class the schema names; each id of a variant exists in its edition's rule catalog; each quotation passes `cite.py` and holds the
-schema's minimum of real words (a printed format is cited with a null quotation and names its format row); every number the held
-newer text's Annex F.1 and F.2 print, every FLAG option and every row of Table 7 is judged by exactly one item; and each item has
-exactly one record of the independent refuter that attacked the register.
+schema's minimum of real words (a printed format is cited with a null quotation and names its format row); every number the seed
+lists of the held newer text print, every option of its flag directive and every row of Table 7 that falls to the edge is judged by
+exactly one item; and each item has exactly one record of the independent refuter that attacked the register. An edge whose schema
+entry names a `reach` file is held to it as well: what in a program reaches each variant.
 """
 from __future__ import annotations
 
@@ -29,7 +30,12 @@ import inventory_schema  # noqa: E402
 import variants  # noqa: E402  (the register's reader)
 
 VERDICT = "=== VARIANTS: "
-SOURCE = re.compile(r"^(?:F\.[12]-\d+(?:-[a-z]+(?:-[a-z]+)*)?|VCR-7\.\d+|FLAG-85-[A-Z0-9]+(?:-[A-Z0-9]+)*|RULE-\S+)$")
+
+
+def source_pattern(seeds: Iterable[str], directive: str) -> re.Pattern[str]:
+    """The forms of an item's source on an edge: an entry of a seed list, a Table 7 row, an option of the flag directive, a rule."""
+    lists = "|".join(re.escape(s) for s in seeds)
+    return re.compile(rf"^(?:(?:{lists})-\d+(?:-[a-z]+)*|VCR-7\.\d+|{re.escape(directive)}-[A-Z0-9]+(?:-[A-Z0-9]+)*|RULE-\S+)$")
 
 
 # ── what the register is checked against ─────────────────────────────────────────────────────────────────────────────
@@ -43,10 +49,10 @@ class Context:
     rules_latest: Mapping[str, Mapping[str, Any]]  # the newest held edition's catalog: a rule no older rule carries into
     check: Callable[[str, str], str | None]        # (citation, quotation) -> None when the citation checks, else why not
     real_words: Callable[[str], int]               # the real words of a quotation
-    f1: int                                        # the items of Annex F.1 and of F.2 the held text prints
-    f2: int
+    seeds: Mapping[str, int]                       # each seed list to the items the held newer text prints in it
+    directive: str                                 # the newer text's flag directive, `FLAG-85`
     flag_options: frozenset[str]
-    vcr_rows: frozenset[str]                       # Table 7's row numbers, `7.<n>`
+    vcr_rows: frozenset[str]                       # Table 7's row numbers the edge judges, `7.<n>`
     refutations: list[Mapping[str, Any]] = field(default_factory=list)
 
 
@@ -56,7 +62,7 @@ def _catalog(path: str) -> dict[str, dict[str, Any]]:
 
 
 def seed_counts(text: str, seeds: Mapping[str, Mapping[str, str]]) -> dict[str, int]:
-    """The number of numbered items each seed list of the held 2002 text prints: its entries `<n>\\) ` between the list's start
+    """The number of numbered items each seed list of the held newer text prints: its entries `<n>\\) ` between the list's start
     and end headings."""
     out = {}
     for name, seed in seeds.items():
@@ -67,9 +73,10 @@ def seed_counts(text: str, seeds: Mapping[str, Mapping[str, str]]) -> dict[str, 
 
 
 def flag_options(text: str, heading: str) -> frozenset[str]:
-    """The option words the FLAG-85 directive's rule lists (`a) ALL:` ...): the lettered entries under `heading`."""
+    """The option words the flag directive's rule lists (`a) ALL:` ...): the lettered entries under `heading`."""
     start = text.index(heading)
-    body = text[start:start + 6000]
+    end = re.search(r"^#+ (?!Page )", text[start:], re.M)   # the next clause's heading: another flag directive's options follow it
+    body = text[start:start + end.start() if end else len(text)]
     return frozenset(re.findall(r"^\s+[a-z]\) ([A-Z][A-Z0-9-]*):", body, re.M))
 
 
@@ -96,14 +103,21 @@ def repository_context(schema: inventory_schema.Schema, edge: str) -> Context:
         return None if code == 0 else out[0]
 
     text = (REPO / spec["seed-text"]).read_text(encoding="utf-8")
-    counts = seed_counts(text, schema.variants["seeds"])
-    refutations = [json.loads(line) for line in (REPO / spec["refutations"]).read_text(encoding="utf-8").splitlines() if line.strip()]
+    table7 = vcr_rows((REPO / spec["vcr"]).read_text(encoding="utf-8"), spec["vcr-heading"])
+    if "vcr-from" in spec:
+        table7 &= later_edge_rows(variants.load(spec["vcr-from"], schema))
+    refutations = _records(REPO / spec["refutations"])
     return Context(
         rules_older=_catalog(by_spelling[older].catalog), rules_newer=_catalog(by_spelling[newer].catalog),
         rules_latest=_catalog(schema.newest.catalog), check=check,
         real_words=lambda q: len(cite.real_words(cite.norm(q))),
-        f1=counts["F.1"], f2=counts["F.2"], flag_options=flag_options(text, spec["flag-heading"]),
-        vcr_rows=vcr_rows((REPO / spec["vcr"]).read_text(encoding="utf-8"), spec["vcr-heading"]), refutations=refutations)
+        seeds=seed_counts(text, spec["seeds"]), directive=spec["directive"], flag_options=flag_options(text, spec["flag-heading"]),
+        vcr_rows=table7, refutations=refutations)
+
+
+def later_edge_rows(register: variants.Register) -> frozenset[str]:
+    """The Table 7 rows a register leaves to a later edge (its `later-edge` items): what the next edge's register judges."""
+    return frozenset(s[len("VCR-"):] for i in register.items if i.klass == "later-edge" for s in i.sources if s.startswith("VCR-"))
 
 
 # ── the checks ───────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -120,6 +134,7 @@ def problems(doc: Mapping[str, Any], rules: Mapping[str, Any], ctx: Context, edg
         return ["items is not a list of entries"]
     seen_ids: set[str] = set()
     owner: dict[str, str] = {}
+    source = source_pattern(ctx.seeds, ctx.directive)
     for n, e in enumerate(items):
         iid = e.get("id") if isinstance(e, dict) else None
         if not isinstance(iid, str) or not iid:
@@ -130,24 +145,26 @@ def problems(doc: Mapping[str, Any], rules: Mapping[str, Any], ctx: Context, edg
         seen_ids.add(iid)
         out += _item_problems(iid, e, changes, classes, rules, ctx)
         for s in e.get("sources", ()) if isinstance(e.get("sources"), list) else ():
-            if not isinstance(s, str) or not SOURCE.fullmatch(s):
-                out.append(f"{iid}: source {s!r} is none of F.1-<n>, F.2-<n>, VCR-7.<n>, FLAG-85-<OPTION>")
+            if not isinstance(s, str) or not source.fullmatch(s):
+                forms = ", ".join(f"{name}-<n>" for name in ctx.seeds)
+                out.append(f"{iid}: source {s!r} is none of {forms}, VCR-7.<n>, {ctx.directive}-<OPTION>")
             elif s in owner:
                 out.append(f"{iid}: source {s} is also {owner[s]}'s: a change item is judged once")
             else:
                 owner[s] = iid
     out += _accounting_problems(owner, ctx)
-    flag = doc.get("flag-85")
+    key = variants.flag_key(edge)
+    flag = doc.get(key)
     if not isinstance(flag, dict):
-        out.append("flag-85 is not an option-to-item map")
+        out.append(f"{key} is not an option-to-item map")
     else:
         options = {"ALL", *ctx.flag_options}
         if set(flag) != options:
-            out.append(f"flag-85 names {sorted(set(flag) ^ options)} apart from the text's options "
+            out.append(f"{key} names {sorted(set(flag) ^ options)} apart from the text's options "
                        f"({', '.join(sorted(options))})")
         for option, target in flag.items():
             if target != "all" and target not in seen_ids:
-                out.append(f"flag-85 {option}: item {target!r} is not in the register")
+                out.append(f"{key} {option}: item {target!r} is not in the register")
     out += _refutation_problems(seen_ids, rules, ctx)
     return out
 
@@ -243,21 +260,21 @@ def _ruling_problems(iid: str, e: Mapping[str, Any], rows_older: Any, rows_lates
 def _accounting_problems(owner: Mapping[str, str], ctx: Context) -> list[str]:
     """Every item of each seed list is judged by one register item."""
     out: list[str] = []
-    for series, count in (("F.1", ctx.f1), ("F.2", ctx.f2)):
+    for series, count in ctx.seeds.items():
         for n in range(1, count + 1):
             if not any(s == f"{series}-{n}" or s.startswith(f"{series}-{n}-") for s in owner):
-                out.append(f"{series} item {n} of the held 2002 text is judged by no register item")
+                out.append(f"{series} item {n} of the held newer text is judged by no register item")
         top = max(count, 0)
         for s in owner:
             m = re.match(rf"{re.escape(series)}-(\d+)", s)
             if m and int(m.group(1)) > top:
-                out.append(f"source {s} names an item beyond the {top} the 2002 text prints")
+                out.append(f"source {s} names an item beyond the {top} the newer text prints")
     for row in sorted(ctx.vcr_rows, key=lambda r: int(r.split(".")[1])):
         if f"VCR-{row}" not in owner:
             out.append(f"Table 7 row {row} is judged by no register item")
     for s in owner:
         if s.startswith("VCR-") and s[4:] not in ctx.vcr_rows:
-            out.append(f"source {s} is no row of Table 7")
+            out.append(f"source {s} is no row of Table 7 this edge judges")
     return out
 
 
@@ -392,40 +409,50 @@ def point_ids() -> frozenset[str]:
     return frozenset(p["id"] for fmts in data["rows"].values() for f in fmts for p in f["points"])
 
 
-def main(argv: list[str]) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("--check", action="store_true", help="the register is well formed and every citation checks (a gate audit)")
-    ap.add_argument("--index", action="store_true", help="the 1985 rules that carry a variant, by change")
-    ap.add_argument("--edge", default="85|2002")
-    args = ap.parse_args(argv)
-    schema = inventory_schema.load_schema()
-    if args.index:
-        reg = variants.load(args.edge, schema)
-        by = reg.by_rule()
-        counts: dict[str, int] = {}
-        for rule, items in by.items():
-            for c in sorted({i.change for i in items if i.change}):
-                counts[c] = counts.get(c, 0) + 1
-        print(f"{args.edge}: {len(reg.variants())} variant item(s), {len(by)} {reg.older} rule(s) carry one; by change {counts}")
-        return 0
-    if not args.check:
-        ap.error("--check or --index")
-    path = variants.register_path(schema, args.edge)
-    doc = json.loads(path.read_text(encoding="utf-8"))
-    found = problems(doc, schema.variants, repository_context(schema, args.edge), args.edge)
-    spec = schema.variants["edges"][args.edge]
-    jr = REPO / spec["judgment-refutations"]
-    found += reach_problems(
-        doc, json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), json.loads((REPO / spec["judgments"]).read_text(encoding="utf-8")),
-        [json.loads(line) for line in jr.read_text(encoding="utf-8").splitlines() if line.strip()] if jr.is_file() else [],
-        schema.variants, point_ids(), args.edge)
-    found += dead_token_problems(json.loads((REPO / spec["reach"]).read_text(encoding="utf-8")), suite_programs())
+def index(schema: inventory_schema.Schema, edge: str) -> int:
+    reg = variants.load(edge, schema)
+    by = reg.by_rule()
+    counts: dict[str, int] = {}
+    for items in by.values():
+        for c in sorted({i.change for i in items if i.change}):
+            counts[c] = counts.get(c, 0) + 1
+    print(f"{edge}: {len(reg.variants())} variant item(s), {len(by)} {reg.older} rule(s) carry one; by change {counts}")
+    return 0
+
+
+def _records(path: pathlib.Path) -> list[Mapping[str, Any]]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()] if path.is_file() else []
+
+
+def check_edge(schema: inventory_schema.Schema, edge: str) -> int:
+    """The register of one edge against its texts, and its reach and judgments where the edge has them."""
+    doc = json.loads(variants.register_path(schema, edge).read_text(encoding="utf-8"))
+    found = problems(doc, schema.variants, repository_context(schema, edge), edge)
+    spec = schema.variants["edges"][edge]
+    if "reach" in spec:
+        reach_doc = json.loads((REPO / spec["reach"]).read_text(encoding="utf-8"))
+        found += reach_problems(doc, reach_doc, json.loads((REPO / spec["judgments"]).read_text(encoding="utf-8")),
+                                _records(REPO / spec["judgment-refutations"]), schema.variants, point_ids(), edge)
+        found += dead_token_problems(reach_doc, suite_programs())
     for p in found:
         print(f"  {p}")
     reg = variants.parse(doc)
-    print(f"{VERDICT}{'RED' if found else 'GREEN'} — {len(reg.items)} item(s), {len(reg.variants())} variant(s) over "
+    print(f"{VERDICT}{'RED' if found else 'GREEN'} — {edge}: {len(reg.items)} item(s), {len(reg.variants())} variant(s) over "
           f"{len(reg.by_rule())} {reg.older} rule(s), {len(found)} problem(s) ===")
     return 1 if found else 0
+
+
+def main(argv: list[str]) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--check", action="store_true", help="the register is well formed and every citation checks (a gate audit)")
+    ap.add_argument("--index", action="store_true", help="the older rules that carry a variant, by change")
+    ap.add_argument("--edge", help="one edge, as 85|2002 (default: every edge of the schema)")
+    args = ap.parse_args(argv)
+    if not (args.check or args.index):
+        ap.error("--check or --index")
+    schema = inventory_schema.load_schema()
+    run = index if args.index else check_edge
+    return max(run(schema, edge) for edge in ([args.edge] if args.edge else schema.variants["edges"]))
 
 
 if __name__ == "__main__":

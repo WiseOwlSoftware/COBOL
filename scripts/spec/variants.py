@@ -3,16 +3,17 @@
 says so", slice S12): the rules whose content differs on the two sides of an edition edge, each with the text of each edition.
 
     python scripts/spec/audit_variants.py --check        # the register is well formed, every citation checks, every seed item is accounted
-    python scripts/spec/audit_variants.py --index        # the 1985 rules that carry a variant, by change
+    python scripts/spec/audit_variants.py --index        # the older rules that carry a variant, by change
 
-A band models existence only. A 1985 rule that exists at 2002 in other words (a restriction lifted, a restriction added, an
-effect changed) is a VARIANT of the `85|2002` edge: a test of it placed on both sides needs a per-edition expected output (a
+A band models existence only. A rule of the older edition that exists at the newer one in other words (a restriction lifted, a
+restriction added, an effect changed) is a VARIANT of the edge: a test of it placed on both sides needs a per-edition expected output (a
 change that `alters` the effect) or is a flagged twin (a change that `restricts` what is legal); a change that `relaxes` it
 leaves a test of the older form standing on both sides and asks a twin of the newly legal form; a facility the newer text no
 longer describes (`removed`) places a test of it at the older edition only. The register of an
-edge is one file, `tests/version-matrix/variants/<older>-<newer>.json`: one ITEM per entry of each change list the held 2002 text
-prints (Annex F.1, Annex F.2, the FLAG-85 options) and of docs/VERSION_CHANGE_REFERENCE.md Table 7, each either a variant (the
-1985 rows it changes, the 2002 rows when it has them, a quotation of each edition) or a not-variant with its class. An
+edge is one file, `tests/version-matrix/variants/<older>-<newer>.json`: one ITEM per entry of each change list the held newer text
+prints (the annexes of its substantive changes, the options of its flag directive) and of docs/VERSION_CHANGE_REFERENCE.md Table 7,
+each either a variant (the older rows it changes, the newer rows when it has them, a quotation of each edition) or a not-variant
+with its class. An
 independent refuter attacks every item once; its verdicts are `<older>-<newer>-refutations.jsonl` beside the register.
 
 The schema (`inventory-schema.json` `variants`) owns the vocabulary: the changes and the expression each one needs of a test, the
@@ -100,7 +101,12 @@ def parse(doc: Mapping[str, Any]) -> Register:
         rows_latest=tuple(e.get("rows-latest", ())),
         ev_older=tuple(_pair(p) for p in e.get("quotes-older", ())), ev_newer=tuple(_pair(p) for p in e.get("quotes-newer", ())),
         why=e.get("why", "")) for e in doc["items"])
-    return Register(edge, older, newer, items, dict(doc.get("flag-85", {})))
+    return Register(edge, older, newer, items, dict(doc.get(flag_key(edge), {})))
+
+
+def flag_key(edge: str) -> str:
+    """The register's key for the options of the newer text's flag directive: `flag-85` of 85|2002, `flag-02` of 2002|2014."""
+    return f"flag-{edge.partition('|')[0][-2:]}"
 
 
 def register_path(schema: inventory_schema.Schema, edge: str) -> pathlib.Path:
