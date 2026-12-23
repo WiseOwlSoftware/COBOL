@@ -59,9 +59,10 @@ internal sealed class CSharpStmtPrinter(CSharpDirectiveWriter writer, CSharpExpr
         DisplayClassDecl d => JoinOneLines(d.Fields.Select(f => $"{CSharpTypeText.Of(f.Type)} {f.Name};").Concat(d.Scope.Statements.Select(inner => OneLine(inner, expressions)))),
         // an if and a try are the statements of a size error's two phases (kb/Work PB6863: an arithmetic statement standing in an operand's evaluation step): C# reads
         // their braces and keywords on one line as on several
-        // a for loop whose variables no lambda captures (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves): its header and its body's one line
+        // a for loop (a cell-backed group's leaf-vector store, PlaceTree.WriteGroupLeaves; the comparison of two dynamic tables): its header and its body's one line. A lambda in
+        // it that captures its variables (For.Environment) reads them by name, as on lines of its own
         While w => $"while ({expressions.Print(w.Condition)}) " + OneLine(w.Body, expressions),
-        For { Environment: null } f => $"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
+        For f => $"for ({ForInit(f, expressions)}; {expressions.Print(f.Condition)}; {expressions.Print(f.Step)}) " + OneLine(f.Body, expressions),
         If s => $"if ({expressions.Print(s.Condition)}) " + OneLine(s.Then, expressions) + (s.Else is { } otherwise ? " else " + OneLine(otherwise, expressions) : ""),
         Try t => "try " + OneLine(t.Body, expressions)
             + string.Concat(t.Catches.Select(c => $" catch ({CSharpTypeText.Of(c.ExceptionType)}{(c.Variable is { } v ? " " + v.Name : "")})"
