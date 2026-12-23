@@ -155,13 +155,12 @@ public enum IntrinsicResultRule
 internal static class IntrinsicResultType
 {
     /// <summary>⛔ THE CATALOG FACTS OF A CALL THAT DECIDE ITS CARRIER: the function, its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
-    /// (integer) positions and whether the run is numeric-only (its argument schema). The bound layer's carrier rules read them as data
+    /// (integer) positions (its argument schema). The bound layer's carrier rules read them as data
     /// (<see cref="IntrinsicCarrierFacts"/>, on <see cref="BoundIntrinsicCall.CarrierFacts"/>), decided once with the call's type.</summary>
     public static IntrinsicCarrierFacts CarrierFacts(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
     {
         return new IntrinsicCarrierFacts(sig.Id, type is IntrinsicType.Integer,
             [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
-            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, args.Count),
             ValueMayLeaveCarrier(sig.Id, args));
     }
 

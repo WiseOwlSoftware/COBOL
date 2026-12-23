@@ -1081,9 +1081,7 @@ internal static partial class IntrinsicArgumentRules
     /// <summary>Is operand position <paramref name="position"/> (0-based, the schema's operand convention) of
     /// <paramref name="function"/> a §2023:15.3 type-6 position — "An arithmetic expression that will always result in
     /// an integer value or an integer data item shall be specified" — on a SPEC-VERIFIED schema? The renderer's
-    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>), so it fails CLOSED — the opposite
-    /// direction from <see cref="ArgumentRunIsAllNumeric"/>, because a false here leaves the operand as it stands, which
-    /// is exactly what happened before the intake existed: a function absent from <see cref="Verified"/> or a position
+    /// type-6 intake keys on it (<c>IntrinsicRenderer.RawArg</c>), so it fails CLOSED: a false here leaves the operand as it stands. A function absent from <see cref="Verified"/> or a position
     /// its schema does not describe answers false.</summary>
     public static bool IsIntegerPosition(IntrinsicFunction function, int position) =>
         SchemaOf(function)?.At(position) is { Class: ArgClass.Integer };
@@ -1110,56 +1108,6 @@ internal static partial class IntrinsicArgumentRules
     public static bool FlagsAsArithmetic(IntrinsicFunction function, int written, int count) =>
         SchemaOf(function)?.WrittenAt(written, count) is
             { Class: ArgClass.Numeric or ArgClass.Integer or ArgClass.Polymorphic };
-
-    /// <summary>
-    /// Is EVERY operand position of <paramref name="function"/>'s argument run — <paramref name="argCount"/>
-    /// operands — a §2023:15.3 <b>numeric</b> position, i.e. one whose declared argument type is 6 (Integer) or 10
-    /// (Numeric)? This is the precondition for rendering a WHOLE call in binary64, and it is a question about
-    /// the POSITION, never about the operand that was written.
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// ⛔ WHY THE RENDERER ASKS THE ARGUMENT-RULE TABLE. <c>IntrinsicRenderer.RenderNum</c>'s
-    /// float dispatch asked only "is ANY argument floating", and its lane
-    /// (<c>IntrinsicRenderer.FloatBody</c>) renders EVERY argument through one binary64 conversion. Those two
-    /// facts are only compatible when every position HAS a binary64 value. §2023:15.3 says which do: type 6
-    /// ("An arithmetic expression that will always result in an integer value or an integer data item shall be
-    /// specified") and type 10 ("Numeric. An arithmetic expression or a numeric data item shall be specified")
-    /// are the numeric types; types 1/2/9 (alphabetic / alphanumeric / national), 3 (boolean), 5 (index),
-    /// 11 (object) and 13 (pointer) name character, bit and reference operands, which have no numeric value at
-    /// all. A function mixing the two — FIND-STRING, whose §2023:15.37.3 AR1 argument-1 is "a data item or literal of
-    /// class alphabetic, alphanumeric, or national" and whose r3 argument-3 "shall be an integer data item or
-    /// integer literal" — was therefore moved WHOLE to the float lane by a single float argument-3: the two
-    /// string operands were converted to <c>double</c>, the LAST/ANYCASE phrases were dropped, and the emitted
-    /// call named a <c>FindStringReal</c> body that does not and should not exist (Roslyn CS0117).
-    /// </para>
-    /// <para>
-    /// ⛔ IT IS ALSO WHY THE ANSWER IS NOT "are the OPERANDS class numeric". Under <c>--permissive</c> the DA6
-    /// leniency admits an ALPHANUMERIC operand at a NUMERIC position and digit-decodes it, so
-    /// <c>FUNCTION REM(&lt;PIC X item&gt; &lt;COMP-2&gt;)</c> has a non-numeric OPERAND at a position that is
-    /// numeric (§2023:15.3 type 10, so the COMP-2 still moves the call to the float lane) and must keep riding it.
-    /// Reading the operand's class would have routed it to the exact <c>Int128</c> arm and handed Roslyn a
-    /// <c>double</c> — the CS1503 fix-queue PB2 closed, reopened. (MOD is not the example: both its positions
-    /// are §2023:15.3 type 6, so its COMP-2 operand is taken as its integer before any lane is chosen.)
-    /// </para>
-    /// <para>
-    /// <b>Fail OPEN, in the same direction and for the same reason as the screen above.</b> A function absent
-    /// from <see cref="Verified"/> (the <see cref="DeliberatelyUnscreened"/> rows), a position the schema does
-    /// not describe, and a kind whose <see cref="Admissible"/> set is <see langword="null"/> (<c>Polymorphic</c> — the
-    /// MAX/MIN family's NEGATIVE list) all answer <see langword="true"/>, so this can only ever REMOVE a call
-    /// from the float lane on the authority of a cited §15.x.3 rule, never add one. That is what makes landing
-    /// it incapable of regressing a function whose rule has not been read.
-    /// </para>
-    /// </remarks>
-    public static bool ArgumentRunIsAllNumeric(IntrinsicFunction function, int argCount)
-    {
-        if (SchemaOf(function) is not { } schema) return true;    // unscreened — fail open
-        for (int i = 0; i < argCount; i++)
-            if (schema.At(i) is { } rule && Admissible(rule.Class) is { } classes
-                && classes is not [CobolClass.Numeric])
-                return false;
-        return true;
-    }
 
     /// <summary>§15's "shall be of class NUMERIC" rows (Numeric and Integer) — <see cref="ByClass"/>-derived, so
     /// numeric-edited stays excluded BY ITS CLASS (Table 2 puts it under alphanumeric) rather than by absence,
