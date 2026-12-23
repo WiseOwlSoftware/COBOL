@@ -120,7 +120,7 @@ nothing about it.
 | PB7955: FACTORIAL under standard-decimal arithmetic multiplied upward | An error inside one runtime body | Not affected |
 | PB7989: a pointer argument drew two messages | An error in the order of two screens in one type | Not affected |
 | PB7996: `LENGTH (ALL "abc")` refused when FUNCTION is omitted | The list after a name was parsed as subscripts | Not affected (front end) |
-| PB8006 (open): MOVE of a function to a floating-point receiver stores another value than COMPUTE | The MOVE's sender context does not say its receiver is floating-point; the bound twin of the context must say the same | Not affected. The two context types are outside this design (§8, risk 3) |
+| PB8006: MOVE of a function to a floating-point receiver stored another value than COMPUTE | The MOVE's sender context did not say its receiver is floating-point, nor did the context of a set of resultants with a floating-point one in it; the bound twin of the context says the same | Not affected. The two context types are outside this design (§8, risk 3) |
 | PB8001 and PB8143: a value evaluated once lost digits | The value was held in an item with a PICTURE; two branches built two mechanisms for it | Not affected. `BoundHeldValue` is the one mechanism |
 
 Totals over the 13 rows: impossible 2, build or merge 1, test 3, half-and-half 1, not affected 6.

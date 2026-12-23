@@ -333,12 +333,22 @@ public static partial class CobolIntrinsics
     /// Argument-1 is a number, so a nested <c>MAX (F M2)</c> returns F's binary64 content when F is the greatest, a run-time fact
     /// (<see cref="CobolExact.TryBinary64"/>): the value is then <c>ANNUITY (F n)</c>'s binary64 (<see cref="Annuity(double, double)"/>, the
     /// domain screen §2023:15.9.3 AR2/r3 through the same raise site as <see cref="AnnuityDec"/>), an approximation
-    /// (<see cref="CobolExact.FromApproximation"/>: the floating-math family's value). Otherwise the SDIDI evaluation of <see cref="AnnuityDec"/>, which takes
-    /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left.</summary>
+    /// (<see cref="CobolExact.FromApproximation"/>: the floating-math family's value). Otherwise the 34-digit decimal evaluation, which takes
+    /// <paramref name="periods"/> as the unbounded SDIDI integer the §2023:15.3 type-6 position intake left.
+    /// <para>⛔ NATIVE ARITHMETIC APPROXIMATES THE EXPRESSION'S VALUE (§2023:15.4.1); standard-decimal arithmetic equals the expression as its
+    /// intermediates evaluate it, which is <see cref="AnnuityDec"/>. The two part where an intermediate loses the value: 1 + 1.0E-38 is 1 in 34 digits,
+    /// a zero divisor there, and 1.05 ** 1000000 is past decimal128, a size error there. The native divisor forms neither
+    /// (<see cref="CobolDec.AnnuityDivisor"/>).</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact AnnuityExact(CobolRounding mode, CobolExact rate, CobolDec periods)
     {
-        if (!rate.TryBinary64(out double binaryRate)) return CobolExact.FromDec(AnnuityDec(DecArithmetic.Sdidi(mode), rate.Image, periods));
+        if (!rate.TryBinary64(out double binaryRate))
+        {
+            CobolDec r = rate.Image;
+            return CobolExact.FromDec(r.Sig <= 0 || periods.Sig <= 0 || periods.IsNonFinite
+                ? AnnuityDec(DecArithmetic.Sdidi(mode), r, periods)      // the domain raise, and rule 1a's 1 / periods
+                : CobolDec.Div(r, CobolDec.AnnuityDivisor(r, periods, mode), mode));
+        }
         double n = periods.ToDouble();
         return binaryRate < 0 || periods.Sig <= 0 || periods.IsNonFinite
             ? CobolExact.From(AnnuityDomain(binaryRate, n), 0)

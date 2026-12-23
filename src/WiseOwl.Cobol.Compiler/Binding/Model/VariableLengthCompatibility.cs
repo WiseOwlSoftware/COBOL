@@ -186,15 +186,29 @@ internal static class VariableLengthCompatibility
     /// §2023:13.18.45.3 SR8 bars "a variable-length data item, or an occurs-depending table" from the range, so no dynamic
     /// atom can arise and the alias is always a FIXED-length group); every other part, including a single occurrence
     /// or a partial slice of one, is plain bytes, because a table only part of which lies in the window is not a table
-    /// of the alias.</summary>
+    /// of the alias.
+    /// <para>PARTS THAT SHARE A BYTE ARE ONE ATOM, as a run of bit items that is not byte-granular is in <see cref="Atoms"/>: the relation
+    /// compares bytes, and only a part that begins on a byte and shares its last one with no other has bytes of its own
+    /// (§2023:8.5.1.6.3). The filler that completes a part's last byte is in its atom.</para></summary>
     private static void AliasAtoms(RenamesInfo ren, Sink sink)
     {
-        foreach (var part in ren.Span)
+        for (int i = 0; i < ren.Span.Count; i++)
         {
+            var part = ren.Span[i];
             var leaf = part.Leaf;
-            // The part is kept in storage BYTES, the unit the relation is stated in; its CHARACTER positions (a
+            long at = part.At, end = at + part.LengthBits;
+            bool shares = false;
+            for (; i + 1 < ren.Span.Count && ren.Span[i + 1].At < BitLayout.Characters(end) * BitLayout.BitsPerCharacter; i++, shares = true)
+                end = ren.Span[i + 1].At + ren.Span[i + 1].LengthBits;
+            if (shares)
+            {
+                int bytes = RecordLayout.ItemSize(BitLayout.Characters(end - at));
+                sink.Add(new GroupAtom(GroupAtomKind.Fixed, bytes, bytes), leaf, part);
+                continue;
+            }
+            // The relation is stated in storage BYTES; the part's CHARACTER positions (a
             // national leaf's character is two bytes) are RenamesSpanPart.Positions, the one conversion.
-            sink.Add(part.IsWhole && leaf.Occurs is { } n
+            sink.Add(part.IsWhole && leaf.Occurs is { } n && RenamesSpanPart.CellBits(leaf) % BitLayout.BitsPerCharacter == 0   // else plain bytes, as a run of bits is in Atoms
                 ? TableAtom(leaf, GroupAtomKind.Table, n, sink)
                 : new GroupAtom(GroupAtomKind.Fixed, part.LengthBytes, part.Positions), leaf, part);
         }
