@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb205-control-operand-not-unique
-      *> rules: [SR-13.18.16.3-6, 2014-SR-13.18.16.2-6]
+      *> rules: [SR-13.18.16.3-6, 2014-SR-13.18.16.2-6,
+      *>    2014-FMT-13.18.16.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

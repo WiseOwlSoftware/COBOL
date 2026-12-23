@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5648-operation-granularity
-*> rules: [2002-RV-15.68.3-3]
-*> accept: [2002]
+*> rules: [2002-RV-15.68.3-3, 2014-GR-8.8.4.1.1.3-p3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

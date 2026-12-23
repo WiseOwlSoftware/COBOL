@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb658-ord-numeric-edited-argument
-*> rules: [AR-15.70.3-1]
+*> rules: [AR-15.70.3-1, 2014-AR-15.65.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

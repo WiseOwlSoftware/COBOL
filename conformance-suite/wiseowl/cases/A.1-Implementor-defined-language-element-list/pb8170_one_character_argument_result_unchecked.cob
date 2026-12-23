@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8170_one_character_argument_result_unchecked
-      *> rules: [DOC-A.1-90]
+      *> rules: [DOC-A.1-90, 2014-AR-15.23.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

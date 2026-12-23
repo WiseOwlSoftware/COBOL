@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8151-page-counter-of-a-containers-local-report
-*> rules: [GR-8.4.6.2.1-1]
+*> rules: [GR-8.4.6.2.1-1, 2014-GR-8.4.5.1.4-p1]
 *> source-format: free
 *>---
 *> kb/Work PB8151. The only report whose description generates PAGE-COUNTER is described in the containing program without the GLOBAL

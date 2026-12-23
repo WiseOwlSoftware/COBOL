@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-display-of-group-substitution
-*> rules: []
+*> rules: [2014-AR-15.23.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

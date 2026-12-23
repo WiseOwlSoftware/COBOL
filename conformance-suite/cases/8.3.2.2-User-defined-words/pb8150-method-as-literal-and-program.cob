@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8150-method-as-literal-and-program
-*> rules: [GR-8.3.2.2-L2.2]
+*> rules: [GR-8.3.2.2-L2.2, 2014-GR-8.3.1.1.1-p10]
 *> source-format: free
 *>---
 *> kb/Work PB8150. §2002:8.3.1.1.1, §2014:8.3.1.1.1 and §2023:8.3.2.2: "Within a run unit, all instances of a given name that is externalized to the

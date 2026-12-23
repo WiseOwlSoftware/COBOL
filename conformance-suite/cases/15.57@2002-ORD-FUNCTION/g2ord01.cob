@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2ord01
       *> rules: [2002-AR-15.57.2-1, 2014-RV-15.6-T22.59,
-      *>    2014-RV-15.65.3-2, 2014-RV-15.65.3-1]
+      *>    2014-RV-15.65.3-2, 2014-RV-15.65.3-1, 2014-AR-15.65.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

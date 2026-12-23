@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7950_compilation_variable_name_no_letter
-      *> rules: [SR-8.3.2.2-p5, 2002-SR-8.3.1.1.1-p5]
+      *> rules: [SR-8.3.2.2-p5, 2002-SR-8.3.1.1.1-p5,
+      *>    2014-SR-8.3.1.1.1-p5]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the letters of
       *>     a word are read in the text"}
       *> control: pb7950_compilation_variable_name_with_a_letter

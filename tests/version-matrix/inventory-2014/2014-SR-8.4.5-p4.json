@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5-p4",
+ "rule-digest": "304158247083",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#StatementValidation.RejectProcedureName",
+ "test-ref": "conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_1-p3; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_1-p3-control; conformance:cases/8.4@2002-References/2002-SR-8_4_5-p4-2",
+ "notes": "§2014:8.4.5 p4. A section-name of the containing program: SR-8_4_6_1-p3 is refused with COBOL1639; its control prints. A paragraph-name: 2002-SR-8_4_5-p4-2 is refused."
+}

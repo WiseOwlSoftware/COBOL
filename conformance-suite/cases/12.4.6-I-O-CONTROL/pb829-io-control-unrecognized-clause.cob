@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb829-io-control-unrecognized-clause
-      *> rules: [FMT-12.4.6.2]
+      *> rules: [FMT-12.4.6.2, 2014-FMT-12.4.5.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

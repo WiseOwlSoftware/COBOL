@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8147-defined-condition-name-without-letter
-      *> rules: [2002-FMT-7.2.7.3.1]
+      *> rules: [2002-FMT-7.2.7.3.1, 2014-SR-8.3.1.1.1-p5]
       *> source-format: fixed
       *>---
       *> §2023:8.3.2.2 (§2002:8.3.1.1.1; §2014:8.3.1.1.1): "With the

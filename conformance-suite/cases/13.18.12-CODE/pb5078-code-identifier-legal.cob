@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5078-code-identifier-legal
-      *> rules: [SR-13.18.12.3-1]
+      *> rules: [SR-13.18.12.3-1, 2014-FMT-13.18.12.1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

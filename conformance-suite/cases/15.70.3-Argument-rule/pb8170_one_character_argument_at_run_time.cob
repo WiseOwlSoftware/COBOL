@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8170_one_character_argument_at_run_time
       *> rules: [AR-15.70.3-1, AR-15.26.3-2, AR-15.66.3-2,
-      *>     2002-AR-15.57.2-1, 2002-AR-15.21.2-2, 2002-AR-15.53.2-2]
+      *>     2002-AR-15.57.2-1, 2002-AR-15.21.2-2, 2002-AR-15.53.2-2,
+      *>    2014-AR-15.61.2-2, 2014-AR-15.65.2-1, 2014-AR-15.23.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

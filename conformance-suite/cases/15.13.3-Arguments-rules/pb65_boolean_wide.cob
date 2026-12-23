@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb65_boolean_wide
 *> rules: [AR-15.13.3-1, AR-15.13.3-2, RV-15.13.4-1, RV-15.6-T21.7,
-*>    2014-AR-15.12.2-2, 2014-RV-15.12.3-1]
+*>    2014-AR-15.12.2-2, 2014-RV-15.12.3-1, 2014-AR-15.12.2-1]
 *> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5301_constant_nearer_than_container_global_data
-      *> rules: [SR-8.4.2.2.1-1]
+      *> rules: [SR-8.4.2.2.1-1, 2014-GR-8.4.5-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

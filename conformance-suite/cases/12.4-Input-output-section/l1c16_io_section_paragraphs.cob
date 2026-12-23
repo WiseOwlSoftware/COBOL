@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c16_io_section_paragraphs
-      *> rules: [FMT-12.4.2, 2002-FMT-12.3.1, 2014-FMT-12.4.1]
+      *> rules: [FMT-12.4.2, 2002-FMT-12.3.1, 2014-FMT-12.4.1,
+      *>    2014-FMT-12.4.5.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

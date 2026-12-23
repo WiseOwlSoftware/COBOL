@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8160-object-view-only-qualified
-      *> rules: [SR-8.10-T3.2, 2002-SR-8.10-T1.38, 2014-SR-8.10-T1.50]
+      *> rules: [SR-8.10-T3.2, 2002-SR-8.10-T1.38, 2014-SR-8.10-T1.50,
+      *>    2014-GR-8.10-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

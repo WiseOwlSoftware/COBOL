@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.2-p2",
+ "rule-digest": "c25326dea8c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.OffsetOf; src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#RecordLayout.PhysicalWidth",
+ "test-ref": "conformance:cases/8.5.1.5@2014-Alignment-of-data-items-in-storage/2014-GR-8_5_1_5_2-p2; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_2-p2; conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_2-p2",
+ "notes": "§2014:8.5.1.5.2 p2. Alphanumeric group: 2002-GR-8_5_1_5_2-p2 and GR-8_5_1_6_2-p2. National group and strongly-typed group: the lines of the placed case."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1129-code-literal-numeric
-*> rules: [SR-13.18.12.3-1, 2014-SR-13.18.12.2-1]
+*> rules: [SR-13.18.12.3-1, 2014-SR-13.18.12.2-1, 2014-FMT-13.18.12.1]
 *> source-format: free
 *> portable: unverified
 *>---

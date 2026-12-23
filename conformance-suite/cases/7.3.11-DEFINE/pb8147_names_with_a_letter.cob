@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8147_names_with_a_letter
-      *> rules: [SR-7.3.11.3-1, 2002-SR-7.2.9.2-1, 2014-SR-7.3.9.2-1]
+      *> rules: [SR-7.3.11.3-1, 2002-SR-7.2.9.2-1, 2014-SR-7.3.9.2-1,
+      *>    2014-SR-8.3.1.1.1-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

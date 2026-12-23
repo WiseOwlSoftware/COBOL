@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: GR-8_4_6_2_2-p2
-      *> rules: [GR-8.4.6.2.2-p2]
+      *> rules: [GR-8.4.6.2.2-p2, 2014-GR-8.4.5.1.1-p2]
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.2.2: a constant-name without GLOBAL is local.

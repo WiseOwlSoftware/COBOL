@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-display-of-arg2-length-refused
-      *> rules: [2002-AR-15.21.2-2]
+      *> rules: [2002-AR-15.21.2-2, 2014-AR-15.23.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

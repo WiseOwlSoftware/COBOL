@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8160-alphabet-ucs-4-through
       *> rules: [SR-8.10-T3.28, 2002-SR-8.10-T1.52,
-      *>     2014-SR-8.10-T1.74]
+      *>     2014-SR-8.10-T1.74, 2014-GR-8.10-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_3_1_1_1-p5-legal
-      *> rules: [SR-8.3.2.2-p5, 2002-SR-8.3.1.1.1-p5]
-      *> accept: [2002]
+      *> rules: [SR-8.3.2.2-p5, 2002-SR-8.3.1.1.1-p5,
+      *>    2014-SR-8.3.1.1.1-p5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

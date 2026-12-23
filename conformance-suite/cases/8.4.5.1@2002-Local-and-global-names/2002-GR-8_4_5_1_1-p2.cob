@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_5_1_1-p2
-      *> rules: [2002-GR-8.4.5.1.1-p2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.5.1.1-p2, 2014-GR-8.4.5.1.1-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.5.1.1 p2 (Local and global names). An output test:

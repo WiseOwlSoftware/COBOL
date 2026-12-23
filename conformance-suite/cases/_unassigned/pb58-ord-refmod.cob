@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-ord-refmod
-*> rules: []
+*> rules: [2014-AR-15.65.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

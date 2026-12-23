@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7741_returned_value_is_a_native_operand
       *> rules: [2002-GR-8.8.1.3-p1, 2002-GR-8.4.2.2.3-1,
-      *>     2014-GR-8.8.1.3-p1, 2014-GR-8.4.2.2.3-1]
+      *>     2014-GR-8.8.1.3-p1, 2014-GR-8.4.2.2.3-1,
+      *>    2014-GR-8.8.4.1.1.3-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

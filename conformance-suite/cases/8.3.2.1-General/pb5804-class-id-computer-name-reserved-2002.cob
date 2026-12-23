@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5804-class-id-computer-name-reserved-2002
-      *> rules: [SR-8.3.2.1-1]
+      *> rules: [SR-8.3.2.1-1, 2014-SR-8.3.1.1.3-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

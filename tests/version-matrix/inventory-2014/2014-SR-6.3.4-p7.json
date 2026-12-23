@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-p7",
+ "rule-digest": "67398c4da5d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#MultipleCharacterSeparators; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed",
+ "test-ref": "conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_split; conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_on_one_line; conformance:cases/6.3.5-Continuation-of-lines/pb8145-invocation-operator-split; conformance:cases/6.3.5-Continuation-of-lines/pb8145_colons_of_continued_tags; conformance:cases/6.3.5-Continuation-of-lines/pb1492-pseudo-text-delimiter-split; conformance:cases/6.2.2@2014-Floating-indicators/2014-SR-6_2_2_1-3; conformance:cases/6.2.2@2014-Floating-indicators/2014-SR-6_2_2_1-3-2; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/2002-SR-6_1_2_1-3-2",
+ "notes": "§2014:6.3.4 p7. A separator split over two lines: pb1492-pseudo-text-delimiter-split (==) and pb7946_opening_delimiter_split (X\"); pb7946_opening_delimiter_on_one_line is the legal form. A floating indicator split: 2014-SR-6_2_2_1-3 (>>), 2014-SR-6_2_2_1-3-2 (the continuation indicator) and 2002-SR-6_1_2_1-3-2 (*>). The invocation operator split: pb8145-invocation-operator-split is refused; two colons that form no operator stay legal in pb8145_colons_of_continued_tags."
+}
