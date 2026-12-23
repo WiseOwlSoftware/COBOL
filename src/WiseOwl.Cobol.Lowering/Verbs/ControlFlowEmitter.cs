@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
 
@@ -53,13 +54,21 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
 
     /// <summary>EXIT PARAGRAPH (§2023:14.9.14.4 GR6): control passes to "an implicit CONTINUE statement immediately following the last explicit statement of the current paragraph, preceding
     /// any return mechanisms for that paragraph" — pc+1, where the dispatcher's at-exit test fires the paragraph's PERFORM/SORT/USE return. GR6's NOTE names those return mechanisms
-    /// (PERFORM, SORT, USE); an INLINE PERFORM is none of them, so an enclosing inline PERFORM has no standing to intercept the transfer. DEBUG-CONTENTS is "FALL THROUGH".</summary>
+    /// (PERFORM, SORT, USE); an INLINE PERFORM is none of them, so an enclosing inline PERFORM has no standing to intercept the transfer. DEBUG-CONTENTS is "FALL THROUGH".
+    /// In a WHEN, WHEN OTHER or WHEN COMMON phrase the current paragraph is the one the exception-checking PERFORM is written in (<see cref="SignalHandlerExit"/>).</summary>
     public ImmutableArray<EmitStmt> EmitExitParagraph(BoundExitParagraph n)
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
+        if (dispatch.HandlerOwner is { } owner) return [SignalHandlerExit(b, owner, HandlerExit.Paragraph)];
         return [.. Cause("FallThrough", n.SourceLine), .. dispatch.TransferOutNodes(Const(dispatch.CurrentPc + 1))];
     }
+
+    /// <summary>The statement <paramref name="exit"/> in a WHEN, WHEN OTHER or WHEN COMMON phrase, whose code is a pc case of its own run by a nested dispatch: the signal to the
+    /// boundary of the exception-checking PERFORM <paramref name="owner"/>, which performs the transfer where the PERFORM is written
+    /// (<see cref="ExceptionPerformEmitter.EmitExceptionPerform"/>).</summary>
+    private EmitStmt SignalHandlerExit(EmitBuilder b, int owner, HandlerExit exit) =>
+        b.Throw(b.New(RuntimeRefs.HandlerExitSignal.New, Const(owner), b.Constant(RuntimeRefs.Types.HandlerExit, (int)exit)));
 
     /// <summary>EXIT SECTION (§2023:14.9.14.4 GR7): transfer to the unnamed empty paragraph after the section's last paragraph (SectionEndPc+1) from ANY paragraph of the section. When the
     /// enclosing bounded dispatch was entered with its exit AT the section end (PERFORM SECTION / PERFORM … THRU the section end / SORT-or-USE / the top-level end wall), the section's
@@ -71,6 +80,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     {
         var b = B;
         using var family = b.Family(EmitFamily.PerformAndGoTo);
+        if (dispatch.HandlerOwner is { } owner) return [SignalHandlerExit(b, owner, HandlerExit.Section)];
         var exitPc = b.Load(b.ParamAt(1, "__exitPc", Int));
         var pc = b.Load(b.LocalAt(dispatch.Frame.Pc));
         EmitStmt returns = b.Commented(b.If(b.Binary(BinaryOp.Equal, exitPc, Const(n.SectionEndPc)), b.Block(b.Return(pc))),
@@ -79,7 +89,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
     }
 
     /// <summary>EXIT PERFORM [CYCLE] (§2023:14.9.14.4 GR4/GR5; §2023:14.9.28.4 GR16). Inside a Format-3 PERFORM: imp-1 jumps to the implicit CONTINUE before FINALLY; a handler pc-range
-    /// throws <c>ExitPerformSignal</c> (it crosses the nested dispatcher a goto cannot leave); FINALLY jumps to the end label. Inside an ordinary inline PERFORM: EXIT PERFORM jumps past the
+    /// throws <c>HandlerExitSignal</c> (it crosses the nested dispatcher a goto cannot leave); FINALLY jumps to the end label. Inside an ordinary inline PERFORM: EXIT PERFORM jumps past the
     /// loop, leaving EVERY nested VARYING level (§2023:14.9.14.4 GR5a); EXIT PERFORM CYCLE jumps to the loop-control boundary so the VARYING augment and re-test still run (GR5b,
     /// §2023:14.9.28.4 GR13). A bare break or continue exits only the innermost C# loop, wrong for a multi-level VARYING (CA31/CA32).
     /// <para>⛔ THE INVARIANT IS ESTABLISHED AT BIND TIME, SO "NOT INSIDE ANY PERFORM" THROWS. ISO §2023:14.9.14.3 SR8 forbids EXIT PERFORM there and ControlFlowBinder.BindExit refuses that
@@ -92,7 +102,7 @@ internal sealed class ControlFlowEmitter(EmitContext ctx, NumericRenderer num, C
         EmitStmt jump = region switch
         {
             F3Region.Imp1 => b.Goto(dispatch.LabelNamed(NameStems.ExceptionPerformFinally.At(id))),
-            F3Region.Handler => b.Throw(b.New(RuntimeRefs.ExitPerformSignal.New, Const(id))),
+            F3Region.Handler => SignalHandlerExit(b, id, HandlerExit.Perform),
             F3Region.Finally => b.Goto(dispatch.LabelNamed(NameStems.ExceptionPerformEnd.At(id))),
             F3Region.Inline => b.Goto(dispatch.LabelNamed(n.Cycle ? NameStems.PerformContinue.At(id) : NameStems.PerformExit.At(id))),
             _ => throw new InvalidOperationException(

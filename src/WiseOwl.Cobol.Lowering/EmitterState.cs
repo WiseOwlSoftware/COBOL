@@ -22,7 +22,7 @@ namespace WiseOwl.Cobol.Lowering;
 /// <summary>The lexical region governing what an <c>EXIT PERFORM</c> compiles to (ISO §2023:14.9.14.4 GR4/GR5 /
 /// §2023:14.9.28.4 GR16). For a Format-3 (exception-checking) PERFORM: a plain <c>goto</c> to the PERFORM's
 /// implicit-CONTINUE-before-FINALLY label in imperative-statement-1 (<see cref="Imp1"/>), a thrown
-/// <see cref="Runtime.Exceptions.ExitPerformSignal"/> from a handler pc-range (<see cref="Handler"/> — imp-2/3/4,
+/// <see cref="Runtime.Exceptions.HandlerExitSignal"/> from a handler pc-range (<see cref="Handler"/> — imp-2/3/4,
 /// which runs in a nested dispatcher a goto cannot leave), or a <c>goto</c> to the end label in FINALLY
 /// (<see cref="Finally"/> — imp-5). For an ORDINARY inline PERFORM (<see cref="Inline"/>): a <c>goto</c> to the
 /// per-PERFORM <c>__pexit</c> label just past the loop (EXIT PERFORM) or the <c>__pcont</c> label at the
@@ -42,6 +42,13 @@ internal sealed partial class DispatchState
     /// <summary>The paragraph index being emitted (for EXIT PARAGRAPH / fall-through). Written per pc case by
     /// the dispatch-method emission.</summary>
     public int CurrentPc { get; set; }
+
+    /// <summary>The <c>PerformId</c> of the exception-checking PERFORM whose WHEN, WHEN OTHER or WHEN COMMON phrase the pc case being
+    /// emitted is, or null in a paragraph of the program. Such a case is no paragraph: an EXIT PARAGRAPH or EXIT SECTION
+    /// written anywhere in it, at whatever nesting, leaves the paragraph or section the PERFORM is
+    /// written in, so it signals the PERFORM's boundary (<see cref="Runtime.Exceptions.HandlerExitSignal"/>). Written per pc
+    /// case by the dispatch-method emission, beside <see cref="CurrentPc"/>.</summary>
+    public int? HandlerOwner { get; set; }
 
     /// <summary>The current Format-3 PERFORM region + its <c>PerformId</c> (see <see cref="F3Region"/>) — read by
     /// <c>BoundExitPerform</c>'s emit. Default <see cref="F3Region.None"/> (an ordinary loop EXIT PERFORM). Set by

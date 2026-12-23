@@ -47,14 +47,27 @@ internal sealed class ExceptionPerformEmitter(EmitContext ctx, DispatchState dis
             dispatch.RestoreF3Region(s);
             return imp1;
         }
-        // The handler EXIT-PERFORM catch (only when a handler contains EXIT PERFORM) sits in a NESTED try so it
-        // is inside the finally that pops the frame; without it, imp-1 goes directly under the outer try.
+        // The catches of the statements that leave a WHEN, WHEN OTHER or WHEN COMMON phrase (one for each kind the phrases contain)
+        // sit in a NESTED try so they are inside the finally that pops the frame; without one, imp-1 goes directly under the outer try.
         ImmutableArray<EmitStmt> protectedBody = Imp1();
-        if (p.HandlerHasExit)
+        if (p.HandlerExits.Count > 0)
+            protectedBody = [b.Try(b.Block(protectedBody), [.. p.HandlerExits.Select(Landing)])];
+        CatchClause Landing(BoundStatement exit)
         {
-            var signal = b.NewLocal(NameStems.ExitPerformSignal.At(n), RuntimeRefs.Types.ExitPerformSignal);
-            var filter = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.ExitPerformSignal.get_Id, b.Load(b.LocalAt(signal))), b.Constant(IntT, n));
-            protectedBody = [b.Try(b.Block(protectedBody), [b.Catch(RuntimeRefs.Types.ExitPerformSignal, signal, filter, b.Block())])];   // handler EXIT PERFORM → §2023:14.9.14.4 GR4
+            var kind = exit switch
+            {
+                BoundExitPerform => HandlerExit.Perform,
+                BoundExitParagraph => HandlerExit.Paragraph,
+                BoundExitSection => HandlerExit.Section,
+                _ => throw new InvalidOperationException($"internal: {exit.GetType().Name} is no statement that leaves a WHEN phrase by a signal"),
+            };
+            var signal = b.NewLocal(ctx.Names.Next(NameStems.HandlerExitSignal), RuntimeRefs.Types.HandlerExitSignal);
+            EmitExpr Signal() => b.Load(b.LocalAt(signal));
+            var filter = b.Logical(LogicalOp.AndAlso, b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.HandlerExitSignal.get_Id, Signal()), b.Constant(IntT, n)),
+                b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.HandlerExitSignal.get_Exit, Signal()), b.Constant(RuntimeRefs.Types.HandlerExit, (int)kind)));
+            // EXIT PERFORM lands behind this try, on the implicit CONTINUE before FINALLY (§2023:14.9.14.4 GR4). Every other one leaves the PERFORM without FINALLY: the statement is lowered
+            // here, where the PERFORM is written, as if it stood in imperative-statement-1 (§2023:14.9.14.4 GR6, GR7).
+            return b.Catch(RuntimeRefs.Types.HandlerExitSignal, signal, filter, kind == HandlerExit.Perform ? b.Block() : b.Block(statements.EmitStatement(exit).Statements));
         }
         body.Add(b.Try(b.Block(protectedBody), [], b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.PopPerformFrame, null)))));
         body.Add(Note(b, b.Label(dispatch.LabelNamed(NameStems.ExceptionPerformFinally.At(n))), "implicit CONTINUE preceding FINALLY (§2023:14.9.14.4 GR4 / §2023:14.9.28.4 GR16)"));
