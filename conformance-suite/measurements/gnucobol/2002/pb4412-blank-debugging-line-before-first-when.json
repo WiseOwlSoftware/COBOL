@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "wiseowl-expectation-defect", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}
+{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "wiseowl-expectation-defect", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}

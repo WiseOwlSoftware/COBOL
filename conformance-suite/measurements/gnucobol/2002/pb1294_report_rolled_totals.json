@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.53-SOURCE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.51.3 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.53-SOURCE"}}}
+{"verdict": "FAIL", "bucket": "output: 13.18.53-SOURCE", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.51.3 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.53-SOURCE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.53-SOURCE"}}}

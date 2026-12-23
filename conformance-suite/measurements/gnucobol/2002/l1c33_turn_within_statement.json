@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.3.25-TURN", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.4 GRL3.3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.25-TURN"}}}
+{"verdict": "FAIL", "bucket": "output: 7.3.25-TURN", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.4 GRL3.3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.25-TURN"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.3.25-TURN"}}}

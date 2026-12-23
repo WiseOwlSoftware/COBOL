@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.2.5-Text-words", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.1.4 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.2.5-Text-words"}}}
+{"verdict": "FAIL", "bucket": "output: 7.2.2.5-Text-words", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.1.4 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.2.5-Text-words"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.2.5-Text-words"}}}

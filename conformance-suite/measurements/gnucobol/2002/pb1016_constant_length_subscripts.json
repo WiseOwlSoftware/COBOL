@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts"}}}
+{"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.3-Subscripts"}}}

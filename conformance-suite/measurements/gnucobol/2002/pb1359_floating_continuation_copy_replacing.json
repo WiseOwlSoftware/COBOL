@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "gnucobol-nonconformance", "citation": "§2002:6.4 GR9", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}
+{"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion", "cause": "gnucobol-nonconformance", "citation": "§2002:6.4 GR9", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 6.5-Logical-conversion"}}}

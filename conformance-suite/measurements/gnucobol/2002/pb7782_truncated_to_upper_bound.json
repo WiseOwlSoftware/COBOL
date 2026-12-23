@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS"}}}
+{"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS"}}}
