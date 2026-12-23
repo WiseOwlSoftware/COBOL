@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.1-p2",
+ "rule-digest": "34251924481f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#programIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_14-p1; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/9.3@2002-Objects/2002-GR-9_3_6-p1",
+ "notes": "§2014:11.1 p2. Arms, one per paragraph header: CLASS-ID, OBJECT, METHOD-ID and PROGRAM-ID (2002-GR-9_3_14-p1); FUNCTION-ID and FACTORY (pb988_end_markers, the F=14 and MAKE lines); INTERFACE-ID (2002-GR-9_3_6-p1, and pb988_end_markers). Each would be refused or print otherwise if its header were taken as another kind."
+}

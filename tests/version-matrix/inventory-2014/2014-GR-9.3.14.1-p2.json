@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.14.1-p2",
+ "rule-digest": "7a838ef8bc4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance:cases/9.3.14@2002-Object-life-cycle/2002-GR-9_3_14_1-p2",
+ "notes": "Factory data survives between references (001,002,003); destroying it before the last reference would repeat 001."
+}

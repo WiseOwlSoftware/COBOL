@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.2",
+ "rule-digest": "ac87fce390fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_2; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_2; conformance:cases/14.9.25-MOVE/pb370_move_first_condition",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-ARGUMENT. Arms: name accepted (2002-GR-14_5_12_1_5-T14_2); TURN by this name covers its level-3 name (pb370_move_first_condition, line G); USE by this name selects the declarative (this case)."
+}

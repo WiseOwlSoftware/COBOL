@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.6-p1",
+ "rule-digest": "81c9c29cf47d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-SR-11_5_2-3; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class",
+ "notes": "Arms: introduces and names an interface (AS, CIRCLE DRAWN); assigns INHERITS (042,007) and USING (pb759 PUTTER PUT)."
+}

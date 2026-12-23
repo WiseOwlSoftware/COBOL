@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.2-p2",
+ "rule-digest": "ec09aec49542",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModLiterals",
+ "test-ref": "conformance:cases/_unassigned/pb1707-refmod-literal-out-of-range; conformance:cases/A.1-Implementor-defined-language-element-list/l1_fatal_ec_runtime_detection",
+ "notes": "§2014:14.6.12.1.2 p2. A permission with an implementor-defined set (docs/conformance 2014-DOC-A.1-62). Arms: checking off and detected, no code: pb1707 refused COBOL2670. Checking on, not so detected: l1_fatal_ec_runtime_detection compiles and raises at run time."
+}
