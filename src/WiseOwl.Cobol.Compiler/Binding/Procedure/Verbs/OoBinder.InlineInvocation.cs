@@ -308,6 +308,7 @@ internal sealed partial class OoBinder
             // A property that is this invocation's identifier-1 or an argument has its value before the method runs (§2023:8.4.3.1.4 GR1d
             // before GR1e); wherever the statement places the invocation, the GET stands ahead of it.
             host.Window.PlacePropertyGetsAtArgument(beforeInvocation);
+            host.Window.MarkArgumentSteps(beforeInvocation.PreOps);   // §2023:14.9.23.4 GR7a; a chained segment is evaluated on what the one before it returned
             ctx.Data.Procedure.PendingPreOps.Add(activation);
             chained = result;
         }
