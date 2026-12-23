@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
+using System.Security.Cryptography;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
@@ -124,12 +125,13 @@ public static class StrongTypeModel
     /// <summary>§2023:8.5.3.1's second alternative past the equivalence of the declarations — "starting at the same
     /// relative byte or bit position and having the same length in bytes or bits". BITS is the unit that expresses
     /// both (§2023:8.5.1.6.3 places bit items at bit positions), and the placement walk is BitLayout's ONE §2023:8.5.1.6.3
-    /// cursor — never a second geometry here. Asked by <see cref="SameType"/> of two OPERANDS and by
+    /// cursor — never a second geometry here. An item whose entry has an OCCURS clause is measured at one occurrence, the first:
+    /// the occurrences are the items (§2023:13.18.38.4 GR1), as <see cref="ElementaryLayout"/> has them. Asked by <see cref="SameType"/> of two OPERANDS and by
     /// <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> of the two subordinate members a pair of restrictions name.</summary>
     private static bool SamePosition(DataItem declA, DataItem a, DataItem declB, DataItem b)
     {
         int pa = BitLayout.StartBitOf(declA, a), pb = BitLayout.StartBitOf(declB, b);
-        return pa >= 0 && pa == pb && BitLayout.RunBits(a) == BitLayout.RunBits(b);
+        return pa >= 0 && pa == pb && BitLayout.WidthBits(a) == BitLayout.WidthBits(b);
     }
 
     /// <summary>ISO §2023:8.5.3.1 — "Two type declarations are considered equivalent when …". Takes either form the
@@ -161,7 +163,8 @@ public static class StrongTypeModel
     /// conjunct and, from COBOL-2023, the STRONG and EXTERNAL one (<see cref="IdentityPhrases"/>); the prototype-versus-definition signature compare
     /// (<see cref="PrototypeSignatures.Same"/>, ISO §2023:13.7.3 SR2 / §2023:10.6.2 SR2–SR3) asks it of two
     /// untyped group formals, because a group's description IS its subordinate entries' descriptions.
-    /// <para>The correspondence IS position-and-length, and §2023:13.18.44.3 SR12/SR14 keep REDEFINES out of a
+    /// <para>The correspondence IS position-and-length (<see cref="ElementaryLayout"/>, where each occurrence of a table is an item of its
+    /// own), and §2023:13.18.44.3 SR12/SR14 keep REDEFINES out of a
     /// strongly-typed declaration, so the elementary items of an equivalent pair tile their declaration
     /// identically and declaration order IS position order — the two sequences are walked pairwise. GROUPING is
     /// deliberately NOT compared: §2023:8.5.3.1's first paragraph makes the essential characteristics "the relative
@@ -183,34 +186,108 @@ public static class StrongTypeModel
     /// answers false even of itself), keyed apart by its name.</summary>
     public static string ElementaryLayoutKey(DataItem group, EditionInfo edition)
     {
-        List<(DataItem Item, int Start)> leaves = [];
-        if (!CollectElementary(group, 0, leaves)) return "UNPLACED " + group.CobolName;
-        var key = new System.Text.StringBuilder();
-        List<DataItem> open = [];
-        foreach (var (leaf, start) in leaves)
-            key.Append(CultureInfo.InvariantCulture, $"|{start}:{BitLayout.RunBits(leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
-        return key.ToString();
+        var locales = new LocaleRuns();
+        return (LayoutKey(group, open: [], edition, locales) ?? "UNPLACED " + group.CobolName) + locales.Block();
     }
 
-    private static bool SameLayout(DataItem a, DataItem b, Comparison within)
+    private static bool SameLayout(DataItem a, DataItem b, Comparison within) =>
+        ElementaryLayout.Of(a) is { } x && ElementaryLayout.Of(b) is { } y
+        && x.CorrespondsTo(y, (m, n) => SameEssentialCharacteristics(m, n, within));
+
+    /// <summary>The most runs of elementary items a key spells; the rest are in it as one digest.</summary>
+    private const int SpelledRuns = 64;
+
+    /// <summary>The elementary items of <paramref name="description"/> as a key (<see cref="ElementaryLayout"/>), equal for two descriptions
+    /// exactly when they correspond, or null when an item cannot be placed. It is a function of the sequence of items alone, never of the
+    /// entries or the OCCURS clauses that made them: consecutive items of one length, one distance apart and with the same characteristics are
+    /// written as one run, and characteristics met before are written by their number. Past <see cref="SpelledRuns"/> runs the rest is one
+    /// SHA-256 digest, so the key of a large table of groups stays short.</summary>
+    /// <param name="locales">Receives the LOCALE identifications of the items, in their order, which <see cref="TypeIdentityText.Same"/> compares.</param>
+    private static string? LayoutKey(DataItem description, List<DataItem> open, EditionInfo edition, LocaleRuns locales) =>
+        ElementaryLayout.Of(description) is { } layout ? LayoutKey(layout, open, edition, locales) : null;
+
+    private static string LayoutKey(ElementaryLayout layout, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
     {
-        List<(DataItem Item, int Start)> la = [], lb = [];
-        if (!CollectElementary(a, 0, la) || !CollectElementary(b, 0, lb) || la.Count != lb.Count) return false;
-        for (int i = 0; i < la.Count; i++)
-            if (la[i].Start != lb[i].Start
-                || DeclaredBits(a, la[i].Item) != DeclaredBits(b, lb[i].Item)
-                || !SameEssentialCharacteristics(la[i].Item, lb[i].Item, within))
-                return false;
-        return true;
+        var characteristics = new Dictionary<DataItem, (string Text, LocaleRuns Locales)>(ReferenceEqualityComparer.Instance);
+        var numbers = new Dictionary<string, int>(StringComparer.Ordinal);
+        var key = new System.Text.StringBuilder();
+        using var rest = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        long written = 0;
+        string text = "";
+        ElementaryRun run = default;
+
+        foreach (var next in layout.Runs())
+        {
+            var (nextText, own) = CharacteristicsOf(next);
+            locales.Append(own, next.Count);
+            var left = next;
+            while (left.Count > 0)
+            {
+                bool alike = run.Count > 0 && run.Bits == left.Bits && string.Equals(text, nextText, StringComparison.Ordinal);
+                long taken = 1;
+                if (alike && (run.Count == 1 || run.Start + run.Count * run.Stride == left.Start))
+                {
+                    long stride = run.Count == 1 ? left.Start - run.Start : run.Stride;
+                    if (left.Stride == stride) taken = left.Count;
+                    run = run with { Stride = stride, Count = run.Count + taken };
+                }
+                else
+                {
+                    Write();
+                    (run, text) = (left with { Stride = 0, Count = 1 }, nextText);
+                }
+                left = left with { Start = left.Start + taken * left.Stride, Count = left.Count - taken };
+            }
+        }
+        Write();
+        return written <= SpelledRuns ? key.ToString()
+            : key.Append(CultureInfo.InvariantCulture, $"|+{written - SpelledRuns}:{Convert.ToHexString(rest.GetHashAndReset())}").ToString();
+
+        void Write()
+        {
+            if (run.Count == 0) return;
+            string of = numbers.TryGetValue(text, out int number) ? string.Create(CultureInfo.InvariantCulture, $"#{number}") : text;
+            numbers.TryAdd(text, numbers.Count);
+            string times = run.Count == 1 ? "" : string.Create(CultureInfo.InvariantCulture, $"*{run.Count}/{run.Stride}");
+            string spelled = string.Create(CultureInfo.InvariantCulture, $"|{run.Start}:{run.Bits}{times}:{of}");
+            if (written++ < SpelledRuns) key.Append(spelled);
+            else rest.AppendData(System.Text.Encoding.UTF8.GetBytes(spelled));
+        }
+
+        (string Text, LocaleRuns Locales) CharacteristicsOf(ElementaryRun of)
+        {
+            if (characteristics.TryGetValue(of.Item, out var known)) return known;
+            var own = new LocaleRuns();
+            string spelled = of.Table is { } table ? $"DYNAMIC({LayoutKey(table.Element, open, edition, own)})"
+                : EssentialCharacteristicsKey(of.Item, open, edition, own);
+            return characteristics[of.Item] = (spelled, own);
+        }
     }
 
-    /// <summary>The length in bits of <paramref name="leaf"/>, an elementary item of <paramref name="declaration"/>, as the type declaration describes it. An
-    /// elementary type's TYPE subject is its declaration's one elementary item, and an OCCURS clause written on that subject is the subject's own: a
-    /// type declaration is a level-1 entry, which has none (§2023:13.18.38.3 SR1a), and §2023:8.5.3.1 compares "each elementary item in one type
-    /// declaration". So such a subject is measured at one occurrence, and its table is of the same type as an item with no OCCURS clause. An
-    /// OCCURS clause inside the declaration is the declaration's.</summary>
-    private static int DeclaredBits(DataItem declaration, DataItem leaf) =>
-        ReferenceEquals(declaration, leaf) ? BitLayout.WidthBits(leaf) : BitLayout.RunBits(leaf);
+    /// <summary>The external identifications of the LOCALE phrases of a layout's items, in the items' order: the part of a type identity
+    /// that is compared by a relation of its own (<see cref="TypeIdentityText"/>). Equal neighbours are counted together.</summary>
+    private sealed class LocaleRuns
+    {
+        private readonly List<(string External, bool FromLiteral, long Count)> _runs = [];
+
+        public void Add(string external, bool fromLiteral, long count = 1)
+        {
+            if (_runs is [.., var last] && last.External == external && last.FromLiteral == fromLiteral)
+                _runs[^1] = last with { Count = last.Count + count };
+            else _runs.Add((external, fromLiteral, count));
+        }
+
+        /// <summary><paramref name="one"/>'s identifications, <paramref name="times"/> times over.</summary>
+        public void Append(LocaleRuns one, long times)
+        {
+            if (one._runs is [var only]) Add(only.External, only.FromLiteral, only.Count * times);
+            else if (one._runs.Count > 1)
+                for (long i = 0; i < times; i++)
+                    foreach (var (external, fromLiteral, count) in one._runs) Add(external, fromLiteral, count);
+        }
+
+        public string Block() => TypeIdentityText.LocaleBlock(_runs);
+    }
 
     /// <summary>ISO §2023:8.5.3.1's same-type relation as ONE KEY, for an operand whose counterpart is described only at run
     /// time — a strongly-typed group crossing a UNIVERSAL object-reference dispatch, where §2023:14.8.2.2 / §2023:14.8.3.2 ("both
@@ -227,20 +304,24 @@ public static class StrongTypeModel
     /// through its own TYPE clause, which is its nearest typing. There equal keys ⇔ <see cref="SameType"/>. Two subordinate
     /// items can be of one type through an outer declaration (<see cref="Typings"/>), which no single key says, so
     /// they are never compared by key.</para>
+    /// <para>⛔ TWO KEYS ARE COMPARED BY <see cref="TypeIdentityText.Same"/>, never as strings: it compares the LOCALE phrases' external
+    /// identifications, which the key carries in a block at its end, by §2023:8.5.3.1's own relation, and everything else as text.</para>
     /// <para>Pinned
     /// end to end by <c>conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations</c> (two equivalent declarations of one
     /// type-name in two source elements cross) and, for an external record,
-    /// <c>conformance:cases/14.8.4-External-items/pb7957_external_strong_type_equivalence</c>. The one fact a key cannot carry exactly is the LOCALE phrase's
-    /// external identification, which §2023:8.5.3.1 compares character for character between two literals but without
-    /// regard to case when a word is involved: it is keyed as written, word or literal, so a literal and a word that
-    /// differ only in case key apart.</para></summary>
-    public static string TypeIdentityKey(DataItem item, EditionInfo edition) => TypeIdentityKey(item, open: [], edition);
+    /// <c>conformance:cases/14.8.4-External-items/pb7957_external_strong_type_equivalence</c>.</para></summary>
+    public static string TypeIdentityKey(DataItem item, EditionInfo edition)
+    {
+        var locales = new LocaleRuns();
+        return TypeIdentityKey(item, open: [], edition, locales) + locales.Block();
+    }
 
     /// <param name="open">The declarations whose keys are being built, innermost last: a restricted data-pointer member
     /// keys the declaration it is restricted to (as <see cref="SameAnalyzedProfile"/> compares it), and one restricted
     /// back to a declaration still open is keyed as the back-reference <c>@depth</c>, so the key of a self-referential
     /// type terminates.</param>
-    private static string TypeIdentityKey(DataItem item, List<DataItem> open, EditionInfo edition)
+    /// <param name="locales">Receives the identifications the public key carries at its end.</param>
+    private static string TypeIdentityKey(DataItem item, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
     {
         var anchor = TypeAnchor(item) ?? item;
         var key = new System.Text.StringBuilder();
@@ -248,12 +329,9 @@ public static class StrongTypeModel
         if (IdentityPhrases(anchor, edition) is { } phrases)
             key.Append(phrases.Strong ? "|STRONG" : "|-").Append(phrases.External ? "|EXTERNAL" : "|-");
         if (!ReferenceEquals(anchor, item))
-            key.Append(CultureInfo.InvariantCulture, $"|SUBORDINATE {BitLayout.StartBitOf(anchor, item)}:{BitLayout.RunBits(item)}");
-        List<(DataItem Item, int Start)> leaves = [];
-        if (!CollectElementary(anchor, 0, leaves)) return key.Append("|UNPLACED ").Append(anchor.CobolName).ToString();
+            key.Append(CultureInfo.InvariantCulture, $"|SUBORDINATE {BitLayout.StartBitOf(anchor, item)}:{BitLayout.WidthBits(item)}");
         open.Add(anchor);
-        foreach (var (leaf, start) in leaves)
-            key.Append(CultureInfo.InvariantCulture, $"|{start}:{DeclaredBits(anchor, leaf)}:{EssentialCharacteristicsKey(leaf, open, edition)}");
+        key.Append(LayoutKey(anchor, open, edition, locales) ?? "|UNPLACED " + anchor.CobolName);
         open.RemoveAt(open.Count - 1);
         return key.ToString();
     }
@@ -280,23 +358,25 @@ public static class StrongTypeModel
     /// is formatted with the invariant culture: a negative <see cref="PicInfo.Scale"/> (<c>PIC 99P</c>) printed U+2212
     /// under sv-SE, and two compilations of one type on two hosts keyed apart. <see cref="AnalyzedProfileKey"/> renders
     /// under the invariant culture for that reason.</para></summary>
-    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition)
+    private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition, LocaleRuns locales)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
             $"{(x.IsAligned && edition.ClauseIdentityComparesAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
             + (x.IsDynamicLength ? string.Create(CultureInfo.InvariantCulture, $"D{x.DynMaxSize}/{DynamicLengthStructure.KeyOf(x.DynStructure)}") : "");
         if (x.Pic is not { } p) return entry;
-        string locale = p.LocaleEdit is { } le
-            ? string.Create(CultureInfo.InvariantCulture,
-                $"{le.Size}/{le.Picture}/{(le.Locale.Named is { } n ? (n.FromLiteral ? "L:" + n.External : "W:" + CobolNames.Fold(n.External)) : "-")}")
-            : "";
+        string locale = "";
+        if (p.LocaleEdit is { } le)
+        {
+            locale = string.Create(CultureInfo.InvariantCulture, $"{le.Size}/{le.Picture}/{(le.Locale.IsCurrent ? "-" : "named")}");
+            if (le.Locale.Named is { } named) locales.Add(named.External, named.FromLiteral);
+        }
         string rules = p.EditingRules is null ? "" : string.Join(";", p.EditingRules);   // char, string and bool members only
         string restricted = p.RestrictedTypeName is null ? ""
             : CobolNames.Fold(p.RestrictedTypeName)
               + (p.RestrictedTypeDecl is not { } decl ? ""
                  : open.FindIndex(o => IsOpenDeclaration(o, decl)) is var at and >= 0
                      ? string.Create(CultureInfo.InvariantCulture, $"@{open.Count - at}")
-                     : $"[{TypeIdentityKey(decl, open, edition)}]");
+                     : $"[{TypeIdentityKey(decl, open, edition, locales)}]");
         return $"{entry}|{AnalyzedProfileKey(p)}|{rules}|{locale}|{PrototypeSignatures.NamedRestriction(x)}|{restricted}";
     }
 
@@ -493,23 +573,6 @@ public static class StrongTypeModel
     /// (<see cref="TypeIdentityKey(DataItem, EditionInfo)"/>) spells one, so the two cannot disagree about the edition.</summary>
     private static (bool Strong, bool External)? IdentityPhrases(DataItem d, EditionInfo edition) =>
         edition.TypeEquivalenceComparesStrongAndExternal ? (DeclaredStrong(d), DeclaredExternal(d)) : null;
-
-    /// <summary>The declaration's elementary items with their relative BIT positions, in declaration order.
-    /// The placement is composed out of <see cref="BitLayout.StartBitWithin"/> — the ONE §2023:8.5.1.6.3 cursor walk
-    /// — level by level, exactly as <see cref="BitLayout.StartBitOf"/> composes it, so no second geometry is
-    /// written here and a bit-bearing declaration is measured by the same law as its storage. False when any
-    /// level cannot be placed (an unmodelled overlay chain): a declaration whose geometry is unknown is never
-    /// declared equivalent to another.</summary>
-    private static bool CollectElementary(DataItem node, int at, List<(DataItem Item, int Start)> into)
-    {
-        if (node.Children.Count == 0) { into.Add((node, at)); return true; }
-        foreach (var c in node.Children)
-        {
-            int off = BitLayout.StartBitWithin(node, c);
-            if (off < 0 || !CollectElementary(c, at + off, into)) return false;
-        }
-        return true;
-    }
 
     /// <summary>ISO §2023:8.5.3.1 — "Each pair of corresponding elementary items shall have the same ALIGNED, BLANK
     /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses". The clause's own

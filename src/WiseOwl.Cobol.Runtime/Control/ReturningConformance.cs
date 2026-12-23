@@ -121,7 +121,7 @@ public static class ReturningConformance
         }
         if (receiving.Shape is ActivationShape.StrongGroup || sending.Shape is ActivationShape.StrongGroup)
             return receiving.StrongType is not null
-                   && string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal)
+                   && TypeIdentityText.Same(receiving.StrongType, sending.StrongType)
                 ? null
                 : $"the returning items ({sending} / {receiving}) are not of the same type (ISO {c.ReturningGroups}; {c.TypeEquivalence})";
         if (receiving.Shape is ActivationShape.VariableLengthGroup || sending.Shape is ActivationShape.VariableLengthGroup)

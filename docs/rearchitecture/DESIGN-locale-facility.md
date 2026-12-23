@@ -209,8 +209,11 @@ defined and made available on a processor*" (`--check` OK). WiseOwl COBOL's spec
    all identify the same locale — which matters because `fr_FR` is a legal COBOL word (§2023:8.3.2.1 admits the
    underscore) and so appears in the `external-locale-name-1` branch, while `"fr_FR.UTF-8"` appears in the
    `literal-4` branch.
-3. Both branches produce the same normalized key, so §2023:8.5.3.1 GR2's "*same external identification*"
-   equivalence test (`--check` OK) is a comparison of normalized keys, not of source spellings.
+3. Both branches SELECT a locale by the same normalized key. §2023:8.5.3.1 GR2's "*same external identification*"
+   equivalence test (`--check` OK) does not use that key: the identification is the external-locale-name or the literal
+   value itself, compared as written (`LocaleIdentification.SameExternalIdentification`): two literals character for
+   character, a word against a word or a literal without regard to case. The relation is not transitive, so an identity
+   text (`TypeIdentityText`) carries its locales beside the rest of the text and compares them by the relation.
 4. **Availability is a run-time property, not a compile-time one.** The compiler never calls
    `GetCultureInfo` — a locale absent at compile time may be present at run time and vice versa. An
    unavailable locale raises `EC-LOCALE-MISSING` at the point of use (§4.10).
@@ -744,9 +747,8 @@ exist*"; GR15 `Z` suppression with space replacement.
 (Annex D's programmer guidance). So `DataItem` gains `LocaleEdit: (LocaleRef Locale, int Size)?`, the item's
 length is `Size`, and its category is numeric-edited. Type equivalence follows §2023:8.5.3.1 GR2 (`--check` OK)
 and §2023:14.8.2.3.2 rule 2 (`--check` OK): two such items match only if they "*specify the same SIZE phrase*" and
-either both omit locale-name or both name the **same external identification** — i.e. the normalized key of
-DETERMINATION L1, which is why L1's normalization has to be a single function reachable from the
-type-equivalence check.
+either both omit locale-name or both name the **same external identification**, compared as written (DETERMINATION L1,
+item 3).
 
 **Runtime.** `CobolLocaleEdit.Format(Int128 unscaled, int scale, string picture, LocaleFacts f, int size)`
 implements GR14 exactly, and `DeEdit` inverts it. It sits **beside** `CobolEdit`, not inside it: `CobolEdit`'s

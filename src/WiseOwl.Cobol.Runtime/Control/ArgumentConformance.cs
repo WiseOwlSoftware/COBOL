@@ -98,7 +98,7 @@ public static class ArgumentConformance
     private static string? StrongTypeViolation(ActivationDescription argument, ActivationDescription formal,
         ConformanceClauses c) =>
         formal.Shape is not ActivationShape.StrongGroup && argument.Shape is not ActivationShape.StrongGroup
-        || formal.StrongType is not null && string.Equals(formal.StrongType, argument.StrongType, StringComparison.Ordinal)
+        || formal.StrongType is not null && TypeIdentityText.Same(formal.StrongType, argument.StrongType)
             ? null
             : formal.Shape is ActivationShape.StrongGroup && argument.Shape is ActivationShape.StrongGroup
                 ? $"the formal parameter ({formal}) and the argument ({argument}) are not of the same type — two type "
@@ -338,7 +338,7 @@ public static class ArgumentConformance
             return $"the {(formalRestricted ? "formal parameter" : "argument")} ({(formalRestricted ? formal : argument)}) is a "
                 + $"restricted pointer and the {(formalRestricted ? "argument" : "formal parameter")} "
                 + $"({(formalRestricted ? argument : formal)}) is not (ISO {c.ByReference})";
-        if (!string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
+        if (!TypeIdentityText.Same(argument.Clauses, formal.Clauses))
             return $"the formal parameter ({formal}) and the argument ({argument}) are restricted pointers that are not of the "
                 + $"same type: their USAGE clauses name different restrictions (ISO {c.ByReference}; {c.TypeEquivalence})"
                 + ActivationClauses.ClauseDifference(argument, formal, c);
@@ -347,7 +347,7 @@ public static class ArgumentConformance
         // REFERENCE, §2023:14.9.23.3 SR9), an untyped FUNCTION-POINTER TO entry — has no type declaration to compare, and is
         // of the type its USAGE clause states, which the clause identity above has compared (docs/CONFORMANCE.md D-RP1).
         return argument.PointerType is null || formal.PointerType is null
-               || string.Equals(argument.PointerType, formal.PointerType, StringComparison.Ordinal) ? null
+               || TypeIdentityText.Same(argument.PointerType, formal.PointerType) ? null
             : $"the formal parameter ({formal}) and the argument ({argument}) are restricted alike but are not of the same "
               + "type: they are not described with TYPE clauses that reference equivalent type declarations (ISO "
               + $"{c.ByReference}; {c.TypeEquivalence})";
