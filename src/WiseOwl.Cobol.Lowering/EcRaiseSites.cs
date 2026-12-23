@@ -209,7 +209,7 @@ internal sealed partial class EcEmitter
     public Lowered EmitActivationSite(BoundActivationSite site)
     {
         // What an activation propagates is no name the statement declares, so the statement may have no guard: its own facts for such a condition are set here.
-        bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(site.Inner);
+        bool goesOn = UnitHasDispatchFunnel && !ecState.GoesOnStanding && GoesOnAfterNonfatal(site.Inner);
         if (!ecState.Active || site.CheckingProfile.IsEmpty || !(site.EvaluatesClauses || goesOn)) return EmitActivationLanding(site);
         return Lowered.Through(GateScope(goesOn ? [nameof(ExceptionState.NonfatalGoesOnChecking)] : [], () => EmitActivationLanding(site).Statements,
             site.EvaluatesClauses ? site.CheckingProfile : null));
@@ -386,6 +386,9 @@ internal sealed partial class EcEmitter
 
     /// <summary>Is the statement one whose own rule goes on inside it after a nonfatal condition (<c>ExceptionState.NonfatalGoesOnChecking</c>): GENERATE and TERMINATE
     /// (§2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) and VALIDATE (§2023:14.9.50.4 GR6)?</summary>
+    private static bool GoesOnAfterNonfatal(EcStatementInfo statement) => statement.StatementName.TrimEnd() is "GENERATE" or "TERMINATE" or "VALIDATE";
+
+    /// <summary><see cref="GoesOnAfterNonfatal(EcStatementInfo)"/> of a statement no guard of its own wraps.</summary>
     private static bool GoesOnAfterNonfatal(BoundStatement statement) => statement switch
     {
         BoundGenerate or BoundTerminate or BoundValidate => true,
@@ -403,7 +406,8 @@ internal sealed partial class EcEmitter
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
         if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
         bool raises = flags.Count > 0;
-        if (UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Inner)) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
+        bool goesOn = UnitHasDispatchFunnel && GoesOnAfterNonfatal(ec.Info);
+        if (goesOn) flags.Add(nameof(ExceptionState.NonfatalGoesOnChecking));
         if (flags.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
         int id = ctx.Names.Ordinal(NameSequence.Exception);
@@ -411,7 +415,10 @@ internal sealed partial class EcEmitter
         return Lowered.Through(GateScope(flags, () =>
         {
             using var family = b.Family(EmitFamily.ExceptionStatements);
+            bool enclosing = ecState.GoesOnStanding;
+            ecState.GoesOnStanding = goesOn;
             var inner = EmitArgOrPlain(ec).Statements;
+            ecState.GoesOnStanding = enclosing;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
             // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.

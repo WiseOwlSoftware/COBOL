@@ -538,6 +538,9 @@ internal sealed class EcState
     /// around each <c>BoundEcChecked</c> body.</summary>
     public EcStatementInfo? Info { get; set; }
 
+    /// <summary>True inside the guard that set <c>ExceptionState.NonfatalGoesOnChecking</c> for the statement being emitted, so an activation site within it does not set it again.</summary>
+    public bool GoesOnStanding { get; set; }
+
     /// <summary>Whether the statement being emitted checks the exception condition <paramref name="condition"/>.</summary>
     public bool Checks(string condition) => Info?.Enabled.Any(e => e.Ec == condition) == true;
 

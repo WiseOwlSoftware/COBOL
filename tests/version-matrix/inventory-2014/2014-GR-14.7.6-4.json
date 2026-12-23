@@ -3,6 +3,6 @@
  "rule-digest": "f35355d40587",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/SendingValueTemp.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ResolveReceivingAtStore; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Emit/EmitCore.cs; src/WiseOwl.Cobol.Lowering/Verbs/ReceiverBracketEmitter.cs#Receive",
- "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_6-4",
+ "test-ref": "conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_6-4; conformance:cases/14.7.7-Arithmetic-statements/pb8291_receiver_after_a_size_error_of_the_initial_evaluation",
  "notes": "§2014:14.7.6 GR4. Identifying receivers at statement start would change the I/T lines. Arms: a) one initial evaluation, size error there leaves all unchanged (line 8 of l1c04); b) left to right, identification at access (lines 4 to 6, pb5386); per-receiver size error (line 7)."
 }
