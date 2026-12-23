@@ -41,6 +41,23 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     /// categories of their words are judged where the compiled ones' are.</summary>
     public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
 
+    /// <summary>Where the library texts of the run stand, in the resultant frame: each inclusion's number
+    /// (<see cref="CommentEntryPin.Inclusion"/>) and its first and last 1-based line. Made when first asked, because the resultant
+    /// frame of a text costs a run of its REPLACE statements and only a source with an exception-checking PERFORM and a format
+    /// directive asks.</summary>
+    public Lazy<IReadOnlyList<(int Inclusion, int First, int Last)>> LibraryTexts { get; init; } = new([]);
+
+    /// <summary>The inclusion the 1-based resultant <paramref name="line"/> stands in: the innermost library text that holds it, or
+    /// the source text (<see cref="CommentEntryPins.SourceText"/>).</summary>
+    public int InclusionAt(int line)
+    {
+        // A library text nested in another is numbered after it.
+        int innermost = CommentEntryPins.SourceText;
+        foreach (var (inclusion, first, last) in LibraryTexts.Value)
+            if (line >= first && line <= last) innermost = Math.Max(innermost, inclusion);
+        return innermost;
+    }
+
     /// <summary>
     /// <paramref name="ops"/> — resultant-line PUSH/POP ops in token order
     /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — as the driver's implicit-op program: each op keyed

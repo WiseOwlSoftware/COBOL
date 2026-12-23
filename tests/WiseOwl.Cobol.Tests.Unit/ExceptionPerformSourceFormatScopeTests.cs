@@ -295,10 +295,11 @@ public sealed class ExceptionPerformSourceFormatScopeTests
 
     // ── the placement ─────────────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Only a bracket that encloses a WRITTEN format directive of its own file is kept (a pair enclosing none
-    /// restores the format it saved), each op at its physical line; a pair split across two files is kept by neither.</summary>
+    /// <summary>A bracket of one text is kept only when it encloses a WRITTEN format directive of that text (a pair enclosing
+    /// none restores the format it saved), each op at its physical line; a bracket that crosses into another text is kept, each
+    /// op by the inclusion it stands in; and no op is kept when no text writes a format directive.</summary>
     [Fact]
-    public void Place_KeepsOnlyBracketsEnclosingAFormatDirective_OfOneFile()
+    public void Place_KeepsTheBracketsThatCanChangeTheFormat_EachOpInItsInclusion()
     {
         var origins = Enumerable.Range(1, 20).Select(n => new LineOrigin(new SourceOrigin("main.cob", n))).ToList();
         origins[14] = new LineOrigin(new SourceOrigin("lib.cpy", 3));   // resultant line 15 is library text
@@ -309,14 +310,17 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         };
         DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
         DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
+        int InclusionAt(int line) => line == 15 ? 4 : CommentEntryPins.SourceText;
         var placed = ImplicitFormatOps.Place(
             [Push(2), Pop(4),      // encloses no directive — dropped
              Push(5), Pop(9),      // encloses the directive on line 7 — kept
-             Push(10), Pop(15)],   // POP is in library text — a pair across files, kept by neither
-            origins, formats);
-        Assert.Equal([Push(5), Pop(9)], placed.For("main.cob"));
-        Assert.Empty(placed.For("lib.cpy"));
-        Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(2), Pop(4)], origins, formats)));
+             Push(10), Pop(15)],   // POP is in library text — a pair across texts, each op kept in its own
+            origins, formats, InclusionAt);
+        Assert.Equal([Push(5), Pop(9), Push(10)], placed.In(CommentEntryPins.SourceText));
+        Assert.Equal([Pop(3)], placed.In(4));
+        Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(2), Pop(4)], origins, formats, InclusionAt)));
+        formats["main.cob"] = ReferenceFormatMap.Create(true, false, [], [], [], []);
+        Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(10), Pop(15)], origins, formats, InclusionAt)));
     }
 
     // ── the one pairing ─────────────────────────────────────────────────────────────────────
@@ -333,18 +337,14 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Empty(ExceptionPerformDirectiveScope.Pairs([]));
     }
 
-    /// <summary>An op without its partner is a broken invariant of the producer, never source text: the pairing throws,
-    /// and so does every consumer that pairs through it, the walker's boundaries included (they once skipped an
-    /// unmatched POP silently).</summary>
+    /// <summary>An op without its partner is a broken invariant of the producer, never source text: the pairing throws.</summary>
     [Fact]
-    public void Pairs_AnUnmatchedOp_Throws_InEveryConsumer()
+    public void Pairs_AnUnmatchedOp_Throws()
     {
         DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
         DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
         Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Pop(1)]));
         Assert.Throws<InvalidOperationException>(() => ExceptionPerformDirectiveScope.Pairs([Push(1), Push(2), Pop(3)]));
-        Assert.Throws<InvalidOperationException>(() => LogicalLineConverter.NormalizeToFreeFormMapped(
-            "           DISPLAY \"A\".\n", new ReferenceFormatDiagnostics(2023, false, new DiagnosticBag()), "t.cob", initialFixed: true, out _, implicitOps: [Pop(1)]));
     }
 
     // ── fixture ───────────────────────────────────────────────────────────────────────────────────────────────

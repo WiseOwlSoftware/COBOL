@@ -105,7 +105,14 @@ public static partial class ConditionalCompilationProcessor
         var trace = copyProcessor.Trace;
         var resultant = ReplaceStatementProcessor.ApplyReplaceStatements(expanded, edition, diagnostics, copyProcessor.ReferenceFormats,
             trace.Records ? at => trace.ReplacedByReplace(expanded.LineIndexAt(at), expanded.PointAt(at).Origin) : null);
-        if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records) return new ConditionalCompilationResult(resultant, [], []) { OmittedCobolWords = run.OmittedCobolWords };
+        IReadOnlyList<(int Inclusion, int First, int Last)> LibraryTexts(int[] resultantLine) =>
+            [.. run.LibraryTexts.Where(t => t.Count > 0).Select(t => (t.Inclusion, resultantLine[t.First] + 1, resultantLine[t.First + t.Count - 1] + 1))];
+        if (run.Encounters.Count == 0 && !copyProcessor.Trace.Records)
+            return new ConditionalCompilationResult(resultant, [], [])
+            {
+                OmittedCobolWords = run.OmittedCobolWords,
+                LibraryTexts = new(() => LibraryTexts(ReplaceStatementProcessor.ReplaceLineMap(expanded, edition))),
+            };
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
         // and each inclusion range the source listing reads (DESIGN-listing.md section 4.4).
@@ -115,7 +122,11 @@ public static partial class ConditionalCompilationProcessor
             .Select(e => new StateEncounter(resultantLine[e.Line] + 1, e.ChangesState)).ToArray();
         var compilationVariables = run.CompilationVariables
             .Select(e => e with { Line = resultantLine[e.Line] + 1 }).ToArray();
-        return new ConditionalCompilationResult(resultant, encounters, compilationVariables) { OmittedCobolWords = run.OmittedCobolWords };
+        return new ConditionalCompilationResult(resultant, encounters, compilationVariables)
+        {
+            OmittedCobolWords = run.OmittedCobolWords,
+            LibraryTexts = new(() => LibraryTexts(resultantLine)),
+        };
     }
 
     /// <summary>
@@ -193,6 +204,12 @@ public static partial class ConditionalCompilationProcessor
         /// <summary>Every <c>&gt;&gt;</c> line met and, with a listing, every library text's start and end, in encounter order;
         /// <see cref="StateEncounter.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
         public IReadOnlyList<StateEncounter> Encounters => _encounters;
+
+        private readonly List<(int Inclusion, int First, int Count)> _libraryTexts = [];
+
+        /// <summary>Every library text rendered: its inclusion number, and the 0-based line of this run's OUTPUT frame it begins at
+        /// and how many it has.</summary>
+        public IReadOnlyList<(int Inclusion, int First, int Count)> LibraryTexts => _libraryTexts;
 
         /// <summary>Every change a DEFINE made to the compilation-variable table, in encounter order;
         /// <see cref="CompilationVariableEvent.Line"/> is the 0-based line of this run's OUTPUT frame.</summary>
@@ -737,11 +754,12 @@ public static partial class ConditionalCompilationProcessor
             // they acted.
             if (_trace.Records) MeetLibraryTextBoundary(_renderBase);
             bool listingAtCopy = _listingOn;
-            (int firstEncounter, int firstVariable) = (_encounters.Count, _compilationVariables.Count);
+            (int firstEncounter, int firstVariable, int firstText) = (_encounters.Count, _compilationVariables.Count, _libraryTexts.Count);
             var library = copy.LibraryText!;
             var result = !copy.Replaces ? Render(library, division)
                 : !_edition.HasCompilerDirectives ? Render(_copy!.Replace(copy, library, report: true, MatchObserver(copy, library)), division)
-                : ReplaceSelected(copy, Render(library, division), firstEncounter, firstVariable);
+                : ReplaceSelected(copy, Render(library, division), firstEncounter, firstVariable, firstText);
+            _libraryTexts.Add((copy.Inclusion, _renderBase, result.Lines.Length));
             if (_trace.Records)
             {
                 _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range (DESIGN-listing.md section 4.4)
@@ -766,18 +784,24 @@ public static partial class ConditionalCompilationProcessor
         /// carried out; §2023:7.3.16.4 GR2 and GR3 and §2023:7.3.13.4 GR4 to GR6 omit them from the resultant text (§2002:7.1
         /// and §2014:7.2 the same). So no omitted text-word is compared (determination D-FALSE-PATH-NOT-COMPARED,
         /// docs/conformance/3/). What this run recorded inside the library text, from
-        /// <paramref name="firstEncounter"/> and <paramref name="firstVariable"/> on, moves to the lines the replaced text puts
+        /// <paramref name="firstEncounter"/>, <paramref name="firstVariable"/> and <paramref name="firstText"/> on, moves to the lines the replaced text puts
         /// it on.</summary>
-        private MappedText ReplaceSelected(CopyProcessor.OneCopyResult copy, MappedText selected, int firstEncounter, int firstVariable)
+        private MappedText ReplaceSelected(CopyProcessor.OneCopyResult copy, MappedText selected, int firstEncounter, int firstVariable, int firstText)
         {
             var replaced = _copy!.Replace(copy, selected, report: true, MatchObserver(copy, selected));
-            if (_encounters.Count == firstEncounter || ReferenceEquals(replaced, selected)) return replaced;   // a variable's change and a nested COPY's place are encounters too
+            if (_encounters.Count == firstEncounter && _libraryTexts.Count == firstText || ReferenceEquals(replaced, selected)) return replaced;   // a variable's change is an encounter too
             int[] map = ReplacingMatcher.LineMap(selected, numbered => _copy.Replace(copy, numbered, report: false));
             int Moved(int line) => _renderBase + map[line - _renderBase];
             for (int i = firstEncounter; i < _encounters.Count; i++)
                 _encounters[i] = _encounters[i] with { Line = Moved(_encounters[i].Line) };
             for (int i = firstVariable; i < _compilationVariables.Count; i++)
                 _compilationVariables[i] = _compilationVariables[i] with { Line = Moved(_compilationVariables[i].Line) };
+            for (int i = firstText; i < _libraryTexts.Count; i++)
+                if (_libraryTexts[i] is { Count: > 0 } nested)
+                {
+                    int first = Moved(nested.First);
+                    _libraryTexts[i] = nested with { First = first, Count = Moved(nested.First + nested.Count - 1) - first + 1 };
+                }
             if (_trace.Records) _trace.MoveNestedInclusions(Moved);
             return replaced;
         }

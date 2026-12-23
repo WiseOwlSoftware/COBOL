@@ -73,7 +73,7 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
             var ops = !mayMatter ? []
                 : ExceptionPerformDirectiveScope.ImplicitOps(tree, parsed ? null : p => LocateEndPerform(p, processed, formats));
             var keyed = encounters.KeyImplicitOps(ops);
-            var placed = ImplicitFormatOps.Place(ops, processed.Lines, formats);
+            var placed = ImplicitFormatOps.Place(ops, processed.Lines, formats, encounters.InclusionAt);
             bool settled = keyed.SequenceEqual(implicitOps) && placed.Equals(formatOps);
             if (!parsed)
             {
@@ -132,7 +132,7 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
     /// read it of — 0 when it cannot be found. The phrase is unreadable exactly when the reference format
     /// §2023:14.9.28.4 GR14's implicit POP ALL would restore is still the wrong one for it (the handler's &gt;&gt;SOURCE
     /// FORMAT left in force reads a free-form <c>END-PERFORM</c> as a sequence area), so only the PHYSICAL text can still
-    /// say where it is: the first line after the one that ends imperative-statement-1 that holds the word outside a
+    /// say where it is: the first line after the one that ends imperative-statement-1, in the order the texts were brought in, that holds the word outside a
     /// comment line (a fixed-form <c>*</c> or <c>/</c> indicator, or a floating <c>*&gt;</c>), and is not the END-PERFORM
     /// line of a PERFORM nested in this one that DID parse (those close the inner constructs). The statement that ends
     /// the handler cannot be the anchor: the misread phrase's remains are often consumed into it as operands. It is a
@@ -144,24 +144,29 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
         var origins = processed.Lines;
         SourceOrigin OriginOf(int resultantLine) => origins[Math.Clamp(resultantLine, 1, origins.Length) - 1].Origin;
         var at = OriginOf(p.statementBlock().Stop.Line);
-        // The physical text is the line-entry stage's product, kept by the file's reference-format map — this stage never
-        // splits a file itself (PhysicalLinesDriftTests).
-        if (!formats.TryGetValue(at.File, out var map)) return 0;
-        var physical = map.PhysicalText;
-        var nested = new HashSet<int>();   // physical lines of this file closed by a nested PERFORM that parsed
+        // The physical lines closed by a nested PERFORM that parsed.
+        var nested = new HashSet<SourceOrigin>();
         foreach (var inner in Antlr4.Runtime.Tree.Trees.FindAllRuleNodes(p, CobolParserCore.RULE_performStatement))
-            if (inner != p && ((CobolParserCore.PerformStatementContext)inner).END_PERFORM() is { } innerEnd
-                && OriginOf(innerEnd.Symbol.Line) is var o && o.File == at.File)
-                nested.Add(o.Line);
-        for (int n = at.Line + 1; n <= physical.Count; n++)
+            if (inner != p && ((CobolParserCore.PerformStatementContext)inner).END_PERFORM() is { } innerEnd)
+                nested.Add(OriginOf(innerEnd.Symbol.Line));
+        // The last physical line read of each text. A resultant line stands for the physical lines after the one before it in its
+        // text; a library text that begins again is another inclusion of it.
+        var read = new Dictionary<string, int>(StringComparer.Ordinal) { [at.File] = at.Line };
+        for (int r = p.statementBlock().Stop.Line; r < origins.Length; r++)
         {
-            string line = physical[n - 1];
-            if (nested.Contains(n) || line.TrimSpacesStart().StartsWith("*>", StringComparison.Ordinal)
-                || new FixedFormLine(line).Indicator.Value is '*' or '/' || !EndPerformWord().IsMatch(line))
-                continue;
-            for (int r = 0; r < origins.Length; r++)
-                if (origins[r].Origin is var o && o.File == at.File && o.Line >= n) return r + 1;
-            return 0;
+            var o = origins[r].Origin;
+            int last = !read.TryGetValue(o.File, out int before) ? 0 : before <= o.Line ? before : o.File == at.File ? o.Line : 0;
+            read[o.File] = o.Line;
+            // The physical text is the line-entry stage's product, kept by the file's reference-format map — this stage never
+            // splits a file itself (PhysicalLinesDriftTests).
+            if (!formats.TryGetValue(o.File, out var map)) continue;
+            for (int n = last + 1; n <= o.Line && n <= map.PhysicalText.Count; n++)
+            {
+                string line = map.PhysicalText[n - 1];
+                if (!nested.Contains(new SourceOrigin(o.File, n)) && !line.TrimSpacesStart().StartsWith("*>", StringComparison.Ordinal)
+                    && new FixedFormLine(line).Indicator.Value is not ('*' or '/') && EndPerformWord().IsMatch(line))
+                    return r + 1;
+            }
         }
         return 0;
     }

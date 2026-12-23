@@ -138,6 +138,19 @@ public sealed class DirectiveStateStack
         return any;
     }
 
+    /// <summary>The states of <paramref name="row"/> a PUSH saved and no POP restored, the oldest first.</summary>
+    public IEnumerable<object?> SavedOf(string row) => _saved.TryGetValue(row, out var stack) ? stack.Reverse() : [];
+
+    /// <summary>Take the last <paramref name="restored"/> saved states of <paramref name="row"/> off and put
+    /// <paramref name="saved"/> on, the oldest first, the state in effect untouched: what a text this instance does not read did to
+    /// the stack, for a stage that reads each text with an instance of its own (<see cref="SavedFormatFlow"/>).</summary>
+    public void Exchange(string row, int restored, IEnumerable<object?> saved)
+    {
+        if (!_saved.TryGetValue(row, out var stack)) _saved[row] = stack = new Stack<object?>();
+        for (int i = 0; i < restored && stack.Count > 0; i++) stack.Pop();
+        foreach (var state in saved) stack.Push(state);
+    }
+
     /// <summary>Apply every op of the replayed program written on a line BEFORE <paramref name="line"/> — call it
     /// before acting on a directive at <paramref name="line"/>, so a PUSH saves the state its predecessors built
     /// and a POP restores before the next directive is read.</summary>
