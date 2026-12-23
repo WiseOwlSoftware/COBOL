@@ -369,13 +369,18 @@ public sealed class ExceptionPerformSourceFormatScopeTests
     [InlineData("PERFORM N OF G (A + 1) TIMES CONTINUE END-PERFORM")]
     [InlineData("PERFORM FUNCTION MAX (N (1) 2) TIMES CONTINUE END-PERFORM")]
     [InlineData("PERFORM UNTIL EXIT EXIT PERFORM END-PERFORM")]
+    [InlineData("PERFORM UNTIL EXIT PERFORM 2 TIMES CONTINUE END-PERFORM EXIT PERFORM END-PERFORM")]
+    [InlineData("PERFORM UNTIL EXIT PERFORM CONTINUE WHEN EC-SIZE CONTINUE END-PERFORM EXIT PERFORM END-PERFORM")]
     [InlineData("PERFORM 2 TIMES EXIT PERFORM CYCLE END-PERFORM")]
+    [InlineData("PERFORM 2 TIMES EXIT PERFORM PERFORM 2 TIMES CONTINUE END-PERFORM END-PERFORM")]
     [InlineData("PERFORM WITH TEST AFTER UNTIL A = 1 CONTINUE END-PERFORM")]
     [InlineData("PERFORM WITH LOCATION CONTINUE WHEN EC-SIZE CONTINUE FINALLY CONTINUE END-PERFORM")]
     [InlineData("PERFORM LOCATION CONTINUE WHEN OTHER CONTINUE WHEN COMMON CONTINUE END-PERFORM")]
     [InlineData("EVALUATE TRUE WHEN A = 1 CONTINUE WHEN OTHER CONTINUE END-EVALUATE")]
     [InlineData("SEARCH T WHEN A = 1 CONTINUE END-SEARCH")]
     [InlineData("IF A = 1 PERFORM 2 TIMES CONTINUE END-PERFORM ELSE CONTINUE END-IF")]
+    [InlineData("READ F AT END PERFORM UNTIL EXIT PERFORM P1 EXIT PERFORM END-PERFORM NOT AT END PERFORM P1 END-READ")]
+    [InlineData("SEARCH T AT END PERFORM 2 TIMES CONTINUE END-PERFORM WHEN A = 1 PERFORM P1 END-SEARCH")]
     [InlineData("READ F AT END EVALUATE A WHEN 1 CONTINUE END-EVALUATE NOT AT END CONTINUE END-READ")]
     [InlineData("ADD 1 TO A ON SIZE ERROR PERFORM P1 END-ADD")]
     public void ThePhraseCloses_ThePerformThatIsOpen(string statement)
@@ -388,9 +393,79 @@ public sealed class ExceptionPerformSourceFormatScopeTests
             tree.GetText(), StringComparison.Ordinal);
     }
 
+    /// <summary>The line of the phrase is read by the areas of the format saved, and nothing else of it counts: what stands in the
+    /// sequence number area (it "is defined by the user and may consist of any character in the computer's coded character set",
+    /// §2023:6.3.2), or how far to the right the phrase stands in free form, where no margin bounds it. The areas hold here what
+    /// the other format would read as a period, a literal, a directive, a comment, a statement or a COPY statement.</summary>
+    [Theory]
+    [InlineData("000100")]
+    [InlineData("A.    ")]
+    [InlineData("AB\"C  ")]
+    [InlineData("\"\"\"\"\"\"")]
+    [InlineData(">>01  ")]
+    [InlineData(">>IF  ")]
+    [InlineData("*>01  ")]
+    [InlineData("PERFOR")]
+    [InlineData("END-IF")]
+    [InlineData("WHEN  ")]
+    [InlineData("EXIT  ")]
+    [InlineData("COPY  ")]
+    [InlineData("==A== ")]
+    public void ThePhrase_StandsAfterAnySequenceNumberArea(string area)
+    {
+        var tree = Parse(InitialReferenceFormat.Fixed, string.Join('\n',
+            "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. PB8026D.", "       PROCEDURE DIVISION.", "           PERFORM",
+            "             DISPLAY \"A\"", "           WHEN EC-SIZE", "       >>SOURCE FORMAT IS FREE", "DISPLAY \"H\"", area + "     END-PERFORM",
+            "      * A comment line of fixed form (", area + "     DISPLAY \"FIXED-AFTER\"", "           STOP RUN.", ""));
+        Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"FIXED-AFTER\"STOPRUN.", tree.GetText(), StringComparison.Ordinal);
+    }
+
+    /// <inheritdoc cref="ThePhrase_StandsAfterAnySequenceNumberArea"/>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(6)]
+    [InlineData(7)]
+    [InlineData(61)]
+    [InlineData(62)]
+    [InlineData(65)]
+    [InlineData(71)]
+    [InlineData(72)]
+    [InlineData(200)]
+    public void ThePhrase_StandsAtAnyPositionOfAFreeFormLine(int before)
+    {
+        var tree = Parse(InitialReferenceFormat.Free, string.Join('\n',
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026E.", "PROCEDURE DIVISION.", "PERFORM", "DISPLAY \"A\"", "WHEN EC-SIZE",
+            ">>SOURCE FORMAT IS FIXED", "           DISPLAY \"H\"", new string(' ', before) + "END-PERFORM", "DISPLAY \"FREE-AFTER\".", "STOP RUN.", ""));
+        Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"FREE-AFTER\".STOPRUN.", tree.GetText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>A comment, and text past margin R, that would be the phrase in the format saved: it is the comment or the ignored
+    /// text of its own format when the phrase follows, and a source with an error of its own is refused for that error.</summary>
+    [Theory]
+    [InlineData(true, "*>01       END-PERFORM")]
+    [InlineData(true, "    *> END-PERFORM")]
+    [InlineData(false, "      * SEE END-PERFORM")]
+    [InlineData(false, "           CONTINUE                                                     END-PERFORM")]
+    [InlineData(false, "                                                                         END-PERFORM")]
+    public void ARemarkThatWouldBeThePhrase_IsNone_WhenThePhraseFollows(bool savedFixed, string remark)
+    {
+        string margin = savedFixed ? "           " : "";
+        string[] Lines(string inHandler) => ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026F.", "PROCEDURE DIVISION.", "PERFORM", "DISPLAY \"A\"", "WHEN EC-SIZE",
+            savedFixed ? ">>SOURCE FORMAT IS FREE" : ">>SOURCE FORMAT IS FIXED", remark, (savedFixed ? "" : "           ") + inHandler, "END-PERFORM",
+            "DISPLAY \"AFTER\".", "STOP RUN."];
+        string Source(string inHandler) => string.Concat(Lines(inHandler).Select((l, i) =>
+            (i is 7 or 8 ? l : i == 6 && savedFixed ? "       " + l : margin + l) + "\n"));
+        var initial = savedFixed ? InitialReferenceFormat.Fixed : InitialReferenceFormat.Free;
+
+        Assert.Contains("DISPLAY\"H\"END-PERFORMDISPLAY\"AFTER\".STOPRUN.", Parse(initial, Source("DISPLAY \"H\"")).GetText(), StringComparison.Ordinal);
+        var (tree, errors) = TryParse(initial, Source("MOVE TO TO"));
+        Assert.Null(tree);
+        Assert.Contains("near 'TO'", Assert.Single(errors), StringComparison.Ordinal);
+    }
+
     /// <summary>What the implicit ops cost: a source is read once when no exception-checking PERFORM of it changes the format, and once
     /// more when a phrase was misread, whatever else the handler holds. The search for the phrase parses nothing, and reads again
-    /// only the lines that begin in the areas fixed form keeps from the program text.</summary>
+    /// only the lines whose text the two formats read differently.</summary>
     [Theory]
     [InlineData(1)]
     [InlineData(200)]
