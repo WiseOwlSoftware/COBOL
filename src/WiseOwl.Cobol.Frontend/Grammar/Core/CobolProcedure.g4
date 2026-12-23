@@ -676,7 +676,7 @@ callUsingPhrase
 // over `SoleOperand.DataRef` — the reduction the BY CONTENT / BY VALUE arms already ran), and with no
 // `dataReference` alternative to win the ambiguity `N + 1` is parsed greedily as the expression. The `literal` arm
 // is the one other operand the expression spine subsumes (a numeric literal), so it carries the
-// `numericLiteralIsLeftOperand()` guard: `5 + 1` is the expression too, while `"AB"`, `ZERO`, `NULL` and a lone
+// `numericExpressionAhead()` guard: `5 + 1` is the expression too, while `"AB"`, `ZERO`, `NULL` and a lone
 // numeric literal keep the literal arm. OMITTED joins both the bare list and the BY REFERENCE arm (§2023:14.9.4.2
 // Format 2: `[BY REFERENCE] {identifier-2 | OMITTED}`).
 // ⛔ THE ADDRESS-IDENTIFIER ARM (kb/Work PB239). §2023:14.9.4.3 SR3 — "Identifier-2 shall reference an

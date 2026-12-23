@@ -225,7 +225,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     public BindPositionScope EnterMethodScope(SectionInfo? section, OoMethodScope? scope, int pc)
     {
         var token = new BindPositionScope(this, CurrentSection, CurrentMethodScope,
-            Data.Procedure.ActiveMethodScope.Enter(scope?.Data), BindCursor);
+            Data.Procedure.ActiveMethodScope.Enter(scope?.Data), Data.Procedure.TemporaryOwner.Enter(scope?.Temporaries), BindCursor);
         CurrentSection = section;
         CurrentMethodScope = scope;
         BindCursor = pc;
@@ -235,7 +235,8 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
     /// <summary>The restore token of <see cref="EnterMethodScope"/> — disposing re-establishes the PRIOR
     /// quadruple (so sequential per-iteration scopes leave the pre-loop state at loop exit).</summary>
     public readonly struct BindPositionScope(
-        BinderContext ctx, SectionInfo? section, OoMethodScope? scope, Cursor<OoMethodDataScope?>.RestoreScope dataScope, int pc)
+        BinderContext ctx, SectionInfo? section, OoMethodScope? scope, Cursor<OoMethodDataScope?>.RestoreScope dataScope,
+        Cursor<List<DataItem>?>.RestoreScope temporaries, int pc)
         : IDisposable
     {
         public void Dispose()
@@ -243,6 +244,7 @@ internal sealed class BinderContext(DataBinder data, ReferenceResolver refs) : I
             ctx.CurrentSection = section;
             ctx.CurrentMethodScope = scope;
             dataScope.Dispose();
+            temporaries.Dispose();
             ctx.BindCursor = pc;
         }
     }

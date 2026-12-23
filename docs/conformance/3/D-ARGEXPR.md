@@ -11,10 +11,11 @@
   whitespace, so the parse does not consult spacing; §2023:8.7.1's spacing is then asked of the parsed operator, COBOL2993,
   `USING N -1` is the expression `N - 1` and is refused for its missing space):** an argument is the
   LONGEST arithmetic expression that starts at it — `USING N + 1`, `USING N - 1`, `USING 5 + 1`, `USING BY CONTENT N + 1` and
-  `O :: "M" (N + 1)` are each one argument, evaluated before the call and passed BY CONTENT (§2023:14.9.4.4 GR9a 2,
+  `O :: "M" (N + 1)` are each one argument, and so is `USING - 20` or `USING - 20 + 1`, whose separated sign is the unary operator of §2023:8.8.1.1, evaluated before the call and passed BY CONTENT (§2023:14.9.4.4 GR9a 2,
   §2023:14.9.23.4 GR6a.2; an argument that is a SOLE identifier or literal stays an identifier or literal
   (§2023:14.9.4.4 GR8). A second argument that is a signed literal is written first or after a BY phrase — `USING +1 N`,
   `USING N BY CONTENT +1` (`N (+ 1)` is N subscripted; where N is no table element, on which §2023:8.4.2.3.3 SR2 permits no subscript, the parenthesis begins the next argument).
   Implemented in the grammar (no bare `dataReference` arm in `callArgument` / `callByContent` / `invokeArgument`, and
-  `{!numericLiteralIsLeftOperand()}?` on the literal arms), with the binders recovering the sole identifier;
-  pinned by `conformance:cases/14.9.4-CALL/pb130_call_format2_bare` and `conformance:cases/14.9.23-INVOKE/pb1135_invoke_keywordless_expression_argument`.
+  `{!numericExpressionAhead()}?` on the literal arms), with the binders recovering the sole identifier;
+  pinned by `conformance:cases/14.9.4-CALL/pb130_call_format2_bare` and `conformance:cases/14.9.23-INVOKE/pb1135_invoke_keywordless_expression_argument`
+  and `conformance:cases/14.9.23-INVOKE/pb8442_argument_unary_operator_literal`.
