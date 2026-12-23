@@ -749,6 +749,7 @@ internal sealed class TypeExpansion(DataBinder data)
         DataBinder.InheritSynchronizedFromGroups(target);
         // §2023:13.16.3 SR12 admits no BASED beside SAME AS; the copy's BASED screen is an error-recovery guard here.
         CopyComposedDescription(target, item, DescriptionReceiver.SameAsSubject, $"SAME AS '{targetName}'");
+        item.SameAsSource = target;
         data.ScreenComposedLengthClause(item, targetName);
         // GR3/GR5: a USAGE / SIGN clause of a group containing data-name-1 takes effect as though specified
         // for the SUBJECT (nearest enclosing clause, the §2023:13.18.60.4 GR1 discipline; only an ELEMENTARY target

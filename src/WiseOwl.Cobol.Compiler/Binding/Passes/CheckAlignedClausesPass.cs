@@ -67,7 +67,9 @@ internal sealed class CheckAlignedClausesPass : IBindPass
     /// already-failed compile (the <c>IsBased</c> discipline: never a half-shaped item).
     /// <para>⛔ Runs over <see cref="DataBinder.ConformanceForest"/>, not <see cref="DataBinder.CompositionForest"/> — this is a
     /// property of the entry the programmer WROTE, so a TYPEDEF template is judged once at the template rather
-    /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change.</para></summary>
+    /// than once per <c>TYPE</c> reference site, which is the entry the programmer would have to change. The subject of a
+    /// SAME AS clause writes no ALIGNED clause (<see cref="DataItem.ClausesAreCopied"/>): it binds unaligned with its source
+    /// and draws no report.</para></summary>
     public void Run(DataBinder binder)
     {
         foreach (var item in binder.ConformanceForest())
@@ -76,6 +78,7 @@ internal sealed class CheckAlignedClausesPass : IBindPass
             if (BitLayout.IsBitItem(item)) continue;
             // Below COBOL-2002 the clause is its gate's alone (kb/Work PB7430): SR1 is not asked, and the entry binds unaligned.
             if (binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.AlignedClause2002)) { item.IsAligned = false; continue; }
+            if (item.ClausesAreCopied) { item.IsAligned = false; continue; }
 
             using var _ = binder.Edition.At(item);
             binder.Edition.Error(DiagnosticCatalog.AlignedClauseSubject,

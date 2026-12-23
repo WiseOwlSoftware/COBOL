@@ -35,9 +35,9 @@ public sealed class DiagnosticRecordsTests
             edition.Warning("COBOL0903", "a warning");
             edition.Error("COBOL0001", "an error");   // the same fact again: one record
         }
-        edition.Error("COBOL0002", "about the whole unit");   // no cursor: no location
+        edition.Error("COBOL0002", "about the whole unit");   // no cursor: the start of the text
 
-        Assert.Equal(["a.cob(7,5): error COBOL0001: an error", "error COBOL0002: about the whole unit"], edition.Diagnostics);
+        Assert.Equal(["a.cob(7,5): error COBOL0001: an error", "a.cob(1,1): error COBOL0002: about the whole unit"], edition.Diagnostics);
         Assert.Equal(["a.cob(7,5): warning COBOL0903: a warning"], edition.Warnings);
         Assert.True(edition.HasErrors);
         Assert.Equal(3, edition.Records.Count);
@@ -47,7 +47,7 @@ public sealed class DiagnosticRecordsTests
         Assert.Equal(("a.cob", 6, 4), (at.FileName, at.Line, at.Column));
         // The resultant line the cursor named, and the frame of the map that located it (section 6.3's placement).
         Assert.Equal((2, map.Frame), (at.ResultantLine, at.Frame));
-        Assert.Null(edition.Records[2].Location);
+        Assert.Equal((1, map.Frame), (edition.Records[2].Location!.Value.ResultantLine, edition.Records[2].Location!.Value.Frame));
         Assert.Equal(edition.Records.Where(r => r.IsError).Select(r => r.ToString()), edition.Diagnostics);
     }
 

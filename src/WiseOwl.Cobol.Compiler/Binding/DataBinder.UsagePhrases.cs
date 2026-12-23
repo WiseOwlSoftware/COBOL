@@ -25,6 +25,11 @@ internal readonly record struct UsageClausePhrases(
 
 public sealed partial class DataBinder
 {
+    /// <summary>Whether the general format prints <paramref name="phrase"/> after the usage <paramref name="clause"/> writes: the
+    /// question of <see cref="ScreenUsagePhrases"/>, for the edition gate of the phrase, which asks it of the parse tree.</summary>
+    internal static bool UsagePrints(Core.UsageClauseContext clause, UsagePhrase phrase) =>
+        PictureAnalyzer.UsageOfKeyword(UsageKeyword(clause)) is { } usage && UsagePhraseRules.Of(phrase).Admits.Contains(usage);
+
     /// <summary>⛔ THE ONE READER OF A USAGE CLAUSE'S OPTIONAL PHRASES (ISO §2023:13.18.60.2).
     /// The grammar parses <c>binarySign? noSignPhrase? floatFormatPhrase*</c> after every usage word, so this
     /// method decides, for each phrase the clause carries, whether the usage's line of the general format prints
