@@ -42,7 +42,8 @@ public readonly record struct DirectiveSite(int Line, string Word, bool AllForm 
 /// (<c>TextStages.LeftDirectives</c>) and blanked here instead, at the point where their position is knowable. Before
 /// blanking a PUSH/POP it records the line as a <see cref="DirectiveStackOp"/>: the §2023:7.3.20 / §2023:7.3.22 directive
 /// state SEMANTICS are the <see cref="DirectiveStateStack"/>, which every later stage holding directive state
-/// replays over these ops, and the one unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here.
+/// replays over these ops, and the unsuccessful-POP warning of §2023:7.3.20.4 GR2 is issued here, for every
+/// directive but SOURCE FORMAT, whose saved states the format stage holds (<see cref="SavedFormatWalk"/>).
 /// <c>&gt;&gt;TURN</c>'s line is NOT blanked here: <see cref="TurnDirectiveProcessor"/> owns that directive's
 /// parse, its syntax rules and its blanking, and this stage runs just before it.</para>
 /// </summary>
@@ -96,10 +97,11 @@ public static class DirectiveSiteProcessor
 
     /// <summary>Record the position-ruled directive sites on <paramref name="lines"/>, record the PUSH/POP ops the
     /// later stages replay (<see cref="DirectiveStateStack"/>), warn for each unsuccessful named POP (§2023:7.3.20.4
-    /// GR2, <c>COBOL2297</c> — here, once, because only this stage sees every PUSH/POP of the final text), and
+    /// GR2, <c>COBOL2297</c> — here, once, because only this stage sees every PUSH/POP of the final text; a POP SOURCE is judged by
+    /// <see cref="SavedFormatWalk.Apply(DirectiveStackOp, int)"/>), and
     /// consume the lines this stage owns (<see cref="DirectiveLines.Consume"/>).</summary>
     public static (IReadOnlyList<DirectiveSite> Sites, IReadOnlyList<DirectiveStackOp> StackOps) Process(
-        DirectiveLines lines, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
+        DirectiveLines lines, EditionInfo edition, DiagnosticBag? diagnostics = null, string sourcePath = "<source>", SourceLineMap? lineMap = null)
     {
         List<DirectiveSite>? sites = null;
         List<DirectiveStackOp>? ops = null;
@@ -113,7 +115,9 @@ public static class DirectiveSiteProcessor
             bool isOp = DirectiveStackOp.TryParse(directive, line.Line, out var op);
             var site = new DirectiveSite(line.Line, directive.Word, AllForm: isOp && op.Row is null,
                 NamedRow: isOp ? op.Row : null, Column: line.Column);
-            (sites ??= []).Add(site);
+            // Where a directive may stand is a rule of the editions that have it: below them the line is refused as a directive of a
+            // later edition (COBOL0900), and its place is not judged.
+            if (CompilerDirectiveCatalog.IsInForce(directive.Word, edition)) (sites ??= []).Add(site);
             // §2023:7.3.10.3 SR1 (COBOL-WORDS) is a rule about the TEXT, judged against the first unit's first line — which
             // only the COBOL-WORDS stage can name, because a header may be spelled with that group's own synonym — by
             // JudgeFirstUnitPlacement over the sites recorded here. The rules that need the parse tree are judged by
@@ -122,16 +126,14 @@ public static class DirectiveSiteProcessor
             if (isOp)
             {
                 (ops ??= []).Add(op);
-                if (!(pairing ??= new DirectiveStateStack()).Apply(op) && op.Row is not null && diagnostics is not null)
-                    diagnostics.ReportWarning(DiagnosticCatalog.PopDirectiveUnsuccessful.Code,
-                        $">>POP {directive.Operand.ToUpperInvariant()} is unsuccessful: no state of that directive "
-                        + "was saved by a PUSH directive that an earlier POP has not already restored, so nothing "
-                        + "is restored (ISO §2023:7.3.20.4 GR2)",
-                        lineMap?.Locate(line.Line, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, site.Column), default);
+                // A POP SOURCE is the format stage's to judge: a PUSH in a false path saves for it, and that line is not here.
+                if (!(pairing ??= new DirectiveStateStack()).Apply(op) && op.Row is not null and not Constructs.SourceFormatDirective2002
+                    && diagnostics is not null)
+                    DirectiveStateStack.ReportUnsuccessfulPop(diagnostics, edition, directive.Operand,
+                        lineMap?.Locate(line.Line, site.Column, sourcePath) ?? new SourceLocation(sourcePath, 0, line.Index, site.Column));
             }
             lines.Consume(line);
         }
-        if (sites is null) return ([], []);
-        return (sites, ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
+        return (sites ?? (IReadOnlyList<DirectiveSite>)[], ops ?? (IReadOnlyList<DirectiveStackOp>)[]);
     }
 }

@@ -16,77 +16,84 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// compilation driver's state encounters (<see cref="ConditionalCompilationResult.KeyImplicitOps"/> — the driver
 /// runs on the already-normalized text) nor to the post-COPY resultant lines the line-scoped timelines use. They are
 /// keyed to PHYSICAL lines of the text they were written in: the parse places them in the resultant-line frame, and
-/// <see cref="Place"/> maps each through the source-line map to its file and physical line, because the format is read
-/// per physical line and each file — the compilation group and every library text — is converted by its own walker
-/// with its own format state (§2023:7.3.24.3 5: a library text's format reverts when it ends).</para>
+/// <see cref="Place"/> maps each through the source-line map to its physical line and through the driver's record of the library
+/// texts to the inclusion it stands in, because the format is read per physical line and each text — the source text and every
+/// inclusion of a library text — is converted by its own walker with its own format state (§2023:7.3.24.3 GR5: a library text's
+/// format reverts when it ends).</para>
 /// <para><b>Where each op falls, in the line frame</b> (a reference format is a per-line property, so each op is a
 /// BOUNDARY between physical lines; <see cref="LogicalLineConverter"/> applies them): the PUSH takes effect after the
 /// physical line that ends imperative-statement-1 ("at the end of"); the POP takes effect BEFORE the physical line that
 /// holds END-PERFORM ("immediately preceding the END PERFORM phrase") — so the END-PERFORM line itself is read in the
 /// RESTORED format, because the phrase is text that follows the POP (§2023:7.3.24.3 1: a format governs "the source text …
 /// following the directive").</para>
-/// <para>Only a bracket that encloses a written format directive of its own file can change anything — it restores
+/// <para>Only a bracket that encloses a written format directive of its own text can change anything — it restores
 /// exactly the format it saved otherwise — so only those are kept, which is what lets an ordinary source converge on the
-/// first pass with no re-normalization (<c>Frontend.Parse</c>'s fixed point). A PUSH and POP in DIFFERENT files (an
-/// END-PERFORM written in a copybook) are kept by neither: each file's walker owns its own format state.</para>
+/// first pass with no re-normalization (<c>Frontend.Parse</c>'s fixed point). A PUSH and a POP in DIFFERENT texts (an
+/// END-PERFORM written in a copybook) are each kept by the text it stands in when any text writes a format directive: what the
+/// one saves reaches the other through the stack the texts share (<see cref="SavedFormatFlow"/>).</para>
 /// </summary>
 public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
 {
-    private readonly IReadOnlyDictionary<string, IReadOnlyList<DirectiveStackOp>> _byFile;
+    private readonly IReadOnlyDictionary<int, IReadOnlyList<DirectiveStackOp>> _byInclusion;
 
-    private ImplicitFormatOps(IReadOnlyDictionary<string, IReadOnlyList<DirectiveStackOp>> byFile) => _byFile = byFile;
+    private ImplicitFormatOps(IReadOnlyDictionary<int, IReadOnlyList<DirectiveStackOp>> byInclusion) => _byInclusion = byInclusion;
 
     /// <summary>No implicit op — the program every ordinary source converges on.</summary>
-    public static readonly ImplicitFormatOps None = new(new Dictionary<string, IReadOnlyList<DirectiveStackOp>>());
+    public static readonly ImplicitFormatOps None = new(new Dictionary<int, IReadOnlyList<DirectiveStackOp>>());
 
-    /// <summary>The ops written in <paramref name="file"/>, in token order, each at its PHYSICAL line of that file.</summary>
-    public IReadOnlyList<DirectiveStackOp> For(string file) => _byFile.TryGetValue(file, out var ops) ? ops : [];
+    /// <summary>The ops that stand in inclusion <paramref name="inclusion"/> of the run (<see cref="CommentEntryPin.Inclusion"/>), in
+    /// token order, each at its PHYSICAL line of the text.</summary>
+    public IReadOnlyList<DirectiveStackOp> In(int inclusion) => _byInclusion.TryGetValue(inclusion, out var ops) ? ops : [];
 
     /// <summary>
     /// Place <paramref name="ops"/> — the parse's PUSH/POP ops in token order and the RESULTANT-line frame
-    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — on the files they were written in, keeping the
-    /// brackets that enclose a format directive of their own file (<see cref="ReferenceFormatMap.DirectiveLines"/>).
+    /// (<see cref="ExceptionPerformDirectiveScope.ImplicitOps"/>) — on the texts they stand in, keeping the brackets of one
+    /// text that enclose a format directive of it (<see cref="ReferenceFormatMap.DirectiveLines"/>) and, when any text writes a
+    /// format directive, those that cross from one text into another.
     /// </summary>
     /// <param name="origins">The source origin of each resultant line (<see cref="MappedText.Lines"/>).</param>
-    /// <param name="formats">Each text's reference-format map, by file — the compilation group's and every library
-    /// text's (<see cref="CopyProcessor.ReferenceFormats"/>).</param>
+    /// <param name="formats">Each text's reference-format map, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</param>
+    /// <param name="inclusionAt">The inclusion a 1-based resultant line stands in
+    /// (<see cref="ConditionalCompilationResult.InclusionAt"/>).</param>
     public static ImplicitFormatOps Place(IReadOnlyList<DirectiveStackOp> ops, IReadOnlyList<LineOrigin> origins,
-        IReadOnlyDictionary<string, ReferenceFormatMap> formats)
+        IReadOnlyDictionary<int, ReferenceFormatMap> formats, Func<int, int> inclusionAt)
     {
-        if (ops.Count == 0 || origins.Count == 0) return None;
-        var at = new SourceOrigin[ops.Count];
-        for (int i = 0; i < ops.Count; i++) at[i] = origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin;
+        if (ops.Count == 0 || origins.Count == 0 || !formats.Values.Any(f => f.DirectiveLines.Count > 0)) return None;
+        var at = new (int Inclusion, int Line)[ops.Count];
+        for (int i = 0; i < ops.Count; i++)
+            at[i] = (inclusionAt(ops[i].Line), ops[i].PhysicalLine ?? origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin.Line);
 
-        // Keep a pair (ExceptionPerformDirectiveScope.Pairs) only when a written format directive of their one file lies
+        // Keep a pair (ExceptionPerformDirectiveScope.Pairs) of one text only when a written format directive of it lies
         // between them.
         var keep = new bool[ops.Count];
         foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
-            if (at[push].File == at[pop].File && formats.TryGetValue(at[pop].File, out var map)
-                && map.DirectiveLines.Any(d => d > at[push].Line && d < at[pop].Line))
+            if (at[push].Inclusion != at[pop].Inclusion
+                || formats.TryGetValue(at[pop].Inclusion, out var map)
+                    && map.DirectiveLines.Any(d => d > at[push].Line && d < at[pop].Line))
                 keep[push] = keep[pop] = true;
         }
 
-        var byFile = new Dictionary<string, List<DirectiveStackOp>>(StringComparer.Ordinal);
+        var byInclusion = new Dictionary<int, List<DirectiveStackOp>>();
         for (int i = 0; i < ops.Count; i++)
         {
             if (!keep[i]) continue;
-            if (!byFile.TryGetValue(at[i].File, out var list)) byFile[at[i].File] = list = [];
+            if (!byInclusion.TryGetValue(at[i].Inclusion, out var list)) byInclusion[at[i].Inclusion] = list = [];
             list.Add(new DirectiveStackOp(at[i].Line, ops[i].Kind, ops[i].Row));
         }
-        return byFile.Count == 0
+        return byInclusion.Count == 0
             ? None
-            : new(byFile.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<DirectiveStackOp>)kv.Value, StringComparer.Ordinal));
+            : new(byInclusion.ToDictionary(kv => kv.Key, kv => (IReadOnlyList<DirectiveStackOp>)kv.Value));
     }
 
     /// <summary>Equal programs mean equal normalizer behavior — <c>Frontend.Parse</c>'s fixed-point test.</summary>
     public bool Equals(ImplicitFormatOps? other) =>
-        other is not null && _byFile.Count == other._byFile.Count
-        && _byFile.All(kv => other._byFile.TryGetValue(kv.Key, out var theirs) && kv.Value.SequenceEqual(theirs));
+        other is not null && _byInclusion.Count == other._byInclusion.Count
+        && _byInclusion.All(kv => other._byInclusion.TryGetValue(kv.Key, out var theirs) && kv.Value.SequenceEqual(theirs));
 
     /// <inheritdoc/>
     public override bool Equals(object? obj) => Equals(obj as ImplicitFormatOps);
 
     /// <inheritdoc/>
-    public override int GetHashCode() => _byFile.Count;
+    public override int GetHashCode() => _byInclusion.Count;
 }

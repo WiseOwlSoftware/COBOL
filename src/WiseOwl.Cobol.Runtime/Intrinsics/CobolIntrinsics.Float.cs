@@ -85,10 +85,10 @@ public static partial class CobolIntrinsics
     /// <inheritdoc cref="DomainScaled"/>
     [GeneratedCodeCallable, CorrectlyRounded]
     public static double DomainReal(double value, ArgumentDomain domain, string function, string rule) =>
-        !double.IsNaN(value) && Admits(domain, value.CompareTo(-1d), Math.Sign(value),
-               value.CompareTo(1d))
-            ? value
-            : DomainViolation(domain, function, rule);
+        AdmitsReal(value, domain) ? value : DomainViolation(domain, function, rule);
+
+    private static bool AdmitsReal(double value, ArgumentDomain domain) =>
+        !double.IsNaN(value) && Admits(domain, value.CompareTo(-1d), Math.Sign(value), value.CompareTo(1d));
 
     private static readonly CobolDec OneDec = CobolDec.From(1, 0);
     private static readonly CobolDec MinusOneDec = CobolDec.From(-1, 0);
@@ -182,8 +182,8 @@ public static partial class CobolIntrinsics
     // whose null is a rejected argument) and forms, on the EXACT carrier, the quantity the function is well
     // conditioned in — the quadrant and residue about the nearest multiple of π/2, x − 1, 1 − |x|, the integer and
     // fraction parts of x, or the decimal's own exponent — and narrows only that. Where no amplification exists
-    // (|x| ≤ π/4 for the periodic trio, |x − 1| ≥ ½ for LOG, |x| ≤ ½ for ACOS / ASIN, |x| &lt; 1 for EXP) the
-    // overload IS the double body above, ulp for ulp. Not members, each because its condition number is bounded by
+    // (|x| ≤ π/4 for the periodic trio, |x − 1| ≥ ½ for LOG, |x| ≤ ½ for ACOS / ASIN, |x| &lt; 1 for EXP), and where x is
+    // exactly a binary64 (IsBinary64: narrowing loses nothing), the overload IS the double body above, ulp for ulp. Not members, each because its condition number is bounded by
     // a constant on the whole domain: ATAN (≤ 1) and SQRT inside binary64's range (½; SQRT takes an SDIDI only, for
     // the range). The renderer's half of this set is each recipe's Binary64Intake.
 
@@ -247,8 +247,7 @@ public static partial class CobolIntrinsics
     public static double Acos(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
-        double d = v.ToDouble();
-        if (Math.Abs(d) <= 0.5) return Math.Acos(d);
+        if (IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
         double fromOne = AcosOfMagnitude(v);
         return v.Sig > 0 ? fromOne : (PiHi - fromOne) + PiLo;
     }
@@ -259,8 +258,7 @@ public static partial class CobolIntrinsics
     public static double Asin(CobolDec? x)
     {
         if (x is not { } v) return double.NaN;
-        double d = v.ToDouble();
-        if (Math.Abs(d) <= 0.5) return Math.Asin(d);
+        if (IsBinary64(v, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
         double r = (HalfPiHi - AcosOfMagnitude(v)) + HalfPiLo;
         return v.Sig > 0 ? r : -r;
     }
@@ -281,8 +279,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Sin(CobolDec x)
     {
-        double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Sin(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Sin(d);
         return SinReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -298,8 +295,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Cos(CobolDec x)
     {
-        double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Cos(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Cos(d);
         return CosReduced(ReduceQuarterTurns(x));
     }
 
@@ -318,8 +314,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Tan(CobolDec x)
     {
-        double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Tan(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Tan(d);
         return TanReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -398,8 +393,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Exp(CobolDec x)
     {
-        double d = x.ToDouble();
-        if (x.IsNonFinite) return Exp(d);
+        if (IsBinary64(x, out double d)) return Exp(d);
         if (!(Math.Abs(d) is >= 1 and <= 1000)) return InBinary64Range(Math.Exp(d), nonzero: true, "EXP");
         double i = Math.Truncate(d);
         return InBinary64Range(Math.Exp(i) * Math.Exp(FractionAfter(x, i)), nonzero: true, "EXP");
@@ -410,8 +404,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Exp10(CobolDec x)
     {
-        double d = x.ToDouble();
-        if (x.IsNonFinite) return Exp10(d);
+        if (IsBinary64(x, out double d)) return Exp10(d);
         if (!(Math.Abs(d) is >= 1 and <= 400)) return InBinary64Range(Math.Pow(10, d), nonzero: true, "EXP10");
         double i = Math.Truncate(d);
         return InBinary64Range(Math.Pow(10, i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
