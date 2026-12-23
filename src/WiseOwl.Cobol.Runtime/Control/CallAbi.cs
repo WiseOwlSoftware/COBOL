@@ -1483,13 +1483,20 @@ public static class CobolArgAdapt
     /// <summary>⛔ A FLOATING-POINT RETURNING ITEM (the delivery set is "total
     /// over the carriers": a <c>USAGE FLOAT-LONG</c> returning item's <c>double</c> would otherwise match no
     /// overload and the generated C# would not compile, CS0315). §2023:14.8.3.3 gives a conforming receiver the same
-    /// USAGE, so the value lands in the receiver's float cell as it stands; any other receiver is a pair
-    /// §2023:14.8.3.3 does not admit (§2023:14.9.4.4 GR3d), loud rather than a guessed conversion.</summary>
+    /// USAGE, so the value lands in the receiver as it stands: in its float cell, or, for a receiver whose storage is a character
+    /// image (a redefined, based, external or addressed item, or one that another activation is passed), as the bytes of its own
+    /// description. Any other receiver is a pair §2023:14.8.3.3 does not admit (§2023:14.9.4.4 GR3d), loud rather than a guessed
+    /// conversion.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturn(CobolArg? ret, double value)
     {
-        if (ret is not { Carrier: var c }) return;
+        if (ret is not { Carrier: var c } r) return;
         if (WriteRealCell(c, value)) return;
+        if (c is ManagedPointer<string> sp && r.Num is { } described && IsFloatFormal(described))
+        {
+            sp.Value = CobolNum.FormatImageFloat(value, described);
+            return;
+        }
         Undeliverable(c, $"the floating-point result {value}");
     }
 

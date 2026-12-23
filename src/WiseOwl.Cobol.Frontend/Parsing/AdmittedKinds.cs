@@ -76,7 +76,7 @@ internal static class AdmittedKinds
     /// <paramref name="statementStart"/> is FIRST(<c>statementBlock</c>); <paramref name="theEditionPrints"/> says
     /// whether a general format of the compile edition can print a keyword, and a keyword it refuses
     /// is not named. <paramref name="aUserWordIsPrinted"/> is false where every user-defined word the position takes stands
-    /// where a format specifies a literal and the compile edition has no constant-name to write there:
+    /// where a format specifies a literal and the compile edition has no constant-name to write there, or at a place where the edition prints nothing:
     /// the word is then no alternative to name. <paramref name="aWordChangesNothing"/> says whether a word, written there, leaves the parse
     /// admitting exactly what it admitted without it (the optional word of §2023:8.3.2.4.3), and such a word
     /// is no alternative to name. <paramref name="whatTheConstructBeforeCouldTake"/> is what the construct the parser

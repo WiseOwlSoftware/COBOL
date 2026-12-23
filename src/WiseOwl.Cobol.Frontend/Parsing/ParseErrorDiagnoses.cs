@@ -557,8 +557,11 @@ internal static class ParseErrorDiagnoses
         // refused by no kind: hint 14 names the missing period.
         if (!at.EntrySlotYields && !at.OpensTheNextEntry && ParserGrammarFacts.ScopeTerminator(token.Type) is null
             && at.Admitted() is { } admitted
-            && AdmittedKinds.Refusal(token, admitted.Tokens, admitted.TakenOnlyAt(EditionPlace.LackedBy(EditionOf(recognizer))), admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
-                   at.APeriodLetsTheSentenceFollow, theEditionPrints, constantNamesPrinted || !admitted.WordsStandForLiterals,
+            && admitted.TakenOnlyAt(EditionPlace.LackedBy(EditionOf(recognizer)))
+                   .Or(ConditionalPhraseAssociation.WordsNotPrinted(recognizer.Context, fault.Stream, fault.Prev, EditionOf(recognizer))) is var unprinted
+            && AdmittedKinds.Refusal(token, admitted.Tokens, unprinted, admitted.Words, admitted.WordChangesNothing, ParserGrammarFacts.StatementBlockStart,
+                   at.APeriodLetsTheSentenceFollow, theEditionPrints,
+                   (constantNamesPrinted || !admitted.WordsStandForLiterals) && !unprinted.Contains(CobolLexer.IDENTIFIER),
                    at.ClosedConstructCouldTake, EditionOf(recognizer),
                    token.Type == CobolLexer.DOT ? StatementOpenAtAPeriod(recognizer) : null, out bool anOperandIsDue) is { } kindMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL5506, HintRank.Structural, [kindMsg], LeavesNoTail: anOperandIsDue));
