@@ -3,7 +3,7 @@
  "rule-digest": "d37d854bcbe7",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
- "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3; conformance:cases/12.3.8-REPOSITORY/expands_two_parameters_in_order",
  "editions": "2002,2014,2023",
  "notes": "kb/Work/PB759.md landed w46i3. The USING operands of a class-specifier EXPANDS are the actual parameters substituted for the formals, in order.",
  "facility": "construct:repository-paragraph-2002"

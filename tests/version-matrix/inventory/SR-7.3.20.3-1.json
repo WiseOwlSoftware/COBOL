@@ -3,7 +3,7 @@
  "rule-digest": "6f84a268135b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#OperandDirectiveNames",
- "test-ref": "conformance:cases/7.3.20-POP/pb1377-push-removed-directive-name; conformance:cases/7.3.20-POP/SR-7_3_20_3-1",
+ "test-ref": "conformance:cases/7.3.20-POP/pb1377-push-removed-directive-name; conformance:cases/7.3.20-POP/SR-7_3_20_3-1; conformance:cases/7.3.20-POP/pop-directive-name-evaluate; conformance:cases/7.3.20-POP/pop-directive-name-if; conformance:cases/7.3.20-POP/pop-directive-name-page; conformance:cases/7.3.20-POP/pop-directive-name-pop; conformance:cases/7.3.20-POP/pop-directive-name-push",
  "editions": "2023",
  "notes": "kb/Work PB1377. The admissible directive-name set is the rows AVAILABLE at the edition, so FLAG-85 and FLAG-NATIVE-ARITHMETIC (removed at 2023, Annex E.2 21)) are not names at 2023 for PUSH or POP alike (one OperandDirectiveNames, PUSH and POP share the row shape).",
  "restricts": "yes",

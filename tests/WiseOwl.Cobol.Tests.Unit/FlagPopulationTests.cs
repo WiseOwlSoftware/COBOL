@@ -314,9 +314,39 @@ public sealed class FlagPopulationTests
     [InlineData(RelativeDynamic, "    DELETE F.", true)]
     [InlineData(IndexedDynamic, "    DELETE F.", true)]
     [InlineData(IndexedSequential, "    WRITE F-REC.", true)]      // §2023:14.9.51.3 SR3: format 2 for every keyed file
+    // The INVALID KEY phrase is one phrase and its NOT twin another: a statement with only the NOT phrase is without it.
+    [InlineData(IndexedDynamic, "    WRITE F-REC NOT INVALID KEY CONTINUE.", true)]
+    [InlineData(IndexedDynamic, "    REWRITE F-REC NOT INVALID KEY CONTINUE.", true)]
+    [InlineData(IndexedDynamic, "    DELETE F NOT INVALID KEY CONTINUE.", true)]
+    [InlineData(IndexedDynamic, "    START F NOT INVALID KEY CONTINUE.", true)]
+    [InlineData(IndexedDynamic, "    READ F NOT INVALID KEY CONTINUE.", true)]
+    [InlineData(IndexedDynamic, "    READ F INVALID KEY CONTINUE NOT INVALID KEY CONTINUE.", false)]
+    [InlineData(IndexedDynamic, "    READ F NEXT NOT AT END CONTINUE.", false)]   // the AT END rule asks for INPUT or I-O; this one is OUTPUT
     public void IoDeclarative_FlagsOnlyTheStatementsThatCanTakeAnInvalidKeyPhrase(string selectTail, string stmt, bool flagged)
     {
         string source = InvalidKeyProgram(selectTail, stmt);
+        var warnings = Warnings(source, "COBOL1621");
+        if (!flagged) { Assert.Empty(warnings); return; }
+        Assert.Single(warnings);
+        Assert.True(AtLine(warnings[0], LineOf(source, stmt.Trim())), warnings[0]);
+    }
+
+    // A declarative "is specified" for a contained program's statement when the statement can select it: its own, or one its
+    // container writes with the GLOBAL phrase (§2023:14.9.49.4 GR4), never another.
+    [Theory]
+    [InlineData("GLOBAL ", "    READ Q.", true)]
+    [InlineData("GLOBAL ", "    READ Q NOT AT END CONTINUE.", true)]
+    [InlineData("GLOBAL ", "    READ Q AT END CONTINUE.", false)]
+    [InlineData("", "    READ Q.", false)]
+    public void IoDeclarative_AContainedPrograms_IsItsOwnOrAContainersGlobalOne(string global, string stmt, bool flagged)
+    {
+        string source = Src([
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. FLGDCL.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT Q ASSIGN TO \"q.dat\".", "DATA DIVISION.", "FILE SECTION.", "FD Q GLOBAL.", "01 Q-REC PIC X.",
+            "PROCEDURE DIVISION.", "DECLARATIVES.", "D-SEC SECTION.", $"    USE {global}AFTER ERROR PROCEDURE ON INPUT.",
+            "D-PARA.", "    DISPLAY \"E\".", "END DECLARATIVES.", "MAIN SECTION.", "M.", "    CALL \"FLGDCI\".", "    STOP RUN.",
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. FLGDCI.", "PROCEDURE DIVISION.", "M.", ">>FLAG-14 I-O-DECLARATIVE ON",
+            stmt, "    GOBACK.", "END PROGRAM FLGDCI.", "END PROGRAM FLGDCL."]);
         var warnings = Warnings(source, "COBOL1621");
         if (!flagged) { Assert.Empty(warnings); return; }
         Assert.Single(warnings);
@@ -336,7 +366,8 @@ public sealed class FlagPopulationTests
         "DATA DIVISION.", "FILE SECTION.", "FD F.", "01 F-REC.", "   05 F-KEY PIC X(4).",
         "WORKING-STORAGE SECTION.", "01 FS PIC XX.", "   88 FS-DUP VALUE \"07\".", "   88 FS-EOF VALUE \"10\".",
         "   88 FS-HEX04 VALUE X\"3034\".", "   88 FS-QUOTE04 VALUE \"0'4\".", "   88 FS-HEX07 VALUE X\"3037\".",
-        "01 WS PIC XX.", "PROCEDURE DIVISION.", "MAIN.",
+        "   88 FS-ALL04 VALUE ALL \"04\".",
+        "01 WS PIC XX.", "01 C04 CONSTANT AS \"04\".", "01 C07 CONSTANT AS \"07\".", "PROCEDURE DIVISION.", "MAIN.",
         ">>FLAG-14 I-O-STATUS-04 ON", ">>FLAG-14 I-O-STATUS-07 ON",
         .. statements, "    STOP RUN."]);
 
@@ -371,6 +402,23 @@ public sealed class FlagPopulationTests
     [InlineData("    IF FS-HEX07|        CONTINUE|    END-IF.", "I-O-STATUS-07", 1)]
     [InlineData("    IF FS-HEX07|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]
     [InlineData("    IF FS-QUOTE04|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]             // an 88 VALUE "0'4"
+    // What the operand stands for, whatever spells it: a constant-name is its literal (§2023:13.10.4 GR1), a concatenation expression
+    // the literal it is equivalent to (§2023:8.8.3.3 GR3), an integer literal its digits (§2023:8.8.4.2.5), and an ALL literal fills
+    // the item's two positions (§2023:8.3.3.6.4 GR2).
+    [InlineData("    IF FS = C04|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF C07 = FS|        CONTINUE|    END-IF.", "I-O-STATUS-07", 1)]
+    [InlineData("    IF FS = 04|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF FS = 4|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]   // one digit, compared as '4 '
+    [InlineData("    IF FS = \"0\" & \"4\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF FS = ALL \"04\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    IF FS = ALL \"4\"|        CONTINUE|    END-IF.", "I-O-STATUS-04", 0)]   // '44'
+    [InlineData("    IF FS-ALL04|        CONTINUE|    END-IF.", "I-O-STATUS-04", 1)]
+    [InlineData("    EVALUATE FS|        WHEN C04 CONTINUE|        WHEN 07 CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    [InlineData("    EVALUATE FS|        WHEN C04 CONTINUE|        WHEN 07 CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
+    // An EVALUATE pair is one relation whichever side the item is (§2023:14.9.13.4 GR4), and a condition-name may be its subject.
+    [InlineData("    EVALUATE \"04\"|        WHEN FS CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 1)]
+    [InlineData("    EVALUATE FS-DUP|        WHEN TRUE CONTINUE|    END-EVALUATE.", "I-O-STATUS-07", 1)]
+    [InlineData("    EVALUATE FS|        WHEN \"00\" THRU \"04\" CONTINUE|    END-EVALUATE.", "I-O-STATUS-04", 0)]   // a range is no test for one status
     public void IoStatus_FlagsEveryConditionThatTestsTheFileStatusItem(string statements, string option, int expected)
     {
         var warnings = Warnings(StatusProgram(statements.Split('|')), "COBOL1621")
@@ -434,6 +482,9 @@ public sealed class FlagPopulationTests
     [InlineData("01 D USAGE BINARY-LONG VALUE ZERO.", false)]
     [InlineData("01 D USAGE COMP-1 VALUE ZERO.", false)]
     [InlineData("01 D VALUE SPACE.|   05 E PIC X(3).", false)]
+    [InlineData("01 D PIC X DYNAMIC LENGTH VALUE SPACE.", true)]            // §2023:13.18.19.4 GR1: its length "can vary"
+    [InlineData("01 D PIC X DYNAMIC LENGTH LIMIT 5 VALUE ALL \"AB\".", true)]   // LIMIT is a maximum, no length
+    [InlineData("01 D PIC X DYNAMIC LENGTH VALUE \"AB\".", false)]            // no figurative constant
     public void ValueFigConLength_ReadsTheBoundDescriptionsLength(string entries, bool flagged)
     {
         string source = Src([
@@ -637,6 +688,27 @@ public sealed class FlagPopulationTests
         Assert.Single(warnings);
         int boundary = LineOf(source, varyingFirst ? "PROGRAM-ID. PN." : "PROGRAM-ID. PV.");
         Assert.True(varyingFirst ? WarningLine(warnings[0]) < boundary : WarningLine(warnings[0]) > boundary, warnings[0]);
+    }
+
+    // §2023:13.18.63.3 SR6 gives the report section's VALUE clause (format 4) the numeric-edited rules of formats 1 and 2, and a
+    // constant-name is its literal (§2023:13.10.4 GR1).
+    [Fact]
+    public void NumericEdited_AReportItemAndAConstantName_AreFlaggedAsTheirLiteralIs()
+    {
+        string source = Src(
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. FLGRPT.", "ENVIRONMENT DIVISION.", "INPUT-OUTPUT SECTION.",
+            "FILE-CONTROL.", "    SELECT RPF ASSIGN TO \"r.txt\".", "DATA DIVISION.", "FILE SECTION.", "FD RPF REPORT IS RP.",
+            "WORKING-STORAGE SECTION.", "01 FIVE CONSTANT AS 5.", "01 EDITED CONSTANT AS \" 5.0\".",
+            ">>FLAG-14 NUM-ED-ZERO-FIGCONST ON", ">>FLAG-14 VALUE-ZERO ON", ">>FLAG-14 VALUE-EDITING ON",
+            "01 W1 PIC ZZ9 VALUE FIVE.", "01 W2 PIC Z9.9 VALUE EDITED.",
+            "REPORT SECTION.", "RD RP PAGE LIMIT 20 LINES.", "01 D1 TYPE DETAIL LINE PLUS 1.",
+            "   02 COLUMN 1 PIC ZZ9 VALUE ZERO.", "   02 COLUMN 5 PIC ZZ9 VALUE 7.", "   02 COLUMN 9 PIC Z9.9 VALUE \" 7.0\".",
+            "   02 COLUMN 14 PIC 9 VALUE ZERO.", "PROCEDURE DIVISION.", "    STOP RUN.");
+        var warnings = Warnings(source, "COBOL1621");
+        Assert.Equal(4, warnings.Count);
+        Assert.Single(warnings, w => AtLine(w, LineOf(source, "01 W1")));
+        Assert.Equal(2, warnings.Count(w => AtLine(w, LineOf(source, "COLUMN 1 PIC"))));   // g and l
+        Assert.Single(warnings, w => AtLine(w, LineOf(source, "COLUMN 5")));
     }
 
     [Fact]

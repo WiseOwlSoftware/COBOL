@@ -3,6 +3,6 @@
  "rule-digest": "7edb1227e145",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Validate; src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#SubstitutedTokens",
- "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-3; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3",
+ "test-ref": "conformance:cases/12.3.7@2014-REPOSITORY-paragraph/2014-GR-12_3_7_3-3; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3; conformance:cases/12.3.8-REPOSITORY/expands_two_parameters_in_order",
  "notes": "§2014:12.3.7.3 GR3 \"Class-name-3 and interface-name-1 are actual parameters for the parameterized\". A class as actual parameter (GR-12_3_8_4-3); an interface as actual parameter of a parameterized class (placed, prints through it)."
 }
