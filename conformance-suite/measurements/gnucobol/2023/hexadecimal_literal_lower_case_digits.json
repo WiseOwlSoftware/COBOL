@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: hexadecimal literal has zero length; X'N' will be assumed [-Wothers]", "cause": "unclassified"}
