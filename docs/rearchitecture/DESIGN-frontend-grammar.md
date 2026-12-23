@@ -2637,7 +2637,11 @@ expected set; arm 0d recognizes that shape explicitly (procedure division only).
 
 **§2023:13.18.40.3 SR7 is decided from the characters PICMODE delimited.** `PIC_STRING` trims ONE trailing
 separator at its right edge (a '.' + space is the separator period, a ','/';' + space a separator — §2023:8.3.5 SR2
-and 3). After the trims the token ends in ',' or '.' in exactly two situations: the separator period follows it
+and 3). Of a run of periods the LAST is the separator period and every one before it a picture symbol, whatever the
+run's length (`PIC 9...` is the picture `9..`, legal under DECIMAL-POINT IS COMMA); the token rule takes a '.' only
+together with the character after it, so the last one lies inside the match or just past it by the run's parity, and the
+action reads both cases alike (kb/Work PB8166). No later stage trims the string again: a ';' no space follows
+(`PIC 99;.`) is a character of it, refused as no picture symbol. After the trims the token ends in ',' or '.' in exactly two situations: the separator period follows it
 (legal — NIST NC125A's `PIC 9,9,…,9,.`), or a separator comma/semicolon does (`PIC 999,, USAGE …`,
 `PIC 999., VALUE …`) — the violation, for BOTH symbols. `PictureSeparatorPeriodRule` checks every `PIC_STRING`
 token once, after the post-lex rewrites in `GroupParse.LexAndParse`, and yields a COBOL2419 `ScreenViolation`; a separator period necessarily ends the entry, so "last clause" needs no second test. It

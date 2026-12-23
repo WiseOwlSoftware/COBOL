@@ -117,23 +117,9 @@ public static class PictureAnalyzer
         LocaleEditSpec? localeFormat2, bool decimalPointIsComma, out PictureClauseIdentity? clause)
     {
         clause = null;
-        // A TRAILING ';' is the clause SEPARATOR (ISO §2023:8.3.5 SR2 — a semicolon immediately followed by a
-        // space is a separator; ';' is never a PICTURE symbol). The REAL cure is the W3 lexer-mode trim
-        // (DEVLOG 596; VCR Table 7 row 7.14): PIC_STRING trims a trailing ','/';' when LA(1) is whitespace —
-        // the separator shape — so a legal SR7 trailing-',' mask (NC125A's `…9,.`) keeps its comma. This
-        // single-';'-strip stays as DEFENSE-IN-DEPTH for the funnel's other callers; `PIC 99;;` and a bare
-        // `PIC ;` remain invalid and fall to the 0808 whitelist below (the adversarial-review fix for the
-        // strip-to-empty leak).
-        if (picture.EndsWith(';')) picture = picture[..^1];
-        if (picture.Length == 0)
-        {
-            edition.Error(DiagnosticCatalog.PictureStringInvalid, $"invalid PICTURE character-string — {where} "
-                + $"({edition.Edition.CiteRule("§1985:VI.5.9.3 SR2", "§2023:13.18.40.3 SR2",
-                    y2002: "§2002:13.16.38.2 SR2",
-                    y2014: "§2014:13.18.40.2 SR2")}: empty after separating the trailing ';' separator)");
-            return PicInfo.Recovery();
-        }
-
+        // character-string-1 arrives as the lexer delimited it (CobolLexerBase.OnPictureString), which gives back a
+        // ',' or ';' a space follows (a separator, ISO §2023:8.3.5 SR2) and the separator period. A ';' still in it is
+        // therefore a character of the string, `PIC 99;.` included, and no picture symbol: SR2 refuses it below.
         // ── ISO §2023:13.18.40.3 SR4 ── "The maximum number of characters allowed in character-string-1 is 63."
         // That is the 2023 text's bound; the edition's own is MaxStringLength (50 at COBOL-2002, 30 at COBOL-85 —
         // the 2002 text's 13.16.38.2 SR4 and its Annex F.2 item 94), a length error below the edition that

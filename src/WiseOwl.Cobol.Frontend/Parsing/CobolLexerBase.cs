@@ -454,8 +454,13 @@ public closed class CobolLexerBase : Lexer
     }
 
     // The action of PIC_STRING: the greedy match ends where the character-string ends, and the mode with it.
-    // (1) `PIC 999999999999..` — the match took the separator period too: a trailing '.' is given back, so it becomes
-    // the DOT token (CutTokenTo: the input AND the column).
+    // (1) The separator period is the '.' a space, a line end or the end of the text follows (§2023:8.3.5 SR3), so of a run
+    // of periods it is the LAST one and every '.' before it belongs to the character-string: `PIC 9..` is the picture 9.
+    // and `PIC 9...` the picture 9.. (legal under DECIMAL-POINT IS COMMA, where the period is the grouping symbol; one
+    // '.' too many otherwise, which the PICTURE rules say). PIC_STRING takes a '.' only together with the character after
+    // it, so whether the last '.' of the run is inside the match turns on the run's length: outside (LA(1) is '.'), the
+    // match is the character-string already; inside, that one '.' is given back and becomes the DOT token (CutTokenTo:
+    // the input AND the column).
     // (2) A trailing ',' or ';' IMMEDIATELY FOLLOWED BY A SPACE is the CLAUSE SEPARATOR the greedy match over-captured
     // (§2023:8.3.5 SR2) — `77 X PIC 99, VALUE 3.` lexes the picture as "99" (VCR Table 7 row 7.14; the W2
     // adversarial-review finding; the ';' twin was NC203A/245A/251A/252A). The following-character GUARD is
@@ -473,19 +478,22 @@ public closed class CobolLexerBase : Lexer
     // before a space ends the string — so it is taken here, at every edition: no other reading of the text is legal,
     // and the editions that forbid the space (§2014:13.18.40.2 SR7 "without an intervening separator space", 1985
     // unclear per F.2) refuse the construct by name in VersionConformancePass, not with a syntax error at the second
-    // period. A trailing ',' is NOT taken this way: `PIC 99, .` is also the picture 99 and a separator comma, legal at
+    // period. The '.' is the last of the run here too, inside the match or outside it. A trailing ',' is NOT taken this way: `PIC 99, .` is also the picture 99 and a separator comma, legal at
     // every edition, so (2) keeps reading the comma as the separator.
     private protected void OnPictureString()
     {
         var t = Text;
-        if (t.Length > 1 && t[t.Length - 1] == '.')
+        if (InputStream.LA(1) == '.')
         {
-            CutTokenTo(t.Length - 1);
+            if (SpacedSeparatorPeriodFollows(2))
+            {
+                InputStream.Consume();
+                Column++;
+            }
         }
-        else if (InputStream.LA(1) == '.' && SpacedSeparatorPeriodFollows())
+        else if (t.Length > 1 && t[t.Length - 1] == '.')
         {
-            InputStream.Consume();
-            Column++;
+            if (!SpacedSeparatorPeriodFollows(1)) CutTokenTo(t.Length - 1);
         }
         else if (t.Length > 1 && (t[t.Length - 1] == ',' || t[t.Length - 1] == ';'))
         {
@@ -500,13 +508,14 @@ public closed class CobolLexerBase : Lexer
         PopMode();
     }
 
-    /// <summary>Whether the '.' at LA(1) is followed by one or more spaces or line ends and then a separator period (a '.'
-    /// followed by a space, a line end or the end of the text) — rule (4) of <see cref="OnPictureString"/>.</summary>
-    private bool SpacedSeparatorPeriodFollows()
+    /// <summary>Whether one or more spaces or line ends stand at LA(<paramref name="at"/>), the character after the last '.'
+    /// of the character-string's run, and then a separator period (a '.' followed by a space, a line end or the end of the
+    /// text) — rule (4) of <see cref="OnPictureString"/>.</summary>
+    private bool SpacedSeparatorPeriodFollows(int at)
     {
-        int k = 2;
+        int k = at;
         while (InputStream.LA(k) is ' ' or '\n' or '\r') k++;
-        if (k == 2 || InputStream.LA(k) != '.') return false;
+        if (k == at || InputStream.LA(k) != '.') return false;
         return InputStream.LA(k + 1) is ' ' or '\n' or '\r' or IntStreamConstants.EOF;
     }
 
