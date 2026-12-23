@@ -6592,7 +6592,8 @@ public static class DiagnosticCatalog
     /// program-prototype-name-1 }` — has an operand its own syntax rules exclude: SR1 ("Identifier-1 shall be
     /// of category alphanumeric or national"), SR2 ("Literal-1 shall be an alphanumeric or national literal
     /// whose length is not zero") or SR3 ("Program-prototype-name-1 shall be a program prototype specified in
-    /// the REPOSITORY paragraph"). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
+    /// the REPOSITORY paragraph") — or names a containing program that is contained itself, which has no address
+    /// (§2023:8.4.3.13.4 GR2). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
     /// through <see cref="PointerOperandShape"/>, as the vendor ENTRY spelling's does.</summary>
     public static readonly DiagnosticDescriptor ProgramAddressOperand = new(
         "COBOL2157", "program-address-operand", DiagnosticSeverity.Error,
