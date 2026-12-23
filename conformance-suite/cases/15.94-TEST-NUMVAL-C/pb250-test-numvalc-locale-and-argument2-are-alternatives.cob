@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb250-test-numvalc-locale-and-argument2-are-alternatives
-*> rules: [FMT-15.94.2]
+*> rules: [FMT-15.94.2, 2014-FMT-15.87.1]
 *> source-format: free
 *> portable: unverified
 *>---

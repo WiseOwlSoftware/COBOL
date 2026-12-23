@@ -195,14 +195,18 @@ public sealed class SharingFacilityEditionTests
 
     /// <summary>The cross-run-unit half of the same fact (§2023:9.1.15's file lock, <c>"thereby preventing other run units
     /// from opening that file with incompatible sharing rules"</c>, belongs to the facility): a second run unit's OPEN of a
-    /// file the first holds open I-O, or OUTPUT, is a normal open at COBOL-85 and '61' from 2002.</summary>
+    /// file the first holds open I-O, or OUTPUT, is a normal open at COBOL-85 and '61' from 2002. §2014:9.1.14 p7 counts "runtime
+    /// elements in different run units" among the paths of access the sharing mode arbitrates.</summary>
     [Theory]
     [InlineData(FileOrg.Sequential)]
     [InlineData(FileOrg.Relative)]
     [InlineData(FileOrg.Indexed)]
     public void ASecondRunUnitIsNotRefusedAtCobol85(FileOrg org)
     {
-        foreach (var (edition, expected) in new[] { (Cobol85, "00"), (2002, FileStatusCode.FileSharingConflict) })
+        foreach (var (edition, expected) in new[]
+        {
+            (Cobol85, "00"), (2002, FileStatusCode.FileSharingConflict), (2014, FileStatusCode.FileSharingConflict),
+        })
         {
             string host = FileHarness.Tmp($"pb670-rununits-{org}-{edition}");
             try
@@ -223,6 +227,59 @@ public sealed class SharingFacilityEditionTests
             }
             finally { FileHarness.TryDelete(host); }
         }
+    }
+
+    /// <summary>The two sentences of §2014:9.1.14 p5 (§2002:9.1.14 p5 has the same words), each apart from the other, over connectors that are
+    /// all in different run units. "Before access to a shared physical file is allowed through an OPEN statement, the sharing mode and the open mode
+    /// shall be allowed by all other file connectors that are currently associated with the physical file": a READ ONLY reader forbids an
+    /// ALL OTHER request for I-O, which itself permits everything, and one such reader among two holders is enough, in either order.
+    /// "Additionally, the sharing mode for the current OPEN statement shall permit all of the sharing modes and open modes that exist for all other
+    /// file connectors": a READ ONLY request for INPUT, which every holder allows, does not permit the one holder that is open I-O. Each refused
+    /// OPEN is '61' (§2014:9.1.12.8 GR1) and is a normal open once the one connector in its way has closed (§2014:14.9.26.3 GR2, Table 20), so
+    /// that connector alone refused it.</summary>
+    [Theory]
+    [InlineData(FileOrg.Sequential, 2002)]
+    [InlineData(FileOrg.Relative, 2002)]
+    [InlineData(FileOrg.Indexed, 2002)]
+    [InlineData(FileOrg.Sequential, 2014)]
+    [InlineData(FileOrg.Relative, 2014)]
+    [InlineData(FileOrg.Indexed, 2014)]
+    public void EveryOtherRunUnitsConnectorMustAllowTheOpen_AndTheOpenMustPermitEveryOneOfThem(FileOrg org, int edition)
+    {
+        string host = FileHarness.Tmp($"p5-rununits-{org}-{edition}");
+        try
+        {
+            FileHarness.Seed(host, org, ["SEED"]);
+            FileRegistry RunUnit(FileSharing sharing, FileOpenMode mode, string expected)
+            {
+                var reg = new FileRegistry();
+                FileHarness.Register(reg, "F", host, org, sharing, FileHarness.LockModeRequiredBy(sharing), edition: edition);
+                FileHarness.Open(reg, "F", mode);
+                Assert.True(reg.Status("F") == expected,
+                    $"{org} at {edition}: OPEN {mode} SHARING WITH {sharing} answered '{reg.Status("F")}', expected '{expected}'.");
+                return reg;
+            }
+
+            foreach (bool forbidderFirst in new[] { true, false })
+            {
+                var one = RunUnit(forbidderFirst ? FileSharing.ReadOnly : FileSharing.AllOther, FileOpenMode.Input, "00");
+                var two = RunUnit(forbidderFirst ? FileSharing.AllOther : FileSharing.ReadOnly, FileOpenMode.Input, "00");
+                RunUnit(FileSharing.AllOther, FileOpenMode.IO, FileStatusCode.FileSharingConflict);
+                (forbidderFirst ? one : two).CloseAll();   // the READ ONLY reader leaves; the ALL OTHER reader stays
+                RunUnit(FileSharing.AllOther, FileOpenMode.IO, "00").CloseAll();
+                (forbidderFirst ? two : one).CloseAll();
+            }
+            foreach (bool unpermittedFirst in new[] { true, false })
+            {
+                var one = RunUnit(FileSharing.AllOther, unpermittedFirst ? FileOpenMode.IO : FileOpenMode.Input, "00");
+                var two = RunUnit(FileSharing.AllOther, unpermittedFirst ? FileOpenMode.Input : FileOpenMode.IO, "00");
+                RunUnit(FileSharing.ReadOnly, FileOpenMode.Input, FileStatusCode.FileSharingConflict);
+                (unpermittedFirst ? one : two).CloseAll();   // the I-O connector leaves; the reader stays
+                RunUnit(FileSharing.ReadOnly, FileOpenMode.Input, "00").CloseAll();
+                (unpermittedFirst ? two : one).CloseAll();
+            }
+        }
+        finally { FileHarness.TryDelete(host); }
     }
 
     /// <summary>A third SELECT of the same physical file at COBOL-85: while one connector holds the file, every other connector's OPEN,

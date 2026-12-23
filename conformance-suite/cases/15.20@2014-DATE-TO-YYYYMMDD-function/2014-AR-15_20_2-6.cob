@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2014-AR-15_20_2-6
-      *> rules: [2014-AR-15.20.2-6]
+      *> rules: [2014-AR-15.20.2-6, 2014-FMT-15.20.1]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

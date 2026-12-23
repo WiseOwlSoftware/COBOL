@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: highest_lowest_algebraic
-*> rules: [RV-15.43.4-2, RV-15.58.4-2, FMT-15.43.2, FMT-15.58.2]
-*> accept: [2002]
+*> rules: [RV-15.43.4-2, RV-15.58.4-2, FMT-15.43.2, FMT-15.58.2,
+*>    2014-FMT-15.54.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:15.43 HIGHEST-ALGEBRAIC / §2023:15.58 LOWEST-ALGEBRAIC — the greatest / lowest algebraic value the

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-log10-two-arguments
-      *> rules: [FMT-15.56.2]
+      *> rules: [FMT-15.56.2, 2014-FMT-15.52.1]
       *> source-format: fixed
       *> portable: unverified
       *>---
