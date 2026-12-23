@@ -21,9 +21,6 @@ internal static class KnownFailures
         // A subscript out of range is detected where the item is accessed.
         new("PB8290", ["ADD-CORRESPONDING", "INVOKE", "STRING-RECEIVERS"], static c => c.Point is { Kind: PointKind.OutOfRange, Position: 1 }),
         new("PB8290", ["INSPECT-TALLYING", "UNSTRING", "UNSTRING-DELIMITER-COUNT"], static c => c.Point.Kind == PointKind.OutOfRange),
-
-        // ALLOCATE evaluates its RETURNING item first.
-        new("PB8293", ["ALLOCATE"], static _ => true),
     ];
 
     /// <summary>The entry that lists <paramref name="cell"/>, or null.</summary>
