@@ -13,16 +13,18 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// <list type="bullet">
 /// <item><see cref="InitialState"/> — §2023:14.6.2.3.2's initial state: the OPTIONS-paragraph background first
 /// (action 1), then every VALUE clause, a group-level VALUE included (§2023:13.18.63.4 GR5).</item>
-/// <item><see cref="Initialize"/> — the new element of a dynamic-capacity table whose OCCURS carries INITIALIZED:
-/// §2023:8.5.1.9.5, "as though they had been the subject of a statement of the form INITIALIZE … WITH FILLER ALL TO
-/// VALUE THEN TO DEFAULT" — and the whole content of a CONSTANT RECORD, §2023:13.18.15.4 GR1 (
+/// <item><see cref="Initialize"/> — every occurrence of a dynamic-capacity table whose OCCURS carries INITIALIZED: one a statement
+/// creates (§2023:8.5.1.9.5, "as though they had been the subject of a statement of the form INITIALIZE … WITH FILLER ALL TO
+/// VALUE THEN TO DEFAULT") and one the table opens with, because the initial state sets the capacity and "If the INITIALIZED
+/// keyword is present in the OCCURS clause, all the occurrences, if any, of the table are then initialized" (§2023:14.6.2.3.2
+/// GRL2.6, §2014:14.6.2.1.2.1 GRL2.5) — and the whole content of a CONSTANT RECORD, §2023:13.18.15.4 GR1 (
 /// chosen once at the root by <see cref="ValueInitializer.RecipeFor"/>). §2023:14.9.20.4 GR5c.1 b qualifies a leaf by "a data-item format VALUE clause … in the
 /// data description entry of the ELEMENTARY data item" (so a group-level VALUE is not an INITIALIZE sender), GR6
 /// a) 3. makes that leaf's sender "a literal that, when moved to the receiving-operand with a MOVE statement,
 /// produces the same result as the initial value of the data item as produced by the application of the VALUE
 /// clause" (so a VALUE-bearing leaf composes exactly as it does in the initial state), and GR6 c)'s table gives
-/// every other leaf its category's figurative constant — ZEROES for a numeric-edited item, which the initial
-/// state leaves to the background (spaces).</item>
+/// every other leaf its category's figurative constant, moved to it — edited ZEROES for a numeric-edited item and edited
+/// SPACES for an alphanumeric-edited or national-edited one, where the initial state has the background.</item>
 /// </list></summary>
 internal enum SeedRecipe
 {
@@ -61,14 +63,15 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// for both storage lanes: a record struct's typed
     /// <c>CobolDynTable&lt;T&gt;</c> (<see cref="FieldInitializer.FieldInit"/>) and a cell-backed area's table of element cells
     /// (<c>ImageInitializer.CellDynSeeds</c>). <paramref name="elementAt"/> composes occurrence
-    /// <c>o</c>'s element under a recipe. It opens at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when
+    /// <c>o</c>'s element under a recipe. The table opens at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when
     /// a table VALUE seeds the initial state (<paramref name="valuesSeedInitialState"/> false only for a PLAIN external
     /// record, §2023:13.18.63.4 GR4a — "If more than one VALUE clause applies, the maximum value thus calculated becomes
-    /// the initial capacity"; occurrences within it take their keyed element, and growth beyond re-seeds through the
-    /// same function to the VALUE-less default); TO is the expected capacity; an occurrence a statement creates takes
-    /// the INITIALIZED phrase's composition when the phrase is written — keyed to ITS occurrence whatever the initial state did,
-    /// because §2023:8.5.1.9.5's INITIALIZE … TO VALUE sends "the literal in the VALUE clause that corresponds to the
-    /// occurrence being initialized" (§2023:14.9.20.4 GR6a.3).</summary>
+    /// the initial capacity"); TO is the expected capacity.
+    /// <para>ONE SEED MAKES EVERY OCCURRENCE, whether the table opens with it or a statement creates it. With the INITIALIZED phrase
+    /// both are initialized (<see cref="SeedRecipe.Initialize"/>: §2023:14.6.2.3.2 GRL2.6 and §2023:8.5.1.9.5), each by "the literal in
+    /// the VALUE clause that corresponds to the occurrence being initialized" (§2023:14.9.20.4 GR6a.3). Without it the opening
+    /// occurrences take the caller's <paramref name="recipe"/>, and a created one, whose content is undefined, takes the
+    /// same.</para></summary>
     /// <param name="elementType">The tree type of one element: the typed element of a record struct's table, or <c>StorageCell</c> for a cell-backed area's.</param>
     /// <param name="outer">The occurrence context above the table (one subscript per enclosing OCCURS level), from
     /// which <see cref="TableValueRuns.Of"/> reads the runs the per-occurrence seed switch is built over.</param>
@@ -79,29 +82,24 @@ internal sealed class ValueInitializer(EmitContext ctx)
         using var family = b.Family(EmitFamily.Tables);
         var s = item.OccursSpec!;
         int min = s.InitialCap ?? 0;
+        if (s.Initialized) recipe = SeedRecipe.Initialize;
         var nullableInt = new GenericInstance(RuntimeRefs.Types.Nullable_1, [SeedNodes.IntType]);
         EmitExpr expected = s.ExpectedMax is int e
             ? b.New(RuntimeRefs.Nullable_1.New.On(SeedNodes.IntType), SeedNodes.Int(b, e))
             : b.Constant(nullableInt, null);
-        bool openingKeyed = valuesSeedInitialState && item.ContainsTableValue;
-        // The INITIALIZED seed is passed exactly when the phrase is written, even when it composes the opening element:
-        // it also tells the table that §2023:8.5.1.9.5 DEFINES a created element, which a BY REFERENCE formal's view past the
-        // capacity shows (CobolDynTable.CreatedAs); without the phrase that content is undefined.
-        if (!openingKeyed && !(s.Initialized && item.ContainsTableValue))
+        // The phrase itself travels too: §2023:8.5.1.9.5 DEFINES the element a statement creates only where it is written, and a
+        // BY REFERENCE formal's view past the capacity shows such an element (CobolDynTable.CreatedAs).
+        var initialized = b.Constant(SeedNodes.BoolType, s.Initialized);
+        if (!item.ContainsTableValue || !(valuesSeedInitialState || s.Initialized))
         {
-            var factory = new GenericInstance(RuntimeRefs.Types.Func_1, [elementType]);
-            EmitExpr opening = OccurrenceRunEmit.Lambda(b, factory, [], elementAt(1, recipe));
-            EmitExpr created = s.Initialized ? OccurrenceRunEmit.Lambda(b, factory, [], elementAt(1, SeedRecipe.Initialize)) : b.Constant(factory, null);
-            return b.New(RuntimeRefs.CobolDynTable_1.New_Func_T_Int32_Nullable_Int32_Func_T.On(elementType), opening, SeedNodes.Int(b, min), expected, created);
+            EmitExpr seed = OccurrenceRunEmit.Lambda(b, new GenericInstance(RuntimeRefs.Types.Func_1, [elementType]), [], elementAt(1, recipe));
+            return b.New(RuntimeRefs.CobolDynTable_1.New_Func_T_Int32_Nullable_Int32_Boolean.On(elementType), seed, SeedNodes.Int(b, min), expected, initialized);
         }
-        int cap = Math.Max(min, item.TableValueInitialCapacity ?? min);
+        int cap = valuesSeedInitialState ? Math.Max(min, item.TableValueInitialCapacity ?? min) : min;
         // A created occurrence is keyed past the opening capacity too, up to the last one a phrase names (TableValueRuns.Reach).
-        var createdRuns = TableValueRuns.Of(item, outer, Math.Max(cap, TableValueRuns.Reach(item, outer.Count)));
-        var perOccurrence = new GenericInstance(RuntimeRefs.Types.Func_2, [SeedNodes.IntType, elementType]);
-        EmitExpr openingAt = openingKeyed ? OccurrenceSwitch(b, elementType, TableValueRuns.Of(item, outer, cap), o => elementAt(o, recipe))
-            : OccurrenceRunEmit.Lambda(b, perOccurrence, [OccurrenceRunEmit.Parameter(b, "__i")], elementAt(0, recipe));
-        EmitExpr createdAt = s.Initialized ? OccurrenceSwitch(b, elementType, createdRuns, o => elementAt(o, SeedRecipe.Initialize)) : b.Constant(perOccurrence, null);
-        return b.New(RuntimeRefs.CobolDynTable_1.New_Func_Int32_T_Int32_Nullable_Int32_Func_Int32_T_Int32.On(elementType), openingAt, SeedNodes.Int(b, min), expected, createdAt, SeedNodes.Int(b, openingKeyed ? cap : min));
+        var runs = TableValueRuns.Of(item, outer, s.Initialized ? Math.Max(cap, TableValueRuns.Reach(item, outer.Count)) : cap);
+        EmitExpr seedAt = OccurrenceSwitch(b, elementType, runs, o => elementAt(o, recipe));
+        return b.New(RuntimeRefs.CobolDynTable_1.New_Func_Int32_T_Int32_Nullable_Int32_Boolean_Int32.On(elementType), seedAt, SeedNodes.Int(b, min), expected, initialized, SeedNodes.Int(b, cap));
     }
 
     /// <summary>⛔ THE ONE per-occurrence seed switch: <paramref name="elementAt"/>
@@ -123,16 +121,18 @@ internal sealed class ValueInitializer(EmitContext ctx)
 
     /// <summary>⛔ THE ONE NO-VALUE SEED, both lanes, both recipes: what
     /// a VALUE-less elementary item starts as, or null for the caller's own category baseline (spaces / zero /
-    /// boolean zeros / null — which IS §2023:14.9.20.4 GR6c's figurative constant for every category but one).
+    /// boolean zeros / null — which IS the result of moving §2023:14.9.20.4 GR6c's figurative constant to an item no editing applies to).
     /// <see cref="SeedRecipe.InitialState"/> asks the §2023:14.6.2.3.2 background; <see cref="SeedRecipe.Initialize"/>
-    /// never does (an INITIALIZE sends GR6 c)'s constant, not the OPTIONS fill) and answers the one category whose
-    /// constant the baseline does not already spell: a numeric-edited item receives "Figurative constant ZEROES"
-    /// by MOVE, i.e. the EDITED image of zero (BLANK WHEN ZERO included) — the compile-time compose
-    /// <see cref="ValueClauseImage.EditedImageOfNumericValue"/> the VALUE clause uses, or the run-time locale compose for a
-    /// format-2 (LOCALE) item.</summary>
+    /// never does (an INITIALIZE sends GR6 c)'s constant, not the OPTIONS fill) and answers the edited categories, whose
+    /// receiving item edits the constant of the implicit MOVE (GR4): "Figurative constant ZEROES" to a numeric-edited item is the
+    /// EDITED image of zero (BLANK WHEN ZERO included), "Figurative constant alphanumeric SPACES" / "national SPACES" to an
+    /// alphanumeric-edited or national-edited one is the spaces with the picture's insertion characters
+    /// (<c>PIC XX/XX</c>: <c>"  /  "</c>). Both are the compile-time compose of <see cref="ValueClauseImage"/>, except a
+    /// format-2 (LOCALE) item's, which the locale of the run composes.</summary>
     public EmitExpr? NoValueSeed(EmitBuilder b, DataItem item, PicInfo pic, SeedRecipe recipe)
     {
         if (recipe is SeedRecipe.InitialState) return Background.Seed(b, item, pic);
+        if (pic.IsCharacterEdited) return SeedNodes.Text(b, ValueClauseImage.EditedImageOfSpaces(pic));
         if (pic.Category is not PicCategory.NumericEdited) return null;
         if (pic.LocaleEdit is not null) return SeedNodes.LocaleEdit(b, pic, Int128.Zero, 0, item.BlankWhenZero);
         // A figurative ZERO moved to a numeric-edited item is the numeric value zero (§2023:14.9.25.4), at every

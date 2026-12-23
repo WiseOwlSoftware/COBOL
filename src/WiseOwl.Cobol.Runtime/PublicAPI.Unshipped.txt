@@ -1,4 +1,6 @@
 #nullable enable
+*REMOVED*WiseOwl.Cobol.Runtime.CobolDynTable<T>.CobolDynTable(System.Func<T>! seed, int min, int? expected, System.Func<T>? initializedSeed) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.CobolDynTable<T>.CobolDynTable(System.Func<int, T>! seedAt, int min, int? expected, System.Func<int, T>? initializedSeedAt, int initialCapacity) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationElement.CollationElement(int Primary, int Secondary, int Tertiary, bool IsVariable = false, WiseOwl.Cobol.Runtime.Collation.ElementCase Case = WiseOwl.Cobol.Runtime.Collation.ElementCase.Lower) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationElement.Deconstruct(out int Primary, out int Secondary, out int Tertiary, out bool IsVariable, out WiseOwl.Cobol.Runtime.Collation.ElementCase Case) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.Collation.CollationOptions.CollationOptions(WiseOwl.Cobol.Runtime.Collation.CollationStrength Strength = WiseOwl.Cobol.Runtime.Collation.CollationStrength.Tertiary, WiseOwl.Cobol.Runtime.Collation.AlternateHandling Alternate = WiseOwl.Cobol.Runtime.Collation.AlternateHandling.NonIgnorable, WiseOwl.Cobol.Runtime.Collation.MaxVariable MaxVariable = WiseOwl.Cobol.Runtime.Collation.MaxVariable.Punct, WiseOwl.Cobol.Runtime.Collation.CaseFirst CaseFirst = WiseOwl.Cobol.Runtime.Collation.CaseFirst.Off, bool BackwardsSecondary = false) -> void
@@ -246,6 +248,8 @@ WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Precision.get -> int
 WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Precision.init -> void
 WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Value.get -> WiseOwl.Cobol.Runtime.CobolDec
 WiseOwl.Cobol.Runtime.CobolDecWithPrecision.Value.init -> void
+WiseOwl.Cobol.Runtime.CobolDynTable<T>.CobolDynTable(System.Func<T>! seed, int min, int? expected, bool initialized) -> void
+WiseOwl.Cobol.Runtime.CobolDynTable<T>.CobolDynTable(System.Func<int, T>! seedAt, int min, int? expected, bool initialized, int initialCapacity) -> void
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.CopyOf(System.Func<T, T>! copyElement) -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.CreatedAs(System.Func<T, WiseOwl.Cobol.Runtime.CobolVarGroup!>! carrierOf) -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?
 WiseOwl.Cobol.Runtime.CobolDynTable<T>.CreatedAs(System.Func<T, string!>! imageOf) -> System.Func<int, WiseOwl.Cobol.Runtime.CobolVarGroup!>?
