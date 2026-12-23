@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p11",
+ "rule-digest": "5916fafb4687",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts.Require",
+ "test-ref": "conformance:wiseowl/cases/8.2@2014-Locales/2014-GR-8_2-p11; conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p11-2; conformance:cases/12.3.7-SPECIAL-NAMES/pb2763_locale_modifier_availability",
+ "notes": "§2014:8.2 p11. Arms: sentence 1, a locale that is not available (2002-GR-8_2-p11-2; pb2763 for LOCALE-COMPARE); sentence 2, EC-LOCALE-INVALID for an available locale without the data an operation needs (2014-GR-8_2-p11: LOCALE INVALID and R=?)."
+}
