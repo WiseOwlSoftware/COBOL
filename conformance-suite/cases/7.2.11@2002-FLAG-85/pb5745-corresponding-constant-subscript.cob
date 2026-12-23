@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5745-corresponding-constant-subscript
-*> rules: [2002-GR-7.2.11.3-1, 2002-GR-7.2.11.3-2, 2002-GR-7.2.11.3-4]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.11.3-1, 2002-GR-7.2.11.3-2, 2002-GR-7.2.11.3-4,
+*>    2014-GR-7.3.12.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> kb/Work PB5745. §2002:7.2.11.3 GR4 b flags a CORRESPONDING statement "if subscripting with other than a constant is

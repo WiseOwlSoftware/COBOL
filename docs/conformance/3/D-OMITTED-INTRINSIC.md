@@ -2,10 +2,10 @@
   element (§2023:8.4.3.2.4 GR8; §2023:14.9.4.4 GR12; §2023:14.9.23.4 GR10)**: a reference to a parameter whose omitted-argument
   condition is true sets EC-FUNCTION-ARG-OMITTED, EC-PROGRAM-ARG-OMITTED or EC-OO-ARG-OMITTED "except as an argument or in the
   omitted-argument condition". As the argument of a program, a user-defined function or a method the exemption has a meaning: the
-  corresponding formal parameter is omitted in its turn (§2023:8.8.4.8.4 GR1c), and WiseOwl COBOL forwards it without a raise. As the
+  corresponding formal parameter is omitted in its turn (§2023:8.8.4.8.4 GR1c; §2014:8.8.4.1.7.3 GR1c), and WiseOwl COBOL forwards it without a raise. As the
   argument of an INTRINSIC function it has none: the function has no formal parameter that could be omitted, the word OMITTED may not
-  be written for it (§2023:8.4.3.2.3 SR7), and no rule says which value the function takes, so the standard leaves the result
-  undefined (§2023:4.4 GR2). **WiseOwl COBOL raises the element's own condition there when its checking is enabled**, so
+  be written for it (§2023:8.4.3.2.3 SR7; §2014:8.4.2.2.2 SR7), and no rule says which value the function takes, so the standard leaves the result
+  undefined (§2023:4.4 GR2; §2014:3.4). **WiseOwl COBOL raises the element's own condition there when its checking is enabled**, so
   `FUNCTION UPPER-CASE (X)` on an omitted X is reported, not computed from a value nobody supplied; with checking off the function reads
   the empty value every other reference reads. The texts of COBOL-2002 (§2002:8.4.2.2.3 GR7, §2002:14.8.4.3 GR12, §2002:14.8.22.3
   GR10, all three with EC-PROGRAM-ARG-OMITTED) and COBOL-2014 (§2014:8.4.2.2.3 GR8) have the same words, and the determination is the same.
