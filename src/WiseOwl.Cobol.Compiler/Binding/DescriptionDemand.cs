@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Frontend.Parsing;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -359,6 +360,81 @@ internal sealed class DescriptionDemand(DataBinder owner)
         if (owner.Symbols.Types.TypeDeclarationOf(typed, TypeNameCarried.TypeClause) is { } declaration)
             SynthesizeImpliedPicturesPass.SynthesizeImpliedPicturesUnder(owner, declaration);
         return true;
+    }
+
+    // ── The CAPACITY registers (§2023:13.18.38.3 SR30) ────────────────────────────────────────────────────────────
+
+    /// <summary>The registers a constant entry's length phrase measured before they were minted, each with the table that defines it (or the
+    /// table's entry, whose item did not exist yet) and the word that names it.</summary>
+    private readonly List<(DataItem? Table, Core.DataDescriptionEntryContext? Entry, Antlr4.Runtime.IToken Word)> _registersMeasured = [];
+
+    private readonly HashSet<DataItem> _registersAhead = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Is <paramref name="item"/> a register <see cref="CapacityRegisterNamed"/> answered? Its description is whole: no clause of an
+    /// ancestor reaches an implicitly defined item.</summary>
+    internal bool IsRegisterAhead(DataItem item) => _registersAhead.Contains(item);
+
+    /// <summary>⛔ A CAPACITY REGISTER ASKED FOR BEFORE <see cref="DynamicResolvePass"/> MINTS IT. data-name-3 is a data item (§2023:13.18.38.4
+    /// GR15), so a length phrase may measure it (§2023:13.10.2), and a constant is evaluated while the data division binds. The registers
+    /// are read off the tables bound so far (each placed entry with the subordinates a TYPE or SAME AS clause supplied), the entry being
+    /// described, whose register's length depends on nothing it says, and the containers' GLOBAL records. The written qualifiers pick among
+    /// them as they do among data items (SR30: "at the same level as the entry containing the OCCURS clause"), and the nearest declaring
+    /// source element's are the answer (§2023:8.4.6.2.1 GR3). <paramref name="found"/> is the data item the same words named, which wins
+    /// in the register's own element or a nearer one. Null when no register is named; <paramref name="ambiguous"/> when copies of one
+    /// written entry are left undistinguished (§2023:8.4.2.2.3 SR1).</summary>
+    internal DataItem? CapacityRegisterNamed(WrittenQualifiedName written, DataItem? found, out bool ambiguous)
+    {
+        ambiguous = false;
+        var reached = new List<(DataItem Register, DataItem? Table, Core.DataDescriptionEntryContext? Entry, int Distance)>();
+        void Reach(DataItem? parent, DataItem? table, Core.DataDescriptionEntryContext? entry, string? spelling)
+        {
+            if (parent is null || DataBinder.InTypeDeclaration(parent) || Distance(parent) is not { } distance) return;
+            var register = DynamicResolvePass.RegisterOf(parent, table, written.Name, spelling, uid: 0);
+            if (owner.Symbols.QualifierChains.QualifierChainMatches(register, written.QualifierWords)) reached.Add((register, table, entry, distance));
+        }
+        var seen = new HashSet<DataItem>(ReferenceEqualityComparer.Instance);
+        foreach (var table in _entryItems.Values.Concat(owner.State.Inherited.DataRoots.Select(static r => r.Root)).SelectMany(DataItem.SelfAndDescendantsOf))
+            if (table.OccursSpec is { IsDynamic: true, CapacityName: { } name } spec && CobolNames.Same(name, written.Name) && seen.Add(table)
+                && (spec.CapacityRegister is not null || !owner.IsDescribedInContainer(table)))   // a refused register is not inherited
+                Reach(table.Parent, table, null, spec.CapacityNameWritten);
+        foreach (var open in _openDescriptions)
+            if (DataBinder.CapacityRegisterWord(open.Entry) is { } word && CobolNames.Same(word.GetText(), written.Name) && open.Item?.OccursSpec is null)
+                Reach(open.Item?.Parent ?? open.Stack.Where(i => i.Level < open.Level).MaxBy(static i => i.Level), open.Item, open.Entry, null);
+        if (reached.Count == 0) return null;
+        int nearest = reached.Min(static r => r.Distance);
+        if (found is not null && Distance(found) is { } dataItem && dataItem <= nearest) return null;
+        if (nearest > OwnElement && owner.Symbols.NearerNameOfAnotherClassHides(written.Name, written.QualifierWords, nearest - OwnElement, NameSetClass.CapacityRegister))
+            return null;
+        reached.RemoveAll(r => r.Distance != nearest);
+        var (answer, definedBy, definingEntry, _) = reached[0];
+        // Two different written entries that define the name are SR30's duplicate, which the pass reports.
+        ambiguous = reached.Count > 1 && reached.TrueForAll(r => ReferenceEquals(r.Table?.WrittenDefinition, definedBy?.WrittenDefinition));
+        _registersAhead.Add(answer);
+        if (!ambiguous) _registersMeasured.Add((definedBy, definingEntry, written.Head));
+        if (definedBy?.OccursSpec?.CapacityRegister is not null) RecordRegisterReferences(definedBy);
+        return answer;
+    }
+
+    /// <summary>The <see cref="Distance"/> of this source element's own data, a method's own being nearer.</summary>
+    private const int OwnElement = 1;
+
+    /// <summary>How far out the source element that declares <paramref name="item"/> is from the one being bound: 0 for the method whose data
+    /// division binds, <see cref="OwnElement"/> for this unit, one more for each container; null for another method's item.</summary>
+    private int? Distance(DataItem item)
+    {
+        foreach (var (root, depth) in owner.State.Inherited.DataRoots)
+            if (ReferenceEquals(root, item.Root)) return OwnElement + depth;
+        var scope = owner.ScopeOf(item.Root);
+        return scope.Method is null ? OwnElement : scope == owner.ActiveScope ? 0 : null;
+    }
+
+    /// <summary><paramref name="table"/>'s register is minted: the length phrases that measured it ahead reference its entry
+    /// (the cross-reference; docs/rearchitecture/DESIGN-listing.md section 9).</summary>
+    internal void RecordRegisterReferences(DataItem table)
+    {
+        foreach (var (defines, entry, word) in _registersMeasured)
+            if (ReferenceEquals(defines ?? (entry is null ? null : ItemOf(entry)), table))
+                owner.Symbols.Entries.Record(owner.Symbols.Entries.EntryOf(table.OccursSpec!.CapacityRegister!), word, report: true);
     }
 
     // ── The section walk's reports (DataBinder.BindEntries) ───────────────────────────────────────────────────────────

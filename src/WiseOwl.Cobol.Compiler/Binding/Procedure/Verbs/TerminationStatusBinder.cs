@@ -14,7 +14,7 @@ using Core = CobolParserCore;
 /// the STOP statement and the GOBACK statement; the members read only <c>ctx</c>, <c>host</c> and each other.</summary>
 internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder host)
 {
-    /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) (STATUS (dataReference|literal)?)?</c>,
+    /// <summary>Decode a shared <c>statusPhrase</c> (<c>WITH? (ERROR|NORMAL) STATUS? sendingOperand?</c>,
     /// ISO §2023:14.9.42.2 / §2023:14.9.18.2) into a <see cref="TerminationStatus"/>, or null when the phrase is absent. The
     /// ERROR/NORMAL keyword is mandatory when the phrase is present; the STATUS value operand is optional.
     /// Shared by STOP RUN and GOBACK — ONE method, so the two verbs cannot acquire different rules (verified, not
@@ -101,20 +101,16 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     /// error of rejecting a legal STATUS literal.</summary>
     private BoundOperand? StatusOperand(Core.StatusPhraseContext sp)
     {
-        if (sp.literal() is { } l)
-            return ScreenStatusOperand(host.Expr.LiteralOperand(l), l.GetText());   // THE one literal→operand mapping (§2023:8.3.3)
-        if (sp.dataReference() is { } d)
-        {
-            using var statusAt = ctx.Edition.At(d);   // the operand's own position, not the statement's
-            var op = host.Expr.FieldOperand(d);
-            // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
-            // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition). The R16 screen for
-            // exactly this already existed and simply was not applied at this site.
-            if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(d), "the STOP RUN / GOBACK status operand"))
-                return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{WrittenSource.Of(d)}' in a termination-status phrase");
-            return ScreenStatusOperand(op, WrittenSource.Of(d));
-        }
-        return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
+        if (sp.sendingOperand() is not { } send)
+            return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
+        using var statusAt = ctx.Edition.At(send);   // the operand's own position, not the statement's
+        // The one reading of `{identifier | literal}` (§2023:8.3.3 for a literal; a function-identifier and an inline method invocation are identifiers).
+        var op = host.Move.SendingOperand(send, "the STOP RUN / GOBACK status operand");
+        // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
+        // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition).
+        if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(send), "the STOP RUN / GOBACK status operand"))
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{WrittenSource.Of(send)}' in a termination-status phrase");
+        return ScreenStatusOperand(op, WrittenSource.Of(send));
     }
 
     /// <summary>⛔ THE POSITION'S SCREEN, KEYED ON THE BOUND SHAPE — never on which parse arm produced it.
@@ -147,17 +143,21 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         {
             // SR3/SR7 — a NUMERIC literal-1 shall be an integer. (A non-numeric literal-1 is unconstrained here;
             // SR4/SR8 bars only the zero-length one.)
-            case BoundNumericLiteral num when !IsIntegerLiteralText(num.Text):
+            case BoundNumericLiteral { FunctionValue: false } num when !IsIntegerLiteralText(num.Text):
                 StatusError($"the numeric status literal '{text}' shall be an integer", "SR3", "SR7");
                 break;
             // SR4/SR8 — literal-1 shall not be a zero-length literal (alphanumeric, national or boolean alike).
             case BoundStringLiteral { Value.Length: 0 }:
-                StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8");
+                // COBOL-2002's STOP rules do not say it: the literal's own rule forbids a zero-length literal there.
+                StatusError("the status literal shall not be a zero-length literal", "SR4", "SR8", rule2002: "§2002:8.3.1.2.1.2 SR1");
                 break;
             // NULL never reaches here: the phrase is no §2023:8.4.3.10.3 SR1 context, so the ONE literal mapping refused
             // it (COBOL2576) and handed back a BoundOperandError.
             // SR2/SR6 — an integer data item, OR a data item with usage display or usage national.
             case BoundFieldOperand { Place: var place } when !AdmittedStatusItem(place):
+            // …and an operand that references a temporary item without storage: an intrinsic function's value, a counter register, an
+            // address-identifier.
+            case BoundComputedOperand or BoundNumericLiteral { FunctionValue: true } or BoundAddressOperand when !AdmittedStatusValue(op):
                 StatusError($"the status operand '{text}' shall reference an integer data item or a data "
                     + "item with usage display or usage national", "SR2", "SR6");
                 break;
@@ -213,6 +213,15 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         return usage is Usage.Display or Usage.National;
     }
 
+    /// <summary>§2023:14.9.42.3 SR2 / §2023:14.9.18.3 SR6 of a temporary item that has no storage: an integer function's value or a counter
+    /// register is an integer data item (the ONE integer classifier); an alphanumeric function has "an implicit usage display" and a national
+    /// one "an implicit usage national" (§2023:15.2). A numeric function is neither: "A numeric function shall not be specified where an
+    /// integer operand is required" (§2023:8.4.3.2.3 SR11), and §2023:15.2 gives it no usage. A boolean function's usage is bit, and an
+    /// address-identifier is of class pointer.</summary>
+    private static bool AdmittedStatusValue(BoundOperand value) =>
+        IntrinsicResultType.IsIntegerOperand(value)
+        || IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric or PicCategory.National;
+
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by
     /// <c>ExpressionBinder.CheckLiteral</c> before this, so only the dot form reaches here).</summary>
@@ -220,7 +229,12 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         !text.Contains('.', StringComparison.Ordinal) && !text.Contains('E', StringComparison.Ordinal)
         && !text.Contains('e', StringComparison.Ordinal);
 
-    private void StatusError(string what, string stopRule, string gobackRule) =>
+    /// <summary>Reports a refused status operand by the rule of the edition in force. The phrase is GOBACK's from COBOL-2023 on, so an
+    /// earlier edition has the STOP statement's rule alone, <paramref name="rule2002"/> where COBOL-2002 states it elsewhere.</summary>
+    private void StatusError(string what, string stopRule, string gobackRule, string? rule2002 = null)
+    {
+        string later = ctx.Edition.Edition.CiteRuleFrom2002(rule2002 ?? $"§2002:14.8.38.2 {stopRule}", $"§2023:14.9.42.3 {stopRule}", y2014: $"§2014:14.9.38.2 {stopRule}");
         ctx.Edition.Error(DiagnosticCatalog.TerminationStatusOperand,
-            $"{what} ({ctx.Edition.Edition.CiteRule("§2023:14.9.42.3", "§2023:14.9.42.3", y2002: "§2002:14.8.38.2", y2014: "§2014:14.9.38.2")} {stopRule} for STOP RUN; {ctx.Edition.Edition.Cite("§2023:14.9.18.3", "§2023:14.9.18.3", y2002: "§2002:14.8.17.2", y2014: "§2014:14.9.17.2")} {gobackRule} for GOBACK)");
+            $"{what} ({later} for STOP RUN{ctx.Edition.Edition.Cite("", $"; §2023:14.9.18.3 {gobackRule} for GOBACK", y2002: "", y2014: "")})");
+    }
 }

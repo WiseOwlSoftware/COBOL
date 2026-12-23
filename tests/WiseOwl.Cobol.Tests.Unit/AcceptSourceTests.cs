@@ -36,6 +36,17 @@ public sealed class AcceptSourceTests
         Assert.Equal("BBB", next);
     }
 
+    // §2023:14.9.1.4 GR2, docs/conformance/7/DOC-A.1-5.md: one transfer is one line, padded to a whole number of 80-character records, and
+    // nothing is transferred at the end of the input. A dynamic-length receiver's new length is this length (§2023:8.5.1.10.4).
+    [Fact]
+    public void OneTransfer_IsOneLineInWholeRecords_AndEmptyAtTheEnd()
+    {
+        string line = new('A', 81);
+        string[] got = WithStdin("AB\n\n" + line + "\n", () => new[]
+            { AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer(), AcceptSource.DeviceTransfer() });
+        Assert.Equal(["AB".PadRight(80), new string(' ', 80), line.PadRight(160), ""], got);
+    }
+
     // §2023:14.9.1.4 GR2: one transfer is EXACTLY one 80-character record. An input line longer than 80
     // characters is CONSECUTIVE records, each padded to the card image — line characters 81+ start record 2,
     // which pads to 80 before the next line contributes record 3.

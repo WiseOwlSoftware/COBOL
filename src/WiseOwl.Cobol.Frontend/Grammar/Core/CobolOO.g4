@@ -155,9 +155,9 @@ invokeTarget
     : objectReference
     ;
 
+// `{identifier-2 | literal-1}` (§2023:14.9.23.2) in a sending role, so the one sendingOperand rule (kb/Work PB8115).
 invokeMethodName
-    : literal
-    | refDataReference1=dataReference
+    : sendingOperand
     ;
 
 invokeUsing
