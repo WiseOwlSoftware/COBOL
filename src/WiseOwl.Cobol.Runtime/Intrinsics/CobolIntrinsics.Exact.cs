@@ -46,25 +46,34 @@ public static partial class CobolIntrinsics
 {
     // ── Integer functions (ISO §2023:15.36 / §2023:15.44 / §2023:15.49 / §2023:15.81) ─────────────────────────────────────────────
 
-    /// <summary>FACTORIAL (§2023:15.36.4) on the NATIVE lane: 0 ⇒ 1; n ⇒ n × (n−1)!. Computed in
-    /// <see cref="Int128"/>: 33! ≈ 8.68e36 fits (Int128.Max ≈ 1.70e38); 34! is the first overflow. A NEGATIVE
-    /// argument violates §2023:15.36.3 AR1 — EC-ARGUMENT-FUNCTION, the §2023:15.3 default 0 with checking disabled. A
-    /// 34+ argument CONFORMS (r1 admits every nonnegative integer), so it is NOT an argument error
-    /// (returning the default 0 there is wrong: zero is no §2023:15.4.1 "approximation" of 2.95e38):
-    /// it is the size error condition — the §2023:15.36.4 RV1c equivalent arithmetic expression's value exceeds the
-    /// native Int128 intermediate (CONFORMANCE.md item 179's class: ON SIZE ERROR / EC-SIZE checking take it;
-    /// without either, item 70's an-intermediate-that-cannot-be-formed fatal termination). Under a STANDARD
-    /// mode the renderer routes to <see cref="FactorialDec"/> instead, where 34! is exact.</summary>
+    /// <summary>The largest argument whose factorial the <see cref="Int128"/> carrier holds: 33! is 8.68E+36, 34! is 2.95E+38.</summary>
+    public const int ScaledFactorialArgument = 33;
+
+    /// <summary>FACTORIAL (§2023:15.36.4) under native arithmetic for an argument the compiler knows is at most
+    /// <see cref="ScaledFactorialArgument"/>: 0 ⇒ 1; n ⇒ n × (n−1)!. Any other argument takes <see cref="FactorialExact"/>
+    /// (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>), and a standard mode <see cref="FactorialDec"/>. A NEGATIVE
+    /// argument violates §2023:15.36.3 AR1: EC-ARGUMENT-FUNCTION, the §2023:15.3 default 0 with checking disabled.</summary>
     [GeneratedCodeCallable]
     public static Int128 Factorial(long n)
     {
         if (n < 0)                                           // EC-ARGUMENT-FUNCTION raise point / §2023:15.3 default 0
             return Exceptions.ExceptionState.ArgumentError($"FACTORIAL argument {n} violates {Exceptions.ExceptionState.EditionRule("§1989:A.2.14.3 AR1", "§2023:15.36.3 AR1")} (shall be an integer greater than or equal to zero)");
-        if (n > 33)
-            throw CobolSizeError.Overflow($"FACTORIAL({n}) exceeds the native Int128 intermediate (33! is the "
-                + "largest representable factorial; ISO §2023:15.36.4 RV1c evaluated per §2023:8.8.1.3)");
+        if (n > ScaledFactorialArgument)
+            throw new ArgumentOutOfRangeException(nameof(n), n, "the factorial has no Int128 form (FactorialExact)");
         Int128 r = 1;
         for (long i = 2; i <= n; i++) r *= i;
+        return r;
+    }
+
+    /// <summary>⛔ FACTORIAL OF ANY ARGUMENT UNDER NATIVE ARITHMETIC: every digit of n! (§2023:15.36.4 RV1), as GnuCOBOL forms it, since
+    /// §2023:15.36.3 AR1 admits every nonnegative integer. A value of 10^6145 or more is the size error condition of the published native
+    /// range (docs/conformance DOC-A.1-179; §2023:14.7.5 5)), raised by the multiplication that passes it, so the loop ends there however
+    /// large the argument.</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact FactorialExact(long n)
+    {
+        CobolExact r = CobolExact.From(Factorial(Math.Min(n, ScaledFactorialArgument)), 0);
+        for (long i = ScaledFactorialArgument + 1; i <= n; i++) r = CobolExact.Mul(r, CobolExact.From(i, 0));
         return r;
     }
 

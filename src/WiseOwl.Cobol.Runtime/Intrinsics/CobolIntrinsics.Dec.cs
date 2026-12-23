@@ -79,7 +79,8 @@ public static partial class CobolIntrinsics
         return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
 
-    /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2).
+    /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2), each step on the intermediate as
+    /// <see cref="ModDec"/>'s; the native value is <see cref="RemWhole"/>'s.
     /// A zero divisor violates §2023:15.77.3 AR2 — REM's OWN rule, identically worded to MOD's §2023:15.64.3 AR2 — → the one
     /// REM raise site shared with the exact and binary64 carriers (this body called MOD's).</summary>
     [GeneratedCodeCallable]
@@ -188,7 +189,7 @@ public static partial class CobolIntrinsics
     /// expression's (§2023:15.4.1 RV1), whose multiplications are done "from left to right" (§2023:8.8.1.2 GR3) and each
     /// rounded (§2023:8.8.1.5.3), so the product starts at n: from the first product that does not fit (n = 38 at 34 digits)
     /// the other direction rounds to another value (kb/Work PB7955). FACTORIAL(34) is the exact 34!, every intermediate
-    /// product's dropped digits being its trailing zeros. A result past decimal128's range raises
+    /// product's dropped digits being its trailing zeros. The native value is <see cref="FactorialExact"/>'s, every digit. A result past decimal128's range raises
     /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2), which also ends the loop for a large
     /// argument. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>

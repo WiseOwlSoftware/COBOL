@@ -102,7 +102,8 @@ internal static class FunctionValueLane
         if (significance && HasNativeSdidiBody(call) && lane == NumericLane.Scaled) lane = OnSdidiBody(sig.Name);
         bool approximation = read.Any(a => a.Approximation) && lane == NumericLane.Sdidi;
         return lane == NumericLane.Scaled ? IntakeCarrier.Exact(IsInteger(call))
-            : new IntakeCarrier(lane, Significance: significance && lane == NumericLane.Sdidi, Approximation: approximation);
+            // The value of a function that may leave the carrier is an integer whatever carries it, so a power by it is the exact one.
+            : new IntakeCarrier(lane, Integral: sig.ValueMayLeaveCarrier && IsInteger(call), Significance: significance && lane == NumericLane.Sdidi, Approximation: approximation);
     }
 
     /// <summary>The carrier of a call over arguments already read (<paramref name="args"/>; an argument that keeps significance read as
@@ -123,6 +124,9 @@ internal static class FunctionValueLane
         // its caller on the SDIDI, so ANNUITY(INTEGER(NUMVAL("1.5")) 3) got a COMP-2 intermediate that rounded AnnuityDec's value
         // in a multi-receiver MOVE (§2023:15.4.1: "the returned value is the same for all instances of a given function").
         if (call.ResultCategory is not PicCategory.Numeric) return NumericLane.Scaled;
+        // An integer value the arguments' descriptions do not keep on the Int128 carrier is the run-time-scaled exact value
+        // (RenderNum's `ValueMayLeaveCarrier` arm), read as the SDIDI its consumer may lower it to.
+        if (call.CarrierFacts.ValueMayLeaveCarrier) return NumericLane.Sdidi;
         bool anySdidi = args.Any(a => a.Lane == NumericLane.Sdidi);
         bool anyBinary64 = args.Any(a => a.IsBinary64);
         bool allBinary64 = args.Count > 0 && args.All(a => a.IsBinary64);
@@ -139,6 +143,10 @@ internal static class FunctionValueLane
         // MEAN is the SDIDI quotient of its equivalent expression for every list with no binary64 operand (RenderNum's
         // MEAN arm); a list with one keeps the float lane below, as there.
         if (IntrinsicCarrierRules.ReturnsSdidiQuotient(sig.Name) && !anyBinary64) return OnSdidiBody(sig.Name);
+        // A selection among arguments one of which the Int128 carrier may not hold is made on the exact values (RenderNum's selection arm).
+        if (IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name) && sdidiBody
+            && IntrinsicCarrierRules.SelectionMayLeaveCarrier(args.Select(a => a.Aligned).ToList()))
+            return OnSdidiBody(sig.Name);
         // A mixed selection list rides the SDIDI too (RenderNum's selection arm).
         if (IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Name) && sdidiBody
             && IntrinsicCarrierRules.SelectionNeedsExactLane(anyBinary64, allBinary64,

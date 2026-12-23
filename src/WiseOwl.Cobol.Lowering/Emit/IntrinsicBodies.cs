@@ -50,6 +50,7 @@ internal static class IntrinsicBody
     internal const string Atan = nameof(CobolIntrinsics.Atan);
     internal const string BaseConvert = nameof(CobolIntrinsics.BaseConvert);
     internal const string BooleanOfInteger = nameof(CobolIntrinsics.BooleanOfInteger);
+    internal const string BooleanOfIntegerExact = nameof(CobolIntrinsics.BooleanOfIntegerExact);
     internal const string ByteLength = nameof(CobolIntrinsics.ByteLength);
     internal const string ByteLengthBoolean = nameof(CobolIntrinsics.ByteLengthBoolean);
     internal const string ByteLengthNational = nameof(CobolIntrinsics.ByteLengthNational);
@@ -66,6 +67,7 @@ internal static class IntrinsicBody
     internal const string Exp10 = nameof(CobolIntrinsics.Exp10);
     internal const string Factorial = nameof(CobolIntrinsics.Factorial);
     internal const string FactorialDec = nameof(CobolIntrinsics.FactorialDec);
+    internal const string FactorialExact = nameof(CobolIntrinsics.FactorialExact);
     internal const string FindString = nameof(CobolIntrinsics.FindString);
     internal const string Floor = nameof(CobolIntrinsics.Floor);
     internal const string FloorDec = nameof(CobolIntrinsics.FloorDec);
@@ -80,6 +82,8 @@ internal static class IntrinsicBody
     internal const string FractionPartWide = nameof(CobolIntrinsics.FractionPartWide);
     internal const string FromDouble = nameof(CobolIntrinsics.FromDouble);
     internal const string IntegerOfBoolean = nameof(CobolIntrinsics.IntegerOfBoolean);
+    internal const string IntegerOfBooleanDec = nameof(CobolIntrinsics.IntegerOfBooleanDec);
+    internal const string IntegerOfBooleanExact = nameof(CobolIntrinsics.IntegerOfBooleanExact);
     internal const string IntegerPartU = nameof(CobolIntrinsics.IntegerPartU);
     internal const string Length = nameof(CobolIntrinsics.Length);
     internal const string Log = nameof(CobolIntrinsics.Log);
@@ -144,6 +148,7 @@ internal static class IntrinsicBody
     internal const string PresentValueDec = nameof(CobolIntrinsics.PresentValueDec);
     internal const string PresentValueExact = nameof(CobolIntrinsics.PresentValueExact);
     internal const string Random = nameof(CobolIntrinsics.Random);
+    internal const string RandomSeed = nameof(CobolIntrinsics.RandomSeed);
     internal const string RangeDec = nameof(CobolIntrinsics.RangeDec);
     internal const string RangeExact = nameof(CobolIntrinsics.RangeExact);
     internal const string RangeReal = nameof(CobolIntrinsics.RangeReal);
