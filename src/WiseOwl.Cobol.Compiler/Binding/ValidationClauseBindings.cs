@@ -7,28 +7,33 @@ using WiseOwl.Cobol.Editions;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 /// <summary>One receiver of a DESTINATION clause (§2002:13.16.17.1 identifier-1) as bound, and as written for a message.</summary>
-internal readonly record struct ClauseReceiver(Place Place, string Written);
+internal readonly record struct ClauseReceiver(Place Place, string Written)
+{
+    /// <summary>The steps that identify the receiver, run at its store (<c>ValidateBinder.ReceiversOf</c>): a subscript or reference modifier lowered to a
+    /// §2023:15.4 temporary, a function it activates. Empty where its positions are read in place, and in the operands the screen binds.</summary>
+    public IReadOnlyList<BoundStatement> Identification { get; init; } = [];
+}
 
 /// <summary>The operands of one entry's DEFAULT, DESTINATION and VALIDATE-STATUS clauses as bound in the scope of the source element that declares
 /// the entry, each DESTINATION receiver identified at its store: <paramref name="DefaultSender"/> the DEFAULT clause's literal-1 or identifier-1 (null for DEFAULT NONE or no DEFAULT clause),
 /// <paramref name="Receivers"/> each identifier-1 of the DESTINATION clause in the order written, <paramref name="StatusSenders"/> the literal-1 or
 /// identifier-1 of each VALIDATE-STATUS clause in the order written (§2002:13.16.60.3 GR4).</summary>
-internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<BoundOperand> StatusSenders)
+internal sealed record ClauseOperands(BoundOperand? DefaultSender, IReadOnlyList<ClauseReceiver> Receivers, IReadOnlyList<ClauseSender> StatusSenders)
 {
     /// <summary>The steps that identify the DEFAULT identifier (a subscript or reference modifier lowered to a §2023:15.4 temporary, a function it
     /// activates), run where its default is filled (<c>ValidateDefault.Reads</c>): a subscript that reads a VARYING counter is identified at each
     /// occurrence.</summary>
     public IReadOnlyList<BoundStatement> DefaultIdentification { get; init; } = [];
 
-    /// <summary>What the operands' resolution staged for the statement that moves through them, carried with a container's operands for the
-    /// contained program's statement (<c>ValidateBinder.OperandsOf</c>): <see cref="Staged"/> the evaluation run ahead of it (a function a
-    /// VALIDATE-STATUS identifier's subscript activates), <see cref="ReceiverBrackets"/> the identification of each DESTINATION receiver at its
-    /// store (<c>ExpressionBinder.ResolveReceivingAtStore</c>). Empty for operands a statement resolves itself, whose staging is already its own.</summary>
+    /// <summary>What the operands' resolution staged ahead of the statement that moves through them (the GET of an object property), carried with a
+    /// container's operands for the contained program's statement (<c>ValidateBinder.OperandsOf</c>). Empty for operands a statement resolves
+    /// itself, whose staging is already its own.</summary>
     public IReadOnlyList<BoundStatement> Staged { get; init; } = [];
-
-    /// <inheritdoc cref="Staged"/>
-    public IReadOnlyList<ReceiverBracket> ReceiverBrackets { get; init; } = [];
 }
+
+/// <summary>A VALIDATE-STATUS clause's literal-1 or identifier-1 and the steps that identify it, run ahead of the clause's move
+/// (<see cref="ValidateStatusClause.Reads"/>).</summary>
+internal sealed record ClauseSender(BoundOperand Operand, IReadOnlyList<BoundStatement> Identification);
 
 /// <summary>One VALIDATE-STATUS clause of an entry as its screen read it (§2002:13.16.60; §2023:13.18.62): <paramref name="Error"/> true for the
 /// ERROR phrase, false for NO ERROR; <paramref name="On"/> the stages the ON phrase names; <paramref name="For"/> each identifier-2 in the order

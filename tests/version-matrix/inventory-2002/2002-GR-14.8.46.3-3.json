@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.46.3-3",
  "rule-digest": "483853616f00",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Bind",
- "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-3",
- "notes": "§2002:14.8.46.3 GR3: USE 1 / OUT-B 42 / AFTER 1; resuming after the whole statement would print OUT-B 00. The citing case shows sentence 1 only. ValidateBinder.Bind makes each identifier-1 one member of an implicit series."
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "test-ref": "conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-3; conformance:cases/14.9.50-VALIDATE/pb8121_validate_order",
+ "notes": "kb/Work PB8121: each operand is bound as an implicit statement of its own (StatementBinder.ImplicitStatement), so what identifies a later one is evaluated after the earlier one is processed. §2002:14.8.46.3 GR3: USE 1 / OUT-B 42 / AFTER 1; resuming after the whole statement would print OUT-B 00. The citing case shows sentence 1 only. ValidateBinder.Bind makes each identifier-1 one member of an implicit series."
 }

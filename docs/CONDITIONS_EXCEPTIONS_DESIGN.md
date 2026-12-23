@@ -863,8 +863,10 @@ Table-12 name, one §2023:15.30.3 RV2 location), and `StatementEmitter` renders 
 the bare member for one operand — every one of the seven rules is conditioned on "more than one" — and with
 checking OFF no wrapper is built, so the emitted text is byte-identical to the pre-series flat run (the
 zero-scaffolding invariant, §18.16). A bind-time desugar (the UDF activation hoist, the OO property pre-op
-triple) goes through `BoundImplicitSeries.Rewrap`, which lands the hoist on the FIRST implicit statement rather
-than burying the series in a `BoundSequence` where `EcWrap` could not see it.
+triple) of an operand that belongs to one implicit statement is that statement's own
+(`StatementBinder.ImplicitStatement`: the identifiers of INITIALIZE, FREE and VALIDATE, the RETRY expression of OPEN), so it runs after the implicit
+statements before it and a condition it raises resumes at the next one; what is left goes through `BoundImplicitSeries.Rewrap`, which lands it on the
+FIRST implicit statement rather than burying the series in a `BoundSequence` where `EcWrap` could not see it.
 
 The verbs whose raise reaches the declarative through a PER-OPERAND inline dispatch already had the boundary and
 keep it — OPEN/CLOSE through `EmitUseHook`'s `__IoCheck`/`__IoCheckEc` call at each file, FREE through its

@@ -464,8 +464,8 @@ sendingOperand
     : literal
     | functionCall
     | inlineMethodInvocation   // ISO 8.4.3.1.2 Format 4 (8.4.3.4); kb/Work PB428
-    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 6 and 9; the statement's class rule decides (kb/Work PB8104)
     | refDataReference1=dataReference
+    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 5, 6 and 9; the statement's class rule decides (kb/Work PB8104, PB8126)
     ;
 
 // A sending position whose general format prints an identifier and no literal: the sending group of the CORRESPONDING formats
@@ -1163,8 +1163,8 @@ acceptSource
 // funnel's named diagnostic. A unification that changes a parse is not a unification, so the set stays here until
 // that recovery is settled; SendingOperandDriftTests names this rule as its one recorded exemption.
 displayStatement
-    : DISPLAY (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference | literal | functionCall)
-      ({!screenPositionAhead()}? (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference2=dataReference | literal | functionCall))*
+    : DISPLAY (inlineMethodInvocation | refDataReference1=dataReference | classObjectOrPointerIdentifier | literal | functionCall)
+      ({!screenPositionAhead()}? (inlineMethodInvocation | refDataReference2=dataReference | classObjectOrPointerIdentifier | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?
     ;
 

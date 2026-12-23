@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.26.3-19",
  "rule-digest": "add7c3a31bdd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord",
- "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/format_file_open_statement_rules; conformance:cases/14.8.26@2002-OPEN-statement/2002-GR-14_8_26_3-19",
- "notes": "kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:14.8.26.3 GR19: one OPEN of two FORMAT files is one OPEN each, in order."
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/format_file_open_statement_rules; conformance:cases/14.8.26@2002-OPEN-statement/2002-GR-14_8_26_3-19; conformance:cases/14.9.27-OPEN/pb8121_open_retry_order",
+ "notes": "kb/Work PB8121: each operand is bound as an implicit statement of its own (StatementBinder.ImplicitStatement), so what identifies a later one is evaluated after the earlier one is processed. kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:14.8.26.3 GR19: one OPEN of two FORMAT files is one OPEN each, in order."
 }

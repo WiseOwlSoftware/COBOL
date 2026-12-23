@@ -363,7 +363,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // against the number of bytes in the record that is read (CobolFile.RecordReadLength), which the READ's own
             // truncation to the USING file's maximum (§2023:14.9.30.4 GR14) does not lower: SR5 / MERGE SR3 keep that maximum
             // within the SD's, so the truncated size could never fail the test (D-SMA). A fixed SD passes min 0. Fixed SD: the
-            // short record space-fills right to the fixed length — with the national space when the USING file's
+            // short record (the CURRENT RECORD, not the image of the record area, which the READ has already filled by the area's own category,
+            // §2023:14.9.30.4 GR15) space-fills right to the fixed length "beginning with the first character position after the last character in the
+            // record" — with the national space when the USING file's
             // own record description says so (§2023:14.9.40.4 GR7a / §2023:14.9.24.4 GR2a), else the alphanumeric one
             // (GR7 c) / GR2 c)); FileModel.ShortRecordFillNational is the one test; varying SD:
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
@@ -373,7 +375,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // (D-FRA (v)), so a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = RecordRange(varying, sdWidth);
             var release = RuntimeRefs.CobolSort.Release;
-            EmitExpr Filled() => FillTo(b.Load(b.LocalAt(tmp)), sdWidth, ShortRecordFillNational(input, b.Load(b.LocalAt(tmp))), null);
+            EmitExpr Filled() => FillTo(b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), sdWidth, ShortRecordFillNational(input, b.Load(b.LocalAt(tmp))), null);
             // ⛔ A SD RECORD THAT HOLDS POINTER OR MESSAGE-TAG LEAVES: the file record carried each leaf as its
             // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
             // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does.

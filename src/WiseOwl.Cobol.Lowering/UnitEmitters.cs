@@ -89,18 +89,18 @@ internal sealed class UnitEmitters
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
         Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
-        Ptr = new PtrEmitter(Ctx, Num, ecState, Ec);
+        Brackets = new ReceiverBracketEmitter(Ctx, Statements);
+        Ptr = new PtrEmitter(Ctx, Num, ecState, Ec, Brackets);
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
 
         Debug = new DebugTriggerEmitter(Ctx, Places, Num);   // the data-name, file-name and cd-name USE FOR DEBUGGING triggers (docs/CONTROL_FLOW_DESIGN.md D20)
         dispatchState.OwedBeforeTransferNodesOf = Debug.OwedStatements;
-        Brackets = new ReceiverBracketEmitter(Ctx, Statements);
         Converter = new ElementaryMoveConverter(Ctx, Num);
         Move = new MoveEmitter(Ctx, Num, Places, Brackets, Debug, Converter);
         Records = new MovedRecordBuilder(Converter);
         NumericStore = new NumericStoreEmitter(Ctx, Num, ecState);
         SizeErrorScope = new SizeErrorScope(Ctx, ecState, Ec, Brackets, Debug, Statements);
-        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope);
+        Arith = new ArithmeticEmitter(Ctx, Num, NumericStore, SizeErrorScope, Brackets);
         DivideRemainder = new DivideRemainderEmitter(Ctx, Num, Arith, SizeErrorScope, NumericStore);
         AlterSwitch = new AlterSwitchEmitter(Ctx, dispatchState, Debug);
         SetSwitches = new SetSwitchesEmitter(Ctx);
