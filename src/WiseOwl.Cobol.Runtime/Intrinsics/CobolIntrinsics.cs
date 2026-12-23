@@ -66,6 +66,18 @@ public static partial class CobolIntrinsics
     // CobolNum.PositionOf documents for the same rule at a subscript), so checking off changes nothing a program
     // could observe beyond the missing condition; checking on raises it, fatal, per Table 13.
 
+    /// <summary>⛔ AN INFINITY OR A NAN IS THE VALUE OF NO INTEGER, whatever the function admits (§2023:15.3 AR6), so every intake refuses it here
+    /// with EC-ARGUMENT-FUNCTION. With checking off the function still answers with its documented result for a broken argument rule
+    /// (DOC-A.1-90), so the intake hands on <paramref name="refused"/>, which the arm that takes the argument chose: a value for which the
+    /// function gives that result. Most functions refuse a negative integer by a rule of their own; MOD answers 0 for a dividend or a divisor
+    /// of 0, and FIND-STRING 0 once more matches are ignored than there are.</summary>
+    private static long NoInteger(double v, long refused)
+    {
+        Exceptions.ExceptionState.ArgumentError(
+            $"the intrinsic integer argument {v} is not the value of any integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3")})");
+        return refused;
+    }
+
     /// <summary>The ONE raise site of the §2023:15.3 type-6 integrality rule. <paramref name="fractional"/> is the
     /// carrier's own exact test of "the value has a nonzero digit right of the decimal point"; the value is shown
     /// as its plain decimal text, built only on the failing path.</summary>
@@ -220,9 +232,11 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 IntegerArgWideScaled(Int128 unscaled, int scale) => IntegerValue(unscaled, scale);
 
-    /// <summary>The SDIDI-operand intake for a TOTAL integer argument (see <see cref="IntegerArgWideScaled"/>).</summary>
+    /// <summary>The SDIDI-operand intake for a TOTAL integer argument (see <see cref="IntegerArgWideScaled"/>); <paramref name="refused"/> is
+    /// <see cref="NoInteger"/>'s.</summary>
     [GeneratedCodeCallable]
-    public static Int128 IntegerArgWideDec(CobolDec v) => IntegerValue(v);
+    public static Int128 IntegerArgWideDec(CobolDec v, long refused) =>
+        v.IsNonFinite ? NoInteger(v.ToDouble(), refused) : IntegerValue(v);
 
     /// <summary>The SDIDI operand at a §2023:15.3 type-6 position as its integer ON THE SDIDI — the same integrality test
     /// (<see cref="CobolDec.HasFraction"/>; with checking off the fraction truncates toward zero, DOC-A.1-124) and no
@@ -232,7 +246,11 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec IntegerArgUnboundedDec(CobolDec v)
     {
-        if (v.IsInfinite) return CobolDec.From(IntegerArgWideReal(v.ToDouble()), 0);   // no integer, as the floating-point intake's
+        if (v.IsNonFinite)
+        {
+            NoInteger(v.ToDouble(), 0);
+            return v;   // the function's body, or the landing of a bounded one, gives the documented result
+        }
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
         return v.TruncateToInteger();
     }
@@ -257,15 +275,17 @@ public static partial class CobolIntrinsics
     /// admits any positive integer, and the bit configuration of a value at or above 2⁶³ is legal and
     /// representable). The range guard follows <see cref="FromDouble"/>'s
     /// saturation constant: 1.7e38 is BELOW <c>Int128.MaxValue</c>, so the boundary value cannot slip through
-    /// the cast (the same argument as for the long landing, here at the wide carrier).</summary>
+    /// the cast (the same argument as for the long landing, here at the wide carrier). <paramref name="refused"/> is
+    /// <see cref="NoInteger"/>'s, for a finite value past the carrier too.</summary>
     [GeneratedCodeCallable]
-    public static Int128 IntegerArgWideReal(double v)
+    public static Int128 IntegerArgWideReal(double v, long refused)
     {
+        if (!double.IsFinite(v)) return NoInteger(v, refused);
         RequireIntegralReal(v);
-        return double.IsFinite(v) && v > -1.7e38 && v < 1.7e38
-            ? (Int128)Math.Truncate(v)
-            : Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+        if (v > -1.7e38 && v < 1.7e38) return (Int128)Math.Truncate(v);
+        Exceptions.ExceptionState.ArgumentError(
+            $"the intrinsic integer argument {v} is outside the range the function can represent ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 p3", "ISO §2023:15.3")})");
+        return refused;
     }
 
     /// <summary>
@@ -281,19 +301,17 @@ public static partial class CobolIntrinsics
     /// other §2023:15.3 type-6 operand, takes <see cref="IntegerArgWideReal"/>, which keeps the value or raises.
     /// The integrality test is the one every carrier shares (<see cref="RequireIntegralReal"/>): with
     /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/CONFORMANCE.md DOC-A.1-124). A finite
-    /// magnitude inside the carrier converts exactly; a larger one, ±∞ included, SATURATES to the extreme of its sign —
+    /// magnitude inside the carrier converts exactly; a larger one SATURATES to the extreme of its sign —
     /// verdict-preserving for these members only, whose answer past the bound they state depends on being outside it,
     /// never on how far. The 1.7e38 bound is <see cref="FromDouble"/>'s saturation constant, below
-    /// <see cref="Int128.MaxValue"/>, so the boundary value cannot slip through the cast. A NaN is the value of no
-    /// integer: §2023:15.3's EC-ARGUMENT-FUNCTION, and 0 with checking off.
+    /// <see cref="Int128.MaxValue"/>, so the boundary value cannot slip through the cast. An infinity or a NaN is
+    /// the value of no integer (<see cref="NoInteger"/>, whose <paramref name="refused"/> it hands on).
     /// </remarks>
     [GeneratedCodeCallable]
-    public static Int128 IntegerArgSaturatingReal(double v)
+    public static Int128 IntegerArgSaturatingReal(double v, long refused)
     {
+        if (!double.IsFinite(v)) return NoInteger(v, refused);
         RequireIntegralReal(v);
-        if (double.IsNaN(v))
-            return Exceptions.ExceptionState.ArgumentError(
-                $"the intrinsic integer argument {v} is not the value of any integer ({Exceptions.ExceptionState.EditionRule("§1989:A.2.2 AR4", "ISO §2023:15.3")})");
         return v >= 1.7e38 ? Int128.MaxValue : v <= -1.7e38 ? Int128.MinValue : (Int128)Math.Truncate(v);
     }
 
@@ -304,8 +322,9 @@ public static partial class CobolIntrinsics
     /// The integrality test is the one every carrier shares. A magnitude inside ±1.7e38 is the exact integer, and a larger
     /// one SATURATES to the extreme of its sign. That is verdict-preserving here, and only here.</summary>
     [GeneratedCodeCallable]
-    public static Int128 IntegerArgSaturatingDec(CobolDec v)
+    public static Int128 IntegerArgSaturatingDec(CobolDec v, long refused)
     {
+        if (v.IsNonFinite) return NoInteger(v.ToDouble(), refused);
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
         double d = v.ToDouble();
         return d >= 1.7e38 ? Int128.MaxValue : d <= -1.7e38 ? Int128.MinValue : v.TruncatedInteger();

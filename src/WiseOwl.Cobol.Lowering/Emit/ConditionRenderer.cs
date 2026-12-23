@@ -495,14 +495,17 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // A float operand under NATIVE arithmetic (D16): compare the algebraic values natively in IEEE double
         // (§2023:8.8.4.2.4 — "When native arithmetic is in effect, comparison proceeds by the rules of native
         // arithmetic."). IEEE NaN-unordered (every relation but != is false) and +0.0 == -0.0 fall out of C# —
-        // spec-conformant, no epsilon. Under STANDARD-DECIMAL this branch is SKIPPED so the float lifts to SDIDI below.
+        // spec-conformant, no epsilon. A value that may be past the range of binary64 is ordered beside an infinity by
+        // OrderBesideBinary64. Under STANDARD-DECIMAL this branch is SKIPPED so the float lifts to SDIDI below.
         // ⛔ NATIVE ARITHMETIC IS A 2002+ RULE: §2002:8.8.4.1.1.3 says "the comparison proceeds by the rules of native
         // arithmetic" of an operand "for which native arithmetic applies", §2014:8.8.4.1.1.3 and §2023:8.8.4.2.4 "comparison proceeds by
         // the rules of native arithmetic" "when native arithmetic is in effect"; §1985:VI.6.3.1.1.1 knows only "a comparison is made
         // with respect to the algebraic value of the operands", so at --std 85 a float operand is lifted and compared decimally below:
         // a float item to its exact value, an engine-produced approximation to its shortest round-trip decimal (NumericRenderer.DecOperand).
         if ((l.Real || rr.Real) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
-            return nodes.CompareValues(r.Op, NumericRenderer.RealOf(l), NumericRenderer.RealOf(rr));
+            return num.OrderBesideBinary64(l, rr) is { } order
+                ? nodes.CompareValues(r.Op, order, NumNodes.Shared.B.Constant(new PrimitiveType(Primitive.Double), 0.0))
+                : nodes.CompareValues(r.Op, NumericRenderer.RealOf(l), NumericRenderer.RealOf(rr));
         l = NumericRenderer.LowerWide(l);
         rr = NumericRenderer.LowerWide(rr);
         // Under standard-decimal, §2023:8.8.4.2.4 requires EACH operand converted to standard-decimal intermediate form

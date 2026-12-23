@@ -288,7 +288,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 // Argument-3 also takes the WIDE intake: §2023:15.37.3 AR3 places no value constraint and
                 // §2023:15.37.4 RV2/r3 answer for every integer — ignore that many matches, else 0. Past every
                 // match the answer is 0 however large the count, so a binary64 past the carrier is clamped.
-                return new NumX(BodyN(IntrinsicBody.FindString, [StrBeside(ic, ic.Args[0]), StrBeside(ic, ic.Args[1]), Flg(ic.FindLast), ic.Args.Count > 2 ? IntArgWideSaturating(ic, 2) : K.W(Int(0)), Flg(ic.Anycase)],
+                return new NumX(BodyN(IntrinsicBody.FindString, [StrBeside(ic, ic.Args[0]), StrBeside(ic, ic.Args[1]), Flg(ic.FindLast), ic.Args.Count > 2 ? IntArgWideSaturating(ic, 2, refused: long.MaxValue) : K.W(Int(0)), Flg(ic.Anycase)],
                     AnycaseClassification(ic)), 0);
             case "ORD":                                                         // §2023:15.70 — PCS-relative ordinal (H5: weights only when flagged)
                 return new NumX(Body(IntrinsicBody.Ord, [Str(ic.Args[0]), .. Collate(ic)]), 0);
@@ -1016,7 +1016,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         {
             NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
             x = StandardArgument(ic, x);
-            return IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i) ? AtIntegerPosition(x, UndecidedIntegerSite(ic, i)) : x;
+            if (!IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
+            if (x.Real) _floatsAtIntegerPositions[key] = x;
+            return AtIntegerPosition(x, UndecidedIntegerSite(ic, i));
         }
     }
 
@@ -1036,7 +1038,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 Exact: true, Precision: 0);
         return x.Dec
             ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
-            : new NumX(IntegerIntake(x, wide: true, site), 0);
+            : new NumX(IntegerIntake(x, wide: true, site, refused: 0), 0);   // MOD's; a landing of its own takes the operand (IntegerLanding)
     }
 
     /// <summary>⛔ THE INTAKE OF A TOTAL INTEGER ARGUMENT WHOSE VALUE THE <c>Int128</c> CARRIER MAY NOT HOLD: <paramref name="x"/>, an integer
@@ -1047,6 +1049,18 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>The memo of <see cref="RawWideArg"/>: one intake per argument node, position and context.</summary>
     private readonly Dictionary<IntakeKey, NumX> _intakes = [];
+
+    /// <summary>The binary64 operands <see cref="RawWideArg"/> took as an integer, as they were before it (<see cref="IntegerLanding"/>).</summary>
+    private readonly Dictionary<IntakeKey, NumX> _floatsAtIntegerPositions = [];
+
+    /// <summary>An argument an arm lands as one integer: a binary64 operand lands ONCE, from its own carrier, so that a value no integer holds
+    /// reaches the function as one its rules refuse and not as the 0 that MOD's intake hands on.</summary>
+    private EmitExpr IntegerLanding(BoundIntrinsicCall ic, int i, bool wide)
+    {
+        NumX taken = RawArg(ic, i);
+        return _floatsAtIntegerPositions.TryGetValue(new IntakeKey(ic, i, ReceiverFor(ic, i)), out NumX operand)
+            ? IntegerIntake(operand, wide, UndecidedIntegerSite(ic, i)) : IntegerIntake(taken, wide);
+    }
 
     /// <summary>An intake's identity: the call NODE (by reference — two equal-looking calls of two statements are two intakes), the
     /// argument's position and the context it is rendered in.</summary>
@@ -1100,13 +1114,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <c>TEST-DATE-YYYYMMDD(10 ** 40)</c> under STANDARD-DECIMAL was a fatal EC-SIZE-OVERFLOW through the wide landing,
     /// where §2023:15.90.4 RV1a answers 1.</para>
     /// </remarks>
-    private EmitExpr IntArgWideSaturating(BoundIntrinsicCall ic, int i)
+    private EmitExpr IntArgWideSaturating(BoundIntrinsicCall ic, int i, long refused = RefusedBySign)
     {
         NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i));
         var site = UndecidedIntegerSite(ic, i);
-        return x.Real ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node)
-            : x.Dec ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node)
-            : IntegerIntake(x, wide: true, site);
+        return x.Real ? Plain(IntrinsicBody.IntegerArgSaturatingReal, site is { } r ? Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, r) : x.Node, Lng(refused))
+            : x.Dec ? Plain(IntrinsicBody.IntegerArgSaturatingDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node, Lng(refused))
+            : IntegerIntake(x, wide: true, site, refused);
     }
 
     /// <summary>Every argument as its position takes it (<see cref="RawArg"/>), in order, for a call with no table(ALL) argument.</summary>
@@ -1491,13 +1505,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(INTEGRAL) — rescaled to scale 0 with TRUNCATION — the §2023:15.3 integer positions, where the argument is required to be an integer already.
     /// ⛔ FOR A <b>PARTIAL</b> FUNCTION ONLY — see <see cref="AsInt"/>, and use
     /// <see cref="IntArgWide"/> when the argument is total.</remarks>
-    private EmitExpr IntArg(BoundIntrinsicCall ic, int i) => AsInt(RawArg(ic, i));   // an integer lands at scale 0 directly — never through a working scale that eats headroom   // an integer lands at scale 0 directly — never through a working scale that eats headroom
+    private EmitExpr IntArg(BoundIntrinsicCall ic, int i) => IntegerLanding(ic, i, wide: false);   // an integer lands at scale 0 directly — never through a working scale that eats headroom   // an integer lands at scale 0 directly — never through a working scale that eats headroom
 
     /// <summary>The WIDE twin of <see cref="IntArg"/> on the NUMERIC channel — the intake for a §15 integer
     /// argument that is <b>TOTAL</b>. <see cref="AsIntWide"/> states the rule and names the drift test that
     /// holds the renderer's intake to the runtime body's declared carrier.</summary>
     /// <remarks>INTAKE(INTEGRAL) — the §2023:15.3 type-6 argument class, on the Int128 carrier — the same scale-0 truncation <see cref="IntArg"/> applies, on a carrier wide enough for a TOTAL argument.</remarks>
-    private EmitExpr IntArgWide(BoundIntrinsicCall ic, int i) => AsIntWide(RawArg(ic, i));
+    private EmitExpr IntArgWide(BoundIntrinsicCall ic, int i) => IntegerLanding(ic, i, wide: true);
 
     /// <summary>
     /// ⛔ THE ONE NARROWING, AND IT RAISES RATHER THAN WRAPS. This emitted a bare
@@ -1887,7 +1901,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(INTEGRAL) — the STRING channel's integer on its own carrier (<see cref="AtIntegerPosition"/>).</remarks>
     private EmitExpr BooleanOfInteger(BoundIntrinsicCall ic)
     {
-        NumX value = AtIntegerPosition(StandardArgument(ic, num.AsNum(ic.Args[0], ReceiverContext.None, keepWide: true)), site: null);
+        NumX operand = StandardArgument(ic, num.AsNum(ic.Args[0], ReceiverContext.None, keepWide: true));
+        NumX value = operand.Real ? operand : AtIntegerPosition(operand, site: null);
         return ExactInteger(value) is { } exact
             ? Body(IntrinsicBody.BooleanOfIntegerExact, exact, ArgInt(ic.Args[1]))
             : Body(IntrinsicBody.BooleanOfInteger, AsIntWide(value), ArgInt(ic.Args[1]));

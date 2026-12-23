@@ -837,6 +837,7 @@ public static partial class CobolIntrinsics
     public static string BooleanOfIntegerExact(CobolExact value, long length)
     {
         if (BooleanLengthRefused(length, out string refused)) return refused;
+        if (value.IsNonFinite(out double none)) return NegativeBooleanValue($"{none}", length);   // refused by the intake already
         return value.Sign < 0
             ? NegativeBooleanValue($"-{value.MagnitudeDigits()}", length)
             : BitConfiguration(value.IntegerMagnitudeBytes(), length);
