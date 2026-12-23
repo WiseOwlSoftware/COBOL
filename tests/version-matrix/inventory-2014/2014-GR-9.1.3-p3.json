@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.3-p3",
+ "rule-digest": "9ec07ea1454e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry; src/WiseOwl.Cobol.Runtime/IO/FileRegistryKey.cs#FileRegistryKey",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_3-p3-2; conformance:cases/9.1@2002-Files/2002-GR-9_1_3-p3; conformance:cases/9.1@2014-Files/2014-GR-9_1_5-1; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared",
+ "notes": "§2014:9.1.3 p3. Arms: internal, one connector per file description (INNER WRITE UNOPENED 48 then INNER OPEN 00); external, one connector however many entries describe it (REC-1 REC-2)."
+}

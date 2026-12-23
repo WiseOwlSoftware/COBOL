@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.8-p2",
+ "rule-digest": "83db43fa9351",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#FileControlBinder.BindFileControl; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#RelativeConnector.ReadRandom",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_8-p2-legal; conformance:cases/_unassigned/l1c24_relative_record_numbering; conformance:cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07; conformance:cases/12.4.5-File-control/pb692-access-random-organization-sequential; conformance:cases/12.4.5-File-control/pb692-access-dynamic-organization-sequential",
+ "notes": "§2014:9.1.8 p2. Arms: relative, created sequential then dynamic and random (CHARLIE ALPHA BRAVO; R2 BBBB) and created random then sequential (S1 BB22); indexed, created random then read sequential, dynamic and random (the g85 lines); sequential organization refuses RANDOM and DYNAMIC (COBOL1858 at 2014)."
+}

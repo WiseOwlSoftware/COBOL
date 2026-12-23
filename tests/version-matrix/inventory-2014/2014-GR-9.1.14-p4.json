@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.14-p4",
+ "rule-digest": "0b9b0425cc15",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PhysicalFileTable",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1c11_sharing_every_device_shareable",
+ "notes": "§2014:9.1.14 p4. A device refused concurrent access would change DK-OPEN=00; the specification of devices is 2014-DOC-A.1-47."
+}

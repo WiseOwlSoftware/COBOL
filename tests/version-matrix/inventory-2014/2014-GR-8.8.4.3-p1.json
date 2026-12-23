@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.3-p1",
+ "rule-digest": "419ab6347a1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#DrainPending; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#EmitStatement; src/WiseOwl.Cobol.Lowering/EmitterState.cs#ResumeTransferNode",
+ "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-p1; conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-1; conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/g2_combined_and_or; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb1432_operand_eval_resume",
+ "notes": "§2014:8.8.4.3 p1. Ignoring parentheses would turn the P1 line of 2002-GR-8_8_4_3-p1 TRUE. Arms: explicit parentheses and nested levels: 2002-GR-8_8_4_3-p1 P1 to P4; implicit level (AND inside OR): g2_combined_and_or K14; a level of one connective (AND chain, OR chain): g2_combined_and_or K09 to K12; evaluation begins at the left and stops once the level is decided: 2002-GR-8_8_4_3-1 CNT lines, udf_per_eval."
+}

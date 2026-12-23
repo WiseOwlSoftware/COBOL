@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.14-p1",
+ "rule-digest": "7ced54d60664",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p1; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/9.1@2002-Files/2002-GR-9_1_14-p8-2; conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_no_other_inert",
+ "notes": "§2014:9.1.14 p1. Arms: participation in record locking (l1c17_lock_mode_no_other_inert: locks count under ALL OTHER and are ignored under NO OTHER); the mode limits other connectors (2002-GR-9_1_14-p1, pb321 S1 to S7); only for the duration of the OPEN (2002-GR-9_1_14-p8-2 B-AFTER 00)."
+}

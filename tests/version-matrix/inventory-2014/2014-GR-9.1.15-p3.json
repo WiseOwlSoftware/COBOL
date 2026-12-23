@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.15-p3",
+ "rule-digest": "3f7ea7585f13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRecordLock.cs#FileRecordLock; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#Unlock",
+ "test-ref": "conformance:cases/9.1@2014-Files/2014-GR-9_1_15-p3; conformance:cases/14.9.27-OPEN/pb322_clauseless_reader_sees_record_lock; conformance:cases/12.4.5.9-LOCK-MODE/l1c17_lock_mode_manual_explicit_only; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release; conformance:cases/12.4.5.9-LOCK-MODE/pb338_read_releases_prior_lock",
+ "notes": "§2014:9.1.15 p3. Arms: only a locking phrase sets a lock (l1c17_lock_mode_manual_explicit_only; this draft FREE-3 00); locking phrase of READ and of WRITE (this draft HELD-1, HELD-2); single record (pb322, pb338) and multiple records (l1c25); release by UNLOCK (pb322 single; this draft multiple), by WITH NO LOCK and CLOSE (l1c25)."
+}

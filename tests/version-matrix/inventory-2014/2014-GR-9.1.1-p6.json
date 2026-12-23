@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-p6",
+ "rule-digest": "99e630e9444e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion.ToMedium; src/WiseOwl.Cobol.Runtime/IO/CodeSetConversion.cs#CodeSetConversion.ToNative; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal",
+ "test-ref": "conformance:cases/13.18.24@2014-FORMAT-clause/2014-GR-13_18_24_3-4; conformance:cases/13.18.13-CODE-SET/pb793_code_set_ebcdic; conformance:cases/13.16.13@2002-CODE-SET-CLAUSE/g2cs401_selected_entry_conversion",
+ "notes": "§2014:9.1.1 p6. Arms: FORMAT translation, output (medium read without FORMAT prints [ABCX1-1010-012+034]) and input (RESTORED); CODE-SET translation, output (MEDIUM-1=194) and input (ROUNDTRIP=[AB012]). Padding is added or deleted only as necessary: no device WiseOwl uses requires it, so no program can observe that arm. The 2002 FORMAT round trip of the twin is replaced: it would pass with no translation."
+}

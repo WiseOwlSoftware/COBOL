@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.1-p2",
+ "rule-digest": "29ebd07dd9ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Rewrite",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_1-p2; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-16; conformance:cases/13.18.38-OCCURS/l1c20_odo_record_varying_no_depending",
+ "notes": "§2014:9.1.7.1 p2. Arms: update in place (XXXXX then BBBBB); a replacing record of another size is refused (status 44, record unchanged)."
+}
