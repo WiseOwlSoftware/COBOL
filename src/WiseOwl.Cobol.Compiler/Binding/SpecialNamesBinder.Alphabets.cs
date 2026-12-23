@@ -488,14 +488,20 @@ public sealed partial class SpecialNamesBinder
     private static string DescribeChar(char c) => c > ' ' && c < (char)0x7F ? $"'{c}'" : $"U+{(int)c:X4}";
 
     /// <summary>The national coded-character-set name a definition consists of ("UCS-4" / "UTF-8" / "UTF-16"),
-    /// or null. These are §2023:8.9 CONTEXT-SENSITIVE words scoped to the ALPHABET clause — they arrive as a single
-    /// plain <c>cobolWord</c> alphabet entry (never lexer keywords; they stay user-definable elsewhere), so the
-    /// shape is: exactly one entry, no THROUGH/ALSO, one cobolWord, whose text is one of the three names.</summary>
-    private static string? CodeSetNameOf(Core.AlphabetDefinitionContext def, Editions.CobolWordsMap cobolWords)
+    /// or null. They are §2023:8.10 context-sensitive words of the ALPHABET clause, printed in its FOR NATIONAL branch alone: there the
+    /// grammar reads the keyword (<c>codedCharacterSetWord</c>). In the other branch the word is a user-defined one, so a constant-name
+    /// of that spelling is literal-1 (§2023:13.10.3 SR2); a word that names no constant is taken for the coded character set the
+    /// program meant, and the caller refuses it by name.</summary>
+    private string? CodeSetNameOf(Core.AlphabetDefinitionContext def, Editions.CobolWordsMap cobolWords)
     {
-        if (def.alphabetEntry() is not [{ } entry]) return null;
-        if (entry.THRU() is not null || entry.THROUGH() is not null || entry.ALSO().Length > 0) return null;
-        if (entry.ChildCount != 1 || entry.GetChild(0) is not Core.CobolWordContext w) return null;
+        Antlr4.Runtime.ParserRuleContext? w = def.codedCharacterSetWord();
+        if (w is null)
+        {
+            if (def.alphabetEntry() is not [{ ChildCount: 1 } entry] || entry.GetChild(0) is not Core.CobolWordContext only
+                || _host.Symbols.Constants.NamesConstant(only))
+                return null;
+            w = only;
+        }
         // >>COBOL-WORDS (ISO §2023:7.3.10.4 GR2/GR3/GR4): a §2023:8.9/§2023:8.10 word the lexer does not
         // tokenize (UCS-4 / UTF-8 / UTF-16 are §2023:8.10 context-sensitive) is reached ONLY through the map. The
         // CANONICAL name is what is returned, so the downstream Phrase tag never carries a user synonym.
