@@ -2,7 +2,7 @@
  "rule-id": "2002-DOC-B.1-65",
  "rule-digest": "8930bc45f2fd",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-65; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#TextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#ImageOf",
- "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-65; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_every_content; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_signed_values",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-65; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#TextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#ImageOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#FloatTextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#FloatImageOf",
+ "test-ref": "conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-65; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_every_content; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_signed_values; conformance:cases/13.18.24-FORMAT-clause/pb8242_format_restores_non_finite",
  "notes": "Conforms by observation at --std 2002: 2002-DOC-B_1-65 sets a filler bit before the WRITE and it is restored as zero, the documented exclusion; a zero with a negative sign from MOVE -100 is restored negative, as is every other content of a numeric item (pb8241_format_restores_every_content; kb/Work PB8241). format_roundtrip_bit never sets the filler bit."
 }
