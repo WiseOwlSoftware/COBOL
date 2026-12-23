@@ -555,4 +555,16 @@ public sealed class IntrinsicArgumentClassDriftTests
             $"{classLists} list(s) of classes and {categoryLists} of categories read — the message's wording changed and this test reads nothing");
         Assert.True(problems.Count == 0, string.Join(Environment.NewLine, problems.Distinct().Order()));
     }
+
+    /// <summary>A message names an operand by the number its function's general format gives it: STANDARD-COMPARE is "( argument-1
+    /// argument-2 [ ordering-name-1 ] [ argument-4 ] )" (§2023:15.85.2), so its third operand is argument-4, and it is the only format
+    /// with a name before a numbered argument. In every other schema an operand's number is its place.</summary>
+    [Fact]
+    public void AnOperandsNumber_IsTheGeneralFormats()
+    {
+        Assert.Equal([1, 2, 4], Enumerable.Range(0, 3).Select(IntrinsicArgumentRules.Verified[new("STANDARD-COMPARE")].NumberOf));
+        foreach (var (key, schema) in IntrinsicArgumentRules.Verified.Where(kv => kv.Key.Word != "STANDARD-COMPARE"))
+            for (int i = 0; i < schema.OperandCount + (schema.Tail is null ? 0 : 3); i++)
+                Assert.True(schema.NumberOf(i) == i + 1, $"FUNCTION {key.Word}: operand {i + 1} is called argument-{schema.NumberOf(i)}");
+    }
 }

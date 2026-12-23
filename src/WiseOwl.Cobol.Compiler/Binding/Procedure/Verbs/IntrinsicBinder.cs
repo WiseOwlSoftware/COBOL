@@ -2232,11 +2232,14 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // §2023:8.5.1.12.1 definition (IsVariableLengthGroup — an ODO group is FIXED-length and stays legal).
         // Placed BEFORE the Verified early-return: a
         // deliberately-unscreened function is unscreened for CLASS, not for this shape rule.
+        // An operand is named by the number the general format gives it (ArgSchema.NumberOf), which its place in the list is not
+        // where an optional name stands before it.
+        IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema);
         if (sig.Name is not ("LENGTH" or "BYTE-LENGTH"))
             for (int i = 0; i < args.Count; i++)
                 if (args[i] is BoundFieldOperand { Place.DescribedItem: { IsGroup: true } g }
                     && IsVariableLengthGroup(g))
-                    Report($"FUNCTION {sig.Name} argument-{i + 1} ('{g.DisplayName}') is a variable-length "
+                    Report($"FUNCTION {sig.Name} argument-{schema?.NumberOf(i) ?? i + 1} ('{g.DisplayName}') is a variable-length "
                         + "group, which " + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + " admits only where the function definition explicitly "
                         + "permits it — only LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.50.4 RV7") + ") and BYTE-LENGTH (" + IntrinsicCitations.BareRule(ctx.Edition.Edition, "§2023:15.14.4 RV6") + ") do");
 
@@ -2244,7 +2247,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // BYTE-LENGTH "s" where §2023:15.14.3 admits any class, and default an empty row to numeric, rejecting legal programs). A function absent from Verified is not
         // screened, so this can only ever ADD rejections that a cited §15 rule demands. `schema.At(i)` counts OPERANDS: a
         // name position its binder consumed (an ordering-name, a locale-name) is no operand.
-        if (!IntrinsicArgumentRules.Verified.TryGetValue(new(sig.Name), out var schema)) return;
+        if (schema is null) return;
 
         // PER-POSITION. `schema.At(i)` is null for a position the clause does not describe —
         // UNSCREENED, never screened by whatever the previous position declared, which is exactly the mistake a
@@ -2259,7 +2262,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
             // positions — the clauses each say "zero-length LITERAL" — so screening on width would reject legal
             // source, which would turn conforming programs away.
             if (rule.NoZeroLengthClause is { } zlClause && args[i] is BoundStringLiteral { Value.Length: 0 })
-                Report($"FUNCTION {sig.Name} argument-{i + 1} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
+                Report($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} is a zero-length literal, which {EditionInfo.Designated(IntrinsicCitations.ClauseSince2002(ctx.Edition.Edition, sig.Name, zlClause))} "
                     + "does not admit");
             // The position's OTHER predicates — width, operand shape, the strong-type exclusion —
             // each its own rule with its own clause; the class kind below is the last of them, not the only one.
@@ -2275,12 +2278,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (p.AppliesAt(ctx.Edition.Edition.Year)
                     && IntrinsicArgumentRules.PredicateViolation(p, args[i], KnownWidth(args[i]), ctx.Edition.Edition, sig.Name) is { } pWhy)
                 {
-                    Emit($"FUNCTION {sig.Name} argument-{i + 1} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
+                    Emit($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {pWhy}", coercible: IntrinsicArgumentRules.IsCoercible(p, rule, args[i]));
                     notADataItem |= p.Kind is ArgPredicateKind.DataItemOnly;
                 }
             if (notADataItem) continue;
             if (IntrinsicArgumentRules.Violation(rule, args[i], ctx.Edition.Edition, ctx.Options.Arithmetic, sig.Name) is not { } why) continue;
-            ReportClass($"FUNCTION {sig.Name} argument-{i + 1} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
+            ReportClass($"FUNCTION {sig.Name} argument-{schema.NumberOf(i)} {why} ({IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, rule.Clause)})", args[i]);
         }
 
         // CROSS-ARGUMENT — §2023:15.59.3 AR2 and its siblings, which no per-position check can see.
