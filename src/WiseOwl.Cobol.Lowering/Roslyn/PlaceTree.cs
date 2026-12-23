@@ -211,8 +211,8 @@ internal sealed partial class PlaceTree
             : _b.Call(RuntimeRefs.CobolBool.Selected, null, stored, _b.Constant(Int, pic.Length));
     }
 
-    /// <summary>Whether a subscript of <paramref name="p"/>'s fixed tables is a run-time value, which can be out of range: in the path of the storage, and for a window in the
-    /// terms of its offset.</summary>
+    /// <summary>Whether a subscript of <paramref name="p"/>'s fixed tables can be out of range, a run-time value or a constant that is (<see cref="Position.IsOccurrenceOf"/>): in
+    /// the path of the storage, and for a window in the terms of its offset.</summary>
     internal static bool CanSelectNone(Place p)
     {
         return p switch
@@ -225,7 +225,7 @@ internal sealed partial class PlaceTree
 
         static bool InPath(AccessPath path) => path.Segments.Any(s => s switch
         {
-            FixedTableSegment t => t.OneBasedIndex is not PositionConstant,
+            FixedTableSegment t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest),
             CellTableSegment c => InTerms(c.Ordinal),
             _ => false,
         });
@@ -234,7 +234,7 @@ internal sealed partial class PlaceTree
         static bool InTerms(Position position) => position switch
         {
             PositionLocal => true,
-            PositionOffset o => InTerms(o.Origin) || o.Terms.Any(t => t is { Bound: not null, Index: not PositionConstant }),
+            PositionOffset o => InTerms(o.Origin) || o.Terms.Any(t => t.Bound is { } bound && !t.Index.IsOccurrenceOf(bound.Highest)),
             PositionBinary b => InTerms(b.Left) || InTerms(b.Right),
             PositionGroup g => InTerms(g.Inner),
             _ => false,
@@ -888,7 +888,7 @@ internal sealed partial class PlaceTree
             DynTablePlace d => d.Path,
             _ => throw new InvalidOperationException($"a {group.GetType().Name}, which holds no record struct"),
         };
-        var levels = path.Segments.OfType<FixedTableSegment>().Where(t => t.OneBasedIndex is not PositionConstant).ToList();
+        var levels = path.Segments.OfType<FixedTableSegment>().Where(t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest)).ToList();
         if (levels.Count == 0 || !composed && !HoldsValues(group.Item)) return image;
         var tests = levels.Select(t => (EmitExpr)_b.Call(RuntimeRefs.CobolTable.Selects, null, ToOccurrence(PositionOf(t.OneBasedIndex)), LongConstant(t.Highest)));
         var imageOf = EmitTypeText.Is(image.Type, Primitive.String) ? RuntimeRefs.CobolTable.ImageOf_String_Boolean : RuntimeRefs.CobolTable.ImageOf_CobolVarGroup_Boolean;

@@ -42,6 +42,11 @@ public closed record Position
         _ => null,
     };
 
+    /// <summary>Whether the compiler knows this subscript to select an occurrence of a table of <paramref name="highest"/> occurrences: a constant, or an
+    /// expression of constants, of 1 through <paramref name="highest"/> (ISO §2023:8.4.2.3.4 GR2). A run-time value is not known to, and a constant
+    /// outside the range does not.</summary>
+    public bool IsOccurrenceOf(int highest) => ConstantValue is { } value && value >= 1 && value <= highest;
+
     /// <summary>What this position is written with when that is numeric literals alone and no exponentiation operator, whether or not its
     /// value is known (<see cref="ConstantValue"/>); null when a term is read from storage. The question of the rules that
     /// place a bit data item (<c>BitAlignmentRule.Admits</c>).</summary>
