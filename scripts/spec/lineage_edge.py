@@ -1,0 +1,414 @@
+#!/usr/bin/env python3
+"""THE PAIRS OF AN EDGE BETWEEN TWO HELD EDITIONS THE LINEAGE DOES NOT LINK (2002 and 2014): which rules of the newer edition
+continue a rule of the older one unchanged, so that a cleared test of the older rule credits the newer one
+(DESIGN-conformance-suite.md section 3.5, kb/Work PB9150).
+
+    python scripts/selftests/spec/lineage_edge/test_edge.py   # its cases (the case layout)
+    python scripts/spec/lineage_edge.py --write [EDGE]        # docs/rearchitecture/spec-lineage-edge-<older>-<newer>.json
+    python scripts/spec/lineage_edge.py --check [EDGE]        # a stale file, or a read or a table that does not fit: RED
+    python scripts/spec/lineage_edge.py --side-by-side FILE [--rules FILE]
+                                                              # the reads still owed, the texts of both editions beside each other
+
+No sentence of the 1985 text is a sentence of the 2002 text, so every rule of the edge 85|2002 is paired by a change record or a
+READ. The 2002 and 2014 texts print most rules in the same words, so this edge has a third way, for words that are the same on
+both sides and refer to nothing that differs. It is the lineage screen's (`lineage_screen.py`): the pair is computed, the screen
+asks every question its triggers know, and a pair a trigger flags is decided by a read like any other.
+
+  THE PAIR      the rules of one kind and one construct whose words are the same once clause numbers are set aside (`key`:
+                `lineage.pairing_text`, each clause number read as `#`).
+  THE SCREEN    the edge's trigger table (`scripts/spec/data/lineage-screen-triggers-<older>-<newer>.json`), read by the mechanisms
+                of `lineage_screen.py` and this module's own (`MECHANISMS`), which look at what the words refer to: a clause or a
+                rule cited by number, an operand or a format of the general format, a defined term, an exception condition, a
+                behaviour the compiler switches between the two editions, a rule the edge's register names as a variant.
+  THE READ      a pair a trigger flags, and a newer rule with no pair, is OWED a read, a case of
+                `tests/version-matrix/lineage-reads-<newer>/<slice>.json` in the form of every read record (`lineage_reads.py`) that
+                names the older rule in `counterpart-<older>`. A SAME its refuter UPHELD continues that rule; any other read, or
+                none, continues nothing.
+
+What this decides is the suite's TEST CREDIT alone (`obligations.continuation`): no change record is written and no inventory
+verdict rests on it, as for the reads of the edge 85|2002 (kb/Work PB7218). `lineage.edge_continued_by` reads the committed file.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import pathlib
+import re
+import sys
+from typing import Any, Callable, Iterable
+
+HERE = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.append(str(HERE.parent))  # scripts/, for standard_streams
+from standard_streams import ensure_utf8  # noqa: E402
+import inventory_schema  # noqa: E402
+import lineage  # noqa: E402
+import lineage_screen as screen  # noqa: E402  (the mechanisms and the texts)
+import variants  # noqa: E402  (the edge's register)
+from lineage_screen import Marks, Screen, construct_clause  # noqa: E402
+
+REPO = inventory_schema.REPO
+#: A clause number inside a rule's text: what a renumbering changes and nothing else.
+CLAUSE = re.compile(r"\b(?:\d{1,2}|[A-H])(?:\.\d+)+\b")
+
+Rule = dict[str, Any]
+
+
+def edges(schema: inventory_schema.Schema | None = None) -> tuple[str, ...]:
+    """The edges whose pairs are computed here: those of the schema's `variants.edges` that name a `pairs` file."""
+    return tuple(e for e, spec in (schema or inventory_schema.load_schema()).variants["edges"].items() if "pairs" in spec)
+
+
+def years(edge: str) -> tuple[int, int]:
+    """The two years of an edge as a band spells them (`2002|2014`)."""
+    older, _, newer = edge.partition("|")
+    by = {e.spelling: e.year for e in inventory_schema.load_schema().all_editions}
+    return by[older], by[newer]
+
+
+def table_path(edge: str) -> pathlib.Path:
+    return REPO / "scripts" / "spec" / "data" / f"lineage-screen-triggers-{edge.replace('|', '-')}.json"
+
+
+# -- the pairs ------------------------------------------------------------------------------------------------------------
+
+def key(rule: Rule) -> tuple[str, str]:
+    """What makes two rules the same words: the kind, and the text with its typography erased and each clause number set aside."""
+    return rule["kind"], CLAUSE.sub("#", lineage.pairing_text(rule["text"]))
+
+
+def _subject(rule: Rule) -> list[str]:
+    return re.sub(r"\b(rule|format|value|argument)s\b", r"\1", rule["subject"].strip().lower()).split()
+
+
+def same_subject(a: Rule, b: Rule) -> bool:
+    """One construct, as the two editions head its clause: the same words, or one heading's words extending the other's
+    (`LOCALE-DATE` and `LOCALE-DATE function`)."""
+    x, y = _subject(a), _subject(b)
+    n = min(len(x), len(y))
+    return n > 0 and (x[:n] == y[:n] or x[-n:] == y[-n:])
+
+
+def pairs(older: Iterable[Rule], newer: Iterable[Rule]) -> list[dict[str, Any]]:
+    """The pairs as the screen reads them, one per older rule: `rule-id` the older rule, `to` the newer rules of its words, `match`
+    `exact` or, when no newer rule of the words is one construct with it, `other-subject`. A newer rule that several older rules
+    share (one construct prints a sentence twice) goes to the one of its own ordinal and format band; where none decides, every
+    one of them is marked `shared`."""
+    by: dict[tuple[str, str], list[Rule]] = {}
+    for r in older:
+        by.setdefault(key(r), []).append(r)
+    to: dict[str, list[str]] = {}
+    match: dict[str, str] = {}
+    for r in newer:
+        hits = by.get(key(r), [])
+        own = [h for h in hits if same_subject(h, r)]
+        same_place = [h for h in own if h["ordinal"] == r["ordinal"] and h.get("band-formats") == r.get("band-formats")]
+        found = own if len(own) == 1 else same_place if len(same_place) == 1 else own or hits
+        kind = "other-subject" if not own else "exact" if len(found) == 1 else "shared"
+        for h in found:
+            to.setdefault(h["id"], []).append(r["id"])
+            match[h["id"]] = kind if match.get(h["id"], kind) == kind else "shared"
+    return [{"rule-id": rid, "to": to[rid], "match": match[rid]} for rid in to]
+
+
+# -- the mechanisms of an edge: what the same words refer to. Each returns {older rule-id: detail}. ------------------------
+
+def _pairs_of(s: Screen) -> Iterable[tuple[Rule, Rule]]:
+    """Each pair of one newer rule, `(older, newer)`: a pair of several is flagged by `pair-targets`, whatever it refers to."""
+    for x in s.pairs:
+        if len(x["to"]) == 1:
+            yield s.rules[x["rule-id"]], s.newer_rules[x["to"][0]]
+
+
+def _clause_words(s: Screen, year: int, clause: str) -> list[str] | None:
+    """The words of a clause of `year` with its subclauses, None when the text has no such clause."""
+    texts = s.clauses(year)
+    return s.once(f"words {year} {clause}", lambda: screen.diff_words(texts.subtree(clause))) if clause in texts.own else None
+
+
+def _cited_clause(s: Screen, p: dict[str, Any]) -> Marks:
+    """A clause the two texts cite in one place is not the same words on the two sides, its subclauses included."""
+    out = {}
+    for old, new in _pairs_of(s):
+        why = set()
+        for a, b in zip(CLAUSE.findall(old["text"]), CLAUSE.findall(new["text"])):
+            x, y = _clause_words(s, s.year, a), _clause_words(s, s.newer_year, b)
+            if x is None or y is None or x != y:
+                why.add(f"§{s.year}:{a} against §{s.newer_year}:{b}")
+        if why:
+            out[old["id"]] = "; ".join(sorted(why))
+    return out
+
+
+_RULE_REF = re.compile(r"\b(?:(syntax|general|argument|returned[ -]values?) )?rules? (\d+)((?:[a-z]\b)?(?:(?:,| and| or| through|, and| to)+ \d+[a-z]?)*)",
+                       re.I)
+_REF_KIND = {"syntax": "SR", "general": "GR", "argument": "AR"}
+
+
+def _numbered(rules: dict[str, Rule]) -> dict[tuple[str, str, int], list[Rule]]:
+    out: dict[tuple[str, str, int], list[Rule]] = {}
+    for r in rules.values():
+        out.setdefault((construct_clause(r), r["kind"], r["ordinal"]), []).append(r)
+    return out
+
+
+def _cited_rule(s: Screen, p: dict[str, Any]) -> Marks:
+    """The rule cites a rule of its own construct by number, and the two rules of that number are not one pair."""
+    older, newer = s.once("numbered older", lambda: _numbered(s.rules)), s.once("numbered newer", lambda: _numbered(s.newer_rules))
+    to = s.once("pair targets", lambda: {x["rule-id"]: set(x["to"]) for x in s.pairs})
+    out = {}
+    for old, new in _pairs_of(s):
+        bad = set()
+        for m in _RULE_REF.finditer(old["text"]):
+            kind = _REF_KIND.get(m[1].lower(), "RV") if m[1] else old["kind"]
+            for n in {int(m[2]), *(int(d) for d in re.findall(r"\d+", m[3]))}:
+                a, b = older.get((construct_clause(old), kind, n), []), newer.get((construct_clause(new), kind, n), [])
+                if not a or not b or not all(any(y["id"] in to.get(x["id"], ()) for y in b) for x in a):
+                    bad.add(f"{kind}{n}")
+        if bad:
+            out[old["id"]] = "rules cited by number that are not the same words on the two sides: " + ", ".join(sorted(bad))
+    return out
+
+
+_OPERAND = re.compile(r"\b[a-z]+(?:-[a-z]+)*-\d+\b")
+_FORMAT_NAME = re.compile(r"\bformats? \d", re.I)
+_FORMAT_HEAD = re.compile(r"\bFormat (\d+)\s*\(([^)]*)\)")
+_TOKEN = re.compile(r"[A-Za-z][A-Za-z0-9-]*")
+
+
+def operand_places(formats: Iterable[str]) -> dict[str, frozenset[str]]:
+    """Each operand of a general format to the places it stands in, each the nearest keyword before it: an operand behind the same
+    keywords is the same operand, whatever phrase the newer edition added elsewhere in the format."""
+    out: dict[str, set[str]] = {}
+    for text in formats:
+        before = ""
+        for w in _TOKEN.findall(re.sub(r"<[^>]+>", "", text)):
+            if w.isupper():
+                before = w
+            elif _OPERAND.fullmatch(w):
+                out.setdefault(w, set()).add(before)
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def _formats(rules: dict[str, Rule]) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    for r in rules.values():
+        if r["kind"] == "FMT":
+            out.setdefault(construct_clause(r), []).append(r["text"])
+    return out
+
+
+def _format_operand(s: Screen, p: dict[str, Any]) -> Marks:
+    """The rule names an operand of its general format that stands behind other keywords in the other edition's format, or a format by
+    its number (in its text, or by the band it stands in) and the two editions number the formats otherwise."""
+    older, newer = s.once("formats older", lambda: _formats(s.rules)), s.once("formats newer", lambda: _formats(s.newer_rules))
+    out = {}
+    for old, new in _pairs_of(s):
+        a, b = older.get(construct_clause(old), []), newer.get(construct_clause(new), [])
+        if old["kind"] == "FMT" or [key({"kind": "", "text": t}) for t in a] == [key({"kind": "", "text": t}) for t in b]:
+            continue
+        x, y = operand_places(a), operand_places(b)
+        why = sorted({o for o in _OPERAND.findall(old["text"]) if x.get(o) != y.get(o)})
+        if _FORMAT_NAME.search(old["text"]) or old.get("band-formats"):
+            heads = [[(n, t.strip().lower()) for f in side for n, t in _FORMAT_HEAD.findall(f)] for side in (a, b)]
+            if heads[0] != heads[1]:
+                why.append("the numbers of its formats")
+        if why:
+            out[old["id"]] = ", ".join(why)
+    return out
+
+
+_EXCEPTION = re.compile(r"\bEC(?:-[A-Z0-9]+)+\b")
+
+
+def exception_rows(text: str) -> dict[str, frozenset[str]]:
+    """Each exception condition to its rows of the table of exception conditions (`| EC-SIZE-ZERO-DIVIDE | Fatal | ... |`)."""
+    out: dict[str, set[str]] = {}
+    for ln in text.splitlines():
+        cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+        if ln.lstrip().startswith("|") and len(cells) == 3 and _EXCEPTION.fullmatch(cells[0]):
+            out.setdefault(cells[0], set()).add(" ".join(screen.diff_words(" ".join(cells[1:]))))
+    return {k: frozenset(v) for k, v in out.items()}
+
+
+def _exception_condition(s: Screen, p: dict[str, Any]) -> Marks:
+    """The rule names an exception condition whose row of the standard's table (its category, its meaning) differs."""
+    rows = [s.once(f"exceptions {y}", lambda y=y: exception_rows("\n".join(s.clauses(y).own.values()))) for y in (s.year, s.newer_year)]
+    out = {}
+    for old, _new in _pairs_of(s):
+        if bad := sorted({e for e in _EXCEPTION.findall(old["text"]) if rows[0].get(e) != rows[1].get(e)}):
+            out[old["id"]] = ", ".join(bad)
+    return out
+
+
+def _register(s: Screen, p: dict[str, Any]) -> Marks:
+    """The pair names a rule that a variant of the edge's register names, on either side."""
+    named: dict[str, list[str]] = s.table["register"]
+    out = {}
+    for x in s.pairs:
+        if items := sorted({i for r in (x["rule-id"], *x["to"]) for i in named.get(r, [])}):
+            out[x["rule-id"]] = ", ".join(items)
+    return out
+
+
+MECHANISMS: dict[str, Callable[[Screen, dict[str, Any]], Marks]] = {
+    "cited-clause": _cited_clause, "cited-rule": _cited_rule, "format-operand": _format_operand,
+    "exception-condition": _exception_condition, "register": _register}
+screen.MECHANISMS.update(MECHANISMS)
+
+
+def register_rows(register: variants.Register) -> dict[str, list[str]]:
+    """Each rule of either side that a variant names to the ids of the variants."""
+    out: dict[str, list[str]] = {}
+    for item in register.variants():
+        for rule in (*item.rows_older, *item.rows_newer):
+            out.setdefault(rule, []).append(item.id)
+    return out
+
+
+def screen_of(edge: str, table: dict[str, Any] | None = None) -> Screen:
+    """The screen of `edge`: its older edition's rules, its newer edition's, the pairs and its trigger table."""
+    older, newer = years(edge)
+    schema = inventory_schema.load_schema()
+    if table is None:
+        table = json.loads(table_path(edge).read_text(encoding="utf-8"))
+        screen.triggers(table)
+        table["register"] = register_rows(variants.load(edge, schema))
+    s = Screen.between(older, newer, [], table)
+    s.pairs = pairs(s.rules.values(), s.newer_rules.values())
+    return s
+
+
+# -- what each newer rule is ----------------------------------------------------------------------------------------------
+
+def document(edge: str, s: Screen) -> dict[str, Any]:
+    """The committed file of `edge`: `continued`, each newer rule to the one older rule whose words it has and which no trigger flags;
+    `owed`, each other newer rule with the older rules of its words (none for a rule reworded, added or moved to another construct) and
+    what a read must answer."""
+    marks = screen.text_marks(s)
+    by_newer: dict[str, list[str]] = {}
+    for x in s.pairs:
+        for t in x["to"]:
+            by_newer.setdefault(t, []).append(x["rule-id"])
+    flags = {old: {name: m[old] for name, m in marks.items() if old in m} for old in s.rules}
+    continued, owed = {}, {}
+    for rid in s.newer_rules:
+        olds = by_newer.get(rid, [])
+        if len(olds) == 1 and not flags[olds[0]]:
+            continued[rid] = olds[0]
+        else:
+            owed[rid] = {f"counterpart-{s.year}": olds, "flags": flags[olds[0]] if len(olds) == 1 else {}}
+    older, newer = edge.split("|")
+    counts = {"rules": len(s.newer_rules), "continued": len(continued), "owed": len(owed),
+              "owed, no older rule of the same words": sum(1 for o in owed.values() if not o[f"counterpart-{s.year}"]),
+              **{f"flagged {name}": len(m) for name, m in marks.items()}}
+    return {"_comment": [
+        f"THE PAIRS OF THE EDGE {edge} (lineage_edge.py, kb/Work PB9150; DESIGN-conformance-suite.md section 3.5). `continued`: each",
+        f"{newer} rule whose words are one {older} rule's and refer to nothing that differs; `owed`: every other {newer} rule, with the",
+        f"{older} rules of its words and the flags a read must answer (tests/version-matrix/lineage-reads-{newer}/). It serves the",
+        "suite's test credit alone (lineage.edge_continued_by): no change record and no inventory verdict rests on it.",
+        "Regenerate: python scripts/spec/lineage_edge.py --write; --check fails when it is stale."],
+        "edge": edge, "counts": counts, "continued": continued, "owed": owed}
+
+
+def pairs_path(edge: str, schema: inventory_schema.Schema | None = None) -> pathlib.Path:
+    return REPO / (schema or inventory_schema.load_schema()).variants["edges"][edge]["pairs"]
+
+
+def read_errors(edge: str, s: Screen) -> list[str]:
+    """Why a read record of the edge does not fit: a counterpart the older catalog lacks, a SAME with none, or a SAME of a pair the
+    screen flags that leaves a flag of it unanswered (a flag is a question the read must answer, by the trigger's name)."""
+    import lineage_reads  # noqa: PLC0415  (the one normalization of a read record; this module's cases need none)
+    flags = {old: m for old, m in ((x["rule-id"], x) for x in s.pairs)}
+    marks = screen.text_marks(s)
+    out = []
+    directory = lineage_reads.reads_dir(s.newer_year)
+    lineage_reads.load(s.newer_year)   # the digests and the shape of every record (a SystemExit names what cannot be read)
+    for path in sorted(directory.glob("*.json")) if directory.is_dir() else []:
+        for c in json.loads(path.read_text(encoding="utf-8"))["read"]["cases"]:
+            named = c.get(f"counterpart-{s.year}") or []
+            where = f"{path.stem}: {c['rule-id']}"
+            out += [f"{where} names {r}, which the {s.year} catalog does not hold" for r in named if r not in s.rules]
+            if c["verdict"] != "SAME":
+                continue
+            if not named:
+                out.append(f"{where} is SAME and names no {s.year} rule in counterpart-{s.year}")
+            answered = " ".join((c.get("flags-answered") or {}))
+            for old in named:
+                if old in flags and c["rule-id"] in flags[old]["to"]:
+                    out += [f"{where}: the flag {name} ({m[old]}) is unanswered" for name, m in marks.items()
+                            if old in m and name not in answered]
+    return out
+
+
+# -- the command line -----------------------------------------------------------------------------------------------------
+
+def side_by_side(edge: str, s: Screen, doc: dict[str, Any], rules: Iterable[str] | None = None) -> str:
+    """The reads still owed, each newer rule beside the older rule it is read against: its counterpart of the same words, or the older
+    rule of its kind nearest in words (a place to start, never a pair)."""
+    import difflib  # noqa: PLC0415
+    held = lineage.upheld_reads(s.newer_year)
+    by_kind: dict[str, list[tuple[list[str], Rule]]] = {}
+    for r in s.rules.values():
+        by_kind.setdefault(r["kind"], []).append((screen.diff_words(r["text"]), r))
+    out = []
+    for rid in rules if rules is not None else doc["owed"]:
+        if rid not in doc["owed"] or rid in held:
+            continue
+        entry, new = doc["owed"][rid], s.newer_rules[rid]
+        olds = [s.rules[o] for o in entry[f"counterpart-{s.year}"]]
+        if not olds:
+            words = screen.diff_words(new["text"])
+            near = [(difflib.SequenceMatcher(None, words, w, autojunk=False).ratio(), r["id"], r)
+                    for w, r in by_kind.get(new["kind"], []) if same_subject(r, new)]
+            olds = [max(near)[2]] if near else []
+        out.append(f"## {rid} ({new['subject']})\n{edge.split('|')[1]}: {new['text']}")
+        out += [f"{edge.split('|')[0]} {o['id']}: {'(the same words)' if key(o) == key(new) else o['text']}" for o in olds] or ["(no older rule of the construct)"]
+        out += [f"  flag {name}: {detail}" for name, detail in entry["flags"].items()]
+        out.append("")
+    return "\n".join(out)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="The pairs of an edge between two held editions the lineage does not link (kb/Work PB9150).")
+    ap.add_argument("--write", action="store_true", help="write the edge's file")
+    ap.add_argument("--check", action="store_true", help="the file is current, the table and the reads fit (a gate audit)")
+    ap.add_argument("--side-by-side", metavar="FILE", help="write the reads still owed, both texts beside each other")
+    ap.add_argument("--rules", metavar="FILE", help="with --side-by-side: a JSON list of the newer rule ids to write")
+    ap.add_argument("--edge", help="one edge (default: every edge with pairs)")
+    a = ap.parse_args(argv)
+    if not (a.write or a.check or a.side_by_side):
+        ap.print_help()
+        return 2
+    red = []
+    for edge in [a.edge] if a.edge else edges():
+        s = screen_of(edge)
+        doc = document(edge, s)
+        path = pairs_path(edge)
+        print(f"{edge}: " + ", ".join(f"{k} {v}" for k, v in doc["counts"].items()))
+        if a.side_by_side:
+            wanted = json.loads(pathlib.Path(a.rules).read_text(encoding="utf-8")) if a.rules else None
+            pathlib.Path(a.side_by_side).write_text(side_by_side(edge, s, doc, wanted), encoding="utf-8", newline="\n")
+            continue
+        text = json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
+        errs = screen.table_errors(s) + read_errors(edge, s)
+        for o in screen.undecided(s):
+            print(f"  · owed: {o}")
+        for e in errs:
+            print(f"  ⛔ {e}")
+        if a.write:
+            path.write_text(text, encoding="utf-8", newline="\n")
+            print(f"wrote {path.relative_to(REPO)}")
+        elif not path.exists() or path.read_text(encoding="utf-8") != text:
+            print(f"⛔ STALE: {path.relative_to(REPO)}")
+            errs.append("stale")
+        if errs:
+            red.append(edge)
+    if a.check:
+        print(f"=== LINEAGE EDGE: {'GREEN' if not red else f'RED ({red}; lineage_edge.py --write regenerates the file)'} ===")
+    return 1 if red else 0
+
+
+if __name__ == "__main__":
+    ensure_utf8()
+    sys.exit(main())

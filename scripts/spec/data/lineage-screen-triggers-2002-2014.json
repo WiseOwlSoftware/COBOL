@@ -1,0 +1,336 @@
+{
+ "_comment": [
+  "THE TRIGGER TABLE OF THE EDGE 2002|2014 (lineage_edge.py; DESIGN-conformance-suite.md section 3.5, kb/Work PB9150), in the",
+  "form of lineage-screen-triggers-<year>.json: each trigger names a mechanism, its parameters, its source and the reason its flag gives.",
+  "A pair of the same words that a trigger flags is decided by a read. `definitions.same` judges the terms whose 2002 and 2014",
+  "definitions differ in wording alone, each with why, so a rule using one is not flagged for it; `behaviours` places each dialect",
+  "behaviour that changed at 2014 in the 2002 clauses it sits in."
+ ],
+ "definitions": {
+  "older": "4",
+  "newer": "4",
+  "newer-form": "numbered-lines",
+  "same": {
+   "alphanumeric character set": "a cross-reference to alphanumeric coded character set in 2002, that term's definition in 2014",
+   "national coded character set": "a cross-reference in each direction between two names of one term",
+   "cobol character": "2014 gives the name as a cross-reference; the character is a member of the COBOL character repertoire in both",
+   "character | in cobol character repertoire": "2014 defines `character in COBOL character repertoire` as one term, in the same words",
+   "alphanumeric coded character set": "2014 defines the name in the words 2002 gives `alphanumeric character set`",
+   "alphanumeric group item": "2014 excepts a variable-length group item, a group holding a dynamic-length item or a dynamic-capacity table, which 2002 has none of; every 2002 group is classed as before",
+   "assumed decimal point": "the two sentences of 2002 are one sentence of 2014",
+   "basic letter": "the letters A through Z and a through z in both",
+   "block": "2014 names the synonym physical record before the same words",
+   "physical record": "2014 refers to block, whose words are the same",
+   "character position": "the amount of storage or presentation space of one character in both; 2014 moves the coded-element sentence to a note",
+   "character | in a coded character set": "2014 adds a note",
+   "combining character": "the same member of the UCS; 2014 adds a note of its source",
+   "composite sequence": "the words differ for the first character of the sequence (a non-combining character, a base character), the same character of ISO/IEC 10646",
+   "control function": "2014 adds a note of its source",
+   "currency sign": "2014 adds a note",
+   "de-editing": "2014 drops the word unedited before numeric value",
+   "decimal point": "the character that represents the radix point in both; the default is the character period in the clause that sets it",
+   "decimal separator": "a cross-reference to decimal point in 2014",
+   "declarative statement": "which for that",
+   "graphic character": "2014 excepts a format character, which has no visual representation in either",
+   "index": "what refers to an element of a table in both; its storage is the implementor's",
+   "method invocation": "2002 prints a cross-reference to itself; 2014 defines it as the request to execute a method, the sense 2002's rules use",
+   "native arithmetic": "the article alone",
+   "program prototype definition": "called program for subprogram",
+   "run unit": "runtime modules that function as an entity in both",
+   "runtime element": "the result of compiling a source element in both",
+   "runtime module": "the result of compiling a compilation unit in both",
+   "subclass": "2014 moves the terms of the relation to a note",
+   "surrogate pair": "where for a period",
+   "zero-length item": "runtime for execution time",
+   "variable-occurrence data item": "the term is not in 2014's definitions; the OCCURS clause's DEPENDING phrase defines it in both",
+   "interface | of an object": "2014 defines the interface of an object in its object orientation clause"
+  }
+ },
+ "triggers": [
+  {
+   "name": "ambiguous",
+   "mechanism": "pair-targets",
+   "params": {
+    "max": 1
+   },
+   "source": "the pairs' `to`",
+   "reason": "the rule pairs with more than one 2014 rule"
+  },
+  {
+   "name": "construct",
+   "mechanism": "pair-match",
+   "params": {
+    "accept": [
+     "exact"
+    ]
+   },
+   "source": "the pairs' `match`",
+   "reason": "the same words stand in another construct, or in several rules of one construct, and which one continues the rule is not computed"
+  },
+  {
+   "name": "register",
+   "mechanism": "register",
+   "params": {},
+   "source": "tests/version-matrix/variants/2002-2014.json",
+   "reason": "a variant of the edge names the rule"
+  },
+  {
+   "name": "definition-changed",
+   "mechanism": "definitions",
+   "params": {
+    "which": "changed",
+    "plurals": true
+   },
+   "source": "§2002:4 and §2014:4",
+   "reason": "the rule uses a term whose 2014 definition differs from 2002's"
+  },
+  {
+   "name": "definition-dropped",
+   "mechanism": "definitions",
+   "params": {
+    "which": "dropped",
+    "plurals": true
+   },
+   "source": "§2002:4 and §2014:4",
+   "reason": "the rule uses a term 2002 defines and 2014's definitions clause does not"
+  },
+  {
+   "name": "cited-clause",
+   "mechanism": "cited-clause",
+   "params": {},
+   "source": "both texts",
+   "reason": "the rule refers to a clause by number whose words differ between the editions"
+  },
+  {
+   "name": "cited-rule",
+   "mechanism": "cited-rule",
+   "params": {},
+   "source": "both catalogs",
+   "reason": "the rule refers to a rule of its construct by number, and the rules of that number differ"
+  },
+  {
+   "name": "cited-table",
+   "mechanism": "text-pattern",
+   "params": {
+    "pattern": "\\bTables? \\d+\\b"
+   },
+   "source": "the 2002 rule's text",
+   "reason": "the rule refers to a table by number, whose content may differ"
+  },
+  {
+   "name": "format-operand",
+   "mechanism": "format-operand",
+   "params": {},
+   "source": "both catalogs' FMT rows",
+   "reason": "the rule names an operand or a format of its general format that the other edition prints elsewhere"
+  },
+  {
+   "name": "band-formats",
+   "mechanism": "field-differs",
+   "params": {
+    "field": "band-formats"
+   },
+   "source": "the catalogs' band-formats",
+   "reason": "the formats the rule's band governs in 2002 are not those its counterpart's band governs"
+  },
+  {
+   "name": "exception-condition",
+   "mechanism": "exception-condition",
+   "params": {},
+   "source": "the tables of exception conditions, §2002:14.5.12.1 and §2014:14.6.12.1",
+   "reason": "the rule names an exception condition whose category or meaning differs"
+  },
+  {
+   "name": "behaviour-switch",
+   "mechanism": "behaviour-switch",
+   "params": {},
+   "source": "tests/doc-facts/compiler-facts.json dialectBehaviors",
+   "reason": "the rule's clause holds a behaviour the compiler switches between 2002 and 2014"
+  },
+  {
+   "name": "standard-arithmetic",
+   "mechanism": "text-pattern",
+   "params": {
+    "pattern": "standard arithmetic|equivalent arithmetic expression|standard intermediate",
+    "flags": "i"
+   },
+   "source": "§2014:E.2 item 3 and §2014:E.3 item 32",
+   "reason": "the rule rests on standard arithmetic, which 2014 restates beside standard-binary and standard-decimal arithmetic"
+  },
+  {
+   "name": "deferral",
+   "mechanism": "text-pattern",
+   "params": {
+    "pattern": "unless .{0,60}prohibit|except as (?:specified|otherwise)|the (?:general |syntax )?rules (?:for|of|specified) |rules of the ",
+    "flags": "i"
+   },
+   "source": "the 2002 rule's text",
+   "reason": "the rule defers to other rules, whose content it does not state"
+  }
+ ],
+ "pending": {},
+ "behaviours": {
+  "active-class-raising-agrees-on-factory": {
+   "sections": [
+    "14.8.13.2",
+    "14.8.17.2"
+   ],
+   "why": "§2002:14.8.13.2 SR5c, the RAISING phrase of EXIT, and GOBACK's twin"
+  },
+  "algebraic-argument-in-arithmetic-range": {
+   "sections": [
+    "15.33",
+    "15.47"
+   ],
+   "why": "§2002:15.33.3 RV1 and its LOWEST-ALGEBRAIC twin"
+  },
+  "any-length-admits-value": {
+   "sections": [
+    "13.14.2"
+   ],
+   "why": "§2002:13.14.2 SR16"
+  },
+  "boolean-compute-replicates-positionless-value": {
+   "sections": [
+    "14.8.7"
+   ],
+   "why": "§2002:14.8.7.3 GR3"
+  },
+  "call-any-length-operand-rule-by-format": {
+   "sections": [
+    "14.8.4.2"
+   ],
+   "why": "§2002:14.8.4.2 SR10"
+  },
+  "call-restricted-pointer-signature-same": {
+   "sections": [
+    "14.8.4"
+   ],
+   "why": "§2002:14.8.4.3 GR7"
+  },
+  "compile-time-arithmetic-is-standard-decimal": {
+   "sections": [
+    "7.2.5"
+   ],
+   "why": "§2002:7.2.5.2 GR1"
+  },
+  "constant-length-subscripts-are-literals": {
+   "sections": [
+    "13.9.2"
+   ],
+   "why": "§2002:13.9.2 SR3"
+  },
+  "currency-hexadecimal-literal-rules": {
+   "sections": [
+    "12.2.6.2"
+   ],
+   "why": "§2002:12.2.6.2 SR18 and SR22"
+  },
+  "currency-picture-symbol-literal-alphanumeric-and-unique": {
+   "sections": [
+    "12.2.6.2"
+   ],
+   "why": "§2002:12.2.6.2 SR22"
+  },
+  "float-edited-picture-wide-bounds": {
+   "sections": [
+    "13.16.38"
+   ],
+   "why": "§2002:13.16.38.3 GR12 and §2002:13.16.38.2 SR6"
+  },
+  "float-underflow-is-size-error": {
+   "sections": [
+    "14.6.4"
+   ],
+   "why": "§2002:14.6.4, the size error condition"
+  },
+  "floating-literal-wide-limits": {
+   "sections": [
+    "8.3.1.2.2.2"
+   ],
+   "why": "§2002:8.3.1.2.2.2"
+  },
+  "implied-dollar-currency-clause": {
+   "sections": [
+    "12.2.6.2"
+   ],
+   "why": "§2002:12.2.6.2 SR24"
+  },
+  "integer-argument-rounded-under-standard-arithmetic": {
+   "sections": [
+    "15.34"
+   ],
+   "why": "§2002:15.34.3 RV1"
+  },
+  "method-resolution-by-signature-match": {
+   "sections": [
+    "9.3.5",
+    "14.8.22"
+   ],
+   "why": "§2002:9.3.5 and the INVOKE statement's method lookup"
+  },
+  "move-sign-is-the-values-sign": {
+   "sections": [
+    "14.8.24.3"
+   ],
+   "why": "§2002:14.8.24.3 GR4b"
+  },
+  "move-to-boolean-content-unchecked": {
+   "sections": [
+    "14.8.24.3"
+   ],
+   "why": "§2002:14.8.24.3 GR4d"
+  },
+  "numval-f-exponent-rules": {
+   "sections": [
+    "15.56",
+    "15.77"
+   ],
+   "why": "§2002:15.56.2 AR1 and §2002:15.77.3 RV1"
+  },
+  "numval-spaces-before-first-digit-ignored": {
+   "sections": [
+    "15.54",
+    "15.75"
+   ],
+   "why": "§2002:15.54.2 AR1 and TEST-NUMVAL"
+  },
+  "parameter-name-appears-once-in-using-clause": {
+   "sections": [
+    "11.2.2",
+    "11.5.2"
+   ],
+   "why": "§2002:11.2.2 and §2002:11.5.2"
+  },
+  "relative-write-key-out-of-range-permanent-error": {
+   "sections": [
+    "14.8.47.3"
+   ],
+   "why": "§2002:14.8.47.3 GR25b"
+  },
+  "select-when-only-for-file-phrase-statements": {
+   "sections": [
+    "13.16.49"
+   ],
+   "why": "§2002:13.16.49.3 GR1"
+  },
+  "set-index-outside-table-stored": {
+   "sections": [
+    "14.8.35.3"
+   ],
+   "why": "§2002:14.8.35.3 GR2a and GR3b"
+  },
+  "sum-size-error-raised-at-addition": {
+   "sections": [
+    "13.16.52.3"
+   ],
+   "why": "§2002:13.16.52.3 GR3 and GR4"
+  },
+  "test-numval-c-imports-numval-c-argument-rules": {
+   "sections": [
+    "15.76"
+   ],
+   "why": "§2002:15.76.2 AR1 and AR2"
+  }
+ }
+}
