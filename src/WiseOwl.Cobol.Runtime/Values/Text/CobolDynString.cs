@@ -117,15 +117,17 @@ public static class CobolDynString
     /// exception condition is set to exist." <see cref="MaxLength"/> is the carrier's ceiling, not a promise that
     /// the host can hand over two gigabytes, so the growth allocation is the place where "not available" becomes
     /// observable — an <see cref="OutOfMemoryException"/> there returns the item UNCHANGED with the condition set,
-    /// rather than escaping into generated code. The condition is raised ONCE per statement: a request that already
-    /// took the clamp leg has set it to exist and does not set it twice.</para>
+    /// rather than escaping into generated code.</para>
+    /// <para><paramref name="notAvailable"/> says whether the condition is set to exist. The caller stores the result and then
+    /// raises (<see cref="SizeNotAvailable"/>): "the length of data-name-3 is set to the maximum size allowed and an
+    /// EC-STORAGE-NOT-AVAIL exception condition is set to exist", in that order, whatever a declarative then does.</para>
     /// <para>⛔ "Checking was enabled at this statement" does not arrive as a POSITIONAL argument: that would make this the
     /// one nonfatal raise site that cannot reach a USE declarative, because §2023:14.6.13.1.1's rule is applied by
     /// <c>ExceptionEngine</c> per (ambient flag, exception-name) pair, and a site outside that pair also sits outside
     /// the §2023:14.6.13.1.4 #3 selection the pair runs.</para>
     /// </summary>
     [GeneratedCodeCallable]
-    public static string SetSize(string? current, double newLen, int maxSize)
+    public static string SetSize(string? current, double newLen, int maxSize, out bool notAvailable)
     {
         // A NaN is not a number, so it "does not evaluate to a nonnegative number" — GR37's leg — yet it fails BOTH
         // comparisons a plain `< 0` / `> max` pair would make and would fall to a narrowing that saturates it to 0
@@ -134,46 +136,41 @@ public static class CobolDynString
         bool negative = double.IsNaN(newLen) || newLen < 0.0;
         long whole = CobolNum.PositionOf(newLen);
         var leg = Classify(negative, whole, CobolNum.HasFraction(newLen), maxSize);
-        if (leg != Leg.InRange) RaiseLeg(leg, newLen.ToString("R", System.Globalization.CultureInfo.InvariantCulture), maxSize);
-        return Resize(current, leg, whole, maxSize);
+        return Resize(current, leg, whole, maxSize, out notAvailable);
     }
 
-    /// <summary>The <see cref="SetSize(string?, double, int)"/> twin for an amount that evaluated as a standard
+    /// <summary>The <see cref="SetSize(string?, double, int, out bool)"/> twin for an amount that evaluated as a standard
     /// decimal (§2023:8.8.1.5 SDIDI): the sign is the significand's and the whole part is the saturating truncation
     /// <see cref="CobolNum.PositionOf(CobolDec)"/> reads, so 10^40 is above every maximum size and not the zero its
     /// 38 low-order digits make.</summary>
     [GeneratedCodeCallable]
-    public static string SetSize(string? current, CobolDec newLen, int maxSize)
+    public static string SetSize(string? current, CobolDec newLen, int maxSize, out bool notAvailable)
     {
         long whole = CobolNum.PositionOf(newLen);
         var leg = Classify(newLen.Sig < 0, whole, newLen.HasFraction, maxSize);
-        if (leg != Leg.InRange)
-            RaiseLeg(leg, newLen.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture), maxSize);
-        return Resize(current, leg, whole, maxSize);
+        return Resize(current, leg, whole, maxSize, out notAvailable);
     }
 
-    /// <summary>The <see cref="SetSize(string?, double, int)"/> twin for an amount held as a scaled integer (a
+    /// <summary>The <see cref="SetSize(string?, double, int, out bool)"/> twin for an amount held as a scaled integer (a
     /// fixed-point item or expression: <paramref name="unscaled"/> × 10^-<paramref name="scale"/>). The sign and the
     /// fraction are the exact value's, never a binary64 image's.</summary>
     [GeneratedCodeCallable]
-    public static string SetSize(string? current, Int128 unscaled, int scale, int maxSize)
+    public static string SetSize(string? current, Int128 unscaled, int scale, int maxSize, out bool notAvailable)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);
         var leg = Classify(unscaled < 0, whole, CobolNum.HasFraction(unscaled, scale), maxSize);
-        if (leg != Leg.InRange) RaiseLeg(leg, CobolNum.PlainValue(unscaled, scale), maxSize);
-        return Resize(current, leg, whole, maxSize);
+        return Resize(current, leg, whole, maxSize, out notAvailable);
     }
 
-    /// <summary>The <see cref="SetSize(string?, Int128, int, int)"/> twin for an UNSIGNED-WIDE amount (a 16-byte
+    /// <summary>The <see cref="SetSize(string?, Int128, int, int, out bool)"/> twin for an UNSIGNED-WIDE amount (a 16-byte
     /// unsigned COMP-5 item's [0, 2^128) range): never negative, and every value past the <see cref="long"/> range is
     /// above every maximum size, where an <see cref="Int128"/> cast of a value at or above 2^127 would go negative.</summary>
     [GeneratedCodeCallable]
-    public static string SetSize(string? current, UInt128 unscaled, int scale, int maxSize)
+    public static string SetSize(string? current, UInt128 unscaled, int scale, int maxSize, out bool notAvailable)
     {
         long whole = CobolNum.PositionOf(unscaled, scale);
         var leg = Classify(false, whole, CobolNum.HasFraction(unscaled, scale), maxSize);
-        if (leg != Leg.InRange) RaiseLeg(leg, CobolNum.PlainValue(unscaled, scale), maxSize);
-        return Resize(current, leg, whole, maxSize);
+        return Resize(current, leg, whole, maxSize, out notAvailable);
     }
 
     /// <summary>Which of GR37 / GR38 the evaluated amount takes. <paramref name="whole"/> is the toward-zero
@@ -188,25 +185,22 @@ public static class CobolDynString
 
     private enum Leg { InRange, NotNonnegative, AboveMaximum }
 
-    /// <summary>The nonfatal EC-STORAGE-NOT-AVAIL of GR37 or GR38's second sentence. <paramref name="shown"/> is the
-    /// amount as the exception detail names it, formatted by the caller only when a leg raises.</summary>
-    private static void RaiseLeg(Leg leg, string shown, int maxSize)
-    {
-        if (leg == Leg.NotNonnegative)
-            ExceptionState.StorageNotAvailError(
-                $"SET SIZE: the evaluated length {shown} is not a nonnegative number (ISO §2023:14.9.39.4 GR37, Format 16)");
-        else
-            ExceptionState.StorageNotAvailError(
-                $"SET SIZE: the evaluated length {shown} exceeds the item's maximum size {maxSize} "
-                + "(ISO §2023:14.9.39.4 GR38, Format 16 / §2023:8.5.1.10.1)");
-    }
+    /// <summary>The nonfatal EC-STORAGE-NOT-AVAIL of GR37 and GR38, raised after the item took its new length: the rules
+    /// set the length and then set the condition to exist, so a declarative sees the new length and one that executes
+    /// RESUME does not undo it. One raise per statement.</summary>
+    [GeneratedCodeCallable]
+    public static void SizeNotAvailable() =>
+        ExceptionState.StorageNotAvailError(
+            "SET SIZE: the evaluated length is not a nonnegative number, exceeds the item's maximum size, or needs storage "
+            + "that is not available (ISO §2023:14.9.39.4 GR37 and GR38, Format 16)");
 
     /// <summary>GR37 – GR39 once the leg is known: length 0 (GR37), the maximum (GR38), or the truncated whole
     /// part; shrinking drops the trailing positions, growing adds spaces (GR39) unless the host cannot hand over the
     /// storage (GR38 third sentence).</summary>
-    private static string Resize(string? current, Leg leg, long whole, int maxSize)
+    private static string Resize(string? current, Leg leg, long whole, int maxSize, out bool notAvailable)
     {
         current ??= "";
+        notAvailable = leg != Leg.InRange;
         // 0 ≤ whole ≤ maxSize ≤ MaxLength on the in-range leg, so the narrowing is exact — GR37's toward-zero
         // truncation of a non-integer value, and nothing else. This is the whole point of MaxSizeOf: the bound is
         // applied BEFORE any narrowing, on the value as written.
@@ -218,13 +212,9 @@ public static class CobolDynString
         }
         catch (OutOfMemoryException)
         {
-            // GR38 third sentence — the host cannot hand over the storage the expansion needs: the size is NOT
-            // changed, and the condition is set to exist. A request that already took a leg (the clamp) has set it
-            // to exist; raising again would run the USE declarative twice for one statement.
-            if (leg == Leg.InRange)
-                ExceptionState.StorageNotAvailError(
-                    $"SET SIZE: the storage required to expand the item to {n} characters is not available "
-                    + "(ISO §2023:14.9.39.4 GR38, Format 16)");
+            // GR38 third sentence: the host cannot hand over the storage the expansion needs, so the size is NOT
+            // changed and the condition is set to exist.
+            notAvailable = true;
             return current;
         }
     }

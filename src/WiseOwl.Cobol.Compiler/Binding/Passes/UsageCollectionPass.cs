@@ -93,14 +93,6 @@ internal static class UsageCollectionPass
         // The program/function PROCEDURE DIVISION RETURNING group item crosses the activation boundary as its image.
         if (data.Linkage.Returning is { IsGroup: true } ret) set.Add(ret);
 
-        // ⛔ AN APPLY COMMIT ITEM IS SAVED AND RESTORED AS ITS STORAGE IMAGE (§2023:14.9.7.4 GR5, §2023:14.9.36.4 GR3):
-        // the restore puts back the characters the COMMIT saved, which a numeric VALUE need not represent, so a group
-        // takes the image round trip and an elementary item is a character channel, exactly as a boundary-copied formal.
-        if (data.FileControl.ApplyCommit is { } apply)
-            foreach (var item in apply.Items)
-                if (item.IsGroup) set.Add(item);
-                else channels.Add(item);
-
         // OO method USING/RETURNING group items (supplied by the caller — not on data.Linkage.Formals).
         if (extraFormalGroups is not null)
             foreach (var g in extraFormalGroups)
@@ -333,6 +325,7 @@ internal static class UsageCollectionPass
         public bool Visit(BoundComputeBoolean n) => false;
         public bool Visit(BoundPositionValue n) => false;
         public bool Visit(BoundIdentify n) => false;
+        public bool Visit(BoundHoldValue n) => false;
         public bool Visit(BoundUnsupported n) => false;
         public bool Visit(BoundDeferredToExpansion n) => false;
         public bool Visit(BoundRejected n) => false;

@@ -3,6 +3,6 @@
  "rule-digest": "ae4be35cfbb8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindCounters; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
- "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-5",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-5; conformance:cases/13.18.18-DESTINATION/destination_two_level_varying",
  "notes": "§2002:13.16.17.3 GR5 'these subscripts may be used to store different occurrences of the data item'. DESTINATION IS OUT-ITEM (V1) with VARYING V1 distributes 1, 2, 3 to occurrences 1 to 3 (OUT-TBL 123; OUT-ITEM(3) OUT-ITEM(1) = 31). An unchanged V1 would put every value in one occurrence. MATCH at --std 2002."
 }

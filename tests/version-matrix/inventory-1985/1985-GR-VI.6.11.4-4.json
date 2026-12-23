@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-GR-VI.6.11.4-4",
  "rule-digest": "990067189ee7",
- "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04",
+ "test-ref": "conformance:cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04; conformance:cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <see cref="EmitFamily.FilesAndDeclaratives"/>; the per-statement operands (the executing element's assignment and LINAGE values, the operand entry a
 /// statement names) are nodes in the family of the statement that asks for them.
 /// </summary>
-internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, ConditionRenderer conditions, SequentialIoEmitter io)
+internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer num, PlaceTable places, ConditionRenderer conditions, SequentialIoEmitter io, EcState ecState)
 {
     private static readonly PrimitiveType Str = new(Primitive.String);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -310,7 +310,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
             if (selecting[i] is not { } sw) continue;
             if (sw.IsOther) { body.Add(b.Commented(b.Return(b.Constant(Int, i)), "SELECT WHEN OTHER (§2023:13.18.51.4 GR3: always true)")); break; }
             if (sw.Condition is not { } cond || places.OccurrenceOf(cond.Parent, sw.Subscripts) is not { } parent) continue;
-            body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond)), b.Block(b.Return(b.Constant(Int, i)))),
+            // the READ, WRITE or REWRITE that evaluates the condition decides at run time whether EC-RANGE-INVALID is checked (§2023:7.3.25.4 GR6): one selector serves them all
+            body.Add(b.Commented(b.If(conditions.Node(new BoundCondition88(parent, cond, CheckRangeInvalid: ecState.Active)), b.Block(b.Return(b.Constant(Int, i)))),
                 $"SELECT WHEN {sw.Written} of '{records[i].CobolName}'"));
         }
         body.Add(b.Commented(b.Return(b.Constant(Int, RecordFormat.NoSelection)), "no record description entry selected: I-O status 45 (§2023:13.18.51.4 GR4)"));

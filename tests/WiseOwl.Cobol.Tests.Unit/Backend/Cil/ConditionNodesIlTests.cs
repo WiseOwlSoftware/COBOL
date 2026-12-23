@@ -33,8 +33,10 @@ public sealed class ConditionNodesIlTests
 
     private static MethodDecl Method(string name, ImmutableArray<ParameterDecl> parameters, Func<EmitBuilder, EmitExpr> body)
     {
-        var b = ConditionNodes.Shared.B;
-        using var scope = b.Family(EmitFamily.Conditions);
+        // the shared builder makes the condition's nodes; the method's own builder allocates its locals and environments
+        using var shared = ConditionNodes.Shared.B.Family(EmitFamily.Conditions);
+        var b = new EmitBuilder();
+        using var own = b.Family(EmitFamily.Conditions);
         return new MethodDecl(name, parameters, Bool, Nullability.Oblivious, false, Visibility.Public, new Block([new Return(body(b))]), []);
     }
 
@@ -67,9 +69,9 @@ public sealed class ConditionNodesIlTests
             // the size-error guard: a lambda over this, called by the runtime (§1985:B.2.2 item 45)
             Method("Guarded", [], _ => k.FalseWhenRaised(Flag())),
             // a per-evaluation window: statements, then the condition, in a lambda called at once (§2023:8.8.4.13 GR2)
-            Method("Window", [], _ =>
+            Method("Window", [], body =>
             {
-                var local = b.NewLocal("held", Bool);
+                var local = body.NewLocal("held", Bool);
                 return k.Evaluated(b.Block(new LocalDecl(local, Flag()), b.Return(k.Not(b.Load(b.LocalAt(local))))));
             }),
         };

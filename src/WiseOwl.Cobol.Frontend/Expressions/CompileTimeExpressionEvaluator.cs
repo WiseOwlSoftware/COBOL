@@ -340,6 +340,12 @@ public sealed class CompileTimeExpressionEvaluator
                 ReportDirective(where, $"'{w.GetText()}' is not a previously-defined compilation variable (ISO §2023:7.3.11 / §2023:13.10.3)");
                 return null;
             }
+            // §2023:8.8.2: "a boolean expression enclosed in parentheses" is a boolean expression, and the name of a boolean variable
+            // stands where its literal may (§2023:7.3.11.4 GR1), so `(BV)` is `(B"1")`: the value of an expression, no literal of its own.
+            // A numeric name in parentheses is an arithmetic expression, and one of another category is no expression.
+            if (SoleOperand.DataRef(SoleOperand.Unparenthesized(ae)) is { } enclosed && enclosed.dataReferenceSuffix().Length == 0
+                && enclosed.cobolWord() is { } inner && _resolveName(inner) is { Category: CtCategory.Boolean, Bits: { } bits })
+                return CtValue.Boolean(bits);
             return EvaluateDirectiveArithmetic(ae, where) is { } n ? CtValue.Numeric(n.Value, n.Literal) : null;
         }
         if (op.nonNumericLiteral() is { } nn)

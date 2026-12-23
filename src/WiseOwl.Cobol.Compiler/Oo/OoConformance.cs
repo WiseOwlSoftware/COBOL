@@ -727,6 +727,35 @@ public static class OoConformance
         _ => EditionInfo.Designated($"{SetRules(edition)} SR8"),
     };
 
+    /// <summary>Why <c>SET … TO object-class-name-1</c> is refused for a receiver described <paramref name="receiver"/>, in the
+    /// words of the rule that governs it (<see cref="ClassNameSenderRule"/>); null when the pair conforms. The relation is the
+    /// one table's (<see cref="ObjectRefAssignmentMismatch(OoClassTable, ObjectRefDescriptor, ObjectRefDescriptor, string, bool)"/>)
+    /// asked of the factory object's description, but the table's reasons cite SR10 and SR12, whose precondition is an
+    /// identifier-4 this statement does not have. §2002:14.8.35.2 SR13 has no item for an ONLY receiver: there the objects
+    /// the receiver may hold (the USAGE clause) decide.</summary>
+    public static string? ClassNameSenderMismatch(OoClassTable table, ObjectRefDescriptor sender, string senderName,
+        ObjectRefDescriptor receiver, EditionInfo edition)
+    {
+        if (ObjectRefAssignmentMismatch(table, sender, receiver, SetRules(edition)) is null) return null;
+        string rule = ClassNameSenderRule(receiver.Kind, edition);
+        return receiver switch
+        {
+            { Kind: ObjectRefKind.Interface } =>
+                $"the factory object of class '{senderName}' shall be described with an IMPLEMENTS clause that references "
+                + $"interface '{receiver.Written}' ({rule})",
+            { Kind: ObjectRefKind.ObjectClass, Factory: false } =>
+                $"the receiver shall be described with the FACTORY phrase ({rule})",
+            { Kind: ObjectRefKind.ObjectClass, Only: true } =>
+                $"the receiver is described with the ONLY phrase, so the class named shall be '{receiver.Written}' "
+                + $"({edition.CiteRuleFrom2002("§2002:13.16.58.3 GR14d2", "§2023:14.9.39.3 SR13a", y2014: "§2014:14.9.35.2 SR13a")})",
+            { Kind: ObjectRefKind.ObjectClass } =>
+                $"class '{senderName}' is not '{receiver.Written}' or one of its subclasses "
+                + $"({edition.CiteRuleFrom2002("§2002:14.8.35.2 SR13", "§2023:14.9.39.3 SR13b", y2014: "§2014:14.9.35.2 SR13b")})",
+            _ => "the receiver is described with the ACTIVE-CLASS phrase, which takes an ACTIVE-CLASS reference, SELF or NULL, "
+                + $"not a class name ({rule})",
+        };
+    }
+
     /// <summary>The SET statement's syntax-rules clause as the edition in force numbers it: §2023:14.9.39.3,
     /// §2014:14.9.35.2, §2002:14.8.35.2, whose rules SR8 to SR14 and their items are numbered alike. COBOL-85 has no object
     /// reference; its 2002 number stands there.</summary>

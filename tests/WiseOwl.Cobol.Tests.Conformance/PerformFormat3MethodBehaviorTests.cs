@@ -212,7 +212,7 @@ public sealed class PerformFormat3MethodBehaviorTests
             """, "WHEN\nAFTER\nFINALLY\nDONE");
 
     [Fact]   // §2023:14.9.14.4 GR4: an EXIT PERFORM in a handler transfers to the implicit CONTINUE preceding FINALLY —
-             // the method-local ExitPerformSignal is caught at THIS PERFORM's boundary (WHEN COMMON + imp-1 skipped).
+             // the method-local HandlerExitSignal is caught at THIS PERFORM's boundary (WHEN COMMON + imp-1 skipped).
     public void ExitPerform_InHandler_JumpsToFinally_SkipsCommon()
         => AssertSpec("""
                 PERFORM

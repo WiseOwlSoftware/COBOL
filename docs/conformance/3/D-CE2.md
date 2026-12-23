@@ -40,7 +40,7 @@
   after a group whose compiled branch is the PROCEDURE DIVISION, or after `PROCEDURE DIV.` under `>>COBOL-WORDS EQUATE
   "DIVISION" WITH "DIV"`, is a paragraph of the program. A `>>WHEN` whose selection object merely begins with the letters
   OTHER (`>>WHEN OTHERV`) is not the `>>WHEN OTHER` default branch (§2023:7.3.13.3 SR5/SR6: the phrase is a word, asked of
-  `CompilerDirectiveLine.StartsWithWord` by this cursor and by the conditional-compilation stage alike). **The cost of
+  `DirectivePhrase.Begins` by this cursor and by the conditional-compilation stage alike). **The cost of
   carrying, and how it is paid:** a carried candidate that proves to be a paragraph of the program (named AUTHOR,
   INSTALLATION, DATE-WRITTEN, DATE-COMPILED, SECURITY or REMARKS in area A, after one of the three cases above) was
   hidden from exactly the stages that must read it: its COPY statements, the REPLACE statement in force over its words,

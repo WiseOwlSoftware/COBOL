@@ -62,7 +62,7 @@ public sealed class PositionCarrierOverloadDriftTests
     private static readonly Carrier[] ScalarCarriers =
     [
         Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal,
-        Carrier.String, Carrier.Pointer, Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.ExactValue, Carrier.Unstored,
+        Carrier.String, Carrier.Pointer, Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored,
     ];
 
     /// <summary>The key texts of <paramref name="kinds"/>.</summary>

@@ -37,6 +37,7 @@ internal static class NameStems
     public static readonly NameStem RemainderQuotient = new("__sq", NameSequence.StoreTemporary);
     public static readonly NameStem StoredValue = new("__sv", NameSequence.StoreTemporary);
     public static readonly NameStem SenderHeld = new("__sg", NameSequence.StoreTemporary);
+    public static readonly NameStem HeldValue = new("__held", NameSequence.StoreTemporary);
     public static readonly NameStem NewFactory = new("__nf", NameSequence.StoreTemporary);
     public static readonly NameStem ReceiverBracket = new("__rb", NameSequence.StoreTemporary);
     public static readonly NameStem UniversalArguments = new("__ua", NameSequence.StoreTemporary);
@@ -55,6 +56,7 @@ internal static class NameStems
     public static readonly NameStem RaiseResult = new("__r", NameSequence.Exception);
     public static readonly NameStem ActivationResume = new("__as", NameSequence.Exception);
     public static readonly NameStem NonfatalResume = new("__nr", NameSequence.Exception);
+    public static readonly NameStem StatusBefore = new("__ios", NameSequence.Exception);
     public static readonly NameStem EnteredStatement = new("__ecs", NameSequence.Exception);
     public static readonly NameStem ActivationFatal = new("__af", NameSequence.Exception);
     public static readonly NameStem SavedChecking = new("__ck", NameSequence.Exception);
@@ -113,6 +115,7 @@ internal static class NameStems
     public static readonly NameStem SetLandedIndex = new("__set", NameSequence.SetAmount);
     public static readonly NameStem SetLandedCapacity = new("__cap", NameSequence.SetAmount);
     public static readonly NameStem VaryingLandedFrom = new("__pv", NameSequence.SetAmount);
+    public static readonly NameStem SetSizeNotAvailable = new("__size", NameSequence.SetAmount);
 
     // ── SEARCH ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem SearchTable = new("__searchTbl", NameSequence.Search);
@@ -220,7 +223,8 @@ internal static class NameStems
     /// <summary>Not the program arm's <c>__lnk</c> member stem: that carrier is a class member the binder names.</summary>
     public static readonly NameStem MethodFormalCarrier = new("__mlnk", NameSequence.Bound);
     public static readonly NameStem IdentifiedOperand = new("__idn", NameSequence.Bound);
-    public static readonly NameStem ExitPerformSignal = new("__eps", NameSequence.Bound);
+    public static readonly NameStem HandledBefore = new("__hnb", NameSequence.Exception);
+    public static readonly NameStem HandlerExitSignal = new("__eps", NameSequence.Exception);
     public static readonly NameStem ExceptionPerformFinally = new("__f3fin", NameSequence.Bound);
     public static readonly NameStem ExceptionPerformEnd = new("__f3end", NameSequence.Bound);
 

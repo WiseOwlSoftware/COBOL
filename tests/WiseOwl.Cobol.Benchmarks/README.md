@@ -82,7 +82,7 @@ elements on which the root and Standard collators do different work.
 | Benchmark | What it exercises |
 |---|---|
 | `Compare_ShortStrings` | `CollationEngine.Compare` — the CLDR root order (tertiary, non-ignorable). The number that multiplies by the record count in a `SORT`. |
-| `Compare_ShortStrings_Standard` | `CollationEngine.Standard` — four levels, **shifted** variables: what `STANDARD-COMPARE`'s default ordering table `"ISO 14651_2020_TABLE1"` resolves to. Strictly more work. |
+| `Compare_ShortStrings_Standard` | `CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4)` — four levels, **shifted** variables: `STANDARD-COMPARE` with no ordering-name at COBOL 2023. Strictly more work. |
 | `Compare_ShortStrings_Span` | `Collator.Compare(ReadOnlySpan<char>, ReadOnlySpan<char>)` — the overload the COBOL layer will call with slices of a record buffer, since trailing-space truncation re-slices rather than allocating a substring. |
 | `Baseline_Ordinal_ShortStrings` | **Baseline.** `string.CompareOrdinal` — no collation at all; the floor. |
 | `Baseline_IcuInvariant_ShortStrings` | The host's ICU, `CompareInfo.Compare(…, CompareOptions.None)`. |

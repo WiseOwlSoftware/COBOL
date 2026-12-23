@@ -132,6 +132,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundIntrinsicCall n) => CallLane(n, ctx);
         public NodeLane Visit(BoundExprError n) => Whole;
         public NodeLane Visit(BoundUdfEvaluatedExpr n) => Whole;
+        public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
         public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
@@ -145,6 +146,16 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundPredefinedNull n) => Whole;
         public NodeLane Visit(BoundAllLiteral n) => Whole;
         public NodeLane Visit(BoundBoolOperand n) => Whole;
+    }
+
+    /// <summary><c>NumericRenderer.Hold</c>: a held value is on the lane its expression was evaluated on, in the context the hold gives it and never the
+    /// reader's. The intake's marks answer the reader: where an argument keeps significance (a floating-point receiver), a quotient that may not
+    /// terminate is the approximation it is unheld, so the receiver takes it by round-to-nearest either way.</summary>
+    private static NodeLane HeldLane(BoundHeldValue held, LaneContext ctx)
+    {
+        var hold = new LaneContext(held.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Arithmetic, false, held.WorkingScale, false);
+        var lane = LaneOf(held.Source, hold);
+        return ctx.KeepsSignificance ? lane with { Intake = LaneOf(held.Source, hold with { KeepsSignificance = true }).Intake } : lane;
     }
 
     /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an occurrence number, a
@@ -190,15 +201,10 @@ internal static partial class NumericLanes
         // (ItemIntake).
         if (p is TableAllPlace all) return PlaceLane(all.Element, tableAllOperand, ctx);
         if (p is RefModPlace) return Whole;
-        // the intermediate that holds a value with every digit is the run-time-scaled exact value, which a decimal engine and the argument
-        // intake lower to its SDIDI image, as they lower a floating-point literal past the Int128 lane (LiteralLane)
-        if (p.Item.HoldsExactValue)
-            return NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact)
-                with { Intake = new IntakeCarrier(NumericLane.Sdidi, Integral: p.Item.Pic is { Scale: <= 0 }) };
         var lane = p.Item.Pic switch
         {
             null => NodeLane.Of(NumericLane.Scaled),
-            { IsFloat: true } => NodeLane.Of(p.Item.HoldsApproximation ? NumericLane.Approximation : NumericLane.Binary64),
+            { IsFloat: true } => NodeLane.Of(NumericLane.Binary64),
             { Category: PicCategory.NumericEdited, IsFloatEdited: true } => NodeLane.Any(NumericLane.Sdidi, NumericLane.Scaled),
             { Category: PicCategory.NumericEdited } or { LocaleEdit: not null } => NodeLane.Any(NumericLane.Scaled),
             { Category: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } => NodeLane.Of(NumericLane.Scaled),
@@ -213,7 +219,7 @@ internal static partial class NumericLanes
     private static IntakeCarrier ItemIntake(DataItem item, bool tableAllOperand)
     {
         if (item.Pic is not { } pic) return IntakeCarrier.Exact(true);
-        if (pic.IsFloat) return new IntakeCarrier(item.HoldsApproximation ? NumericLane.Approximation : NumericLane.Binary64);
+        if (pic.IsFloat) return new IntakeCarrier(NumericLane.Binary64);
         if (!item.StoreAsImage && pic is { Category: PicCategory.NumericEdited, IsFloatEdited: true }) return new IntakeCarrier(NumericLane.Sdidi);
         IntrinsicCarrierRules.AlignedOperand? bound = !item.StoreAsImage && pic.Category is PicCategory.Numeric
             ? new IntrinsicCarrierRules.AlignedOperand(pic.UnscaledDigitBound, pic.Scale, tableAllOperand)

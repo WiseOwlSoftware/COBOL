@@ -16,12 +16,11 @@ public enum CorrVerb { Move, Add, Subtract }
 
 /// <summary>One hoisted group-operand anchor, emitted ONCE before the first implied statement — §2023:14.7.6: all item
 /// identification for the pairs (including any subscript on the group operands) is done at the START of the
-/// statement, never per implied statement. Exactly one field is set: <paramref name="RefGroup"/> is a member-path
-/// group anchored by a <c>ref var</c> local (its table subscripts evaluate exactly once — the backend renders the
-/// group place), or <paramref name="ViewOffset"/> is a Tier-B REDEFINES view group's computed window offset (a typed
-/// position) pinned by a <c>long</c> local. <paramref name="Local"/> is that local by its identity
-/// (<see cref="MethodLocal"/>), which the backend names where it declares it.</summary>
-public sealed record CorrespondingHoist(MethodLocal Local, Place? RefGroup, Position? ViewOffset);
+/// statement, never per implied statement. <paramref name="Group"/> is a member-path group anchored by a <c>ref var</c> local (its
+/// table subscripts evaluate exactly once — the backend renders the group place). A REDEFINES view group and a group in a dynamic-capacity
+/// table have no such storage reference: the statement's <see cref="BoundIdentify"/> step evaluates their subscripts.
+/// <paramref name="Local"/> is that local by its identity (<see cref="MethodLocal"/>), which the backend names where it declares it.</summary>
+public sealed record CorrespondingHoist(MethodLocal Local, MemberPlace Group);
 
 /// <summary>One corresponding pair (§2023:14.7.6): the resolved sending and receiving <see cref="Place"/>s of an
 /// implied per-pair statement. Both are anchored on the statement's hoisted group locals where applicable.</summary>

@@ -270,6 +270,18 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static void EndModeScope(string name) => _reg.EndModeScope(name);
 
+    /// <summary>How often the file's I-O status has been set. A statement's guard reads it where the input-output operation begins, and
+    /// compares when an exception condition leaves the statement (ISO §2023:9.1.13.1).</summary>
+    [GeneratedCodeCallable]
+    public static int StatusUpdates(string name) => _reg.StatusUpdates(name);
+
+    /// <summary>An exception condition left an input-output statement on this file, which began when <see cref="StatusUpdates"/> was
+    /// <paramref name="before"/>: the I-O status is the statement's own afterwards (ISO §2023:9.1.13.1), and the answer is whether the guard stores it into
+    /// the FILE STATUS item. False when the operation had not begun (<paramref name="before"/> negative). <paramref name="positions"/>: the statement is a READ
+    /// or START.</summary>
+    [GeneratedCodeCallable]
+    public static bool EndAtCondition(string name, int before, bool positions) => _reg.EndAtCondition(name, before, positions);
+
     /// <summary>The open mode of a connector that IS OPEN, null otherwise (ISO §2023:9.1.4) -- the
     /// §2023:14.9.21.4 GR3 report-file-mode test. See <see cref="OpenModeMachine.OpenModeIfOpen"/> for why this is
     /// not the USE mode view (<see cref="UseModeOf"/>).</summary>
@@ -346,8 +358,8 @@ public static class CobolFile
     /// <summary>Activate the executing element's APPLY COMMIT clause (§2023:12.4.6.3.4 GR5) — see
     /// <see cref="TransactionControl.Activate"/>.</summary>
     [GeneratedCodeCallable]
-    public static bool ActivateApplyCommit(object owner, string[] keyedFiles, Action save, Action restore,
-        Func<string, bool> storeStatus) => _txn.Activate(owner, keyedFiles, save, restore, storeStatus);
+    public static void ActivateApplyCommit(object owner, string[] files, Func<CommitItem[]> items, Func<string, bool> storeStatus) =>
+        _txn.Activate(owner, files, items, storeStatus);
 
     /// <summary>The element instance has been canceled or has returned as an INITIAL program — see
     /// <see cref="TransactionControl.Retire"/>.</summary>

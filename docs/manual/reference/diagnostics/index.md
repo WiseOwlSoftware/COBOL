@@ -240,7 +240,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1635](cobol1635/) | error | A hexadecimal literal's digits do not form whole characters. |
 | [COBOL1636](cobol1636/) | warning | A level-3 exception-name is longer than the 31-character value FUNCTION EXCEPTION-STATUS returns (§2023:15.33.3 r1… |
 | [COBOL1637](cobol1637/) | error | An index-name is written where the statement needs an identifier. |
-| [COBOL1638](cobol1638/) | error | An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START… |
+| [COBOL1638](cobol1638/) | error | A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC… |
 | [COBOL1639](cobol1639/) | error | A statement or clause references a name that no declaration in the source element defines, or that the written… |
 | [COBOL1640](cobol1640/) | error | A COPY statement with the REPLACING phrase names library text that itself contains a COPY statement. |
 | [COBOL1641](cobol1641/) | error | A REPLACE statement operand is not pseudo-text. |
@@ -729,7 +729,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5995](cobol5995/) | error | A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with… |
 | [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause… |
 | [COBOL5998](cobol5998/) | error | A WHEN phrase of an exception-checking PERFORM names a file the program does not define. |
-| [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58). |
+| [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57… |
 | [COBOL6000](cobol6000/) | error | A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean… |
 | [COBOL6001](cobol6001/) | error | The CAPACITY register data-name-3 of an OCCURS DYNAMIC CAPACITY clause is a receiving operand other than of a… |
 | [COBOL6002](cobol6002/) | error | SELF or SUPER stands where it has no object to reference: outside a method definition, or SUPER in a class that… |

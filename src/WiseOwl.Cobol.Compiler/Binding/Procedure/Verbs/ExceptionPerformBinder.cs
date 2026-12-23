@@ -92,13 +92,14 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         int handlerLine = whenPhrases.Length > 0 ? whenPhrases[0].Start.Line : p.Stop.Line;
         ctx.EcState.Turn = savedTurn.WithAllDisabledFrom(handlerLine);
         var whens = new List<BoundExceptionMatch>();
+        var handlers = new List<BoundStatement>();
         for (int i = 0; i < whenPhrases.Length; i++)
         {
-            int pc = BindHandler([whenPhrases[i].statementBlock()], performId, line);
+            int pc = BindHandler([whenPhrases[i].statementBlock()], performId, line, handlers);
             whens.Add(new BoundExceptionMatch(headers[i].Mode, headers[i].Ops, pc));
         }
-        int? otherPc = p.performWhenOther() is { } o ? BindHandler([o.statementBlock()], performId, line) : null;
-        int? commonPc = p.performWhenCommon() is { } c ? BindHandler([c.statementBlock()], performId, line) : null;
+        int? otherPc = p.performWhenOther() is { } o ? BindHandler([o.statementBlock()], performId, line, handlers) : null;
+        int? commonPc = p.performWhenCommon() is { } c ? BindHandler([c.statementBlock()], performId, line, handlers) : null;
         IReadOnlyList<BoundStatement>? final = null;
         if (p.performFinally() is { } f)
         {
@@ -107,45 +108,42 @@ internal sealed class ExceptionPerformBinder(BinderContext ctx, StatementBinder 
         }
         ctx.EcState.Turn = savedTurn;   // GR14's implicit POP ALL precedes END-PERFORM; GR22 governs from here
 
-        bool handlerHasExit = HandlerBodiesContainExitPerform(p);
-        return new BoundExceptionPerform(imp1, whens, otherPc, commonPc, final, withLocation, performId, handlerHasExit);
+        return new BoundExceptionPerform(imp1, whens, otherPc, commonPc, final, withLocation, performId, HandlerExitsOf(handlers));
     }
 
     /// <summary>Bind ONE handler body (imp-2/3/4) inside a <see cref="EnclosingConstruct.PerformWhen"/> frame and
     /// register it as a synthetic pc-range paragraph. The frame is what §2023:14.9.33.3 SR1 / §2023:14.9.14.3 SR6 /
     /// §2023:14.9.18.3 SR5 mean by "a WHEN phrase"; ONE method, so the three handler kinds cannot acquire three
-    /// different answers to it.</summary>
-    private int BindHandler(Core.StatementBlockContext[] body, int performId, int line)
+    /// different answers to it. The bound body joins <paramref name="handlers"/>, which the PERFORM reads for the statements that leave them.</summary>
+    private int BindHandler(Core.StatementBlockContext[] body, int performId, int line, List<BoundStatement> handlers)
     {
         using var whenFrame = ctx.EnterConstruct(EnclosingConstruct.PerformWhen);
-        return ctx.Table.AddF3Handler(host.BindBlocks(body), performId, line);
+        var bound = host.BindBlocks(body);
+        handlers.AddRange(bound);
+        return ctx.Table.AddF3Handler(bound, performId, line);
     }
 
-    /// <summary>True when any handler body (imp-2/3/4 — the WHEN / WHEN OTHER / WHEN COMMON statement blocks) contains
-    /// a plain <c>EXIT PERFORM</c> (recursion stops at a nested inline <c>performStatement</c>, whose EXIT PERFORM
-    /// refers to that inner loop, §2023:14.9.14.4 GR5a). Gates the emitted <c>catch (ExitPerformSignal)</c> boundary so a
-    /// PERFORM whose handlers never EXIT-PERFORM emits no catch.</summary>
-    private static bool HandlerBodiesContainExitPerform(Core.PerformStatementContext p)
+    /// <summary>One statement of each kind in the handler <paramref name="bodies"/> (imp-2/3/4) that leaves them for the text the PERFORM is
+    /// written in (<see cref="BoundExceptionPerform.HandlerExits"/>): an EXIT PARAGRAPH or EXIT SECTION at any depth, and
+    /// an EXIT PERFORM outside every nested PERFORM, whose own it is otherwise (§2023:14.9.14.4 GR4, GR5 a). (NEXT SENTENCE needs an IF or
+    /// SEARCH without its END phrase, a conditional statement, which a phrase that takes an imperative-statement cannot hold.) A nested exception-checking
+    /// PERFORM's own handler exits are its children, so what leaves them leaves these too.</summary>
+    private static List<BoundStatement> HandlerExitsOf(IEnumerable<BoundStatement> bodies)
     {
-        var bodies = p.performWhenPhrase().Select(w => (IParseTree)w.statementBlock())
-            .Concat(p.performWhenOther() is { } o ? [o.statementBlock()] : (IParseTree[])[])
-            .Concat(p.performWhenCommon() is { } c ? [c.statementBlock()] : (IParseTree[])[]);
-        return bodies.Any(ExitPerformOfThisPerform);
-    }
+        var exits = new List<BoundStatement>();
+        Collect(bodies, nestedPerform: false);
+        return exits;
 
-    // A plain EXIT PERFORM (no CYCLE) whose nearest enclosing inline PERFORM is THIS Format-3 PERFORM (recursion
-    // stops at a nested performStatement, which owns its own EXIT PERFORM — §2023:14.9.14.4 GR5a).
-    private static bool ExitPerformOfThisPerform(IParseTree node)
-    {
-        for (int i = 0; i < node.ChildCount; i++)
+        void Collect(IEnumerable<BoundStatement> statements, bool nestedPerform)
         {
-            var child = node.GetChild(i);
-            if (child is Core.ExitStatementContext ex && ex.PERFORM() is not null && ex.CYCLE() is null)
-                return true;
-            if (child is Core.PerformStatementContext) continue;   // a nested inline PERFORM owns its own EXIT PERFORM
-            if (ExitPerformOfThisPerform(child)) return true;
+            foreach (var s in statements)
+            {
+                if ((s is BoundExitParagraph or BoundExitSection || (s is BoundExitPerform && !nestedPerform))
+                    && !exits.Exists(e => e.GetType() == s.GetType()))
+                    exits.Add(s);
+                Collect(s.StatementChildren(), nestedPerform || s is BoundInlinePerform or BoundExceptionPerform);
+            }
         }
-        return false;
     }
 
     /// <summary>Resolve ONE WHEN phrase's operands. The mode form (WHEN EXCEPTION INPUT|OUTPUT|I-O|EXTEND) is a

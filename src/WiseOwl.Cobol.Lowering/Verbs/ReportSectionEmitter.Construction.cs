@@ -243,7 +243,7 @@ internal sealed partial class ReportSectionEmitter
         // restore decodes through StoreDisplay for a native numeric leaf (the NumericImagePlace shape),
         // or splices the image for string-carried storage. A reference-modified operand is a slice whatever carries its item (GR3,
         // §2023:8.4.3.3.4 GR5), so its characters go back through the slice and never through the item's numeric profile.
-        Func<EmitExpr, ImmutableArray<EmitStmt>> set = place is RefModPlace || CallEmitter.CallPlaceIsString(place)
+        Func<EmitExpr, ImmutableArray<EmitStmt>> set = CallEmitter.CallPlaceIsString(place)
             ? v => [calls.BoundaryStore(place, v)]
             : v =>
             {

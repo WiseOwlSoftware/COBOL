@@ -55,7 +55,8 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     }
 
     /// <summary>⛔ THE ONE COMPOSER OF A BYTE-ADDRESSED AREA'S INITIAL STORAGE: the root's initial image
-    /// (<see cref="ImageInitOf"/>) stored at the area's <paramref name="width"/> (<c>CobolStr.Store</c>). A Tier-B REDEFINES
+    /// (<see cref="ImageInitOf"/>) stored at the area's <paramref name="width"/>, the positions a longer redefinition adds holding
+    /// the background (<see cref="InitialStateBackground.ExtendedToArea"/>). A Tier-B REDEFINES
     /// backing's declaration (<c>PhysicalModel</c>), its static reset and its method-local declaration
     /// (<c>RecordStructEmitter</c>), an unbound formal's record and an EXTERNAL record's seed (<c>DataEmitter</c>) and both
     /// halves of a cell (<see cref="NewCell"/>, <see cref="ReseedCell"/>) all ask it, so the declaration, the per-activation
@@ -66,7 +67,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     {
         var b = new EmitBuilder();
         using var family = b.Family(EmitFamily.GroupRecords);
-        return SeedNodes.StrStore(b, ImageInitOf(root, useValues, subs, recipe), width);
+        return vals.Background.ExtendedToArea(b, root, ImageInitOf(root, useValues, subs, recipe), width);
     }
 
     /// <summary>A FRESH cell holding <paramref name="root"/>'s initial storage: its image (<see cref="AreaImage"/>) and its
@@ -163,13 +164,13 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// which has no unwritten state: its FROM capacity of element cells, each seeded by this same method one scope
     /// down (§2023:8.5.1.9.1). Empty when the scope has no component, so every cell without one is emitted as before.</summary>
     /// <param name="useValues">False for a PLAIN external record (§2023:13.18.63.4 GR4a): no VALUE seeds the initial
-    /// state — though the occurrences a statement creates under the INITIALIZED phrase are still composed as an
+    /// state — though the occurrences of a table that writes INITIALIZED are still composed as an
     /// INITIALIZE … TO VALUE composes them (§2023:8.5.1.9.5).</param>
     /// <param name="firstOrdinal">The ordinal of the root's first component; null for the root's class ordinal
     /// (<see cref="DataItem.ClassDynOrdinal"/>), and 0 for a root no storage class holds — a .NET host's published record
     /// of a group formal or RETURNING item, whose cell is its own scope.</param>
     public EmitExpr CellDynSeeds(EmitBuilder b, EmitExpr cell, DataItem root, bool useValues = true, int? firstOrdinal = null) =>
-        ApplyCellSeeds(b, cell, CellScopeSeeds(root, useValues, default, firstOrdinal), useValues);
+        ApplyCellSeeds(b, cell, CellScopeSeeds(root, useValues, default, firstOrdinal), useValues, SeedRecipe.InitialState);
 
     /// <summary>Whether <paramref name="root"/>'s cell has a variable-length half to seed (<see cref="CellDynSeeds"/> would chain a call): a cell with none is the bare image.</summary>
     public bool HasCellDynSeeds(DataItem root, bool useValues = true) => CellScopeSeeds(root, useValues, default).Any();
@@ -195,17 +196,18 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
         }
     }
 
-    /// <summary>The chain of <c>.SeedDyn(ordinal, content)</c> and <c>.SeedDynTable(ordinal, table)</c> calls <paramref name="seeds"/> make on <paramref name="cell"/>, in ordinal order.</summary>
-    private EmitExpr ApplyCellSeeds(EmitBuilder b, EmitExpr cell, IEnumerable<CellSeed> seeds, bool useValues)
+    /// <summary>The chain of <c>.SeedDyn(ordinal, content)</c> and <c>.SeedDynTable(ordinal, table)</c> calls <paramref name="seeds"/> make on <paramref name="cell"/>, in ordinal order,
+    /// each composed by <paramref name="recipe"/>: a table nested in an occurrence INITIALIZED makes is initialized with it (§2023:14.9.20.4 GR10).</summary>
+    private EmitExpr ApplyCellSeeds(EmitBuilder b, EmitExpr cell, IEnumerable<CellSeed> seeds, bool useValues, SeedRecipe recipe)
     {
         foreach (var seed in seeds)
         {
             if (seed.IsTable)
-                cell = b.Call(RuntimeRefs.StorageCell.SeedDynTable, cell, SeedNodes.Int(b, seed.Ordinal), CellTable(seed.Component, useValues, seed.Subs));
+                cell = b.Call(RuntimeRefs.StorageCell.SeedDynTable, cell, SeedNodes.Int(b, seed.Ordinal), CellTable(seed.Component, useValues, seed.Subs, recipe));
             else
             {
                 // The slot of a NATIONAL item holds its UTF-16BE image (StorageCell.DynAt), so the seed is that.
-                var initial = vals.InitializerFrom(seed.Component, seed.Component.RawValue);
+                var initial = vals.InitializerFrom(seed.Component, seed.Component.RawValue, recipe);
                 cell = b.Call(RuntimeRefs.StorageCell.SeedDyn, cell, SeedNodes.Int(b, seed.Ordinal), seed.Component.ImageUnit > 1 ? SeedNodes.NatBytes(b, initial) : initial);
             }
         }
@@ -215,19 +217,19 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
     /// <summary>A cell's dynamic-capacity table, constructed by THE ONE construction from the table's own OCCURS clause
     /// (<see cref="ValueInitializer.DynTableNew"/>, shared with the record-struct lane). Each occurrence is an element
     /// cell: the element's image (<see cref="ImageInitOf"/> at that occurrence's subscript) and its own components'
-    /// seeds. An occurrence a STATEMENT creates under the INITIALIZED phrase is composed with VALUEs whatever
-    /// <paramref name="useValues"/> says (§2023:8.5.1.9.5: "as though … INITIALIZE … WITH FILLER ALL TO VALUE THEN TO
-    /// DEFAULT"); a table VALUE (Format 2) applies only where VALUEs do.</summary>
-    private EmitExpr CellTable(DataItem table, bool useValues, Subscripts subs)
+    /// seeds. An occurrence composed as an INITIALIZE … TO VALUE leaves it takes its VALUEs whatever
+    /// <paramref name="useValues"/> says (§2023:8.5.1.9.5); a table VALUE (Format 2) raises the initial capacity only where VALUEs
+    /// seed the initial state.</summary>
+    private EmitExpr CellTable(DataItem table, bool useValues, Subscripts subs, SeedRecipe recipe)
     {
-        EmitExpr Element(int o, SeedRecipe recipe)
+        EmitExpr Element(int o, SeedRecipe by)
         {
             var b = new EmitBuilder();
             using var family = b.Family(EmitFamily.GroupRecords);
-            bool values = useValues || recipe is SeedRecipe.Initialize;
-            return ApplyCellSeeds(b, NewStorageCell(b, ImageInitOf(table, values, subs.With(o), recipe)), CellScopeSeeds(table, values, subs.With(o)), values);
+            bool values = useValues || by is SeedRecipe.Initialize;
+            return ApplyCellSeeds(b, NewStorageCell(b, ImageInitOf(table, values, subs.With(o), by)), CellScopeSeeds(table, values, subs.With(o)), values, by);
         }
-        return ValueInitializer.DynTableNew(table, RuntimeRefs.Types.StorageCell, Element, SeedRecipe.InitialState, useValues, subs);
+        return ValueInitializer.DynTableNew(table, RuntimeRefs.Types.StorageCell, Element, recipe, useValues, subs);
     }
 
     /// <summary>One MEMBER's contribution to its group's compile-time image seed — the COMPILE-TIME twin of

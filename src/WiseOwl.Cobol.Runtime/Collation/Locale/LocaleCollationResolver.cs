@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Concurrent;
-using System.Collections.Frozen;
 using WiseOwl.Cobol.Runtime.Collation.Cldr;
 using WiseOwl.Cobol.Runtime.Globalization;
 
@@ -18,21 +17,6 @@ namespace WiseOwl.Cobol.Runtime.Collation.Locale;
 /// </summary>
 public static class LocaleCollationResolver
 {
-    /// <summary>The name of the default ordering table STANDARD-COMPARE uses in the current edition (ISO/IEC 1989:2023
-    /// §2023:15.85.3 AR5) — the spelling the standard gives; matched through <see cref="IsDefaultOrderingTableName"/>.</summary>
-    public const string DefaultOrderingTableName = "ISO 14651_2020_TABLE1";
-
-    /// <summary>The default ordering table's name in EACH edition that has STANDARD-COMPARE and the ORDER TABLE clause — the name
-    /// the edition's own text gives, because the edition names the table of ITS ISO/IEC 14651: 'ISO14651_2002_TABLE1' of
-    /// ISO/IEC 14651:2001 (§2002:15.69.2 AR4, the 2002 text of FUNCTION STANDARD-COMPARE), 'ISO14651_2010_TABLE1' of ISO/IEC
-    /// 14651:2011 (§2014:15.79.2 AR5; its SPECIAL-NAMES NOTE writes 'ISO_14651_2010_TABLE1', the same name with the separator)
-    /// and 'ISO 14651_2020_TABLE1' (<see cref="DefaultOrderingTableName"/>). One derived table (<see cref="CollationTable.Root"/>,
-    /// the CLDR/UCA data ISO/IEC 14651's Common Template Table is kept synchronized with) is the default table of every
-    /// edition (owner decision Q4): the clause's literal-9 content is the implementor's
-    /// (§2002:12.2.6.3 GR17, §2014:12.3.6.3 GR17, §2023:12.3.7.4 GR17), so every edition's name resolves.</summary>
-    public static readonly IReadOnlyList<string> DefaultOrderingTableNames =
-        ["ISO14651_2002_TABLE1", "ISO14651_2010_TABLE1", DefaultOrderingTableName];
-
     /// <summary>Each locale's resolution, keyed by its canonical tag (<see cref="LocaleTag.Canonical"/>) and compared
     /// ordinally: the one spelling of a locale is the one key.</summary>
     private static readonly ConcurrentDictionary<string, ResolvedLocaleCollation> s_locales = new(StringComparer.Ordinal);
@@ -45,10 +29,6 @@ public static class LocaleCollationResolver
     /// written: null is "not a supported ordering table". The literal is a compile-time constant, so a program resolves it
     /// once, not once per STANDARD-COMPARE call; <see cref="ClearLocaleCache"/> forgets it with the locales.</summary>
     private static readonly ConcurrentDictionary<string, CollationTable?> s_orderingTables = new(StringComparer.Ordinal);
-
-    /// <summary>The canonical forms of the <see cref="DefaultOrderingTableNames"/>, computed once.</summary>
-    private static readonly FrozenSet<string> s_defaultOrderingTableCanons =
-        DefaultOrderingTableNames.Select(CanonicalOrderingTableName).ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The materialized key of <paramref name="text"/> under a locale's collation (null/empty/"root" = the
     /// root order), through that collator's <see cref="Cache.CollationKeyCache"/> — build once, compare many times.</summary>
@@ -132,8 +112,9 @@ public static class LocaleCollationResolver
         Interlocked.Increment(ref s_generation);
     }
 
-    /// <summary>Resolve an <c>ORDER TABLE ordering-name IS literal</c> name (§2023:12.3.7 / §2023:15.85): the standard's
-    /// default table name (→ the root table), or a locale tag — one with CLDR collation data (its file, or a parent's;
+    /// <summary>Resolve an <c>ORDER TABLE ordering-name IS literal</c> name (§2023:12.3.7 / §2023:15.85): the name an edition
+    /// gives its default table (→ that edition's <see cref="DefaultOrderingTable"/>, whichever edition the program is compiled
+    /// at), or a locale tag — one with CLDR collation data (its file, or a parent's;
     /// a <c>-u-co-</c> type is honored), one with a site <c>.tailor</c>, or one .NET recognizes whose order is the root
     /// order. Anything else is not a supported ordering table (→ EC-ORDER-NOT-SUPPORTED at the reference, §2023:15.85.4 RV2) —
     /// and so is a locale whose site collation data cannot be used, whose reason is
@@ -151,7 +132,7 @@ public static class LocaleCollationResolver
     /// supported ordering table.</summary>
     private static CollationTable? ResolveOrderingTable(string name)
     {
-        if (IsDefaultOrderingTableName(name)) return CollationTable.Root;
+        if (DefaultOrderingTable.TryGet(name, out var standard)) return standard.Table;
         var resolved = ResolveLocale(name);
         return resolved.IsAvailable ? resolved.Table : null;
     }
@@ -167,12 +148,4 @@ public static class LocaleCollationResolver
     /// for the test and honored by the resolution. Null/empty/"root" is known (the root order). A locale whose own site
     /// data cannot be read is NOT known — it is not available in this operating environment.</summary>
     public static bool IsKnownLocale(string? localeTag) => ResolveLocale(localeTag).IsAvailable;
-
-    /// <summary>One of the <see cref="DefaultOrderingTableNames"/> — case-insensitive, with every space and underscore ignored
-    /// ("ISO 14651_2020_TABLE1", "iso_14651_2020_table1" and "ISO14651_2002_TABLE1" all name a default table).</summary>
-    public static bool IsDefaultOrderingTableName(string name) => s_defaultOrderingTableCanons.Contains(CanonicalOrderingTableName(name));
-
-    private static string CanonicalOrderingTableName(string name) =>
-        string.Concat(name.Split([' ', '_'], StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
-
 }

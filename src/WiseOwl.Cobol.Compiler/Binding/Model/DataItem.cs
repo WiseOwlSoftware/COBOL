@@ -43,9 +43,6 @@ public sealed class DataItem
     /// The one reader of an item's own name for message text; <see cref="CobolName"/> is the comparison spelling and, at 2002, may be a stand-in.</summary>
     public string DisplayName => WrittenName ?? CobolName ?? "FILLER";
 
-    /// <summary><see cref="DisplayName"/> for a diagnostic that names a FILLER by its CLR member instead.</summary>
-    public string DisplayNameOrMember => WrittenName ?? CobolName ?? ClrName;
-
     /// <summary>The CLR name of this item's member or field — the same for every backend (DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
     /// <para>⛔ It is a NAME, never an access expression, for every item: a carrier-resident formal
@@ -379,15 +376,16 @@ public sealed class DataItem
             ? $" — part of the description '{site.DisplayName}' copies in through its TYPE or SAME AS clause"
             : "";
 
-    /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause (ISO §2023:13.18.22.3 SR1 — a level-1
+    /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause, written or brought in by its own TYPE clause, which
+    /// codes the referenced declaration "in place" (§2023:13.18.57.4 GR1) (ISO §2023:13.18.22.3 SR1 — a level-1
     /// type declaration may be external; §2023:13.18.58.3 SR3). The type declaration itself has no storage
     /// (§2023:13.18.58.4 GR2); the effect is on its REFERENCES: any record description containing that type is itself
     /// EXTERNAL (§2023:13.18.22.4 GR3) and must be level-1 (GR2) — <c>ExpandType</c> marks the subject
     /// <see cref="ExternalFromType"/>, and <c>CallBindExternalAndGlobal</c> re-bases it onto the run-unit
     /// <c>ExternalStore</c> cell like any explicitly-EXTERNAL record.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the type DECLARATION's own entry; its effect on a referencing subject is ExternalFromType (ISO §2023:13.18.22.4 GR3)")]
-    public bool IsExternalTypedef { get; init; }
+        "a fact of the type DECLARATION's own entry; TypeExpansion writes its effect on a referencing subject (ISO §2023:13.18.22.4 GR3): ExternalFromType on a record, this flag on a type declaration")]
+    public bool IsExternalTypedef { get; internal set; }
 
     /// <summary>True when THIS entry carries an EXTERNAL clause (ISO §2023:13.18.22) that the clause-placement screen
     /// ADMITTED (<c>DataBinder.ScreenClausePlacement</c> — §2023:13.16.3 SR5/SR7, §2023:13.18.22.3 SR1). ⛔ It is the ONE
@@ -430,6 +428,12 @@ public sealed class DataItem
         "ExpandType / ExpandSameAs write it under ISO §2023:13.18.22.4 GR3 with the GR2 level-1 check — a derived effect, never a verbatim copy")]
     public bool ExternalFromType { get; set; }
 
+    /// <summary>Whether this entry is described with an EXTERNAL clause, its own or the one its type declaration brings
+    /// (§2023:13.18.22.4 GR3: such records "are also external and subject to the same rules"): the reading of every rule that speaks
+    /// of an entry's EXTERNAL clause. The record of an EXTERNAL file has the attribute and no clause
+    /// (<see cref="HasExternalAttribute"/>).</summary>
+    public bool IsDescribedExternal => HasExternalClause || ExternalFromType;
+
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
     /// record joins a file, so the record answers the FD half of the external and global attributes itself
@@ -453,7 +457,7 @@ public sealed class DataItem
     /// though they write no clause (§2023:13.18.22.4 GR4b: "the data contained in all record description entries" is
     /// external). Every item subordinate to an external record attains the attribute too.</summary>
     public bool HasExternalAttribute =>
-        Root is var root && (root.HasExternalClause || root.ExternalFromType || root.RecordOfFile is { IsExternal: true });
+        Root is var root && (root.IsDescribedExternal || root.RecordOfFile is { IsExternal: true });
 
     /// <summary>⛔ THE ONE TEST OF A GLOBAL NAME: whether the record this item belongs to, and so this item, is a
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
@@ -1063,6 +1067,10 @@ public sealed class DataItem
         "ANY LENGTH (ISO §2023:13.18.2) — in neither GR-1 exclusion list; §2023:13.18.2.3 SR2/SR3/SR4 are re-screened at the copy's own site by the placement sweeps, which CLEAR it on a violation; a compiler temporary is working storage, never the §2023:13.18.2.3 SR2 linkage parameter (kb/Work PB888)")]
     public bool IsAnyLength { get; set; }
 
+    /// <summary>The item is subject to an APPLY COMMIT clause of a source element bound so far: an identifier-1, or an item SR9 makes "automatically subject"
+    /// (ISO §2023:12.4.6.3.3). A contained program's clause asks it of a container's GLOBAL item (SR8's "another APPLY COMMIT clause").</summary>
+    public bool SubjectToApplyCommit { get; internal set; }
+
     /// <summary>DYNAMIC LENGTH (ISO §2023:8.5.1.10 / §2023:13.18.19; COBOL-2014) — a variable-length, minimum-length-zero
     /// <c>PIC X</c> or <c>PIC N</c> string whose current length varies at runtime (never a fixed-width image). Set by
     /// <c>DataBinder.BindEntry</c> after the §2023:13.18.19.3 SR1 (PICTURE exactly one N or X) and §2023:13.16.3 SR18
@@ -1294,62 +1302,6 @@ public sealed class DataItem
         "where the model item was read from, a fact of the model's own source and not a description clause; "
         + "CompilerTemps.Create carries it to a temporary explicitly")]
     public bool IsImported { get; init; }
-
-    /// <summary>True for the §2023:15.4 TEMPORARY holding a NUMERIC function's returned value ("The evaluation of a function
-    /// produces a returned value in a temporary elementary data item") when a statement materializes it once
-    /// (<c>SendingValueTemp.Materialize</c> — the MOVE multi-receiver hoist, an EVALUATE subject, an INVOKE argument).
-    /// The flag carries DOC-A.1-92's determination onto the item: a numeric function's returned value used as TEXT
-    /// is the LITERAL form of its value (§2023:15.4.1 leaves the representation to the implementor), so the temporary's
-    /// character image is that literal form — never the zero-padded digits of the implementor's wide description,
-    /// which made <c>MOVE FUNCTION INTEGER(N) TO A B</c> store <c>0000</c> where <c>MOVE FUNCTION INTEGER(N) TO A</c>
-    /// stores <c>3</c>. Read by the field image of <c>OperandCharacters</c>, the ONE character reader.
-    /// <para>The value is the DECIMAL SEPARATOR that literal form is written with — the materializing unit's, the
-    /// comma under DECIMAL-POINT IS COMMA (§2023:12.3.7.4 GR14 a: "the character written in numeric literals to represent
-    /// the decimal separator shall be the comma"), else the period — and <see langword="null"/> for every item that
-    /// is not such a temporary. One field, not a flag plus a mode, so the temporary cannot say
-    /// "function value" without saying how to spell it.</para></summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB1007, PB2507), set on the materialized temp, not a data description clause")]
-    public char? FunctionValueSeparator { get; internal set; }
-
-    /// <summary>The FIXED DIGITS of the returned value's item when this <see cref="FunctionValueSeparator"/> temporary holds a function
-    /// whose item has them whatever its value (DATE-OF-INTEGER's eight, DAY-OF-INTEGER's seven: <c>FunctionDeviceForm.FixedDigits</c>),
-    /// <see langword="null"/> for every other temporary. A function argument held for ISO 8.4.3.2.4 GR2's order is
-    /// described by this, as the unheld call is, never by the intermediate's own digits.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB4124), set on the materialized temp, not a data description clause")]
-    public int? FunctionDeviceDigits { get; internal set; }
-
-    /// <summary>⛔ THIS FLOATING-POINT TEMPORARY HOLDS AN IMPLEMENTOR-DEFINED APPROXIMATION, NOT A FLOATING-POINT DATA
-    /// ITEM'S CONTENT: the binary64 intermediate result item a statement freezes a float-family
-    /// function's returned value into (<c>SendingValueTemp</c>, §2023:14.9.25.4 GR1's "temp"). A binary64 cell cannot say
-    /// which of the two it holds, and the two read differently: a float data item by its exact value, an approximation by
-    /// its shortest round-trip decimal (<c>NumX.Approximate</c>, docs/CONFORMANCE.md). GR1 makes `MOVE a TO temp / MOVE
-    /// temp TO b` the single-receiver MOVE, so every read of the temporary reads the returned value: `MOVE FUNCTION PI TO
-    /// W1 W2` (PIC +9.9(20)E+99) stored +3.14159265358979311599E+00 in each where `MOVE FUNCTION PI TO W3` stores
-    /// +3.14159265358979300000E+00. Read by <c>NumericRenderer</c>'s float field read and <c>FunctionValueLane</c>'s
-    /// carrier of a place, the two readers of a float item as a value.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB1606), set on the materialized temp, not a data description clause")]
-    public bool HoldsApproximation { get; internal set; }
-
-    /// <summary>⛔ THIS TEMPORARY HOLDS A VALUE THAT NATIVE ARITHMETIC PRODUCED UNDER ARITHMETIC IS STANDARD: the intermediate an
-    /// EVALUATE subject is held in for its later WHEN phrases (<c>SendingValueTemp</c>). It stands for the subject written, so a
-    /// comparison with it "proceeds by the rules of native arithmetic" (§2002:8.8.4.1.1.3, §2014:8.8.4.1.1.3), which its own
-    /// implementor-chosen description cannot say. Read by <c>NativeArithmeticOperations.IsNativeOperand</c>.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB7740), set on the materialized temp, not a data description clause")]
-    public bool HoldsNativeArithmeticValue { get; internal set; }
-
-    /// <summary>⛔ THIS TEMPORARY HOLDS ITS NUMERIC VALUE WITH EVERY DIGIT, AT THE SCALE THE VALUE HAS, on the run-time-scaled exact carrier
-    /// (<see cref="CarrierKind.ExactValue"/>): the intermediate an EVALUATE subject or a frozen function argument is held in
-    /// (<c>SendingValueTemp</c>) when no 38-digit scaled item is known to hold the value. Its <see cref="Pic"/> says only that the
-    /// value is numeric and whether it is an integer (scale 0); no store edits or cuts it to those digits, and no read scales it by
-    /// them. A comparison with it is the comparison with the subject written (§2023:14.9.13.4 GR3c, GR4). Read by
-    /// <see cref="Carrier"/>, the lane walk (<c>NumericLanes.LaneOf</c>), <c>NumericRenderer</c>'s field read and the MOVE that stores it.</summary>
-    [DescriptionCopy(DescriptionCopyKind.None,
-        "a synthesized-temp discrimination (kb/Work PB8143), set on the materialized temp, not a data description clause")]
-    public bool HoldsExactValue { get; internal set; }
 
     /// <summary>True for a group item (has children, no PICTURE).
     /// <para>⛔ THIS IS THE COMPLETED FORM. Entry bind synthesizes a picture-less usage's profile onto an entry before its
@@ -1883,9 +1835,9 @@ public sealed class DataItem
     public bool IsStringCarrier => IsElementary && (StoreAsImage || Pic is { IsStringCarrier: true });
 
     /// <summary>The carrier of a single occurrence of this ELEMENTARY item (kb/Work PB6849): <see cref="CarrierKind.String"/> for an
-    /// <see cref="IsStringCarrier"/> leaf, <see cref="CarrierKind.ExactValue"/> for an intermediate that <see cref="HoldsExactValue"/>, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
+    /// <see cref="IsStringCarrier"/> leaf, else its picture's carrier, and <see cref="CarrierKind.Unstored"/> for a group (carried as
     /// its record struct, <see cref="StructName"/>) and for a description with no picture.</summary>
-    public Carrier Carrier => IsGroup ? Carrier.Unstored : HoldsExactValue ? Carrier.ExactValue : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
+    public Carrier Carrier => IsGroup ? Carrier.Unstored : IsStringCarrier ? Carrier.String : Pic?.Carrier ?? Carrier.Unstored;
 
     /// <summary>The type the listing's data map names for this item's field: the type of one occurrence (a group's record-struct
     /// name, else <see cref="Carrier"/>'s <see cref="Model.Carrier.KeyText"/>), as an array for a fixed OCCURS table, and for a table

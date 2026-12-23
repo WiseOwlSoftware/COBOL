@@ -52,7 +52,7 @@ internal sealed class EcBindState(int dialectLevel)
     public bool F3Perform { get; set; }
 
     /// <summary>Allocate the next per-unit Format-3 PERFORM id (0-based) — disambiguates nested F3 PERFORMs for the
-    /// emitted try/catch(<c>ExitPerformSignal</c>)-<c>when(Id==n)</c> boundary and the imp-1/FINALLY labels
+    /// emitted try/catch(<c>HandlerExitSignal</c>)-<c>when(Id==n …)</c> boundary and the imp-1/FINALLY labels
     /// (<c>__f3fin{n}</c>/<c>__f3end{n}</c>). Reset per unit.</summary>
     private int _f3PerformCounter;
     public int NextF3PerformId() => _f3PerformCounter++;

@@ -26,7 +26,11 @@
   not an argument that "consists merely of a single identifier or literal", §2023:14.9.4.4 GR8, whatever tree the binder reduces it
   to: `pb3678_parenthesized_function_group_formal_refused`,
   `pb3760_parenthesized_literal_group_formal_refused` and its INVOKE and user-defined function siblings. A literal's sign is part of
-  it, §2023:8.3.3.3.2 SR2, so `-3` is still the literal and `(-3)` an expression). An ITEM sends its storage image (a signed DISPLAY item its overpunched sign), which D-B3's codec already gives.
+  it, §2023:8.3.3.3.2 SR2, so `-3` is still the literal and `(-3)` an expression). CONVERT with the source format ANY reads the same digits where its argument-1 is a numeric literal, a numeric or integer function or an
+  arithmetic expression, none of which has a storage of its own: `FUNCTION CONVERT(-41 ANY ANUM HEX)` is 3431. The source formats ANUM, BYTE and HEX
+  read characters, so there the value is its digits with its minus sign, 2D3431 for ANUM (§2023:15.19.4 RV1, RV2;
+  `conformance:cases/15.19-CONVERT-function/pb7986_convert_numeric_literal`,
+  `conformance:wiseowl/cases/15.19-CONVERT-function/pb7986_convert_any_value_storage`). An ITEM sends its storage image (a signed DISPLAY item its overpunched sign), which D-B3's codec already gives.
   Written once, in `StorageImage.GroupMoveSender`, whose digit rule is `CobolNum.GroupDigits`; witnessed by
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3570_numeric_literal_group_move`,
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3570_floating_literal_group_move`,

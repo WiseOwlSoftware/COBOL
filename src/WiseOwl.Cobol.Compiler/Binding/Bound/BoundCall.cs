@@ -75,16 +75,15 @@ public sealed record BoundCallArg(CobolPassMode Mode, Place? Place, BoundOperand
 
     /// <summary>The argument with <paramref name="held"/>, its operand as <c>OperandOrder</c> holds it against a later argument's activation
     /// (§2023:14.6.4 GR7, §2023:8.4.3.2.4 GR2), in the place of the one written. Holding an operand changes when it is evaluated and not what it is:
-    /// a numeric expression or function value stays a value, read from the intermediate item, so the crossing lands it for the formal
-    /// (§2023:14.2.3 GR9, GR10) and moves a function's digits into a group formal as it does for the operand unheld; the intermediate's
-    /// own description (every digit, <see cref="DataItem.HoldsExactValue"/>, or the implementor's scaled item) is no argument's. An
+    /// a numeric expression or function value stays a value (<see cref="BoundHeldValue"/>, or a register read from the item that holds it), so the crossing lands it for the formal
+    /// (§2023:14.2.3 GR9, GR10) and moves a function's digits into a group formal as it does for the operand unheld; the holding item's own description is no argument's. An
     /// operand with characters, or a data item, crosses as the item that holds it.</summary>
     internal BoundCallArg Holding(BoundOperand held) => held switch
     {
         BoundFieldOperand { Place: { DenotedItem.Pic.IsClassNumeric: true } place } when Value is BoundComputedOperand written =>
             this with { Value = written with { Expr = new BoundNumRef(place) } },
         BoundFieldOperand { Place: var place } => this with { Place = place, Value = null, ContentBool = null },
-        _ => this with { Value = held },
+        _ => this with { Place = null, Value = held, ContentBool = null },
     };
 }
 

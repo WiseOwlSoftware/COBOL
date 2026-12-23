@@ -30,12 +30,14 @@ internal static class FileEntryIdentity
         ? KeyEntry(name, item, subscripts, edition)
         : $"{CobolNames.UpperFold(source.Name)}=SOURCE[{string.Join("+", source.Operands.Select(o => KeyEntry(o.Operand.Name, o.Item, o.Subscripts, edition)))}]";
     // k) "the same SUPPRESS WHEN phrase" — the operand as the literal position read it (form, class, characters,
-    // figurative kind), so `SUPPRESS WHEN "XX"` and `SUPPRESS WHEN SPACE` differ and an absent phrase is empty.
-    private static string Suppress(SuppressWhenOperand? s) => s is null ? ""
-        : $"{s.Form}/{s.Class}/{s.FigurativeKind}/{s.Characters.Length}:{s.Characters}";
+    // figurative kind), so `SUPPRESS WHEN "XX"` and `SUPPRESS WHEN SPACE` differ and an absent phrase is empty. A figurative constant is also the
+    // character it stands for in this element: HIGH-VALUE and LOW-VALUE are its program collating sequence's (§2023:8.3.3.6.4 GR6, GR7).
+    private static string Suppress(SuppressWhenOperand? s, KeySuppression? value) => s is null ? ""
+        : $"{s.Form}/{s.Class}/{s.FigurativeKind}/{s.Characters.Length}:{s.Characters}"
+          + (s.FigurativeKind is not null && value is { Value: [var fill, ..] } ? $"={(int)fill:X4}" : "");
 
-    private static string AlternateEntry(AlternateKeyClause a, EditionInfo edition) =>
-        $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts, edition)}:{a.Duplicates}:{Suppress(a.SuppressWhen)}";
+    private static string AlternateEntry(FileModel f, AlternateKeyClause a, EditionInfo edition) =>
+        $"{ClauseKey(a.Operand.Name, a.Source, a.Item, a.Subscripts, edition)}:{a.Duplicates}:{Suppress(a.SuppressWhen, f.AlternateKeys.Find(k => ReferenceEquals(k.Clause, a)).Suppress)}";
 
     /// <summary>⛔ THE ONE §2023:12.4.5.3 GR1 IDENTITY of an external file connector's file control entry — the string two
     /// describers' <c>ExternalStore.Describe</c> registrations compare for EC-EXTERNAL-FILE-MISMATCH (§2023:14.8.4.4: "the
@@ -53,8 +55,8 @@ internal static class FileEntryIdentity
     /// cannot disagree on what "the same specification" is, and a segment added here is checked by both.</para></summary>
     public static IReadOnlyList<FileEntrySegment> Segments(FileModel f, EditionInfo edition)
     {
-        // g) "The same specification of COLLATING SEQUENCE clauses": the file-level clause's alphabet-names, and each
-        // key-level clause's alphabet-name-3 against the KEY POSITION it names (P = the prime key, A:<name> = the
+        // g) "The same specification of COLLATING SEQUENCE clauses": the sequences the file-level clause's alphabet-names reference, and the one each
+        // key-level clause's alphabet-name-3 does (AlphabetDef.SequenceIdentity: the name is each element's own), against the KEY POSITION it names (P = the prime key, A:<name> = the
         // alternate that key names, never its place among the ALTERNATE RECORD KEY clauses: their order is not part of the specification), so the rule compares what the clause says about the file's keys; sorted, because the clauses'
         // order in the entry is not part of their specification.
         // The operand is matched by the key ITEM the binder resolved it to (a qualified operand).
@@ -64,9 +66,11 @@ internal static class FileEntryIdentity
             int i = k.Key is null ? -1 : f.AlternateKeys.FindIndex(a => ReferenceEquals(a.Key, k.Key));
             return i >= 0 ? $"A:{CobolNames.UpperFold(k.Key!.Face)}" : CobolNames.UpperFold(k.Operand.Name);
         }
-        string fileColl = f.FileLevelCollating is { } fc ? $"{(fc.Alnum is { } an ? CobolNames.UpperFold(an) : null)}/{(fc.Nat is { } nn ? CobolNames.UpperFold(nn) : null)}" : "";
+        // a name that references no alphabet is refused where it is written, and stands for itself here
+        static string? Sequence(CollatingAlphabet? a) => a is null ? null : a.Declared?.SequenceIdentity ?? CobolNames.UpperFold(a.Name);
+        string fileColl = f.FileLevelCollating is { } level ? $"{Sequence(level.Alnum)}/{Sequence(level.Nat)}" : "";
         string keyColl = string.Join(",", f.KeyLevelCollating
-            .SelectMany(c => c.Keys.Select(k => $"{KeyPosition(k)}={CobolNames.UpperFold(c.Alphabet)}"))
+            .SelectMany(c => c.Keys.Select(k => $"{KeyPosition(k)}={Sequence(c.Alphabet)}"))
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
         // b) "A consistent specification for data-name-1, device-name-1, and literal-1 in the ASSIGN clause" — all
         // THREE operands, so the USING data-name is part of the identity, not just the TO target. Consistency rule
@@ -100,8 +104,8 @@ internal static class FileEntryIdentity
             new("ALT", "the ALTERNATE RECORD KEY clauses",
                 // §2023:12.4.5.3 GR1k and §1985:IX.2.3.4 GR1 name the alternate keys' number, descriptions and DUPLICATES
                 // phrases, not their order, and §1985:IX.2.3.3 SR1 lets the clauses appear in any order: sorted like COLL.
-                string.Join(",", f.AlternateKeyNames.Select(a => AlternateEntry(a, edition)).Order(StringComparer.Ordinal)),
-                Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(a, edition))]),
+                string.Join(",", f.AlternateKeyNames.Select(a => AlternateEntry(f, a, edition)).Order(StringComparer.Ordinal)),
+                Entries: [.. f.AlternateKeyNames.Select(a => a.ClauseRefused ? null : AlternateEntry(f, a, edition))]),
             new("SHARE", "the sharing mode", $"{f.Sharing}"),
             new("LOCK", "the lock mode", f.LockMode is { } lm ? $"{lm.Kind},{lm.Multiple}" : ""),
             // §1985:VII.2.7.4 GR6 / §2002:12.3.4.3 GR1h) "The same specification of the PADDING CHARACTER clause": literal-1's character, or data-name-1's corresponding external data item (its identity, the

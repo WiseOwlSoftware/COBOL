@@ -286,6 +286,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, shape);
 
         var ops = new List<BoundOperand>();
+        using var shown = ctx.Data.Procedure.ShowsValues.Push(true);
         var order = host.OperandOrder.Operands();   // "in the order listed" (§2023:14.9.11.4 GR1), each evaluated left to right (§2023:14.6.4 GR7)
         foreach (IParseTree child in StatementBinder.Children(display))
         {

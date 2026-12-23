@@ -401,15 +401,14 @@ internal sealed class ParameterConformance(BinderContext ctx, StatementBinder ho
         : "this activation boundary carries such a group only as a storage area of a cell, and the operand's storage is "
           + $"not one ({edition.CiteRuleFrom2002("§2002:14.1.3 GR8 / GR9", "§2023:14.2.3 GR8 / GR9", "§2014:14.2.3 GR8 / GR9")})";
 
-    /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal, for CALL and INVOKE alike.
-    /// §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
+    /// <summary>⛔ THE ONE reading of a figurative ZERO argument into an elementary NUMERIC formal, for the CALL, the INVOKE and the
+    /// function activation alike. §2023:14.8.2.3.3 2) a): "If the formal parameter is numeric, the conformance rules
     /// are the same as for a COMPUTE statement with the argument as the sending operand", and a COMPUTE reads the
     /// figurative ZERO as the numeric value zero (§2023:8.8.1.1 names it among an arithmetic expression's operands;
     /// §2023:8.3.3.6.3 SR1a makes it the one figurative a numeric literal's position admits). So the argument IS the
     /// numeric literal 0: it takes the numeric-literal verdict and the numeric carrier. The character fill is for
-    /// a character-carried formal only. Before CALL asked this, a ZERO into a <c>PIC 9(4) BINARY</c> formal crossed
-    /// as the one-character fill "0" and landed as its character code, 48, BY VALUE, BY CONTENT and keyword-less
-    /// alike.</summary>
+    /// a character-carried formal only: crossed as the one-character fill "0", a ZERO lands in a <c>PIC 9(4) BINARY</c> formal
+    /// as its character code, 48.</summary>
     internal static BoundOperand? ArgumentForFormal(BoundOperand? value, DataItem formal) =>
         value is BoundFigurative { Kind: 'Z' } && formal is { IsGroup: false, Pic.Category: PicCategory.Numeric }
             ? new BoundNumericLiteral("0")

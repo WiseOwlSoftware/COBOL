@@ -1,0 +1,58 @@
+{
+  "format": 4,
+  "primaryShift": 4,
+  "ucaVersion": "3.1.1",
+  "sourceTag": "DUCET allkeys.txt (UCA 3.1.1) + UCD 3.1.1",
+  "generator": "scripts/collation/generate-collation-table.py",
+  "inputs": {
+    "ducet/3.1.1/allkeys.txt": "99356a7c7af30edec7b57bc3746a0c067984a16f9ba7c24b7fbf91423eb72fb3",
+    "ducet/3.1.1/UnicodeData.txt": "8e57884da0da3a66782b8a6332a601fccbcae9ed0060e12501aca02fa56ffecd",
+    "ducet/3.1.1/Blocks.txt": "00cdecb26876e7576abb724e39fafb78be24c2f34fe59b94deb70e8262f7bba5"
+  },
+  "outputSha256": "baba163a2d28db7709f489bdf30cdb287cb081aef4f4f4c07b0b36008f7e146e",
+  "stats": {
+    "entries": 12459,
+    "singleMappings": 11622,
+    "contractions": 837,
+    "maxContractionLength": 3,
+    "elementPool": 16447,
+    "maxElementsPerMapping": 18,
+    "variableElements": 2543,
+    "maxPrimary": "0xFFFA",
+    "maxSecondary": "0x0170",
+    "maxTertiary": "0x1F",
+    "nonStarters": 306,
+    "implicitRanges": 3,
+    "reorderGroups": 0,
+    "upperElements": 838,
+    "decimalDigitRuns": 0,
+    "canonicalDecompositions": 1866,
+    "maxDecompositionLength": 4,
+    "rawBytes": 238740,
+    "compressedBytes": 87782
+  },
+  "implicitRanges": [
+    {
+      "first": "U+3400",
+      "last": "U+4DB5",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    },
+    {
+      "first": "U+4E00",
+      "last": "U+9FA5",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+20000",
+      "last": "U+2A6D6",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    }
+  ],
+  "reorderGroups": []
+}

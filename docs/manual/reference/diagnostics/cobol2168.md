@@ -25,7 +25,8 @@ sidebar:
 
 <!-- hand:cause -->
 A VALUE clause is written for a data item whose usage gives it no literal value: an index data item (USAGE INDEX) and,
-from COBOL-2002, an object reference, a pointer, a program-pointer, a function-pointer or a message-tag item.
+from COBOL-2002, an object reference, a pointer, a program-pointer, a function-pointer or a message-tag item. The usage
+may be written in the entry, in its group, or in the type declaration its TYPE clause names.
 [§1985:VI.5.14.3 SR6](../../../standard/1985/section-vi-5/#vi-5-14-3-sr6): "The BLANK WHEN ZERO, JUSTIFIED, PICTURE,
 SYNCHRONIZED, and VALUE clauses must not be specified for data items whose usage is INDEX."
 [§2023:13.16.3 SR10](../../../standard/2023/clause-13-16/#13-16-3-sr10): "The VALUE clause shall not be specified for

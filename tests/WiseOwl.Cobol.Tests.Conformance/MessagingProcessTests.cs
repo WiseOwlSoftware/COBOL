@@ -384,6 +384,64 @@ public sealed class MessagingProcessTests : IDisposable
         srv.ExpectCleanExit();
     }
 
+    [Fact]
+    public void ALiveMessageTag_IsCopiedBySET_AndSetToNULL()
+    {
+        // §2023:14.9.39.4 GR40: "the message tag of the item referenced by identifier-21 is moved into the data item referenced by identifier-20"; GR41: with NULL "identifier-20
+        // is set to null". The tag SEND returns is live, so a SET that copies nothing and a SET TO NULL that does nothing both show; the copy outlives the original, and the
+        // reply is received through it.
+        const string client = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB4744CX.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T1        USAGE MESSAGE-TAG.
+       01 T2        USAGE MESSAGE-TAG.
+       01 REQ       PIC X(6) VALUE "HELLO".
+       01 BUF       PIC X(6).
+       01 LEN       PIC 9(4).
+       01 TT IS TYPEDEF STRONG.
+          05 TG USAGE MESSAGE-TAG.
+          05 TK PIC 9.
+       01 G1 TYPE TT.
+       01 G2 TYPE TT.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           SEND TO "SRV" FROM REQ RETURNING T1
+           END-SEND
+           IF T1 NOT = NULL DISPLAY "LIVE" END-IF
+           SET T2 TO T1
+           IF T2 = T1 AND T2 NOT = NULL DISPLAY "COPIED" END-IF
+           SET TG OF G1 TO T2
+           SET TG OF G2 TO TG OF G1
+           IF TG OF G2 = T1 DISPLAY "TYPED" END-IF
+           SET T1 TO NULL
+           IF T1 = NULL AND T2 NOT = NULL DISPLAY "NULLED" END-IF
+           SET T1 TO T1
+           IF T1 = NULL DISPLAY "SELF" END-IF
+           RECEIVE T2 GIVING BUF LEN
+           END-RECEIVE
+           DISPLAY "[" BUF "]"
+           STOP RUN.
+""";
+        Compile("PB4744SX", Server("PB4744SX", 6, """
+           SEND TO RT FROM BUF
+           END-SEND
+           DISPLAY "SRV REPLIED".
+"""));
+        Compile("PB4744CX", client);
+        var srv = Start("PB4744SX", serves: "SRV");
+        Assert.Equal("READY", srv.ExpectLine());
+        var cli = Start("PB4744CX");
+        foreach (string line in (string[])["LIVE", "COPIED", "TYPED", "NULLED", "SELF", "[HELLO ]"])
+            Assert.Equal(line, cli.ExpectLine());
+        cli.ExpectCleanExit();
+        Assert.Equal("SRV OK", srv.ExpectLine());
+        Assert.StartsWith("SRV GOT HELLO", srv.ExpectLine());
+        Assert.Equal("SRV REPLIED", srv.ExpectLine());
+        srv.ExpectCleanExit();
+    }
+
     private const string TaggedVarGroup = """
        01 TV IS TYPEDEF STRONG.
           05 VA PIC X(3).

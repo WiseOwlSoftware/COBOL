@@ -56,8 +56,8 @@
   §2023:14.2.3 GR9's activation boundary, `MoveSending.ExactValue`) is edited by its own decimal digits, and an
   approximation (a function's returned value) by its shortest round-trip decimal (`CobolDec.ApproximationToEdit`), so
   neither shows the binary noise of a double (0.3 is `+3.0000000000000000E-01`, never `+2.9999999999999998E-01`).
-  The binary64 intermediate a multi-receiver MOVE freezes such a value into (§2023:14.9.25.4 GR1's "temp", "an intermediate
-  result item provided by the implementor") is read as the approximation it holds (`DataItem.HoldsApproximation`), so
+  The value a multi-receiver MOVE holds for its receivers (§2023:14.9.25.4 GR1's "temp", "an intermediate
+  result item provided by the implementor") is held as the approximation it is (`BoundHeldValue`), so
   `MOVE FUNCTION PI TO W1 W2` edits what `MOVE FUNCTION PI TO W3` does.
   **A NaN or an infinity.** An infinite operand is farther from zero than an SDIDI holds: the size error condition with
   EC-SIZE-OVERFLOW (§2023:8.8.1.5.2 GR2, §2014:8.8.1.5.1 GR2), met where the operand is converted, so no operation over it is reached. A quiet NaN enters as decimal128's quiet NaN (`CobolDec.NaN`): each operation over it gives

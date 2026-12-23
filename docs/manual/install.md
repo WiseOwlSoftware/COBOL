@@ -35,3 +35,6 @@ none), a copy of the COBOL runtime library `WiseOwl.Cobol.Runtime.dll` and, unde
 `--backend csharp`, the C# the compiler generated (`.g.cs`) beside the output file. On Windows and Linux x64 the
 runtime library copied is the precompiled (ReadyToRun) image for that platform; on any other platform it is the
 portable runtime. The set of files is everything a machine with the .NET 11 runtime needs to run the program.
+
+The runtime library contains tables derived from Unicode data, whose licence requires its notice with every copy. When you
+give a compiled program to others, include `THIRD-PARTY-NOTICES.txt` from the compiler's directory.

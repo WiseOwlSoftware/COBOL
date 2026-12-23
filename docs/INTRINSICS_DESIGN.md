@@ -426,8 +426,8 @@ the function's `DeviceForm` row and its value exactly as the DISPLAY text does �
 single MEAN), 8 and 7 for DATE-OF-INTEGER and DAY-OF-INTEGER, otherwise the 4-byte, 8-byte or DISPLAY item the value describes
 (`CobolNum.ReturnedValueProfile`), 8 for a binary64; the call is evaluated at run time and the next function needs no edit
 (DOC-A.1-92; the nominal S9(30) / S9(21)V9(9) `SendingValueTemp.FunctionValuePic` now serves IN-ARITHMETIC-RANGE alone);
-the intermediate a statement hoist stores the value in is a different item, described
-for the value by `SendingValueTemp.IntermediatePic`; an index result is the index carrier, 8. A result the binder FOLDED to a literal (`FUNCTION
+a statement that holds the value for later reads keeps it
+in no item (`BoundHeldValue`); an index result is the index carrier, 8. A result the binder FOLDED to a literal (`FUNCTION
 LENGTH(FUNCTION LENGTH(X))`) is not a literal the source wrote: `BoundNumLiteral.FunctionValue` /
 `BoundNumericLiteral.FunctionValue` carry that origin from the ONE point every bound function result passes
 (`BindIntrinsicCore`) to every syntax rule that asks "is this operand a literal". What the catch-all
@@ -654,17 +654,16 @@ reads the call at `ReceiverContext.None`, so the text never depends on a receive
 
 **A HELD argument is described as the unheld one is.** §2023:8.4.3.2.4 GR2 orders the arguments' evaluation and nothing else, so
 `OperandOrder.Window.Settle` holds each earlier argument of an intrinsic call that a later argument's user-defined activation could
-change, and the held call must answer, for DISPLAY, `LENGTH` and `BYTE-LENGTH`, what the unheld one answers. Two shapes carried a description a
-numeric intermediate result item does not: (1) an argument that is an arithmetic expression or a `Value`-form function is held in a
-`FunctionValueSeparator`-flagged temporary, and `FunctionDeviceText.Field` describes THAT temporary by its value (`ValueField`), as it
-describes the argument it replaced, never by the temporary's own digits (`LENGTH (MAX (A * B, UDF (A)))` was 8 where `LENGTH (MAX (A * B, 3))` was 4);
+change, and the held call must answer, for DISPLAY, `LENGTH` and `BYTE-LENGTH`, what the unheld one answers. (1) An argument that is an
+arithmetic expression or a `Value`-form function is held as its value (`BoundHeldValue`), which `FunctionDeviceText.HeldField` describes by the value, as
+the argument it replaced is described (`LENGTH (MAX (A * B, UDF (A)))` is `LENGTH (MAX (A * B, 3))`);
 (2) a nested function whose returned value copies an argument's item (`FunctionDeviceForm.Argument`: ABS, MAX, MIN, MEDIAN, MEAN)
 cannot be held as a value, because the copy's description is chosen at run time by which argument it
 copies, so `OperandOrder.Hold` holds the nested call's own arguments (recursively) at the nested argument's place and the call is read
 over them (`ReadsArgumentDescriptions` names every `FunctionDeviceForm`, so a new form must say which kind it is). DATE-OF-INTEGER and
 DAY-OF-INTEGER (`FixedDigits`) are described by digits no argument decides, so they ARE held as a value, at their place (a fatal
-EC-ARGUMENT-FUNCTION of an earlier argument is raised before a later activation, GR2), and the held temporary carries the digits
-(`DataItem.FunctionDeviceDigits`, read by `FunctionDeviceText.Field`). A user-defined function's argument
+EC-ARGUMENT-FUNCTION of an earlier argument is raised before a later activation, GR2), and the text takes the digits from
+the call the value was computed from (`BoundHeldValue.Source`). A user-defined function's argument
 is read for its value alone and is still held as a value. A nested call that names a table(ALL) argument is held like any other
 (next paragraph): `HeldFunctionArgumentDescriptionTests` checks the agreement over 28 argument shapes (six of them table(ALL)) and the
 conformance golden `pb4124_held_function_argument_keeps_description` over six measurements and GR2's own order.
@@ -975,10 +974,10 @@ section's own name. Goldens `85/pb990_user_word_types_one_per_word`, negatives `
 
 ### A boolean EXPRESSION is an intrinsic argument (FMT-15.45.2 / §2023:8.4.3.2.3 SR8).
 
-`functionArgument` gained its `booleanExpression` alternative behind the ARGUMENT-scoped `boolArgAhead()` predicate
-(the condition-scoped `boolExprAhead()` would have read a B-AND FOLLOWING the call —
-`COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND BB` — as belonging to the numeric argument 5; the argument
-scan stops at a depth-0 comma or the argument list's `)`). The operand is a `BoundBoolOperand` of class boolean
+`functionArgument` has a `booleanExpression` alternative behind `boolExprAhead()`, the predicate every operand position
+asks: it reads ONE operand (`BooleanExpressionLookahead`), so in
+`COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND BB` the B-AND is the COMPUTE expression's, not the argument 5's or 8's,
+and in `FUNCTION CONCAT(X B1 B-AND B2)` it is the second argument's. The operand is a `BoundBoolOperand` of class boolean
 (`IntrinsicArgumentRules.ClassOf1`), imaged as its '0'/'1' string through the ONE `BooleanRenderer` (intercepted at
 `OperandText.AsString`'s entry, which has the per-unit renderer). The lexer's boolean literal admits ZERO length
 (`[01]*` — §2023:8.3.3.4.4 GR4: B"" is a boolean literal; INTEGER-OF-BOOLEAN of it is 0). A BIT GROUP argument waits on

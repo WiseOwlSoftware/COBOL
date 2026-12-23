@@ -59,6 +59,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // before either EXCEPTION phrase reads it.
         var receivers = BoundCallProgram.Receivers(c.Args, c.Returning).ToList();
         stmts.AddRange(brackets.Identify(receivers));
+        // §2023:14.9.4.3 SR5, SR9: receiving operands; the argument of a function is a sending one (docs/conformance D-DYNREF)
+        stmts.AddRange(Tree.Places.ReferenceElements(receivers, c.IsFunction ? AccessDir.Sending : AccessDir.Receiving));
         // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH")));
         var ecProg = EnabledProgramNames();
@@ -210,18 +212,19 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         var (profile, atoms) = PlaceDescription(rp);
         return b.New(RuntimeRefs.CobolArg.New, Mode(CobolPassMode.Reference), AsPointer(carrier), NullableProfileOf(profile), atoms ?? b.Constant(AtomArray, null),
             b.Constant(Int, BoundaryLength(rp)),
-            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : ReceiverDescription(rp, description),
+            description is null ? b.Constant(RuntimeRefs.Types.ActivationDescription, null) : DescribedItem(rp, description),
             (rp.DescribedItem is { } g && ActivationCrossing.LeafCarried(g) ? ArgumentAreaNode(rp) : null) ?? b.Constant(RuntimeRefs.Types.CellPointer, null),
             b.Constant(NullableSending, null));
     }
 
-    /// <summary>⛔ THE DESCRIPTION OF A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the binder built it,
-    /// and for a reference-modified receiver at its EVALUATED length (§2023:8.4.3.3.4 GR5c, the twin of an argument's), which §2023:14.8.3.2 compares with the returning
-    /// item's. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
-    internal EmitExpr ReceiverDescription(Place receiver, ActivationDescription description)
+    /// <summary>⛔ THE DESCRIPTION OF AN ARGUMENT OR A RETURNING ITEM COMPARED AT RUN TIME (a CALL located by name, a universal INVOKE): <paramref name="description"/> as the
+    /// binder built it, and for a reference-modified one at its EVALUATED length (§2023:8.4.3.3.4 GR5c), which §2023:14.8.2.2 rule 1 and §2023:14.8.3.2 compare with the activated
+    /// element's item. The binder's own measure of a slice whose length is a run-time value is its maximum extent (docs/conformance D-RM1 a)).</summary>
+    /// <param name="operand">The item, or null for an argument that is a value.</param>
+    internal EmitExpr DescribedItem(Place? operand, ActivationDescription description)
     {
         var built = ActivationDescriptionTree.Of(description);
-        return receiver is RefModPlace slice
+        return operand is RefModPlace slice
             ? B.CloneWith(built, B.PropertyInit(RuntimeRefs.ActivationDescription.Positions, Tree.Places.SlicePositions(slice)))
             : built;
     }
@@ -309,16 +312,15 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            arm.Add(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
+            // An object a declarative took is a processed condition of the operand's evaluation, as a named one is (EcEmitter.Select): the landing ends the statement.
+            var taken = ec.EndsIdentification ? b.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, ec.ObjectDispatch(Obj())) : ec.ObjectDispatch(Obj());
+            arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
-            arm.Add(b.Commented(dispatch.ResumeLandingNode(Result()), "RESUME AT procedure-name"));
+            arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it; one no declarative took becomes the NAMED EC-OO-EXCEPTION below, raised (and
             // reported) only by the named arm's activator-checking gate.
             var noHandler = b.Constant(Int, WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoHandler);
             if (raisedFlag is not null) arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(Raised())));
-            // An exception object a declarative took is a processed condition of the operand's evaluation, as a named one is (EcEmitter.Select).
-            if (dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true })
-                arm.Add(b.If(b.Binary(BinaryOp.NotEqual, Result(), noHandler), b.Block(b.Do(b.Call(RuntimeRefs.ExceptionState.EndIdentifyingStatement, null)))));
             var unhandled = ImmutableArray.CreateBuilder<EmitStmt>();
             // Item 3 — under >>PROPAGATE ON the activator re-propagates it; it returns, so what follows is item 4.
             if (ec.ObjectPropagation(Obj) is { } propagate) unhandled.Add(b.Commented(propagate, "§2023:14.6.13.1.5 item 3"));
@@ -341,7 +343,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         EmitExpr Name() => b.Load(b.LocalAt(name));
         // The propagated name — and so its fatality — is chosen at run time: the staged flag gates the default.
         namedArm.AddRange(ec.Select(Name, () => ec.FatalTermination(Name, () => b.Constant(Text,
-            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatalWhen: () => b.Load(b.LocalAt(fatal)),
+            "exception condition propagated by GOBACK/EXIT PROGRAM RAISING and not resumed (ISO §2023:14.9.18; §2023:14.6.13.1.3 GR6/GR7)")), out _, fatal: () => b.Load(b.LocalAt(fatal)),
             file: () => b.Call(RuntimeRefs.ExceptionState.AssociatedFile, null)));
         body.Add(b.Commented(b.If(b.Call(RuntimeRefs.ExceptionState.TakeRaisedPropagation, null, b.Constant(Text, site.CheckingProfile.Encoded),
                 b.AddressOf(b.LocalAt(name), EmitRefKind.Out), b.AddressOf(b.LocalAt(fatal), EmitRefKind.Out)), b.Block(namedArm.ToImmutable())),
@@ -550,15 +552,18 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// lanes of one crossing cannot disagree about which formals they land.</summary>
     private static PicInfo? NumericLandingPic(DataItem formal) => formal.Pic is { IsClassNumeric: true } pic ? pic : null;
 
-    /// <summary>The node of <see cref="Described(string, int, string?)"/>, the same rule: <paramref name="built"/> cloned with its storage <paramref name="length"/>
+    /// <summary><paramref name="built"/> cloned with its storage <paramref name="length"/>
     /// (unless unstated) and its <paramref name="description"/> (the <c>ActivationDescription</c> node, or null) — the .NET host entry's argument (kb/Work PB6912).</summary>
-    internal static EmitExpr Described(EmitBuilder b, EmitExpr built, int length, EmitExpr? description)
+    internal static EmitExpr Described(EmitBuilder b, EmitExpr built, EmitExpr? length, EmitExpr? description)
     {
         var facts = ImmutableArray.CreateBuilder<PropertyInit>(2);
-        if (length != CobolArg.Unstated) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, b.Constant(new PrimitiveType(Primitive.Int32), length)));
+        if (length is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Length, length));
         if (description is not null) facts.Add(b.PropertyInit(RuntimeRefs.CobolArg.Description, description));
         return facts.Count == 0 ? built : b.CloneWith(built, facts.ToImmutable());
     }
+
+    /// <summary>A length known at compile time as <see cref="Described(EmitBuilder, EmitExpr, EmitExpr?, EmitExpr?)"/> takes it: null when it is unstated.</summary>
+    internal static EmitExpr? StatedLength(EmitBuilder b, int length) => length == CobolArg.Unstated ? null : b.Constant(new PrimitiveType(Primitive.Int32), length);
 
     /// <summary>⛔ THE STORAGE LENGTH an item states for §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1's "same length":
     /// <see cref="BoundaryLength"/> for a text-carried item, and the item's BYTE-LENGTH (<c>DataItem.ImageWidth</c>, the one
@@ -685,8 +690,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     /// </summary>
     internal static bool CallPlaceIsString(Place p) =>
         // A string-carried item (the ONE carrier decision): both ABI sides are C# strings, char-correct. A
-        // view's storage is its backing's characters.
-        p is RedefViewPlace || ActivationCrossing.StringCarried(p.Item);
+        // view's storage is its backing's characters, and a reference-modified slice is characters whatever carries its item.
+        p is RedefViewPlace or RefModPlace || ActivationCrossing.StringCarried(p.Item);
 
     /// <summary>True when an ELEMENTARY numeric place's storage is a character window holding its record image
     /// (an image-stored leaf, or a Tier-B REDEFINES view) — the numeric population of the <see cref="CallCrossing.Text"/>

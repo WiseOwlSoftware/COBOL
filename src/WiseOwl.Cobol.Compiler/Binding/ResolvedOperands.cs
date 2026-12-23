@@ -35,6 +35,7 @@ internal sealed class ResolvedOperands : IOperandFacts
     private readonly Dictionary<Core.ReportNameContext, ReportModel> _reports = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<ParserRuleContext, ProcedureElement> _elements = new(ReferenceEqualityComparer.Instance);
     private readonly Dictionary<Core.ValueOperandContext, Core.ValueOperandContext> _insertedSubjects = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Core.ValueOperandContext, BoundOperand> _literals = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>An empty record whose appends <paramref name="gate"/> checks (<see cref="FactSetKind.ResolvedOperands"/>).</summary>
     internal ResolvedOperands(AppendGate gate) => _gate = gate;
@@ -57,6 +58,7 @@ internal sealed class ResolvedOperands : IOperandFacts
             foreach (var (k, v) in part._reports) union._reports.TryAdd(k, v);
             foreach (var (k, v) in part._elements) union._elements.TryAdd(k, v);
             foreach (var (k, v) in part._insertedSubjects) union._insertedSubjects.TryAdd(k, v);
+            foreach (var (k, v) in part._literals) union._literals.TryAdd(k, v);
         }
         return union;
     }
@@ -160,6 +162,14 @@ internal sealed class ResolvedOperands : IOperandFacts
         _insertedSubjects.TryAdd(obj, subject);
     }
 
+    /// <summary>The literal the operand <paramref name="operand"/> of a relation or of EVALUATE stands for: the one it writes, the one a
+    /// constant-name is written for (§2023:13.10.4 GR1), or the one a concatenation expression is equivalent to (§2023:8.8.3.3 GR3).</summary>
+    internal void RecordLiteral(Core.ValueOperandContext operand, BoundOperand literal)
+    {
+        Require();
+        _literals.TryAdd(operand, literal);
+    }
+
     // ── The reads, by node. ──
 
     /// <summary>The data item <paramref name="dref"/> identified, or null (no data item, or never bound).</summary>
@@ -197,6 +207,10 @@ internal sealed class ResolvedOperands : IOperandFacts
     public Core.ValueOperandContext? InsertedSubjectOf(Core.ValueOperandContext? obj) =>
         obj is null ? null : _insertedSubjects.GetValueOrDefault(obj);
 
+    /// <summary>The literal a relation's or EVALUATE's operand stands for (a <see cref="BoundStringLiteral"/>, <see cref="BoundAllLiteral"/>
+    /// or <see cref="BoundNumericLiteral"/>), or null for any other operand.</summary>
+    public BoundOperand? LiteralOf(Core.ValueOperandContext operand) => _literals.GetValueOrDefault(operand);
+
     /// <summary>The report a report-name operand named, or null.</summary>
     public ReportModel? ReportOf(Core.ReportNameContext name) => _reports.GetValueOrDefault(name);
 
@@ -213,7 +227,8 @@ internal readonly record struct OperandPair(BoundOperand Sending, Place Receivin
 /// <summary>A source element's effective procedure state, as its procedure binder bound it: the files its
 /// statements reach (its own and its containers', <see cref="FileNames.FilesOfContainingChain"/>; a method's are its FACTORY
 /// or OBJECT half's), its configuration (CURRENCY SIGN, DECIMAL-POINT IS COMMA), the OPTIONS paragraph in effect for its
-/// body (a method's own, §2023:11.9.4 GR1, else its definition's), and its own USE declaratives (a contained program's and
-/// a method's are its own, never its container's).</summary>
+/// body (a method's own, §2023:11.9.4 GR1, else its definition's), and the USE declaratives a statement of it can select: its own
+/// and, for a contained program, those its containers write with the GLOBAL phrase (§2023:14.9.49.4 GR4; a method selects only
+/// its own).</summary>
 internal sealed record ProcedureElement(FileNames Files, ConfigurationSlice Configuration, OptionsModel Options,
     IReadOnlyList<BoundDeclarative> Declaratives);

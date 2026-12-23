@@ -110,7 +110,8 @@ public enum CaseFirst
 /// <c>maxVariable</c>; the BCP 47 key <c>kv</c>): <see cref="Punct"/> — spaces and punctuation, the CLDR default and the
 /// derived table's own variable marking; <see cref="Space"/> narrows it to whitespace; <see cref="Symbol"/> adds the
 /// (non-currency) symbols; <see cref="Currency"/> adds the currency signs too. <see cref="Ducet"/> is no CLDR setting: it is the set the
-/// DUCET marks variable, which ends inside the symbol group (<see cref="ReorderGroup.LastDucetVariable"/>).</summary>
+/// DUCET marks variable - a DUCET table's own marking, and in the CLDR root a set that ends inside the symbol group
+/// (<see cref="ReorderGroup.LastDucetVariable"/>).</summary>
 public enum MaxVariable
 {
     Space = 0,

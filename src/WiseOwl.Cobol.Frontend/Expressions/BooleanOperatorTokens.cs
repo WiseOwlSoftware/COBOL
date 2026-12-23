@@ -8,10 +8,10 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <summary>
 /// ⛔ THE ONE LIST OF THE BOOLEAN-OPERATOR TOKENS (ISO §2023:8.8.2 rules 5–8), asked by every reader that
 /// must tell a genuine boolean expression from an operand the grammar merely routed through the
-/// <c>booleanExpression</c> rule: the parser's look-ahead predicates (<c>boolExprAhead</c>, <c>boolArgAhead</c>), the
+/// <c>booleanExpression</c> rule: the parser's look-ahead (<c>BooleanExpressionLookahead</c>), the
 /// condition binder's relation / simple-condition discriminator, and the introduction gate's two edition lists.
 /// <para>The list is written once. A binder copy that named the four 2002 tokens and omitted the four
-/// COBOL-2023 shift tokens that the parser's predicates know would let a shift-ONLY boolean
+/// COBOL-2023 shift tokens that the parser's look-ahead knows would let a shift-ONLY boolean
 /// expression — <c>IF A B-SHIFT-L 1 = B"1000"</c>, <c>IF F B-SHIFT-L 1</c>, <c>EVALUATE A B-SHIFT-L 1</c> — parse as
 /// a boolean expression and then be taken for a bare operand at bind and refused: two arms of one dispatch, one
 /// updated and one not. <c>BooleanOperatorTokenDriftTests</c> reads the lexer's token vocabulary, so the next
@@ -44,17 +44,21 @@ public static class BooleanOperatorTokens
     /// <summary>Any boolean-operator token.</summary>
     public static bool IsOperator(int type) => IsInfix(type) || IsPrefix(type);
 
-    /// <summary>True when the subtree <paramref name="t"/> holds a terminal of which <paramref name="isOperator"/> is
-    /// true — the whole-subtree scan every site-level reader makes.</summary>
+    /// <summary>True when an operator of the expression <paramref name="t"/> itself is one <paramref name="isOperator"/>
+    /// names. ⛔ An argument written inside the expression (a function's, an inline method invocation's, a subscript or a
+    /// reference-modification position: the grammar's <c>functionArgument</c> and <c>expressionArgument</c>) is an
+    /// expression of its own, whose operators are not this one's: <c>FUNCTION INTEGER-OF-BOOLEAN(A B-OR B)</c> is a bare
+    /// numeric operand (§2023:15.45.1), and the introduction gate asks the argument at its own site.</summary>
     public static bool Contains(IParseTree t, Func<int, bool> isOperator)
     {
         if (t is ITerminalNode term) return isOperator(term.Symbol.Type);
+        if (t is CobolParserCore.FunctionArgumentContext or CobolParserCore.ExpressionArgumentContext) return false;
         for (int i = 0; i < t.ChildCount; i++)
             if (Contains(t.GetChild(i), isOperator)) return true;
         return false;
     }
 
-    /// <summary>True when the subtree holds any boolean-operator token — the discriminator between a genuine boolean
-    /// expression and a bare operand parsed through the <c>booleanExpression</c> rule.</summary>
+    /// <summary>True when the expression has a boolean operator of its own (<see cref="Contains"/>) — the discriminator
+    /// between a genuine boolean expression and a bare operand parsed through the <c>booleanExpression</c> rule.</summary>
     public static bool ContainsOperator(IParseTree t) => Contains(t, IsOperator);
 }

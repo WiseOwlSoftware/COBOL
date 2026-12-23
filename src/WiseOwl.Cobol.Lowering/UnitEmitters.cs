@@ -88,7 +88,7 @@ internal sealed class UnitEmitters
                 TreeEmission.ProfileOwners(data, selfType, containerUnits, places, classRegisters ?? []), referenceBridges ?? new HashSet<string>(), OoEmitter.CellBackingBridges(data), CellProperties(data, cellBridges), [.. containerUnits.Select(c => c.Class)], OoEmitter.PointerFieldStatics(data)), unitType);
         Statements = new StatementEmitter(this, oo, dispatchState);   // the one seam of the graph's cycle: it reads its collaborators when it emits
         Num = new NumericRenderer(Ctx, ecState);
-        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements);
+        Ec = new EcEmitter(Ctx, ecState, dispatchState, Statements, Places);
         Brackets = new ReceiverBracketEmitter(Ctx, Statements);
         Ptr = new PtrEmitter(Ctx, Num, ecState, Ec, Brackets);
         Cond = new ConditionRenderer(Num, Ctx, Statements, Ptr);   // an address-identifier relation operand reads through Ptr
@@ -116,7 +116,6 @@ internal sealed class UnitEmitters
         SeqIo = new SequentialIoEmitter(Ctx, Num, Places, dispatchState, ecState, NumericStore, Ec, Move, Statements, Debug, Cond);
         Validate = new ValidateEmitter(Ctx, Cond, Num, Ec, Move, Initialize, SeqIo, Places, Statements);   // the VALIDATE statement
         KeyedIo = new KeyedIoEmitter(Ctx, Num, Places, Move, SeqIo, Statements, Debug);   // over SequentialIo's file-I/O common services
-        Transactions = new TransactionEmitter(Ctx, Places, SeqIo);   // APPLY COMMIT, COMMIT, ROLLBACK
         Communication = new CommunicationEmitter(Ctx, Num, Places, SeqIo, Statements, Debug);   // the communication facility
         Messaging = new MessagingEmitter(Ctx, Num, ecState, Ec, SeqIo, NumericStore, Statements);   // the asynchronous messaging facility
         Sort = new SortEmitter(Ctx, Places, dispatchState, SeqIo, Move, NumericStore, Ec, Statements, Debug);   // no NumericRenderer since RELEASE moved to the ONE record-area channel
@@ -125,6 +124,7 @@ internal sealed class UnitEmitters
         ExceptionPerform = new ExceptionPerformEmitter(Ctx, dispatchState, Statements);
         Search = new SearchEmitter(Ctx, Cond, Set, Brackets, Statements, Debug, Ec, dispatchState);   // SEARCH with EC-RANGE checking and no AT END dispatches through the one EcEmitter selection (CA36)
         Call = new CallEmitter(Ctx, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
+        Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;

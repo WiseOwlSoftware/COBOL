@@ -303,22 +303,19 @@ public sealed class BoundaryGroupCorrespondenceTests
     }
 
     /// <summary>The creation a storage carrier states is the table's own: the seed a receiving reference
-    /// past the capacity grows with (§2023:8.5.1.9.3), the INITIALIZED phrase's (§2023:8.5.1.9.5), at the occurrence's own number,
-    /// even when it composes the opening element. A table WITHOUT the phrase states none: §2023:8.5.1.9.5
+    /// past the capacity grows with (§2023:8.5.1.9.3), the INITIALIZED phrase's (§2023:8.5.1.9.5), at the occurrence's own number. A table WITHOUT the phrase states none: §2023:8.5.1.9.5
     /// leaves that content "undefined", and the view's space fill is what lets the write-back see a store of the element's
     /// VALUE at all.</summary>
     [Fact]
     public void ATablesCreation_IsTheSeedItsReceivingReferenceGrowsWith_ByOccurrence_OnlyWhenInitialized()
     {
-        var initialized = new CobolDynTable<string>(() => "s", 1, null, () => "i");
+        var initialized = new CobolDynTable<string>(() => "i", 1, null, initialized: true);
         Assert.Equal("i", initialized.CreatedAs(static e => e)!(5).Fixed);
         initialized.RefReceiving(3);
         Assert.Equal("i", initialized.RefSending(2));
-        var keyed = new CobolDynTable<string>(n => "v" + n, 1, null, n => "c" + n, 1);
+        var keyed = new CobolDynTable<string>(n => "c" + n, 1, null, initialized: true, 1);
         Assert.Equal("c3", keyed.CreatedAs(static e => e)!(3).Fixed);
-        var sameAsOpening = new CobolDynTable<string>(() => "s", 1, null, () => "s");
-        Assert.Equal("s", sameAsOpening.CreatedAs(static e => e)!(2).Fixed);
-        var plain = new CobolDynTable<string>(() => "0", 1, null, null);
+        var plain = new CobolDynTable<string>(() => "0", 1, null, initialized: false);
         Assert.Null(plain.CreatedAs(static e => e));
         Assert.Null(plain.CreatedAs(static e => CobolVarGroup.OfImage(e)));
     }
@@ -329,7 +326,7 @@ public sealed class BoundaryGroupCorrespondenceTests
     [Fact]
     public void AStorageTableWithoutInitialized_ShowsTheSpaceFill_SoAStoreOfItsValueGrowsIt()
     {
-        var table = new CobolDynTable<string>(() => "0", 1, null, null);
+        var table = new CobolDynTable<string>(() => "0", 1, null, initialized: false);
         static CobolVarGroup Storage(CobolDynTable<string> t) =>
             new("CDEF", [new VarComponent("0", null, t.CreatedAs(static e => e))]);
         var caller = ManagedPointer<CobolVarGroup>.Cell(Storage(table));

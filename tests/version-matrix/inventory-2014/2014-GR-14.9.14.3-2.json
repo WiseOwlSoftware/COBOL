@@ -3,6 +3,6 @@
  "rule-digest": "c78f1498b1b3",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindFree; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitFree",
- "test-ref": "conformance:cases/14.9.15-FREE/l1c10_free_multi_operand_arms; conformance:cases/14.8.14@2002-FREE-STATEMENT/g2-free-resume-next-implicit",
+ "test-ref": "conformance:cases/14.9.15-FREE/l1c10_free_multi_operand_arms; conformance:cases/14.8.14@2002-FREE-STATEMENT/g2-free-resume-next-implicit; conformance:cases/14.9.15-FREE/free_multi_fatal_resume",
  "notes": "§2014:14.9.14.3 GR2. Arms: written order (Q=SAME after P is freed); RESUME NEXT resumes at the next implicit FREE (DECL-2, DECL-3)."
 }

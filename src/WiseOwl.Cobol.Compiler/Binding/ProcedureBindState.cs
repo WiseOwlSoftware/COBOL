@@ -30,6 +30,15 @@ internal sealed class ProcedureBindState
     /// <summary>The next ordinal of the unit's <see cref="StatementLocalRole.IdentifiedOperand"/> locals (<c>OperandIdentification</c>).</summary>
     public int NextIdentifiedOperand() => _identifiedOperands++;
 
+    private int _heldValues;
+
+    /// <summary>The next ordinal of the unit's held values (<c>BoundHeldValue</c>, <c>SendingValueTemp.Hold</c>).</summary>
+    public int NextHeldValue() => _heldValues++;
+
+    /// <summary>True while the operands of a statement that shows a function's value (DISPLAY) or the arguments of a function that measures one
+    /// (LENGTH, BYTE-LENGTH) bind: a value held there is read as text (<c>BoundHeldValue.AsText</c>).</summary>
+    public Scoped<bool> ShowsValues { get; } = new();
+
     /// <summary>The OPTIONS model the statement now binding is governed by: the unit's own (<see cref="ConfigurationSlice.Options"/>,
     /// the root the reader passes to <see cref="Scoped{T}.Over"/>), or, while a method's sentences bind, the method's own
     /// OPTIONS model pushed over it

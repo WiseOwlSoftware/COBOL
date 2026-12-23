@@ -150,6 +150,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.3-28** (Annex A.3, processor-dependent): REEL/UNIT phrase of the CLOSE statement
+- **D-NONFATAL-PROCEDURE-COMPLETION** (determination): where execution goes on after the procedure of a nonfatal exception condition, and the interrupted statement's NOT phrase ([§2023:14.6.13.1.4](../../../../standard/2023/clause-14-6/#14-6-13-1-4) 2) and 3), [§2023:14.9.49.4 GR13](../../../../standard/2023/clause-14-9-49/#14-9-49-4-gr13) a), [§2023:14.9.28.4 GR20](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr20)…
 - **DOC-A.1-24** (Annex A.1, implementor-defined): CLOSE statement (closing operations)
 <!-- /generated:specifics -->
 

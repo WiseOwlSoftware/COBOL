@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// <param name="Construct">The construct whose edition window says which editions print the place; null when no edition does
 /// (the grammar parses it so that a later phase can refuse it by name).</param>
 /// <param name="Under">A rule the place is written in, or <see cref="AnyRule"/> when the rule alone names the place.</param>
-internal readonly record struct EditionPlace(int Rule, int Token, string? Construct, int Under = EditionPlace.AnyRule)
+/// <param name="But">A token of the rule that the edition does print there, or <see cref="AnyToken"/> for none.</param>
+internal readonly record struct EditionPlace(int Rule, int Token, string? Construct, int Under = EditionPlace.AnyRule, int But = EditionPlace.AnyToken)
 {
     /// <summary>Every token by which the rule is entered.</summary>
     public const int AnyToken = 0;
@@ -30,12 +31,12 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
     [
         new(CobolParserCore.RULE_dataPointerUsage, AnyToken, Constructs.UsagePointer2002),
         new(CobolParserCore.RULE_occursClause, CobolLexer.DYNAMIC, Constructs.OccursDynamic2014),
-        // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2).
+        // CALL ... USING prints identifiers alone in 1985 (§1985:X.5.2.2); the parse takes one as an expression.
         new(CobolParserCore.RULE_callArgument, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_callByReference, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_callByValue, AnyToken, Constructs.CallByValue2002),
-        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callArgument),
-        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callByContent),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callArgument, But: CobolLexer.IDENTIFIER),
+        new(CobolParserCore.RULE_expressionArgument, AnyToken, Constructs.CallLiteralExpressionArgument2002, CobolParserCore.RULE_callByContent, But: CobolLexer.IDENTIFIER),
         new(CobolParserCore.RULE_comparisonExpression, CobolLexer.OMITTED, Constructs.OmittedArguments2002),
         new(CobolParserCore.RULE_partialExpression, AnyToken, Constructs.EvaluatePartialExpression2002),
         // A function-name without the word FUNCTION is the REPOSITORY paragraph's permission.
@@ -54,6 +55,12 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
         new(CobolParserCore.RULE_writeStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
         new(CobolParserCore.RULE_rewriteStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
         new(CobolParserCore.RULE_deleteFileStatement, CobolLexer.FILE, Constructs.DeleteFile2023),
+        // CLOSE prints WITH NO REWIND and no LOCK phrase from 2023 (§2023:14.9.6.2).
+        new(CobolParserCore.RULE_closeOption, CobolLexer.LOCK, Constructs.CloseWithLockRemoved2023),
+        // STOP is followed by RUN alone from 2002 (§2002:14.8.38.1), and by a literal as well in 1985 (§1985:VI.6.24.2).
+        new(CobolParserCore.RULE_literal, AnyToken, Constructs.StopLiteralRemoved2002, CobolParserCore.RULE_stopStatement),
+        new(CobolParserCore.RULE_cobolWord, AnyToken, Constructs.StopLiteralRemoved2002, CobolParserCore.RULE_stopStatement),
+        new(CobolParserCore.RULE_arithmeticMethod, CobolLexer.STANDARD, Constructs.ArithmeticStandard2002),
         new(CobolParserCore.RULE_useStatement, CobolLexer.FOR, Constructs.UseForDebuggingRemoved2002),
         new(CobolParserCore.RULE_useStatement, CobolLexer.DEBUGGING, Constructs.UseForDebuggingRemoved2002),
         // No edition's INSPECT tallies FIRST or TRAILING or replaces TRAILING; the binder refuses each by name (COBOL2269).

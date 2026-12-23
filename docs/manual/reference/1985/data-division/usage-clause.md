@@ -119,7 +119,9 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-B4** (determination): a numeric literal, and the value of a numeric function, sent to a group store their DIGITS ONLY
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
+- **D-IO-EVALUATED-CONDITION** (determination): the I-O status of an input-output statement that an exception condition ends while one of its operands is evaluated ([§2023:9.1.13.1](../../../../standard/2023/clause-9/#9-1-13-1); [§2002:9.1.12](../../../../standard/2002/clause-9/#9-1-12); [§2014:9.1.12](../../../../standard/2014/clause-9/#9-1-12))
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
+- **D-READ-INTO-WARNING** (determination): a successful READ with the INTO phrase that sets EC-I-O-WARNING to exist ([§2023:14.9.30.4 GR4](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr4) against GR13 b) and c))
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1

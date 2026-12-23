@@ -65,8 +65,8 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                         string by = item.RedefinesKind is RedefinitionKind.SameRecordArea
                             ? $"a record-area SAME clause ({binder.Edition.Edition.CiteRuleFrom2002("§2002:12.3.6.3 GR2", "§2023:12.4.6.4.4 GR2", y2014: "§2014:12.4.6.3 GR2")})"
                             : $"the FD/SD's multiple level 1 entries ({binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.31.3 GR3", "§2023:13.18.33.4 GR3", y2014: "§2014:13.18.33.3 GR3")})";
-                        binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{strong.DisplayNameOrMember}' is a strongly-typed item "
-                            + $"and shares its storage area with '{other.DisplayNameOrMember}' — an implicit redefinition by {by}: "
+                        binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{strong.DisplayName}' is a strongly-typed item "
+                            + $"and shares its storage area with '{other.DisplayName}' — an implicit redefinition by {by}: "
                             + "a strongly-typed item shall not be implicitly or explicitly redefined in whole or in "
                             + $"part ({StrongRedefinitionRule(binder.Edition.Edition)})");
                     }
@@ -80,8 +80,8 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                 && !ReferenceEquals(StrongTypeModel.StrongRoot(item), StrongTypeModel.StrongRoot(tgt)))
             {
                 using var _ = binder.Edition.At(item);
-                binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{item.DisplayNameOrMember}' REDEFINES strongly-typed item "
-                    + $"'{tgt.DisplayNameOrMember}': a strongly-typed item shall not be redefined in whole or in "
+                binder.Edition.Error(DiagnosticCatalog.StrongTypeRedefined, $"'{item.DisplayName}' REDEFINES strongly-typed item "
+                    + $"'{tgt.DisplayName}': a strongly-typed item shall not be redefined in whole or in "
                     + $"part ({StrongRedefinitionRule(binder.Edition.Edition)})");
             }
 
@@ -93,7 +93,7 @@ internal sealed class CheckStrongTypeDeclarationsPass : IBindPass
                         || ri.SpanLeaves.Any(StrongTypeModel.IsStronglyTyped)))
                 {
                     using var _ = binder.Edition.At(ren66);
-                    binder.Edition.Error(DiagnosticCatalog.StrongTypeRenamed, $"RENAMES '{ren66.DisplayNameOrMember}' renames a "
+                    binder.Edition.Error(DiagnosticCatalog.StrongTypeRenamed, $"RENAMES '{ren66.DisplayName}' renames a "
                         + "strongly-typed item in whole or in part — prohibited (ISO §2023:13.18.57.3 SR3)");
                 }
     }

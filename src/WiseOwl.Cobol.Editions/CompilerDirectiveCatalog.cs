@@ -114,8 +114,10 @@ public static class CompilerDirectiveCatalog
             y2002: syntax.Citation2002 ?? syntax.Citation, y2014: syntax.Citation);
         sink.Report(new EditionDiagnostic(
             Diagnostics.DiagnosticCatalog.DirectiveMalformedOperand.Code, DiagnosticSeverity.Error, row.Id,
-            $"{row.Display} is malformed: {complaint} — the general format admits "
-            + $"{syntax.Admissible(syntax.DirectiveName ? OperandDirectiveNames(syntax, edition) : null)} ({cited})",
+            // Only a closed word set has a list of what the format admits; another row's citation says what its operand is.
+            $"{row.Display} is malformed: {complaint}" + (syntax.Form == DirectiveOperandForm.Words
+                ? $" — the general format admits {syntax.Admissible(syntax.DirectiveName ? OperandDirectiveNames(syntax, edition) : null)}" : "")
+            + $" ({cited})",
             row.Display, syntax.Citation));
     }
 
@@ -136,26 +138,40 @@ public static class CompilerDirectiveCatalog
         operandWord = "";
         if (Map.Value.GetValueOrDefault(word) is not { DirectiveOperand: { Form: DirectiveOperandForm.Words } s })
             return false;
-        var words = SignificantWords(s, operand);
-        if (words.Count > 1) return false;
+        if (SignificantWords(s, operand, out _) is not { Count: <= 1 } words) return false;
         operandWord = words.Count == 1 ? CobolKeywords.Spelling(words[0]) : "";
         return true;
     }
 
     /// <summary>The operand's words with the general format's OPTIONAL words dropped — §2023:5.2.3: an optional word
-    /// "may be written to add clarity", so it may stand anywhere the format prints it and means nothing when it
-    /// does. ONE place, because <see cref="TryOperandWord"/> (what the owning stage acts on) and
+    /// "may be written to add clarity", and means nothing when it is. It stands where the format prints it (§2023:5.2.1 has the words
+    /// of a format in the sequence it gives them): each at most once, in the row's order, ahead of the choice. Null when one stands
+    /// elsewhere, <paramref name="misplaced"/>. ONE place, because <see cref="TryOperandWord"/> (what the owning stage acts on) and
     /// <see cref="CheckWords"/> (what the diagnostic screens) shall never disagree about which words count.</summary>
-    private static List<string> SignificantWords(DirectiveOperandSyntax syntax, string operand) =>
-        [.. operand.SplitSpaces()
-                   .Where(w => !syntax.OptionalWords.Contains(w, CobolKeywords.Comparer))];
+    private static List<string>? SignificantWords(DirectiveOperandSyntax syntax, string operand, out string misplaced)
+    {
+        misplaced = "";
+        var words = new List<string>();
+        int next = 0;   // the first optional word that may still be written
+        foreach (string w in operand.SplitSpaces())
+        {
+            int optional = 0;
+            while (optional < syntax.OptionalWords.Count && !CobolKeywords.Same(syntax.OptionalWords[optional], w)) optional++;
+            if (optional == syntax.OptionalWords.Count) { words.Add(w); continue; }
+            if (optional < next || words.Count > 0) { misplaced = w; return null; }
+            next = optional + 1;
+        }
+        return words;
+    }
 
     /// <summary>The closed-word-set arm of <see cref="CheckOperand"/>: the optional words (§2023:5.2.3) may be written
-    /// anywhere and are ignored; what remains shall be exactly one admissible word, or nothing when the general
+    /// where the format prints them and are ignored; what remains shall be exactly one admissible word, or nothing when the general
     /// format leaves an alternative un-underlined. Returns null when the operand conforms.</summary>
     private static string? CheckWords(DirectiveOperandSyntax syntax, string operand, EditionInfo edition)
     {
-        var words = SignificantWords(syntax, operand);
+        if (SignificantWords(syntax, operand, out string misplaced) is not { } words)
+            return $"'{misplaced}' stands out of the sequence of the general format, which writes {string.Join(", then ", syntax.OptionalWords)}, "
+                + "each at most once, ahead of the operand";
         if (words.Count == 0)
             return syntax.ChoiceOmissible ? null : "no operand is written";
         if (words.Count > 1)
