@@ -115,7 +115,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", "data-pointer", DataPointerSetRule())) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceiving(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.Pointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -174,6 +174,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     return BoundRejected.Reported(ctx.Edition);
             }
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR12: each identified immediately before its store
         // Every receiver on THIS route is identifier-5 (§2023:14.9.39.3 SR17) — the `ADDRESS OF data-name-1`
         // spelling of the printed brace reaches Format 7 through PtrBinder.BindSetAddress instead, and
         // both routes build the SAME receiver list so GR12 and GR13 stay one loop in the emitter.
@@ -273,7 +274,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
         foreach (var t in targetRefs)
         {
             if (SetIndexNameOperand(t, "receiving operand", format.Kind, rules)) return BoundRejected.Reported(ctx.Edition);
-            if (host.Expr.ResolveReceiving(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(t) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category != format.Carrier)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -316,6 +317,7 @@ internal sealed class SetPointerBinder(BinderContext ctx, StatementBinder host)
                     return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PrototypePointerSignature,
                         $"SET '{t.Item.DisplayName}' TO '{sp.Item.DisplayName}': {why}");
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR14 and GR16: each identified immediately before its store
         return format.Bind(targets, source, toNull);
     }
 

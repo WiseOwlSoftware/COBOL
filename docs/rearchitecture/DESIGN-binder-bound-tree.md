@@ -713,7 +713,9 @@ them as the receiver's IDENTIFICATION BRACKET (`ReceiverBracket` keyed `WrittenR
 `ProcedureBindState.ReceiverIdentifications`, wrapped by `BindStatement` into the statement's `BoundReceiverBrackets`),
 which `ReceiverBracketEmitter.Receive` opens immediately before that receiver's store. Every statement
 whose rules identify a receiver as it is stored resolves it that way: MOVE (§1985:VI.6.19.4 GR2), the arithmetic
-statements (§2023:14.7.7 GR4b, DIVIDE's REMAINDER §1985:VI.6.11.4 GR4), SET's identifier-1 (§2023:14.9.39.4 GR2), the PERFORM
+statements (§2023:14.7.7 GR4b, DIVIDE's REMAINDER §1985:VI.6.11.4 GR4, the boolean COMPUTE's receivers among them), SET's identifier-1
+(§2023:14.9.39.4 GR2), the receivers of its pointer formats 7 to 10 (GR12, GR14, GR16, GR20) and the conditional variable of each condition-name of
+Format 4 (GR8: a separate SET statement each; `IdentifiedAtStore`), the PERFORM
 VARYING induction variable (§2023:14.9.28.4 GR12) and the INTO phrase of READ and RETURN, whose identifier-1 is identified
 "after the record has been read" (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b). Before that, the
 pre-ops were hoisted before the statement, so `MOVE 2 TO I, WE (I)` stored into WE (1) and `RETURN SF INTO WE (SEQ)` stored
