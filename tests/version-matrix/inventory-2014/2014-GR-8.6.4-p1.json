@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.4-p1",
+ "rule-digest": "7f60fc1c8c0d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/PtrBindBasedAndAddressablesPass.cs#PtrBindBasedAndAddressablesPass; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#CobolPtr",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_4-p1; conformance:cases/13.6-Local-storage-section/w67q_pb1132_ls_activation_reseed; conformance:cases/13.7-Linkage-section/l1c17_linkage_based_access; conformance:cases/13.18.5@2014-BASED-clause/2014-GR-13_18_5_3-4; conformance:cases/13.18.5-BASED/ec_data_ptr_null; conformance:cases/13.18.5-BASED/pb1216_recursive_initial_pointer_lifetime",
+ "notes": "§2014:8.6.4 p1. Based entries in WORKING-STORAGE (p1), LOCAL-STORAGE (pb1216 OUTER-LS-LIVE [RLRL] read through the local based item; w67q starts unassociated) and LINKAGE (w67q, l1c17 access); the address of existing data (p1 HELLO, WORLD, SAME) and of ALLOCATEd storage (13_18_5_3-4 G=LIVE); no association before one is made (w67q NULL lines, ec_data_ptr_null raises EC-DATA-PTR-NULL); ADDRESS OF data-name (p1)."
+}

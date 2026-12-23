@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb170-compute-index-data-item
-*> rules: []
+*> rules: [2014-SR-8.8.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

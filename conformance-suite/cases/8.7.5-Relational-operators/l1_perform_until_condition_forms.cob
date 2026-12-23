@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1_perform_until_condition_forms
       *> rules: [SR-8.7.5.2-2, SR-8.7.5.2-4, SR-14.9.28.3-7,
-      *>    FMT-8.8.4.5.2, FMT-8.8.4.10.2, 2014-SR-14.9.27.2-8]
+      *>    FMT-8.8.4.5.2, FMT-8.8.4.10.2, 2014-SR-14.9.27.2-8,
+      *>    2014-GR-8.8.4.2-T1.3, 2014-GR-8.8.4.2.1-p1,
+      *>    2014-GR-8.8.4.1.1-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

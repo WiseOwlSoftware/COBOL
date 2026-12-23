@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2017-unary-operator-no-space-after
-      *> rules: []
+      *> rules: [2014-SR-8.7.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

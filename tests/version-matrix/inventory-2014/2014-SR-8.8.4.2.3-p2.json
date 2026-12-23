@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.3-p2",
+ "rule-digest": "574053cd1671",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition",
+ "test-ref": "conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-right-before-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-unbalanced-left-85; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb5924-paren-nested-conditions-85",
+ "notes": "§2014:8.8.4.2.3 p2. Arms: a left parenthesis left of its right one (right-before-left refused); one-to-one (unbalanced left refused); nested pairs run (pb5924-paren-nested). A surplus right parenthesis is also refused (probe). Both refusals hold at 2014."
+}

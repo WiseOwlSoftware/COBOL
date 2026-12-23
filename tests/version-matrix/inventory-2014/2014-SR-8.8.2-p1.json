@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.2-p1",
+ "rule-digest": "9f6eb942ecf2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolOperandValue",
+ "test-ref": "conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-p1; conformance:cases/14.8.7@2002-COMPUTE-STATEMENT/2002-SR-14_8_7_2-3",
+ "notes": "§2014:8.8.2 p1. Arms: identifier, boolean literal, ZERO, B-NOT, binary operators and parentheses (2002-SR-8_8_2-p1: 1000, 0001, 0011, 0000); ALL literal as an operand of B-AND, B-OR and B-XOR (2002-SR-14_8_7_2-3: AND OK, OR OK, XOR OK, which fail if ALL B\"1\" did not fill the operand length). Both run at 2014."
+}

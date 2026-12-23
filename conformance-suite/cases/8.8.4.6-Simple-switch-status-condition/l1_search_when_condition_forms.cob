@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_search_when_condition_forms
       *> rules: [GR-8.8.4.6.3-1, SR-14.9.37.3-6, FMT-8.8.4.6.2,
-      *>    2014-SR-14.9.34.2-4]
+      *>    2014-SR-14.9.34.2-4, 2014-SR-8.8.4.1.5-p1,
+      *>    2014-GR-8.8.4.1.5.2-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

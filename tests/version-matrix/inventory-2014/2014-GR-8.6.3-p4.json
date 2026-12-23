@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.3-p4",
+ "rule-digest": "443671746520",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ActivatedFormalEmitter.AutomaticData",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p1; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_3-p4-2; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-ls-value-every-activation",
+ "notes": "§2014:8.6.3 p4. Set to initial state at each activation (p1 LS= 1 twice); a copy per active instance (p4-2 LV=1,2,3 on the unwind; one shared copy would print 1)."
+}
