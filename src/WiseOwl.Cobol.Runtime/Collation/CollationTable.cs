@@ -13,7 +13,9 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// from the Unicode CLDR root collation and UCA data by <c>scripts/collation/generate-collation-table.py</c>
 /// (sources, versions and hashes in <c>Data/root-collation.manifest.json</c>; the pinned inputs live under
 /// <c>data/unicode/</c>) and is embedded in this assembly, so every WiseOwl COBOL program on every host orders text
-/// identically — the order does not depend on the ICU build the operating system happens to ship.
+/// identically — the order does not depend on the ICU build the operating system happens to ship. The same generator and
+/// format hold STANDARD-COMPARE's default tables, each the DUCET of the UCA version its COBOL edition names
+/// (<see cref="DefaultOrderingTable"/>).
 /// <para>A table answers three questions the collation engine asks while walking a string: the elements of a code
 /// point (<see cref="GetElements"/>; explicit mappings, plus the two computed families — Hangul syllables through
 /// their conjoining jamo, and the UTS #10 Table 16 IMPLICIT weights of Han/Tangut/Nushu/Khitan ideographs and of
@@ -21,7 +23,8 @@ namespace WiseOwl.Cobol.Runtime.Collation;
 /// digraphs …), and whether a code point is a NON-STARTER (canonical combining class ≠ 0 — the trigger for canonical
 /// reordering and discontiguous contraction matching). It also carries the CLDR root's REORDERING GROUPS
 /// (<see cref="ReorderGroups"/>: space, punct, symbol, currency, digit, then one group per script, each a contiguous
-/// primary range) — what a CLDR <c>[reorder …]</c> permutes and <see cref="MaxVariable"/> reads.</para>
+/// primary range) — what a CLDR <c>[reorder …]</c> permutes and <see cref="MaxVariable"/> reads. A DUCET table, which no
+/// CLDR rule applies to, has no groups and no decimal-digit runs.</para>
 /// <para>Tables are IMMUTABLE. A tailoring does not mutate a table; it produces a NEW table — <see cref="WithTailoring"/>
 /// for a numeric <see cref="TailoringRules"/> file, <see cref="Rebuild"/> for the CLDR rule builder — that shares
 /// nothing mutable with its base, so a run unit can hold the root table and any number of locale-tailored tables side
@@ -42,7 +45,7 @@ public sealed class CollationTable
     private const int Hangul_LCount = 19, Hangul_VCount = 21, Hangul_TCount = 28;
     private const int Hangul_NCount = Hangul_VCount * Hangul_TCount, Hangul_SCount = Hangul_LCount * Hangul_NCount;
 
-    private static readonly Lazy<CollationTable> s_root = new(LoadRoot, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<CollationTable> s_root = new(() => Load(RootResourceName, "root"), LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>The root table — the CLDR root collation order (UCA <see cref="UcaVersion"/>), loaded once per process.</summary>
     public static CollationTable Root => s_root.Value;
@@ -90,7 +93,7 @@ public sealed class CollationTable
         TertiaryMap = tertiaryMap;
     }
 
-    /// <summary>"root", or the tailoring's name (its <c>@locale</c>, else its source name; a CLDR collation's
+    /// <summary>"root", a <see cref="DefaultOrderingTable"/>'s name, or the tailoring's name (its <c>@locale</c>, else its source name; a CLDR collation's
     /// locale tag such as "es" or "de-u-co-phonebk").</summary>
     public string Name { get; }
 
@@ -674,13 +677,14 @@ public sealed class CollationTable
 
     // ---- loading -------------------------------------------------------------------------------------------------
 
-    private static CollationTable LoadRoot()
+    /// <summary>Decode the embedded table <paramref name="resourceName"/> under the name <paramref name="name"/>.</summary>
+    internal static CollationTable Load(string resourceName, string name)
     {
-        using var stream = typeof(CollationTable).Assembly.GetManifestResourceStream(RootResourceName)
-            ?? throw new InvalidOperationException($"embedded collation table '{RootResourceName}' is missing from {typeof(CollationTable).Assembly.GetName().Name}");
+        using var stream = typeof(CollationTable).Assembly.GetManifestResourceStream(resourceName)
+            ?? throw new InvalidOperationException($"embedded collation table '{resourceName}' is missing from {typeof(CollationTable).Assembly.GetName().Name}");
         using var ms = new MemoryStream();
         stream.CopyTo(ms);
-        return Decode(ms.ToArray(), "root");
+        return Decode(ms.ToArray(), name);
     }
 
     /// <summary>Decode a table blob written by <c>generate-collation-table.py</c> ("CNCT", u32 raw length, raw-deflate

@@ -193,7 +193,7 @@ public class CollationBenchmarks
         if (MixedPairs.Length != MixedPairCount)
             throw new InvalidOperationException($"MixedPairs holds {MixedPairs.Length} pairs; OperationsPerInvoke says {MixedPairCount}.");
 
-        _standard = CollationEngine.Standard;
+        _standard = CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4);
         _spanish = LocaleCollationResolver.ForLocale("es-ES");
 
         // 1.5 KB of ordinary ASCII words — no combining marks, so the comparison stays on the un-normalized path
@@ -209,8 +209,8 @@ public class CollationBenchmarks
         _longB = stem.ToString() + "b";
         _longCased = stem.ToString() + "A";
 
-        // Force the one-off costs out of the first measured iteration: decoding the embedded root table (~228 KB
-        // deflated) and resolving the es-ES tailoring both happen lazily on first use.
+        // Force the one-off costs out of the first measured iteration: decoding the embedded tables (~228 KB
+        // deflated for the root) and resolving the es-ES tailoring both happen lazily on first use.
         _ = CollationEngine.Compare("a", "b");
         _ = _standard.Compare("a", "b");
         _ = _spanish.Compare("a", "b");
@@ -239,7 +239,7 @@ public class CollationBenchmarks
     }
 
     /// <summary>
-    /// The same corpus through <see cref="CollationEngine.Standard"/> — four levels, SHIFTED variable handling.
+    /// The same corpus through STANDARD-COMPARE's default ordering table of 2023 (<see cref="DefaultOrderingTable"/>) — four levels, SHIFTED variable handling.
     /// Strictly more work than the root collator: punctuation and spaces are zeroed through level 3 and weighed
     /// at level 4, so group 8 of <see cref="ShortPairs"/> now needs a fourth walk to decide. The gap between this
     /// and <see cref="Compare_ShortStrings"/> is the price of STANDARD-COMPARE's default ordering table.

@@ -1954,8 +1954,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                     ? LeadThenTail(ic, IntrinsicBody.Trim, [], NumNodes.Str, Str, mid: [Int(ic.TrimMode)])
                     : Body(IntrinsicBody.Trim, [Str(ic.Args[0]), Int(ic.TrimMode), .. ic.Args.Skip(1).Select(Str)]),
             // STANDARD-COMPARE (§2023:15.85) — the cultural-ordering comparison over the derived CLDR/UCA engine.
-            // The ordering TABLE travels as the bind-time-resolved literal-9 (null ⇒ §2023:15.85.3
-            // r5's default table); the ordering LEVEL travels as 0 when argument-4 is omitted, which §2023:15.85.4 RV1
+            // The ordering TABLE travels as its bind-time-resolved name (literal-9, or the default table of the edition in
+            // force, §2023:15.85.3 AR5); the ordering LEVEL travels as 0 when argument-4 is omitted, which §2023:15.85.4 RV1
             // defines as "the highest level defined in the ordering table". Both are complete on the bound node,
             // so the backend never consults the SPECIAL-NAMES model.
             "STANDARD-COMPARE" =>

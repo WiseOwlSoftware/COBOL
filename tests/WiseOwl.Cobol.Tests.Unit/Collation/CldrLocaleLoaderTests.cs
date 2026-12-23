@@ -539,7 +539,7 @@ public sealed class CldrLocaleLoaderTests(ITestOutputHelper output)
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("de-u-co-phonebk", out var phone));
         Assert.NotSame(CollationTable.Root, phone);
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var iso));
-        Assert.Same(CollationTable.Root, iso);
+        Assert.Same(DefaultOrderingTable.For(2023).Table, iso);
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("qq-XX-nonsense", out _));
         // A table NAME that happens to parse as a locale tag whose CLDR parent chain reaches a real file must stay
         // unknown: "MY_TABLE" → my-TABLE → my.xml (Burmese); "NO-SUCH-TABLE" → no-Such-TABLE → no.xml (Norwegian).

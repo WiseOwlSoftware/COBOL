@@ -1,0 +1,122 @@
+{
+  "format": 4,
+  "primaryShift": 4,
+  "ucaVersion": "6.0.0",
+  "sourceTag": "DUCET allkeys.txt (UCA 6.0.0) + UCD 6.0.0",
+  "generator": "scripts/collation/generate-collation-table.py",
+  "inputs": {
+    "ducet/6.0.0/allkeys.txt": "b6e440cff4c0b71215bb8a12dd64d56c95b5c973097377697a388ba7289b085d",
+    "ducet/6.0.0/UnicodeData.txt": "90b45b777346bef027556f9c6cb3ea5d7d745bd60d6762855c08d8a22d34f771",
+    "ducet/6.0.0/PropList.txt": "2696c995b4bedb3c4ed30b1cb3e08ddcd3667bbecf300634ef7a9d6d643afb9f",
+    "ducet/6.0.0/Blocks.txt": "bddae53925efebe265e170e9dfd34811a584e5f59d2b18e3d9f9c7f5c8eb9c08"
+  },
+  "outputSha256": "5bec4d353da79b00875dda827fad0122e0a5f72f2f154289d99b7b913937103c",
+  "stats": {
+    "entries": 24388,
+    "singleMappings": 23673,
+    "contractions": 715,
+    "maxContractionLength": 3,
+    "elementPool": 28037,
+    "maxElementsPerMapping": 18,
+    "variableElements": 5615,
+    "maxPrimary": "0xFFFA",
+    "maxSecondary": "0x0199",
+    "maxTertiary": "0x1F",
+    "nonStarters": 606,
+    "implicitRanges": 12,
+    "reorderGroups": 0,
+    "upperElements": 1161,
+    "decimalDigitRuns": 0,
+    "canonicalDecompositions": 2049,
+    "maxDecompositionLength": 4,
+    "rawBytes": 418373,
+    "compressedBytes": 151862
+  },
+  "implicitRanges": [
+    {
+      "first": "U+3400",
+      "last": "U+4DB5",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    },
+    {
+      "first": "U+4E00",
+      "last": "U+9FCB",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA0E",
+      "last": "U+FA0F",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA11",
+      "last": "U+FA11",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA13",
+      "last": "U+FA14",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA1F",
+      "last": "U+FA1F",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA21",
+      "last": "U+FA21",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA23",
+      "last": "U+FA24",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+FA27",
+      "last": "U+FA29",
+      "base": "0xFB40",
+      "subtract": "0x0000",
+      "kind": "han-core"
+    },
+    {
+      "first": "U+20000",
+      "last": "U+2A6D6",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    },
+    {
+      "first": "U+2A700",
+      "last": "U+2B734",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    },
+    {
+      "first": "U+2B740",
+      "last": "U+2B81D",
+      "base": "0xFB80",
+      "subtract": "0x0000",
+      "kind": "han-other"
+    }
+  ],
+  "reorderGroups": []
+}
