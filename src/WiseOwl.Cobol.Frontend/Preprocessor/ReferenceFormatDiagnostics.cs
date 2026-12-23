@@ -122,10 +122,12 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
 
     /// <summary>2002 clause 6.1.2.1 SR8 — COBOL5770: the floating debugging indicator on a line that holds a fixed debugging
     /// indicator or a fixed continuation indicator. A 2002 rule: a COBOL-85 program has no floating debugging indicator,
-    /// so its D line is a comment line and <c>&gt;&gt;D</c> is commentary text, never refused.</summary>
+    /// so its D line is a comment line and <c>&gt;&gt;D</c> is commentary text, never refused. Where the edition's gate refuses the indicator
+    /// itself (COBOL-2014 and COBOL-2023, which have none) that report stands alone; under <c>--permissive</c> the indicator keeps its 2002
+    /// meaning, this rule with it.</summary>
     public void OnFloatingDebuggingOnFixedIndicator(string file, int line, int column)
     {
-        if (!Edition.HasCompilerDirectives) return;
+        if (ConstructRegistry.GateErrorCodeAt(Edition, Constructs.FloatingDebuggingIndicator2002) is not null) return;
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingDebuggingOnFixedIndicator.Code,
             "a floating debugging indicator (>>D) shall not be specified on a line that contains a fixed debugging "
             + "indicator or a fixed continuation indicator (ISO/IEC 1989:2002 clause 6.1.2.1 SR8)", At(file, line, column), default);
