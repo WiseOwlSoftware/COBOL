@@ -698,9 +698,9 @@ internal static class FileControlKeyRules
         { Supersedes = supersedes };
     }
 
-    /// <summary>⛔ THE OCCURS BANS AT COBOL-2014. The 2014 text prints "Data-name-1 shall not be subscripted" for the
-    /// RECORD KEY, ALTERNATE RECORD KEY and RELATIVE KEY clauses (§2014:12.4.4.11.2 SR1, §2014:12.4.4.5.2 SR1, §2014:12.4.4.12.2 SR1), which
-    /// the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
+    /// <summary>⛔ THE OCCURS BANS AT COBOL-2014. The 2014 text prints "Data-name-1 and data-name-2 shall not be subscripted"
+    /// for the RECORD KEY and ALTERNATE RECORD KEY clauses (§2014:12.4.4.11.2 SR1, §2014:12.4.4.5.2 SR1) and "Data-name-1 shall not be
+    /// subscripted" for RELATIVE KEY (§2014:12.4.4.12.2 SR1), which the capture refuses where it is written; the 2023 words "shall not be subject to any OCCURS clauses" are not in it. A key that
     /// names a table element is then an unsubscripted table element reference, which §2014:8.4.1.2.2 SR5 refuses, so each 2023 OCCURS
     /// row is restated at 2014 by that rule, the one the other editions below 2023 cite for the same refusal.</summary>
     internal static readonly ImmutableArray<FileControlKeyRule> Rules2014 = In(Cobol2014,

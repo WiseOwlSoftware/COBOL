@@ -480,9 +480,9 @@ public static class IntrinsicCatalog
         // ⛔ THE ARGUMENT SCHEMA IS READ FROM THE FORMAT (IntrinsicArgumentRules.Verified): position 3 is the ORDERING-NAME
         // (§2023:15.3 argument type 12 (AR12), a NAME, never an operand — ArgClass.OrderingName) and position 4 the integer
         // ordering level (§2023:15.85.3 AR6). The bespoke binder consumes the word, so it never reaches an operand list,
-        // and IntrinsicArgumentRules.NonOperandArgumentKinds carries its disposition. IntroducedIn 2002: ORDER and its clause are 2002 reservations
-        // (reserved-words.json ORDER r85 false / r2002 true), and Annex E lists no STANDARD-COMPARE delta;
-        // VERSION_CHANGE_REFERENCE records the derivation and its limits.
+        // and IntrinsicArgumentRules.NonOperandArgumentKinds carries its disposition. IntroducedIn 2002: the 1985 text has neither the function
+        // nor the ORDER TABLE clause, and the 2002 text has both (§2002:12.2.6.2 SR9); the word ORDER is reserved at every
+        // edition and dates neither. VERSION_CHANGE_REFERENCE row 7.19 records the derivation.
         IntrinsicFunction.StandardCompare => new(IntrinsicType.Alphanumeric, IntrinsicArity.OptionalTrailing, 2, 4, IntrinsicBind.Runtime), // §2023:15.85 (A.4.9 item 11 + A.3 item 25 — support claimed)
         // The TEST validators (§2023:15.90/§2023:15.91/§2023:15.93/§2023:15.94) — verdict chains beside their value parsers:
         // the date pair is year-before-month-before-day (D.31.3.8/9 confirm codes 0/1/2[/3]); the NUMVAL
