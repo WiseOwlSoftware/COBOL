@@ -128,8 +128,8 @@ COBOL2630 (repertoire) — in a compiled branch and an omitted one alike (§2023
 FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) are asked in a compiled branch only,
 as `BooleanOperatorGate`, `LogicalOperatorGate` and `RelationalOperatorGate` are (open: kb/Work PB8236). A fragment holding an unsound literal is never evaluated, so
 the evaluator's decoders (which answer "" for such a literal) can never supply an operand's value. Words whose operand a downstream stage parses (`TURN`, `FLAG-02`, `FLAG-14`,
-`COBOL-WORDS`) are the exception: their stage runs on the FINAL text and never sees an omitted line, so their operand
-syntax is not yet checked in an omitted branch.
+`COBOL-WORDS`) go another way: their stage runs on the FINAL text and never sees an omitted line, so the driver asks the
+stage's check-only entry there (`StageOperandChecks`).
 
 ## 3. Assembly layering (done)
 
