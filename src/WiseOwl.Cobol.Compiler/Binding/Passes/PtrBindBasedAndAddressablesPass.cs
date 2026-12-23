@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -128,8 +129,11 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // (§2023:11.7.4 GR5) — the ADDRESS OF scan's rule (PtrScanAddressOfTargets); the INVOKE operands are scanned with the
         // CALL ones (the INVOKE arm of the same rule).
         // §2023:8.4.6.6: a REPOSITORY function-prototype-name or the containing FUNCTION definition's own name — a program's
-        // own name is no user function (the test does not admit it whatever the unit's kind).
-        bool IsUserFunction(string fn) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn);
+        // own name is no user function (the test does not admit it whatever the unit's kind). §2023:8.4.3.2.3 SR4: a
+        // function-pointer's name activates the user-defined function it points to.
+        bool IsUserFunction(IToken fn, OoMethodSymbol? method) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn.Text)
+            || binder.Symbols.IdentifyDataName(new WrittenQualifiedName(fn, []), method is null ? Model.Scope.Program : new Model.Scope(method.DataScope), report: false)
+                .FirstWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is not null;
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
         // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode. This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
@@ -137,12 +141,12 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         bool IsProgramPrototype(string word) => binder.Symbols.Prototypes.DeclaresPrototypeName(word, function: false);
         var own = binder.Oo.IsClassUnit
             ? binder.Oo.BoundMethods.Select(m => (Method: m, Body: binder.Oo.BodyOf(m))).Where(b => b.Body is not null)
-                .SelectMany(b => binder.ClaimScans.ByReferenceOperands(b.Body!, IsUserFunction, IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)b.Method)))
+                .SelectMany(b => binder.ClaimScans.ByReferenceOperands(b.Body!, fn => IsUserFunction(fn, b.Method), IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)b.Method)))
             : program.procedureDivision() is { } opd
-                ? binder.ClaimScans.ByReferenceOperands(opd, IsUserFunction, IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null))
+                ? binder.ClaimScans.ByReferenceOperands(opd, fn => IsUserFunction(fn, null), IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null))
                 : [];
         var operands = own.Select(t => (t.Written, t.Invoke, t.SlotsOnly, t.Method, Contained: false))
-            .Concat(containedPrograms.SelectMany(n => binder.ClaimScans.ByReferenceOperands(n, IsUserFunction, IsProgramPrototype))
+            .Concat(containedPrograms.SelectMany(n => binder.ClaimScans.ByReferenceOperands(n, fn => IsUserFunction(fn, null), IsProgramPrototype))
                 .Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, invoke, slotsOnly, method, contained) in operands)
         {

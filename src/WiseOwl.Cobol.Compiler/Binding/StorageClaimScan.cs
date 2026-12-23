@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Expressions;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -47,7 +48,7 @@ internal sealed class StorageClaimScan
     }
 
     /// <summary>The operands under <paramref name="region"/> (as <see cref="AddressTargets"/>) an activation may pass BY REFERENCE, in
-    /// document order: each INVOKE argument passed BY REFERENCE (§2023:14.9.23.4 GR6a.1), each CALL USING operand the one pass-mode
+    /// document order: each INVOKE argument passed BY REFERENCE (§2023:14.9.23.4 GR6a.1), an inline invocation's included, each CALL USING operand the one pass-mode
     /// rule (<see cref="CallArgumentModes"/>: §2023:14.9.4.4 GR5 in Format 1, GR9 in Format 2) may pass BY REFERENCE, and each argument
     /// of a function <paramref name="isUserFunction"/> says is user-defined, whose identifier argument is passed by reference whenever
     /// its formal is — a fact of the function's header, not of the reference, so every one is a candidate. Only an operand that IS
@@ -60,10 +61,10 @@ internal sealed class StorageClaimScan
     /// GR9 a) 1. passes it to a BY REFERENCE formal, whatever phrase an earlier argument wrote: a claim the formal
     /// turns out not to need costs a cell, a missing one breaks §2023:14.2.3 GR8's one storage area.</para>
     /// <para>Two facts are the ASKING element's, which is why the walk records the operands they decide untested: whether a function
-    /// name is a user-defined function (<paramref name="isUserFunction"/>, §2023:8.4.6.6: a prototype name or the containing
+    /// name activates a user-defined function (<paramref name="isUserFunction"/>, §2023:8.4.6.6: a prototype name, a function-pointer's name or the containing
     /// definition's own name), and whether the bare word a CALL without the AS phrase names is a program-prototype-name, which makes
     /// it Format 2 (<paramref name="isProgramPrototype"/>, §2023:8.4.6.8; §2023:14.9.4.2 spelling (b), <c>CallBinder.BindCall</c>).</para></summary>
-    public IEnumerable<ByReferenceOperand> ByReferenceOperands(IParseTree region, Func<string, bool> isUserFunction,
+    public IEnumerable<ByReferenceOperand> ByReferenceOperands(IParseTree region, Func<IToken, bool> isUserFunction,
         Func<string, bool> isProgramPrototype)
     {
         var scan = ScanOf(region, out var span);
@@ -71,7 +72,7 @@ internal sealed class StorageClaimScan
         {
             var entry = scan.Operands[i];
             var claim = entry.Asked is not { } asked || asked.NamesContainingProgram
-                || (asked.Function ? isUserFunction : isProgramPrototype)(asked.Word)
+                || (asked.Function ? isUserFunction(asked.Written) : isProgramPrototype(asked.Written.Text))
                 ? entry.Claim : entry.Otherwise;
             if (claim is { } operand) yield return operand;
         }
@@ -107,7 +108,7 @@ internal sealed class StorageClaimScan
     /// about a contained program's <c>CALL INNERP</c> inside INNERP answered Format 1 while INNERP's own CALL bind selected Format 2
     /// and passed the keyword-less GLOBAL item BY REFERENCE with no cell. The REPOSITORY half needs no
     /// such fact: a contained program has no configuration section of its own (§2023:12.3.3 SR1) and inherits its container's.</para></summary>
-    private readonly record struct AskedWord(string Word, bool Function, bool NamesContainingProgram = false);
+    private readonly record struct AskedWord(IToken Written, bool Function, bool NamesContainingProgram = false);
 
     private sealed class TreeScan
     {
@@ -164,11 +165,23 @@ internal sealed class StorageClaimScan
                     }
                     break;
 
+                // An inline method invocation's arguments are those of the equivalent INVOKE statement, written with no BY phrase
+                // (§2023:8.4.3.4.4 GR1).
+                case Core.InlineInvocationSegmentContext { } segment when segment.argumentList() is { } inline:
+                    foreach (var argument in inline.argument())
+                        if (Head(ActivationArguments.Reduce(argument.expressionArgument()).Reference) is { } nh)
+                            Operands.Add(new Entry(new ByReferenceOperand(nh, Invoke: true, SlotsOnly: false)));
+                    break;
+
                 case Core.FunctionCallContext fc when fc.functionArgList() is { } fargs && fc.functionName() is { } fname:
-                    var function = new AskedWord(fname.GetText(), Function: true);
-                    foreach (var farg in fargs.functionArgument())
-                        if (Head(ActivationArguments.Reduce(null, null, farg.booleanExpression(), farg.arithmeticExpression()).Reference) is { } h)
-                            Operands.Add(new Entry(new ByReferenceOperand(h, Invoke: false, SlotsOnly: false), Asked: function));
+                    RecordFunctionArguments(fname.Start, fargs.functionArgument());
+                    break;
+
+                // The same function-identifier with the word FUNCTION omitted (§2023:8.4.3.2.3 SR2), which the grammar reads as a
+                // data reference with a subscript list: the asked word tells the two apart, as it tells an intrinsic function above.
+                case Core.DataReferenceContext dref when dref.cobolWord() is { } fword && dref.dataReferenceSuffix() is [var first, ..]
+                        && first.subscriptPart()?.subscriptList() is { } list:
+                    RecordFunctionArguments(fword.Start, list.subscriptItem().Select(i => i.functionArgument()).OfType<Core.FunctionArgumentContext>());
                     break;
 
                 case Core.CallReturningPhraseContext ret:
@@ -182,6 +195,16 @@ internal sealed class StorageClaimScan
             }
         }
 
+        /// <summary>Each argument of the function <paramref name="name"/> that is one identifier, claimed when the asking element says the
+        /// name activates a user-defined function.</summary>
+        private void RecordFunctionArguments(IToken name, IEnumerable<Core.FunctionArgumentContext> arguments)
+        {
+            var function = new AskedWord(name, Function: true);
+            foreach (var argument in arguments)
+                if (Head(ActivationArguments.Reduce(null, null, argument.booleanExpression(), argument.arithmeticExpression()).Reference) is { } h)
+                    Operands.Add(new Entry(new ByReferenceOperand(h, Invoke: false, SlotsOnly: false), Asked: function));
+        }
+
         /// <summary>A CALL's USING operands, each claimed by the mode <see cref="CallArgumentModes"/> gives it. Format 2 is selected by
         /// the AS phrase, or, with it omitted, by a bare target word that names a program prototype (§2023:14.9.4.2), which the asking
         /// element judges; a keyword-less identifier whose claim the two formats answer differently is recorded with both.</summary>
@@ -190,7 +213,7 @@ internal sealed class StorageClaimScan
             bool asPhrase = call.callAsPhrase() is not null;
             AskedWord? prototypeWord = !asPhrase && call.callTarget()?.sendingOperand()?.sendingIdentifier()?.dataReference() is { } target
                 && CallBinder.BarePrototypeWord(target) is { } word
-                    ? new AskedWord(word.GetText(), Function: false, NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
+                    ? new AskedWord(word.Start, Function: false, NamesContainingProgram: PrototypeNames.NamesContainedProgramHolding(call, word.GetText()))
                     : null;
             var carried = CobolPassMode.Reference;   // GR5: "the BY REFERENCE phrase is assumed" before the first phrase
             foreach (var arg in phrase.callArgument())
