@@ -95,6 +95,21 @@ public sealed class RefusalCitesItsEditionTests
         Assert.DoesNotContain("E.2", string.Join("\n", errors));
     }
 
+    /// <summary>A subscripted LINAGE operand, which the clause refuses: the message quotes what the edition's operand clause
+    /// says a data-name-n includes (§2002:5.1.3, §2014:5.2.3, §2023:5.2.4).</summary>
+    [Theory]
+    [InlineData(2014, "including qualification and subscription if needed\" (ISO §2014:5.2.3)")]
+    [InlineData(2023, "including qualification and subscripting if needed\" (ISO §2023:5.2.4)")]
+    public void SubscriptedLinageOperand_QuotesTheEditionsOperandClause(int edition, string words)
+    {
+        var errors = Compile(Head + "       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n"
+            + "           SELECT F1 ASSIGN TO \"f.dat\".\n       DATA DIVISION.\n       FILE SECTION.\n"
+            + "       FD F1 LINAGE IS L(1) LINES.\n       01 R1 PIC X(10).\n       WORKING-STORAGE SECTION.\n       01 T.\n"
+            + "          05 L PIC 99 OCCURS 2.\n" + Proc, edition);
+        Assert.Contains(errors, e => e.Contains(words));
+        Assert.DoesNotContain("E.2", string.Join("\n", errors));
+    }
+
     /// <summary>An intrinsic function the REPOSITORY paragraph names, declared as a data-name: the prohibition is syntax rule 5
     /// of the user-defined words clause at each edition.</summary>
     [Theory]
