@@ -113,8 +113,7 @@ internal static partial class NumericLanes
 
     /// <summary>⛔ THE ONE WALK OF THE NUMERIC LEAVES: a visitor over the same two interfaces <c>NumericRenderer</c>
     /// implements, so a bound node added tomorrow is a COMPILE error here as it is there. Each arm states the node's lanes and its intake
-    /// carrier; <c>FunctionValueLaneDriftTests.EveryLaneWalkArm_DecidesTheApproximationMark</c> holds every arm to deciding the intake's
-    /// approximation mark.</summary>
+    /// carrier, with its approximation mark.</summary>
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
@@ -129,7 +128,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundBinary n) => BinaryLane(n, ctx);
         public NodeLane Visit(BoundNegate n) => NegateLane(LaneOf(n.Operand, ctx), ctx);
         public NodeLane Visit(BoundPower n) => PowerLane(n, ctx);
-        public NodeLane Visit(BoundIntrinsicCall n) => CallLane(n, ctx);
+        public NodeLane Visit(BoundIntrinsicCall n) => FunctionValueLane.Of(n, ctx);
         public NodeLane Visit(BoundExprError n) => Whole;
         public NodeLane Visit(BoundUdfEvaluatedExpr n) => Whole;
         public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
@@ -221,25 +220,6 @@ internal static partial class NumericLanes
             ? new IntrinsicCarrierRules.AlignedOperand(pic.UnscaledDigitBound, pic.Scale, tableAllOperand)
             : null;
         return IntakeCarrier.Exact(IsIntegerByValue(NumericLane.Scaled, pic.ReceiverScale()), bound);
-    }
-
-    /// <summary>A function value: the carrier the bind-time prediction gives it (<see cref="FunctionValueLane.Of"/>, from the call's catalog
-    /// facts and the intake carriers of its arguments), its scale and digit bound the code generator's alone. An exact value may be on the
-    /// Int128 lane or its wide and run-time-scaled forms.
-    /// <para>⛔ The prediction reads the arguments in the context the renderer gives them (<see cref="LaneContext.ArgumentContext"/>), and is the one decider of the call's family: <c>IntrinsicRenderer.RenderNum</c> takes the float lane exactly
-    /// when <see cref="FunctionValueLane.IsBinary64"/> says so.</para></summary>
-    private static NodeLane CallLane(BoundIntrinsicCall call, LaneContext ctx)
-    {
-        var intake = FunctionValueLane.Of(call, ctx);
-        var lane = ctx.DecimalEngine
-            ? NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact, NumericLane.Sdidi)
-            : intake.Lane switch
-            {
-                NumericLane.Scaled => NodeLane.Any(NumericLane.Scaled, NumericLane.Wide, NumericLane.Exact),
-                NumericLane.Sdidi => NodeLane.Any(NumericLane.Sdidi, NumericLane.Exact, NumericLane.Wide, NumericLane.Scaled),
-                var single => NodeLane.Of(single),
-            };
-        return lane with { Intake = intake };
     }
 
     /// <summary><c>NumericRenderer.Visit(BoundNegate)</c> / <c>Negate</c>: the carrier is kept (an unsigned-wide value under a decimal

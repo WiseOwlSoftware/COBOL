@@ -285,6 +285,9 @@ public static class IntrinsicCatalog
     /// <summary>The catalog, by the function's name: a word the standard defines (<see cref="StandardWord"/>).</summary>
     private static readonly Dictionary<StandardWord, IntrinsicSig> Table = Build();
 
+    /// <summary>Every function's row.</summary>
+    internal static IReadOnlyCollection<IntrinsicSig> All => Table.Values;
+
     /// <summary>⛔ THE CITATION NUMBERING, BUILT ON FIRST USE AND PER EDITION: only a diagnostic's citation paragraph reads these maps, and only
     /// for the one edition it cites, so a compile that cites none builds none, and one that cites builds that edition's map alone.</summary>
     private static class Numbering

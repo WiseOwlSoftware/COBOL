@@ -206,9 +206,11 @@ mode or per mode (`Row.SdidiFor`, read by `IntrinsicRenderer.RenderDec`), the bo
 (`RenderWholeAligned`). Each body carries its INTAKE (how its argument list is built) and its RESULT carrier or SHAPE, and the
 renderer holds one arm per intake or shape, never one per function. The binary64 column is `IntrinsicRenderer.Binary64Bodies`
 (function-keyed already, with the intake refinements `WholeRangeBodies`, `WideBodies` and `ExactListBodies`), and the scaled
-Int128 column is `RenderNum`'s explicit switch, whose arms each take their arguments their own way. Which column a call takes is
-the lane decision (`RenderNum`, `IntrinsicCarrierRules`), not the table's. The bound layer's restatement of the SDIDI column
-(`IntrinsicCarrierRules.NativeSdidiBodies` and its two result sets) agrees with the rows.
+Int128 column is `RenderScaled`'s explicit switch, whose arms each take their arguments their own way. Which column a call takes is
+`FunctionCarrierLaw.Decide`'s answer, not the table's: one pure function of the function, its arguments' carriers, the arithmetic mode
+and the receiver, asked by the bind-time lane walk (`FunctionValueLane`) and by the renderer (`IntrinsicRenderer.CarrierOf`);
+`docs/rearchitecture/DESIGN-intrinsic-functions.md` §5.4. The columns the law declares for a function (`CarrierProfile.Columns`) are the
+rows' (`FunctionCarrierLawTests`).
 
 ## Hard problems
 
@@ -817,7 +819,7 @@ a literal that divides exactly within the nested quotient's guard digits (`Numer
 `TerminatesWithinGuardDigits`), which stays the exact nested quotient. The one rule is read by `LaneOf` (through `LaneContext`) and
 by the renderer's `NestedQuotient`, so the lane assertion holds; every arm of `LaneOf`, the call arm included, reads an argument in
 `LaneContext.ArgumentContext`, the bound twin of the renderer's argument context. A call's family has one decider,
-`FunctionValueLane.IsBinary64`, which `RenderNum` and `LaneOf` both read: DOC-A.1-92b is stated there, so a binary64 argument makes
+`FunctionCarrierLaw`, from the lanes the bound tree proves (`ArgumentCarrier.Lane`): DOC-A.1-92b is stated there, so a binary64 argument makes
 the call binary64 also beside a value that is on the SDIDI only because it keeps significance (`ABS (SUM (FG, A / 3) * 3)` is the
 binary64 8.5). `ArgumentLaneSweepTests` compiles a generated
 grammar of argument shapes under every receiver kind to hold it. A fixed working scale (the first form of this fix) cut `1 / T` at

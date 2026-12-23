@@ -1229,7 +1229,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
 
     /// <summary>Does lifting <paramref name="x"/> into the SDIDI ROUND it (§2023:8.8.1.5.2 GR1)? The ONE answer to that
     /// question: <see cref="DecOperand"/> acts on it and the intrinsic renderer asks it of a function's argument
-    /// (<c>IntrinsicRenderer.ArgumentRoundsAtLift</c>), so a function whose equivalent arithmetic
+    /// (<see cref="ArgumentCarrier.LiftRounds"/>), so a function whose equivalent arithmetic
     /// expression lifts its argument is routed to the SDIDI exactly when the lift would change the value. A Dec, a
     /// float and a wide intermediate are already SDIDI-bound (the float's conversion is §2023:8.8.1.5.1's, not a rounding
     /// of an exact value); a fixed-point operand, signed or UNSIGNED-WIDE alike, whose digit bound is past
