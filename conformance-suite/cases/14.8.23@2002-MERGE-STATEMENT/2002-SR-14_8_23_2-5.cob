@@ -5,17 +5,22 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:14.8.23.2 SR5 (MERGE statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.23.2 SR5: "Alphabet-name-1 shall reference an
+      *> alphabet that defines an alphanumeric collating sequence."
+      *> The MERGE names ISO-SEQ, an alphabet defined FOR
+      *> ALPHANUMERIC, and that sequence orders its alphanumeric key
+      *> (§2002:14.8.23.3 GR5 a): A, B, C. The program collating
+      *> sequence orders the same letters the other way, so the order
+      *> printed is alphabet-name-1's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGALPH.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS REV-SEQ.
        SPECIAL-NAMES.
-           ALPHABET REV-SEQ FOR ALPHANUMERIC IS "C" "B" "A".
+           ALPHABET REV-SEQ FOR ALPHANUMERIC IS "C" "B" "A"
+           ALPHABET ISO-SEQ FOR ALPHANUMERIC IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IN1 ASSIGN TO "MRGIN1.DAT"
@@ -37,9 +42,9 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1
-           MOVE "C" TO IN1-REC
-           WRITE IN1-REC
            MOVE "A" TO IN1-REC
+           WRITE IN1-REC
+           MOVE "C" TO IN1-REC
            WRITE IN1-REC
            CLOSE IN1
            OPEN OUTPUT IN2
@@ -47,7 +52,7 @@
            WRITE IN2-REC
            CLOSE IN2
            MERGE SW ON ASCENDING KEY SW-KEY
-               COLLATING SEQUENCE IS REV-SEQ
+               COLLATING SEQUENCE IS ISO-SEQ
                USING IN1 IN2
                OUTPUT PROCEDURE IS OUT-PROC
            STOP RUN.

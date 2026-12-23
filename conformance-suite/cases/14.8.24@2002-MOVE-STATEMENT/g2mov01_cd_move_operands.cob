@@ -38,6 +38,9 @@
        01 W-A  PIC X(12).
        01 W-5  PIC X(5).
        01 W-B  PIC 1(4).
+       01 W-B-X  PIC X(4).
+       01 OB-X   PIC X(4).
+       01 OB2-X  PIC X(4).
        01  TL-E PIC ZZZ9.
        01  IN4-E PIC ZZZ9.
        COMMUNICATION SECTION.
@@ -71,9 +74,13 @@
            DISPLAY "4 TL=" TL-E " IN4=" IN4-E.
            MOVE ZERO TO OB.
            MOVE ALL B"1" TO OB2.
-           DISPLAY "5 OB=" OB " OB2=" OB2.
+           MOVE OB TO OB-X.
+           MOVE OB2 TO OB2-X.
+           DISPLAY "5 OB=" OB-X " OB2=" OB2-X.
            MOVE OB2 TO W-B.
-           DISPLAY "6 W-B=" W-B " OB2=" OB2.
+           MOVE W-B TO W-B-X.
+           MOVE OB2 TO OB2-X.
+           DISPLAY "6 W-B=" W-B-X " OB2=" OB2-X.
            MOVE "XY" TO SQ W-A.
            DISPLAY "7 SQ=[" SQ "] W-A=[" W-A "]".
            STOP RUN.

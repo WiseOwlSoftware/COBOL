@@ -43,6 +43,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RET01W.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SF ASSIGN TO "g2ret01a.tmp".
@@ -63,6 +68,7 @@
              10 CG2 PIC X(2).
           05 CA PIC X(4).
           05 CN PIC 9(4).
+       01  CN-E PIC ZZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
            SORT SF ON ASCENDING KEY SR1
@@ -89,9 +95,11 @@
            MOVE 42 TO S2R.
            RELEASE S2R.
        OP2.
-           RETURN SF2 INTO CN NOT AT END DISPLAY "N " CN
+           RETURN SF2 INTO CN NOT AT END MOVE CN TO CN-E
+               DISPLAY "N " CN-E
                AT END DISPLAY "END2"
            END-RETURN.
-           RETURN SF2 INTO CN NOT AT END DISPLAY "N " CN
+           RETURN SF2 INTO CN NOT AT END MOVE CN TO CN-E
+               DISPLAY "N " CN-E
                AT END DISPLAY "END2"
            END-RETURN.

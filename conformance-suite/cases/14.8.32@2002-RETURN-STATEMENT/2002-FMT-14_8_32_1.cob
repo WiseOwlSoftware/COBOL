@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_32_1
-      *> rules: [2002-FMT-14.8.32.1, 2014-FMT-14.9.32.1]
+      *> rules: [2002-SR-14.8.32.2-2,
+      *>    2002-FMT-14.8.32.1, 2014-FMT-14.9.32.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
@@ -13,6 +14,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETTEST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SORT-FILE ASSIGN TO "SORTWK".

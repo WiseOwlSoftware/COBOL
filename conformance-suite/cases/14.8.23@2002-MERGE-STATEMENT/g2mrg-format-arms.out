@@ -1,8 +1,32 @@
-L1 SQ3 A9x1 A5y2 A1x1 B7y2 C8y2 C5x1
-L1 SQ4 A9x1 A5y2 A1x1 B7y2 C8y2 C5x1
-L3 A9x1 A1x1 A5y2 B7y2 C5x1 C8y2
-L3 OP-B
-L2 SQ3 C1c5 B1b6 A1a5
-L5 SQ3 C1c5 B1b6 A1a5
-L4 C1c5 B1b6 A1a5
-L6 SQ3 A1a5 B1b6 C1c5
+M1
+  A9x1
+  A5y2
+  A1x1
+  B7y2
+  C8y2
+  C5x1
+M1 SECOND FILE
+  A9x1
+  A5y2
+  A1x1
+  B7y2
+  C8y2
+  C5x1
+M2
+  C1c5
+  B1b6
+  A1a5
+  OP-B
+M3
+  A1a5
+  B1b6
+  C1c5
+  OP-D
+M4
+  A3a5
+  B2b6
+  C1c5
+M5
+  A3a5
+  B2b6
+  C1c5
