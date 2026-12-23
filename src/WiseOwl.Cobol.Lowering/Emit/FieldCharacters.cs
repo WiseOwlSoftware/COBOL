@@ -28,8 +28,9 @@ internal sealed class FieldCharacters(TreeEmission tree)
     {
         using var own = B.Family(EmitFamily.PlaceAccess);
         var places = Places;
-        // A reference-modified result is an elementary alphanumeric item whatever the underlying item's category (§2023:8.4.3.3.4 GR6): its read is the character slice.
-        if (p is RefModPlace) return places.Read(p);
+        // A reference-modified item is a data item of the category §2023:8.4.3.3.4 GR6 gives it (RefModPlace.Category), and its read is the character slice: a slice of a numeric or
+        // edited item is alphanumeric or national, no subject of §2023:14.6.13.2, and a slice of a boolean item is boolean, whose content rule 1 checks.
+        if (p is RefModPlace slice) return Verbatim(slice.Category, p, places.Read(p), sending);
         // A REDEFINES view whose read is its character window (RedefViewPlace.ReadsCharacterImage: not a slot window, whose read is a managed reference): a non-zoned byte form
         // decodes and re-renders, a signed zoned view de-signs its magnitude digits, and every other window passes on verbatim.
         if (p is RedefViewPlace { ReadsCharacterImage: true }) return Windowed(p, deSign, sending, deviceComma);
@@ -55,7 +56,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
             // A floating-point item shows CobolFloat.Display of its value (§2023:14.9.11.4 GR1), its read checked by CobolFloat.Sending unless the context is exempt (§2023:14.6.13.2 GR3).
             { Category: PicCategory.Numeric } fpic => K.FloatDisplay(sending.FloatChecked(fpic) ? K.FloatSending(read) : read),
             // ⛔ A boolean item's content is checked (§2023:14.6.13.2 GR1), the string half of the boolean chokepoint pair.
-            { Category: PicCategory.Boolean } => Verbatim(p, read, sending),
+            { Category: PicCategory.Boolean } => Verbatim(PicCategory.Boolean, p, read, sending),
             // An alphanumeric, numeric-edited or national item is its own storage; none is a subject of §2023:14.6.13.2.
             { Category: PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National } => read,
             // ⛔ NO FALL-THROUGH: a data-pointer, program-pointer, function-pointer or object reference has no character image (§2023:8.5.2.1 Table 2), and every statement that
@@ -87,7 +88,7 @@ internal sealed class FieldCharacters(TreeEmission tree)
         if (deSign && p.Item.Pic is { Category: PicCategory.Numeric, Signed: true } signed)
             return PExpand(b.Call(sending.FixedPointChecked() ? RuntimeRefs.CobolNum.DeSignImageSending : RuntimeRefs.CobolNum.DeSignImage, null,
                 image, places.Profile(p.Item), b.Constant(Int, signed.Digits)), signed);
-        var verbatim = Verbatim(p, image, sending);
+        var verbatim = Verbatim(p.Item.Pic?.Category, p, image, sending);
         if (deviceComma is { } comma && p.Item.Pic is { Category: PicCategory.Numeric, IsFloat: false })
             verbatim = b.Call(RuntimeRefs.CobolNum.DisplayDecimal_String_RefNumProfile_Boolean, null, verbatim, places.Profile(p.Item), b.Constant(Bool, comma));
         // The sending image that drops the sign lays the P scaling zeros every other numeric arm lays (§2023:14.9.25.4 GR6a).
@@ -97,9 +98,9 @@ internal sealed class FieldCharacters(TreeEmission tree)
     /// <summary>⛔ THE VERBATIM CHARACTER READ of a place whose stored image is its value, checked by §2023:14.6.13.2 for the item's category: a numeric window by rule 2
     /// (<c>CobolNum.SendingImage</c>, the window passed on verbatim), a boolean item by rule 1 (<c>CobolBool.Sending</c>); an alphanumeric, numeric-edited or national item is no
     /// subject of the clause and reads raw. An exempt context (<see cref="SendingRefRules.FixedPointChecked"/>) reads raw.</summary>
-    private EmitExpr Verbatim(Place p, EmitExpr read, SendingRef sending) =>
+    private EmitExpr Verbatim(PicCategory? category, Place p, EmitExpr read, SendingRef sending) =>
         !sending.FixedPointChecked() ? read
-        : p.Item.Pic?.Category switch
+        : category switch
         {
             PicCategory.Numeric => B.Call(RuntimeRefs.CobolNum.SendingImage, null, read, Places.Profile(p.Item)),
             PicCategory.Boolean => B.Call(RuntimeRefs.CobolBool.Sending, null, read),
