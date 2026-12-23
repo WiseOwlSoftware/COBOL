@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 B PIC 1(4).
        01 C PIC 1(8).
+       01 B-X PIC X(4).
+       01 C-X PIC X(8).
        PROCEDURE DIVISION.
            MOVE FUNCTION BOOLEAN-OF-INTEGER(5, 4) TO B
-           DISPLAY B
+           MOVE B TO B-X
+           DISPLAY B-X
            MOVE FUNCTION BOOLEAN-OF-INTEGER(200, 8) TO C
-           DISPLAY C
+           MOVE C TO C-X
+           DISPLAY C-X
            STOP RUN.

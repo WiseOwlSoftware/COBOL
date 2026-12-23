@@ -44,18 +44,27 @@
        01 E-B     PIC 9(4).99.
        01 N2A     PIC 99.
        01 N2B     PIC 99.
+       01 N2A-E   PIC Z9.
+       01 N2B-E   PIC Z9.
        PROCEDURE DIVISION.
        P0.
            MOVE FUNCTION NUMVAL-C("usd1,234.50" "USD" ANYCASE) TO E-A
            DISPLAY "KW1 " E-A
            MOVE FUNCTION TEST-NUMVAL-C("usd12.5" "USD" ANYCASE) TO N2A
            MOVE FUNCTION TEST-NUMVAL-C("usd12.5" "USD") TO N2B
-           DISPLAY "KW2 " N2A " " N2B
+           MOVE N2A TO N2A-E
+           MOVE N2B TO N2B-E
+           DISPLAY "KW2 " N2A-E " " N2B-E
            MOVE FUNCTION NUMVAL-C("1234" LOCALE LOC1) TO E-A
            MOVE FUNCTION NUMVAL-C("1234" LOCALE) TO E-B
            DISPLAY "KW3 " E-A " " E-B
            MOVE FUNCTION TEST-NUMVAL-C("1234" LOCALE LOC1) TO N2A
-           DISPLAY "KW4 " N2A
-           DISPLAY "LC1 " FUNCTION LOCALE-COMPARE("abc" "abc  " LOC1)
-                   " " FUNCTION LOCALE-COMPARE(X-ABC "abc" LOC1)
+           MOVE N2A TO N2A-E
+           DISPLAY "KW4 " N2A-E
+           IF FUNCTION LOCALE-COMPARE("abc" "abc  " LOC1) = "="
+               AND FUNCTION LOCALE-COMPARE(X-ABC "abc" LOC1) = "="
+               DISPLAY "LC1 EQUAL"
+           ELSE
+               DISPLAY "LC1 WRONG"
+           END-IF
            STOP RUN.

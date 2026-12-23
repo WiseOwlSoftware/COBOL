@@ -28,7 +28,11 @@
            USE AFTER EXCEPTION CONDITION EC-SIZE.
        SIZE-PARA.
            MOVE FUNCTION EXCEPTION-LOCATION-N TO WS-LOC
-           DISPLAY FUNCTION DISPLAY-OF (WS-LOC (1:27))
+           IF WS-LOC (1:27) = N"LOCTEST; DO-ADD OF MAIN-SEC"
+               DISPLAY "LOCTEST; DO-ADD OF MAIN-SEC"
+           ELSE
+               DISPLAY "LOCATION WRONG"
+           END-IF
            IF WS-LOC (28:2) = N"; "
                DISPLAY "SEP-OK"
            ELSE

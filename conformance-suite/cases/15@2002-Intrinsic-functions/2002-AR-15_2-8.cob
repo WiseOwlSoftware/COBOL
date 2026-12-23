@@ -19,7 +19,16 @@
            05  WS-A  PIC N(2) VALUE N"AB".
            05  WS-B  PIC N(3) VALUE N"CDE".
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION DISPLAY-OF (N"XYZ")
-           DISPLAY FUNCTION DISPLAY-OF (WS-NAT)
-           DISPLAY FUNCTION DISPLAY-OF (WS-NG)
+           IF FUNCTION DISPLAY-OF (N"XYZ") = "XYZ"
+               DISPLAY "LITERAL XYZ"
+           END-IF
+           IF FUNCTION DISPLAY-OF (WS-NAT) = "HELLO"
+               DISPLAY "ITEM HELLO"
+           END-IF
+           IF FUNCTION DISPLAY-OF (WS-NG) = "ABCDE"
+               DISPLAY "GROUP ABCDE"
+           END-IF
+           IF FUNCTION LENGTH (WS-NG) = 5
+               DISPLAY "GROUP SIZE 5"
+           END-IF
            STOP RUN.

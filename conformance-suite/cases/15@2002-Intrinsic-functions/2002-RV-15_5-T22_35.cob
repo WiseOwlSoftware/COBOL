@@ -17,5 +17,9 @@
        01 WS-A PIC X(5) VALUE "ABCDE".
        01 WS-B PIC X(5) VALUE "ABCDE".
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION LOCALE-COMPARE(WS-A WS-B).
+           IF FUNCTION LOCALE-COMPARE(WS-A WS-B) = "="
+               DISPLAY "EQUAL"
+           ELSE
+               DISPLAY "NOT EQUAL"
+           END-IF
            STOP RUN.

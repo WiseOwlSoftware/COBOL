@@ -27,5 +27,9 @@
                DELIMITED BY SIZE INTO WS-OUT
            END-STRING
            DISPLAY WS-OUT
-           DISPLAY FUNCTION DISPLAY-OF (WS-N) (2:1)
+           IF FUNCTION DISPLAY-OF (WS-N) (2:1) = "B"
+               DISPLAY "SECOND CHARACTER B"
+           ELSE
+               DISPLAY "SECOND CHARACTER WRONG"
+           END-IF
            STOP RUN.

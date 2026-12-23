@@ -20,7 +20,9 @@
        PROCEDURE DIVISION.
            MOVE FUNCTION LOCALE-COMPARE (WS-A WS-B) TO WS-R
            DISPLAY WS-R
-           DISPLAY FUNCTION LOCALE-COMPARE ("ABC" "ABC")
+           IF FUNCTION LOCALE-COMPARE ("ABC" "ABC") = "="
+               DISPLAY "LITERALS EQUAL"
+           END-IF
            IF FUNCTION LOCALE-COMPARE (WS-A "HELLO") = "="
                DISPLAY "EQUAL"
            ELSE

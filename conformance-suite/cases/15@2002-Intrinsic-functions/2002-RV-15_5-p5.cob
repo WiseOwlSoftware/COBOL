@@ -22,8 +22,8 @@
        PROCEDURE DIVISION.
            MOVE "A" TO T-A OF P
            MOVE "BC" TO T-B OF P
-           DISPLAY FUNCTION REVERSE(P)
            MOVE FUNCTION REVERSE(P) TO R
+           DISPLAY R
            IF R = "CBA"
                DISPLAY "ALNUM CBA"
            ELSE

@@ -41,6 +41,12 @@
       *> padding, national), or if a tie does not take the leftmost.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OMX01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-S   PIC S9(3) VALUE -1.

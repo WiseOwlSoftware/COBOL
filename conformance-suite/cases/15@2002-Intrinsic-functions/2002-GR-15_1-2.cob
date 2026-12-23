@@ -17,5 +17,14 @@
        01 B PIC 1(4).
        PROCEDURE DIVISION.
            COMPUTE B = FUNCTION BOOLEAN-OF-INTEGER(5 4) B-AND B"0110"
-           DISPLAY B
+           IF B = B"0100"
+               DISPLAY "0100"
+           ELSE
+               DISPLAY "WRONG VALUE"
+           END-IF
+           IF FUNCTION LENGTH (FUNCTION BOOLEAN-OF-INTEGER (5 4)) = 4
+               DISPLAY "FOUR POSITIONS"
+           ELSE
+               DISPLAY "WRONG LENGTH"
+           END-IF
            STOP RUN.

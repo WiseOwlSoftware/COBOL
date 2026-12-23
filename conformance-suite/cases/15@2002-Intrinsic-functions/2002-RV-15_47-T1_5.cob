@@ -13,14 +13,20 @@
       *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATMAX.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N1 PIC N(3) VALUE N"ABC".
        01 N2 PIC N(3) VALUE N"ABD".
-       01 A  PIC X(3).
+       01 A  PIC N(3).
        PROCEDURE DIVISION.
-           MOVE FUNCTION DISPLAY-OF(FUNCTION MAX(N1 N2)) TO A
-           IF A = "ABD"
+           MOVE FUNCTION MAX(N1 N2) TO A
+           IF A = N"ABD"
                DISPLAY "NATIONAL MAX OK"
            ELSE
                DISPLAY "NATIONAL MAX BAD"

@@ -35,6 +35,12 @@
       *> A refused argument, or a wrong ordinal, fails the case.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2ARG03.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 TBL.
@@ -48,6 +54,9 @@
        01 N1A  PIC 9.
        01 N1B  PIC 9.
        01 N1C  PIC 9.
+       01 N1-X PIC X.
+       01 N2-X PIC X.
+       01 W-MX-E PIC Z9.
        PROCEDURE DIVISION.
        P0.
            SET TX TO 3
@@ -64,15 +73,19 @@
            SET W-MN TO TX
            IF ((N1A = 1 AND W-MX = 3) OR (N1A = 2 AND W-MX = 5))
               AND ((N1B = 1 AND W-MN = 3) OR (N1B = 2 AND W-MN = 5))
-               DISPLAY "IX1 " N1C " OK"
+               MOVE N1C TO N1-X
+              DISPLAY "IX1 " N1-X " OK"
            ELSE
-               DISPLAY "IX1 " N1C " BAD " W-MX " " W-MN
+               DISPLAY "IX1 BAD"
            END-IF
            MOVE FUNCTION ORD-MAX(IX1 IX3) TO N1A
            MOVE FUNCTION ORD-MIN(IX1 IX3) TO N1B
            SET TX TO FUNCTION MAX(IX3)
            SET W-MX TO TX
-           DISPLAY "IX2 " N1A " " N1B " " W-MX
+           MOVE N1A TO N1-X
+           MOVE N1B TO N2-X
+           MOVE W-MX TO W-MX-E
+           DISPLAY "IX2 " N1-X " " N2-X " " W-MX-E
            IF FUNCTION LENGTH(IX1) > 0
               AND FUNCTION BYTE-LENGTH(IX1) > 0
                DISPLAY "IX3 OK"

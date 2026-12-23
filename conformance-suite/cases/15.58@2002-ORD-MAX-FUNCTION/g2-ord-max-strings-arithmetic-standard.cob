@@ -19,15 +19,21 @@
       *> still answers the ordinal (kb/Work PB2627: the standard-mode
       *> numeric bodies are keyed on the function, so the string form
       *> must be excluded from them by its own fact). Expected:
-      *>   COMPUTE 002  RV1: "CCC" is greatest, position 2
-      *>   MOVE    002  RV1: the same call in a MOVE
-      *>   TIE     002  RV3: "CCC" twice, the leftmost is 2
-      *>   PAD     001  RV2/RV3: "AB" = "AB " (space pad), leftmost 1
+      *>   COMPUTE   2  RV1: "CCC" is greatest, position 2
+      *>   MOVE      2  RV1: the same call in a MOVE
+      *>   TIE       2  RV3: "CCC" twice, the leftmost is 2
+      *>   PAD       1  RV2/RV3: "AB" = "AB " (space pad), leftmost 1
       *> A leg fails if a standard-mode numeric body takes the call.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2OMXST.
        OPTIONS.
            ARITHMETIC IS STANDARD.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-A   PIC X(3) VALUE "BBB".
@@ -35,14 +41,19 @@
        01  W-C   PIC X(3) VALUE "AAA".
        01  W-P   PIC X(3) VALUE "AB".
        01  I     PIC 9(3).
+       01  I-E   PIC ZZ9.
        PROCEDURE DIVISION.
        P-MAIN.
            COMPUTE I = FUNCTION ORD-MAX(W-A W-B W-C)
-           DISPLAY "COMPUTE=" I
+           MOVE I TO I-E
+           DISPLAY "COMPUTE=" I-E
            MOVE FUNCTION ORD-MAX(W-A W-B W-C) TO I
-           DISPLAY "MOVE=" I
+           MOVE I TO I-E
+           DISPLAY "MOVE=" I-E
            MOVE FUNCTION ORD-MAX(W-A W-B W-B W-C) TO I
-           DISPLAY "TIE=" I
+           MOVE I TO I-E
+           DISPLAY "TIE=" I-E
            MOVE FUNCTION ORD-MAX("AB" W-P "A") TO I
-           DISPLAY "PAD=" I
+           MOVE I TO I-E
+           DISPLAY "PAD=" I-E
            STOP RUN.

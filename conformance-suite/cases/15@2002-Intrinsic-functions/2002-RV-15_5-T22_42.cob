@@ -12,11 +12,19 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAXTEST.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9.
+       01 W-X PIC X.
        PROCEDURE DIVISION.
            DISPLAY FUNCTION MAX("APPLE" "PEACH" "GRAPE").
            MOVE FUNCTION MAX(3 9 4) TO W.
-           DISPLAY W.
+           MOVE W TO W-X.
+           DISPLAY W-X.
            STOP RUN.

@@ -32,6 +32,12 @@
       *>         function returning a constant would fail here)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CHN01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  W-ORD   PIC 9(5).
