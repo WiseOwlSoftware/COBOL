@@ -667,7 +667,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         using var evaluations = data.Procedure.OperandEvaluations.Enter(0);
         if (bind() is not { } core) return null;
         if (!core.At.IsSet) core.At = data.Edition.Cursor;
-        if (repeated is { Count: > 0 }) core = new BoundSequence([.. Window.OperandSteps([.. repeated]), core]);
+        if (repeated is { Count: > 0 }) core = new BoundSequence([.. Window.OperandSteps([.. repeated]), core], OwnScope: true);
         return WithOperandSteps(core, marks, identificationMark);
     }
 

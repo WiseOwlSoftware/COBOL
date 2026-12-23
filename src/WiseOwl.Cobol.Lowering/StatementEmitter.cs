@@ -226,7 +226,11 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     {
         // Render children consecutively (D-P2); "terminates" iff the last child does (a GET/SET
         // wrapper never changes the wrapped statement's fall-through shape).
-        Lowered Steps() => Consecutive(n.Steps);
+        Lowered Steps()
+        {
+            var steps = Consecutive(n.Steps);
+            return n.OwnScope ? steps with { Statements = [_ctx.RequiredTree("a sequence with a scope of its own").Builder.Block(steps.Statements)] } : steps;
+        }
         // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8): the sequence is
         // one capture frame around both.
         if (!OoEmitter.CapturesIdentification(n) || _ctx.Tree is not { } tree) return Steps();
