@@ -293,7 +293,7 @@ public static class OoConformance
                 yield return $"formal #{i + 1}: {(m1.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} here but "
                     + $"{(m2.Binding!.Formals[i].ByValue ? "BY VALUE" : "BY REFERENCE")} on the corresponding parameter of "
                     + $"{counterpart} ({ConformanceRule(edition, "1")} — consistent BY REFERENCE and BY VALUE specifications)";
-            // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as a long.
+            // Rules 2 / 3 / 7, which the C# projection cannot check: PIC 9(4) and PIC 9(8) both cross as characters.
             if (InterfaceConformanceDifference(m1.Binding!.Formals[i].Item, m2.Binding!.Formals[i].Item, "formal parameter",
                     $"corresponding parameter of {counterpart}", edition) is { } err)
                 yield return $"formal #{i + 1}: {err}";
