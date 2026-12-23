@@ -168,15 +168,32 @@ internal sealed class LinageControl(LinageControl.IDevice device)
         var (body, footing, top, bottom) = page;
         if (!LinageValuesConform(page))
         {
-            // GR6 b) 2's continuation, in the order the sentence writes it.
-            LinageCounter = 0;
-            (_pageBody, _footing, _top, _bottom, _topMarginPending) = (0, null, 0, 0, false);
-            Broken = true;
+            Break();
             return false;
         }
         (_pageBody, _footing, _top, _bottom) = (body, footing, top, bottom);
         Broken = false;   // reached with the latch set only at --std 85, where a conforming ADVANCING PAGE ends it (LinageViolationLatchesUntilClose)
         return true;
+    }
+
+    /// <summary>The state GR6 b) 2's continuation describes, in the order the sentence writes it: the counter is 0, the page has no
+    /// geometry, and <see cref="Broken"/> holds until the file is closed. It is the state of operand values that violate the two
+    /// rules, and of operands that gave no value because their evaluation set an exception condition to exist: neither
+    /// gives a page size greater than zero (docs/conformance/3/D-IO-EVALUATED-CONDITION.md).</summary>
+    internal void Break()
+    {
+        LinageCounter = 0;
+        (_pageBody, _footing, _top, _bottom, _topMarginPending) = (0, null, 0, 0, false);
+        Broken = true;
+    }
+
+    /// <summary>The operand values, read by running the statement's operands (<see cref="LinagePage"/>), which are program text: a
+    /// condition their evaluation sets to exist goes on to the statement's exception processing with the page left as
+    /// <see cref="Break"/> leaves it, and the connector sets the status as it passes.</summary>
+    internal LinagePage Evaluated(Func<LinagePage> page)
+    {
+        try { return page(); }
+        catch { Break(); throw; }
     }
 
     /// <summary>⛔ THE ONE STATEMENT OF GR6 b)'s TWO VALUE RULES — §2023:13.18.34.4 GR6b 1 "The page size shall be greater than
@@ -308,7 +325,7 @@ internal sealed class LinageControl(LinageControl.IDevice device)
         // §2023:8.4.3.14 gives the register the widest numeric carrier, and the clamped difference cannot
         // exceed _pageBody, an int.
         device.AdvanceLines((int)Math.Max(0, _pageBody - LinageCounter) + _bottom);
-        if (!EvaluateLinage(page())) return false;                                   // 2. GR6 b) 2 / b) 3: the operands read now, and only now
+        if (!EvaluateLinage(Evaluated(page))) return false;                                   // 2. GR6 b) 2 / b) 3: the operands read now, and only now
         device.AdvanceLines(1);                                                // 3. onto the next page (GR8)
         LinageCounter = 1;
         _topMarginPending = true;

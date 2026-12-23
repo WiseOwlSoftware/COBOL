@@ -407,7 +407,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines three implementor-defined I-O statuses at "
+   "lead": "WiseOwl COBOL defines four implementor-defined I-O statuses at C"
   },
   {
    "key": "DOC-A.1-111",
@@ -5182,6 +5182,7 @@
   "D-INS4",
   "D-INTEGER-ARGUMENT-SCREEN",
   "D-INTEGER-CARRIERS",
+  "D-IO-EVALUATED-CONDITION",
   "D-IO-STATUS-0X-CASE",
   "D-IO-STATUS-04",
   "D-IO-STATUS-07-OPEN-CLOSE",
