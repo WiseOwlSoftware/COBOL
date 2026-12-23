@@ -12,21 +12,22 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// of (<see cref="NumericLanes.ArgumentKeepsSignificance"/>): a quotient in it that may not terminate is final.
 /// <see cref="ChecksIntermediateRange"/> is a statement whose native intermediate has a checked range (DOC-A.1-179), an input of
 /// <see cref="FunctionCarrierLaw"/>; it chooses among the exact lanes and never the family, so a reader without a statement leaves it false.
+/// <see cref="FloatInSet"/> is a set of receivers with a floating-point one beside another kind: the arguments of a function keep significance, and nothing else follows.
 /// <see cref="Argument"/> is an expression with no receiver: an intrinsic function's argument at an integer position as the type 6
 /// classifier reads it.</summary>
 internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool FloatReceiver, int ReceiverScale, bool FloatEdited,
-    bool KeepsSignificance = false, bool ChecksIntermediateRange = false)
+    bool KeepsSignificance = false, bool ChecksIntermediateRange = false, bool FloatInSet = false)
 {
     public static LaneContext Argument(ArithmeticMode arithmetic) => new(arithmetic, false, 0, false);
 
     /// <summary>⛔ THE CONTEXT OF A FUNCTION'S ARGUMENT AT <paramref name="integerPosition"/> RENDERED IN THIS ONE, the bound twin of
     /// <c>NumericRenderer.ArgumentReceiver</c>: no floating-point receiver facts, the same scale, and
     /// significance by the one rule <see cref="NumericLanes.ArgumentKeepsSignificance"/> over this context's floating-point receiver (a
-    /// binary64 one or an edited one) or its own significance.</summary>
+    /// binary64 one or an edited one, alone or in a set) or its own significance.</summary>
     public LaneContext ArgumentContext(bool integerPosition) => this with
     {
-        FloatReceiver = false, FloatEdited = false,
-        KeepsSignificance = NumericLanes.ArgumentKeepsSignificance(FloatReceiver || FloatEdited || KeepsSignificance, integerPosition),
+        FloatReceiver = false, FloatEdited = false, FloatInSet = false,
+        KeepsSignificance = NumericLanes.ArgumentKeepsSignificance(FloatReceiver || FloatEdited || KeepsSignificance || FloatInSet, integerPosition),
     };
 
     /// <summary>Is a quotient by <paramref name="divisor"/> in this context the final one (<see cref="NumericLanes.QuotientIsFinal"/>)?</summary>
@@ -155,7 +156,7 @@ internal static partial class NumericLanes
     private static NodeLane HeldLane(BoundHeldValue held, LaneContext ctx)
     {
         var hold = new LaneContext(held.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Arithmetic, false, held.WorkingScale, false,
-            ChecksIntermediateRange: ctx.ChecksIntermediateRange);
+            held.KeepsSignificance, ctx.ChecksIntermediateRange);
         var lane = LaneOf(held.Source, hold);
         return ctx.KeepsSignificance ? lane with { Intake = LaneOf(held.Source, hold with { KeepsSignificance = true }).Intake } : lane;
     }

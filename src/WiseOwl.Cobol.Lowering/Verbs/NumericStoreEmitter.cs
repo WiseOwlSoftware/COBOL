@@ -51,7 +51,7 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
     {
         using var family = B.Family(EmitFamily.Arithmetic);
         NumX sum = num.Combine(num.FieldNum(target), op, amount, ReceiverContext.None, keepWide: true);
-        sum = target.Item.Pic is { IsFloat: true } or { IsFloatEdited: true } ? NumericRenderer.ExactWhole(sum)
+        sum = target.Item.Pic is { IsFloatingPointReceiver: true } ? NumericRenderer.ExactWhole(sum)
             : NumericRenderer.TransferWide(sum, ScaleOf(target), CobolRounding.Truncation, checkedTransfer: false,
                 target.Item.Pic is { IsUnsignedWideBinary: true }, target.Item.Pic?.NativeBinaryBits ?? 0);
         return StoreNodes(target, sum, CobolRounding.Truncation);
@@ -261,6 +261,6 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
     /// mask has PicInfo.Scale 0 — the point lives in the mask, not in V); a LOCALE-edited or numeric item's is its PIC
     /// scale. The edited landing of the store aligns at it.</summary>
     internal static int ScaleOf(Place p) =>
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with MoveEmitter's SenderContext, so a LOCALE item does not fall to pic.Scale = 0).
+        // The ONE receiver-scale rule (PicInfo.ReceiverScale, shared with ReceiverContext.SendingTo, so a LOCALE item does not fall to pic.Scale = 0).
         p.Item.Pic is { } pic ? pic.ReceiverScale() : 0;
 }

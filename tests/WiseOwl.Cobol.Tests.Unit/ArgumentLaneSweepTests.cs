@@ -29,15 +29,22 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </remarks>
 public sealed class ArgumentLaneSweepTests : WiseOwlCobolTestBase
 {
-    /// <summary>The receiver kinds: the description of R, and whether the statement is ROUNDED.</summary>
-    private static readonly (string Name, string Picture, bool Rounded, int[] Editions)[] Receivers =
+    /// <summary>The receiver kinds: the description of R, and the statement that hands it the value of an expression: a COMPUTE, a MOVE (each expression is one
+    /// function call), or either with the fixed-point item X as a second receiver, for which the value is evaluated once.</summary>
+    private static readonly (string Name, string Picture, Func<string, string> Statement, int[] Editions)[] Receivers =
     [
-        ("fixed", "PIC S9(5)V9(5)", false, [2023, 85]),
-        ("fixed-rounded", "PIC S9(5)V9(5)", true, [2023, 85]),
-        ("comp-1", "COMP-1", false, [2023]),
-        ("comp-2", "COMP-2", false, [2023]),
-        ("float-long", "FLOAT-LONG", false, [2023]),
-        ("float-edited", "PIC +9.9(16)E+99", false, [2023]),
+        ("fixed", "PIC S9(5)V9(5)", static e => $"COMPUTE R = {e}", [2023, 85]),
+        ("fixed-rounded", "PIC S9(5)V9(5)", static e => $"COMPUTE R ROUNDED = {e}", [2023, 85]),
+        ("comp-1", "COMP-1", static e => $"COMPUTE R = {e}", [2023]),
+        ("comp-2", "COMP-2", static e => $"COMPUTE R = {e}", [2023]),
+        ("float-long", "FLOAT-LONG", static e => $"COMPUTE R = {e}", [2023]),
+        ("float-edited", "PIC +9.9(16)E+99", static e => $"COMPUTE R = {e}", [2023]),
+        ("comp-2-and-fixed", "COMP-2", static e => $"COMPUTE R X = {e}", [2023]),
+        ("move-fixed", "PIC S9(5)V9(5)", static e => $"MOVE {e} TO R", [2023]),
+        ("move-comp-1", "COMP-1", static e => $"MOVE {e} TO R", [2023]),
+        ("move-comp-2", "COMP-2", static e => $"MOVE {e} TO R", [2023]),
+        ("move-float-edited", "PIC +9.9(16)E+99", static e => $"MOVE {e} TO R", [2023]),
+        ("move-comp-2-and-fixed", "COMP-2", static e => $"MOVE {e} TO X R", [2023]),
     ];
 
     public static TheoryData<string, int> Cases()
@@ -113,7 +120,7 @@ public sealed class ArgumentLaneSweepTests : WiseOwlCobolTestBase
     {
         var r = Receivers.Single(x => x.Name == receiver);
         var proc = new StringBuilder();
-        foreach (string e in expressions) proc.AppendLine($"    COMPUTE R{(r.Rounded ? " ROUNDED" : "")} = {e}.");
+        foreach (string e in expressions) proc.AppendLine($"    {r.Statement(e)}.");
         return $"""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. ARGSWEEP.
@@ -125,6 +132,7 @@ public sealed class ArgumentLaneSweepTests : WiseOwlCobolTestBase
                05 TB PIC 9 OCCURS 3.
             {(edition >= 2002 ? "01 FG COMP-2 VALUE 0.5." : "")}
             01 R {r.Picture}.
+            01 X PIC S9(5)V9(5).
             PROCEDURE DIVISION.
             P1.
             {proc}    STOP RUN.
