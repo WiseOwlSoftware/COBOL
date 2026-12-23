@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.71.1",
+ "rule-digest": "bf32354dd0df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.63@2002-RANGE-FUNCTION/2002-FMT-15_63_1; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.71.1. FUNCTION RANGE, the printed format. Suite cases run at 2014: one and several arguments: its range lines change [2002-FMT-15_63_1]. The unit test's RANGE row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name); the format repeats its last argument, so there is no upper bound."
+}
