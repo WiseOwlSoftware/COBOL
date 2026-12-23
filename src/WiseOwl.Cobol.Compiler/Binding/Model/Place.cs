@@ -349,14 +349,14 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// <see cref="WindowScope.ViewOf"/>, and CORRESPONDING walks that cursor.
     /// <para>The law: a member's window starts at <paramref name="byteOffset"/> characters into the class
     /// backing, or — when the member is a bit item, whose positions §2023:13.18.44.4 GR1 and §2023:8.5.1.6.3 both count in
-    /// BITS — at <c>8 × (the caller's RUNTIME byte displacement) + <see cref="DataItem.ClassBitOffset"/> +
+    /// BITS — at <c>the caller's RUNTIME displacement in bits + <see cref="DataItem.ClassBitOffset"/> +
     /// Σ (index − 1) × the per-occurrence bit extent</c>. The displacement is passed separately from the byte
     /// expression because the item's own in-class position is already carried in bits by
     /// <see cref="DataItem.ClassBitOffset"/> — re-deriving it from the byte expression would round a sub-byte
     /// member down to its containing byte.</para></summary>
-    /// <param name="runtimeByteDisplacement">The part of <paramref name="byteOffset"/> that is NOT the item's
-    /// own static in-class offset — a BASED class's pointer displacement, or an enclosing cursor's hoisted
-    /// offset. Null when the window is at a compile-time-known position.</param>
+    /// <param name="runtimeBitDisplacement">How many bits past its static in-class position the window lies, apart from
+    /// <paramref name="occursBitTerms"/> — a BASED class's pointer displacement (<see cref="BitsOfBytes"/>), or what the window a group
+    /// cursor was entered at is displaced by (<see cref="FirstBit"/>). Null when there is none.</param>
     /// <param name="occursBitTerms">The <c>(index − 1) × bits</c> terms for each OCCURS level crossed WITHIN
     /// the class, already in bit units (<see cref="BitLayout.StrideBits"/> per level). Null or empty when none.</param>
     /// <param name="cell">The structural path to the class's backing <c>StorageCell</c> — supplied only by the
@@ -369,7 +369,7 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
     /// variable-length group's first component are numbered by. Null when no table level displaces it: the
     /// item's own <see cref="DataItem.ClassDynOrdinal"/>.</param>
     public static RedefViewPlace For(AccessPath backing, DataItem item, Position byteOffset,
-                                     Position? runtimeByteDisplacement = null, IReadOnlyList<OffsetTerm>? occursBitTerms = null,
+                                     Position? runtimeBitDisplacement = null, IReadOnlyList<OffsetTerm>? occursBitTerms = null,
                                      AccessPath? cell = null, Position? dynOrdinal = null)
     {
         // ⛔ THE WINDOW IS THE MEMBER'S STORAGE EXTENT, NOT ITS CHARACTER-POSITION COUNT.
@@ -415,18 +415,15 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
         if (NationalWindow.WindowPositionsOf(item) is { } positions)
             return window with { Coding = new NationalWindow(positions) };
         if (!BitLayout.IsBitItem(item)) return window;
-        // 8 × (the runtime byte displacement) + the member's static in-class bit offset, then the in-class levels.
+        // The runtime displacement + the member's static in-class bit offset, then the in-class levels.
         // A dynamic-capacity table referenced by its subscript IS its element, at offset zero of the element cell -
         // the same law ReferenceResolver gives the BYTE origin (`item.IsDynamicTable ? 0 : item.ClassOffset`); the bit
         // arm lacked it, so a table of USAGE BIT elements beside other members of a cell-backed (EXTERNAL / BASED)
         // group was read and written at its reservation's bit in the PARENT scope, past its own one-byte cell.
         Position classBit = new PositionConstant(item.IsDynamicTable ? 0 : item.ClassBitOffset);
-        Position at = runtimeByteDisplacement is null
+        Position at = runtimeBitDisplacement is null
             ? classBit
-            : new PositionBinary(
-                new PositionBinary(new PositionConstant(BitLayout.BitsPerCharacter), PositionOperator.Multiply,
-                                   new PositionGroup(runtimeByteDisplacement)),
-                PositionOperator.Add, classBit);
+            : new PositionBinary(runtimeBitDisplacement, PositionOperator.Add, classBit);
         occursBitTerms ??= [];
         return window with
         {
@@ -436,6 +433,18 @@ public sealed record RedefViewPlace(AccessPath Backing, Position Offset, int Wid
             },
         };
     }
+
+    /// <summary>⛔ THE ONE ANSWER TO "AT WHICH BIT OF THE BACKING DOES THIS WINDOW START": a bit window's own position, else the first bit of the
+    /// byte the window starts at. The byte <see cref="Offset"/> of a bit window cannot say, for its table levels stride whole bytes and the
+    /// occurrences of a bit item follow one another at the next bit position (§2023:8.5.1.6.3).</summary>
+    public Position FirstBit => Bit?.Offset ?? BitsOfBytes(Offset);
+
+    /// <summary>The bits the window covers from <see cref="FirstBit"/>.</summary>
+    public int BitExtent => Bit?.Bits ?? Width * BitLayout.BitsPerCharacter;
+
+    /// <summary>A position or displacement counted in bytes, counted in bits.</summary>
+    public static Position BitsOfBytes(Position bytes) =>
+        new PositionBinary(new PositionConstant(BitLayout.BitsPerCharacter), PositionOperator.Multiply, new PositionGroup(bytes));
 
     /// <inheritdoc/>
     public override PicInfo? Pic => ViewItem.Pic;

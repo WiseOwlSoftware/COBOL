@@ -70,8 +70,8 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
     /// <see cref="CellTableSegment.Ordinal"/>), outermost first, so the reference lies in the operand when each of the operand's steps selects
     /// the same occurrence as the reference's step at the same level.</item>
     /// <item>A REDEFINES-class or cell window (<see cref="RedefViewPlace"/>): the backing's and the cell's table steps as above, and the window's
-    /// byte offset within the operand's window (<see cref="RedefViewPlace.Offset"/>, <see cref="RedefViewPlace.Width"/>: every coding keeps the
-    /// window's byte geometry).</item>
+    /// byte offset within the operand's window (<see cref="RedefViewPlace.Offset"/>, <see cref="RedefViewPlace.Width"/>), or for a bit item its
+    /// first bit within the operand's bits (<see cref="RedefViewPlace.FirstBit"/>): several bit items lie in one byte.</item>
     /// </list>
     /// Null when the two places are not of one storage form (a reference and its operand in one record always are).</summary>
     public static IReadOnlyList<PositionTest>? WithinAtRunTime(Place reference, Place operand) =>
@@ -79,7 +79,9 @@ public readonly record struct StorageExtent(DataItem Area, int Start, int Length
         {
             (RedefViewPlace r, RedefViewPlace o) =>
                 SameOccurrences(r.Backing, o.Backing) is { } outer && SameOccurrences(r.Cell, o.Cell) is { } cell
-                    ? [.. outer, .. cell, new PositionTest.Within(r.Offset, o.Offset, o.Width)]
+                    ? [.. outer, .. cell, r.Bit is null
+                        ? new PositionTest.Within(r.Offset, o.Offset, o.Width)
+                        : new PositionTest.Within(r.FirstBit, o.FirstBit, o.BitExtent)]
                     : null,
             (var r, var o) when PathOf(r) is { } rp && PathOf(o) is { } op => SameOccurrences(rp, op),
             _ => null,
@@ -293,13 +295,13 @@ public sealed record OccurrenceExtents(StorageExtent First, IReadOnlyList<Occurr
 }
 
 /// <summary>One run-time test of <see cref="StorageExtent.WithinAtRunTime"/>: two positions select the same occurrence
-/// (<see cref="Equal"/>), or a window's byte offset lies in another window (<see cref="Within"/>).</summary>
+/// (<see cref="Equal"/>), or a window's offset, in bytes or in bits, lies in another window (<see cref="Within"/>).</summary>
 public closed record PositionTest
 {
     /// <summary>The reference's position at one occurrence level equals the operand's.</summary>
     public sealed record Equal(Position Reference, Position Operand) : PositionTest;
 
-    /// <summary>The reference window's byte <paramref name="Offset"/> lies in the operand's window: at or after <paramref name="Start"/> and
+    /// <summary>The reference window's <paramref name="Offset"/> lies in the operand's window: at or after <paramref name="Start"/> and
     /// before <paramref name="Start"/> plus <paramref name="Width"/>.</summary>
     public sealed record Within(Position Offset, Position Start, int Width) : PositionTest;
 }
