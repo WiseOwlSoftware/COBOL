@@ -851,7 +851,7 @@ public sealed record PicInfo(
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
-    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
+    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ReceiverContext.SendingTo</c>,
     /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
@@ -1070,6 +1070,10 @@ public sealed record PicInfo(
         or Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
         or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
         or Usage.FloatDecimal16 or Usage.FloatDecimal34;
+
+    /// <summary>A receiver of this description is floating-point: a floating-point usage (<see cref="IsFloat"/>) or a floating-point numeric-edited item
+    /// (<see cref="IsFloatEdited"/>). It has no fraction scale to give the value it takes.</summary>
+    public bool IsFloatingPointReceiver => IsFloat || IsFloatEdited;
 
     /// <summary>True for a SINGLE-precision float usage (COMP-1 / FLOAT-SHORT / FLOAT-BINARY-32 = IEEE binary32) —
     /// drives the <c>f</c> literal suffix and the <c>(float)</c> store cast; every other float usage is double.</summary>

@@ -63,7 +63,7 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
         {
             Occurrences = occurrences,
             Terms = [.. Terms, FixedLevelTerm(level, index, bound)],
-            BitTerms = [.. BitTerms, new OffsetTerm(index, BitLayout.StrideBits(level), bound)],
+            BitTerms = [.. BitTerms, FixedLevelBitTerm(level, index, bound)],
             OrdinalTerms = Cell is null ? OrdinalTerms : [.. OrdinalTerms, new OffsetTerm(index, CellComponents.PerOccurrence(level), bound)],
         };
     }
@@ -110,6 +110,12 @@ internal readonly record struct WindowScope(AccessPath? Cell, AccessPath Backing
     /// their displacement from here, so a stride fix cannot be made in one of them only.</summary>
     public static OffsetTerm FixedLevelTerm(DataItem level, Position index, OccurrenceBound? bound) =>
         new(index, level.ByteWidth, bound);
+
+    /// <summary><see cref="FixedLevelTerm"/> in bits, the term of a level on the path of a BIT item: its occurrences follow one another at
+    /// the next bit position (§2023:8.5.1.6.3), so <c>PIC 1(4) USAGE BIT OCCURS 4</c> strides 4 bits, where the byte term would give each
+    /// occurrence a byte (<see cref="BitLayout.StrideBits"/>). A Tier-B bit window and the address of a bit item take it.</summary>
+    public static OffsetTerm FixedLevelBitTerm(DataItem level, Position index, OccurrenceBound? bound) =>
+        new(index, BitLayout.StrideBits(level), bound);
 }
 
 /// <summary>The component ordinal a group cursor entered a cell-backed window at: the window's run-time

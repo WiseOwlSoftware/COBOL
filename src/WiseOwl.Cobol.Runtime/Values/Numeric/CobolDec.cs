@@ -698,12 +698,43 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     {
         if (Compare(m, One) == 0) return new CobolDec(0, 0);
         var delta = Sub(m, One, mode);                                 // EXACT in the band
-        if (Compare(Magnitude(delta), Quarter) <= 0)
-            // ln(1 + δ) = 2·atanh(z), z = δ/(2+δ) — the same series, reached without cancelling m against 1.
-            return Mul(Two, AtanhSeries(Div(delta, Add(Two, delta, mode), mode), mode), mode);
+        if (Compare(Magnitude(delta), Quarter) <= 0) return LnNearUnit(delta, mode);
         var u = Sqrt(Sqrt(Sqrt(m, mode), mode), mode);                 // u = m^(1/8)
         var z = Div(Sub(u, One, mode), Add(u, One, mode), mode);       // z = (u−1)/(u+1)
         return Mul(new CobolDec(16, 0), AtanhSeries(z, mode), mode);   // 8 · (2·atanh z)
+    }
+
+    /// <summary>ln(1 + δ) for |δ| ≤ ¼: 2·atanh(z), z = δ/(2+δ) — the same series, reached without cancelling m against 1.</summary>
+    private static CobolDec LnNearUnit(CobolDec delta, CobolRounding mode) =>
+        Mul(Two, AtanhSeries(Div(delta, Add(Two, delta, mode), mode), mode), mode);
+
+    /// <summary>⛔ <c>1 − (1 + <paramref name="rate"/>) ** (−<paramref name="periods"/>)</c> FOR A POSITIVE RATE AND COUNT, AT THE RATE'S OWN RELATIVE
+    /// PRECISION: ANNUITY's divisor (§2023:15.9.4 RV1b) where the function's value approximates its expression (native arithmetic, §2023:15.4.1).
+    /// <para>From a rate of 1E-4 up, 1 + rate keeps thirty digits of the rate and the divisor is the expression as it is written. Below, it is
+    /// 1 − e^(−y) with y = periods · ln(1 + rate) and 1 + rate is not formed: in 34 digits it is exactly 1 for every rate below 5E-34, and the
+    /// divisor would be 0 whatever the count. Past y = 100 the power is below the 34th digit of 1 and the divisor is 1, asked of the
+    /// magnitudes' orders before the product, and before the power, can leave the decimal128 range.</para></summary>
+    internal static CobolDec AnnuityDivisor(CobolDec rate, CobolDec periods, CobolRounding mode)
+    {
+        // Below 1E-40 the first term of either series is its whole 34-digit value, and the square the series takes may be below the range.
+        var negligible = new CobolDec(1, -40);
+        CobolDec ln = Compare(rate, negligible) < 0 ? rate : Compare(rate, Quarter) <= 0 ? LnNearUnit(rate, mode) : Ln(Add(One, rate, mode), Ln10(mode), mode);
+        if (Order(periods) + Order(ln) > 6) return One;
+        CobolDec y = Mul(periods, ln, mode);
+        if (Compare(y, new CobolDec(100, 0)) > 0) return One;
+        if (Compare(y, negligible) < 0) return y;
+        if (Compare(rate, new CobolDec(1, -4)) >= 0) return Sub(One, Pow(Add(One, rate, mode), Negate(periods), mode), mode);
+        if (Compare(y, One) > 0) return Sub(One, Exponential(Negate(y), Ln10(mode), mode), mode);
+        // 1 − e^(−y) = y − y²/2! + y³/3! − …, whose first term carries the whole of a small y.
+        CobolDec term = y, sum = y;
+        for (int i = 2; i < 200; i++)
+        {
+            term = Div(Mul(term, Negate(y), mode), new CobolDec(i, 0), mode);
+            var next = Add(sum, term, mode);
+            if (Compare(next, sum) == 0) break;                        // the term cannot move the 34th digit
+            sum = next;
+        }
+        return sum;
     }
 
     /// <summary>atanh(z) = z + z³/3 + z⁵/5 + … — the odd-only form, so each term costs |z|² and the tail is

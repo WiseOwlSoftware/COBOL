@@ -77,6 +77,9 @@ internal static class FileKeyMatching
         long? found = null;
         var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
         Walk(root, 0);
+        // Bit items of one level share bytes (§2023:8.5.1.6.3), which the sum below does not see: a record that holds one is placed by
+        // the one offset walk, whose fixed run counts a dynamic-length item as no bytes too.
+        if (found is not null && root.HasBitDescendant) found = OffsetInRootWithEveryIndexOne(key);
         return found is { } f ? (ItemSize(f), preceding, maxBytes) : null;
 
         // Returns the FIXED-run offset just past node.
