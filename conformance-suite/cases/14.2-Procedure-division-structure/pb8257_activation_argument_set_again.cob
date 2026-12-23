@@ -38,15 +38,21 @@
           05 PIC 9 VALUE 0.
        01 X PIC 9.
        01 Y PIC 9.
+       01 PX PIC X.
+       01 PY PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM VARYING X FROM 1 BY 1 UNTIL X > 2
                AFTER Y FROM FUNCTION PB8257N (G1) BY 1 UNTIL Y > 3
-             DISPLAY X Y
+             MOVE X TO PX
+             MOVE Y TO PY
+             DISPLAY PX PY
            END-PERFORM.
            PERFORM VARYING X FROM 1 BY 1 UNTIL X > 2
                AFTER Y FROM PB8257N (G2) BY 1 UNTIL Y > 3
-             DISPLAY X Y
+             MOVE X TO PX
+             MOVE Y TO PY
+             DISPLAY PX PY
            END-PERFORM.
            STOP RUN.
        END PROGRAM PB8257S.
