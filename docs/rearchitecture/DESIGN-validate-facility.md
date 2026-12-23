@@ -111,7 +111,7 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
 
 ## 4. The five stages (§2002:14.8.46.3 GR6)
 
-1. **Format (S1 built for numeric, alphabetic and boolean items; S4 built for edited items).** Per elementary item: PICTURE/USAGE/SIGN compatibility. This is the
+1. **Format (S1 built for numeric, alphabetic and boolean items; S4 built for edited items and for alphanumeric items with `A` or `9` positions).** Per elementary item: PICTURE/USAGE/SIGN compatibility. This is the
    numeric, alphabetic and boolean class tests the compiler already owns, bound as a `BoundClassCondition` and rendered by the one
    condition renderer (§2023:8.8.4.4.4 GR3 n, b, e), reused, not re-derived: a native numeric field folds to true, an image-stored (group
    moved, READ, REDEFINES) one is tested on its characters. A failing item is InvalidFormat and its content is not changed (GR5). An
@@ -122,7 +122,10 @@ runs in full before stage four (GR4); the held counts of GR7 c keep the walks eq
    twin `CobolLocaleEdit.ConformsToPicture` reads the locale current at the check, GR19); a suppression, floating or sign position is
    right only where editing puts it, which no position-by-position test sees. An alphanumeric-edited or national-edited picture has only
    simple insertion (§2023:13.18.40.5 GR2, Table 7), so its test is positional (`CobolEdit.SimpleInsertionConforms`: insertion characters,
-   'A' by the ALPHABETIC class test under the program's classification, '9' a digit). None raises: the check classifies. The DEFAULT
+   'A' by the ALPHABETIC class test under the program's classification, '9' a digit). The same positional test answers an ALPHANUMERIC item whose
+   picture holds an 'A' or a '9' beside its other symbols (`PIC A9XX`, `PIC X9`, `PIC 99A`): §2023:13.18.40.4 GR15 goes by symbol, not by category, and GR14
+   NOTE 1 says of it that "The symbol 'A' is equivalent to the symbol 'X' except within the execution of a VALIDATE statement"
+   (`ValidateBinder.PositionsOf` is the one place that tells which pictures are asked position by position). None raises: the check classifies. The DEFAULT
    value is established for every item §2002:13.16.16 covers, even with no DEFAULT clause. EC-DATA-INCOMPATIBLE raised by
    the format test is non-fatal inside VALIDATE (GR6).
 2. **Input distribution.** DESTINATION receivers get the item by an implicit MOVE: the existing MOVE path.

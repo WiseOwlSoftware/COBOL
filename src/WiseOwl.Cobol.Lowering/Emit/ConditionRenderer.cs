@@ -203,7 +203,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     public EmitExpr Visit(BoundCodedSetClassCondition n) =>
         K.Negated(K.InCodedSet(new OperandCharacters(num).AsString(n.Operand, sending: SendingRef.ClassCondition), (int)Enum.Parse<WiseOwl.Cobol.Runtime.CobolClass.CodedSetKind>(n.Kind)), n.Negated);
 
-    // VALIDATE's format check of an edited item (§2023:13.18.40.4 GR15, GR19): the content is one its PICTURE admits. Read as a class
+    // VALIDATE's format check of an edited or mixed alphanumeric item (§2023:13.18.40.4 GR15, GR19): the content is one its PICTURE admits. Read as a class
     // condition reads its operand, so the check itself raises no EC-DATA-INCOMPATIBLE (§2023:14.6.13.2: the content is inspected to classify it).
     public EmitExpr Visit(BoundPictureConformance n)
     {
@@ -213,16 +213,16 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         bool blankWhenZero = n.Operand.Place.Item.BlankWhenZero;
         if (pic.LocaleEdit is { } le)
             return b.Call(RuntimeRefs.CobolLocaleEdit.ConformsToPicture, null, read, K.S(le.Picture), b.Constant(new PrimitiveType(Primitive.String), le.Locale.Tag), K.Flag(blankWhenZero));
-        if (pic.Category is PicCategory.NumericEdited)
+        if (n.Positions is not { } positions)
             return pic.IsFloatEdited
                 ? b.Call(RuntimeRefs.CobolEdit.FloatConformsToPicture, null, read, K.S(pic.EditMask!), K.Flag(pic.DecimalPointIsComma), NumericMove.EditRules(b, pic), K.Flag(blankWhenZero))
                 : b.Call(RuntimeRefs.CobolEdit.ConformsToPicture, null, read, K.S(pic.EditMask!), K.C('$'), K.Flag(pic.DecimalPointIsComma), NumericMove.EditRules(b, pic),
                     b.Constant(new PrimitiveType(Primitive.String), pic.CurrencyString), K.Flag(blankWhenZero));
-        // an alphanumeric-edited or national-edited item: its 'A' positions are asked of the ALPHABETIC class test under the classification, null for the coded character set's
+        // an alphanumeric, alphanumeric-edited or national-edited item: its 'A' positions are asked of the ALPHABETIC class test under the classification, null for the coded character set's
         EmitExpr classification = ctx.Data.Configuration.Classification is not null
-            ? ObjectComputerEmit.Classification(b, ctx.RequiredTree("an edited item's conformance"), n.Operand)
+            ? ObjectComputerEmit.Classification(b, ctx.RequiredTree("an item's conformance to its PICTURE"), n.Operand)
             : b.Constant(RuntimeRefs.Types.LocaleFacts, null);
-        return b.Call(RuntimeRefs.CobolEdit.SimpleInsertionConforms, null, read, K.S(pic.EditMask!), NumericMove.EditRules(b, pic), classification);
+        return b.Call(RuntimeRefs.CobolEdit.SimpleInsertionConforms, null, read, K.S(positions), NumericMove.EditRules(b, pic), classification);
     }
 
     public EmitExpr Visit(BoundConditionError n) => K.Loud(new PrimitiveType(Primitive.Boolean), n.Feature);
