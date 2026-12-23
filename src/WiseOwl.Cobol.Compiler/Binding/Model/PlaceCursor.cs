@@ -99,15 +99,8 @@ internal closed record PlaceCursor(DataItem Item)
 internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
 {
     /// <inheritdoc/>
-    public override PlaceCursor? Child(DataItem child)
-    {
-        if (child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical)
-            return new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
-                new WindowScope(PlaceBuilder.BuildCellPath(cls), Path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null)
-                    { Occurrences = PathOccurrences(Path) });
-        if (!child.IsPlainMember) return null;
-        return new MemberCursor(Path.Add(new MemberSegment(child)), child);
-    }
+    public override PlaceCursor? Child(DataItem child) => ViewCursor.Entering(Path, child)
+        ?? (child.IsPlainMember ? new MemberCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
 
     /// <inheritdoc/>
     public override PlaceCursor Indexed(Position oneBasedIndex) =>
@@ -123,15 +116,13 @@ internal sealed record MemberCursor(AccessPath Path, DataItem Item) : PlaceCurso
 /// <summary>A cursor at one occurrence of an OCCURS DYNAMIC table (data-model D9): entered at the element level
 /// with the direction-specific accessor path already applied. Children append their <c>.ClrName</c>; a nested
 /// FIXED OCCURS below the element wraps the path in <c>CobolTable.At</c>. Yields a <see cref="DynTablePlace"/>, so a
-/// store writes through <c>RefReceiving</c> and a read through <c>RefSending</c>. A REDEFINES view under the
-/// element is not wired here (null).</summary>
+/// store writes through <c>RefReceiving</c> and a read through <c>RefSending</c>. Entering a REDEFINES class under the element switches to a
+/// <see cref="ViewCursor"/>, whose backing path keeps the table's step, so its reads and stores take the same two accessors.</summary>
 internal sealed record DynElementCursor(AccessPath Path, DataItem Item) : PlaceCursor(Item)
 {
     /// <inheritdoc/>
-    public override PlaceCursor? Child(DataItem child) =>
-        child.Class is null
-            ? new DynElementCursor(Path.Add(new MemberSegment(child)), child)
-            : null;
+    public override PlaceCursor? Child(DataItem child) => ViewCursor.Entering(Path, child)
+        ?? (child.Class is null ? new DynElementCursor(Path.Add(new MemberSegment(child)), child) : (PlaceCursor?)null);
 
     /// <inheritdoc/>
     public override PlaceCursor Indexed(Position oneBasedIndex) =>
@@ -165,6 +156,15 @@ internal sealed record ViewCursor(Position Base, int BaseOffset, DataItem Item, 
         if (rv.DynOrdinal is { } o) scope = scope with { Entry = new OrdinalEntry(o, scope.StaticOrdinalOf(item)) };
         return new ViewCursor(rv.Offset, scope.StaticOffsetOf(item), item, scope);
     }
+
+    /// <summary>The cursor over <paramref name="child"/> of the structure at <paramref name="path"/> when it is an entry of a Tier-B REDEFINES class, whose one stored string
+    /// backing lives in that structure (DESIGN §4.2); null for any other item.</summary>
+    public static ViewCursor? Entering(AccessPath path, DataItem child) =>
+        child.Class is { Tier: RedefinesTier.StringCanonical } cls && child.IsCanonical
+            ? new ViewCursor(new PositionConstant(child.ClassOffset), child.ClassOffset, child,
+                new WindowScope(PlaceBuilder.BuildCellPath(cls), path.Add(MemberSegment.Backing(cls)), OrdinalBase: null, Entry: null, ScopeTable: null)
+                    { Occurrences = PathOccurrences(path) })
+            : null;
 
     /// <inheritdoc/>
     public override PlaceCursor? Child(DataItem child) =>

@@ -117,8 +117,8 @@ internal sealed class CorrespondingEmitter(EmitContext ctx, NumericRenderer num,
     /// <summary>Anchor each group operand ONCE before the first pair (none for a 1985 MOVE, whose binder hoists nothing: §1985:VI.6.19.4 GR1) (§2023:14.7.6 — all item identification, including
     /// the group operands' subscripts, is done at the START of the statement, not per implied statement): a
     /// <c>ref var</c> local aliases a member-path group (evaluating the ref-returning table-subscript accessor
-    /// (<c>At</c>) exactly once, so the alias is a true lvalue the pair stores write through); a
-    /// <c>long</c> local pins a Tier-B REDEFINES view group's computed window offset. Each local is an emit-tree node (<see cref="GroupMove.Anchor"/>,
+    /// (<c>At</c>) exactly once, so the alias is a true lvalue the pair stores write through). A REDEFINES view group and a group in a
+    /// dynamic-capacity table are identified by the statement's <c>BoundIdentify</c> step and need no alias. Each local is an emit-tree node (<see cref="GroupMove.Anchor"/>,
     /// kb/Work PB6873), declared to the unit's <c>PlaceTree</c> so the pairs rooted at it build as nodes too.</summary>
     private ImmutableArray<EmitStmt> EmitHoists(IReadOnlyList<CorrespondingHoist> hoists) => [.. hoists.Select(h => GroupMove.Anchor(ctx, h))];
 }
