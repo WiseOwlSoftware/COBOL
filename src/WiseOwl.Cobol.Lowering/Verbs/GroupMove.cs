@@ -85,7 +85,7 @@ internal static class GroupMove
     /// <summary>⛔ §2023:14.9.25.4 GR9 as nodes: the receiver takes <c>FromVarImage</c> of the sender's §2023:8.5.1.12 carrier seen in the receiver's shape
     /// (<c>VarGroupConversion.Reshape</c> when the two shapes differ). A variable-length sender's carrier is its struct's <c>AsVarImage</c> at its current extent
     /// (<see cref="PlaceTree.VarGroupImage"/>), a fixed-length one its sending image with no components (<c>new CobolVarGroup(image, [])</c>, §2023:8.5.1.12.1: only one operand
-    /// need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole record image, through its <c>FromImage</c>. An operand whose shape this
+    /// need be variable-length); a fixed-length receiver takes the moved carrier's fixed run, its whole record image in storage characters, through its <c>FromImage</c>. An operand whose shape this
     /// implementation cannot compose is the loud statement <see cref="MoveEmitter.VarShapeReason"/> names.
     /// <para><b>GR9 is a structural walk over the two groups' §2023:8.5.1.12 components, not a flat byte copy</b>, as its comparison twin §2023:8.8.4.2.17 says ("when
     /// corresponding tables are encountered, they are compared as described in 14.6.9.3"): GR9a's "corresponding character position" is the position under §2023:8.5.1.12.2's
@@ -109,7 +109,8 @@ internal static class GroupMove
         {
             var moved = tree.Places.VarGroupInShape(value, sendShape, receiveShape, ctx.Atoms);
             return variable ? tree.Places.WriteVarGroupImage(target, moved, "the receiving variable-length group", receivingOperand: true)
-                : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved), receiver.ImageWidth, justified: false));
+                : tree.Places.WriteGroupImage(target, AlphanumericMove.Fit(b, b.Call(RuntimeRefs.CobolVarGroup.get_Fixed, moved),
+                    RecordLayout.ItemSize(RecordLayout.StorageCharacters(receiver)), justified: false));
         })!;
     }
 
