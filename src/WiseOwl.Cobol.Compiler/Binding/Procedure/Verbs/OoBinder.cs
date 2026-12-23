@@ -598,7 +598,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             ReportByValueLiteral(subject, ConcatFolder.Spelling(byValueLit));
             return false;
         }
-        var (_, nonNumCtx, _, dref, boolCtx, arithCtx, groupedCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
+        var (_, nonNumCtx, _, dref, boolCtx, arithCtx) = ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         bool explicitReference = arg.ByReferenceWritten;
         // A function-identifier without the word FUNCTION (§2023:8.4.3.2.3 SR2) is the function its arithmetic node binds to.
         if (dref is not null && !explicitReference && host.Intrinsic.IsKeywordOmittedFunction(dref)) dref = null;
@@ -644,8 +644,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         if (boolCtx is { } bx) return host.Cond.Boolean.BindBoolExpr(bx) is not BoundBoolError;
         if (nonNumCtx is not null)
             return ZeroLengthLiteralAdmitted(host.Expr.NullAdmittingOperand(nonNumCtx), nonNumCtx.GetText(), subject);
-        // A parenthesized expression the boolean node held (Grouped) is arithmetic-expression-1 like any other.
-        if ((arithCtx ?? groupedCtx) is { } ax)
+        if (arithCtx is { } ax)
         {
             // A sole function-identifier BY VALUE is identifier-5 of the function's class (SR15).
             var expr = host.Expr.BindExpr(ax);
@@ -1492,16 +1491,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // ── ONE OPERAND, FOUR CHANNELS — resolved ONCE, here (ISO §2023:14.9.23.2 BY CONTENT: `arithmetic-
         // expression-1 | boolean-expression-1 | identifier-5 | literal-2`) ──────────────────────────────────
         // ⛔ THE PARSE NODE AN OPERAND LANDS IN IS NOT ITS MEANING.
-        // `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, and the
-        // `{boolExprAhead()}?`-gated `booleanExpression` alternative subsumes BOTH of those in turn — its leaf
-        // is `valueOperand`, and the predicate's scan runs to the statement's period, so in
-        // `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST argument reaches the boolean node on the
-        // strength of the SECOND argument's B-AND. The reduction is what makes that harmless: a boolean node
-        // carrying NO boolean operator reduces to its bare `valueOperand` and rides exactly the arm it would have
-        // without the predicate — never across a grouping parenthesis, so `(3)` stays arithmetic-expression-1
-        // (`groupedCtx`).
+        // `arithmeticExpression` SUBSUMES `dataReference` and every numeric literal, so a sole one is recovered from
+        // it. A grouping parenthesis is not crossed: `(3)` stays arithmetic-expression-1.
         // §2023:14.9.23.4 GR4 is §2023:14.9.4.4 GR8's sentence, and both are asked of the ONE reduction.
-        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx, groupedCtx) =
+        var (_, nonNumCtx, soleNum, soleRef, boolCtx, arithCtx) =
             ActivationArguments.Reduce(arg.Literal, arg.Ref, arg.Bool, arg.Arith);
         BoundNumericLiteral? writtenLit = arg.Literal?.numericLiteral() is { } numericLit ? host.Expr.NumericLiteralOperand(numericLit.GetText()) : null;
         // A SOLE numeric literal is a literal wherever it parsed. The grammar's own `literal` alternative wins
@@ -1763,13 +1756,12 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 { ContentBool = bound }, boolVerdict, WrittenSource.Of(bx));
         }
 
-        // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression the boolean
-        // node held (Grouped) has no sole shape at all: `(3)` and `(FUNCTION F(X))` are arithmetic-expression-1, as they
-        // are when no later B-operator steers them into that node (§2023:14.9.23.4 GR4, §2023:8.8.1.1).
-        if (registerValue is not null || ((arithCtx ?? groupedCtx) is not null && (explicitContent || impliedContent)))
+        // A SOLE reference / numeric literal / inline invocation was taken above. A parenthesized expression has no sole
+        // shape: `(3)` and `(FUNCTION F(X))` are arithmetic-expression-1 (§2023:14.9.23.4 GR4, §2023:8.8.1.1).
+        if (registerValue is not null || (arithCtx is not null && (explicitContent || impliedContent)))
         {
-            var written = arithCtx ?? groupedCtx ?? (Antlr4.Runtime.ParserRuleContext)soleRef!;
-            var expr = registerValue?.Expr ?? host.Expr.BindExpr((arithCtx ?? groupedCtx)!);
+            var written = arithCtx ?? (Antlr4.Runtime.ParserRuleContext)soleRef!;
+            var expr = registerValue?.Expr ?? host.Expr.BindExpr(arithCtx!);
             // A SOLE function-identifier is a MOVE sender, not an arithmetic expression: whatever tree the
             // binder lowered it to, the description and the emitter's group arm must read it as the function value it is.
             // A counter register is a data item's value, sent the same way.

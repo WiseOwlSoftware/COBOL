@@ -19,7 +19,9 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// <c>BooleanExpressionGateSiteDriftTests</c> enumerates the grammar sites and pins that each is gated and that the
 /// body is written once.</para>
 /// <para><b>Per site, not per node</b>: the tiers nest through parentheses and the relation form, so a gate hanging off
-/// the tier rule would fire once per nesting level; one call per site with that site's operand(s) fires once.</para>
+/// the tier rule would fire once per nesting level; one call per site with that site's operand(s) fires once. An argument
+/// inside a site's operand is a site of its own (<see cref="BooleanOperatorTokens.Contains"/>), so its operator is not the
+/// enclosing expression's and is reported once, where it stands.</para>
 /// </summary>
 public static class BooleanOperatorGate
 {

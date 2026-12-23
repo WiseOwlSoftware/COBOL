@@ -91,8 +91,8 @@ internal sealed class EvaluateSubjectBinder(BinderContext ctx, StatementBinder h
 
     // ⛔ A SELECTION OPERAND HAS TWO PARSE SPELLINGS, ASKED THROUGH ONE PAIR OF READERS PER SIDE. The
     // grammar's `valueOperand` alternative takes every operand it can; its `{boolExprAhead()}? booleanExpression` one
-    // takes an operand carrying a boolean operator (`A B-AND C`) — and, because the discriminator's scan is
-    // condition-shaped, can also take an OPERATOR-FREE one (`(B"1")`), which is the bare operand it encloses. So the
+    // takes an operand carrying a boolean operator (`A B-AND C`), and a parenthesized boolean literal (`(B"1")`), which
+    // carries none and is the bare operand it encloses. So the
     // bare operand is `valueOperand`, or the one an operator-free booleanExpression reduces to; the operator-bearing
     // expression is the booleanExpression when it has an operator. The subject and the object are different parse
     // contexts with the same two members, so each side has its own pair (WhenPhraseBinder holds the object's).
