@@ -11336,6 +11336,20 @@ public static class DiagnosticCatalog
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
 
+    /// <summary>COBOL9741: the class generated for a source unit has more methods or fields than the .NET runtime loads
+    /// (<c>ClassMemberLimits</c>). The finished assembly is asked, so the report is exact; it is made once, by whichever back end wrote the
+    /// assembly (<c>TreePrinterBackend</c>), at every edition: §1985:I.1.7 and §2023:4.5 admit the limits of an implementation.</summary>
+    public static readonly DiagnosticDescriptor ProgramMembersBeyondLimit = new(
+        "COBOL9741", "program-members-beyond-limit", DiagnosticSeverity.Error,
+        "IMPLEMENTOR-DEFINED LIMIT. A program, function or class of the compilation group needs more members in its generated .NET class than the "
+        + ".NET runtime loads: 65,521 methods, 65,535 instance fields and 65,535 static fields. A data item of level 1 or 77 is a field, the "
+        + "description of a numeric item is a static field, and each reference to a user-defined function takes two methods, a field for its "
+        + "result and a field for the result's description. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of "
+        + "conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the "
+        + "conformance statement, section 3 D-PROGRAM-MEMBERS.",
+        "ISO §2023:4.5",
+        Rule1985: "§1985:I.1.7");
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
