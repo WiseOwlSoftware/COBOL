@@ -47,6 +47,14 @@ internal sealed partial class NumericRenderer
         finally { _rcv = saved; _outermost = savedOut; }
     }
 
+    /// <summary>The sum of operands already evaluated, each by <see cref="Sum"/> alone.</summary>
+    public NumX SumOf(IReadOnlyList<NumX> addends, in ReceiverContext rcv)
+    {
+        var sum = addends[0];
+        for (int i = 1; i < addends.Count; i++) sum = SumFor(sum, "+", addends[i], rcv);
+        return sum;
+    }
+
     /// <summary><c>SUBTRACT … FROM minuend GIVING</c>: the minuend less the sum of the subtrahends (§2023:14.9.44.4 GR2), with every
     /// digit.</summary>
     public NumX Difference(BoundExpr minuend, IReadOnlyList<BoundExpr> subtrahends, in ReceiverContext rcv, bool binaryResultants) =>

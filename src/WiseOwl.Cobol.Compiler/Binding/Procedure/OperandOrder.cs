@@ -399,7 +399,13 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         }
 
         // `with` keeps the call's ResultType, which the arguments as written gave.
-        private BoundIntrinsicCall Arguments(BoundIntrinsicCall call) => call with { Args = [.. call.Args.Select(Operand)] };
+        private BoundIntrinsicCall Arguments(BoundIntrinsicCall call)
+        {
+            int first = Added;
+            var held = call with { Args = [.. call.Args.Select(Operand)] };
+            owner._window.MarkHeldArguments(at + first, Added - first);
+            return held;
+        }
     }
 
     private static bool IsStable(BoundOperand operand) =>
@@ -458,6 +464,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             }
             else args.Add(arg);
         }
+        _window.MarkHeldArguments(index, added);
         // ResultType stays the one the arguments as written gave: `with` copies it.
         return changed ? computed with { Expr = call with { Args = args } } : null;
     }
