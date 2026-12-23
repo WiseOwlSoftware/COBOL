@@ -11262,6 +11262,33 @@ public static class DiagnosticCatalog
         "ISO §2023:8.10",
         No1985Rule: "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3).");
 
+    /// <summary>COBOL9640: the declaratives of a procedure division are not closed or not opened, or hold no section. The keywords
+    /// DECLARATIVES and END DECLARATIVES stand around one or more sections (§2023:14.2.1, §2023:14.3). Reported by the parser's diagnosis
+    /// (<c>ParseErrorDiagnoses</c>), at the DECLARATIVES whose end is missing or at the END that ends none.</summary>
+    public static readonly DiagnosticDescriptor DeclarativesDelimiters = new(
+        "COBOL9640", "declaratives-delimiters", DiagnosticSeverity.Error,
+        "The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and followed by "
+        + "the keywords END DECLARATIVES (§2023:14.3), with one or more sections between them (§2023:14.2.1). One of the "
+        + "two is written without the other, or no section is between them.",
+        "ISO §2023:14.3; §2023:14.2.1", Rule1985: "§1985:IV.6.4.1.1");
+
+    /// <summary>COBOL9641: a separator period in the procedure division that ends no statement. "A sentence is a sequence of one or more
+    /// procedural statements, the last of which is terminated by a separator period" (§2023:14.5.1), so two periods in succession, or a
+    /// period alone on a line, are no sentence.</summary>
+    public static readonly DiagnosticDescriptor SentenceWithoutStatement = new(
+        "COBOL9641", "sentence-without-statement", DiagnosticSeverity.Error,
+        "A separator period in the procedure division ends no statement. A sentence is a sequence of one or more statements, the last of "
+        + "which is ended by a separator period (§2023:14.5.1). Remove the period, or write CONTINUE before it.",
+        "ISO §2023:14.5.1", Rule1985: "§1985:IV.6.4.1.2");
+
+    /// <summary>COBOL9642: a conditional phrase written after the separator period that ended its statement (§2023:14.5.3.3: a separator
+    /// period ends every statement of the sentence), so it begins no statement.</summary>
+    public static readonly DiagnosticDescriptor PhraseAfterTheSentence = new(
+        "COBOL9642", "conditional-phrase-after-period", DiagnosticSeverity.Error,
+        "A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator period. The "
+        + "period ended the statement, and every statement around it (§2023:14.5.3.3), and a phrase begins no statement. Remove the period.",
+        "ISO §2023:14.5.3.3; §2023:14.5.2", Rule1985: "§1985:IV.4.4.4");
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)

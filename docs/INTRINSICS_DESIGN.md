@@ -485,6 +485,13 @@ FOLLOWS an argument list or sits on a zero-argument function (`CURRENT-DATE (1:8
 shape), and it applies §2023:8.4.3.3.3 SR2 (class) only. `FunctionRefModSr6SweepTests` sweeps the CATALOG: every
 argument-permitting row in both forms draws 1543 (never 1504/1639), every zero-argument row does not.
 
+**The other side of SR6: a function whose definition permits no arguments does not take the parenthesis.** The lexer types the
+parenthesis before the definition is known, so `IntrinsicBinder.ReadListsByDefinition` runs over each sentence before it binds: where a
+parenthesis without a colon follows such a function (the catalogue's signature at the edition, or a prototype without formals), `ListReading`
+parses the nearest list around the function again with the parenthesis as the start of the next item, and puts the new list in the tree.
+`FUNCTION MAX (FUNCTION PI (A) B)` has three arguments. Where no list can take it (`COMPUTE N = FUNCTION PI (A)`), the function's
+binding refuses it with SR6 (`FunctionParenthesisTests`).
+
 ### The class of a function's RESULT is asked of ONE classifier — `IntrinsicResultType.OperandCategory`.
 
 §2023:15.2 gives every function a type (alphanumeric / boolean / integer / national / numeric), and a function-identifier

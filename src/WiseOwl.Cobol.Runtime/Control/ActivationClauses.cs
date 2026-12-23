@@ -65,9 +65,9 @@ internal static class ActivationClauses
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
     internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal) =>
         (formal.AnyLength && !argument.AnyLength
-            ? string.Equals(argument.AnyLengthClauses, formal.Clauses, StringComparison.Ordinal)
+            ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses)
             : argument.AnyLength == formal.AnyLength
-              && string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
+              && TypeIdentityText.Same(argument.Clauses, formal.Clauses))
         && SameAligned(argument, formal)
         && SameLocaleIdentification(argument, formal);
 
@@ -110,7 +110,7 @@ internal static class ActivationClauses
     /// external identification ("Additionally" a)).</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
-        && string.Equals(a.Clauses, b.Clauses, StringComparison.Ordinal)
+        && TypeIdentityText.Same(a.Clauses, b.Clauses)
         && SameAligned(a, b)
         && SameLocaleIdentification(a, b);
 
@@ -192,7 +192,7 @@ internal static class ActivationClauses
     /// "no compile-time signature" arm). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
-    private static bool SamePointerRestriction(string a, string b) => string.Equals(a, b, StringComparison.Ordinal);
+    private static bool SamePointerRestriction(string a, string b) => TypeIdentityText.Same(a, b);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
     /// names its containing class through its class facts (the first of <see cref="ActivationDescription.ObjectClasses"/>),
@@ -221,7 +221,7 @@ internal static class ActivationClauses
         // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
         // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.
         if (receiving.Shape is ActivationShape.StrongGroup
-            && !string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal))
+            && !TypeIdentityText.Same(receiving.StrongType, sending.StrongType))
             return $"the sending operand shall be a group item of the same type (ISO {c.MoveStrongType})"; // SR2
         if (FigurativeSenderOf(sending) is { } figurative                                                     // SR5-SR7
             && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, c.Move) is { } figurativeWhy)

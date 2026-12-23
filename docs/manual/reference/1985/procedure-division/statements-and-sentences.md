@@ -245,13 +245,25 @@ Y = 8
 - [COBOL2797](../../../../reference/diagnostics/cobol2797/) (error): The procedure division body is neither §2023:14.2.1 Format 1 (with-sections) nor Format 2 (without-sections).
 - [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL5716](../../../../reference/diagnostics/cobol5716/) (error): A paragraph header or section header names its procedure with a qualifier (OF / IN).
+- [COBOL9640](../../../../reference/diagnostics/cobol9640/) (error): The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and…
+- [COBOL9641](../../../../reference/diagnostics/cobol9641/) (error): A separator period in the procedure division ends no statement.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-83 conformance-suite test(s) name a rule of this entry in their header:
+93 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end`
+- `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end-contained`
+- `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end-marker`
+- `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-section`
+- `conformance-suite/cases/14.3-Declaratives/pb8193-end-declaratives-alone`
+- `conformance-suite/cases/14.3-Declaratives/pb8193_declaratives_ended`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-paragraph-name`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/1985-SR-IV_6_4_1_4_2-p1`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-body-leading-sentence-85`

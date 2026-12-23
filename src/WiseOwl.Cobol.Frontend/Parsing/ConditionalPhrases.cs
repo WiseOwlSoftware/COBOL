@@ -498,6 +498,38 @@ public static class ConditionalPhraseAssociation
             + ", and its imperative-statement ends at the next phrase of any containing statement.";
     }
 
+    /// <summary>The conditional phrase (§2023:14.5.1 Table 12) that the token at <paramref name="index"/> begins, as the standard prints
+    /// it: the [NOT] phrases, ELSE, and WHEN; or null.</summary>
+    internal static string? PhraseAt(ITokenStream stream, int index) => stream.Get(index).Type switch
+    {
+        CobolLexer.ELSE => "ELSE",
+        CobolLexer.WHEN => "WHEN",
+        _ => KindAt(stream, index)?.Words,
+    };
+
+    /// <summary>The verb of the last statement that ended before <paramref name="token"/>, where the parse at <paramref name="context"/>
+    /// stands, and whose general formats print <paramref name="phrase"/> (<see cref="PhraseAt"/>), or null: the statement the phrase
+    /// would continue.</summary>
+    internal static string? EndedStatementPrinting(ParserRuleContext? context, IToken token, string phrase)
+    {
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+        {
+            string? last = null;
+            for (var d = ParseTreeTail.LastRuleChildBefore(c, token); d is not null; d = ParseTreeTail.LastRuleChildBefore(d, token))
+                if (Prints(d, phrase)) last = d.Start.Text.ToUpperInvariant();
+            if (last is not null) return last;
+        }
+        return null;
+
+        static bool Prints(ParserRuleContext node, string phrase) => phrase switch
+        {
+            "ELSE" => node is Core.IfStatementContext,
+            "WHEN" => node is Core.EvaluateStatementContext or Core.SearchStatementContext or Core.SearchAllStatementContext,
+            _ => node.GetRuleContexts<Core.ConditionalPhrasesContext>() is [_, ..]
+                && FormatsOf(node.RuleIndex).Any(f => f.Phrases.Any(k => k.Words == phrase)),
+        };
+    }
+
     /// <summary>The conditional phrase the default-channel tokens from <paramref name="index"/> spell, or null.</summary>
     private static ConditionalPhraseKind? KindAt(ITokenStream stream, int index)
     {

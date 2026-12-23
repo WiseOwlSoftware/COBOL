@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9642",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "conditional-phrase-after-period",
+      "severity": "error",
+      "title": "A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator period. The period ended the statement, and every statement around it (§2023:14.5.3.3), and a phrase begins no statement. Remove the period.",
+      "rule": "ISO §2023:14.5.3.3; §2023:14.5.2",
+      "rule1985": "§1985:IV.4.4.4"
+    }
+  ]
+}

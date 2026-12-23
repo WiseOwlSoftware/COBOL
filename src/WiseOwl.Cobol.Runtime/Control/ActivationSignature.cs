@@ -74,7 +74,7 @@ public static class ActivationSignature
         // equal a strong one's (§2002:8.5.3 p6), but a strong and a weak group are never the same DESCRIPTION.
         if (first.Shape is ActivationShape.StrongGroup || second.Shape is ActivationShape.StrongGroup)
             return first.Shape == second.Shape && first.StrongType is not null
-                   && string.Equals(first.StrongType, second.StrongType, StringComparison.Ordinal)
+                   && TypeIdentityText.Same(first.StrongType, second.StrongType)
                 ? null
                 : $"{Both()} are not of the same type — a strongly-typed group item is the same description only as a "
                   + $"strongly-typed group item of an equivalent type declaration (ISO {clauses.InterfaceStrongTypeRule}; "

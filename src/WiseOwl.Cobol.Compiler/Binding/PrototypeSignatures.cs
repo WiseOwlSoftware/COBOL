@@ -183,7 +183,7 @@ internal static class PrototypeSignatures
     /// </list></summary>
     private static bool SameDescription(DataItem a, DataItem b) =>
         OoConformance.DescriptionDifference(a, b, "prototype's item", "definition's item", DescriptionReading) is null
-        && string.Equals(PointerTypeOf(a), PointerTypeOf(b), StringComparison.Ordinal)
+        && TypeIdentityText.Same(PointerTypeOf(a), PointerTypeOf(b))
         && (!DescribedBySubordinates(a) || !DescribedBySubordinates(b) || StrongTypeModel.SameElementaryLayout(a, b, DescriptionReading));
 
     /// <summary>⛔ THE SIGNATURE'S OWN HALF OF A TYPED RESTRICTED POINTER FORMAL: the
@@ -256,7 +256,7 @@ internal static class PrototypeSignatures
 
     /// <summary>⛔ THE CANONICAL, GROUP-INDEPENDENT IDENTITY OF A PROTOTYPE'S SIGNATURE (DESIGN-external-repository §6.4):
     /// <c>SIG &lt;hex&gt;</c>, the SHA-256 of the prototype's namespace and its
-    /// <see cref="SignatureKey"/>. Two separately compiled groups that describe one signature therefore spell a pointer's
+    /// <see cref="SignatureKey"/>, followed by the key's LOCALE identifications. Two separately compiled groups that describe one signature therefore spell a pointer's
     /// content restriction with ONE string, which the run-time relations compare (§2023:13.18.60.4 GR25: "the address of a
     /// program with the same signature as that identified by the specified program-prototype-name"; GR26 its function
     /// twin). A pointer formal is written as its TO phrase, the prototype's folded externalized name (§2023:8.3.2.2: one name,
@@ -267,9 +267,13 @@ internal static class PrototypeSignatures
 
     /// <summary><see cref="Identity(RestrictedPrototype)"/> of a program (<paramref name="function"/> false) or function
     /// prototype whose signature is <paramref name="signature"/>.</summary>
-    public static string Identity(bool function, CalleeSignature signature) =>
-        CanonicalPrefix + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
-            (function ? "FUNCTION" : "PROGRAM") + SignatureKey(signature))));
+    /// <remarks>The LOCALE phrases' external identifications stand after the digest, not in it, because
+    /// <see cref="TypeIdentityText.Same"/> compares them by a relation of their own.</remarks>
+    public static string Identity(bool function, CalleeSignature signature)
+    {
+        string key = TypeIdentityText.WithoutLocales((function ? "FUNCTION" : "PROGRAM") + SignatureKey(signature), out string locales);
+        return CanonicalPrefix + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(key))) + locales;
+    }
 
     /// <summary>The spelling every signature identity begins with (<see cref="Identity(bool, CalleeSignature)"/>).</summary>
     public const string CanonicalPrefix = "SIG ";
@@ -300,11 +304,10 @@ internal static class PrototypeSignatures
     /// (a pointer's TO phrase by the prototype or type it names, never what it may contain), a typed
     /// restricted pointer's type declaration (<c>PointerTypeOf</c>, §2023:8.13) and the LOCALE external identification.</item>
     /// </list>
+    /// The keys are compared by <see cref="TypeIdentityText.Same"/>, which compares the LOCALE identifications by §2023:8.5.3.1's relation.
     /// Two facts cannot key exactly, and both answer the relation's false of an item even against itself, so no two
     /// prototypes share a class through them: an item with no crossing form, and a group whose items cannot be placed — each
-    /// keyed by its name. The LOCALE identification compares two literals by case and anything else without (§2023:8.5.3.1); it
-    /// is keyed as written, so a literal and a word that differ only in case key apart, as
-    /// <see cref="StrongTypeModel.TypeIdentityKey"/> keys them.</summary>
+    /// keyed by its name.</summary>
     public static string DescriptionKey(DataItem item)
     {
         if (ActivationDescriptions.Of(item, classes: null, DescriptionReading) is not { } d) return "UNDESCRIBED " + item.CobolName;
@@ -328,7 +331,7 @@ internal static class PrototypeSignatures
                  + (d.Aligned is AlignedIdentity.Specified ? " ALIGNED" : "")
                  + (item.Synchronized is { } phrase ? " SYNCHRONIZED " + phrase : "")
                  + (d.PointerType is { } pointerType ? " POINTER-TYPE " + pointerType : "")
-                 + (d.LocaleExternal is { } locale ? (d.LocaleFromLiteral ? " LOCALE L:" + locale : " LOCALE W:" + CobolNames.Fold(locale)) : ""),
+                 + (d.LocaleExternal is { } locale ? " LOCALE " + TypeIdentityText.LocaleBlock([(locale, d.LocaleFromLiteral, 1)]) : ""),
         };
         return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item, DescriptionReading) : own;
     }
