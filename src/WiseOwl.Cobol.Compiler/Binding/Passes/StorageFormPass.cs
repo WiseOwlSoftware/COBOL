@@ -123,6 +123,14 @@ internal static class StorageFormPass
                                  d.State.Configuration.NationalCollating, ctx.Session.Edition.SignEncoding))
                         if (item.Class is not { Tier: RedefinesTier.StringCanonical } && IsImagePromotable(item))
                             promoted.Add(item);
+        // (9) A VALUE WRITTEN -0: "data items with a VALUE clause are initialized to the specified value" (§2023:13.18.63.4 GR4), and the literal's
+        //     operational sign is part of what it specifies (§2023:8.5.1.5; SendersSignStore), so a sign holder starts as the negative zero a MOVE of
+        //     the same literal stores. INITIALIZE TO VALUE sends that literal by MOVE (§2023:14.9.20.4 GR6a.3).
+        foreach (var d in ctx.AllBindersAndInterfaces())
+            foreach (var root in d.State.Forest.Roots)
+                foreach (var item in DataItem.SelfAndDescendantsOf(root))
+                    if (SendersSignStore.IsSignHolder(item) && IsImagePromotable(item) && ValueLiterals(item).Any(SendersSignStore.IsNegativeZero))
+                        promoted.Add(item);
         // (6) THE TIER-A ALIAS CLOSURE: a Tier-A REDEFINES alias owns no storage of
         //     its own, so Classify arm (2) forwards it to its CANONICAL's form (ISO §2023:13.18.44.1: "the same computer storage area"; the
         //     alias and the canonical are the same carrier). A promotion decided on the alias — a character channel
@@ -134,6 +142,9 @@ internal static class StorageFormPass
             if (item.AliasCanonical is { } canonical && IsImagePromotable(canonical))
                 promoted.Add(canonical);
         return promoted;
+
+        static IEnumerable<string> ValueLiterals(DataItem item) =>
+            item.TableValuePlan is { } plan ? plan.Phrases.SelectMany(p => p.Literals) : item.RawValue is { } value ? [value] : [];
 
         static void AddBackgroundFilled(DataItem item, HashSet<DataItem> promoted)
         {

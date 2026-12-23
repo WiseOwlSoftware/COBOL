@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
@@ -235,6 +236,9 @@ internal sealed class ValueInitializer(EmitContext ctx)
                     // A quoted literal never reaches a float here (DataBinder refuses or rewrites it, COBOL1657); the image
                     // lane's zero for it is kept rather than a literal C# cannot compile.
                     ? SeedNodes.FormatImageFloat(ctx, b, SeedNodes.FloatLiteral(b, figurative is null && !raw.StartsWith('"') ? raw : "0", pic.IsSingle), item, pic.IsSingle)
+                    // ⛔ VALUE -0 IS A NEGATIVE ZERO: the item is initialized to the literal's value and sign ("operational signs, which are associated with … signed
+                    // numeric literals", §2023:8.5.1.5; §2023:13.18.63.3 SR3 asks a signed item of a signed literal), which StorageFormPass gave an image to hold.
+                    : figurative is null && SendersSignStore.IsSignHolder(item) && SendersSignStore.IsNegativeZero(raw) ? SeedNodes.NegativeZeroImage(ctx, b, item)
                     : SeedNodes.FormatImage(ctx, b, figurative is null ? new NumNodes(b).IntLiteral(EmitText.UnscaledDigitsAtScale(raw, pic.Scale), out _) : b.Constant(SeedNodes.LongType, 0L), item);
             if (figurative is not null) return figurative;
             if (pic.IsFloat)

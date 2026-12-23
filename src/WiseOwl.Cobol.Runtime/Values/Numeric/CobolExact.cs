@@ -54,6 +54,7 @@ public readonly struct CobolExact
     private readonly double _binary64;
     private readonly bool _isApproximation;
     private readonly bool _isFloatContent;
+    private readonly bool _isNegativeZero;
 
     private CobolExact(CobolWide wide, int scale, int precision) => (_wide, _scale, _precision) = (wide, scale, precision);
 
@@ -94,6 +95,32 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact From(Int128 unscaled, int scale, int? precision = null) =>
         new(CobolWide.From(unscaled), scale, precision ?? scale);
+
+    /// <summary>⛔ THE CONTENT OF A SIGNED FIXED-POINT ITEM AS AN ARGUMENT OF A SELECTION (MAX, MIN, an odd MEDIAN), its sign over a zero
+    /// included (<see cref="IsNegativeZero"/>): <paramref name="image"/> decoded once, through the checked sending read. The selection returns
+    /// "the content of the argument-1" (§2023:15.59.4 RV1, §2023:15.63.4 RV1), so the value it returns whole carries that sign to a MOVE's
+    /// receiver. Every operation forms a new value without it, and a comparison never reads it: "Zero is considered a unique value
+    /// regardless of the sign" (§2023:8.8.4.2.4).</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact FromContent(string image, int scale, in NumProfile item)
+    {
+        Int128 value = CobolNum.ParseImageSending(image, item);
+        return value == 0 && CobolNum.ImageIsNegative(image, item) ? NegativeZero(scale) : From(value, scale);
+    }
+
+    /// <summary>A zero whose sign is negative: the content of a literal written <c>-0</c>, or of an item that holds one.</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact NegativeZero(int scale) => new(From(0, scale));
+
+    private CobolExact(CobolExact zero)
+    {
+        this = zero;
+        _isNegativeZero = true;
+    }
+
+    /// <summary>Is this the content of an item or a literal that is a negative zero (<see cref="FromContent"/>; a floating-point item's by its
+    /// sign bit)? Its algebraic <see cref="Sign"/> is 0.</summary>
+    internal bool IsNegativeZero => _isNegativeZero || (_isFloatContent && _binary64 == 0 && double.IsNegative(_binary64));
 
     /// <summary>An unsigned 16-byte container's value at its scale. A distinct NAME, not an overload of <see cref="From"/>: a
     /// <c>ulong</c> converts implicitly to both <see cref="Int128"/> and <see cref="UInt128"/> (CS0121).</summary>
