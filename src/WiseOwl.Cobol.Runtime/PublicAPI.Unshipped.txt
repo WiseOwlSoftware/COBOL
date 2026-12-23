@@ -1418,6 +1418,7 @@ WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, W
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.TypeIdentityText
 WiseOwl.Cobol.Runtime.VarComponent
 WiseOwl.Cobol.Runtime.VarComponent.Content.get -> string!
 WiseOwl.Cobol.Runtime.VarComponent.Content.init -> void
@@ -2071,6 +2072,9 @@ static WiseOwl.Cobol.Runtime.SetIndexTableRange.AugmentWithinTable(long index, S
 static WiseOwl.Cobol.Runtime.SetIndexTableRange.WithinTable(long occurrence, long highest, string! detail) -> bool
 static WiseOwl.Cobol.Runtime.SwitchStore.IsVariableName(string! variableName) -> bool
 static WiseOwl.Cobol.Runtime.SwitchStore.Names.get -> System.Collections.Generic.IReadOnlyList<string!>!
+static WiseOwl.Cobol.Runtime.TypeIdentityText.LocaleBlock(System.Collections.Generic.IReadOnlyList<(string! External, bool FromLiteral, long Count)>! locales) -> string!
+static WiseOwl.Cobol.Runtime.TypeIdentityText.Same(string? a, string? b) -> bool
+static WiseOwl.Cobol.Runtime.TypeIdentityText.WithoutLocales(string! text, out string! locales) -> string!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackFixed(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, string! image, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
 static WiseOwl.Cobol.Runtime.UniversalGroupCarrier.WriteBackVariable(object? box, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal, WiseOwl.Cobol.Runtime.CobolVarGroup! carrier, WiseOwl.Cobol.Runtime.ReceivingReferences? received) -> object!
 static WiseOwl.Cobol.Runtime.VarComponent.implicit operator WiseOwl.Cobol.Runtime.VarComponent(string! content) -> WiseOwl.Cobol.Runtime.VarComponent
