@@ -943,7 +943,7 @@ A Tier-B window locates its element by this arithmetic, not through `CobolTable.
 the term as its `Bound`: §2023:8.4.2.3.4 GR2's subscript range (EC-BOUND-SUBSCRIPT) against the
 level's highest permissible occurrence number, and §2023:13.18.38.4 GR7's data-name-1 bound test (EC-BOUND-ODO) at an
 occurs-depending level when the group can enable it. `PlaceTree.TermIndex` builds a bounded term's index as a call of
-`CobolTable.Subscript` (or `SubscriptOdo` at an occurs-depending level), the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and the ADDRESS OF displacement
+`CobolTable.Displacement` (its longer overload at an occurs-depending level), the window's twin of `CobolTable.At`; `PlaceBuilder.WindowScopeOf` and the ADDRESS OF displacement
 are the only producers that set it (through `PlaceBuilder.BoundOf`); the group cursor's terms carry none, its loop index being
 in range by construction.
 

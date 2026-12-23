@@ -416,17 +416,14 @@ internal sealed partial class CallEmitter
         if (view.Coding is VarGroupWindow g)
         {
             if (view.DescribedItem is not { } group || VariableLengthCompatibility.GroupAtoms(group) is not { } atoms) return null;
-            var dynBase = places.PositionOf(g.DynBase);
             return b.ObjectInit(area,
-                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, EmitTypeText.Is(dynBase.Type, Primitive.Int32) ? dynBase : b.Convert(dynBase, Int, ConversionKind.NumericNarrowUnchecked)),
+                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(g.DynBase)),
                 b.PropertyInit(RuntimeRefs.CellPointer.Shape, ctx.Atoms.RefNode(b, atoms)));
         }
         // a dynamic-length elementary item has no character position either: its content is the component its window names
         if (view.Coding is DynSlotWindow d)
         {
-            var ordinal = places.PositionOf(d.Ordinal);
-            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase,
-                EmitTypeText.Is(ordinal.Type, Primitive.Int32) ? ordinal : b.Convert(ordinal, Int, ConversionKind.NumericNarrowUnchecked)));
+            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)));
         }
         return extent is null ? area
             : b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent)));
