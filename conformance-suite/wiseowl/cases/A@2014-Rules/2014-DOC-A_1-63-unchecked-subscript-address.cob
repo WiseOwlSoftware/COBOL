@@ -9,8 +9,9 @@
       *> D-FATAL-UNCHECKED (docs/conformance section 3) states it.
       *> EC-BOUND-SUBSCRIPT, ADDRESS OF an occurrence out of range
       *>   and its use as an argument (kb/Work PB8251). It is no
-      *>   storage, so its address is NULL, which SET UP BY leaves
-      *>   NULL; the same item of a BASED record is no different.
+      *>   storage, so its address is NULL, reference-modified or not,
+      *>   which SET UP BY leaves NULL; the same item of a BASED
+      *>   record is no different.
       *> A CALL passes BY REFERENCE an area that no item of the
       *>   caller shares: it holds spaces, and 0 for a numeric item, the
       *>   called program reads its own stores there and nothing in
@@ -60,6 +61,12 @@
            SET Q TO ADDRESS OF D OF M (I).
            IF P = NULL AND Q = NULL DISPLAY I " NULL"
            ELSE DISPLAY I " AN ADDRESS" END-IF.
+           SET P TO ADDRESS OF X OF G (I) (2:1).
+           SET Q TO ADDRESS OF D OF M (I) (2:1).
+           IF P = NULL AND Q = NULL DISPLAY "      A PART NULL" END-IF.
+           SET P TO ADDRESS OF X OF G (4) (2:1).
+           IF P NOT = NULL DISPLAY "      G (4) AN ADDRESS" END-IF.
+           SET P TO ADDRESS OF X OF G (I).
            SET P UP BY 2.
            IF P = NULL DISPLAY "      STILL NULL" END-IF.
            IF K = 5 EXIT PARAGRAPH END-IF.

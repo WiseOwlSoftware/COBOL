@@ -219,36 +219,60 @@ internal sealed partial class PlaceTree
         {
             Compiler.Binding.Model.MemberPlace m => InPath(m.Path),
             DynTablePlace d => InPath(d.Path),
-            RedefViewPlace v => InTerms(v.Offset) || v.Bit is { } bit && InTerms(bit.Offset) || InPath(v.Backing),
+            RedefViewPlace v => WindowCanSelectNone(v) || InPath(v.Backing),
             _ => false,
         };
 
         static bool InPath(AccessPath path) => path.Segments.Any(s => s switch
         {
             FixedTableSegment t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest),
-            CellTableSegment c => InTerms(c.Ordinal),
+            CellTableSegment c => CanSelectNone(c.Ordinal),
             _ => false,
         });
-
-        // a local holds an offset an identification point computed, whatever its terms were
-        static bool InTerms(Position position) => position switch
-        {
-            PositionLocal => true,
-            PositionOffset o => InTerms(o.Origin) || o.Terms.Any(t => t.Bound is { } bound && !t.Index.IsOccurrenceOf(bound.Highest)),
-            PositionBinary b => InTerms(b.Left) || InTerms(b.Right),
-            PositionGroup g => InTerms(g.Inner),
-            _ => false,
-        };
     }
 
-    /// <summary>The position of the window <paramref name="p"/> is, a <c>long</c> below zero when a subscript selects no occurrence, or null when its place is no window or no
-    /// subscript of it can be out of range. A slice's is its item's.</summary>
-    public EmitExpr? WindowPositionOf(Place p) => p.Undecorated switch
+    /// <summary>Whether a term of the offset of the window <paramref name="v"/> can be out of range.</summary>
+    private static bool WindowCanSelectNone(RedefViewPlace v) => CanSelectNone(v.Offset) || v.Bit is { } bit && CanSelectNone(bit.Offset);
+
+    /// <summary>Whether a subscript term of <paramref name="position"/> can be out of range. A local holds an offset an identification point computed, whatever its terms were.</summary>
+    private static bool CanSelectNone(Position position) => position switch
     {
-        RefModPlace slice => WindowPositionOf(slice.Inner),
-        RedefViewPlace v when CanSelectNone(v) => PositionAsLong(v.Bit is { } bit ? bit.Offset : v.Offset),
-        _ => null,
+        PositionLocal => true,
+        PositionOffset o => CanSelectNone(o.Origin) || o.Terms.Any(t => t.Bound is { } bound && !t.Index.IsOccurrenceOf(bound.Highest)),
+        PositionBinary b => CanSelectNone(b.Left) || CanSelectNone(b.Right),
+        PositionGroup g => CanSelectNone(g.Inner),
+        _ => false,
     };
+
+    /// <summary>Where <paramref name="p"/> stands, for a statement that passes its storage on: a <c>long</c> below zero when a subscript selects no occurrence, a window's position
+    /// or zero otherwise, and null when every subscript is known to select one. A dynamic-capacity table is asked its current capacity, after the statement referenced the element
+    /// (<see cref="ReferenceElements"/>); the table inside an occurrence out of range has none. A slice stands where its item does.</summary>
+    public EmitExpr? SelectionOf(Place p)
+    {
+        return p.Undecorated switch
+        {
+            RefModPlace slice => SelectionOf(slice.Inner),
+            MemberPlace m => Along(m.Path, null),
+            DynTablePlace d => Along(d.Path, null),
+            RedefViewPlace v => Along(v.Backing, WindowCanSelectNone(v) ? PositionAsLong(v.Bit is { } bit ? bit.Offset : v.Offset) : null),
+            _ => null,
+        };
+
+        EmitExpr? Along(AccessPath path, EmitExpr? position)
+        {
+            List<EmitExpr> tests = [];
+            for (int i = 0; i < path.Segments.Count; i++)
+                if (path.Segments[i] is FixedTableSegment t && !t.OneBasedIndex.IsOccurrenceOf(t.Highest))
+                    tests.Add(Selects(t.OneBasedIndex, LongConstant(t.Highest)));
+                else if (path.Segments[i] is DynTableSegment d)
+                    tests.Add(Selects(d.OneBasedIndex, Capacity(path.Segments.Take(i).Aggregate(default(Access), (at, s) => Step(at, s, AccessDir.Sending)))));
+            return tests.Count == 0 ? position
+                : _b.Conditional(_b.Chain(LogicalOp.AndAlso, [.. tests]), position ?? LongConstant(0), LongConstant(-1));
+        }
+    }
+
+    /// <summary>Whether <paramref name="oneBasedIndex"/> selects an occurrence of a table of <paramref name="highest"/>, with no condition set (<c>CobolTable.Selects</c>).</summary>
+    private EmitExpr Selects(Position oneBasedIndex, EmitExpr highest) => _b.Call(RuntimeRefs.CobolTable.Selects, null, ToOccurrence(PositionOf(oneBasedIndex)), highest);
 
     /// <summary><see cref="Read"/>'s dispatch: what the storage of <paramref name="p"/> holds.</summary>
     private EmitExpr ReadStored(Place p) => p switch
@@ -890,7 +914,7 @@ internal sealed partial class PlaceTree
         };
         var levels = path.Segments.OfType<FixedTableSegment>().Where(t => !t.OneBasedIndex.IsOccurrenceOf(t.Highest)).ToList();
         if (levels.Count == 0 || !composed && !HoldsValues(group.Item)) return image;
-        var tests = levels.Select(t => (EmitExpr)_b.Call(RuntimeRefs.CobolTable.Selects, null, ToOccurrence(PositionOf(t.OneBasedIndex)), LongConstant(t.Highest)));
+        var tests = levels.Select(t => Selects(t.OneBasedIndex, LongConstant(t.Highest)));
         var imageOf = EmitTypeText.Is(image.Type, Primitive.String) ? RuntimeRefs.CobolTable.ImageOf_String_Boolean : RuntimeRefs.CobolTable.ImageOf_CobolVarGroup_Boolean;
         return _b.Call(imageOf, null, image, _b.Chain(LogicalOp.AndAlso, [.. tests]));
     }

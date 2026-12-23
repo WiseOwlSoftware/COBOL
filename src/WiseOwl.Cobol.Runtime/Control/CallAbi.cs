@@ -484,19 +484,22 @@ public static class CobolArgAdapt
                 present: true, areaWidth, formalShape, fresh)
             : Area(null, present: false, areaWidth, formalShape, fresh);
 
-    /// <summary>The carrier of a BY REFERENCE argument whose window stands at <paramref name="position"/>: <paramref name="view"/>, its
+    /// <summary>The carrier of a BY REFERENCE argument that stands at <paramref name="position"/>: <paramref name="view"/>, its
     /// storage, or a cell of its own when the position is below zero, that is, when a subscript selected no occurrence
     /// (docs/conformance D-FATAL-UNCHECKED). Such an argument has no storage to share, so the formal parameter is an area no item of the
     /// activating element names, and it holds the empty value; that is so whether the formal is held in this carrier or as an area
-    /// (<see cref="Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>).</summary>
+    /// (<see cref="Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>). With checking on the view stands as it is: the
+    /// activated element's first use of it sets the condition.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<T> Selected<T>(long position, ManagedPointer<T> view) =>
-        position < 0 ? ManagedPointer<T>.Cell(view.Value) : view;
+        OwnArea(position) ? ManagedPointer<T>.Cell(view.Value) : view;
 
     /// <summary><see cref="Selected{T}"/> for an argument that crosses as <paramref name="width"/> characters: the empty value is spaces.</summary>
     [GeneratedCodeCallable]
     public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
-        position < 0 ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
+        OwnArea(position) ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
+
+    private static bool OwnArea(long position) => position < 0 && !ExceptionState.BoundSubscriptChecking;
 
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
