@@ -31,9 +31,18 @@
   the imperative-statement in that phrase is not executed": NOT ON SIZE ERROR, NOT ON OVERFLOW, NOT ON EXCEPTION, NOT AT END, NOT INVALID KEY
   and NOT AT END-OF-PAGE. The condition need not be the phrase's own: a condition of an operand interrupts the statement as well. A
   condition that no procedure took leaves the phrase to the statement's rules (the last item of the same list); for a CALL those are
-  D-PROPAGATED-NOT-ON-EXCEPTION. A condition handled inside an activated element is not one of the activating statement's. Witnesses:
+  D-PROPAGATED-NOT-ON-EXCEPTION. A condition handled inside an activated element is not one of the activating statement's.
+
+  **An exception object is not one of these conditions** (the list begins "If a nonfatal exception condition other than an exception object
+  is set to exist"). For one that an EXIT or GOBACK statement raised, every edition says "execution continues as specified in the activating
+  statement for normal execution" (item 2) of the second list of §2023:14.6.13.1.5, §2014:14.6.12.1.4 and §2002:14.5.12.1.4) and nothing of
+  the NOT phrase, and §2023:14.9.49.4 GR13 is a rule of the USE statement's exception-name format: the activating statement finishes, its
+  NOT phrase with it. Witnesses:
   `conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/nonfatal_use_procedure_ends_the_statement` (2023),
   `conformance:cases/14.6.12.1.3@2014-Non-fatal-exception-conditions/nonfatal_use_procedure_statement_finishes` (2002 and 2014),
   `conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/nonfatal_condition_skips_every_not_phrase`,
+  `conformance:cases/14.6.13.1.4-Nonfatal-exception-conditions/table_overflow_skips_the_not_phrase` and `conversion_skips_the_not_phrase` (same
+  directory; the run time raises the condition),
+  `conformance:cases/14.6.13.1.5-Exception-objects/object_procedure_statement_finishes`,
   `conformance:cases/14.9.28-PERFORM/f3_when_nonfatal_abandons_the_statement`,
   `conformance:cases/14.9.49-USE/pb367b_nonfatal_runtime_dispatch`.
