@@ -159,7 +159,11 @@ internal sealed partial class CallEmitter
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
                 _ => Cell(p.Item.ElementTreeType(), CarrierRead(p)),
             };
-        return NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        var argument = NewArg(a.Mode, Forwarded(probe, snapshot), profile, atoms, contentRecord);
+        // an OCCURS DEPENDING group's length by content is its current one (§2023:14.8.2.2), which the image of packed occurrences does not tell
+        if (VariableLengthCompatibility.GroupAtoms(p.Item) is not { } shape || Tree.Places.OccurrencesInUse(p, shape) is not { } count) return argument;
+        return b.CloneWith(argument, b.PropertyInit(RuntimeRefs.CobolArg.Occurrences,
+            probe is null ? count : b.Conditional(Omitted(probe), b.Constant(Int, CobolArg.Unstated), count)));
     }
 
     /// <summary>⛔ THE CARRIER OF A NUMERIC ITEM THAT §2023:14.2.3 GR9 OR GR10 SENDS IN "a COMPUTE statement without the ROUNDED phrase", READ AS THAT STATEMENT'S SENDING OPERAND
