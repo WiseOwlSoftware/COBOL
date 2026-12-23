@@ -1763,6 +1763,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.FormatImageSendersSign(System.Int128 unsca
 static WiseOwl.Cobol.Runtime.CobolNum.FormatStandardData(System.Int128 unscaled, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.FormatWideFunctionText(WiseOwl.Cobol.Runtime.CobolWide value, int scale, bool deSign = false, bool commaMode = false) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.GroupDigits(string! text) -> string!
+static WiseOwl.Cobol.Runtime.CobolNum.InspectedDigits(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
 static WiseOwl.Cobol.Runtime.CobolNum.IsNegative(System.Int128 value) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.IsNegative(System.UInt128 value) -> bool
 static WiseOwl.Cobol.Runtime.CobolNum.IsNegative(WiseOwl.Cobol.Runtime.CobolDec value) -> bool
@@ -1803,6 +1804,7 @@ static WiseOwl.Cobol.Runtime.CobolSizeError.ProhibitedInexact() -> WiseOwl.Cobol
 static WiseOwl.Cobol.Runtime.CobolSizeError.Truncation(string! detail) -> WiseOwl.Cobol.Runtime.CobolSizeError!
 static WiseOwl.Cobol.Runtime.CobolStandardData.Characters(string! displayImage, in WiseOwl.Cobol.Runtime.NumProfile profile) -> string!
 static WiseOwl.Cobol.Runtime.CobolStandardData.Image(string! storage, WiseOwl.Cobol.Runtime.StandardDataPart![]! parts) -> string!
+static WiseOwl.Cobol.Runtime.CobolStringOps.StringAccepts(char[]! image, long pointer, bool overflow) -> bool
 static WiseOwl.Cobol.Runtime.CobolTable.AllImage(System.Func<long[]!, long>![]! counts, System.Func<long[]!, string!>! element) -> string!
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentTrimmed(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.Subscript(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> long

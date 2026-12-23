@@ -413,7 +413,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
   items contained within this group" — so the operand's characters are deposited positionally across the group's
   storage (GR7 aligns them per §2023:14.6.8: left-justified, space fill, no editing, JUSTIFIED inert) and each
   subordinate is then whatever its own description makes of the characters under it. That rule is
-  **`GroupValueSlicer.AreaOf`**, and it covers all three operand forms — a quoted literal, `ALL "literal"`,
+  **`GroupArea.Of`**, and it covers all three operand forms — a quoted literal, `ALL "literal"`,
   and a **figurative constant word** — under ONE rule, **§2023:8.3.3.6.4 GR2**: it is the branch for the case "the
   length of the string is specified in the rules for the context", it names the VALUE clause explicitly, and it
   carries both the repeat-to-width and the truncate-from-the-right. (GR3 is the complementary branch — the length
@@ -861,6 +861,8 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
   `StringEmitter` stores the working image into identifier-3 and reads a sender or an identifier delimiter
   again when its transfer begins (a function-identifier is a temporary item, evaluated once up front, D-STR4), but only where `StorageOverlap.MayShareStorage` cannot prove it disjoint
   from identifier-3 and only for a sending after the first; the POINTER is read once and stored last.
+  The content of a sending operand is checked (§2023:14.6.13.2) at its own turn and only when a character of it can be moved
+  (`CobolStringOps.StringAccepts`, GR8); its identification stays at the start of the statement (§2023:14.6.4 GR7).
 - **UNSTRING** uses a per-INTO `UnstringExtract` (earliest delimiter wins, tie→first-listed, one occurrence consumed,
   the matched delimiter's list position returned; two contiguous delimiters → empty extract → space/zero fill via
   `CobolString.Store`/`CobolNum.Store`) and, for an ALL delimiter, a `UnstringSkipRun` after that INTO store that

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Lowering.DataDivision;
 /// character-image and bit-carrier seeds (<see cref="ImageInitializer"/>), the dynamic-capacity seed switch
 /// (<see cref="ValueInitializer.DynTableNew"/>) and the group-VALUE slicer (<see cref="GroupValueSlicer"/>) — composes
 /// ONE element per run period and emits the run, never one element per occurrence. The runs come from
-/// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="RunsOfRepeats"/>), so the emitted text is
+/// <see cref="TableValueRuns.Of"/> (or, for the slicer, <see cref="TableValueRuns.OfRepeats"/>), so the emitted text is
 /// proportional to the table's DESCRIPTION, not to its element count: a `10000 x 10000` table does not compile to an
 /// array literal of one hundred million element initializers.
 /// <para>⛔ EMIT-TREE NODES (kb/Work PB6882, decision 8): each form is a node of the Tables family built with <see cref="EmitBuilder"/> and <c>RuntimeRefs</c>, and an element is a node too, composed by a producer that
@@ -23,32 +23,6 @@ internal static class OccurrenceRunEmit
     /// <summary>Every occurrence 1..<paramref name="n"/> in one uniform run — a table whose occurrences all
     /// initialize alike (§2023:13.18.63.4 GR9).</summary>
     public static IReadOnlyList<OccurrenceRun> Uniform(int n) => n > 0 ? [new OccurrenceRun(1, n, 1)] : [];
-
-    /// <summary>The runs of occurrences 1..<paramref name="n"/> whose content REPEATS, where
-    /// <paramref name="same"/>(a, b) compares occurrences a and b — the slicer's runs, whose occurrences are windows
-    /// of one compile-time area (<see cref="GroupArea"/>) and are compared directly rather than derived from a table
-    /// VALUE. Each run is grown from its first occurrence under period 1 and under <paramref name="hint"/> (the
-    /// period the area's repeated unit gives this element width, <see cref="GroupArea.PeriodFor"/>), and the longer
-    /// one is kept, so a figurative fill is one run and an ALL literal one periodic run.</summary>
-    public static IReadOnlyList<OccurrenceRun> RunsOfRepeats(int n, int hint, Func<int, int, bool> same)
-    {
-        var runs = new List<OccurrenceRun>();
-        int start = 1;
-        while (start <= n)
-        {
-            int bestPeriod = 1, bestLast = start;
-            foreach (int p in hint > 1 ? new[] { 1, hint } : [1])
-            {
-                int o = start + p;
-                while (o <= n && same(o - p, o)) o++;
-                int last = Math.Min(o - 1, n);
-                if (last > bestLast) (bestPeriod, bestLast) = (p, last);
-            }
-            runs.Add(new OccurrenceRun(start, bestLast, Math.Min(bestPeriod, bestLast - start + 1)));
-            start = bestLast + 1;
-        }
-        return runs;
-    }
 
     /// <summary>A FIXED table's initial elements as a run-time-built array: <c>CobolTable.Fill&lt;T&gt;(n, (int
     /// __oD) =&gt; …)</c>, the lambda selecting the run and, inside a periodic run, the element by its phase.

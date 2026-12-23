@@ -17210,6 +17210,32 @@
     "reached": false,
     "why": "The one exponentiation is 3 ** 2: a positive base and an integer exponent."
    }
+  },
+  "pb8183_inspect_unsigned_as_alphanumeric": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "ALL stands only as the adjective of an INSPECT phrase before an equal-length operand; no ALL literal is written and none goes to a numeric item."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "ALL stands only as the adjective of an INSPECT phrase before an equal-length operand; no ALL literal is written and none goes to a numeric item."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT replacement or converting pair has equal sizes (single characters, equal-length literals or an item of the literal's length); sizes never differ at run time."
+   }
+  },
+  "pb8184_inspect_signed_separate_characters": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT replacement or converting pair has equal sizes (single characters, equal-length literals or an item of the literal's length); sizes never differ at run time."
+   }
+  },
+  "pb8184_inspect_overpunched_sign": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT replacement or converting pair has equal sizes (single characters, equal-length literals or an item of the literal's length); sizes never differ at run time."
+   }
   }
  }
 }

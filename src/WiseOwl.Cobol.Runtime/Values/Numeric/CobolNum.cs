@@ -1132,7 +1132,7 @@ public static partial class CobolNum
     // ⛔ DigitMagnitude IS NOT A SPELLING OF FromAlphanumeric. The size rule belongs to the alphanumeric SENDING
     // OPERAND and to nothing else: a caller decoding an image whose size is already fixed by its OWN data
     // description — a numeric item's character image on the storage-form bridges (CobolPosition<PositionUse.Subscript>.Read,
-    // CobolPosition<PositionUse.RefMod>.Read, INSPECT's re-store of a replaced numeric image), or GR6 d) 3 b)'s figurative
+    // CobolPosition<PositionUse.RefMod>.Read), or GR6 d) 3 b)'s figurative
     // replication across the RECEIVER's digit positions — takes DigitMagnitude, because the standard asks no size
     // question of them at all.
     //
@@ -1250,17 +1250,46 @@ public static partial class CobolNum
         return negative;
     }
 
-    /// <summary>⛔ THE REPLACED IMAGE OF A SIGNED NUMERIC DISPLAY ITEM KEEPS ITS ORIGINAL SIGN, EVEN OVER A ZERO
-    /// MAGNITUDE (ISO §2023:14.9.22.4 GR4 d: "if identifier-1 is a signed numeric item, the original value of the sign
-    /// is retained upon completion of the INSPECT statement"). <paramref name="digits"/> is the
-    /// digit run INSPECT produced (never signed), <paramref name="current"/> the item's image BEFORE the
-    /// statement. The result is the item's own signed image — in its own sign convention (over-punch, separate or
-    /// binary minus) — carrying <paramref name="current"/>'s sign. A negative item whose digits were all replaced by
-    /// zeros stays NEGATIVE ZERO (<c>00}</c>), which a value-carrying store (<c>FormatDisplay(-0)</c>) can never
-    /// write, since it takes the sign from the value.</summary>
+    /// <summary>The characters INSPECT sees in a signed numeric item's image: "as though it had been moved to an unsigned numeric data item with length equal to the length of
+    /// the signed item excluding any separate sign position" (ISO §2023:14.9.22.4 GR4 d). A separate sign is dropped and an over-punched digit is its plain digit; every other
+    /// character stands as it is, a character an earlier INSPECT put there included, so <see cref="RetainSign"/> and this are inverses.</summary>
     [GeneratedCodeCallable]
-    public static string RetainSign(string digits, string current, in NumProfile receiver) =>
-        FormatDisplaySigned(DigitMagnitude(digits), ImageIsNegative(current, receiver), receiver);
+    public static string InspectedDigits(string image, in NumProfile item)
+    {
+        if (string.IsNullOrEmpty(image)) return "";
+        var layout = new ZonedLayout(item.SignKind);
+        var sign = layout.Read(image, item.SignEncoding);
+        if (sign.Separate) return image.Remove(sign.Index, 1);
+        if (sign.Digit < 0) return image;
+        return string.Create(image.Length, (Image: image, sign.Index, sign.Digit), static (chars, s) =>
+        {
+            s.Image.CopyTo(chars);
+            chars[s.Index] = (char)('0' + s.Digit);
+        });
+    }
+
+    /// <summary>⛔ THE IMAGE A SIGNED NUMERIC DISPLAY ITEM HOLDS AFTER INSPECT REPLACING OR CONVERTING: the replaced characters, beside the item's ORIGINAL SIGN
+    /// (ISO §2023:14.9.22.4 GR4 d: "If identifier-1 is a signed numeric item, the original value of the sign is retained upon completion of the INSPECT statement").
+    /// <paramref name="digits"/> is the item's digit positions as INSPECT left them, digits or not, produced from <see cref="InspectedDigits"/>, <paramref name="current"/> the item's image BEFORE the statement. The characters
+    /// are stored as they are, digits or not: each matched occurrence "is replaced by literal-3" (GR17 b). A separate sign keeps its position beside them; an over-punched sign is
+    /// written over the character of its position when that is a digit, a zero included, so a negative item whose digits all became zeros stays NEGATIVE ZERO (<c>00}</c>), which a
+    /// store of the value could not write. A character that is not a digit in that position is stored as it is and no sign is written over it (docs/conformance D-INS5).</summary>
+    [GeneratedCodeCallable]
+    public static string RetainSign(string digits, string current, in NumProfile receiver)
+    {
+        var layout = new ZonedLayout(receiver.SignKind);
+        bool negative = ImageIsNegative(current, receiver);
+        if (layout.ExtraWidth(negative) > 0)
+            return layout.Leading ? (negative ? "-" : "+") + digits : digits + (negative ? "-" : "+");
+        if (!layout.Overpunch || digits.Length == 0) return digits;
+        int at = layout.SignIndex(digits.Length);
+        return !char.IsAsciiDigit(digits[at]) ? digits
+            : string.Create(digits.Length, (digits, at, Sign: ZonedSign.Punch(receiver.SignEncoding, digits[at] - '0', negative)), static (image, s) =>
+            {
+                s.digits.CopyTo(image);
+                image[s.at] = s.Sign;
+            });
+    }
 
     /// <summary>The magnitude half of <see cref="ParseDisplay"/>, with the decoded sign returned apart from it.
     /// <para>It reads the image in place: the digit scan is
