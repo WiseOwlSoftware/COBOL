@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Runtime;
 using Xunit;
 
@@ -101,10 +102,8 @@ public sealed class ExactCarrierBoundaryDriftTests
     [Fact]
     public void ThePureSelectionArms_AreNotRoutedAsCrossAligning()
     {
-        foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN" })
+        foreach (var sel in new[] { IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin })
         {
-            // A name the catalog does not spell would be absent from the set vacuously.
-            Assert.NotEmpty(IntrinsicCarrierRuleKeyDriftTests.KeyOf(sel));
             Assert.False(IntrinsicCarrierRules.CrossAligningFunctions.Contains(sel),
                 $"{sel} is pure selection (RawArgPairs rescales each argument to its OWN scale) — it forms no "
                 + "common scale and has no boundary to escape (kb/Work PB65)");
@@ -117,7 +116,7 @@ public sealed class ExactCarrierBoundaryDriftTests
     [Fact]
     public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
     {
-        foreach (string sel in new[] { "MAX", "MIN", "ORD-MAX", "ORD-MIN", "INTEGER" })
+        foreach (var sel in new[] { IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin, IntrinsicFunction.Integer })
             Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
                 $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
                 + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so it is no member of the set of equivalent expressions (kb/Work PB2965)");

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Emit;
 using Xunit;
 
@@ -18,9 +19,9 @@ public sealed class FunctionValueLaneDriftTests
     /// <summary>The functions with an SDIDI body under NATIVE arithmetic, each with the carrier that body returns its value on: read
     /// from the renderer's carrier-body table itself (<c>IntrinsicCarrierBodies.Rows</c>), the one place a function's
     /// SDIDI body is written, so this holds the bound layer's restatement to the rows and never to a parse of the renderer's text.</summary>
-    private static SortedDictionary<string, IntrinsicCarrierBodies.SdidiResult> NativeSdidiRows()
+    private static SortedDictionary<IntrinsicFunction, IntrinsicCarrierBodies.SdidiResult> NativeSdidiRows()
     {
-        var native = new SortedDictionary<string, IntrinsicCarrierBodies.SdidiResult>(StringComparer.Ordinal);
+        var native = new SortedDictionary<IntrinsicFunction, IntrinsicCarrierBodies.SdidiResult>();
         foreach (var (fn, row) in IntrinsicCarrierBodies.Rows)
             if (row.SdidiFor(standard: false) is { } body) native[fn] = body.Result;
         Assert.True(native.Count > 10, "the table names suspiciously few native SDIDI bodies: " + string.Join(", ", native.Keys));
@@ -31,17 +32,17 @@ public sealed class FunctionValueLaneDriftTests
     /// keeps its digits left of the point plus the one a floor of a negative carries, so 77 digits at scale 1 need 77; a scale-0 value is its
     /// own floor; RANGE adds one, MEDIAN two, SUM the digits of the count (and nine for a table(ALL) argument).</summary>
     [Theory]
-    [InlineData("INTEGER", 1, 77, 77)]
-    [InlineData("INTEGER", 0, 77, 77)]
-    [InlineData("INTEGER", 77, 77, 1)]
-    [InlineData("INTEGER", -3, 70, 73)]
-    [InlineData("INTEGER-PART", -3, 70, 73)]
-    [InlineData("RANGE", 0, 77, 78)]
-    [InlineData("MEDIAN", 0, 75, 77)]
-    [InlineData("MIDRANGE", 0, 76, 78)]
-    [InlineData("SUM", 0, 76, 77)]
-    [InlineData("MOD", 0, 77, 77)]
-    public void WideWork_StatesWhatTheFunctionAdds(string function, int scale, int digits, int expected) =>
+    [InlineData(IntrinsicFunction.Integer, 1, 77, 77)]
+    [InlineData(IntrinsicFunction.Integer, 0, 77, 77)]
+    [InlineData(IntrinsicFunction.Integer, 77, 77, 1)]
+    [InlineData(IntrinsicFunction.Integer, -3, 70, 73)]
+    [InlineData(IntrinsicFunction.IntegerPart, -3, 70, 73)]
+    [InlineData(IntrinsicFunction.Range, 0, 77, 78)]
+    [InlineData(IntrinsicFunction.Median, 0, 75, 77)]
+    [InlineData(IntrinsicFunction.Midrange, 0, 76, 78)]
+    [InlineData(IntrinsicFunction.Sum, 0, 76, 77)]
+    [InlineData(IntrinsicFunction.Mod, 0, 77, 77)]
+    public void WideWork_StatesWhatTheFunctionAdds(IntrinsicFunction function, int scale, int digits, int expected) =>
         Assert.Equal(expected, IntrinsicCarrierRules.WideWork(function, [new(scale, digits, false)]));
 
     /// <summary>The native SDIDI bodies whose value the renderer returns as an EXACT scale-0 value (SIGN, ORD-MAX, ORD-MIN:
@@ -54,13 +55,13 @@ public sealed class FunctionValueLaneDriftTests
     public void NativeSdidiBodiesWithExactResult_AreTheTablesRowsNotReturnedOnTheSdidi()
     {
         var arms = NativeSdidiRows();
-        foreach ((IntrinsicCarrierBodies.SdidiResult kind, string name, IReadOnlySet<string> restated) in new[]
+        foreach ((IntrinsicCarrierBodies.SdidiResult kind, string name, IReadOnlySet<IntrinsicFunction> restated) in new[]
         {
-            (IntrinsicCarrierBodies.SdidiResult.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<string>)IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
+            (IntrinsicCarrierBodies.SdidiResult.Scalar, "NativeSdidiBodiesWithExactResult", (IReadOnlySet<IntrinsicFunction>)IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
             (IntrinsicCarrierBodies.SdidiResult.Whole, "NativeSdidiBodiesWithWholeResult", IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         })
         {
-            var built = new SortedSet<string>(arms.Where(a => a.Value == kind).Select(a => a.Key), StringComparer.Ordinal);
+            var built = new SortedSet<IntrinsicFunction>(arms.Where(a => a.Value == kind).Select(a => a.Key));
             Assert.NotEmpty(built);
             Assert.True(built.SetEquals(restated),
                 $"IntrinsicCarrierRules.{name} must be exactly the table's native SDIDI bodies returned as {kind}.\n"

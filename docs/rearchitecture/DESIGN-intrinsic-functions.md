@@ -2,7 +2,7 @@
 
 Scope: how the compiler knows what an intrinsic function is, from the edition tables through binding, the bound tree
 and lowering to the runtime bodies. This document states the structure to build, the measurements it rests on, and the
-steps that reach it. Step 1 of §7, the carrier law (§5.4), is built; nothing else in it is.
+steps that reach it. Steps 1 and 2 of §7, the carrier law (§5.4) and the identity (§5.1), are built; nothing else in it is.
 
 ## 1. Recommendation
 
@@ -28,7 +28,7 @@ inside one body or one rule, which no arrangement of tables prevents.
 
 ## 2. What exists, measured
 
-The tree measured is `79ce4ca50c`, before step 1. The counting scripts match string literals that equal one of the 94 function
+The tree measured is `79ce4ca50c`, before steps 1 and 2. The counting scripts match string literals that equal one of the 94 function
 names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTION-")` is not counted.
 
 ### 2.1 Size
@@ -43,9 +43,10 @@ names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTIO
 | Runtime (`Runtime/Intrinsics/`) | 20 | 6,705 |
 | Drift tests (17 classes) | 17 | 2,800 |
 
-### 2.2 Where a function's name decides something
+### 2.2 Where a function's name decided something
 
-Outside the runtime, ten files branch on a function's name or key a table by it:
+Step 2 removed every site this section counts; the counts are the measure of what it replaced. Outside the runtime, ten files
+branched on a function's name or keyed a table by it:
 
 | Kind of site | Count |
 |---|---|
@@ -87,8 +88,8 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 
 | Fact | Places | What forces agreement |
 |---|---|---|
-| The set of function names | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `Verified` + `DeliberatelyUnscreened`, the concordance | a throw when the catalog is built (catalog row without a name); drift tests for the other directions |
-| A name used as a key | every set and dictionary of §2.2 | `IntrinsicCarrierRuleKeyDriftTests` for the carrier rules; nothing for a `case` label or a predicate (a misspelt name is an arm never taken) |
+| The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `IntrinsicArgumentRules`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
+| A function used as a key | every set, dictionary, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile. A set still says nothing about a function it leaves out |
 | The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
 | "The function has an SDIDI body" | `IntrinsicCarrierRules.NativeSdidiBodies` and its two subsets; `IntrinsicCarrierBodies.Rows` | `FunctionCarrierLawTests` for the columns, `FunctionValueLaneDriftTests` for the two subsets |
 | "The function has a binary64 body" | `IntrinsicSig.Float`, `Binary64Bodies`, `IntrinsicArgumentRules.ArgumentRunIsAllNumeric` | `FunctionCarrierLawTests`, `IntrinsicFloatLaneArgumentRunDriftTests`; a throw in `Binary64Body` at compile time |
@@ -141,7 +142,7 @@ thirds of the rows is the present design under another name. Rejected.
 ### 4.2 Leave the tables where they are; add a closed identity and total switches
 
 Keep every table and every switch, re-key them from the name string to an `enum`, and make each switch total. This is
-the cheapest change and it is part of the recommendation (§5.1). Alone it fixes the misspelt key and the forgotten
+the cheapest change and it is part of the recommendation (§5.1, built). Alone it fixes the misspelt key and the forgotten
 arm. It leaves:
 
 - the carrier cascade written three times, because a total switch says nothing about three orderings of the same
@@ -166,32 +167,43 @@ fixed this quarter, steps 1 to 3 pay and the rest waits.
 
 ## 5. Target
 
-### 5.1 Identity
+### 5.1 Identity (built)
+
+`WiseOwl.Cobol.Editions.Intrinsics` holds the identity and the table:
 
 ```csharp
-namespace WiseOwl.Cobol.Editions.Intrinsics;
-
 /// <summary>The intrinsic functions of every edition, one member each.</summary>
-public enum IntrinsicFunction { Abs, Acos, Annuity, /* … 94 members … */ YearToYyyy }
+public enum IntrinsicFunction { Abs, Acos, Annuity, /* … 94 members, in the order of their names … */ YearToYyyy }
 
-/// <summary>A value of T for every function. The row function is a switch expression with one arm per member and
+/// <summary>A value of T for every function. The row function is a switch expression with an arm for every member and
 /// no discard arm, so a member without an arm is CS8509 and fails the build.</summary>
 public sealed class FunctionTable<T>
 {
-    private readonly T[] _rows;
-    public FunctionTable(Func<IntrinsicFunction, T> row) => _rows = [.. Enum.GetValues<IntrinsicFunction>().Select(row)];
-    public T this[IntrinsicFunction function] => _rows[(int)function];
+    public FunctionTable(Func<IntrinsicFunction, T> row);
+    public static IReadOnlyList<IntrinsicFunction> Functions { get; }
+    public T this[IntrinsicFunction function] { get; }
 }
 ```
 
 C# 15 has `closed` record hierarchies and no closed `enum`. A switch expression over an `enum` that names every member
 and has no discard arm draws CS8524 (an unnamed value is not handled), which the build treats as an error, so each
-table's row function disables CS8524 for itself and nothing else. CS8509 (a named member is missing) stays an error;
-both were tried against the compiler in use. The table calls the row function for every member when it is built, so
-no unnamed value reaches it.
+table's row function disables CS8524 for itself and nothing else. CS8509 (a named member is missing) stays an error.
+The table calls the row function for every member when it is built, so no unnamed value reaches it.
 
-Every per-function switch that remains is the row function of a `FunctionTable<T>`. No code tests `Name` against a
-literal. A set of functions is a `bool` column of a row.
+A written word becomes a function in one place, `IntrinsicFunctionNames.Named(word)`, and a function its word in
+`IntrinsicFunctionNames.NameOf(function)`, which messages use. No other code compares a function's name with a literal.
+The per-function code takes one of three forms:
+
+- **A fact every function has or lacks is a total row function.** `IntrinsicFunctionNames.Row`, `IntrinsicCatalog.Build`,
+  `IntrinsicArgumentRules.RuleOf` (a schema, or the reason there is none, as the closed `ArgumentRule`),
+  `DateTimeFormatArgument.RowOf`, `IntrinsicBinder.BindByItsOwnFormat` and `BoundIntrinsicCall.CurrentLocaleCategory`.
+  A fact few functions have ends in one arm that names all the others and answers null, so a new function has to be put
+  in one arm or the other.
+- **A switch over functions another row already selected** (the message clause of the ALGEBRAIC and LOCALE functions, the
+  emission arms of the renderer) names the functions it serves and throws for any other. The selecting row is the total one;
+  a total switch here would repeat it.
+- **A predicate or a set** names members of the enum. The sets are those of `IntrinsicCarrierRules`, which step 3
+  replaces with columns.
 
 ### 5.2 The definition: what the standard states
 
@@ -448,12 +460,12 @@ rows with weaker checks, and there is no reader of it outside C#.
 
 ### 5.9 What is deleted
 
-`IntrinsicFunctionNames` (its lists), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
+`IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
 `DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, the thirteen name sets and `WideWorkRules` of `IntrinsicCarrierRules`,
 `Binary64Bodies`,
 `IntrinsicCarrierBodies.Rows`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
-expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Four are
-certain: `IntrinsicCarrierRuleKeyDriftTests`, `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests` and
+expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Three are
+certain: `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests` and
 `IntrinsicFloatLaneArgumentRunDriftTests`. Each of the others goes in the step that
 removes the second home of the fact it guards. The tests that read the standard's text stay.
 
@@ -572,7 +584,7 @@ passes the resolved domain to the body. The compiler in the tree gives 3067672 f
 position is `new(ArgClass.LocaleName, Ar(LocaleCompare, 4), Evaluation.Name)`. The positional binder resolves a `Name`
 position in the symbol table by the name class the `ArgClass` states and records a `LocaleBinding`; when the name is
 omitted the binding says which category of the current locale applies. That category is a column of the row;
-`BoundIntrinsicCall.CurrentLocaleCategory` switches on six names for it today. The four
+`BoundIntrinsicCall.CurrentLocaleCategory` is the row function for it today. The four
 LOCALE functions, STANDARD-COMPARE and the EXCEPTION-FILE pair bind without a binder of their own.
 
 ### 6.8 NUMVAL: an exact parse
@@ -627,8 +639,8 @@ on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched
 | # | Step | Behavior | Files | Lines | Model |
 |---|---|---|---|---|---|
 | 1 | **The carrier law. Built** (§5.4). `FunctionValueLane.Of` and `IntrinsicRenderer.CarrierOf` call it; the name sets feed it | Neutral, and fixes PB8310, PB8311 and PB8312 | 9 | 1,100 | Opus |
-| 2 | **The identity.** Add `IntrinsicFunction`; `IntrinsicSig.Id`; re-key every set, dictionary, label, arm and predicate of §2.2; make each switch a `FunctionTable` row function. Delete `IntrinsicCarrierRuleKeyDriftTests` | Neutral | 14 | 1,000 | Sonnet |
-| 3 | **The profile and the recipe table.** Add `NumericProfile` and its table; each name set is asserted equal to its derivation in a test of the same change and then deleted with the test. Add `FunctionRecipe`; move the Int128 arms, `Binary64Bodies` and `IntrinsicCarrierBodies.Rows` into it; check declared columns against bodies when the table is built. Delete the four carrier drift tests | Neutral | 9 | 1,800 | Opus |
+| 2 | **The identity. Built** (§5.1). Every set, dictionary, label, arm and predicate of §2.2 is keyed by `IntrinsicFunction` | Neutral | 27 | 2,000 | Opus |
+| 3 | **The profile and the recipe table.** Add `NumericProfile` and its table; each name set is asserted equal to its derivation in a test of the same change and then deleted with the test. Add `FunctionRecipe`; move the Int128 arms, `Binary64Bodies` and `IntrinsicCarrierBodies.Rows` into it; check declared columns against bodies when the table is built. Delete the three carrier drift tests | Neutral | 9 | 1,800 | Opus |
 | 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. One resolved type on the call. Delete `IntrinsicCarrierFacts` | Neutral, and fixes PB4125 | 18 | 2,300 | Opus for the types and ten rows, Sonnet for the other 84 |
 | 5 | **Binding from the format.** `Evaluation` and name positions in the positional binder; `FormatBinding` in place of the node's properties; the binder split of §5.5; edition elements through the registry (TRIM's argument-2 gets a construct row). The sweep test of §3 (every function, every admitted operand form, three back ends) | Neutral in output; the wording of a refusal changes only where its note says so (PB7997's message reads the row) | 14 | 3,200 | Opus |
 | 6 | **Typed citations.** `RuleRef` at the 99 call sites of `IntrinsicCitations`; delete the regular expressions and the renumbering tables | Neutral (the diagnostics of the oracle are the proof) | 6 | 900 | Sonnet |
@@ -672,7 +684,7 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 
 ## 9. Not checked
 
-- Steps 2 to 7 were not prototyped.
+- Steps 3 to 7 were not prototyped.
 - The counts of §2.2 come from pattern matching on string literals, not from the compiler's syntax trees.
 - The split of the drift tests into 8 and 9 is from which files each test reads, not from reading each test.
 - The 60 `ByHand` functions and the 12 that keep a format binder were counted from the present switches and binders;

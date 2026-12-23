@@ -3,6 +3,7 @@
 
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
@@ -106,7 +107,7 @@ public sealed class ZeroLengthLiteralArgumentDriftTests
         foreach (string name in SpecFunctionsProhibitingZeroLengthArguments())
         {
             if (Adjudicated.ContainsKey(name)) continue;
-            if (!IntrinsicArgumentRules.Verified.TryGetValue(new(name), out var schema)
+            if (IntrinsicFunctionNames.Named(name) is not { } function || !IntrinsicArgumentRules.Verified.TryGetValue(function, out var schema)
                 || !DeclaresZeroLengthRule(schema))
                 missing.Add(name);
         }

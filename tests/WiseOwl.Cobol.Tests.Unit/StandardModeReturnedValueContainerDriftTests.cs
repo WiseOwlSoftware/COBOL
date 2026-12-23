@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Text.RegularExpressions;
+using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Tests.Shared;
@@ -48,13 +48,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// </remarks>
 public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolTestBase
 {
-    /// <summary>The catalog's <c>Float: true</c> column, read from the source so the population cannot drift
-    /// away from the table. The ninth positional argument of <c>Add(new(...))</c> is <c>Float</c>.</summary>
-    private static readonly Regex FloatRow = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*[-\\w]+,\\s*[-\\w]+,"
-        + "\\s*IntrinsicBind\\.\\w+,\\s*(?<float>true|false)\\b",
-        RegexOptions.Compiled);
-
     /// <summary>One legal, domain-valid function reference per <c>Float: true</c> catalog row — the argument
     /// choices come from each function's own §15.x.3 argument rules (ACOS/ASIN need |argument-1| ≤ 1, LOG/LOG10
     /// need argument-1 &gt; 0, ANNUITY needs a non-negative rate and a positive integer period, RANDOM's seeded
@@ -81,13 +74,8 @@ public sealed class StandardModeReturnedValueContainerDriftTests : WiseOwlCobolT
         ["EXP10"] = "FUNCTION EXP10(2)",
     };
 
-    internal static List<string> CatalogFloatRows()
-    {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var all = FloatRow.Matches(src).ToList();
-        Assert.True(all.Count >= 79, $"only {all.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex, do not lower the floor.");
-        return all.Where(m => m.Groups["float"].Value == "true").Select(m => m.Groups["n"].Value).ToList();
-    }
+    /// <summary>The floating-math family: every catalog row whose <c>Float</c> column is true.</summary>
+    internal static List<string> CatalogFloatRows() => [.. IntrinsicCatalog.All.Where(sig => sig.Float).Select(sig => sig.Name)];
 
     [Fact]
     public void UnderStandardDecimal_TheReturnedValueNeverLeavesTheSdidiCarrier()

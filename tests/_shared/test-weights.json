@@ -825,7 +825,6 @@
       "WiseOwl.Cobol.Tests.Unit.IntrinsicArgumentDomainDriftTests": 0.1,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicBindDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicCarrierAgreementDriftTests": 0.1,
-      "WiseOwl.Cobol.Tests.Unit.IntrinsicCarrierRuleKeyDriftTests": 0.0,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicEditionClausesDriftTests": 0.2,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicFloatLaneArgumentRunDriftTests": 0.6,
       "WiseOwl.Cobol.Tests.Unit.IntrinsicIntakeOnceTests": 1.2,

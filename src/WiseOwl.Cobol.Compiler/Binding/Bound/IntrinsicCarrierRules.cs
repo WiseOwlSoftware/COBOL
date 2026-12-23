@@ -3,6 +3,8 @@
 using System.Collections.Frozen;
 using System.Diagnostics;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
@@ -14,12 +16,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// The facts it reads are pure functions of a function's identity and of operand digit bounds, so they live in the
 /// layer both may reach (DESIGN-architecture-review.md §8.1: compiler.codegen reaches compiler.bound, compiler.binding
 /// reaches compiler.bound, and neither reaches the other) — written once, never restated by either side.
-/// <para>⛔ <b>KEYED ON THE FUNCTION, NEVER ON A BACKEND'S SPELLING OF IT</b> (DESIGN-backend-abstraction.md §1.2 bullet 2). Every key is an intrinsic-function-name as its catalog row spells it
-/// (<c>IntrinsicSig.Name</c>, the key <c>IntrinsicCatalog.TryGet</c> looks up): <c>"MOD"</c>, <c>"NUMVAL-C"</c>. The
+/// <para>⛔ <b>KEYED ON THE FUNCTION, NEVER ON A BACKEND'S SPELLING OF IT</b> (DESIGN-backend-abstraction.md §1.2 bullet 2). Every key is an <see cref="IntrinsicFunction"/>. The
 /// runtime body a backend calls for the function is that backend's spelling of the identity (the lowering names
 /// each through a <c>nameof</c>-anchored <c>IntrinsicBody</c> constant in its arms: <c>ModScaled</c>, <c>NumvalCDec</c>; the catalog row names none),
-/// so a second backend asks these rules of the same name and spells its own call. <c>IntrinsicCarrierRuleKeyDriftTests</c> holds every key to a catalog row, so a misspelt
-/// key cannot answer false in silence.</para>
+/// so a second backend asks these rules of the same function and spells its own call.</para>
 /// </summary>
 internal static class IntrinsicCarrierRules
 {
@@ -47,20 +47,20 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>⛔ EVERY FUNCTION WITH A WIDE ROW IN THE BACKEND'S CARRIER-BODY TABLE, AND THE RULE ITS WORK BOUND FOLLOWS;
     /// <c>FunctionCarrierLawTests</c> holds the keys to the rows with a wide body.</summary>
-    internal static readonly FrozenDictionary<string, WideWorkRule> WideWorkRules = new Dictionary<string, WideWorkRule>(StringComparer.Ordinal)
+    internal static readonly FrozenDictionary<IntrinsicFunction, WideWorkRule> WideWorkRules = new Dictionary<IntrinsicFunction, WideWorkRule>
     {
-        ["ABS"] = WideWorkRule.Widest, ["SIGN"] = WideWorkRule.Widest, ["FRACTION-PART"] = WideWorkRule.Widest,
-        ["MOD"] = WideWorkRule.Widest, ["REM"] = WideWorkRule.Widest, ["MAX"] = WideWorkRule.Widest, ["MIN"] = WideWorkRule.Widest,
-        ["ORD-MAX"] = WideWorkRule.Widest, ["ORD-MIN"] = WideWorkRule.Widest,
-        ["INTEGER-PART"] = WideWorkRule.Integral, ["INTEGER"] = WideWorkRule.Floor, ["RANGE"] = WideWorkRule.Difference,
-        ["MEDIAN"] = WideWorkRule.Halved, ["MIDRANGE"] = WideWorkRule.Halved, ["SUM"] = WideWorkRule.Sum, ["MEAN"] = WideWorkRule.Sum,
-    }.ToFrozenDictionary(StringComparer.Ordinal);
+        [IntrinsicFunction.Abs] = WideWorkRule.Widest, [IntrinsicFunction.Sign] = WideWorkRule.Widest, [IntrinsicFunction.FractionPart] = WideWorkRule.Widest,
+        [IntrinsicFunction.Mod] = WideWorkRule.Widest, [IntrinsicFunction.Rem] = WideWorkRule.Widest, [IntrinsicFunction.Max] = WideWorkRule.Widest, [IntrinsicFunction.Min] = WideWorkRule.Widest,
+        [IntrinsicFunction.OrdMax] = WideWorkRule.Widest, [IntrinsicFunction.OrdMin] = WideWorkRule.Widest,
+        [IntrinsicFunction.IntegerPart] = WideWorkRule.Integral, [IntrinsicFunction.Integer] = WideWorkRule.Floor, [IntrinsicFunction.Range] = WideWorkRule.Difference,
+        [IntrinsicFunction.Median] = WideWorkRule.Halved, [IntrinsicFunction.Midrange] = WideWorkRule.Halved, [IntrinsicFunction.Sum] = WideWorkRule.Sum, [IntrinsicFunction.Mean] = WideWorkRule.Sum,
+    }.ToFrozenDictionary();
 
     /// <summary>⛔ THE DIGITS A WIDE-FORM CALL'S WORK NEEDS, THE ONE BOUND <c>IntrinsicRenderer.RenderWide</c> TAKES THE CALL ON. Each argument is aligned up to the common scale (its digits plus the scale gap); the rule adds what the function adds. A call
     /// whose work passes <see cref="CobolWide.MaxDigits"/> is formed on the run-time-scaled exact form instead: the bound chooses between the
     /// two exact forms, as <see cref="NumericLanes.Product"/>'s does for a product, and never the
     /// family of the carrier (<see cref="OnWide"/>, <see cref="OnPastWide"/>).</summary>
-    internal static int WideWork(string function, IReadOnlyList<WideArgument> args)
+    internal static int WideWork(IntrinsicFunction function, IReadOnlyList<WideArgument> args)
     {
         int scale = args.Max(a => a.Scale);
         int widest = args.Max(a => a.Digits + (scale - a.Scale));
@@ -75,7 +75,7 @@ internal static class IntrinsicCarrierRules
             WideWorkRule.Halved => widest + 2,
             WideWorkRule.Sum => args.Max(a => a.Digits + (scale - a.Scale) + (a.TableAll ? 9 : 0))
                 + args.Count.ToString(System.Globalization.CultureInfo.InvariantCulture).Length,
-            var rule => throw new UnreachableException($"FUNCTION {function}: no work rule {rule}"),
+            var rule => throw new UnreachableException($"FUNCTION {IntrinsicFunctionNames.NameOf(function)}: no work rule {rule}"),
         };
     }
 
@@ -83,10 +83,10 @@ internal static class IntrinsicCarrierRules
     /// wider than its arguments: SUM, RANGE, MEDIAN and MIDRANGE add or subtract them, INTEGER and INTEGER-PART multiply in the zeros of a negative
     /// scale, and ABS negates (the carrier holds -2^127 and not 2^127). Such a call is evaluated on the wide form, as a sum whose bound does not prove
     /// the lane is (<see cref="NumericLanes.Additive"/>); every other function's value is one its argument's carrier holds.</summary>
-    internal static bool ValueMayPassTheLane(string function, IReadOnlyList<WideArgument> args) =>
-        function is "ABS" or "INTEGER" or "INTEGER-PART" or "SUM" or "RANGE" or "MEDIAN" or "MIDRANGE"
+    internal static bool ValueMayPassTheLane(IntrinsicFunction function, IReadOnlyList<WideArgument> args) =>
+        function is IntrinsicFunction.Abs or IntrinsicFunction.Integer or IntrinsicFunction.IntegerPart or IntrinsicFunction.Sum or IntrinsicFunction.Range or IntrinsicFunction.Median or IntrinsicFunction.Midrange
         && WideWork(function, args) > PicInfo.ScaledCarrierDigits
-        && (function is not ("INTEGER" or "INTEGER-PART") || args[0].Scale < 0);
+        && (function is not (IntrinsicFunction.Integer or IntrinsicFunction.IntegerPart) || args[0].Scale < 0);
 
     /// <summary>
     /// ⛔ THE FIRST HALF OF THE ALWAYS-SDIDI SET, AND THE ONLY HALF WITH A STRUCTURAL DEFINITION: the functions whose
@@ -108,20 +108,20 @@ internal static class IntrinsicCarrierRules
     /// CONTENT or the ORDINAL of an argument — pure selection, no cross-argument arithmetic, no common scale to
     /// escape.</para>
     /// </remarks>
-    internal static readonly FrozenSet<string> CrossAligningFunctions = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> CrossAligningFunctions = new[]
     {
-        "MOD", "REM",                                               // §2023:15.64.4 / §2023:15.77.4 — Align(a, s), Align(b, s)
-        "SUM", "RANGE",                                             // §2023:15.88.4 / §2023:15.76.4 — AlignedArgs
-        "MEDIAN", "MIDRANGE",                                       // §2023:15.61.4 / §2023:15.62.4 — AlignedArgs
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Mod, IntrinsicFunction.Rem,                                               // §2023:15.64.4 / §2023:15.77.4 — Align(a, s), Align(b, s)
+        IntrinsicFunction.Sum, IntrinsicFunction.Range,                                             // §2023:15.88.4 / §2023:15.76.4 — AlignedArgs
+        IntrinsicFunction.Median, IntrinsicFunction.Midrange,                                       // §2023:15.61.4 / §2023:15.62.4 — AlignedArgs
+    }.ToFrozenSet();
 
     /// <summary>The functions whose native Int128 value stands at its arguments' COMMON scale, the ones
     /// <see cref="AlignmentMayLeaveCarrier"/> answers for: the <see cref="CrossAligningFunctions"/>, which align every argument, and MAX and
     /// MIN, which compare each argument at its own scale and deliver the ONE selected at the common scale. A 31-digit integer selected
     /// beside an item of 8 fraction digits needs 39 digits there, so its content (§2023:15.59.4 RV1, §2023:15.63.4 RV1) is
     /// delivered at its own scale by the exact lane.</summary>
-    internal static bool ValueStandsAtTheCommonScale(string functionName) =>
-        CrossAligningFunctions.Contains(functionName) || functionName is "MAX" or "MIN";
+    internal static bool ValueStandsAtTheCommonScale(IntrinsicFunction function) =>
+        CrossAligningFunctions.Contains(function) || function is IntrinsicFunction.Max or IntrinsicFunction.Min;
 
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE STANDARD INTERMEDIATE ARGUMENT KEEPS ALL 32 DIGITS UNDER ARITHMETIC IS STANDARD. Every other
@@ -140,24 +140,24 @@ internal static class IntrinsicCarrierRules
     /// <c>StandardArgumentRoundingDriftTests</c> derives the equivalent-expression members from both editions' text, so a function
     /// whose definition gains or loses one cannot leave this set unchanged.</para>
     /// </remarks>
-    internal static readonly FrozenSet<string> StandardArgumentKeepsAllDigits = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> StandardArgumentKeepsAllDigits = new[]
     {
         // An equivalent arithmetic expression in the 2002 or the 2014 returned-value rules.
-        "ABS", "ANNUITY", "COMBINED-DATETIME", "DATE-TO-YYYYMMDD", "DAY-TO-YYYYDDD", "E", "EXP", "EXP10", "FACTORIAL",
-        "FRACTION-PART", "INTEGER-PART", "MEAN", "MEDIAN", "MIDRANGE", "MOD", "PI", "PRESENT-VALUE", "RANGE", "REM",
-        "SECONDS-FROM-FORMATTED-TIME", "SIGN", "STANDARD-DEVIATION", "SUM", "VARIANCE", "YEAR-TO-YYYY",
+        IntrinsicFunction.Abs, IntrinsicFunction.Annuity, IntrinsicFunction.CombinedDatetime, IntrinsicFunction.DateToYyyymmdd, IntrinsicFunction.DayToYyyyddd, IntrinsicFunction.E, IntrinsicFunction.Exp, IntrinsicFunction.Exp10, IntrinsicFunction.Factorial,
+        IntrinsicFunction.FractionPart, IntrinsicFunction.IntegerPart, IntrinsicFunction.Mean, IntrinsicFunction.Median, IntrinsicFunction.Midrange, IntrinsicFunction.Mod, IntrinsicFunction.Pi, IntrinsicFunction.PresentValue, IntrinsicFunction.Range, IntrinsicFunction.Rem,
+        IntrinsicFunction.SecondsFromFormattedTime, IntrinsicFunction.Sign, IntrinsicFunction.StandardDeviation, IntrinsicFunction.Sum, IntrinsicFunction.Variance, IntrinsicFunction.YearToYyyy,
         // "argument-1 is not rounded".
-        "SQRT",
+        IntrinsicFunction.Sqrt,
         // A comparison among the arguments.
-        "MAX", "MIN", "ORD-MAX", "ORD-MIN",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin,
+    }.ToFrozenSet();
 
-    /// <summary>Is a standard intermediate data item that is an argument of <paramref name="functionName"/> rounded to 31 digits under
+    /// <summary>Is a standard intermediate data item that is an argument of <paramref name="function"/> rounded to 31 digits under
     /// ARITHMETIC IS STANDARD at <paramref name="editionYear"/> (§2002:8.8.1.3.1.3 situation 2; <see cref="StandardArgumentKeepsAllDigits"/>)?</summary>
-    internal static bool RoundsStandardArgument(string functionName, int editionYear) =>
-        functionName == "INTEGER"
+    internal static bool RoundsStandardArgument(IntrinsicFunction function, int editionYear) =>
+        function == IntrinsicFunction.Integer
             ? DialectBehaviors.IsActive(DialectBehavior.IntegerArgumentRoundedUnderStandardArithmetic, editionYear)
-            : !StandardArgumentKeepsAllDigits.Contains(functionName);
+            : !StandardArgumentKeepsAllDigits.Contains(function);
 
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE RETURNED VALUE IS THE SDIDI QUOTIENT OF THEIR EQUIVALENT ARITHMETIC EXPRESSION IN EVERY ARITHMETIC
@@ -179,11 +179,11 @@ internal static class IntrinsicCarrierRules
     /// (<see cref="CrossAligningFunctions"/>), so they have no receiver-dependent digit to remove. A binary64 operand keeps the
     /// float lane, whose one value IS the double (<c>FloatLanding</c>).</para>
     /// </remarks>
-    internal static readonly FrozenSet<string> SdidiQuotientFunctions = new[] { "MEAN" }.ToFrozenSet(StringComparer.Ordinal);
+    internal static readonly FrozenSet<IntrinsicFunction> SdidiQuotientFunctions = new[] { IntrinsicFunction.Mean }.ToFrozenSet();
 
-    /// <summary>Is the value of the function <paramref name="functionName"/> the SDIDI quotient of its equivalent
+    /// <summary>Is the value of the function <paramref name="function"/> the SDIDI quotient of its equivalent
     /// arithmetic expression whatever receives it (<see cref="SdidiQuotientFunctions"/>)?</summary>
-    internal static bool ReturnsSdidiQuotient(string functionName) => SdidiQuotientFunctions.Contains(functionName);
+    internal static bool ReturnsSdidiQuotient(IntrinsicFunction function) => SdidiQuotientFunctions.Contains(function);
 
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE RETURNED VALUE IS THE EXACT PARSE OF THEIR STRING ARGUMENT IN EVERY ARITHMETIC MODE AND IN
@@ -210,7 +210,7 @@ internal static class IntrinsicCarrierRules
     /// a decimal its argument already spells. <c>IntrinsicRenderer.RenderDec</c> renders the SDIDI bodies (the carrier-body
     /// table's), so this predicate only decides WHEN that lane is taken, never what it does.</para>
     /// </remarks>
-    internal static bool ReturnsExactParse(string functionName) => ExactParseFunctions.Contains(functionName);
+    internal static bool ReturnsExactParse(IntrinsicFunction function) => ExactParseFunctions.Contains(function);
 
     /// <summary>
     /// ⛔ IS A FUNCTION'S BINARY64 RETURNED VALUE AN ENGINE APPROXIMATION, OR A FLOAT ITEM'S CONTENT? Asked
@@ -252,16 +252,16 @@ internal static class IntrinsicCarrierRules
         bool meanOfMiddlePair) =>
         anyBinary64 && (!allBinary64 || (!meanOfMiddlePair && anyFloatItem && anyApproximation));
 
-    /// <summary>Is the value of the call of <paramref name="functionName"/> over <paramref name="arguments"/> the arithmetic MEAN of the two middle arguments and not a selected argument
+    /// <summary>Is the value of the call of <paramref name="function"/> over <paramref name="arguments"/> the arithmetic MEAN of the two middle arguments and not a selected argument
     ///? True for MEDIAN over an even count of arguments (§2023:15.61.4 RV2). A table(ALL) argument stands for as many
     /// arguments as its ranges hold (<see cref="TableAllPlace.StaticCount"/>, the product of a fixed OCCURS's counts), so a list of
     /// fixed tables has a bind-time count and a bind-time parity. A table(ALL) over an OCCURS DEPENDING or dynamic-capacity range has a
     /// RUN-TIME count (<see cref="MedianParityIsRunTime"/>): the parity is not a bind-time fact, so this answers false and the list is
     /// not routed to the float lane here; the exact lane decides the parity at run time (<c>CobolIntrinsics.MedianExact</c>). A mean is a NEW value that no argument's own kind describes, so the kind-preserving exact lane of
     /// <see cref="SelectionNeedsExactLane"/> has nothing to preserve for it.</summary>
-    internal static bool ReturnsMeanOfMiddlePair(string functionName, IReadOnlyList<BoundOperand> arguments)
+    internal static bool ReturnsMeanOfMiddlePair(IntrinsicFunction function, IReadOnlyList<BoundOperand> arguments)
     {
-        if (functionName != "MEDIAN" || MedianParityIsRunTime(functionName, arguments)) return false;
+        if (function != IntrinsicFunction.Median || MedianParityIsRunTime(function, arguments)) return false;
         long count = 0;
         foreach (var a in arguments)
             count += a is BoundFieldOperand { Place: TableAllPlace all } ? all.StaticCount!.Value : 1;
@@ -273,42 +273,41 @@ internal static class IntrinsicCarrierRules
     /// number of elements is "as if each table element associated with that subscript position were specified" (§2023:15.3 AR14) at the
     /// time of the call. Whether the value is a selection (§2023:15.61.4 RV1) or the mean of the middle pair (§2023:15.61.4 RV2) is then decided
     /// at run time, by the body, and not by the lane the binder or renderer picks.</summary>
-    internal static bool MedianParityIsRunTime(string functionName, IReadOnlyList<BoundOperand> arguments) =>
-        functionName == "MEDIAN"
+    internal static bool MedianParityIsRunTime(IntrinsicFunction function, IReadOnlyList<BoundOperand> arguments) =>
+        function == IntrinsicFunction.Median
         && arguments.Any(a => a is BoundFieldOperand { Place: TableAllPlace { StaticCount: null } });
 
-    /// <summary>The functions <see cref="ReturnsExactParse"/> answers true for, as a set so that
-    /// the catalog can hold each key (<c>IntrinsicCarrierRuleKeyDriftTests</c>).</summary>
-    internal static readonly FrozenSet<string> ExactParseFunctions = new[] { "NUMVAL", "NUMVAL-C", "NUMVAL-F" }.ToFrozenSet(StringComparer.Ordinal);
+    /// <summary>The functions <see cref="ReturnsExactParse"/> answers true for.</summary>
+    internal static readonly FrozenSet<IntrinsicFunction> ExactParseFunctions = new[] { IntrinsicFunction.Numval, IntrinsicFunction.NumvalC, IntrinsicFunction.NumvalF }.ToFrozenSet();
 
-    /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
+    /// <summary>The functions <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
     /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
     /// <c>FunctionCarrierLawTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT
     /// has a standard-mode SDIDI body only: a native call keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
     /// compared as strings, <see cref="BoundIntrinsicCall.ComparesStrings"/>, has none.)</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> NativeSdidiBodies = new[]
     {
-        "NUMVAL", "NUMVAL-C", "NUMVAL-F", "COMBINED-DATETIME", "SIGN", "ABS", "INTEGER", "INTEGER-PART", "FRACTION-PART",
-        "MOD", "REM", "MAX", "MIN", "ORD-MAX", "ORD-MIN", "SUM", "RANGE", "MEAN",
-        "MEDIAN", "MIDRANGE", "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
-        "FACTORIAL", "INTEGER-OF-BOOLEAN",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Numval, IntrinsicFunction.NumvalC, IntrinsicFunction.NumvalF, IntrinsicFunction.CombinedDatetime, IntrinsicFunction.Sign, IntrinsicFunction.Abs, IntrinsicFunction.Integer, IntrinsicFunction.IntegerPart, IntrinsicFunction.FractionPart,
+        IntrinsicFunction.Mod, IntrinsicFunction.Rem, IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin, IntrinsicFunction.Sum, IntrinsicFunction.Range, IntrinsicFunction.Mean,
+        IntrinsicFunction.Median, IntrinsicFunction.Midrange, IntrinsicFunction.Variance, IntrinsicFunction.StandardDeviation, IntrinsicFunction.Annuity, IntrinsicFunction.PresentValue,
+        IntrinsicFunction.Factorial, IntrinsicFunction.IntegerOfBoolean,
+    }.ToFrozenSet();
 
     /// <summary>The functions with an SDIDI body under a standard arithmetic mode only: SQRT, whose native value is binary64's
     /// approximation and whose standard-mode value is the correctly rounded root (§2023:15.84.4 RV2).
     /// <c>FunctionCarrierLawTests</c> holds it to the carrier-body table.</summary>
-    internal static readonly FrozenSet<string> StandardOnlySdidiBodies = new[] { "SQRT" }.ToFrozenSet(StringComparer.Ordinal);
+    internal static readonly FrozenSet<IntrinsicFunction> StandardOnlySdidiBodies = new[] { IntrinsicFunction.Sqrt }.ToFrozenSet();
 
     /// <summary>The unary functions with a body over a run-time-scaled exact argument. <c>FunctionCarrierLawTests</c> holds the set to
     /// the carrier-body table's exact column.</summary>
-    internal static readonly FrozenSet<string> ExactUnaryBodies = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> ExactUnaryBodies = new[]
     {
-        "ABS", "SIGN", "INTEGER", "INTEGER-PART", "FRACTION-PART",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Abs, IntrinsicFunction.Sign, IntrinsicFunction.Integer, IntrinsicFunction.IntegerPart, IntrinsicFunction.FractionPart,
+    }.ToFrozenSet();
 
     /// <summary>The functions a standard mode evaluates as a constant or as the power their equivalent expression writes: E
     /// (§2023:15.27.3 RV3), PI (§2023:15.73.3 RV3), EXP (§2023:15.34.4 RV1) and EXP10 (§2023:15.35.4 RV1).</summary>
-    internal static readonly FrozenSet<string> StandardExpressionFunctions = new[] { "E", "PI", "EXP", "EXP10" }.ToFrozenSet(StringComparer.Ordinal);
+    internal static readonly FrozenSet<IntrinsicFunction> StandardExpressionFunctions = new[] { IntrinsicFunction.E, IntrinsicFunction.Pi, IntrinsicFunction.Exp, IntrinsicFunction.Exp10 }.ToFrozenSet();
 
     /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
     /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
@@ -316,10 +315,10 @@ internal static class IntrinsicCarrierRules
     /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
     /// one reads it as an exact operand (an intake carrier on <see cref="NumericLane.Scaled"/>). <c>FunctionValueLaneDriftTests</c> holds this set to
     /// the carrier-body table's native SDIDI bodies returned as an exact scale-0 value.</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodiesWithExactResult = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> NativeSdidiBodiesWithExactResult = new[]
     {
-        "SIGN", "ORD-MAX", "ORD-MIN",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Sign, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin,
+    }.ToFrozenSet();
 
     /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as a run-time-scaled EXACT value
     /// (<c>NumX.Exact</c>) that its consumer reads as the SDIDI image it lowers to (<c>NumericRenderer.LowerWide</c>): SUM, RANGE, MEAN and
@@ -332,12 +331,12 @@ internal static class IntrinsicCarrierRules
     /// computes on the SDIDI and returns its exact value, and a prediction of <see cref="NumericLane.Scaled"/> sent the same call to a
     /// COMP-2 intermediate in a multi-receiver MOVE (§2023:15.4.1: "the returned value is the same for all instances of
     /// a given function"). <c>FunctionValueLaneDriftTests</c> holds this set to the carrier-body table's native SDIDI bodies returned whole.</summary>
-    internal static readonly FrozenSet<string> NativeSdidiBodiesWithWholeResult = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> NativeSdidiBodiesWithWholeResult = new[]
     {
-        "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
-        "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE", "MOD", "REM",
-        "FACTORIAL", "INTEGER-OF-BOOLEAN",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Sum, IntrinsicFunction.Range, IntrinsicFunction.Mean, IntrinsicFunction.Midrange, IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.Median,
+        IntrinsicFunction.Variance, IntrinsicFunction.StandardDeviation, IntrinsicFunction.Annuity, IntrinsicFunction.PresentValue, IntrinsicFunction.Mod, IntrinsicFunction.Rem,
+        IntrinsicFunction.Factorial, IntrinsicFunction.IntegerOfBoolean,
+    }.ToFrozenSet();
 
     /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and
     /// selected argument keeps its own carrier: MAX / MIN return "the content of the argument-1 having the greatest
@@ -347,10 +346,10 @@ internal static class IntrinsicCarrierRules
     /// an even count the arithmetic mean of the two middle values, which is not a selection). Every comparison is made
     /// "according to the rules for simple conditions" (§2023:15.59.4 RV1 / §2023:15.63.4 RV1 / §2023:15.71.4 RV2 / §2023:15.72.4 RV2 / §2023:15.61.4 RV3).
     /// The one statement of the set <see cref="SelectionNeedsExactLane"/> is asked for (<see cref="CarrierProfile.Selects"/>).</summary>
-    internal static readonly FrozenSet<string> SelectionFunctions = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> SelectionFunctions = new[]
     {
-        "MAX", "MIN", "ORD-MAX", "ORD-MIN", "MEDIAN",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin, IntrinsicFunction.Median,
+    }.ToFrozenSet();
 
     /// <summary>
     /// The second half of the always-SDIDI set <see cref="FunctionCarrierLaw.DecidedByFunction"/> routes by: functions whose standard-mode returned value a RULE fixes
@@ -374,12 +373,12 @@ internal static class IntrinsicCarrierRules
     ///         addition rounds a fixed-point argument too.</item>
     /// </list>
     /// </remarks>
-    internal static readonly FrozenSet<string> StandardValueFixedByRule = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> StandardValueFixedByRule = new[]
     {
-        "SQRT", "FACTORIAL", "INTEGER-OF-BOOLEAN",
-        "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
-        "COMBINED-DATETIME",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Sqrt, IntrinsicFunction.Factorial, IntrinsicFunction.IntegerOfBoolean,
+        IntrinsicFunction.Annuity, IntrinsicFunction.PresentValue, IntrinsicFunction.Variance, IntrinsicFunction.StandardDeviation,
+        IntrinsicFunction.CombinedDatetime,
+    }.ToFrozenSet();
 
     /// <summary>
     /// ⛔ THE THIRD ROUTE TO THE SDIDI BODY, AND THE ONLY ONE DECIDED FROM THE ARGUMENT'S LIFT (a function
@@ -406,10 +405,10 @@ internal static class IntrinsicCarrierRules
     /// their argument is converted because their comparisons are (§2023:8.8.4.2.4), which <see cref="SelectionFunctions"/> says.
     /// <c>ExactCarrierBoundaryDriftTests</c> pins both facts.</para>
     /// </remarks>
-    internal static readonly FrozenSet<string> EquivalentExpressionUnaryArms = new[]
+    internal static readonly FrozenSet<IntrinsicFunction> EquivalentExpressionUnaryArms = new[]
     {
-        "ABS", "SIGN", "INTEGER-PART", "FRACTION-PART",
-    }.ToFrozenSet(StringComparer.Ordinal);
+        IntrinsicFunction.Abs, IntrinsicFunction.Sign, IntrinsicFunction.IntegerPart, IntrinsicFunction.FractionPart,
+    }.ToFrozenSet();
 
     /// <summary>An exact scaled operand: its unscaled digits (<c>NumX.Digits</c>, 0 when it has no bound of its own: an
     /// intrinsic's value, a windowed or image-decoded read), its scale and whether it is a table(ALL) argument, which stands for an
@@ -446,7 +445,7 @@ internal static class IntrinsicCarrierRules
     /// 16-byte binary item (39 digits), whose unsigned values reach 2^128 - 1.</para>
     /// <para>The aligned value's own digits are an UPPER bound by construction: an argument's unscaled digits plus
     /// the scale gap it is shifted by.</para></remarks>
-    internal static bool AlignmentMayLeaveCarrier(string functionName, IReadOnlyList<AlignedOperand?> operands)
+    internal static bool AlignmentMayLeaveCarrier(IntrinsicFunction function, IReadOnlyList<AlignedOperand?> operands)
     {
         if (operands.Count == 0 || operands.Any(x => x is null)) return false;
         var xs = operands.Select(x => x!.Value).ToList();
@@ -465,7 +464,7 @@ internal static class IntrinsicCarrierRules
         if (xs.Any(x => x.Unbounded))
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),
                 xs.Max(x => NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, x.Scale, x.Digits, null)) + (s - x.Scale)));
-        bool addsNothing = functionName is "REM" or "MAX" or "MIN";
+        bool addsNothing = function is IntrinsicFunction.Rem or IntrinsicFunction.Max or IntrinsicFunction.Min;
         if (addsNothing && xs.All(x => x.Scale == s && !x.RunTimeScaled && x.Digits <= PicInfo.ScaledCarrierDigits)) return false;
         // ⛔ THE BOUND IS ON THE VALUE, NOT ON THE WIDEST ARGUMENT PLUS A DIGIT COUNT. Argument i, aligned to the common
         // scale, is below 10^D_i (D_i its unscaled digits plus the scale gap — a table(ALL) argument stands for an
@@ -483,15 +482,15 @@ internal static class IntrinsicCarrierRules
         // each have two such arguments would not show it).
         if (bounds.Any(t => t is null)) return true;
         var terms = bounds.Select(t => t!.Value).OrderByDescending(t => t).ToList();
-        UInt128? bound = functionName switch
+        UInt128? bound = function switch
         {
-            "SUM" => SumOf(terms),
-            "RANGE" => SumOf(terms.Take(2)),
-            "MOD" => SumOf(terms),
-            "REM" or "MAX" or "MIN" => terms[0],
-            "MEDIAN" or "MIDRANGE" => SumOf(terms.Take(2)) is { } two && two <= UInt128.MaxValue / 10 ? two * 10 : null,
+            IntrinsicFunction.Sum => SumOf(terms),
+            IntrinsicFunction.Range => SumOf(terms.Take(2)),
+            IntrinsicFunction.Mod => SumOf(terms),
+            IntrinsicFunction.Rem or IntrinsicFunction.Max or IntrinsicFunction.Min => terms[0],
+            IntrinsicFunction.Median or IntrinsicFunction.Midrange => SumOf(terms.Take(2)) is { } two && two <= UInt128.MaxValue / 10 ? two * 10 : null,
             _ => throw new UnreachableException(
-                $"AlignmentMayLeaveCarrier was asked of FUNCTION {functionName}, whose value does not stand at its arguments' common scale"),
+                $"AlignmentMayLeaveCarrier was asked of FUNCTION {IntrinsicFunctionNames.NameOf(function)}, whose value does not stand at its arguments' common scale"),
         };
         return bound is not { } b || b > (UInt128)Int128.MaxValue;
 
