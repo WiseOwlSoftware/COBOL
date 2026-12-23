@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-30",
+ "rule-digest": "6819b3829486",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#BoundSetError; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#SetCapacityNames",
+ "test-ref": "conformance:cases/14.9.39-SET/dyn_capacity_set; conformance:cases/14.9.39-SET/pb460_ec_bound_set; conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_13; conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed",
+ "notes": "§2014:14.9.35.3 GR30. a/b/c and the minimum: dyn_capacity_set TO=, UP=, DOWN=, CLAMP=; implementor maximum: T14_13 DECL CAP-UNCHANGED; expected maximum: pb460 EC-BOUND-SET lines; new occurrences initialized: pb1267 C3= after SET UP BY 1."
+}

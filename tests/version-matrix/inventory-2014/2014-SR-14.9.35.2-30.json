@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-30",
+ "rule-digest": "2048ad34ce3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLiteralAmount.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetCapacityBinder.cs#BindSetCapacity",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-30; conformance:cases/14.9.39-SET/pb458-set-capacity-literal-below-minimum; conformance:cases/14.9.39-SET/dyn_capacity_set; conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-30-2",
+ "notes": "§2014:14.9.35.2 SR30. integer-1 is nonnegative; with TO it is within the minimum and expected capacity. Arms: negative UP BY and TO above the expected capacity refused: the drafted cases; TO below the minimum: pb458-set-capacity-literal-below-minimum; DOWN BY beyond the expected capacity is not bound by it: dyn_capacity_set."
+}

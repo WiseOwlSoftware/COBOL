@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.36.3-12",
+ "rule-digest": "1802fc7870c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-12; conformance:cases/14.9.40-SORT/pb704_sort_duplicates_gr3_arms; conformance:cases/14.9.40-SORT/pb8111_sort_using_record_size; conformance:cases/14.9.40-SORT/pb714_sort_using_sharing_read_only; conformance:cases/14.9.40-SORT/pb993_sort_merge_transfer_termination; conformance:cases/14.9.24-MERGE/pb2700_sort_merge_missing_using_covered; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-9-2; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-12-2; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-12-3; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-12-4",
+ "notes": "§2014:14.9.36.3 GR12. All USING records are released as by OPEN, READ and CLOSE. Arms: record size ignores the sort file's DEPENDING ON and OCCURS DEPENDING ON items; the file is closed before sequencing; locked records are read (IGNORING LOCK); a nonfatal OPEN with no USE continues: the drafted cases; several files: pb704_sort_duplicates_gr3_arms; record sizes: pb8111_sort_using_record_size; sharing: pb714_sort_using_sharing_read_only; open failures: pb993_sort_merge_transfer_termination, pb2700_sort_merge_missing_using_covered."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-28",
+ "rule-digest": "9457d76165f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetLocaleBinder.cs#BindSaveLocale",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-28; conformance:cases/14.9.39-SET/pb64t1-set-locale-pointer-sr28; conformance:cases/14.9.39-SET/pb64t1_save_restore_locale; conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-28-2",
+ "notes": "§2014:14.9.35.2 SR28. identifier-11 is elementary and of category data-pointer. Arms: a group holding a pointer and a program-pointer refused: the drafted cases; non-pointer refused: pb64t1-set-locale-pointer-sr28; data-pointer accepted: pb64t1_save_restore_locale."
+}

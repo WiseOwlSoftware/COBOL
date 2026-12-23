@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-4",
+ "rule-digest": "9ec8522068cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#ScreenLockPhraseAgainstAutomatic",
+ "test-ref": "conformance:cases/14.9.33@2014-REWRITE-statement/2014-SR-14_9_33_2-4; conformance:cases/14.9.35-REWRITE/l1c25-rewrite-lock-phrase-automatic; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-4",
+ "notes": "§2014:14.9.33.2 SR4. No WITH LOCK or WITH NO LOCK under automatic locking. Arms: WITH LOCK: this case; WITH NO LOCK: l1c25-rewrite-lock-phrase-automatic; accepted without the phrase: SR-14_9_35_3-4."
+}

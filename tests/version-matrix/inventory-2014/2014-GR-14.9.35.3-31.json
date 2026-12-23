@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-31",
+ "rule-digest": "82004babc0d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FlowSearchError; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#SearchEmitter",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-GR-14_9_35_3-31; conformance:cases/14.9.39-SET/ec_flow_search_set_capacity",
+ "notes": "§2014:14.9.35.3 GR31. A SET of the capacity of the table being searched is not executed and raises EC-FLOW-SEARCH. Arms: SEARCH ALL, and a SET of another table inside a SEARCH: this case; serial SEARCH of the same table: ec_flow_search_set_capacity."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-13",
+ "rule-digest": "5cec75a26754",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#SortBindTable",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-13; conformance:cases/8.4.2.3-Subscripts/pb1055-table-sort-subject-subscripts; conformance:cases/8.4.2.3-Subscripts/pb1055_table_sort_nested_subject; conformance:cases/8.4.3.3-Reference-modification/pb2511-sort-table-subject-refmod; conformance:cases/14.9.40-SORT/SR-14_9_40_3-13",
+ "notes": "§2014:14.9.36.2 SR13. data-name-2 of a table SORT has an OCCURS clause, is subscripted only for enclosing tables and is not reference-modified. Arms: no OCCURS: this case; subscripting: pb1055-table-sort-subject-subscripts, pb1055_table_sort_nested_subject; reference modification: pb2511-sort-table-subject-refmod; legal: SR-14_9_40_3-13."
+}

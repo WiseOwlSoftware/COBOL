@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.31.2-3",
+ "rule-digest": "a9d3e14fed35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcBinder.cs#BindResume",
+ "test-ref": "conformance:cases/14.9.31@2014-RESUME-statement/2014-SR-14_9_31_2-3; conformance:cases/14.9.33-RESUME/l1c24-resume-at-declarative-paragraph; conformance:cases/14.9.33-RESUME/l1c24-resume-at-declarative-section; conformance:cases/14.9.33-RESUME/SR-14_9_33_3-3; conformance:cases/14.2-Procedure-division-structure/pb1010_method_declaratives; conformance:cases/14.9.31@2014-RESUME-statement/2014-SR-14_9_31_2-3-2; conformance:cases/14.9.31@2014-RESUME-statement/2014-SR-14_9_31_2-3-3",
+ "notes": "§2014:14.9.31.2 SR3. procedure-name-1 shall be in the nondeclarative part of the function, method or program. Arms: function accepted and refused: the drafted cases; method refused: a drafted case, accepted: pb1010_method_declaratives; program refused: l1c24-resume-at-declarative-paragraph and -section, accepted: SR-14_9_33_3-3."
+}
