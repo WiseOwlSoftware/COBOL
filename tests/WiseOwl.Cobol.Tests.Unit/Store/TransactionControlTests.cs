@@ -39,8 +39,8 @@ public sealed class TransactionControlTests
 
     private static readonly IOException Refusal = new("refused by the host");
 
-    /// <summary>One activated APPLY COMMIT clause as the emitted program class holds it: its data item, the image of it
-    /// <c>__CommitSave</c> keeps, and the FILE STATUS item <c>__CommitStatus</c> stores a refused file's status into.</summary>
+    /// <summary>One activated APPLY COMMIT clause as the emitted program class holds it: its data item, the storage
+    /// <c>__CommitItems</c> answers it is in, and the FILE STATUS item <c>__CommitStatus</c> stores a refused file's status into.</summary>
     private sealed class Clause(FileRegistry reg, bool hasStatusItem = true)
     {
         private readonly StorageCell _cell = new() { Ref = "INITIAL".PadRight(16) };
@@ -704,12 +704,12 @@ public sealed class TransactionControlTests
         Assert.True(r.Reg.IsCommitControlled("F"));          // the live clause still names F
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // GR6: deactivated by the ROLLBACK, never saved again
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);                         // the activation, the ROLLBACK and the COMMIT
         Assert.True(r.Txn.AnyActive);
         r.Txn.Retire(live);
         Assert.Null(r.Txn.Commit());                         // §2023:14.9.7.4 GR3: the COMMIT deactivates the last clause
         Assert.False(r.Txn.AnyActive);
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);
         Assert.False(r.Reg.IsCommitControlled("F"));         // no active clause names F
     }
 
@@ -859,7 +859,7 @@ public sealed class TransactionControlTests
         Assert.True(r.Txn.AnyActive);
         Assert.Null(r.Txn.Commit());
         Assert.Equal(1, gone.Saves);                         // deactivated: never saved again
-        Assert.Equal(2, kept.Saves);
+        Assert.Equal(3, kept.Saves);                         // the activation, item 8's ROLLBACK and the COMMIT
     }
 
     public static TheoryData<FileOrg, bool> OrgsByStatement()
