@@ -5113,7 +5113,8 @@ public static class DiagnosticCatalog
         + "first 'P' or immediately follow the last; SR20 — 'V' and the decimal separator are mutually "
         + "exclusive; SR21 — 'Z' and '*' are mutually exclusive; SR22 — neither 'S' nor '*' beside a BLANK WHEN "
         + "ZERO clause; SR23 — '+', '-', 'CR', 'DB' are mutually exclusive; SR24 — one currency symbol and one "
-        + "editing sign control symbol as FIXED insertion; SR29 — for floating insertion, at least one insertion "
+        + "editing sign control symbol as FIXED insertion; SR26 — the currency symbol not after a floating insertion string of an "
+        + "EXTENDED editing sign control symbol, except at the right end; SR29 — for floating insertion, at least one insertion "
         + "symbol to the LEFT of the decimal point position. Under DECIMAL-POINT IS COMMA every rule written for "
         + "the period reads for the comma and vice versa (SR13), so the message names the separator in force.",
         "ISO §2023:13.18.40.3 SR12-SR29",
@@ -6691,7 +6692,7 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2168 — a VALUE clause on a data item of class index, message-tag, object or pointer
     /// (ISO §2023:13.16.3 SR10; §2023:13.18.63.3 SR9 restates four of those usages by name), whether the entry wrote the
-    /// USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1). SR9's four usages are screened together,
+    /// USAGE clause or acquired it from its group (§2023:13.18.60.4 GR1) or its type (§2023:13.18.57.4 GR1). SR9's four usages are screened together,
     /// as is USAGE INDEX — which SR9 does not name and SR10 does:
     /// `77 I USAGE INDEX VALUE 7.` is refused, not compiled to seed the index item.</summary>
     public static readonly DiagnosticDescriptor ValueOnNonLiteralUsage = new(
@@ -7853,7 +7854,8 @@ public static class DiagnosticCatalog
         "COBOL2404", "data-clause-placement", DiagnosticSeverity.Error,
         "An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, "
         + "outside the sections that admit it, on an entry without a data-name, or (EXTERNAL) in the same entry "
-        + "as REDEFINES or BASED; or an OCCURS clause was specified on an entry whose level-number is 01 or 77.",
+        + "as REDEFINES or BASED; or a TYPE or SAME AS clause brings the EXTERNAL clause of an external type declaration into "
+        + "such an entry (§2023:13.18.22.4 GR3); or an OCCURS clause was specified on an entry whose level-number is 01 or 77.",
         "ISO §2023:13.16.3 SR5/SR6/SR7 · §2023:13.18.22.3 SR1 · §2023:13.18.27.3 SR1 b) · §2023:13.18.38.3 SR1 a)",
         Rule1985: "§1985:VI.5.10.3 SR1 / §1985:VI.5.3.4 GR1 / §1985:VI.5.8.3 SR1 / §1985:X.4.3.3 SR2 / §1985:X.4.3.3 SR3 / §1985:X.4.3.3 SR5 / §1985:X.4.6.3 SR1");
 
@@ -9762,9 +9764,11 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ArithmeticCompositeTooWide = new(
         "COBOL0805", "arithmetic-composite-too-wide", DiagnosticSeverity.Error,
         "The composite of the operands of an arithmetic statement spans more than 31 digits (18 at COBOL-85). §2023:14.7.7 rule 2 a): \"the "
-        + "composite of operands shall not contain more than 31 digits.\" §1985:VI.6.4.4 SR2: \"must not contain more than 18 "
+        + "composite of operands shall not contain more than 31 digits.\" Rule 2 b), where an operand is an intrinsic function, a "
+        + "floating-point literal or an item of a binary or floating-point usage: \"the composite of all other operands shall not "
+        + "contain more than 31 digits.\" §1985:VI.6.4.4 SR2: \"must not contain more than 18 "
         + "decimal digits\"; the 1985 MULTIPLY and DIVIDE composite superimposes the receiving data items only.",
-        "ISO §2023:14.7.7 rule 2 a); §1985:VI.6.4.4 SR2");
+        "ISO §2023:14.7.7 rule 2 a), b); §1985:VI.6.4.4 SR2");
 
     /// <summary>COBOL0806 — arithmetic standard binary unsupported.</summary>
     public static readonly DiagnosticDescriptor ArithmeticStandardBinaryUnsupported = new(
@@ -10014,9 +10018,10 @@ public static class DiagnosticCatalog
     /// <summary>COBOL0888 — procedure header item not linkage root.</summary>
     public static readonly DiagnosticDescriptor ProcedureHeaderItemNotLinkageRoot = new(
         "COBOL0888", "procedure-header-item-not-linkage-root", DiagnosticSeverity.Error,
-        "A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. §2023:14.2.2 SR1: "
-        + "\"Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section.\"",
-        "ISO §2023:14.2.2 SR1",
+        "A PROCEDURE DIVISION USING or RETURNING item is not a level 01 or 77 linkage section entry. §2023:14.2.2 SR1, for USING: "
+        + "\"Data-name-1 shall be defined as a level 01 entry or a level 77 entry in the linkage section.\" SR5, for RETURNING: "
+        + "\"Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section.\"",
+        "ISO §2023:14.2.2 SR1; §2023:14.2.2 SR5",
         Rule1985: "§1985:X.5.1");
 
     /// <summary>COBOL0897 — declarative use rule.</summary>
@@ -10237,8 +10242,9 @@ public static class DiagnosticCatalog
     /// <summary>COBOL5999 — type name undefined.</summary>
     public static readonly DiagnosticDescriptor TypeNameUndefined = new(
         "COBOL5999", "type-name-undefined", DiagnosticSeverity.Error,
-        "The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58).",
-        "ISO §2023:13.18.57; §2023:13.18.58",
+        "The type-name of a TYPE clause, or of a USAGE POINTER TO phrase, is defined by no TYPEDEF entry (§2023:13.18.57, "
+        + "§2023:13.18.60.4 GR23, §2023:13.18.58).",
+        "ISO §2023:13.18.57; §2023:13.18.60.4 GR23; §2023:13.18.58",
         No1985Rule: No1985Type);
 
     /// <summary>COBOL1530 — type declaration self reference.</summary>

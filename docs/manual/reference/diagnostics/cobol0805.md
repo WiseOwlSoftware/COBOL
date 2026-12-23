@@ -29,7 +29,9 @@ positions than the edition allows. [§1985:VI.6.4.4 SR2](../../../standard/1985/
 in a statement aligned on their decimal points", and says it "must not contain more than 18 decimal digits". The
 statement page says which operands count: all of them in a plain ADD or SUBTRACT, the receiving items alone in MULTIPLY
 and DIVIDE at COBOL-85. From COBOL-2002 the limit is 31 digits
-([§2023:14.7.7](../../../standard/2023/clause-14-7/#14-7-7) rule 2 a)).
+([§2023:14.7.7](../../../standard/2023/clause-14-7/#14-7-7) rule 2 a)). An intrinsic function, an item of a binary or
+floating-point usage (`BINARY-LONG`, `FLOAT-SHORT` and the like) and, from COBOL-2014, a floating-point literal are left out of the
+composite, and the other operands still have the limit of 31 digits (rule 2 b)).
 
 An item with many integer digits and an item with many fraction digits draw it together even when each is small
 enough alone: `PIC 9(10)` and `PIC V9(10)` superimpose to 20 digits.

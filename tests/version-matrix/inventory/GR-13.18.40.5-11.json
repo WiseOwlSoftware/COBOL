@@ -3,6 +3,6 @@
  "rule-digest": "2a554c268230",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/MonetaryFacts.cs#Require",
- "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_picture_locale_smoke; conformance:cases/13.18.40-PICTURE/GR-13_18_40_5-11",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_picture_locale_smoke; conformance:cases/13.18.40-PICTURE/GR-13_18_40_5-11; conformance:cases/13.18.40-PICTURE/picture_locale_named_and_current",
  "editions": "2002,2014,2023"
 }

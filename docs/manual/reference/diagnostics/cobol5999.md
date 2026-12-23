@@ -24,8 +24,8 @@ The type-name of a TYPE clause is defined by no TYPEDEF entry ([§2023:13.18.57]
 ## Cause and fix
 
 <!-- hand:cause -->
-A data description entry writes `TYPE type-name-1`, and no entry with a TYPEDEF clause declares that type-name: usually
-a misspelling, or a type declared in another program. The TYPE clause takes its description from a type declaration.
+A data description entry writes `TYPE type-name-1` or `USAGE POINTER TO type-name-1`, and no entry with a TYPEDEF clause
+declares that type-name: usually a misspelling, a type declared in another program, or the name of a data item. The TYPE clause takes its description from a type declaration.
 [§2023:13.18.57.4 GR1](../../../standard/2023/clause-13-18-57/#13-18-57-4-gr1): "The TYPE clause specifies that the
 data description of the subject of the entry is specified by type-name-1." A type declaration is an entry with the
 TYPEDEF clause, and
