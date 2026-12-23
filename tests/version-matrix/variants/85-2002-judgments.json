@@ -17260,6 +17260,16 @@
     "reached": false,
     "why": "Every ALL literal is the VALUE of, is moved to or is compared with an alphanumeric item or a group; no numeric or numeric-edited item is declared."
    }
+  },
+  "pb8319_table_of_one_redefines": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and is no other name of the program, so no index-name is written twice or qualified."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "The one INSPECT replaces a one-character literal by a one-character literal; no size mismatch at run time."
+   }
   }
  }
 }
