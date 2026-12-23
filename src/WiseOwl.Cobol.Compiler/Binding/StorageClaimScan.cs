@@ -167,7 +167,7 @@ internal sealed class StorageClaimScan
                 case Core.FunctionCallContext fc when fc.functionArgList() is { } fargs && fc.functionName() is { } fname:
                     var function = new AskedWord(fname.GetText(), Function: true);
                     foreach (var farg in fargs.functionArgument())
-                        if (Head(ActivationArguments.Reduce(null, null, farg.booleanExpression(), farg.arithmeticExpression()).Reference) is { } h)
+                        if (Head(SoleOperand.DataRef(farg.arithmeticExpression())) is { } h)
                             Operands.Add(new Entry(new ByReferenceOperand(h, Invoke: false, SlotsOnly: false), Asked: function));
                     break;
 

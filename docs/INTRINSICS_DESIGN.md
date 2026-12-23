@@ -968,10 +968,10 @@ section's own name. Goldens `85/pb990_user_word_types_one_per_word`, negatives `
 
 ### A boolean EXPRESSION is an intrinsic argument (FMT-15.45.2 / §2023:8.4.3.2.3 SR8).
 
-`functionArgument` gained its `booleanExpression` alternative behind the ARGUMENT-scoped `boolArgAhead()` predicate
-(the condition-scoped `boolExprAhead()` would have read a B-AND FOLLOWING the call —
-`COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND BB` — as belonging to the numeric argument 5; the argument
-scan stops at a depth-0 comma or the argument list's `)`). The operand is a `BoundBoolOperand` of class boolean
+`functionArgument` has a `booleanExpression` alternative behind `boolExprAhead()`, the predicate every operand position
+asks: it reads ONE operand (`BooleanExpressionLookahead`), so in
+`COMPUTE BR = FUNCTION BOOLEAN-OF-INTEGER(5, 8) B-AND BB` the B-AND is the COMPUTE expression's, not the argument 5's or 8's,
+and in `FUNCTION CONCAT(X B1 B-AND B2)` it is the second argument's. The operand is a `BoundBoolOperand` of class boolean
 (`IntrinsicArgumentRules.ClassOf1`), imaged as its '0'/'1' string through the ONE `BooleanRenderer` (intercepted at
 `OperandText.AsString`'s entry, which has the per-unit renderer). The lexer's boolean literal admits ZERO length
 (`[01]*` — §2023:8.3.3.4.4 GR4: B"" is a boolean literal; INTEGER-OF-BOOLEAN of it is 0). A BIT GROUP argument waits on

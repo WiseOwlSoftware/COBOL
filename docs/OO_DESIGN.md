@@ -443,9 +443,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    characters is `ActivationCategory.FigurativeBoolean`), and a MOVE refusal that names its rule (`MoveViolation`) —
    and the bind-time copy's one refusal the standard does not make is gone (a group argument BY CONTENT into a numeric
    formal: §2023:14.8.2.2 SR2's MOVE admits it). The GR8 reduction is written once (`ActivationArguments.Reduce`);
-   reducing a keyword-less CALL argument before dispatching its shape keeps CALL's boolean arm from passing an
-   identifier that reaches a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
-   BY REFERENCE. Pair mode is OUTSIDE the prototype signature classification, in the relation:
+   a keyword-less CALL argument is reduced before its shape is dispatched, so a sole identifier is passed BY REFERENCE
+   (§2023:14.9.4.4 GR9 a) 1.). Pair mode is OUTSIDE the prototype signature classification, in the relation:
    `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors (through
    `DescriptionDifference`) and `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name; §2023:9.3.8.2.4 makes its identity each expansion's

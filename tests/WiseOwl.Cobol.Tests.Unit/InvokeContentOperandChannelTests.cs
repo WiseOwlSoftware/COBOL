@@ -13,15 +13,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <summary>
 /// PARSE-level pins for the INVOKE <c>BY CONTENT</c> operand group (ISO §2023:14.9.23.2 — <c>arithmetic-expression-1 |
 /// boolean-expression-1 | identifier-5 | literal-2</c>).
-/// <para>⛔ WHY THESE EXIST AS PARSE TESTS RATHER THAN OUTPUT ASSERTIONS. The boolean alternative is gated by
-/// <c>{boolExprAhead()}?</c>, the SHARED condition predicate, whose scan runs to the statement's period — so in
-/// <c>USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2</c> the FIRST argument's decision already sees the SECOND
-/// argument's <c>B-AND</c> and takes the boolean alternative. The compiler is correct anyway because the BINDER
-/// reduces a B-operator-free <c>booleanExpression</c> back to its bare <c>valueOperand</c>. That makes the
-/// output-level regression controls in <c>pb46_invoke_by_content_boolean</c> pass — and pass EQUALLY WELL if the
-/// over-reach never happened at all, in which case they would be testing nothing
-/// (feedback_green_gates_arent_evidence). These tests assert the over-reach IS real, which is what makes those
-/// controls evidence.</para>
+/// <para>The boolean alternative is entered on <c>{boolExprAhead()}?</c>, asked of ONE operand: an operand with a boolean
+/// operator of its own takes it, and the operand before such an argument keeps its own alternative.</para>
 /// </summary>
 public sealed class InvokeContentOperandChannelTests
 {
@@ -91,20 +84,23 @@ public sealed class InvokeContentOperandChannelTests
         Assert.NotNull(args[0].expressionArgument()?.arithmeticExpression());
     }
 
-    /// <summary>⛔ THE OVER-REACH ITSELF, ASSERTED. A boolean argument LATER in the same statement pulls the
-    /// FIRST argument into the boolean node, because <c>boolExprAhead()</c> scans to the period. This is the
-    /// fact that makes the binder's <c>UnwrapBareBool</c> normalization load-bearing rather than defensive —
-    /// and the fact that makes the golden's regression controls mean something.</summary>
+    /// <summary>An argument ends where the next one begins, so a later argument's boolean operator is not the first
+    /// one's: each is the operand its own text is (§2023:14.9.23.4 GR4).</summary>
     [Theory]
-    [InlineData("BY CONTENT N + 1")]   // arithmetic-expression-1
-    [InlineData("BY CONTENT N")]       // identifier-5
-    [InlineData("BY CONTENT 42")]      // numeric literal-2
-    [InlineData("BY CONTENT \"XY\"")]  // alphanumeric literal-2
-    public void ALaterBooleanArgument_PullsTheEarlierOperandIntoTheBooleanNode(string firstArg)
+    [InlineData("BY CONTENT N + 1 BY CONTENT", false)]   // arithmetic-expression-1
+    [InlineData("BY CONTENT N BY CONTENT", false)]       // identifier-5
+    [InlineData("BY CONTENT 42 BY CONTENT", true)]       // numeric literal-2
+    [InlineData("BY CONTENT \"XY\" BY CONTENT", true)]   // alphanumeric literal-2
+    [InlineData("BY CONTENT N + 1", false)]              // the phrase carries over to the next operand
+    [InlineData("BY CONTENT \"XY\"", true)]
+    public void ALaterBooleanArgument_LeavesTheEarlierOperandItsOwnAlternative(string firstArg, bool literal)
     {
-        var args = ArgsOf($"INVOKE O \"M\" USING {firstArg} BY CONTENT B1 B-AND B2.");
+        var args = ArgsOf($"INVOKE O \"M\" USING {firstArg} B1 B-AND B2.");
         Assert.Equal(2, args.Count);
-        Assert.NotNull(args[0].expressionArgument()?.booleanExpression());   // the over-reach — real, and harmless by construction
+        var first = args[0].expressionArgument();
+        Assert.Null(first?.booleanExpression());
+        Assert.Equal(literal, first?.literal() is not null);
+        Assert.Equal(!literal, first?.arithmeticExpression() is not null);
         Assert.NotNull(args[1].expressionArgument()?.booleanExpression());
     }
 
