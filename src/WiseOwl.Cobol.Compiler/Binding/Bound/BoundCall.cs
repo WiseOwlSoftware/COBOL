@@ -143,6 +143,11 @@ public sealed record BoundCallProgram(
     /// reads the flag pair.</summary>
     public bool IsPointerTarget { get; init; }
 
+    /// <summary>The path in whose scope of program-names <see cref="LiteralName"/> is located when a program-prototype-name identifies the
+    /// program (<c>ProgramPrototype.ScopePath</c>: §2023:12.3.8.4 GR10, §2023:8.4.6.8). Null for a name the CALL itself writes, whose
+    /// scope is the calling element's (§2023:8.4.6.3).</summary>
+    public string? ScopePath { get; init; }
+
     /// <summary>True when the ACTIVATING element held the activated element's formal parameters and RETURNING item when it
     /// was compiled — an AS NESTED call, a program-prototype whose details §2023:12.3.8.4 GR10 a) / b) took from this
     /// compilation group or GR10 c) from the external repository, a user-defined function (§2023:12.3.8.4 GR11) — so §2023:14.8.2 /
@@ -174,9 +179,11 @@ public sealed record BoundCallProgram(
 /// <paramref name="RefusesEveryActiveProgram"/> is which edition's GR5 the statement obeys
 /// (<see cref="WiseOwl.Cobol.Runtime.DialectBehavior.CancelRefusesEveryActiveProgram"/>): from 2002 a CANCEL of
 /// any active program raises EC-PROGRAM-CANCEL-ACTIVE; at 85 only one of a program called and not exited does, and a
-/// CANCEL of the run unit's main program, never called, takes no action (§1985:X.5.3.4 GR8).</summary>
+/// CANCEL of the run unit's main program, never called, takes no action (§1985:X.5.3.4 GR8).
+/// A target's <c>ScopePath</c> is <see cref="BoundCallProgram.ScopePath"/>'s fact, set for a target written as a
+/// program-prototype-name (§2023:14.9.5.4 GR1 c).</summary>
 public sealed record BoundCancel(
-    IReadOnlyList<(string? LiteralName, BoundOperand? DynamicName)> Targets, bool RefusesEveryActiveProgram) : BoundStatement;
+    IReadOnlyList<(string? LiteralName, BoundOperand? DynamicName, string? ScopePath)> Targets, bool RefusesEveryActiveProgram) : BoundStatement;
 
 /// <summary><c>EXIT PROGRAM [RAISING …]</c> (ISO §2023:14.9.14 Format 2): in a program NOT under the control of a
 /// calling runtime element it is equivalent to CONTINUE (GR2 — "no exception condition is raised even if the

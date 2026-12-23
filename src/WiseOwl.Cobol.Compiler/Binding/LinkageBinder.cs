@@ -182,6 +182,18 @@ internal sealed record ProgramPrototype(string Name, string ExternalizedName, Pr
     /// containing program), so the program a CALL through the prototype activates by its externalized name is the one
     /// whose formals the bind checked (DESIGN-external-repository §4.2).</summary>
     public bool DefinitionCompiledHere => Details.Origin.IsDefinitionCompiledHere;
+
+    /// <summary>⛔ THE PATH OF THE PROGRAM THAT DIRECTLY CONTAINS THE PROGRAM THIS PROTOTYPE NAMES, empty when that one is outermost: the scope a
+    /// CALL or CANCEL through the prototype locates it in, whatever program executes the statement. A prototype names ONE program, and the
+    /// scope of the statement's own element (§2023:8.4.6.3) can hold another of the same name. GR10 a) takes the details from a program
+    /// definition of that externalized name, "which is the program that will be called", and b) and c) name the program by its
+    /// externalized name too; only outermost programs have one (§2023:8.3.2.2), so a program contained in the caller is not it.
+    /// A containing program definition named by its program-name (§2023:8.4.6.8) can be contained itself, and is then found where it is
+    /// contained: §2023:8.4.6.3 SR1 gives that name to its container's statements, not to those of the programs within it.</summary>
+    public string ScopePath => Details.Origin is GroupUnitOrigin { Unit.Parent: { } container } ? container.RegistryKey : "";
+
+    /// <summary>Whether <paramref name="unit"/> is the program definition of this compilation group that this prototype names.</summary>
+    public bool Names(BoundUnit? unit) => Details.Origin is GroupUnitOrigin { Unit: var named } && ReferenceEquals(named, unit);
 }
 
 /// <summary>
