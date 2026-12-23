@@ -171,7 +171,8 @@ public static class CobolTable
     /// <summary>The displacement of an occurrence out of range: exact below 2^54, which no record reaches, and past it a value
     /// the other subscripts of the reference cannot take back into the record. A table has seven dimensions at most, so the
     /// sum of their displacements stays within <c>long</c>, one of 2^60 outweighs six of -2^57, and one of -2^57 outweighs six
-    /// exact ones. Bounding every one at the same distance would let two of opposite sign cancel.</summary>
+    /// exact ones. Bounding every one at the same distance would let two of opposite sign cancel.
+    /// Past 2^54 the reference is always outside the record, on a side that is not exact when the parts have opposite signs.</summary>
     private static long Displaced(long occurrence, long stride)
     {
         Int128 exact = ((Int128)occurrence - 1) * stride;
