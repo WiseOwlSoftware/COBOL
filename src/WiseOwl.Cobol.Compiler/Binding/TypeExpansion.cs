@@ -767,6 +767,7 @@ internal sealed class TypeExpansion(DataBinder data)
                     && (ItemCategory.GroupKindsOf(p) & (GroupKinds.Alphanumeric | GroupKinds.StronglyTyped)) != 0)
                 {
                     item.OwnUsage = au;
+                    DescriptionInheritance.WithdrawImpliedPicture(item, au);
                     // ⛔ THE SAME transform §2023:13.18.60.4 GR1 applies to a subordinate leaf — one method, so this
                     // third acquisition route cannot drift from the other two (a private
                     // copy of the `Binary or Packed or Comp5` hand-list would silently drop every other usage).
@@ -778,7 +779,10 @@ internal sealed class TypeExpansion(DataBinder data)
                     // the walk (it completes only an item with no usage of its own) never repairs.
                     if (item.Pic is null && data.Demand.PictureAsWrittenOf(p) is var groupProfile
                         && (groupProfile.UsageSynthesized || groupProfile.Pending is not PicPending.None))
+                    {
                         groupProfile.GiveTo(item);
+                        data.ValueLiterals.ScreenLiteralsOfAcquiredDescription(item);
+                    }
                     // The clause travels WHOLE: its WITH NO SIGN phrase (§2023:13.18.60.2) is not a separate clause,
                     // so GR3's "as though specified for the subject" carries it too. Recorded, not applied — the
                     // ONE adjudication site (ApplyEffectiveNoSign, from UsageInheritancePass) runs later in the

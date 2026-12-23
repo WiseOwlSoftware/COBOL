@@ -260,6 +260,18 @@ internal sealed class DescriptionInheritance(DataBinder data)
         item.Pending = PicPending.None;
     }
 
+    /// <summary>§2023:13.16.3 SR9 implies a PICTURE clause where one may be omitted, and SR8 forbids the clause to an item of a picture-less
+    /// usage. The implication runs before the usage of a group is applied (<see cref="Passes.SynthesizeImpliedPicturesPass"/>), so an item that
+    /// takes such a usage gives the implied picture up here and is described as the entry that writes the usage itself is:
+    /// <c>01 G USAGE BINARY-LONG. 05 A VALUE 5.</c> as <c>05 A USAGE BINARY-LONG VALUE 5.</c>. No PICTURE is reported, for none is written.</summary>
+    internal static void WithdrawImpliedPicture(DataItem item, Usage acquired)
+    {
+        if (!item.PicIsValueImplied || !UsageFamilies.IsPictureless(acquired)) return;
+        item.Pic = null;
+        item.PictureText = null;
+        item.PicIsValueImplied = false;
+    }
+
     /// <summary>The ELEMENTARY arm of the §2023:13.18.60.4 GR1 walk — where the invariant is made true: an item that
     /// acquired its usage from a group binds as though it had written the clause itself.</summary>
     private void UsageInheritanceElementary(DataItem item, InheritedUsage fromGroup)
@@ -301,6 +313,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
             item.TableValues = null;
         }
 
+        if (acquired) WithdrawImpliedPicture(item, effective);
+
         if (item.Pic is null)
         {
             // ── A PICTURE-LESS elementary item ────────────────────────────────────────────────────────────
@@ -331,6 +345,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
             {
                 item.Pic = profile;
                 item.PicIsUsageSynthesized = true;
+                data.ValueLiterals.ScreenLiteralsOfAcquiredDescription(item);
             }
             // A picture-less item whose effective usage REQUIRES a picture is §2023:13.16.3 SR8's second sentence,
             // screened once by the CheckPictureRequired closing guard — the same hole with or without a
@@ -436,7 +451,10 @@ internal sealed class DescriptionInheritance(DataBinder data)
     {
         // An item analyzed under the same usage still owes the group's clause SR28 (§2023:12.3.7.3): its entry left the question to it.
         if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective && pic.CurrencyClass is null) return;
-        if (PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
+        // The screen asks what the PICTURE character-string describes, and BLANK WHEN ZERO made a numeric one numeric-edited when the entry was
+        // bound, with usage display assumed.
+        bool promoted = pic.IsBlankWhenZeroPromotion();
+        if (PictureAnalyzer.ScreenUsageAgainstPicture(promoted ? PicCategory.Numeric : pic.Category, effective, explicitUsage: true,
                 item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass) is not { } screened)
         {
             // The inherited usage was refused against the item's PICTURE: the item binds as a recovery profile, as the
@@ -444,6 +462,9 @@ internal sealed class DescriptionInheritance(DataBinder data)
             item.Pic = PicInfo.Recovery(pic.Length);
             return;
         }
+        // Of any other usage than the two the clause may be written with (§2023:13.18.8.3 SR2), the item is numeric, as the entry that writes
+        // the usage itself is bound, and the clause's own screen reports the usage (ClauseSubjectRules.BlankWhenZeroViolation).
+        if (promoted && !UsageFamilies.IsDisplayOrNational(screened)) pic = pic.WithoutBlankWhenZeroPromotion();
         if (screened != pic.Usage)
             item.Pic = DataDescriptionGates.RefuseIfGated(pic with
             {

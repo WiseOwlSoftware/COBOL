@@ -438,6 +438,19 @@ public sealed record PicInfo(
         !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
         && clause.CharacterString.AsSpan().IndexOfAny('S', 's') >= 0;
 
+    /// <summary>Whether BLANK WHEN ZERO made this item numeric-edited (ISO §2023:13.18.8.4 GR2; §1985:VI.5.4.4 GR2): its PICTURE
+    /// character-string describes a numeric item, for it holds no symbol but '9', 'S', 'V' and 'P' and their repetition counts
+    /// (§2023:13.18.40.4 GR11). Read from the recorded PICTURE as <see cref="BlankWhenZeroSigned"/> is.</summary>
+    public bool IsBlankWhenZeroPromotion() =>
+        !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
+        && clause.CharacterString.AsSpan().IndexOfAnyExcept("9SVPsvp()0123456789") < 0;
+
+    /// <summary>The numeric profile <see cref="IsBlankWhenZeroPromotion()"/> was made from.</summary>
+    public PicInfo WithoutBlankWhenZeroPromotion() => this with
+    {
+        Category = PicCategory.Numeric, EditMask = null, EditingRules = null, Signed = BlankWhenZeroSigned, Length = Digits,
+    };
+
     /// <summary>Whether the PICTURE character-string describes a signed numeric item — category numeric with an 'S', or a
     /// COBOL-85 BLANK WHEN ZERO promotion of one (<see cref="BlankWhenZeroSigned"/>). The ONE question every SIGN clause
     /// subject rule asks of a profile (the elementary screen, the 1985 group screen, the inherited-clause rule).</summary>
