@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-exp10-class-numeric
-*> rules: [AR-15.35.3-1]
+*> rules: [AR-15.35.3-1, 2014-AR-15.32.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

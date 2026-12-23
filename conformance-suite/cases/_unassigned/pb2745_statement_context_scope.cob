@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2745_statement_context_scope
-*> rules: [2014-RV-15.27.2-1]
+*> rules: [2014-RV-15.27.2-1, 2014-RV-15.29.2-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

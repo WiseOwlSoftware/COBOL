@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5579-write-file-report-file
-      *> rules: [SR-14.9.51.3-12]
+      *> rules: [SR-14.9.51.3-12, 2014-SR-14.9.47.2-12]
       *> source-format: fixed
       *> portable: unverified
       *>---

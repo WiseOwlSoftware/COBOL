@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.29.2-1",
+ "rule-digest": "673300e93a70",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement",
+ "test-ref": "conformance:cases/_unassigned/pb2745_statement_context_scope",
+ "notes": "§2014:15.29.2 RV1. With TURN CHECKING without LOCATION and an exception raised the value is 31 spaces: the first and third S lines of pb2745_statement_context_scope would show a statement name or another length."
+}

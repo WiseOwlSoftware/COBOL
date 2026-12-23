@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_27_2-3
-      *> rules: [2002-RV-15.27.2-3]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.27.2-3, 2014-RV-15.29.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.27.2 RV3 (EXCEPTION-STATEMENT function). An output

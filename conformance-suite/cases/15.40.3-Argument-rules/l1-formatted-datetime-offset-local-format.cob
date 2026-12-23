@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-formatted-datetime-offset-local-format
-*> rules: [AR-15.40.3-6]
+*> rules: [AR-15.40.3-6, 2014-AR-15.36.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

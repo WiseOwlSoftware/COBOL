@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_exception_object_identity
-      *> rules: [GR-14.9.49.4-15]
-      *> accept: [2002]
+      *> rules: [GR-14.9.49.4-15, 2014-GR-14.9.45.3-14]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.49.4 GR15: "Upon entry to the associated declarative,

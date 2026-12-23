@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_34_3-1
-      *> rules: [AR-15.34.3-1]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.34.3-1, 2014-AR-15.31.2-1, 2014-RV-15.31.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.34.3 AR1 (EXP function). An output test: the program

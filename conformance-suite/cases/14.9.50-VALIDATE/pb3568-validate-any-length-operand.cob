@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3568-validate-any-length-operand
-      *> rules: [SR-14.9.50.3-5]
+      *> rules: [SR-14.9.50.3-5, 2014-SR-14.9.46.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

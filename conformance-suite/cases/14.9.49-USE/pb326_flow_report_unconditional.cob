@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb326_flow_report_unconditional
-      *> rules: [GR-14.9.49.4-10]
+      *> rules: [GR-14.9.49.4-10, 2014-GR-14.9.45.3-10]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb12-exp-alphanumeric-argument
-*> rules: [AR-15.34.3-1]
+*> rules: [AR-15.34.3-1, 2014-AR-15.31.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

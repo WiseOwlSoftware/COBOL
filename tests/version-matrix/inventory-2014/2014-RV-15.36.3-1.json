@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.36.3-1",
+ "rule-digest": "02ee6c487824",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.40.4-Returned-value-rules/l1_fdt_returned_value_combination",
+ "notes": "§2014:15.36.3 RV1. Date of argument-2 with time of argument-3 across the six date forms and fractions (each line changes if either part is wrong)."
+}

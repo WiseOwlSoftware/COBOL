@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_fdt_rules_2014
 *> rules: [2014-GR-15.3.1.2.4.1-p3, 2014-GR-15.3.1.2.4.1-p5,
-*>    2014-GR-15.3.1.3-p1, 2014-GR-15.3.1.3-p2, 2014-GR-15.3.1.3-p4]
+*>    2014-GR-15.3.1.3-p1, 2014-GR-15.3.1.3-p2, 2014-GR-15.3.1.3-p4,
+*>    2014-AR-15.36.2-3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

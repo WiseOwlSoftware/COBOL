@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb344_use_mode_read_exception_2014
 *> rules: [GR-14.9.49.4-6, DOC-A.1-218, 2014-DOC-A.1-200,
-*>    2014-GR-14.9.45.3-6]
+*>    2014-GR-14.9.45.3-6, 2014-GR-14.9.45.3-7]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

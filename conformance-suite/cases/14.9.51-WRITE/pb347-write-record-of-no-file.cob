@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb347-write-record-of-no-file
-*> rules: [SR-14.9.51.3-5]
+*> rules: [SR-14.9.51.3-5, 2014-SR-14.9.47.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

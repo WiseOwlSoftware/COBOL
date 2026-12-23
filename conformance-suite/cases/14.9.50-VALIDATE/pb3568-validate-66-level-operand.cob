@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3568-validate-66-level-operand
-      *> rules: [SR-14.9.50.3-4]
+      *> rules: [SR-14.9.50.3-4, 2014-SR-14.9.46.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

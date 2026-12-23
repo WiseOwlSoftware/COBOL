@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb11-format-wrong-kind
-*> rules: [AR-15.39.3-2]
+*> rules: [AR-15.39.3-2, 2014-AR-15.35.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

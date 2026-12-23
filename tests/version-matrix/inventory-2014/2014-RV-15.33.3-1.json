@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.33.3-1",
+ "rule-digest": "6074336eda8a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#FactorialDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AsInt; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#CombineCore",
+ "test-ref": "conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches; conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_native; conformance:cases/15.4.1-Numeric-and-integer-functions/pb125_factorial_standard_decimal",
+ "notes": "§2014:15.33.3 RV1. Arms a (0 and 1), b (2), c (5, 20, ratio) each have their own output line; a wrong product changes it. Both headers need widening to 2014."
+}

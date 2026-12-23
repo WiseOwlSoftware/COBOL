@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb862-write-advancing-device-mnemonic
       *> rules: [SR-12.3.7.3-7, SR-14.9.51.3-16, 2002-SR-14.8.47.2-16, DOC-A.1-190, DOC-A.1-221,
-      *>    2014-DOC-A.1-169]
+      *>    2014-DOC-A.1-169, 2014-SR-14.9.47.2-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

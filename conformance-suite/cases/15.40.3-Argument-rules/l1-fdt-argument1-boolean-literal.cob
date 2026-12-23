@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-fdt-argument1-boolean-literal
-*> rules: [AR-15.40.3-1]
+*> rules: [AR-15.40.3-1, 2014-AR-15.36.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

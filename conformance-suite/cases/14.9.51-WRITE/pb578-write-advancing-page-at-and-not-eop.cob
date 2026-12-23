@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb578-write-advancing-page-at-and-not-eop
-      *> rules: [SR-14.9.51.3-18]
+      *> rules: [SR-14.9.51.3-18, 2014-SR-14.9.47.2-17]
       *> source-format: fixed
       *> portable: unverified
       *>---
