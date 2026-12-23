@@ -40,7 +40,7 @@ public sealed partial class DataBinder
     /// wrong, so the written TYPE / SAME AS name stays and the entry expands as a legal one would. The former
     /// recovery cleared the REFERENCE: the entry reached the later screens as a PICTURE-less leaf, so
     /// <c>01 X TYPE T ALIGNED.</c> drew COBOL1942 and COBOL0881 beside the one real refusal, COBOL2150. Dropping the
-    /// co-clause is also what makes <c>CopyEntryDescription</c>'s receiver-wins copy (<c>to.Pic ??= from.Pic</c>)
+    /// co-clause is also what makes <see cref="DescriptionCopier"/>'s receiver-wins copy (<c>to.Pic ??= from.Pic</c>)
     /// safe: the subject owns none of the clauses that copy carries — an illegal PICTURE / USAGE /
     /// REDEFINES cannot DISCARD the type's declared description.</para>
     /// <para>⛔ <b>What is dropped is the DESCRIPTION, never the ROLE.</b> SR12 also names TYPEDEF, BASED and PROPERTY as
