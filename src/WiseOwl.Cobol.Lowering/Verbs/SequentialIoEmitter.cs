@@ -43,7 +43,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     private FileRegistrationEmitter? _registration;
     /// <summary>The registration of a file connector with the runtime: its organization, record areas, LINAGE, sharing and code set.</summary>
-    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, num, places, conditions, this);
+    internal FileRegistrationEmitter Registration => _registration ??= new FileRegistrationEmitter(ctx, num, places, conditions, this, ecState);
 
     /// <summary>The declarative hook after a verb's FILE STATUS store (GR6 — after the standard status routine,
     /// BEFORE the statement's phrase branches). A statement with ENABLED EC-I-O checking for this file (>>TURN,

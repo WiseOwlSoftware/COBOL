@@ -62,6 +62,7 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
     private const string FormatEc = "EC-VALIDATE-FORMAT";
 
     private const string ContentEc = "EC-VALIDATE-CONTENT";
+    private const string RangeEc = "EC-RANGE-INVALID";
 
     private const string RelationEc = "EC-VALIDATE-RELATION";
 
@@ -126,18 +127,20 @@ internal sealed class ValidateEmitter(EmitContext ctx, ConditionRenderer cond, N
         bool raisesFormat = ec.EnabledHere(FormatEc);
         bool raisesContent = ec.EnabledHere(ContentEc) && anyContent;
         bool raisesRelation = ec.EnabledHere(RelationEc) && anyRelation;
+        // Stage three evaluates a content-validation entry's THROUGH range, which its collating sequence can invert (§2023:14.7.8 GR2; ThruMember raises it).
+        bool raisesRange = ec.EnabledHere(RangeEc) && anyContent;
         bool distributes = v.Elements().Any(e => e.Distributes);
         // A VARYING counter's expression that may be noninteger raises EC-VALIDATE-VARYING where it is evaluated (§2023:13.18.64.4 GR6).
         bool raisesVarying = ec.EnabledHere(VaryingEc)
             && v.Steps.SelectMany(step => step.Loops()).Any(l => l.Counters.Any(c => c.From is not null || c.By is not null));
         // The stages run whenever they have an effect (GR4: "Each stage is executed for all the elements of the operand before each next stage"):
         // an exception condition stage five sets, or a function or method a condition or a VARYING counter's expression activates
-        // (§2023:8.4.3.2.4 GR1), which is an effect whatever the checking, or a noninteger VARYING value. With none, stages one, three and four
+        // (§2023:8.4.3.2.4 GR1), which is an effect whatever the checking, or a noninteger VARYING value, or an inverted range of a content check. With none, stages one, three and four
         // change nothing (GR5) and are left out.
         // A VALIDATE-STATUS clause naming an element is an effect of its own (§2023:13.18.62.4 GR4, GR6), whatever the checking.
         _raisesVarying = raisesVarying;
-        bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || v.Activates || v.Statuses.Count > 0;
-        // No exception-name of the facility is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause: no stage has an
+        bool checks = raisesFormat || raisesContent || raisesRelation || raisesVarying || raisesRange || v.Activates || v.Statuses.Count > 0;
+        // No exception-name a stage can raise is enabled at this statement, no condition it evaluates activates a function and no element has a DESTINATION clause: no stage has an
         // effect (ISO §2023:14.9.50.4 GR5, GR6 e), and the statement builds nothing.
         if (!checks && !distributes) return [];
         // No element of the operand has a check: no stage applies and none is raised (ISO §2023:14.9.50.4 GR4) — except a VARYING counter's noninteger value, which the
