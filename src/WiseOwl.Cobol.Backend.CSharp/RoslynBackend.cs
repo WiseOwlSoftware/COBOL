@@ -24,6 +24,9 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// <inheritdoc/>
     public override BackendId Id => BackendId.CSharp;
 
+    /// <summary>Roslyn's ERR_TooManyUserStrings: the assembly's user-string heap is full.</summary>
+    private const string TooManyUserStrings = "CS8103";
+
     /// <summary>Write the emit tree beside the assembly as <c>&lt;out&gt;.tree.txt</c> (the hidden <c>--emit-tree</c> option; kb/Work PB6848): <see cref="EmitTreeDump"/>'s
     /// canonical text of the lowered module, under the verdict of <see cref="EmitTreeChecker"/>. A debugging aid: the file is neither the program nor a cache input.</summary>
     public bool EmitTree { get; init; }
@@ -45,7 +48,7 @@ public sealed class RoslynBackend : TreePrinterBackend
     /// assembly (always, and before compiling, so the debugging artifact survives a failed compile), then
     /// <see cref="Compile"/>, whose Roslyn diagnostics cross the seam as the front end's backend-neutral <see cref="Frontend.Diagnostics.Diagnostic"/>s
     /// (<see cref="Neutral"/>). The module was lowered once by <see cref="TreePrinterBackend.Emit"/> or by the composite that chose this printer.</remarks>
-    internal override BackendArtifact Print(EmitModule module, Binding.Model.BoundCompilation program, BackendOptions options)
+    internal override BackendArtifact PrintModule(EmitModule module, Binding.Model.BoundCompilation program, BackendOptions options)
     {
         string csharp;
         using (PhaseTimings.Begin(CompilePhase.PrintCSharp))
@@ -79,6 +82,9 @@ public sealed class RoslynBackend : TreePrinterBackend
         string? pdbPath = options.EmitPdb ? Path.ChangeExtension(options.OutputPath, ".pdb") : null;
         var result = Compile(csharp, options.OutputPath, pdbPath, options.AssemblyName,
             library ? OutputKind.DynamicallyLinkedLibrary : OutputKind.ConsoleApplication, options.RepositoryReferences ?? []);
+        // Roslyn writes strings of its own (a record struct's ToString names its members), which the lowered module's measure does not count.
+        if (!result.Success && result.Diagnostics.Any(d => d.Id == TooManyUserStrings))
+            return TextBeyondLimit(options, library) with { GeneratedSourcePath = csPath, OutputFiles = written };
         if (result.Success)
         {
             written.Add(Path.GetFullPath(options.OutputPath));

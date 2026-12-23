@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
+using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Diagnostics;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -27,6 +29,20 @@ public abstract class TreePrinterBackend : CodeGenBackend
         return Print(module, program, options);
     }
 
-    /// <summary>Print <paramref name="module"/>, the lowering of <paramref name="program"/>, and produce the executable per <paramref name="options"/>.</summary>
-    internal abstract BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options);
+    /// <summary>Print <paramref name="module"/>, the lowering of <paramref name="program"/>, and produce the executable per <paramref name="options"/>, unless its text is more than an assembly holds
+    /// (<see cref="TextBeyondLimit"/>).</summary>
+    internal BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
+        Tree.LongText.HeapBytes(module) > Tree.LongText.HeapLimit ? TextBeyondLimit(options, program.MainUnit is null) : PrintModule(module, program, options);
+
+    /// <summary>The back end's own part of <see cref="Print"/>.</summary>
+    internal abstract BackendArtifact PrintModule(EmitModule module, BoundCompilation program, BackendOptions options);
+
+    /// <summary>The refusal of a program whose text constants are more than one .NET assembly holds (COBOL9740): the one report of the limit, whichever back end meets it.</summary>
+    protected static BackendArtifact TextBeyondLimit(BackendOptions options, bool library)
+    {
+        var limit = DiagnosticCatalog.ProgramTextBeyondLimit;
+        string message = "the literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 characters, each different literal counted once "
+            + "(WiseOwl COBOL's conformance statement, D-PROGRAM-TEXT). " + CheckStorageLimitsPass.LimitsOfAnImplementationIn(options.Edition);
+        return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], library) { BeyondLimit = true };
+    }
 }

@@ -9332,6 +9332,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NAMEHERE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BYTE-LENGTH CONSTANT AS 4.\n       01  TOTAL-LENGTH CONSTANT AS 1 + BYTE-LENGTH.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY TOTAL-LENGTH\n           STOP RUN.\n",
       "expected": "5\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9740_0",
+      "page": "docs/manual/reference/diagnostics/cobol9740.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BIGFILL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BIG-BUFFER          PIC X(10000000) VALUE ALL \"AB\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF BIG-BUFFER = ALL \"AB\"\n               DISPLAY \"FILLED\"\n           END-IF\n           STOP RUN.\n",
+      "expected": "FILLED\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
