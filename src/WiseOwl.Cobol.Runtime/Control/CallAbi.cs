@@ -484,6 +484,20 @@ public static class CobolArgAdapt
                 present: true, areaWidth, formalShape, fresh)
             : Area(null, present: false, areaWidth, formalShape, fresh);
 
+    /// <summary>The carrier of a BY REFERENCE argument whose window stands at <paramref name="position"/>: <paramref name="view"/>, its
+    /// storage, or a cell of its own when the position is below zero, that is, when a subscript selected no occurrence
+    /// (docs/conformance D-FATAL-UNCHECKED). Such an argument has no storage to share, so the formal parameter is an area no item of the
+    /// activating element names, and it holds the empty value; that is so whether the formal is held in this carrier or as an area
+    /// (<see cref="Area(CellPointer, bool, int, GroupAtom[], Func{StorageCell})"/>).</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<T> Selected<T>(long position, ManagedPointer<T> view) =>
+        position < 0 ? ManagedPointer<T>.Cell(view.Value) : view;
+
+    /// <summary><see cref="Selected{T}"/> for an argument that crosses as <paramref name="width"/> characters: the empty value is spaces.</summary>
+    [GeneratedCodeCallable]
+    public static ManagedPointer<string> Selected(long position, ManagedPointer<string> view, int width) =>
+        position < 0 ? ManagedPointer<string>.Cell(CobolString.Store(view.Value, width)) : view;
+
     /// <summary>⛔ THE BY CONTENT RECORD OF A GROUP WHOSE VALUES RIDE MANAGED SLOTS (ISO §2023:14.2.3 GR9 — "as if
     /// the record in the linkage section were allocated by the activating runtime element … and as if this record does
     /// not occupy the same storage area as the argument"): a detached copy of the <paramref name="width"/> positions of
@@ -506,12 +520,14 @@ public static class CobolArgAdapt
     /// receiver that states no area cannot hold the references, and §2023:14.9.4.4 GR3d answers the non-conforming pair
     /// with EC-PROGRAM-ARG-MISMATCH — never a silent character image without them. A variable-length group's
     /// <paramref name="components"/> components travel with its positions, from the returning item's
-    /// <see cref="CellPointer.DynBase"/> to the receiver area's.</summary>
+    /// <see cref="CellPointer.DynBase"/> to the receiver area's. A receiver that is an occurrence out of range is an area below the
+    /// cell's first position, no storage, and the delivery is lost as any store into it is.</summary>
     [GeneratedCodeCallable]
     public static void StoreReturnArea(CobolArg? ret, CellPointer source, int width, int components)
     {
         if (ret is not { } r || r.Carrier.IsNull) return;
-        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset < 0 || a.Offset > (long)a.Cell.Ref.Length - width)
+        if (r.Area is { Offset: < 0 }) return;
+        if (r.Area is not { } a || a.Generation != a.Cell.Generation || a.Offset > (long)a.Cell.Ref.Length - width)
             throw new CobolCallException(
                 "RETURNING delivery: the receiver of a strongly-typed group with an object-reference or pointer leaf states "
                 + "no storage area to hold its references — ISO §2023:14.6.5; §2023:14.9.4.4 GR3d — EC-PROGRAM-ARG-MISMATCH",

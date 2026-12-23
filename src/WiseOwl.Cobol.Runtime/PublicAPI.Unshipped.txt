@@ -1574,6 +1574,8 @@ static WiseOwl.Cobol.Runtime.AsyncMessaging.SlotsOf(object? area) -> WiseOwl.Cob
 static WiseOwl.Cobol.Runtime.AsyncMessaging.TagOf(string! image, WiseOwl.Cobol.Runtime.MessageSlot[]? slots) -> WiseOwl.Cobol.Runtime.MessageTag
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.LandForFormal<T>(WiseOwl.Cobol.Runtime.CobolArg arg, WiseOwl.Cobol.Runtime.NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.CobolArg
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.SdidiValue(WiseOwl.Cobol.Runtime.CobolPassMode mode, WiseOwl.Cobol.Runtime.CobolDec value, WiseOwl.Cobol.Runtime.SignEncoding signEncoding) -> WiseOwl.Cobol.Runtime.CobolArg
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected(long position, WiseOwl.Cobol.Runtime.ManagedPointer<string!>! view, int width) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.CobolArgAdapt.Selected<T>(long position, WiseOwl.Cobol.Runtime.ManagedPointer<T>! view) -> WiseOwl.Cobol.Runtime.ManagedPointer<T>!
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.StoreReturn(WiseOwl.Cobol.Runtime.CobolArg? ret, WiseOwl.Cobol.Runtime.MessageTag value) -> void
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.WithValueSending(WiseOwl.Cobol.Runtime.CobolArg arg, System.Func<string!, string!>? storageImage = null, bool approximate = false) -> WiseOwl.Cobol.Runtime.CobolArg
 static WiseOwl.Cobol.Runtime.CobolBits.StridePads(string! carrier, int at, int width, int stride, int count) -> string!
@@ -1581,6 +1583,7 @@ static WiseOwl.Cobol.Runtime.CobolBits.Strided(string![]! occurrences, int strid
 static WiseOwl.Cobol.Runtime.CobolBits.WriteWindowInto(char[]! buffer, int startBit, string! bits) -> void
 static WiseOwl.Cobol.Runtime.CobolBool.FromCharacters(string? v) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.MoveSending(string? v) -> string!
+static WiseOwl.Cobol.Runtime.CobolBool.Selected(string! bits, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.Store(string? value, int width, bool justifiedRight) -> string!
 static WiseOwl.Cobol.Runtime.CobolContiguousLayout.Of(int runWidth, System.ReadOnlySpan<int> fixedAt, System.ReadOnlySpan<int> maxSize, System.ReadOnlySpan<int> layoutCodes, System.ReadOnlySpan<int> tableWidth, WiseOwl.Cobol.Runtime.OdoTail odo) -> WiseOwl.Cobol.Runtime.CobolContiguousLayout!
 static WiseOwl.Cobol.Runtime.CobolDate.CombinedDatetimeWhole(long integerDate, System.Int128 secUnscaled, int secScale, bool leapSecond = false) -> WiseOwl.Cobol.Runtime.CobolExact
@@ -1819,6 +1822,7 @@ static WiseOwl.Cobol.Runtime.CobolNum.ParseImageSelector(string! image, in WiseO
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(WiseOwl.Cobol.Runtime.CobolDec value) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolNum.PositionOfWide(double value) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolNum.SelectedImage(string! image, in WiseOwl.Cobol.Runtime.NumProfile item) -> string!
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassFormal(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! argument, WiseOwl.Cobol.Runtime.ActivationDescription! formal) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.CheckActiveClassReturning(bool enabledInMethod, string! what, WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending) -> void
 static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what, string! rule) -> T?
@@ -1838,6 +1842,8 @@ static WiseOwl.Cobol.Runtime.CobolPower.Binary64Checked(double b, WiseOwl.Cobol.
 static WiseOwl.Cobol.Runtime.CobolPower.Binary64Checked(double b, double e, WiseOwl.Cobol.Runtime.SizeChecks taken) -> double
 static WiseOwl.Cobol.Runtime.CobolPtr.AllocateDec(WiseOwl.Cobol.Runtime.CobolDec size, char fill, out bool notAvail) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolPtr.UpByAmountDec(WiseOwl.Cobol.Runtime.ManagedPointer? p, WiseOwl.Cobol.Runtime.CobolDec by, bool down) -> WiseOwl.Cobol.Runtime.ManagedPointer!
+static WiseOwl.Cobol.Runtime.CobolPtr.Within(WiseOwl.Cobol.Runtime.ManagedPointer? record, long displacement) -> WiseOwl.Cobol.Runtime.ManagedPointer!
+static WiseOwl.Cobol.Runtime.CobolPtr.Within(WiseOwl.Cobol.Runtime.StorageCell! cell, long position) -> WiseOwl.Cobol.Runtime.ManagedPointer!
 static WiseOwl.Cobol.Runtime.CobolSizeError.FalseWhenRaised(System.Func<bool>! condition) -> bool
 static WiseOwl.Cobol.Runtime.CobolSizeError.FloatTruncation(bool single, bool underflowIsSizeError) -> WiseOwl.Cobol.Runtime.CobolSizeError!
 static WiseOwl.Cobol.Runtime.CobolSizeError.ProhibitedInexact() -> WiseOwl.Cobol.Runtime.CobolSizeError!
@@ -1846,8 +1852,11 @@ static WiseOwl.Cobol.Runtime.CobolStandardData.Characters(string! displayImage, 
 static WiseOwl.Cobol.Runtime.CobolStandardData.Image(string! storage, WiseOwl.Cobol.Runtime.StandardDataPart![]! parts) -> string!
 static WiseOwl.Cobol.Runtime.CobolStringOps.StringAccepts(char[]! image, long pointer, bool overflow) -> bool
 static WiseOwl.Cobol.Runtime.CobolTable.AllImage(System.Func<long[]!, long>![]! counts, System.Func<long[]!, string!>! element) -> string!
+static WiseOwl.Cobol.Runtime.CobolTable.ImageOf(string! image, bool selected) -> string!
+static WiseOwl.Cobol.Runtime.CobolTable.ImageOf(WiseOwl.Cobol.Runtime.CobolVarGroup! carrier, bool selected) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 static WiseOwl.Cobol.Runtime.CobolTable.OdoExtentTrimmed(WiseOwl.Cobol.Runtime.Occurrence count, int min, int max, int fixedUnits, int strideUnits, int trailingUnits) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.Displacement(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest, long stride) -> long
+static WiseOwl.Cobol.Runtime.CobolTable.Selects(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest) -> bool
 static WiseOwl.Cobol.Runtime.CobolTable.WindowPosition(long position) -> int
 static WiseOwl.Cobol.Runtime.CobolTable.Displacement(WiseOwl.Cobol.Runtime.Occurrence occurrence, long highest, long stride, WiseOwl.Cobol.Runtime.Occurrence depending, int min, int max) -> long
 static WiseOwl.Cobol.Runtime.CobolTiming.IntervalMilliseconds(System.Int128 unscaled, int scale) -> long
@@ -2067,8 +2076,8 @@ static WiseOwl.Cobol.Runtime.MoveValidity.FigurativeRefusal(WiseOwl.Cobol.Runtim
 static WiseOwl.Cobol.Runtime.MoveValidity.Table16Refusal(WiseOwl.Cobol.Runtime.Table16Category sender, WiseOwl.Cobol.Runtime.Table16Category receiver, WiseOwl.Cobol.Runtime.MoveCitations! cites) -> string?
 static WiseOwl.Cobol.Runtime.NationalImage.Bytes(string! s) -> string!
 static WiseOwl.Cobol.Runtime.NationalImage.FromStorage(string! image) -> string!
-static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string! image, int startByte, int positions) -> string!
-static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string! image, int startByte, int positions, string! value) -> string!
+static WiseOwl.Cobol.Runtime.NationalImage.ReadWindow(string? image, int startByte, int positions) -> string!
+static WiseOwl.Cobol.Runtime.NationalImage.WriteWindow(string? image, int startByte, int positions, string! value) -> string!
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator !=(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceOperand.operator ==(WiseOwl.Cobol.Runtime.ObjectReferenceOperand left, WiseOwl.Cobol.Runtime.ObjectReferenceOperand right) -> bool
 static WiseOwl.Cobol.Runtime.ObjectReferenceSet.Refusal(WiseOwl.Cobol.Runtime.ObjectReferenceOperand send, WiseOwl.Cobol.Runtime.ObjectReferenceOperand recv, string! setRules, bool activeClassSenderAdmitted = true) -> string?
