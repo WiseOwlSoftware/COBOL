@@ -602,15 +602,19 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     }
 
     /// <summary>Argument-1 of the default binary64-family arm: an operand a <see cref="WholeRangeBodies"/> member
-    /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, screened by
-    /// the row's domain screen when it has a domain; every other operand is
+    /// takes exactly stays (or is lifted exactly into) a <c>CobolDec</c>, or stays the <c>CobolExact</c> it is when only the run time
+    /// knows its form (a value MAX selected among fixed-point and floating-point arguments, whose content a 34-digit image does not
+    /// hold: <c>CobolIntrinsics.OfExact</c>), screened by the row's domain screen when it has a domain; every other operand is
     /// <see cref="DomainArg"/>'s screened binary64.</summary>
     /// <remarks>INTAKE(EXACT) — a whole-range body's operand on an exact carrier, unnarrowed; any
     /// other operand falls through to <see cref="DomainArg"/>, whose contract is APPROXIMATED.</remarks>
     private EmitExpr LeadArg(BoundIntrinsicCall ic, string method)
     {
         NumX x = RawArg(ic, 0);
-        bool exact = WholeRangeBodies.TryGetValue(method, out var intake)
+        bool wholeRange = WholeRangeBodies.TryGetValue(method, out var intake);
+        if (wholeRange && intake is not ExactIntake.Sdidi && RawWideArg(ic, 0) is { Exact: true } selected)
+            return ic.Sig.Domain is IntrinsicDomain.None ? selected.Node : DomainExactAdmitted(ic, selected);
+        bool exact = wholeRange
             && (x.Dec || intake is ExactIntake.EveryExact or ExactIntake.Wide && !x.Real);
         return exact ? ExactArg(ic, x) : DomainArg(ic, x);
     }

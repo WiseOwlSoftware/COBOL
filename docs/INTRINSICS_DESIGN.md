@@ -781,6 +781,14 @@ conditioned in and narrows only that:
   EXP10; beyond, the result is outside binary64 whatever the digits — the size error condition, below).
 - **SQRT** — the root on the exact carrier (`CobolDec.Sqrt`) off the normal binary64 range.
 
+⛔ **One argument value has one result, whatever carries it** (`CobolIntrinsics.FloatExact.cs`). The exact-intake body and the
+binary64 body can differ in the last bit, so an exact argument that IS a binary64 (`IsBinary64`: 17.25 in a PICTURE item or written
+as a literal) takes the binary64 body, on the SDIDI and the wide form alike: narrowing it loses nothing. An argument whose form only
+the run time knows (`NumX.Exact`, the value MAX, MIN or MEDIAN selects among fixed-point and floating-point arguments) reaches the body
+as the `CobolExact` it is, and `OfExact` gives it the body its value has on its own carrier: a FLOAT-LONG item's content the
+binary64 body (the 34-digit image of 1.0E300 is another angle to SIN), a 39-to-77-digit value the `…Wide` body. Its domain screen is
+`DomainExactAdmitted`, the same predicate.
+
 ⛔ **A wide argument (`ExactIntake.Wide`).** An argument expression of 39 to 77 digits (`NumX.Wide`, the exact
 256-bit intermediate of the exact family) reaches `Sin`, `Cos`, `Tan`, `Log`, `Log10`, `Acos` and `Asin` as the
 `CobolWide` itself: `FloatBody` names the `…Wide` overload (`CobolIntrinsics.FloatWide.cs`; `WideLeadArg`), with the value and its
