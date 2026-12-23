@@ -870,7 +870,7 @@ argument
 // arithmeticExpression)` and silently destroyed the identifier path: `BY CONTENT A` matched the expression arm, losing
 // the §2023:14.9.23.3 SR9/SR10 object-data rules, and `BY CONTENT "XY"` stopped binding. `literal` precedes the expression so a non-numeric
 // literal-2, a figurative constant, NULL and a lone numeric literal keep the literal arm — and a numeric literal that is
-// the LEFT OPERAND of an operator does not (`{!numericLiteralIsLeftOperand()}?`: `5 + 1` is the expression).
+// the LEFT OPERAND of an operator does not (`{!numericExpressionAhead()}?`: `5 + 1` is the expression, and so are `- 5` and `- 5 + 1`, whose separated sign is the unary operator of §2023:8.8.1.1).
 // `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the proven
 // {boolExprAhead()}? gate, because its leaf `valueOperand` is `arithmeticExpression | nonNumericLiteral` and matches
 // every operand the other arms match. The gate reads THIS operand alone, so in `USING BY CONTENT N + 1 BY CONTENT B1
@@ -882,7 +882,7 @@ argument
 expressionArgument
     : addressIdentifier
     | {boolExprAhead()}? booleanExpression
-    | {!numericLiteralIsLeftOperand()}? literal
+    | {!numericExpressionAhead()}? literal
     | arithmeticExpression
     ;
 

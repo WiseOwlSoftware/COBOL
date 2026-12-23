@@ -33,15 +33,9 @@ internal sealed class ActivatedFormalEmitter
     private static readonly EmitType NullableProfile = new GenericInstance(RuntimeRefs.Types.Nullable_1, [RuntimeRefs.Types.NumProfile]);
 
     private readonly GroupAtomTable _atoms;
-    private readonly OoEmitter _oo;
 
     /// <param name="atoms">The module's one §2023:8.5.1.12 atom table.</param>
-    /// <param name="oo">The OO emitter, whose activation pointer seeds a cached-singleton program re-seeds at each entry.</param>
-    internal ActivatedFormalEmitter(GroupAtomTable atoms, OoEmitter oo)
-    {
-        _atoms = atoms;
-        _oo = oo;
-    }
+    internal ActivatedFormalEmitter(GroupAtomTable atoms) => _atoms = atoms;
 
     /// <summary>The activation's arguments, <c>Call</c>'s first parameter.</summary>
     private static EmitExpr Args(EmitBuilder b) => b.Load(b.ParamAt(0, "__args", ArgArray));
@@ -236,7 +230,7 @@ internal sealed class ActivatedFormalEmitter
         var linkage = unit.Data.Linkage;
         var seeded = unit.Data.Forest.LocalStorageRoots
             .Concat(linkage.Roots.Where(r => !ReferenceEquals(r, linkage.Returning) && !linkage.Formals.Any(f => ReferenceEquals(f.Item, r))));
-        foreach (var seed in _oo.ActivationPointerSeeds(b, self, unit.Data, seeded))
+        foreach (var seed in OoEmitter.ActivationPointerSeeds(ctx, b, self, unit.Data, seeded))
             yield return b.Commented(b.Do(b.Store(seed.At(b), seed.Fresh)),
                 "per-activation data-pointer storage (ISO §2023:14.6.2.3.2 action 5; §2023:8.6.4; §2023:8.6.5)");
         if (unit.Data.Forest.LocalStorageRoots.Count == 0) yield break;

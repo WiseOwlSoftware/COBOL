@@ -2207,7 +2207,7 @@ join the table the same way, which is the table doing its job: a tenth format is
   NoViableAlt at that token when its predicate fails (`05 Y` would draw one). The parse layer refuses `1,5` instead:
   the 0g arm's after-period exclusion spares a token that heads a longer literal
   (`CobolParserCoreBase.NumericLiteralWidth`, the one reading of a literal's extent, shared with
-  `numericLiteralIsLeftOperand`), and the refusal quotes the literal whole. The tail is the `literal` rule
+  `numericExpressionAhead`), and the refusal quotes the literal whole. The tail is the `literal` rule
   less its reserved words: a figurative constant (and NULL) is a reserved word, and in the run it read
   `OBJECT-COMPUTER. XYZ ZERO.` as the run `XYZ ZERO`; every other literal shape stays, so a sign-led numeric
   literal, a DECIMAL-POINT IS COMMA literal and a concatenation (whose `&` continues the run) never end the run at a

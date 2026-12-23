@@ -1,19 +1,20 @@
 *>--- conformance-case
 *> id: pb589_call_content_bool_width
-*> rules: [GR-14.9.8.4-3]
+*> rules: [GR-14.2.3-9, GR-8.8.2-10]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified
 *>---
-      *> kb/Work PB589 - the CALL arm of the one boolean width. A BY
+      *> The CALL arm of a boolean value with a run-time length. A BY
       *> CONTENT boolean-expression-1 (14.9.4.2 Format 2) crosses as a
-      *> value whose length is the largest boolean ITEM referenced (8.8.2
-      *> rule 10, the width 14.9.8.4 GR3 states for COMPUTE). The ANY
-      *> LENGTH formal takes the argument's length (13.18.2.4 GR1b), so
-      *> it SHOWS the width. B8(1:N) with N = 3 is a 3-position item
-      *> (8.4.3.3.4 GR5); B"1111111" is a literal and adds none:
-      *> C1 = [111] LEN 3 (before the fix: B8's full 8 -> 11111110).
-      *> C2 - the literal-length control, B8(1:3): the same [111] LEN 3.
+      *> value of the length 8.8.2 gives it: rule 9 extends the shorter
+      *> operand with boolean zeros and rule 10 takes the length of the
+      *> larger. The ANY LENGTH formal takes the argument's length
+      *> (14.2.3 GR9, 13.18.2.4 GR1b), so it SHOWS it. B8(1:N) with
+      *> N = 3 has 3 positions (8.4.3.3.4 GR5) and B"1111111" has 7:
+      *> C1 = 0000000 or 1111111 = [1111111] LEN 7.
+      *> C2 - the same slice with a literal length: the same value.
+      *> B8's own 8 positions show in neither (kb/Work PB589, PB8441).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB589CCW.
        DATA DIVISION.
