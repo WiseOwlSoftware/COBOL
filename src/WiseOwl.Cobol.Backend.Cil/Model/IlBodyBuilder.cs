@@ -33,6 +33,7 @@ public sealed class IlBodyBuilder
     private bool _built;
     private readonly List<int> _labelPositions = [];
     private readonly List<IlLocal> _locals = [];
+    private readonly Dictionary<IlType, Stack<IlLocal>> _spare = [];   // the unnamed locals no value is read from again (ReleaseTemporaries)
     private readonly List<(IlRegionKind Kind, IlLabel TryStart, IlLabel TryEnd, IlLabel HandlerStart, IlLabel HandlerEnd, IlLabel? FilterStart, IlType? CatchType)> _regions = [];
     private readonly List<IlSequencePoint> _points = [];
     private readonly List<OpenScope> _scopes = [];
@@ -59,10 +60,23 @@ public sealed class IlBodyBuilder
     /// <summary>Declare a local in the innermost open scope. A named local is listed in that scope for the debugger.</summary>
     public IlLocal DeclareLocal(IlType type, string? name = null, bool pinned = false)
     {
+        if (name is null && !pinned && _spare.TryGetValue(type, out var spare) && spare.TryPop(out var again)) return again;
         var local = new IlLocal(_locals.Count, type, pinned, name);
         _locals.Add(local);
         if (name is not null) _scopes[_openScopes.Peek()].Locals.Add(local);
         return local;
+    }
+
+    /// <summary>No value of an unnamed local declared so far is read again: the next declarations of their types are given those locals. A type initializer runs an initializer per numeric
+    /// profile of the program, each through a temporary of its own, and a method holds at most 65,534 locals (kb/Work PB8298).</summary>
+    public void ReleaseTemporaries()
+    {
+        _spare.Clear();
+        foreach (var local in _locals.Where(l => l is { Name: null, Pinned: false }).Reverse())
+        {
+            if (!_spare.TryGetValue(local.Type, out var ofType)) _spare.Add(local.Type, ofType = new Stack<IlLocal>());
+            ofType.Push(local);
+        }
     }
 
     /// <summary>Open a local scope at the next instruction, inside the innermost open one.</summary>
