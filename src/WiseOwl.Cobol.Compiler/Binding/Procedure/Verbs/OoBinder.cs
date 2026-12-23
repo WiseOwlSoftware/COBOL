@@ -1614,10 +1614,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             else if (fnOperand is BoundStringLiteral { Category: PicCategory.Alphanumeric } foldedText)
             { foldedAlnum = foldedText.Value; arithCtx = null; }
             // ⛔ A NUMERIC-typed function takes the SAME lane. It does not stay on the expression arm,
-            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source, because the §2023:15.4
-            // temporary would move as its 30-digit implementor description rather than as the function. The temporary
-            // IS the function for every MOVE (SendingValueTemp.OfComputed: an INTEGER function at scale 0, the text
-            // image DOC-A.1-92's literal form), so rule 2 d)'s MOVE question is asked of it by the ONE chain
+            // which would refuse `BY CONTENT FUNCTION INTEGER(N)` into a PIC X formal as legal source. It is moved into an item of the
+            // formal's description (SendingValueTemp.MaterializeFor), and rule 2 d)'s MOVE question is asked of the function by the ONE chain
             // (ParameterConformance.ContentConformanceReason → the relation's Table 16): an INTEGER function (§2023:15.2 GR5) conforms to an
             // alphanumeric formal and a NUMERIC one (item 4, the Noninteger row) does not — the answer
             // `MOVE FUNCTION f TO x` gets for the same pair.

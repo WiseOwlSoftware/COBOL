@@ -1434,7 +1434,7 @@ marks). It is the lane law (`Combine`, `Power`) over the operands' intake carrie
 run-time exact value to its SDIDI image, and tracks no digits (an Int128 product is read as exact however wide: the renderer's wide arm
 precedes its SDIDI-argument arm), so it is not the lowered value lane; and a floating-point numeric-edited item's intake reads the
 storage decision the lanes do not. `FunctionValueLane.Of` computes a call's intake from its arguments' and the walk records it on the
-call node, so `IsBinary64`, `ReturnsBinary64`, `ReturnsApproximation` and `DeliversByNearest` read one memoized answer.
+call node, so `IsBinary64`, `ReturnsApproximation` and `DeliversByNearest` read one memoized answer.
 An intrinsic function's argument, at every position, renders without the resultant's floating-point facts, at the receiver's
 scale (`NumericRenderer.ArgumentReceiver`): its evaluation technique is its own operands', and a
 floating-point receiver takes the function's value by the ordinary rules; under a floating-point receiver

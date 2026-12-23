@@ -32,7 +32,10 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///     <see cref="BoundCurrentRecord"/>) — the item's description, cloned. <c>CompilerTemps.Create</c>
 ///     copies the PICTURE and the description clauses at the root and deep-clones a group's subtree, and it does
 ///     NOT copy the root's OCCURS, which is exactly right: the sender <c>a (b)</c> is ONE OCCURRENCE, and the
-///     temp holds one occurrence's value.</item>
+///     temp holds one occurrence's value. A <b>group whose length is decided at run time</b> is frozen with its length (§2023:14.9.25.4 GR1, "The length of
+///     the data item referenced by identifier-1 is evaluated only once"): the dynamic-length items and dynamic-capacity tables of a variable-length group
+///     (§2023:8.5.1.12) take their current length and capacity from the group move that fills the clone (§2023:14.9.25.4 GR9, §2023:14.6.9.2), and
+///     <see cref="FreezeOdoExtent"/> gives an <c>OCCURS … DEPENDING ON</c> table its control value.</item>
 ///   <item><b>A reference-modified data item</b> — §2023:8.4.3.3.4 GR6's "unique data item", which "has the same
 ///     class, category, and usage as that defined for identifier-1" with the three lettered exceptions
 ///     (<see cref="RefModPlace.Category"/> is the ONE reader of that rule). Its LENGTH is a run-time value, so
@@ -60,14 +63,6 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure;
 ///     subscripted or function-identifier operand, a literal's value cannot change, and a figurative /
 ///     <c>ALL "literal"</c> operand has NO description of its own to clone: §2023:8.3.3.6.4 GR2 sizes it from THE
 ///     RECEIVER, so materializing it at one receiver's width would corrupt the others.</item>
-///   <item>A <b>variable-length group</b> (§2023:8.5.1.12 — one with a dynamic-length elementary item or a
-///     dynamic-capacity table beneath it) — the clone carries neither the member's current length nor the
-///     table's capacity, so its extent would be a DIFFERENT number from the sender's rather than a frozen copy
-///     of it. That is the one shape of GR1's "The length of the data item referenced by identifier-1 is
-///     evaluated only once" this mechanism does not discharge, and it is recorded as the residual on row
-///     GR-14.9.25.4-1 rather than silently claimed. ⭐ An <c>OCCURS … DEPENDING ON</c> group IS discharged:
-///     its control value is an ordinary data item, so <see cref="FreezeOdoExtent"/> mints a second intermediate
-///     for it and points the clone's OCCURS at that.</item>
 ///   <item>A <b>boolean expression</b> or an <b>error operand</b> — neither is a §2023:14.9.25 sending operand this
 ///     path can reach with more than one use (a boolean-expression sender is COMPUTE Format 2's channel), and
 ///     an error operand was already diagnosed.</item>
@@ -116,8 +111,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
 
     /// <summary>Materialize <paramref name="op"/>'s value into the implementor's intermediate result item and
     /// return the <see cref="Place"/> holding it, or <see langword="null"/> when the operand needs no
-    /// materialization (a literal / figurative constant) or carries a description this clone cannot freeze (a
-    /// variable-length group). The store registers as a statement-scoped PRE-op on the shared
+    /// materialization (a literal / figurative constant). The store registers as a statement-scoped PRE-op on the shared
     /// <c>ProcedureBindState.PendingPreOps</c>, which the <c>BindStatement</c> chokepoint drains into a
     /// <c>BoundSequence</c> ahead of the carrying statement — "immediately before data is moved to the first of
     /// the receiving operands" (§2023:14.9.25.4 GR1) and "at the beginning of the execution of the EVALUATE
@@ -391,7 +385,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// and, when a range is a run-time value, the number of elements the copy counted in a numeric temporary the held enumeration
     /// ranges over (<see cref="AllCount.Odo"/>). A dynamic-capacity level has no allocated maximum (and a product of maxima may pass what one
     /// fixed table holds), so either makes the held table a dynamic-capacity one whose capacity the copy sets (§2023:8.5.1.9). Null - nothing
-    /// held - for an element <see cref="Model"/> cannot describe (a variable-length group, which a function argument cannot be: COBOL1627).</summary>
+    /// held - for an element <see cref="Model"/> gives no description.</summary>
     internal Place? MaterializeTableAll(TableAllPlace all, string tag, int? at = null) =>
         Positioned(at, () => FreezeTableAll(all, tag));
 
@@ -525,18 +519,6 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         // referenced by identifier-1 is evaluated only once" holds for it.
         if (item is { IsDynamicLength: true, IsGroup: false })
             return new TempModel(item, DynLimit: Math.Max(1, item.DynMaxSize));
-        // ⛔ A §2023:8.5.1.12 VARIABLE-LENGTH GROUP IS STILL NOT FROZEN BY A CLONE, AND THAT IS MEASURED, NOT ASSUMED.
-        // The intermediate result item is a CLONED DESCRIPTION, and a clone of a dynamic-length member carries
-        // neither its limit nor its current length, while a dynamic-capacity table's clone starts at capacity zero
-        // (§2023:8.5.1.9) and is not image-capable at all — so the clone's extent is a DIFFERENT number from the
-        // sender's, and §2023:14.9.25.4 GR1 requires the sender's. Measured on this tree with a 3-of-5 occurs-depending
-        // group into a JUSTIFIED PIC X(5) receiver: the current-extent answer is "  125" (§2023:13.18.38.4 GR8a)'s
-        // extent, right-aligned by §2023:13.18.34) and a maximum-extent intermediate gives "125  ".
-        // <para>So THIS shape is left UN-MATERIALIZED — its sending operand is re-read per receiver — and is recorded as the residual on row GR-14.9.25.4-1 rather than papered over.
-        // The OCCURS DEPENDING shape does not share this arm: its control value IS
-        // representable, and <see cref="FreezeOdoExtent"/> freezes it.</para>
-        if (item.IsGroup && VariableLengthCompatibility.IsVariableLength(item))
-            return null;
         // ⛔ AN ALPHANUMERIC-EDITED OR NATIONAL-EDITED SENDER IS HELD AS THE CHARACTERS IT CONTAINS, NEVER RE-EDITED.
         // The identity copy into the intermediate is a MOVE, and a MOVE into an item whose PICTURE carries
         // insertion characters EDITS (§2023:14.9.25.4 GR6, "along with any editing specified for, or de-editing implied by") — so a
