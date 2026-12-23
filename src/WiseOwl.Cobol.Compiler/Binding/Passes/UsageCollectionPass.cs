@@ -49,6 +49,12 @@ internal static class UsageCollectionPass
             AddFormalChannels(ctx.Session.Binders.ObjectOf(cls).Data, cls.Symbol.Methods);
             AddFormalChannels(ctx.Session.Binders.FactoryOf(cls).Data, cls.Symbol.FactoryMethods);
         }
+        // An interface's prototypes describe formals as a class's methods do, and an argument is formed for either alike.
+        foreach (var (iface, data) in ctx.InterfaceData)
+        {
+            foreach (var group in OoFormalGroups(iface.Prototypes)) if (group.IsGroup) data.State.WholeGroupReferenced.Add(group);
+            AddFormalChannels(data, iface.Prototypes);
+        }
         foreach (var unit in ctx.Units) Collect(ctx.Session.Binders.Of(unit).Data, [unit.Bound]);
 
         static IEnumerable<DataItem> OoFormalGroups(IEnumerable<OoMethodSymbol> methods) =>

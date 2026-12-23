@@ -56,7 +56,7 @@ internal static class RaisingPhrase
                 if (info.Level is 3 && info.Level2Parent is "EC-USER")
                 {
                     EcNameResolution.Advise(edition, info);
-                    targets.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, up, false));
+                    targets.Add(RaisingTarget.OfException(up));
                 }
                 else
                     edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, $"{where} {up}: an exception-name here shall be a level-3 "
@@ -74,12 +74,12 @@ internal static class RaisingPhrase
             if (found.IsFormal
                 && (!factory || (table?.Names.Lookup(word, word, OoNameWant.Class) ?? default).IsFormal))
                 continue;
-            if (found.Class is not null)
+            if (found.Class is { } cls)
             {
-                targets.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, up, factory));
+                targets.Add(RaisingTarget.Of(cls, factory, up));
                 continue;
             }
-            if (found.Interface is not null || found.IsFormal)
+            if (found.Interface is not null || found.IsFormal)   // an interface formal comes here under FACTORY OF only
             {
                 // The interface-name-1 alternative of §2023:14.2.1 carries no FACTORY phrase: `[ FACTORY OF ]` is
                 // printed on the object-class-name-1 line only.
@@ -88,7 +88,7 @@ internal static class RaisingPhrase
                         + $"FACTORY phrase belongs to the {edition.Edition.ObjectClassName}-1 alternative only ({GeneralFormat(edition.Edition)} general "
                         + $"format; {Sr8(edition.Edition)})");
                 else
-                    targets.Add(new RaisingTarget(RaisingTargetKind.Interface, up, false));
+                    targets.Add(RaisingTarget.Of(found.Interface!, up));
                 continue;
             }
             edition.Error(DiagnosticCatalog.RaisingPhraseNameInvalid, factory

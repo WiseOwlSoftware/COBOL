@@ -307,8 +307,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         {
             var mine = table?.Names.InterfaceOf(od);
             foreach (var t in raising)
-                if (t.Kind is RaisingTargetKind.Interface && mine is not null
-                    && table?.Names.InterfaceOf(t) is { } listed
+                if (mine is not null && t.Interface is { } listed
                     && OoConformance.InterfaceConformsTo(table!, edition, mine, listed))
                     return null;
             return ("b", $"its interface '{od.Written}' shall conform to an interface specified in the RAISING phrase "
@@ -324,8 +323,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
         foreach (var c in table?.Names.ClassOf(od)?.Lineage() ?? [])
             foreach (var t in raising)
             {
-                if (t.Kind is not RaisingTargetKind.ObjectClass
-                    || !CobolNames.Same(t.Name, c.Name)) continue;
+                if (!ReferenceEquals(t.Class, c)) continue;
                 if (t.Factory == od.Factory) return null;
                 factoryMismatch ??= t;
             }
