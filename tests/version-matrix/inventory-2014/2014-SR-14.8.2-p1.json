@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2-p1",
+ "rule-digest": "b3a109f2552f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.7@2002-Conformance-for-parameters-and-returning-items/2002-SR-14_7_2-p1; conformance:cases/14.7@2002-Conformance-for-parameters-and-returning-items/2002-SR-14_7_2-p1-2; conformance:cases/14.9.25-MOVE/pb428-inline-invocation-no-returning; conformance:cases/14@2002-Procedure-division/2002-GR-14_7-p1-legal; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_1-4; conformance:cases/9.3@2014-Objects/2014-GR-9_3_6-L3_1-5",
+ "notes": "§2014:14.8.2 p1. Arms: header has RETURNING, CALL none (p1 COBOL1736); CALL has it, header none (p1-2); inline invocation implies a returning item (pb428 COBOL2139); function reference implies one (legal control prints 0042). INVOKE: a method that returns, invoked with no RETURNING phrase, and the converse, refused COBOL0828 (2014-GR-9_3_6-L3_1-4 and -5)."
+}

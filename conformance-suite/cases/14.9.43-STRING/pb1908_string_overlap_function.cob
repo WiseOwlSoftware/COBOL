@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1908_string_overlap_function
-      *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10]
-      *> accept: [2002]
+      *> rules: [GR-14.9.43.4-10, 2002-GR-14.8.39.3-10,
+      *>    2014-GR-14.9.39.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> PB1908/PB4973 -- STRING with a FUNCTION operand whose

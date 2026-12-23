@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7722-string-sender-variable-length-group
-*> rules: [SR-14.9.43.3-11, SR-8.5.1.12.1-p2]
+*> rules: [SR-14.9.43.3-11, SR-8.5.1.12.1-p2, 2014-SR-14.9.39.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

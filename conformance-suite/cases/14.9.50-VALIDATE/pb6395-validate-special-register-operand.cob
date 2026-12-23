@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6395-validate-special-register-operand
-      *> rules: [SR-14.9.50.3-1]
+      *> rules: [SR-14.9.50.3-1, 2014-SR-14.9.46.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

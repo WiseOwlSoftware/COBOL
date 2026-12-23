@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c25-rewrite-from-invalid-move-sender
-      *> rules: [SR-14.9.35.3-6]
+      *> rules: [SR-14.9.35.3-6, 2014-SR-14.9.33.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

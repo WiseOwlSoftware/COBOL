@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb428-inline-invocation-no-returning
-*> rules: [SR-14.9.25.3-3]
+*> rules: [SR-14.9.25.3-3, 2014-SR-14.8.2-p1]
 *> source-format: free
 *> portable: unverified
 *>---

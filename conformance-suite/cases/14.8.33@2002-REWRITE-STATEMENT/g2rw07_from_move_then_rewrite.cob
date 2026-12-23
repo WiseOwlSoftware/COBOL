@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rw07_from_move_then_rewrite
       *> rules: [2002-GR-14.8.33.3-6, 2002-GR-14.8.33.3-7,
-      *>    2014-GR-14.9.33.3-6]
+      *>    2014-GR-14.9.33.3-6, 2014-GR-14.9.33.3-7]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

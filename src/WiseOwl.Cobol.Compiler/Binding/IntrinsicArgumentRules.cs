@@ -305,9 +305,17 @@ internal sealed record ArgSchema(ArgRule[] Positions, ArgRule? Tail, CrossArgRul
     }
 
     /// <summary>The rule governing WRITTEN argument <paramref name="written"/> (0-based, in the order §15.x.2 prints them, a
-    /// name position included: §2023:15.85's Table 21 row numbers STANDARD-COMPARE's ordering-name argument-3), or null past
-    /// the declared positions with no variadic tail. The parse-tree walks ask this.</summary>
-    public ArgRule? WrittenAt(int written) => written < Positions.Length ? Positions[written] : Tail;
+    /// name position included: §2023:15.85's Table 21 row numbers STANDARD-COMPARE's ordering-name argument-3) of a call that writes
+    /// <paramref name="count"/> arguments, or null past the declared positions with no variadic tail. The parse-tree walks ask this.
+    /// <para>Every name position is optional in its format (§2023:15.85.2 "[ ordering-name-1 ] [ argument-4 ]"), so in a call with fewer
+    /// arguments than positions the argument written there can be the operand the format prints after the name, whose rule is answered.
+    /// If the word is the name after all it denotes no data item, so an operand's rule asked of it says nothing false.</para></summary>
+    public ArgRule? WrittenAt(int written, int count)
+    {
+        if (written >= Positions.Length) return Tail;
+        bool nameOmitted = count < Positions.Length && written + 1 < Positions.Length && IntrinsicArgumentRules.IsName(Positions[written].Class);
+        return Positions[nameOmitted ? written + 1 : written];
+    }
 
     /// <summary>The number the general format gives OPERAND <paramref name="operand"/> (0-based, as <see cref="At"/> counts), which a
     /// message names it by. A name position counts, written or not: STANDARD-COMPARE's format is "argument-1 argument-2
@@ -1073,8 +1081,8 @@ internal static partial class IntrinsicArgumentRules
     public static ArgSchema? SchemaOf(IntrinsicSig function) =>
         Verified.TryGetValue(new(function.Name), out var schema) ? schema : null;
 
-    /// <summary>⛔ IS WRITTEN ARGUMENT <paramref name="written"/> (0-based, as the parse tree numbers it) OF
-    /// <paramref name="function"/> AN OPERAND OF ARITHMETIC — the question the FLAG-85 e and FLAG-NATIVE-ARITHMETIC
+    /// <summary>⛔ IS WRITTEN ARGUMENT <paramref name="written"/> (0-based, as the parse tree numbers it) OF THE <paramref name="count"/>
+    /// ARGUMENTS OF A CALL OF <paramref name="function"/> AN OPERAND OF ARITHMETIC — the question the FLAG-85 e and FLAG-NATIVE-ARITHMETIC
     /// detectors ask of an intrinsic argument (§2002:7.2.11.3 GR4e "an intrinsic function that allows multiple arithmetic expressions
     /// as arguments"; §2002:8.8.1.3 "an operand in an arithmetic expression, an arithmetic statement, the SUM clause, or certain
     /// integer and numeric functions"). Read from the function's ONE
@@ -1084,8 +1092,8 @@ internal static partial class IntrinsicArgumentRules
     /// value of greatest magnitude that may be represented in argument-1", read from the PICTURE, with no operation on the item's value. A
     /// function with no schema (<see cref="DeliberatelyUnscreened"/>: LENGTH, BYTE-LENGTH, CONVERT, the repertoire pair,
     /// MODULE-NAME, the EXCEPTION-FILE pair) and a position the schema does not describe answer false.</summary>
-    public static bool FlagsAsArithmetic(IntrinsicSig function, int written) =>
-        SchemaOf(function)?.WrittenAt(written) is
+    public static bool FlagsAsArithmetic(IntrinsicSig function, int written, int count) =>
+        SchemaOf(function)?.WrittenAt(written, count) is
             { Class: ArgClass.Numeric or ArgClass.Integer or ArgClass.Polymorphic };
 
     /// <summary>

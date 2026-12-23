@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_subtract_giving_resultant_categories
-      *> rules: [SR-14.9.44.3-4, 2014-FMT-14.9.40.1]
+      *> rules: [SR-14.9.44.3-4, 2014-FMT-14.9.40.1,
+      *>    2014-SR-14.9.40.2-4]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

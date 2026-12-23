@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: stat-standard-deviation-arg-class-numeric
-*> rules: [AR-15.86.3-1, RV-15.6-T21.80]
+*> rules: [AR-15.86.3-1, RV-15.6-T21.80, 2014-AR-15.80.2-1,
+*>    2014-RV-15.6-T22.74]
 *> source-format: free
 *> portable: unverified
 *>---

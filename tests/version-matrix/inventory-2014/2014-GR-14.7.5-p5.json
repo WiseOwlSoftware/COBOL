@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-p5",
+ "rule-digest": "40e215a6a7fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.7@2014-Common-phrases-and-features-for-statements/2014-GR-14_7_5-p5; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p5",
+ "notes": "§2014:14.7.5 p5. Arms: SUBTRACT without a phrase raises after all pairs (this case, K= 6, handler runs once); ADD likewise (2002-GR-14_6_5-p5 A=4 C=6); the last erring pair's level-3 name (pb229 NO PHRASE G3 TO G4 shows EC-SIZE-OVERFLOW; this case shows EC-SIZE-TRUNCATION)."
+}

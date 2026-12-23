@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2rnd01-random-reseed
-      *> rules: [2002-AR-15.62.2-3, 2002-RV-15.62.3-2]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.62.2-3, 2002-RV-15.62.3-2,
+      *>    2014-AR-15.70.2-3, 2014-RV-15.70.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.62 RANDOM, judged on the 2002 text at --std 2002. No

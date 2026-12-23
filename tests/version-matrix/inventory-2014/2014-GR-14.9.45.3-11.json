@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-11",
+ "rule-digest": "81a4f40f0aa2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power",
+ "test-ref": "conformance:cases/14.9.49-USE/pb3261_sender_first_order; conformance:cases/14.9.25-MOVE/pb370_move_first_condition",
+ "notes": "§2014:14.9.45.3 GR11. A selector taking a later condition would print the other SELECTED line in either direction of each leg."
+}

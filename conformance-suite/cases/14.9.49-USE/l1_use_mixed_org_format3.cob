@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_mixed_org_format3
-*> rules: [SR-14.9.49.3-5]
-*> accept: [2002, 2023]
+*> rules: [SR-14.9.49.3-5, 2014-SR-14.9.45.2-5]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

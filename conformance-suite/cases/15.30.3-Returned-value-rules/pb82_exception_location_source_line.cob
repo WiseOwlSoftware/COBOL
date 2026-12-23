@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb82_exception_location_source_line
-      *> rules: [RV-15.30.3-2]
-      *> accept: [2002, 2023]
+      *> rules: [RV-15.30.3-2, 2014-RV-15.27.2-2]
+      *> accept: {from: 2002}
       *> files: [pb82loc_data.cpy, pb82loc_proc.cpy]
       *> source-format: fixed
       *> portable: unverified

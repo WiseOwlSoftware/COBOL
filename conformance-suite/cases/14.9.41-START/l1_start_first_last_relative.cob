@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_start_first_last_relative
-      *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12]
-      *> accept: [2002, 2023]
+      *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12, 2014-GR-14.9.37.3-11,
+      *>    2014-GR-14.9.37.3-12]
+      *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
       *>---

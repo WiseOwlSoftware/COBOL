@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7804-condition-or-after-and
       *> rules: [1985-SR-VI.6.3.2.3-T1.2, 2002-SR-8.8.4.2.3-T6.2,
-      *>    FMT-8.8.4.11.2]
+      *>    FMT-8.8.4.11.2, 2014-SR-8.8.4.2.3-T6.2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.68.2-4",
+ "rule-digest": "a5d2dbada616",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pi; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#IntrinsicRenderer",
+ "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form_standard_decimal",
+ "notes": "§2014:15.68.2 RV4: the line PI=3.141592653589793238462643383279503| is all 34 digits and changes with any other value."
+}

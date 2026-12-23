@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1566_exp_result_range
-*> rules: [RV-15.34.4-1, RV-15.35.4-1, DOC-A.1-179]
-*> accept: [2002]
+*> rules: [RV-15.34.4-1, RV-15.35.4-1, DOC-A.1-179, 2014-RV-15.31.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

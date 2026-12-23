@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb427-strong-group-argument-not-same-type
-*> rules: [SR-14.8.2.2-2, 2014-GR-8.5.3-p6, SR-14.8.2.2-p2]
+*> rules: [SR-14.8.2.2-2, 2014-GR-8.5.3-p6, SR-14.8.2.2-p2,
+*>    2014-SR-14.8.1.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

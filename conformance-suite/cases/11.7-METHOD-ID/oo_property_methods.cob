@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_property_methods
 *> rules: [GR-11.7.4-1, FMT-11.7.2, DOC-A.1-121, 2002-FMT-11.6.1, 2002-GR-11.6.3-1,
-*>    2014-DOC-A.1-110, 2014-GR-11.7.3-1]
+*>    2014-DOC-A.1-110, 2014-GR-11.7.3-1, 2014-GR-11.7-p1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

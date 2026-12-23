@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_9_44_4-5
-      *> rules: [GR-14.9.44.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.44.4-5, 2014-GR-14.9.40.3-5,
+      *>    2014-GR-14.9.40.3-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.44.4 GR5 (SUBTRACT statement). An output test: the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.32.2-4",
+ "rule-digest": "e89950dc1bea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindReturn; src/WiseOwl.Cobol.Compiler/Binding/Procedure/PhraseBlocks.cs#Bind; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14.9.30-READ/pb5158_io_phrases_reversed",
+ "notes": "RETURN written NOT AT END first runs the right arm (lines RT NOT B / RT END would swap if the phrases were bound by position); widen."
+}

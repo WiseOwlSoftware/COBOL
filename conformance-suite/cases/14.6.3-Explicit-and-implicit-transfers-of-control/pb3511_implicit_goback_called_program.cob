@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3511_implicit_goback_called_program
-*> rules: [GR-14.6.3-3, GR-14.9.18.4-2, GR-14.6.3-p9]
-*> accept: [2002, 2023]
+*> rules: [GR-14.6.3-3, GR-14.9.18.4-2, GR-14.6.3-p9,
+*>    2014-GR-14.6.2.1.1-p4]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB3511 - the implicit GOBACK past the last paragraph of a CALLED

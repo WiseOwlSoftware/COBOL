@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb457-capacity-register-under-table
-*> rules: [SR-13.18.38.3-30, SR-14.9.39.3-29]
+*> rules: [SR-13.18.38.3-30, SR-14.9.39.3-29, 2014-SR-14.9.35.2-29]
 *> source-format: free
 *> portable: unverified
 *>---

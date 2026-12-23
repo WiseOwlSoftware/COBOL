@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_native_ordinal_positions
       *> rules: [GR-12.3.7.4-6, DOC-A.1-8, 1985-GR-III.2-p179,
-      *>    2014-DOC-A.1-8]
+      *>    2014-DOC-A.1-8, 2014-RV-15.14.3-1]
       *> accept: [85, 2014]
       *> source-format: fixed
       *> portable: unverified

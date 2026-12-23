@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-11",
+ "rule-digest": "adc1de8d2289",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/15.3-Arguments/standard-compare-unknown-ordering-name",
+ "notes": "Arms: SPECIAL-NAMES ordering-name accepted and its table used (STANDARD-COMPARE level lines); undeclared name refused (COBOL1663). One ordering table is provided, so no program can tell two apart."
+}

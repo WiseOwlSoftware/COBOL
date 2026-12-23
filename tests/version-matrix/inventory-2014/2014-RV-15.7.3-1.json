@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.7.3-1",
+ "rule-digest": "2f6e3462543d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderNum",
+ "test-ref": "conformance:cases/15.4.1-Numeric-and-integer-functions/pb3514_function_result_device_form_abs; conformance:cases/15.6@2002-ABS-FUNCTION/2002-FMT-15_6_1",
+ "notes": "§2014:15.7.3 RV1. a) a positive argument keeps its value: pb3514_function_result_device_form_abs ABS-U and ABS-LITP; zero: ABS-Z, ABS-ZR. b) a negative argument gives its negation: ABS-S, ABS-I, ABS-C3 (receivers with the argument's description, so a compiler without ABS shows the minus sign) and 2002-FMT-15_6_1."
+}

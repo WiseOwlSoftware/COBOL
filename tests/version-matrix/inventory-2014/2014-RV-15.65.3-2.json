@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.65.3-2",
+ "rule-digest": "e1e0198cc345",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Ord",
+ "test-ref": "conformance:cases/15.57@2002-ORD-FUNCTION/g2ord01; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national",
+ "notes": "§2014:15.65.3 RV2. Arm: the national ordinal follows the national program collating sequence (NA=2, NLIT=3 under NREV)."
+}

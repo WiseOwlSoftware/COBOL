@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cs401_selected_entry_conversion
-      *> rules: [2002-GR-13.16.13.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.13.3-4, 2014-GR-9.1.1-p6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

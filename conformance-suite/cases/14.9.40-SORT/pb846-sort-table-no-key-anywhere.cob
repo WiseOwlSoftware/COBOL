@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb846-sort-table-no-key-anywhere
-*> rules: [SR-14.9.40.3-15]
+*> rules: [SR-14.9.40.3-15, 2014-SR-14.9.36.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

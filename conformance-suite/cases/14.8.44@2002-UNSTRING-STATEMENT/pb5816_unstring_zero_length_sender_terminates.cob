@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5816_unstring_zero_length_sender_terminates
-      *> rules: [2002-GR-14.8.44.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.44.3-2, 2014-GR-14.9.44.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5816 - §2002:14.8.44.3 GR2: "If the data item referenced by identifier-1 is a zero-length item, execution of the

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6342-call-by-reference-restricted-address-unrestricted-formal
-*> rules: [GR-14.8.2.3.2-4]
+*> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

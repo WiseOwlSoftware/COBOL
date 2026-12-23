@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.2-1",
+ "rule-digest": "43ca7230cfc2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#CategoryOf",
+ "test-ref": "conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/8.5.2.3-Alphanumeric-category/pb1398_length_of_function_result; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-alphabetic-alphanumeric",
+ "notes": "Arms: class and category alphanumeric (MOVE of DISPLAY-OF to PIC X would be refused if national); character positions (LENGTH 3, 5); implicit usage display (BYTE-LENGTH of UPPER-CASE is 3). One runtime coded character set, so that sentence has no separate observable."
+}

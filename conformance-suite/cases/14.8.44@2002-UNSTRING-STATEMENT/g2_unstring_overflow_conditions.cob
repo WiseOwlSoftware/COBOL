@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_unstring_overflow_conditions
-      *> rules: [2002-GR-14.8.44.3-15]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.44.3-15, 2014-GR-14.9.44.3-15]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.44.3 GR15 - "Either of the following situations

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.22.2-4",
+ "rule-digest": "8717e05debe1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyyAt",
+ "test-ref": "conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-AR-15_20_2-4-2; conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_6-T22_16",
+ "notes": "§2014:15.22.2 AR4, run at 2014: 1601 and 9999 evaluate, 1600 and 10000 raise. The non-integer arm is probe only."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.46.2-2",
+ "rule-digest": "40662b23be5e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#ValidateIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-index-operand; conformance:cases/14.9.50-VALIDATE/pb3568-validate-object-operand; conformance:cases/14.9.50-VALIDATE/pb3568-validate-pointer-operand; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-SR-14_8_46_2-2",
+ "notes": "§2014:14.9.46.2 SR2. One refusal per class (index, object, pointer), each COBOL4778; control 2002-SR-2. A program-pointer operand is refused too (probe, same class)."
+}

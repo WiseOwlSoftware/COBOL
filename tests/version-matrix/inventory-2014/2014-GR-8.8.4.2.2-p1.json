@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.2.2-p1",
+ "rule-digest": "b2fba74d3d9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalAndExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.2.2@2002-COMBINED-CONDITIONS/g2_combined_and_or; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1",
+ "notes": "§2014:8.8.4.2.2 p1: combined condition by AND or OR: COMB TFFT and g2_combined_and_or. Passes at 2014."
+}

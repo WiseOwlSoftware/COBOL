@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.50.2-1",
+ "rule-digest": "476e2f2d3685",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsOutOfStandardFormFor",
+ "test-ref": "conformance:cases/15.50@2014-LOCALE-TIME-FROM-SECONDS-function/2014-AR-15_50_2-1; conformance:cases/15.54.3-Argument-rules/pb64t4-time-from-seconds-class; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_on; conformance:cases/7.3.17-LEAP-SECOND/pb1379_time_form_floor_float_carriers_off; conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute; conformance:cases/15.50@2014-LOCALE-TIME-FROM-SECONDS-function/2014-AR-15_50_2-1-2",
+ "notes": "§2014:15.50.2 AR1. Arms: class other than numeric refused, pb64t4-time-from-seconds-class; below zero raises, the pb1379 float-carrier cases; 86400 accepted with LEAP-SECOND ON, pb1379 on; 86400 raises when OFF and 86401 when ON, each with the value below accepted, the two placed cases; far over the bound, pb470."
+}

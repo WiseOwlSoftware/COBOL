@@ -48,15 +48,29 @@ public sealed class CobolDecDivisionTests
     }
 
     [Fact]
-    public void ExactIntegerRemainder_StaysExact_OnTheSdidi()
+    public void ModAndRem_AreTheirExpressionsValue_OnTheSdidi()
     {
-        // MOD/REM over two exact integers that fit Int128 take the exact remainder — a 30-digit
-        // native power reaches ModDec as an exact SDIDI, and the SDIDI EAE would round the 30-digit product.
+        // §2023:15.4.1 item 1: the returned value equals the equivalent arithmetic expression's (§2023:15.64.4 RV1, §2023:15.77.4 RV1),
+        // each operation rounded to 34 digits. A 30-digit dividend and a 21-digit quotient lose no digit, so these are the remainder.
         var a2 = CobolExact.Pow(CobolExact.FromDec(CobolDec.From(999999999999999, 0)), 2).Image;   // 999999999999998000000000000001
         var m = CobolIntrinsics.ModDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), a2, CobolDec.From(1000000007, 0));
         Assert.Equal("13657001E0", $"{m.Sig}E{m.Exp}");
         var r = CobolIntrinsics.RemDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), new CobolDec(-11, 0), CobolDec.From(5, 0));
         Assert.Equal("-1E0", $"{r.Sig}E{r.Exp}");                        // §2023:15.77.4 — the sign follows the dividend
+    }
+
+    // 10^34 / 7 rounds to 1428571428571428571428571428571429, whose product by 7 rounds to 10^34: the value is 0, the remainder 4.
+    // 34 nines / 2 rounds to 5 x 10^33, whose product by 2 is 10^34: the value is -1, the remainder 1. One less than it divides exactly.
+    [Theory]
+    [InlineData("1", 34, 7, 0)]
+    [InlineData("9999999999999999999999999999999999", 0, 2, -1)]
+    [InlineData("9999999999999999999999999999999998", 0, 2, 0)]
+    public void ModAndRem_PastTheQuotientsDigits_AreTheRoundedExpression(string dividend, int exponent, int divisor, int expected)
+    {
+        var ar = DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero);
+        var a = new CobolDec(Int128.Parse(dividend), exponent);
+        Assert.Equal((double)expected, CobolIntrinsics.ModDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
+        Assert.Equal((double)expected, CobolIntrinsics.RemDec(ar, a, CobolDec.From(divisor, 0)).ToDouble());
     }
 
     // ── An EXACT quotient / root is held at ISO/IEC 60559:2020 5.4.1's preferred exponent ───────────────

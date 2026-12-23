@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-p3",
+ "rule-digest": "19a8408ae05a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.CheckOneTypePerWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKinds.MayBeOneWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordKind.cs#UserWordKinds.MayShareOneName",
+ "test-ref": "conformance:cases/8.3.1.1@2014-COBOL-words/2014-SR-8_3_1_1_1-3; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-1; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-2; conformance:cases/8.3.2.2-User-defined-words/l1c03_level_number_as_procedure_name; conformance:cases/8.3.2.2-User-defined-words/pb5978-two-types-cites-2014; conformance:cases/8.3.2.2-User-defined-words/pb990-alphabet-name-and-data-name; conformance:cases/8.3.2.2-User-defined-words/pb990-section-name-and-paragraph-name",
+ "notes": "§2014:8.3.1.1.1 p3. Arms: two types refused COBOL2692 (condition-name and data-name pb5978; alphabet-name and data-name; section-name and paragraph-name); exception 1, compilation-variable-name (2002-SR-8_3_1_1_1-1); exception 2, level-number with a paragraph-name (2002-SR-8_3_1_1_1-2) and with section and paragraph names (l1c03); exception 3, constant, data, property, record-key and record names shared (2014-SR-8_3_1_1_1-3, lines PROP= DATA= REC= KEY= KN=)."
+}

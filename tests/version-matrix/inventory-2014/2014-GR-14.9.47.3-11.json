@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-11",
+ "rule-digest": "7d275ee8be17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#WriteAdvancing; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteShared",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-10; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_open_mode_48",
+ "notes": "Success overwrites a preset ZZ with 00 and failure sets 48; a skipped update shows ZZ."
+}

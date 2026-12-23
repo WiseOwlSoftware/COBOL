@@ -2,7 +2,7 @@
       *> id: pb5575_standard_rounded_truncation_is_a_phrase
       *> rules: [GR-14.7.4.3-2, 2014-GR-8.8.1.3.1.3.1-3,
       *>    2014-GR-8.8.1.3.1.3.4-3, 2014-GR-8.8.1.3.1.3.4-p1,
-      *>    2014-DOC-A.3-4, 2014-DOC-A.4.2-1]
+      *>    2014-DOC-A.3-4, 2014-DOC-A.4.2-1, 2014-GR-8.8.1.3.1.3.1-p2]
       *> accept: [2014]
       *> source-format: fixed
       *>---

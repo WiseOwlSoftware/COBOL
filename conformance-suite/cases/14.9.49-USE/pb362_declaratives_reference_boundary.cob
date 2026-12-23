@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb362_declaratives_reference_boundary
-      *> rules: [SR-14.9.49.3-4]
-      *> accept: [85, 2002]
+      *> rules: [SR-14.9.49.3-4, 2014-GR-14.9.45.3-1,
+      *>    2014-SR-14.9.45.2-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.49.3 SR4 (kb/Work PB362): "Procedure-names within a

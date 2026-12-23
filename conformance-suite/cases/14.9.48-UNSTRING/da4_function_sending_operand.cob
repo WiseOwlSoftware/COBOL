@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: da4_function_sending_operand
-      *> rules: [SR-14.9.48.3-8, GR-14.9.48.4-3]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.48.3-8, GR-14.9.48.4-3, 2014-SR-14.9.44.2-8,
+      *>    2014-GR-14.9.44.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
        IDENTIFICATION DIVISION.

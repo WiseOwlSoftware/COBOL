@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-destination-overlap
-      *> rules: [GR-14.9.50.4-9]
+      *> rules: [GR-14.9.50.4-9, 2014-GR-14.9.46.3-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

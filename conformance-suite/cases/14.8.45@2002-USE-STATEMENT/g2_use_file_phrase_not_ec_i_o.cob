@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2_use_file_phrase_not_ec_i_o
-      *> rules: [2002-SR-14.8.45.2-13]
+      *> rules: [2002-SR-14.8.45.2-13, 2014-SR-14.9.45.2-13]
       *> source-format: fixed
       *> portable: unverified
       *>---

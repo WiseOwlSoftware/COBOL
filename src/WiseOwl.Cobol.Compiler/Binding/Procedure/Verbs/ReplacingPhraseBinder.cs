@@ -56,7 +56,8 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // operand is "an item of the specified category" and not any item identifier-1 happens to
             // contain: the pair is legal or illegal before a single receiver has been walked.
             CheckReplacingMoveValidity(cats, value, senderText);
-            replacements.Add(new InitializeReplacingItem(cats, value, senderText));
+            var dataAddress = send?.sendingIdentifier()?.addressIdentifier()?.dataAddressIdentifier();
+            replacements.Add(new InitializeReplacingItem(cats, value, senderText, dataAddress is null ? null : WrittenSource.Of(dataAddress.dataReference())));
         }
         for (int i = 0; i < replacements.Count; i++) replacements[i] = replacements[i] with { Sender = order.Of(replacements[i].Sender) };
         return replacements;
@@ -84,8 +85,6 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             InitializeCategory? senderCat = value switch
             {
                 BoundFieldOperand { Place.Item: { } si } => InitializeCategories.InitializeItemCategory(si),
-                // §2023:8.4.3.11.4 GR1 / §2023:8.4.3.13.4 GR1: the unique data item of an address-identifier.
-                BoundAddressOperand address => address.Data is not null ? InitializeCategory.DataPointer : InitializeCategory.ProgramPointer,
                 _ => null,
             };
             if (senderCat != cat)

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-2",
+ "rule-digest": "820a17a8823a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FlowUseError",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-GR-14_9_45_3-2; conformance:cases/14.9.49-USE/pb368_flow_use_reentrancy; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-2; conformance:cases/14.9.45@2014-USE-statement/2014-GR-14_9_45_3-2-2",
+ "notes": "§2014:14.9.45.3 GR2. Re-entry of an active USE procedure sets EC-FLOW-USE: the running I-O declarative (pb368_flow_use_reentrancy) and a Format 3 one (2002-GR-14_8_45_3-2); a Format 4 exception-object declarative and an earlier procedure still active behind the running one (one draft each)."
+}

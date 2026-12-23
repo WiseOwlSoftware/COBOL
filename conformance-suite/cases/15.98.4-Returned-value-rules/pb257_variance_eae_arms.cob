@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb257_variance_eae_arms
-*> rules: [RV-15.98.4-1, 2014-RV-15.91.3-1, 2014-RV-15.6-T22.85]
+*> rules: [RV-15.98.4-1, 2014-RV-15.91.3-1, 2014-RV-15.6-T22.85,
+*>    2014-RV-15.80.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

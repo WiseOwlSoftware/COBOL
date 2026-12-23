@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.9-p1",
+ "rule-digest": "c8a9043b69f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver.ResolveOverrides; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_9-p1; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.3-CLASS-ID/pb1086_inherited_factory_data_is_distinct",
+ "notes": "Arms: methods and data of a superclass (SUPER GREET/HELLO); more than one superclass and indirect inheritance (diamond: C SEES X1 needs the data and methods from two levels up). Inherited factory data is distinct per class (pb1086_inherited_factory_data_is_distinct)."
+}

@@ -3,8 +3,9 @@
       *> rules: [1985-GR-IV.4.4.4-p1, 1985-GR-IV.4.4.4-T1.1,
       *>    1985-GR-IV.4.4.4-T1.2, 1985-GR-IV.4.4.4-T1.3,
       *>    1985-GR-IV.4.4.4-T1.4, 1985-GR-IV.4.4.4-T1.5,
-      *>    1985-GR-IV.4.4.4-T1.6, 1985-GR-IV.4.4.4-T1.7]
-      *> accept: [85]
+      *>    1985-GR-IV.4.4.4-T1.6, 1985-GR-IV.4.4.4-T1.7,
+      *>    2014-SR-14.5.2.1-p1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7024. §1985:IV.4.4.4: "Scope terminators serve to

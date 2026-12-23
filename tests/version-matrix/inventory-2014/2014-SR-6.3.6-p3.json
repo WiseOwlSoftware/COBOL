@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.6-p3",
+ "rule-digest": "a8db0e43ddd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_6-p3",
+ "notes": "§2014:6.3.6 p3. Arms: comment line; inline comment (ONE, THREE)."
+}

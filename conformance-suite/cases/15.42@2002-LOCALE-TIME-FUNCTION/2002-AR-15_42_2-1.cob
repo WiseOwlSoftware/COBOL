@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_42_2-1
-      *> rules: [2002-AR-15.42.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.42.2-1, 2014-AR-15.49.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.42.2 AR1 (LOCALE-TIME function). An output test: the

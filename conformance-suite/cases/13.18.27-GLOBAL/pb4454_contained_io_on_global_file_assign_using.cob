@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4454_contained_io_on_global_file_assign_using
-      *> rules: [GR-13.18.27.4-2, GR-14.9.40.4-15, 2014-GR-8.4.4-p6]
+      *> rules: [GR-13.18.27.4-2, GR-14.9.40.4-15, 2014-GR-8.4.4-p6,
+      *>    2014-SR-8.6.2-p6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

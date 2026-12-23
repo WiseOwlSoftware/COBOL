@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.43.2-1",
+ "rule-digest": "771213ccf9c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#BindUnlock",
+ "test-ref": "conformance:cases/14.9.47-UNLOCK/unlock-sort-file; conformance:cases/14.9.47-UNLOCK/SR-14_9_47_3-1",
+ "notes": "§2014:14.9.43.2 SR1. Accepting an SD file-name would drop COBOL1692; sort and merge files are both SD-described, one arm; accept side SR-14_9_47_3-1."
+}

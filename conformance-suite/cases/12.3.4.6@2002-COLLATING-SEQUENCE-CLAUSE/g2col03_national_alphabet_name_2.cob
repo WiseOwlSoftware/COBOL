@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2col03_national_alphabet_name_2
-      *> rules: [2002-GR-12.3.4.6.3-3, 2014-SR-12.4.4.6.2-2]
+      *> rules: [2002-GR-12.3.4.6.3-3, 2014-SR-12.4.4.6.2-2,
+      *>    2014-GR-8.1.4-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

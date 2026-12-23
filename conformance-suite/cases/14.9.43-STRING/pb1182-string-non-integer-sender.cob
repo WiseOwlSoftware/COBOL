@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1182-string-non-integer-sender
-*> rules: [SR-14.9.43.3-8]
+*> rules: [SR-14.9.43.3-8, 2014-SR-14.9.39.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

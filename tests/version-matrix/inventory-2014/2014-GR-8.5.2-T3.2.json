@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2-T3.2",
+ "rule-digest": "1c6ea9a5ff25",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "test-ref": "conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-T3_2; conformance:cases/8.5@2002-Data-description-and-representation/2002-GR-8_5_2-p4",
+ "notes": "Arms: numeric-edited display (T3_2 prints ALNUM); alphanumeric-edited (p4 AE line); alphanumeric operands in both."
+}

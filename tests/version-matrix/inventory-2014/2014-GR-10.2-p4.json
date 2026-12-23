@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.2-p4",
+ "rule-digest": "9121239285e0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#compilationGroup",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_1-p4",
+ "notes": "A group holding a called program and an unrelated one compiles and runs; demanding relatedness would refuse it."
+}

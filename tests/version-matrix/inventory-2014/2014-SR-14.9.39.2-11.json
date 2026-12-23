@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-11",
+ "rule-digest": "deaef8ebda7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb7722-string-sender-variable-length-group; conformance:cases/14.9.43-STRING/pb7722-string-delimiter-variable-length-group; conformance:cases/14.9.43-STRING/pb88-string-into-variable-length-group; conformance:cases/14.9.43-STRING/pb7722_string_unstring_items_of_variable_length_group",
+ "notes": "identifier-1, identifier-2 and identifier-3 each refused in its own case; items inside such a group accepted. §2014:14.9.39.2 SR11."
+}

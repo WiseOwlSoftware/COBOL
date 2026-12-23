@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: doc_a1_17_call_other_effects_2002
-*> rules: [DOC-A.1-17, 2014-DOC-A.1-17]
+*> rules: [DOC-A.1-17, 2014-DOC-A.1-17, 2014-GR-14.6.12.1.5-T14.70,
+*>    2014-GR-14.6.12.1.5-T14.77]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

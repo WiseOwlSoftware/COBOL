@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-exception-statement-31
-      *> rules: [2002-RV-15.27.2-1, 2002-RV-15.27.2-2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.27.2-1, 2002-RV-15.27.2-2,
+      *>    2014-RV-15.29.2-2, 2014-RV-15.29.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

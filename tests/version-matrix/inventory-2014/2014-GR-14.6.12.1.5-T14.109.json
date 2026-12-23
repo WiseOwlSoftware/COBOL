@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.109",
+ "rule-digest": "e6931b73b2a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#UnderLevel2",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_98",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 109. Level-2: TURN and USE of EC-SIZE select EC-SIZE-TRUNCATION; 'SIZE' would not print if the hierarchy were lost."
+}

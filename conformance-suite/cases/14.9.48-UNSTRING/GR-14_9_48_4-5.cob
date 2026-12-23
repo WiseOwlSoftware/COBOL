@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_48_4-5
-      *> rules: [GR-14.9.48.4-5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.48.4-5, 2014-GR-14.9.44.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.48.4 GR5 (UNSTRING statement). An output test: the

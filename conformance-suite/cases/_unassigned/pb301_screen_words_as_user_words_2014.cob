@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: pb301_screen_words_as_user_words_2014
-*> rules: []
+*> rules: [2014-SR-8.10-T1.57, 2014-SR-8.10-T1.61, 2014-SR-8.10-T1.16,
+*>    2014-SR-8.10-T1.17, 2014-SR-8.10-T1.41, 2014-SR-8.10-T1.58,
+*>    2014-SR-8.10-T1.7, 2014-SR-8.10-T1.75, 2014-SR-8.10-T1.9]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

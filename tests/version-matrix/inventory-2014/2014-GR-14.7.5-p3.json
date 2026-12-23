@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-p3",
+ "rule-digest": "e8acb015540d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind",
+ "test-ref": "conformance:cases/14.7@2014-Common-phrases-and-features-for-statements/2014-GR-14_7_5-p3; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p3; conformance:cases/14.7.6-CORRESPONDING/pb5185_add_corresponding_subscript_frozen; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair",
+ "notes": "§2014:14.7.5 p3. Arms: identification once at the start (2002-GR-14_6_5-p3 MOVE; pb5185 ADD); implied statements run in the order of identifier-1's operands (this case, the two groups declare them in opposite order: EC-SIZE-TRUNCATION, the other order would show EC-SIZE-OVERFLOW)."
+}

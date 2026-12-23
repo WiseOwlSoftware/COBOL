@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.3-p1",
+ "rule-digest": "f7dfedef0411",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#DecBinary; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_3-p1",
+ "notes": "§2014:8.8.1.3.3 p1. 100 - 5E-31 truncated at 32 digits gives ...9990 for both A - B and A + (- B); another evaluation or rounding would differ."
+}

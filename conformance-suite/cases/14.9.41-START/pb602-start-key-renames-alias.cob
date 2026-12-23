@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb602-start-key-renames-alias
-*> rules: [SR-14.9.41.3-5]
+*> rules: [SR-14.9.41.3-5, 2014-SR-14.9.37.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

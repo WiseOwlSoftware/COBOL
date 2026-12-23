@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.1.2-p1",
+ "rule-digest": "658fe368de09",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor; src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
+ "notes": "§2014:7.2.1.2 p1. Source text is primary and library text comes in through COPY: the output interleaves main and library lines."
+}

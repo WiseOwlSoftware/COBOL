@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo_instance_data
-*> rules: [GR-16.2.1.2-1, 2014-GR-16.2.1-p1]
+*> rules: [GR-16.2.1.2-1, 2014-GR-16.2.1-p1, 2014-GR-16.2.1.1-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-switch-mnemonic-85
-      *> rules: [1985-SR-VI.6.3.1.4-p1]
+      *> rules: [1985-SR-VI.6.3.1.4-p1, 2014-SR-8.8.4.1.5-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

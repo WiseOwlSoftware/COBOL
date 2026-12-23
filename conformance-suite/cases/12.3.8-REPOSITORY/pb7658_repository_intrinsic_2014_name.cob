@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7658_repository_intrinsic_2014_name
-      *> rules: [FMT-12.3.8.2]
+      *> rules: [FMT-12.3.8.2, 2014-GR-8.3.1.1.5-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

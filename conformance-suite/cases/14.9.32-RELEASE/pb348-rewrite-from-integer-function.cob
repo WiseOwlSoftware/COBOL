@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348-rewrite-from-integer-function
-*> rules: [SR-14.9.32.3-2, SR-14.9.35.3-9]
+*> rules: [SR-14.9.32.3-2, SR-14.9.35.3-9, 2014-SR-14.9.33.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

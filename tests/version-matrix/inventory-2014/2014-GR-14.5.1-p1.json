@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.1-p1",
+ "rule-digest": "3a8c7c3ca95c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#StatementEmitter",
+ "test-ref": "conformance:cases/14.4@2002-Procedural-statements-and-sentences/2002-GR-14_4_1-p1",
+ "notes": "§2014:14.5.1. ON SIZE ERROR and NOT ON SIZE ERROR each select the action by the condition's truth; the wrong branch changes a line."
+}

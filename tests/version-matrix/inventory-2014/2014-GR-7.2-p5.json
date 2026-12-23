@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2-p5",
+ "rule-digest": "a23beae3609c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.Preprocess; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-p5",
+ "notes": "§2014:7.2 p5. The order: COPY is incorporated before REPLACE acts; the reverse order leaves ZZZ and changes the HELLO output. The finer order inside step 2 has its own rows."
+}

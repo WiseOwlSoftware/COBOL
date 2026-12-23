@@ -1300,7 +1300,7 @@ Reject porting the legacy `decimal`-typed signatures. Build ONE declarative `Int
 function-type, result category, arity (fixed/optional-trailing/variadic), per-arg category, binding =
 compile-time-fold | runtime-method}. §2023:15.2's six types ARE the return-type column, mapped to the substrate:
 
-- **integer-function → `long`** (`Int128` past 18 digits — FACTORIAL);
+- **integer-function → `long`** (`Int128` past 18 digits, `CobolExact` past 38 — FACTORIAL, INTEGER-OF-BOOLEAN);
 - **floating-point math (SQRT, trig, LOG/EXP, PI, STANDARD-DEVIATION, VARIANCE, ANNUITY, PRESENT-VALUE, RANDOM) →
   `double`**;
 - **exact numeric (SUM, MEAN, MEDIAN, MAX/MIN-numeric, MOD, REM, INTEGER, INTEGER-PART, FRACTION-PART, ABS, SIGN,

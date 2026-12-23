@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb990-section-name-and-paragraph-name
-*> rules: [SR-8.3.2.2-3, SR-8.3.2.2-p3]
+*> rules: [SR-8.3.2.2-3, SR-8.3.2.2-p3, 2014-SR-8.3.1.1.1-p3]
 *> source-format: free
 *> portable: unverified
 *>---

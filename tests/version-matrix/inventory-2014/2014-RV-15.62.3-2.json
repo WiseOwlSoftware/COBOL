@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.62.3-2",
+ "rule-digest": "52cfff92b3e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.54@2002-NUMVAL-FUNCTION/2002-RV-15_54_3-3; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan",
+ "notes": "§2014:15.62.3 RV2. Arms: CR negative (-012), DB negative (-005), minus negative (-007, TS=-12.5). Widen 2002-RV-15_54_3-3 to 2014."
+}

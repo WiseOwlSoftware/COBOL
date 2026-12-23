@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.1.2-p2",
+ "rule-digest": "bc0b1f76f404",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter",
+ "test-ref": "conformance:cases/7.1.1@2002-Text-manipulation-elements/2002-GR-7_1_1_2-p2; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/XII.2@1985-COPY-STATEMENT/1985-SR-XII_2_3-6",
+ "notes": "§2014:7.2.1.2 p2. Arms: text-words and separators (COPY REPLACING of DISPLAY \"ONE\", output TWO); indicators and comments (fixed case: comment lines and inline comments among the words); the word 'COPY' set apart from the text-words (1985-SR-XII_2_3-6, COBOL7006)."
+}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb252_native_carrier_boundary
-*> rules: [RV-15.76.4-1, RV-15.88.4-1]
-*> accept: [2002]
+*> rules: [RV-15.76.4-1, RV-15.88.4-1, 2014-RV-15.71.3-1,
+*>    2014-RV-15.6-T22.75]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB252 — the exact Int128 carrier must never WRAP. §2023:14.7.5 rule 5 makes an arithmetic

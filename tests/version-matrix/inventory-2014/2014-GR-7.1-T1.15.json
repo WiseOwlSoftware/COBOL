@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.15",
+ "rule-digest": "56592e3c1223",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#PropagateDirectiveProcessor",
+ "test-ref": "conformance:cases/7@2014-Compiler-directing-facility/2014-GR-7_1-T1_15; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_9-2; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1",
+ "notes": "§2014:7.1 table, PROPAGATE at the compilation stage. Arms: the directive is read against the text after REPLACE (draft: COBOL2652; a directive acted on during text manipulation would be accepted); PROPAGATE OFF in a false path is not acted on (T2_9-2); its effect (2014-GR-7_3_18_3-1)."
+}

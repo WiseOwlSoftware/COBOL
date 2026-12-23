@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.57.3-3",
+ "rule-digest": "28856af62deb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.ExactValue.cs#CobolIntrinsics.Median; src/WiseOwl.Cobol.Runtime/Intrinsics/FunctionValueField.cs#FunctionValueField.MedianMiddles",
+ "test-ref": "conformance:cases/15.49@2002-MEDIAN-FUNCTION/2002-RV-15_49_3-3",
+ "notes": "§2014:15.57.3 RV3: algebraic order: MEDIAN(10 -20 3)=3 would be 10 under a magnitude sort."
+}

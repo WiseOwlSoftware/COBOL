@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-2",
+ "rule-digest": "8bdc3da09361",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/g2-arg-alphabetic-alphanumeric; conformance:cases/15.3-Arguments/pb58-max-strong; conformance:cases/15.3-Arguments/pb1-string-arg-numeric",
+ "notes": "Same words as the twin rule. Arms: alphabetic item, alphanumeric item and literal, strong group as alphanumeric (AN3 line changes if not); strong group prohibited by a function (pb58-max-strong); wrong class refused (pb1-string-arg-numeric)."
+}

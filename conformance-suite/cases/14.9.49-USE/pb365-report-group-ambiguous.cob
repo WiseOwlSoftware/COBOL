@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb365-report-group-ambiguous
-*> rules: [SR-14.9.49.3-9, SR-8.4.2.1-p1]
+*> rules: [SR-14.9.49.3-9, SR-8.4.2.1-p1, 2014-SR-14.9.45.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

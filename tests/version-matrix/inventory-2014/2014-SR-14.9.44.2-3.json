@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-3",
+ "rule-digest": "61d942af2955",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AllOrNothingClass.cs#Violated",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-3; conformance:cases/14.9.48-UNSTRING/pb980-unstring-national-mix; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-3; conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-3-2; conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-3-3",
+ "notes": "§2014:14.9.44.2 SR3. One national operand requires all: a national identifier-4 (pb980-unstring-national-mix), a national identifier-1, a national delimiter and an alphanumeric identifier-5 among national operands (one refusal draft each, COBOL2306); all national accepted (SR-14_9_48_3-3)."
+}

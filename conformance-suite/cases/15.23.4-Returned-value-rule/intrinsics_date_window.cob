@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: intrinsics_date_window
 *> rules: [RV-15.23.4-1, RV-15.25.4-1, AR-15.100.3-1, RV-15.100.4-1, FMT-15.23.2, FMT-15.25.2,
-*>    FMT-15.100.2, RV-15.100.4-2, 2002-FMT-15.20.1, 2002-RV-15.81.3-1]
-*> accept: [2002]
+*>    FMT-15.100.2, RV-15.100.4-2, 2002-FMT-15.20.1, 2002-RV-15.81.3-1,
+*>    2014-RV-15.20.3-1, 2014-RV-15.22.3-1, 2014-RV-15.93.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:15.100 YEAR-TO-YYYY / §2023:15.23 DATE-TO-YYYYMMDD / §2023:15.25 DAY-TO-YYYYDDD — the Y2K windowing

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6328_ec_argument_function_every_operand_position
-*> rules: [AR-15.3-14, GR-15.3-p5]
+*> rules: [AR-15.3-14, GR-15.3-p5, 2014-AR-15.14.2-2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-1",
+ "rule-digest": "8ac9d604bb80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#DeclCollectSection; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#BindStatementCore",
+ "test-ref": "conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-1; conformance:cases/14.9.49-USE/pb361-use-outside-declaratives; conformance:cases/14.9.49-USE/SR-14_9_49_3-1; conformance:cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-1-2",
+ "notes": "§2014:14.9.45.2 SR1. In the declaratives portion: pb361-use-outside-declaratives; immediately after a section header and in a sentence by itself: one refusal draft each (COBOL0897 and COBOL2377) with its control; zero and several paragraphs after it are accepted (SR-14_9_49_3-1 and the controls)."
+}

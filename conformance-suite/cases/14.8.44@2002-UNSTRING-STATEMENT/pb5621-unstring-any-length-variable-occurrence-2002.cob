@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5621-unstring-any-length-variable-occurrence-2002
-*> rules: [2002-GR-14.8.44.3-2, 2002-GR-14.8.44.3-9]
-*> accept: [2002]
+*> rules: [2002-GR-14.8.44.3-2, 2002-GR-14.8.44.3-9,
+*>    2014-GR-14.9.44.3-9]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB5621 - an ANY LENGTH formal takes the length of its argument (§2002:13.16.2.3 GR1: "a zero-length item

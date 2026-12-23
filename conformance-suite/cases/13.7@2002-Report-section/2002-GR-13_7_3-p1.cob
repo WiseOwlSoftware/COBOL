@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_7_3-p1
-      *> rules: [2002-GR-13.7.3-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.7.3-p1, 2014-GR-13.8.3-p1,
+      *>    2014-GR-13.4.4-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.7.3 p1 (Report section). An output test: the program

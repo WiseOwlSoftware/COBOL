@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-iofd-arg1-data-item
-*> rules: [AR-15.48.3-1]
+*> rules: [AR-15.48.3-1, 2014-AR-15.44.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

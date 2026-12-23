@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb244_vlg_display_element_tables
-*> rules: [GR-14.9.11.4-7, 2014-DOC-A.1-49, 2014-GR-14.9.10.3-7]
+*> rules: [GR-14.9.11.4-7, 2014-DOC-A.1-49, 2014-GR-14.9.10.3-7,
+*>    2014-RV-15.46.3-7]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

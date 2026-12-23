@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-status-in-operand
-      *> rules: [SR-14.9.50.3-3]
+      *> rules: [SR-14.9.50.3-3, 2014-SR-14.9.46.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

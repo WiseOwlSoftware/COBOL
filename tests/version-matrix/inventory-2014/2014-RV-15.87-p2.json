@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.87-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_76-p2-2",
+ "notes": "FACTORIAL(FUNCTION TEST-NUMVAL-C(\"0 1\")) prints 006. An integer function is accepted where an integer operand is required; typed numeric it would be refused (§2014:8.4.2.2.2 SR11). Run at 2014, expected output. Header to widen to 2014."
+}

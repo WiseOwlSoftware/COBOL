@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.4-p2",
+ "rule-digest": "17a57428e07d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleManager.cs#LocaleManager.CurrentLocale",
+ "test-ref": "conformance:cases/12.3.6-OBJECT-COMPUTER/GR-12_3_6_4-13; conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/14.6.6-Locale-identification/pb64t1_sort_locale_snapshot; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg03-merge-collating-precedence; conformance:cases/14.6@2014-Execution/2014-GR-14_6_6-5; conformance:cases/12.3.4.6@2002-COLLATING-SEQUENCE-CLAUSE/g2col01_one_file_level_clause; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb3331_locale_key_sequence_fixed_at_open; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare; conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-5-2",
+ "notes": "§2014:8.1.4 p2. Arms: program collating sequence alphabet (GR-12_3_6_4-13) and locale (set_locale_categories); SORT alphabet (GR-12_3_6_4-13) and locale (sort snapshot); MERGE alphabet (g2mrg03) and locale (14_6_6-5); indexed file alphabet (g2col01) and locale (pb3331); LOCALE-COMPARE; STANDARD-COMPARE."
+}

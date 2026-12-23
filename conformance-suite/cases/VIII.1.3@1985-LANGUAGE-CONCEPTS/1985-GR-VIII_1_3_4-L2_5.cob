@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_1_3_4-L2_5
-      *> rules: [1985-GR-VIII.1.3.4-L2.5]
-      *> accept: [85]
+      *> rules: [1985-GR-VIII.1.3.4-L2.5, 2014-GR-14.9.33.3-4]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VIII.1.3.4 GRL2.5 (LANGUAGE CONCEPTS.). An output test:

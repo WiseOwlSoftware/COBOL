@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: stat-ord-max-zero-length-literal-argument
-*> rules: [AR-15.71.3-2]
+*> rules: [AR-15.71.3-2, 2014-AR-15.66.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

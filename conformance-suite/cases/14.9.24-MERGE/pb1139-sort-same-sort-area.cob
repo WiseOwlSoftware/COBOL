@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1139-sort-same-sort-area
-*> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10]
+*> rules: [SR-14.9.24.3-11, SR-14.9.40.3-10, 2014-SR-14.9.36.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

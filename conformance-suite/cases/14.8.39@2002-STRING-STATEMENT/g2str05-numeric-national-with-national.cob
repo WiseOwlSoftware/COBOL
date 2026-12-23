@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2str05-numeric-national-with-national
-      *> rules: [2002-SR-14.8.39.2-1]
+      *> rules: [2002-SR-14.8.39.2-1, 2014-SR-14.9.39.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

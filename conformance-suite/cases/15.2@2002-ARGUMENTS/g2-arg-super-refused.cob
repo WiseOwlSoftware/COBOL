@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-arg-super-refused
-      *> rules: [2002-AR-15.2-10]
+      *> rules: [2002-AR-15.2-10, 2014-AR-15.3-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

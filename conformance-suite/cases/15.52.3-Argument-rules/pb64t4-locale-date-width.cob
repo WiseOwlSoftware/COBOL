@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t4-locale-date-width
-*> rules: [AR-15.52.3-1]
+*> rules: [AR-15.52.3-1, 2014-AR-15.48.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

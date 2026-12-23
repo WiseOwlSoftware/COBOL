@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.17.3-1",
+ "rule-digest": "7bd045ccd33e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Cos",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_10; conformance:cases/15.20.4-Returned-value-rule/pb999_log_trig_decimal_range",
+ "notes": "§2014:15.17.3 RV1, run at 2014: COS of 0, pi and pi/3 print 1.000, -1.000 and 0.500 (both bounds reached); a huge argument gives -0.054 rather than NaN."
+}

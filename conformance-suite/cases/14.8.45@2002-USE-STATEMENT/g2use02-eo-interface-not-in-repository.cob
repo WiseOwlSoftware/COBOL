@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2use02-eo-interface-not-in-repository
-      *> rules: [2002-SR-14.8.45.2-17]
+      *> rules: [2002-SR-14.8.45.2-17, 2014-SR-14.9.45.2-17]
       *> source-format: fixed
       *> portable: unverified
       *>---

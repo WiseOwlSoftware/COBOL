@@ -93,6 +93,7 @@ internal static class SeedNodes
         PicCategory.MessageTag => b.Load(b.FieldAt(null, RuntimeRefs.MessageTag.Null)),
         PicCategory.Alphanumeric or PicCategory.NumericEdited or PicCategory.National => FillRun(b, ' ', pic.Length),
         PicCategory.Boolean => FillRun(b, '0', pic.Length),
+        PicCategory.Numeric when carrier.Kind is CarrierKind.ExactValue => b.Default(CarrierTypes.Of(carrier)),   // the default CobolExact is zero
         PicCategory.Numeric => NumericZero(b, pic),
         // a partial function: every category the binder can give a field has an arm above; anything else is a compiler defect, named loudly (kb/Work PB6882)
         _ => throw new InvalidOperationException($"an item of category {pic.Category} has no initial literal"),

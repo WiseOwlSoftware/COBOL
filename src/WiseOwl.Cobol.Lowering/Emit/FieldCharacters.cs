@@ -36,6 +36,9 @@ internal sealed class FieldCharacters(TreeEmission tree)
         // A group's characters are its value, through THE ONE group value reader (§2023:13.18.29.4; §2023:13.18.38.4 GR8).
         if (p.Item.IsGroup) return places.SendingGroupValue(p);
         var b = B;
+        // The same temporary holding its value with every digit (DataItem.HoldsExactValue).
+        if (p.Item is { HoldsExactValue: true, FunctionValueSeparator: { } exactSeparator })
+            return b.Call(RuntimeRefs.CobolNum.FormatExactFunctionText, null, places.Read(p), b.Constant(Bool, deSign), b.Constant(Bool, exactSeparator == ','));
         // ⛔ THE §2023:15.4 TEMPORARY OF A NUMERIC FUNCTION'S RETURNED VALUE IS TEXT IN THE FUNCTION'S OWN FORM (DOC-A.1-92), exactly as the un-materialized call renders, its
         // separator the materializing unit's.
         if (p.Item is { FunctionValueSeparator: { } separator, Pic: { Category: PicCategory.Numeric, IsFloat: false } fvp })

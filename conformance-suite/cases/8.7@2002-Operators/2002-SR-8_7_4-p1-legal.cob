@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_7_4-p1-legal
-      *> rules: [2002-SR-8.7.4-p1]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.7.4 p1 (Operators). An output test: the program must

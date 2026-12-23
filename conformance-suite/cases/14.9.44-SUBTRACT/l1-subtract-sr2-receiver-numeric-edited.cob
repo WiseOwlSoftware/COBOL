@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-subtract-sr2-receiver-numeric-edited
-      *> rules: [SR-14.9.44.3-2]
+      *> rules: [SR-14.9.44.3-2, 2014-SR-14.9.40.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

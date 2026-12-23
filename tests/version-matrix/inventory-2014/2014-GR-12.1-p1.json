@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.1-p1",
+ "rule-digest": "cb2eecf3b038",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#environmentDivision; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12@2002-Environment-division/2002-GR-12-p1; conformance:cases/12.3.4.9@2002-ORGANIZATION-CLAUSE/2002-GR-12_3_4_9_2-1; conformance:cases/14.9.39-SET/pb450_set_outer_repetition; conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close",
+ "notes": "§2014:12.1 p1. Arms: compiling and object computer configuration (2002-GR-12-p1 is refused if either paragraph is); input-output control information (FILE-CONTROL record read; the SAME RECORD AREA control technique fixes pb235's A=/B= lines); special hardware characteristics (switch mnemonics in pb450)."
+}

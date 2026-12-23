@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.42.2-2",
+ "rule-digest": "721526fd0771",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#RejectContainedReportFile",
+ "test-ref": "unit:GlobalReportScopeTests.AContainedReportVerbOnAGlobalReportWhoseFileIsNotGlobal_IsRefused; conformance:cases/14.9.46-TERMINATE/SR-14_9_46_3-2",
+ "notes": "§2014:14.9.42.2 SR2. TERMINATE of a global report in a contained program needs a GLOBAL file description: refused when it is not (unit GlobalReportScopeTests, its TERMINATE row at 2014 asserts COBOL2392 citing this rule, one offending statement), accepted when the report and its file allow it (SR-14_9_46_3-2)."
+}

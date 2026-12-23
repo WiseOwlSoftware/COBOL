@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5794-start-key-numeric-twin
-      *> rules: [SR-14.9.41.3-6]
+      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

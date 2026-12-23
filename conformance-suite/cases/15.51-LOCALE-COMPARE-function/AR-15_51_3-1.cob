@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_51_3-1
-      *> rules: [AR-15.51.3-1]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.51.3-1, 2014-AR-15.47.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.51.3 AR1 (LOCALE-COMPARE function). An output test:

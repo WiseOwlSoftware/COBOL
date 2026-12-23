@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1398_length_of_function_result
       *> rules: [GR-8.5.2.3-4, GR-8.5.2.5-4, GR-8.5.2.10-4,
-      *>    2014-GR-8.5.2.2-4]
+      *>    2014-GR-8.5.2.2-4, 2014-GR-15.2-1, 2014-GR-15.2-2,
+      *>    2014-GR-15.2-3, 2014-RV-15.12.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-2",
+ "rule-digest": "ce36947e08d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-2; conformance:cases/14.9.40-SORT/l1c29-sort-collating-for-alnum-national; conformance:cases/14.9.40-SORT/l1c29-sort-collating-slot1-national; conformance:cases/14.8.36@2002-SORT-STATEMENT/2002-SR-14_8_36_2-2; conformance:cases/14.9.40-SORT/SR-14_9_40_3-1",
+ "notes": "§2014:14.9.36.2 SR2. alphabet-name-1 defines an alphanumeric collating sequence. Arms: table SORT with a national alphabet refused: this case; file SORT: l1c29-sort-collating-for-alnum-national, l1c29-sort-collating-slot1-national; alphanumeric accepted: 2002-SR-14_8_36_2-2, SR-14_9_40_3-1."
+}

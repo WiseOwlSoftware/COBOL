@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_open_optional_input_absent
       *> rules: [GR-9.1.13.2-4, GR-14.9.27.4-13, 2014-GR-9.1.12.1-4,
-      *>    2014-GR-14.9.26.3-11]
+      *>    2014-GR-14.9.26.3-11, 2014-GR-14.9.37.3-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_100_3-5
-      *> rules: [AR-15.100.3-5]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.100.3-5, 2014-AR-15.93.2-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.100.3 AR5 (YEAR-TO-YYYY function). An output test: the

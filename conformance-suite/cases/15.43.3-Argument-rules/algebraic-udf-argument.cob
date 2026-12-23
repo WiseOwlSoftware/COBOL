@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: algebraic-udf-argument
-*> rules: [AR-15.43.3-1]
+*> rules: [AR-15.43.3-1, 2014-AR-15.39.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

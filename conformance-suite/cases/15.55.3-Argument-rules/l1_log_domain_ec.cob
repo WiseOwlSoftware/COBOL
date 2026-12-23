@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_log_domain_ec
-      *> rules: [AR-15.55.3-2]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.55.3-2, 2014-AR-15.51.2-2]
+      *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---

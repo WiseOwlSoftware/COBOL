@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-7",
+ "rule-digest": "94d57cbc5846",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-GR-14_9_44_3-7; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal; conformance:cases/14.9.48-UNSTRING/pb1185_figurative_delimiter_national_pcs; conformance:cases/14.9.48-UNSTRING/pb3226_unstring_symbolic_delimiter; conformance:cases/14.9.48-UNSTRING/pb1907_unstring_overlap_delimiter",
+ "notes": "§2014:14.9.44.3 GR7. Figurative constant national or alphanumeric by identifier-1 (pb1185); ALL collapses contiguous occurrences of a literal (pb3226) and of identifier-2 (pb1907); one literal occurrence is moved (l1c35_unstring_or_operands_equal); one occurrence of an ALL identifier-2 is moved to DELIMITER IN (this draft, line ALL)."
+}

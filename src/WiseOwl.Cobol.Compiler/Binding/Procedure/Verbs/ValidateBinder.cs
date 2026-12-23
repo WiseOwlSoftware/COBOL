@@ -1474,7 +1474,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private bool DefaultReadsHeldCell(DataItem item, Operand operand)
     {
         var (declared, container) = ClausesOf(item);
-        if (declared?.Default is not { } clause || clause.sendingOperand().sendingIdentifier() is null || IsNone(clause) || _refusedClauses.Contains(item)
+        if (declared?.Default is not { } clause || clause.sendingOperand()?.sendingIdentifier() is null || IsNone(clause) || _refusedClauses.Contains(item)
             || OperandsOf(declared, container, operand) is not { DefaultSender: { } sender } operands)
             return false;
         bool found = false;

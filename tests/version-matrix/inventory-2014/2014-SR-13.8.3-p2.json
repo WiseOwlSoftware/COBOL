@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.8.3-p2",
+ "rule-digest": "12d03d788024",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+ "test-ref": "conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-inactive-report; conformance:cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-file-mode; conformance:cases/13.7@2002-Report-section/2002-SR-13_7_3-p2",
+ "notes": "§2014:13.8.3 p2. Arms: one or more groups (pb1226 refused COBOL2708); inactive before INITIATE (DECL-1), active after it (G3, no declarative), inactive after TERMINATE (DECL-3); an unsuccessful INITIATE leaves it inactive (HANDLED-I in g2-initiate-file-mode)."
+}

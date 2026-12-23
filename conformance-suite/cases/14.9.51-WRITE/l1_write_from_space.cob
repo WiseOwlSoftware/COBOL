@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_write_from_space
-*> rules: [GR-14.9.51.4-6, 2014-GR-14.9.47.3-3]
+*> rules: [GR-14.9.51.4-6, 2014-GR-14.9.47.3-3, 2014-GR-14.9.47.3-4]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

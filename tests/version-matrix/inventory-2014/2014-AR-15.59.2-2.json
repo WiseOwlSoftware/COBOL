@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.59.2-2",
+ "rule-digest": "9a229b27c2c7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossViolation; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#TableTwoClass; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#CrossBlock; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#ClassOfPlace",
+ "test-ref": "conformance:cases/15.59@2014-MIN-function/2014-AR-15_59_2-2; conformance:cases/15.59.3-Argument-rules/pb5833-all-refmod-alphanumeric-max-min; conformance:cases/15.51@2002-MIN-FUNCTION/g2min02-numeric-with-alphanumeric; conformance:cases/15.51@2002-MIN-FUNCTION/g2min03-numeric-national-with-national",
+ "notes": "§2014:15.59.2 AR2. Arms: alphabetic with alphanumeric accepted (pb5833 line MIN [1]); numeric with alphanumeric refused (g2min02); numeric with national refused (g2min03); alphanumeric with national refused (draft)."
+}

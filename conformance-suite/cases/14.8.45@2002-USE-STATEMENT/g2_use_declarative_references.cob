@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_use_declarative_references
-      *> rules: [2002-SR-14.8.45.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.45.2-3, 2014-SR-14.9.45.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.45.2 SR3 - "Within a declarative procedure, there

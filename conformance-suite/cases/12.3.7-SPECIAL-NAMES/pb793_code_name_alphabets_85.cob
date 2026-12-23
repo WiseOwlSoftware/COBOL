@@ -2,7 +2,7 @@
       *> id: pb793_code_name_alphabets_85
       *> rules: [SR-12.3.7.3-15, GR-12.3.7.4-7, DOC-A.1-183,
       *>    DOC-A.1-184, 1985-SR-VI.4.5.3-4, 2014-DOC-A.1-163,
-      *>    2014-DOC-A.1-164]
+      *>    2014-DOC-A.1-164, 2014-GR-8.3.1.1.2.2-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

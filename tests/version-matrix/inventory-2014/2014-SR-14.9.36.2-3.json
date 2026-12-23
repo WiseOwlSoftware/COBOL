@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-3",
+ "rule-digest": "7af61d2451db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.40-SORT/l1c29-sort-collating-slot2-alphanumeric; conformance:cases/14.9.40-SORT/l1c29-sort-collating-national-utf8; conformance:cases/14.9.40-SORT/SR-14_9_40_3-2",
+ "notes": "Same words as the 2002 and 2023 rules; §2014:12.3.6.3 Table 7 gives UTF-8 and UTF-16 no collating sequence. Arms: alphanumeric alphabet in slot 2 refused (slot2 case would compile if broken); coded-set-only alphabet refused (utf8 case); national alphabet accepted and applied (SR-14_9_40_3-2 output C B A). Widen to 2014: SR-14_9_40_3-2."
+}

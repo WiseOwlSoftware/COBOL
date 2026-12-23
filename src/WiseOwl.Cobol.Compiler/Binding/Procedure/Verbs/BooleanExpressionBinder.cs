@@ -296,6 +296,20 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     private static int? StaticBoolRefLength(BoundBoolRef r) =>
         r.Place is RefModPlace rm ? rm.StaticLength(rm.StaticInnerPositions) : r.Place.Item.OperandPic?.Length;
 
+    /// <summary>The most boolean positions a boolean argument can have when it is read, or null when its description bounds none (an ANY LENGTH
+    /// or dynamic-length item, a function whose length is a run-time value). A position is one bit of the value whatever the usage, so
+    /// this is no count of storage characters (<see cref="DataItem.ImageWidth"/> packs a usage-bit item eight to a character).</summary>
+    internal static int? GreatestPositions(BoundOperand boolean) => boolean switch
+    {
+        BoundStringLiteral literal => literal.Value.Length,
+        BoundBoolOperand { Expr: var expression } => BoolResultLength(expression),
+        BoundComputedOperand { Expr: BoundIntrinsicCall call } => StaticBoolCallWidth(new BoundBoolCall(call)),
+        BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
+        BoundFieldOperand { Place: RefModPlace slice } => slice.StaticLength(slice.StaticInnerPositions) ?? slice.StaticInnerPositions,
+        BoundFieldOperand { Place.Item.OperandPic: { Category: PicCategory.Boolean } pic } => pic.Length,
+        _ => null,
+    };
+
     private static string FlipBits(string bits)
     {
         var arr = bits.ToCharArray();

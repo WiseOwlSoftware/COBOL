@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1430-invocation-operator-spacing
-*> rules: [FMT-8.4.3.4.2, SR-8.7.4-p1]
+*> rules: [FMT-8.4.3.4.2, SR-8.7.4-p1, 2014-SR-8.7.4-p1]
 *> source-format: free
 *> portable: unverified
 *>---

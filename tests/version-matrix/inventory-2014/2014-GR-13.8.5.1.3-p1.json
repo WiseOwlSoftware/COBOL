@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8.5.1.3-p1",
+ "rule-digest": "b44409a76bc1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedPlacements",
+ "test-ref": "conformance:cases/13.7.5.1@2002-Physical-subdivisions-of-a-report/2002-GR-13_7_5_1_3-p1-printed; conformance:cases/13.7.5.1@2002-Physical-subdivisions-of-a-report/2002-GR-13_7_5_1_3-p1-legal; conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed; conformance:cases/13.15-Report-group-description/pb853-report-column-no-operand",
+ "notes": "§2014:13.8.5.1.3 p1. Arms: zero printable items (l1c03 blank lines 2 and 3); adjacent set (COLUMN 1 11); SOURCE, SUM, VALUE each supply a printed value; COLUMN with none refused (pb853); unprintable entry from which a printable item derives (U, TOT-UNP)."
+}

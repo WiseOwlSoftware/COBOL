@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1c29-sort-collating-slot2-alphanumeric
-*> rules: [SR-14.9.40.3-2]
+*> rules: [SR-14.9.40.3-2, 2014-SR-14.9.36.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -4,7 +4,7 @@
       *>    DOC-A.1-37, DOC-A.1-38, 2002-GR-12.2.6.3-6,
       *>    2014-GR-12.3.6.3-6, 2014-DOC-A.1-8, 2014-DOC-A.1-29,
       *>    2014-DOC-A.1-32, 2014-DOC-A.1-34, 2014-DOC-A.1-35,
-      *>    2014-DOC-A.1-36]
+      *>    2014-DOC-A.1-36, 2014-RV-15.15-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

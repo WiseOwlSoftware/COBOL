@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-12",
+ "rule-digest": "4faf908abfc8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_tallying_accessed",
+ "notes": "§2014:14.9.44.3 GR12. Neither item is reset: RM2 starts at the user's P=4; T1 adds to the user's T=5 (T=8)."
+}

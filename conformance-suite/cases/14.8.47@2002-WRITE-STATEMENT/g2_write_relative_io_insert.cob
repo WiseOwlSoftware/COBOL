@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_write_relative_io_insert
-      *> rules: [2002-GR-14.8.47.3-28]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.47.3-28, 2014-GR-14.9.47.3-29]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.47.3 GR28 - "When a relative file is opened in the

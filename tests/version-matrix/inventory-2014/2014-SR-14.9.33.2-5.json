@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.33.2-5",
+ "rule-digest": "9b663a6699cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFromPhrase; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/l1c25-rewrite-from-invalid-move-sender; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-SR-14_8_33_2-6; conformance:cases/14.9.35-REWRITE/SR-14_9_35_3-6",
+ "notes": "identifier-1 arm: alphabetic sender into numeric record refused (l1c25); literal-1 arm: 1.5 into an alphanumeric record refused (2002-SR-14_8_33_2-6, widen); accept SR-14_9_35_3-6 (widen)."
+}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-suppress-in-use-before-reporting
-      *> rules: [2002-SR-14.8.41.2-1, 2002-GR-14.8.41.3-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.41.2-1, 2002-GR-14.8.41.3-2,
+      *>    2014-GR-14.9.45.3-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.41.2 SR1 - SUPPRESS written where it may appear

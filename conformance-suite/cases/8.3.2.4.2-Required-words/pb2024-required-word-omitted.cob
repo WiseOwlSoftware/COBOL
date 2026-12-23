@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2024-required-word-omitted
       *> rules: [SR-8.3.2.4.2-1, SR-8.3.2.4.2-p1, GR-8.3.2.4.1-p2,
-      *>    2014-SR-8.3.1.1.3.1-1]
+      *>    2014-SR-8.3.1.1.3.1-1, 2014-SR-8.3.1.1.3.1-p1]
       *> source-format: fixed
       *> portable: unverified
       *>---

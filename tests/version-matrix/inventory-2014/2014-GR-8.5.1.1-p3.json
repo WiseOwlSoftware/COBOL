@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.1-p3",
+ "rule-digest": "73b58e445459",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.EntryOrder.cs#DataBinder.DeclareDataEntryRuns",
+ "test-ref": "conformance:cases/8.5.1@2002-Computer-independent-data-description/2002-GR-8_5_1_1-p3; conformance:cases/14.8.2.2-Group-items/pb427_same_type_by_position",
+ "notes": "Arms: working-storage and local-storage records (p3 prints ABC12, XYZ); linkage-section record description (pb427_same_type_by_position, LF line D2=PQR/123 changes if the linkage record is not grouped)."
+}

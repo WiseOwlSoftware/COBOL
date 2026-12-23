@@ -2,7 +2,7 @@
       *> id: pb317_open_no_rewind
       *> rules: [GR-9.1.13.2-6, GR-14.9.27.4-11, DOC-A.1-104,
       *>    2014-DOC-A.3-27, 2014-DOC-A.1-95, 2014-GR-9.1.12.1-5,
-      *>    2014-GR-14.9.26.3-9, DOC-A.3-33]
+      *>    2014-GR-14.9.26.3-9, DOC-A.3-33, 2014-GR-9.1.12-p7]
       *> accept: {from: 2002}
       *> requires: [A.3-30, A.3-33]
       *> source-format: fixed

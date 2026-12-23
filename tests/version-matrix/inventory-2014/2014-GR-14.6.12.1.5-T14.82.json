@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.82",
+ "rule-digest": "3e1697fbdc00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#DirectiveCovers",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_82; conformance:cases/14.9.37-SEARCH/ca36_search_range_dispatch; conformance:cases/14.9.9-CONTINUE/ec_range_search; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_71",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 82, level-2: TURN EC-RANGE enables the range conditions (ca36_search_range_dispatch, ec_range_search) and USE EC-RANGE selects EC-RANGE-INVALID and EC-RANGE-INSPECT-SIZE (this case); the name accepted in USE (T14_71)."
+}

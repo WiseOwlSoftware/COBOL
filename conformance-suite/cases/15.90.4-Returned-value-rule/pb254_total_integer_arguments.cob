@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb254_total_integer_arguments
-*> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1]
-*> accept: [2002]
+*> rules: [RV-15.90.4-1, RV-15.91.4-1, 2002-RV-15.73.3-1, 2002-RV-15.74.3-1,
+*>    2014-RV-15.83.3-1, 2014-RV-15.84.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB254 — ISO §2023:15.90 TEST-DATE-YYYYMMDD / §2023:15.91 TEST-DAY-YYYYDDD are TOTAL over the

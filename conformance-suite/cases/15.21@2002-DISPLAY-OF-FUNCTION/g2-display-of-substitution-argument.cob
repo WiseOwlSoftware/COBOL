@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-display-of-substitution-argument
-      *> rules: [2002-AR-15.21.2-2, 2014-RV-15.6-T22.17]
+      *> rules: [2002-AR-15.21.2-2, 2014-RV-15.6-T22.17,
+      *>    2014-RV-15.23.3-1, 2014-RV-15.23.3-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

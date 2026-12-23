@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: standard-binary-pi-2014
-*> rules: [RV-15.73.3-2]
+*> rules: [RV-15.73.3-2, 2014-RV-15.68.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

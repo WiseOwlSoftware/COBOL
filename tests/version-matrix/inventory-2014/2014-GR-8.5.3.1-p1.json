@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.3.1-p1",
+ "rule-digest": "21b00fc6899f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandTemplate",
+ "test-ref": "conformance:cases/8.5.3@2002-Types/2002-GR-8_5_3_1-p1; conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-5; conformance:cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-5-2; conformance:cases/13.18.57-TYPE/pb889-group-usage-over-type",
+ "notes": "Arms: type characteristics kept (p1 lines); superordinate SIGN, USAGE and GROUP-USAGE refused COBOL1538."
+}

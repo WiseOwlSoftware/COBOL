@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb362-goto-into-declarative
-*> rules: [SR-14.9.49.3-4]
+*> rules: [SR-14.9.49.3-4, 2014-SR-14.9.45.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

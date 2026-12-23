@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6.2-p2",
+ "rule-digest": "81430d117603",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.6@2014-Comparison-of-alphanumeric-operands/2014-GR-8_8_4_1_1_6_2-p2; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale",
+ "notes": "§2014:8.8.4.1.1.6.2 p2. Arms: alphanumeric operands ordered by the locale (g2obj04 prints LOC); alphabetic against alphabetic and against alphanumeric ordered by the locale (this draft A-A LOC, A-X LOC). The correspondence to national is implementor-defined (identity, docs/CONFORMANCE.md)."
+}

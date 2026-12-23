@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_44_3-1
-      *> rules: [AR-15.44.3-1]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.44.3-1, 2014-AR-15.40.2-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.44.3 AR1 (INTEGER function). An output test: the

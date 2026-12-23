@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.118",
+ "rule-digest": "568ee384fb71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_107; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8-4; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-10; conformance:cases/14.9.36@2014-SORT-statement/2014-GR-14_9_36_3-13; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 118. Fatal (§2014:14.6.12.1.2): SORT within a SORT: T14_107 ('AFTER' would print if nonfatal). MERGE while a MERGE is active: 2014-GR-14_9_23_3-8-4 ('ACTIVE' would not print)."
+}

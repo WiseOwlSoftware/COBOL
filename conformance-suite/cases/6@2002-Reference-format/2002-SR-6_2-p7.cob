@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-6_2-p7
-      *> rules: [2002-SR-6.2-p7]
-      *> accept: [2002]
+      *> rules: [2002-SR-6.2-p7, 2014-SR-6.3-p7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.2 p7 (Reference format). An output test: the program

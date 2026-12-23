@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.6-p1",
+ "rule-digest": "084e0fd382c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplicitRegisters.cs#ImplicitRegisters.ExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver.IsExceptionObjectRegister",
+ "test-ref": "conformance:cases/8.4.2@2002-Identifiers/2002-GR-8_4_2_6-p1; conformance:cases/8.4.2.6@2002-EXCEPTION-OBJECT/g2exo01_exception_object_after_exit_method_and_function_raising",
+ "notes": "§2014:8.4.2.6 p1. Arm: in the declarative EXCEPTION-OBJECT equals the raised object; SAME OBJECT becomes DIFFERENT otherwise."
+}

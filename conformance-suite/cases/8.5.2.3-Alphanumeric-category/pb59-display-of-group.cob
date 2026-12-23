@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-display-of-group
-*> rules: [GR-8.5.2.3-3]
+*> rules: [GR-8.5.2.3-3, 2014-AR-15.23.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

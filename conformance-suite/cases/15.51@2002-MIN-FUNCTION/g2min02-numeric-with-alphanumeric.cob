@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2min02-numeric-with-alphanumeric
-      *> rules: [2002-AR-15.51.2-2]
+      *> rules: [2002-AR-15.51.2-2, 2014-AR-15.59.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

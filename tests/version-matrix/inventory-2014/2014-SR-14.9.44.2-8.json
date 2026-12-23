@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-8",
+ "rule-digest": "552c5029dbfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#StrUnstrSender",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/da4_function_sending_operand; conformance:cases/14.9.48-UNSTRING/pb1182_constant_name_literal_positions; conformance-test:StringUnstringOperandScreenTests.Unstring_ConstantNameSender_IsSR8",
+ "notes": "§2014:14.9.44.2 SR8. A sender treated as a receiver would refuse the function-identifier of da4; a constant-name as identifier-1 is refused (unit test, run at 2014). Widen da4 to 2014."
+}

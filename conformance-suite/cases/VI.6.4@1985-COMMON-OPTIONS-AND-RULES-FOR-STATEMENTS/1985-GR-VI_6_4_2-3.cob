@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_4_2-3
-      *> rules: [1985-GR-VI.6.4.2-3]
-      *> accept: [85]
+      *> rules: [1985-GR-VI.6.4.2-3, 2014-GR-14.7.5-p4]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.4.2 GR3 (COMMON OPTIONS AND RULES FOR STATEMENTS).

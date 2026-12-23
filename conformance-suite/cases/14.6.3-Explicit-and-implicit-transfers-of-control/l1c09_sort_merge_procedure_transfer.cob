@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c09_sort_merge_procedure_transfer
-      *> rules: [GR-14.6.3-2, 1985-GR-II.6.5.1-3, 1985-GR-IV.4.4.2-2]
-      *> accept: [85]
+      *> rules: [GR-14.6.3-2, 1985-GR-II.6.5.1-3, 1985-GR-IV.4.4.2-2,
+      *>    2014-GR-14.6.3-p3]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.3 GR2 — SORT and MERGE transfer control implicitly to

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c33_terminate_resume_next_implicit
-      *> rules: [GR-14.9.46.4-4, 2002-GR-14.8.42.3-4]
-      *> accept: [2002]
+      *> rules: [GR-14.9.46.4-4, 2002-GR-14.8.42.3-4,
+      *>    2014-GR-14.9.42.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.46.4 GR4 — RESUME NEXT: next implicit TERMINATE

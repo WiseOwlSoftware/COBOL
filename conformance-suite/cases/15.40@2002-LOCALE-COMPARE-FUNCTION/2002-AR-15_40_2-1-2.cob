@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-AR-15_40_2-1-2
-      *> rules: [2002-AR-15.40.2-1]
+      *> rules: [2002-AR-15.40.2-1, 2014-AR-15.47.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.55-T1.2",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType.UniformArgumentType",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_47-T1_2-2",
+ "notes": "§2014:15.55 table: alphanumeric arguments give an alphanumeric function. 47-T1_2 moves MAX to PIC X(6) ([FIG   ]); 47-T1_2-2 refuses DISPLAY-OF of it (COBOL1546), excluding national."
+}

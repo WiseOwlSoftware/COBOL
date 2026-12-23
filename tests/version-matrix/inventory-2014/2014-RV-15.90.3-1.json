@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.90.3-1",
+ "rule-digest": "e50f080a4679",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#UpperCase; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase",
+ "test-ref": "conformance:cases/15.97-UPPER-CASE-function/RV-15_97_4-5; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification",
+ "notes": "A missed or extra mapping would change [ABC XYZ 1]."
+}

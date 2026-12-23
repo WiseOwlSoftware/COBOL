@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb853-report-column-no-operand
-*> rules: [SR-13.15.3-10, 2014-SR-13.15.2-10]
+*> rules: [SR-13.15.3-10, 2014-SR-13.15.2-10, 2014-GR-13.8.5.1.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---

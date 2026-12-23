@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb459-index-name-not-in-table
       *> rules: [SR-8.4.2.3.3-4, GR-14.9.39.4-1, GR-14.9.39.4-2,
-      *>    GR-8.3.2.2.11-p1, 2014-SR-8.4.1.2.2-4]
+      *>    GR-8.3.2.2.11-p1, 2014-SR-8.4.1.2.2-4, 2014-GR-14.9.35.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

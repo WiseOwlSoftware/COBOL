@@ -14,8 +14,8 @@
       *>    which this case once folded to k, pairs with a BASIC
       *>    letter and is not folded, kb/Work PB4420.)
       *> 2. FINAL SIGMA and SIGMA are two words at 2023 (Annex E.2 item
-      *>    14 deleted (03C2,03C3)): Xς and Xσ are two EXTERNAL items
-      *>    and two methods. The host's upper-casing wrote both as
+      *>    14 deleted (03C2,03C3)): Xς and Xσ are two EXTERNAL items,
+      *>    Yς and Yσ two methods. The host's upper-casing wrote both as
       *>    capital sigma: one shared item (MAIN S), and a C# class with
       *>    two members of one name (CS0111).
        >>COBOL-WORDS EQUATE "UPPER-CASE" WITH "KÜP"
@@ -37,8 +37,8 @@
            CALL "PB1965S".
            DISPLAY "FINAL " Xς.
            INVOKE PB1965CL "NEW" RETURNING O.
-           INVOKE O "Xς".
-           INVOKE O "Xσ".
+           INVOKE O "Yς".
+           INVOKE O "Yσ".
            STOP RUN.
        END PROGRAM PB1965M.
 
@@ -63,15 +63,15 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. Xς.
+       METHOD-ID. Yς.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "METHOD FINAL-SIGMA".
-       END METHOD Xς.
-       METHOD-ID. Xσ.
+       END METHOD Yς.
+       METHOD-ID. Yσ.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "METHOD SIGMA".
-       END METHOD Xσ.
+       END METHOD Yσ.
        END OBJECT.
        END CLASS PB1965CL.

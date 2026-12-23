@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb678_table_sort_key_class
-*> rules: [GR-12.3.6.4-13, GR-14.9.40.4-5, 2014-GR-12.3.5.3-13]
+*> rules: [GR-12.3.6.4-13, GR-14.9.40.4-5, 2014-GR-12.3.5.3-13,
+*>    2014-GR-14.9.36.3-5]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

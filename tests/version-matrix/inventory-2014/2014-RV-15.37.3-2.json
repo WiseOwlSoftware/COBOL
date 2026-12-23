@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.37.3-2",
+ "rule-digest": "a57594f19778",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_offset_normalization; conformance:cases/15.3.3.6.1-Offset-subformats/formatted_datetime",
+ "notes": "§2014:15.37.3 RV2. UTC results adjusted by argument-3, wrapping both ways (R1, R2, R3 lines)."
+}

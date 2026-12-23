@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_42_3-3
-      *> rules: [SR-14.9.42.3-3, SR-8.10-T2.30]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.42.3-3, SR-8.10-T2.30, 2014-SR-14.9.38.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.42.3 SR3 (STOP statement). An output test: the

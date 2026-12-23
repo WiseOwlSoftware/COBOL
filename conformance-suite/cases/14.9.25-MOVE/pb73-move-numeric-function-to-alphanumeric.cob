@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb73-move-numeric-function-to-alphanumeric
-*> rules: [SR-14.9.25.3-10, GR-15.2-4, RV-15.84.1-p2]
+*> rules: [SR-14.9.25.3-10, GR-15.2-4, RV-15.84.1-p2, 2014-GR-15.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

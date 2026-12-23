@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5734-unstring-tallying-refmod
-      *> rules: [SR-14.9.48.3-5]
+      *> rules: [SR-14.9.48.3-5, 2014-SR-14.9.44.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

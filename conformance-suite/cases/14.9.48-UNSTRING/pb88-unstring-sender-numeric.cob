@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb88-unstring-sender-numeric
-*> rules: [SR-14.9.48.3-2, SR-14.9.48.3-10]
+*> rules: [SR-14.9.48.3-2, SR-14.9.48.3-10, 2014-SR-14.9.44.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-9",
+ "rule-digest": "1b2128a274bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#WriteSharedInStatement; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#LocksEffective",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-8; conformance:cases/14.9.51-WRITE/pb1880_write_with_lock_under_permanent_error",
+ "notes": "§2014:14.9.47.3 GR9. WITH LOCK sets the lock on the record written when the WRITE succeeds (2002-GR-14_8_47_3-8, READ1 51; pb1880 O3 51). An unsuccessful WRITE WITH LOCK sets none: pb1880_write_with_lock_under_permanent_error has W1 34, after which the other connector locks record 1 (O1 00); a compiler that set the lock regardless would give 51."
+}

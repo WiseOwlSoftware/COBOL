@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.35.2-1",
+ "rule-digest": "264922500198",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicCore; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.39.3-Argument-rules/l1_formatted_date_integer_date_form; conformance:cases/_unassigned/pb15-formatted-date-national-result-to-an; conformance:cases/15.39.3-Argument-rules/l1-formatted-date-format-not-literal; conformance:cases/15.39.3-Argument-rules/l1-formatted-date-format-wrong-class",
+ "notes": "§2014:15.35.2 AR1. Arms: alphanumeric literal (date lines), national literal accepted and typed national (the pb15 refusal is the national-sending diagnostic, which needs the literal accepted), non-literal (COBOL1517), boolean literal (COBOL1627)."
+}

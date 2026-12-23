@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-5",
+ "rule-digest": "a78fb0657fd9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5; conformance:cases/14.9.41-START/pb602-start-key-renames-alias; conformance:cases/14.9.41-START/pb602_start_key_identity; conformance:cases/14.9.41-START/SR-14_9_41_3-5",
+ "notes": "Arms: another item refused (2002-SR-14_8_37_2-5 and the renames-alias case cite §2014:14.9.37.2 SR5); the RELATIVE KEY item accepted. The subscripted-relative-key cases are 2002 only and are not widened. Widen to 2014: 2002-SR-14_8_37_2-5, pb602_start_key_identity, SR-14_9_41_3-5."
+}

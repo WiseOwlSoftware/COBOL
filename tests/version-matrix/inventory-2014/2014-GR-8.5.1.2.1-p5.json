@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.2.1-p5",
+ "rule-digest": "c5d9685d9819",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder.BindEntries",
+ "test-ref": "conformance:cases/8.5.1.3-Levels/GR-8_5_1_3_2-3; conformance:cases/8.5.1.3.2-Level-numbers/pb1246-subdivided-level-77",
+ "notes": "Level 77 accepted for a noncontiguous elementary item (first output line) and refused when subdivided (pb1246-subdivided-level-77, COBOL2771)."
+}

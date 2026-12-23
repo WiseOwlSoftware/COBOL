@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.4-p3",
+ "rule-digest": "62cc0b81ce3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.Current; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleManager.cs#LocaleManager.CurrentLocale",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories",
+ "notes": "§2014:8.1.4 p3. The same compare changes its answer after SET LOCALE at run time (START and COLLATE lines)."
+}

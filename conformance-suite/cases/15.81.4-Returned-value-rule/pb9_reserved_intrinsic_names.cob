@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb9_reserved_intrinsic_names
-*> rules: [RV-15.81.4-1, FMT-15.81.2, RV-15.6-T21.75]
-*> accept: [2002, 2023]
+*> rules: [RV-15.81.4-1, FMT-15.81.2, RV-15.6-T21.75,
+*>    2014-AR-15.76.2-1, 2014-RV-15.76.3-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB9 - the FOUR intrinsic function names that are ALSO reserved words, in the KEYWORD-OMITTED form.

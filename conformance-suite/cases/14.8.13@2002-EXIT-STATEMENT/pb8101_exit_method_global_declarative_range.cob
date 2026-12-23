@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8101_exit_method_global_declarative_range
-      *> rules: [2002-GR-14.8.13.3-2, 2014-GR-14.9.13.3-2]
+      *> rules: [2002-GR-14.8.13.3-2, 2014-GR-14.9.13.3-2,
+      *>    2014-GR-14.6.2.1.1-p3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

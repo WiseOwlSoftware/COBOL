@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3962_figurative_zero_before_a_signed_literal
       *> rules: [SR-8.3.3.3.2-2, GR-8.3.3.6.4-4, SR-8.3.3.6.3-1,
-      *>    2014-GR-8.3.1.2.5.3-3, 2014-SR-8.3.1.2.5.2-1]
+      *>    2014-GR-8.3.1.2.5.3-3, 2014-SR-8.3.1.2.5.2-1,
+      *>    2014-SR-14.9.40.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

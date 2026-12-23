@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5703_turn_exception_name_2014_set
-      *> rules: [SR-7.3.25.3-2, 2014-SR-7.3.20.2-2]
+      *> rules: [SR-7.3.25.3-2, 2014-SR-7.3.20.2-2,
+      *>    2014-GR-8.3.1.1.6-p1]
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed

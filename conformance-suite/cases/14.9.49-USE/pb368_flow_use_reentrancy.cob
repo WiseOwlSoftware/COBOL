@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb368_flow_use_reentrancy
-*> rules: [GR-14.9.49.4-2]
-*> accept: [2002]
+*> rules: [GR-14.9.49.4-2, 2014-GR-14.9.45.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

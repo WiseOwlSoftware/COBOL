@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-formatted-date-format-wrong-class
-*> rules: [AR-15.39.3-1]
+*> rules: [AR-15.39.3-1, 2014-AR-15.35.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

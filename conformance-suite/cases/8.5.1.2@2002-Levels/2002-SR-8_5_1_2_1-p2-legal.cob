@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_5_1_2_1-p2-legal
-      *> rules: [2002-SR-8.5.1.2.1-p2]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.5.1.2.1-p2, 2014-GR-8.5.1.2-p3,
+      *>    2014-SR-8.5.1.2.1-p1, 2014-SR-8.5.1.2.1-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.1.2.1 p2 (Levels). An output test: the program must

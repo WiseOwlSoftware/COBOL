@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.4-p6",
+ "rule-digest": "36db148916cf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueFixed; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnNationalFixedContinuation",
+ "test-ref": "conformance:cases/6.3.5-Continuation-of-lines/pb1492-national-literal-fixed-continuation; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_4-p6-legal",
+ "notes": "§2014:6.3.4 p6. Arms: fixed continuation of a national literal refused (COBOL2685); floating accepted (CONTINUED OK)."
+}

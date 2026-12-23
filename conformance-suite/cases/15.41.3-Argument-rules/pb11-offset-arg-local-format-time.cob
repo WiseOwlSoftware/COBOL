@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb11-offset-arg-local-format-time
-*> rules: [AR-15.41.3-5]
+*> rules: [AR-15.41.3-5, 2014-AR-15.37.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

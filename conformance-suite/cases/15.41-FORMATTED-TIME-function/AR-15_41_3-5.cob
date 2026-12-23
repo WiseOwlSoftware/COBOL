@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: AR-15_41_3-5
-      *> rules: [AR-15.41.3-5, RV-15.6-T21.35, GR-15.3.3.4-p1]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.41.3-5, RV-15.6-T21.35, GR-15.3.3.4-p1,
+      *>    2014-AR-15.37.2-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.41.3 AR5 (FORMATTED-TIME function). An output test:

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.62.3-1",
+ "rule-digest": "b9ce1d908672",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NumvalDec; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#NvScan",
+ "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats; conformance:cases/15.4.1-Numeric-and-integer-functions/pb60_numval_standard_decimal",
+ "notes": "§2014:15.62.3 RV1. Arms: value of the string in native (V1..V4) and standard-decimal arithmetic (pb60)."
+}

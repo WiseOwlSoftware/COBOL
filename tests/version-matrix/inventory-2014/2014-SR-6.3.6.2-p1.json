@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.6.2-p1",
+ "rule-digest": "45668226ba7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#ReferenceFormatDiagnostics.OnCommentAfterFloatingContinuation; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_6-p3; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6.2.6@2002-Comments/2002-SR-6_2_6_2-p1-2",
+ "notes": "§2014:6.3.6.2 p1. Arms: identified after other strings (ONE, THREE); on a continuation line (W-C); refused on a floating-continuation line (COBOL2689)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c31-suppress-outside-use-before-reporting
-      *> rules: [SR-14.9.45.3-1]
+      *> rules: [SR-14.9.45.3-1, 2014-SR-14.9.41.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

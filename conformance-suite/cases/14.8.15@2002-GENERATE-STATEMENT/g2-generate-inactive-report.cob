@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-generate-inactive-report
-      *> rules: [2002-GR-14.8.15.3-7, 2014-GR-14.9.15.3-7]
+      *> rules: [2002-GR-14.8.15.3-7, 2014-GR-14.9.15.3-7,
+      *>    2014-SR-13.8.3-p2, 2014-GR-14.6.12.1.5-T14.96]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

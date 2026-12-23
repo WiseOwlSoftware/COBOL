@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-11_4_3-1
-      *> rules: [2002-GR-11.4.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.4.3-1, 2014-GR-14.1-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.4.3 GR1 (FUNCTION-ID paragraph). An output test: the

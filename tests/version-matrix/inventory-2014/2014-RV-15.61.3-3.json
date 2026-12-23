@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.61.3-3",
+ "rule-digest": "075857da5162",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#NationalOf",
+ "test-ref": "conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity",
+ "notes": "§2014:15.61.3 RV3. Its condition cannot arise (total identity correspondence); the observable is that without argument-2 a wide character converts to itself (NOF-RT =SAME would differ if substituted)."
+}

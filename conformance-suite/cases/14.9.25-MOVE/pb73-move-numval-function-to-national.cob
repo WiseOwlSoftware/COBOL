@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb73-move-numval-function-to-national
 *> rules: [SR-14.9.25.3-10, GR-15.2-4, 2014-RV-15.6-T22.56,
-*>    RV-15.67.1-p2]
+*>    RV-15.67.1-p2, 2014-RV-15.62-p2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.22",
+ "rule-digest": "40f637ace6e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_21-legal-2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_26-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_21",
+ "notes": "The 2014 Table 22 row has the 2002 columns. Location: T22_21-legal-2 compares the first 27 national characters. Nat: 15_26-p1 refuses a MOVE of the function to PIC X (COBOL0819). No argument: T22_21 refuses (1) with COBOL1504."
+}

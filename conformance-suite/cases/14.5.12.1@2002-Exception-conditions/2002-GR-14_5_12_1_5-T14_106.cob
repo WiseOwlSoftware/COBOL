@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_12_1_5-T14_106
-      *> rules: [2002-GR-14.5.12.1.5-T14.106]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.12.1.5-T14.106,
+      *>    2014-GR-14.6.12.1.5-T14.117]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 106 (Exception conditions). An

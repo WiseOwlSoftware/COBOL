@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-use-sr8-file-in-two-statements
-*> rules: [SR-14.9.49.3-8]
+*> rules: [SR-14.9.49.3-8, 2014-SR-14.9.45.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

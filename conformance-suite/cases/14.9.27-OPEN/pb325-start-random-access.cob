@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb325-start-random-access
-      *> rules: [GR-14.9.27.4-8, SR-14.9.41.3-1, 2014-GR-14.9.26.3-6]
+      *> rules: [GR-14.9.27.4-8, SR-14.9.41.3-1, 2014-GR-14.9.26.3-6,
+      *>    2014-SR-14.9.37.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

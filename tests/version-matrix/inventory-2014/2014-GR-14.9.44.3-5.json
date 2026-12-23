@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-5",
+ "rule-digest": "b76a3d361690",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.9.48-UNSTRING/GR-14_9_48_4-5; conformance:cases/14.9.48-UNSTRING/pb5777_unstring_odo_national_group_receiver_current_extent",
+ "notes": "§2014:14.9.44.3 GR5. POINTER is a 1-based position in identifier-1 (RM2 with P=4 starts at 'D')."
+}

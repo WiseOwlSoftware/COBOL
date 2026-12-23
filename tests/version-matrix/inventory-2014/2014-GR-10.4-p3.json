@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-10.4-p3",
+ "rule-digest": "63777d240393",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/10@2002-Structured-compilation-group/2002-GR-10_3-p3",
+ "notes": "Direct and indirect nesting of programs, with a common sibling reached from the innermost."
+}

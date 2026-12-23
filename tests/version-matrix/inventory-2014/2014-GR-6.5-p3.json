@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-p3",
+ "rule-digest": "0d86aa8e3417",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter.NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1359_floating_continuation_copy_replacing",
+ "notes": "§2014:6.5 p3. Processing continues with the converted group: the COPY REPLACING operands are split over continuation lines and match only the converted text (output WORLD). The listing sentence is an implementor definition carried by row 2014-DOC-A.1-106."
+}
