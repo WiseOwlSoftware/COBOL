@@ -1,31 +1,51 @@
 #!/usr/bin/env python3
 """
-generate-collation-table.py — build WiseOwl COBOL's DERIVED root collation table from Unicode CLDR / UCA data.
+generate-collation-table.py — build WiseOwl COBOL's DERIVED collation tables from Unicode CLDR / UCA data.
 
     python scripts/collation/generate-collation-table.py [--data data/unicode] [--out src/WiseOwl.Cobol.Runtime/Collation/Data]
 
-Inputs (all pinned, all committed under data/unicode/, all under the Unicode License — data/unicode/LICENSE-UNICODE.txt):
-  allkeys_CLDR.txt   the CLDR ROOT collation in DUCET format (cldr/common/uca, release tag in SOURCES.md) — the weights
-  allkeys.txt        the DUCET of the same UCA version — read for its @version cross-check (the CLDR file's own
-                     @version is authoritative; a mismatch aborts, so the two sources can never drift silently) and for
-                     its VARIABLE marking, which reaches into the CLDR symbol group (the runtime's MaxVariable.Ducet)
-  UnicodeData.txt    the DECIMAL DIGITS (General_Category Nd, field 2; digit value, field 6) → the runs of ten the
-                     runtime's `numericOrdering` reads a number from (UTS #35 Part 5: "any sequence of Decimal Digits
-                     (General_Category = Nd) is sorted at a primary level with its numeric value"); canonical combining classes (field 3) → the NON-STARTER set the runtime needs for canonical
+It writes one table per row of TABLES, all in the one format the runtime reads:
+
+  root-collation   the CLDR ROOT collation, the base of every locale's collation (CollationTable.Root)
+  ducet-3.1.1      the DUCET of UCA 3.1.1  — ISO/IEC 14651's ISO14651_2002_TABLE1, the default ordering table of COBOL 2002
+  ducet-6.0.0      the DUCET of UCA 6.0.0  — ISO14651_2010_TABLE1, the default ordering table of COBOL 2014
+  ducet-13.0.0     the DUCET of UCA 13.0.0 — ISO14651_2020_TABLE1, the default ordering table of COBOL 2023
+
+UTS #10, "Synchronization with ISO/IEC 14651" (its table "UCA and ISO/IEC 14651"), states which version of the UCA each
+named ISO table belongs to, and that the two tables of a pair "are constructed with a common tool, to guarantee identical
+default (or tailorable) weight assignments", the ISO one "with the Shifted option for variable weighting". A later COBOL
+edition that names a later table is one more row of TABLES and one more directory of inputs.
+
+Inputs (all pinned, all committed under data/unicode/, all under the Unicode License — data/unicode/LICENSE-UNICODE.txt;
+SOURCES.md there gives each file's origin). Every table is built from its OWN version's files:
+  allkeys.txt        the DUCET. For the DUCET tables, the weights and the variable marking; for the root, the @version
+                     cross-check (a mismatch with allkeys_CLDR.txt aborts, so the two sources can never drift silently)
+                     and the variable marking, which reaches into the CLDR symbol group (the runtime's MaxVariable.Ducet).
+                     Its @implicitweights lines name the siniform scripts of the version and their bases (UTS #10
+                     section 10.1.3); a version without such lines has none
+  allkeys_CLDR.txt   root only: the CLDR ROOT collation in DUCET format (cldr/common/uca, release tag in SOURCES.md)
+  UnicodeData.txt    canonical combining classes (field 3) → the NON-STARTER set the runtime needs for canonical
                      reordering / discontiguous contractions; canonical decomposition mappings (field 5) → the
                      runtime's OWN NFD (so canonical equivalence never depends on the host's Unicode version); the
-                     First/Last ranges → ASSIGNED code points of the siniform blocks (UTS #10 Table 16)
-  PropList.txt       Unified_Ideograph → the Han implicit-weight sets (UTS #10 Table 16)
-  Blocks.txt         the block boundaries Table 16 names
-  FractionalUCA.txt  the CLDR root's REORDERING GROUPS (UTS #35 Part 5, "Collation Reordering"): its `FDD1 xxxx`
-                     "first primary" markers partition the primary space into space / punct / symbol / currency /
+                     ASSIGNED code points of the siniform blocks; root only: the DECIMAL DIGITS (General_Category Nd,
+                     field 2; digit value, field 6) → the runs of ten the runtime's `numericOrdering` reads a number from
+                     (UTS #35 Part 5: "any sequence of Decimal Digits (General_Category = Nd) is sorted at a primary
+                     level with its numeric value")
+  PropList.txt       Unified_Ideograph → the Han implicit-weight sets. Unicode 3.1 has no such property: its CJK ideographs
+                     are the ranges UnicodeData.txt names so
+  Blocks.txt         the block boundaries the implicit weights and the rearrangement name
+  FractionalUCA.txt  root only: the CLDR root's REORDERING GROUPS (UTS #35 Part 5, "Collation Reordering"): its `FDD1
+                     xxxx` "first primary" markers partition the primary space into space / punct / symbol / currency /
                      digit and one group per script; read ONLY to assign every explicit mapping to its group — no
                      fractional weight is copied. The runtime uses the groups for `[reorder …]` and `[maxVariable …]`
-  PropertyValueAliases.txt  the Script property's long → short (ISO 15924) names, so a group is named by the code
-                     a CLDR `[reorder]` uses ("Latn"), not by the marker's spelling ("LATIN")
+  PropertyValueAliases.txt  root only: the Script property's long → short (ISO 15924) names, so a group is named by the
+                     code a CLDR `[reorder]` uses ("Latn"), not by the marker's spelling ("LATIN")
 
-Output: <out>/root-collation.bin (the table, deflate-compressed; format documented in CollationTable.cs and README.md)
-        <out>/root-collation.manifest.json (versions, input hashes, statistics — the drift test reads it)
+Reordering groups and decimal-digit runs serve CLDR settings alone, which no ordering level of STANDARD-COMPARE has: a
+DUCET table carries none.
+
+Output, per table: <out>/<name>.bin (deflate-compressed; format documented in CollationTable.cs and README.md) and
+        <out>/<name>.manifest.json (versions, input hashes, statistics — the drift test reads it)
 
 ⚖ LEGAL: this program never reads, copies or embeds ISO/IEC 14651 text or its Common Template Table. Every weight
 comes from the Unicode data files above; the output is a DERIVED table (primaries are re-scaled by
@@ -33,11 +53,11 @@ PRIMARY_SHIFT so tailorings have room to insert between adjacent root primaries;
 The WiseOwl COBOL conformance statement (verbatim): "Implements collation behavior
 consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."
 
-Element flags (format 2): bit 0 = variable (the CLDR `*` marking — spaces and punctuation, the CLDR default
-maxVariable=punct set); bit 1 = UPPERCASE case bit — set when the tertiary weight is one of the DUCET uppercase
-variants 0008..000C (upper, wide upper, compat upper, font upper, circled upper); what `[caseFirst upper]` reads.
-The runtime's TailoringRules.ParseElement applies the SAME tertiary rule to a numeric .tailor element
-(CollationElement.IsUpperTertiary) — one rule, two languages, pinned by CollationTableTests.
+Element flags: bit 0 = variable (the source's `*` marking — in the CLDR root spaces and punctuation, the CLDR default
+maxVariable=punct set; in a DUCET the symbols other than currency signs too); bit 1 = UPPERCASE case bit — set when the
+tertiary weight is one of the DUCET uppercase variants 0008..000C (upper, wide upper, compat upper, font upper, circled
+upper); what `[caseFirst upper]` reads. The runtime's TailoringRules.ParseElement applies the SAME tertiary rule to a
+numeric .tailor element (CollationElement.IsUpperTertiary) — one rule, two languages, pinned by CollationTableTests.
 """
 from __future__ import annotations
 
@@ -50,6 +70,7 @@ import struct
 import sys
 import zlib
 from collections import OrderedDict
+from dataclasses import dataclass, field
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
@@ -58,8 +79,34 @@ FORMAT_VERSION = 4          # 4: + the last DUCET-variable primary of each group
 PRIMARY_SHIFT = 4          # stored primaries are the raw 16-bit CLDR values; the runtime shifts them left by this
 MAGIC = b"CNCT"            # "WiseOwl COBOL Collation Table"
 
-CE_RE = re.compile(r"\[([.*])([0-9A-Fa-f]{4})\.([0-9A-Fa-f]{4})\.([0-9A-Fa-f]{4})\]")
-LINE_RE = re.compile(r"^([0-9A-Fa-f]{4,6}(?:\s+[0-9A-Fa-f]{4,6})*)\s*;\s*((?:\[[.*][0-9A-Fa-f.]+\])+)\s*(?:#.*)?$")
+# A DUCET before UCA 6.2 writes a fourth weight, "computable" from the code point (UTS #10 section 3.6 of those versions);
+# the Shifted option replaces it, so it is not read.
+CE_RE = re.compile(r"\[([.*])([0-9A-Fa-f]{4})\.([0-9A-Fa-f]{4})\.([0-9A-Fa-f]{4})(?:\.[0-9A-Fa-f]{4,6})?\]")
+LINE_RE = re.compile(r"^([0-9A-Fa-f]{4,6}(?:\s+[0-9A-Fa-f]{4,6})*)\s*;\s*((?:\[[.*][0-9A-Fa-f.]+\]\s*)+)(?:#.*)?$")
+IMPLICIT_RE = re.compile(r"^@implicitweights\s+([0-9A-Fa-f]{4,6})\.\.([0-9A-Fa-f]{4,6});\s*([0-9A-Fa-f]{4})\s*(?:#.*)?$")
+
+
+@dataclass(frozen=True)
+class Table:
+    """One table to build: its output name, the directory of its inputs under --data, and what is particular to it."""
+    name: str
+    directory: str
+    cldr: bool = False                     # weights from allkeys_CLDR.txt, with reordering groups and digit runs
+    named_ideographs: bool = False         # the ideographs are UnicodeData.txt's named ranges (no Unified_Ideograph property)
+    rearranged: tuple = ()                 # [(first, last)] of the characters the version's algorithm swaps with the next
+    corrected: dict = field(default_factory=dict)   # {cp: canonical decomposition} the DUCET has and UnicodeData.txt lacks
+
+
+TABLES = (
+    Table("root-collation", "", cldr=True),
+    # UTS #10 revision 9 (UCA 3.1.1), section 3.1.3: "the Thai vowels เ through ไ and the Lao vowels ເ through ໄ" are
+    # rearranged. Unicode Corrigendum #3 corrects the decomposition of U+F951, which Unicode 3.1's UnicodeData.txt gives as
+    # U+96FB; the DUCET of UCA 3.1.1 weighs it as U+964B already.
+    Table("ducet-3.1.1", "ducet/3.1.1", named_ideographs=True, rearranged=((0x0E40, 0x0E44), (0x0EC0, 0x0EC4)),
+          corrected={0xF951: [0x964B]}),
+    Table("ducet-6.0.0", "ducet/6.0.0"),
+    Table("ducet-13.0.0", "ducet/13.0.0"),
+)
 
 
 def sha256(path: str) -> str:
@@ -71,9 +118,10 @@ def sha256(path: str) -> str:
 
 
 def parse_allkeys(path: str):
-    """→ (version, [(cps: tuple[int,...], ces: tuple[(p,s,t,var)...])...])"""
+    """→ (version, [(cps: tuple[int,...], ces: tuple[(p,s,t,var)...])...], [(first, last, base)] of @implicitweights)"""
     version = None
     entries = []
+    siniform = []
     with open(path, encoding="utf-8") as f:
         for lineno, raw in enumerate(f, 1):
             line = raw.strip()
@@ -82,8 +130,14 @@ def parse_allkeys(path: str):
             if line.startswith("@version"):
                 version = line.split()[1]
                 continue
+            if line.startswith("@implicitweights"):
+                m = IMPLICIT_RE.match(line)
+                if not m:
+                    raise SystemExit(f"{path}:{lineno}: unrecognized line: {line[:80]}")
+                siniform.append((int(m.group(1), 16), int(m.group(2), 16), int(m.group(3), 16)))
+                continue
             if line.startswith("@"):
-                continue                       # @implicitweights etc. — the runtime derives implicit weights from Table 16
+                raise SystemExit(f"{path}:{lineno}: a parameter this program does not know: {line[:80]}")
             m = LINE_RE.match(line)
             if not m:
                 raise SystemExit(f"{path}:{lineno}: unrecognized line: {line[:80]}")
@@ -94,13 +148,12 @@ def parse_allkeys(path: str):
             entries.append((cps, ces))
     if version is None:
         raise SystemExit(f"{path}: no @version line")
-    return version, entries
+    return version, entries, siniform
 
 
-def parse_unicode_data(path: str):
+def parse_unicode_data(path: str, corrected: dict):
     """→ (ccc: {cp: ccc≠0},
-         digit_runs: [first cp of each run of ten General_Category=Nd code points with decimal digit values 0..9 —
-         the Unicode Standard (§4.6, "Numeric Value") encodes every decimal digit set that way; checked, not assumed),
+         digits: {cp: decimal digit value} of the General_Category=Nd code points,
          assigned_ranges: [(first,last)] covering every assigned code point,
          nfd: {cp: [cp...]} — the FULL canonical decomposition (recursively expanded, canonically reordered) of every
          code point with a canonical decomposition mapping: field 5 without a <compatibility> tag. Hangul syllables
@@ -167,7 +220,14 @@ def parse_unicode_data(path: str):
             i = j
         return cps
 
+    direct.update(corrected)
     nfd = {cp: reorder(expand(cp)) for cp in direct}
+    return ccc, digits, merged, nfd
+
+
+def decimal_digit_runs(digits):
+    """[first cp of each run of ten General_Category=Nd code points with decimal digit values 0..9] — the Unicode Standard
+    (§4.6, "Numeric Value") encodes every decimal digit set that way; checked, not assumed."""
     digit_runs = []
     for cp in sorted(digits):
         if digits[cp] != 0:
@@ -178,7 +238,7 @@ def parse_unicode_data(path: str):
     covered = {cp + k for cp in digit_runs for k in range(10)}
     if covered != set(digits):
         raise SystemExit("a General_Category=Nd code point lies outside every run of ten digits 0..9")
-    return ccc, merged, nfd, digit_runs
+    return digit_runs
 
 
 def parse_ranges_file(path: str, prop: str | None = None):
@@ -234,29 +294,22 @@ def subtract(ranges, holes):
     return out
 
 
-def implicit_ranges(blocks, unified, assigned):
-    """UTS #10 (rev. 53, UCA 17.0) Table 16 — Computing Implicit Weights. Kind 0 = siniform (AAAA = base,
+def implicit_ranges(blocks, unified, assigned, siniform):
+    """UTS #10, "Computing Implicit Weights" (Table 16 of revision 53). Kind 0 = siniform (AAAA = base,
     BBBB = (cp − subtract) | 0x8000); kind 1 = core Han (AAAA = 0xFB40 + (cp >> 15)); kind 2 = other Han
-    (0xFB80 + (cp >> 15)). Everything else is 'unassigned/other' (0xFBC0 + (cp >> 15)) and needs no range."""
+    (0xFB80 + (cp >> 15)). Everything else is 'unassigned/other' (0xFBC0 + (cp >> 15)) and needs no range.
+    The siniform rows are the version's @implicitweights lines, whose ranges of one base count from the lowest of them
+    ("Assigned code points in Block=…"); the Han bases are the same in every version since UCA 3.1.1."""
     def block(name):
         if name not in blocks:
-            raise SystemExit(f"Blocks.txt: block '{name}' not found — Table 16 names it")
+            raise SystemExit(f"Blocks.txt: block '{name}' not found — the implicit weights name it")
         return [blocks[name]]
 
     out = []
-    siniform = [
-        # (blocks, base, subtract) — the four rows of Table 16's siniform section
-        (["Tangut", "Tangut Supplement"], 0xFB00, 0x17000),
-        (["Tangut Components", "Tangut Components Supplement"], 0xFB01, 0x18800),
-        (["Nushu"], 0xFB02, 0x1B170),
-        (["Khitan Small Script"], 0xFB03, 0x18B00),
-    ]
-    for names, base, sub in siniform:
-        blk = []
-        for n in names:
-            blk.extend(block(n))
-        for lo, hi in intersect(blk, assigned):          # "Assigned code points in Block=…"
-            out.append((lo, hi, base, sub, 0))
+    for first, last, base in siniform:
+        start = min(f for f, _, b in siniform if b == base)
+        for lo, hi in intersect([(first, last)], assigned):
+            out.append((lo, hi, base, start, 0))
     core_blocks = block("CJK Unified Ideographs") + block("CJK Compatibility Ideographs")
     core = intersect(unified, core_blocks)
     other = subtract(unified, core)
@@ -266,6 +319,77 @@ def implicit_ranges(blocks, unified, assigned):
         out.append((lo, hi, 0xFB80, 0, 2))
     out.sort()
     return out
+
+
+def parse_named_ideographs(path: str):
+    """The CJK ideograph ranges UnicodeData.txt names "<CJK Ideograph…, First>" .. ", Last>" → [(first, last)]: what UTS
+    #10 calls "CJK Ideograph" and "CJK Ideograph Extension A/B" in UCA 3.1.1."""
+    out, first = [], None
+    with open(path, encoding="utf-8") as f:
+        for raw in f:
+            code, name = raw.split(";")[:2]
+            if name.startswith("<CJK Ideograph") and name.endswith(", First>"):
+                first = int(code, 16)
+            elif name.startswith("<CJK Ideograph") and name.endswith(", Last>"):
+                out.append((first, int(code, 16)))
+    return out
+
+
+def rearranged_pairs(entries, vowels, blocks):
+    """The contractions that carry UCA 3.1.1's rearrangement (UTS #10 revision 9, S1.2: "If any character has the
+    Logical_Order_Exception property … swap it and the succeeding character") → [(cps, ces)]: a Thai or Lao prevowel and
+    any character of its own block weigh as that character and then the prevowel. Later versions of the DUCET list such
+    pairs themselves, for the consonants. A prevowel before a character of another block, which is no Thai or Lao
+    spelling, keeps its written order."""
+    single = {cps[0]: ces for cps, ces in entries if len(cps) == 1}
+    out = []
+    for first, last in vowels:
+        for vowel in range(first, last + 1):
+            lo, hi = next(b for b in blocks.values() if b[0] <= vowel <= b[1])
+            for cp in range(lo, hi + 1):
+                if cp in single:
+                    out.append(((vowel, cp), single[cp] + single[vowel]))
+    return out
+
+
+def refuse_open_table(name, entries, nfd, ccc, ranges):
+    """The runtime walks a text without a combining mark as it is written, so a listed character shall weigh what its
+    canonical decomposition weighs (UTS #10, "Canonical Decompositions"); a decomposable character shall be listed."""
+    mapping = dict(entries)
+    longest = max(map(len, mapping))
+
+    def one(cp):
+        if (cp,) in mapping:
+            return mapping[(cp,)]
+        for lo, hi, base, start, kind in ranges:
+            if lo <= cp <= hi:
+                a, b = (base, cp - start) if kind == 0 else (base + (cp >> 15), cp & 0x7FFF)
+                break
+        else:
+            a, b = 0xFBC0 + (cp >> 15), cp & 0x7FFF
+        return ((a, 0x20, 2, False), (b | 0x8000, 0, 0, False))
+
+    def walk(cps):                          # UTS #10 S2.1: the longest match, then the unblocked non-starters
+        out, rest = [], list(cps)
+        while rest:
+            n = next((k for k in range(min(longest, len(rest)), 1, -1) if tuple(rest[:k]) in mapping), 1)
+            key, rest = tuple(rest[:n]), rest[n:]
+            i = last = 0
+            while i < len(rest) and ccc.get(rest[i], 0):
+                c = ccc[rest[i]]
+                if last < c and key + (rest[i],) in mapping:
+                    key += (rest.pop(i),)
+                    continue
+                last = c
+                i += 1
+            out.extend(mapping[key] if len(key) > 1 else one(key[0]))
+        return [ce for ce in out if any(ce[:3])]
+
+    for cp, decomposition in nfd.items():
+        if (cp,) not in mapping:
+            raise SystemExit(f"{name}: U+{cp:04X} has a canonical decomposition and no mapping")
+        if [ce for ce in mapping[(cp,)] if any(ce[:3])] != walk(decomposition):
+            raise SystemExit(f"{name}: U+{cp:04X} does not weigh what its canonical decomposition weighs")
 
 
 UPPER_TERTIARIES = frozenset(range(0x08, 0x0D))   # DUCET tertiary weights of the uppercase variants — the case bit
@@ -406,33 +530,56 @@ def ducet_variable_reach(groups, singles_first_primary, ducet_entries):
     return reach
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--data", default="data/unicode")
-    ap.add_argument("--out", default="src/WiseOwl.Cobol.Runtime/Collation/Data")
-    args = ap.parse_args()
-
-    p_cldr = os.path.join(args.data, "allkeys_CLDR.txt")
-    p_ducet = os.path.join(args.data, "allkeys.txt")
-    p_ud = os.path.join(args.data, "UnicodeData.txt")
-    p_props = os.path.join(args.data, "PropList.txt")
-    p_blocks = os.path.join(args.data, "Blocks.txt")
-    p_frac = os.path.join(args.data, "FractionalUCA.txt")
-    p_pva = os.path.join(args.data, "PropertyValueAliases.txt")
-    for p in (p_cldr, p_ducet, p_ud, p_props, p_blocks, p_frac, p_pva):
-        if not os.path.exists(p):
-            raise SystemExit(f"missing input {p} — see data/unicode/SOURCES.md for the pinned URLs")
-
-    version, entries = parse_allkeys(p_cldr)
-    ducet_version, ducet_entries = parse_allkeys(p_ducet)
-    if ducet_version != version:
-        raise SystemExit(f"UCA version skew: allkeys_CLDR.txt is {version}, allkeys.txt is {ducet_version}")
-    ccc, assigned, nfd, digit_runs = parse_unicode_data(p_ud)
-    blocks = parse_ranges_file(p_blocks)
-    unified = parse_ranges_file(p_props, "Unified_Ideograph")
-    ranges = implicit_ranges(blocks, unified, assigned)
+def cldr_groups(pool, singles, ducet_entries, p_frac, p_pva):
+    """The CLDR root's reordering groups and, for each, how far the DUCET's variable marking reaches."""
     markers, fractional_firsts = parse_fractional_uca(p_frac)
     aliases = parse_property_value_aliases(p_pva)
+    singles_first_primary = {}
+    for cp, (off, n) in singles.items():
+        p0 = pool[off][0]
+        if p0:
+            singles_first_primary[cp] = p0
+    groups = reorder_groups(markers, fractional_firsts, singles_first_primary, aliases)
+    # The CLDR `*` (variable) set must be exactly the space + punct groups — that is what maxVariable=punct means.
+    space_punct = [g for g in groups if g[0][0] in ("space", "punct")]
+    if len(space_punct) != 2:
+        raise SystemExit("space/punct groups missing")
+    var_lo, var_hi = space_punct[0][1], space_punct[1][2]
+    for cp, (off, n) in singles.items():
+        p0, s0, t0, v0 = pool[off]
+        if p0 and (v0 != (var_lo <= p0 <= var_hi)):
+            raise SystemExit(f"U+{cp:04X}: variable flag {v0} disagrees with the space/punct group range")
+
+    return groups, ducet_variable_reach(groups, singles_first_primary, ducet_entries)
+
+
+def build(table: Table, data: str, out: str) -> None:
+    def path(name):
+        p = os.path.join(data, table.directory, name)
+        if not os.path.exists(p):
+            raise SystemExit(f"missing input {p} — see data/unicode/SOURCES.md for the pinned URLs")
+        return p
+
+    p_ducet, p_ud, p_blocks = path("allkeys.txt"), path("UnicodeData.txt"), path("Blocks.txt")
+    p_props = None if table.named_ideographs else path("PropList.txt")
+    inputs = [p for p in (p_ducet, p_ud, p_props, p_blocks) if p]
+    version, entries, siniform = parse_allkeys(p_ducet)
+    ducet_entries = entries
+    if table.cldr:
+        p_cldr, p_frac, p_pva = path("allkeys_CLDR.txt"), path("FractionalUCA.txt"), path("PropertyValueAliases.txt")
+        inputs = [p_cldr, *inputs, p_frac, p_pva]
+        cldr_version, entries, _ = parse_allkeys(p_cldr)
+        if cldr_version != version:
+            raise SystemExit(f"UCA version skew: allkeys_CLDR.txt is {cldr_version}, allkeys.txt is {version}")
+    elif table.name != "ducet-" + version:
+        raise SystemExit(f"{p_ducet} is the DUCET of UCA {version}, which is not table {table.name}'s")
+    ccc, digits, assigned, nfd = parse_unicode_data(p_ud, table.corrected)
+    digit_runs = decimal_digit_runs(digits) if table.cldr else []
+    blocks = parse_ranges_file(p_blocks)
+    unified = parse_ranges_file(p_props, "Unified_Ideograph") if p_props else parse_named_ideographs(p_ud)
+    ranges = implicit_ranges(blocks, unified, assigned, siniform)
+    entries = entries + rearranged_pairs(entries, table.rearranged, blocks)
+    refuse_open_table(table.name, entries, nfd, ccc, ranges)
 
     # ---- element pool (deduplicated by sequence) -------------------------------------------------------------
     pool: list[tuple[int, int, int, bool]] = []
@@ -473,27 +620,10 @@ def main() -> int:
         if cps[0] not in singles:
             raise SystemExit(f"contraction {['U+%04X' % c for c in cps]} whose first code point has no single mapping")
 
-    # ---- reordering groups (format 2) -------------------------------------------------------------------------
-    singles_first_primary = {}
-    for cp, (off, n) in singles.items():
-        p0 = pool[off][0]
-        if p0:
-            singles_first_primary[cp] = p0
-    groups = reorder_groups(markers, fractional_firsts, singles_first_primary, aliases)
-    # The CLDR `*` (variable) set must be exactly the space + punct groups — that is what maxVariable=punct means.
-    space_punct = [g for g in groups if g[0][0] in ("space", "punct")]
-    if len(space_punct) != 2:
-        raise SystemExit("space/punct groups missing")
-    var_lo, var_hi = space_punct[0][1], space_punct[1][2]
-    for cp, (off, n) in singles.items():
-        p0, s0, t0, v0 = pool[off]
-        if p0 and (v0 != (var_lo <= p0 <= var_hi)):
-            raise SystemExit(f"U+{cp:04X}: variable flag {v0} disagrees with the space/punct group range")
-
-    ducet_reach = ducet_variable_reach(groups, singles_first_primary, ducet_entries)
+    groups, ducet_reach = cldr_groups(pool, singles, ducet_entries, p_frac, p_pva) if table.cldr else ([], [])
 
     # ---- serialize --------------------------------------------------------------------------------------------
-    source_tag = f"CLDR allkeys_CLDR.txt (UCA {version}) + UCD {version}"
+    source_tag = f"{'CLDR allkeys_CLDR.txt' if table.cldr else 'DUCET allkeys.txt'} (UCA {version}) + UCD {version}"
     body = bytearray()
     body += struct.pack("<HB", FORMAT_VERSION, PRIMARY_SHIFT)
     for s in (version, source_tag):
@@ -539,8 +669,8 @@ def main() -> int:
     payload = compressor.compress(bytes(body)) + compressor.flush()
     blob = MAGIC + struct.pack("<I", len(body)) + payload
 
-    os.makedirs(args.out, exist_ok=True)
-    out_bin = os.path.join(args.out, "root-collation.bin")
+    os.makedirs(out, exist_ok=True)
+    out_bin = os.path.join(out, table.name + ".bin")
     with open(out_bin, "wb") as f:
         f.write(blob)
 
@@ -557,7 +687,7 @@ def main() -> int:
     manifest = OrderedDict(
         format=FORMAT_VERSION, primaryShift=PRIMARY_SHIFT, ucaVersion=version, sourceTag=source_tag,
         generator="scripts/collation/generate-collation-table.py",
-        inputs=OrderedDict((os.path.basename(p), sha256(p)) for p in (p_cldr, p_ducet, p_ud, p_props, p_blocks, p_frac, p_pva)),
+        inputs=OrderedDict((os.path.relpath(p, data).replace(os.sep, "/"), sha256(p)) for p in inputs),
         outputSha256=hashlib.sha256(blob).hexdigest(),
         stats=stats,
         implicitRanges=[OrderedDict(first=f"U+{lo:04X}", last=f"U+{hi:04X}", base=f"0x{base:04X}",
@@ -567,13 +697,22 @@ def main() -> int:
                                    + ([("lastDucetVariable", f"0x{ducet_last:04X}")] if ducet_last else []))
                        for (codes, lo, hi), ducet_last in zip(groups, ducet_reach)],
     )
-    with open(os.path.join(args.out, "root-collation.manifest.json"), "w", encoding="utf-8", newline="\n") as f:
+    with open(os.path.join(out, table.name + ".manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2)
         f.write("\n")
 
     print(f"wrote {out_bin}: UCA {version}, {len(singles)} single mappings, {len(contractions)} contractions, "
           f"{len(pool)} pooled elements, {len(ccc)} non-starters, {len(ranges)} implicit ranges, "
           f"{len(nfd)} canonical decompositions, {len(groups)} reordering groups, {len(digit_runs)} decimal digit runs, {len(body)} raw / {len(blob)} compressed bytes")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--data", default="data/unicode")
+    ap.add_argument("--out", default="src/WiseOwl.Cobol.Runtime/Collation/Data")
+    args = ap.parse_args()
+    for table in TABLES:
+        build(table, args.data, args.out)
     return 0
 
 

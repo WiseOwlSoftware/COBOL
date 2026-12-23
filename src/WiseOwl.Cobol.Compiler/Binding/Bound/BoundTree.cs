@@ -679,9 +679,9 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>STANDARD-COMPARE (§2023:15.85.2's optional <c>ordering-name-1</c>): the DECODED literal-9 of the
     /// SPECIAL-NAMES ORDER TABLE clause the name resolves to (§2023:12.3.7.4 GR17 — literal-9 identifies the cultural
-    /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>. <see langword="null"/> when no
-    /// ordering-name was written, which §2023:15.85.3 AR5 defines as "the default ordering table 'ISO
-    /// 14651_2020_TABLE1' … shall be used", and for every other function.
+    /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>; when no ordering-name was
+    /// written, the name of the default ordering table of the edition in force (§2023:15.85.3 AR5). <see langword="null"/> for
+    /// every other function.
     /// <para>⚠ The NAME is not carried: §2023:12.3.7.3 SR9 confines an ordering-name to this one function, so it
     /// identifies nothing outside the SPECIAL-NAMES paragraph, and a bound node carries complete semantics
     /// (the backend never asks the configuration model anything).</para></summary>

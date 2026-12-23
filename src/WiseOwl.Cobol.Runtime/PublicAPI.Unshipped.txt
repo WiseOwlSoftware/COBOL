@@ -75,6 +75,7 @@
 *REMOVED*WiseOwl.Cobol.Runtime.MoveSending.MoveSending(string! Characters, bool Group = false, bool Fill = false, bool Numeric = false, System.Int128 Unscaled = default(System.Int128), int Scale = 0, double? Real = null, string? StorageImage = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ProgramTable.CallPointer(WiseOwl.Cobol.Runtime.ProgramPointer target, string! callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ProgramTable.CallProgram(string! name, string? callerPath, WiseOwl.Cobol.Runtime.CobolArg[]! args, WiseOwl.Cobol.Runtime.CobolArg? returning, string! notFoundEc = "EC-PROGRAM-NOT-FOUND", bool siteArgMismatchChecking = false, string![]? programSpecifiers = null, bool siteSizeTruncationChecking = false) -> void
+*REMOVED*const WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.DefaultOrderingTableName = "ISO 14651_2020_TABLE1" -> string!
 *REMOVED*const WiseOwl.Cobol.Runtime.DebugItem.ContentsWidth = 30 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.DebugItem.GroupWidth = 86 -> int
 *REMOVED*const WiseOwl.Cobol.Runtime.Exceptions.PerformFrame.NoMatch = -2147483648 -> int
@@ -151,6 +152,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.RangeScaled(params System.Int128[]! xs) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.RemDec(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolDec a, WiseOwl.Cobol.Runtime.CobolDec b) -> WiseOwl.Cobol.Runtime.CobolDec
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.SqrtDec(WiseOwl.Cobol.Runtime.CobolRounding mode, WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
+*REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardCompare(string? a, string? b, string? orderingTable, long? level) -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardDeviation(WiseOwl.Cobol.Runtime.CobolRounding mode, params WiseOwl.Cobol.Runtime.CobolDec[]! xs) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardDeviation(params double[]! xs) -> double
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolIntrinsics.StdDevDec(WiseOwl.Cobol.Runtime.CobolRounding mode, params WiseOwl.Cobol.Runtime.CobolDec[]! xs) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -166,6 +168,8 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolNum.SubChecked(System.Int128 a, System.Int128 b) -> System.Int128
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolObject.NarrowUniversal<T>(object? value, string! what) -> T?
 *REMOVED*static WiseOwl.Cobol.Runtime.CobolSizeError.FloatTruncation(bool single) -> WiseOwl.Cobol.Runtime.CobolSizeError!
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.CollationEngine.Standard.get -> WiseOwl.Cobol.Runtime.Collation.Collator!
+*REMOVED*static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.IsDefaultOrderingTableName(string! name) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.EcFunctions.Statement() -> string!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.FromEvents(System.Collections.Generic.IEnumerable<(string! Ec, bool On)>! events) -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
 *REMOVED*static WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.DirectiveCovers(string! directiveName, string! level3) -> bool
@@ -283,6 +287,11 @@ WiseOwl.Cobol.Runtime.Collation.CollationTable.HasQuaternary.get -> bool
 WiseOwl.Cobol.Runtime.Collation.CollationTable.ReorderGroups.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Collation.ReorderGroup>
 WiseOwl.Cobol.Runtime.Collation.CollationTable.TryGetDecimalDigit(int codePoint, out int value) -> bool
 WiseOwl.Cobol.Runtime.Collation.Collator.With(WiseOwl.Cobol.Runtime.Collation.CollationStrength? strength = null, WiseOwl.Cobol.Runtime.Collation.AlternateHandling? alternate = null, WiseOwl.Cobol.Runtime.Collation.CollationTable? table = null, WiseOwl.Cobol.Runtime.Collation.MaxVariable? maxVariable = null, WiseOwl.Cobol.Runtime.Collation.CaseFirst? caseFirst = null, bool? backwardsSecondary = null, bool? caseLevel = null, bool? numericOrdering = null) -> WiseOwl.Cobol.Runtime.Collation.Collator!
+WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable
+WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.Edition.get -> int
+WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.Name.get -> string!
+WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.Table.get -> WiseOwl.Cobol.Runtime.Collation.CollationTable!
+WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.UcaVersion.get -> string!
 WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver
 WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.get -> WiseOwl.Cobol.Runtime.Collation.LocaleCollationException?
 WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation.Failure.init -> void
@@ -1712,6 +1721,7 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.SignOfU(System.UInt128 v) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.SignWide(WiseOwl.Cobol.Runtime.CobolWide v) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.SinWide(WiseOwl.Cobol.Runtime.CobolWide x, int scale) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.SqrtDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, WiseOwl.Cobol.Runtime.CobolDec v) -> WiseOwl.Cobol.Runtime.CobolDec
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardCompare(string? a, string? b, string! orderingTable, long? level) -> string!
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardDeviation(WiseOwl.Cobol.Runtime.CobolRounding mode, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolExact> xs) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.StandardDeviation(params System.ReadOnlySpan<double> xs) -> double
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.StdDevDec(WiseOwl.Cobol.Runtime.DecArithmetic ar, params System.ReadOnlySpan<WiseOwl.Cobol.Runtime.CobolDec> xs) -> WiseOwl.Cobol.Runtime.CobolDec
@@ -1807,6 +1817,9 @@ static WiseOwl.Cobol.Runtime.CobolVarGroup.ValueComponents(WiseOwl.Cobol.Runtime
 static WiseOwl.Cobol.Runtime.CobolWide.DivTruncated(WiseOwl.Cobol.Runtime.CobolWide a, int aScale, WiseOwl.Cobol.Runtime.CobolWide b, int bScale, int resultScale) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.CobolWide.FromUnsigned(System.UInt128 value) -> WiseOwl.Cobol.Runtime.CobolWide
 static WiseOwl.Cobol.Runtime.Collation.CollationEngine.OrderingAtLevel(WiseOwl.Cobol.Runtime.Collation.CollationTable! table, int level) -> WiseOwl.Cobol.Runtime.Collation.Collator!
+static WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.All.get -> System.Collections.Generic.IReadOnlyList<WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable!>!
+static WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.For(int edition) -> WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable!
+static WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable.TryGet(string! name, out WiseOwl.Cobol.Runtime.Collation.DefaultOrderingTable? table) -> bool
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.LocaleGeneration.get -> int
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CldrLocales.get -> System.Collections.Generic.IReadOnlyList<string!>!
 static WiseOwl.Cobol.Runtime.Collation.Locale.LocaleManager.CurrentLocale.get -> WiseOwl.Cobol.Runtime.Collation.Locale.ResolvedLocaleCollation!
@@ -2089,7 +2102,6 @@ static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(System.Int128 unscaled, int
 static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(WiseOwl.Cobol.Runtime.CobolDec value, out bool integral) -> System.Int128
 static WiseOwl.Cobol.Runtime.VaryingCounters.Integer(double value, out bool integral) -> System.Int128
 static readonly WiseOwl.Cobol.Runtime.CarrierLanding<T>.UnderflowChecked -> WiseOwl.Cobol.Runtime.CarrierLanding<T>!
-static readonly WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.DefaultOrderingTableNames -> System.Collections.Generic.IReadOnlyList<string!>!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2002 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2014 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2023 -> WiseOwl.Cobol.Runtime.ConformanceClauses!

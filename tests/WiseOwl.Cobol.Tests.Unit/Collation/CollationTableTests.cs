@@ -19,8 +19,8 @@ public sealed class CollationTableTests
     private static readonly string DataDir = Path.Combine(TestRepo.Root, "src", "WiseOwl.Cobol.Runtime", "Collation", "Data");
     private static readonly string UnicodeDir = Path.Combine(TestRepo.Root, "data", "unicode");
 
-    private static JsonDocument Manifest() =>
-        JsonDocument.Parse(File.ReadAllText(Path.Combine(DataDir, "root-collation.manifest.json")));
+    private static JsonDocument Manifest(string table = "root-collation") =>
+        JsonDocument.Parse(File.ReadAllText(Path.Combine(DataDir, table + ".manifest.json")));
 
     [Fact]
     public void Root_Loads_WithTheManifestsVersionAndCounts()
@@ -36,12 +36,17 @@ public sealed class CollationTableTests
         Assert.Null(t.Tailoring);
     }
 
-    /// <summary>The committed table IS the generator's output over the committed sources: the manifest's input hashes
+    /// <summary>Each committed table IS the generator's output over the committed sources: the manifest's input hashes
     /// match data/unicode/*, and its output hash matches the embedded resource. Regenerate + recommit both together.</summary>
-    [Fact]
-    public void Manifest_InputsAndOutput_MatchTheCommittedFiles()
+    [Theory]
+    [InlineData("root-collation", 7)]
+    [InlineData("ducet-3.1.1", 3)]
+    [InlineData("ducet-6.0.0", 4)]
+    [InlineData("ducet-13.0.0", 4)]
+    public void Manifest_InputsAndOutput_MatchTheCommittedFiles(string table, int inputs)
     {
-        using var m = Manifest();
+        using var m = Manifest(table);
+        Assert.Equal(inputs, m.RootElement.GetProperty("inputs").EnumerateObject().Count());
         foreach (var input in m.RootElement.GetProperty("inputs").EnumerateObject())
         {
             string path = Path.Combine(UnicodeDir, input.Name);
@@ -49,14 +54,14 @@ public sealed class CollationTableTests
             Assert.Equal(input.Value.GetString(), Sha256(File.ReadAllBytes(path)));
         }
         byte[] embedded;
-        using (var s = typeof(CollationTable).Assembly.GetManifestResourceStream(CollationTable.RootResourceName)!)
+        using (var s = typeof(CollationTable).Assembly.GetManifestResourceStream($"Collation/Data/{table}.bin")!)
         using (var ms = new MemoryStream()) { s.CopyTo(ms); embedded = ms.ToArray(); }
         Assert.Equal(m.RootElement.GetProperty("outputSha256").GetString(), Sha256(embedded));
-        Assert.Equal(embedded, File.ReadAllBytes(Path.Combine(DataDir, "root-collation.bin")));
+        Assert.Equal(embedded, File.ReadAllBytes(Path.Combine(DataDir, table + ".bin")));
         // And the blob decodes to the same table (the public Decode is what a regenerated file goes through).
         var decoded = CollationTable.Decode(embedded, "probe");
-        Assert.Equal(CollationTable.Root.MappingCount, decoded.MappingCount);
-        Assert.Equal(CollationTable.Root.UcaVersion, decoded.UcaVersion);
+        Assert.Equal(m.RootElement.GetProperty("stats").GetProperty("singleMappings").GetInt32(), decoded.MappingCount);
+        Assert.Equal(m.RootElement.GetProperty("ucaVersion").GetString(), decoded.UcaVersion);
     }
 
     /// <summary>The generator's implicit-weight ranges are UTS #10 (rev. 53) Table 16, derived from the UCD — every

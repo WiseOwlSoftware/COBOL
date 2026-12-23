@@ -2,9 +2,9 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Globalization;
 using WiseOwl.Cobol.Runtime.Collation;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 using WiseOwl.Cobol.Runtime.Collation.Locale;
+using WiseOwl.Cobol.Tests.Shared;
 
 namespace WiseOwl.Cobol.Tests.Unit.Collation;
 
@@ -20,7 +20,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Collation;
 public sealed class CollationEngineTests
 {
     private static readonly Collator Root = CollationEngine.Root;
-    private static readonly Collator Standard = CollationEngine.Standard;
+    private static readonly Collator Standard = CollationEngine.OrderingAtLevel(DefaultOrderingTable.For(2023).Table, 4);
 
     private static void Less(Collator c, string a, string b)
     {
@@ -210,8 +210,7 @@ public sealed class CollationEngineTests
     }
 
     /// <summary>STANDARD-COMPARE's ordering table and level are resolved once, not per call. The same
-    /// literal answers the same table instance, each (table, level) the same collator, the root table's level 4 is
-    /// <see cref="CollationEngine.Standard"/> itself, and <see cref="LocaleCollationResolver.ClearLocaleCache"/> forgets the
+    /// literal answers the same table instance, each (table, level) the same collator, and <see cref="LocaleCollationResolver.ClearLocaleCache"/> forgets the
     /// literal's resolution with the locales.</summary>
     [Fact]
     public void OrderingTableAndLevel_ResolveOncePerName()
@@ -222,7 +221,6 @@ public sealed class CollationEngineTests
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO-SUCH-TABLE", out var none));
         Assert.Same(CollationTable.Root, none);
         Assert.Same(CollationEngine.OrderingAtLevel(es1, 2), CollationEngine.OrderingAtLevel(es2, 2));
-        Assert.Same(CollationEngine.Standard, CollationEngine.OrderingAtLevel(CollationTable.Root, 4));
         Assert.Throws<ArgumentOutOfRangeException>(() => CollationEngine.OrderingAtLevel(CollationTable.Root, 5));
         LocaleCollationResolver.ClearLocaleCache();
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("es", out var es3));
@@ -249,13 +247,13 @@ public sealed class CollationEngineTests
         Less(Root, "a-b", "ab");                                // the hyphen keeps its own (low) primary
     }
 
-    /// <summary>⛔ STANDARD-COMPARE'S VARIABLES ARE THE DUCET'S (kb/Work PB7767): for every single character of
-    /// <c>data/unicode/allkeys.txt</c>, the text of that character is equal to the empty text at level 3 exactly where the DUCET marks
-    /// its elements variable (<c>*</c>) or ignorable (UTS #10 Table 12: an ignorable after a variable is dropped with it). ISO/IEC
-    /// 14651's Common Template Table gives the same characters IGNORE at its first three levels. The CLDR root's own marking,
-    /// which the locale collations use, leaves the symbols out.</summary>
+    /// <summary>⛔ A LOCALE'S ORDERING TABLE HAS THE DUCET'S VARIABLES (kb/Work PB7767): an ORDER TABLE that names a locale is a tailoring
+    /// of the CLDR root, and for every single character of <c>data/unicode/allkeys.txt</c>, the DUCET of the root's version, the text of
+    /// that character is equal to the empty text at level 3 exactly where the DUCET marks its elements variable (<c>*</c>) or
+    /// ignorable (UTS #10 Table 12: an ignorable after a variable is dropped with it). The CLDR root's own marking, which the
+    /// locale collations use, leaves the symbols out.</summary>
     [Fact]
-    public void TheStandardOrdering_IgnoresTheDucetsVariables_ThroughLevel3()
+    public void ALocaleOrderingTable_IgnoresTheDucetsVariables_ThroughLevel3()
     {
         var level3 = CollationEngine.OrderingAtLevel(CollationTable.Root, 3);
         var wrong = new List<string>();

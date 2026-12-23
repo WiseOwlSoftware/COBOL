@@ -163,13 +163,14 @@
   </Target>
 
   <!--
-    The collation subsystem's data (Collation/README.md): the DERIVED root collation table generated from Unicode
-    CLDR/UCA data by scripts/collation/generate-collation-table.py, and the shipped locale tailorings. Embedded with
+    The collation subsystem's data (Collation/README.md): the DERIVED collation tables generated from
+    Unicode CLDR/UCA data by scripts/collation/generate-collation-table.py (the CLDR root, and the DUCET of the UCA version
+    each edition's STANDARD-COMPARE names: DefaultOrderingTable.cs), and the shipped locale tailorings. Embedded with
     STABLE logical names (the runtime opens them by these strings; the RootNamespace-derived default would change
     with the G8 namespace flip).
   -->
   <ItemGroup>
-    <EmbeddedResource Include="Collation/Data/root-collation.bin" LogicalName="Collation/Data/root-collation.bin" />
+    <EmbeddedResource Include="Collation/Data/*.bin" LogicalName="Collation/Data/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Collation/Tailoring/*.tailor" LogicalName="Collation/Tailoring/%(Filename)%(Extension)" />
     <!-- The CLDR collation data pack (Collation/Cldr/README.md): every cldr/common/collation file of the pinned
          release, zipped deterministically by scripts/collation/pack-cldr-collation.py, plus its manifest. The logical

@@ -284,7 +284,7 @@ public sealed class CollationTailoringTests
     public void OrderingTableNames_ResolveTheStandardsDefault_AndLocales()
     {
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO 14651_2020_TABLE1", out var t1));
-        Assert.Same(CollationTable.Root, t1);
+        Assert.Same(DefaultOrderingTable.For(2023).Table, t1);
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("iso_14651_2020_table1", out _));
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("ISO  14651 2020 TABLE1", out _));
         Assert.True(LocaleCollationResolver.TryGetOrderingTable("es-ES", out var es));
@@ -293,24 +293,6 @@ public sealed class CollationTailoringTests
         Assert.Same(CollationTable.Root, de);
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("NO SUCH TABLE", out _));
         Assert.False(LocaleCollationResolver.TryGetOrderingTable("", out _));
-        Assert.True(LocaleCollationResolver.IsDefaultOrderingTableName("ISO 14651_2020_TABLE1"));
-        Assert.False(LocaleCollationResolver.IsDefaultOrderingTableName("ISO 14651_2016_TABLE1"));
-    }
-
-    /// <summary>The default ordering table has a name in each edition's own text: §2002:15.69.2 AR4
-    /// 'ISO14651_2002_TABLE1', §2014:15.79.2 AR5 'ISO14651_2010_TABLE1' (its SPECIAL-NAMES NOTE 'ISO_14651_2010_TABLE1'), §2023:15.85.3
-    /// AR5 'ISO 14651_2020_TABLE1' — and each resolves to the one derived root table.</summary>
-    [Theory]
-    [InlineData("ISO14651_2002_TABLE1")]
-    [InlineData("iso14651_2002_table1")]
-    [InlineData("ISO14651_2010_TABLE1")]
-    [InlineData("ISO_14651_2010_TABLE1")]
-    [InlineData("ISO 14651_2020_TABLE1")]
-    [InlineData("ISO_14651_2020_TABLE1")]
-    public void OrderingTableNames_EveryEditionsDefaultTableNameResolvesToTheRootTable(string name)
-    {
-        Assert.True(LocaleCollationResolver.IsDefaultOrderingTableName(name));
-        Assert.True(LocaleCollationResolver.TryGetOrderingTable(name, out var table));
-        Assert.Same(CollationTable.Root, table);
+        Assert.False(LocaleCollationResolver.TryGetOrderingTable("ISO 14651_2016_TABLE1", out _));   // a table no edition names
     }
 }
