@@ -270,16 +270,19 @@ conditional variable holds one of the values, or a value within one of the range
 - [COBOL2406](../../../../reference/diagnostics/cobol2406/) (error): A VALUE clause is written in an entry where the standard forbids it.
 - [COBOL2961](../../../../reference/diagnostics/cobol2961/) (error): ISO §2023:13.18.63.3 SR26: "When the THROUGH phrase is specified: a) when literal-2 is of a class other than…
 - [COBOL5984](../../../../reference/diagnostics/cobol5984/) (error): The VALUE literal of a numeric-edited item is of the wrong class.
+- [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.63-VALUE/l1_value_thru_through_equivalent_85`
 - `conformance-suite/cases/13.18.63-VALUE/pb550_redefines_value_placement`
 - `conformance-suite/cases/13.18.63-VALUE/pb577_odo_value_initial_state`
+- `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-in-alphabet`
+- `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-through`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_4-1`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-GR-VI_5_15_5-2`

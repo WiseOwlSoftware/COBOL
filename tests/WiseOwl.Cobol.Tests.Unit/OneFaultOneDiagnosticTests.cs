@@ -19,6 +19,57 @@ public sealed partial class OneFaultOneDiagnosticTests
 {
     public static TheoryData<string, int, string, string> Programs => new()
     {
+        // §2002:15.23.1 and §2014:15.25.1 — EXCEPTION-FILE has no argument before COBOL-2023, so the edition gate is the one report: the
+        // rule that argument-1 names a file connector (§2023:15.28.3 AR1) is asked where the edition has it.
+        { "exception-file-argument-2002", 2002, "(9,12) COBOL0900", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        { "exception-file-argument-2014", 2014, "(9,12) COBOL0900", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        { "exception-file-argument-2023", 2023, "(9,12) COBOL1574", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF23.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        // §2023:8.3.5 SR4 — an argument list without its right parenthesis: the list is the fault, not the word TO that ends it.
+        { "argument-list-not-closed", 2023, "(9,36) COBOL5506", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOPAREN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION REVERSE(X TO S
+           STOP RUN.
+""" },
         // §2023:8.10 — NUMBERS after COLUMN is the keyword, so the word IS that §2023:13.18.14.3 SR5 forbids after it is the fault,
         // and the name reading that fails at the same word is no second one.
         { "context-word-reading-fails-at-the-next-word", 2002, "(17,32) COBOL0001", """

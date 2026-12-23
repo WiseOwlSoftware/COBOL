@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Collections.Frozen;
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -45,42 +44,6 @@ internal static class Table12StatementNames
                 + "and Table12StatementNames must follow it")).RuleIndex]);
 
     /// <summary>Rule name → Table 12 name (internal so the drift test feeds every grammar alternative through
-    /// the SAME path the compiler uses).</summary>
-    internal static string NameOfRule(string ruleName)
-    {
-        string stem = ruleName.EndsWith("Statement", StringComparison.Ordinal) ? ruleName[..^9] : ruleName;
-        return Irregular.TryGetValue(stem, out string? name) ? name : Project(stem);
-    }
-
-    /// <summary>The rules whose NAME differs from their Table 12 row — never a rule whose projection already
-    /// matches (the drift test rejects a redundant entry by construction: it feeds every alternative through
-    /// <see cref="NameOfRule"/> and compares against the scraped table).</summary>
-    private static readonly FrozenDictionary<string, string> Irregular = new Dictionary<string, string>
-    {
-        ["acceptMessageCount"] = "ACCEPT",  // ISO/IEC 1989:2002 A.2.1 — the communication facility's format of ACCEPT
-        ["communicationReceive"] = "RECEIVE", // ISO/IEC 1989:2002 A.2.5
-        ["communicationSend"] = "SEND",     // ISO/IEC 1989:2002 A.2.6
-        ["deleteFile"] = "DELETE",          // §2023:14.9.10.1 — the DELETE FILE format of the DELETE statement
-        ["searchAll"] = "SEARCH",           // §2023:14.9.37 — SEARCH Format 2 (binary search) of the SEARCH statement
-        ["messagingReceive"] = "RECEIVE",   // facility arms: the messaging/facility affixes disambiguate the
-        ["messagingSend"] = "SEND",         // GRAMMAR rules (the asynchronous messaging facility, §2023:14.9.31 and §2023:14.9.38; the Wave-H
-                                            // recognize-and-name band, §2023:4.2.7 for VALIDATE), not the statement names
-        ["validateFacility"] = "VALIDATE",
-        ["commitFacility"] = "COMMIT",
-        ["rollbackFacility"] = "ROLLBACK",
-    }.ToFrozenDictionary();
-
-    /// <summary>camelCase → spaced uppercase: <c>goTo</c> → <c>GO TO</c>, <c>nextSentence</c> →
-    /// <c>NEXT SENTENCE</c>, <c>accept</c> → <c>ACCEPT</c>.</summary>
-    private static string Project(string stem)
-    {
-        Span<char> buf = stackalloc char[stem.Length * 2];
-        int n = 0;
-        foreach (char c in stem)
-        {
-            if (char.IsUpper(c)) buf[n++] = ' ';
-            buf[n++] = char.ToUpperInvariant(c);
-        }
-        return new string(buf[..n]);
-    }
+    /// the SAME path the compiler uses): <see cref="StatementNames.OfRule"/>, the one spelling, which the parse-error diagnoses use too.</summary>
+    internal static string NameOfRule(string ruleName) => StatementNames.OfRule(ruleName);
 }
