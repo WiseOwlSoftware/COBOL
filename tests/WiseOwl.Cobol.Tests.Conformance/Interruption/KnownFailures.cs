@@ -1,0 +1,25 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+namespace WiseOwl.Cobol.Tests.Conformance.Interruption;
+
+/// <summary>Cells that fail, at every back end, because of an open defect. A listed cell must fail: when its defect is fixed the matrix fails until the entry is removed.</summary>
+/// <param name="Note">The note in <c>kb/Work</c>.</param>
+/// <param name="Forms">The names of the forms.</param>
+/// <param name="Cells">The cells of the forms.</param>
+internal sealed record KnownFailure(string Note, IReadOnlyList<string> Forms, Func<Cell, bool> Cells)
+{
+    /// <summary>Whether the entry lists <paramref name="cell"/>.</summary>
+    public bool Lists(Cell cell) => Forms.Contains(cell.Form.Name) && Cells(cell);
+}
+
+/// <summary>The known failures of the interruption matrix.</summary>
+internal static class KnownFailures
+{
+    /// <summary>Every entry.</summary>
+    public static readonly IReadOnlyList<KnownFailure> All =
+    [
+    ];
+
+    /// <summary>The entry that lists <paramref name="cell"/>, or null.</summary>
+    public static KnownFailure? Of(Cell cell) => All.FirstOrDefault(k => k.Lists(cell));
+}

@@ -475,9 +475,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         // The operand-activation scope: THIS statement's line is the one whose §2023:7.3.25 profile an
         // operand activation carries, and THIS statement counts only the activations it drains itself — both are
         // saved around a nested statement's bind and restored after it.
-        int savedLine = StatementLine;
+        int? savedLine = StatementLine;
         StatementLine = s.Start.Line;
-        var evaluations = data.Procedure.OperandEvaluations.Enter(0);
+        var evaluations = data.Procedure.OperandEvaluations.Enter(default);
         int errorMark = data.Edition.ErrorsRecorded, refusalMark = data.Edition.RefusalMark;
         int unbuiltMark = data.Edition.UnbuiltMark;
         int deferredMark = data.Edition.ExpansionDeferredMark;
@@ -650,7 +650,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
         core = WrapReceiverIdentifications(core, identificationMark);
         core = Window.Hoist(core, marks.PreOps);
         core = Oo.OoWrapPropertyOps(core, marks.PropertyOps);
-        return data.Procedure.OperandEvaluations.Current > 0 ? new BoundActivationSite(core) : core;
+        return data.Procedure.OperandEvaluations.Current is { Steps: > 0 } count ? new BoundActivationSite(core) { EvaluatesClauses = count.OfClauses, EvaluatesArguments = count.OfArguments } : core;
     }
 
     /// <summary>⛔ ONE IMPLICIT STATEMENT OF A MULTI-OPERAND STATEMENT, WITH ITS OWN OPERANDS' EVALUATION: INITIALIZE (ISO §2023:14.9.20.4 GR3), FREE
@@ -665,7 +665,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     {
         var marks = Window.Mark;
         int identificationMark = data.Procedure.ReceiverIdentifications.Mark();
-        using var evaluations = data.Procedure.OperandEvaluations.Enter(0);
+        using var evaluations = data.Procedure.OperandEvaluations.Enter(default);
         if (bind() is not { } core) return null;
         if (!core.At.IsSet) core.At = data.Edition.Cursor;
         if (repeated is { Count: > 0 }) core = new BoundSequence([.. Window.OperandSteps([.. repeated]), core], OwnScope: true);
@@ -684,8 +684,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
 
     /// <summary>The source line of the statement now binding — the §2023:7.3.25 line an operand activation's checking
     /// profile is taken at (<c>OperandEvaluationWindow.DrainPending</c>). Saved and restored around a nested
-    /// statement by <see cref="BindStatement"/>.</summary>
-    internal int StatementLine { get; private set; }
+    /// statement by <see cref="BindStatement"/>. Null while the clauses of files, items and reports bind, whose activations take the state of the statement that
+    /// evaluates them (<see cref="WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement"/>).</summary>
+    internal int? StatementLine { get; private set; }
 
     /// <summary>How many §2023:14.9.49.3 SR11 violations <see cref="BindStatement"/> has reported — compared across a
     /// statement's bind so an enclosing statement does not report again the store its nested statement reported.</summary>

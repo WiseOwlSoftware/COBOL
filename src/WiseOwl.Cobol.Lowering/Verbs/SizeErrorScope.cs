@@ -219,6 +219,12 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         return b.Try(b.Block(body), [b.Catch(RuntimeRefs.Types.CobolSizeError, cse, filter, b.Block())]);
     }
 
+    /// <summary>Can a program observe whether a receiver of <paramref name="receivers"/> was identified before a condition of the initial evaluation was raised: its
+    /// identification runs a function, a method or a property accessor, or raises a condition that is checked?</summary>
+    public bool IdentificationIsObservable(IReadOnlyList<Receiver> receivers) =>
+        receivers.Any(r => brackets.HasBrackets(r.Place)
+            || (ec.EnabledHere("EC-BOUND-SUBSCRIPT") || ec.EnabledHere("EC-BOUND-REF-MOD")) && ItemIdentification.IdentifiesAtRunTime(r.Place));
+
     /// <summary>The last exception status of a statement with an ON SIZE ERROR phrase (§2023:14.6.13.1.1): when the flag is set and the latched condition is one of
     /// <paramref name="names"/> (the conditions of Table 13 the phrase enables, §2023:14.7.5), <c>ExceptionState.Set(name, true)</c>.</summary>
     private EmitStmt SizeStatus(Local flag, Local ecn, IReadOnlyList<string> names)

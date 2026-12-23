@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.DataDivision;
 using WiseOwl.Cobol.Lowering.Emit;
@@ -40,6 +41,7 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef WindowInto = RuntimeRefs.CobolString.WindowInto;
     private static readonly MethodRef Displacement = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64;
     private static readonly MethodRef DisplacementOdo = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64_Occurrence_Int32_Int32;
+    private static readonly MethodRef RequirePositiveSubscript = RuntimeRefs.CobolTable.RequirePositiveSubscript;
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
     private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
@@ -523,6 +525,15 @@ internal sealed partial class PlaceTree
         RefModPlace r => RefModStartOffset(new RefModSpec(r.Start, r.Length, r.AllowZeroLength), SlicedPositions(r)),
         OdoGroupPlace o => CurrentPositions(o),
         _ => throw new InvalidOperationException($"the bounds of a {p.GetType().Name}, which tests none of its own (ItemIdentification.TestsBounds)"),
+    };
+
+    /// <summary>One test of an operand's bounds with no access of the operand: a subscript against its table (<c>CobolTable.Displacement</c>, the test a table step's
+    /// <c>CobolTable.At</c> makes), or the place's own bounds (<see cref="BoundsTest(Place)"/>).</summary>
+    public EmitExpr BoundsTest(ItemIdentification.BoundsTest test) => test switch
+    {
+        { Subscript: null } => BoundsTest(test.Place),
+        { Subscript: { } subscript, Highest: { } highest } => TermDisplacement(new OffsetTerm(subscript, 1, new OccurrenceBound(highest, test.Odo))),
+        { Subscript: { } subscript } => _b.Call(RequirePositiveSubscript, null, ToOccurrence(PositionOf(subscript))),
     };
 
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
