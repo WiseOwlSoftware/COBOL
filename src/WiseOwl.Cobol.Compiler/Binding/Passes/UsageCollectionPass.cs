@@ -250,7 +250,18 @@ internal static class UsageCollectionPass
             foreach (var pr in n.Pairs) { P(pr.Source); P(pr.Target); }
             return false;
         }
-        public bool Visit(BoundSetConditions n) { foreach (var (p, _, _) in n.Sets) P(p); return false; }
+        public bool Visit(BoundSetConditions n)
+        {
+            foreach (var (p, condition, toTrue) in n.Sets)
+            {
+                P(p);
+                // The literal is placed "according to the rules for the VALUE clause" (§2023:14.9.39.4 GR6, GR7): a -0 with its sign.
+                if (SendersSignStore.IsSignHolder(p.Item) && (toTrue ? condition.Values[0].Low : condition.FalseValue) is { } literal
+                    && SendersSignStore.IsNegativeZero(literal))
+                    numericStores.Add(new NumericStore(new BoundNumericLiteral(literal), p.Item));
+            }
+            return false;
+        }
         public bool Visit(BoundCallProgram n)
         {
             Op(n.DynamicName);

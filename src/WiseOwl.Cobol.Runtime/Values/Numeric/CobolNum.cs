@@ -1220,13 +1220,15 @@ public static partial class CobolNum
         return negative ? -mag : mag;
     }
 
-    /// <summary>The sign an item's DISPLAY image CARRIES — the one fact an <see cref="Int128"/> cannot hold for a
-    /// zero (there is no negative zero in a value). The same decode <see cref="ParseDisplay"/> performs, stopped
+    /// <summary>The sign an item's image CARRIES — the one fact an <see cref="Int128"/> cannot hold for a
+    /// zero (there is no negative zero in a value). For a zoned image, the same decode <see cref="ParseDisplay"/> performs, stopped
     /// before the magnitude is signed: an unsigned item, an empty image and a positive or unpunched sign answer
-    /// false (ISO §2023:14.9.22.4 GR4d).</summary>
+    /// false (ISO §2023:14.9.22.4 GR4d). For a PACKED-DECIMAL one, its sign nibble (DOC-A.1-215).</summary>
     [GeneratedCodeCallable]
     public static bool ImageIsNegative(string image, in NumProfile receiver)
     {
+        if (receiver.ByteForm is NumericByteForm.Packed)
+            return receiver.Signed && !string.IsNullOrEmpty(image) && PackedSignIsNegative(image[^1]);
         ParseDisplayMagnitude(image, receiver, out bool negative);
         return negative;
     }
