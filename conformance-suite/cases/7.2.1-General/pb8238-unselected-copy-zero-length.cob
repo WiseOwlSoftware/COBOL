@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8238-unselected-copy-zero-length
-      *> rules: [SR-7.2.1-p2, 2002-SR-7.1-p2, 2014-SR-7.2-p2]
+      *> rules: [SR-7.2.1-p2, 2002-SR-7.1-p2]
       *> source-format: fixed
       *> files: [PB8238N.cpy]
       *> portable: unverified
