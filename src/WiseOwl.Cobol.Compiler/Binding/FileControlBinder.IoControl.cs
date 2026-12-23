@@ -45,6 +45,7 @@ public sealed partial class FileControlBinder
     {
         var io = program.environmentDivision()?.inputOutputSection()?.ioControlParagraph();
         if (io is null) return;
+        _containedPrograms = program.nestedProgram();
         var sites = new List<SameSite>();
         var reruns = new List<Core.RerunClauseContext>();
         foreach (var clause in io.ioControlClause())
@@ -295,6 +296,9 @@ public sealed partial class FileControlBinder
     /// paragraph writes none. The code generator registers it at the runtime element's activation (§2023:12.4.6.3.4 GR5).</summary>
     public ApplyCommitModel? ApplyCommit { get; private set; }
 
+    /// <summary>The programs this element directly contains, whose own APPLY COMMIT clauses can name its GLOBAL items (<see cref="IsSubjectElsewhere"/>).</summary>
+    private Core.NestedProgramContext[] _containedPrograms = [];
+
     /// <summary>The files a CONTAINER's APPLY COMMIT clause puts under commit control that this element names: its GLOBAL
     /// file-names, visible here (<see cref="FileNames.VisibleFiles"/>) and never in its own files.</summary>
     internal List<FileModel> ForeignCommitFiles() =>
@@ -319,7 +323,15 @@ public sealed partial class FileControlBinder
     /// (2.2.2).</para></summary>
     private void BindApplyCommitClause(Core.ApplyCommitClauseContext apply)
     {
-        var clause = ApplyCommit ??= new ApplyCommitModel { At = Edition.Cursor };
+        if (ApplyCommit is not null)
+        {
+            // The clauses SR8's "the same or another APPLY COMMIT clause" and §2023:9.1.18.1's "one or more APPLY COMMIT clauses" tell apart are those of the run
+            // unit's elements (§2023:9.1.18.2: "Multiple runtime elements of a run unit may have APPLY COMMIT clauses in effect"), one in each.
+            Edition.Error(DiagnosticCatalog.ApplyCommitClauseRule, "APPLY COMMIT: a second APPLY COMMIT clause is written in the I-O-CONTROL paragraph, whose "
+                + "general format has one: name every file and data item in it — ISO §2023:12.4.6.2: \"[ [ apply-commit-clause] . ]\", with no ellipsis");
+            return;
+        }
+        var clause = ApplyCommit = new ApplyCommitModel { At = Edition.Cursor };
         if (_host.UnitIsRecursive || _host.UnitIsFunction)
             ApplyCommitRule("the clause is written in a recursive source element"
                 + (_host.UnitIsFunction ? " (a function is always recursive, ISO §2023:8.6.6)" : ""),
@@ -379,7 +391,7 @@ public sealed partial class FileControlBinder
                     + "non-overlapping 01 or 77 level data-items in the linkage, working-storage and local-storage sections.");
                 continue;
             }
-            if (!listed.Add(item) || clause.Items.Any(other => SharesStorage(item, other)))
+            if (!listed.Add(item) || clause.Items.Any(other => SharesStorage(item, other.Item)))
             {
                 ApplyCommitRule($"'{item.DisplayName}' repeats or overlaps another identifier-1 of the clause", "SR3",
                     "Multiple instances of Identifier-1 shall represent different non-overlapping 01 or 77 level "
@@ -387,25 +399,8 @@ public sealed partial class FileControlBinder
                 continue;
             }
             if (!ScreenApplyCommitItem(item, $"identifier-1 '{item.DisplayName}'")) continue;
-            clause.Items.Add(item);
+            Add(item, ClauseOccurrence.None);
         }
-        // SR8 — "Where there is a dependency of one data item upon another, the 01 or 77 level data items that contain or
-        // refer to them shall each either or neither be specified in the list of identifiers": the dependency the data
-        // division can state between two 01/77 items is an OCCURS DEPENDING ON whose object lies in another record.
-        foreach (var root in _host.State.Forest.Roots.Where(r => r.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage
-                     or EntrySection.Linkage))
-            foreach (var table in DataItem.DescendantsOf(root).Prepend(root))
-                if (table.OccursSpec?.Depending is { } obj && !ReferenceEquals(obj.Root, root)
-                    && obj.Root.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage
-                    && listed.Contains(root) != listed.Contains(obj.Root))
-                {
-                    using var _ = Edition.At(clause.At);
-                    ApplyCommitRule($"'{root.DisplayName}' depends on '{obj.Root.DisplayName}' (OCCURS DEPENDING ON "
-                        + $"{obj.DisplayName}), and the clause names only one of them", "SR8", "Where there is a dependency "
-                        + "of one data item upon another, the 01 or 77 level data items that contain or refer to them "
-                        + "shall each either or neither be specified in the list of identifiers, or have been specified in "
-                        + "identifiers already subject to the same or another APPLY COMMIT clause.");
-                }
         // SR9 — "the file status data items and data-items specified in the linage or record clauses of those file
         // descriptions are automatically subject to the APPLY COMMIT clause … and they shall only be specified in the
         // linkage, working-storage or local-storage sections, or in the case of the record clause also in the file section".
@@ -413,13 +408,13 @@ public sealed partial class FileControlBinder
         foreach (var file in clause.Files)
         {
             using var _ = Edition.At(clause.At);
-            var implicitItems = new List<(DataItem Item, string What, bool FileSectionAllowed)>();
-            if (file.FileStatusItem is { } fs) implicitItems.Add((fs, "FILE STATUS", false));
+            var implicitItems = new List<(DataItem Item, ClauseOccurrence Occurrence, string What, bool FileSectionAllowed)>();
+            if (file.FileStatusItem is { } fs) implicitItems.Add((fs, file.FileStatusOccurrence, "FILE STATUS", false));
             if (file.Linage is { } lin)
                 foreach (var op in new[] { lin.Body, lin.Footing, lin.Top, lin.Bottom })
-                    if (op?.Item is { } li) implicitItems.Add((li, "LINAGE", false));
-            if (file.VaryingDependingItem is { } dep) implicitItems.Add((dep, "RECORD DEPENDING", true));
-            foreach (var (item, what, fileSectionAllowed) in implicitItems)
+                    if (op?.Item is { } li) implicitItems.Add((li, op.Occurrence, "LINAGE", false));
+            if (file.VaryingDependingItem is { } dep) implicitItems.Add((dep, file.VaryingDependingOccurrence, "RECORD DEPENDING", true));
+            foreach (var (item, occurrence, what, fileSectionAllowed) in implicitItems)
             {
                 if (item.Section is not (EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage)
                     && !(fileSectionAllowed && item.Section is EntrySection.File))
@@ -431,10 +426,47 @@ public sealed partial class FileControlBinder
                     continue;
                 }
                 if (!ScreenApplyCommitItem(item, $"the {what} item '{item.DisplayName}' of file '{file.DisplayName}'")) continue;
-                if (listed.Add(item) && !clause.Items.Any(i => DataItem.DescendantsOf(i).Contains(item)))
-                    clause.Items.Add(item);
+                if (occurrence.Arity > 0 || !clause.Items.Any(i => ReferenceEquals(i.Item, item))) Add(item, occurrence);
             }
         }
+        // SR8 — "Where there is a dependency of one data item upon another, the 01 or 77 level data items that contain or
+        // refer to them shall each either or neither be specified in the list of identifiers, or have been specified in identifiers already
+        // subject to the same or another APPLY COMMIT clause": the dependency the data division can state between two 01/77 items is an
+        // OCCURS DEPENDING ON whose object lies in another record. Asked after SR9, whose items are subject to this clause without being listed.
+        foreach (var root in _host.State.Forest.Roots.Where(r => r.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage
+                     or EntrySection.Linkage))
+            foreach (var table in DataItem.DescendantsOf(root).Prepend(root))
+                if (table.OccursSpec?.Depending is { } obj && !ReferenceEquals(obj.Root, root)
+                    && obj.Root.Section is EntrySection.WorkingStorage or EntrySection.LocalStorage or EntrySection.Linkage
+                    && listed.Contains(root) != listed.Contains(obj.Root)
+                    && !IsSubjectElsewhere(listed.Contains(root) ? obj : root))
+                {
+                    using var _ = Edition.At(clause.At);
+                    ApplyCommitRule($"'{root.DisplayName}' depends on '{obj.Root.DisplayName}' (OCCURS DEPENDING ON "
+                        + $"{obj.DisplayName}), and the clause names only one of them", "SR8", "Where there is a dependency "
+                        + "of one data item upon another, the 01 or 77 level data items that contain or refer to them "
+                        + "shall each either or neither be specified in the list of identifiers, or have been specified in "
+                        + "identifiers already subject to the same or another APPLY COMMIT clause.");
+                }
+
+        void Add(DataItem item, ClauseOccurrence occurrence)
+        {
+            clause.Items.Add(new ApplyCommitItem(item, occurrence, OfContainer: _host.State.Forest.DeclaringDepth(item) > 0));
+            item.SubjectToApplyCommit = true;
+        }
+    }
+
+    /// <summary>§2023:12.4.6.3.3 SR8's second leg for an item this clause does not list: is it, or an item it is subordinate to, "already subject to the same or
+    /// another APPLY COMMIT clause"? Known here: this clause's SR9 items, a containing program's clause (bound before this one), and a contained program's, which
+    /// can name this element's GLOBAL items. An external item or a linkage item can be named in the clause of an element compiled apart, so nothing
+    /// written here breaks the rule for it.</summary>
+    private bool IsSubjectElsewhere(DataItem item)
+    {
+        if (item.HasExternalAttribute || item.Section is EntrySection.Linkage) return true;
+        for (DataItem? i = item; i is not null; i = i.Parent)
+            if (i.SubjectToApplyCommit) return true;
+        return item.Root.IsGlobalName && _containedPrograms.SelectMany(_host.ClaimScans.CommitOperands)
+            .Any(written => _host.Symbols.IdentifyDataName(written, Model.Scope.Program, report: false).Any(i => ReferenceEquals(i, item) || ReferenceEquals(i, item.Root)));
     }
 
     /// <summary>§2023:12.4.6.3.3 SR11, quoted (cite.py --check 12.4.6.3.3).</summary>

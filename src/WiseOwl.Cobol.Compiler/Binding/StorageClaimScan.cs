@@ -77,6 +77,15 @@ internal sealed class StorageClaimScan
         }
     }
 
+    /// <summary>The data-names the APPLY COMMIT clauses under <paramref name="region"/>, a <c>nestedProgram</c>, make subject to commit and rollback (ISO
+    /// §2023:12.4.6.3.3): every operand of a clause, and SR9's FILE STATUS, LINAGE and RECORD DEPENDING operands of the program that writes one. A file-name
+    /// among them identifies no data item, and an operand of a file the clause does not name costs a cell and no more.</summary>
+    public IEnumerable<WrittenQualifiedName> CommitOperands(IParseTree region)
+    {
+        var scan = ScanOf(region, out var span);
+        for (int i = span.CommitStart; i < span.CommitEnd; i++) yield return scan.Commits[i];
+    }
+
     /// <summary>How many parse trees this instance has walked: one per compilation, however many elements ask and in whatever
     /// order — the figure a test pins, so the cost stays a count and never a clock.</summary>
     internal int TreesWalked => _byRoot.Count;
@@ -92,8 +101,8 @@ internal sealed class StorageClaimScan
         return scan;
     }
 
-    /// <summary>The operands under one region, as half-open index ranges into the walk's two lists.</summary>
-    private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd);
+    /// <summary>The operands under one region, as half-open index ranges into the walk's three lists.</summary>
+    private readonly record struct Span(int AddressStart, int AddressEnd, int OperandStart, int OperandEnd, int CommitStart, int CommitEnd);
 
     /// <summary>One recorded operand: its <paramref name="Claim"/> when nothing is <paramref name="Asked"/> or the asked word holds,
     /// else <paramref name="Otherwise"/>; null is no claim.</summary>
@@ -113,29 +122,31 @@ internal sealed class StorageClaimScan
     {
         public readonly List<AddressTarget> Addresses = [];
         public readonly List<Entry> Operands = [];
+        public readonly List<WrittenQualifiedName> Commits = [];
         public readonly Dictionary<IParseTree, Span> Spans = new(ReferenceEqualityComparer.Instance);
 
         /// <summary>A region's closing: popped after every node under it, it fixes the region's span.</summary>
-        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart, int OperandStart);
+        private readonly record struct Frame(IParseTree Node, bool Closing, int AddressStart, int OperandStart, int CommitStart);
 
         public static TreeScan Walk(IParseTree root)
         {
             var scan = new TreeScan();
             var pending = new Stack<Frame>();
-            pending.Push(new Frame(root, false, 0, 0));
+            pending.Push(new Frame(root, false, 0, 0, 0));
             while (pending.Count > 0)
             {
                 var frame = pending.Pop();
                 var node = frame.Node;
                 if (frame.Closing)
                 {
-                    scan.Spans[node] = new Span(frame.AddressStart, scan.Addresses.Count, frame.OperandStart, scan.Operands.Count);
+                    scan.Spans[node] = new Span(frame.AddressStart, scan.Addresses.Count, frame.OperandStart, scan.Operands.Count,
+                        frame.CommitStart, scan.Commits.Count);
                     continue;
                 }
                 if (node is Core.ProcedureDivisionContext or Core.NestedProgramContext)
-                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count));
+                    pending.Push(new Frame(node, true, scan.Addresses.Count, scan.Operands.Count, scan.Commits.Count));
                 scan.Record(node);
-                for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false, 0, 0));
+                for (int i = node.ChildCount - 1; i >= 0; i--) pending.Push(new Frame(node.GetChild(i), false, 0, 0, 0));
             }
             return scan;
         }
@@ -176,9 +187,28 @@ internal sealed class StorageClaimScan
                         Operands.Add(new Entry(new ByReferenceOperand(rh, Invoke: false, SlotsOnly: true)));
                     break;
 
+                case Core.NestedProgramContext nested when nested.environmentDivision()?.inputOutputSection() is { } io
+                        && io.ioControlParagraph()?.ioControlClause().Any(static c => c.applyCommitClause() is not null) == true:
+                    RecordCommitOperands(io);
+                    if (nested.dataDivision()?.fileSection() is { } files) RecordCommitOperands(files);
+                    break;
+
                 case Core.CallStatementContext call when call.callUsingPhrase() is { } phrase:
                     RecordCallArguments(call, phrase);
                     break;
+            }
+        }
+
+        /// <summary>The data references written directly in an APPLY COMMIT, FILE STATUS, LINAGE or RECORD clause under <paramref name="node"/>.</summary>
+        private void RecordCommitOperands(IParseTree node)
+        {
+            for (int i = 0; i < node.ChildCount; i++)
+            {
+                var child = node.GetChild(i);
+                if (child is not Core.DataReferenceContext reference) RecordCommitOperands(child);
+                else if (node is Core.ApplyCommitClauseContext or Core.FileStatusClauseContext or Core.LinageClauseContext or Core.LinageFootingPhraseContext
+                             or Core.LinageLinesAtTopPhraseContext or Core.LinageLinesAtBottomPhraseContext or Core.RecordClauseContext
+                         && Head(reference) is { } head) Commits.Add(head);
             }
         }
 

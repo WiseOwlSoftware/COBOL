@@ -136,7 +136,7 @@ public sealed class StorageCell
     /// <summary>A detached copy of this whole cell — every character, every managed slot and every component, a
     /// dynamic-capacity table's element cells copied whole in turn. An element cell of a dynamic-capacity
     /// table is a scope of its own (its components numbered from zero), so its copy is this one.</summary>
-    private StorageCell CopyWhole()
+    internal StorageCell CopyWhole()
     {
         var copy = new StorageCell { Ref = Ref };
         if (_slots is { } m)
