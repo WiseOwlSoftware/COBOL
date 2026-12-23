@@ -3,6 +3,6 @@
  "rule-digest": "f242026ec572",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportLineOverlapError; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#GenerateNames",
- "test-ref": "conformance:cases/14.9.15@2014-GENERATE-statement/2014-GR-14_9_15_3-8; conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise; conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap",
+ "test-ref": "conformance:cases/14.9.15@2014-GENERATE-statement/2014-GR-14_9_15_3-8; conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise; conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap; conformance:cases/14.9.16-GENERATE/pb8294_nonfatal_condition_in_a_source_clause",
  "notes": "§2014:14.9.15.3 GR8. Arms: resume at the next report item (pb1188 R-C) and next report group (pb1188 R-L); resume at the next line (draft: LINE-COUNTER is 9 after the abandoned LINE 3; abandoning the group would show 5). pb1130 overlaps the last line of its group and cannot separate the last two."
 }

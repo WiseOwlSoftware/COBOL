@@ -122,6 +122,8 @@ internal sealed class EcNameSetBinder(BinderContext ctx)
         { OperandEvaluation: true } => IdentificationRule.StatementGoesOn,
         IArithmeticStatement { SizeError: not null }
             when DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Edition.Edition.Year) => IdentificationRule.ArithmeticCeases,
+        // an activation with no operand identifies nothing
+        BoundCallProgram { DynamicName: null, Args.Count: 0, Returning: null } or BoundInvoke { Receiver: null, Args: null or { Count: 0 }, Returning: null } => IdentificationRule.StatementGoesOn,
         BoundCallProgram or BoundInvoke or BoundInvokeUniversal => IdentificationRule.NothingActivated,
         BoundSequence sequence => sequence.Steps.Select(IdentificationRuleOf).FirstOrDefault(static rule => rule is not IdentificationRule.StatementGoesOn),
         BoundActivationSite site => IdentificationRuleOf(site.Inner),
