@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-DOC-B_1-46
-      *> rules: [2002-DOC-B.1-46]
-      *> accept: [2002]
+      *> rules: [2002-DOC-B.1-46, 2014-DOC-A.1-58]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2002 8.8.1.3.6 GR2e: for an exponent not covered by

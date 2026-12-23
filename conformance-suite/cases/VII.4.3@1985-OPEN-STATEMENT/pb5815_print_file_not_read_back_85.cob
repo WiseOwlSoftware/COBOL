@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5815_print_file_not_read_back_85
       *> rules: [1985-GR-VII.2.6.3-2, 1985-GR-VII.4.3.4-17,
-      *>     1985-GR-VII.4.7.4-12]
-      *> accept: [85, 2002]
+      *>     1985-GR-VII.4.7.4-12, 2014-DOC-A.1-127]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

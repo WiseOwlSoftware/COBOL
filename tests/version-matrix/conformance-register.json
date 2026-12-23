@@ -7510,6 +7510,20 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-DOC-A.1-19",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-GR-14.9.5.3-7",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
+  },
+  {
+   "key": "DRV-2014-DOC-A.1-202",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-GR-8.5.1.8.2-p2",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-3.2.9-1",
    "arm": "informative",
    "names": "describes the standard's vocabulary of nonstandard extensions: \"documented language elements not defined in this International Standard\"",
@@ -8131,6 +8145,13 @@
    "names": "DOC-A.1-75",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.15-p6",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-152",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
   },
   {
    "key": "DRV-2014-GR-9.1.19-p1",

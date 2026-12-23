@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb2509_record_sequential_print_stream_form
       *> rules: [GR-14.9.51.4-25, GR-13.18.43.4-6,
-      *>    DOC-A.1-146, DOC-A.1-151]
-      *> accept: [2002]
+      *>    DOC-A.1-146, DOC-A.1-151, 2014-DOC-A.1-127]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---
