@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-30",
  "rule-digest": "32ed543c3947",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-30",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-30; src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#UseStatementBinder.DeclBindUse",
  "test-ref": "conformance:cases/14.9.49-USE/l1_use_four_mode_phrases",
  "notes": "§2014:A.3 item 30. USE with the I-O open mode: l1_use_four_mode_phrases changes if that declarative were not run."
 }
