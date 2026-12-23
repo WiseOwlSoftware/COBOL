@@ -225,6 +225,113 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         finally { ScratchDirectory.Remove(dir); }
     }
 
+    /// <summary>The phrase is found by what closes the statement, not by its word: each handler writes END-PERFORM before the phrase
+    /// where it is none, in the format saved or in the one the handler specifies, and the phrase is read in the free form saved at the end of
+    /// imperative-statement-1. The second form of each program has the statement end the imperative-statement-1 of another, where the
+    /// recovered tree of a pass that misreads the inner phrase has no inner statement.</summary>
+    [Theory]
+    [InlineData("DISPLAY \"SEE END-PERFORM\"")]
+    [InlineData("DISPLAY|\"SEE IT END-PERFORM\"")]
+    [InlineData("*> SEE END-PERFORM")]
+    [InlineData("CONTINUE *> SEE END-PERFORM")]
+    [InlineData(">>IF 1 = 2|END-PERFORM|>>END-IF")]
+    [InlineData("PERFORM 2 TIMES|CONTINUE|END-PERFORM")]
+    [InlineData("PERFORM 2 TIMES CONTINUE END-PERFORM")]
+    public void TheWordBeforeThePhrase_IsNotThePhrase(string handler)
+    {
+        string[] lines = handler.Split('|');
+        string saved = string.Join('\n', lines) + "\n>>SOURCE FORMAT IS FIXED";
+        string specified = ">>SOURCE FORMAT IS FIXED\n" + string.Join('\n', lines.Select(l => "           " + l));
+        foreach (string text in (string[])[saved, specified, saved + "\n" + specified.Split('\n', 2)[1]])
+        {
+            string bracket = "PERFORM\n{0}\nWHEN EC-SIZE\n" + text + "\n           DISPLAY \"HANDLER\"\n   END-PERFORM";
+            string one = bracket.Replace("{0}", "DISPLAY \"ONE\"", StringComparison.Ordinal);
+            foreach (string statement in (string[])[one, bracket.Replace("{0}", one, StringComparison.Ordinal), one + "\n" + one])
+            {
+                var tree = Parse(InitialReferenceFormat.Free, string.Join('\n',
+                    "IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026T.", "PROCEDURE DIVISION.",
+                    "PERFORM 2 TIMES", "CONTINUE", "END-PERFORM", statement, "DISPLAY \"FREE-AFTER\".", "STOP RUN.", ""));
+                Assert.Contains("\"HANDLER\"END-PERFORMDISPLAY\"FREE-AFTER\"", tree.GetText(), StringComparison.Ordinal);
+            }
+        }
+    }
+
+    /// <summary>A text that two COPY statements bring in, one where free form is in force and one where fixed form is: each inclusion
+    /// has a phrase of its own.</summary>
+    [Fact]
+    public void ALibraryTextBroughtInTwice_HasAPhraseInEach()
+    {
+        string dir = ScratchDirectory.Create("pb8026t_");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "PB8026T.cpy"), string.Join('\n',
+                ">>SOURCE FORMAT IS FREE", "PERFORM", "CONTINUE", "WHEN EC-SIZE", ">>SOURCE FORMAT IS FIXED",
+                "           DISPLAY \"END-PERFORM\"", "END-PERFORM", "DISPLAY \"LIB\"", ""));
+            var tree = Parse(InitialReferenceFormat.Free, """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PB8026V.
+                PROCEDURE DIVISION.
+                COPY PB8026T.
+                >>SOURCE FORMAT IS FIXED
+                           COPY PB8026T.
+                000100     STOP RUN.
+                """, dir);
+            Assert.Equal(3, tree.GetText().Split("END-PERFORMDISPLAY\"LIB\"").Length);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>Where a library text ends and the COPY statement's text goes on, each line is of the text it stands in: a phrase that is the
+    /// last line of a library text and, read in the format the handler left, is joined to the line before it; and one in the source
+    /// text after a COPY statement that a directive line follows.</summary>
+    [Theory]
+    [InlineData(""), InlineData("\n")]
+    public void APhraseAtTheEdgeOfALibraryText_IsRestored(string lastNewLine)
+    {
+        string dir = ScratchDirectory.Create("pb8026t_");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "PB8026H.cpy"),
+                ">>SOURCE FORMAT IS FIXED\n           DISPLAY \"HANDLER\"\n   END-PERFORM" + lastNewLine);
+            File.WriteAllText(Path.Combine(dir, "PB8026J.cpy"), string.Join('\n', Enumerable.Repeat("CONTINUE", 40)) + lastNewLine);
+            var tree = Parse(InitialReferenceFormat.Free, string.Join('\n',
+                "IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026X.", "PROCEDURE DIVISION.",
+                "PERFORM", "DISPLAY \"ONE\"", "WHEN EC-SIZE", "COPY PB8026H.", "DISPLAY \"FREE-ONE\"",
+                "COPY PB8026J.", ">>DEFINE V AS 1", "PERFORM", "DISPLAY \"TWO\"", "WHEN EC-SIZE", ">>SOURCE FORMAT IS FIXED",
+                "           DISPLAY \"HANDLER\"", "END-PERFORM", "DISPLAY \"FREE-TWO\".", "STOP RUN.", ""), dir);
+            Assert.Contains("\"HANDLER\"END-PERFORMDISPLAY\"FREE-ONE\"", tree.GetText(), StringComparison.Ordinal);
+            Assert.Contains("\"HANDLER\"END-PERFORMDISPLAY\"FREE-TWO\"", tree.GetText(), StringComparison.Ordinal);
+        }
+        finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>The text through a phrase in a declarative portion leaves the portion open, and the phrase is found there
+    /// too.</summary>
+    [Fact]
+    public void ThePhraseInADeclarativePortion_IsRestored()
+    {
+        var tree = Parse(InitialReferenceFormat.Free, """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB8026D.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            S1 SECTION. USE AFTER EXCEPTION CONDITION EC-SIZE.
+            P1.
+            PERFORM
+            CONTINUE
+            WHEN EC-SIZE
+            >>SOURCE FORMAT IS FIXED
+                       DISPLAY "END-PERFORM"
+            END-PERFORM
+            DISPLAY "FREE-AFTER".
+            END DECLARATIVES.
+            S2 SECTION.
+            P2.
+            STOP RUN.
+            """);
+        Assert.Contains("END-PERFORMDISPLAY\"FREE-AFTER\"", tree.GetText(), StringComparison.Ordinal);
+    }
+
     /// <summary>A program whose OWN syntax error sits after a handler's format directive reports that error — the
     /// speculative re-run the front end makes for the implicit POP is never the answer when it does no better, so the
     /// diagnostics are the source's, not the guess's.</summary>
@@ -303,10 +410,10 @@ public sealed class ExceptionPerformSourceFormatScopeTests
     {
         var origins = Enumerable.Range(1, 20).Select(n => new LineOrigin(new SourceOrigin("main.cob", n))).ToList();
         origins[14] = new LineOrigin(new SourceOrigin("lib.cpy", 3));   // resultant line 15 is library text
-        var formats = new Dictionary<string, ReferenceFormatMap>
+        var formats = new Dictionary<int, ReferenceFormatMap>
         {
-            ["main.cob"] = ReferenceFormatMap.Create(true, false, [], [7], [], []),
-            ["lib.cpy"] = ReferenceFormatMap.Create(true, false, [], [], [], []),
+            [CommentEntryPins.SourceText] = ReferenceFormatMap.Create(true, false, [], [7], [], []),
+            [4] = ReferenceFormatMap.Create(true, false, [], [], [], []),
         };
         DirectiveStackOp Push(int l) => new(l, DirectiveStackKind.Push, null);
         DirectiveStackOp Pop(int l) => new(l, DirectiveStackKind.Pop, null);
@@ -319,7 +426,7 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Equal([Push(5), Pop(9), Push(10)], placed.In(CommentEntryPins.SourceText));
         Assert.Equal([Pop(3)], placed.In(4));
         Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(2), Pop(4)], origins, formats, InclusionAt)));
-        formats["main.cob"] = ReferenceFormatMap.Create(true, false, [], [], [], []);
+        formats[CommentEntryPins.SourceText] = ReferenceFormatMap.Create(true, false, [], [], [], []);
         Assert.True(ImplicitFormatOps.None.Equals(ImplicitFormatOps.Place([Push(10), Pop(15)], origins, formats, InclusionAt)));
     }
 

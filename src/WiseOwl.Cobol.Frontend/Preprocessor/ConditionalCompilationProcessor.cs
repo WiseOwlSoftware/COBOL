@@ -112,6 +112,7 @@ public static partial class ConditionalCompilationProcessor
             {
                 OmittedCobolWords = run.OmittedCobolWords,
                 LibraryTexts = new(() => LibraryTexts(ReplaceStatementProcessor.ReplaceLineMap(expanded, edition))),
+                InclusionFormats = copyProcessor.InclusionFormats,
             };
         // Each encounter's line in the driver's OUTPUT frame, carried through REPLACE (which may drop and join lines)
         // to the RESULTANT frame the parser's tokens use — and each compilation-variable event's, which is an encounter's,
@@ -126,6 +127,7 @@ public static partial class ConditionalCompilationProcessor
         {
             OmittedCobolWords = run.OmittedCobolWords,
             LibraryTexts = new(() => LibraryTexts(resultantLine)),
+            InclusionFormats = copyProcessor.InclusionFormats,
         };
     }
 
@@ -759,7 +761,8 @@ public static partial class ConditionalCompilationProcessor
             var result = !copy.Replaces ? Render(library, division)
                 : !_edition.HasCompilerDirectives ? Render(_copy!.Replace(copy, library, report: true, MatchObserver(copy, library)), division)
                 : ReplaceSelected(copy, Render(library, division), firstEncounter, firstVariable, firstText);
-            _libraryTexts.Add((copy.Inclusion, _renderBase, result.Lines.Length));
+            // The empty piece after the text's final newline is the rest of the COPY statement's line, no line of the library text.
+            _libraryTexts.Add((copy.Inclusion, _renderBase, result.Text.Length == 0 ? 0 : result.Lines.Length - (result.Text.EndsWith('\n') ? 1 : 0)));
             if (_trace.Records)
             {
                 _trace.PlaceInclusion(_renderBase, result.Lines.Length);   // the source listing's inclusion range (DESIGN-listing.md section 4.4)

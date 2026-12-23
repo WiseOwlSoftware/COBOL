@@ -47,6 +47,9 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     /// directive asks.</summary>
     public Lazy<IReadOnlyList<(int Inclusion, int First, int Last)>> LibraryTexts { get; init; } = new([]);
 
+    /// <summary>The reference format each text of the run was read in, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</summary>
+    public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats { get; init; } = new Dictionary<int, ReferenceFormatMap>();
+
     /// <summary>The inclusion the 1-based resultant <paramref name="line"/> stands in: the innermost library text that holds it, or
     /// the source text (<see cref="CommentEntryPins.SourceText"/>).</summary>
     public int InclusionAt(int line)
@@ -74,7 +77,7 @@ public sealed record ConditionalCompilationResult(MappedText Text, IReadOnlyList
     {
         if (ops.Count == 0 || Encounters.Count == 0) return [];
         var keyed = new KeyedDirectiveOp[ops.Count];
-        for (int i = 0; i < ops.Count; i++) keyed[i] = new KeyedDirectiveOp(FirstEncounterAfter(ops[i].Line), ops[i]);
+        for (int i = 0; i < ops.Count; i++) keyed[i] = new KeyedDirectiveOp(FirstEncounterAfter(ops[i].Line), ops[i] with { PhysicalLine = null });
 
         // Keep a pair (ExceptionPerformDirectiveScope.Pairs) only when a state-changing directive lies between them.
         // changesBefore[k] = how many of the first k encounters changed the driver's state (one pass, so every

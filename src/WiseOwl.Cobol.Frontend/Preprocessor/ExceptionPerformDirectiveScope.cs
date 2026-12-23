@@ -36,16 +36,14 @@ public static class ExceptionPerformDirectiveScope
 {
     /// <summary>Every exception-checking PERFORM's implicit PUSH ALL / POP ALL in <paramref name="tree"/>, in
     /// source order.
-    /// <para><paramref name="tree"/> may be the parser's RECOVERED tree of a text that did not parse: the
-    /// state a POP restores is what misreads the text after it — a handler's <c>&gt;&gt;SOURCE FORMAT</c> left in force
-    /// turns END-PERFORM itself into a syntax error — so such a PERFORM reaches here with no END-PERFORM token.
-    /// <paramref name="locateEndPerform"/> then names the RESULTANT line the phrase is written on, given the construct
-    /// (0 or less: not found, and the PERFORM yields no ops, as it did before). The guess is verified by the caller's
-    /// fixed point: ops that do not make the text parse are discarded with the speculative run.</para></summary>
-    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree,
-        Func<Core.PerformStatementContext, int>? locateEndPerform = null)
+    /// <para>The state a POP restores is what misreads the text after it: a handler's <c>&gt;&gt;SOURCE FORMAT</c> left in force turns
+    /// END-PERFORM itself into a syntax error, or into operands of the statement before it. <paramref name="misread"/> is the first
+    /// line so misread, and <paramref name="tree"/> is then the tree of the text through that line: a PERFORM that is not closed by
+    /// the end of it yields no ops, for only a pass that has read the text after the line rightly can say where its phrase
+    /// is.</para></summary>
+    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree, LocatedEndPerform? misread = null)
     {
-        var collector = new Collector(locateEndPerform);
+        var collector = new Collector(misread);
         collector.Visit(tree);
         // Ordered by KEY, stably (OrderBy), never by an unstable Sort. The key is the BOUNDARY between tokens an op sits
         // on — the boundary b lies between token b − 1 and token b: a PUSH is "at the end of" imperative-statement-1,
@@ -83,7 +81,12 @@ public static class ExceptionPerformDirectiveScope
         return pairs;
     }
 
-    private sealed class Collector(Func<Core.PerformStatementContext, int>? locateEndPerform) : CobolParserCoreBaseVisitor<object?>
+    /// <summary>The END-PERFORM token of <paramref name="p"/>, or null when the text has none: the parser's recovery puts a token
+    /// of its own, which stands nowhere in the text, where one is missing.</summary>
+    public static Antlr4.Runtime.IToken? EndPerformOf(Core.PerformStatementContext p) =>
+        p.END_PERFORM()?.Symbol is { TokenIndex: >= 0 } end ? end : null;
+
+    private sealed class Collector(LocatedEndPerform? misread) : CobolParserCoreBaseVisitor<object?>
     {
         public List<(long Key, DirectiveStackOp Op)> Ops { get; } = [];
 
@@ -95,10 +98,10 @@ public static class ExceptionPerformDirectiveScope
             {
                 // The two ops are a PAIR — one without the other has nothing to save or restore — so both or neither.
                 (long Key, DirectiveStackOp Op)? pop = null;
-                if (p.END_PERFORM() is { } end)
-                    pop = (end.Symbol.TokenIndex, new DirectiveStackOp(end.Symbol.Line, DirectiveStackKind.Pop, null));
-                else if (locateEndPerform is not null && locateEndPerform(p) is var line and > 0)
-                    pop = ((p.Stop ?? imp1End).TokenIndex + 1L, new DirectiveStackOp(line, DirectiveStackKind.Pop, null));
+                if (EndPerformOf(p) is { } end && !(end.Line > misread?.TreeLine))
+                    pop = (end.TokenIndex, misread is { } at && end.Line == at.TreeLine
+                        ? new DirectiveStackOp(at.Line, DirectiveStackKind.Pop, null) { PhysicalLine = at.PhysicalLine }
+                        : new DirectiveStackOp(end.Line, DirectiveStackKind.Pop, null));
                 if (pop is { } closing)
                 {
                     Ops.Add((imp1End.TokenIndex + 1L, new DirectiveStackOp(imp1End.Line, DirectiveStackKind.Push, null)));
@@ -109,3 +112,11 @@ public static class ExceptionPerformDirectiveScope
         }
     }
 }
+
+/// <summary>An END-PERFORM phrase that a pass of the front end read in the wrong reference format.</summary>
+/// <param name="Tree">The tree of the text through its line, that line read in the format its PERFORM saved, and of the phrases that close
+/// what is open after it.</param>
+/// <param name="TreeLine">Its 1-based line in that text; the text before it stands on the resultant lines of the pass.</param>
+/// <param name="Line">The 1-based RESULTANT line that stands for the line it is written on.</param>
+/// <param name="PhysicalLine">That 1-based physical line of its text.</param>
+public readonly record struct LocatedEndPerform(Core.CompilationUnitContext Tree, int TreeLine, int Line, int PhysicalLine);
