@@ -105,7 +105,7 @@ internal sealed class ProgramEmitter
         _oo = new OoEmitter(_dispatchState, _ecState, this, _resolution, comp.InterfaceData, comp.InterfaceRecords, comp.OoAdapters,
             comp.Imported, comp.Expansions);
         _programClasses = new ProgramClassEmitter(this, _dispatchState, _ecState, _oo,
-            new ActivatedFormalEmitter(_atoms, _oo));
+            new ActivatedFormalEmitter(_atoms));
         var units = comp.Units;
         var classes = comp.ClassUnits;
         bool anyFiles = comp.AnyFiles;

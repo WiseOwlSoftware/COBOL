@@ -77,7 +77,7 @@ internal sealed class OperandCharacters(NumericRenderer num)
             // arithmetic expression at a character position: the value's text, in the same form.
             BoundComputedOperand { Expr: BoundBinary or BoundNegate or BoundPower or BoundHeldValue } sum => NumericValueText(sum.Expr, deSign),
             BoundFigurative f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, category ?? PicCategory.Alphanumeric)), b.Constant(Int, 1)),
-            BoundBoolOperand bo => bo.AtItemWidth ? BooleanRenderer.NodeAtItemWidth(bo.Expr, num, sending) : BooleanRenderer.Node(bo.Expr, num, sending),
+            BoundBoolOperand bo => BooleanRenderer.Node(bo.Expr, num, sending),
             BoundStringLiteral s => b.Constant(Text, s.Value),
             // A signed numeric literal de-signs as a signed numeric item does (§2023:14.9.25.4 GR6a); the image is the literal as written, its separator the program's.
             BoundNumericLiteral n => b.Constant(Text, deSign && n.Image is ['+' or '-', ..] ? n.Image[1..] : n.Image),

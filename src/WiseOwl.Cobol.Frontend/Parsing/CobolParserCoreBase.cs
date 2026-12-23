@@ -1762,7 +1762,7 @@ public closed class CobolParserCoreBase : Parser
         return false;
     }
 
-    /// <summary>⛔ A NUMERIC LITERAL THAT IS THE LEFT OPERAND OF AN ARITHMETIC OPERATOR IS NOT A STANDALONE ARGUMENT
+    /// <summary>⛔ A NUMERIC LITERAL THAT AN ARITHMETIC OPERATOR STANDS BEFORE OR AFTER IS NOT A STANDALONE ARGUMENT
     /// (decision R59). Every USING-argument list (CALL §2023:14.9.4.2, INVOKE §2023:14.9.23.2, the inline
     /// method invocation §2023:8.4.3.4.2) prints the keyword-less operand brace
     /// <c>{ arithmetic-expression-1 | boolean-expression-1 | identifier | literal | OMITTED }</c>, and an
@@ -1771,19 +1771,20 @@ public closed class CobolParserCoreBase : Parser
     /// sign separated from its digits is not a literal at all (§2023:8.3.3.3.2 SR2 — it "shall appear as the leftmost
     /// character of the literal") and an arithmetic operator is "preceded by a space and followed by a space"
     /// (§2023:8.7.1), so a <c>+ 1</c> after an operand is the binary operator, never a new argument: the expression
-    /// wins. The test is on the LITERAL arm because a literal is one token (two or three for the
+    /// wins. For the same reason a separated sign that BEGINS an argument is the unary operator that "any arithmetic expression may be preceded by"
+    /// (§2023:8.8.1.1), and <c>- 20</c> and <c>- 20 + 1</c> are one expression each. The test is on the LITERAL arm because a literal is one token (two or three for the
     /// comma-decimal forms) and the scan over it is exact; an identifier is not scanned at all — the
     /// <c>arithmeticExpression</c> arm simply precedes the <c>dataReference</c> arm's territory, which the
     /// grammar does not name in these lists (the binder recovers the sole identifier, GR8 of §2023:14.9.4.4).
     /// A left-edge predicate, so it steers prediction. Read-only over the token stream.</summary>
-    protected bool numericLiteralIsLeftOperand()
+    protected bool numericExpressionAhead()
     {
         int i = 1;
         // The literal's OWN sign is contiguous with its digits; a separated sign is the operator of an expression
-        // that starts here, which no literal alternative can carry.
+        // that starts here, which the literal alternative cannot carry.
         if (TokenStream.LA(i) is CobolLexer.PLUS or CobolLexer.MINUS)
         {
-            if (!TokensAreContiguousFrom(i, 2)) return false;
+            if (!TokensAreContiguousFrom(i, 2)) return true;
             i++;
         }
         int width = NumericLiteralWidth(TokenStream, i);

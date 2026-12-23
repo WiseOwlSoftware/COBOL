@@ -84,10 +84,11 @@ public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : Meth
 
 /// <summary>⛔ THE STORAGE OF A METHOD'S LEVEL-1 DATA ROOT, a local of the generated method (DESIGN-backend-abstraction §1.2, §1.3 L8): a LOCAL-STORAGE root, whose items "are automatic items. Their storage is
 /// allocated and set to initial state each time the runtime element containing them is activated" (ISO §2023:8.6.4), and a
-/// LINKAGE root that holds its own copy for the activation (a formal copied in, the RETURNING item, an unattached record).
+/// LINKAGE root that holds its own copy for the activation (a formal copied in, the RETURNING item, an unattached record), and a compiler temporary of a method's
+/// statements or of a clause operand's evaluation (<c>CompilerTemps.Create</c>).
 /// <paramref name="Root"/> is the root itself, so the identity is the root's and two references to it are equal values
 /// (<see cref="DataItem"/> compares by reference). Set as <see cref="DataItem.ActivationLocal"/> by
-/// <c>OoDataBinder.BindMethodData</c>; every access path to the root's own storage starts at a
+/// <c>OoDataBinder.BindMethodData</c> or <c>CompilerTemps.Create</c>; every access path to the root's own storage starts at a
 /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.AddRoot</c>).</summary>
 public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 

@@ -1143,13 +1143,12 @@ public sealed record BoundBoolError : BoundBoolExpr, IBoundErrorNode<BoundBoolEr
 /// <summary>A boolean expression used as a RELATION operand (ISO §2023:8.8.4.2.2) — the ONE carrier that lets a
 /// boolean expression sit in a <see cref="BoundRelational"/> beside another boolean operand (item↔item compares
 /// ride the SAME BoundRelational + renderer branch, never a parallel node; feedback_one_mechanism_per_job).
-/// <para><paramref name="AtItemWidth"/> is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2
-/// argument of a CALL or INVOKE: §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement
-/// with the argument as the sending operand", and the value that MOVE sends is taken at §2023:8.8.2 GR10's width — the largest
-/// boolean ITEM referenced (<c>Emit.BooleanRenderer.RenderAtItemWidth</c> (the C# back end)), not the relation
-/// operand's unsized image. It lets the argument ride the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>)
-/// like every other sender, instead of a second store written beside it.</para></summary>
-public sealed record BoundBoolOperand(BoundBoolExpr Expr, bool AtItemWidth = false) : BoundOperand;
+/// <para>It is the SENDING form of a BY CONTENT boolean-expression-1 / boolean literal-2 argument of a CALL, an INVOKE or a function too:
+/// §2023:14.8.2.3.3 2) d) makes the crossing "the same as for a MOVE statement with the argument as the sending operand", so the
+/// argument rides the one MOVE receiving store (<c>ElementaryMoveConverter.Convert</c>) like every other sender. Its value has the length §2023:8.8.2
+/// gives the expression, a literal's positions counted: the narrower width of §2023:14.9.8.4 GR3 is a rule of COMPUTE alone
+/// (<see cref="BoundComputeBoolean"/>).</para></summary>
+public sealed record BoundBoolOperand(BoundBoolExpr Expr) : BoundOperand;
 
 // ── Conditions ─────────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -1894,8 +1893,10 @@ public sealed record BoundPositionValue(BoundExpr Value, Place Temp, bool RefMod
 /// ITEM referenced in the expression (§2023:14.9.8.4 GR3 — literal-only larger sides don't count), left-aligned /
 /// right-zero-filled / right-truncated (§2023:14.6.8.6). No ROUNDED, no SIZE ERROR (F2). The width is NOT a member:
 /// an operand's length can be a run-time quantity (a reference-modified slice, a boolean function's temporary
-/// item), so the emitter carries it at run time (<c>BooleanRenderer.RenderAtItemWidth</c>).</summary>
-public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets) : BoundStatement;
+/// item), so the emitter carries it at run time (<c>BooleanRenderer.NodeAtItemWidth</c>).
+/// <para><paramref name="Holds"/>: the store is no COMPUTE statement but the compiler's, of a value an argument or an EVALUATE subject is held at
+/// (<c>SendingValueTemp.MaterializeBoolean</c>), so GR3 does not apply and the value keeps the length §2023:8.8.2 gives the expression.</para></summary>
+public sealed record BoundComputeBoolean(BoundBoolExpr Rhs, IReadOnlyList<Place> Targets, bool Holds = false) : BoundStatement;
 
 /// <summary><c>IF cond THEN then-stmts [ELSE else-stmts]</c>.</summary>
 public sealed record BoundIf(
