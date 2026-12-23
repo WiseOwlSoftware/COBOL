@@ -45,7 +45,9 @@ paragraph names ([§1985:VI.4.4.4 GR5](../../../../standard/1985/section-vi-4/#v
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
+
+- **DOC-A.1-90** (Annex A.1, implementor-defined): Function-identifier — the result when argument rules are violated and checking for EC-ARGUMENT-FUNCTION is not enabled
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -118,11 +120,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-AR-A_2_31_3-1`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/1989-GR-A_2_31_1-p1`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/g85_bf03_08`
 - `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb5162_ord_numeric_edited_85`
+- `conformance-suite/cases/A.2.31@1985-ORD-FUNCTION/pb8170_ord_argument_length_85`
 - `conformance-suite/cases/A.2.9@1985-CHAR-FUNCTION/w85_pb7024_char_ord`
 <!-- /generated:proven-by -->
