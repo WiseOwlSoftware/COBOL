@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8005_move_variable_length_group_identified_once
-*> rules: [GR-14.9.25.4-1, GR-14.9.25.4-9, GR-14.9.13.4-3,
+*> rules: [GR-14.9.25.4-1, GR-14.9.25.4-9, GR-14.6.9.2-p4, GR-14.9.13.4-3,
 *>    2014-GR-14.9.24.3-1, 2014-GR-14.9.12.3-3]
 *> accept: {from: 2014}
 *> source-format: free
@@ -14,7 +14,10 @@
 *> 3. A user function in the subscript of the first receiver changes the sending group after it was evaluated.
 *> 4. A selection subject is "assigned the value" of the group "at the beginning of the execution of the EVALUATE statement" (§2023:14.9.13.4 GR3 a),
 *>    before the function in the second subject changes it.
-*> Why it can fail: a compiler that identifies the sending group again for each receiver moves occurrence 2 to the second one.
+*> 5. The same with table elements of another description: "Correspondingly numbered elements are moved according to the rules of the MOVE statement"
+*>    (§2023:14.6.9.2), so 1234 and 5678 of PIC 9(4) become 34 and 78 in PIC 99V99, aligned by decimal point, in both receivers.
+*> Why it can fail: a compiler that identifies the sending group again for each receiver moves occurrence 2 to the second one; one
+*> that holds the group in a copy whose table has no current capacity cannot move the elements of 5.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. PB8005A.
 DATA DIVISION.
@@ -58,6 +61,16 @@ WORKING-STORAGE SECTION.
 01 T2.
    02 TN2 PIC 9.
    02 TT2 PIC XX OCCURS DYNAMIC CAPACITY IN C2 TO 9.
+01 NSRC.
+   02 NE OCCURS 2.
+      03 NN PIC 9.
+      03 NT PIC 9(4) OCCURS DYNAMIC CAPACITY IN C3 TO 9.
+01 V1.
+   02 VN1 PIC 9.
+   02 VT1 PIC 99V99 OCCURS DYNAMIC CAPACITY IN C4 TO 9.
+01 V2.
+   02 VN2 PIC 9.
+   02 VT2 PIC 99V99 OCCURS DYNAMIC CAPACITY IN C5 TO 9.
 01 TAB.
    02 TX OCCURS 2.
       03 NX PIC 9.
@@ -85,5 +98,11 @@ MAIN.
         WHEN D2 ALSO 1 DISPLAY "4 BEFORE"
         WHEN OTHER DISPLAY "4 OTHER"
     END-EVALUATE
+    MOVE 2 TO NN(1) MOVE 1234 TO NT(1 1) MOVE 5678 TO NT(1 2)
+    MOVE 1 TO NN(2) MOVE 1111 TO NT(2 1)
+    MOVE 1 TO VN1
+    MOVE NE(VN1) TO V1 V2
+    IF VN1 = 2 AND C4 = 2 AND VT1(1) = 34 AND VT1(2) = 78 DISPLAY "5 FIRST CONVERTED" ELSE DISPLAY "5 FIRST WRONG" END-IF
+    IF VN2 = 2 AND C5 = 2 AND VT2(1) = 34 AND VT2(2) = 78 DISPLAY "5 SECOND CONVERTED" ELSE DISPLAY "5 SECOND WRONG" END-IF
     STOP RUN.
 END PROGRAM PB8005B.
