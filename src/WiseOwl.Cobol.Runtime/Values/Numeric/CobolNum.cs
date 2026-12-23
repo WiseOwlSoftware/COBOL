@@ -802,9 +802,17 @@ public static partial class CobolNum
     /// narrow differently. A fixed-point literal has at most 31 digits (ISO §2023:8.3.3.3.2) and 10^31 &lt; 2^127, so
     /// every legal integer literal is exact here. A function's value folded to a literal can be past the carrier
     /// (<c>HIGHEST-ALGEBRAIC</c> of a 16-byte unsigned item is 2^128 - 1) and SATURATES at it, as both narrowings do.</summary>
-    public static Int128 IntegerLiteralValue(string literal) =>
-        Int128.CreateSaturating(System.Numerics.BigInteger.Parse(literal, System.Globalization.NumberStyles.AllowLeadingSign,
-            System.Globalization.CultureInfo.InvariantCulture));
+    public static Int128 IntegerLiteralValue(string literal)
+    {
+        if (Int128.TryParse(literal, System.Globalization.NumberStyles.AllowLeadingSign,
+                System.Globalization.CultureInfo.InvariantCulture, out Int128 value))
+            return value;
+        bool negative = literal.StartsWith('-');
+        ReadOnlySpan<char> digits = literal.AsSpan(negative || literal.StartsWith('+') ? 1 : 0);
+        if (digits.IsEmpty || digits.ContainsAnyExceptInRange('0', '9'))
+            throw new FormatException($"'{literal}' is not an integer literal");
+        return negative ? Int128.MinValue : Int128.MaxValue;
+    }
 
     /// <summary>An unscaled/scale pair rendered as its plain decimal VALUE — for the diagnostic text of the two
     /// position conditions, so the message names the value the program computed (2.5) and never its storage (25).
