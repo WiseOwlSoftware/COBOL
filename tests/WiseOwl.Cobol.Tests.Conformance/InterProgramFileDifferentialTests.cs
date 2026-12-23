@@ -400,6 +400,7 @@ public sealed class InterProgramFileDifferentialTests
     [Theory]
     [InlineData(2002, "EC-PROGRAM-NOT-FOUND")]
     [InlineData(2014, "EC-FUNCTION-NOT-FOUND")]
+    [InlineData(2023, "EC-FUNCTION-NOT-FOUND")]
     public void Udf_AbsentFunctionDefinition_RaisesTheEditionsLocateMissCondition(int edition, string condition)
     {
         string dir = ScratchDirectory.Create("udfproton");
@@ -410,6 +411,8 @@ public sealed class InterProgramFileDifferentialTests
             Assert.False(ok, "a FUNCTION reference to an absent separately-compiled definition must terminate loudly");
             Assert.Contains(condition, detail);
             if (edition < 2014) Assert.DoesNotContain("EC-FUNCTION-NOT-FOUND", detail);
+            // the message cites the rule of the edition compiled for, and no other edition's
+            Assert.All(new[] { 2002, 2014, 2023 }, e => Assert.Equal(e == edition, detail.Contains($"§{e}:8.4.", StringComparison.Ordinal)));
         }
         finally { ScratchDirectory.Remove(dir); }
     }
