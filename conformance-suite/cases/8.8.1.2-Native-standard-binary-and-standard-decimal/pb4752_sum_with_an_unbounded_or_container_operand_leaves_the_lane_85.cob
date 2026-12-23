@@ -5,7 +5,7 @@
       *> portable: unverified
       *>---
       *> kb/Work PB4752: the refused twin of pb4752_sum_with_an_unbounded_or_container_operand_leaves_the_lane. The program is
-      *> witnessed against items of 19 to 31 digits, which COBOL-2002 introduced (ISO 8.3.3.3.2), so under --std 85 it is refused at the
+      *> witnessed against items of 19 to 31 digits, which COBOL-2002 introduced (§2002:13.16.38.2 SR6), so under --std 85 it is refused at the
       *> item and the lane is never reached.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB4752AD85.
