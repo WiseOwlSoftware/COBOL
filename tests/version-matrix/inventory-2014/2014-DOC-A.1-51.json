@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-51",
+ "rule-digest": "4332969c5646",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-51; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplayUpon; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#MnemonicDevice; src/WiseOwl.Cobol.Editions/ImplementorNames.cs#ImplementorNames; src/WiseOwl.Cobol.Runtime/IO/StandardStreams.cs#StandardStreams.EnsureUtf8; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance:cases/12.3.7-SPECIAL-NAMES/l1-display-upon-input-only-device",
+ "notes": "§2014:A.1 item 51. Standard output is the device with UPON omitted: the SYSERR=NOTSTDOUT case changes if it went elsewhere."
+}

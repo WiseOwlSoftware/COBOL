@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.35.3-9",
+ "rule-digest": "e9f2690c8252",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportRepetitionOf",
+ "test-ref": "conformance:cases/13.18.35-LINE/GR-13_18_35_4-9; conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition",
+ "notes": "Multiple LINE behaves as a repeating line: pb565 line positions; unequal intervals: GR-13_18_35_4-9 LINE 2 5 PLUS 3 gives L= 8, then page 2."
+}

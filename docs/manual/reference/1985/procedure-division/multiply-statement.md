@@ -133,6 +133,7 @@ TOTAL= 11.25
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 <!-- /generated:diagnostics -->
 

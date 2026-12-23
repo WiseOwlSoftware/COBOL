@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb177-redefines-dynamic-length-target
-*> rules: [SR-13.18.44.3-17]
+*> rules: [SR-13.18.44.3-17, 2014-SR-13.18.44.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

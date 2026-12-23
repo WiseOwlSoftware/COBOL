@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-9",
+ "rule-digest": "d3a2686e0a4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-9; conformance:cases/13.18.14-COLUMN/pb1220-column-alignment-relative; conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-GR-13_16_14_3-1; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-9-2; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-9-3",
+ "notes": "§2014:13.18.14.2 SR9. LEFT assumed (pb1220_column_alignment, 2002-GR-13_16_14_3-1); a relative operand refused with RIGHT (pb1220-column-alignment-relative), LEFT, CENTER and in a list mixing absolute and relative operands (the placed programs, COBOL2711)."
+}

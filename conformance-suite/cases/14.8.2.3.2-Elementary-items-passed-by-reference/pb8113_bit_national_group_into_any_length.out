@@ -1,0 +1,10 @@
+P 10100011
+BG=0101 1100
+P abcd
+NG=ef gh
+F efgh
+R=4
+M 01011100
+BG=1111 0001
+M efgh
+NG=wx yz

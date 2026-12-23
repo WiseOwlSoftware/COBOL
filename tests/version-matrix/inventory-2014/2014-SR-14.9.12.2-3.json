@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.12.2-3",
+ "rule-digest": "44d3a7c80651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#TryResolveRangeAlphabet",
+ "test-ref": "conformance:cases/14.9.12@2014-EVALUATE-statement/2014-SR-14_9_12_2-3; conformance:cases/14.9.13-EVALUATE/pb398-range-alphabet-numeric-operands; conformance:cases/14.9.13-EVALUATE/pb843-range-identifier-alphabet-numeric; conformance:cases/14.9.13-EVALUATE/pb398-range-alphabet-class-mismatch; conformance:cases/14.9.12@2014-EVALUATE-statement/2014-SR-14_9_12_2-3-legal",
+ "notes": "§2014:14.9.12.2 SR3. Arms: alphanumeric operands with a national alphabet refused (draft, COBOL1999); alphabetic operands with an alphanumeric alphabet admitted (draft); numeric operands refused (pb398-range-alphabet-numeric-operands, pb843-range-identifier-alphabet-numeric, COBOL1998); national operands with an alphanumeric alphabet refused (pb398-range-alphabet-class-mismatch, COBOL1999)."
+}

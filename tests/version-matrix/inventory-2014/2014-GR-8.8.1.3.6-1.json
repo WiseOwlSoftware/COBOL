@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.6-1",
+ "rule-digest": "cd588e41df1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowDeveloped",
+ "test-ref": "conformance:cases/8.8.1.3@2014-Standard-arithmetic/2014-GR-8_8_1_3_6-1; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_6-1",
+ "notes": "§2014:8.8.1.3.6 GR1. A zero exponent gives 1 for a positive, a negative and a fractional operand-1, exact in a relation: the placed program; 5 ** 0 also 2002-GR-8_8_1_3_6-1."
+}

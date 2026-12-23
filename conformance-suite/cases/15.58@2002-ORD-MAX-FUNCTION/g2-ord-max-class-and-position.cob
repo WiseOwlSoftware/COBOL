@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-ord-max-class-and-position
       *> rules: [2002-AR-15.58.2-2, 2002-RV-15.58.3-1,
-      *>    2002-RV-15.58.3-3]
-      *> accept: [2002]
+      *>    2002-RV-15.58.3-3, 2014-RV-15.6-T22.60]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-19",
+ "rule-digest": "2c2ee75df131",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-19; src/WiseOwl.Cobol.Compiler/Binding/ReportValueWalk.cs#ReportValueWalk",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1220_column_alignment; conformance:cases/13.18.64-VARYING/pb5624-present-when-varying-counter",
+ "notes": "§2014:A.4.10 item 19. Claimed. VALUE clause in report groups: one literal (pb1220) and several literals by occurrence (pb5624)."
+}

@@ -154,7 +154,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             ? ctx.Edition.Edition.Cite("", "ISO §2023:14.9.51.3 SR12", y2002: "ISO §2002:14.8.47.2 SR12", y2014: "ISO §2014:14.9.47.2 SR12")
             : ctx.Edition.Edition.Cite("", "ISO §2023:14.9.35.3 SR11", y2002: "ISO §2002:14.8.33.2 SR11", y2014: "ISO §2014:14.9.33.2 SR10");
         if (!ctx.Validation.ResolveFile(fileName, verb, out file!, statementRule: statementRule)) return false;
-        if (host.Move.BindFilePhraseRecord(rules, file, from) is not { } implicitRecord) return false;
+        if (host.Move.BindFilePhraseRecord(rules, file, from, out var sending) is not { } implicitRecord) return false;
+        ScreenFormatFromOperand(file, sending, verb);
         record = implicitRecord;
         return true;
     }
@@ -270,11 +271,21 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
         // The FROM phrase is an implicit MOVE and is BOUND as one (§2023:14.9.51.4 GR5a; §2023:14.9.51.3 SR6),
         // so it carries the MOVE statement's syntax rules and the storage facts codegen needs.
+        // It is executed before the WRITE without the phrase of GR5 b), so an activation the ADVANCING operand makes follows
+        // it: the MOVE then goes to the pre-ops, ahead of the activation (§2023:14.6.4 GR7).
+        var fromMove = bindFrom();
+        ScreenFormatFromOperand(file, fromMove?.Source, "WRITE");
+        var beforeAdvancing = host.Window.Mark;
         var advancing = BindAdvancing(adv);
+        host.Window.PlacePropertyGetsAtArgument(beforeAdvancing);
+        var pending = ctx.Data.Procedure.PendingPreOps;
+        if (fromMove is not null && pending.AnyAfter(beforeAdvancing.PreOps))
+        {
+            pending.InsertAt(beforeAdvancing.PreOps, [fromMove]);
+            fromMove = null;
+        }
         // The file's positioning is a property of the PROGRAM (any WRITE of it names ADVANCING), not of the history of the run.
         if (advancing is not null) file.WrittenWithAdvancing = true;
-        var fromMove = bindFrom();
-        ScreenFormatFromOperand(file, fromMove, "WRITE");
         int? writeEntry = NameFormatEntry(file, record, "WRITE");
         return new BoundWrite(file, record, fromMove,
             advancing, UnsupportedOrg(file, "WRITE"), atEop, notAtEop)
@@ -312,13 +323,8 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // §2023:12.4.5.5.2 SR2 goes unenforced at the file control entry; the phrases are forbidden either way.
         ctx.Validation.CheckReadRandomAccessPhrases(file, contention?.readAdvancingOnLock() is not null,
             atEnd is not null, notAtEnd is not null, r.readDirection()?.NEXT() is not null, previous);
-        // §2023:14.9.30.3 SR7 — "The phrase PREVIOUS shall not be specified if FILE ORGANIZATION LINE SEQUENTIAL is
-        // specified in the file control entry for file-name-1." ⛔ THIS IS SR7's ONLY POSSIBLE SITE, and it had
-        // none at all before: the rule pairs an ORGANIZATION with a READ DIRECTION, and the direction did not
-        // exist below the parse tree on the one arm every LINE SEQUENTIAL file takes. A line-sequential
-        // `READ … PREVIOUS` was accepted and read FORWARD.
-        ctx.Validation.ScreenForbiddenPhrase(previous && file.Organization == FileOrganization.LineSequential,
-            "PREVIOUS", "READ", "a file with line sequential organization", "ISO §2023:14.9.30.3 SR7");
+        // PREVIOUS on a file whose records end at a line delimiter: every such file takes this arm.
+        if (previous) ctx.Validation.CheckReadPreviousOrganization(file);
         // §2023:14.9.30.3 SR10 — the ONE check, shared with the keyed arm. A SEQUENTIAL or LINE SEQUENTIAL file is
         // never INDEXED, so the phrase is always forbidden here; the keyed arm reached only RELATIVE files,
         // which is why the diagnostic LOOKED present (the two-arm dispatch — feedback_two_arm_dispatch).
@@ -409,7 +415,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             rinvalid = keyedIo.KeyedInvalidPhrase(rw.conditionalPhrases());
         }
         var rewriteFrom = bindFrom();
-        ScreenFormatFromOperand(file, rewriteFrom, "REWRITE");
+        ScreenFormatFromOperand(file, rewriteFrom?.Source, "REWRITE");
         int? rewriteEntry = NameFormatEntry(file, record, "REWRITE");
         return new BoundRewrite(file, record, rewriteFrom,
             UnsupportedOrg(file, "REWRITE"))
@@ -420,10 +426,13 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// specified in a record description entry associated with a file description entry in which a FORMAT clause is specified or in the data
     /// description entry of the identifier specified in a FROM phrase in a REWRITE or WRITE statement referencing that file description
     /// entry", and "Data items of class index, message-tag, object, and pointer shall not be specified" in either (ISO §2023:13.18.24.3 SR2,
-    /// SR3; ISO/IEC 1989:2002 §13.16.22.2). The identifier's entry is its own description and the entries beneath it. A literal has none.</summary>
-    private void ScreenFormatFromOperand(FileModel file, BoundMove? from, string verb)
+    /// SR3; ISO/IEC 1989:2002 §13.16.22.2). The identifier's entry is its own description and the entries beneath it. A literal has none. Both forms of the
+    /// statements reference the entry, record-name-1 through its record and FILE file-name-1 by name, so both operands are asked (<paramref name="from"/>: the implicit
+    /// MOVE's sender, or <see cref="MoveBinder.BindFilePhraseRecord"/>'s). A record of the file itself is not asked again: the rule about the record description
+    /// entries reports it where it is written (<see cref="Passes.ResolveRecordFormatPass"/>).</summary>
+    private void ScreenFormatFromOperand(FileModel file, BoundOperand? from, string verb)
     {
-        if (file.Format is null || from?.Source is not BoundFieldOperand { Place.Item: { } item }) return;
+        if (file.Format is null || from is not BoundFieldOperand { Place.Item: { } item } || file.HoldsRecord(item.Root)) return;
         int level = ctx.Edition.DialectLevel;
         if (item.Renames is not null)
             ctx.Edition.Error(DiagnosticCatalog.FormatClauseViolation,
@@ -450,6 +459,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
     /// (<see cref="FileModel.StatementFormatEntries"/>) for the registration to plan, and refused by name when no plan describes it (COBOL7344).</summary>
     private int? NameFormatEntry(FileModel file, Place operand, string verb)
     {
+        if (file.ConvertsByStatementOperand && verb != "READ") return NameConvertedEntry(file, operand, verb);
         if (!file.FormatsByStatementOperand) return null;
         var edition = ctx.Edition;
         string phrase = verb == "READ" ? "INTO" : "FROM";
@@ -467,6 +477,20 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         return file.StatementFormatEntryIndex(entry!);
     }
 
+    /// <summary>⛔ THE DESCRIPTION A WRITE OR REWRITE STATEMENT'S RECORD IS CONVERTED BY WHEN THE FILE HAS A CODE-SET CLAUSE AND NO RECORD DESCRIPTION ENTRY (ISO
+    /// §2023:13.18.13.4 GR4): the FROM operand's, whose items of usage display alphabet-name-1 converts and no other. Null when every item is of usage display: the
+    /// record is then converted whole, whatever its layout. An operand that mixes usages and has an item with no fixed place is refused by name (COBOL7344).</summary>
+    private int? NameConvertedEntry(FileModel file, Place operand, string verb)
+    {
+        var entry = FormatEntryOf(operand) ?? RefModEntry(PicCategory.National, Usage.National);   // positions of a usage bit item: like a national item's, bytes no alphabet converts
+        if (RecordPlans.HoldsOnlyDisplayItems(entry)) return null;
+        if (RecordPlans.UnplaceableReason(entry) is not { } why) return file.StatementFormatEntryIndex(entry);
+        ctx.Edition.Error(DiagnosticCatalog.RecordFormatLayoutUnsupported,
+            $"this {verb} names a FROM operand with an item of a usage other than display, and file '{file.DisplayName}' has a CODE-SET clause and no record description entry, "
+            + $"so the items to convert are those of the operand's entry ({RecordFormatCitations.CodeSetGeneral(ctx.Edition.DialectLevel, "GR4")}): '{entry.DisplayName}' {why}");
+        return null;
+    }
+
     /// <summary>The data description entry GR2c selects for a statement's INTO or FROM operand: the item the operand denotes, or, for a reference-modified operand, the
     /// unique data item reference modification creates (§2023:8.4.3.3.4 GR5, GR6: "the same class, category, and usage as that defined for identifier-1", with the numeric and
     /// edited categories alphanumeric, or national under usage national), held as an elementary item of run-time length, which is what the operand's slice is. Null for the
@@ -477,14 +501,17 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         {
             var usage = ItemCategory.UsageOf(rm.Inner.Item) ?? Usage.Display;
             if (usage is Usage.Bit) return null;
-            return new DataItem
-            {
-                Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
-                Pic = new PicInfo(rm.Category, usage is Usage.National ? Usage.National : Usage.Display, Length: 0, Digits: 0, Scale: 0, Signed: false),
-            };
+            return RefModEntry(rm.Category, usage is Usage.National ? Usage.National : Usage.Display);
         }
         return operand.DenotedItem;
     }
+
+    /// <summary>An elementary item of run-time length, which is what a reference-modified operand's slice is.</summary>
+    private static DataItem RefModEntry(PicCategory category, Usage usage) => new()
+    {
+        Level = 1, CobolName = "__REFMOD-ENTRY", ClrName = "__refModEntry", IsDynamicLength = true,
+        Pic = new PicInfo(category, usage, Length: 0, Digits: 0, Scale: 0, Signed: false),
+    };
 
     /// <summary>The §2023:14.9.51.3 SR18 test — does this WRITE's print-control phrase name the PAGE operand?
     /// One operand per statement (§2023:14.9.51.2 Format 1 prints one), so this is one nullable check.</summary>

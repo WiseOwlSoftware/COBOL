@@ -1,0 +1,23 @@
+D1 universal
+ bound TU
+NOMATCH EC-OO-METHOD                   
+D2 interface
+ bound TI
+NOMATCH EC-OO-METHOD                   
+D3 class
+ bound TK
+NOMATCH EC-OO-METHOD                   
+NOMATCH EC-OO-METHOD                   
+E BWZ
+ bound TB
+NOMATCH EC-OO-METHOD                   
+E JUST
+ bound TJ
+NOMATCH EC-OO-METHOD                   
+E SIGN
+ bound TS
+NOMATCH EC-OO-METHOD                   
+E USAGE
+ bound TG
+NOMATCH EC-OO-METHOD                   
+END

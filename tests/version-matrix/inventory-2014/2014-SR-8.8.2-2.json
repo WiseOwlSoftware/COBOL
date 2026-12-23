@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.2-2",
+ "rule-digest": "5d3450a1d01f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#booleanFactor; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindBoolOperandValue",
+ "test-ref": "conformance:cases/8.8@2014-Expressions/2014-SR-8_8_2-2; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-2; conformance:cases/8.8@2002-Expressions/2002-SR-8_8_2-2-legal",
+ "notes": "§2014:8.8.2 SR2. Permitted endings, ) and a boolean identifier and a boolean literal: 2002-SR-8_8_2-2-legal (XOR-OK, AND-OK, OR-OK). A non-boolean item at the end refused: 2002-SR-8_8_2-2. An expression ending in an operator refused: the placed refusal (COBOL5506)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1086-program-specifier-no-information
-      *> rules: [SR-12.3.8.3-14]
+      *> rules: [SR-12.3.8.3-14, 2014-SR-12.3.7.2-14]
       *> source-format: fixed
       *> portable: unverified
       *>---

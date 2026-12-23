@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb70-refmod-strong-group
-*> rules: [SR-8.4.3.3.3-1]
+*> rules: [SR-8.4.3.3.3-1, 2014-SR-8.4.2.3.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

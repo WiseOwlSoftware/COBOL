@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: gl2m2_exception_object_identity
-*> rules: [GR-8.4.3.6.4-1, GR-8.4.3.6.4-2, GR-14.9.29.4-1, 2002-GR-8.4.2.6.3-2]
-*> accept: [2002]
+*> rules: [GR-8.4.3.6.4-1, GR-8.4.3.6.4-2, GR-14.9.29.4-1, 2002-GR-8.4.2.6.3-2,
+*>    2014-GR-9.3.2-p1, 2014-SR-8.4.2.6.2-2, 2014-GR-8.4.2.6.3-1,
+*>    2014-GR-8.4.2.6.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:8.4.3.6.4 GR1 + GR2 — EXCEPTION-OBJECT is the CURRENT

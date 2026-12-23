@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry
-      *> rules: [GR-8.4.6.2.1-3, SR-8.4.2.2.3-1]
+      *> rules: [GR-8.4.6.2.1-3, SR-8.4.2.2.3-1, 2014-GR-8.4.5.1-1]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

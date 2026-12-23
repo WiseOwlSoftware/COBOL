@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-16",
+ "rule-digest": "49f6bbfd2769",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#MoveBinder.BindIntoPhrase; src/WiseOwl.Cobol.Lowering/Emit/RecordAreaImage.cs#RecordAreaImage",
+ "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-13; conformance:cases/13.18.32-JUSTIFIED/pb339_into_current_record_2014; conformance:cases/8.5.4-Zero-length-items/pb721_zero_length_record",
+ "notes": "§2014:13.18.43.3 GR16. Arms: a) with data-name-1, READ and RETURN INTO send that many bytes (pb339_into_current_record_2014); b) without it, READ (pb339_into_current_record_2014) and RETURN (the placed program, a JUSTIFIED receiver); zero length (pb721_zero_length_record)."
+}

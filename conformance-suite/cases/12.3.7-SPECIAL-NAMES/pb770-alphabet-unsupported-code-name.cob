@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb770-alphabet-unsupported-code-name
-*> rules: [SR-12.3.7.3-15, DOC-A.1-184]
+*> rules: [SR-12.3.7.3-15, DOC-A.1-184, 2014-SR-12.3.6.2-15,
+*>    2014-DOC-A.1-164, 2014-FMT-12.3.6.1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.5-p3",
+ "rule-digest": "b95b672b6b3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/DataNames.cs#NearestDeclaring",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_clause_operands",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines implicit reference; the effect is carried by the name-resolution rule of §2023:8.4.5 (row GR-8.4.5-p6). (§2023:8.4.5 \"Name resolution for any implicitly referenced data item in a procedure division statement always occurs during processing of the source element\")"
+}

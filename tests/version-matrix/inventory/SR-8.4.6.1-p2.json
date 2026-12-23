@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.1-p2",
  "rule-digest": "e2905f8f01f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor.ResolveOneCopy",
+ "test-ref": "conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_1-p2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.1. One library text copied by three programs of the group.",
  "restricts": "no",
  "identified-as": "other"
 }

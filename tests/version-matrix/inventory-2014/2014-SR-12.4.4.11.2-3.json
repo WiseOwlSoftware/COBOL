@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.11.2-3",
+ "rule-digest": "05ce6ffbad40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-SR-12_4_4_11_2-3; conformance:cases/12.4.5.12-RECORD-KEY/pb1073-prime-key-dynamic-length-item",
+ "notes": "§2014:12.4.4.11.2 SR3 \"Data-name-1 and data-name-2 shall not reference a variable-length data\". data-name-2 a variable-length data item refused (placed, COBOL0863); data-name-1 dynamic-length (pb1073)."
+}

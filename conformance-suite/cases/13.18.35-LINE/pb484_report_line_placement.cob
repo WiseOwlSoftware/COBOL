@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb484_report_line_placement
       *> rules: [GR-13.18.35.4-5, GR-13.18.35.4-6, GR-13.18.35.4-7,
-      *>    GR-13.18.35.4-8, GR-13.18.39.4-1, GR-13.18.39.4-2]
-      *> accept: [85, 2002]
+      *>    GR-13.18.35.4-8, GR-13.18.39.4-1, GR-13.18.39.4-2,
+      *>    2014-GR-13.18.35.3-6, 2014-GR-13.18.35.3-7,
+      *>    2014-GR-13.18.35.3-8, 2014-GR-13.18.39.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ⛔ A REPORT LINE NUMBER IS A PAGE LINE NUMBER, AND LINE 1 IS THE FIRST LINE OF THE FILE

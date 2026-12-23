@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1581_binary64_intermediate_range
-      *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2]
-      *> accept: [2002]
+      *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2, 2014-GR-14.7.4-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

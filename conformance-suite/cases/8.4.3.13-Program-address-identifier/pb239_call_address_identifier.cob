@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb239_call_address_identifier
-*> rules: [GR-8.4.3.13.4-4, SR-14.9.4.3-3, SR-14.9.4.3-4, FMT-14.9.4.2]
-*> accept: [2002]
+*> rules: [GR-8.4.3.13.4-4, SR-14.9.4.3-3, SR-14.9.4.3-4, FMT-14.9.4.2,
+*>    2014-SR-14.9.4.2-4, 2014-SR-14.9.4.2-22]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB239 - an ADDRESS-IDENTIFIER as a CALL argument. ISO

@@ -30,8 +30,10 @@
       *>      NULL (§2023:14.9.3.4 GR1 allocates the bytes; GR2 yields NULL only for a size of 0 or less)                           "SET"
       *>   5  SET PP TO FUNCTION PB1929PG(1): the function returns the program address of PB1929SUB (§2023:8.4.3.13.4
       *>      GR1 b)), so CALL PP activates it and it displays                                                  IN-SUB
-      *>   6  SET TX TO FUNCTION PB1929IX(1): the function returns an INDEX data item holding occurrence 4 (class
-      *>      index, so identifier-2 — §2023:14.9.39.3 SR2); positioning TX at it selects "ABCDEFGHI"(4)            "D"
+      *>   6  SET TX TO F1 :: "PLACE": an inline method invocation whose method returns an INDEX data item holding
+      *>      occurrence 4 (class index, so identifier-2 — §2023:14.9.39.3 SR2); positioning TX at it selects
+      *>      "ABCDEFGHI"(4)                                                                                   "D"
+      *>      (A function may not return an index data item: 2002:13.16.58.2 SR9, pb7882-function-returning-index.)
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PB1929MK.
        ENVIRONMENT DIVISION.
@@ -70,21 +72,6 @@
        END FUNCTION PB1929PG.
 
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. PB1929IX.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 FT.
-          05 FE PIC X OCCURS 9 TIMES INDEXED BY FX.
-       LINKAGE SECTION.
-       01 L-SEED PIC 9(4).
-       01 L-RES USAGE INDEX.
-       PROCEDURE DIVISION USING L-SEED RETURNING L-RES.
-           SET FX TO 4
-           SET L-RES TO FX
-           GOBACK.
-       END FUNCTION PB1929IX.
-
-       IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1929M.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
@@ -93,8 +80,7 @@
            CLASS PB1929FAC
            FUNCTION PB1929MK
            FUNCTION PB1929PT
-           FUNCTION PB1929PG
-           FUNCTION PB1929IX.
+           FUNCTION PB1929PG.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 F1 USAGE OBJECT REFERENCE PB1929FAC.
@@ -128,7 +114,7 @@
            FREE DP
            SET PP TO FUNCTION PB1929PG(1)
            CALL PP
-           SET TX TO FUNCTION PB1929IX(1)
+           SET TX TO F1 :: "PLACE"
            DISPLAY "6=" TE(TX)
            STOP RUN.
        END PROGRAM PB1929M.
@@ -171,6 +157,18 @@
        MAIN.
            INVOKE PB1929ACC "NEW" RETURNING LK-OBJ.
        END METHOD MAKE.
+       METHOD-ID. PLACE.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 FT.
+          05 FE PIC X OCCURS 9 TIMES INDEXED BY FX.
+       LINKAGE SECTION.
+       01 L-RES USAGE INDEX.
+       PROCEDURE DIVISION RETURNING L-RES.
+       MAIN.
+           SET FX TO 4
+           SET L-RES TO FX.
+       END METHOD PLACE.
        END OBJECT.
        END CLASS PB1929FAC.
 

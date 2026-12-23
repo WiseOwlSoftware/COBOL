@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb177-redefines-target-occurs
-*> rules: [SR-13.18.44.3-5]
+*> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

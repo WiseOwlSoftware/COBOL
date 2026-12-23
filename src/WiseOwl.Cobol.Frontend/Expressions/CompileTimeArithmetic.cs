@@ -17,7 +17,8 @@ namespace WiseOwl.Cobol.Frontend.Expressions;
 /// significant digits, each operation's result TRUNCATED to 32 (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the
 /// range 10^-999 to 10^1000 - 10^968 (§2002:8.8.1.3.1.1). §2014:7.3.5.2 GR1 says "The results of all arithmetic operations
 /// shall be as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time" — <see cref="StandardDecimal"/>, the SDIDI
-/// decimal engine this compiler already runs <c>ARITHMETIC IS STANDARD-DECIMAL</c> on (34 digits, decimal128 range).
+/// decimal engine this compiler already runs <c>ARITHMETIC IS STANDARD-DECIMAL</c> on (34 digits), while §2014:7.3.5.1 SR1c still
+/// holds each result to the range of §2014:8.8.1.3.1.1, which is 2002's.
 /// From 2023 the mode is the implementor's documented choice, <see cref="SystemDecimal"/> (docs/CONFORMANCE.md
 /// DOC-A.1-29): Annex E.2 item 6 says the mode "is now explicitly implementor defined" and that "The previous COBOL
 /// Standard required the use of an arithmetic mode that is no longer supported". The two edition boundaries are
@@ -40,12 +41,15 @@ public closed class CompileTimeArithmetic
     public static readonly CompileTimeArithmetic Standard2002 = new Standard2002Mode();
 
     /// <summary>The mode ISO/IEC 1989:2014 prescribes for compile-time arithmetic expressions (§2014:7.3.5.2 GR1: "as if
-    /// ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"), on the SDIDI decimal engine (§2023:8.8.1.5: 34
-    /// significant digits, the decimal128 range) with the standard-decimal default intermediate rounding,
+    /// ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"), on the SDIDI decimal engine (§2014:8.8.1.5: 34
+    /// significant digits) with the standard-decimal default intermediate rounding,
     /// NEAREST-AWAY-FROM-ZERO, which 2014's own rule states: "If the INTERMEDIATE ROUNDING clause is not specified, the
     /// NEAREST-AWAY-FROM-ZERO phrase is implied" (§2014:11.9.9.2 GR4a; §2023:11.9.11.2 GR3a the same) — a compile-time expression
     /// has no OPTIONS paragraph to name another. The informative §2014:D.16.1 calls TRUNCATION the default of standard-decimal
-    /// arithmetic; the normative rule controls (docs/conformance/7/DOC-A.1-29.md).</summary>
+    /// arithmetic; the normative rule controls (docs/conformance/7/DOC-A.1-29.md).
+    /// <para>GR1 says how a result is computed; which expressions are legal is §2014:7.3.5.1 SR1c, "the value of the standard intermediate
+    /// data item after each operation is within the range specified in 8.8.1.3.1.1": zero, or 10^-999 through 10^1000 - 10^968
+    /// (<see cref="CobolDec.IsWithinSidiRange"/>). That range lies inside the engine's own, so both rules hold together.</para></summary>
     public static readonly CompileTimeArithmetic StandardDecimal = new StandardDecimalMode();
 
     /// <summary>The COBOL-2023 implementor-defined mode (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29): .NET
@@ -73,7 +77,7 @@ public closed class CompileTimeArithmetic
     /// screen and never reaches here.</summary>
     public abstract CobolDec? Apply(char op, CobolDec left, CobolDec right);
 
-    /// <summary>The SDIDI engine's §2023:8.8.1.5.2 GR2 range check raises <see cref="CobolSizeError"/> (EC-SIZE-OVERFLOW /
+    /// <summary>The decimal engine's range check raises <see cref="CobolSizeError"/> (EC-SIZE-OVERFLOW /
     /// EC-SIZE-UNDERFLOW); at compile time that is the caller's range diagnostic, never a run-time condition.</summary>
     protected static CobolDec? Guard(Func<CobolDec> operation)
     {
@@ -113,13 +117,17 @@ public closed class CompileTimeArithmetic
         private const CobolRounding Rounding = CobolRounding.NearestAwayFromZero;
 
         public override string RangeDescription =>
-            "the standard-arithmetic range (the standard-decimal intermediate data item: 34 significant digits, "
-            + "magnitude up to 9.99E+6144 — ISO §2023:8.8.1.5.2, prescribed for compile-time arithmetic at 2014 by "
-            + "§2014:7.3.5.2 GR1)";
+            "the standard-arithmetic range (zero, or magnitude 10^-999 through 10^1000 - 10^968 — ISO §2014:8.8.1.3.1.1, "
+            + "prescribed for compile-time arithmetic by §2014:7.3.5.1 SR1c)";
 
-        public override CobolDec? Enter(CobolDec value) => Guard(() => CobolDec.FromParsed(value.Sig, value.Exp, Rounding));
+        public override CobolDec? Enter(CobolDec value) => InRange(() => CobolDec.FromParsed(value.Sig, value.Exp, Rounding));
 
-        public override CobolDec? Apply(char op, CobolDec left, CobolDec right) => Guard(() => op switch
+        /// <summary>The 34-digit result is compared with the bound itself: cut to the 32 digits of a standard intermediate data item, a
+        /// value above 10^1000 - 10^968 would pass, and the result would lose two digits GR1 keeps.</summary>
+        private static CobolDec? InRange(Func<CobolDec> operation) =>
+            Guard(operation) is { IsWithinSidiRange: true } value ? value : null;
+
+        public override CobolDec? Apply(char op, CobolDec left, CobolDec right) => InRange(() => op switch
         {
             '+' => CobolDec.Add(left, right, Rounding),
             '-' => CobolDec.Sub(left, right, Rounding),

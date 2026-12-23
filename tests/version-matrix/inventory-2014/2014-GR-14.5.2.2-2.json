@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5.2.2-2",
+ "rule-digest": "b7c435135bf9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match; conformance:cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination",
+ "notes": "§2014:14.5.2.2 GR2. Arms: a) statement-name ends a contained statement (l1c31 S3 SE1 / SE2 both inside the phrase); b) end of a containing statement (l1c31 S1A END-IF ends the contained ADD); c) next phrase of a containing statement (ELSE ends the THEN DISPLAY, l1_if S1-INNER-ELSE). MATCH at 2014."
+}

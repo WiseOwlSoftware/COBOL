@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.139",
+ "rule-digest": "39a59c884512",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_3-7",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-SIZE-TRUNCATION Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'AFTER', which a nonfatal category would reach."
+}

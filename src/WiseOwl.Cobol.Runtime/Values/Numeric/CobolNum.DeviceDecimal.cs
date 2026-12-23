@@ -36,6 +36,15 @@ public static partial class CobolNum
     public static string DisplayDecimalU(UInt128 unscaled, in NumProfile receiver, bool commaMode) =>
         Compose(false, unscaled.ToString(CultureInfo.InvariantCulture), receiver, commaMode);
 
+    /// <summary>The same form of a value given as its sign and its unscaled magnitude at the item's scale (a function's returned
+    /// value, <see cref="FunctionValueField"/>).</summary>
+    internal static string DisplayDecimal(bool negative, UInt128 magnitude, in NumProfile receiver, bool commaMode) =>
+        Compose(negative, magnitude.ToString(CultureInfo.InvariantCulture), receiver, commaMode);
+
+    /// <inheritdoc cref="DisplayDecimal(bool, UInt128, in NumProfile, bool)"/>
+    internal static string DisplayDecimal(bool negative, string magnitudeDigits, in NumProfile receiver, bool commaMode) =>
+        Compose(negative, magnitudeDigits, receiver, commaMode);
+
     /// <summary>The decimal device form of an item whose storage IS its character image — the sign-aware DISPLAY
     /// image <see cref="FormatDisplay(Int128, in NumProfile)"/> writes (an item the whole-group analysis stored as its image, a
     /// REDEFINES view or reference-modification window, a BINARY/PACKED window decoded and re-imaged). The digit

@@ -23,9 +23,9 @@
       *> character: "All other lowercase letters are not equivalent
       *> to their corresponding uppercase representations"
       *> (1985 VI.5.9.3 SR3), so this test writes only the symbol as
-      *> given. The equivalence latitude of 'é' with 'É' is 2014 text
-      *> (2014 12.3.6.2 SR20; DOC-A.1-43, band 2014; kb/Work PB6130),
-      *> and its witness is l1c06_currency_non_cobol_symbols.
+      *> given. From 2002 'é' is an extended letter, equivalent to
+      *> 'É' (pb7765_currency_extended_letter_case); the symbol as
+      *> given is the same program there.
       *> Derivation: PIC é9.99 holding 1.5 edits as 1.50 with the
       *> currency string "é" inserted before it: é1.50.
        IDENTIFICATION DIVISION.

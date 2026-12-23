@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2002-pic-cd-locale-symbols-and-locale-ws
-      *> rules: [2002-GR-13.16.38.3-17, 2002-GR-13.16.38.4-11]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.38.3-17, 2002-GR-13.16.38.4-11,
+      *>    2014-GR-13.18.40.3-17, 2014-GR-13.18.40.4-11,
+      *>    2014-GR-13.18.40.4-9]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

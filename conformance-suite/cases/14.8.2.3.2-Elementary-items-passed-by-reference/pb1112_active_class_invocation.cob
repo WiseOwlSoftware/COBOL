@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1112_active_class_invocation
 *> rules: [GR-14.8.2.3.2-4, GR-14.8.2.3.3-1, GR-14.8.2.3.3-2,
-*>    GR-14.8.3.3-2]
-*> accept: [2002]
+*>    GR-14.8.3.3-2, 2014-SR-14.8.1.2.2-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1112 -- an ACTIVE-CLASS formal parameter or returning

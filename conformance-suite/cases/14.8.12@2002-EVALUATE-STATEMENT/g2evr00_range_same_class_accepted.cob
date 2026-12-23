@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2evr00_range_same_class_accepted
-      *> rules: [2002-SR-14.8.12.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.12.2-4, 2014-SR-14.9.12.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.12.2 SR4 - "The two operands in a range-expression

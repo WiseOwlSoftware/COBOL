@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.9.3-3",
+ "rule-digest": "d13474cc8532",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#AssignDefine",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/l1c06_define_override_rebinds; conformance:cases/7.3.11-DEFINE/GR-7_3_11_4-3",
+ "notes": "§2014:7.3.9.3 GR3. OVERRIDE rebinds unconditionally, including to another category (l1c06 A V=2, B V=1, D W=5; GR-7_3_11_4-3 OLD VALUE REPLACED)."
+}

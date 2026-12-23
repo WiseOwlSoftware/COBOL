@@ -116,7 +116,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             // §2023:15.17.3 AR2 — 86 400 seconds is outside standard numeric time form (§2023:7.3.17.4 GR5, the implied OFF).
             var exact = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(1, 86400, 0));
             var dec = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
-                CobolRounding.NearestAwayFromZero, 1, CobolDec.From(86400, 0)));
+                DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1, CobolDec.From(86400, 0)));
             var real = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.CombinedDatetimeReal(1, 86400));
             foreach (var e in new[] { exact, dec, real })
             {
@@ -126,7 +126,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             // §2023:15.17.3 AR1 — and the §2023:15.5.2 integer date form's ceiling, from each carrier, with its own message.
             var d1 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetime(3067672, 0, 0));
             var d2 = Assert.Throws<CobolFatalException>(() => CobolDate.CombinedDatetimeDec(
-                CobolRounding.NearestAwayFromZero, 3067672, CobolDec.From(0, 0)));
+                DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 3067672, CobolDec.From(0, 0)));
             var d3 = Assert.Throws<CobolFatalException>(() => CobolIntrinsics.CombinedDatetimeReal(3067672, 0));
             Assert.Equal(d1.Message, d2.Message);
             Assert.Equal(d1.Message, d3.Message);
@@ -145,7 +145,7 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         //   expression's, and a carrier is free to keep trailing zeros that record equality would reject.
         Assert.Equal(0, CobolDec.Compare(
             CobolDec.From(18639999999999, 13),
-            CobolDate.CombinedDatetimeDec(CobolRounding.NearestAwayFromZero, 1, new CobolDec(8639999999999, -8))));
+            CobolDate.CombinedDatetimeDec(DecArithmetic.Sdidi(CobolRounding.NearestAwayFromZero), 1, new CobolDec(8639999999999, -8))));
         Assert.Equal(1.863999999, CobolIntrinsics.CombinedDatetimeReal(1, 86399.9999), 9);
     }
 

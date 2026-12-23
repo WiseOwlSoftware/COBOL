@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1359-literal-two-continuation-forms
-      *> rules: [SR-6.2.3.2-4]
+      *> rules: [SR-6.2.3.2-4, 2014-SR-6.2.2.1-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

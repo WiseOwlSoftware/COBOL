@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-11_6_3-7
-      *> rules: [2002-GR-11.6.3-7]
-      *> accept: [2002]
+      *> rules: [2002-GR-11.6.3-7, 2014-GR-11.7.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.6.3 GR7 (METHOD-ID paragraph). An output test: the

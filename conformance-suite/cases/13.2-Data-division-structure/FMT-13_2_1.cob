@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-13_2_1
-      *> rules: [FMT-13.2.1]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.2.1, 2014-FMT-13.6.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.2.1 (Data division structure). An output test: the

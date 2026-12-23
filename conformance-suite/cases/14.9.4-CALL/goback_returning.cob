@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: goback_returning
-*> rules: [SR-14.9.4.3-9, GR-14.9.4.4-4, GR-14.9.18.4-2]
-*> accept: [2002]
+*> rules: [SR-14.9.4.3-9, GR-14.9.4.4-4, GR-14.9.18.4-2,
+*>    2014-SR-14.9.4.2-9, 2014-GR-14.9.4.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

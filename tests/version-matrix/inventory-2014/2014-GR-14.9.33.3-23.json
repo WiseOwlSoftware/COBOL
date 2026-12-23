@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-23",
+ "rule-digest": "43377f9b0ca5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Fill; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#AlternateValue; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#DecodeFrame; src/WiseOwl.Cobol.Runtime/IO/KeyedStore.cs#Replace; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#KeySuppressionOf",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/g2rw08_alt_key_order",
+ "notes": "§2014:14.9.33.3 GR23 a) and b). An unchanged alternate key keeps its retrieval order, and a changed duplicate key moves the record last among its duplicates. A break would reorder g2rw08's retrieval lines."
+}

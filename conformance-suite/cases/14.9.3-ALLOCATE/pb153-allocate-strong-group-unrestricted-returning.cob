@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb153-allocate-strong-group-unrestricted-returning
-      *> rules: [SR-14.9.3.3-5]
+      *> rules: [SR-14.9.3.3-5, 2014-SR-14.9.3.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

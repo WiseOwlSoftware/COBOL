@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_delete_fpi_unaffected
-      *> rules: [GR-14.9.10.4-9]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.10.4-9, GR-9.1.11-p1, 2014-GR-14.9.9.3-9]
+      *> accept: {from: 2014}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---

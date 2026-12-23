@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-21",
+ "rule-digest": "44c4abcf8558",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-21; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
+ "test-ref": "conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85; conformance:cases/13.18.16-CONTROL/pb5128_footing_page_groups_control_values; conformance:cases/14.9.49-USE/pb5337_generate_report_name_runs_detail_use",
+ "notes": "§2014:A.4.10 item 21. Claimed. GENERATE: a detail name (pb1131, pb5128) and a report name (pb5337, AFTER GEN R1 HITS=1)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2018-index-name-in-relation-expression
-*> rules: []
+*> rules: [2014-SR-13.18.38.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb133_omitted_args
 *> rules: [GR-14.2.3-3, SR-14.9.4.3-24, GR-14.9.4.4-11, GR-14.9.4.4-12,
-*>    FMT-8.8.4.8.2]
-*> accept: [2002, 2023]
+*>    FMT-8.8.4.8.2, 2014-GR-8.8.4.1.7.3-1, 2014-GR-14.2.3-3,
+*>    2014-SR-14.9.4.2-24, 2014-GR-14.9.4.3-11, 2014-GR-14.9.4.3-12,
+*>    SR-14.8.2.1-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB133 wave C - the OMITTED-argument facility whole (ISO 14.9.4.4 GR11, 8.8.4.8, 14.2.2

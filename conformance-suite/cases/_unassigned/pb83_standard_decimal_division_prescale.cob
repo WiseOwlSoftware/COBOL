@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb83_standard_decimal_division_prescale
-*> rules: []
+*> rules: [GR-8.8.1.5.3-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-3]
 *> source-format: free

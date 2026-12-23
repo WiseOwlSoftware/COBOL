@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1087-same-external-file
-      *> rules: [SR-12.4.6.4.3-3]
+      *> rules: [SR-12.4.6.4.3-3, 2014-SR-12.4.6.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

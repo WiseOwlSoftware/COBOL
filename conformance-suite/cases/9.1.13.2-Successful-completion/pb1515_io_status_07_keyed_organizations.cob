@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1515_io_status_07_keyed_organizations
       *> rules: [GR-9.1.13.2-6, GR-9.1.13.2-1, GR-9.1.13.4-1,
-      *>    GR-9.1.13.6-5, GR-14.9.49.4-6]
+      *>    GR-9.1.13.6-5, GR-14.9.49.4-6, 2014-GR-9.1.12.4-3]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

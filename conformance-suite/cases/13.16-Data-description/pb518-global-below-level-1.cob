@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb518-global-below-level-1
-*> rules: [SR-13.16.3-6, SR-13.18.27.3-1]
+*> rules: [SR-13.16.3-6, SR-13.18.27.3-1, 2014-SR-13.16.2-6,
+*>    2014-SR-13.18.27.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

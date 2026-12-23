@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1226-constant-length-report-group
-*> rules: [SR-13.10.3-11]
+*> rules: [SR-13.10.3-11, 2014-SR-13.10.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

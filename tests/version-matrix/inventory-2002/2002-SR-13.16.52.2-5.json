@@ -3,6 +3,6 @@
  "rule-digest": "3cabf02c8d46",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#SubscriptWordsOfReference; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportSubscripts",
- "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_cd_identifier_expression; conformance:cases/13.16.52@2002-SUM-clause/2002-SR-13_16_52_2-5",
- "notes": "§2002:13.16.52.2 SR5: expression addends naming a CD-record item (CN + 1) and CD + WS items (CN + WK) accepted and summed per GENERATE to 0017 and 0035; --std 2002 output matched the derived .out."
+ "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_cd_identifier_expression; conformance:cases/13.16.52@2002-SUM-clause/2002-SR-13_16_52_2-5; conformance:cases/13.18.54-SUM/pb7876-sum-expression-names-varying-counter",
+ "notes": "kb/Work PB7876: the data-name-1 of a VARYING clause is a report section name for this rule. §2002:13.16.52.2 SR5: expression addends naming a CD-record item (CN + 1) and CD + WS items (CN + WK) accepted and summed per GENERATE to 0017 and 0035; --std 2002 output matched the derived .out."
 }

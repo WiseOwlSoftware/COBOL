@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1c07_evaldir_boolean_operands
-      *> rules: [GR-7.3.13.4-3, 2002-GR-7.2.10.3-3]
-      *> accept: [2002]
+      *> rules: [GR-7.3.13.4-3, 2002-GR-7.2.10.3-3, 2014-FMT-7.3.10.1,
+      *>    2014-GR-7.3.6.2-1, 2014-SR-7.3.10.2-11, 2014-SR-7.3.6.1-1,
+      *>    2014-GR-7.3.10.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.13.4 GR3 — boolean-expression subject and object of

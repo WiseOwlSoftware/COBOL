@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_constant_record_weak_type
-*> rules: []
+*> rules: [2014-SR-13.16.2-14]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

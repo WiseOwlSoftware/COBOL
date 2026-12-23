@@ -7,7 +7,7 @@
       "severity": "error",
       "title": "ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point usages, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 — it is absent from every other line of the figure, the standard BINARY float usages included. §2023:13.18.60.4 general rule 20a says the same in prose: \"The BINARY-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the binary encoding as specified in ISO/IEC 60559:2020, 3.5.\"",
       "rule": "ISO §2023:13.18.60.2 / §2023:13.18.60.4 GR20",
-      "no1985Rule": "The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+      "rule1985": "§1985:VI.5.14.2"
     }
   ]
 }

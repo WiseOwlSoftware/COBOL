@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.57.3-3",
+ "rule-digest": "9c869b9f94d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ExpandType",
+ "test-ref": "conformance:cases/13.18.57-TYPE/GR-13_18_57_4-3; conformance:cases/13.18.49-SAME-AS/w66g_pb1300_type_same_as_composition",
+ "notes": "§2014:13.18.57.3 GR3. Subject VALUE wins (GR-13_18_57_4-3 WORLD / 007); the PICTURE implied from the type's VALUE becomes part of the subject (w66g W2=[AB] length 2)."
+}

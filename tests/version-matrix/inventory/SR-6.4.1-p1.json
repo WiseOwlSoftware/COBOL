@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.4.1-p1",
  "rule-digest": "6a61c98a7142",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6.5-Logical-conversion/pb1361_directive_in_format_in_effect_2023",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.1 p1. Free text from column 1 and a directive past column 72 (pb1361); a whole free-form program (pb1359 free). retired-witness: conformance:cases/6.5-Logical-conversion/pb1361_directive_in_format_in_effect (its header names a rule whose band ends at 2014, so it does not run at 2023; the 2023 twin does)",
  "restricts": "no",
  "identified-as": "other"
 }

@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.5-p1",
  "rule-digest": "3f4d49b348f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6-Reference-format/pb1493_floating_comment_fixed; conformance:cases/6-Reference-format/pb1359_floating_continuation_fixed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.5 p1. Entries broken before a PICTURE string and a word (pb1493); pseudo-text over two lines (pb1359 fixed).",
  "restricts": "no",
  "identified-as": "other"
 }

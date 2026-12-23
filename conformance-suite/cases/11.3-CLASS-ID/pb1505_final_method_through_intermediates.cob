@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1505_final_method_through_intermediates
-      *> rules: [SR-11.3.3-6]
-      *> accept: [2002]
+      *> rules: [SR-11.3.3-6, 2014-SR-11.3.2-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1505 -- ISO 11.3.3 SR6, second sentence: "If the same

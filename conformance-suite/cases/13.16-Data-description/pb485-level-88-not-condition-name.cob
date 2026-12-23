@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb485-level-88-not-condition-name
-*> rules: [SR-13.16.3-1, GR-13.16.4-3, GR-13.18.33.4-2]
+*> rules: [SR-13.16.3-1, GR-13.16.4-3, GR-13.18.33.4-2,
+*>    2014-GR-13.18.33.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

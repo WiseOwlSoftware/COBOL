@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.6-p3",
+ "rule-digest": "e8acb015540d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch",
+ "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb5185_add_corresponding_subscript_frozen; conformance:cases/14.9.25-MOVE/pb5185_move_corresponding_subscript_frozen; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.7.6: item identification is done once at statement start (the pb5185 cases) and the pairs run in the order of the group after CORRESPONDING (pb229 names that order in its size errors)."
+}

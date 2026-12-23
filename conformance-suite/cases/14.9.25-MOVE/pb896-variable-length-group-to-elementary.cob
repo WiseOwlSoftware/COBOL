@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb896-variable-length-group-to-elementary
-*> rules: [GR-14.9.25.4-1]
+*> rules: [GR-14.9.25.4-1, 2014-GR-8.5.1.9-p2, SR-8.5.1.12.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

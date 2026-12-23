@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb4488_cobol_words_directing_statements_precede_the_directive
       *> rules: [GR-7.3.10.4-6, GR-7.3.10.4-2, GR-7.3.10.4-4, GR-7.3.10.4-5,
-      *>    GR-7.2.1-p12, GR-7.2.1-p13]
+      *>    GR-7.2.1-p12, GR-7.2.1-p13, GR-7.1-p1, GR-7.1-p2,
+      *>    GR-7.2.1-p14, GR-7.2.2.2-p1, GR-7.2.2.3-p1, GR-7.1-p4,
+      *>    GR-7.2.1-p5]
       *> accept: {from: 2023}
       *> files: [PB4488RS.cpy, PB4488SH.cpy]
       *> source-format: fixed

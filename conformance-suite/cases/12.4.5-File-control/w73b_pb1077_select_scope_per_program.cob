@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: w73b_pb1077_select_scope_per_program
-      *> rules: [SR-12.4.5.2-2, SR-12.4.5.2-3]
-      *> accept: [85, 2002]
+      *> rules: [SR-12.4.5.2-2, SR-12.4.5.2-3, 2014-SR-12.4.4.2-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1077 - ISO 12.4.5.2 SR2 and SR3 are scoped to ONE

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.11.3-1",
+ "rule-digest": "d398b07e21ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs#EmitDivide",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_native; conformance:cases/14.9.12-DIVIDE/l1_divide_quotient_remainder_standard_decimal; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-1; conformance:cases/_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier",
+ "notes": "§2014:14.9.11.3 GR1. Native quotient: l1_divide_quotient_remainder_native. Standard-decimal: pb3017 gives a quotient of (2**128 - 1) / 7 that only a 34-digit dividend can give. Standard arithmetic: 2002-GR-14_8_11_3-1. Standard-binary is declined."
+}

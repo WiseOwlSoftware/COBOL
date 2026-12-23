@@ -470,6 +470,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         if (model.FunctionValue) temp.FunctionValueSeparator = ctx.Data.State.Configuration.DecimalSeparator;   // the unit's spelling of the literal form
         temp.FunctionDeviceDigits = model.DeviceDigits;   // DATE-OF-INTEGER's fixed digits, kept by a held argument
         temp.HoldsApproximation = model.Approximation;   // every read of it is the returned value's read
+        temp.HoldsNativeArithmeticValue = model.NativeArithmetic;   // a comparison with it is the written operand's
         if (temp.IsDynamicLength) temp.DynMaxSize = model.DynLimit;
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
         // The store is a plain BoundMove, NOT a re-entry into MoveBinder.BindMoveOf: the statement's own syntax
@@ -492,7 +493,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// pre-op it registered (the identity copy, and the occurs-depending control-value copy before it when there is
     /// one), in their own order, to <paramref name="at"/> — the position the frozen operand's evaluation owns, ahead
     /// of the pre-ops a LATER operand of the statement registered (§2023:14.6.4's left-to-right order). A later function
-    /// argument (<c>ArgumentOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
+    /// argument (<c>OperandOrder</c>, §2023:8.4.3.2.4 GR2) and a MOVE's receiving operand (§2023:14.9.25.4 GR1)
     /// are the two such later operands. <see langword="null"/>, or a position at the end, leaves the steps where they
     /// were registered; a freeze that answers <see langword="null"/> moves nothing.</summary>
     private Place? Positioned(int? at, Func<Place?> register)
@@ -549,7 +550,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <para>User-defined-function activations inside the condition stay on the pending list AHEAD of this
     /// store (they registered while the condition bound), so the statement hoist runs each of them once, before
     /// the truth value is computed from their temps — the exact §2023:8.4.3.2.4 GR1 cardinality for a window evaluated
-    /// once per statement. A non-first AND/OR operand's activations were already attached per evaluation by
+    /// once per statement. A non-first AND, OR or XOR operand's activations were already attached per evaluation by
     /// <c>ConditionBinder.BindFlatSequence</c> and travel INSIDE the stored condition (§2023:8.8.4.13 GR2).</para>
     /// <para>An already-diagnosed <see cref="BoundConditionError"/> is returned as it stands.</para>
     /// </summary>
@@ -734,8 +735,10 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// character image is DOC-A.1-92's literal form (<see cref="DataItem.FunctionValueSeparator"/>);
     /// <paramref name="Approximation"/> marks the binary64 intermediate of a float-family value
     /// (<see cref="DataItem.HoldsApproximation"/>); <paramref name="DeviceDigits"/> the fixed digits of a <c>FixedDigits</c> function's
-    /// item (<see cref="DataItem.FunctionDeviceDigits"/>).</summary>
-    private readonly record struct TempModel(DataItem Item, int DynLimit, bool FunctionValue = false, bool Approximation = false, int? DeviceDigits = null);
+    /// item (<see cref="DataItem.FunctionDeviceDigits"/>); <paramref name="NativeArithmetic"/> the intermediate of an expression or
+    /// function native arithmetic evaluates under ARITHMETIC IS STANDARD (<see cref="DataItem.HoldsNativeArithmeticValue"/>).</summary>
+    private readonly record struct TempModel(DataItem Item, int DynLimit, bool FunctionValue = false, bool Approximation = false, int? DeviceDigits = null,
+        bool NativeArithmetic = false);
 
     /// <summary>⛔ THE ONE description derivation — every <see cref="BoundOperand"/> leaf is named, so a leaf
     /// added tomorrow is a COMPILE error here rather than a silent fall-through to "no hoist" (the
@@ -847,7 +850,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
                 new DataItem { Level = 1, CobolName = "__SENDVAL-FN", ClrName = "__sendvalFn", Pic = pic },
                 DynLimit: 0, FunctionValue: true, Approximation: pic.IsFloat && ReturnsApproximationValue(c),
                 DeviceDigits: c.Expr is BoundIntrinsicCall { Sig.DeviceForm: FunctionDeviceForm.FixedDigits } fixedDigits
-                    ? fixedDigits.Sig.DeviceDigits : null);
+                    ? fixedDigits.Sig.DeviceDigits : null,
+                NativeArithmetic: c.Expr.NativeArithmeticOperation is true);
         }
         return CharacterCarrier("__SENDVAL-FNS", "__sendvalFns", cat, CharacterUsage(cat), FunctionTextLimit);
     }

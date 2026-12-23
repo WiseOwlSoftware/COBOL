@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.3.1-p3",
+ "rule-digest": "f63375222b7e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceViolation",
+ "test-ref": "conformance:cases/14.8.3-Returning-items/GR-14_8_3_3-2",
+ "editions": "2002,2014,2023",
+ "notes": "Lead-in that says which rule set applies; the obligations are the rows of 14.8.3.2 (a group operand) and 14.8.3.3 (two elementary operands). (§2023:14.8.3.1)"
+}

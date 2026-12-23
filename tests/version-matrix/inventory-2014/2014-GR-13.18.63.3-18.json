@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-18",
+ "rule-digest": "aa7fb61ae025",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindFalsePhraseOperand; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSet",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb555_value_false_phrase; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-17",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: literal-4 placed for numeric and alphanumeric variables (ST1=8, ST4=9, GR1=F); other false values stay false (FALSE after MOVE \"X\")."
+}

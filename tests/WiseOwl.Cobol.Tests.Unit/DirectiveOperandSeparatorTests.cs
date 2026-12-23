@@ -50,7 +50,7 @@ public sealed class DirectiveOperandSeparatorTests
     public void Flag_TakesSeparatorCommaAndSemicolon()
     {
         var bag = new DiagnosticBag();
-        var events = FlagDirectiveProcessor.Process(DirectiveLines.Read(">>FLAG-14 ALL; ON\n"), bag, "t.cob");
+        var events = FlagDirectiveProcessor.Process(DirectiveLines.Read(">>FLAG-14 ALL; ON\n"), EditionInfo.Of(2023), bag, "t.cob");
         Assert.False(bag.HasErrors);
         Assert.Single(events);
     }

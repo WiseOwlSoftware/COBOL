@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2col01_one_file_level_clause
-      *> rules: [2002-SR-12.3.4.6.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.3.4.6.2-3, 2014-DOC-A.3-35, 2014-DOC-A.3-36,
+      *>    2014-GR-12.4.4.6.3-1, 2014-GR-12.4.4.6.3-2,
+      *>    2014-SR-12.4.4.6.2-3, 2014-SR-12.4.4.6.2-4]
+      *> accept: [2002, 2014]
       *> requires: [A.3-41]
       *> source-format: fixed
       *>---

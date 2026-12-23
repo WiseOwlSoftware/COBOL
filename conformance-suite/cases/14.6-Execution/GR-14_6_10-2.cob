@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_6_10-2
-      *> rules: [GR-14.6.10-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.10-2, GR-14.6.10-p2, 2014-GR-14.6.9-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.6.10 GR2 (Execution). An output test: the program must

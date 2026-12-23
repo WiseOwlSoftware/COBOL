@@ -1,0 +1,6 @@
+{
+  "warn-at": [
+    "2014"
+  ],
+  "expect": "flagged by >>FLAG-02 MOVE-TO-SAME-NAME"
+}

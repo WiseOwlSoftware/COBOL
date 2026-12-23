@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1264-capacity-register-named-like-a-paragraph
-*> rules: [SR-13.18.38.3-30]
+*> rules: [SR-13.18.38.3-30, 2014-SR-13.18.38.2-30]
 *> source-format: free
 *> portable: unverified
 *>---

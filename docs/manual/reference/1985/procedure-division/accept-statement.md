@@ -102,7 +102,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-DL2** (determination): the SIZE of a dynamic-length RECEIVING operand is its maximum size
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-111** (Annex A.1, implementor-defined): LEAP-SECOND directive — whether a value greater than 59 seconds may be reported, and the maximum
 - **DOC-A.1-189** (Annex A.1, implementor-defined): SPECIAL-NAMES paragraph, device-name (names available, restrictions on use)
 - **DOC-A.1-2** (Annex A.1, implementor-defined): ACCEPT statement — device used when FROM is unspecified

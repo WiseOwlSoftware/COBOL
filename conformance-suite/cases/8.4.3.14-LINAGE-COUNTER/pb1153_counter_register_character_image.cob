@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1153_counter_register_character_image
       *> rules: [GR-8.4.3.14.4-1, GR-8.4.3.15.4-1, FMT-8.4.3.1.2,
-      *>    1985-GR-XIII.3.5.5-1, 1985-GR-XIII.3.5.6-1]
-      *> accept: [85, 2002]
+      *>    1985-GR-XIII.3.5.5-1, 1985-GR-XIII.3.5.6-1,
+      *>    2014-GR-8.4.2.14.3-2, 2014-GR-8.4.2.14.3-1,
+      *>    2014-GR-8.4.2.15.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

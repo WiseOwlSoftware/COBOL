@@ -71,6 +71,29 @@ public sealed class SortTransferRuleDriftTests
         Assert.Equal(differs.Length == 1 ? differs[0] : cells, Letters(RuleFor(merge, Enum.Parse<TransferIo>(io), 85)));
     }
 
+    /// <summary>The one fatal status that continues whatever the cell says: the status of a connector the refused implicit OPEN
+    /// left unopened, which the statement goes on past by §2023:14.9.40.4 GR15 ("the SORT statement continues") and
+    /// §2023:14.9.24.4 GR12a ("processed as if the exception did not exist"). MERGE's GR12b names every WRITE exception
+    /// itself, and no USING cell has one: a file that is not read has no complete result to go on to.</summary>
+    [Theory]
+    [InlineData(false, "UsingOpen", null)]
+    [InlineData(false, "UsingRead", null)]
+    [InlineData(false, "UsingClose", null)]
+    [InlineData(false, "GivingOpen", null)]
+    [InlineData(false, "GivingWrite", "48")]
+    [InlineData(false, "GivingClose", "42")]
+    [InlineData(true, "UsingOpen", null)]
+    [InlineData(true, "UsingRead", null)]
+    [InlineData(true, "UsingClose", null)]
+    [InlineData(true, "GivingOpen", null)]
+    [InlineData(true, "GivingWrite", null)]
+    [InlineData(true, "GivingClose", "42")]
+    public void NotOpenStatus_ContinuesOnlyAfterAGivingOpen(bool merge, string io, string? status)
+    {
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+            Assert.Equal(status, RuleFor(merge, Enum.Parse<TransferIo>(io), edition).NotOpenStatus);
+    }
+
     [Fact]
     public void TheCellTable_CoversEveryVerbAndEveryAsIfStatement()
     {

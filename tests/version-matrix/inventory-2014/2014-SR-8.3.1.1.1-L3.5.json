@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-L3.5",
+ "rule-digest": "c0ce0df6feae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.EntryOf",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/l1c23_program_address_outermost; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-L3_5",
+ "notes": "§2014:8.3.1.1.1 SR list item 5. l1c23: ADDRESS OF PROGRAM \"L1C23X\" (the AS name) runs EXT-P and \"L1C23P\" (the source word) gives P-NULL; 2002-L3_5 covers the name without AS."
+}

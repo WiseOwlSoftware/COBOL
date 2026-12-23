@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb889-group-usage-over-same-as
-*> rules: [SR-13.18.49.3-9]
+*> rules: [SR-13.18.49.3-9, 2014-SR-13.18.49.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

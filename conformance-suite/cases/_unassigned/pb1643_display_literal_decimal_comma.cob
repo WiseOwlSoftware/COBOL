@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1643_display_literal_decimal_comma
-      *> rules: []
+      *> rules: [2014-DOC-A.1-48]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

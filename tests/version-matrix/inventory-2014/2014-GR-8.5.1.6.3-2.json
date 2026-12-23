@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3-2",
+ "rule-digest": "984cbcd50439",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#MaxOccurrences; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#GrowTo",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/l1c06_dyn_table_unlimited_capacity; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_1-2",
+ "notes": "§2014:8.5.1.6.3 GR2. A table with no TO phrase grows to 100000 and is SET to 250000 (l1c06 'GROW=[100000]', 'SET=[250000]'); a ceiling below that would change it. The implementor's maximum is the clause's own limit."
+}

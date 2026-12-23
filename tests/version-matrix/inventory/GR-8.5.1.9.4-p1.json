@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.4-p1",
+ "rule-digest": "809bc0f0bd4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_reduce_regrow; conformance:cases/14.9.39-SET/dyn_capacity_set",
+ "editions": "2014,2023",
+ "notes": "SET increases and decreases capacity (dyn_capacity_set TO, UP, DOWN lines); reduced occurrences are deleted (l1_vldi_reduce_regrow C= shows zeros after regrow). Both run at 2023: MATCH."
+}

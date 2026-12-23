@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.6-2",
+ "rule-digest": "a16c99112957",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.6-2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#SequentialIoBinder",
+ "test-ref": "conformance:cases/14.9.30-READ/pb340_advancing_on_lock_indexed; conformance:cases/14.9.30-READ/pb340_advancing_on_lock_relative; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate",
+ "notes": "§2014:A.4.6 item 2. Claimed: READ ADVANCING ON LOCK; the records read by the two pb340 cases change if a locked record were not skipped."
+}

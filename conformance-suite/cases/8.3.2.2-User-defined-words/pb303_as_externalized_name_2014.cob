@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb303_as_externalized_name_2014
 *> rules: [SR-8.3.2.2-L3.3, SR-8.3.2.2-L3.4, SR-8.3.2.2-L3.5,
-*>    GR-11.5.4-1, GR-11.10.4-1]
+*>    GR-11.5.4-1, GR-11.10.4-1, 2014-SR-8.3.1.1.1-L3.3,
+*>    2014-GR-11.5.3-1, 2014-GR-11.10.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

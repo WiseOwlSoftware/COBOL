@@ -38,12 +38,12 @@ public static class CobolPtr
         if (p is null || p.IsNull && p is not CellPointer)
         {
             throw ExceptionState.DataPtrNullViolation(
-                "reference to a based item whose data-address pointer is NULL (ISO 13.18.5.4 GR3)");
+                "reference to a based item whose data-address pointer is NULL (ISO §2023:13.18.5.4 GR3)");
         }
         if (p is not CellPointer w)
         {
             throw ExceptionState.BoundPtrViolation(
-                "reference to a based item whose data-address pointer does not address data storage (ISO 13.18.5.4 GR4)");
+                "reference to a based item whose data-address pointer does not address data storage (ISO §2023:13.18.5.4 GR4)");
         }
         if (w.Generation != w.Cell.Generation)
         {
@@ -64,7 +64,7 @@ public static class CobolPtr
         if (w.Offset < 0 || w.Offset > (long)w.Cell.Ref.Length - classWidth)
         {
             string oob = $"reference to a based item outside its addressed storage (offset {w.Offset} + width "
-                + $"{classWidth} over {w.Cell.Ref.Length} positions — ISO 13.18.5.4 GR4)";
+                + $"{classWidth} over {w.Cell.Ref.Length} positions — ISO §2023:13.18.5.4 GR4)";
             throw ExceptionState.BoundPtrViolation(oob);
         }
         return w.Cell;
@@ -74,14 +74,14 @@ public static class CobolPtr
     private static string DanglingDetail(StorageEnd why) => why switch
     {
         StorageEnd.Freed =>
-            "reference to a based item addressing storage released by FREE (ISO 14.9.15 GR1a / 13.18.5.4 GR4)",
+            "reference to a based item addressing storage released by FREE (ISO §2023:14.9.15.4 GR1a / §2023:13.18.5.4 GR4)",
         StorageEnd.ActivationEnded =>
             "reference to a based item addressing storage whose life ended with its activation — a LOCAL-STORAGE or "
-            + "initial item persists only while the runtime element is in active state (ISO 8.6.4 / 8.6.5 / 13.18.5.4 GR4)",
+            + "initial item persists only while the runtime element is in active state (ISO §2023:8.6.4 / §2023:8.6.5 / §2023:13.18.5.4 GR4)",
         StorageEnd.Cancelled =>
             "reference to a based item addressing static storage whose life ended at a CANCEL of the program that "
-            + "contains it (ISO 8.6.4 / 8.6.5 / 13.18.5.4 GR4)",
-        _ => "reference to a based item addressing storage that no longer exists (ISO 8.6.5 / 13.18.5.4 GR4)",
+            + "contains it (ISO §2023:8.6.4 / §2023:8.6.5 / §2023:13.18.5.4 GR4)",
+        _ => "reference to a based item addressing storage that no longer exists (ISO §2023:8.6.5 / §2023:13.18.5.4 GR4)",
     };
 
     /// <summary>The window pointer's character offset (0 for the null carrier — <see cref="Deref"/> trips
@@ -135,7 +135,7 @@ public static class CobolPtr
         if (p is null || p.IsNull)
         {
             ExceptionState.DataPtrNullError(
-                "SET pointer UP/DOWN BY with a NULL pointer operand (ISO 14.9.39.4 GR18)");
+                "SET pointer UP/DOWN BY with a NULL pointer operand (ISO §2023:14.9.39.4 GR18)");
             // `ManagedPointer.Null` IS the unchanged value here: the operand already held the predefined
             // address NULL (that is the condition), and the C#-null carrier normalises to the same thing.
             return ManagedPointer.Null;
@@ -143,7 +143,7 @@ public static class CobolPtr
         if (p is not CellPointer w)
         {
             ExceptionState.BoundPtrError(
-                "SET pointer UP/DOWN BY over a pointer that does not address data storage (ISO 14.9.39 Format 10)");
+                "SET pointer UP/DOWN BY over a pointer that does not address data storage (ISO §2023:14.9.39.4 GR20)");
             return p;   // unchanged — a non-null carrier that simply does not address storage
         }
         if (by >= -AddressSpan && by <= AddressSpan)
@@ -163,7 +163,7 @@ public static class CobolPtr
     {
         ExceptionState.RangePtrError(
             "a data-pointer displaced outside the implementor range of data-pointer values "
-            + "(ISO 14.9.39.4 GR20; the range is DOC-A.1-216 in docs/CONFORMANCE.md §7)");
+            + "(ISO §2023:14.9.39.4 GR20; the range is DOC-A.1-216 in docs/CONFORMANCE.md)");
         return p ?? ManagedPointer.Null;   // GR20 verbatim — identifier-9 is unchanged
     }
 
@@ -214,7 +214,7 @@ public static class CobolPtr
     private static ManagedPointer NotAnInteger(ManagedPointer? p)
     {
         ExceptionState.SizeAddressError(
-            "SET pointer UP/DOWN BY an amount that does not evaluate to an integer (ISO 14.9.39.4 GR19)");
+            "SET pointer UP/DOWN BY an amount that does not evaluate to an integer (ISO §2023:14.9.39.4 GR19)");
         return p ?? ManagedPointer.Null;   // GR19 verbatim — unsuccessful; identifier-9 unchanged
     }
 

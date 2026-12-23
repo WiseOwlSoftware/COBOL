@@ -195,16 +195,20 @@ public enum Usage
 /// and missed at others.</summary>
 public static class UsageFamilies
 {
-    /// <summary>⛔ THE ONE PLACE COMPUTATIONAL'S REPRESENTATION IS DECIDED: the usage whose storage form, width, capacity and
+    /// <summary>⛔ THE ONE PLACE A USAGE IS IDENTIFIED WITH ANOTHER: the usage whose storage form, width, capacity and
     /// clause identity <paramref name="usage"/> takes. USAGE COMPUTATIONAL leaves its radix and format to the implementor
     /// (§2023:13.18.60.4 GR6; §1985:VI.5.14.4 GR4; Annex A item 208, docs/CONFORMANCE.md), and WiseOwl COBOL represents it
-    /// exactly as USAGE BINARY (§2023:13.18.60.4 GR4); every other usage is its own representation. A site that asks how an
-    /// item is stored, or whether two items are stored alike, asks this; a site that names the usage reads the member.</summary>
-    public static Usage Representation(Usage usage) => usage is Usage.Computational ? Usage.Binary : usage;
-
-    /// <summary>True when <paramref name="a"/> and <paramref name="b"/> are one representation (<see cref="Representation"/>):
-    /// USAGE COMP inside a USAGE BINARY group is the same usage under this implementation's identification.</summary>
-    public static bool SameRepresentation(Usage a, Usage b) => Representation(a) == Representation(b);
+    /// exactly as USAGE BINARY (§2023:13.18.60.4 GR4). COMP-1 and COMP-2 are this implementation's spellings of FLOAT-SHORT and
+    /// FLOAT-LONG (<see cref="UsageWord"/>), so each is that usage. Every other usage is its own representation. A site that asks
+    /// how an item is stored asks this, one that asks whether two entries specify the same usage asks
+    /// <see cref="UsageSpecification"/>, and a site that names the usage reads the member.</summary>
+    public static Usage Representation(Usage usage) => usage switch
+    {
+        Usage.Computational => Usage.Binary,
+        Usage.Float => Usage.FloatShort,
+        Usage.Double => Usage.FloatLong,
+        _ => usage,
+    };
 
     /// <summary>ISO §2023:3.166 — the standard BINARY floating-point usages.</summary>
     public static bool IsStandardBinaryFloat(Usage u) =>
@@ -1143,8 +1147,8 @@ public sealed record PicInfo(
         // IEEE 754 interchange, big-endian GR14/GR15 PIN the FLOAT-BINARY forms and
         // GR13 leaves COMP-1/COMP-2/FLOAT-* to the implementor — one encoding serves both. FLOAT-BINARY-128
         // and the decimal floats never reach here (rejected at ParseUsage).
-        Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => NumericByteForm.Ieee32,
-        Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 => NumericByteForm.Ieee64,
+        Usage.FloatShort or Usage.FloatBinary32 => NumericByteForm.Ieee32,
+        Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 => NumericByteForm.Ieee64,
         // The owner decision of kb/Work R40 (the last leaf-kind exclusion): an index data
         // item's image is its occurrence number as an 8-byte BIG-ENDIAN two's-complement binary — the
         // documented 64-bit carrier's bytes, in the byte order every other pinned form uses (A.1 item 211,
@@ -1155,6 +1159,16 @@ public sealed record PicInfo(
         Usage.Index => NumericByteForm.Binary,
         _ => NumericByteForm.None,
     };
+
+    /// <summary>⛔ DO THE SAME STORED CHARACTERS READ AS THE SAME VALUE under both descriptions, their scales aside? The same usage
+    /// and byte form, byte order (§2023:13.18.60.4 GR19 a), b)), digit count, and sign presence and placement. Two members of a
+    /// REDEFINES class share one typed field, and a group MOVE copies two groups member by member, only where this holds:
+    /// everywhere else the characters themselves are shared or copied (§2023:13.18.44.4 GR2, §2023:14.9.25.4 GR4), and each
+    /// description reads them its own way.</summary>
+    public static bool SameStoredForm(PicInfo a, PicInfo b) =>
+        UsageFamilies.Representation(a.Usage) == UsageFamilies.Representation(b.Usage)
+        && a.ByteForm == b.ByteForm && a.FloatLittleEndian == b.FloatLittleEndian && a.Digits == b.Digits
+        && a.Signed == b.Signed && (!a.Signed || a.SignKind == b.SignKind);
 
     /// <summary>True when this picture is a numeric with a PINNED byte representation — a
     /// <see cref="ByteForm"/> other than <see cref="NumericByteForm.None"/> — i.e. it can occupy positions in
@@ -1245,8 +1259,8 @@ public sealed record PicInfo(
         // The R40 pin: 8 bytes — the documented 64-bit occurrence-number carrier (A.1 item 211).
         Usage.Index => 8,
         // The IEEE interchange widths (§2023:13.18.60.4 GR13-GR15).
-        Usage.Float or Usage.FloatShort or Usage.FloatBinary32 => 4,
-        Usage.Double or Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 => 8,
+        Usage.FloatShort or Usage.FloatBinary32 => 4,
+        Usage.FloatLong or Usage.FloatExtended or Usage.FloatBinary64 => 8,
         _ => 0,
     };
 

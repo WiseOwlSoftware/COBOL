@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.16.2-21",
+ "rule-digest": "e5e63da4f8d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClausePlacementRules.cs#ClausePlacementRules; src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#ScreenComposedBased",
+ "test-ref": "conformance:cases/13.16-Data-description/pb521-property-with-based; conformance:cases/13.16-Data-description/pb521-property-with-typedef; conformance:cases/13.16-Data-description/pb1650-property-composed-based; conformance:cases/13.16-Data-description/pb1650_property_typed",
+ "notes": "§2014:13.16.2 SR21. Arms: a) BASED refused, written and composed by TYPE; b) TYPEDEF refused; PROPERTY without either accepted (pb1650_property_typed)."
+}

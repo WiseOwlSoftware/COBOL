@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-report-clause-file-references
-      *> rules: [2002-SR-13.16.44.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.44.2-3, 2014-SR-13.4.4.2-8,
+      *>    2014-SR-13.18.46.2-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.44.2 SR3 - "The subject of a file description

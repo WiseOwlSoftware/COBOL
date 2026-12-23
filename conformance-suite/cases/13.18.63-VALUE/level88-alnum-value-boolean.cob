@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: level88-alnum-value-boolean
-*> rules: [SR-13.18.63.3-10, SR-13.18.63.3-24]
+*> rules: [SR-13.18.63.3-10, SR-13.18.63.3-24, 2014-SR-13.18.63.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

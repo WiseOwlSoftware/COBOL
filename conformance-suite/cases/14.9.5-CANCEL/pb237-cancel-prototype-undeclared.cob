@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb237-cancel-prototype-undeclared
-*> rules: [SR-14.9.5.3-3]
+*> rules: [SR-14.9.5.3-3, 2014-SR-14.9.5.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

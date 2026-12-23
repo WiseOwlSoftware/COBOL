@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.4.4.1-p3",
+ "rule-digest": "9e8d909e9b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.4.1 p3. The comment-text of pb1493 free is no COBOL and changes nothing."
+}

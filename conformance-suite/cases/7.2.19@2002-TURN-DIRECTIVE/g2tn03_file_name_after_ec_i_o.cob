@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2tn03_file_name_after_ec_i_o
-      *> rules: [2002-SR-7.2.19.2-5]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.19.2-5, 2014-SR-7.3.20.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.2 SR5 - "If file-name-1 is specified,

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-9",
+ "rule-digest": "1a5f3809e2dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate",
+ "test-ref": "conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-9; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-10; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_2-29; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-9-2; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-9-3; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-9-4; conformance:cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-9-legal",
+ "notes": "§2014:13.18.40.2 SR9. S, V, the point, CR, DB and E appear at most once: V twice and the point twice (2002-SR-13_16_38_2-10 and -29, to be widened), CR, DB, E and S twice (placed cases, one violation each); the control is accepted."
+}

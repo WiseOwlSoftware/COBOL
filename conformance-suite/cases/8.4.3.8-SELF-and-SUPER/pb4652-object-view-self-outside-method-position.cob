@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4652-object-view-self-outside-method-position
-      *> rules: [SR-8.4.3.8.3-1]
+      *> rules: [SR-8.4.3.8.3-1, 2014-SR-8.4.2.8.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

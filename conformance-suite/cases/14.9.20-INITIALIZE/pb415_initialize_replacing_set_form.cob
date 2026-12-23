@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb415_initialize_replacing_set_form
 *> rules: [SR-14.9.20.3-3, SR-14.9.20.3-8, GR-14.9.20.4-2, GR-14.9.20.4-5, GR-14.9.20.4-6,
-*>    FMT-14.9.20.2, 2002-SR-14.8.19.2-2]
-*> accept: [2002]
+*>    FMT-14.9.20.2, 2002-SR-14.8.19.2-2, 2014-SR-14.9.19.2-2,
+*>    2014-FMT-14.9.19.1, 2014-SR-14.9.19.2-1, 2014-SR-14.9.19.2-7,
+*>    2014-GR-14.9.19.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

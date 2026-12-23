@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-7_3_13_4-2
-      *> rules: [GR-7.3.13.4-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-7.3.13.4-2, 2014-GR-7.3.10.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:7.3.13.4 GR2 (EVALUATE directive). An output test: the

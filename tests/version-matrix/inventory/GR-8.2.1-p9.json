@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-p9",
+ "rule-digest": "b6db7dc131fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; unit:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt; conformance:cases/8.2.1-Locales/GR-8_2_1-p9",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.2.1: a non-COBOL switch is not utilized (unit test, 2023 row; DOC-A.1-120, which also says SET ... TO USER-DEFAULT gives the start-up default, taken as the implementor's definition of that default); a callee's SET LOCALE holds on return (pb64t1_locale_scope_and_return line OUTER-2, MATCH at 2023 by probe). Setting the system default has no syntax: probed refused, probe-only arm."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1-L5.1",
+ "rule-digest": "b874369a9d71",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb237_program_prototype; conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L5_1; conformance:cases/13.18.60-USAGE/pb817_restricted_program_pointer",
+ "notes": "§2014:8.3.1.1.1 GRL5.1 with §2014:12.3.7 GR10. CALL and CANCEL through a prototype-name (pb237 SCALED and CALL-3 lines change if the name mapping differed), program-address-identifier (pb817 CALLED line); only the COBOL entry convention is provided."
+}

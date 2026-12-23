@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.8.3-1",
+ "rule-digest": "f6b3becffda9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs",
+ "test-ref": "conformance:cases/13.16.8@2002-BLANK-WHEN-ZERO-CLAUSE/2002-GR-13_16_8_3-1; conformance:cases/13.18.8-BLANK-WHEN-ZERO/SR-13_18_8_3-1; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb566_blank_when_zero_stored_value; conformance:cases/13.18.8-BLANK-WHEN-ZERO/pb508_blank_when_zero_national; conformance:cases/13.15-Report-group-description/pb1288_report_entry_placement",
+ "notes": "§2014:13.18.8.3 GR1. Arms: MOVE of zero blanks (2002-GR-13_16_8_3-1 first line would read 000); arithmetic stores and a value that truncates to zero blank (pb566 COMP-E, MULG-P, MOVE-LOW lines); a non-zero value edits (MOVE-HIGH-NZ); a national receiver blanks (pb508 N=[     ]). A report SOURCE item blanks too (draft bwz-gr1-report)."
+}

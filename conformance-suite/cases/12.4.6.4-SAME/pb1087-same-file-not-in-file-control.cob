@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1087-same-file-not-in-file-control
-      *> rules: [SR-12.4.6.4.3-2]
+      *> rules: [SR-12.4.6.4.3-2, 2014-SR-12.4.6.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

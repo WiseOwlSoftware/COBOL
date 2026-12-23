@@ -18,7 +18,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// <c>(entry DOT?)*</c> with nothing reading the periods — so a period after every entry, or none after the last,
 /// compiled clean at every edition. The grammar keeps the punctuation superset so <c>ClosedFormatPass</c> can refuse
 /// the misplaced period BY NAME (COBOL3407 / COBOL3408) through <see cref="ParagraphPeriods"/>. These facts
-/// hold the two together in BOTH directions: every grammar rule that writes <c>DOT?</c> has a row, and every row
+/// hold the two together in BOTH directions: every grammar rule that writes <c>DOT?</c> or <c>DOT*</c> has a row, and every row
 /// names a rule the grammar still writes that way, with the periods as the rule's OWN children (which is what
 /// <see cref="ParagraphPeriods.Sentences"/> reads). Another rule written with the shape cannot parse into silence —
 /// the SOURCE-COMPUTER and OBJECT-COMPUTER paragraphs take it and carry rows of their own.</para>
@@ -39,7 +39,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
         {
             string code = Regex.Replace(File.ReadAllText(path), @"//[^\n]*", "");
             foreach (Match m in Regex.Matches(code, @"(?ms)^([a-z][A-Za-z0-9_]*)\s*\r?\n\s*:(.*?)^\s*;"))
-                if (Regex.IsMatch(m.Groups[2].Value, @"\bDOT\s*\?")) rules.Add(m.Groups[1].Value);
+                if (Regex.IsMatch(m.Groups[2].Value, @"\bDOT\s*[?*]")) rules.Add(m.Groups[1].Value);
         }
         return rules;
     }
@@ -52,7 +52,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
         var rows = ParagraphPeriods.ByContext.Keys.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
         var missing = RulesWritingAnOptionalPeriod().Where(r => !rows.Contains(ContextName(r))).ToList();
         Assert.True(missing.Count == 0,
-            "a grammar rule writes an optional separator period (`DOT?`) that no ParagraphPeriods row reads, so a "
+            "a grammar rule writes an optional separator period (`DOT?` or `DOT*`) that no ParagraphPeriods row reads, so a "
             + "period the general format does not print — or a missing one — would compile in silence (kb/Work "
             + "PB2727): " + string.Join(", ", missing));
     }
@@ -64,7 +64,7 @@ public sealed class ParagraphPeriodDriftTests : WiseOwlCobolTestBase
         foreach (var (type, row) in ParagraphPeriods.ByContext)
         {
             Assert.True(rules.Contains(type.Name), $"{type.Name} has a ParagraphPeriods row but its rule no longer "
-                + "writes `DOT?` — a dead row (the screen would read nothing)");
+                + "writes `DOT?` or `DOT*` — a dead row (the screen would read nothing)");
             // The periods must be the paragraph's OWN children: ParagraphPeriods.Sentences reads only those.
             var dot = type.GetMethod("DOT", Type.EmptyTypes);
             Assert.True(dot is not null && dot.ReturnType == typeof(ITerminalNode[]),

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: comp5_display_beyond_picture
-*> rules: [GR-14.9.11.4-1, DOC-A.1-56, GR-14.9.11.4-10]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.11.4-1, DOC-A.1-56, GR-14.9.11.4-10, 2014-DOC-A.1-48,
+*>    2014-GR-14.9.10.3-10]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

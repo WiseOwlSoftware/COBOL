@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-dde-ws-global-77
-      *> rules: [2002-SR-13.14.2-6]
+      *> rules: [2002-SR-13.14.2-6, 2014-SR-13.16.2-6,
+      *>    2014-SR-13.18.27.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

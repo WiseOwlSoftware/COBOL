@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.7.2-p1",
  "rule-digest": "4f18fd5c2e5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2; conformance:cases/6-Reference-format/pb1493_floating_comment_fixed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.7.2 p1. Fixed '*' and '/': SR-6_3_4-1; inside a continued literal: SR-6_3_5-2; floating '*>' comment lines first and inside an entry: pb1493.",
  "restricts": "no",
  "identified-as": "other"
 }

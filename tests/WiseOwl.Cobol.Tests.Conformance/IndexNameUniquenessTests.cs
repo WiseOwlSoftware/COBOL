@@ -64,7 +64,7 @@ public sealed class IndexNameUniquenessTests
         var (ok, diags) = Compile("H", "    SET IX OF W TO 1.", Qualified);
         Assert.False(ok);
         EditionHarness.AssertHasDiagnostic(diags, "COBOL1639");
-        EditionHarness.AssertHasDiagnostic(diags, "SR6");
+        EditionHarness.AssertHasDiagnostic(diags, "§2002:8.4.1.1.1 Format 3");
     }
 
     /// <summary>§2023:8.4.2.3.3 SR4 is judged against the RESOLVED declaration, not the spelling: EB's hierarchy also

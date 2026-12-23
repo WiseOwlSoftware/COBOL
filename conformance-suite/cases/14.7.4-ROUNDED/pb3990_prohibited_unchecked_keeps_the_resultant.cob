@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb3990_prohibited_unchecked_keeps_the_resultant
-      *> rules: [GR-14.7.4.3-7, GR-14.7.5-L3.4, GR-14.9.12.4-6, DOC-A.1-70, GR-14.7.5-L3.5]
+      *> rules: [GR-14.7.4.3-7, GR-14.7.5-L3.4, GR-14.9.12.4-6, DOC-A.1-70, GR-14.7.5-L3.5,
+      *>    2014-GR-14.7.3.2-7, DOC-A.3-14]
       *> accept: {from: 2014}
       *> requires: [A.3-14]
       *> source-format: fixed

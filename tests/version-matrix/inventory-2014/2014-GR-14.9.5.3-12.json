@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-12",
+ "rule-digest": "9c2d3432f96b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "test-ref": "conformance:cases/14.8.5@2002-CANCEL-STATEMENT/2002-GR-14_8_5_3-12; conformance:cases/14.9.5-CANCEL/pb154_cancel_scope",
+ "notes": "2002-GR-14_8_5_3-12: an ODO group at zero occurrences still holding SUBPROG is CANCELed; a compiler using its stale content prints COUNT 1 instead of COUNT 2. Widen to 2014: 2002-GR-14_8_5_3-12 (accept [2002]); pb154_cancel_scope (accept {from: 2023})."
+}

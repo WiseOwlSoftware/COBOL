@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1368_compilation_variable_timeline
-*> rules: [GR-7.2.1-p9, GR-7.3.11.4-1, GR-7.2.1-p10]
+*> rules: [GR-7.2.1-p9, GR-7.3.11.4-1, GR-7.2.1-p10, GR-7.1-p7]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

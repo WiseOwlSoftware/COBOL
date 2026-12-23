@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb303_as_interface_id_literal
-*> rules: [SR-11.6.3-1, FMT-11.6.2]
+*> rules: [SR-11.6.3-1, FMT-11.6.2, 2014-SR-11.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

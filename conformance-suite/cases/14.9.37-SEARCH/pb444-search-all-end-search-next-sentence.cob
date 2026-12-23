@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb444-search-all-end-search-next-sentence
-*> rules: [SR-14.9.37.3-4]
+*> rules: [SR-14.9.37.3-4, 2014-SR-14.9.34.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

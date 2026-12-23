@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f29_06
-      *> rules: [1985-GR-XIII.3.20.4-12]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.3.20.4-12, 2014-GR-8.4.2.15.3-3,
+      *>    2014-GR-14.9.15.3-1, 2014-GR-14.9.15.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.20.4 GR12 - while processing a detail group the

@@ -1,0 +1,8 @@
+DD EQ
+DD LT
+DO EQ
+DO NE
+FD EQ
+E 2 AB
+O [AB ] N=3
+E 3 [AB ]

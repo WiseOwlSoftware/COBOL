@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb19_argument_class_batch5
-*> rules: [AR-15.49.3-1, AR-15.56.3-1, RV-15.57.4-1]
-*> accept: [2002, 2023]
+*> rules: [AR-15.49.3-1, AR-15.56.3-1, RV-15.57.4-1, RV-15.6-T21.51,
+*>    2014-RV-15.6-T22.46]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

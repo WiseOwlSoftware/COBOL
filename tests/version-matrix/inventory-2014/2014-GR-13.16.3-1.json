@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.16.3-1",
+ "rule-digest": "d01567f74ff9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#CopyEntryDescription; src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass",
+ "test-ref": "conformance:cases/8.5.2.5-Boolean-category/pb522_group_usage_travels_with_the_description; conformance:cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-GR-13_14_3-1",
+ "notes": "§2014:13.16.3 GR1. A subordinate group of a bit group is a bit group (pb522: LENGTH(BG1) 3 would become the alphanumeric byte length), written, from TYPE and from SAME AS."
+}

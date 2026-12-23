@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.55.3-6",
+ "rule-digest": "995ba4f93651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/13.18.55-SYNCHRONIZED/l1_sync_sign_position",
+ "notes": "§2014:13.18.55.3 GR6. Arms: explicit SIGN leading and trailing, with LEFT, RIGHT and neither (EXPL line); SIGN inherited from the group (IMPL); embedded trailing sign (EMBED=YES)."
+}

@@ -196,7 +196,7 @@ public abstract class FileConnector
     internal int NamedRecordEntry { get; set; } = RecordFormat.BySelectWhen;
 
     /// <summary>The key of the operand entry the READ, WRITE or REWRITE about to execute names (<see cref="FileRegistry.NameOperandEntry"/>), for a file with
-    /// a FORMAT clause and no record description entry (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c), or null. The program names it just before the statement,
+    /// a FORMAT clause (ISO/IEC 1989:2002 §2002:13.16.22.3 GR2c) or a CODE-SET clause (§2023:13.18.13.4 GR4) and no record description entry, or null. The program names it just before the statement,
     /// and the governed statement clears it when it ends, whatever its outcome.</summary>
     internal string? NamedOperandEntry { get; set; }
 
@@ -1645,7 +1645,11 @@ public abstract class FileConnector
     /// one byte per character position under the storage-byte law (ISO/IEC 8859-1, HIGH-VALUE the byte 0xFF —
     /// DOC-A.1-31). Derived, never stored, so it cannot disagree with the two facts it is made of.</summary>
     public MediumEncoding MediumEncoding =>
-        CodeSet is not null ? MediumEncoding.CodeSet : LineSequential ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
+        CodeSet is not null ? MediumEncoding.CodeSet : LineSequential && !RecordsAreMediumBytes ? MediumEncoding.Utf8 : MediumEncoding.SingleByte;
+
+    /// <summary>True for a file whose records reach this boundary already in the coded character set of its CODE-SET clause, one character for each byte: the
+    /// clause converted them item by item (§2023:13.18.13.4 GR4; <see cref="RecordFormat"/>), so no other encoding applies to them.</summary>
+    private protected virtual bool RecordsAreMediumBytes => false;
 
     /// <summary>⛔ GR6 a — the NATIVE form of a record image just taken off the storage medium, decoded by the file's
     /// <see cref="MediumEncoding"/>. Every physical read of record data passes through here; see

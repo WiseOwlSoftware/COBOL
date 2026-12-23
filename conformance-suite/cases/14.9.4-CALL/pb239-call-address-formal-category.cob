@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb239-call-address-formal-category
-*> rules: [SR-14.9.4.3-3]
+*> rules: [SR-14.9.4.3-3, 2014-SR-14.9.4.2-25]
 *> source-format: free
 *> portable: unverified
 *>---

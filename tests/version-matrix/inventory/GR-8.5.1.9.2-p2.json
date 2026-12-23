@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.2-p2",
+ "rule-digest": "899249d610a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefSending",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/w70c_pb1268_dynamic_table_bound_subscript",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.9.2: a sending subscript above the current capacity raises EC-BOUND-SUBSCRIPT and does not grow the table. A probe shows subscript 0 raising it too."
+}

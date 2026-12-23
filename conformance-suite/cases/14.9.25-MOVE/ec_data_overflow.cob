@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ec_data_overflow
-*> rules: [GR-14.9.25.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.25.4-6, 2014-GR-14.6.12.1.5-T14.19,
+*>    2014-GR-14.9.24.3-6, 2014-GR-14.6.8.2-1, DOC-A.3-46]
+*> accept: {from: 2014}
 *> requires: [A.3-17, A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified

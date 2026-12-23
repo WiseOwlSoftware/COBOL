@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2fac01_factory_conforms
-      *> rules: [2002-SR-11.3.2-2, 2002-GR-11.3.3-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-11.3.2-2, 2002-GR-11.3.3-1, 2014-SR-11.4.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.3.2 SR2 - a factory that IMPLEMENTS an interface whose

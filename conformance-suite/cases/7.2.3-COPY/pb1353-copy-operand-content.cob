@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1353-copy-operand-content
-      *> rules: [SR-7.2.3.3-6]
+      *> rules: [SR-7.2.3.3-6, 2014-SR-7.2.2.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

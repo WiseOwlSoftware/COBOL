@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb721-record-contains-inverted-range
-*> rules: [SR-13.18.43.3-9]
+*> rules: [SR-13.18.43.3-9, 2014-SR-13.18.43.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

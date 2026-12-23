@@ -1,0 +1,1 @@
+{"rule-id": "2014-GR-14.6.9-1", "outcome": "UPHELD", "citation": "§2014:14.6.9 GR1", "attempt": "Read in the 2014 text: the rule names operands that share storage and are not described by the same data description entry, and calls the result undefined.", "reason": "GR1 makes the result undefined; nothing to observe.", "source": "inventory-2014 refute/same-046.json"}

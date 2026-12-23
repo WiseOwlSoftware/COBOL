@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1-p5
-      *> rules: [2002-GR-7.1-p5]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1-p5, 2014-GR-7.2-p6, 2014-GR-7.2-p8]
+      *> accept: [2002, 2014]
       *> files: [MSG.cpy]
       *> source-format: fixed
       *>---

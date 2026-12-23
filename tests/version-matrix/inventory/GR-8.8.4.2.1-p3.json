@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.1-p3",
+ "rule-digest": "68478b21688e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#RelationConditionBinder",
+ "test-ref": "conformance:cases/13.16-Data-description/pb79_group_usage_bit; conformance:cases/8.8.4.2-Simple-relation-conditions/message-tag-relation; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-3",
+ "editions": "2002,2014,2023",
+ "notes": "The sentence names which relation condition operands make; its effect is in the formats and rules of §2023:8.8.4.2.2 and §2023:8.8.4.2.3 SR1-SR5 (cite checked: 'both operands shall be of the same type'). Witnesses: boolean (pb79 IF BG = B-literal), message-tag (message-tag-relation), general (GR-8_8_4_2_1-3)."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-generate-non-detail-group
-      *> rules: [2002-SR-14.8.15.2-1]
+      *> rules: [2002-SR-14.8.15.2-1, 2014-SR-14.9.15.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

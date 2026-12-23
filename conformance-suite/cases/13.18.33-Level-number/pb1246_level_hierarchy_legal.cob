@@ -2,8 +2,9 @@
       *> id: pb1246_level_hierarchy_legal
       *> rules: [GR-13.18.33.4-1, FMT-13.18.33.2, 1985-FMT-VI.5.7.2,
       *>    1985-GR-VI.5.7.4-1, 1985-FMT-XIII.3.14.2,
-      *>    1985-GR-XIII.3.14.4-1]
-      *> accept: [85, 2002]
+      *>    1985-GR-XIII.3.14.4-1, 2014-GR-13.18.33-p1,
+      *>    2014-SR-13.16.2-2, 2014-SR-13.16.2-1, 2014-GR-13.18.33.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1246 - the positive twin of the pb1246-* negatives.  ISO 13.11.1 (a record description's first entry has level-number 1), 8.5.1.3.2 (a level-77

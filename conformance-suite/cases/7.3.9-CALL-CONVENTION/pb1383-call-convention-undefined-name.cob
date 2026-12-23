@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1383-call-convention-undefined-name
 *> rules: [GR-7.3.9.3-2, GR-8.3.2.2-L4.2, GR-8.3.2.2-L5.2, GR-9.3.5.3-2,
-*>    DOC-A.1-68]
+*>    DOC-A.1-68, GR-8.3.2.3.2-p1, 2014-DOC-A.1-13, 2014-DOC-A.1-16,
+*>    2014-GR-7.3.8.2-2, 2014-GR-8.3.1.1.1-L5.2]
 *> source-format: free
 *> portable: unverified
 *>---

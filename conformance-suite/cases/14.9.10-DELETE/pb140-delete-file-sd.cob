@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb140-delete-file-sd
-*> rules: [SR-14.9.10.3-3]
+*> rules: [SR-14.9.10.3-3, SR-9.1.19-p2]
 *> source-format: free
 *> portable: unverified
 *>---

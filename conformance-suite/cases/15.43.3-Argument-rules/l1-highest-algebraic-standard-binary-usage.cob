@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-highest-algebraic-standard-binary-usage
-*> rules: [AR-15.43.3-2]
+*> rules: [AR-15.43.3-2, 2014-AR-15.39.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

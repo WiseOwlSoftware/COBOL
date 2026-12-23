@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb836_implicit_record_redefinition
-*> rules: [GR-13.18.33.4-3]
-*> accept: [2002]
+*> rules: [GR-13.18.33.4-3, 2014-GR-13.18.33.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

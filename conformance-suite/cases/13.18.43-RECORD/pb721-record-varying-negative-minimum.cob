@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb721-record-varying-negative-minimum
-*> rules: [SR-13.18.43.3-7]
+*> rules: [SR-13.18.43.3-7, 2014-SR-13.18.43.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

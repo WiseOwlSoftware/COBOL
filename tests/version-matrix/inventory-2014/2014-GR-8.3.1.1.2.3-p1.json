@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.3-p1",
+ "rule-digest": "b88482c6efff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.1.2.3-p1",
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-GR-8.3.1.1.2.3-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says a computer-name \"may identify\" the compiling or running computer (§2014:8.3.1.1.2.3 p1), and the equipment a name implies is the implementor's (§2014:A.1 item 116, optional); the determination is that it identifies no equipment configuration, there being one target runtime, and under it no behaviour falsifies a \"may identify\". The derivation is contingent on that determination."
+}

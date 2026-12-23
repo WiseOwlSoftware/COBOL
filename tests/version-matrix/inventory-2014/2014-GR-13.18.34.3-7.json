@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-7",
+ "rule-digest": "fc3a547a0c31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage",
+ "test-ref": "conformance:cases/13.18.34@2014-LINAGE-clause/2014-GR-13_18_34_3-7; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb578_advancing_page_eop_overflow; conformance:cases/14.9.51-WRITE/pb1023_write_advancing_count; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition; conformance:cases/13.18.34-LINAGE/pb489-linage-counter-receiving; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb489-linage-operand-is-linage-counter; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1431-linage-counter-report-source-bare; conformance:cases/8.4.2.2-Qualification/pb5166-linage-counter-visible-files-2014; conformance:cases/8.4.1.1@2002-Qualification/g2-qual-linage-counter-two-fds",
+ "notes": "§2014:13.18.34.3 GR7. a) one counter per file (pb686); b) procedure division only (pb489-linage-operand-is-linage-counter and pb1431-linage-counter-report-source-bare refused), not changeable (pb489-linage-counter-receiving refused), qualified when ambiguous (pb5166-linage-counter-visible-files-2014 refused, g2-qual-linage-counter-two-fds accepted); c) PAGE resets and overflows with the page size from integer-1 (pb578) and from data-name-1 (placed case), AFTER and BEFORE with an identifier (pb1023) and an integer (placed case), plus one without ADVANCING (pb686), reset at a new page (pb686); d) one at OPEN OUTPUT (pb686, pb526 lines A-REOPEN and B-REOPEN after a second OPEN, and the placed case)."
+}

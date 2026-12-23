@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.11-9",
  "rule-digest": "3421fa73c093",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupIndicateClause; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements",
+ "test-ref": "conformance:cases/13.18.28-GROUP-INDICATE/FMT-13_18_28_2",
+ "editions": "2014,2023",
+ "notes": "Claimed; the department is printed only on the first detail of each group.",
  "enumerates": "none"
 }

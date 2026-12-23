@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb6608_pointer_call_outermost
       *> rules: [GR-13.18.60.4-24, GR-14.9.4.4-3, GR-8.4.3.13.4-2,
-      *>    SR-8.4.6.3-1, SR-8.4.6.3-3]
-      *> accept: [2002]
+      *>    SR-8.4.6.3-1, SR-8.4.6.3-3, 2014-GR-13.18.60.3-23]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR16: "For a COBOL program, the address is for

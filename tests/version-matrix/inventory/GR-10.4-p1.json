@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-10.4-p1",
+ "rule-digest": "7a7651d41657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/SR-11_10_3-3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.4. INNERA is contained directly and INNERC indirectly in OUTERP; both are called."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-20",
+ "rule-digest": "5de466dc06e6",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-20; src/WiseOwl.Cobol.Runtime/CobolNames.cs#Fold",
+ "test-ref": "conformance:cases/_unassigned/pb2991_data_item_names_edition_spelled; conformance:cases/8.1.3-COBOL-character-repertoire/pb4420-dotted-capital-i-name-is-a-word-of-its-own",
+ "notes": "§2014:A.1 item 20. pb2991 prints SAME PROGRAM only if the two sigma spellings are one word; pb4420 changes if dotted capital I is not a word of its own. At 2014 a reference spelled with final sigma and one with a lowercase extended letter also resolve."
+}

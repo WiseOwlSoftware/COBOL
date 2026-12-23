@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2fac03-factory-returning-nonconforming
-      *> rules: [2002-SR-11.3.2-2]
+      *> rules: [2002-SR-11.3.2-2, 2014-SR-11.4.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-29",
+ "rule-digest": "e6b9188d7136",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#ScreenRepeatingOperandCount; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#RepetitionChain",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-29; conformance:cases/13.18.63-VALUE/pb506-report-value-not-repeating; conformance:cases/13.18.63-VALUE/pb506-report-value-operand-count; conformance:cases/13.18.63-VALUE/pb506_report_operand_lists_2014; conformance:cases/13.18.64-VARYING/pb5624-present-when-varying-counter; conformance:cases/13.18.63@2014-VALUE-clause/2014-SR-13_18_63_2-29-2",
+ "notes": "§2014:13.18.63.2 SR29. Several operands on a non-repeating entry refused and an unequal count refused: the two pb506 refusals. As many as the entry's own repetitions: pb506_report_operand_lists_2014; as many as a higher entry's: pb5624-present-when-varying-counter. That number multiplied by higher repetitions, accepted and refused: the two placed programs."
+}

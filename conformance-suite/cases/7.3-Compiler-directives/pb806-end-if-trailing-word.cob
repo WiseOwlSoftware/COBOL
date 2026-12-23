@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb806-end-if-trailing-word
-*> rules: [SR-7.3.3-3, SR-7.3.16.3-5, FMT-7.3.16.2]
+*> rules: [SR-7.3.3-3, SR-7.3.16.3-5, FMT-7.3.16.2, 2014-SR-7.3.14.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

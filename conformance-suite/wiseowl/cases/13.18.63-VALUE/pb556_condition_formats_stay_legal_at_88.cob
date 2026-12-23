@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb556_condition_formats_stay_legal_at_88
-*> rules: [SR-13.18.63.3-33]
-*> accept: [85, 2002]
+*> rules: [SR-13.18.63.3-33, 2014-SR-13.18.63.2-28]
+*> accept: [85, 2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

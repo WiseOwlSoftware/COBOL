@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-status-ref-modified
-      *> rules: [SR-13.18.62.3-5]
+      *> rules: [SR-13.18.62.3-5, 2014-SR-13.18.62.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

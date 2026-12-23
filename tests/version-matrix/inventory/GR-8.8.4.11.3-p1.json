@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.11.3-p1",
+ "rule-digest": "0e191843e40d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
+ "test-ref": "conformance:cases/8.8.4.11.3-Combined-conditions-rules/GR-8_8_4_11_3-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "Precedence: AND before OR, NOT before AND, parentheses override."
+}

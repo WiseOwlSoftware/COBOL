@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1073-prime-key-dynamic-length-item
-*> rules: [SR-12.4.5.12.3-3]
+*> rules: [SR-12.4.5.12.3-3, 2014-SR-12.4.4.11.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

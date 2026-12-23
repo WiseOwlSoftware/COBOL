@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb760_classification_national_group
-*> rules: [GR-8.8.4.4.4-3, GR-12.3.6.4-5, GR-12.3.6.4-7, 2002-GR-12.2.5.3-5]
-*> accept: [2002]
+*> rules: [GR-8.8.4.4.4-3, GR-12.3.6.4-5, GR-12.3.6.4-7, 2002-GR-12.2.5.3-5,
+*>    2014-GR-12.3.5.3-8, 2014-GR-12.3.5.3-5, 2014-GR-12.3.5.3-7]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

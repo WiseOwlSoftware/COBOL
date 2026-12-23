@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9-3",
+ "rule-digest": "8f66e2e8a91e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#Walk",
+ "test-ref": "conformance:cases/8.5.1@2014-Computer-independent-data-description/2014-GR-8_5_1_9-3; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-position; conformance:cases/14.9.25-MOVE/pb393-move-varlen-position-mismatch; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:cases/8.5.1@2014-Computer-independent-data-description/2014-GR-8_5_1_9-3-2; conformance:cases/8.5.1@2014-Computer-independent-data-description/2014-GR-8_5_1_9-3-legal",
+ "notes": "§2014:8.5.1.9 GR3. Every dynamic-length item of either group needs a partner: one only in the receiving group and one only in the sending group, the two placed refusals (COBOL1931). At different positions: pb204-nested-vlg-position, pb393-move-varlen-position-mismatch. Corresponding items accepted: the placed program ([abc][xyz][de]) and pb204_vlg_boundary."
+}

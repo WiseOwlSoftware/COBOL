@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-20",
+ "rule-digest": "e3d46f03ed0f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetFunctionPointer; src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#Same",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer; conformance:cases/8.4.3.12-Function-address-identifier/pb452-set-function-pointer-signature",
+ "notes": "§2014:14.9.35.2 SR20. Arms: accepted function-pointer and NULL senders: pb452_set_function_pointer; differing signatures refused: signature case (COBOL1959); non-function-pointer sender or receiver refused: probe only (draft, COBOL0869)."
+}

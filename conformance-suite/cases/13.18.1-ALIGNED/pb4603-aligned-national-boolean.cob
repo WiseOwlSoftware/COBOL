@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4603-aligned-national-boolean
-*> rules: [SR-13.18.1.3-1]
+*> rules: [SR-13.18.1.3-1, 2014-SR-13.18.1.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

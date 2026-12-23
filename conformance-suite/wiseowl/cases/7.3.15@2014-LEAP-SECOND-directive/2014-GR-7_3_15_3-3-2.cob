@@ -1,0 +1,32 @@
+      *>--- conformance-case
+      *> id: 2014-GR-7_3_15_3-3-2
+      *> rules: [2014-GR-7.3.15.3-3, 2014-GR-14.9.1.3-11,
+      *>    2014-GR-14.9.1.3-6]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> environment: {WISEOWL_COBOL_CLOCK: "2016-12-31T23:59:59.9999999+00:00"}
+      *> portable: unverified
+      *>---
+      *> §2014:7.3.15.3 GR3: "a value greater than 59 shall not be
+      *> reported in the seconds position". OFF is specified. The
+      *> clock stands at the last tick before the leap second that
+      *> ended 2016; a clock that rounded the tick up or reported
+      *> the leap second would print 60. WHEN-COMPILED reads the
+      *> compile clock: WhenCompiledStampTests.
+       >>LEAP-SECOND OFF
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S4L3W.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 TM  PIC X(8).
+       01 CDT PIC X(21).
+       01 FCD PIC X(15).
+       PROCEDURE DIVISION.
+           ACCEPT TM FROM TIME
+           DISPLAY TM
+           MOVE FUNCTION CURRENT-DATE TO CDT
+           DISPLAY CDT
+           MOVE FUNCTION FORMATTED-CURRENT-DATE("YYYYMMDDThhmmss")
+               TO FCD
+           DISPLAY FCD
+           STOP RUN.

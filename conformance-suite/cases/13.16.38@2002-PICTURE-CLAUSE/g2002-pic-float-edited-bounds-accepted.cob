@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-pic-float-edited-bounds-accepted
-      *> rules: [2002-GR-13.16.38.3-12, 2002-SR-13.16.38.2-6]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.38.3-12, 2002-SR-13.16.38.2-6,
+      *>    2014-GR-13.18.40.3-12, 2014-GR-13.18.40.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.3 GR12 - "The exponent shall be '+9', '+99',

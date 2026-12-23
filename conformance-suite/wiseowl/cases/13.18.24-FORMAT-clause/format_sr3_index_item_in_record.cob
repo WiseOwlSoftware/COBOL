@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_sr3_index_item_in_record
-*> rules: [SR-13.18.24.3-3, 2002-SR-13.16.22.2-3]
+*> rules: [SR-13.18.24.3-3, 2002-SR-13.16.22.2-3, 2014-SR-13.18.24.2-3]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-165",
+ "rule-digest": "199c0056b630",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-165; src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#All; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetCodeName",
+ "test-ref": "conformance:cases/B@2002-Rules/2002-DOC-B_1-148",
+ "notes": "§2014:A.1 item 165. The item is conditioned on a code-name that names a national coded character set. WiseOwl COBOL provides none, so the condition is absent; 2002-DOC-B_1-148 is refused with COBOL1907."
+}

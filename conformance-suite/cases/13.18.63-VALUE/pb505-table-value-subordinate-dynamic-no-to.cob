@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb505-table-value-subordinate-dynamic-no-to
-*> rules: [SR-13.18.63.3-22]
+*> rules: [SR-13.18.63.3-22, 2014-SR-13.18.63.2-19]
 *> source-format: free
 *> portable: unverified
 *>---

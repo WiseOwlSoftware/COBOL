@@ -113,6 +113,14 @@ such a word. `ReplaceLineMap` replays the same pass, so the line map agrees. COP
 interleaved with 2b in encounter order: a COPY statement is met before the library text it incorporates, so they pass no
 substituted offsets, and a REPLACING operand can write the name a constant entry of the library text takes its value from.
 
+**An element is correct as written, not as replaced.** §2023:7.2.1's list ("shall be syntactically correct in the initial source
+text and library text") reaches the compiled path too, where COPY REPLACING or REPLACE could turn an incorrect element into a
+correct one. `ApplyReplacements` therefore has `ReplacedElementSyntax` judge the literals and the constant entries with a FROM
+phrase that a match touches, before the replacement is written; an incorrect element no match touches is still in the text for
+the parse to report. `ConstantEntryFromPhrase.At` also recognizes an entry whose level-number, constant-name or GLOBAL is a tag
+(`01 :N: CONSTANT FROM V.`), where a sentence begins with a number or a colon, which no statement does. What the replaced text
+does not hold (the period after the COPY statement) is left to the parse.
+
 **The false path keeps the syntax rule.** §2023:7.2.1 requires COPY statements, compiler directives, alphanumeric, boolean and
 national literals, the fixed and floating indicators and constant entries specifying a FROM phrase to be "syntactically
 correct in the initial source text and library text". Step 1 lets the lines of a false path "be omitted from the expanded
@@ -156,8 +164,11 @@ the edition has compiler directives (`EditionInfo.HasCompilerDirectives`, from 2
   word-1 / word-2 or identifier operand is a COBOL word at every edition (§1985:XII.2.3 SR6, §2002:7.1.2.2 SR10,
   §2014:7.2.2.2 SR10) and asks the one COBOL-word character rule (`WordCharacterScreen.CheckWord`, the token walk's and
   the text-name's), and a literal is judged by none, and a COPY REPLACING
-  identifier operand keeps §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9's subscript restriction (`OperandScreen.Identifier` over
-  `ReplacingIdentifierSubscripts`), all COBOL2572. A directive line CONSUMED before the operand is read leaves only a blank
+  identifier operand keeps the restrictions of §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9 (`OperandScreen.Identifier`): five identifier
+  formats only and intrinsic function references only, in the operand and inside it (`ReplacingIdentifierFormats`, which asks
+  `IntrinsicFunctionNames`, the edition's list of names, of the word behind FUNCTION), and no arithmetic expression as a subscript
+  (`ReplacingIdentifierSubscripts`). The screen judges words: what only a declaration would show (a user-defined function written
+  without FUNCTION, an object property) is accepted. All are COBOL2572. A directive line CONSUMED before the operand is read leaves only a blank
   line, so the operand screen cannot see it; §3.2b's driver check does (§2023:7.3.3 SR8b, and names §2023:7.2.3.3 SR10 /
   §2023:7.2.4.3 SR10 when the open statement stands inside pseudo-text. The LEADING / TRAILING phrases are gated at their
   introducing edition by constructs row `replacing-partial-word-2002` — ONE check, `OperandScreen.PartialWord`, asked

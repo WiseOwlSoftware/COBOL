@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.8.2-p1",
+ "rule-digest": "5cdb21653121",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefSending",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb871_dynamic_length_receivers; conformance:cases/14.9.11-DISPLAY/pb189_dynamic_table_element_operand; conformance:cases/14.9.11-DISPLAY/pb164_vlg_display",
+ "notes": "STRING, UNSTRING, ACCEPT, DISPLAY and element operands take variable-length items (§2014:8.5.1.8.2); a refusal or wrong store would change the output. Extra probes of INSPECT, EVALUATE, SORT, SEARCH, CALL, file FROM/INTO and INITIALIZE behaved."
+}

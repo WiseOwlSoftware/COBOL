@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1946-content-expression-into-group
-*> rules: []
+*> rules: [2014-SR-14.8.1.1-2]
 *> source-format: free
 *> portable: unverified
 *>---

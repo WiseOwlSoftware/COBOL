@@ -174,6 +174,7 @@ internal static class IntrinsicBody
     internal const string StdDevExact = nameof(CobolIntrinsics.StdDevExact);
     internal const string Substitute = nameof(CobolIntrinsics.Substitute);
     internal const string SubstituteFlat = nameof(CobolIntrinsics.SubstituteFlat);
+    internal const string TrimEnumerated = nameof(CobolIntrinsics.TrimEnumerated);
     internal const string SumDec = nameof(CobolIntrinsics.SumDec);
     internal const string SumExact = nameof(CobolIntrinsics.SumExact);
     internal const string SumReal = nameof(CobolIntrinsics.SumReal);
@@ -203,6 +204,7 @@ internal static class DateBody
 {
     internal const string CombinedDatetime = nameof(CobolDate.CombinedDatetime);
     internal const string CombinedDatetimeDec = nameof(CobolDate.CombinedDatetimeDec);
+    internal const string CombinedDatetimeWhole = nameof(CobolDate.CombinedDatetimeWhole);
     internal const string CurrentDate = nameof(CobolDate.CurrentDate);
     internal const string DateOfInteger = nameof(CobolDate.DateOfInteger);
     internal const string DateToYyyymmdd = nameof(CobolDate.DateToYyyymmdd);
@@ -228,8 +230,7 @@ internal static class LocaleBody
 {
     internal const string Compare = nameof(CobolLocale.Compare);
     internal const string Date = nameof(CobolLocale.Date);
-    internal const string HeldCollate = nameof(CobolLocale.HeldCollate);
-    internal const string HeldTime = nameof(CobolLocale.HeldTime);
+    internal const string HeldTag = nameof(CobolLocale.HeldTag);
     internal const string LowerCase = nameof(CobolLocale.LowerCase);
     internal const string Time = nameof(CobolLocale.Time);
     internal const string TimeFromSeconds = nameof(CobolLocale.TimeFromSeconds);

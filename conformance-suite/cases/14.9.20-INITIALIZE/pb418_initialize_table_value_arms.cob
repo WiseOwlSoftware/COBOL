@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb418_initialize_table_value_arms
-*> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.20.4-5, GR-14.9.20.4-6, 2014-GR-14.9.19.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

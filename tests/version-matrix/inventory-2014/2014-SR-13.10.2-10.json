@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-10",
+ "rule-digest": "b00a99c6c1e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength",
+ "test-ref": "conformance:cases/13.10-Constant/pb1227-constant-length-any-length; conformance:cases/13.10-Constant/pb1227-constant-byte-length-any-length",
+ "notes": "§2014:13.10.2 SR10. Arms: data-name-2 (LENGTH OF) and data-name-1 (BYTE-LENGTH OF) over an ANY LENGTH item, COBOL1547."
+}

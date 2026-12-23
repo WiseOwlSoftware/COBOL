@@ -161,7 +161,7 @@ public sealed class CallAbiNumericCarrierDriftTests
         // initiating the activation"), so wherever the formal's description is knowable at the call site the
         // caller performs it -- and the callee's own landing must then be the IDENTITY over the result, or one
         // crossing would be landed twice and the second landing could move the value again.
-        var landed = CobolArgAdapt.LandForFormal<long>(byValue[0], Wide, 9, checking: false);
+        var landed = CobolArgAdapt.LandForFormal<long>(byValue[0], Wide, 9, checking: false, underflowIsSizeError: false);
         Assert.Equal(expected, ((ManagedPointer<long>)landed.Carrier).Value);
         Assert.Equal(9, landed.Scale);
         Assert.Equal(Wide.Digits, landed.Digits);
@@ -195,12 +195,12 @@ public sealed class CallAbiNumericCarrierDriftTests
         var a = new CobolArg(CobolPassMode.Value, arg.Carrier, Meta(38, arg.Scale));
         if (raises)
         {
-            var ex = Assert.Throws<CobolSizeError>(() => CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true));
+            var ex = Assert.Throws<CobolSizeError>(() => CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true, underflowIsSizeError: false));
             Assert.Equal("EC-SIZE-TRUNCATION", ex.EcName);
         }
         else
         {
-            var ok = CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true);
+            var ok = CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true, underflowIsSizeError: false);
             Assert.Equal(123456000000L, ((ManagedPointer<long>)ok.Carrier).Value);
         }
     }
@@ -212,7 +212,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     public void AnOmittedArgument_IsNotLanded()
     {
         var omitted = new CobolArg(CobolPassMode.Content, ManagedPointer.Null, null);
-        Assert.Equal(omitted, CobolArgAdapt.LandForFormal<long>(omitted, Wide, 9, checking: true));
+        Assert.Equal(omitted, CobolArgAdapt.LandForFormal<long>(omitted, Wide, 9, checking: true, underflowIsSizeError: false));
     }
 
     /// <summary>A carrier outside the six (see <see cref="ACarrierOutsideTheSix_FailsTheActivationWithArgMismatch"/>)
@@ -222,7 +222,7 @@ public sealed class CallAbiNumericCarrierDriftTests
     public void ACarrierOutsideTheSix_CrossesTheActivatingSideUntouched()
     {
         var a = new CobolArg(CobolPassMode.Value, ManagedPointer<decimal>.Cell(1.5m), Meta(7, 2));
-        Assert.Equal(a, CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true));
+        Assert.Equal(a, CobolArgAdapt.LandForFormal<long>(a, Wide, 9, checking: true, underflowIsSizeError: false));
     }
 
     /// <summary>The <c>PIC S9(4)V99</c> DISPLAY description, trailing over-punch (the IBM default) — the argument

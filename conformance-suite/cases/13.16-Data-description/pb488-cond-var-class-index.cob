@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb488-cond-var-class-index
-      *> rules: [SR-13.16.3-24, SR-13.18.60.3-11]
+      *> rules: [SR-13.16.3-24, SR-13.18.60.3-11, 2014-SR-13.16.2-24,
+      *>    2014-SR-13.18.60.2-11]
       *> source-format: fixed
       *> portable: unverified
       *>---

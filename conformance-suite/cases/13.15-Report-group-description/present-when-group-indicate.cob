@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: present-when-group-indicate
-*> rules: [SR-13.15.3-17]
+*> rules: [SR-13.15.3-17, 2014-SR-13.15.2-17]
 *> source-format: free
 *> portable: unverified
 *>---

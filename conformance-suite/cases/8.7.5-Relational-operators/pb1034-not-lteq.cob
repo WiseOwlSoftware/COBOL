@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1034-not-lteq
-*> rules: [FMT-8.7.5.1]
+*> rules: [FMT-8.7.5.1, 2014-FMT-8.7.5.1]
 *> source-format: free
 *> portable: unverified
 *>---

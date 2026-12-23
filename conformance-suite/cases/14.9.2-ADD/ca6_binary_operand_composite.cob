@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: ca6_binary_operand_composite
-*> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4]
-*> accept: [2002]
+*> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4,
+*>    2014-SR-14.7.6-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> CA6 (CONFORMANCE-FIX-QUEUE): a data item of usage BINARY-CHAR/-SHORT/-LONG/-DOUBLE is EXCLUDED from the

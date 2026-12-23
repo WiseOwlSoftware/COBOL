@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-11",
+ "rule-digest": "71781c3b27bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/StatementEmitter.cs; src/WiseOwl.Cobol.Lowering/EmitterState.cs#TransferOutNodes; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb405_exit_paragraph_section_in_inline_perform",
+ "notes": "§2014:14.9.13.3 GR11. Arms: falls through to the next paragraph when unperformed (A-IT 2 then B); takes the PERFORM return (AFTER-P4)."
+}

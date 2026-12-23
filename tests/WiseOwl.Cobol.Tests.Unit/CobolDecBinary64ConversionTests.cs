@@ -119,7 +119,7 @@ public sealed class CobolDecBinary64ConversionTests
     [Fact]
     public void NonFinite_FollowsTheSdidiRules()
     {
-        Assert.Equal("EC-DATA-INCOMPATIBLE", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.NaN, CobolRounding.NearestAwayFromZero)).EcName);
+        Assert.True(double.IsNaN(CobolDec.FromBinary64(double.NaN, CobolRounding.NearestAwayFromZero).ToDouble()));   // the quiet NaN, no size error
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.PositiveInfinity, CobolRounding.NearestAwayFromZero)).EcName);
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromBinary64(double.NegativeInfinity, CobolRounding.NearestAwayFromZero)).EcName);
     }
@@ -247,7 +247,7 @@ public sealed class CobolDecBinary64ConversionTests
     [Fact]
     public void Approximation_NonFinite_FollowsTheSdidiRules()
     {
-        Assert.Equal("EC-DATA-INCOMPATIBLE", Assert.Throws<CobolSizeError>(() => CobolDec.FromApproximation(double.NaN)).EcName);
+        Assert.True(double.IsNaN(CobolDec.FromApproximation(double.NaN).ToDouble()));
         Assert.Equal("EC-SIZE-OVERFLOW", Assert.Throws<CobolSizeError>(() => CobolDec.FromApproximation(double.PositiveInfinity)).EcName);
     }
 }

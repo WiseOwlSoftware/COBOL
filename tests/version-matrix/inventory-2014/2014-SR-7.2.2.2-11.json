@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2.2.2-11",
+ "rule-digest": "db08aa2a5728",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ResolveOneCopy; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
+ "test-ref": "conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-11; conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-11-2; conformance:cases/7.2.2@2014-COPY-statement/2014-SR-7_2_2_2-11-3",
+ "notes": "§2014:7.2.2.2 SR11. A text-word is 1 through 65,535 characters in pseudo-text and in library text. 65,535 in both is accepted and replaced (OK; 2002 limits a text-word to 322): the output case. 65,536 in pseudo-text and in library text: the two refusal cases (COBOL2572)."
+}

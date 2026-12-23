@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb553-value-subscript-sign-not-adjacent
-*> rules: [SR-13.18.63.3-19]
+*> rules: [SR-13.18.63.3-19, 2014-SR-13.18.63.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

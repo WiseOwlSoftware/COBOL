@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.17.3-2",
+ "rule-digest": "f36c2a8400f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindGoback; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#Goback",
+ "test-ref": "conformance:cases/14.8.17@2002-GOBACK-STATEMENT/2002-GR-14_8_17_3-2; conformance:cases/14.9.18-GOBACK/goback_raising_main",
+ "notes": "Arms: in a main program GOBACK ends the run (a fall-through would print NOT REACHED); a RAISING phrase is ignored (goback_raising_main, fatal exception-name, exit 0)."
+}

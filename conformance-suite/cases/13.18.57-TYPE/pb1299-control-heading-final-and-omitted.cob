@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1299-control-heading-final-and-omitted
-*> rules: [SR-13.18.57.3-14]
+*> rules: [SR-13.18.57.3-14, 2014-SR-13.18.57.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

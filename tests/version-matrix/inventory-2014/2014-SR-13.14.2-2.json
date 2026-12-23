@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.14.2-2",
+ "rule-digest": "f0b8f2f6e134",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/UnrepeatedElements.cs#AtMostOnce; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.14@2014-Report-description-entry/2014-SR-13_14_2-2; conformance:cases/13.14-Report-description/SR-13_14_3-2; conformance:cases/13.14-Report-description/pb483_control_final_first",
+ "notes": "§2014:13.14.2 SR2. The clauses of a report description entry in any order: the placed program writes PAGE, CONTROL, CODE, GLOBAL (a grammar in the printed order refuses it); other orders in SR-13_14_3-2 and pb483_control_final_first."
+}

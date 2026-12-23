@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-2",
+ "rule-digest": "b393da6fdb8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#IndexAssignmentSenderOf",
+ "test-ref": "conformance:cases/14.9.39-SET/pb155-set-to-edited; conformance:cases/14.9.39-SET/SR-14_9_39_3-2; conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens",
+ "notes": "§2014:14.9.35.2 SR2: a sender that is neither class index nor numeric is COBOL2326 citing SR2 at 2014."
+}

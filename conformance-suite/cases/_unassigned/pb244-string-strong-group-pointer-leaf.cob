@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb244-string-strong-group-pointer-leaf
-*> rules: []
+*> rules: [GR-8.5.2.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

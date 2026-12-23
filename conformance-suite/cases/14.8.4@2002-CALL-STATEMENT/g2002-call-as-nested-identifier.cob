@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-call-as-nested-identifier
-      *> rules: [2002-SR-14.8.4.2-13]
+      *> rules: [2002-SR-14.8.4.2-13, 2014-SR-14.9.4.2-15]
       *> source-format: fixed
       *> portable: unverified
       *>---

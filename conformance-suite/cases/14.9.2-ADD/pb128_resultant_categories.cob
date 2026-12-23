@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb128_resultant_categories
-      *> rules: [SR-14.9.2.3-2, SR-14.9.8.3-1, SR-14.9.12.3-2]
+      *> rules: [SR-14.9.2.3-2, SR-14.9.8.3-1, SR-14.9.12.3-2,
+      *>    2014-FMT-14.9.2.1, 2014-SR-14.9.2.2-4, 2014-SR-14.9.11.2-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

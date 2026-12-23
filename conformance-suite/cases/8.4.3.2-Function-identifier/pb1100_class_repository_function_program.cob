@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1100_class_repository_function_program
-*> rules: [GR-8.4.3.2.4-3, GR-12.3.8.4-12, 2002-GR-8.4.2.2.3-3, 2002-GR-12.2.7.3-12]
-*> accept: [2002]
+*> rules: [GR-8.4.3.2.4-3, GR-12.3.8.4-12, 2002-GR-8.4.2.2.3-3, 2002-GR-12.2.7.3-12,
+*>    2014-GR-8.4.2.2.3-3, 2014-GR-12.3.7.3-12, 2014-GR-14.9.4.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:12.3.4 GR1 + §2023:12.3.8.4 GR10/GR12 - a CLASS definition's

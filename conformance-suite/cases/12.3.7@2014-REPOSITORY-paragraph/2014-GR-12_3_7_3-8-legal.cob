@@ -1,0 +1,113 @@
+      *>--- conformance-case
+      *> id: 2014-GR-12_3_7_3-8-legal
+      *> rules: [2014-GR-12.3.7.3-8]
+      *> accept: [2014]
+      *> source-format: fixed
+      *> portable: unverified
+      *>---
+      *> §2014:12.3.7.3 GR8 (REPOSITORY paragraph). An output test: the
+      *> program must translate and run at 2014 and DISPLAY exactly the
+      *> lines its .out holds, the outcome the rule requires. Placed
+      *> from written and run by inventory-2014 r9 by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S021A INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. WHO.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X(5).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE "ALPHA" TO R.
+       END METHOD WHO.
+       END OBJECT.
+       END CLASS S021A.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S021B INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. WHO.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC X(5).
+       PROCEDURE DIVISION RETURNING R.
+           MOVE "BRAVO" TO R.
+       END METHOD WHO.
+       END OBJECT.
+       END CLASS S021B.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S021PIF USING T U.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS T
+           CLASS U.
+       PROCEDURE DIVISION.
+       METHOD-ID. PAIR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 X USAGE OBJECT REFERENCE T.
+       01 Y USAGE OBJECT REFERENCE U.
+       PROCEDURE DIVISION USING X Y.
+       END METHOD PAIR.
+       END INTERFACE S021PIF.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S021IMP INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           CLASS S021A
+           CLASS S021B
+           INTERFACE S021PIF
+           INTERFACE S021IAB EXPANDS S021PIF USING S021A S021B.
+       OBJECT. IMPLEMENTS S021IAB.
+       PROCEDURE DIVISION.
+       METHOD-ID. PAIR.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 W PIC X(5).
+       LINKAGE SECTION.
+       01 X USAGE OBJECT REFERENCE S021A.
+       01 Y USAGE OBJECT REFERENCE S021B.
+       PROCEDURE DIVISION USING X Y.
+           INVOKE X "WHO" RETURNING W
+           DISPLAY W
+           INVOKE Y "WHO" RETURNING W
+           DISPLAY W.
+       END METHOD PAIR.
+       END OBJECT.
+       END CLASS S021IMP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S021M1.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S021A
+           CLASS S021B
+           CLASS S021IMP
+           INTERFACE S021PIF
+           INTERFACE S021IAB EXPANDS S021PIF USING S021A S021B.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE S021A.
+       01 B USAGE OBJECT REFERENCE S021B.
+       01 I USAGE OBJECT REFERENCE S021IAB.
+       01 O USAGE OBJECT REFERENCE S021IMP.
+       PROCEDURE DIVISION.
+           INVOKE S021A "NEW" RETURNING A
+           INVOKE S021B "NEW" RETURNING B
+           INVOKE S021IMP "NEW" RETURNING O
+           SET I TO O
+           INVOKE I "PAIR" USING A B
+           STOP RUN.
+       END PROGRAM S021M1.

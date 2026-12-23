@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: select_when_code_set_mixed_usage
-*> rules: [SR-13.18.13.3-3, GR-13.18.13.4-4]
+*> rules: [SR-13.18.13.3-3, GR-13.18.13.4-4, 2014-SR-13.18.13.2-3]
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
 *> requires: [A.3-27, A.4.8]
@@ -13,6 +13,8 @@
 *> the rule does not apply, and GR4 converts "each data item described with usage display in the selected record description entry": the binary
 *> item of the first entry is no usage display item and crosses the medium as it is. STANDARD-1 is ISO/IEC 646, the identity over the characters of
 *> both records. Why it can fail: the binary item refused at compile time as SR3 would refuse it, or converted as a character.
+*> The binary item is unsigned: 13.18.52.3 SR3 (2002 13.16.50.2 SR3) requires the SIGN IS SEPARATE clause of "any signed numeric data
+*> description entries" of a CODE-SET file, SELECT WHEN clauses or none, and SR2 bars that clause from a binary item (kb/Work PB7871).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SWCS23.
 ENVIRONMENT DIVISION.
@@ -28,7 +30,7 @@ FD F CODE-SET IS ISO646.
 01 REC-A SELECT WHEN IS-A.
     05 A-KEY  PIC X.
         88 IS-A VALUE "A".
-    05 A-NUM  PIC S9(4) COMP.
+    05 A-NUM  PIC 9(4) COMP.
     05 A-TEXT PIC X(3).
 01 REC-B SELECT WHEN OTHER.
     05 B-KEY  PIC X.

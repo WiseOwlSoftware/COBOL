@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_33_3-4-2
-      *> rules: [2002-GR-13.16.33.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.33.3-4, 2014-GR-13.18.35.3-2,
+      *>    2014-GR-13.18.35.3-4, 2014-GR-13.18.41.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.3 GR4 (LINE clause). An output test: the program

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-6",
+ "rule-digest": "49bf983bad24",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ValueLiteralScreen.cs#ValidateValueCategory",
+ "test-ref": "conformance:cases/_unassigned/value-boolean-mismatch; conformance:cases/13.18.63-VALUE/level88-alnum-value-boolean; conformance:cases/13.18.63-VALUE/pb575-cond-name-bit-group-alnum-value; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-SR-13_16_61_2-6; conformance:cases/13.18.63-VALUE/pb206-bit-group-value-oversize; conformance:cases/13.18.63-VALUE/pb206_value_size_categories",
+ "notes": "§2014:13.18.63.2 SR6. Arms: boolean literals only, format 1 (value-boolean-mismatch refuses \"0101\" on PIC 1(4); it sits in cases/_unassigned), format 3 elementary and bit group (level88-alnum-value-boolean, pb575); elementary size (2002-SR-6); bit group size (pb206-bit-group); conforming boolean VALUE at 2014 (pb206_value_size_categories EB=[1010]). Probe only: format 2 and format 5 literal class, format-1 bit-group literal class; all refused at 2014 COBOL5982."
+}

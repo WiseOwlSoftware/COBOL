@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.14.2-7",
+ "rule-digest": "b7a38be26046",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportColumnArrangement; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#DifferentPresentWhen",
+ "test-ref": "conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-7; conformance:cases/13.18.14-COLUMN/pb1222-column-out-of-order; conformance:cases/13.15-Report-group-description/pb1222_report_arrangement_present_when; conformance:cases/13.18.14@2014-COLUMN-clause/2014-SR-13_18_14_2-7-2",
+ "notes": "§2014:13.18.14.2 SR7. Descending columns with no PRESENT WHEN refused (pb1222-column-out-of-order); with two different clauses accepted (pb1222_report_arrangement_present_when); under one same clause, and with a clause on one item only, refused (the placed programs, COBOL2745)."
+}

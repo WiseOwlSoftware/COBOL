@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_9_3_4-7
-      *> rules: [GR-14.9.3.4-7]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.3.4-7, GR-8.5.1.2-p2, SR-8.10-T2.12,
+      *>    2014-FMT-13.16.1, 2014-GR-14.9.3.3-7]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.3.4 GR7 (ALLOCATE statement). An output test: the

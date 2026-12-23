@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.7.5.2-3",
+ "rule-digest": "5d41b526d04a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#comparisonOperator; src/WiseOwl.Cobol.Frontend/Parsing/RelationalOperators.cs#Of",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings",
+ "notes": "§2014:8.7.5.2 SR3: l1c26 rows GT > and GT GREATER THAN agree (TFF); > read as >= would give TTF."
+}

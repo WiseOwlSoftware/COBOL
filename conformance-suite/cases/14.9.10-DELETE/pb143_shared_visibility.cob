@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb143_shared_visibility
-*> rules: [GR-14.9.10.4-5]
-*> accept: [2002]
+*> rules: [GR-14.9.10.4-5, 2014-GR-14.9.9.3-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
        IDENTIFICATION DIVISION.

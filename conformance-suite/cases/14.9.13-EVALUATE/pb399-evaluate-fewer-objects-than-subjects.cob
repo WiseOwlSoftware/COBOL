@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb399-evaluate-fewer-objects-than-subjects
-*> rules: [SR-14.9.13.3-2]
+*> rules: [SR-14.9.13.3-2, 2014-SR-14.9.12.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

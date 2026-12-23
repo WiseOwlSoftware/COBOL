@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2073-property-of-function-not-object
-*> rules: []
+*> rules: [2014-SR-8.4.2.9.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

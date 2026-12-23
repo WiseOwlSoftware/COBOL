@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1-1",
+ "rule-digest": "551024429315",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/QualifiedNameClasses.cs#QualifiedNameClasses; src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNameTable.cs#IndexNameTable",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb919_index_name_qualified; conformance:cases/8.4.2.2-Qualification/pb919-index-name-ambiguous; conformance:cases/8.4.2.2-Qualification/pb5301_constant_and_data_name_one_spelling",
+ "notes": "Requiring qualification of a uniquely spelled name would refuse the unqualified JX reference; not requiring it for a duplicated spelling loses the COBOL1639 of IX. Both sides are accepted or refused at 2014."
+}

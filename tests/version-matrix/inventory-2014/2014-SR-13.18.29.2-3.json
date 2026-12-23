@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.29.2-3",
+ "rule-digest": "84e6e796f9f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceGroup; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#ScreenNationalGroupSign",
+ "test-ref": "conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-3; conformance:cases/13.18.29-GROUP-USAGE/pb79-group-usage-explicit-usage; conformance:cases/13.18.29-GROUP-USAGE/pb5711-national-group-sign-not-separate; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-group-usage-national-sign-separate; conformance:cases/13.18.29-GROUP-USAGE/pb3682-typedef-group-usage-national-over-bit; conformance:cases/13.16.27@2002-GROUP-USAGE-CLAUSE/g2-gu-ws-national-signed-not-separate; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-3-2; conformance:cases/13.18.29@2014-GROUP-USAGE-clause/2014-SR-13_18_29_2-3-3",
+ "notes": "§2014:13.18.29.2 SR3. Explicit USAGE (pb79-group-usage-explicit-usage), signed item not SIGN SEPARATE (pb5711-national-group-sign-not-separate, g2-gu-ws-national-signed-not-separate; with it accepted, g2-group-usage-national-sign-separate), conflicting subordinate group (pb3682-typedef-group-usage-national-over-bit), a PIC X and a USAGE DISPLAY numeric subordinate refused (placed); USAGE NATIONAL implied from an enclosing group accepted (placed)."
+}

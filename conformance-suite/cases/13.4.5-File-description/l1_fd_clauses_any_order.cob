@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_fd_clauses_any_order
-*> rules: [SR-13.4.5.3-2]
-*> accept: [2002, 2023]
+*> rules: [SR-13.4.5.3-2, 2014-SR-13.4.4.2-2, 2014-GR-13.4.4.3-1,
+*>    SR-8.6.3-p6]
+*> accept: {from: 2002}
 *> requires: [A.3-27, A.4.11]
 *> source-format: free
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-global-cd-constant
-      *> rules: [2002-SR-13.16.25.2-1, 2002-GR-13.16.25.3-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.25.2-1, 2002-GR-13.16.25.3-1,
+      *>    2014-FMT-13.2.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

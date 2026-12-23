@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb394_sending_value_evaluated_once_2014
-*> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1]
+*> rules: [GR-14.9.13.4-3, GR-14.9.25.4-1, 2014-GR-14.9.24.3-1,
+*>    2014-GR-14.9.12.3-3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

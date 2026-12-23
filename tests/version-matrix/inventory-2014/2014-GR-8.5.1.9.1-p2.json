@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9.1-p2",
+ "rule-digest": "308d70721c57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-table-correspondence; conformance:cases/8.5.1.12-Variable-length-groups/pb2689-dynamic-table-inside-shorter-group; conformance:cases/14.6.9.2-Moving-a-table/pb393_move_varlen_table",
+ "notes": "Tables correspond by position, with the space-filled stand-in only past the end of the shorter group (§2014:8.5.1.9.1): the two refusals and line X would change."
+}

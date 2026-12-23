@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb555-set-false-no-phrase
-*> rules: [GR-13.18.63.4-20, SR-14.9.39.3-7]
+*> rules: [GR-13.18.63.4-20, SR-14.9.39.3-7, 2014-SR-14.9.35.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

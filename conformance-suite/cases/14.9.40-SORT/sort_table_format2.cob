@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: sort_table_format2
-*> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24, 2002-GR-14.8.36.3-22]
-*> accept: [2002]
+*> rules: [GR-14.9.40.4-23, GR-14.9.40.4-24, 2002-GR-14.8.36.3-22,
+*>    2014-SR-14.9.36.2-14]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.40 Format 2 — COBOL-2002 table SORT (sort a table in place). The "self-key" form sorts

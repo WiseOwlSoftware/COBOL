@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.12-p4",
+ "rule-digest": "076a8c599f06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "unit:RunUnitProcessBoundaryTests.AnAbnormalEndOfTheHoldersRunUnitGivesTheLockBack",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.12: the implicit CLOSE runs after an abnormal end. Probe: a record written before the fatal condition is in the file."
+}

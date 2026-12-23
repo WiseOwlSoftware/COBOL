@@ -86,7 +86,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **43** (Annex A.3, processor-dependent): Claimed — on BOTH organizations the item names, from COBOL-2002 on
+- **DOC-A.3-43** (Annex A.3, processor-dependent): Zero-length record for relative/sequential files
 - **D-B5** (determination): a boolean item RECEIVING characters converts each one: '1' is boolean one, every other character boolean zero
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-SWK** (determination): the sort-merge file's storage: a memory limit and temporary run files ([§2023:13.4.6.1](../../../../standard/2023/clause-13-4/#13-4-6-1); [§2023:14.9.40.4 GR3](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr3), GR4, GR9; [§2023:14.9.24.4 GR4](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr4), GR6)

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c13-if-directive-cce-split
-      *> rules: [SR-7.3.16.3-1]
+      *> rules: [SR-7.3.16.3-1, 2014-SR-7.3.14.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

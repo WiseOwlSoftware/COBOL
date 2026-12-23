@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: w61b-pb1166-locale-identification-as-written
-*> rules: [GR-9.3.5.3-5, GR-14.8.3.3-L3.1]
+*> rules: [GR-9.3.5.3-5, GR-14.8.3.3-L3.1, 2014-SR-14.8.2.2-L3.1]
 *> source-format: free
 *> portable: unverified
 *>---

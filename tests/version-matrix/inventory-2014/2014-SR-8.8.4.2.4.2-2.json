@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.4.2-2",
+ "rule-digest": "32826deac44f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/l1-abbrev-relation-insertion-not-not; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or",
+ "notes": "§2014:8.8.4.2.4.2 SR2: table 6 (§2014:8.8.4.2.3). Arms: insertion results that comply are accepted, including NOT before an inserted relation (pb1390_abbreviated_tail_and_or E2, E5); a result holding NOT NOT refused (l1-abbrev-relation-insertion-not-not, COBOL5506). A NOT NOT pair is the only way an insertion can break table 6, and it breaks the table as written too, so no program violates this sentence alone."
+}

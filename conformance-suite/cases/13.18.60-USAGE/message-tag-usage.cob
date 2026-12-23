@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: message-tag-usage
-*> rules: [GR-13.18.60.4-9, GR-13.18.63.4-4, DOC-A.1-212, FMT-13.18.60.2, GR-8.4.3.10.4-4]
+*> rules: [GR-13.18.60.4-9, GR-13.18.63.4-4, DOC-A.1-212, FMT-13.18.60.2, GR-8.4.3.10.4-4,
+*>    GR-A.2-19]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

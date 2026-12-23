@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.2-2",
+ "rule-digest": "0acd4d779c28",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-2; conformance:cases/12.4.5-File-control/w73b_pb1077_select_scope_per_program; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-2-2; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-2-3; conformance:cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-2-legal",
+ "notes": "§2014:12.4.4.2 SR2 \"A given file-name may be specified in only one\". The same file-name in two file control entries of one factory, object or function definition is refused (placed, COBOL2634, one each); factory and object may each select the name (placed); programs have their own scope (w73b_pb1077_select_scope_per_program)."
+}

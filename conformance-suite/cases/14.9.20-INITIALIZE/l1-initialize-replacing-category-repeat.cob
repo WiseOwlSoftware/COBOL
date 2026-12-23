@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-initialize-replacing-category-repeat
-      *> rules: [SR-14.9.20.3-6]
+      *> rules: [SR-14.9.20.3-6, 2014-SR-14.9.19.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

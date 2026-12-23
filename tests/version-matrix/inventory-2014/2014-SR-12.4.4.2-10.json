@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.2-10",
+ "rule-digest": "f2d735f4e5c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb699-relative-key-required-entry-only; conformance:cases/12.4.5-File-control/SR-12_4_5_2-10; conformance-test:FileControlKeyRuleSpecTests.RelativeKeyRequiredByAccessMode_CitesSr10_AtEveryEdition; conformance-test:FileControlKeyRuleSpecTests.RelativeKeyOmitted_UnderAccessSequential_IsLegal",
+ "notes": "§2014:12.4.4.2 SR10. Arms: RANDOM and DYNAMIC without RELATIVE KEY refused (the theory runs both at all four editions; pb699 RANDOM); SEQUENTIAL without it accepted (the Fact, all editions)."
+}

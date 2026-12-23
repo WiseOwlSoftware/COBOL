@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.7.2-1",
+ "rule-digest": "b67be3019485",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.4.7@2014-FILE-STATUS-clause/2014-SR-12_4_4_7_2-1",
+ "notes": "§2014:12.4.4.7.2 SR1. A subscripted FILE STATUS operand is refused (COBOL2024); the control names an unsubscripted item."
+}

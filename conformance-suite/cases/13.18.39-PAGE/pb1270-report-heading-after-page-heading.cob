@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1270-report-heading-after-page-heading
-*> rules: [GR-13.18.39.4-4, GR-13.18.57.4-8]
+*> rules: [GR-13.18.39.4-4, GR-13.18.57.4-8, 2014-GR-13.18.39.3-4,
+*>    2014-GR-13.18.57.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

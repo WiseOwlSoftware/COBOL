@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-9",
+ "rule-digest": "454dee8b5739",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Region; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Replace; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#CobolInspect.Convert",
+ "test-ref": "conformance:cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-comparison-cycle; conformance:cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-8",
+ "notes": "§2014:14.9.21.3 GR9. Arms: a) no phrase and zero-length identifier-4: the Z line (ANY LENGTH) of the comparison-cycle case; b) BEFORE found/absent: 2002-GR-14_8_21_3-8 lines 1, 4, 5; c) AFTER found/absent: lines 2, 3."
+}

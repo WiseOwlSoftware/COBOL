@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-12_4_5_5_3-3
-      *> rules: [GR-12.4.5.5.3-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-12.4.5.5.3-3, 2014-GR-12.4.4.4.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.5.5.3 GR3 (General). An output test: the program

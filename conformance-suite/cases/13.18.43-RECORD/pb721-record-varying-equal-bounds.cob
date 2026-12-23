@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb721-record-varying-equal-bounds
-      *> rules: [SR-13.18.43.3-5]
+      *> rules: [SR-13.18.43.3-5, 2014-SR-13.18.43.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

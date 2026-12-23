@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3222-by-value-formal-index
-*> rules: [SR-14.2.2-2]
+*> rules: [SR-14.2.2-2, 2014-SR-14.2.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

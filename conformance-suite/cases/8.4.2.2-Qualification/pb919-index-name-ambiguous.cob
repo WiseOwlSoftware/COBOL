@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb919-index-name-ambiguous
-      *> rules: [SR-8.4.2.2.1-1, SR-8.4.2.2.3-1]
+      *> rules: [SR-8.4.2.2.1-1, SR-8.4.2.2.3-1, 2014-SR-8.4.1.1-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

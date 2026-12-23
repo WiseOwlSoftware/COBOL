@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: stat-variance-arg-class-numeric
-*> rules: [AR-15.98.3-1]
+*> rules: [AR-15.98.3-1, RV-15.6-T21.92, 2014-RV-15.6-T22.85]
 *> source-format: free
 *> portable: unverified
 *>---

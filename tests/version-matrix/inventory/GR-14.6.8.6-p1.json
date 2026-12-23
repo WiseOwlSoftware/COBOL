@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.8.6-p1",
+ "rule-digest": "7394c33f0ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/boolean_data; conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_omitted_national_boolean",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.8.6: left alignment with zero fill ('FILL=1100'), right truncation ('TRUNC=1100'), JUSTIFIED ('JR=0011', 'LONG  BO [1011] BJ [1101]'). Both cases carry a 2002 header and match at 2023 by hand. Probe: unaligned usage-bit receivers and alphanumeric and national conversion agree."
+}

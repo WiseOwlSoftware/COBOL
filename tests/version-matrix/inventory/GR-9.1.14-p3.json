@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.14-p3",
+ "rule-digest": "4cd23496a060",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery",
+ "test-ref": "conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer; conformance:cases/9.1.14-Invalid-key-condition/pb1120_handled_warning_by_use_declarative_skips_not_invalid_key; conformance:cases/9.1.14-Invalid-key-condition/pb1120_unhandled_warning_still_runs_not_invalid_key",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.14: without an invalid key condition INVALID KEY is ignored (D=49 with no INV-D), an unsuccessful completion goes to exception processing (D=49, E=49), a success goes to NOT INVALID KEY (NOTINV=00); the pb1120 pair covers the warning cases."
+}

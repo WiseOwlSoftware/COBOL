@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: oo-set-self-interface-not-implemented
-*> rules: [SR-14.9.39.3-10]
+*> rules: [SR-14.9.39.3-10, 2014-SR-14.9.35.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

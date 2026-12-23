@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1123_unstring_string_item_identification_once
-*> rules: [GR-14.6.4-7]
+*> rules: [GR-14.6.4-7, GR-14.6.4-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

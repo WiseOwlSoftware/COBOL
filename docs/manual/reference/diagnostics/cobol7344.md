@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.24.4 GR3](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr3), GR2 c; ISO/IEC 1989:2002 §13.16.22.3
 - **At `--std 85`:** The FORMAT and SELECT WHEN clauses of a record description are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
 
-A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those of the READ INTO or WRITE FROM operand ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)). The message names which part of the record has no layout.
+A FORMAT clause (or the SELECT WHEN clauses of a CODE-SET file) is written over a record this implementation does not translate: a record description entry holding a dynamic-length item or a dynamic-capacity table, whose items have no fixed place in the record, or a table whose size depends on a data item (OCCURS DEPENDING ON) that the translation cannot read, or a file description entry with no record description entry, whose items would be those of the READ INTO or WRITE FROM operand ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)). A file with a CODE-SET clause and no record description entry converts the record of a WRITE or REWRITE by the FROM operand ([§2023:13.18.13.4 GR4](../../../standard/2023/clause-13-18-13/#13-18-13-4-gr4)), so an operand with an item of a usage other than display that holds a dynamic-length item or a dynamic-capacity table is refused too. The message names which part of the record has no layout.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -36,6 +36,11 @@ each item at a fixed place in the record, so it refuses a record where an item h
 - a file description entry with no record description entry, where the record is the item of a READ INTO or WRITE FROM
   phrase ([§2023:13.18.24.4 GR2c](../../../standard/2023/clause-13-18-24/#13-18-24-4-gr2)) and that item is one of the
   above.
+
+A file with a CODE-SET clause and no record description entry has the same limit on WRITE FILE and REWRITE FILE:
+[§2023:13.18.13.4 GR4](../../../standard/2023/clause-13-18-13/#13-18-13-4-gr4) converts only the usage display items of
+the FROM operand, so WiseOwl COBOL refuses an operand that holds an item of another usage and a dynamic-length item or a
+dynamic-capacity table.
 
 The message names the part of the record that has no layout. The standard allows these records; the refusal is this
 implementation's.

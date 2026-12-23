@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-10",
+ "rule-digest": "d80f18eae62d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindCondition",
+ "test-ref": "conformance:cases/13.16-Data-description/pb5713-condition-name-table-value; conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr9-table-format-condition",
+ "notes": "§2014:13.18.63.2 SR10. Format 2 in a condition-name entry is refused (COBOL7987); without it the entry would bind a condition. Format 1 in a condition-name entry is written exactly as a one-literal format 3, so no program can show that arm apart."
+}

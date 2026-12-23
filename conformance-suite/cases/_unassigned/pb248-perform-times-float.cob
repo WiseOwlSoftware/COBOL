@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb248-perform-times-float
-*> rules: []
+*> rules: [2014-SR-5.5-2]
 *> source-format: free
 *> portable: unverified
 *>---

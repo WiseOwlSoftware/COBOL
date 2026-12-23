@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2555-statement-cut-at-margin-r
-      *> rules: [DOC-A.1-158]
+      *> rules: [DOC-A.1-158, 2014-DOC-A.1-139]
       *> source-format: fixed
       *> portable: unverified
       *>---

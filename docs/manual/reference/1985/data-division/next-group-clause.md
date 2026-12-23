@@ -65,7 +65,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RW-NEXT-GROUP-SUM-SIZE-CONTROL** (determination): Report Writer: the group after a saved NEXT GROUP integer, the time EC-REPORT-SUM-SIZE is raised, and the break test of a numeric CONTROL item
 - **LINE-NEXT-PAGE** (documented non-support): S — three points the LINE clause's NEXT PAGE phrase leaves open
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

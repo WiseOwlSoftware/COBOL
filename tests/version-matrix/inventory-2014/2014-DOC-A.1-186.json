@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-186",
+ "rule-digest": "937e8176e7ec",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-186; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#WithLocation",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn05_with_location; conformance:cases/7.3.25-TURN/turn-location-unspecified",
+ "notes": "§2014:A.1 item 186. Without the LOCATION phrase nothing is saved: turn-location-unspecified prints LOCATION NOT AVAILABLE. g2tn05 is the arm with the phrase."
+}

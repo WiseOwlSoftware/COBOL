@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb79-group-usage-not-a-group
-*> rules: [SR-13.18.29.3-1]
+*> rules: [SR-13.18.29.3-1, 2014-SR-13.18.29.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_4_6_4_3-2
-      *> rules: [SR-12.4.6.4.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.4.6.4.3-2, 2014-GR-12.4.6.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:12.4.6.4.3 SR2 (SAME clause). An output test: the program

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_sync_file_record
-*> rules: [GR-13.18.55.4-11]
-*> accept: [2002, 2023]
+*> rules: [GR-13.18.55.4-11, 2014-GR-13.18.55.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

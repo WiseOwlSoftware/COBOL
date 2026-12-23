@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.10-3",
+ "rule-digest": "139b5cdb2d81",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData; unit:RunUnitStateDriftTests.StaticStorage_IsResetAtAdoption_OnceEach_AndAgainAtTermination; conformance-test:RunUnitScopeHostTests.NormalTermination_ReleasesTheRunUnitsStorage_AndResetsItsLocale",
+ "notes": "§2014:14.6.10 GR3. The storage of an instance object is released when the run unit ends, and a second run unit of the process inherits no factory data."
+}

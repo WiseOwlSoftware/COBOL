@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002-page-phrase-without-limit
-      *> rules: [2002-SR-13.16.37.2-3]
+      *> rules: [2002-SR-13.16.37.2-3, 2014-SR-13.18.39.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

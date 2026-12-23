@@ -90,52 +90,68 @@ public sealed class StopGobackExitCodeTests
     /// <summary>The STOP statement's status rules as COBOL-2002 states them (§2002:14.8.38.3): GR2, ERROR indicates "an error termination of
     /// the run unit"; GR3, NORMAL "a normal termination"; GR4, neither phrase "a normal termination"; GR5, literal-1 or the contents of identifier-1
     /// "are passed to the operating system". The host's indication is the process exit code, and the mapping is the implementor's
-    /// (docs/CONFORMANCE.md 2002-DOC-B.1-156, 2002-DOC-B.1-157): the value passed when there is one, else 1 for ERROR and 0 for a normal termination.</summary>
+    /// (docs/CONFORMANCE.md 2002-DOC-B.1-156, 2002-DOC-B.1-157): the value passed when there is one, else 1 for ERROR and 0 for a normal termination. COBOL-2014 states the same four rules at §2014:14.9.38.3 GR2 to GR5
+    /// (docs/CONFORMANCE.md 2014-DOC-A.1-173).</summary>
     [Theory]
-    [InlineData("STOP RUN WITH ERROR.", 1)]                    // GR2
-    [InlineData("STOP RUN WITH NORMAL.", 0)]                   // GR3
-    [InlineData("STOP RUN.", 0)]                               // GR4
-    [InlineData("STOP RUN WITH ERROR STATUS 42.", 42)]         // GR5: literal-1
-    [InlineData("STOP RUN WITH NORMAL STATUS 7.", 7)]
-    [InlineData("STOP RUN WITH ERROR STATUS WS-CODE.", 13)]    // GR5: the contents of identifier-1
-    [InlineData("STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is an integer function (§2002:15.1 GR5)
-    public void TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem(string proc, int expectedExit)
+    [InlineData(2002, "STOP RUN WITH ERROR.", 1)]                             // GR2
+    [InlineData(2002, "STOP RUN WITH NORMAL.", 0)]                            // GR3
+    [InlineData(2002, "STOP RUN.", 0)]                                        // GR4
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS 42.", 42)]                  // GR5: literal-1
+    [InlineData(2002, "STOP RUN WITH NORMAL STATUS 7.", 7)]
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS WS-CODE.", 13)]             // GR5: the contents of identifier-1
+    [InlineData(2002, "STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is an integer function (§2002:15.1 GR5)
+    [InlineData(2014, "STOP RUN WITH ERROR.", 1)]                             // GR2
+    [InlineData(2014, "STOP RUN WITH NORMAL.", 0)]                            // GR3
+    [InlineData(2014, "STOP RUN.", 0)]                                        // GR4
+    [InlineData(2014, "STOP RUN WITH ERROR STATUS 42.", 42)]                  // GR5: literal-1
+    [InlineData(2014, "STOP RUN WITH NORMAL STATUS 7.", 7)]
+    [InlineData(2014, "STOP RUN WITH ERROR STATUS WS-CODE.", 13)]             // GR5: the contents of identifier-1
+    [InlineData(2014, "STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is an integer function (§2014:15.2 GR5)
+    public void TheStopStatement_IndicatesTheTerminationToTheOperatingSystem(int edition, string proc, int expectedExit)
     {
-        var (exit, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRunExit(Prog("SG2002", proc));
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(Prog("SGSTOP", proc));
         Assert.True(stdout == "ran", detail);
         Assert.Equal(expectedExit, exit);
     }
 
     /// <summary>§2002:14.8.38.3 GR4 leaves room for an error termination "indicated by an implementor-defined mechanism". None is provided
     /// (docs/CONFORMANCE.md 2002-DOC-B.1-157, DOC-A.1-193): after a size error a STOP RUN with neither phrase is still a normal termination, and there is
-    /// no RETURN-CODE register to set.</summary>
-    [Fact]
-    public void NoMechanismAt2002_IndicatesErrorTermination_ForAStopWithNeitherPhrase()
+    /// no RETURN-CODE register to set. §2014:14.9.38.3 GR4 has the same words (docs/CONFORMANCE.md 2014-DOC-A.1-174).</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void NoMechanism_IndicatesErrorTermination_ForAStopWithNeitherPhrase(int edition)
     {
-        var (exit, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRunExit(
-            Prog("SG2002M", "ADD 990 TO WS-CODE ON SIZE ERROR DISPLAY \"SIZE ERROR\" END-ADD. STOP RUN."));
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(
+            Prog("SGNOMECH", "ADD 990 TO WS-CODE ON SIZE ERROR DISPLAY \"SIZE ERROR\" END-ADD. STOP RUN."));
         Assert.True(stdout == "ran\nSIZE ERROR", detail + stdout);
         Assert.Equal(0, exit);
 
-        var (compiled, _, refusal) = new WiseOwlCobolCompiler(2002).CompileAndRun(Prog("SG2002R", "MOVE 5 TO RETURN-CODE. STOP RUN."));
+        var (compiled, _, refusal) = new WiseOwlCobolCompiler(edition).CompileAndRun(Prog("SGNOREG", "MOVE 5 TO RETURN-CODE. STOP RUN."));
         Assert.False(compiled);
         Assert.Contains("COBOL1639", refusal, StringComparison.Ordinal);
     }
 
     /// <summary>The operands §2002:14.8.38.2 SR2 and SR3 admit beside an integer ("a data item with usage display or usage national"; a literal that is not
     /// numeric), and a value past the host's range, by the mapping 2002-DOC-B.1-156 shares with DOC-A.1-192: the digit characters are the value, a
-    /// position that is no digit adds none, and the value is clamped.</summary>
+    /// position that is no digit adds none, and the value is clamped. COBOL-2014 admits the same operands (§2014:14.9.38.2 SR2, SR3)
+    /// and leaves the same constraints to the implementor (§2014:14.9.38.3 GR5).</summary>
     [Theory]
-    [InlineData("STATUS \"007\"", 7, 7)]
-    [InlineData("STATUS \"ABEND\"", 0, 0)]
-    [InlineData("STATUS WS-DISPLAY", 7, 7)]
-    [InlineData("STATUS WS-NAT", 12, 12)]
-    [InlineData("STATUS 4294967296", int.MaxValue, 255)]
-    public void TheStatusOperandAt2002_IsMappedToTheExitCode(string status, int windowsExit, int posixExit)
+    [InlineData(2002, "STATUS \"007\"", 7, 7)]
+    [InlineData(2002, "STATUS \"ABEND\"", 0, 0)]
+    [InlineData(2002, "STATUS WS-DISPLAY", 7, 7)]
+    [InlineData(2002, "STATUS WS-NAT", 12, 12)]
+    [InlineData(2002, "STATUS 4294967296", int.MaxValue, 255)]
+    [InlineData(2014, "STATUS \"007\"", 7, 7)]
+    [InlineData(2014, "STATUS \"ABEND\"", 0, 0)]
+    [InlineData(2014, "STATUS WS-DISPLAY", 7, 7)]
+    [InlineData(2014, "STATUS WS-NAT", 12, 12)]
+    [InlineData(2014, "STATUS 4294967296", int.MaxValue, 255)]
+    public void TheStatusOperand_IsMappedToTheExitCode(int edition, string status, int windowsExit, int posixExit)
     {
         string source = $"""
             IDENTIFICATION DIVISION.
-            PROGRAM-ID. SG2002S.
+            PROGRAM-ID. SGOPER.
             DATA DIVISION.
             WORKING-STORAGE SECTION.
             01 WS-DISPLAY PIC X(3) VALUE "007".
@@ -145,7 +161,7 @@ public sealed class StopGobackExitCodeTests
                 DISPLAY "ran".
                 STOP RUN WITH ERROR {status}.
             """;
-        var (exit, stdout, detail) = new WiseOwlCobolCompiler(2002).CompileAndRunExit(source);
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
         Assert.True(stdout == "ran", detail);
         Assert.Equal(OperatingSystem.IsWindows() ? windowsExit : posixExit, exit);
     }

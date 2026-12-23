@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_20_4-1
-      *> rules: [GR-14.9.20.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.20.4-1, 2014-GR-14.9.19.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.20.4 GR1 (INITIALIZE statement). An output test: the

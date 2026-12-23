@@ -683,7 +683,7 @@ public static partial class CobolEdit
             string expected = Format(result, MaskScale(picture, edits, currency, commaMode: false), rawPicture,
                 blankWhenZero, currency, commaMode, edits, currencyString);
             if (expected != physical)
-                incompatible = $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO 14.6.13.2 rule 4)";
+                incompatible = $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)";
         }
         return result;
     }

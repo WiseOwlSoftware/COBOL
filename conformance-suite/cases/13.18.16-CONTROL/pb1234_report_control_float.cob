@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1234_report_control_float
-      *> rules: [GR-13.18.16.4-4]
-      *> accept: [2002]
+      *> rules: [GR-13.18.16.4-4, 2014-GR-13.18.16.3-4,
+      *>    2014-GR-13.18.16.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

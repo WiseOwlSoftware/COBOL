@@ -59,7 +59,7 @@ character set ([§1985:VII.3.4.4 GR3](../../../../standard/1985/section-vii/#vii
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **27** (Annex A.3, processor-dependent): The identity-correspondence sets are CLAIMED
+- **DOC-A.3-27** (Annex A.3, processor-dependent): CODE-SET clause
 - **LOCALE** (documented non-support): The locale facility (Annex A.4.9 optional module) — CLAIMED WHOLE
 - **DOC-A.1-110** (Annex A.1, implementor-defined): I-O status 9x — the value of x
 - **DOC-A.1-115** (Annex A.1, implementor-defined): Line sequential character set
@@ -169,6 +169,7 @@ HELLO
 <!-- generated:diagnostics -->
 - [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 - [COBOL5985](../../../../reference/diagnostics/cobol5985/) (error): An alphabet-name referenced where a coded character set is required is not declared by a SPECIAL-NAMES ALPHABET clause.
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by

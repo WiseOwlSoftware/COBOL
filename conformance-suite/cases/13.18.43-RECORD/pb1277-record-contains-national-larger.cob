@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1277-record-contains-national-larger
-*> rules: [GR-13.18.43.4-1, GR-13.18.43.4-3]
+*> rules: [GR-13.18.43.4-1, GR-13.18.43.4-3, 2014-GR-13.18.43.3-1,
+*>    2014-GR-13.18.43.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

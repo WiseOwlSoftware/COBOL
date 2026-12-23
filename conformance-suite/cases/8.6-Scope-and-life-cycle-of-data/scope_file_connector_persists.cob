@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: scope_file_connector_persists
-      *> rules: [GR-8.6.4-p6, GR-9.1.4-p2]
+      *> rules: [GR-8.6.4-p6, GR-9.1.4-p2, GR-8.6.4-p2, GR-8.6.4-p5]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

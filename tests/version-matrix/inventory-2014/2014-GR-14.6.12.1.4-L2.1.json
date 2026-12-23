@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.4-L2.1",
+ "rule-digest": "65250ad79570",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetPropagatingLast; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#ObjectApplicable; src/WiseOwl.Cobol.Lowering/ElementEmissionScope.cs#PdRaisingObjectCsTypes; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_4-L2_1; conformance:cases/14.6.13.1.5-Exception-objects/pb1121_object_propagation_boundary; conformance:cases/14.2-Procedure-division-structure/pb815_raising_factory_interface; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_4-L2_1-2; conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-L2_1; conformance:cases/8.4.3.1-Identifier/pb1425_predefined_object_operands",
+ "notes": "§2014:14.6.12.1.4, the EXIT or GOBACK list, item 1. Listed class propagates: GR-14_6_13_1_5-L2_1. Unlisted becomes EC-OO-EXCEPTION: 2002-GR-14_5_12_1_4-L2_1-2, pb1121_object_propagation_boundary. FACTORY presence: pb815_raising_factory_interface, pb1121. Listed interface: pb815, pb1121. Subclass object: pb1425_predefined_object_operands and the draft, which also covers a superclass object under a subclass header and an inherited interface. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#RaisingStage (RaisingStage is now TerminationNodes.RaisingStage (kb/Work PB7884))"
+}

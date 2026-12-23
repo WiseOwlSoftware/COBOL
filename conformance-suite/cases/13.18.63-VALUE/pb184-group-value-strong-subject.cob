@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb184-group-value-strong-subject
-*> rules: [SR-13.18.63.3-1]
+*> rules: [SR-13.18.63.3-1, 2014-SR-13.18.63.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

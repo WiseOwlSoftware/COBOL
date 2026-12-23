@@ -570,7 +570,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         Assert.Equal(0, retrying.WaitForExit());
     }
 
-    // ── 7. RETRY in a COBOL-2002 program (§2002:14.6.8.2) ───────────────────────────────────────────────────────────────
+    // ── 7. RETRY in a COBOL-2002 and a COBOL-2014 program (§2002:14.6.8.2, §2014:14.7.8.2) ──────────────────────────────
 
     private delegate void Entry(ref string argument);
 
@@ -591,30 +591,36 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     [InlineData("WS-N - 6.5", 0)]    // GR4 a): negative
     public void TheRetryTimesOfA2002Program_AreTheFurtherAttempts_RoundedUp(string expression, int attempts)
     {
-        var open = OpenAt2002("RT" + string.Concat(expression.Where(char.IsAsciiLetterOrDigit)), $"RETRY {expression} TIMES ");
+        var open = OpenWithRetry(2002, "RT" + string.Concat(expression.Where(char.IsAsciiLetterOrDigit)), $"RETRY {expression} TIMES ");
         Assert.Equal(("61", attempts), AskWhileHeld(open, releaseBeforeAttempt: null));
         if (attempts > 0) Assert.Equal(("00", attempts), AskWhileHeld(open, releaseBeforeAttempt: attempts));
     }
 
     /// <summary>§2002:14.6.8.2 GR3: "If the FOREVER phrase is specified, the MSCS shall attempt to gain access to a locked resource until the input-output
     /// operation has been completed": the holder lets go before the fortieth further attempt, and that attempt completes the OPEN. GR4 a), the
-    /// same holding met with no RETRY phrase: '61' with no further attempt.</summary>
-    [Fact]
-    public void ARetryForeverOfA2002Program_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt()
+    /// same holding met with no RETRY phrase: '61' with no further attempt. COBOL-2014 states the same rule (§2014:14.7.8.2 GR3: "until the
+    /// input-output operation has been completed").</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void ARetryForever_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt(int edition)
     {
-        Assert.Equal(("00", 40), AskWhileHeld(OpenAt2002("RTFOREVER", "RETRY FOREVER "), releaseBeforeAttempt: 40));
-        Assert.Equal(("61", 0), AskWhileHeld(OpenAt2002("RTNONE", ""), releaseBeforeAttempt: null));
+        Assert.Equal(("00", 40), AskWhileHeld(OpenWithRetry(edition, "RTFOREVER", "RETRY FOREVER "), releaseBeforeAttempt: 40));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenWithRetry(edition, "RTNONE", ""), releaseBeforeAttempt: null));
     }
 
     /// <summary>The two determinations §2002:14.6.8.2 asks of the implementor, in a COBOL-2002 program. GR1, the interval (docs/CONFORMANCE.md
     /// 2002-DOC-B.1-132, DOC-A.1-165): 100 milliseconds before each attempt against a holder outside the run unit, none against one inside it. GR2, the
     /// maximum meaningful time-out (2002-DOC-B.1-133, DOC-A.1-166): zero, so FOR 30 SECONDS makes no further attempt and does not wait, whoever
-    /// the holder is. The seam reports the length of every wait, so no clock is read.</summary>
-    [Fact]
-    public async Task TheRetryIntervalAndTheMaximumTimeOutOfA2002Program_AreTheDocumentedOnes()
+    /// the holder is. The seam reports the length of every wait, so no clock is read. In a COBOL-2014 program the two determinations are
+    /// §2014:A.1 items 146 and 147 (§2014:14.7.8.2 GR1 and GR2), the same as COBOL-2023's.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public async Task TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes(int edition)
     {
-        Assert.Equal(("61", 3), AskWhileHeld(OpenAt2002("RTINTERVAL", "RETRY 3 TIMES "), releaseBeforeAttempt: null));
-        Assert.Equal(("61", 0), AskWhileHeld(OpenAt2002("RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: null));
+        Assert.Equal(("61", 3), AskWhileHeld(OpenWithRetry(edition, "RTINTERVAL", "RETRY 3 TIMES "), releaseBeforeAttempt: null));
+        Assert.Equal(("61", 0), AskWhileHeld(OpenWithRetry(edition, "RTSECONDS", "RETRY FOR 30 SECONDS "), releaseBeforeAttempt: null));
 
         // The holder is another file connector of the program itself: nothing waits, neither for the time nor for the count.
         foreach (var (id, retry) in new[] { ("RTOWNSEC", "RETRY FOR 30 SECONDS "), ("RTOWNTIMES", "RETRY 1000 TIMES ") })
@@ -622,7 +628,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             SeedFile("shared.dat");
             string argument = SharedFile.PadRight(240);
             int waits = 0;
-            var open = OpenAt2002(id, retry, ownHolder: true);
+            var open = OpenWithRetry(edition, id, retry, ownHolder: true);
             await Task.Run(() =>
             {
                 FileRegistry.PauseObserver.Value = _ => waits++;
@@ -632,11 +638,11 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
         }
     }
 
-    /// <summary>The host entry of a COBOL-2002 program that opens the file its argument names, I-O, with the <paramref name="retry"/> phrase, and
+    /// <summary>The host entry of a program of <paramref name="edition"/> that opens the file its argument names, I-O, with the <paramref name="retry"/> phrase, and
     /// returns the I-O status in the argument. With <paramref name="ownHolder"/> another file connector of the program holds the file first.</summary>
-    private Entry OpenAt2002(string id, string retry, bool ownHolder = false)
+    private Entry OpenWithRetry(int edition, string id, string retry, bool ownHolder = false)
     {
-        string dll = _programs.Build("pb2485_" + id, Cobol(
+        string dll = _programs.Build($"pb2485_{id}_{edition}", Cobol(
             "       IDENTIFICATION DIVISION.",
             $"       PROGRAM-ID. {id}.",
             "       ENVIRONMENT DIVISION.",
@@ -666,7 +672,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           MOVE ST TO LG.",
             "           IF ST = \"00\" CLOSE F END-IF.",
             ownHolder ? "           CLOSE H." : "           CONTINUE.",
-            "           GOBACK."), edition: 2002);
+            "           GOBACK."), edition: edition);
         return ScratchDirectory.LoadAssembly(dll).GetTypes()
             .Single(t => t.Name == id && t.GetMethod("Call") is not null).GetMethod("Call")!.CreateDelegate<Entry>();
     }
@@ -709,9 +715,12 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
     /// '51' when the holder outlasts RETRY 2 TIMES (GR4 b); WRITE ... RETRY FOREVER (GR3) is '00' once the holder commits, "as if the file
     /// sharing or record operation conflict had never occurred", and the file has each run unit's record once. ⚠ The holder commits only after the
     /// program printed <c>TRYING</c>, before its last WRITE: a first attempt that came after the commit would succeed at once, so that WRITE can
-    /// pass for the wrong reason but never fail for one.</summary>
-    [Fact]
-    public void AWriteRetryOfA2002Program_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts()
+    /// pass for the wrong reason but never fail for one. At COBOL-2014 the WRITE rule is §2014:14.9.47.3 GR16 ("resources needed to
+    /// write a record are locked by another run unit"), which sends the status to §2014:14.7.8.2.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    public void AWriteRetry_WaitsForTheOtherRunUnitsRecord_AndIsStatus51WhenItOutlasts(int edition)
     {
         SeedFile("shared.dat");
         string holderDll = _programs.Build("pb2485_holder_commit", Cobol(
@@ -741,7 +750,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           COMMIT.",
             "           DISPLAY \"COMMITTED\".",
             "           STOP RUN."));
-        string writerDll = _programs.Build("pb2485_write_retry_2002", Prober("PB2485WR2", fileStatus: true, declarative: false,
+        string writerDll = _programs.Build($"pb2485_write_retry_{edition}", Prober("PB2485WR2", fileStatus: true, declarative: false,
         [
             "           OPEN EXTEND F.",
             "           DISPLAY \"OPEN \" ST.",
@@ -754,7 +763,7 @@ public sealed class RunUnitProcessBoundaryTests : IClassFixture<RunUnitProcessBo
             "           WRITE REC RETRY FOREVER.",
             "           DISPLAY \"FOREVER \" ST.",
             "           CLOSE F.",
-        ], sharing: "ALL OTHER"), edition: 2002);
+        ], sharing: "ALL OTHER"), edition: edition);
         using var holder = StartHolder(holderDll);
         using var writer = StartExpecting(writerDll, "OPEN 00");
         Assert.Equal("WRITE 51", writer.ExpectLine());

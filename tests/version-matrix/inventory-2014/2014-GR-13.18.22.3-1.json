@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.22.3-1",
+ "rule-digest": "c8a80b9c2c50",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalTable.cs#Cell; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal",
+ "test-ref": "conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-4",
+ "notes": "§2014:13.18.22.3 GR1. Another source element describing the record as external reads and writes the same data (l1_cancel_external_unchanged prints SUBSEES=[ALPHA] then OMEGA, unchanged by CANCEL); unshared storage would print blanks."
+}

@@ -612,9 +612,9 @@ public sealed class MessagingProtocolTests
     public void ADeadlineWithNothingInFlightCompletesEmptyAndAStaleTimerDoesNothing()
     {
         var (_, server, _) = Pair();
-        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 2));
+        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 2_000));
         var armed = Assert.Single(server.Deadlines);
-        Assert.Equal(2, armed.Seconds);
+        Assert.Equal(2_000, armed.Milliseconds);
         server.Post(new DeadlinePassed(armed.Token));
         Assert.Equal("", server.Last.Image);
         Assert.Equal(0L, server.Last.Length);
@@ -628,7 +628,7 @@ public sealed class MessagingProtocolTests
         var (_, server, requestor) = Pair();
         requestor.Send("SRV", "RACE");
         Pump(requestor, server);
-        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 1));
+        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 1_000));
         Assert.Empty(server.Results);                                    // CLAIM written, GRANT not yet read
         server.Post(new DeadlinePassed(server.Deadlines[0].Token));
         Assert.Empty(server.Results);                                    // the requestor still holds the message: the server waits for it
@@ -648,7 +648,7 @@ public sealed class MessagingProtocolTests
         requestor.Send("SRV", "X");
         Pump(requestor, a, b);
         a.Receive(default);
-        b.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 5));
+        b.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 5_000));
         Pump(requestor);                                                 // A's claim is first: GRANT to A, WITHDRAW to B
         b.Post(new DeadlinePassed(b.Deadlines[0].Token));                // B's deadline passes with its CLAIM still in flight
         Assert.Empty(b.Results);
@@ -667,7 +667,7 @@ public sealed class MessagingProtocolTests
         server.Receive(default);
         Pump(requestor, server);
         var received = server.Last.Tag;
-        requestor.Receive(requestor.Last.Tag, 10, new MessageWait(MessageWaitKind.Seconds, 3));
+        requestor.Receive(requestor.Last.Tag, 10, new MessageWait(MessageWaitKind.Seconds, 3_000));
         server.SendResponse(received, "A");                              // queued on the requestor's transport, not yet read
         while (requestor.StepTransport()) { }                            // the peer drains its frames before it posts the deadline (5.4.4)
         Assert.Equal("A", requestor.Last.Image);
@@ -683,7 +683,7 @@ public sealed class MessagingProtocolTests
         Pump(requestor, server);
         server.Receive(default);
         Pump(requestor, server);
-        requestor.Receive(requestor.Last.Tag, 10, new MessageWait(MessageWaitKind.Seconds, 1));
+        requestor.Receive(requestor.Last.Tag, 10, new MessageWait(MessageWaitKind.Seconds, 1_000));
         requestor.Post(new DeadlinePassed(requestor.Deadlines[0].Token));
         Assert.True(requestor.Last.Successful);
         Assert.Equal("", requestor.Last.Image);
@@ -869,7 +869,7 @@ public sealed class MessagingProtocolTests
         Pump(requestor, server);
         requestor.Transport.Abort();
         Pump(server);
-        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 1));
+        server.Receive(default, wait: new MessageWait(MessageWaitKind.Seconds, 1_000));
         Assert.Empty(server.Results);
         server.Post(new DeadlinePassed(server.Deadlines[0].Token));
         Assert.Equal("", server.Last.Image);

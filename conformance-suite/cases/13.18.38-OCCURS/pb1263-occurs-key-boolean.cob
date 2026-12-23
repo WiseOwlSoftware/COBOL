@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1263-occurs-key-boolean
-*> rules: [SR-13.18.38.3-8]
+*> rules: [SR-13.18.38.3-8, 2014-SR-13.18.38.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

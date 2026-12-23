@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2964_length_bit_variable_group
-*> rules: []
+*> rules: [2014-DOC-A.1-53]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

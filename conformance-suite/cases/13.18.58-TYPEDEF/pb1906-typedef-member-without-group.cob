@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1906-typedef-member-without-group
-      *> rules: [GR-13.18.58.4-1]
+      *> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

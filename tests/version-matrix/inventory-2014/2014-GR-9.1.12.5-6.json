@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.5-6",
+ "rule-digest": "5ea19f6e0f12",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseWithLock; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ClosedWithLock",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_5-6; conformance:cases/14.8.26@2002-OPEN-STATEMENT/pb5210_close_lock_locks_file_connector",
+ "notes": "§2014:9.1.12.5 GR6 \"A permanent error exists because an OPEN\". OPEN after CLOSE WITH LOCK is 38 (2002-GR-9_1_12_5-6), and it is the file connector that is locked: pb5210 (S1, R1 and I1 38, a second connector of the same file 00; three organizations)."
+}

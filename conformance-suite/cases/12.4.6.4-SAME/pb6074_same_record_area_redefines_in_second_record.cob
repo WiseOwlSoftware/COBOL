@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6074_same_record_area_redefines_in_second_record
-      *> rules: [GR-12.4.6.4.4-2, GR-13.18.44.4-1]
+      *> rules: [GR-12.4.6.4.4-2, GR-13.18.44.4-1, 2014-GR-12.4.6.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

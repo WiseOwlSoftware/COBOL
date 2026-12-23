@@ -16,9 +16,8 @@
       *> BoundSetEntry node as the ISO sender ADDRESS OF PROGRAM (golden
       *> pb1549_set_program_address_fatal_resume) and takes the same GR4
       *> semantics. This golden pins the ENTRY forms,
-      *> literal and identifier: the per-name raise-site registry
-      *> (EcRaiseSiteRegistryDriftTests) cannot see the BoundSetEntry
-      *> row's loss, because three other sources declare the name.
+      *> literal and identifier: other statements declare the name too,
+      *> so no list of names shows the loss of this statement's row.
       *>
       *> THE RULES.
       *> §2023:8.4.3.13.4 GR4: "If the runtime system cannot locate the

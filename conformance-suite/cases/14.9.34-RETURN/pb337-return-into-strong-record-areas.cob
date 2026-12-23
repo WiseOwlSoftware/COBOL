@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb337-return-into-strong-record-areas
-*> rules: [SR-14.9.34.3-3]
+*> rules: [SR-14.9.34.3-3, 2014-SR-14.9.32.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

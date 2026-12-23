@@ -84,7 +84,7 @@ internal static class OoClassTableBuilder
             // recognition — fires per parse node, so a duplicate/colliding definition dropped below still names its edition).
             var isym = NewInterfaceSymbol(ictx);
             string icsName = isym.ClrName;
-            if (table.Names.NamesInterface(iname) || table.Names.NamesClass(iname)
+            if (table.Names.NamesInterface(isym.Name) || table.Names.NamesClass(isym.Name)
                 || !usedCsNames.Add(icsName))
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
@@ -111,15 +111,29 @@ internal static class OoClassTableBuilder
             table.Names.DeclareParameterNames(ictx.ooParameterName());   // bound as itself: its formals are entries (section 6.7.1)
         }
 
+        // The name the table holds a definition under: its word, or an expansion's name in the group (ExpansionNames.GroupNameOf).
+        string GroupName(Antlr4.Runtime.ParserRuleContext definition, string word) => expanded.Origins.GetValueOrDefault(definition)?.GroupName ?? word;
+
+        // The C# type a definition emits. An expansion's type is named by its EXTERNALIZED name, which is its identity (§2023:9.3.12): two groups
+        // that give it different words name one type, in its own assembly and in either group's. A written definition's is named by its
+        // word (what ObjectRefDescriptor.ClrTypeName gives a description with no type name of its own), or, when an expansion of that
+        // externalized name takes the word's, by the word and a space, which no externalized name ends in (ExternalizedNames.Form).
+        string TypeName(Antlr4.Runtime.ParserRuleContext definition, string word, string externalized) =>
+            (expansionAssembly || expanded.Origins.ContainsKey(definition)) && Runtime.ExternalizedNames.Form(externalized) is { Length: > 0 } identity
+                ? DataItem.WordIdentifier(identity)
+                : DataItem.WordIdentifier(expansionNames.ExpansionTakesTypeNameOf(word) ? word + " " : word);
+
         // One interface definition's symbol (the table's and the parameterized ones); §2023:11.6.3 SR1 screens the AS literal.
         OoInterfaceSymbol NewInterfaceSymbol(Core.InterfaceDefinitionContext ictx)
         {
             string iname = ictx.interfaceName(0).GetText();
-            var isym = new OoInterfaceSymbol(iname, DataItem.WordIdentifier(iname), OoSymbolOrigin.Source)
+            string externalized = Externalized(ictx.externalizedNamePhrase(), iname,
+                "INTERFACE-ID", edition.Edition.CiteRule("§2023:11.6.3 SR1", "§2023:11.6.3 SR1", y2002: "§2002:11.5.2 SR1", y2014: "§2014:11.6.2 SR1"));
+            var isym = new OoInterfaceSymbol(GroupName(ictx, iname), TypeName(ictx, iname, externalized), OoSymbolOrigin.Source)
             {
+                DeclaredName = iname,
                 WrittenName = CobolWordRule.WrittenSpelling(ictx.interfaceName(0), iname),
-                ExternalizedName = Externalized(ictx.externalizedNamePhrase(), iname,
-                    "INTERFACE-ID", edition.Edition.CiteRule("§2023:11.6.3 SR1", "§2023:11.6.3 SR1", y2002: "§2002:11.5.2 SR1", y2014: "§2014:11.6.2 SR1")),
+                ExternalizedName = externalized,
             };
             sources.Add(isym, ictx, expanded.Origins.GetValueOrDefault(ictx));
             return isym;
@@ -282,7 +296,7 @@ internal static class OoClassTableBuilder
             ScreenInheritsNames(id, name, edition);
             // A class named like an interface is ONE report, not two: the interface already holds the emitted name, so
             // the duplicate-class arm below would also have fired on the same definition.
-            if (table.Names.NamesInterface(name))
+            if (table.Names.NamesInterface(sym.Name))
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"'{name}' is defined as both a class and an interface — two kinds of entity cannot share one "
@@ -293,7 +307,7 @@ internal static class OoClassTableBuilder
             {
                 edition.Error(DiagnosticCatalog.OoDefinitionNameNotUnique,
                     $"duplicate class definition '{name}' — object class definitions within a compilation group shall "
-                    + $"have unique object-class-names ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
+                    + $"have unique {edition.Edition.ObjectClassName}s ({UniqueNamesRule(edition)}; class names compare case-insensitively and map to "
                     + "one emitted type)");
                 continue;
             }
@@ -315,15 +329,17 @@ internal static class OoClassTableBuilder
         {
             var id = ctx.classIdParagraph();
             string name = id.className(0).GetText();
-            string csName = copyOf?.ClrName ?? DataItem.WordIdentifier(name);   // MUST match PicInfo.Carrier's mapping
+            // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
+            string externalized = Externalized(id.externalizedNamePhrase(), name,
+                "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"), rejectZeroLength: false);
+            string csName = copyOf?.ClrName ?? TypeName(ctx, name, externalized);
             var bases = id.className().Skip(1).Select(c => c.GetText()).ToList();
-            var sym = new OoClassSymbol(name, csName, OoSymbolOrigin.Source)
+            var sym = new OoClassSymbol(GroupName(ctx, name), csName, OoSymbolOrigin.Source)
             {
+                DeclaredName = name,
                 WrittenName = CobolWordRule.WrittenSpelling(id.className(0), name),
                 CopyOf = copyOf,
-                // §2023:11.3.3 SR1 alone omits the zero-length exclusion (verified on the printed page).
-                ExternalizedName = Externalized(id.externalizedNamePhrase(), name,
-                    "CLASS-ID", edition.Edition.CiteRule("§2023:11.3.3 SR1", "§2023:11.3.3 SR1", y2002: "§2002:11.2.2 SR1", y2014: "§2014:11.3.2 SR1"), rejectZeroLength: false),
+                ExternalizedName = externalized,
                 Bases = bases,
                 BaseName = bases.Count >= 1 ? bases[0] : null,
                 IsFinal = id.FINAL() is not null,
@@ -381,7 +397,7 @@ internal static class OoClassTableBuilder
                 linkedAt.TryAdd((sym, baseSym), k + 1);
                 if (baseSym.IsFinal)
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; object-class-name-2 "
+                        $"class '{sym.DisplayName}': INHERITS FROM '{written[k].GetText()}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }
@@ -413,10 +429,10 @@ internal static class OoClassTableBuilder
             using var atClass = edition.At(sources.Of(sym).classIdParagraph().className(written));   // the name in the INHERITS clause
             edition.Error(DiagnosticCatalog.InheritsClauseRule, chain.Count == 1
                 ? InheritedExpansionOfItself(sym, written)
-                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; object-class-name-2 "
+                  ?? $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
                   + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})"
                 : $"class '{sym.DisplayName}': INHERITS FROM '{through.DisplayName}', which inherits from '{sym.DisplayName}' (the chain "
-                  + $"{string.Join(" -> ", chain)}); object-class-name-2 shall not inherit from object-class-name-1 "
+                  + $"{string.Join(" -> ", chain)}); {edition.Edition.ObjectClassName}-2 shall not inherit from {edition.Edition.ObjectClassName}-1 "
                   + $"directly or indirectly ({edition.Edition.CiteRule("§2023:11.3.3 SR4", "§2023:11.3.3 SR4", y2002: "§2002:11.2.2 SR4", y2014: "§2014:11.3.2 SR4")})");
         }
         foreach (var (sym, _, _) in onCycle) sym.CutSuperclasses();
@@ -432,7 +448,7 @@ internal static class OoClassTableBuilder
             var named = definition.className(written);
             if (ObjectClassNames.NamesOneOf(named, definition.ooParameterName()) || ObjectClassNames.NamesOneOf(named, [definition.className(0)]))
                 return null;
-            string later = $", so '{sym.DisplayName}' would inherit from itself; object-class-name-2 shall not be the name of the class declared "
+            string later = $", so '{sym.DisplayName}' would inherit from itself; {edition.Edition.ObjectClassName}-2 shall not be the name of the class declared "
                 + $"by this class definition ({edition.Edition.CiteRuleFrom2002("§2002:11.2.2 SR3", "§2023:11.3.3 SR3", y2014: "§2014:11.3.2 SR3")})";
             return $"parameterized class '{skeleton.Name}': INHERITS FROM '{named.GetText()}', a class that expands '{skeleton.Name}'"
                 + edition.Edition.CiteFrom2002("; class-name-2 shall not be the name of a parameterized class that expands class-name-1 directly or "
@@ -576,7 +592,7 @@ internal static class OoClassTableBuilder
                 if (ObjectClassNames.NamesOneOf(baseCtx, [id.className(0)]))
                 {
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; object-class-name-2 "
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}' names the class itself; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of the class declared by this class definition ({edition.Edition.CiteRule("§2023:11.3.3 SR3", "§2023:11.3.3 SR3", y2002: "§2002:11.2.2 SR3", y2014: "§2014:11.3.2 SR3")})");
                     continue;
                 }
@@ -589,7 +605,7 @@ internal static class OoClassTableBuilder
                 if (sym is not null && resolvedBase is { IsFinal: false }) sym.AddSuperclass(resolvedBase);
                 if (resolvedBase is { IsFinal: true })
                     edition.Error(DiagnosticCatalog.InheritsClauseRule,
-                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; object-class-name-2 "
+                        $"parameterized class '{name}': INHERITS FROM '{baseName}', which is declared FINAL; {edition.Edition.ObjectClassName}-2 "
                         + $"shall not be the name of a class defined with the FINAL clause ({edition.Edition.CiteRule("§2023:11.3.3 SR5", "§2023:11.3.3 SR5", y2002: "§2002:11.2.2 SR5", y2014: "§2014:11.3.2 SR5")} / {edition.Edition.Cite("§2023:11.3.4 GR3", "§2023:11.3.4 GR3", y2002: "§2002:11.2.3 GR3", y2014: "§2014:11.3.3 GR3")})");
             }
         }

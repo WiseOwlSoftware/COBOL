@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-generate-report-name-no-control
-*> rules: [SR-14.9.16.3-2]
+*> rules: [SR-14.9.16.3-2, 2014-SR-14.9.15.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

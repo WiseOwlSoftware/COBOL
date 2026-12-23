@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb2923_divide_remainder_float_edited
-*> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7]
+*> rules: [GR-14.9.12.4-5, GR-14.9.12.4-6, GR-14.9.12.4-7,
+*>    2014-SR-14.9.11.2-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

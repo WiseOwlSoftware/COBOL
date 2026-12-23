@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2840_literal_names_edition_spelled
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-DOC-A.1-61]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-varying-from-own-counter
-      *> rules: [SR-13.18.64.3-3]
+      *> rules: [SR-13.18.64.3-3, 2014-SR-13.18.64.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

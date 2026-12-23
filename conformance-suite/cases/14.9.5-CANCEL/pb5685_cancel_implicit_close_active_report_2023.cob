@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5685_cancel_implicit_close_active_report_2023
-      *> rules: [GR-14.9.5.4-9]
+      *> rules: [GR-14.9.5.4-9, GR-14.6.13.1.6-T13.123]
       *> accept: {from: 2023}
       *> requires: [A.4.7, A.4.11]
       *> source-format: fixed

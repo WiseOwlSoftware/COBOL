@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb399-evaluate-range-class-mix
-*> rules: [GR-8.3.3.2.4-2, SR-14.9.13.3-4]
+*> rules: [GR-8.3.3.2.4-2, SR-14.9.13.3-4, 2014-SR-14.9.12.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1364-when-after-match-arithmetic-formation
-*> rules: [SR-7.3.13.3-14]
+*> rules: [SR-7.3.13.3-14, 2014-SR-7.3.10.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

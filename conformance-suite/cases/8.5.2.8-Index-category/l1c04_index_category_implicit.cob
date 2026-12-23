@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_index_category_implicit
-      *> rules: [GR-8.5.2.8-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-8.5.2.8-1, 2014-GR-8.5.2.7-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.5.2.8 GR1 — an item IMPLICITLY usage index (inherited

@@ -149,7 +149,7 @@ public sealed class MessagingPeerTests : IDisposable
     {
         var time = new ManualTime();
         var server = Peer("WAIT", time);
-        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5)));
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5_000)));
         Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
         Assert.Equal(TimeSpan.FromSeconds(5), time.Due);
         Assert.False(waiting.IsCompleted);                                            // nothing has passed yet
@@ -167,7 +167,7 @@ public sealed class MessagingPeerTests : IDisposable
         // wait of 5,000,000 seconds (about 58 days, past one timer's 49.7-day range) is one timer of one day, never a timer that ends at the platform's cap.
         var time = new ManualTime();
         var server = Peer("LONGWAIT", time);
-        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5_000_000)));
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5_000_000_000)));
         Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
         Assert.Equal(TimeSpan.FromSeconds(CobolTiming.MaxSeconds), time.Due);
         time.Advance();
@@ -268,7 +268,7 @@ public sealed class MessagingPeerTests : IDisposable
         var faults = new List<(string Where, Exception Fault)>();
         server.Fault = (where, fault) => faults.Add((where, fault));
         string runId = server.RunId!;
-        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5)));
+        var waiting = OnThread(() => server.Receive(default, 100, new MessageWait(MessageWaitKind.Seconds, 5_000)));
         Assert.True(time.Armed.Wait(Guard), "the deadline was never armed");
         time.Advance();
         Assert.Same(thrown, Assert.ThrowsAny<Exception>(() => Result(waiting)));      // the statement's own cancel: its caller sees it

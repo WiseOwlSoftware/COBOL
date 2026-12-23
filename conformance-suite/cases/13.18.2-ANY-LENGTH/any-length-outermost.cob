@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: any-length-outermost
-*> rules: [SR-13.18.2.3-2]
+*> rules: [SR-13.18.2.3-2, 2014-SR-13.18.2.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

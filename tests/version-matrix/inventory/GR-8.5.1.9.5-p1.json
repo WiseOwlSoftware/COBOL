@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.9.5-p1",
+ "rule-digest": "41df887d7bdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_initialized; conformance:cases/13.18.38-OCCURS/pb1267_dyn_initialized_seed; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-18",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.9.5. Arms: VALUE items (dyn_initialized); category defaults and intermediate occurrences (pb1267); a receiving operand keeps the stored value (R2); FILLER items (WITH FILLER): probe only; without INITIALIZED the content is undefined. Add 2023 to dyn_initialized, pb1267_dyn_initialized_seed."
+}

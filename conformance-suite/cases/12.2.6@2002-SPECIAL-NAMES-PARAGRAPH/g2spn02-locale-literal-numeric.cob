@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2spn02-locale-literal-numeric
-      *> rules: [2002-SR-12.2.6.2-10]
+      *> rules: [2002-SR-12.2.6.2-10, 2014-SR-12.3.6.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

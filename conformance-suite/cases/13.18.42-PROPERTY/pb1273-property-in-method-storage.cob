@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1273-property-in-method-storage
-*> rules: [SR-13.18.42.3-1]
+*> rules: [SR-13.18.42.3-1, 2014-SR-13.18.42.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

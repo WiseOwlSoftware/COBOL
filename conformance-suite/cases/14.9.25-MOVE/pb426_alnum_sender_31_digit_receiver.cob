@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb426_alnum_sender_31_digit_receiver
-*> rules: [GR-14.9.25.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.25.4-6, 2014-GR-14.9.24.3-6]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

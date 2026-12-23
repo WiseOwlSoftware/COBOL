@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_18_2-1
-      *> rules: [2002-SR-13.16.18.2-1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.18.2-1, 2014-SR-13.18.20.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.18.2 SR1 (Entry-name clause). An output test: the

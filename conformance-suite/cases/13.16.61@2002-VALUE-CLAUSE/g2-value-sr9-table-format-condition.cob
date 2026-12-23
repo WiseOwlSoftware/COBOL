@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-value-sr9-table-format-condition
-      *> rules: [2002-SR-13.16.61.2-9]
+      *> rules: [2002-SR-13.16.61.2-9, 2014-SR-13.18.63.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

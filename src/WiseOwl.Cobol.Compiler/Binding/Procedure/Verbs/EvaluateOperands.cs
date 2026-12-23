@@ -17,19 +17,34 @@ internal static class EvaluateOperands
 {
     /// <summary>⛔ THE ONE bare-operand classification, named on Table 15's ROW axis and mapped to the COLUMN
     /// axis for a selection subject. A bare word that RESOLVES to a level-88 (§2023:8.8.4.2.7 GR2) or a switch-status
-    /// (§2023:8.8.4.6) condition-name IS a condition, not an identifier; a boolean operand (§2023:8.8.2) is a boolean
-    /// expression until SR6 says otherwise; everything else is <see cref="OperandKindOf"/>'s syntactic
-    /// question.</summary>
-    internal static EvaluateObjectOperand? BareOperandKind(Core.ValueOperandContext vo, in BareOperandAnalysis bare) =>
+    /// (§2023:8.8.4.6) condition-name IS a condition, not an identifier; a single literal is a literal whatever its class (GR1);
+    /// any other boolean operand (§2023:8.8.2) is a boolean expression; everything else is <see cref="OperandKindOf"/>'s
+    /// syntactic question. SR6's change for one WHEN phrase is the pair's (<c>WhenPhraseBinder.ClassifyPair</c>).</summary>
+    /// <param name="written">The whole operand as written, its parentheses included; <paramref name="vo"/> is what they enclose.</param>
+    internal static EvaluateObjectOperand? BareOperandKind(StatementBinder host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo,
+        in BareOperandAnalysis bare) =>
         bare.Form switch
         {
             BareOperandForm.ConditionName or BareOperandForm.SwitchStatus => EvaluateObjectOperand.Condition,
+            BareOperandForm.Boolean or BareOperandForm.Value when IsSingleLiteral(host, written, vo) => EvaluateObjectOperand.Literal,
             BareOperandForm.Boolean => EvaluateObjectOperand.BooleanExpression,
             // §2023:14.9.13.3 SR5 — "a class condition without the identifier": a bare class-name / alphabet-name is a
             // partial-expression by its resolved SYMBOL, the spelling the grammar hands to valueOperand.
             BareOperandForm.ClassName => EvaluateObjectOperand.PartialExpression,
             _ => OperandKindOf(vo),
         };
+
+    /// <summary>§2023:14.9.13.4 GR1 (§2002:14.8.12.3 GR1, §2014:14.9.12.3 GR1): "If an operand of the EVALUATE statement
+    /// consists of a single literal, that operand is treated as a literal, not as an expression." The class of the literal does
+    /// not matter, so a boolean literal is one although §2023:8.8.2 also lists it among the boolean expressions. A constant-name
+    /// is the literal it stands for (§2023:13.10.4 GR1) and a symbolic-character is a figurative constant (§2023:8.3.3.6.2
+    /// Format 7), so neither is an identifier. An operand in parentheses is an expression, never a single literal.</summary>
+    private static bool IsSingleLiteral(StatementBinder host, Antlr4.Runtime.ParserRuleContext written, Core.ValueOperandContext vo)
+    {
+        if (vo.nonNumericLiteral() is { } nn)
+            return nn.predefinedNull() is null && written.Start.TokenIndex == vo.Start.TokenIndex;
+        return vo.arithmeticExpression() is { } expr && SoleOperand.DataRef(expr) is { } dref && host.Expr.LiteralAliasOf(dref) is not null;
+    }
 
     /// <summary>Classify a bare value operand as identifier / literal / arithmetic-expression, or null when the
     /// shape is not one of those with certainty — §2023:14.9.13.4 GR1's question: "If an operand of the EVALUATE

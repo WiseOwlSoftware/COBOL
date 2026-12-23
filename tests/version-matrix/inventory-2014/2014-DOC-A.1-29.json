@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-29",
+ "rule-digest": "05f5950f0e38",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-29; src/WiseOwl.Cobol.Runtime/IO/FileCharacterSet.cs#HasCharacterWithoutByteImage; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordHasCharacterWithoutByteImage; src/WiseOwl.Cobol.Runtime/IO/LineSequentialCharacterSet.cs#Contains; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#RecordAreaOutsideLineCharacterSet; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs; src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Lowering/Emit/StorageImage.cs#StorageImage; src/WiseOwl.Cobol.Frontend/Common/CompilationInputs.cs#ReadSourceText; src/WiseOwl.Cobol.Frontend/Common/SourceTextDecoder.cs#Decode; src/WiseOwl.Cobol.Frontend/Diagnostics/SourceTextFindings.cs#SourceTextFindings.Read",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions_wide; conformance:cases/15.26.4-Returned-value-rules/pb59_repertoire_identity; conformance:cases/A.1-Implementor-defined-language-element-list/pb690_file_character_set_85; conformance:cases/8.3.3.2-Alphanumeric-literals/pb2919_hex_literal_ff_is_the_storage_byte; conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character; conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_binary_and_bit_views_of_wide_character",
+ "notes": "§2014:A.1 item 29. All six MATCH at 2014; another encoding or storage-byte law changes their lines. The line sequential case of COBOL 2023 is refused at 2014 (COBOL0900)."
+}

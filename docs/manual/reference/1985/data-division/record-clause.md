@@ -112,7 +112,7 @@ must be the same length ([§1985:VII.3.8.4 GR2](../../../../standard/1985/sectio
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **43** (Annex A.3, processor-dependent): Claimed — on BOTH organizations the item names, from COBOL-2002 on
+- **DOC-A.3-43** (Annex A.3, processor-dependent): Zero-length record for relative/sequential files
 - **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
 - **D-FIXED-REWRITE-SIZE** (determination): the size of the record a sequential REWRITE releases through a record description shorter than a Format 1 file's integer-1, per edition
 - **D-SORT-RELEASE-SIZE-85** (determination): a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85
@@ -128,7 +128,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **D-SMA** (determination): the sort-merge STATEMENT exception conditions ([§2023:14.9.40.4 GR9](../../../../standard/2023/clause-14-9-40/#14-9-40-4-gr9), GR10, GR12 b), GR13; [§2023:14.9.24.4 GR6](../../../../standard/2023/clause-14-9-24/#14-9-24-4-gr6), GR7, GR8, GR12; [§2023:13.18.43.4 GR14b](../../../../standard/2023/clause-13-18-43/#13-18-43-4-gr14), GR19 b); [§2023:14.6.13.1.1](../../../../standard/2023/clause-14-6/#14-6-13-1-1); [§2023:14.6.13.1.3 GR2](../../../../standard/2023/clause-14-6/#14-6-13-1-3-gr2))
 - **D-WRT1** (Annex A.2, undefined): the bytes a WRITE or REWRITE sends past the end of record-name-1
-- **A.4.13** (Annex A.4, optional module): Claimed
+- **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 - **DOC-A.1-147** (Annex A.1, implementor-defined): RECORD clause — the implicit RECORD clause when no RECORD clause is specified
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
@@ -239,6 +239,7 @@ AFTER END: 13
 - [COBOL2009](../../../../reference/diagnostics/cobol2009/) (error): A file description clause states an ordered integer pair whose upper bound is not greater than its lower.
 - [COBOL2010](../../../../reference/diagnostics/cobol2010/) (error): A record description entry associated with a file description entry describes a record whose size is outside the range…
 - [COBOL2922](../../../../reference/diagnostics/cobol2922/) (error): The data item named by the DEPENDING phrase of a RECORD IS VARYING clause is not one the rule admits.
+- [COBOL6847](../../../../reference/diagnostics/cobol6847/) (error): Two file control entries of the run unit describe the same external file connector and specify a clause differently.
 <!-- /generated:diagnostics -->
 
 ## Proven by

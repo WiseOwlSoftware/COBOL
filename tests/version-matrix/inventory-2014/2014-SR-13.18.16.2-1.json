@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.16.2-1",
+ "rule-digest": "e2830eee4d43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitReportControlClause",
+ "test-ref": "conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-SR-13_16_15_2-1; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-GR-13_16_15_3-6; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings",
+ "notes": "CONTROLS ARE and CONTROL IS drive the same breaks, and the crossed spellings run (pb7608); a spelling read differently would refuse the case or lose its footings."
+}

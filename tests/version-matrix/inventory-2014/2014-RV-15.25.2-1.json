@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.25.2-1",
+ "rule-digest": "42ef6a9f3c90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#EcFunctions.File",
+ "test-ref": "conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-RV-15_23_2-1; conformance:cases/15.23@2002-EXCEPTION-FILE-function/2002-RV-15_23_2-1-2; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_last_exception; conformance:cases/15.28.4-Returned-value-rules/pb7731_exception_file_of_named_exception",
+ "notes": "§2014:15.25.2 RV1 (alphanumeric). a) zeros and c) status plus SELECT name: the 2002 cases; c) after GOBACK RAISING LAST EXCEPTION: pb7731 last-exception (two spaces would print); b) two spaces after GOBACK RAISING a named EC-I-O: pb7731 named; after RAISE and EXIT RAISING: probe only."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.37.2-5",
+ "rule-digest": "5b659fad0d6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportNextGroupBinder.cs#BindNextGroupClauses",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957-next-group-next-page-in-page-footing; conformance:cases/8.4.3.15-Report-counters/pb957_next_group_forms; conformance:cases/13.18.37-NEXT-GROUP/SR-13_18_37_3-5",
+ "notes": "NEXT PAGE in a page footing draws COBOL2284; another form in a PF is accepted (forms PF NEXT GROUP + 1)."
+}

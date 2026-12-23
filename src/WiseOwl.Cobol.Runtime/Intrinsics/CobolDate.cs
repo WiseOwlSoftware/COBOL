@@ -146,9 +146,9 @@ public static class CobolDate
     private static long YearToYyyyAt(long yy, long off, long b)
     {
         if (yy is < 0 or > 99)
-            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-1 {yy} is not a nonnegative integer less than 100 (§2023:15.100.3 r1)");
+            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-1 {yy} is not a nonnegative integer less than 100 (§2023:15.100.3 AR1)");
         if (b is <= 1600 or >= 10000)
-            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-3 {b} is not greater than 1600 and less than 10000 (§2023:15.100.3 r4)");
+            return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-3 {b} is not greater than 1600 and less than 10000 (§2023:15.100.3 AR4)");
         long max = off + b;                                   // r1: maximum-year
         if (max is <= 1699 or >= 10000)
             return Exceptions.ExceptionState.ArgumentError($"YEAR-TO-YYYY argument-2 + argument-3 = {max} is not greater than 1699 and less than 10000 (§2023:15.100.3 AR6)");
@@ -178,7 +178,7 @@ public static class CobolDate
     private static long DateToYyyymmddAt(long date, long off, long baseYear)
     {
         if (date is < 1 or > 999999)
-            return Exceptions.ExceptionState.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 r1)");
+            return Exceptions.ExceptionState.ArgumentError($"DATE-TO-YYYYMMDD argument-1 {date} is not a positive integer less than 1000000 (§2023:15.23.3 AR1)");
         long y = YearToYyyyAt(date / 10000, off, baseYear);   // §2023:15.23.4 RV1 delegation
         // ⛔ AN ERRORED DELEGATION RETURNS THE DOCUMENTED DEFAULT WHOLE: the core's 0 is
         // never a legal windowed year, and composing mmdd onto it manufactured a value out of an evaluation
@@ -200,7 +200,7 @@ public static class CobolDate
     private static long DayToYyyydddAt(long day, long off, long baseYear)
     {
         if (day is < 1 or > 99999)
-            return Exceptions.ExceptionState.ArgumentError($"DAY-TO-YYYYDDD argument-1 {day} is not a positive integer less than 100000 (§2023:15.25.3 r1)");
+            return Exceptions.ExceptionState.ArgumentError($"DAY-TO-YYYYDDD argument-1 {day} is not a positive integer less than 100000 (§2023:15.25.3 AR1)");
         long y = YearToYyyyAt(day / 1000, off, baseYear);     // §2023:15.25.4 RV1 delegation
         // The errored delegation returns the documented default WHOLE (see DateToYyyymmddAt — the probe
         // measured SUMHIGH-OFF=0000365, a manufactured value, where the documented default is 0).
@@ -441,7 +441,7 @@ public static class CobolDate
             // as an out-of-range argument-2 is; a TIME-ONLY format never reads the day, so it rolls freely.
             if (hasDate && !IntegerDateForm.Contains(day))
                 return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"the UTC adjustment (§2023:15.40.4 r2) moves the date to integer date form {day}, outside "
+                    $"the UTC adjustment (§2023:15.40.4 RV2) moves the date to integer date form {day}, outside "
                     + "1..3,067,671 (§2023:15.5.2) — the year would leave the §2023:15.3.1.3 range 1601..9999");
         }
 
@@ -520,7 +520,7 @@ public static class CobolDate
     public static string FormattedTime(string format, Int128 secUnscaled, int secScale, long offsetMinutes,
                                        bool leapSecond = false)
         => SecondsOutOfStandardForm("FORMATTED-TIME", "argument-2", secUnscaled, secScale, leapSecond)
-           || OffsetOutOfRange("FORMATTED-TIME", "argument-3", offsetMinutes, "§2023:15.41.3 r4")
+           || OffsetOutOfRange("FORMATTED-TIME", "argument-3", offsetMinutes, "§2023:15.41.3 AR4")
             // The predicate raised; this arm owes only the substituted result, and it READS the class rather
             // than spelling a literal (CONFORMANCE.md row DOC-A.1-90's zero-length class — the row names
             // FORMATTED-TIME in it).
@@ -612,7 +612,7 @@ public static class CobolDate
         if (sec.Sig >= 0 && CobolDec.Compare(sec, CobolDec.From(bound, 0)) < 0) return false;
         Exceptions.ExceptionState.ArgumentError(
             $"{fn} {argName} is not in standard numeric time form: the value shall be >= 0 and < {bound:N0} "
-            + $"(ISO §2023:7.3.17.4 {(leapSecond ? "GR4, LEAP-SECOND ON" : "GR5, LEAP-SECOND OFF")})");
+            + $"(ISO {(leapSecond ? "§2023:7.3.17.4 GR4, LEAP-SECOND ON" : "§2023:7.3.17.4 GR5, LEAP-SECOND OFF")})");
         return true;
     }
 
@@ -849,9 +849,10 @@ public static class CobolDate
 
     /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) on the EXACT carrier: <c>a1 + a2/100000</c> as an exact scaled
     /// value at scale (a2.scale + 5) — the arm an all-fixed-point argument list takes, where the EAE's division
-    /// by 10⁵ IS the scale shift and nothing is rounded. A Dec- or float-carried argument-2 takes
-    /// <see cref="CombinedDatetimeDec"/> instead. The §2023:15.17.3 argument screen is shared by both
-    /// carriers — see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
+    /// by 10⁵ IS the scale shift and nothing is rounded, under native arithmetic. A Dec-carried argument-2 and a standard arithmetic mode take
+    /// <see cref="CombinedDatetimeDec"/> instead, and an argument-2 whose fraction digits leave no room for the date in the carrier
+    /// <see cref="CombinedDatetimeWhole"/>. The §2023:15.17.3 argument screen is shared by every
+    /// carrier — see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
     [GeneratedCodeCallable]
     public static Int128 CombinedDatetime(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
     {
@@ -865,9 +866,19 @@ public static class CobolDate
         return CobolIntrinsics.ExactAdd(CobolIntrinsics.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
     }
 
+    /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) under native arithmetic at a run-time scale: the exact <c>a1 + a2/100000</c> of
+    /// seconds whose fraction digits, five more, stand past the Int128 carrier beside the date (<see cref="CombinedDatetime"/>), for the
+    /// receiver to round once.</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact CombinedDatetimeWhole(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
+        => CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)
+            ? CobolExact.From(0, 0)
+            : CobolExact.Add(CobolExact.From(integerDate, 0), CobolExact.From(secUnscaled, secScale + 5));
+
     /// <summary>
     /// COMBINED-DATETIME on the SDIDI carrier — §2023:15.17.4 RV1's equivalent arithmetic expression written out,
-    /// <c>argument-1 + (argument-2 / 100000)</c>, where §2023:15.4.1 r1 requires the returned value to EQUAL it.
+    /// <c>argument-1 + (argument-2 / 100000)</c>, in the arithmetic in effect (<see cref="DecArithmetic"/>: 34 digits, or the 32 of
+    /// ARITHMETIC IS STANDARD at 2014), where §2023:15.4.1 r1 requires the returned value to EQUAL it.
     /// </summary>
     /// <remarks>
     /// <para>⛔ THE ARGUMENT IS NOT BOUNDED IN ITS FRACTION DIGITS, so no compile-time working scale may stand in
@@ -881,16 +892,16 @@ public static class CobolDate
     /// arithmetic expression — displayed 1.03661123456, and §2023:15.4.1 RV1's relation condition (its NOTE 2)
     /// <c>function-identifier = equivalent-arithmetic-expression</c>, which "will evaluate to true", evaluated
     /// FALSE.</para>
-    /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale; it
+    /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale, and the addition rounds: the date
+    /// 150000 beside 86399.99999999999999999999999999 seconds needs 37 digits, so the value is 150000.864. It
     /// is written as the EAE's own <c>/ 100000</c> rather than as an exponent shift so the body reads as the rule
     /// it implements. Both carriers share ONE argument screen, so the §2023:15.17.3 guards cannot drift apart.</para>
     /// </remarks>
     [GeneratedCodeCallable]
-    public static CobolDec CombinedDatetimeDec(CobolRounding mode, long integerDate, CobolDec seconds, bool leapSecond = false)
+    public static CobolDec CombinedDatetimeDec(DecArithmetic ar, long integerDate, CobolDec seconds, bool leapSecond = false)
         => CombinedDatetimeOutOfRange(integerDate, seconds, leapSecond)
             ? CobolDec.From(0, 0)
-            : CobolDec.Add(CobolDec.From(integerDate, 0),
-                           CobolDec.Div(seconds, CobolDec.From(100000, 0), mode), mode);
+            : ar.Add(CobolDec.From(integerDate, 0), ar.Div(seconds, CobolDec.From(100000, 0)));
 
     /// <summary>
     /// The SAME §2023:15.17.3 screen on the BINARY64 carrier — the THIRD arm of a two-arm question.
@@ -914,7 +925,7 @@ public static class CobolDate
         {
             Exceptions.ExceptionState.ArgumentError(
                 "COMBINED-DATETIME has a non-finite argument, which is in neither integer date form "
-                + "(§2023:15.17.3 r1 / §2023:15.5.2) nor standard numeric time form (§2023:15.17.3 r2 / §2023:15.5.5)");
+                + "(§2023:15.17.3 AR1 / §2023:15.5.2) nor standard numeric time form (§2023:15.17.3 AR2 / §2023:15.5.5)");
             return true;
         }
         long date = integerDate <= long.MinValue ? long.MinValue
@@ -933,7 +944,7 @@ public static class CobolDate
         if (!IntegerDateForm.Contains(integerDate))
         {
             Exceptions.ExceptionState.ArgumentError(
-                $"COMBINED-DATETIME argument-1 {integerDate} outside 1..3,067,671 (§2023:15.17.3 r1 / §2023:15.5.2)");
+                $"COMBINED-DATETIME argument-1 {integerDate} outside 1..3,067,671 (§2023:15.17.3 AR1 / §2023:15.5.2)");
             return true;
         }
         return SecondsOutOfStandardForm("COMBINED-DATETIME", "argument-2", seconds, leapSecond);

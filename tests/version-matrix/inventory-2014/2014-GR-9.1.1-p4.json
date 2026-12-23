@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-p4",
+ "rule-digest": "cc4162b78957",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.1-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.1-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences define the physical record and say that its size depends on the hardware; no size is required (§2014:9.1.1 p4)."
+}

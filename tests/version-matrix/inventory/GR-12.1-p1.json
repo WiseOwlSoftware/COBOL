@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.1-p1",
+ "rule-digest": "cb2eecf3b038",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#environmentDivision; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationSection",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/GR-12_3_7_4-9; conformance:cases/12.3.5-SOURCE-COMPUTER/pb5795_computer_name_spelled_as_device_name; conformance:cases/12.4.5.5-General/GR-12_4_5_5_3-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:12.1. Arms: compiling and object computer configuration (GR-12_3_7_4-9 OBJECT-COMPUTER collating sequence gives Q); input-output control information (GR-12_4_5_5_3-1 keys 1 2 3); special hardware and control techniques via SPECIAL-NAMES (same Q case)."
+}

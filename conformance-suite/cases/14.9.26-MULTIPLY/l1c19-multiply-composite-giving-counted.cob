@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c19-multiply-composite-giving-counted
-      *> rules: [SR-14.9.26.3-4]
+      *> rules: [SR-14.9.26.3-4, 2014-SR-14.7.6-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: pb3514_function_result_device_form
-*> rules: [GR-14.9.11.4-1, RV-15.4.1-p4, DOC-A.1-92, DOC-A.1-56]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.11.4-1, RV-15.4.1-p4, DOC-A.1-92, DOC-A.1-56,
+*>    2014-DOC-A.1-85, 2014-AR-15.19.2-1, 2014-AR-15.21.2-1,
+*>    2014-RV-15.56.3-1]
+*> accept: {from: 2002}
 *> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified

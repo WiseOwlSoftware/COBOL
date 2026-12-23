@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2mid08-set-property-returning
-      *> rules: [2002-SR-11.6.2-7]
+      *> rules: [2002-SR-11.6.2-7, 2014-SR-11.7.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

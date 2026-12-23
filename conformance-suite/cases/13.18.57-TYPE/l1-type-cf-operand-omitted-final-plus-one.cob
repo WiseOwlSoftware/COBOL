@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-type-cf-operand-omitted-final-plus-one
-*> rules: [SR-13.18.57.3-11]
+*> rules: [SR-13.18.57.3-11, 2014-SR-13.18.57.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

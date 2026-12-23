@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: gl2m2_evaldir_directives_in_text
-*> rules: [SR-7.3.13.3-8]
-*> accept: [2002]
+*> rules: [SR-7.3.13.3-8, 2014-GR-7.3.9.3-1, 2014-SR-7.3.10.2-6,
+*>    2014-SR-7.3.10.2-8, 2014-SR-7.3.10.2-9, 2014-SR-7.3.10.2-5]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:7.3.13.3 SR8 — EVALUATE directive text-1 / text-2 holding

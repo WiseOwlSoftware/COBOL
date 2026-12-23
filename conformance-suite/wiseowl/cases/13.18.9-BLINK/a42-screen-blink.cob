@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: a42-screen-blink
-*> rules: [GR-13.18.9.3-1, GR-13.18.9.3-2, FMT-13.18.9.2]
+*> rules: [GR-13.18.9.3-1, GR-13.18.9.3-2, FMT-13.18.9.2, DOC-A.4.2-6,
+*>    SR-8.10-T1.13, 2014-DOC-A.4.1-6, 2014-GR-13.18.9.2-1,
+*>    2014-GR-13.18.9.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

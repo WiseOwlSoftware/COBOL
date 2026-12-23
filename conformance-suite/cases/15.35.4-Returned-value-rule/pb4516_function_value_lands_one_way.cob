@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb4516_function_value_lands_one_way
-*> rules: [RV-15.35.4-1, RV-15.4.1-p4]
-*> accept: [2002]
+*> rules: [RV-15.35.4-1, RV-15.4.1-p4, RV-15.6-T21.29]
+*> accept: [2002, 2023]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -70,7 +70,7 @@ PROCEDURE DIVISION.
     MOVE R TO E
     MOVE R2 TO EB
     DISPLAY "L7 " E " " EB
-    CALL "PB4516SUB" USING BY CONTENT FUNCTION EXP10 (-6)
+    CALL "PB4516SUB" AS NESTED USING BY CONTENT FUNCTION EXP10 (-6)
     STOP RUN.
 
 IDENTIFICATION DIVISION.

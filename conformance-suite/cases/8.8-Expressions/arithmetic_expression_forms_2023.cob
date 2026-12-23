@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: arithmetic_expression_forms_2023
-      *> rules: [SR-8.8.1.1-p1]
+      *> rules: [SR-8.8.1.1-p1, GR-8.7.1-T2.1, GR-8.7.1-T2.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

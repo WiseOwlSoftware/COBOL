@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-p7",
+ "rule-digest": "6aae470ac9a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder",
+ "test-ref": "conformance:cases/15.61.4-Returned-value-rules/pb4827_even_median_through_a_dynamic_capacity_table_all_lands_by_the_binary64; conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table",
+ "notes": "§2014:15.3 p7. After SET CAP TO 3 (was 4), M1 EQ becomes M1 NE if ALL ranged past the current capacity. kb/Work PB7934: a range that is a run-time value (OCCURS DEPENDING ON or a dynamic-capacity table) is accepted as the whole argument list of a function that takes two arguments or more, and gives as many arguments as there are elements: PRESENT-VALUE (A (ALL)) with 3 elements, then 4. A range that gives too few is determination D-ALL-SUBSCRIPT-ARGUMENTS (docs/conformance/3)."
+}

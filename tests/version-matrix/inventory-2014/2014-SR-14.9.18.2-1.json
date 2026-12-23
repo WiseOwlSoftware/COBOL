@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.18.2-1",
+ "rule-digest": "1a3da8916120",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#ifStatement",
+ "test-ref": "conformance:cases/14.9.51-WRITE/pb5570_external_advancing_in_class_object; conformance:cases/14.9.19-IF/SR-14_9_19_3-1; conformance:cases/14.9.19-IF/l1_if_format1_arms; conformance:cases/14.9.19-IF/pb396-if-empty-consequent",
+ "notes": "§2014:14.9.18.2 SR1. Arms: imperative statements as statement-1 and statement-2 (l1_if_format1_arms); at least one required (pb396, COBOL2072); imperatives followed by a conditional statement as statement-1 (SR-14_9_19_3-1); a non-delimited conditional statement as statement-2 (pb5570, ELSE IF ended by the period). Imperatives followed by a conditional statement in statement-2: probe only (accepted, output as expected)."
+}

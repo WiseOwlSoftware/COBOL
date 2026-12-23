@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5078-page-limit-four-digits-legal
-      *> rules: [SR-13.18.39.3-5]
+      *> rules: [SR-13.18.39.3-5, 2014-SR-13.18.39.2-5]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

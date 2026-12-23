@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5801_relative_key_level66
-      *> rules: [SR-12.4.5.13.3-2]
+      *> rules: [SR-12.4.5.13.3-2, 2014-FMT-12.4.4.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

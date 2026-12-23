@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-replace-pseudo-text-continuation
-      *> rules: [2002-SR-7.1.3.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.1.3.2-8, 2014-SR-7.2.3.2-8]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.1.3.2 SR8 - "Character-strings within pseudo-text-1 and

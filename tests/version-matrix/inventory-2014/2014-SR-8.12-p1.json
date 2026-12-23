@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.12-p1",
+ "rule-digest": "e2389111cedc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb1366-define-name-is-directive-word-imp; conformance:cases/7.3.11-DEFINE/pb5599_define_name_flag_85; conformance:cases/7.3.25-TURN/pb5599_turn_file_name_flag_85; conformance:cases/7.3-Compiler-directives/pb5599_directive_word_as_data_name",
+ "notes": "§2014:8.12. Not reserving a listed word would accept the three refusal cases. Arms: word refused as a compilation-variable-name: pb1366 imp, pb5599 define flag_85; word read as a directive word in TURN: pb5599 turn; user-defined word outside directives: pb5599 data name; the other words of the table: probe only (every word of the table is COBOL2650 in >>DEFINE)."
+}

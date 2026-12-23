@@ -112,6 +112,14 @@ internal static class IntrinsicCarrierRules
         "MEDIAN", "MIDRANGE",                                       // §2023:15.61.4 / §2023:15.62.4 — AlignedArgs
     }.ToFrozenSet(StringComparer.Ordinal);
 
+    /// <summary>The functions whose native Int128 value stands at its arguments' COMMON scale, the ones
+    /// <see cref="AlignmentMayLeaveCarrier"/> answers for: the <see cref="CrossAligningFunctions"/>, which align every argument, and MAX and
+    /// MIN, which compare each argument at its own scale and deliver the ONE selected at the common scale. A 31-digit integer selected
+    /// beside an item of 8 fraction digits needs 39 digits there, so its content (§2023:15.59.4 RV1, §2023:15.63.4 RV1) is
+    /// delivered at its own scale by the exact lane.</summary>
+    internal static bool ValueStandsAtTheCommonScale(string functionName) =>
+        CrossAligningFunctions.Contains(functionName) || functionName is "MAX" or "MIN";
+
     /// <summary>
     /// ⛔ THE FUNCTIONS WHOSE STANDARD INTERMEDIATE ARGUMENT KEEPS ALL 32 DIGITS UNDER ARITHMETIC IS STANDARD. Every other
     /// numeric argument that is a standard intermediate data item is "rounded to 31 digits" when it "is the argument of a function and
@@ -345,12 +353,16 @@ internal static class IntrinsicCarrierRules
     ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
     ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
     ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
+    ///   <item><c>CombinedDatetime</c> — §2023:15.17.4 RV1's <c>argument-1 + (argument-2 / 100000)</c> puts up to 36 fraction digits
+    ///         beside a 7-digit date (argument-2 has no fraction-digit limit, §2023:15.5.5), more than the intermediate holds, so its
+    ///         addition rounds a fixed-point argument too.</item>
     /// </list>
     /// </remarks>
     internal static readonly FrozenSet<string> StandardValueFixedByRule = new[]
     {
         "SQRT", "FACTORIAL",
         "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
+        "COMBINED-DATETIME",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>
@@ -373,8 +385,9 @@ internal static class IntrinsicCarrierRules
     /// <para>⛔ INTEGER (<c>Floor</c>) IS DELIBERATELY ABSENT. §2023:15.44.4 RV1 gives it no equivalent arithmetic expression
     /// — "the greatest integer less than or equal to the value of argument-1" — so §2023:15.4.1 RV1 does not make its
     /// argument an operand of an arithmetic expression, and the value of a data item argument is the item's own
-    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term). MAX / MIN /
-    /// ORD-MAX / ORD-MIN are absent for the same reason (§2023:15.59.4 / §2023:15.63.4 return the CONTENT of an argument).
+    /// (INTEGER-PART's EAE reaches INTEGER with an argument that is ALREADY an SDIDI, the ABS term); only the integer it returns is held in
+    /// the intermediate (§2023:15.4.1; the renderer's INTEGER arm). MAX / MIN / ORD-MAX / ORD-MIN are absent too: they have no expression, and
+    /// their argument is converted because their comparisons are (§2023:8.8.4.2.4), which <see cref="SelectionFunctions"/> says.
     /// <c>ExactCarrierBoundaryDriftTests</c> pins both facts.</para>
     /// </remarks>
     internal static readonly FrozenSet<string> EquivalentExpressionUnaryArms = new[]
@@ -393,28 +406,26 @@ internal static class IntrinsicCarrierRules
         internal bool Unbounded => Digits == 0;
     }
 
-    /// <summary>Can aligning a cross-aligning call's arguments to their common scale — and accumulating the aligned values —
+    /// <summary>Can aligning the arguments of a call whose value stands at their common scale
+    /// (<see cref="ValueStandsAtTheCommonScale"/>) to that scale — and accumulating the aligned values —
     /// leave the <see cref="Int128"/> carrier? True only when EVERY argument is an exact scaled operand
     /// (<paramref name="operands"/>: <c>null</c> for an SDIDI or binary64 operand, which takes another lane and for which nothing is
     /// provable) and either one argument's aligned bound alone, or the sum of the magnitudes the function adds, each bounded by its
     /// aligned digits, exceeds <see cref="Int128.MaxValue"/>; or when an argument has no bound of its own
     /// (<see cref="AlignedOperand.Unbounded"/>) and the alignment shifts any argument. THE ONE READER of the question: <c>IntrinsicRenderer.RenderNum</c> asks it of the
     /// RAW operands it is about to render, and <c>FunctionValueLane</c>'s prediction asks it of the same facts read from the bound tree, so
-    /// the carrier a nested SUM / RANGE / MEDIAN / MIDRANGE answers on is predicted by the rule that picks it.</summary>
+    /// the carrier a nested SUM / RANGE / MEDIAN / MIDRANGE / MOD / REM / MAX / MIN answers on is predicted by the rule that picks it.</summary>
     /// <remarks>
     /// <para>Which magnitudes are added is a property of the FUNCTION: SUM adds every argument (a table(ALL)
     /// argument, whose run-time count is unknown, is charged 9 more digits); RANGE subtracts two; MEDIAN and
-    /// MIDRANGE add two and halve through ×10; MOD and REM align a pair and return one of them.</para>
+    /// MIDRANGE add two and halve through ×10; MOD forms argument-2 × FUNCTION INTEGER (argument-1 / argument-2), which reaches
+    /// the sum of the two magnitudes; REM, MAX and MIN add nothing, so they leave the carrier only by the alignment itself: a
+    /// list whose arguments all have one scale is not shifted, and each argument is already in the carrier, a 39-digit value of
+    /// a 16-byte binary container included.</para>
     /// <para>The aligned value's own digits are an UPPER bound by construction: an argument's unscaled digits plus
     /// the scale gap it is shifted by.</para></remarks>
     internal static bool AlignmentMayLeaveCarrier(string functionName, IReadOnlyList<AlignedOperand?> operands)
     {
-        // ⛔ MOD / REM ARE NOT ROUTED. Their value is a DIFFERENCE of nearly equal magnitudes: MOD(9E30, 0.12345678) is
-        // 0.1194939, which needs 39 digits of the dividend, and the SDIDI body keeps 34 — it would answer an
-        // approximation SILENTLY where the native arm refuses LOUDLY (EC-SIZE-OVERFLOW at the carrier). The summing
-        // family's value, in contrast, is as large as its arguments, so every digit a receiver can store (≤ 31) lies
-        // inside the SDIDI's 34. (This family is SUM, RANGE, MEDIAN and MIDRANGE only; MEAN is not in it.)
-        if (functionName is "MOD" or "REM") return false;
         if (operands.Count == 0 || operands.Any(x => x is null)) return false;
         var xs = operands.Select(x => x!.Value).ToList();
         int s = xs.Max(x => x.Scale);
@@ -429,6 +440,8 @@ internal static class IntrinsicCarrierRules
         if (xs.Any(x => x.Unbounded))
             return NumericLanes.AlignmentLeavesLane(xs.Any(x => x.Scale != s || x.RunTimeScaled),
                 xs.Max(x => NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, x.Scale, x.Digits, null)) + (s - x.Scale)));
+        bool addsNothing = functionName is "REM" or "MAX" or "MIN";
+        if (addsNothing && xs.All(x => x.Scale == s && !x.RunTimeScaled)) return false;
         // ⛔ THE BOUND IS ON THE VALUE, NOT ON THE WIDEST ARGUMENT PLUS A DIGIT COUNT. Argument i, aligned to the common
         // scale, is below 10^D_i (D_i its unscaled digits plus the scale gap — a table(ALL) argument stands for an
         // unknown number of elements, so it is charged nine more digits); the function's value is bounded by the sum of
@@ -436,7 +449,7 @@ internal static class IntrinsicCarrierRules
         // for MEDIAN and MIDRANGE (added, then halved through ×10). `9(29)` beside `V9(9)` is 38 + 9 digits of two
         // values whose sum is 1.0000000010e38 — the Int128 carrier holds it, and the old "widest + digits of n"
         // allowance sent it to the SDIDI, which keeps 34 digits.
-        var bounds = xs.Select(x => Pow10Bound(x.Digits + (s - x.Scale) + (x.TableAll ? 9 : 0))).ToList();
+        var bounds = xs.Select(x => Pow10Bound(x.Digits + (s - x.Scale) + (x.TableAll && !addsNothing ? 9 : 0))).ToList();
         // ⛔ AN ARGUMENT WHOSE ALIGNED BOUND IS PAST UInt128 MAY LEAVE THE CARRIER BY ITSELF, whatever the function adds: the
         // native arm aligns EVERY argument (AlignedArgs), so that one alignment already escapes. It is answered here, before
         // the largest terms are chosen, because an unbounded term is NOT the largest to an ordering: OrderByDescending puts
@@ -449,9 +462,11 @@ internal static class IntrinsicCarrierRules
         {
             "SUM" => SumOf(terms),
             "RANGE" => SumOf(terms.Take(2)),
+            "MOD" => SumOf(terms),
+            "REM" or "MAX" or "MIN" => terms[0],
             "MEDIAN" or "MIDRANGE" => SumOf(terms.Take(2)) is { } two && two <= UInt128.MaxValue / 10 ? two * 10 : null,
             _ => throw new UnreachableException(
-                $"AlignmentMayLeaveCarrier was asked of FUNCTION {functionName}, which is not in CrossAligningFunctions"),
+                $"AlignmentMayLeaveCarrier was asked of FUNCTION {functionName}, whose value does not stand at its arguments' common scale"),
         };
         return bound is not { } b || b > (UInt128)Int128.MaxValue;
 

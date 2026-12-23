@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.9.9.1",
+ "rule-digest": "2bcdaf20fb7c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#intermediateRoundingClause; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder.Apply",
+ "test-ref": "conformance:cases/11.9.9@2014-INTERMEDIATE-ROUNDING-clause/2014-FMT-11_9_9_1; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_prohib; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_trunc; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_away; conformance:cases/11.9.9@2014-INTERMEDIATE-ROUNDING-clause/2014-FMT-11_9_9_1-2",
+ "notes": "§2014:11.9.9.1 general format. Arms by suite case: pb145_round_prohib [PROHIBITED]; pb145_round_even [NEAREST-EVEN]; pb145_round_trunc [TRUNCATION]; pb145_round_away [NEAREST-AWAY-FROM-ZERO]. Arms by placed program: 11.9.9.1-is-omitted [IS omitted]; 11.9.9.1-fifth-mode-refused (refused, COBOL5506) [a mode outside the four]."
+}

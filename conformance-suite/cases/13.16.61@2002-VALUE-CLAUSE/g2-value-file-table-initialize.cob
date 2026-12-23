@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2-value-file-table-initialize
-      *> rules: [2002-GR-13.16.61.3-2, 2002-GR-13.16.61.3-15]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.61.3-2, 2002-GR-13.16.61.3-15,
+      *>    2014-GR-13.4.3-1, 2014-GR-13.18.63.3-2,
+      *>    2014-GR-13.18.63.3-15]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.3 GR2 (banded FORMATS 1 AND 2) - "In the file

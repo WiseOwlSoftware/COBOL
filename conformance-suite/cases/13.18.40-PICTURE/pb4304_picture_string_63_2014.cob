@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4304_picture_string_63_2014
-*> rules: [SR-13.18.40.3-4]
+*> rules: [SR-13.18.40.3-4, 2014-SR-13.18.40.2-4]
 *> constructs: [picture-string-63-2014]
 *> accept: {from: 2014}
 *> source-format: free

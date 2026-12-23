@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1282-redefines-in-strong-typedef
-*> rules: [SR-13.18.44.3-14]
+*> rules: [SR-13.18.44.3-14, 2014-SR-13.18.44.2-14]
 *> source-format: free
 *> portable: unverified
 *>---

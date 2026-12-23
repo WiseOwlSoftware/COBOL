@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1404-external-file-and-external-data-one-name
-*> rules: [GR-8.3.2.2-L2.2]
+*> rules: [GR-8.3.2.2-L2.2, GR-8.3.2.2-p10]
 *> source-format: free
 *> portable: unverified
 *>---

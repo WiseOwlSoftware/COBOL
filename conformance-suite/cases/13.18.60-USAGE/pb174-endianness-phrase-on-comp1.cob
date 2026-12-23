@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb174-endianness-phrase-on-comp1
-      *> rules: [GR-13.18.60.4-19]
+      *> rules: [GR-13.18.60.4-19, 2014-GR-13.18.60.3-18]
       *> source-format: fixed
       *> portable: unverified
       *>---

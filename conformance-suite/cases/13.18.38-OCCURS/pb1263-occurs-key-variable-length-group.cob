@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1263-occurs-key-variable-length-group
-*> rules: [SR-13.18.38.3-9]
+*> rules: [SR-13.18.38.3-9, 2014-SR-13.18.38.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

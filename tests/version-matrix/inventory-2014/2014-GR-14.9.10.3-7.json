@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-7",
+ "rule-digest": "8e0092835001",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/StorageCell.cs#ContiguousAt; src/WiseOwl.Cobol.Lowering/DataDivision/GroupVarMembers.cs#CurrentImageMethod; src/WiseOwl.Cobol.Lowering/Verbs/AcceptDisplayEmitter.cs#EmitDisplay; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeVarGroups.cs#CurrentImage; docs/CONFORMANCE.md#2014-DOC-A.1-49",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/pb164_vlg_display; conformance:cases/14.9.11-DISPLAY/pb244_vlg_display_element_tables; conformance:cases/14.9.11-DISPLAY/pb244_vlg_display_cell_element_tables",
+ "notes": "§2014:14.9.10.3 GR7. Format documented (2014-DOC-A.1-49). Arms: dynamic-length member and dynamic-capacity table (pb164_vlg_display); tables of variable-length elements, declared and cell-backed (pb244 cases). Matched at 2014."
+}

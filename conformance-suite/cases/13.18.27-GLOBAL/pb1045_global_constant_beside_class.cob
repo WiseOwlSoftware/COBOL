@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1045_global_constant_beside_class
-*> rules: [SR-13.18.27.3-4, 2002-SR-13.16.25.2-4]
-*> accept: [2002]
+*> rules: [SR-13.18.27.3-4, 2002-SR-13.16.25.2-4, 2014-GR-13.18.27.3-1,
+*>    2014-SR-13.18.27.2-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

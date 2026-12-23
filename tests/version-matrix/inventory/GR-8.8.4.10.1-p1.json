@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.10.1-p1",
+ "rule-digest": "750eb4d7c538",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms; conformance:cases/_unassigned/pb5989-logop-spaced-runs-85",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.10.1 p1. NOT reverses the truth value: l1_perform_until_condition_forms line SR7-CLASS =1 (NOT (CX IS NUMERIC)) and pb5989 line NOT-B3. Parentheses round a negated condition do not change it: pb5989 line PAREN-NOT. Probe agrees for (NOT (A = 1)), NOT (NOT (A = 1)), ((NOT condition-name))."
+}

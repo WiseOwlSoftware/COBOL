@@ -44,4 +44,67 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, IReadOnlyList<O
             if (c.OwnMethod(key, Factory) is { } m) return m;
         return null;
     }
+
+    /// <summary>⛔ THE METHODS AN INVOCATION OF <paramref name="key"/> CAN BIND, in the order resolution inspects them (<see cref="Resolve"/>):
+    /// each class of the lineage's own method of the name, but none whose resolution signature
+    /// (<see cref="OoMethodSymbol.ResolutionSignature"/>) an earlier one has, because that one matches whatever the later one matches,
+    /// and as exactly. At COBOL-2002 every method of the name has one signature, so the first is the only one (§2002:9.3.5). A
+    /// lineage in which each redefinition is an OVERRIDE has one candidate at every edition (§2023:11.7.3 SR3: the same signature);
+    /// more than one comes of several superclasses, or of a subclass's method of another signature, declared without
+    /// OVERRIDE (§2023:11.7.3 SR4a). An interface presents one prototype per name.</summary>
+    public IReadOnlyList<OoMethodSymbol> Candidates(ExternalizedMethodName key)
+    {
+        bool factory = Factory;
+        return Class is { } cls ? Distinct(cls.Lineage().Select(c => c.OwnMethod(key, factory))) : Find(key) is { } prototype ? [prototype] : [];
+    }
+
+    /// <summary>The methods of <paramref name="inspected"/>, the classes' own methods of one name in the order they are inspected, that an
+    /// invocation can bind (<see cref="Candidates"/>). Where every method that conforms to the first has its signature
+    /// (<see cref="OoMethodSymbol.TakesInvocation"/> is false), the first is the only one: a later one of another signature stands in the
+    /// class only when the compilation does not check conformance (§2023:4.2.2's suboption), the standard defines no result for it, and
+    /// the method the class of the object declares, or inherits first, is the one that runs.</summary>
+    internal static IReadOnlyList<OoMethodSymbol> Distinct(IEnumerable<OoMethodSymbol?> inspected)
+    {
+        var candidates = new List<OoMethodSymbol>();
+        foreach (var own in inspected)
+            if (own is { } m && !candidates.Exists(earlier => earlier.ResolutionSignature == m.ResolutionSignature)
+                && (candidates.Count == 0 || candidates[0] is { Binding: null } or { TakesInvocation: true })
+                && (m.Standard is StandardMethod.None || candidates.Count == 0))   // BASE's New and FactoryObject have a call of their own, and no method of another signature conforms to their ACTIVE-CLASS result
+                candidates.Add(m);
+        return candidates;
+    }
+
+    /// <summary>⛔ METHOD RESOLUTION, THE ONE STATEMENT OF ITS STEPS (§2023:9.3.6, §2014:9.3.6; docs/OO_DESIGN.md, "Method resolution").
+    /// <paramref name="candidates"/> are the methods of the name in the order the classes are inspected (<see cref="Candidates"/>: the
+    /// class of the object, then each inherited class in the order of the INHERITS phrase, each before its own superclasses),
+    /// and <paramref name="ask"/> how the invocation meets one of them.
+    /// <list type="number">
+    /// <item>Steps 1 and 2: the first class whose method is an exact match. An exact match in any class is bound before an
+    /// inexact one in a class inspected earlier.</item>
+    /// <item>Steps 3 and 4: otherwise the first class whose method matches.</item>
+    /// <item>Step 5 repeats 3 and 4 for a literal argument that no parameter receives without truncation. The parameters of every
+    /// candidate have one length (§2023:11.7.3 SR9, and COBOL2791 for two inherited methods), so a literal is truncated by all of them or by none, and the match that ignores
+    /// truncation finds in steps 3 and 4 the method step 5 would.</item>
+    /// <item>Step 6: otherwise null, EC-OO-METHOD when the statement runs.</item>
+    /// </list>
+    /// "A method invocation is considered to match exactly if all parameters match exactly": the returning item has to match, and its
+    /// exactness only ranks two methods of ONE class, which no class has (parametric polymorphism is not provided, COBOL0822). "All
+    /// parameters passed by reference are exact matches", so for an invocation that passes every argument by reference the first
+    /// method that matches is the answer: that is the search the universal dispatch makes at run time
+    /// (<c>OoEmitter.CobolInvokeMembers</c>), in this same order.</summary>
+    public static OoMethodSymbol? Resolve(IReadOnlyList<OoMethodSymbol> candidates, Func<OoMethodSymbol, MethodMatch> ask) =>
+        candidates.FirstOrDefault(m => ask(m) is MethodMatch.Exact) ?? candidates.FirstOrDefault(m => ask(m) is not MethodMatch.None);
+}
+
+/// <summary>How an invocation meets the method resolution signature of a method (§2023:9.3.6).</summary>
+public enum MethodMatch
+{
+    /// <summary>A rule of the match fails: the method is not bound.</summary>
+    None,
+
+    /// <summary>The invocation matches, and an argument passed by content or by value is described otherwise than its formal parameter.</summary>
+    Match,
+
+    /// <summary>The invocation matches and every parameter matches exactly.</summary>
+    Exact,
 }

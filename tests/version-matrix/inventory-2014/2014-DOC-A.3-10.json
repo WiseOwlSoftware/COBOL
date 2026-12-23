@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-10",
+ "rule-digest": "b900420fdabc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-10; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.16.58@2002-USAGE-CLAUSE/g2-usage-every-2002-form",
+ "notes": "§2014:A.3 item 10. BINARY-CHAR, -SHORT, -LONG and -DOUBLE are provided: g2-usage-every-2002-form. The item prints BINARY-EXTENDED, a name no format of the edition has; it is read as BINARY-DOUBLE (§2014:13.18.60.3 GR11)."
+}

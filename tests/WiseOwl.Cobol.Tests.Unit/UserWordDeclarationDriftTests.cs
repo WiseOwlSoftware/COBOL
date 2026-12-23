@@ -45,7 +45,7 @@ public sealed class UserWordDeclarationDriftTests
     }
 
     private static UserWordKind KindOfSpelling(string spelling) =>
-        Enum.GetValues<UserWordKind>().Single(k => k.Spelling() == spelling);
+        Enum.GetValues<UserWordKind>().Single(k => k.Spelling(Editions.EditionInfo.Latest) == spelling);
 
     /// <summary>⛔ THE ONE-TYPE-PER-WORD CENSUS IS THE STANDARD'S, NOT OURS: which types may share a
     /// word is written ONCE (<see cref="UserWordKinds.MayBeOneWord"/>) and this test rebuilds the whole 31 x 31 relation
@@ -75,7 +75,7 @@ public sealed class UserWordDeclarationDriftTests
                     || (b == UserWordKind.LevelNumber && withLevelNumber.Contains(a))
                     || (oneName.Contains(a) && oneName.Contains(b));
                 Assert.True(expected == UserWordKinds.MayBeOneWord(a, b, Editions.EditionInfo.Latest),
-                    $"§2023:8.3.2.2 says a {a.Spelling()} and a {b.Spelling()} {(expected ? "MAY" : "may NOT")} share a word; "
+                    $"§2023:8.3.2.2 says a {a.Spelling(Editions.EditionInfo.Latest)} and a {b.Spelling(Editions.EditionInfo.Latest)} {(expected ? "MAY" : "may NOT")} share a word; "
                     + $"UserWordKinds.MayBeOneWord says the opposite");
             }
     }
@@ -98,8 +98,8 @@ public sealed class UserWordDeclarationDriftTests
         var shared = Assert.Single(sets, set => set.Contains(','));
         var oneSet = Regex.Matches(shared, @"([a-z-]+-name)s").Select(m => KindOfSpelling(m.Groups[1].Value)).ToHashSet();
         Assert.True(oneSet.SetEquals(UserWordKinds.OneDisjointSet85),
-            $"§1985:IV.4.2.2.1.1 puts {string.Join(", ", oneSet.Select(k => k.Spelling()))} in one set; UserWordKinds.OneDisjointSet85 "
-            + $"holds {string.Join(", ", UserWordKinds.OneDisjointSet85.Select(k => k.Spelling()))}");
+            $"§1985:IV.4.2.2.1.1 puts {string.Join(", ", oneSet.Select(k => k.Spelling(Editions.EditionInfo.Latest)))} in one set; UserWordKinds.OneDisjointSet85 "
+            + $"holds {string.Join(", ", UserWordKinds.OneDisjointSet85.Select(k => k.Spelling(Editions.EditionInfo.Latest)))}");
 
         var cobol85 = Editions.EditionInfo.Of(85);
         foreach (var a in Enum.GetValues<UserWordKind>())
@@ -108,7 +108,7 @@ public sealed class UserWordDeclarationDriftTests
                 bool expected = a == b || a == UserWordKind.LevelNumber || b == UserWordKind.LevelNumber
                     || (oneSet.Contains(a) && oneSet.Contains(b));
                 Assert.True(expected == UserWordKinds.MayBeOneWord(a, b, cobol85),
-                    $"§1985:IV.4.2.2.1.1 says a {a.Spelling()} and a {b.Spelling()} {(expected ? "MAY" : "may NOT")} share a word; "
+                    $"§1985:IV.4.2.2.1.1 says a {a.Spelling(Editions.EditionInfo.Latest)} and a {b.Spelling(Editions.EditionInfo.Latest)} {(expected ? "MAY" : "may NOT")} share a word; "
                     + $"UserWordKinds.MayBeOneWord says the opposite at --std 85");
             }
     }
@@ -124,7 +124,7 @@ public sealed class UserWordDeclarationDriftTests
         Assert.True(m.Success, "§2023:8.3.2.2's letter rule moved in specs/ISO_COBOL_2023.md — re-derive this guard");
         Assert.Equal(
             new[] { m.Groups[1].Value, m.Groups[2].Value, m.Groups[3].Value }.Select(s => s.TrimEnd('s')).Order(),
-            UserWordKinds.MayBeLetterless.Select(k => k.Spelling()).Order());
+            UserWordKinds.MayBeLetterless.Select(k => k.Spelling(Editions.EditionInfo.Latest)).Order());
     }
 
     /// <summary>⛔ EVERY TYPE §2023:8.4.6.1 SAYS A CONFIGURATION SECTION DECLARES HAS A TABLE WHOSE RESOLUTIONS ARE USES.
@@ -186,6 +186,6 @@ public sealed class UserWordDeclarationDriftTests
         var listed = SpecListedTypes();
         Assert.True(listed.Length >= 30, $"parsed only {listed.Length} types from §2023:8.3.2.2 — re-derive this guard");
         Assert.Equal(listed.Concat(EarlierEditionTypes.Keys).Order(StringComparer.Ordinal),
-            Enum.GetValues<UserWordKind>().Select(k => k.Spelling()).Order(StringComparer.Ordinal));
+            Enum.GetValues<UserWordKind>().Select(k => k.Spelling(Editions.EditionInfo.Latest)).Order(StringComparer.Ordinal));
     }
 }

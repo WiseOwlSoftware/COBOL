@@ -63,7 +63,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RESUME-BEFORE-REPORTING** (determination): a RESUME in a USE BEFORE REPORTING declarative ends the GENERATE or the implicit TERMINATE that performed it, at COBOL-2002, COBOL-2014 and COBOL-2023; nothing after the declarative is performed…
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **NEXT-GROUP** (documented non-support): S — three points [§2023:13.18.37.4](../../../../standard/2023/clause-13-18-37/#13-18-37-4) (the NEXT GROUP clause) leaves open
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 <!-- /generated:specifics -->
 

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb557-value-on-object-reference
-*> rules: [SR-13.16.3-10, SR-13.18.63.3-9]
+*> rules: [SR-13.16.3-10, SR-13.18.63.3-9, 2014-SR-13.16.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

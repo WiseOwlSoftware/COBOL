@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb64t5-classification-name-undeclared
-*> rules: [SR-12.3.6.3-3, FMT-12.3.6.2]
+*> rules: [SR-12.3.6.3-3, FMT-12.3.6.2, 2014-SR-12.3.5.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

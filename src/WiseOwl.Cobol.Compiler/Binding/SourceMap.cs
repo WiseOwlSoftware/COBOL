@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Oo;
 using WiseOwl.Cobol.Frontend.Parsing;
 
@@ -87,6 +88,15 @@ internal sealed class SourceMap
     public Core.InterfaceDefinitionContext Of(OoInterfaceSymbol symbol) => _interfaces.TryGetValue(symbol, out var definition)
         ? definition
         : throw NoDefinition(symbol.Origin, "interface", symbol.Name);
+
+    /// <summary>The word that names the class <paramref name="symbol"/>, where a diagnostic about its name stands: its CLASS-ID's, or, for an
+    /// expansion, the one its EXPANDS entry declares (its CLASS-ID is the parameterized definition's, which names no class).</summary>
+    public ParserRuleContext NameOf(OoClassSymbol symbol) =>
+        (ExpansionOf(symbol) is { } expansion ? ExpansionNames.DeclaredWord(expansion.Entry) : null) ?? Of(symbol).classIdParagraph().className(0);
+
+    /// <summary>The interface twin of <see cref="NameOf(OoClassSymbol)"/>.</summary>
+    public ParserRuleContext NameOf(OoInterfaceSymbol symbol) =>
+        (ExpansionOf(symbol) is { } expansion ? ExpansionNames.DeclaredWord(expansion.Entry) : null) ?? Of(symbol).interfaceName(0);
 
     /// <summary>The METHOD-ID definition <paramref name="symbol"/> was written as: what binding its data and body reads, and the
     /// position a diagnostic about it stands at. A standard, a generated and an imported method have none, so a reader that may meet

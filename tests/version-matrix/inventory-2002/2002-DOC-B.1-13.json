@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-DOC-B.1-13",
  "rule-digest": "a64411e27f5c",
- "verdict": "CONFORMS",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.ProbeSiblingModule; docs/CONFORMANCE.md#2002-DOC-B.1-13",
  "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found",
- "notes": "§2002:B.1 item 13 (§2002:14.8.4 GR3b) conditional on calling non-COBOL programs; entry 10/2002-DOC-B.1-13.md: condition absent, a non-COBOL module name is a program not found. w59h (accept 2002) MATCH at --std 2002: CALL-NOT-FOUND. The ON OVERFLOW (format 1) form gives the same outcome by the reader's probe (not a case)."
+ "notes": "Condition absent, so the item closes as DOCUMENTED-NON-SUPPORT (kb/Work R43 item 3: a conditionally required item whose condition does not exist in WiseOwl COBOL; re-adjudicate if the capability is added). §2002:14.8.4.3 GR3b leaves the names of a program that is not a COBOL program to the implementor; WiseOwl COBOL calls none, so a non-COBOL module name is a program not found. w59h_non_cobol_names_not_found shows it at --std 2002: CALL-NOT-FOUND."
 }

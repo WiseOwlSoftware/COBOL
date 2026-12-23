@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-type-groups-print-in-generate-terminate
       *> rules: [2002-GR-13.16.55.3-5,
-      *>    2002-GR-13.16.55.3-6]
-      *> accept: [2002]
+      *>    2002-GR-13.16.55.3-6, 2014-GR-13.18.57.3-5,
+      *>    2014-GR-13.18.57.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.55.3 GR5 - "Report groups are printed only during

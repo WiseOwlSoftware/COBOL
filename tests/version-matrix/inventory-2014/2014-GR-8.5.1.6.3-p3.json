@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3-p3",
+ "rule-digest": "6474b3ae9e52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-16; conformance:cases/13.18.63-VALUE/pb505_table_value_geometry",
+ "notes": "§2014:8.5.1.6.3 p3. Arms: FROM sets the initial capacity (GR-13_18_38_4-16 CAP-A=3); neither gives zero (CAP-B=0); the VALUE clause sets it (pb505_table_value_geometry line 6, capacity 3)."
+}

@@ -41,10 +41,11 @@ namespace WiseOwl.Cobol.Runtime;
 public readonly struct FunctionValueField
 {
     /// <summary>What the temporary is: a value the value describes, a copy of an item, a binary64 image, or a value of more than
-    /// 38 digits held EXACTLY, on the wide intermediate or past it (<see cref="OfWide"/>, <see cref="OfExact"/>).</summary>
-    private enum Shape : byte { Value, Item, Float, Exact }
+    /// 38 digits held EXACTLY, on the wide intermediate or past it (<see cref="OfWide"/>, <see cref="OfExact"/>), described by its
+    /// digits or by the item it was copied from (<see cref="OfWideItem"/>).</summary>
+    private enum Shape : byte { Value, Item, Float, Exact, ExactItem }
 
-    /// <summary>The temporary's SDIDI value. For a <see cref="Shape.Exact"/> temporary it is only the round-to-odd IMAGE of
+    /// <summary>The temporary's SDIDI value. For a temporary that <see cref="HoldsExact"/> it is only the round-to-odd IMAGE of
     /// <see cref="_exact"/>, and <see cref="Compare"/> never orders by that image: a pair holding an exact value is ordered by the
     /// exact values.</summary>
     private readonly CobolDec _value;
@@ -67,7 +68,14 @@ public readonly struct FunctionValueField
 
     /// <summary>A temporary holding a value of more than 38 digits exactly (<paramref name="exact"/>, on the wide form or past it).</summary>
     private FunctionValueField(CobolExact exact, in NumProfile item, int bytes)
-        : this(Shape.Exact, exact.Image, item, bytes, bytes) => _exact = exact;
+        : this(Shape.Exact, exact, item, bytes, bytes) { }
+
+    /// <summary>A temporary holding its value exactly, <paramref name="shape"/> saying what describes it.</summary>
+    private FunctionValueField(Shape shape, CobolExact exact, in NumProfile item, int positions, int bytes)
+        : this(shape, exact.Image, item, positions, bytes) => _exact = exact;
+
+    /// <summary>Is <see cref="_exact"/> the value, and <see cref="_value"/> its image?</summary>
+    private bool HoldsExact => _shape is Shape.Exact or Shape.ExactItem;
 
     /// <summary>The temporary whose positions are its bytes: every temporary but the copy of a USAGE NATIONAL item, whose position is two bytes.</summary>
     private FunctionValueField(Shape shape, CobolDec value, in NumProfile item, int bytes, string? image = null)
@@ -97,6 +105,14 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField OfItem(CobolDec value, in NumProfile item, int positions, int bytes) => new(Shape.Item, value, item, positions, bytes);
 
+    /// <summary>⛔ THE COPY OF AN ITEM WHOSE CONTENT MAY HAVE MORE DIGITS THAN AN SDIDI HOLDS, UNDER NATIVE ARITHMETIC: a 16-byte binary
+    /// item (<c>PIC S9(19) COMP-5</c>) holds 39. The returned value is "the content of the argument-1" selected (§2023:15.59.4 RV1), so
+    /// the copy keeps every digit and shows what DISPLAY of the item shows. Under a standard mode the returned value is contained in the
+    /// mode's intermediate (§2023:15.4.1) and is <see cref="OfItem"/>'s, rounded by its caller.</summary>
+    [GeneratedCodeCallable]
+    public static FunctionValueField OfWideItem(CobolWide value, int scale, in NumProfile item, int positions, int bytes) =>
+        new(Shape.ExactItem, CobolExact.FromWide(value, scale), item, positions, bytes);
+
     /// <summary>The temporary is a copy of a numeric LITERAL's field: <paramref name="digits"/> digit positions (every digit the
     /// literal wrote, a leading zero included), <paramref name="scale"/> fraction digits, and a sign position when the literal
     /// wrote a sign.</summary>
@@ -124,6 +140,7 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
+        if (value.IsNaN) return OfFloat(double.NaN);   // no digits describe it: the floating-point temporary shows it
         // The description is fixed when the temporary is made - its sign position follows the value's sign THEN, so ABS of a
         // negative expression is a signed item holding the magnitude, as GnuCOBOL's is. A value of more than 38 digits has no
         // Int128 unscaled form to show an item by; its text is composed from the value, and the description it keeps is the
@@ -177,7 +194,7 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>This temporary's value exactly: its own exact value, or its SDIDI value at its own exponent.</summary>
-    private CobolExact Exact() => _shape == Shape.Exact ? _exact : CobolExact.FromDec(_value);
+    private CobolExact Exact() => HoldsExact ? _exact : CobolExact.FromDec(_value);
 
     /// <summary>⛔ THE ONE ORDERING OF TWO TEMPORARIES (§2023:8.8.4.2.4 - a comparison of the algebraic values; §2023:15.59.4, §2023:15.63.4, §2023:15.61.4
     /// compare "according to the rules for simple conditions"). Two temporaries neither of which is a wide value are ordered by their
@@ -188,7 +205,7 @@ public readonly struct FunctionValueField
     /// it has the second's image BELOW the first. The exact order is <see cref="CobolExact.Compare"/>, the one the native SDIDI lane's
     /// selections take over the same mixed carriers, so DISPLAY and an operand select the same argument.</summary>
     private static int Compare(in FunctionValueField a, in FunctionValueField b) =>
-        a._shape != Shape.Exact && b._shape != Shape.Exact
+        !a.HoldsExact && !b.HoldsExact
             ? CobolDec.Compare(a._value, b._value)
             : CobolExact.Compare(a.Exact(), b.Exact());
 
@@ -221,7 +238,7 @@ public readonly struct FunctionValueField
     public FunctionValueField Abs() => _shape switch
     {
         Shape.Float => new(Shape.Float, new CobolDec(Int128.Abs(_value.Sig), _value.Exp), _item, _positions, _bytes, _image![0] == '-' ? _image[1..] : _image),
-        Shape.Exact => new(_exact.Sign < 0 ? CobolExact.Negate(_exact) : _exact, _item, _bytes),
+        Shape.Exact or Shape.ExactItem => new(_shape, _exact.Sign < 0 ? CobolExact.Negate(_exact) : _exact, _item, _positions, _bytes),
         _ => new(_shape, new CobolDec(Int128.Abs(_value.Sig), _value.Exp), _item, _positions, _bytes),
     };
 
@@ -307,7 +324,9 @@ public readonly struct FunctionValueField
     public string DeviceText(bool commaMode) => _shape switch
     {
         Shape.Float => _image!,
-        Shape.Item => CobolNum.DisplayDecimal(_value.ToUnscaled(_item.FractionDigits, CobolRounding.Truncation), _item, commaMode),
+        // The magnitude is a UInt128: an unsigned 16-byte item holds up to 2^128 - 1, past the Int128 whose digits DISPLAY would cut.
+        Shape.Item => CobolNum.DisplayDecimal(_value.Sig < 0, _value.ToUnscaledMagnitude(_item.FractionDigits, CobolRounding.Truncation, checkedTransfer: false), _item, commaMode),
+        Shape.ExactItem => CobolNum.DisplayDecimal(_exact.Sign < 0, _exact.MagnitudeDigits(), _item, commaMode),
         Shape.Exact => CobolNum.DeviceFunctionText(_exact, _item.Signed, commaMode),
         _ => CobolNum.DeviceFunctionText(_value, _item.Signed, commaMode),
     };

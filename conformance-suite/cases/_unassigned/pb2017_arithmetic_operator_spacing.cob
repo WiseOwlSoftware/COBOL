@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb2017_arithmetic_operator_spacing
-      *> rules: []
+      *> rules: [SR-8.7.1-p1, GR-8.7.1-T1.1, GR-8.7.1-T1.2,
+      *>    GR-8.7.1-T1.3, GR-8.7.1-T1.4, GR-8.7.1-T1.5, GR-8.7.1-T2.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

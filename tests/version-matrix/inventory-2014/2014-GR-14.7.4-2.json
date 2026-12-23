@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-2",
+ "rule-digest": "b371e9837157",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ZeroDivide; src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-L2_1; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/g85_bf14_02; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p4",
+ "notes": "§2014:14.7.4 case 2. Arms: DIVIDE statement in each format (g85_bf14_02 L1-L6, L2_1); divide operation in a COMPUTE expression (g85_bf14_02 L7); without the phrase (p4). Standard-decimal divisor probe only (draft DZ SE)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb24-length-two-operands
-*> rules: [FMT-15.50.2]
+*> rules: [FMT-15.50.2, 2014-FMT-15.46.1]
 *> source-format: free
 *> portable: unverified
 *>---

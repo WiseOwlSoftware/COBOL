@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-13_18_2_3-4
-      *> rules: [SR-13.18.2.3-4]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.2.3-4, 2014-SR-13.18.2.2-4,
+      *>    2014-SR-13.18.2.2-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.18.2.3 SR4 (ANY LENGTH clause). An output test: the

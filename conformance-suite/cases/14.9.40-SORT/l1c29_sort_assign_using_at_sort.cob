@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c29_sort_assign_using_at_sort
-*> rules: [GR-14.9.40.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.40.4-6, 2014-GR-12.4.4.3-3]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

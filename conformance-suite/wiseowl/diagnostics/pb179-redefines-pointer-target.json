@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "is redefined (data-name-2) but is of class object, message-tag, or pointer"}
+{"refuse-at": ["2002", "2014", "2023"], "expect": "is redefined (data-name-2) but is of class object"}

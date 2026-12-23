@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.4.3-3",
+ "rule-digest": "0005cea25868",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-12.3.4.3-3",
+ "notes": "CONFORMS on the definitional derivation DRV-2014-GR-12.3.4.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence says which computer is the source computer when computer-name-1 is omitted (§2014:12.3.4.3 GR3). No rule's outcome depends on which computer that is, so it obliges the implementation to nothing; acceptance of the name-less paragraph is 2014-SR-12.3.4.2-1."
+}

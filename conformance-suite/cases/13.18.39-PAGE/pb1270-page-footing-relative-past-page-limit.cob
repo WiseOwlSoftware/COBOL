@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1270-page-footing-relative-past-page-limit
-*> rules: [GR-13.18.39.4-1]
+*> rules: [GR-13.18.39.4-1, 2014-GR-13.18.39.3-1, 2014-GR-13.18.39.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

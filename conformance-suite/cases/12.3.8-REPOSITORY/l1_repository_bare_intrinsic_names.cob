@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_repository_bare_intrinsic_names
-*> rules: [GR-12.3.8.4-13, FMT-15.46.2, FMT-15.48.2]
+*> rules: [GR-12.3.8.4-13, FMT-15.46.2, FMT-15.48.2,
+*>    2014-GR-12.3.7.3-14, 2014-GR-12.3.7.3-13]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

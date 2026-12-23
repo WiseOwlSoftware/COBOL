@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_2_9_3-2
-      *> rules: [2002-GR-8.4.2.9.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.4.2.9.3-2, 2014-GR-8.4.2.9.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.9.3 GR2 (Object property). An output test: the

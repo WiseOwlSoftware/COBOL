@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.11.3-2",
+ "rule-digest": "f6cbeea41ea8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-2",
+ "notes": "§2014:13.18.11.3 GR2. Arms: format error skips the class check (F3 A1Z NO CONTENT ERROR would read CONTENT ERROR); no format error applies it (F1 12A CONTENT ERROR)."
+}

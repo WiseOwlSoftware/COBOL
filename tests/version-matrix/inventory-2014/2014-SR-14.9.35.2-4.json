@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-4",
+ "rule-digest": "8b02fd6fc731",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetIndexBinder.cs#ScreenIndexAssignmentReceiver",
+ "test-ref": "conformance:cases/14.9.39-SET/pb212-set-numeric-from-literal; conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/14.9.39-SET/SR-14_9_39_3-4",
+ "notes": "§2014:14.9.35.2 SR4: a numeric receiver with any sender but index-name-2 is COBOL2326 at 2014. A probe also refused it in a mixed receiver list and with an index data item sender."
+}

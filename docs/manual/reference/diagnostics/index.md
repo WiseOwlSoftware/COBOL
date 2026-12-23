@@ -234,7 +234,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1629](cobol1629/) | error | Reference modification is applied to the result of a function that is not of a class the standard permits to be… |
 | [COBOL1630](cobol1630/) | error | A reference modification is applied to something that is already reference-modified. |
 | [COBOL1631](cobol1631/) | error | A date/time FORMAT argument is not a format the standard defines, or is the wrong KIND for the function. |
-| [COBOL1632](cobol1632/) | error | A function-identifier is written where the statement MODIFIES the operand. |
+| [COBOL1632](cobol1632/) | error | A function-identifier or an inline method invocation is written where the statement MODIFIES the operand. |
 | [COBOL1633](cobol1633/) | error | An offset-from-UTC argument is supplied for a format whose time portion is a LOCAL time — it carries no place to put an… |
 | [COBOL1634](cobol1634/) | error | This EVALUATE selection subject and selection object may not be paired. |
 | [COBOL1635](cobol1635/) | error | A hexadecimal literal's digits do not form whole characters. |
@@ -308,7 +308,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1716](cobol1716/) | error | ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages… |
 | [COBOL1717](cobol1717/) | error | ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point… |
 | [COBOL1718](cobol1718/) | error | ISO §2023:5.2.6.4, Choice indicators: "When enclosed by brackets, zero or more of the alternatives contained within the… |
-| [COBOL1719](cobol1719/) | error | ISO §2023:8.8.1.2 Table 3, Combinations of symbols in arithmetic expressions: "The letter 'P' indicates a permissible… |
+| [COBOL1719](cobol1719/) | error | Two adjacent symbols of an expression are a pair its combination table does not permit. |
 | [COBOL1720](cobol1720/) | error | An input-output statement specifies a phrase its syntax rules exclude for that file's organization or access mode. |
 | [COBOL1724](cobol1724/) | error | ISO §2023:13.18.60.3 syntax rule 14: "A USAGE clause with the MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER… |
 | [COBOL1725](cobol1725/) | error | ISO §2023:13.18.60.3 syntax rule 15: "The USAGE OBJECT REFERENCE clause shall not be specified in the file section."… |
@@ -570,7 +570,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2671](cobol2671/) | warning | A reference modification of an item of fixed size has a literal leftmost-position or length that lies outside the item… |
 | [COBOL2684](cobol2684/) | error | The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's… |
 | [COBOL2685](cobol2685/) | error | A national literal is continued with the fixed continuation indicator (a hyphen in column 7). |
-| [COBOL2686](cobol2686/) | error | A line with the fixed continuation indicator (a hyphen in column 7) ends in a floating literal continuation indicator. |
+| [COBOL2686](cobol2686/) | error | A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal… |
 | [COBOL2687](cobol2687/) | error | A literal is continued with more than one form of continuation (the fixed indicator, a hyphen in column 7, and the… |
 | [COBOL2688](cobol2688/) | error | A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the line it… |
 | [COBOL2689](cobol2689/) | error | A line that contains a floating literal continuation indicator also holds an inline comment. |
@@ -659,7 +659,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL3146](cobol3146/) | warning | Both operands of a relation condition are literals. |
 | [COBOL3317](cobol3317/) | error | A condition-name is written with a reference modifier. |
 | [COBOL3318](cobol3318/) | error | The subject of a class condition is an expression or a literal. |
-| [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph. |
+| [COBOL3407](cobol3407/) | error | A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an… |
 | [COBOL3408](cobol3408/) | error | An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without… |
 | [COBOL3473](cobol3473/) | error | A debugging line (indicator D or &gt;&gt;D) stands between the parts of a continued literal. |
 | [COBOL3710](cobol3710/) | error | NOT is written before ANY, TRUE or FALSE in an EVALUATE selection object. |
@@ -774,7 +774,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL6946](cobol6946/) | error | A procedure-name defined within a debugging section is referenced by a statement outside the set of debugging sections… |
 | [COBOL6947](cobol6947/) | error | The ALL PROCEDURES phrase of a USE FOR DEBUGGING statement is written a second time in the program, or a USE FOR… |
 | [COBOL6948](cobol6948/) | error | A debugging section (a section that contains a USE FOR DEBUGGING statement, §1985:III.2) follows a declarative section… |
-| [COBOL6979](cobol6979/) | error | §1985:VI.5.14.3 SR5: "An index data item can be referenced explicitly only in a SEARCH or SET statement, a relation… |
+| [COBOL6979](cobol6979/) | error | A statement or a procedure division header references an index data item where its edition does not allow one. |
 | [COBOL7006](cobol7006/) | error | A word that the edition bars is written as word-1 or word-2 of a COPY statement's REPLACING phrase. |
 | [COBOL7039](cobol7039/) | error | A COPY REPLACING or REPLACE replacement places on a debugging line a literal too long for one line, so the literal… |
 | [COBOL7060](cobol7060/) | error | A debugging line (indicator D) stands before the end of the OBJECT-COMPUTER paragraph, or in a program that has none… |
@@ -835,3 +835,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9507](cobol9507/) | error | GENERATE names a report group that is not a DETAIL group. |
 | [COBOL9508](cobol9508/) | warning | An argument of an INVOKE statement conforms to the formal parameter of the invoked method (§2023:14.8.2), so the… |
 | [COBOL9509](cobol9509/) | error | The word after the compiler directive indicator &gt;&gt; is not the word of a compiler directive. |
+| [COBOL9510](cobol9510/) | error | The name after FUNCTION is a data item that cannot be function-pointer-name-1. |
+| [COBOL9511](cobol9511/) | error | ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is… |
+| [COBOL9540](cobol9540/) | warning | The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. |

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-external-complete-redefines
-      *> rules: [2002-GR-13.16.20.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-13.16.20.3-4, 2014-GR-13.18.22.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.20.3 GR4 - "A source element that describes an

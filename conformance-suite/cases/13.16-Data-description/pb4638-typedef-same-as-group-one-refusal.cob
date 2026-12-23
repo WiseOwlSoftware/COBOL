@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4638-typedef-same-as-group-one-refusal
-*> rules: [SR-13.16.3-12]
+*> rules: [SR-13.16.3-12, 2014-SR-13.16.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

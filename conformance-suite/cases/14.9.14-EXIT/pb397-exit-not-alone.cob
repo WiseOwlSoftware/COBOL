@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb397-exit-not-alone
-*> rules: [SR-14.9.14.3-1]
+*> rules: [SR-14.9.14.3-1, 2014-SR-14.9.13.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2opr03_property_accessor_present
-      *> rules: [2002-SR-8.4.2.9.2-3, 2002-SR-8.4.2.9.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.9.2-3, 2002-SR-8.4.2.9.2-4,
+      *>    2014-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.4.2.9.2 SR3 - "If the object property is used as a

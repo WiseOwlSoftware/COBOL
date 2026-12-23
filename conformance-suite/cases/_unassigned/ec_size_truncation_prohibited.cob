@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_size_truncation_prohibited
-*> rules: []
-*> accept: {from: 2023}
+*> rules: [SR-8.10-T3.6, 2014-FMT-14.7.3.1, 2014-FMT-14.9.7.1]
+*> accept: {from: 2014}
 *> requires: [A.3-14]
 *> source-format: free
 *> portable: unverified

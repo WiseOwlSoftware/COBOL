@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7.3-p3",
+ "rule-digest": "de12408907f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString.Store",
+ "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/dynamic_length_limit",
+ "notes": "L[ABCDE] with LLEN=05 changes if right truncation at the maximum were dropped (§2014:8.5.1.7.3)."
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1m8_report_section_placements
-*> rules: [SR-13.8.3-1]
-*> accept: [2002, 2023]
+*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1]
+*> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free
 *>---

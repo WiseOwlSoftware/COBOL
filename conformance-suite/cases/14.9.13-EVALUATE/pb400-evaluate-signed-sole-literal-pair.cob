@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb400-evaluate-signed-sole-literal-pair
-*> rules: [SR-14.9.13.3-10, GR-14.9.13.4-1]
+*> rules: [SR-14.9.13.3-10, GR-14.9.13.4-1, 2014-GR-14.9.12.3-1]
 *> source-format: free
 *> portable: unverified
 *>---

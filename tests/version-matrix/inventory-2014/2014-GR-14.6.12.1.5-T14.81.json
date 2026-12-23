@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.81",
+ "rule-digest": "d87e005c6255",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#TerminationNodes; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_70-2; conformance:cases/14.8.13@2002-EXIT-STATEMENT/g2exi04_exit_raising_each_format",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 81. If broken, NOT-SPECIFIED / DECL-RNS would not print. Arms: GOBACK RAISING (T14_70-2; the absent AFTER CALL also shows Fatal); EXIT PROGRAM RAISING (g2exi04 DECL-RNS after U-RAISED). An unlisted literal EC-USER name is refused at compile time."
+}

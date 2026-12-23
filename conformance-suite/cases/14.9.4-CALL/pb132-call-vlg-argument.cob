@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb132-call-vlg-argument
-*> rules: [SR-14.9.4.3-12]
+*> rules: [SR-14.9.4.3-12, 2014-SR-14.9.4.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

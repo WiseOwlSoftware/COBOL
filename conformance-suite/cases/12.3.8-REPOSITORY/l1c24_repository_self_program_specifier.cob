@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1c24_repository_self_program_specifier
-*> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15]
-*> accept: [2002]
+*> rules: [SR-12.3.8.3-15, 2002-SR-12.2.7.2-15, 2014-SR-12.3.7.2-15]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:12.3.8.3 SR15 — a program-specifier naming its own or a

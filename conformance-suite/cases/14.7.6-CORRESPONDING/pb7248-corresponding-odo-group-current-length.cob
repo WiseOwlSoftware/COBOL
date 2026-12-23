@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7248-corresponding-odo-group-current-length
-      *> rules: [GR-14.7.6-2, GR-14.7.6-4, GR-13.18.38.4-8]
-      *> accept: [85, 2002]
+      *> rules: [GR-14.7.6-2, GR-14.7.6-4, GR-13.18.38.4-8,
+      *>    2014-GR-14.7.5-2]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.7.6 rule 4 excludes a data item that "contains an

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb924_report_sum_paren_addend
-      *> rules: [SR-13.18.54.3-9]
+      *> rules: [SR-13.18.54.3-9, 2014-FMT-13.18.54.1,
+      *>    2014-SR-13.18.54.2-9]
       *> accept: [2014]
       *> source-format: fixed
       *> portable: unverified

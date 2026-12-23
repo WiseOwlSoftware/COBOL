@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.2.1-2",
+ "rule-digest": "35ef2124318d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#numericLiteralCore",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_1-2; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445-value-double-sign; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445-value-mixed-signs; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445-move-separated-sign; conformance:cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_leftmost_sign",
+ "notes": "§2014:8.3.1.2.2.1. At most one sign: pb1445-value-double-sign, -mixed-signs; unsigned is nonnegative (pb1445_signed_literal_leftmost_sign); the sign is the leftmost character: a sign apart from the digits (pb1445-move-separated-sign) and after them (the placed refusal of 5+, COBOL5506)."
+}

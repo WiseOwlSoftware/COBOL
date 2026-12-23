@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c05_cce_boolean_expression
-      *> rules: [SR-7.3.8.2-3, 2002-SR-7.2.7.1-3]
-      *> accept: [2002]
+      *> rules: [SR-7.3.8.2-3, 2002-SR-7.2.7.1-3, 2014-SR-7.3.7.1-3,
+      *>    2014-GR-7.3.6.2-1, 2014-SR-7.3.6.1-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

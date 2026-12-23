@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb5844_rd_implementor_names
       *> rules: [FMT-12.4.5.11.2, SR-12.4.5.11.3-2, GR-12.4.5.11.4-4,
-      *>    GR-12.4.5.11.4-6, DOC-A.1-150]
-      *> accept: [85, 2002, 2023]
+      *>    GR-12.4.5.11.4-6, DOC-A.1-150, 2014-DOC-A.1-131,
+      *>    2014-FMT-12.4.4.10.1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -55,6 +56,10 @@
       *> the 2002 text states no line sequential file, so the 2002
       *> output is the 85 output
       *> (pb5844_rd_implementor_names.2002.out).
+      *> 2014 states the same rule (§2014:12.4.4.10.3 GR1) and "There
+      *> are three organizations: sequential, relative, and indexed"
+      *> (§2014:9.1.6), so the 2014 output is the 2002 output
+      *> (pb5844_rd_implementor_names.2014.out).
       *> At 2023 the B and L lines differ only because the names select
       *> two methods; a name that selected nothing would print B's
       *> lengths on both. The LINE-SEQUENTIAL writer's ORGANIZATION clause

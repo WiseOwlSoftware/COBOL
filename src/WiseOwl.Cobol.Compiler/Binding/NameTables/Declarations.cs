@@ -99,7 +99,7 @@ internal sealed class Declarations
 
     /// <summary>⛔ ISO §2023:8.4.6.2.1 GR3a SEEN FROM A CONDITION-ONLY POSITION, FOR THE NAME CLASSES THAT ARE NOT DATA ITEMS
     /// (1, the class twin of <see cref="SymbolTable.ConditionNameHiddenByNearerDataItem"/>): the written
-    /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name or cd-name of it
+    /// qualifiers reach a level-88 of the spelling, but a constant-name, index-name, file-name, report-name, cd-name or record-key-name of it
     /// declared in a NEARER source element is the referenced item (<see cref="NameSet.NearestInNameSet"/>).
     /// The declaration that hides it, or null. Pure: it reports nothing.</summary>
     public DeclarationFact? ConditionNameHiddenByNearerNonDataName(
@@ -109,7 +109,7 @@ internal sealed class Declarations
         if (tier.Count == 0) return null;
         int depth = _data.State.Forest.DeclaringDepth(tier[0].Parent);
         return depth > 0 && _table.NameSet.NearestInNameSet(name, qualifiers, NameSetClass.ConstantName | NameSetClass.IndexName
-                   | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName, referencedIn: null) is { } hider && hider.Depth < depth
+                   | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.RecordKeyName, referencedIn: null) is { } hider && hider.Depth < depth
             ? hider
             : null;
     }

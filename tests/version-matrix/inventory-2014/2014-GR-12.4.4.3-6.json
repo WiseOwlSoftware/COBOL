@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.3-6",
+ "rule-digest": "a728ff4e6f3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ResolveFileCollating; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#KeyOf",
+ "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-GR-12_4_4_3-6; conformance:cases/12.4.5-File-control/l1c11_key_native_collating_default; conformance:cases/12.4.5-File-control/l1c11_key_native_national_default; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/GR-12_4_5_7_4-5",
+ "notes": "§2014:12.4.4.3 GR6 \"If no COLLATING SEQUENCE clause is specified: a) the\". a) alphanumeric prime and alternate keys keep the native sequence under a reversed program collating sequence (l1c11_key_native_collating_default); b) national prime keys under a reversed national program collating sequence (GR-12_4_5_7_4-5), prime and alternate by code point (l1c11_key_native_national_default), and a national alternate key under a reversed national program collating sequence (placed)."
+}

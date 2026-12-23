@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-14",
+ "rule-digest": "3272038aee5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/IntegerOperandPass.cs#HostValue; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetOperands; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#OneCharacterOperands; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Literals.cs#OperandLiteralClass",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-duplicate-character; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-national-duplicate; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-ordinal-out-of-range; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-noninteger-literal; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-multichar-thru-operand; conformance:cases/12.3.7-SPECIAL-NAMES/pb1091-alphabet-ordinal-beyond-int32",
+ "notes": "§2014:12.3.6.2 SR14: a) and b1-b3 are refused by the witnesses at 2014 (run); accepting any would change the outcome. c1-c3 (national) were probed refused at 2014 and have no conformance case."
+}

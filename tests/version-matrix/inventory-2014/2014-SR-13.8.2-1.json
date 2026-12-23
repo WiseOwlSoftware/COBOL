@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.8.2-1",
+ "rule-digest": "77f2790105b1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition; src/WiseOwl.Cobol.Compiler/Binding/PrototypeUnitRules.cs; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportSection; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs; src/WiseOwl.Cobol.Compiler/Binding/OoDefinitionRules.cs#RefusedBy",
+ "test-ref": "conformance:cases/13.8-Report-section/l1m8_report_section_placements; conformance:cases/13.8-Report-section/l1m8-report-section-in-method; conformance:cases/13.8-Report-section/l1m8-report-section-in-interface",
+ "notes": "§2014:13.8.2 SR1. Arms: function, program, factory, instance accepted (the four LC= lines); method and interface method prototype refused (COBOL1519)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.9.3-11",
+ "rule-digest": "2c65f0e33a5a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDelete; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#InvalidPhrase",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb144_indexed_delete_record; conformance:cases/9.1.14-Invalid-key-condition/l1_delete_invalid_key_transfer",
+ "notes": "§2014:14.9.9.3 GR11. A wrong transfer would swap the INVALID KEY and NOT INVALID KEY lines. Both arms covered. retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitInvalid (EmitInvalid is now SequentialIoEmitter.InvalidPhrase (kb/Work PB7884))"
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1220-column-alignment-relative
-*> rules: [SR-13.18.14.3-9]
+*> rules: [SR-13.18.14.3-9, 2014-SR-13.18.14.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-4",
+ "rule-digest": "8ad74b59f9c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85; conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands",
+ "notes": "Top margin from integer-3 (pb523 A@= 5) and from data-name-3 (pb489 Q A= 5); dropping or misreading it moves A (§2014:13.18.34.3 GR4)."
+}

@@ -13,7 +13,14 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>⛔ THE TWO-PHASE SHAPE A STATEMENT STANDS IN (ISO §2023:14.7.5): the flag the receivers' stores set, the local that latches which EC-SIZE name occurred, the
 /// size error conditions the statement takes (<see cref="Checks"/>: its renders and landings choose their checked kernels by them) and, for a statement without the phrase,
 /// the names whose checking is enabled (<see cref="OnlyNames"/>: the catches take exactly those). A flagless COBOL-85 statement has neither local and takes nothing.</summary>
-internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IReadOnlyList<string>? OnlyNames)
+/// <param name="Flag">The flag a failed store sets.</param>
+/// <param name="Ec">The local that latches the exception-name, when the statement's outcome is read by name.</param>
+/// <param name="Checks">The size error conditions the statement takes.</param>
+/// <param name="OnlyNames">The enabled names of a statement without the phrase.</param>
+/// <param name="Phrase">The statement has a SIZE ERROR phrase, ON or NOT.</param>
+/// <param name="NotPhraseOnly">The phrase is NOT ON SIZE ERROR alone: "a SIZE ERROR phrase is not specified" (§2023:14.7.5), so an exception condition is set by the
+/// no-phrase rules.</param>
+internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IReadOnlyList<string>? OnlyNames, bool Phrase = false, bool NotPhraseOnly = false)
 {
     /// <summary>The flag for a store that takes the CHECKED LANDING: the statement's flag while it takes EC-SIZE-TRUNCATION, else none - the store is then the unchecked one.</summary>
     public Local? LandingFlag => (Checks & SizeChecks.Truncation) != 0 ? Flag : null;
@@ -277,7 +284,8 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         // it only the names whose checking is enabled are taken (§2023:14.6.13.1.1). The renders choose their checked kernels
         // by it, the store chooses the checked landing by it, and the catches below catch exactly it - a condition not
         // taken is the not-enabled disposition (DOC-A.1-70), never a dropped one.
-        var scope = new SizeScope(flag, ecnVar, sizeErr is not null ? SizeChecks.All : EcState.ChecksOf(ecSize), sizeErr is null && !catchesEveryCondition ? ecSize : null);
+        var scope = new SizeScope(flag, ecnVar, sizeErr is not null ? SizeChecks.All : EcState.ChecksOf(ecSize), sizeErr is null && !catchesEveryCondition ? ecSize : null,
+            Phrase: sizeErr is not null, NotPhraseOnly: sizeErr is { OnError: null });
         // Checked renders: AddChecked / SubChecked / the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
         // CobolSizeError; an intermediate that overflows the long engine raises OverflowException. Both are the statement's size error condition (ISO §2023:14.7.5 —
         // the phrase ENABLES checking, incl. case 5 intermediate overflow). This OUTER try catches only the INITIAL evaluation's raises (a statement with no

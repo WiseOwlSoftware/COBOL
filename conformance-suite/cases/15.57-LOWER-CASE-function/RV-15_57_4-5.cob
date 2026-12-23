@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_57_4-5
-      *> rules: [RV-15.57.4-5]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.57.4-5, RV-15.6-T21.51, 2014-FMT-15.53.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.57.4 RV5 (LOWER-CASE function). An output test: the

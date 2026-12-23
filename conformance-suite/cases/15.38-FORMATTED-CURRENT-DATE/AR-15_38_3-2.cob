@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: AR-15_38_3-2
-      *> rules: [AR-15.38.3-2, RV-15.6-T21.32]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.38.3-2, RV-15.6-T21.32, RV-15.38.1-T1.1,
+      *>    2014-FMT-15.34.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.38.3 AR2 (FORMATTED-CURRENT-DATE function). An output

@@ -138,19 +138,21 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **D-DEBUG-STORE** (determination): a program's store into DEBUG-ITEM or a member
 - **D-DEBUG-SUB** (determination): what DEBUG-SUB-1 to DEBUG-SUB-3 are
-- **D-FLOAT-EC-DATA** (determination): EC-DATA-NOT-FINITE / EC-DATA-OVERFLOW applied to EVERY floating-point usage ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
+- **D-FLOAT-EC-DATA** (determination): which floating-point usages EC-DATA-NOT-FINITE and EC-DATA-OVERFLOW apply to ([§2023:14.6.13.2 GR3](../../../../standard/2023/clause-14-6/#14-6-13-2-gr3) / [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) d)4.a)
 - **D-FLOAT-EDITED-RECEIVER** (determination): Floating-point numeric-edited receiver — the overflow, underflow, size-error and incompatible-content dispositions ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6) item 4; [§2023:14.7.5](../../../../standard/2023/clause-14-7/#14-7-5) items 3/4; [§2023:14.6.13.2 GR4](../../../../standard/2023/clause-14-6/#14-6-13-2-gr4))
 - **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
+- **D-FLOAT-UNDERFLOW** (determination): A nonzero arithmetic result nearer to zero than the resultant permits ([§2002:14.6.4](../../../../standard/2002/clause-14-6/#14-6-4); [§2014:14.7.4 GR4](../../../../standard/2014/clause-14-7/#14-7-4-gr4) and GR5; [§2023:14.7.5 GR4](../../../../standard/2023/clause-14-7/#14-7-5-gr4))
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
 - **D-N8** (determination): a group sender into a national DYNAMIC LENGTH receiver
+- **D-NATIONAL-GROUP-TO-NUMERIC-EDITED** (determination): a national group item moved to a numeric-edited item is edited ([§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6); [§2014:14.9.24.3 GR6](../../../../standard/2014/clause-14-9-24/#14-9-24-3-gr6); [§2002:14.8.24.3 GR4](../../../../standard/2002/clause-14-8-24/#14-8-24-3-gr4))
 - **D-ODO1** (determination): how many occurrences of an occurs-depending table an INITIALIZE statement initializes, when the VALUE phrase is what qualifies them
 - **D-RELCLASS** (determination): a relation outside [§2023:8.8.4.2.1](../../../../standard/2023/clause-8-8/#8-8-4-2-1)'s "Comparisons are defined for the following:" list is refused
 - **D-USAGE-BIT** (determination): USAGE BIT — alignment and representation of data ([§2023:13.18.60.4 GR5](../../../../standard/2023/clause-13-18-60/#13-18-60-4-gr5) · [§2023:8.5.1.6.3](../../../../standard/2023/clause-8-5/#8-5-1-6-3))
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
 - **goback-returning** (nonstandard extension): GOBACK RETURNING / GIVING identifier (COBOL-2002 and later, where GOBACK is)
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Report Writer
 - **DOC-A.1-176** (Annex A.1, implementor-defined): SET statement — the value in a NaN PAYLOAD
 - **DOC-A.1-205** (Annex A.1, implementor-defined): USAGE BINARY clause — computer storage allocation, alignment and representation of data
 - **DOC-A.1-214** (Annex A.1, implementor-defined): USAGE OBJECT REFERENCE clause — amount of storage allocated

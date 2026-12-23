@@ -93,26 +93,39 @@ public static class StrongTypeModel
 
     /// <summary>ISO §2023:8.5.3.1 — "Two typed items are of the same type when …". The ONE same-type predicate:
     /// every rule in the standard that says "of the same type" of two typed items asks this.
-    /// <para>Which of the clause's two alternatives applies is decided by whether the operand IS its own
-    /// <see cref="TypeAnchor"/>: an item that carries a TYPE clause is "described with a TYPE clause"
-    /// (alternative 1 — equivalent declarations, nothing more); an item that does not is "described as a
-    /// subordinate item in a type declaration" (alternative 2 — equivalent declarations PLUS the same relative
-    /// position and length within them). A MIXED pair — one whole typed item against another's subordinate — is
-    /// covered by NEITHER alternative and is therefore not of the same type.</para></summary>
+    /// <para>⛔ THE TWO ALTERNATIVES ARE JOINED BY "OR", AND AN ITEM MAY MEET BOTH (kb/Work PB7956). An item with a TYPE
+    /// clause of its own is "described with [a] TYPE clause" (alternative 1), and when it stands inside another type
+    /// declaration it is also a "subordinate item" of that one (alternative 2), as an item below it is a subordinate item of
+    /// every declaration that encloses it. So each item has one or more <see cref="Typings"/>, and two items are of the same
+    /// type when a typing of the one and a typing of the other agree: both with equivalent declarations, and either both the
+    /// declaration's subject or both subordinate at the same relative position and length. A whole typed item and
+    /// another's subordinate item meet neither alternative. The relation is therefore not transitive.</para></summary>
     public static bool SameType(DataItem a, DataItem b, EditionInfo edition)
     {
-        if (TypeAnchor(a) is not { } ra || TypeAnchor(b) is not { } rb) return false;
-        bool aIsSubject = ReferenceEquals(ra, a), bIsSubject = ReferenceEquals(rb, b);
-        if (aIsSubject != bIsSubject) return false;
-        if (!EquivalentTypeDeclarations(ra, rb, edition)) return false;
-        return aIsSubject || SamePosition(ra, a, rb, b);                 // alternative 1 | alternative 2
+        foreach (var (declA, memberA) in Typings(a))
+            foreach (var (declB, memberB) in Typings(b))
+                if ((memberA is null) == (memberB is null)
+                    && (memberA is null || memberB is null || SamePosition(declA, memberA, declB, memberB))
+                    && EquivalentTypeDeclarations(declA, declB, edition))
+                    return true;
+        return false;
+    }
+
+    /// <summary>Every way §2023:8.5.3.1 describes <paramref name="item"/> as a typed item, nearest declaration first: the
+    /// declaration its own TYPE clause references (no member), then each type declaration it is a subordinate item of, with the
+    /// item as the member. A TYPEDEF template stands for the declaration itself. Empty for an untyped item.</summary>
+    private static IEnumerable<(DataItem Declaration, DataItem? Member)> Typings(DataItem item)
+    {
+        if (item.IsTypedef) { yield return (item, null); yield break; }
+        for (DataItem? cur = item; cur is not null; cur = cur.Parent)
+            if (cur.TypeName is not null) yield return (cur, ReferenceEquals(cur, item) ? null : item);
     }
 
     /// <summary>§2023:8.5.3.1's second alternative past the equivalence of the declarations — "starting at the same
     /// relative byte or bit position and having the same length in bytes or bits". BITS is the unit that expresses
     /// both (§2023:8.5.1.6.3 places bit items at bit positions), and the placement walk is BitLayout's ONE §2023:8.5.1.6.3
     /// cursor — never a second geometry here. Asked by <see cref="SameType"/> of two OPERANDS and by
-    /// <see cref="SameRestriction"/> of the two subordinate members a pair of restrictions name.</summary>
+    /// <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> of the two subordinate members a pair of restrictions name.</summary>
     private static bool SamePosition(DataItem declA, DataItem a, DataItem declB, DataItem b)
     {
         int pa = BitLayout.StartBitOf(declA, a), pb = BitLayout.StartBitOf(declB, b);
@@ -199,12 +212,20 @@ public static class StrongTypeModel
     /// the alternative (a TYPE subject, or a subordinate item at its relative bit position and length), and each
     /// elementary item's relative bit position, length in bits and §2023:8.5.3.1 essential characteristics (the
     /// <see cref="SameEssentialCharacteristics"/> list: ALIGNED, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED,
-    /// SYNCHRONIZED and the analyzed PICTURE / SIGN / USAGE profile), so equal keys ⇔ <see cref="SameType"/> — pinned
+    /// SYNCHRONIZED and the analyzed PICTURE / SIGN / USAGE profile).
+    /// <para>⛔ THE KEY IS THE ITEM'S NEAREST TYPING, AND EVERY COMPARISON OF KEYS HAS A LEVEL-1 ENTRY ON ONE SIDE: a formal
+    /// parameter, a returning item, an external record, or the declaration a data-pointer is restricted to. Such a side is
+    /// typed by its own TYPE clause alone, so only §2023:8.5.3.1's first alternative can hold, and the other side meets it only
+    /// through its own TYPE clause, which is its nearest typing. There equal keys ⇔ <see cref="SameType"/>. Two subordinate
+    /// items can be of one type through an outer declaration (<see cref="Typings"/>), which no single key says, so
+    /// they are never compared by key.</para>
+    /// <para>Pinned
     /// end to end by <c>conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations</c> (two equivalent declarations of one
-    /// type-name in two source elements cross). The one fact a key cannot carry exactly is the LOCALE phrase's
+    /// type-name in two source elements cross) and, for an external record,
+    /// <c>conformance:cases/14.8.4-External-items/pb7957_external_strong_type_equivalence</c>. The one fact a key cannot carry exactly is the LOCALE phrase's
     /// external identification, which §2023:8.5.3.1 compares character for character between two literals but without
     /// regard to case when a word is involved: it is keyed as written, word or literal, so a literal and a word that
-    /// differ only in case key apart.</summary>
+    /// differ only in case key apart.</para></summary>
     public static string TypeIdentityKey(DataItem item, EditionInfo edition) => TypeIdentityKey(item, open: [], edition);
 
     /// <param name="open">The declarations whose keys are being built, innermost last: a restricted data-pointer member
@@ -244,7 +265,7 @@ public static class StrongTypeModel
     /// <see cref="SameAnalyzedProfile"/> handles apart rendered apart — a restricted prototype-pointer by its USAGE
     /// clause's TO phrase, the prototype it names (<see cref="PrototypeSignatures.NamedRestriction(DataItem)"/>), never
     /// the prototype's signature class, which only a compilation that holds the signature can compute;
-    /// a restricted data-pointer by its type-name under the fold <see cref="SameRestriction"/> compares with, and the
+    /// a restricted data-pointer by its type-name under the fold <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> compares with, and the
     /// declaration it resolves to).
     /// <para>⛔ THE KEY IS THE SAME TEXT ON EVERY HOST. It is compiled into the program and compared
     /// ordinally at run time against a key another compilation built (<c>ArgumentConformance</c>, <c>ReturningConformance</c>), so a number in it
@@ -254,7 +275,7 @@ public static class StrongTypeModel
     private static string EssentialCharacteristicsKey(DataItem x, List<DataItem> open, EditionInfo edition)
     {
         string entry = string.Create(CultureInfo.InvariantCulture,
-            $"{(x.IsAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
+            $"{(x.IsAligned && edition.ClauseIdentityComparesAligned ? "A" : "-")}{(x.BlankWhenZero ? "B" : "-")}{(x.Justified ? "J" : "-")}{SynchronizedKey(x.Synchronized)}")
             + (x.IsDynamicLength ? string.Create(CultureInfo.InvariantCulture, $"D{x.DynMaxSize}/{DynamicLengthStructure.KeyOf(x.DynStructure)}") : "");
         if (x.Pic is not { } p) return entry;
         string locale = p.LocaleEdit is { } le
@@ -329,7 +350,9 @@ public static class StrongTypeModel
     internal static (ProfileCompare Compare, ProfileKeySlot Key, object? Value) ProfileMemberOf(PicInfo p, ProfileMember m) => m switch
     {
         ProfileMember.Category => (ProfileCompare.Value, ProfileKeySlot.Value, p.Category),
-        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, p.Usage),
+        // the usage under this implementation's identifications, so a type declared COMP and one declared BINARY are equivalent
+        // as an activation's descriptions are (ActivationDescriptions)
+        ProfileMember.Usage => (ProfileCompare.Value, ProfileKeySlot.Value, UsageFamilies.Representation(p.Usage)),
         ProfileMember.Length => (ProfileCompare.Value, ProfileKeySlot.Value, p.Length),
         ProfileMember.Digits => (ProfileCompare.Value, ProfileKeySlot.Value, p.Digits),
         ProfileMember.Scale => (ProfileCompare.Value, ProfileKeySlot.Value, p.Scale),
@@ -482,10 +505,11 @@ public static class StrongTypeModel
 
     /// <summary>ISO §2023:8.5.3.1 — "Each pair of corresponding elementary items shall have the same ALIGNED, BLANK
     /// WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses". The clause's own
-    /// eight-item list, one conjunct each; the PICTURE / SIGN / USAGE trio is answered by the analyzed profile
+    /// eight-item list, one conjunct each (§2002:8.5.3 and §2014:8.5.3 list no ALIGNED,
+    /// <see cref="EditionInfo.ClauseIdentityComparesAligned"/>); the PICTURE / SIGN / USAGE trio is answered by the analyzed profile
     /// (<see cref="PicInfo"/> IS the canonical PICTURE + USAGE + SIGN analysis).</summary>
     private static bool SameEssentialCharacteristics(DataItem x, DataItem y, Comparison within) =>
-        DescriptionClauses.AlignedOrDynamicLengthMismatch(x, y) is null       // ALIGNED §2023:13.18.1; DYNAMIC LENGTH
+        DescriptionClauses.AlignedOrDynamicLengthMismatch(x, y, within.Edition) is null   // ALIGNED §2023:13.18.1 (from COBOL-2023); DYNAMIC LENGTH
                                                                               //   §2023:13.18.19 with LIMIT + structure
         && x.BlankWhenZero == y.BlankWhenZero                                 // BLANK WHEN ZERO §2023:13.18.8
         && x.Justified == y.Justified                                         // JUSTIFIED      §2023:13.18.32
@@ -531,7 +555,7 @@ public static class StrongTypeModel
     /// data-pointer is typed by the DECLARATION its type-name
     /// resolves to (GR23), so <see cref="PicInfo.RestrictedTypeName"/> and its resolution
     /// <see cref="PicInfo.RestrictedTypeDecl"/> leave the member compare and the pair is asked
-    /// <see cref="SameRestriction(TypeRestriction, TypeRestriction)"/>, the relation the elementary arm spends. Neither
+    /// <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/>, the relation the elementary arm spends. Neither
     /// can stay in the member compare: the name decided what only the type may, and recursing into the declaration
     /// would not terminate for a type whose pointer member is restricted back to it — which
     /// <paramref name="within"/> settles by assuming the declaration pairs under comparison equivalent.</para>
@@ -546,7 +570,7 @@ public static class StrongTypeModel
         foreach (var m in AnalyzedProfile)
             if (ProfileMemberOf(x, m) is (ProfileCompare.Value, _, var xv) && !Equals(xv, ProfileMemberOf(y, m).Value)) return false;
         if ((x.RestrictedTypeName is not null || y.RestrictedTypeName is not null)
-            && !SameRestriction(PointerRestriction(a), PointerRestriction(b), within)) return false;
+            && !SameRestriction(x, y, within)) return false;
         if ((x.RestrictedPrototypeName is not null || y.RestrictedPrototypeName is not null)
             && !string.Equals(PrototypeSignatures.NamedRestriction(a), PrototypeSignatures.NamedRestriction(b), StringComparison.Ordinal))
             return false;
@@ -608,12 +632,12 @@ public static class StrongTypeModel
         /// <summary>The identity two same-type restrictions share, as one string — the form a universal dispatch's
         /// activation description spells a pointer's restriction in (<c>ActivationDescriptions.Restriction</c>), where
         /// the two restrictions come from two independently compiled source elements. "Of the same type" is §2023:8.5.3.1's
-        /// relation, which <see cref="SameRestriction"/> asks of the two declarations, so the key is the declaration's
+        /// relation, which <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> asks of the two declarations, so the key is the declaration's
         /// <see cref="TypeIdentityKey"/> (equal keys ⇔ <see cref="SameType"/>): two non-equivalent declarations of one
         /// type-name key apart, and a subordinate member keys with its §2023:8.5.3.1 second-alternative position and length,
         /// so a description never equates a record's address with its subordinate group's. Only a restriction whose
         /// declaration the model does not hold keys by its type-name alone, under the fold
-        /// <see cref="SameRestriction"/> compares names with.</summary>
+        /// <see cref="SameRestriction(TypeRestriction, TypeRestriction, EditionInfo)"/> compares names with.</summary>
         public string Key(EditionInfo edition) => Name is null ? "*"
             : (Member ?? Declaration) is { } declared ? TypeIdentityKey(declared, edition)
             : CobolNames.Fold(Name);
@@ -667,13 +691,14 @@ public static class StrongTypeModel
         : default;
 
     /// <summary>"Restricted to the same type" (§2023:14.9.39.3 SR19, §2023:14.8.2.3.2, §2023:14.9.3.3 SR4/SR5) — the same
-    /// §2023:8.5.3.1 relation every other same-type rule spends, asked of the identity a restriction carries: the
-    /// type-name always, and full declaration equivalence whenever BOTH sides resolved to a declaration. A
-    /// restriction is to a TYPE, not to a member position, so this is declaration equivalence and NOT
-    /// <see cref="SameType"/>, whose second alternative answers the different question of whether two OPERANDS
-    /// occupy corresponding positions within their declarations.</summary>
+    /// §2023:8.5.3.1 relation every other same-type rule spends (<see cref="SameType"/>), asked of the item or declaration
+    /// each restriction names; only a restriction whose declaration the model does not hold is compared by its type-name
+    /// alone.</summary>
     public static bool SameRestriction(TypeRestriction a, TypeRestriction b, EditionInfo edition) =>
-        SameRestriction(a, b, new Comparison(edition));
+        a.IsRestricted && b.IsRestricted
+        && ((a.Member ?? a.Declaration) is { } typedA && (b.Member ?? b.Declaration) is { } typedB
+            ? SameType(typedA, typedB, edition)
+            : CobolNames.Same(a.Name, b.Name) && a.Member is null && b.Member is null);
 
     /// <summary>What is wrong with storing a data-pointer restricted to <paramref name="sender"/> into one restricted to
     /// <paramref name="receiver"/> (<see cref="DataPointerStoreFault"/>).</summary>
@@ -699,20 +724,18 @@ public static class StrongTypeModel
         : sender.IsRestricted && !receiver.IsRestricted ? DataPointerStoreFault.SenderRestricted
         : DataPointerStoreFault.None;
 
-    private static bool SameRestriction(TypeRestriction a, TypeRestriction b, Comparison within) =>
-        a.IsRestricted && b.IsRestricted
-        && CobolNames.Same(a.Name, b.Name)
-        && (a.Declaration is null || b.Declaration is null
+    /// <summary>Whether two restricted data-pointer ITEMS name the same type in their USAGE clauses, inside a declaration being
+    /// compared. Each restriction is to a whole type declaration (§2023:13.18.60.4 GR23), so the question is the equivalence of
+    /// the two declarations.</summary>
+    private static bool SameRestriction(PicInfo a, PicInfo b, Comparison within) =>
+        a.RestrictedTypeName is not null && b.RestrictedTypeName is not null
+        && CobolNames.Same(a.RestrictedTypeName, b.RestrictedTypeName)
+        && (a.RestrictedTypeDecl is not { } declA || b.RestrictedTypeDecl is not { } declB
             // A declaration whose pointer member is restricted back to it asks this pair again: the pair is assumed
             // equivalent while it is being compared (the greatest fixed point), and a difference anywhere answers
             // false for the whole conjunction whatever was assumed on the way.
-            || !within.Assume(a.Declaration, b.Declaration)
-            || EquivalentDeclarations(a.Declaration, b.Declaration, within))
-        // §2023:8.5.3.1's two alternatives never mix: a type declaration's own type and a position inside one are not
-        // the same type, and two positions are when they start and run alike in equivalent declarations.
-        && (a.Member is null) == (b.Member is null)
-        && (a.Member is not { } ma || b.Member is not { } mb
-            || (a.Declaration is { } da && b.Declaration is { } db && SamePosition(da, ma, db, mb)));
+            || !within.Assume(declA, declB)
+            || EquivalentDeclarations(declA, declB, within));
 
     /// <summary>The type a TYPED data item is of — §2023:14.9.3.3 SR4's "shall reference a typed data item, and the
     /// data item referenced by data-name-2 shall be restricted to the type of data-name-1", whose antecedent is

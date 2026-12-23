@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.12.1-p4",
+ "rule-digest": "c2efd65af0ff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#Mismatch",
+ "test-ref": "conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-table-correspondence; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-element-width; conformance:cases/8.5.1.12-Variable-length-groups/pb204-nested-vlg-position; conformance:cases/14.9.25-MOVE/pb427-same-type-nonequivalent-declarations; conformance:cases/8.5.1.12.1-Variable-length-groups/GR-8_5_1_12_1-p4",
+ "editions": "2014,2023",
+ "notes": "Rules 1, 2 and 3 each refused (COBOL1688 in table-correspondence, element-width, position); strongly typed groups of different definitions refused (pb427, COBOL1533). Two differently described fixed groups are compatible: probe only."
+}

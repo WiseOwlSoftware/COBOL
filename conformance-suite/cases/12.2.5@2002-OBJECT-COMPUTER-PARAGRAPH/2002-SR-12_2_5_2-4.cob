@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_5_2-4
-      *> rules: [2002-SR-12.2.5.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-12.2.5.2-4, 2014-SR-12.3.5.2-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.5.2 SR4 (OBJECT-COMPUTER paragraph). An output test:

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.35.2-2",
+ "rule-digest": "b47ec7b01604",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportLineClause",
+ "test-ref": "conformance:cases/13.18.35-LINE/l1c16_report_lines_synonym; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings; conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes",
+ "notes": "LINES stands for LINE (LINES n, LINES NUMBER IS, LINES IS, LINES NUMBERS ARE) and LINE for LINES (LINE ARE in pb1221); each case would stop compiling (§2014:13.18.35.2 SR2)."
+}

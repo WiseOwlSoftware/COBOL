@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1148_perform_exit_paragraph_go_to_next
-*> rules: [GR-14.6.3-1]
-*> accept: [2002]
+*> rules: [GR-14.6.3-1, 2014-GR-14.6.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> PB1148 - ISO 14.6.3 rule 1 / 14.9.28.4 GR5: the PERFORM's return

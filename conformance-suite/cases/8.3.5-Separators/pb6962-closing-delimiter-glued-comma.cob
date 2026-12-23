@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6962-closing-delimiter-glued-comma
-      *> rules: [SR-8.3.5-6, 1985-SR-IV.4.2.1-6]
+      *> rules: [SR-8.3.5-6, 1985-SR-IV.4.2.1-6, 2014-SR-8.3.2-6]
       *> source-format: fixed
       *>---
       *> kb/Work PB6962 - a closing pseudo-text delimiter is followed by

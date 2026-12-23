@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5386_move_property_refmod_function
-      *> rules: [GR-14.9.25.4-1]
+      *> rules: [GR-14.9.25.4-1, 2014-FMT-13.16.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

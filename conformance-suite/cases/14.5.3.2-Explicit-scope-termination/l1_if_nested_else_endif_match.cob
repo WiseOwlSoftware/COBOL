@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1_if_nested_else_endif_match
       *> rules: [GR-14.5.3.2-1, GR-14.5.3.3-2, SR-14.9.19.3-2,
-      *>    SR-14.5.3.2-p1]
-      *> accept: [85, 2002, 2023]
+      *>    SR-14.5.3.2-p1, GR-14.5.3.3-p2, 2014-SR-14.9.18.2-2,
+      *>    2014-GR-14.5.2.1-1, 2014-GR-14.5.2.2-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.19.3 SR2a — "any ELSE encountered is matched with

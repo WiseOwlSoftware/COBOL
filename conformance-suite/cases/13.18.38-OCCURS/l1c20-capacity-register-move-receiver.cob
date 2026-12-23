@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c20-capacity-register-move-receiver
-      *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15]
+      *> rules: [SR-13.18.38.3-32, GR-13.18.38.4-15,
+      *>    2014-SR-13.18.38.2-32]
       *> source-format: fixed
       *> portable: unverified
       *>---

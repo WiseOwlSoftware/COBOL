@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.3-46",
  "rule-digest": "3f785c75cf0e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-46; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState",
+ "test-ref": "conformance:cases/14.9.25-MOVE/ec_data_overflow",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 46. Claimed, with the level-3 conditions not detected named. The CAUGHT=EC-DATA-OVERFLOW lines show one detected.",
  "enumerates": "none"
 }

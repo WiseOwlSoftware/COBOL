@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb165_gr12_forward
-*> rules: [GR-14.9.4.4-12]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.4.4-12, 2014-GR-14.9.4.3-12]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB165 - ISO 8.8.4.8.4 GR1c with 14.9.4.4 GR12: forwarding an OMITTED formal parameter as an

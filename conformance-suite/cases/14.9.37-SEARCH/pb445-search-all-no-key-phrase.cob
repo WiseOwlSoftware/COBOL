@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb445-search-all-no-key-phrase
-*> rules: [SR-14.9.37.3-7]
+*> rules: [SR-14.9.37.3-7, 2014-SR-14.9.34.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

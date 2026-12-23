@@ -46,7 +46,7 @@ ON SIZE ERROR or AT END.
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **8** (Annex A.3, processor-dependent): CONTINUE AFTER precision greater than .99
+- **DOC-A.3-8** (Annex A.3, processor-dependent): CONTINUE AFTER with an interval finer than .99
 - **D-MCS-WAIT** (determination): CONTINUE AFTER of a RECEIVE
 - **DOC-A.1-39** (Annex A.1, implementor-defined): CONTINUE statement — precision and maximum size of the AFTER interval
 <!-- /generated:specifics -->
@@ -101,7 +101,7 @@ N IS 3
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-No diagnostic's descriptor cites a rule of this entry.
+- [COBOL9540](../../../../reference/diagnostics/cobol9540/) (warning): The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place.
 <!-- /generated:diagnostics -->
 
 ## Proven by

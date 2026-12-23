@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb557_pointer_class_initial_value_is_null
-*> rules: [SR-13.18.63.3-9, DOC-A.1-125]
-*> accept: [2002]
+*> rules: [SR-13.18.63.3-9, DOC-A.1-125, 2014-DOC-A.1-114]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB557 - the POSITIVE half of the SR9 family, and the reason its prohibition costs nothing.

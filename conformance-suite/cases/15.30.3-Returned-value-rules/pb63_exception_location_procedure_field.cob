@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb63_exception_location_procedure_field
 *> rules: [RV-15.30.3-2, RV-15.31.3-2, FMT-15.30.2, FMT-15.31.2,
-*>    FMT-15.32.2, FMT-15.33.2]
+*>    FMT-15.32.2, FMT-15.33.2, RV-15.6-T21.24, RV-15.6-T21.25,
+*>    RV-15.30.1-p1, RV-15.31.1-p1]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

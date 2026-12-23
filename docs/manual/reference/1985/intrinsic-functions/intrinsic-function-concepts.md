@@ -135,11 +135,13 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
 - **D-85-NUMVAL-C-CURRENCY-SPACES** (determination): the leading and trailing spaces of NUMVAL-C's argument-2 at COBOL-85
+- **D-ALL-SUBSCRIPT-ARGUMENTS** (determination): where a table (ALL) may stand in a function's argument list, and a range that gives too few arguments
 - **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
 - **D-UTC-OFFSET** (determination): CURRENT-DATE / WHEN-COMPILED UTC-offset positions 17–21 — the TRUE offset is reported, out of the rule's stated range when the host is ([§2023:15.21.3 RV1](../../../../standard/2023/clause-15/#15-21-3-rv1) / [§2023:15.99.3 RV1](../../../../standard/2023/clause-15/#15-99-3-rv1); documented per…
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), Annex A.2 item 21 d))
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **VALIDATE** (documented non-support): facility
@@ -217,8 +219,9 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.3-Arguments/pb7934_present_value_run_time_count`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/1989-GR-A_2_23_1-T1_1`
 - `conformance-suite/cases/A.2.23@1985-MAX-FUNCTION/w85_pb7024_max_min_alpha`
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/1989-AR-A_2_2-p1`

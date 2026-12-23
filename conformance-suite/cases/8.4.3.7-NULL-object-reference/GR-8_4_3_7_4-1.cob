@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_4_3_7_4-1
-      *> rules: [GR-8.4.3.7.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.4.3.7.4-1, GR-9.3.2-p1, 2014-GR-8.4.2.7.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.7.4 GR1 (NULL object reference). An output test:

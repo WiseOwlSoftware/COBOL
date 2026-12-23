@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb6298_raise_fatal_unchecked_raises_no_condition
-*> rules: [GR-14.9.29.4-1, GR-14.6.13.1.3-8]
-*> accept: [2002]
+*> rules: [GR-14.9.29.4-1, GR-14.6.13.1.3-8, GR-14.6.13.1.6-T13.11]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> kb/Work PB6298 (review R1-1) - the RAISE arm of

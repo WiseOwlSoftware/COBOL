@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2lct03-linage-counter-add-receiving-qualified
-      *> rules: [2002-SR-8.4.2.13.2-2]
+      *> rules: [2002-SR-8.4.2.13.2-2, 2014-SR-8.4.2.14.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

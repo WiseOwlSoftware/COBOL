@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-T2.7",
+ "rule-digest": "16962f8bd332",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic",
+ "test-ref": "conformance:cases/15.7-ABS/AR-15_7_3-1; conformance:cases/15.3-Arguments/pb1-numeric-arg-numeric-edited",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.2.1 Table 2: numeric items are accepted by ABS (42, 7, 3.5); numeric-edited is outside class numeric (COBOL1627)."
+}

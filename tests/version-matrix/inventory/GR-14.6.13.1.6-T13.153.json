@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.153",
+ "rule-digest": "aa4c9101db76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-7; conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_153",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-USER: USE and WHEN naming EC-USER select the raised EC-USER-ONE and EC-USER-TWO."
+}

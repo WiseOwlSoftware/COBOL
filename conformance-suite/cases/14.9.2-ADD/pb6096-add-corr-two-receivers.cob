@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6096-add-corr-two-receivers
-*> rules: [FMT-14.9.2.2, 1985-FMT-VI.6.6.2]
+*> rules: [FMT-14.9.2.2, 1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1]
 *> source-format: free
 *> portable: unverified
 *>---

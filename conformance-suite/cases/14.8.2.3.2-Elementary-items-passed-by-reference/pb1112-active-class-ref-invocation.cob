@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1112-active-class-ref-invocation
-*> rules: [GR-14.8.2.3.2-4]
+*> rules: [GR-14.8.2.3.2-4, 2014-SR-14.8.1.2.1-4]
 *> source-format: free
 *> portable: unverified
 *>---

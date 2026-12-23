@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.2.3-10",
+ "rule-digest": "9a3c84cc24eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#SlotValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#NumValue; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#LandForFormal; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#CarrierLanding; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindLinkage; src/WiseOwl.Cobol.Runtime/Control/ActivationConformance.cs#LandArguments; src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#FormalAdopt; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#SetReference; src/WiseOwl.Cobol.Lowering/Verbs/CallArgumentNodes.cs#ComputeSender",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb288_call_argument_scale_landing; conformance:cases/14.2-Procedure-division-structure/pb663_linkage_managed_formal_carrier; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.8.2.3.3-Elementary-items-passed-by-content-or/pb7940_object_reference_content_and_value; conformance:cases/14.6.13.2-Incompatible-data/pb7941_invalid_numeric_argument; conformance:cases/14.6.13.2-Incompatible-data/pb7942_not_finite_argument",
+ "notes": "2014 lists COMPUTE (numeric) and SET (object, pointer) only. Arms: same description and COMPUTE without ROUNDED (pb288 VAL rows), SET pointer (VAL=SET, AFTER-VAL=SET) and object (OTH KEPT), callee access to the record. kb/Work PB7940, PB7941: the SET of this rule takes an object reference of another description than the formal (pb7940_object_reference_content_and_value), and the argument its COMPUTE sends is checked as a sending operand (pb7941_invalid_numeric_argument)."
+}

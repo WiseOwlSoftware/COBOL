@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.14.1-p1",
+ "rule-digest": "e418996d362d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/13.14-Report-description/GR-13_14_4-1; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.14.1. The RD names the report (INITIATE RPT, PAGE-COUNTER OF RPT) and describes its structure (pb1129 PAGE LIMIT regions give two pages)."
+}

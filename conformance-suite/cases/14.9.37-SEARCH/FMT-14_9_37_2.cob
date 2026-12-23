@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-14_9_37_2
-      *> rules: [FMT-14.9.37.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-14.9.37.2, 2014-SR-8.4.1.2.2-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.37.2 (SEARCH statement). An output test: the program

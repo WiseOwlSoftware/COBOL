@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions.Diagnostics;
 
@@ -230,7 +231,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
             binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is a GROUP item "
                 + $"described with USAGE {phraseA} — that usage applies to each elementary item in the "
                 + $"group ({binder.Edition.Edition.CiteRule("§2023:13.18.60.4 GR1", "§2023:13.18.60.4 GR1", y2002: "§2002:13.16.58.3 GR1", y2014: "§2014:13.18.60.3 GR1")}), and each of those is subordinate to this group rather than "
-                + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList} phrase may be "
+                + $"an elementary item at level 1. A USAGE clause with the {Sr14PhraseList(binder.Edition.Edition)} phrase may be "
                 + "specified only for an elementary data item at level 1 or an elementary data item "
                 + "subordinate to a type declaration that includes the STRONG phrase "
                 + $"({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
@@ -292,7 +293,9 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         string acquired = item.TypeName is { } typeName ? $" (by TYPE {typeName}, ISO " + binder.Edition.Edition.CiteFrom2002("§2002:13.16.55.3 GR1", "§2023:13.18.57.4 GR1", y2014: "§2014:13.18.57.3 GR1") + $")" : "";
         binder.Edition.Error(DiagnosticCatalog.UsageConstantRecord, $"data item '{name}' {described}{acquired} and "
             + $"is{(item.IsConstantRecord ? "" : " subordinate to")} a data item described with the CONSTANT RECORD "
-            + "clause — the INDEX, MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER "
+            // §2014:13.18.60.2 SR4 names five phrases (CONSTANT RECORD begins there); MESSAGE-TAG joins them in 2023.
+            + "clause — the INDEX, " + binder.Edition.Edition.CiteFrom2014("", "MESSAGE-TAG, ")
+            + "OBJECT REFERENCE, POINTER, FUNCTION-POINTER, and PROGRAM-POINTER "
             + "phrases shall not be specified there (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.60.2 SR4", "§2023:13.18.60.3 SR4") + ")");
         return true;
     }
@@ -331,7 +334,7 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
         binder.Edition.Error(DiagnosticCatalog.UsageDeclarationPlacement, $"data item '{name}' is described with "
             + $"USAGE {phrase}{acquired} at level {item.Level:00}, subordinate to "
             + $"'{item.Parent?.DisplayName}', which is not a type declaration that includes the "
-            + $"STRONG phrase — a USAGE clause with the {Sr14PhraseList} phrase may be specified only for "
+            + $"STRONG phrase — a USAGE clause with the {Sr14PhraseList(binder.Edition.Edition)} phrase may be specified only for "
             + "an elementary data item at level 1 or an elementary data item subordinate to a type "
             + $"declaration that includes the STRONG phrase ({binder.Edition.Edition.CiteRule("§2023:13.18.60.3 SR14", "§2023:13.18.60.3 SR14", y2002: "§2002:13.16.58.2 SR13", y2014: "§2014:13.18.60.2 SR14")})");
     }
@@ -390,10 +393,15 @@ internal sealed class CheckUsageDeclarationsPass : IBindPass
     /// </summary>
     private static bool Sr14Elementary(DataItem d) => d.Children.Count == 0;
 
-    /// <summary>SR14's five usage phrases, as the rule spells them — used in every message so the diagnostic
-    /// quotes the rule rather than a paraphrase of it.</summary>
-    private const string Sr14PhraseList = "MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or "
-        + "PROGRAM-POINTER";
+    /// <summary>The usage phrases of §2023:13.18.60.3 SR14, as the rule of the edition in force spells them, used in every message so
+    /// the diagnostic quotes that rule: §2002:13.16.58.2 SR13 names three, §2014:13.18.60.2 SR14 adds FUNCTION-POINTER and
+    /// §2023:13.18.60.3 SR14 adds MESSAGE-TAG (kb/Work PB7772).</summary>
+    private static string Sr14PhraseList(EditionInfo edition)
+    {
+        const string of2002 = "OBJECT REFERENCE, POINTER, or PROGRAM-POINTER";
+        return edition.Choose(of2002, "MESSAGE-TAG, OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER", y2002: of2002,
+            y2014: "OBJECT REFERENCE, POINTER, FUNCTION-POINTER, or PROGRAM-POINTER");
+    }
 
     /// <summary>⛔ THE ONE SOURCE OF TRUTH FOR "WHICH OF SR14's FIVE PHRASES DOES THIS ITEM CARRY": the
     /// item's own WRITTEN usage clause when it wrote one, else the usage of its resolved profile — a usage acquired

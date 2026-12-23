@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.5.3-3",
+ "rule-digest": "bea67f68e8f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/RouteStaticUnitStoragePass.cs#RouteStaticUnitStoragePass; src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs; src/WiseOwl.Cobol.Lowering/DataDivision/InitialStateBackground.cs#InitialStateBackground",
+ "test-ref": "conformance:cases/13.4@2002-WORKING-STORAGE-SECTION/g2-ws-value-initialization; conformance:cases/13.4@2002-WORKING-STORAGE-SECTION/2002-GR-13_4_3-3",
+ "notes": "§2014:13.5.3 GR3. VALUE applied at initial state (§2014:13.18.63): the value lines would change."
+}

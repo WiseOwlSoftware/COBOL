@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-13_5_4-1
-      *> rules: [GR-13.5.4-1]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.5.4-1, GR-13.1-p1, GR-13.5.1-p1, GR-10.5-p2,
+      *>    GR-14.6.2.1-p1, GR-14.6.2.3.2-p1, GR-14.6.2.3.3-p1,
+      *>    2014-GR-13.5.3-1, GR-8.6.4-p1, GR-8.6.4-p5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.5.4 GR1 (Working-storage section). An output test: the

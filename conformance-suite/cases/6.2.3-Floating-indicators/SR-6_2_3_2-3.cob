@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-6_2_3_2-3
-      *> rules: [SR-6.2.3.2-3]
-      *> accept: {from: 2023}
+      *> rules: [SR-6.2.3.2-3, 2014-GR-6.2.2-T1.1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:6.2.3.2 SR3 (Floating indicators). An output test: the

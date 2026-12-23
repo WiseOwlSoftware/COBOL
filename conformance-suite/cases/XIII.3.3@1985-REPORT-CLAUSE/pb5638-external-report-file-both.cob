@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5638-external-report-file-both
-      *> rules: [1985-GR-XIII.3.3.4-3]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-XIII.3.3.4-3, 2014-FMT-13.4.4.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5638, the control of the report-file refusal.

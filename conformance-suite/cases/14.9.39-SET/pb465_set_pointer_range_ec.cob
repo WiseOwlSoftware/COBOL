@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb465_set_pointer_range_ec
-*> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216]
-*> accept: [2002]
+*> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216,
+*>    2014-DOC-A.1-198]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB465 - SET pointer UP/DOWN BY states TWO rules over one statement, and they are two rules

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_38_5-T12_1-2
-      *> rules: [2002-SR-13.16.38.5-T12.1]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.38.5-T12.1, 2014-SR-13.18.40.2-30,
+      *>    2014-SR-13.18.40.2-31]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

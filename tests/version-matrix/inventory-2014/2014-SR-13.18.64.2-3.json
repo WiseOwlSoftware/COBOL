@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.64.2-3",
+ "rule-digest": "123868315a07",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportVaryingClauses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters",
+ "test-ref": "conformance:cases/13.18.64@2014-VARYING-clause/2014-SR-13_18_64_2-3; conformance:cases/13.18.64-VARYING/pb5577-validate-varying-from-own-counter; conformance:cases/13.18.64-VARYING/pb1306-varying-from-names-its-own-counter; conformance:cases/13.16.62@2002-VARYING-clause/2002-SR-13_16_62_2-3; conformance:cases/8.4.2.2-Qualification/pb1306_varying_scope",
+ "notes": "§2014:13.18.64.2 SR3. Own counter in arithmetic-expression-1 refused: pb5577-validate-varying-from-own-counter, pb1306-varying-from-names-its-own-counter. Own counter in expression-2 and a subordinate entry naming the outer counter in FROM accepted: 2002-SR-13_16_62_2-3, pb1306_varying_scope. A subordinate entry naming the outer counter in BY accepted: the draft."
+}

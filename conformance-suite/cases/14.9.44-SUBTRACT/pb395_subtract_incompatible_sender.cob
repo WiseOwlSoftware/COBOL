@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb395_subtract_incompatible_sender
-*> rules: [GR-14.9.44.4-6]
-*> accept: [2002]
+*> rules: [GR-14.9.44.4-6, 2014-FMT-14.9.40.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.44.4 GR6 (SUBTRACT) is a POINTER rule — "The following specifications apply: 14.7.4 ROUNDED

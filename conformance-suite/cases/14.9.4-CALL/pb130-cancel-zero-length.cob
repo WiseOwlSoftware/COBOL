@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb130-cancel-zero-length
-*> rules: [SR-14.9.4.3-2, SR-14.9.5.3-2]
+*> rules: [SR-14.9.4.3-2, SR-14.9.5.3-2, 2014-SR-14.9.5.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb211-search-varying-self-subscript
-*> rules: [SR-14.9.37.3-5]
+*> rules: [SR-14.9.37.3-5, 2014-SR-14.9.34.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

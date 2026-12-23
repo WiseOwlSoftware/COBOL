@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-9.3.9-p5",
  "rule-digest": "37d71133f7b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3.9-Class-inheritance/inherited_names_reusable_in_subclass; conformance:cases/9.3.9-Class-inheritance/inherited_data_name_not_visible",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.9: the superclass data-name is reused as a paragraph-name in the subclass, and a reference to it there without a declaration is refused COBOL1639.",
  "restricts": "no",
  "identified-as": "other"
 }

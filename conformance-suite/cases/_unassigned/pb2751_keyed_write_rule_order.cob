@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb2751_keyed_write_rule_order
-      *> rules: []
-      *> accept: [2002]
+      *> rules: [2014-DOC-A.1-95]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

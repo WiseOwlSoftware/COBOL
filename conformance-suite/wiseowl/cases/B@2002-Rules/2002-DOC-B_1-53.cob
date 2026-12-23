@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-DOC-B_1-53
-*> rules: [2002-DOC-B.1-53]
-*> accept: [2002]
+*> rules: [2002-DOC-B.1-53, 2014-DOC-A.1-65]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:B.1 item 53 with docs/conformance DOC-A.1-72: the entries of one external file

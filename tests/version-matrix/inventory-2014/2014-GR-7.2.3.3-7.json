@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.2.3.3-7",
+ "rule-digest": "b852ae2eee8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStates",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; conformance:cases/7.2.4-REPLACE/GR-7_2_4_4-7",
+ "notes": "§2014:7.2.3.3 GR7. Arms: a) ALSO pushes, current operands first ([CCBB]); b) a plain format 1 cancels all ([X1-CC]); c) LAST OFF pops ([AABB]); d) OFF cancels the queue ([X1-X2-] after OFF, LAST OFF). Passes at --std 2014."
+}

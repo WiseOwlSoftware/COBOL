@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1586_tab_in_literal
-*> rules: [DOC-A.1-157]
-*> accept: {from: 2023}
+*> rules: [DOC-A.1-157, 2014-DOC-A.1-138]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
 *> ISO/IEC 1989:2023 6.1 1) c) leaves the meaning of lines and character positions to the

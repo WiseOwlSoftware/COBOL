@@ -9,7 +9,7 @@ section 10 of the 2002 Annex B.1, and it is built the same way as section 10: th
 `2002-DOC-B.3-<n>`, whose anchor `docs/CONFORMANCE.md#2002-DOC-B.3-<n>` the inventory computes from it, one row per item.
 
 ⚙ **A SHARED DISPOSITION NAMES ITS SECTION 2 ROW.** Most B.3 items are the same processor-dependent element as an item
-of the 2023 Annex A.3. Such a row names in its `Shares` cell the section 2 row key (`15`, or a range such as `28–30`)
+of the 2023 Annex A.3. Such a row names in its `Shares` cell the section 2 row's key (`DOC-A.3-15`)
 whose disposition it shares, and the 2002 item's words are those of the A.3 item unless the row says how they differ. A
 part of a shared disposition that speaks of a language element ISO/IEC 1989:2002 does not have does not arise at
 `--std 2002`. A row with `—` in `Shares` carries a disposition of its own: **Claimed**, **Not claimed** or **N/A**, as

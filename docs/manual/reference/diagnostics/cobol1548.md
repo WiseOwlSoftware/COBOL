@@ -35,7 +35,8 @@ operand.
   [§1985:IV.4.2.2.2.3](../../../standard/1985/section-iv/#iv-4-2-2-2-3) lists it among the figurative constants).
 - [§2023:13.18.15.3 SR2](../../../standard/2023/clause-13-18-15/#13-18-15-3-sr2): "Neither the data item described by
   the subject of the entry nor any data item subordinate to the subject of the entry shall be specified as a receiving
-  data item."
+  data item." The rule includes an item the statement changes without naming it: the FILE STATUS, RELATIVE KEY or
+  RECORD VARYING DEPENDING ON item of a file it reads or writes. The message then says how the item is used.
 
 To fix it, declare a data item with a VALUE clause for a value the program changes, and store into that item. Keep the
 constant or symbolic-character as a sending operand only.

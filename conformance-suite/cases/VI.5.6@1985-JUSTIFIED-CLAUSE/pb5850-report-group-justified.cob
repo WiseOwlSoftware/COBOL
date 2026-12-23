@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5850-report-group-justified
-      *> rules: [1985-SR-VI.5.6.3-1]
+      *> rules: [1985-SR-VI.5.6.3-1, 2014-SR-13.18.32.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

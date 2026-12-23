@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.4-p1",
+ "rule-digest": "2d693bfa7cff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#BindImplementorNameEntry",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/l1_display_standard_device; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2spn01_device_mnemonic_accept_display",
+ "notes": "§2014:8.3.1.1.2.4 p1. If SYSERR did not identify its own device, l1_display_standard_device would print the SYSERR=NOTSTDOUT line on standard output. Arms: output device (l1_display_standard_device); input device (g2spn01 ACCEPT)."
+}

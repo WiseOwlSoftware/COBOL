@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-status-index-class
-      *> rules: [SR-13.18.62.3-6]
+      *> rules: [SR-13.18.62.3-6, 2014-SR-13.18.62.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

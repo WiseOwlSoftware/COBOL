@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb452-set-content-numeric-edited
-*> rules: [SR-14.9.39.3-31, GR-14.9.39.4-32, GR-14.9.39.4-36]
+*> rules: [SR-14.9.39.3-31, GR-14.9.39.4-32, GR-14.9.39.4-36,
+*>    2014-SR-14.9.35.2-31]
 *> source-format: free
 *> portable: unverified
 *>---

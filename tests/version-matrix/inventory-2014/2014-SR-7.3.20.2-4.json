@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.20.2-4",
+ "rule-digest": "309813702db7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2trn-sr4-file-repeated; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-4; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-4-legal",
+ "notes": "F1 F1 is refused (COBOL0718, the same at 2014), F1 F2 accepted. Widen the legal case and both refusal records (refuse-at 2002) to 2014."
+}

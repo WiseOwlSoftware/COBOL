@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb466-ambiguous-procedure-name
-*> rules: [SR-8.4.2.2.1-6]
+*> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -32,7 +32,7 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// §2023:9.1.7.2 leaves that framing implementor-defined ("<i>any information the implementor may add to the record on
 /// the physical storage medium (such as record length headers)</i>"), and keeping it native is what lets one
 /// framing serve a converted and an unconverted file alike. The determination is published in
-/// <c>docs/CONFORMANCE.md</c> §2 row 27.</para>
+/// <c>docs/CONFORMANCE.md</c> DOC-A.3-27.</para>
 /// <para><b>The boundary.</b> Conversion happens where the record's characters physically cross to or from the
 /// medium and NOWHERE else, so a record area, a key value, a comparison and a lock identity are always in the
 /// native character set: <c>SequentialConnector.NextFrame</c> (the one physical framing walk, its record form's
@@ -114,6 +114,10 @@ public sealed class CodeSetConversion
     /// cost is the one the native medium pays for U+00FF (DOC-A.1-31): the native character the alphabet itself
     /// assigns to this unit (U+009F under CCSID 37, DEL under ISO/IEC 646) reads back as HIGH-VALUE.</summary>
     public char HighUnit => (char)(_toNative.Length - 1);
+
+    /// <summary>The code unit a character of the set is written as (GR6 b). Asked only of a character <see cref="Represents"/>
+    /// answers true for.</summary>
+    internal char MediumUnit(char native) => native == NativeCollatingSequence.HighValue ? HighUnit : _toMedium[native];
 
     /// <summary>True when <paramref name="record"/> holds at least one character this coded character set does
     /// not represent (<see cref="Represents"/>) — GR6 b cannot replace it, so the output statement is

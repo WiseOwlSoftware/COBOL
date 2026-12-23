@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_start_no_record_locks
-      *> rules: [GR-14.9.41.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.41.4-3, 2014-GR-12.4.4.8.3-6]
+      *> accept: {from: 2014}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---

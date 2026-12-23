@@ -57,7 +57,7 @@ internal sealed record RingBells(string Spelling) : ProtocolAction;
 
 /// <summary>Arm a one-shot deadline of <paramref name="Seconds"/>; when it passes the peer posts <see cref="DeadlinePassed"/> with the same <paramref name="Token"/>,
 /// after the frames it already holds (a reply that arrived is delivered, design 5.4.4). The statement's completion cancels it.</summary>
-internal sealed record ArmDeadline(int Token, long Seconds) : ProtocolAction;
+internal sealed record ArmDeadline(int Token, long Milliseconds) : ProtocolAction;
 
 /// <summary>Start the server named <paramref name="Name"/> (design 5.4.5), answered by <see cref="ActivationEnded"/>.</summary>
 internal sealed record Activate(string Name) : ProtocolAction;

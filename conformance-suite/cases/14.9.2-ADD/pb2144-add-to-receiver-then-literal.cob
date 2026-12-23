@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb2144-add-to-receiver-then-literal
-      *> rules: [FMT-14.9.2.2]
+      *> rules: [FMT-14.9.2.2, 2014-FMT-14.9.2.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

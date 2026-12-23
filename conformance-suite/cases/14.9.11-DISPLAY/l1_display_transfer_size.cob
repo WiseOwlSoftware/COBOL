@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1_display_transfer_size
-      *> rules: [GR-14.9.11.4-2, GR-14.9.11.4-5, DOC-A.1-58]
-      *> accept: [85, 2002, 2023]
+      *> rules: [GR-14.9.11.4-2, GR-14.9.11.4-5, DOC-A.1-58,
+      *>    2014-GR-14.9.10.3-5, 2014-DOC-A.1-50, 2014-GR-14.9.10.3-4,
+      *>    2014-GR-14.9.10.3-6, 2014-GR-14.9.10.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.11.4 GR2 DISPLAY statement — the implementor-defined SIZE OF A DATA TRANSFER (Annex A.1

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1029-table-all-subscript-count
-*> rules: []
+*> rules: [2014-SR-8.4.1.2.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

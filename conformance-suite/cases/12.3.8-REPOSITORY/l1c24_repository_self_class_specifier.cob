@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c24_repository_self_class_specifier
-      *> rules: [SR-12.3.8.3-5, 2002-SR-12.2.7.2-5]
-      *> accept: [2002]
+      *> rules: [SR-12.3.8.3-5, 2002-SR-12.2.7.2-5, 2014-SR-12.3.7.2-5]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:12.3.8.3 SR5 — a class-specifier naming its own class

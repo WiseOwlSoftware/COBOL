@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: receive-no-requester
       *> rules: [GR-14.9.31.4-1, GR-14.9.31.4-4, GR-14.9.31.4-5,
-      *>    GR-14.6.13.1.6-T13.75]
+      *>    GR-14.6.13.1.6-T13.75, DOC-A.3-4]
       *> accept: {from: 2023}
       *> requires: [A.3-4]
       *> source-format: fixed

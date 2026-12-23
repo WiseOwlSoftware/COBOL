@@ -200,7 +200,7 @@ public readonly record struct BoundaryItem(NumProfile? Num, int Length = CobolAr
         }
         // Rule 2 asks the descriptions, so a pair that does not state both is not comparable there.
         return specifiedProgram || LengthsAgree(formal) ? null
-            : "the formal parameter is not of the same length as the argument (ISO §2023:14.8.2.3.2 / §2023:14.8.2.3.3 rule 1)";
+            : "the formal parameter is not of the same length as the argument (ISO §2023:14.8.2.3.2 / §2023:14.8.2.3.3 GR1)";
     }
 
     private bool LengthsAgree(in BoundaryItem other) =>
@@ -231,16 +231,23 @@ public abstract class CarrierLanding
 }
 
 /// <summary>The <see cref="CarrierLanding"/> of a numeric formal whose CLR carrier is <typeparamref name="T"/> (the
-/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). One stateless
-/// instance per carrier type (<see cref="Instance"/>).</summary>
+/// compiler's <c>PicInfo.Carrier</c>, the same type argument the compile-time landing is emitted with). Its stateless
+/// instances per carrier type are <see cref="Instance"/> and <see cref="UnderflowChecked"/>.</summary>
 [GeneratedCodeCallable]
 public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.Numerics.INumberBase<T>
 {
     /// <summary>The one instance per carrier type.</summary>
     [GeneratedCodeCallable]
-    public static readonly CarrierLanding<T> Instance = new();
+    public static readonly CarrierLanding<T> Instance = new(underflowIsSizeError: false);
 
-    private CarrierLanding() { }
+    /// <summary>The instance of a floating-point formal for which a nonzero argument it would hold as zero is the size error
+    /// condition of the crossing's COMPUTE (§2014:14.7.4 no-phrase rules 5 and 6; the compiler's <c>FloatUnderflow</c>).</summary>
+    [GeneratedCodeCallable]
+    public static readonly CarrierLanding<T> UnderflowChecked = new(underflowIsSizeError: true);
+
+    private readonly bool underflowIsSizeError;
+
+    private CarrierLanding(bool underflowIsSizeError) => this.underflowIsSizeError = underflowIsSizeError;
 
     /// <inheritdoc/>
     /// <remarks>The formal's scale is its profile's <see cref="NumProfile.FractionScale"/>: the compiler emits the profile
@@ -248,7 +255,7 @@ public sealed class CarrierLanding<T> : CarrierLanding where T : struct, System.
     /// lane's <c>CobolArgAdapt.Land</c>), so the rescale target and the capacity discipline cannot disagree. A formal that
     /// states no profile has no COMPUTE to perform.</remarks>
     public override CobolArg Land(in CobolArg arg, NumProfile? formal, bool checking) =>
-        formal is { } f ? CobolArgAdapt.LandForFormal<T>(arg, f, f.FractionScale, checking) : arg;
+        formal is { } f ? CobolArgAdapt.LandForFormal<T>(arg, f, f.FractionScale, checking, underflowIsSizeError) : arg;
 }
 
 /// <summary>
@@ -306,11 +313,13 @@ public sealed class MoveLanding(Func<MoveSending, string> Record) : CarrierLandi
 /// there is nothing for §2023:14.2.3 GR9's first regime to move "without conversion", and a formal that read the cell's image would
 /// read a 38-digit container's leading zeros. The activation boundary lands it through the formal's own description
 /// (<see cref="BoundaryItem.Land"/>) in BOTH of GR9's regimes, as it lands every BY VALUE argument.</param>
+/// <param name="NationalGroup">The sender is a national group item: an elementary national sender (§2023:14.9.25.4 GR4) that no
+/// receiver edits, "no editing or de-editing takes place" (GR6).</param>
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public readonly record struct MoveSending([property: GeneratedCodeCallable] string Characters, [property: GeneratedCodeCallable] bool Group = false, [property: GeneratedCodeCallable] bool Fill = false, [property: GeneratedCodeCallable] bool Numeric = false,
     [property: GeneratedCodeCallable] Int128 Unscaled = default, [property: GeneratedCodeCallable] int Scale = 0, [property: GeneratedCodeCallable] double? Real = null, [property: GeneratedCodeCallable] string? StorageImage = null, bool Approximate = false,
-    [property: GeneratedCodeCallable] bool Computed = false)
+    [property: GeneratedCodeCallable] bool Computed = false, [property: GeneratedCodeCallable] bool NationalGroup = false)
 {
     /// <summary>The value aligned at <paramref name="scale"/> — §2023:14.6.8.2's alignment, which truncates (a MOVE has no
     /// ROUNDED phrase).</summary>
@@ -396,13 +405,13 @@ public interface ICobolProgram : INonfatalSelector
     [GeneratedCodeCallable]
     void CloseFiles();
 
-    /// <summary>True for an element compiled for COBOL-85, whose intrinsic argument that breaks its function's argument rules
-    /// terminates the run unit (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination).
-    /// The activation boundary installs it in <see cref="Exceptions.ExceptionEngine.IsCobol85"/> for
-    /// the activation and restores the activator's on return. An element of a later edition emits no override and takes this
-    /// default: there the breach is EC-ARGUMENT-FUNCTION (§2023:15.3 AR14).</summary>
+    /// <summary>The edition this element was compiled for (85, 2002, 2014 or 2023). The activation boundary pushes it with the
+    /// activation (<see cref="Exceptions.ExceptionEngine.Edition"/>) and the return restores the activator's: the run-time answers that
+    /// differ by edition (a COBOL-85 intrinsic argument that breaks its function's rules terminates the run unit, §1989:A.2.2 p3,
+    /// §1993:p.B-46) and the rules a run-time message cites are the running element's. An element of COBOL-2023 emits no
+    /// override.</summary>
     [GeneratedCodeCallable]
-    bool IsCobol85 => false;
+    int Edition => 2023;
 
     /// <summary>Select and execute this element's USE declarative for a NONFATAL exception condition raised at a
     /// RUNTIME site (ISO §2023:14.6.13.1.4 #3 — "If there is an applicable USE statement in the source unit that
@@ -744,21 +753,21 @@ public static class CobolArgAdapt
     /// binary32 formal takes no double rounding), and a value past the format's range the §2023:14.7.5
     /// case-3 size error. <paramref name="checking"/> selects the disposition as <see cref="LandScalar"/>'s does:
     /// EC-SIZE-TRUNCATION raises (<see cref="CobolSizeError.FloatTruncation"/>) on the activating side when
-    /// enabled, and the no-phrase unchecked landing stands otherwise (CONFORMANCE.md DOC-A.1-70). Null when the
+    /// enabled (with <paramref name="underflowIsSizeError"/>, for a nonzero value the formal would hold as zero too), and the no-phrase unchecked landing stands otherwise (CONFORMANCE.md DOC-A.1-70). Null when the
     /// carrier is outside the numeric vocabulary. The landed binary64 is exact in a binary32 formal's carrier.</summary>
-    private static double? LandFloat(in CobolArg a, in NumProfile formal, bool checking)
+    private static double? LandFloat(in CobolArg a, in NumProfile formal, bool checking, bool underflowIsSizeError = false)
     {
         bool single = formal.ByteForm is NumericByteForm.Ieee32;
         const CobolRounding Mode = CobolRounding.Truncation;   // "without the ROUNDED phrase"
-        double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single) : FloatResultant.FromReal(v, Mode, single);
+        double Real(double v) => checking ? FloatResultant.FromRealOrRaise(v, Mode, single, underflowIsSizeError) : FloatResultant.FromReal(v, Mode, single);
         double Scaled(Int128 u, int scale) =>
-            checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single) : FloatResultant.FromScaled(u, scale, Mode, single);
+            checking ? FloatResultant.FromScaledOrRaise(u, scale, Mode, single, underflowIsSizeError) : FloatResultant.FromScaled(u, scale, Mode, single);
         return a.Carrier switch
         {
             { } rp when ReadRealCell(rp) is { } rv => Real(rv),
             // The 16-byte unsigned container reaches 2^128 − 1, past every signed carrier (kb/Work R10): its own lane.
             ManagedPointer<UInt128> up => checking
-                ? FloatResultant.FromUnsignedScaledOrRaise(up.Value, a.Scale, Mode, single)
+                ? FloatResultant.FromUnsignedScaledOrRaise(up.Value, a.Scale, Mode, single, underflowIsSizeError)
                 : FloatResultant.FromUnsignedScaled(up.Value, a.Scale, Mode, single),
             { } np when ReadNumericCell(np) is { } nv => Scaled(nv, a.Scale),
             // An image-carried argument's carrier is its STORAGE image — the float lane's IEEE bytes
@@ -802,7 +811,7 @@ public static class CobolArgAdapt
     /// same-carrier same-scale argument and aliases it (§2023:14.2.3 GR9's "treated … as if it were passed by
     /// reference") rather than converting it a second time.</typeparam>
     [GeneratedCodeCallable]
-    public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking)
+    public static CobolArg LandForFormal<T>(CobolArg arg, NumProfile formal, int formalScale, bool checking, bool underflowIsSizeError)
         where T : struct, System.Numerics.INumberBase<T>
     {
         // OMITTED (§2023:14.9.4.4 GR11): there is no argument to be the COMPUTE's sending operand.
@@ -811,7 +820,7 @@ public static class CobolArgAdapt
         // binary64 that is exact in the formal's own carrier, never an Int128 through a zero-digit profile.
         if (IsFloatFormal(formal))
         {
-            if (LandFloat(arg, formal, checking) is not { } fv) return arg;
+            if (LandFloat(arg, formal, checking, underflowIsSizeError) is not { } fv) return arg;
             T floatLanded = T.CreateTruncating(fv);
             return arg.Carrier is ManagedPointer<T> sameFloat && sameFloat.Value == floatLanded
                 ? arg with { Num = formal }
@@ -1325,8 +1334,11 @@ public static class CobolArgAdapt
     /// universal/interface-name/object-class-name on both sides. Same category plus same class means the same
     /// <c>PicInfo.Carrier</c>, so a conforming pairing IS a same-<c>T</c> carrier (§2023:14.2.3 GR8's "same storage
     /// area", realized with zero indirection). A carrier of any other shape means the two sides disagreed about
-    /// the crossing — it degrades to the loud omitted carrier rather than reinterpreting storage, the same way
+    /// the crossing — it fails the activation (<see cref="Unreadable{T}"/>) rather than reinterpreting storage, the same way
     /// <see cref="VarGroup"/> does.</para>
+    /// <para>⛔ THAT IS THE BY REFERENCE RULE. A BY CONTENT argument's record is of the FORMAL's description, filled by "a SET
+    /// statement" (§2023:14.2.3 GR9), so an object reference of another description that the SET admits is read into a cell of the
+    /// formal's type (<see cref="SetReference{T}"/>).</para>
     /// <para>⛔ The ONE other carrier a slot admits is <see cref="PredefinedNullArgument"/> — the predefined NULL
     /// written as the argument. It carries no storage of any type, because its category is the
     /// FORMAL's (§2023:8.4.3.10.3 SR1 names "the associated data item's class"), so the formal's adapter supplies the
@@ -1339,6 +1351,7 @@ public static class CobolArgAdapt
         {
             ManagedPointer<T> mp => mp,
             PredefinedNullArgument => ManagedPointer<T>.Cell(PredefinedNull<T>()),
+            { } sender when args[i].Mode is not CobolPassMode.Reference && SetReference<T>(sender) is { } record => record,
             _ => Unreadable<T>(args, i, "a pointer or object-reference formal"),
         };
     }
@@ -1347,8 +1360,8 @@ public static class CobolArgAdapt
     /// by the activating runtime element", the argument its sending operand in <i>"a SET statement"</i> when the
     /// formal is of class object or pointer): a DETACHED cell holding the argument's reference value, so the
     /// callee's stores never reach the caller's storage. That SET of one pointer (or object reference) from
-    /// another of the same category IS the reference copy this cell performs — there is no conversion for it
-    /// to apply, which is why the numeric lane's landing machinery has no counterpart here. A NULL argument
+    /// another of the same description IS the reference copy this cell performs, and one of an object reference of another
+    /// description is <see cref="SetReference{T}"/>'s. A NULL argument
     /// (§2023:14.9.4.3 SR22 admits identifier-4 of class pointer or object BY VALUE, and NULL is one — §2023:8.4.3.1.2
     /// Format 8) takes the same arm <see cref="Slot{T}"/> does.</summary>
     [GeneratedCodeCallable]
@@ -1359,9 +1372,23 @@ public static class CobolArgAdapt
         {
             ManagedPointer<T> mp => ManagedPointer<T>.Cell(mp.Value),
             PredefinedNullArgument => ManagedPointer<T>.Cell(PredefinedNull<T>()),
+            { } sender when SetReference<T>(sender) is { } record => record,
             _ => Unreadable<T>(args, i, "a BY VALUE pointer or object-reference formal"),
         };
     }
+
+    /// <summary>⛔ THE "SET statement" OF §2023:14.2.3 GR9 AND GR10 BETWEEN TWO OBJECT REFERENCES OF DIFFERENT DESCRIPTIONS: a record of the
+    /// formal's type <typeparamref name="T"/> holding the reference <paramref name="sender"/> holds, or null when no SET is valid.
+    /// §2023:14.8.2.3.3 p2 makes the pair conform "as if a SET statement were performed in the activating runtime element with the
+    /// argument as the sending operand", so a reference to a subclass, or to a class or interface that implements the formal's
+    /// interface, is the sender of the formal's (§2023:14.9.39.3 SR12), and any object reference is that of a universal formal
+    /// (<see cref="CobolObject"/>, which C# does not derive an interface from). The answer is the DESCRIPTIONS', never the object's: a
+    /// superclass reference is no sender for a subclass formal whatever it refers to, and a null one crosses as the null reference. The
+    /// twin of the returning item's <see cref="StoreReturn{T}(CobolArg?, T)"/>.</summary>
+    private static ManagedPointer<T>? SetReference<T>(ManagedPointer sender) =>
+        sender.ObjectReferenceType is { } described && (typeof(T) == typeof(CobolObject) || typeof(T).IsAssignableFrom(described))
+            ? ManagedPointer<T>.Cell((T)sender.ObjectReferenceValue!)
+            : null;
 
     /// <summary>⛔ THE NULL VALUE OF A MANAGED-SLOT CARRIER — the ONE runtime statement of it. §2023:8.4.3.10.4
     /// GR1–GR3: associated with a data-pointer, program-pointer or function-pointer, the predefined address NULL

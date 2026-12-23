@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.14.2-7",
+ "rule-digest": "3b26943bcb86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#PhraseFrame",
+ "test-ref": "conformance:wiseowl/cases/7.3.14@2014-IF-directive/2014-SR-7_3_14_2-7-end-if-in-library-refused; conformance:cases/7.3.16-IF/pb1363-if-opened-in-library-text; conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-SR-7_2_13_2-7; conformance:cases/7.3.16-IF/pb1363_conditional_compilation_structure_legal",
+ "notes": "§2014:7.3.14.2 SR7 \"The phrases of a given IF directive shall be\". >>IF in library text with >>END-IF in source is refused (pb1363-if-opened-in-library-text) and >>IF in source with >>END-IF in library text (the case), COBOL2649; a nested IF in text-1 is a new directive (structure_legal, 2002-SR-7_2_13_2-7)."
+}

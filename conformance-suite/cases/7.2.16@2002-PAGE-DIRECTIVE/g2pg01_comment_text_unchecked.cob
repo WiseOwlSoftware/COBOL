@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2pg01_comment_text_unchecked
-      *> rules: [2002-SR-7.2.16.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-7.2.16.2-2, 2014-SR-7.3.17.2-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.16.2 SR2 - "Comment-text-1 is not checked

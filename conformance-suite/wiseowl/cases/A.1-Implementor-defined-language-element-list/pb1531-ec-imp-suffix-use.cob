@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1531-ec-imp-suffix-use
-      *> rules: [DOC-A.1-99]
+      *> rules: [DOC-A.1-99, 2014-DOC-A.1-90, GR-14.6.13.1.6-T13.62]
       *> source-format: fixed
       *> portable: unverified
       *>---

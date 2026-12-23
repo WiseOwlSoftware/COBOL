@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb389-active-class-method-working-storage
-*> rules: [SR-13.18.60.3-16]
+*> rules: [SR-13.18.60.3-16, 2014-SR-13.18.60.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

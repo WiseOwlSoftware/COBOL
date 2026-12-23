@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c34_report_without_detail
-      *> rules: [SR-13.18.57.3-16]
-      *> accept: [85, 2002]
+      *> rules: [SR-13.18.57.3-16, 2014-SR-13.18.57.2-16]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.57.3 SR16 — no GENERATE data-name, so no DETAIL is

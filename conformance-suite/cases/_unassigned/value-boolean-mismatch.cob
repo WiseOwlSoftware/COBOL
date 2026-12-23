@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: value-boolean-mismatch
-*> rules: []
+*> rules: [2014-SR-13.18.63.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

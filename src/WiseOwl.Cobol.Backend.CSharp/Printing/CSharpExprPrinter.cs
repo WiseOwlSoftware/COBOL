@@ -106,8 +106,8 @@ internal sealed class CSharpExprPrinter(string? selfType, string? moduleNamespac
         var instance => $"{Receiver(instance)}.{n.Field.Name}",
     };
 
-    /// <summary>Whether <paramref name="type"/> is the type being printed: its qualified name is <see cref="EmitUnit.SelfType"/>, or the last of it when it is a private nested type a module
-    /// names by its simple name alone (a record struct, <c>ModuleTypeKeys</c>).</summary>
+    /// <summary>Whether <paramref name="type"/> is the type being printed: its qualified name is <see cref="EmitUnit.SelfType"/>, or the last of it when it is a nested type the tree
+    /// names by its simple name (a record struct, <c>ModuleTypeKeys</c>).</summary>
     private bool IsSelf(ModuleType type) =>
         type.QualifiedName == selfType || selfType is not null && selfType.EndsWith("." + type.QualifiedName, StringComparison.Ordinal);
 

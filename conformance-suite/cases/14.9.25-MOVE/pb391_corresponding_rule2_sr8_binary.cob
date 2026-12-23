@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb391_corresponding_rule2_sr8_binary
-*> rules: [SR-14.9.25.3-13, GR-14.9.25.4-11]
-*> accept: [2002]
+*> rules: [SR-14.9.25.3-13, GR-14.9.25.4-11, 2014-GR-14.7.5-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

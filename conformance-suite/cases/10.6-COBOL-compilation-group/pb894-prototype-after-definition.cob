@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb894-prototype-after-definition
-*> rules: [SR-10.6.2-1]
+*> rules: [SR-10.6.2-1, 2014-SR-10.6.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

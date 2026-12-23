@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-validate-content-order
       *> rules: [GR-14.9.50.4-4, GR-14.9.50.4-6, GR-14.9.50.4-7,
-      *>    GR-13.18.63.4-24, GR-8.4.3.2.4-1]
+      *>    GR-13.18.63.4-24, GR-8.4.3.2.4-1, 2014-GR-13.18.18.3-1]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

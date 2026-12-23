@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.7.3.1",
+ "rule-digest": "bf3c9efa5100",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#roundedPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#roundingModeName",
+ "test-ref": "conformance:cases/14.7.3@2014-ROUNDED-phrase/2014-FMT-14_7_3_1; conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb3829_float_edited_small_magnitude; conformance:cases/14.7.4-ROUNDED/FMT-14_7_4_2; conformance:cases/14.7.4-ROUNDED/GR-14_7_4_3-1; conformance:cases/15.9-ANNUITY-function/FMT-15_9_2; conformance:cases/_unassigned/ec_size_truncation_prohibited; conformance:cases/8.3.2-COBOL-words/pb4174-context-words-rounded-mode-2014; conformance:cases/14.7.3@2014-ROUNDED-phrase/2014-FMT-14_7_3_1-2",
+ "notes": "§2014:14.7.3.1 general format. Arms by suite case: rounded_modes [AWAY-FROM-ZERO, NEAREST-AWAY-FROM-ZERO, NEAREST-EVEN, NEAREST-TOWARD-ZERO, PROHIBITED, TOWARD-GREATER, TOWARD-LESSER, TRUNCATION, bare, MODE IS]; pb3829_float_edited_small_magnitude [MODE without IS]. Refusal cases: pb4174-context-words-rounded-mode-2014 (COBOL5506). Further cases kept: FMT-14_7_4_2, GR-14_7_4_3-1, FMT-15_9_2, ec_size_truncation_prohibited. Arms by placed program: 14.7.3.1-mode-word-omitted-refused (refused, COBOL1639) [the rounding word without MODE]; 14.7.3.1-two-modes-refused (refused, COBOL1639) [two modes]."
+}

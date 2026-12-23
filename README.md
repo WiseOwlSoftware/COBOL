@@ -195,15 +195,13 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
 
 - Screen handling (A.4.2; COBOL1560, COBOL1707) is refused with errors, which is how Annex A.4.1 reads for an
   optional module whose support is not claimed.
-- The FORMAT and SELECT WHEN clauses (A.4.8) are supported for every record shape but two, which are refused by name
-  (COBOL7344): a record holding a table whose size depends on a data item, and a FORMAT file with no record description entry.
+- The FORMAT and SELECT WHEN clauses (A.4.8) are supported for every record shape but the three that the statement's §5 names, which are
+  refused by name.
 - ARITHMETIC IS STANDARD-BINARY (A.3 item 2) is refused (COBOL0806).
-- FLOAT-BINARY-128 (A.3 item 17, which leaves the FLOAT-BINARY clause of A.3 item 12 partial) and the standard decimal
-  floating-point usages (A.3 items 19 and 20–21) have no conforming .NET type and are refused (COBOL1564); the
+- FLOAT-BINARY-128 (A.3 item 17) and the standard decimal floating-point usages (A.3 items 19, 20 and 21) have no conforming .NET type and are refused (COBOL1564); the
   FLOAT-DECIMAL clause (A.3 item 13) compiles with a warning (COBOL2424).
-- CONTINUE AFTER (A.3 item 8) suspends execution for whole seconds: a fractional interval truncates.
 - The RECORD DELIMITER clause (A.3 item 26) compiles with a warning (COBOL1778).
-- No reel or unit device backs the CLOSE and OPEN phrases that name one (A.3 items 28–30 and 33–34): they are accepted,
+- No reel or unit device backs the CLOSE and OPEN phrases that name one (A.3 items 28, 29, 30 and 33): they are accepted,
   act as on a file that is not on a unit, and report I-O status '07'.
 - CODE-SET (A.3 item 27) converts the identity code sets and EBCDIC; an alphabet no device encodes (a literal-phrase
   alphabet, or UTF-8 or UCS-4 as the medium's encoding) is refused (COBOL1672).
@@ -211,7 +209,6 @@ item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/reg
   polymorphism of A.3 item 45) is refused; multiple class inheritance (an imported class is copied only from a module compiled with
   `--repository-definitions on`, COBOL9467) and
   multiple interface inheritance are supported.
-- The report writer (A.4.11) and dynamic-length items (A.4.5) are partial, and §5 itemizes what each supports.
 
 A NuGet distribution of the compiler as a .NET tool (`WiseOwl.COBOL`, the `cobol` command) and a documentation site
 are planned; see [docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md](docs/rearchitecture/DESIGN-USER-DOCUMENTATION.md).

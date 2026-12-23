@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.3-p1",
+ "rule-digest": "d867c2d89ab5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith",
+ "test-ref": "conformance:cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_3-p1; conformance:cases/13.18.1-ALIGNED/GR-13_18_1_4-3; conformance:cases/13.16-Data-description/pb79_group_usage_bit; conformance:cases/13.18.1-ALIGNED/pb487_aligned_bit_layout",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.1.6.3. Bit item after an elementary item and after a bit group."
+}

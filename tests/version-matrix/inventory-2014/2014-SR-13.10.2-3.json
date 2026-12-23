@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-3",
+ "rule-digest": "36f5814e6313",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength; src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#IsIntegerConstant",
+ "test-ref": "conformance:cases/13.10@2014-Constant-entry/2014-SR-13_10_2-3; conformance:cases/13.10-Constant/pb5709-constant-length-data-name-subscript-from-2014; conformance:cases/13.10-Constant/pb1232-constant-length-noninteger-subscript; conformance:cases/13.10-Constant/pb1232_constant_length_constant_subscript",
+ "notes": "§2014:13.10.2 SR3. A subscript of data-name-2 must be a literal (pb5709-constant-length-data-name-subscript-from-2014) and an integer (pb1232-constant-length-noninteger-subscript); constant subscripts accepted (pb1232_constant_length_constant_subscript). A non-literal subscript of data-name-1 in BYTE-LENGTH OF is refused (the placed refusal)."
+}

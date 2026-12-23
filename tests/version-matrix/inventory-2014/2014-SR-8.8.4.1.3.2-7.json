@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.3.2-7",
+ "rule-digest": "69664c036f7b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ClassConditionModel.cs#Violates; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ClassConditionBinder.cs#CheckClassConditionOperand",
+ "test-ref": "conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-7; conformance:cases/8.8.4.4-Simple-class-condition/pb225-float-class-not-standard-float; conformance:cases/8.8.4.4-Simple-class-condition/pb225_float_class_conditions; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-7-2; conformance:cases/8.8.4.1.3@2014-Class-condition/2014-SR-8_8_4_1_3_2-7-3",
+ "notes": "§2014:8.8.4.1.3.2 SR7. All four phrases admitted on standard float usages: pb225_float_class_conditions. On a non-standard float usage refused: FLOAT-INFINITY (pb225-float-class-not-standard-float), FLOAT-NOT-A-NUMBER, -QUIET and -SIGNALING (the three placed programs, COBOL2215)."
+}

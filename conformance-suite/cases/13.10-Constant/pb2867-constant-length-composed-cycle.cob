@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2867-constant-length-composed-cycle
-*> rules: [SR-13.10.3-4]
+*> rules: [SR-13.10.3-4, 2014-SR-13.10.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

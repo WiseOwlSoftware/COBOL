@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2trn-sr4-file-repeated
-      *> rules: [2002-SR-7.2.19.2-4]
+      *> rules: [2002-SR-7.2.19.2-4, 2014-SR-7.3.20.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

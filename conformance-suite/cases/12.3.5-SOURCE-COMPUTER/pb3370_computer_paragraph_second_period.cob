@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb3370_computer_paragraph_second_period
-      *> rules: [FMT-12.3.5.2, SR-12.3.5.3-1, FMT-12.3.6.2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-12.3.5.2, SR-12.3.5.3-1, FMT-12.3.6.2,
+      *>    2014-GR-12.3.5.3-2, 2014-SR-12.3.5.2-4]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB3370 - ISO 12.3.5.3 SR1: "If computer-name-1 is not specified, the second period in

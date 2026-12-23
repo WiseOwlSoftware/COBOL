@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.3-3",
+ "rule-digest": "d7ddcdfa8c1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog.IsDirective",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-7.3.3-3",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-7.3.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The rule applies only if the implementor defines the IMP directive (§2014:7.3.3 GR3). None is defined, which 2014-SR-7.3.2-9 permits and carries, so no program can reach general rules for it."
+}

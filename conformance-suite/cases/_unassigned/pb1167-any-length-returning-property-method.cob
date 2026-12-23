@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1167-any-length-returning-property-method
-*> rules: []
+*> rules: [2014-SR-13.18.2.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

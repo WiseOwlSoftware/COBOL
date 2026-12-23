@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb165_returning_wide_carrier
-*> rules: [GR-14.9.4.4-4]
-*> accept: [2002]
+*> rules: [GR-14.9.4.4-4, 2014-GR-14.9.4.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB165 closing GR-14.9.4.4-4 - ISO 14.9.4.4 GR4: "If a RETURNING phrase is specified, the

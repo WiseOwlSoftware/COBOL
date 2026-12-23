@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_test_numval_f_class_screen
-*> rules: [AR-15.95.3-1]
-*> accept: [2002]
+*> rules: [AR-15.95.3-1, 2014-RV-15.6-T22.82]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO §2023:15.95.3 AR1 — TEST-NUMVAL-F's argument-1 class screen, the ADMIT side.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb148-display-index-item
-      *> rules: [SR-8.8.4.4.3-1, GR-13.18.60.4-10]
+      *> rules: [SR-8.8.4.4.3-1, GR-13.18.60.4-10, 2014-GR-13.18.60.3-9]
       *> source-format: fixed
       *> portable: unverified
       *>---

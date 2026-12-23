@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1074-file-collating-alphabet-class
-*> rules: [SR-12.4.5.7.3-1, SR-12.4.5.7.3-2, SR-12.4.5.7.3-7]
+*> rules: [SR-12.4.5.7.3-1, SR-12.4.5.7.3-2, SR-12.4.5.7.3-7,
+*>    2014-SR-12.4.4.6.2-1, 2014-SR-12.4.4.6.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

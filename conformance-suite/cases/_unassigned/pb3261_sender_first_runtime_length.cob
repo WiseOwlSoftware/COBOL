@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb3261_sender_first_runtime_length
-      *> rules: []
-      *> accept: {from: 2023}
+      *> rules: [2014-GR-8.5.1.7.3-p1]
+      *> accept: {from: 2014}
       *> requires: [A.4.5, A.4.12]
       *> source-format: fixed
       *> portable: unverified

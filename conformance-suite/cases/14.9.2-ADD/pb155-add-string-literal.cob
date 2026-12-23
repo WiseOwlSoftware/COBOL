@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb155-add-string-literal
-      *> rules: [SR-14.9.2.3-3, SR-14.9.12.3-3]
+      *> rules: [SR-14.9.2.3-3, SR-14.9.12.3-3, 2014-SR-14.9.2.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

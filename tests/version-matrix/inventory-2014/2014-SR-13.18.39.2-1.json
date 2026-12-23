@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.39.2-1",
+ "rule-digest": "552d8921c908",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageSubclause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#PagePhraseOf",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb5242_report_description_2002_forms; conformance:cases/13.18.39-PAGE/pb1059_page_last_control_heading",
+ "notes": "Arms: FIRST DE (first detail on line 2) and LAST DE (fourth detail moves to page 2) in pb5242; LAST CH in pb1059 (page break before the second control heading). The 2002 twin case places only absolute lines and is not relied on."
+}

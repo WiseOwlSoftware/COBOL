@@ -33,9 +33,12 @@ internal sealed class SendingIdentifierBinder(BinderContext ctx, StatementBinder
 
     /// <summary>The operand of <c>identifier-n</c>.</summary>
     internal BoundOperand Bind(Core.SendingIdentifierContext? identifier, string site) =>
-        identifier is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, site)
-        : identifier.dataReference() is { } dref ? host.Expr.FieldOperand(dref)
-        : OfFormat(FormatOf(identifier), site);
+        identifier is null ? BoundFailure.Refused<BoundOperandError>(ctx.Edition, site) : BindFormat(FormatOf(identifier), site);
+
+    /// <summary>The operand of <c>identifier-n</c> from the node of the format it is written in, for the rule that lists the formats itself
+    /// (<c>displayStatement</c>).</summary>
+    internal BoundOperand BindFormat(ParserRuleContext format, string site) =>
+        format is Core.DataReferenceContext dref ? host.Expr.FieldOperand(dref) : OfFormat(format, site);
 
     /// <summary>The operand of an identifier that references a TEMPORARY item — a function-identifier in either spelling, an inline method
     /// invocation, an object-view, SELF, an address-identifier, a counter register — or null when it is a reference to a declared item.</summary>

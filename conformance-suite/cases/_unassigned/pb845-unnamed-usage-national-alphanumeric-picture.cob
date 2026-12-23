@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb845-unnamed-usage-national-alphanumeric-picture
-*> rules: []
+*> rules: [2014-SR-13.18.60.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

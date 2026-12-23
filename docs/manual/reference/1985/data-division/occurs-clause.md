@@ -261,7 +261,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
@@ -291,6 +291,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb7029-occurs-clause-forms-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb7029-occurs-depending-group-operations-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb7029-occurs-depending-variable-records-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb7773-occurs-integer-due-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_1985-SR-VI_5_8_3-legal`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_pb1018_occurs_key_qualified`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`

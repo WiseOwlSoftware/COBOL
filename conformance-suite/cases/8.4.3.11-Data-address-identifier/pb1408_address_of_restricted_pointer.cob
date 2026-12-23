@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1408_address_of_restricted_pointer
-*> rules: [GR-8.4.3.11.4-2, 2002-GR-8.4.2.11.3-2]
-*> accept: [2002]
+*> rules: [GR-8.4.3.11.4-2, 2002-GR-8.4.2.11.3-2, 2014-GR-8.4.2.11.3-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1408 -- the TYPE OF identifier-1 in ADDRESS OF identifier-1.

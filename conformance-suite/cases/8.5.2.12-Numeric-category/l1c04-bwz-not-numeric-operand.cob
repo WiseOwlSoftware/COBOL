@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c04-bwz-not-numeric-operand
-      *> rules: [GR-8.5.2.12-1, SR-8.8.1.1-p1]
+      *> rules: [GR-8.5.2.12-1, SR-8.8.1.1-p1, 2014-GR-13.18.8.3-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

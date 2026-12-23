@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1c32_relation_national_mixed
-*> rules: [GR-8.8.4.2.1-5, GR-8.8.4.2.1-7]
-*> accept: [2002]
+*> rules: [GR-8.8.4.2.1-5, GR-8.8.4.2.1-7, GR-8.1.2-p16,
+*>    GR-8.8.4.2.6-p1, 2014-GR-8.1.1-p16, 2014-GR-8.1.2-T2.3]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

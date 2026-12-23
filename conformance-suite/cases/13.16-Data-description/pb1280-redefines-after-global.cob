@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1280-redefines-after-global
-      *> rules: [SR-13.16.3-4, SR-13.18.44.3-1]
+      *> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.18.44.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

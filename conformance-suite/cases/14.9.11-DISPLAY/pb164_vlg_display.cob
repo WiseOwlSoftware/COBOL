@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb164_vlg_display
       *> rules: [GR-14.9.11.4-4, GR-14.9.11.4-6, GR-14.9.11.4-7,
-      *>    DOC-A.1-57]
-      *> accept: {from: 2023}
+      *>    DOC-A.1-57, 2014-GR-8.5.1.8.2-p1, 2014-GR-8.5.1.8.1-p1,
+      *>    2014-GR-8.5.1.8.1-p2, 2014-DOC-A.1-49, 2014-GR-14.9.10.3-6,
+      *>    2014-GR-14.9.10.3-7]
+      *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-record-contains-odo-maximum-over
-      *> rules: [2002-SR-13.16.41.2-2, 2002-GR-13.16.41.3-3]
+      *> rules: [2002-SR-13.16.41.2-2, 2002-GR-13.16.41.3-3,
+      *>    2014-SR-13.18.43.2-2]
       *> source-format: fixed
       *>---
       *> §2002:13.16.41.2 SR2 - "No record description entry for the file

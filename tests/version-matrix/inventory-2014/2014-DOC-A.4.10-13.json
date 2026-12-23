@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-13",
+ "rule-digest": "d331eff3c8c9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-13; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#ScreenReportPageIntegers",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb1270_report_relative_first_boundaries; conformance:cases/13.18.39-PAGE/pb5242_report_description_2002_forms; conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width",
+ "notes": "§2014:A.4.10 item 13. Claimed. PAGE clause: the line phrases (pb1270, pb5242) and the page width, whose line and EC-REPORT-PAGE-WIDTH in pb1059 change if it were ignored."
+}

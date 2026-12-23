@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb878_invoke_content_move_rules
-*> rules: [SR-14.8.2.2-2]
-*> accept: [2002]
+*> rules: [SR-14.8.2.2-2, 2014-GR-9.3.6-L3.4, 2014-SR-14.8.1.1-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> ISO 1989:2023 14.8.2.3.3 rule 2d: "Otherwise, the conformance rules are the same as for a MOVE

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1420-random-numeric-function-seed
-*> rules: [SR-8.4.3.2.3-11, AR-15.75.3-1]
+*> rules: [SR-8.4.3.2.3-11, AR-15.75.3-1, RV-15.6-T21.69,
+*>    RV-15.6-T21.78, 2014-SR-8.4.2.2.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

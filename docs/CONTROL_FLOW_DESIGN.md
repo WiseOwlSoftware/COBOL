@@ -436,7 +436,7 @@ Lay declarative paragraphs at the LOW PC indices [0..declEnd); set EntryParagrap
   (`IsParagraph` is false). A DECLARATIVE section is never empty: `DeclCollectSection` materializes a zero-sentence
   paragraph so the USE range always has a pc.
 - Empty/absent PROCEDURE DIVISION or zero paragraphs: emit a Main with an empty try (N==0 → no Dispatch).
-- GO TO DEPENDING ON selector value 0 or > number of targets: no transfer, control passes to the next statement (fall-through) — ISO §2023:14.9.17.
+- GO TO DEPENDING ON selector value 0 or > number of targets: no transfer, control passes to the next statement (fall-through) — ISO §2023:14.9.17. Selector content that is not numeric, with EC-DATA-INCOMPATIBLE checking off: no transfer either (§2023:14.9.17.4 GR2; `CobolNum.ParseImageSelector`), whatever digits it holds.
 - Bare GO TO (alterable) never targeted by an ALTER and never given a written target: default _alter_X = -1 → on dispatch pc=-1 exits the dispatcher loop: the end of the element at the activation, a return to the performer inside a PERFORM (undefined behavior in ANSI X3.23-1985; ALTER is archaic Annex F.1).
 - ALTER targeting a GO TO that was written with an explicit target: the explicit target is the _alter_X initial value, ALTER overwrites it at runtime.
 - EXIT PROGRAM executed in the MAIN program (not a CALLed subprogram): treated as CONTINUE — control passes to the next statement (§2023:14.9.14.4 GR2; §2023:14.6.3); emitted as `if (__asCalled) throw ProgramReturn`, so in a main program it is a plain fall-through. GOBACK executed in the MAIN program: acts as a STOP statement, ending the run unit (§2023:14.9.18.4 GR3) — its `ProgramReturn` reaches the run-unit boundary, which terminates the run unit.

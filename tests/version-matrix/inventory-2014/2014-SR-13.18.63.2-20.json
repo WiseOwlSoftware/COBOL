@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.63.2-20",
+ "rule-digest": "97e69737bb1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveTableValuesPass.cs#ResolveTableValuesPass",
+ "test-ref": "conformance:cases/13.18.63-VALUE/pb505-table-value-dynamic-span-levels; conformance:cases/13.18.63-VALUE/pb1716-table-value-nested-dynamic-span; conformance:cases/13.18.63-VALUE/SR-13_18_63_3-23",
+ "notes": "§2014:13.18.63.2 SR20. Differing higher subscripts refused when the dynamic OCCURS without TO is on the same entry under a fixed table (pb505) or under a dynamic superordinate (pb1716), COBOL1946; equal ones accepted (SR-13_18_63_3-23). DYNAMIC with TO allowing differing subscripts: probe only (matched)."
+}

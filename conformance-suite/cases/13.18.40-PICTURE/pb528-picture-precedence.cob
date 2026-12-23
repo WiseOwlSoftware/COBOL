@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb528-picture-precedence
 *> rules: [SR-13.18.40.3-2, SR-13.18.40.3-25, SR-13.18.40.3-26,
-*>    SR-13.18.40.3-27]
+*>    SR-13.18.40.3-27, 2014-SR-13.18.40.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

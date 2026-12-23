@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1468-relation-index-pair
-*> rules: [GR-8.8.4.2.1-8, GR-8.8.4.2.13-2]
+*> rules: [GR-8.8.4.2.1-8, GR-8.8.4.2.13-2, 2014-SR-8.8.4.1.1-8,
+*>    2014-GR-8.8.4.1.1.10-2]
 *> source-format: free
 *> portable: unverified
 *>---

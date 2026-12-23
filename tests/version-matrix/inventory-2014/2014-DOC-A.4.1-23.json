@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.1-23",
+ "rule-digest": "2300050f09f0",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-23; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
+ "test-ref": "conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
+ "notes": "§2014:A.4.1 item 23. Not claimed. Accepting SET ATTRIBUTE would remove \"COBOL1707: the SET statement's screen attribute format 6\" from a42-set-attribute. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+}

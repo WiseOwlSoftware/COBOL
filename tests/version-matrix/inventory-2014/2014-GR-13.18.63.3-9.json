@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-9",
+ "rule-digest": "ca6efd5e9fa5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFor; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#DynTableNew",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-9; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry; conformance:cases/13.18.38-OCCURS/pb500_format1_value_dynamic_table",
+ "notes": "§2014:13.18.63.3 GR9. Arms: format 1 on the OCCURS entry and subordinate to it (ABCABCABC, 4242), dynamic-capacity tables (pb500), format 4 repeating report items (AAA AAA AAA)."
+}

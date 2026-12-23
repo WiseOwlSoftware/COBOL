@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.44.1-p2",
  "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#NumericFunctionResult",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb86_perform_times_function_count; conformance:cases/15.3-Arguments/pb4709_integer_expression_argument",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.44.1. §2023:15.2 integer function; §2023:8.4.3.2.3 SR11 bars a numeric function from an integer position, so PERFORM INTEGER(3.7) TIMES (line T1 CNT= 3) would be refused COBOL1646 (§2023:14.9.28.3 SR2) if INTEGER were numeric.",
  "facility": "function:INTEGER"
 }

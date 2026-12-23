@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.6",
+ "rule-digest": "7bf2b79cb73c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_132_module_name_stack_deep; conformance:cases/14.6.13.1.6-Exception-names/GR-14_6_13_1_6-T13_6",
+ "editions": "2023",
+ "notes": "The name of this Table 13 row is accepted and, being nonfatal, execution continues after the declarative."
+}

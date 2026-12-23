@@ -114,8 +114,8 @@ public static class MoveValidity
     /// <para>The arms are the table read AS PRINTED (specs/ISO_COBOL_2023.md, Table 16); with them every cell over the
     /// nine headings is decided here (<c>Table16PrintedTableDriftTests</c> compares all 81). The classic '85 rows carry
     /// the same "No" cells, so the table is version-invariant.</para></summary>
-    /// <param name="cites">The citations of the edition in force (<c>MoveTable16.CitationsOf</c> in the compiler); the run time,
-    /// which has no edition, passes <see cref="MoveCitations.Iso2023"/>.</param>
+    /// <param name="cites">The citations of the edition in force (<c>MoveTable16.CitationsOf</c> in the compiler); the run time
+    /// passes the running element's (<c>ConformanceClauses.InForce</c>).</param>
     public static string? Table16Refusal(Table16Category sender, Table16Category receiver, MoveCitations cites)
     {
         if (sender is Table16Category.None || receiver is Table16Category.None) return null;
@@ -196,7 +196,7 @@ public static class MoveValidity
     /// table's, which SR10 does not reach for a case SR8 describes.</summary>
     /// <param name="binaryWidthSender">The sending data item is described with one of the four usages.</param>
     /// <param name="receiver">The receiving operand's heading.</param>
-    /// <param name="cites">The citations of the edition in force; the run time passes <see cref="MoveCitations.Iso2023"/>.</param>
+    /// <param name="cites">The citations of the edition in force; the run time passes the running element's.</param>
     public static string? BinaryWidthRefusal(bool binaryWidthSender, Table16Category receiver, MoveCitations cites) =>
         binaryWidthSender && !IsNumericColumn(receiver)
             ? "a BINARY-CHAR/-SHORT/-LONG/-DOUBLE sending operand shall reference only a numeric or "
@@ -225,7 +225,7 @@ public static class MoveValidity
     ///</summary>
     /// <param name="sender">Which of the figurative senders the rules tell apart.</param>
     /// <param name="receiver">The receiving operand's heading.</param>
-    /// <param name="cites">The citations of the edition in force; the run time passes <see cref="MoveCitations.Iso2023"/>.</param>
+    /// <param name="cites">The citations of the edition in force; the run time passes the running element's.</param>
     public static string? FigurativeRefusal(FigurativeSender sender, Table16Category receiver, MoveCitations cites) => receiver switch
     {
         _ when sender is FigurativeSender.Space && IsNumericColumn(receiver) =>

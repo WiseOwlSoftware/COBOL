@@ -584,7 +584,7 @@ public sealed record BoundIntrinsicCall(
     IntrinsicSig Sig, IReadOnlyList<BoundOperand> Args, PicCategory ResultCategory, bool Collate = false) : BoundExpr
 {
     /// <summary>⛔ THE CALL'S §2023:15.2 TYPE, DECIDED ONCE — FROM THE ARGUMENTS AS WRITTEN — WHEN THE CALL IS BOUND. Every reader asks THIS (the Integer-position screens, <c>IsIntegerOperand</c>, the value lane), none
-    /// re-derives it from <see cref="Args"/>: <c>ArgumentOrder.Window.Settle</c> swaps a frozen argument for the
+    /// re-derives it from <see cref="Args"/>: <c>OperandOrder.Window.Settle</c> swaps a frozen argument for the
     /// compiler temporary that holds its value (§2023:8.4.3.2.4 GR2), and an arithmetic expression held in a scale-0
     /// temporary is an integer DATA ITEM where the expression it replaced was not, so a type re-read from the swapped
     /// <see cref="Args"/> made one call Integer or Numeric by whether a LATER argument activated a user-defined function.
@@ -694,10 +694,26 @@ public sealed record BoundIntrinsicCall(
     /// other function.</summary>
     public LocaleRef Locale { get; init; } = LocaleRef.Current;
 
-    /// <summary>A LOCALE function written without locale-name-1 whose arguments activate a function: the data-pointer temporary into which the
-    /// statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead of their activations),
-    /// so the function uses the locale identified for it, not one an argument switched to. Locale identification is the first step of the
-    /// identifier's item identification, function evaluation the second (§2002:14.5.4; §2023:14.6.4). Null for every other call.</summary>
+    /// <summary>⛔ THE LOCALE CATEGORY THIS CALL READS FROM THE LOCALE ITEM IDENTIFICATION IDENTIFIES (§2023:14.6.4 step 1), or null for a call that
+    /// reads none: LC_COLLATE for LOCALE-COMPARE (§2023:14.6.6 GR7), LC_TIME for the LOCALE date and time functions (§2023:14.6.6 GR8;
+    /// §2023:15.54.4 RV1), LC_MONETARY for NUMVAL-C and TEST-NUMVAL-C with the LOCALE keyword (§2023:15.68.3 AR5a), each when no locale-name-1 was
+    /// written. The one list the binder's hold and the renderer's locale argument ask.
+    /// <para>No other function is here, by the text. UPPER-CASE and LOWER-CASE name their locale or use the character classification, which is fixed
+    /// at the activation of the runtime element (§2023:14.6.6 GR2), as the ANYCASE keyword's folding does. The functions of the program collating
+    /// sequence (MAX, MIN, ORD-MAX, ORD-MIN, ORD, CHAR, CHAR-NATIONAL) compare by "the locale current at the time the collating sequence is used
+    /// at runtime" (§2023:12.3.6.4 GR12), a time of its own, as the editing of a LOCALE picture is (§2023:14.6.6 GR6).</para></summary>
+    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Name switch
+    {
+        "LOCALE-COMPARE" => LocaleCategory.Collate,
+        "LOCALE-DATE" or "LOCALE-TIME" or "LOCALE-TIME-FROM-SECONDS" => LocaleCategory.Time,
+        "NUMVAL-C" or "TEST-NUMVAL-C" when LocaleWritten => LocaleCategory.Monetary,
+        _ => null,
+    };
+
+    /// <summary>A call that reads the current locale (<see cref="CurrentLocaleCategory"/>) and whose arguments activate a function: the data-pointer
+    /// temporary into which the statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead
+    /// of their activations), so the function uses the locale identified for it, not one an argument switched to (§2002:14.5.4; §2023:14.6.4).
+    /// Null for every other call.</summary>
     public Place? HeldLocale { get; init; }
 
     /// <summary>NUMVAL-C / TEST-NUMVAL-C: the LOCALE KEYWORD was written (§2023:15.68.2 — <c>argument-1 LOCALE
@@ -718,13 +734,14 @@ public sealed record BoundIntrinsicCall(
     /// <summary>SUBSTITUTE (§2023:15.87.2): one mode flag per (argument-2, argument-3) pair — bit 0 = FIRST (rule 3.a),
     /// bit 1 = LAST (rule 3.b), bit 2 = ANYCASE (rule 5); 0 = replace ALL occurrences. <see cref="Args"/> holds
     /// [argument-1, from₁, to₁, from₂, to₂, …]; this list has one entry per pair. Null for every other function.
-    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument among the pairs, §2023:15.3),
-    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [argument-1, part₁, part₂, …] where a part is a written
-    /// operand or a table(ALL) enumeration, and this list has one flag PER PART — the keywords preceding it, which
-    /// attach to the pair the part's FIRST element starts (a written operand is its own first element).</para></summary>
+    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument, §2023:15.3),
+    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [part₀, part₁, …] where a part is a written
+    /// operand or a table(ALL) enumeration and the first element of all is argument-1, and this list has one flag PER
+    /// PART — the keywords preceding it, which attach to the pair the part's FIRST element starts (a written operand is
+    /// its own first element; no keyword precedes argument-1, so part₀'s flag is 0).</para></summary>
     public IReadOnlyList<int>? SubstituteModes { get; init; }
 
-    /// <summary>SUBSTITUTE with a table(ALL) argument: the argument-2 / argument-3 pairs are formed at run
+    /// <summary>SUBSTITUTE with a table(ALL) argument in any position: argument-1 and the argument-2 / argument-3 pairs are formed at run
     /// time from the enumerated elements (<c>CobolIntrinsics.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
     public bool SubstituteFlat { get; init; }
 
@@ -905,12 +922,13 @@ public sealed record BoundComputedOperand(BoundExpr Expr) : BoundOperand
     public bool FunctionValue { get; init; }
 
     /// <summary>True when the operand is a COUNTER REGISTER (LINAGE-/LINE-/PAGE-COUNTER) written as the sole, unparenthesized
-    /// argument of an intrinsic function - the binder's statement that the source named the register, "a temporary unsigned integer
+    /// operand of its position - the binder's statement that the source named the register, "a temporary unsigned integer
     /// data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1), as <see cref="FunctionValue"/> is its statement for a function-identifier.
     /// <c>(LINAGE-COUNTER)</c> is an arithmetic expression enclosed in parentheses (§2023:8.8.1.1), no data item,
     /// yet the expression binder drops the parentheses and gives the same <see cref="Expr"/>, so the data-item screens ask THIS, never
-    /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds and the ALGEBRAIC folds. Set only by
-    /// <c>IntrinsicBinder.BindArgOperandCore</c>.</summary>
+    /// the tree: <c>IntrinsicArgumentRules.IsDataItem</c>, the LENGTH and BYTE-LENGTH folds, the ALGEBRAIC folds and the
+    /// description of an activation's argument (<c>ActivationDescriptions.OfValue</c>). Set by <c>IntrinsicBinder.BindArgOperandCore</c>
+    /// for a function's argument and by <c>ExpressionBinder.FieldOperand</c> for every bare reference.</summary>
     public bool CounterRegisterValue { get; init; }
 
     /// <summary>True when the operand is the value of a NUMERIC function-identifier: <see cref="FunctionValue"/> (the binder's
@@ -1178,9 +1196,12 @@ public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool 
 /// <para>⛔ A RANGE WITH AN <c>IN</c> PHRASE ALWAYS BINDS TO THIS NODE, checked or not, because the alternative
 /// lowering — a pair of <c>BoundRelational</c>s — has nowhere to put a per-range collating sequence: a relation's
 /// sequence is derived from its operands' categories, which is exactly the rule the IN phrase overrides. The
-/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para></summary>
+/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para>
+/// <para><paramref name="HighSteps"/> are what evaluating <c>Hi</c> activates, run when the pair's second relation is reached
+/// (§2023:14.9.13.4 GR4a.5's AND, §2023:8.8.4.13 GR1 and GR2); null when it activates nothing, and under
+/// <paramref name="CheckInvalid"/>, whose question is asked of both ends.</para></summary>
 public sealed record BoundRangeMembership(BoundOperand Left, BoundOperand Lo, BoundOperand Hi, bool CheckInvalid,
-    RangeCollationId? Collation = null) : BoundCondition;
+    RangeCollationId? Collation = null, IReadOnlyList<BoundStatement>? HighSteps = null) : BoundCondition;
 
 /// <summary>A sign condition: <paramref name="Expr"/> IS [NOT] {POSITIVE | NEGATIVE | ZERO}. <paramref
 /// name="Format2Float"/> marks the ISO §2023:8.8.4.7 Format 2 form — a bare (unparenthesized) standard
@@ -1477,8 +1498,9 @@ public sealed record BoundDisplay(IReadOnlyList<BoundOperand> Operands, bool NoA
 /// <para><paramref name="Cite"/> is the clause that imports the MOVE statement's rules into the phrase — ISO
 /// §2023:14.9.32.4 GR4a for RELEASE, §2023:14.9.51.4 GR5a for WRITE, §2023:14.9.30.4 GR4b for READ INTO, and so on. It is
 /// carried, not re-derived, because the diagnostic has to name the rule that made the phrase a MOVE.</para>
-/// <para><see cref="Cite2002"/> and <see cref="Cite2014"/> are that clause in the 2002 and the 2014 text, written only where
-/// the message record's automatic rewrite (<see cref="EditionInfo.CitingInForce"/>) has no counterpart to give.</para></summary>
+/// <para><see cref="Cite2002"/> and <see cref="Cite2014"/> are that clause in the 2002 and the 2014 text. One may be left
+/// null only where the message record's automatic rewrite (<see cref="EditionInfo.CitingInForce"/>) gives the counterpart of
+/// <paramref name="Cite"/>, which is always the 2023 clause.</para></summary>
 public sealed record ImplicitMovePhrase(string Statement, string Cite)
 {
     /// <summary>The COBOL-2002 clause; null where <see cref="Cite"/> serves (see the type's remarks).</summary>
@@ -1551,7 +1573,8 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
     /// this and all subsequent stages of processing of the current VALIDATE statement, the number of occurrences". The receiver is a temporary of the
     /// DEPENDING item's own description, so the move copies the value exactly and asks no validity question.</summary>
     public static readonly ImplicitMovePhrase ValidateOccurrenceCount =
-        new("the evaluation of an OCCURS clause's DEPENDING phrase", "§2023:14.9.50.4 GR7c");
+        new("the evaluation of an OCCURS clause's DEPENDING phrase", "§2023:14.9.50.4 GR7c")
+        { Cite2002 = "§2002:14.8.46.3 GR7c", Cite2014 = "§2014:14.9.46.3 GR7c" };
 
     /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2023:13.18.62.3 SR1, "Literal-1 or the data item
     /// referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand",
@@ -2204,8 +2227,11 @@ public sealed record BoundSetMessageTag(Place Target, Place? Source, bool ToNull
 /// and the execution of the SET statement is terminated".</summary>
 /// <param name="ExpectedFormals">The receiving items' declared function-prototype's formal count — the run-time
 /// signature the located function is screened against. Every receiver carries the SAME one: SR20 requires it.</param>
+/// <param name="Prototypes">For the GR1 a form, the function-prototype-names in scope whose externalized name is another word, each
+/// followed by that name: the content of identifier-1 is a function-prototype-name, and the function is located by the externalized
+/// name the REPOSITORY gives it. Empty for a compile-time name, which is that name already.</param>
 public sealed record BoundSetFunctionAddress(IReadOnlyList<Place> Targets, string? NameLiteral, Place? NamePlace,
-    int ExpectedFormals) : BoundStatement;
+    int ExpectedFormals, IReadOnlyList<string> Prototypes) : BoundStatement;
 
 /// <summary><c>SET pointer… {UP|DOWN} BY integer</c> (ISO §2023:14.9.39 Format 10; 2002+): the address moves by
 /// bytes (GR20 — character positions in this model); NULL → EC-DATA-PTR-NULL at runtime (GR18).</summary>
@@ -2498,7 +2524,8 @@ public sealed record BoundWrite(FileModel File, Place Record, BoundMove? FromMov
     /// description entry of the file, and a SELECT WHEN clause selects the entry it is formatted by (§2023:13.18.51.4 GR2).</summary>
     public bool FilePhrase { get; init; }
     /// <summary>For a file with a FORMAT clause and no record description entry, the index in <see cref="FileModel.StatementFormatEntries"/> of the data
-    /// description entry of the FROM operand that the record is formatted by (§2002:13.16.22.3 GR2c); null otherwise.</summary>
+    /// description entry of the FROM operand that the record is formatted by (§2002:13.16.22.3 GR2c), or, with a CODE-SET clause alone, converted by
+    /// (§2023:13.18.13.4 GR4); null otherwise.</summary>
     public int? FormatEntry { get; init; }
     /// <summary>The RETRY phrase (§2023:14.7.9 / §2023:14.9.51.4 GR16), or null.</summary>
     public RetrySpec? Retry { get; init; }

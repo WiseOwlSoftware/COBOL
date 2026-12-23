@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-109",
+ "rule-digest": "4e2e32caaf05",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-109; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#TryCurrent",
+ "test-ref": "conformance-test:DefaultLocaleDeterminationTests.AHostCultureSwitchDuringARunUnit_IsNotUtilized_ButTheNextRunUnitStartsFromIt",
+ "notes": "§2014:A.1 item 109. A host that activates COBOL programs is a non-COBOL module of the run unit, so the condition is met. A culture switch it makes inside the run unit is not recognized; the next run unit starts from it."
+}

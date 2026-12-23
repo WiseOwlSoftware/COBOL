@@ -2,7 +2,7 @@
 """Bring the suite's measured records up to date after its cases changed: the step a tool that edits case headers ends
 with, so the tree it leaves passes `generate.py --check` with no hand step (kb/Work PB7511).
 
-    python conformance-suite/harness/bring_current.py --scratch DIR [--cobol EXE] [--jobs N] [--dry-run]
+    python conformance-suite/harness/bring_current.py --scratch DIR [--cobol EXE] [--jobs N] [--since COMMIT] [--dry-run]
 
 A case's header or program is an input of two measured records, and changing it (a band widened by `lineage_reads.py
 widen --apply`, a witness placed or replaced by `place_witnesses.py`) leaves both out of date:
@@ -14,7 +14,8 @@ widen --apply`, a witness placed or replaced by `place_witnesses.py`) leaves bot
    critical status is a finding about the test, not a stale record: it is left for `generate.py --check` to report.
 2. THE SECOND COMPILER'S VERDICTS (`measurements.py`, section 5): each test of a complete edition's population needs
    GnuCOBOL's verdict, and a recorded verdict is of the program it ran, with no digest of it, so a case the working tree
-   changes against HEAD (`changed_tests`: run this before committing what the caller wrote) is measured again. The suites
+   changes against HEAD (`changed_tests`: run this before committing what the caller wrote, or after a merge with
+   `--since` the commit before it) is measured again. The suites
    are generated to `DIR/suites`, those tests are run under GnuCOBOL
    (`run.py --compiler gnucobol --population --test ...`; on Windows inside WSL, where `cobc` is installed by
    scripts/wsl/setup-wsl.sh), and `measurements.py record` writes them; an edition with only entries for tests that left
@@ -32,7 +33,8 @@ import pathlib
 import shlex
 import subprocess
 import sys
-from typing import Any
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any, Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 SUITE = HERE.parent
@@ -93,14 +95,17 @@ def unmeasured(measured: Any, populations: dict[str, set[str]], changed: set[str
     return out
 
 
-def changed_tests(cases: list[Any], root: pathlib.Path = REPO) -> set[str]:
-    """The ids of the tests whose program or expected output the working tree changes or adds against HEAD (git's status):
-    the cases this run's caller just wrote, whose recorded verdicts are of the programs they replaced."""
-    r = subprocess.run(["git", "-C", str(root), "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all",
-                        "--", "conformance-suite/cases"], capture_output=True, text=True, encoding="utf-8")
-    if r.returncode != 0:
-        raise SystemExit(f"{TOOL}: git status failed, so no changed case can be told: {r.stderr.strip()}")
-    dirty = {pathlib.PurePosixPath(item[3:]).with_suffix("").as_posix() for item in r.stdout.split("\0") if len(item) > 3}
+def changed_tests(cases: list[Any], root: pathlib.Path = REPO, since: str = "HEAD") -> set[str]:
+    """The ids of the tests whose program or expected output the working tree changes or adds against the commit `since`:
+    the cases this run's caller just wrote (against HEAD) or merged (against the commit before the merge), whose recorded
+    verdicts are of the programs they replaced."""
+    dirty: set[str] = set()
+    for listing in (["diff", "--name-only", "--no-renames", "-z", since], ["ls-files", "--others", "--exclude-standard", "-z"]):
+        r = subprocess.run(["git", "-C", str(root), "--no-optional-locks", *listing, "--", "conformance-suite/cases"],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode != 0:
+            raise SystemExit(f"{TOOL}: git {listing[0]} failed, so no changed case can be told: {r.stderr.strip()}")
+        dirty |= {pathlib.PurePosixPath(item).with_suffix("").as_posix() for item in r.stdout.split("\0") if item}
     return {c.test_id for c in cases if pathlib.PurePosixPath("conformance-suite", c.path.as_posix()).with_suffix("").as_posix() in dirty}
 
 
@@ -120,14 +125,26 @@ def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out
     run_args = ["python3", "conformance-suite/harness/run.py", "--compiler", SECOND, "--editions", edition, "--population",
                 "--suites", at(suites), "--jobs", str(jobs)] + [a for t in sorted(tests) for a in ("--test", t)]
     script = (f"set -e; cd {shlex.quote(at(REPO))}; work=$(mktemp -d); "
-              f"{shlex.join(run_args)} --out \"$work\" >&2 || true; "
+              f"{shlex.join(run_args)} --out \"$work\" >&2 < /dev/null || true; "
               f"cp \"$work/results.json\" {shlex.quote(at(results))}; cobc --version | head -1")
-    cmd = (["wsl", "-e", "bash", "-c", script] if windows else ["bash", "-c", script])
+    # The script goes in on standard input: a run names each test, and Windows ends a command line at 32,767 characters.
+    cmd = (["wsl", "-e", "bash", "-s"] if windows else ["bash", "-s"])
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    r = subprocess.run(cmd, input=script.encode("utf-8"), capture_output=True, env=env)
     if r.returncode != 0 or not results.is_file():
-        raise SystemExit(f"{TOOL}: the {SECOND} run at {edition} wrote no results ({r.returncode}): {r.stderr.strip()[-2000:]}")
-    return results, r.stdout.strip().splitlines()[-1]
+        raise SystemExit(f"{TOOL}: the {SECOND} run at {edition} wrote no results ({r.returncode}): "
+                         f"{r.stderr.decode('utf-8', 'replace').strip()[-2000:]}")
+    return results, r.stdout.decode("utf-8", "replace").strip().splitlines()[-1]
+
+
+def side_by_side(editions: list[str], jobs: int, run: Callable[[str, int], Any]) -> dict[str, Any]:
+    """`{edition: run(edition, its share of the jobs)}`: the editions' runs share no output, so they run at the same time
+    within one budget of `jobs`. Every run ends before a failure of any is raised."""
+    if not editions:
+        return {}
+    with ThreadPoolExecutor(max_workers=len(editions)) as pool:
+        futures = {e: pool.submit(run, e, max(1, jobs // len(editions))) for e in editions}
+    return {e: f.result() for e, f in futures.items()}
 
 
 def main(argv: list[str]) -> int:
@@ -135,6 +152,8 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--scratch", type=pathlib.Path, required=True, help="a directory for the generated suites and the runs")
     ap.add_argument("--cobol", help="WiseOwl's cobol command for the status readings (default: this tree's Debug build)")
     ap.add_argument("--jobs", type=int, default=8)
+    ap.add_argument("--since", default="HEAD", metavar="COMMIT",
+                    help="measure again the cases changed since this commit (default HEAD; after a merge, the commit before it)")
     ap.add_argument("--dry-run", action="store_true", help="say what is out of date and do nothing")
     a = ap.parse_args(argv)
     # its own lines and the in-process generator's interleave with the subprocesses' in the order they happen
@@ -146,11 +165,11 @@ def main(argv: list[str]) -> int:
     readings = stale_readings(reader.cases, editions)
     print(f"{TOOL}: status readings out of date at {readings or 'no edition'}")
     if not a.dry_run:
-        for e in readings:
-            subprocess.run([sys.executable, str(HERE / "status_reads.py"), "--edition", e, "--record", "--jobs", str(a.jobs),
-                            *(["--cobol", a.cobol] if a.cobol else [])], check=True)
+        side_by_side(readings, a.jobs, lambda e, jobs: subprocess.run(
+            [sys.executable, str(HERE / "status_reads.py"), "--edition", e, "--record", "--jobs", str(jobs),
+             *(["--cobol", a.cobol] if a.cobol else [])], check=True))
     measured = measurements.load_all(SUITE)
-    owed = unmeasured(measured, measurements.populations(reader.cases, inputs.schema), changed_tests(reader.cases))
+    owed = unmeasured(measured, measurements.populations(reader.cases, inputs.schema), changed_tests(reader.cases, since=a.since))
     for compiler, by in owed.items():
         print(f"{TOOL}: {compiler} verdicts owed: " + "; ".join(f"{e}: {len(t)} test(s)" for e, t in sorted(by.items())))
     if a.dry_run:
@@ -162,9 +181,12 @@ def main(argv: list[str]) -> int:
         _, made = generate.generate(generate.SUITE, inputs, [], suites, echo=False, report=False)
         if made.refusals:
             raise SystemExit(f"{TOOL}: generate.py refuses the tree, so no suite can be run: see generate.py --check")
-        for edition, tests in sorted(owed.get(SECOND, {}).items()):
-            if tests:
-                results, version = second_compiler_run(suites, edition, tests, a.scratch / "runs", a.jobs)
+        by_edition = owed.get(SECOND, {})
+        ran = side_by_side(sorted(e for e, tests in by_edition.items() if tests), a.jobs, lambda e, jobs: second_compiler_run(
+            suites, e, by_edition[e], a.scratch / "runs", jobs))
+        for edition in sorted(by_edition):   # one at a time: every edition's record shares record.json
+            if edition in ran:
+                results, version = ran[edition]
             else:
                 results = a.scratch / "runs" / f"{SECOND}-{edition}-empty.json"
                 results.parent.mkdir(parents=True, exist_ok=True)

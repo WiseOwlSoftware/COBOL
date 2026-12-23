@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1m7-method-prototype-override
-      *> rules: [SR-11.7.3-2]
+      *> rules: [SR-11.7.3-2, 2014-SR-11.7.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

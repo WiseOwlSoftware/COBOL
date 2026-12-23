@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.1-2",
+ "rule-digest": "22025b4250bf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PhysicalLines.cs#Read; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6@2014-Reference-format/2014-GR-6_1-2; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6@2002-Reference-format/2002-GR-6-2-2",
+ "notes": "§2014:6.1 item 2. Processed as logically converted: pb1491_continued_literal_logical_line's bracketed lines. Lines longer than 255 after conversion: 2002-GR-6-2-2 would be refused. Characters retained in alphanumeric literals: pb1491's brackets, and the placed program, which also holds a national literal and non-ASCII characters: its two lines would differ from the source text."
+}

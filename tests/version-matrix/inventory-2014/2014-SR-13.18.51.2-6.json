@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.51.2-6",
+ "rule-digest": "545148afeffb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#ResolveRecordFormatPass.Screen",
+ "test-ref": "conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_sr6_other_last; conformance:cases/13.18.51-SELECT-WHEN-clause/select_when_selects_record",
+ "notes": "§2014:13.18.51.2 SR6. OTHER in the first of two entries would compile if the check broke (select_when_sr6_other_last). Arms: OTHER before the last refused (that case); OTHER last accepted (selects_record)."
+}

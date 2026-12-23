@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.9.3-7",
+ "rule-digest": "5a1703223cf0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#AssignDefine",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/l1c06_define_literal_categories",
+ "notes": "§2014:7.3.9.3 GR7. Numeric, alphanumeric, national, boolean and hexadecimal literals are each referenced (NUM=3, FRC=1.5, ALN=ABC, NAT=AB, BOO=10, HEX=A)."
+}

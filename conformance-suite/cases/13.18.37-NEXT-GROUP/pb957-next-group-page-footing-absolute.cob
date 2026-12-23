@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb957-next-group-page-footing-absolute
-*> rules: [SR-13.18.37.3-6]
+*> rules: [SR-13.18.37.3-6, 2014-SR-13.18.37.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -113,7 +113,8 @@ operation is applied to a group containing it"* (§2023:8.5.1.11.2).
   may be one elementary item of any usage — decodes its own representation from the bytes through
   `ReceivingStore.StorageArea`, the receiving inverse of `StorageImage.Of` that GR4's group MOVE into an
   elementary receiver also rides); each out-of-line record takes the CURRENT RECORD at its own length
-  (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` beside `LastReadLength`; a RETURN's
+  (`RecordArea.CurrentRecord`, written only through `NoteRecordRead` and truncated there to the RECORD VARYING maximum, beside `RecordReadLength`, the size
+  of the record before that truncation, which a REWRITE and the implicit release of SORT and MERGE test; a RETURN's
   returned image is already that). A variable-length group decomposes it through its generated
   `FromContiguousImage(record, extents)` → `CobolContiguousLayout.Decompose`, the ONE split rule
   (its private `Split` walk) — by the record's own EXTENT TABLE (below) when it describes the record, otherwise
@@ -663,7 +664,7 @@ state (`PhysicalFileTable.State.ClosedWithLock`) and every OPEN that resolves th
 `'07'` this compiler reports for the NO REWIND, REEL/UNIT and FOR REMOVAL phrases as the status of a CLOSE
 that “references a physical file on a non-reel/unit medium”, and Table 14 prints symbol g (which is what
 makes `CLOSE … WITH NO REWIND` answer `'07'`) only in the Non-unit column. The determination is documented
-for users in `docs/CONFORMANCE.md` §7 (Annex A.1 item 24) and §2 rows 28–30 / 33–34.
+for users in `docs/CONFORMANCE.md` §7 (Annex A.1 item 24) and DOC-A.3-28 to DOC-A.3-30 and DOC-A.3-33.
 
 **⛔ THE SAME DETERMINATION GOVERNS THE OPEN STATEMENT'S NO REWIND PHRASE, AND ONE SITE OWNS IT.** §2023:9.1.13.2
 item 6 names *“an OPEN statement with the NO REWIND phrase”* in the same sentence as the three CLOSE phrases,
@@ -1786,7 +1787,9 @@ unopened file, then for the CLOSE ('42'), and the SORT would "complete". Every a
 status (`IoStatusClass.Fatal`, §2023:9.1.13.1's class) and for any other unsuccessful one as `goto` the statement's end
 label (TERMINATE), `goto` the GIVING file's bypass label after its CLOSE (BYPASS, MERGE GR12 a) only), or nothing
 (CONTINUE). The default cell is §2023:9.1.13.1's — a fatal status transfers "to the end of the statement that produced
-the fatal exception condition", the SORT/MERGE — and the MERGE cells that turn on "an applicable USE procedure that
+the fatal exception condition", the SORT/MERGE, except the '48' of a GIVING WRITE and the '42' of a GIVING CLOSE on a
+connector that a set-aside nonfatal OPEN left unopened (`TransferRule.NotOpenStatus`; the other GIVING files still get
+every record) — and the MERGE cells that turn on "an applicable USE procedure that
 completes normally" (GR7 a), GR12 a), GR12 b)) read that fact from the hook itself: `__IoCheck` / `__IoCheckEc`
 answer -1 when a procedure ran and completed normally and -3 when none applied (the EC-free `__IoCheck` answers a
 bool), and the transfer passes `__verbRule` so a fatal status under EC-I-O checking is the verb's to dispose of
@@ -2562,10 +2565,13 @@ is captured (`FileModel.Padding`, `FileControlBinder.CapturePadding`) for its sy
 entries**: `FileDescriptionIdentity.Rules` is the same table for the FD, one row per 1985 clause that states its own
 agreement (LABEL RECORDS §1985:VII.3.6.3 GR4, BLOCK CONTAINS §1985:VII.3.3.3 GR5, CODE-SET §1985:VII.3.4.4 GR3, LINAGE §1985:VII.3.7.4 GR11, RECORD §1985:VII.3.8.4 GR2, VALUE OF
 §1985:VII.3.9.4 GR2): the binder captures what each entry writes (`FileModel.FdClauses`, LINAGE read from `FileModel.Linage` and RECORD from `FileModel.RecordClause`), and
-`ExternalFileConnectorRules.CheckFileDescriptions` compares, at COBOL-85 only (the later texts state none of these rules for their descendants of the
-clauses), each entry that writes a clause with the first entry that writes it (COBOL6847, at the clause). The identity is compile-time only; the
-run time's fingerprint stays the file control entry's. An omitted clause is no clause ("all LABEL RECORDS clauses in the run unit"), so it agrees
-with anything. **Entry identity compares effective values**: an omitted RESERVE is the implementor's one area and an omitted
+`ExternalFileConnectorRules.CheckFileDescriptions` compares each entry that writes a clause with the first entry that writes it (COBOL6847, at the clause). The identity is compile-time only; the
+run time's fingerprint stays the file control entry's. At COBOL-85 an omitted clause is no clause ("all LABEL RECORDS clauses in the run unit"), so it agrees
+with anything. From COBOL-2002 the rules are the file description entry's own (`FileDescriptionIdentity.LaterRules`; §2002:13.3.4.3 GR2, §2014:13.4.4.3 GR2, §2023:13.4.5.4 GR2): the
+BLOCK CONTAINS, CODE-SET, LINAGE and REPORT clauses, which every entry writes if any does, and "the same smallest and largest record size"
+(`CheckRecordSizes`, over `FileModel.RecordSizeRange`, whether the RECORD clause or the record descriptions state it). The records themselves are external records, each
+of its own name (§2023:13.18.22.4 GR4b, GR5): `ExternalRecordDescription.DescribedBy` lists them for the compile-time agreement (COBOL7735) and for the run time's registration, and
+their shared cell is as large as the RECORD clause's largest record, so an element that describes only a smaller record can be activated first. **Entry identity compares effective values**: an omitted RESERVE is the implementor's one area and an omitted
 RECORD DELIMITER the implementor's method (DOC-A.1-164, DOC-A.1-151), so they agree with RESERVE 1 AREA and with any written RECORD DELIMITER clause
 (STANDARD-1 or an implementor-name), at compile and run time; two WRITTEN RECORD DELIMITER clauses agree only when they say the same thing (DOC-A.1-149;
 ).
@@ -3368,7 +3374,17 @@ conditions compiled in order over the internal image the runtime hands it (store
 (GR2 c2, c3: the held operand of `MoveBinder.BindFilePhraseRecord`, whose description is the literal's implicit entry). `SequentialIoBinder.NameFormatEntry` records each distinct operand item on
 `FileModel.StatementFormatEntries` (refused COBOL7344 when `RecordPlans.UnplannableReason` has no plan for it) and the statement carries its index (`BoundRead.FormatEntry`, `BoundWrite.FormatEntry`,
 `BoundRewrite.FormatEntry`). The registration is `RecordFormat.ByStatementOperand` over one plan per distinct entry, no selector, each plan under its KEY: `FileRegistrationEmitter.OperandEntryKey`, a digest of what the plan translates (width, each step's kind, place, numeric profile, bits and OCCURS DEPENDING ON guard, and whether the entry is national; a plan that reads a data item outside the entry also names its program's type). An entry is any item, so `RecordPlans.Of` measures its offsets from the
-entry's own first byte (`RecordOffsets.OffsetInEntry`). Each READ, WRITE and REWRITE names its entry by that key just before it executes (`CobolFile.NameOperandEntry`, held on the connector as `FileConnector.NamedOperandEntry`), and the governed statement clears it when it ends, whatever its outcome (`FileRegistry.GovernedScope`). The key, never a place in one program's list, is what makes an EXTERNAL file work: its connector is one for the run unit (§2023:13.18.22.4 GR4a), every program that describes it registers its own operands' plans (§2002:13.16.22.3 GR12 lets each description have no record description entry), and `FileRegistry.RegisterRecordFormat` adds them to the plans the connector holds (`RecordFormat.AdoptOperandPlans`) instead of replacing them; a key no program registered is the compiler's defect and is named (`InvalidOperationException`). A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand.
+entry's own first byte (`RecordOffsets.OffsetInEntry`). Each READ, WRITE and REWRITE names its entry by that key just before it executes (`CobolFile.NameOperandEntry`, held on the connector as `FileConnector.NamedOperandEntry`), and the governed statement clears it when it ends, whatever its outcome (`FileRegistry.GovernedScope`). The key, never a place in one program's list, is what makes an EXTERNAL file work: its connector is one for the run unit (§2023:13.18.22.4 GR4a), every program that describes it registers its own operands' plans (§2002:13.16.22.3 GR12 lets each description have no record description entry), and `FileRegistry.RegisterRecordFormat` adds them to the plans the connector holds (`RecordFormat.AdoptOperandPlans`) instead of replacing them; a key no program registered is the compiler's defect and is named (`InvalidOperationException`). A SORT or MERGE transfer of such a file reads and writes no operand, so it is refused COBOL7344 (`SortMergePhraseBinder.ScreenTransferRecordSizes`), as is a reference-modified operand of usage bit.
+
+**A CODE-SET file with neither a FORMAT clause nor a record description entry (`FileModel.ConvertsByStatementOperand`).** The record description used for conversion is that of the FROM operand of
+the WRITE FILE or REWRITE FILE statement (§2023:13.18.13.4 GR4), whose items of usage display alphabet-name-1 converts and no other. `SequentialIoBinder.NameConvertedEntry` names the operand's entry on the same
+list as a FORMAT file's when it holds an item of another usage, and names nothing when every item is of usage display, because the record is then converted whole. The registration is the same
+`RecordFormat.ByStatementOperand` with no FORMAT kind (`RecordFormat.OnlyConverts`); the connector holds it as `SequentialConnector.OperandItems` beside `FileConnector.CodeSet`, and `ItemsToMedium` converts the display windows of the named
+plan as the record is written. No width changes, so the length, fill and framing are those of any CODE-SET record, and an OCCURS DEPENDING ON table needs no count. An operand that mixes usages and holds a dynamic-length item or a dynamic-capacity
+table is refused (COBOL7344). A READ names no entry: with no record description entry its record is one alphanumeric group item (§2023:14.9.30.4 GR6), so the alphabet converts it whole, whatever the INTO item is.
+
+**The medium's characters.** A record the plan has converted is already the medium's bytes, so a line sequential file writes them as they are (`SequentialConnector.RecordsAreMediumBytes`), never as UTF-8, and fills and strips with the alphabet's own
+space (`RecordFormat.MediumSpace`).
 
 **The engine.** `RecordFormat` (runtime) is the one translation between the internal image and the medium form, item by item over the SELECTED entry: `ToExternal` on a WRITE (selection by the
 selector, FORMAT then the alphabet — §2023:13.18.13.4 GR5), `ToInternal` on a READ (the selector sees the conditional variable restored from the medium, then the alphabet, then FORMAT).

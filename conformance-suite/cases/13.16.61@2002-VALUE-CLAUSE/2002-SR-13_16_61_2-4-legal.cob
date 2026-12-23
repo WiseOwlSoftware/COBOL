@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_61_2-4-legal
-      *> rules: [2002-SR-13.16.61.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.61.2-4, 2014-SR-13.18.63.2-4,
+      *>    2014-GR-13.18.63.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.2 SR4 (VALUE clause). An output test: the

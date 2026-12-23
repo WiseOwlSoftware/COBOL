@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1112_active_class_override
-*> rules: [GR-9.3.8.2.3-2]
-*> accept: [2002]
+*> rules: [GR-9.3.8.2.3-2, 2014-GR-9.3.8.1.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1112 (override leg) -- an OVERRIDE of a method with an

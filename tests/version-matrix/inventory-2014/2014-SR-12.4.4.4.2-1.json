@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.4.2-1",
+ "rule-digest": "43849fce9c1e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+ "test-ref": "conformance:cases/12.4.5-File-control/pb994-sort-using-random-access; conformance:cases/12.4.5-File-control/pb994-sort-giving-random-access; conformance:cases/12.4.5-File-control/pb994-merge-using-random-access; conformance:cases/12.3.4.4@2002-ACCESS-MODE-CLAUSE/g2acc01_merge_giving_random; conformance:cases/12.4.5.5-General/SR-12_4_5_5_2-1; conformance:cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving",
+ "notes": "§2014:12.4.4.4.2 SR1 \"The RANDOM clause shall not be specified for file-names\". ACCESS MODE RANDOM refused alone for SORT USING, SORT GIVING, MERGE USING and MERGE GIVING (the three pb994 refusals and g2acc01_merge_giving_random); sequential files accepted (SR-12_4_5_5_2-1) and DYNAMIC indexed and relative files accepted in SORT USING/GIVING and MERGE USING (pb994_sort_merge_keyed_using_giving)."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb565-report-line-in-line
-      *> rules: [SR-13.15.3-8, SR-13.18.35.3-4]
+      *> rules: [SR-13.15.3-8, SR-13.18.35.3-4, 2014-SR-13.15.2-8,
+      *>    2014-SR-13.18.35.2-4]
       *> source-format: fixed
       *> portable: unverified
       *>---

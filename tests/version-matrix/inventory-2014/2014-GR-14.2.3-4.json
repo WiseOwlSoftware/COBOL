@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.2.3-4",
+ "rule-digest": "6574f29db7ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindMethodData",
+ "test-ref": "conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.2-Procedure-division-structure/GR-14_2_3-4; conformance:cases/8.4.3.2-Function-identifier/udf_arg_order; conformance:cases/14.9.4-CALL/pb131_gr9_formal_mode",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: BY VALUE transitive (method MIX/ADD2, function VAL=60), BY REFERENCE reverts and is transitive (MIX M=21 K=31), default BY REFERENCE (A=5)."
+}

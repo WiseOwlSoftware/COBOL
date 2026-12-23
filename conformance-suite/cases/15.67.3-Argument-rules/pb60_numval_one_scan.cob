@@ -3,8 +3,9 @@
 *> rules: [AR-15.67.3-1, AR-15.67.3-2, RV-15.67.4-1, RV-15.67.4-2,
 *>    AR-15.68.3-4, RV-15.68.4-1, RV-15.68.4-2, RV-15.68.4-3,
 *>    AR-15.69.3-1, AR-15.69.3-5, RV-15.93.4-1, RV-15.95.4-1,
-*>    FMT-15.68.2, FMT-15.95.2, DOC-A.1-92]
-*> accept: [2002, 2023]
+*>    FMT-15.68.2, FMT-15.95.2, DOC-A.1-92, RV-15.6-T21.62,
+*>    2014-AR-15.62.2-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB60 - the NUMVAL family's ONE-SCAN discipline: each family's TEST- validator and value function

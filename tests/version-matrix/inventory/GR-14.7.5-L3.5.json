@@ -2,8 +2,8 @@
  "rule-id": "GR-14.7.5-L3.5",
  "rule-digest": "3c5bfd8214a1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ProhibitedInexact",
- "test-ref": "conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3990_prohibited_unchecked_keeps_the_resultant",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolSizeError.cs#ProhibitedInexact; src/WiseOwl.Cobol.Lowering/Emit/FloatUnderflow.cs#IsSizeError; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#FloatLanding",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3990_prohibited_unchecked_keeps_the_resultant; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_underflow_by_edition; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_formal_underflow; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7744_exact_value_underflow_not_phrase_alone",
  "editions": "2014,2023",
  "notes": "kb/Work PB1147 LANDED (w61e), PB3990. No-phrase rule 5: a nonzero result nearer to zero than the resultant permits under PROHIBITED is EC-SIZE-TRUNCATION (cite.py OK §14.7.5 5)). Every final transfer raises it as CobolSizeError.ProhibitedInexact (DIVIDE 1 BY 30 GIVING D ROUNDED MODE IS PROHIBITED, D PIC 9V9 -> EC-SIZE-TRUNCATION, was EC-SIZE-OVERFLOW), a floating-point resultant's PROHIBITED inexact store too (FloatResultant, kb/Work PB1196); with checking off the resultant is unchanged and execution continues (DOC-A.1-70). retired-witness: src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#DivideOrThrow (kb/Work PB3990 deleted DivideOrThrow: the one rule-7 raise is CobolSizeError.ProhibitedInexact)"
 }

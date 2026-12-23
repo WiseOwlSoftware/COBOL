@@ -45,9 +45,12 @@ using WiseOwl.Cobol.Runtime;
 ///
 /// <para><b>Identity.</b> §2023:9.3.12: "two classes with the same externalized object-class-name that are created by
 /// expanding the same parameterized class with the same actual parameters are the same class instance", and
-/// expansions with different actuals "shall not have the same externalized object-class-name". The expansion
-/// name is its identity: specifiers repeating one (name, definition, actuals) triple across source elements
-/// create ONE class; a name reused with a different definition or actuals is COBOL2240.</para>
+/// expansions with different actuals "shall not have the same externalized object-class-name". The EXTERNALIZED name
+/// (the specifier's <c>AS literal-1</c>, else the word it declares, §2023:12.3.8.4 GR2) is the expansion's identity, never the word: the word
+/// belongs to the REPOSITORY paragraph that declares it (§2023:8.4.6.4), so two source elements may give one word to two expansions, and
+/// two words may name one. Specifiers repeating one (externalized name, definition, actuals) triple create ONE class, whatever words they
+/// declare; an externalized name reused with a different definition or actuals is COBOL2240. The definition and the actuals are
+/// compared by their externalized names too, for the same reason.</para>
 ///
 /// <para><b>The definition itself emits nothing.</b> It is a skeleton, and §2023:12.3.8.4 GR1 ("If object-class-name-1
 /// is a class described with the USING phrase, object-class-name-1 may be specified only in the REPOSITORY
@@ -102,9 +105,10 @@ internal static class OoExpansion
     internal sealed record Skeleton(ParserRuleContext Ctx, string Name, bool IsInterface,
         IReadOnlyList<Core.OoParameterNameContext> Formals, IReadOnlyList<bool?> FormalIsInterface, SkeletonSource? Source = null);
 
-    /// <summary>One distinct expansion (§2023:9.3.12 identity): the expansion name, its skeleton and the actuals, and the REPOSITORY
-    /// entry that asked for it.</summary>
-    internal sealed record Expansion(string Name, Skeleton Of, IReadOnlyList<string> Actuals, Core.RepositoryEntryContext Entry);
+    /// <summary>One distinct expansion (§2023:9.3.12 identity): the word the REPOSITORY entry that asked for it declares, its externalized
+    /// name, its skeleton, the actuals as that entry writes them and the externalized name of each, and the entry.</summary>
+    internal sealed record Expansion(string Name, string Identity, Skeleton Of, IReadOnlyList<string> Actuals,
+        IReadOnlyList<string> ActualIdentities, Core.RepositoryEntryContext Entry);
 
     private static readonly IReadOnlyDictionary<ParserRuleContext, ExpansionOrigin> NoOrigins =
         new Dictionary<ParserRuleContext, ExpansionOrigin>(ReferenceEqualityComparer.Instance);
@@ -145,8 +149,14 @@ internal static class OoExpansion
 
         // Every name an actual parameter may resolve to: the written plain definitions and every expansion NAME
         // (an actual may itself be an expansion, declared in the same paragraph — §2023:12.3.8.3 SR4).
-        foreach (var c in plainClasses) names.DeclareDefinition(c.classIdParagraph().className(0).GetText(), isInterface: false);
-        foreach (var i in plainInterfaces) names.DeclareDefinition(i.interfaceName(0).GetText(), isInterface: true);
+        foreach (var c in plainClasses)
+            DeclareWritten(c.classIdParagraph().className(0).GetText(), c.classIdParagraph().externalizedNamePhrase(), isInterface: false);
+        foreach (var i in plainInterfaces) DeclareWritten(i.interfaceName(0).GetText(), i.externalizedNamePhrase(), isInterface: true);
+        void DeclareWritten(string word, Core.ExternalizedNamePhraseContext? asPhrase, bool isInterface)
+        {
+            names.DeclareDefinition(word, isInterface);
+            names.DeclareWrittenIdentity(word, SkeletonIdentity(asPhrase, word));
+        }
         foreach (var sk in names.WrittenSkeletons)
             if (names.DeclaresDefinition(sk.Name, isInterface: false) || names.DeclaresDefinition(sk.Name, isInterface: true))
             {
@@ -158,7 +168,7 @@ internal static class OoExpansion
         foreach (var e in entries)
         {
             string en = DeclaredName(e)!;
-            if (names.WrittenSkeleton(DeclaredWord(e)) is { } clash)
+            if (NamesOwnSkeleton(e) is { } clash)
             {
                 using var _ = edition.At(e);
                 edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
@@ -172,16 +182,16 @@ internal static class OoExpansion
 
         var order = new List<Expansion>();
         foreach (var e in entries)
-            if (names.WrittenSkeleton(DeclaredWord(e)) is null && Validate(e) is { } x)
+            if (NamesOwnSkeleton(e) is null && Validate(e) is { } x)
             {
                 if (names.DeclareExpansion(x) is not { } prior) order.Add(x);
-                else if (!ReferenceEquals(prior.Of, x.Of) || !ExpansionNames.SameActuals(prior.Actuals, x.Actuals))
+                else if (!SameDefinition(prior.Of, x.Of) || !prior.ActualIdentities.SequenceEqual(x.ActualIdentities, Runtime.ExternalizedNames.Comparer))
                 {
                     using var _ = edition.At(e);
                     edition.Error(DiagnosticCatalog.ExpandsPhraseInvalid,
-                        $"REPOSITORY {Kind(x.Of)} '{x.Name}' EXPANDS {x.Of.Name} USING {string.Join(" ", x.Actuals)}: "
-                        + $"the name '{x.Name}' is already given to the expansion of {prior.Of.Name} USING "
-                        + $"{string.Join(" ", prior.Actuals)} — expansions {(ReferenceEquals(prior.Of, x.Of) ? "with different actual parameters" : "of different parameterized definitions")} "
+                        $"REPOSITORY {Kind(x.Of)} '{x.Name}' EXPANDS {x.Of.Name} USING {ActualsOf(x)}: "
+                        + $"the externalized name '{x.Identity}' is already given to the expansion of {prior.Of.Name} USING "
+                        + $"{ActualsOf(prior)} — expansions {(SameDefinition(prior.Of, x.Of) ? "with different actual parameters" : "of different parameterized definitions")} "
                         + $"are not the same {Kind(x.Of)} instance and shall not have the same externalized name "
                         + $"({ExpandsCitations.Identity(edition.Edition, x.Of.IsInterface)})");
                 }
@@ -195,14 +205,14 @@ internal static class OoExpansion
             // user's text, reported where the user wrote it; one read from the repository is reported at the EXPANDS entry.
             var region = x.Of.Source?.From is null ? new DiagnosticRegion(x.Name)
                 : new DiagnosticRegion(x.Name, new DiagnosticCursor(x.Entry.Start.Line, x.Entry.Start.Column));
-            var tokens = SubstitutedTokens(x, region);
+            var tokens = SubstitutedTokens(x, region, names);
             if (x.Of.IsInterface)
             {
                 if (FragmentParse.ParseTokens(tokens, edition.Edition, words, p => p.interfaceDefinition()) is { } ictx)
                 {
                     outInterfaces.Add(ictx);
                     names.MarkExpanded(x.Of.Name);
-                    origins[ictx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
+                    origins[ictx] = new ExpansionOrigin(x.Of.Source!, x.Entry, names.GroupNameOf(x), x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
                 }
                 else ReparseFailed(x);
             }
@@ -210,7 +220,7 @@ internal static class OoExpansion
             {
                 outClasses.Add(cctx);
                 names.MarkExpanded(x.Of.Name);
-                origins[cctx] = new ExpansionOrigin(x.Of.Source!, x.Entry, x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
+                origins[cctx] = new ExpansionOrigin(x.Of.Source!, x.Entry, names.GroupNameOf(x), x.Actuals, RecordedVariables.WithDirectives(tokens, x.Of.Source!.State.CompilationVariables), region, ClientWrittenTexts(tokens));
             }
             else ReparseFailed(x);
         }
@@ -284,7 +294,7 @@ internal static class OoExpansion
                 using var __ = edition.At(w);
                 edition.Error(DiagnosticCatalog.ParameterizedDefinitionUsing,
                     $"{header} '{name}': the parameter-name '{w.GetText()}' is written as a {SlotKind(w)} — a "
-                    + $"parameter-name may be specified within the definition only where {rules.ClassNameKind} or an "
+                    + $"parameter-name may be specified within the definition only where {edition.Edition.AnObjectClassName} or an "
                     + $"interface-name is permitted ({rules.Placement})");
             }
             foreach (var r in repo.Where(r => r.expandsPhrase() is not null))
@@ -315,6 +325,29 @@ internal static class OoExpansion
             asPhrase is null ? word
             : ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, inputs.Variables), edition.DialectLevel) ?? word;
 
+        // The externalized name the actual parameter `word` of an EXPANDS phrase stands for in the paragraph that declares it: its
+        // specifier's literal, else the externalized name of the group's definition of that name, else the word (an expansion's, or a class
+        // the external repository holds). An expansion's own word is never a definition's name.
+        string ActualIdentity(IReadOnlyList<Core.RepositoryEntryContext> paragraph, string word)
+        {
+            var specifier = ExpansionNames.SpecifierDeclaring(paragraph, word);
+            if (specifier?.externalizedNamePhrase() is { } asPhrase) return SkeletonIdentity(asPhrase, word);
+            return specifier?.expandsPhrase() is null ? names.WrittenIdentity(word) ?? word : word;
+        }
+
+        // The parameterized definition an EXPANDS entry would give its own name to: the one that has the externalized name the entry
+        // states, or the one the entry's own word names in its EXPANDS phrase, where object-class-name-1 and object-class-name-2 would
+        // be one word of one paragraph.
+        Skeleton? NamesOwnSkeleton(Core.RepositoryEntryContext e)
+        {
+            if (names.WrittenSkeleton(DeclaredWord(e)) is not { } named) return null;
+            string word = DeclaredName(e)!;
+            return e.externalizedNamePhrase() is not { } asPhrase
+                || Runtime.ExternalizedNames.Same(SkeletonIdentity(asPhrase, word), named.Source!.Identity)
+                || EndMarkerNames.Agrees(DeclaredWord(e)!, e.expandsPhrase().expandsTarget())
+                ? named : null;
+        }
+
         Expansion? Validate(Core.RepositoryEntryContext e)
         {
             using var _ = edition.At(e);
@@ -343,7 +376,9 @@ internal static class OoExpansion
                 }
 
             string gr = ExpandsCitations.Expansion(edition.Edition, isInterface);
-            var sk = names.WrittenSkeleton(targetWord);
+            // The target is the definition its own specifier names: by the specifier's literal when it writes one (GR2).
+            var targetAs = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface)?.externalizedNamePhrase();
+            var sk = names.SpecifiedSkeleton(target, targetAs is null ? null : SkeletonIdentity(targetAs, target));
             var usable = sk is not null && sk.IsInterface == isInterface ? sk : ImportedSkeleton(targetWord, isInterface, paragraph);
             if (usable is null)
             {
@@ -354,7 +389,8 @@ internal static class OoExpansion
                         ? $"it is a parameterized {(sk.IsInterface ? "interface" : "class")}, and "
                           + $"{(isInterface ? "an interface-specifier expands a parameterized interface" : "a class-specifier expands a parameterized class")}"
                         : isPlain ? $"it has no USING clause, so there is no formal parameter to replace"
-                        : "no definition of that name is in this compilation group")
+                        : targetAs is null ? "no definition of that name is in this compilation group"
+                        : $"its specifier names \"{SkeletonIdentity(targetAs, target)}\", and no parameterized definition of this compilation group has that externalized name")
                     + $" ({gr})");
                 return null;
             }
@@ -372,7 +408,9 @@ internal static class OoExpansion
                 string a = actuals[i];
                 // A class or interface of this group, else the one its specifier names for the external repository to answer
                 // (ISO §2023:12.3.8.3 SR6 b / SR9): whether the repository does is the specifier's own REPO-1, not this phrase's.
-                bool? actualIsInterface = names.IsParameterized(a) ? null
+                // An expansion is of the kind its own specifier in this paragraph declares, whatever else of the group has its word.
+                bool? actualIsInterface = ExpansionNames.SpecifierDeclaring(paragraph, a) is { } own && own.expandsPhrase() is not null ? own.INTERFACE() is not null
+                    : names.IsParameterized(a) ? null
                     : names.DeclaresDefinition(a, isInterface: false) ? false : names.DeclaresDefinition(a, isInterface: true) ? true
                     : importer is not null && ExpansionNames.SpecifierDeclaring(paragraph, a, specifierOnly: true) is { } spec
                         ? spec.INTERFACE() is not null : null;
@@ -396,7 +434,8 @@ internal static class OoExpansion
                     ok = false;
                 }
             }
-            return ok ? new Expansion(name, sk, actuals, e) : null;
+            return ok ? new Expansion(name, SkeletonIdentity(e.externalizedNamePhrase(), name), sk, actuals,
+                [.. actuals.Select(a => ActualIdentity(paragraph, a))], e) : null;
         }
 
         // A parameterized definition another group published (ISO §2023:12.3.8.3 SR4 / SR6 b): the class-specifier or interface-specifier
@@ -406,11 +445,11 @@ internal static class OoExpansion
         Skeleton? ImportedSkeleton(ParserRuleContext targetWord, bool isInterface, IReadOnlyList<Core.RepositoryEntryContext> paragraph)
         {
             string target = targetWord.GetText();
-            if (names.ImportedSkeleton(targetWord) is { } known) return known.IsInterface == isInterface ? known : null;
             if (importer is null || names.DeclaresDefinition(target, isInterface)) return null;
             var specifier = ExpansionNames.SpecifierDeclaring(paragraph, target, specifierOnly: true, isInterface: isInterface);
             if (specifier is null) return null;
             string identity = SkeletonIdentity(specifier.externalizedNamePhrase(), target);
+            if (names.ImportedSkeleton(targetWord, identity) is { } known) return known.IsInterface == isInterface ? known : null;
             if (importer.Skeleton(identity, isInterface) is not { } found) return null;
             using var _ = edition.At(specifier);
             var carried = found.Record.Definition;
@@ -455,6 +494,14 @@ internal static class OoExpansion
             return null;
         }
     }
+
+    /// <summary>Whether two parameterized definitions are the same one: a published one is read once for each externalized name, whatever
+    /// word a REPOSITORY paragraph gives it.</summary>
+    private static bool SameDefinition(Skeleton a, Skeleton b) => ReferenceEquals(a, b);
+
+    /// <summary>The actuals of <paramref name="x"/> as its entry writes them, each with its externalized name where the word is not it.</summary>
+    private static string ActualsOf(Expansion x) => string.Join(" ", x.Actuals.Zip(x.ActualIdentities,
+        (word, identity) => Runtime.ExternalizedNames.Same(word, identity) ? word : $"{word} AS \"{identity}\""));
 
     private static string Kind(Skeleton s) => s.IsInterface ? "interface" : "class";
 
@@ -502,11 +549,10 @@ internal static class OoExpansion
     /// <summary>The rules of a parameterized definition's header that <c>AddSkeleton</c> asks, each cited in the edition the program
     /// is compiled under (kb/Work PB4950): the formal's REPOSITORY specifier (<see cref="Declared"/>), the repeated
     /// parameter-name (<see cref="Repeated"/>, a rule from COBOL-2014 only, cited through <c>CiteRuleFrom2014</c> and reported
-    /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>,
-    /// worded with <see cref="ClassNameKind"/>: COBOL-2002 and COBOL-2014 say "class-name", COBOL-2023 "object-class-name") and
+    /// only where <c>ParameterNameAppearsOnceInUsingClause</c> is active), where a formal may stand (<see cref="Placement"/>) and
     /// no EXPANDS phrase in the definition's own REPOSITORY paragraph (<see cref="NoExpands"/>). COBOL-85 has no object
     /// orientation (refused COBOL0900), so a rule of COBOL-2002 stands for it (<c>CiteRuleFrom2002</c>).</summary>
-    private readonly record struct HeaderRules(string Declared, string Repeated, string Placement, string NoExpands, string ClassNameKind)
+    private readonly record struct HeaderRules(string Declared, string Repeated, string Placement, string NoExpands)
     {
         public static HeaderRules Of(EditionInfo e, bool isInterface) => new(
             isInterface ? e.CiteRuleFrom2002("§2002:11.5.2 SR4", "§2023:11.6.3 SR4", y2014: "§2014:11.6.2 SR4")
@@ -515,8 +561,7 @@ internal static class OoExpansion
                         : e.CiteRuleFrom2014("§2014:11.3.2 SR9", "§2023:11.3.3 SR9"),
             isInterface ? e.CiteRuleFrom2002("§2002:11.5.3 GR4", "§2023:11.6.4 GR4", y2014: "§2014:11.6.3 GR4")
                         : e.CiteRuleFrom2002("§2002:11.2.3 GR6", "§2023:11.3.4 GR6", y2014: "§2014:11.3.3 GR6"),
-            e.CiteRuleFrom2002("§2002:12.2.7.2 SR3", "§2023:12.3.8.3 SR3", y2014: "§2014:12.3.7.2 SR3"),
-            e.Choose("a class-name", "an object-class-name", y2002: "a class-name", y2014: "a class-name"));
+            e.CiteRuleFrom2002("§2002:12.2.7.2 SR3", "§2023:12.3.8.3 SR3", y2014: "§2014:12.3.7.2 SR3"));
     }
 
     /// <summary>Whether the terminal <paramref name="t"/> is a user-defined-word occurrence, the one kind of occurrence of a formal
@@ -614,6 +659,9 @@ internal static class OoExpansion
         for (var p = w.Parent; p is not null && p is not Core.StatementContext; p = p.Parent)
         {
             if (p is Core.DataNameContext { Parent: Core.ScreenDescriptionEntryContext }) return "screen-name";
+            // A level-88 entry declares a condition-name in the grammar's one entry-name slot (§2023:13.16.2 Format 3).
+            if (p is Core.DataNameContext { Parent: Core.DataDescriptionEntryContext entry } && entry.levelNumber()?.GetText() is "88")
+                return "condition-name";
             if (DeclarationSlots.TryGetValue(p.GetType(), out var slot)) return slot;
             if (p is Core.DataReferenceContext or Core.ClassNameContext or Core.InterfaceNameContext
                 or Core.RepositoryEntryContext)
@@ -652,7 +700,7 @@ internal static class OoExpansion
     private static HashSet<string> ClientWrittenTexts(IEnumerable<IToken> tokens) =>
         [.. tokens.OfType<ExpansionToken>().Where(t => t.ClientWritten).Select(t => t.Text)];
 
-    private static List<IToken> SubstitutedTokens(Expansion x, DiagnosticRegion region)
+    private static List<IToken> SubstitutedTokens(Expansion x, DiagnosticRegion region, ExpansionNames names)
     {
         var skel = x.Of;
         var substitution = ExpansionNames.Substitution(skel.Formals, x.Actuals);
@@ -735,8 +783,16 @@ internal static class OoExpansion
                 if (published) copy.Line = entryLine;
                 result.Add(copy);
                 if (text is not null && FormalSpecifierName(t) is { } formalSpecifier && formalSpecifier.externalizedNamePhrase() is null
-                    && ExpansionNames.SpecifierDeclaring(actualSpecifier, text)?.externalizedNamePhrase() is { } actualAs)
-                    foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
+                    && ExpansionNames.SpecifierDeclaring(actualSpecifier, text) is { } ofActual)
+                {
+                    if (ofActual.externalizedNamePhrase() is { } actualAs)
+                        foreach (var asToken in Terminals(actualAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });
+                    // An actual that is an expansion of its own word, where a definition of the group has the word and another
+                    // externalized name: the specifier in the expansion's text states the name, which its word alone does not.
+                    else if (ofActual.expandsPhrase() is not null && names.WrittenIdentity(text) is { } other && !Runtime.ExternalizedNames.Same(other, text))
+                        foreach (var (type, spelling) in new[] { (CobolLexer.AS, "AS"), (CobolLexer.STRINGLIT, $"\"{text}\"") })
+                            result.Add(new ExpansionToken(tok, region) { Type = type, Text = spelling, ClientWritten = true, Ordinal = ordinal, Line = copy.Line });
+                }
                 // (e) the specifier's own `AS literal-1` externalizes the EXPANSION (§2023:12.3.8.4 GR2), right after the name it follows.
                 if (ReferenceEquals(tok, headerName) && x.Entry.externalizedNamePhrase() is { } entryAs)
                     foreach (var asToken in Terminals(entryAs)) result.Add(new ExpansionToken(asToken, region) { ClientWritten = true, Ordinal = ordinal });

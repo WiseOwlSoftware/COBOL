@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.45.2-9",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#renamesClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindRenames",
+ "test-ref": "conformance:cases/13.16-Data-description/l1_renames_through_thru",
+ "notes": "§2014:13.18.45.2 SR9. THRU and THROUGH over the same range print the same ABCD; dropping either spelling fails the compile."
+}

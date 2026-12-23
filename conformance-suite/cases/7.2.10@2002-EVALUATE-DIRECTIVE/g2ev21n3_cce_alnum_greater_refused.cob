@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: g2ev21n3_cce_alnum_greater_refused
-*> rules: [2002-SR-7.2.10.2-16]
+*> rules: [2002-SR-7.2.10.2-16, 2014-SR-7.3.10.2-16]
 *> source-format: free
 *> portable: unverified
 *>---

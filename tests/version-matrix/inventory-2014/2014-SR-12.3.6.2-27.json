@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-27",
+ "rule-digest": "7fd16147b2a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#ValidateCurrencyChar",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-SR-12_3_6_2-27; conformance:cases/12.3.7-SPECIAL-NAMES/pb7765_currency_extended_letter_case",
+ "notes": "§2014:12.3.6.2 SR27. A letter as picture symbol is refused (COBOL0891): this case; the other excluded characters: probe only."
+}

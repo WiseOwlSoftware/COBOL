@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.3-p1",
+ "rule-digest": "f312be790e74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CompilationVariableScope.cs#CompilationVariableScope; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/SR-8_3_2_2-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.3 p1. SR-8_3_2_2-1."
+}

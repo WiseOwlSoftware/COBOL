@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: FMT-13_18_38_2
-      *> rules: [FMT-13.18.38.2]
+      *> rules: [FMT-13.18.38.2, GR-8.5.1.3.3-p1, GR-8.5.1.3.3-p2,
+      *>    GR-8.5.1.7-p1, GR-8.5.1.8-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

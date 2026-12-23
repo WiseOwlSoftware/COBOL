@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-value-sr15-decimal-ws
-      *> rules: [2002-SR-13.16.61.2-15]
+      *> rules: [2002-SR-13.16.61.2-15, 2014-SR-13.18.63.2-16]
       *> source-format: fixed
       *> portable: unverified
       *>---

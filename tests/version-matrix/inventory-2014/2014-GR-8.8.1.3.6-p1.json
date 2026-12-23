@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.3.6-p1",
+ "rule-digest": "feb3c96802c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NativeArithmeticOperations.cs#NativeArithmeticOperations",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.8.1.3.6-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.8.1.3.6-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The one sentence names operand-1 and operand-2 for the rules that follow; the results are required by 2014-GR-8.8.1.3.6-1 to -4 (§2014:8.8.1.3.6 p1)."
+}

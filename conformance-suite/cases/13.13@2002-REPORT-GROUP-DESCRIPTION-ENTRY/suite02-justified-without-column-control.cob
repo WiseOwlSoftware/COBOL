@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02-justified-without-column-control
-      *> rules: [2002-SR-13.13.2-15]
+      *> rules: [2002-SR-13.13.2-15, 2014-FMT-13.4.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

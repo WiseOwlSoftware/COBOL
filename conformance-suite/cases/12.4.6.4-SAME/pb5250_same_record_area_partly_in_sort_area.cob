@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5250_same_record_area_partly_in_sort_area
-      *> rules: [SR-12.4.6.4.3-10]
+      *> rules: [SR-12.4.6.4.3-10, 2014-FMT-13.4.1, 2014-FMT-13.4.5.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

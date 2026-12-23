@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb251_numval_native_value_fixed
-*> rules: [RV-15.4.1-p7]
-*> accept: {from: 2023}
+*> rules: [RV-15.4.1-p7, 2014-DOC-A.1-85]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

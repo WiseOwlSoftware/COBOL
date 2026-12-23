@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb183-usage-objref-file-section
-*> rules: [SR-13.18.60.3-15]
+*> rules: [SR-13.18.60.3-15, 2014-SR-13.18.60.2-15]
 *> source-format: free
 *> portable: unverified
 *>---

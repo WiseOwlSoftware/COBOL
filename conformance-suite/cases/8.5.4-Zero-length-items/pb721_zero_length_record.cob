@@ -2,8 +2,10 @@
 *> id: pb721_zero_length_record
 *> rules: [GR-8.5.4-5, SR-13.18.43.3-4, SR-13.18.43.3-5,
 *>    SR-13.18.43.3-7, SR-13.18.43.3-8, GR-13.18.43.4-11,
-*>    GR-13.18.43.4-13, GR-13.18.43.4-15, GR-8.5.4-p1]
-*> accept: [2002, 2023]
+*>    GR-13.18.43.4-13, GR-13.18.43.4-15, GR-8.5.4-p1, 2014-GR-8.5.4-5,
+*>    2014-SR-13.18.43.2-4, 2014-SR-13.18.43.2-6, 2014-GR-13.18.43.3-11,
+*>    2014-GR-13.18.43.3-15, 2014-GR-13.18.43.3-16, DOC-A.3-43]
+*> accept: {from: 2002}
 *> requires: [A.3-43]
 *> source-format: free
 *> portable: unverified
@@ -12,7 +14,7 @@
       *> zero-length record for relative and sequential files, and of reading and
       *> writing such records, are dependent on the capabilities of the processor."
       *> WiseOwl COBOL PROVIDES the capability, on BOTH organizations the item names
-      *> (docs/CONFORMANCE.md section 2 row 43) - so this golden exercises a sequential
+      *> (docs/CONFORMANCE.md DOC-A.3-43) - so this golden exercises a sequential
       *> file AND a relative one, because a sequential-only witness would claim more
       *> than it proves.
       *>

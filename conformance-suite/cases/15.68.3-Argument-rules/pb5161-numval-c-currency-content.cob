@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5161-numval-c-currency-content
-      *> rules: [AR-15.68.3-2]
+      *> rules: [AR-15.68.3-2, 2014-AR-15.63.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

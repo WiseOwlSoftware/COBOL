@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.14.1-p1",
+ "rule-digest": "cf28354905a6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.FactoryObject",
+ "test-ref": "conformance:cases/9.3-Objects/GR-9_3_6-2",
+ "editions": "2002,2014,2023",
+ "notes": "Names the span of an object life cycle; creation and destruction are required by §2023:9.3.14.2 (\"A factory object is created before it is first referenced by a run unit\") and 9.3.14.3 (GR-9.3.14.2-p1, GR-9.3.14.3-p2). Witness: cases/9.3-Objects/GR-9_3_6-2."
+}

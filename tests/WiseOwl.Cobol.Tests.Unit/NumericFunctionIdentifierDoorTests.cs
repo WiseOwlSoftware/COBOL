@@ -136,10 +136,9 @@ public sealed class NumericFunctionIdentifierDoorTests
     private static readonly Dictionary<string, string[]> FileRows = new()
     {
         ["SendingIdentifierBinder.cs"] = ["MOVE", "INITIALIZE REPLACING", "PERFORM TIMES", "GO TO DEPENDING", "WRITE ADVANCING", "SEND",
-            "INSPECT identifier-1", "INSPECT pattern"],
+            "INSPECT identifier-1", "INSPECT pattern", "DISPLAY"],
         ["ExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
         ["PerformVaryingBinder.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
-        ["AcceptDisplayBinder.cs"] = ["DISPLAY"],
     };
 
     /// <summary>The files whose calls no 85 statement reaches: the text names why, and the test that proves it.</summary>
