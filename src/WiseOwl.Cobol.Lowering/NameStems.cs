@@ -112,6 +112,7 @@ internal static class NameStems
     public static readonly NameStem SetLandedIndex = new("__set", NameSequence.SetAmount);
     public static readonly NameStem SetLandedCapacity = new("__cap", NameSequence.SetAmount);
     public static readonly NameStem VaryingLandedFrom = new("__pv", NameSequence.SetAmount);
+    public static readonly NameStem SetSizeNotAvailable = new("__size", NameSequence.SetAmount);
 
     // ── SEARCH ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem SearchTable = new("__searchTbl", NameSequence.Search);

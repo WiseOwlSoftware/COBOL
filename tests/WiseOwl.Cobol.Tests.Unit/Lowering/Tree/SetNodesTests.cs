@@ -242,27 +242,29 @@ public sealed class SetNodesTests
                    STOP RUN.
         """;
 
-    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) is one Set statement node on each lane: the item takes <c>CobolDynString.SetSize</c> of
+    /// <summary>⛔ SET SIZE OF a dynamic-length item (§2023:14.9.39 Format 16) is, on each lane, a store and then the condition the runtime names: the item takes <c>CobolDynString.SetSize</c> of
     /// its current content, the amount and its LIMIT, the runtime holding GR37 to GR39. A literal or a fixed-point item gives its exact unscaled value and scale; an unsigned 16-byte
     /// amount takes the <c>UInt128</c> overload; a floating-point item takes the binary64 overload, its value never lifted (kb/Work PB6874).</summary>
     [Fact]
-    public void ASetSize_IsOneSetStatementNode_OnEachLane()
+    public void ASetSize_IsAStoreAndThenItsCondition_OnEachLane()
     {
         var module = EmitTreeLoweringTests.Lowered(SizeSource, 2023);
         var recorded = EmitTreeSamples.ScopedInOrder(module).Select(r => r.Node).ToList();
         string printed = CSharpPrinter.Print(module);
         var sets = recorded.Where(o => o.Origin == EmitFamily.Set).ToList();
-        Assert.Equal(5, sets.Count);
+        Assert.Equal(5, sets.Count(o => o is LocalDecl { Local.Name: var name } && name.StartsWith("__size", StringComparison.Ordinal)));
         string[] expected =
         [
-            "D = CobolDynString.SetSize(D, (double)(F), 10);",
-            "D = CobolDynString.SetSize(D, U, 0, 10);",
-            "D = CobolDynString.SetSize(D, (Int128)(6L), 0, 10);",
-            "D = CobolDynString.SetSize(D, (Int128)(N), 0, 10);",
-            "D = CobolDynString.SetSize(D, (Int128)(P), 1, 10);",
+            "D = CobolDynString.SetSize(D, (double)(F), 10, out __size",
+            "D = CobolDynString.SetSize(D, U, 0, 10, out __size",
+            "D = CobolDynString.SetSize(D, (Int128)(6L), 0, 10, out __size",
+            "D = CobolDynString.SetSize(D, (Int128)(N), 0, 10, out __size",
+            "D = CobolDynString.SetSize(D, (Int128)(P), 1, 10, out __size",
         ];
         foreach (string line in expected)
             Assert.Contains(line, printed, StringComparison.Ordinal);
+        // §2023:14.9.39.4 GR37 and GR38: the length is set, and the condition is set to exist.
+        Assert.Matches(@"out __size0\);\s*(#line hidden\s*)?if \(__size0\)\s*\{?\s*CobolDynString\.SizeNotAvailable\(\);", printed);
     }
 
     private const string ImageAmountSource = """

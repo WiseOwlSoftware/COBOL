@@ -3,7 +3,7 @@
  "rule-digest": "11b4b668e599",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString",
- "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_initial_program_reverts; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_initial_program_reverts; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/gr_8_5_1_11_3_p2_object_items_persist",
  "editions": "2014,2023",
  "notes": "§2023:8.5.1.11.3: a static program keeps capacity 5 and length 4 across CALLs, an initial program reverts, CANCEL resets. Add 2023 to l1_vldi_initial_program_reverts."
 }
