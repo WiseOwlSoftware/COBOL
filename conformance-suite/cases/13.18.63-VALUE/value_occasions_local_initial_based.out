@@ -1,0 +1,13 @@
+EXT not init
+abc123
+NULLS
+MT NULL
+abc123[  ][000]
+006 006 A B A 
+LP NULL
+007 006 A B A 
+LP NULL
+006   1  2  1
+006   1  2  1
+RECU 007   5
+099
