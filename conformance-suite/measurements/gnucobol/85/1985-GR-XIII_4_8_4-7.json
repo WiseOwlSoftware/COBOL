@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate label 'N'"}}, "judged": {"compile: duplicate label 'N'": {"cause": "unclassified"}}}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: duplicate label 'N'"}}, "judged": {"compile: duplicate label 'N'": {"cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.8.4 GR7"}}}

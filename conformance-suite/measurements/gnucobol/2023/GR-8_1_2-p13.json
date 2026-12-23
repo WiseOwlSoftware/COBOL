@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1-Character-sets"}}, "judged": {"output: 8.1-Character-sets": {"cause": "unclassified"}}}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1-Character-sets"}}, "judged": {"output: 8.1-Character-sets": {"cause": "gnucobol-nonconformance", "citation": "§2023:8.1.2"}}}

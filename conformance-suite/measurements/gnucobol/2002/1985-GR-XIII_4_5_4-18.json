@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.4.5@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.33.3 GR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.5@1985-OPEN-STATEMENT"}}}
+{"verdict": "FAIL", "bucket": "output: XIII.4.5@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.33.3 GR6", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.5@1985-OPEN-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.5@1985-OPEN-STATEMENT"}}}
