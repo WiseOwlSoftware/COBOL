@@ -36,17 +36,17 @@ public static class VarGroupComparison
     public static int Compare(CobolVarGroup a, GroupAtom[] aShape, CobolVarGroup b, GroupAtom[] bShape,
         CobolCollation? collation = null)
     {
-        var pairs = VarGroupGeometry.Correspondence(aShape, bShape);
-        var ga = VarGroupGeometry.Of(aShape);
-        var gb = VarGroupGeometry.Of(bShape);
+        var (first, second, pairs) = VarGroupGeometry.Correspondence(aShape, bShape);
+        var ga = VarGroupGeometry.Of(first);
+        var gb = VarGroupGeometry.Of(second);
         int prevA = 0, prevB = 0;
         foreach (var (pa, pb) in pairs)
         {
             int c = CompareRun(ga.FixedSlice(a, prevA, pa), gb.FixedSlice(b, prevB, pb), collation);
             if (c != 0) return c;
-            c = VarGroupGeometry.IsNested(aShape[pa]) || VarGroupGeometry.IsNested(bShape[pb])
-                ? CompareElements(ga.Occurrences(a, pa) ?? [], VarGroupGeometry.ElementShape(aShape[pa]),
-                                  gb.Occurrences(b, pb) ?? [], VarGroupGeometry.ElementShape(bShape[pb]), collation)
+            c = VarGroupGeometry.ByElement(first[pa], second[pb])
+                ? CompareElements(ga.Occurrences(a, pa) ?? [], VarGroupGeometry.ElementShape(first[pa]),
+                                  gb.Occurrences(b, pb) ?? [], VarGroupGeometry.ElementShape(second[pb]), collation)
                 : CompareRun(ga.Content(a, pa) ?? "", gb.Content(b, pb) ?? "", collation);
             if (c != 0) return c;
             (prevA, prevB) = (pa + 1, pb + 1);

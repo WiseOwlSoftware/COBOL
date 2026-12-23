@@ -407,7 +407,7 @@
   },
   {
    "key": "DOC-A.1-110",
-   "lead": "WiseOwl COBOL defines two implementor-defined I-O statuses at CO"
+   "lead": "WiseOwl COBOL defines three implementor-defined I-O statuses at "
   },
   {
    "key": "DOC-A.1-111",
@@ -5190,6 +5190,7 @@
   "D-IO-STATUS-37-WRITE",
   "D-IO-STATUS-39",
   "D-ITEM-SIZE",
+  "D-KEY-LOCALE",
   "D-KWV",
   "D-LAST-EXCEPTION-NEWEST",
   "D-MCS-ARG",
@@ -5268,6 +5269,7 @@
   "D-STR2",
   "D-STR3",
   "D-STR4",
+  "D-STRONG-TABLE-SPACES",
   "D-SUPER-RUNTIME-CLASS",
   "D-SWK",
   "D-TABLE-21-WIDER-ARGUMENTS",

@@ -70,7 +70,7 @@ ahead of every other unit, or compile it apart.
 | `--repository <DIR>` | A repository directory, searched in order (repeatable). Default: the output directory. |
 | `--reference <FILE.dll>` | An assembly searched after the directories, in order (repeatable). |
 | `--repository-update <on\|off>` | `on` (default) records this compilation's signatures in the assembly it produces; `off` produces an assembly other compilations cannot bind against (it can still be called by name at run time). |
-| `--repository-check <on\|off>` | `on` (default) warns when a program, function, prototype, class or interface compiled here differs in signature from the previous build of the same output or from any entry of the same name in the repository; `off` does not compare. |
+| `--repository-check <on\|off>` | `on` (default) warns when a program, function, prototype, class or interface compiled here differs in signature, or in being a program, a function, a class or an interface, from the previous build of the same output or from any entry of the same name in the repository; `off` does not compare. |
 
 ## What the compiler reports
 
@@ -83,7 +83,7 @@ ahead of every other unit, or compile it apart.
 | COBOL5966 | error | An entry describes a parameter the compiler cannot rebuild. |
 | COBOL5967 | error | An entry was written for another repository schema, runtime major version or call ABI; recompile it. |
 | COBOL5968 | error | The entry was compiled with `--repository-update off`. |
-| COBOL5969 | warning | A unit compiled here differs in signature from the previous build of the output or from another entry of its name; callers compiled against that entry must be recompiled. |
+| COBOL5969 | warning | A unit compiled here differs in signature from the previous build of the output or from another entry of its name, or that entry is another type of unit (a program where a function is compiled here); callers compiled against that entry must be recompiled. |
 | COBOL5970 | error | A `--repository` directory or `--reference` file does not exist. |
 | COBOL5971 | error | An entry's parameter is an object reference to a class or interface this compilation group does not have. |
 | COBOL5972 | warning | The previous build of the output was written for another schema, runtime major version or call ABI, so it is not compared. |

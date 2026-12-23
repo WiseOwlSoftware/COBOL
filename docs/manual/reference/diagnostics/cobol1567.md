@@ -24,7 +24,8 @@ A COBOL word exceeds the edition's length ceiling: 63 characters at COBOL-2023 (
 ## Cause and fix
 
 <!-- hand:cause -->
-A user-defined word, such as a data-name, paragraph-name or program-name, is longer than the targeted edition allows.
+A user-defined word, such as a data-name, paragraph-name or program-name, is longer than the targeted edition allows. A
+paragraph-name or section-name written with digits alone is a user-defined word too.
 The ceiling depends on the edition:
 
 - COBOL-85: [§1985:IV.4.2.2.1](../../../standard/1985/section-iv/#iv-4-2-2-1): "A COBOL word is a character-string of

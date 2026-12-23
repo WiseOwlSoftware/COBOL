@@ -1522,7 +1522,8 @@ reference formats, and the only place source comments are recognized. Its model:
   `ReferenceFormatDiagnostics.ReportSurvivingFloatingComments` skips them; the compiler's own note for a
   COPY that brought in no text is `*>` + U+FDD2, `TextCarrier.CopyNote`, which no text reader takes for source),
   `debugging-line-removed-2014`,
-  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023` and `fixed-form-word-continuation-removed-2023` — and the syntax-rule diagnostics
+  `floating-debugging-indicator-2002`, `col7-continuation-obsolete-2023`, `fixed-form-word-continuation-removed-2023` and
+  `fixed-form-numeric-or-picture-continuation-removed-2023` (the last two by the element the break stands in, which `ContinuedCharacterString` reads) — and the syntax-rule diagnostics
   above, plus SR2 (a `*>` not preceded by a separator space — COBOL2495; the text after it is still the comment) and
   SR3 (a continuation line completing a `*>` or `>>` begun at the end of the line it continues — COBOL2496).
 
@@ -2739,7 +2740,7 @@ lowercase with Annex C. Three pieces, each in one place:
   except the noncharacters the text stages use as markers. It is a SUPERSET of Annex B on purpose: the lexer reads
   UTF-16 code units (a supplementary letter is two surrogates, both in the class), it has no edition, and a character
   outside Annex B must be NAMED rather than end the word with "unexpected". Every text-stage word scanner (the
-  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form word-continuation test) asks the same
+  directive line, `>>DEFINE` / `>>COBOL-WORDS` word shapes, the fixed-form reading of what a continuation breaks) asks the same
   predicate, so all stages agree where a word ends. The lexer also takes a word that STARTS or ENDS on an underscore
   (`_A`, `A_`, `_`) whole, as an ill-formed IDENTIFIER (the last two `NAME_BODY` alternatives), so that
   §2023:8.3.2.1's "The hyphen or underscore shall not appear as the first or last character" is named by the legality
