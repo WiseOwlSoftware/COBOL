@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: RV-15_66_4-1
-      *> rules: [RV-15.66.4-1]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.66.4-1, AR-15.66.3-3, 2014-AR-15.61.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.66.4 RV1 (NATIONAL-OF function). An output test: the
