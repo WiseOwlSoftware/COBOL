@@ -404,16 +404,12 @@ alignedClause
 // (SR1: level 01), resolved and screened by ResolveRecordFormatPass (SR2 - SR6, COBOL7343), gated by VersionConformancePass.VisitSelectWhenClause.
 //
 // SHAPE: `SELECT WHEN { condition-name-1 | OTHER }`. Plain braces, NO choice indicators: exactly one of the
-// two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word.
-// OTHER leads so ANTLR's first-match cannot route it into the conditionName slot (OTHER is reserved at every
-// edition and is not cobolWord-admitted, so this is belt-and-braces, not load-bearing).
+// two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word "including
+// qualification and subscripting if needed" (§2023:5.2.4), so `dataReference` reads it, as it reads every other condition-name
+// reference: two record description entries may each have a level-88 of one name, told apart by the record (kb/Work PB8210).
+// What the reference may carry (no reference modifier) is DataBinder.ScreenDataNameShape's, as for every data-name-n of a clause.
 selectWhenClause
-    : SELECT WHEN (nnOther1=OTHER | refConditionName1=conditionName)
-    ;
-
-// condition-name-1 of the SELECT WHEN clause (§2023:13.18.51.2) — a user-defined word, the level-88 name slot.
-conditionName
-    : nameCobolWord1=cobolWord
+    : SELECT WHEN (nnOther1=OTHER | refDataReference1=dataReference)
     ;
 
 // GROUP-USAGE clause (COBOL-2002 §2023:13.18.29): the group item is treated as an elementary item of usage bit /

@@ -52,6 +52,9 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     /// builds the run-time occurrence.</summary>
     public string LiteralReason { get; init; } = "";
 
+    /// <summary>The term the clause's general format prints for the operand, as a message names it.</summary>
+    public string Term { get; init; } = "data-name-n";
+
     /// <summary>COBOL-85's cell, the same for every operand: the data-name definition refuses what the format does not permit.</summary>
     private static readonly SubscriptAdmission Refused1985 = new(false, "§1985:III.2 p69");
 
@@ -171,4 +174,16 @@ internal sealed record SubscriptedClauseOperand(SubscriptAdmission Y2002, Subscr
     public static readonly SubscriptedClauseOperand PaddingCharacter = new(
         new(true, "§2002:12.3.4.10.2 SR2"), new(false, "§2014:E.2 item 19"), new(false, "§2014:E.2 item 19"))
     { IdentifiedAtReference = true };
+
+    /// <summary>The SELECT WHEN clause's condition-name-1: a user-defined word "including qualification and subscription if needed"
+    /// (§2014:5.2.3; §2002:5.1.3, §2023:5.2.4), which no rule of the clause restricts (§2002:13.16.49.2, §2014:13.18.51.2,
+    /// §2023:13.18.51.3). The subscript is an integer literal: "all instances of condition-name-1 shall be associated with a conditional
+    /// variable defined at the same position in the record" (§2023:13.18.51.3 SR4), and a subscript read when a statement executes
+    /// names no one position (docs/conformance/3/D-CLAUSE-SUBSCRIPT.md).</summary>
+    public static readonly SubscriptedClauseOperand SelectWhen = new(
+        new(true, "§2002:13.16.49.2 SR4"), new(true, "§2014:13.18.51.2 SR4"), new(true, "§2023:13.18.51.3 SR4"))
+    {
+        Term = "condition-name-1",
+        LiteralReason = "its conditional variable is \"defined at the same position in the record\" as every other of the file, and a subscript evaluated at run time names no one position",
+    };
 }

@@ -32,6 +32,10 @@
     (§2014:13.18.43.2 SR5, §2023:13.18.43.3 SR6) admit it, no rule of either clause refusing a subscript. The other clauses above
     refuse it: COBOL-2014 by "shall not be subscripted" (§2014:13.18.16.2 SR3, §2014:12.4.4.11.2 SR1), COBOL-2023 by "shall not be
     subject to any OCCURS clauses" (§2023:13.18.16.3 SR3, §2023:12.4.5.12.3 SR1) (COBOL2024, COBOL1699).
+  - COBOL-2002, COBOL-2014 and COBOL-2023: SELECT WHEN (kb/Work PB8210). Its operand is condition-name-1, a user-defined word like
+    data-name-n, and no rule of the clause refuses a qualifier or a subscript (§2002:13.16.49.2, §2014:13.18.51.2, §2023:13.18.51.3); a
+    condition-name whose conditional variable is a table element shall be subscripted (§2002:8.4.1.2.2 SR5, §2014:8.4.1.2.2 SR5,
+    §2023:8.4.2.3.3 SR5).
   - COBOL-85: no clause operand admits it; a data-name "must not be reference-modified, subscripted, or qualified unless
     specifically permitted by the rules of the format" (§1985:III.2 p69).
   **The form of the subscript, clause by clause.** A subscript is "ALL", "arithmetic-expression-1" or "index-name-1 [{+|-}
@@ -56,6 +60,9 @@
     are implicitly referenced as keys for all other record description entries of that file" (§2002:12.3.4.12.3 GR4), and a syntax
     rule compares the keys' leftmost byte positions (§2002:12.3.4.5.2 SR4), which only a location fixed when the program is
     compiled lets the compiler do.
+  - SELECT WHEN (COBOL-2002, 2014 and 2023): **each subscript is an integer literal** (COBOL7354). The conditional variables of a file's
+    condition-names shall be "defined at the same position in the record" (§2002:13.16.49.2 SR4, §2014:13.18.51.2 SR4,
+    §2023:13.18.51.3 SR4), and an element that an item selects at execution has no such position.
   - ASSIGN USING (COBOL-2002, 2014 and 2023): **any subscript form, evaluated at each OPEN, SORT or MERGE** (kb/Work PB7522). The
     file connector "is associated with a physical file identified by the content of the data item referenced by data-name-1 in the
     runtime element that executes the OPEN, SORT, or MERGE statement" (§2002:12.3.4.3 GR3b, §2014:12.4.4.3 GR3b, §2023:12.4.5.3 GR3b).

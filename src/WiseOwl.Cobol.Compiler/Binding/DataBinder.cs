@@ -1288,7 +1288,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         {
             // ⛔ EVERY ARM OF THIS SCREEN NAMES THE RULE OF THE EDITION IT REFUSES AT.
             edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
-                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints data-name-n"
+                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints {subscriptedOperand?.Term ?? "data-name-n"}"
                 + edition.Edition.Cite("", ", which is a user-defined word (ISO §2023:5.2.4)", y2002: "",
                     y2014: ", which is a user-defined word (ISO §2014:5.2.3)")
                 + $"; {register} is a special register"
@@ -1315,6 +1315,18 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                             + "(ISO §2014:8.4.2.15.2 SR1)")));
             return false;   // one true sentence: the operand is not a data-name, so its suffixes say nothing more
         }
+        // An object property (§2023:8.4.3.9) is an identifier of its own, not a data-name with qualifiers: its object is written
+        // where KeyReference reads no name, so it is refused here and never dropped.
+        string term = subscriptedOperand?.Term ?? "data-name-n";
+        if (dref.dataReferenceSuffix().Any(static s => s.propertyObject() is not null))
+        {
+            edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
+                $"{clauseFace} '{WrittenSource.Of(dref)}': the clause's general format prints {term}, a user-defined word with its qualifiers ("
+                + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
+                + "), and an object property is an identifier ("
+                + edition.Edition.CiteRuleFrom2002("§2002:8.4.2.1.1", "§2023:8.4.3.1.2", y2014: "§2014:8.4.2.1.1") + ")");
+            return false;
+        }
         // A subscript or a reference-modifier may be written on the base word OR on a qualifier (`qualification`
         // carries both suffix kinds too), and it is the same violation in either place: every name in
         // §2023:8.4.2.2.2 Format 1 — data-name-1 and each data-name-2 — is a bare data-name.
@@ -1334,12 +1346,12 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             bool literalOnly = sfx.Subscript.NonLiteral && !subscriptedOperand.AdmitsAnySubscriptForm;
             if (literalOnly)
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
-                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's data-name-n may be "
+                    $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's {term} may be "
                     + "subscripted ("
                     + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
                     + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
                     + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
-            if (refModified) ReportReferenceModified(dref, clauseFace, edition);
+            if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
             return !literalOnly && !refModified;
         }
         if (subscripted)
@@ -1359,7 +1371,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                         + "Qualification and Subscripting of data-name-n\")")
                 + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
         else if (refModified)
-            ReportReferenceModified(dref, clauseFace, edition);
+            ReportReferenceModified(dref, clauseFace, edition, term);
         return !subscripted && !refModified;
     }
 
@@ -1532,20 +1544,24 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The NOTE's sentence: the ONE place §2023:8.4.3.3.3's "reference-modification is not permitted" is worded
     /// for a data-name-n operand (<see cref="ScreenDataNameShape"/> and <see cref="ScreenReferenceModifier"/>).
     /// The caller has already established that the reference is reference-modified and set the edition's position.</summary>
-    private static void ReportReferenceModified(Core.DataReferenceContext dref, string clauseFace, EditionContext edition) =>
-        // The rule of the edition refused at: the older texts say where reference modification IS
-        // allowed, an identifier, and the general format prints data-name-n, which is none.
+    private static void ReportReferenceModified(Core.DataReferenceContext dref, string clauseFace, EditionContext edition, string term = "data-name-n")
+    {
+        // The rule of the edition refused at: the texts say where reference modification IS allowed, an identifier, and the general
+        // format prints <term>, which is none. The 2023 NOTE says it of data-name-n outright.
+        string permitted = $"the general format prints {term}, and \"reference modification is allowed anywhere an identifier referencing a "
+            + "data item of class alphanumeric, boolean, or national is permitted\" ";
         edition.Error(DiagnosticCatalog.ClauseOperandNotADataName,
             $"{clauseFace} '{WrittenSource.Of(dref)}' is reference-modified; "
             + edition.Edition.Cite(
-                "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
+                $"the general format prints {term}, and \"reference modification is allowed anywhere an identifier referencing a "
                     + "data item of the class alphanumeric is permitted\" (§1985:IV.4.3.8.4.3 SR3)",
-                "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" "
-                    + "(ISO §2023:8.4.3.3.3 NOTE)",
-                y2002: "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
-                    + "data item of class alphanumeric, boolean, or national is permitted\" (ISO §2002:8.4.2.3.2 SR5)",
-                y2014: "the general format prints data-name-n, and \"reference modification is allowed anywhere an identifier referencing a "
-                    + "data item of class alphanumeric, boolean, or national is permitted\" (ISO §2014:8.4.2.3.2 SR5)"));
+                term == "data-name-n"
+                    ? "\"where data-name-n is used in a general format or syntax rule, then reference-modification is not permitted\" "
+                        + "(ISO §2023:8.4.3.3.3 NOTE)"
+                    : permitted + "(ISO §2023:8.4.3.3.3 SR5)",
+                y2002: permitted + "(ISO §2002:8.4.2.3.2 SR5)",
+                y2014: permitted + "(ISO §2014:8.4.2.3.2 SR5)"));
+    }
 
     /// <summary>⛔ ISO §2023:8.4.3.14.3 SR1 — "LINAGE-COUNTER may be referenced only in procedure division statements", for
     /// every DATA DIVISION operand that is not a data-name-n clause position (those are
@@ -2799,7 +2815,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // level-88 entries, which do not all exist while this entry binds. BindEntry is the ONE path every data description
                     // entry of every section reaches, so SR1's level screen is made here, once: "only at the 01 level of a record
                     // description entry in the file, linkage, local-storage, or working-storage section" (a 77 is not a record).
-                    selectWhen = new SelectWhenSpec { ConditionName = sw.OTHER() is not null ? null : sw.conditionName().GetText(), At = Edition.Cursor };
+                    // Condition-name-1 is captured with its qualifiers and subscripts, as every data-name-n of a clause is.
+                    selectWhen = CaptureSelectWhen(sw);
                 else if (clause.validationClause() is { } vc)
                     // The validation-clauses group (docs/rearchitecture/DESIGN-validate-facility.md), captured as written, the operands resolved in
                     // the procedure phase (ValidateBinder.ScreenClauses). A validationClause is an alternation of the group's clauses, so its
