@@ -39,24 +39,21 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double SinWide(CobolWide x, int scale)
     {
-        double d = x.ToDouble(scale);
-        return Math.Abs(d) <= QuarterPi ? Math.Sin(d) : SinReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
+        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Sin(d) : SinReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
     /// <summary>§2023:15.20 COS of an exact wide argument.</summary>
     [GeneratedCodeCallable]
     public static double CosWide(CobolWide x, int scale)
     {
-        double d = x.ToDouble(scale);
-        return Math.Abs(d) <= QuarterPi ? Math.Cos(d) : CosReduced(ReduceQuarterTurns(x, scale));
+        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Cos(d) : CosReduced(ReduceQuarterTurns(x, scale));
     }
 
     /// <summary>§2023:15.89 TAN of an exact wide argument.</summary>
     [GeneratedCodeCallable]
     public static double TanWide(CobolWide x, int scale)
     {
-        double d = x.ToDouble(scale);
-        return Math.Abs(d) <= QuarterPi ? Math.Tan(d) : TanReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
+        return IsBinary64(x, scale, out double d) || Math.Abs(d) <= QuarterPi ? Math.Tan(d) : TanReduced(ReduceQuarterTurns(x, scale), x.Sign < 0);
     }
 
     /// <summary>§2023:15.55 LOG of an exact wide argument: ln(1 + u) of the EXACT u = x − 1 within ½ of 1
@@ -90,8 +87,7 @@ public static partial class CobolIntrinsics
     public static double AcosWide(CobolWide? x, int scale)
     {
         if (x is not { } v) return double.NaN;
-        double d = v.ToDouble(scale);
-        if (Math.Abs(d) <= 0.5) return Math.Acos(d);
+        if (IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Acos(d);
         double fromOne = AcosOfMagnitudeWide(v, scale);
         return v.Sign > 0 ? fromOne : (PiHi - fromOne) + PiLo;
     }
@@ -101,8 +97,7 @@ public static partial class CobolIntrinsics
     public static double AsinWide(CobolWide? x, int scale)
     {
         if (x is not { } v) return double.NaN;
-        double d = v.ToDouble(scale);
-        if (Math.Abs(d) <= 0.5) return Math.Asin(d);
+        if (IsBinary64(v, scale, out double d) || Math.Abs(d) <= 0.5) return Math.Asin(d);
         double r = (HalfPiHi - AcosOfMagnitudeWide(v, scale)) + HalfPiLo;
         return v.Sign > 0 ? r : -r;
     }

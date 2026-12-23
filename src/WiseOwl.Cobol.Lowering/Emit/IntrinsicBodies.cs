@@ -35,6 +35,7 @@ internal static class IntrinsicBody
     internal const string DomainScaled = nameof(CobolIntrinsics.DomainScaled);
     internal const string DomainDecAdmitted = nameof(CobolIntrinsics.DomainDecAdmitted);
     internal const string DomainWideAdmitted = nameof(CobolIntrinsics.DomainWideAdmitted);
+    internal const string DomainExactAdmitted = nameof(CobolIntrinsics.DomainExactAdmitted);
     internal const string AbsDec = nameof(CobolIntrinsics.AbsDec);
     internal const string AbsExact = nameof(CobolIntrinsics.AbsExact);
     internal const string AbsReal = nameof(CobolIntrinsics.AbsReal);
