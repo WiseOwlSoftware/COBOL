@@ -35,15 +35,11 @@ using Core = CobolParserCore;
 public static class ExceptionPerformDirectiveScope
 {
     /// <summary>Every exception-checking PERFORM's implicit PUSH ALL / POP ALL in <paramref name="tree"/>, in
-    /// source order.
-    /// <para>The state a POP restores is what misreads the text after it: a handler's <c>&gt;&gt;SOURCE FORMAT</c> left in force turns
-    /// END-PERFORM itself into a syntax error, or into operands of the statement before it. <paramref name="misread"/> is the first
-    /// line so misread, and <paramref name="tree"/> is then the tree of the text through that line: a PERFORM that is not closed by
-    /// the end of it yields no ops, for only a pass that has read the text after the line rightly can say where its phrase
-    /// is.</para></summary>
-    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree, LocatedEndPerform? misread = null)
+    /// source order. <paramref name="tree"/> is the tree of a text that parsed; the ops of one that did not, or that was read in the
+    /// wrong reference format, are read off its tokens (<c>EndPerformLocator</c>).</summary>
+    public static IReadOnlyList<DirectiveStackOp> ImplicitOps(Antlr4.Runtime.Tree.IParseTree tree)
     {
-        var collector = new Collector(misread);
+        var collector = new Collector();
         collector.Visit(tree);
         // Ordered by KEY, stably (OrderBy), never by an unstable Sort. The key is the BOUNDARY between tokens an op sits
         // on — the boundary b lies between token b − 1 and token b: a PUSH is "at the end of" imperative-statement-1,
@@ -81,12 +77,7 @@ public static class ExceptionPerformDirectiveScope
         return pairs;
     }
 
-    /// <summary>The END-PERFORM token of <paramref name="p"/>, or null when the text has none: the parser's recovery puts a token
-    /// of its own, which stands nowhere in the text, where one is missing.</summary>
-    public static Antlr4.Runtime.IToken? EndPerformOf(Core.PerformStatementContext p) =>
-        p.END_PERFORM()?.Symbol is { TokenIndex: >= 0 } end ? end : null;
-
-    private sealed class Collector(LocatedEndPerform? misread) : CobolParserCoreBaseVisitor<object?>
+    private sealed class Collector : CobolParserCoreBaseVisitor<object?>
     {
         public List<(long Key, DirectiveStackOp Op)> Ops { get; } = [];
 
@@ -98,10 +89,8 @@ public static class ExceptionPerformDirectiveScope
             {
                 // The two ops are a PAIR — one without the other has nothing to save or restore — so both or neither.
                 (long Key, DirectiveStackOp Op)? pop = null;
-                if (EndPerformOf(p) is { } end && !(end.Line > misread?.TreeLine))
-                    pop = (end.TokenIndex, misread is { } at && end.Line == at.TreeLine
-                        ? new DirectiveStackOp(at.Line, DirectiveStackKind.Pop, null) { PhysicalLine = at.PhysicalLine }
-                        : new DirectiveStackOp(end.Line, DirectiveStackKind.Pop, null));
+                if (p.END_PERFORM()?.Symbol is { } end)
+                    pop = (end.TokenIndex, new DirectiveStackOp(end.Line, DirectiveStackKind.Pop, null));
                 if (pop is { } closing)
                 {
                     Ops.Add((imp1End.TokenIndex + 1L, new DirectiveStackOp(imp1End.Line, DirectiveStackKind.Push, null)));
@@ -112,11 +101,3 @@ public static class ExceptionPerformDirectiveScope
         }
     }
 }
-
-/// <summary>An END-PERFORM phrase that a pass of the front end read in the wrong reference format.</summary>
-/// <param name="Tree">The tree of the text through its line, that line read in the format its PERFORM saved, and of the phrases that close
-/// what is open after it.</param>
-/// <param name="TreeLine">Its 1-based line in that text; the text before it stands on the resultant lines of the pass.</param>
-/// <param name="Line">The 1-based RESULTANT line that stands for the line it is written on.</param>
-/// <param name="PhysicalLine">That 1-based physical line of its text.</param>
-public readonly record struct LocatedEndPerform(Core.CompilationUnitContext Tree, int TreeLine, int Line, int PhysicalLine);

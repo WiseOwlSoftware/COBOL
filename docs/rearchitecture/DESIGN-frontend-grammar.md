@@ -1649,19 +1649,20 @@ code:
     imperative-statement-1, the POP BEFORE the line that holds END-PERFORM — so the restored format governs the
     END-PERFORM line itself ("immediately preceding the END PERFORM phrase"; §2023:7.3.24.3 1: a format governs the text
     following the directive). `Frontend.Parse` re-normalizes each pass and `CopyProcessor` hands each library text its
-    own ops. **Bootstrap:** the format is settled before COPY and before any token exists, and only a parse can say which PERFORM a
-    line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in force: a
-    free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
-    parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly. So
-    `EndPerformLocator` asks the parser about that text alone: the lines before a candidate line, the candidate lexed in the other
-    format, and as many END-PERFORM phrases as close the PERFORMs still open. The candidate is the phrase when that text
-    parses and an exception-checking PERFORM that saved the other format is closed on its line, and the ops of the pass are
-    read off that tree; no word is searched for and no recovered tree is asked. A line is a candidate only when a PERFORM that may be
-    open there was in the other format before its WHEN phrase and the line has an END_PERFORM token in that format, so a program whose
-    handlers change no format parses once. Each pass finds one phrase, and the next reads the text after it: re-runs are made while they place
-    ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
-    directives the text holds, plus two), and if none parses the FIRST failure's diagnostics — the source's own — are
-    reported. The TURN OFF ALL half is
+    own ops. **Bootstrap:** the format is settled before COPY and before any token exists, and only the statements can say which
+    PERFORM a line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in
+    force: a free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
+    parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly, and its scope
+    terminators bracket its statements. So `EndPerformLocator` reads the pass's tokens forward once, keeping the statements open, and
+    knows at each line which PERFORM an END-PERFORM there closes. When that is an exception-checking PERFORM that saved another
+    format, the phrase is the END-PERFORM the pass read, or a line that fixed form gives no word at that place: one that in free
+    form has an END-PERFORM beginning in the sequence number or indicator area. A phrase further right is the same word in both
+    forms, so no word in a literal, a comment, a false path or a nested PERFORM is taken for it. The search parses nothing and is linear in
+    the text; a program none of whose handlers changes the format is read once. The tokens also place the ops of a pass that did not
+    parse, so no recovered tree is asked. Each pass finds one phrase, and the next reads the text after it: re-runs are made
+    while they place ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
+    directives the text holds, plus two). The run that settles is the answer, whether it parsed or not: it read every line in the
+    format in force there, so its errors are the source's own. When none settles, the FIRST failure's diagnostics are reported. The TURN OFF ALL half is
     `TurnState.WithAllDisabledFrom` (the handler floor) in `EcBinder`.
 * **Where the ALL form may be written** (§2023:7.3.22.3 SR3 / §2023:7.3.20.3 SR3: "only in a compilation unit, between clauses
   in divisions other than the procedure division, and between statements in the procedure division") is decided by

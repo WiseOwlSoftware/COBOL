@@ -15,6 +15,13 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// </summary>
 internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages textStages, GroupParse groupParse)
 {
+    /// <summary>How often the last <see cref="Run"/> ran the stages and the parse, and how many lines the locator read again: what a
+    /// source with an exception-checking PERFORM costs beyond one reading.</summary>
+    internal int Passes { get; private set; }
+
+    /// <inheritdoc cref="Passes"/>
+    internal int LinesReadAgain { get; private set; }
+
     /// <summary>Run the stages over <paramref name="raw"/> to the fixed point; the diagnostics of the pass that is the compilation's answer
     /// go to <paramref name="diagnostics"/>, and the facts of that pass are the result.</summary>
     public FrontendResult Run(string raw, string sourcePath, DiagnosticBag diagnostics)
@@ -33,11 +40,12 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
         // one more directive (an encounter of the driver, a written format directive of the normalizer).
         IReadOnlyList<KeyedDirectiveOp> implicitOps = [];
         var formatOps = ImplicitFormatOps.None;
-        // The FIRST pass that did not parse, kept so a speculative re-run that does no better reports the user's own
-        // syntax errors, not ours (see below).
+        // The FIRST pass that did not parse, whose errors are the answer when no run settles.
         (DiagnosticBag Diagnostics, FrontendResult Result)? firstFailure = null;
+        LinesReadAgain = 0;
         for (int pass = 1; ; pass++)
         {
+            Passes = pass;
             // Every stage from the normalizer on reports into THIS pass's bag; only the converged pass's diagnostics
             // are the compilation's (a DEFINE's SR2 redefinition, a FLAG warning or a line's reference-format gate
             // depends on the state in effect).
@@ -49,7 +57,7 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             var passAreas = new FixedFormAreas(passLineMap, formats);
             int diagnosticsBeforeLexing = passDiagnostics.Diagnostics.Count;
             var lexParseSpan = PhaseTimings.Begin(CompilePhase.LexParse);
-            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
+            var (tree, parsed, sourceDebuggingLines, commentLines, textClasses, otherDebuggingReadings, tokens) = groupParse.LexAndParse(processed.Text, sourcePath, directives.CobolWordsMap, passDiagnostics, passAreas, referenceFormatGates);
             lexParseSpan.Dispose();
             // What the source listing reads of this pass (DESIGN-listing.md section 4.4): taken from the SAME pass as the line map.
             var listed = new ListedPass(trace, formats, options.RecordsListing ? SourceUnitFacts.Read(tree, recovered: !parsed) : null, processed.Text,
@@ -66,41 +74,24 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                 { OmittedCobolWords = encounters.OmittedCobolWords };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
-            // The ops are read off the parse tree even when the parse reported errors: the state an op restores is what
-            // MISREADS the text after it (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM
-            // into syntax errors), so the very error that stops the parse is often the symptom of the missing op. The text read
-            // in the wrong format may also parse, as other statements than the ones written, so the first phrase misread is
-            // asked for whether or not it did.
-            var ops = !mayMatter ? []
-                : new EndPerformLocator(tree.TokenRetypes, processed, encounters.InclusionFormats, encounters.InclusionAt, directives.CobolWordsMap,
-                        EditionInfo.Of(options.DialectLevel, options.Permissive), sourcePath, passAreas).FirstMisread() is { } misread
-                    ? ExceptionPerformDirectiveScope.ImplicitOps(misread.Tree, misread)
-                    : ExceptionPerformDirectiveScope.ImplicitOps(tree);
+            // The ops are wanted even when the parse reported errors: the state an op restores is what MISREADS the text after it
+            // (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM into syntax errors), so the very
+            // error that stops the parse is often the symptom of the missing op. The text read in the wrong format may also
+            // parse, as other statements than the ones written. So the tokens say whether a phrase was misread, and place the ops
+            // of a pass that misread one or did not parse; the tree places those of a pass that did neither.
+            IReadOnlyList<DirectiveStackOp> ops = [];
+            if (mayMatter)
+            {
+                var locator = new EndPerformLocator(tokens, tree.TokenRetypes, processed, encounters.InclusionFormats, encounters.InclusionAt,
+                    EditionInfo.Of(options.DialectLevel, options.Permissive));
+                var (read, misread) = locator.Read();
+                LinesReadAgain += locator.LinesReadAgain;
+                ops = misread || !parsed ? read : ExceptionPerformDirectiveScope.ImplicitOps(tree);
+            }
             var keyed = encounters.KeyImplicitOps(ops);
             var placed = ImplicitFormatOps.Place(ops, processed.Lines, encounters.InclusionFormats, encounters.InclusionAt);
             bool settled = keyed.SequenceEqual(implicitOps) && placed.Equals(formatOps);
-            if (!parsed)
-            {
-                // A pass that did not parse is final — its syntax errors are the compilation's answer — UNLESS the tree it
-                // recovered places GR14 brackets the pass did not run with: those restore state the unparsable text
-                // depends on, so the pass is re-run speculatively with them. Each re-run settles at least one more
-                // bracket (the text before a bracket's first state-changing directive reads the same under every
-                // program), so the speculation is bounded by the directives the text holds; if it ever parses and
-                // settles, that run is the answer, and if it never does, the FIRST failure's diagnostics are reported
-                // (the source's own errors, not the guess's).
-                if (!settled && pass <= SpeculationBound(encounters))
-                {
-                    firstFailure ??= (passDiagnostics, passResult);
-                    implicitOps = keyed;
-                    formatOps = placed;
-                    continue;
-                }
-                var (finalDiagnostics, final) = firstFailure ?? (passDiagnostics, passResult);
-                foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
-                diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
-                return final with { Directives = final.Directives.WithStackOps([]) };
-            }
-            if (settled)
+            if (settled && parsed)
             {
                 foreach (var d in passDiagnostics.Diagnostics) diagnostics.Add(d);
                 diagnostics.AddCompileOutput(passDiagnostics.CompileOutput);
@@ -109,14 +100,29 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
                     Tree = tree, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
                 };
             }
-            if (pass > SpeculationBound(encounters))
+            // A pass that did not parse is no answer while its tokens place GR14 brackets it did not run with: those restore state
+            // the unparsable text depends on. Each re-run settles at least one more bracket (the text before a bracket's first
+            // state-changing directive reads the same under every program), so the re-runs are bounded by the directives the
+            // text holds.
+            if (!settled && pass <= SpeculationBound(encounters))
+            {
+                if (!parsed) firstFailure ??= (passDiagnostics, passResult);
+                implicitOps = keyed;
+                formatOps = placed;
+                continue;
+            }
+            // The run that settles read every line in the format in force there, so its errors are the source's own. A text no
+            // run of which settles has no reading at all (the line of a COPY statement whose library text holds the phrase that would
+            // restore the format the line needs): what the FIRST run that did not parse says of it is said.
+            if (parsed && firstFailure is null)
                 throw new InvalidOperationException(
                     "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
                     + "settle at least one more directive");
-            implicitOps = keyed;
-            formatOps = placed;
+            var (finalDiagnostics, final) = settled ? (passDiagnostics, passResult) : firstFailure ?? (passDiagnostics, passResult);
+            foreach (var d in finalDiagnostics.Diagnostics) diagnostics.Add(d);
+            diagnostics.AddCompileOutput(finalDiagnostics.CompileOutput);   // a DISPLAY directive's lines belong to the pass whose result this is
+            return final with { Directives = final.Directives.WithStackOps([]) };
         }
-    
     }
 
     /// <summary>How many passes the §2023:14.9.28.4 GR14 fixed point may take: each settles at least one more directive — an
