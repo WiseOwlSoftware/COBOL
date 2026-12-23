@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.13.1",
+ "rule-digest": "a0859ad4a6da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
+ "test-ref": "conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-onoff; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC/pb5600-flag-native-arithmetic-option-word; conformance:cases/7.2.12@2002-FLAG-NATIVE-ARITHMETIC-directive/2002-FMT-7_2_12_1",
+ "notes": "§2014:7.3.13.1 [ON|OFF]. Arms: ON, OFF, bare (pb5600-flag-native-arithmetic-onoff); other words refused COBOL1622 (pb5600-flag-native-arithmetic-option-word, 2002-FMT-7_2_12_1)."
+}

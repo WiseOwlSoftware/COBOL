@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.1.4.1",
+ "rule-digest": "311962fb5450",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Lowering/Emit/MembershipRenderer.cs#Condition88; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.1.4@2002-Condition-name-condition-conditional-variable/2002-FMT-8_8_4_1_4_1",
+ "notes": "§2014:8.8.4.1.4.1 condition-name-1. Arm: a bare condition-name is a condition, true and false (2002-FMT-8_8_4_1_4_1, OK / NOT BAD)."
+}

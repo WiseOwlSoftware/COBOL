@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.2.1",
+ "rule-digest": "557eb5ec18df",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindDeclarations; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#environmentDivision; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.2-Environment-division-structure/l1c08_environment_division_shapes; conformance:cases/12.2-Environment-division-structure/l1c08-env-division-section-order",
+ "notes": "Arms: division with neither section, one, and both in order (l1c08_environment_division_shapes); INPUT-OUTPUT before CONFIGURATION refused (l1c08-env-division-section-order)."
+}

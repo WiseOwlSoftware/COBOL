@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.15.1",
+ "rule-digest": "78aff1530e4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-FMT-7_3_15_1; conformance:cases/7.3.17-LEAP-SECOND/FMT-7_3_17_2; conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-5; conformance:cases/7.2.14@2002-LEAP-SECOND-directive/2002-FMT-7_2_14_1-2; conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-FMT-7_3_15_1-2",
+ "notes": "§2014:7.3.15.1 [ON|OFF]. ON and OFF with effect: 2014-GR-7_3_15_3-5; the bare directive: FMT-7_3_17_2 (acceptance) and the first draft (prints 0 with the bare directive, where the OFF program of the second prints 5); another word refused: 2002-FMT-7_2_14_1-2 (MAYBE, COBOL1911)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.6.1",
+ "rule-digest": "6b805ef5f318",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs#ReadRegister",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference",
+ "notes": "§2014:8.4.2.6.1 EXCEPTION-OBJECT, one word. Arm: the word names the current exception object (pb922_exception_object_reference)."
+}

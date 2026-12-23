@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.2.3.1",
+ "rule-digest": "6184159e7b94",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ParseReplacingOperands",
+ "test-ref": "conformance:cases/7.2.2.5-Text-words/pb1354_copy_header_2002; conformance:cases/7.2.3-COPY/pb1670_replacing_partial_word_copy_replace; conformance:cases/7.2.4-REPLACE/pb1357_replace_also_last; conformance:cases/7.2.3@2014-REPLACE-statement/2014-GR-7_2_3_3-10; conformance:cases/7.2.4-REPLACE/replace-literal-partial-word",
+ "notes": "§2014:7.2.3.1. Arms: repeated pseudo-text pairs (pb1354_copy_header_2002, three pairs, [A]/[ABZZ]/[AC]); LEADING and TRAILING partial words (pb1670_replacing_partial_word_copy_replace, D-ALPHA/BETA-E); ALSO and LAST OFF (pb1357_replace_also_last); REPLACE OFF (2014-GR-7_2_3_3-10); non-pseudo-text operand refused COBOL1641 (replace-literal-partial-word)."
+}

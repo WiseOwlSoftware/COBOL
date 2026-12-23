@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.8.1",
+ "rule-digest": "b922adfaa18c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog",
+ "test-ref": "conformance:cases/7.3.8@2014-CALL-CONVENTION-directive/2014-FMT-7_3_8_1; conformance:cases/7.2.8@2002-CALL-CONVENTION-DIRECTIVE/2002-FMT-7_2_8_1; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name",
+ "notes": "§2014:7.3.8.1 { COBOL | call-convention-name-1 }, plain braces. COBOL accepted: 2002-FMT-7_2_8_1; a name WiseOwl does not define refused: pb1383-call-convention-undefined-name; the directive with no operand refused: this draft (COBOL1911), its control writes COBOL."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.14.1",
+ "rule-digest": "c1e690448ff2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ConditionalCompilationProcessor",
+ "test-ref": "conformance:cases/7.2.13@2002-IF-DIRECTIVE/2002-FMT-7_2_13_1; conformance:cases/7.3.16-IF/conditional_compilation; conformance:cases/7.3.16-IF/pb1363_conditional_compilation_structure_legal; conformance:cases/7.3.13-EVALUATE/pb1363_omitted_branch_directives_legal; conformance:cases/7.3.16-IF/pb1363-if-not-closed; conformance:cases/7.3.16-IF/pb1363-end-if-without-if; conformance:cases/7.3.16-IF/pb1363-else-without-if; conformance:cases/7.3.16-IF/pb1363-else-twice",
+ "notes": "§2014:7.3.14.1. Arms: ELSE with text (2002-FMT-7_2_13_1, conditional_compilation); ELSE omitted, empty texts, nesting (pb1363_conditional_compilation_structure_legal, pb1363_omitted_branch_directives_legal); missing END-IF, END-IF or ELSE without IF, second ELSE refused COBOL2649 (pb1363-*)."
+}

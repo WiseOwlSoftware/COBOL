@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.6.1",
+ "rule-digest": "bca632b5d64b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#interfaceDefinition",
+ "test-ref": "conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-FMT-11_6_1; conformance:cases/11.5@2002-INTERFACE-ID-PARAGRAPH/2002-GR-11_5_3-1; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-2; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-6; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-7; conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-SR-11_6_2-7-legal; conformance:cases/11.6@2014-INTERFACE-ID-paragraph/2014-FMT-11_6_1-2",
+ "notes": "§2014:11.6.1. AS: 2002-GR-11_5_3-1; INHERITS FROM several: SR-11_6_3-2; INHERITS without FROM: SR-11_6_3-6; USING several: SR-11_6_3-7, 2014-SR-11_6_2-7-legal; FINAL (a word the format does not have) and an empty INHERITS refused: the two drafts."
+}

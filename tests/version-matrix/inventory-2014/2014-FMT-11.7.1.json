@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.7.1",
+ "rule-digest": "449cff65cab5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-FMT-11_7_1; conformance:cases/11.7-METHOD-ID/oo_override_final; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond; conformance:cases/11.7-METHOD-ID/GR-11_7_4-6; conformance:cases/11.7-METHOD-ID/GR-11_7_4-7; conformance:cases/11.8-OBJECT/GR-11_8_4-1; conformance:cases/13.18.42-PROPERTY/pb1274_property_accessor_override; conformance:cases/11.7@2014-METHOD-ID-paragraph/2014-FMT-11_7_1-2",
+ "notes": "§2014:11.7.1. method-name: oo_override_final; AS: GR-11_8_4-1; OVERRIDE, FINAL with and without IS: oo_override_final, oo-inherits-diamond; GET: GR-11_7_4-6; SET: GR-11_7_4-7; property OVERRIDE: pb1274_property_accessor_override; FINAL on a property method: first draft; FINAL before OVERRIDE refused: second draft."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.7.3.1",
+ "rule-digest": "6db0461a5174",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#CompileTimeExpressionEvaluator.EvalDefined; src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords.IsReserved",
+ "test-ref": "conformance:cases/7.3.7.3@2014-Defined-condition/2014-FMT-7_3_7_3_1; conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/2002-FMT-7_2_7_3_1; conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/g2dc01_defined_condition",
+ "notes": "§2014:7.3.7.3.1 name IS [NOT] DEFINED. IS DEFINED and IS NOT DEFINED, true and false: 2002-FMT-7_2_7_3_1; IS omitted before DEFINED: g2dc01_defined_condition; IS omitted before NOT DEFINED: this draft (OK is lost if NOT without IS were not read)."
+}

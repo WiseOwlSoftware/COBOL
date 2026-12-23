@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.13.1",
+ "rule-digest": "c5c87eb7d6ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#AddressIdentifierBinder.BindProgramAddress",
+ "test-ref": "conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-FMT-8_4_2_12_1; conformance:cases/8.4.2.12@2002-PROGRAM-ADDRESS-IDENTIFIER/2002-SR-8_4_2_12_2-3; conformance:cases/8.4.3.13-Program-address-identifier/pb549_program_address_identifier",
+ "notes": "§2014:8.4.2.13.1 ADDRESS OF PROGRAM {identifier-1|literal-1|program-prototype-name-1}. Arms: literal and identifier (2002-FMT-8_4_2_12_1), prototype-name (2002-SR-8_4_2_12_2-3), OF omitted (pb549_program_address_identifier writes ADDRESS PROGRAM)."
+}

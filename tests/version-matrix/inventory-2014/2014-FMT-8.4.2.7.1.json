@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.7.1",
+ "rule-digest": "34fcb50207f2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#invokeArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "test-ref": "conformance:cases/8.4.3.7-NULL-object-reference/pb1137_invoke_argument_forms; conformance:cases/11.4-FACTORY/pb451_set_format5_self_sender",
+ "notes": "§2014:8.4.2.7.1 NULL (object reference), one word. Arm: NULL as a sending operand (pb451_set_format5_self_sender SET TO NULL; pb1137_invoke_argument_forms NULL argument lines)."
+}

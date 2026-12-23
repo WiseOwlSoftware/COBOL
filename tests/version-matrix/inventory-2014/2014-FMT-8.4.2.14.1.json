@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.14.1",
+ "rule-digest": "b0aeae95aef7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CounterResolver.cs#LinageFileOf; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#dataReference",
+ "test-ref": "conformance:cases/8.4.2.13@2002-LINAGE-COUNTER/g2lct04_linage_counter_format_forms",
+ "notes": "§2014:8.4.2.14.1 LINAGE-COUNTER [{IN|OF} file-name-1]. Arms: bare, IN, OF (g2lct04_linage_counter_format_forms)."
+}
