@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-stdcmp-national-numeric-argument-2
-      *> rules: [2002-AR-15.69.2-2]
+      *> rules: [2002-AR-15.69.2-2, 2014-AR-15.79.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

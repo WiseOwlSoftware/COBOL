@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_tan_format
-      *> rules: [AR-15.89.3-1, FMT-15.89.2, 2014-RV-15.6-T22.76]
+      *> rules: [AR-15.89.3-1, FMT-15.89.2, 2014-RV-15.6-T22.76,
+      *>    2014-AR-15.82.2-1, 2014-RV-15.82.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

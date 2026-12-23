@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7276-trim-figurative-argument-1
-*> rules: [AR-15.96.3-1]
+*> rules: [AR-15.96.3-1, 2014-AR-15.89.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

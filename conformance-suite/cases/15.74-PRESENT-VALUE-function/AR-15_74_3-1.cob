@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: AR-15_74_3-1
-      *> rules: [AR-15.74.3-1, 2014-RV-15.6-T22.63]
+      *> rules: [AR-15.74.3-1, 2014-RV-15.6-T22.63, 2014-AR-15.69.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

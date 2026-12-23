@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-sum-alpha
-*> rules: [AR-15.88.3-1]
+*> rules: [AR-15.88.3-1, 2014-AR-15.81.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

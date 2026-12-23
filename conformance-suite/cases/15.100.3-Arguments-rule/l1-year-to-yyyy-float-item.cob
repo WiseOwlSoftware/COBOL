@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1-year-to-yyyy-float-item
-*> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1]
+*> rules: [AR-15.100.3-3, AR-15.100.3-6, RV-15.100.4-1,
+*>    2014-AR-15.93.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

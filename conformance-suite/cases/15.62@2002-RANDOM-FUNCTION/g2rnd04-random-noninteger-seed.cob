@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2rnd04-random-noninteger-seed
-      *> rules: [2002-AR-15.62.2-2]
+      *> rules: [2002-AR-15.62.2-2, 2014-AR-15.70.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

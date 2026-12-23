@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_86_3-1
-      *> rules: [AR-15.86.3-1]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.86.3-1, 2014-AR-15.80.2-1, 2014-RV-15.80.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.86.3 AR1 (STANDARD-DEVIATION function). An output

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-sfft-national
-*> rules: [2014-RV-15.6-T22.68]
+*> rules: [2014-RV-15.6-T22.68, 2014-AR-15.74.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

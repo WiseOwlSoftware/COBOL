@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb116_sqrt_standard_decimal
 *> rules: [GR-11.9.5.2-3, RV-15.4.1-L2.1, RV-15.84.4-1, RV-15.84.4-2,
-*>    RV-15.86.4-1, 2014-DOC-A.3-3, 2014-GR-11.9.4.2-4]
+*>    RV-15.86.4-1, 2014-DOC-A.3-3, 2014-GR-11.9.4.2-4,
+*>    2014-RV-15.80.3-1, 2014-RV-15.78.3-3]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

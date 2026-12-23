@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7276_trim_data_item_argument_1
-*> rules: [AR-15.96.3-1, RV-15.96.4-3, 2014-RV-15.89.3-3]
+*> rules: [AR-15.96.3-1, RV-15.96.4-3, 2014-RV-15.89.3-3,
+*>    2014-AR-15.89.2-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

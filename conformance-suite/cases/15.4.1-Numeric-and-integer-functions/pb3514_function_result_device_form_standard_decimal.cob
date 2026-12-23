@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3514_function_result_device_form_standard_decimal
-*> rules: [GR-14.9.11.4-1, RV-15.4.1-L2.2, DOC-A.1-92, DOC-A.1-56]
+*> rules: [GR-14.9.11.4-1, RV-15.4.1-L2.2, DOC-A.1-92, DOC-A.1-56,
+*>    2014-RV-15.68.2-4]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

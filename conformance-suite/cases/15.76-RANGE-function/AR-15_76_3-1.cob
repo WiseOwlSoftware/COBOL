@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_76_3-1
-      *> rules: [AR-15.76.3-1]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.76.3-1, 2014-AR-15.71.2-1, 2014-RV-15.71.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.76.3 AR1 (RANGE function). An output test: the program

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_85_3-3
-      *> rules: [AR-15.85.3-3]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.85.3-3, 2014-AR-15.79.2-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.85.3 AR3 (STANDARD-COMPARE function). An output test:
