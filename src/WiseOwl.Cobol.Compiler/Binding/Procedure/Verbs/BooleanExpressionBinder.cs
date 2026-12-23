@@ -272,7 +272,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
 
     // ⚠ THREE LENGTH QUESTIONS RIDE THIS NODE SHAPE, AND THEY ARE THREE DIFFERENT RULES — do not fold them.
     // §2023:14.9.8.4 GR3's COMPUTE store width counts ITEMS only and is a RUN-TIME quantity, so it is not answered
-    // here at all: BooleanRenderer.RenderAtItemWidth carries it beside the value (a bind-time width would count a
+    // here at all: BooleanRenderer.NodeAtItemWidth carries it beside the value (a bind-time width would count a
     // run-time-length slice at its inner item's FULL length).
     // BoolResultLength is §2023:8.8.2 rules 9/10's RESULT length, which counts a literal's own positions (§2023:14.9.13.3
     // SR6's "results in one boolean character" turns on it). BoolExprAllLengthOne is §2023:8.8.4.3.3 SR1's "shall

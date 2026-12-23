@@ -146,8 +146,8 @@ internal static class OperandContextRules
     /// §2002:13.16.58.2 SR9's; the COBOL-85 list, §1985:VI.5.14.3 SR5 ("a SEARCH or SET statement, a relation condition,
     /// the USING phrase of a Procedure Division header, or the USING phrase of a CALL statement"), lacks "an intrinsic
     /// function argument", so below 2002 that row answers no. Every other row of the column is on both lists.</summary>
-    internal static bool IndexDataItemAdmittedAt(this OperandContext c, int year) =>
-        c.Rules().IndexDataItemAdmitted && (year >= 2002 || c != OperandContext.FunctionArgument);
+    internal static bool IndexDataItemAdmittedAt(this OperandContext c, EditionInfo edition) =>
+        c.Rules().IndexDataItemAdmitted && (edition.IndexItemMayBeFunctionArgument || c != OperandContext.FunctionArgument);
 
     internal static (bool NumericClassScreen, bool IndexNameScreen, bool IndexDataItemAdmitted, bool BooleanOperandAdmitted) Rules(
         this OperandContext c) => c switch
@@ -752,7 +752,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // programs; the rule enumerates contexts, so the context has to answer — and where it answers no (a
         // subscript, PERFORM VARYING) the operand falls through to §2023:8.8.1.1's class screen.
         bool indexItem = p.DenotedItem is not null && p.Item.Pic is { Usage: Usage.Index };
-        if (indexItem && context.IndexDataItemAdmittedAt(ctx.Edition.DialectLevel)) return new BoundNumRef(p);
+        if (indexItem && context.IndexDataItemAdmittedAt(ctx.Edition.Edition)) return new BoundNumRef(p);
         // A position with no class screen of its own (an intrinsic argument) that the edition's SR10 list does not name:
         // at COBOL-85 a function argument. The §2023:8.8.1.1 positions fall through to their class screen.
         if (indexItem && !rules.NumericClassScreen)
@@ -1660,7 +1660,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
             if (!inRange)
                 ctx.Edition.Error(DiagnosticCatalog.FloatingLiteral, $"floating-point numeric literal '{text}': its value lies outside "
                     + "the implementor-defined exponent range for a floating-point literal — the decimal128 range, about "
-                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
+                    + "1E-6176 to 9.99E+6144 (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + "; " + ctx.Edition.Edition.CiteFrom2014("§2014:8.8.1.5.1", "§2023:8.8.1.5.2") + " r2; CONFORMANCE.md §7)");
             return text;
         }
         return text;

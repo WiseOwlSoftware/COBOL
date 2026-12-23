@@ -332,7 +332,7 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             // The method's DATA (LINKAGE → params-as-locals, LOCAL-STORAGE → locals, method-WS → statics) was
             // bound by OoDataBinder.BindMethodData before any body binds; here we link its name scope so the
             // per-pc switch below activates §2023:11.7.4 GR5 shadowing while this method's statements bind.
-            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals };
+            var scope = new OoMethodScope { Data = m.DataScope, MethodName = m.Name, Formals = m.Binding!.Formals, Temporaries = m.Binding!.Temporaries };
             scopeToMethod[scope] = m;         // §9.10 — handler pc-ranges map back to this method via its scope
             Ctx.CurrentMethodScope = scope;   // the COLLECTION cursor (AddParagraph registers method-locally)
             // …and its procedure-names are words of the METHOD's source element, declared in its own §2023:8.3.2.2 census,

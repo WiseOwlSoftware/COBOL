@@ -58,7 +58,7 @@ public sealed partial class DataBinder
                             "the same data-name must not name an item possessing the global attribute and any other data item (§1985:IV.4.3.8.1), "
                                 + "and no two data items of a Data Division with the same data-name may include the GLOBAL clause (§1985:X.4.6.3 SR2)",
                             "the same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item (ISO §2023:8.4.2.1)",
-                            y2002: "the same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item (ISO §2002:8.4.1)",
+                            y2002: "the same data-name shall not be used as the name of an item possessing the global attribute and as the name of any other data item (ISO §2002:8.4.1.1)",
                             y2014: "the same name shall not be used both as the name of an item possessing the global attribute and as the name of any other data item (ISO §2014:8.4.1)")));
                 }
                 if (global) firstGlobal ??= item;

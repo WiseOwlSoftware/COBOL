@@ -311,8 +311,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// larger item referenced"), into an intermediate boolean item, as a PRE-op on the same
     /// <c>ProcedureBindState.PendingPreOps</c> — so a function argument that IS a boolean expression is evaluated at its place
     /// in the argument list (§2023:8.4.3.2.4 GR2) and not after a later argument's activation changed an item it reads.
-    /// The store is COMPUTE Format 2's own (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
-    /// and <see cref="Materialize"/> deliberately does not reach. Null when the item cannot be resolved.</summary>
+    /// The store is COMPUTE Format 2's (<see cref="BoundComputeBoolean"/>), the channel a boolean expression has
+    /// and <see cref="Materialize"/> deliberately does not reach, without that statement's own width rule (<c>Holds</c>). Null when the item cannot be resolved.</summary>
     internal Place? MaterializeBoolean(BoundBoolExpr expr, int positions, string tag, int? at = null) =>
         Positioned(at, () => FreezeBoolean(expr, positions, tag));
 
@@ -325,7 +325,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
         };
         var temp = ctx.Data.Temps.Create(model, "__SENDBOOL-", "__sendbool", tag);
         if (ctx.Refs.Places.ResolveItem(temp) is not { } place) return null;
-        ctx.Data.Procedure.PendingPreOps.Add(new BoundComputeBoolean(expr, [place]));
+        ctx.Data.Procedure.PendingPreOps.Add(new BoundComputeBoolean(expr, [place], Holds: true));
         return place;
     }
 

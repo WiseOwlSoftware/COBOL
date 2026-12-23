@@ -230,7 +230,7 @@ public sealed partial class SpecialNamesBinder
         // there is nothing to bind there.
         if (def.alphabetLocalePhrase() is { } localePhrase)
         {
-            if (Edition.DialectLevel < 2002) return;
+            if (!ConstructRegistry.IsAvailable(Edition.Edition, Constructs.AlphabetLocale2002)) return;
             // `IS LOCALE` (no locale-name-2) — the LOCALE-based collating sequence of the locale CURRENT at each use
             // (§2023:12.3.7.4 GR7e; §2023:12.3.6.4 GR11/GR12): the runtime LocaleCollation over the derived CLDR/UCA engine
             // (the T3 arm; determination L5 makes one locale sequence serve both classes). Table 6 row LOCALE: a

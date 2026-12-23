@@ -134,7 +134,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
             Edition.Error(DiagnosticCatalog.ReportSumAddendUnresolved, $"RD '{model.DisplayName}': SUM addend '{addend.Written}' does not resolve "
                 // At 85 the rule is the SUM clause's SR1: "If identifier-1 is defined in the Report Section, identifier-1 must
                 // reference a sum counter" (a PAGE-COUNTER or LINE-COUNTER addend is no sum counter).
-                + $"to a data item outside the report section ({Edition.Edition.Cite("§1985:XIII.3.19.3 SR1", "ISO §2023:13.18.54.3 SR5", y2002: "ISO §2002:13.16.52.2 SR4", y2014: "ISO §2014:13.18.54.2 SR5")})");
+                + $"to a data item outside the report section ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")})");
             return;
         }
         // SR5's category half. A group item and every non-numeric category fail it — the addend is added into
@@ -331,7 +331,7 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
                 + $"{ReportGroupTypeWords(target.Group.Kind)} report group: that combination of report types is not one SR4 f) permits "
                 + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
                 + "a report footing: any other group but the report heading; a page footing: any body group — "
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4 f)", y2002: "§2002:13.16.52.2 SR3f", y2014: "§2014:13.18.54.2 SR4f") + ").");
+                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4f", y2002: "§2002:13.16.52.2 SR3f", y2014: "§2014:13.18.54.2 SR4f") + ").");
             return null;
         }
         return data;

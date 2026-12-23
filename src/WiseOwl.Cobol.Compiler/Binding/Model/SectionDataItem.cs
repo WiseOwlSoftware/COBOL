@@ -57,7 +57,7 @@ public static class SectionDataItem
             $"the {(register is SpecialRegister.PageCounter ? "PAGE-COUNTER" : "LINE-COUNTER")} special register, "
             + edition.Choose("which is generated for a report description entry", "a temporary data item maintained for the report")
             + $" ({edition.CiteRule("§1985:XIII.1.2", "§2023:8.4.3.15.4 GR1", y2002: "§2002:8.4.2.14.3 GR1", y2014: "§2014:8.4.2.15.3 GR1")})",
-        SpecialRegister.LinageCounter when edition.Year >= 2002 =>
+        SpecialRegister.LinageCounter when edition.LinageCounterIsTemporary =>
             $"the LINAGE-COUNTER special register, a temporary data item ({edition.CiteRuleFrom2002("§2002:8.4.2.13.3 GR1", "§2023:8.4.3.14.4 GR1", y2014: "§2014:8.4.2.14.3 GR1")})",
         _ => null,
     };

@@ -92,8 +92,9 @@ public sealed class EditionCitationNetDriftTests
     /// §2014:14.9.26.2 SR6, §2023:14.9.27.3 SR8); and an INHERITS name no REPOSITORY entry declares, "Class-name-2 shall be the name of a
     /// class specified in the REPOSITORY paragraph of this source element" (§2002:11.2.2 SR2, §2014:11.3.2 SR2, §2023:11.3.3 SR2);
     /// and the general format of a migration-flagging directive (kb/Work PB7766); and "National literals may be continued only with a
-    /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 SR2; kb/Work PB7780); and READ PREVIOUS
-    /// of a line-delimited file, a rule of COBOL-2023 and before it this implementation's limit (kb/Work PB7783).</summary>
+    /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 p5; kb/Work PB7780); and READ PREVIOUS
+    /// of a line-delimited file, a rule of COBOL-2023 and before it this implementation's limit (kb/Work PB7783); and the literal-1 of
+    /// WRITE FILE and of REWRITE FILE, "shall not be a figurative constant", each statement's own rule (kb/Work PB8400).</summary>
     [Theory]
     [InlineData("2002-SR-8_4_2_2_2-8", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
     [InlineData("udf-by-value-arg-class", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
@@ -125,7 +126,16 @@ public sealed class EditionCitationNetDriftTests
     [InlineData("pb7783-read-previous-line-delimited-refused", "2023", "COBOL1720", "(ISO §2023:14.9.30.3 SR7)")]
     [InlineData("pb1492-national-literal-fixed-continuation", "2002", "COBOL2685", "(ISO §2002:6.2.4 p6)")]
     [InlineData("pb1492-national-literal-fixed-continuation", "2014", "COBOL2685", "(ISO §2014:6.3.4 p6)")]
-    [InlineData("pb1492-national-literal-fixed-continuation", "2023", "COBOL2685", "(ISO §2023:6.3.5 SR2)")]
+    [InlineData("pb1492-national-literal-fixed-continuation", "2023", "COBOL2685", "(ISO §2023:6.3.5 p5)")]
+    [InlineData("pb8400-write-file-literal-cites-write", "2002", "COBOL7352", "(ISO §2002:14.8.47.2 SR7b)")]
+    [InlineData("pb8400-write-file-literal-cites-write", "2014", "COBOL7352", "(ISO §2014:14.9.47.2 SR7b)")]
+    [InlineData("pb8400-write-file-literal-cites-write", "2023", "COBOL7352", "(ISO §2023:14.9.51.3 SR7b)")]
+    [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2002", "COBOL7352", "(ISO §2002:14.8.33.2 SR10b)")]
+    [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2014", "COBOL7352", "(ISO §2014:14.9.33.2 SR9b)")]
+    [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2023", "COBOL7352", "(ISO §2023:14.9.35.3 SR10b)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2002", "COBOL3473", "(ISO §2002:6.2.4 p8)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2014", "COBOL3473", "(ISO §2014:6.3.4 p8)")]
+    [InlineData("pb2490-debugging-line-between-literal-parts-source", "2023", "COBOL3473", "(ISO §2023:6.3.5 p7)")]
     public void ARuleTheEditionNumbersItsOwnWay_IsCitedByItsNumberThere(string id, string edition, string code, string cite)
     {
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[id], edition);

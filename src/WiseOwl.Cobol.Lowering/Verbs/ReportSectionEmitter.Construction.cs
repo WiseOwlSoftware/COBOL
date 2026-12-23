@@ -82,7 +82,13 @@ internal sealed partial class ReportSectionEmitter
         if (code.Literal is { } literal)
             return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), Getter([], b.Constant(Str, literal), isStatic: true))), "CODE literal-1 (§2023:13.18.12.4 GR1)");
         if (code.Value is { } codePlace)   // a function-bearing subscript's store runs at each read
-            return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), Getter(Steps(code.Steps), calls.BoundaryImage(codePlace)))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
+        {
+            int evaluated = ecState.ArgumentEvaluations;
+            var read = new List<EmitStmt>(Steps(code.Steps));
+            read.Add(b.Return(calls.BoundaryImage(codePlace)));
+            read = WithoutValue(evaluated, read, CodeWithoutValue, b.Return(b.Call(RuntimeRefs.CobolReport.CodeInForce, Engine(r), I(code.Length))));
+            return b.Commented(b.Do(b.Call(RuntimeRefs.CobolReport.SetCode, Engine(r), b.Lambda(null, [], b.Block([.. read]), ReadImage, isStatic: false))), "CODE identifier-1 (§2023:13.18.12.4 GR3)");
+        }
         return EmitText.LoudStmt(b, $"report {r.Name}: CODE identifier '{code.Written}' does not resolve to a place this backend can read (ISO §2023:13.18.12.4 GR3)");
     }
 
@@ -368,6 +374,7 @@ internal sealed partial class ReportSectionEmitter
         var list = addends.ToList();
         var counter = b.NewLocal("__c", Wide);
         var body = new List<EmitStmt>();
+        int countersEvaluated = ecState.ArgumentEvaluations;
         // The counters an addend names stand at the occurrence whose value it is: a rolled addend's source entry's, or, for an addend
         // read at a GENERATE, this sum counter's own (§2023:13.18.64.4 GR3, GR4; §2023:13.18.54.4 GR1).
         if (source is null && sum.VaryingDependent) body.AddRange(VaryingCounters(r, sum.Varyings, 0));
@@ -375,16 +382,43 @@ internal sealed partial class ReportSectionEmitter
             body.AddRange(VaryingCounters(source.Family.Report, source.Varyings, source.Family.Columns > 1 ? source.Coordinates[^1] : 0));
         // An addend's operand-evaluation steps run inside the closure, before the addition reads it,
         // in addend order: the addition IS the addends' evaluation (GR3's ADD / COMPUTE).
-        foreach (var a in list) body.AddRange(Steps(StepsOf(a)));
-        var addendExprs = list.OfType<BoundExpr>().Select(a => InnerOf(a)).ToList();
+        var values = new List<NumX>();
+        foreach (var a in list.OfType<BoundExpr>()) values.Add(Addend(a, rcv, body));
         var apply = list.Any(a => a is null)
             ? K.Loud(Wide, rejected)
-            : addendExprs.Count == 0
+            : values.Count == 0
                 ? Read(counter)
-                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.Sum(addendExprs, rcv, binaryResultants: false), rcv),
+                : NumericRenderer.StoreNode(num.SumInto(new NumX(Read(counter), family.Scale), "+", num.SumOf(values, rcv), rcv),
                     family.Scale, Tree.Places.Profile(family.Register), sum.Rounding, raiseOnSizeError: true);
         body.Add(b.Return(apply));
+        // a VARYING counter of a rolled addend that has no value leaves the addend, the closure's only one, without one
+        body = WithoutValue(countersEvaluated, body, AddendWithoutValue, b.Return(Read(counter)));
         return Closures.Lambda(b, [counter], [.. body], Apply, isStatic: false);
+    }
+
+    /// <summary>One addend of a SUM clause as an operand of the addition, its operand-evaluation steps added to <paramref name="body"/>. An addend that evaluates a function's arguments can
+    /// be left without a value (<see cref="WithoutValue"/>): it is held in a local that adds nothing until the evaluation has given it one, and the other addends are added
+    /// (§2023:13.18.54.4 GR9).</summary>
+    private NumX Addend(BoundExpr addend, in ReceiverContext rcv, List<EmitStmt> body)
+    {
+        var b = B;
+        int evaluated = ecState.ArgumentEvaluations;
+        var evaluation = new List<EmitStmt>(Steps(StepsOf(addend)));
+        var value = num.Sum([InnerOf(addend)], rcv, binaryResultants: false);
+        if (ecState.ArgumentEvaluations == evaluated)
+        {
+            body.AddRange(evaluation);
+            return value;
+        }
+        var held = value.Held(b, node =>
+        {
+            var local = b.NewLocal(ctx.Names.Next(NameStems.IntermediateEntry), node.Type);
+            body.Add(b.LocalDecl(local, b.Default(node.Type)));
+            evaluation.Add(b.Do(b.Store(b.LocalAt(local), node)));
+            return Read(local);
+        });
+        body.AddRange(WithoutValue(evaluated, evaluation, AddendWithoutValue));
+        return held;
     }
 
     /// <summary>⛔ THE ADDITIONS A COUNTER RECEIVES FROM SOMETHING THAT IS NOT ITS OWN REPORT'S GENERATE LOOP, registered

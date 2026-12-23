@@ -57,7 +57,7 @@ internal readonly record struct ImpliedPicture(LiteralClass Class, int Length)
 /// PICTURE clause derived from a VALUE clause, that implicit PICTURE clause becomes part of the description of the
 /// subject of the entry."</i> So a TYPEDEF template (<c>01 U TYPEDEF VALUE "ABCD".</c>, or a member
 /// <c>05 A VALUE "AB".</c>) must OWN its implied PICTURE before its description is copied — and then the one
-/// description copy (<c>CopyEntryDescription</c>) hands it to every TYPE subject and every reproduced subordinate
+/// description copy (<see cref="DescriptionCopier"/>) hands it to every TYPE subject and every reproduced subordinate
 /// exactly as it hands over a written PICTURE; SAME AS (§2023:13.18.49.4 GR1) the same way. This pass runs BEFORE the copy: running it AFTER
 /// the copy, over the composed forest, finds the template without a PICTURE, the subject's copy takes none, and a subject
 /// that wrote its OWN VALUE then has its picture implied from THAT literal — <c>01 W TYPE U VALUE "Q".</c> binds as

@@ -38,7 +38,7 @@ public sealed class ImplicitRegisters
         CobolName = "EXCEPTION-OBJECT",
         ClrName = "__exceptionObject",
         Pic = PicInfo.ObjectReferenceItem(ObjectRefDescriptor.Universal),
-        // ⚠ SR2's "as an external data item" is NOT carried as HasExternalClause: that flag drives the
+        // ⚠ SR2's "as an external data item" is NOT carried as an EXTERNAL clause of a written entry: that clause drives the
         // §2023:13.18.22 EXTERNAL-store re-basing of a DECLARED record, and this item is never declared, laid out or
         // emitted. What the phrase asserts — one instance shared by the whole run unit (§2023:8.4.3.6.4 GR2) — is
         // already realized by the runtime's single ExceptionState, which is what the place reads.
