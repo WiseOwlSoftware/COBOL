@@ -1145,13 +1145,17 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         var order = host.OperandOrder.Operands(identificationStep: true);
         if (receiver is not null) order.Item(() => receiver);
         var args = new List<BoundInvokeArg>(formals.Count);
+        bool argumentRefused = false;
         for (int i = 0; i < argCtxs.Count; i++)
         {
             var before = host.Window.Mark;
             if (OoBindInvocationArg(argCtxs[i], formals[i], m.DisplayName, site.Verb, invokedWith) is not { } a)
-                return BoundRejected.Reported(ctx.Edition);
+            {
+                argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults
+                continue;
+            }
+            int at = args.Count;
             args.Add(a);
-            int at = i;
             if (a.WriteBack) order.Identified(before, a.Source);
             else order.Bound(before, a.Source ?? a.ContentExpr ?? (object?)a.ContentBool, h => args[at] = a with
             {
@@ -1159,6 +1163,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 ContentExpr = a.ContentExpr is { } expr ? h.Expr(expr) : null,
                 ContentBool = a.ContentBool is { } boolean ? h.Boolean(boolean) : null,
             });
+        }
+        if (argumentRefused)
+        {
+            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            return BoundRejected.Reported(ctx.Edition);
         }
         order.Settle();
         // The trailing omitted arguments (§2023:14.9.23.4 GR9 — "or a trailing argument is omitted"): each takes its
@@ -1949,6 +1958,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         order.Item(() => receiver);
         order.Item(() => methodSource);
         var args = new List<BoundUniversalArg>(argCtxs.Count);
+        bool argumentRefused = false;
         foreach (var a in argCtxs)
         {
             // §2023:14.9.23.2's OMITTED operand is the BY REFERENCE branch's, so SR6 admits it; with no
@@ -1997,7 +2007,10 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             // The receiving chokepoint reports every null it returns (a second diagnostic here only repeated it).
             if (order.Receiving(() => host.Expr.ResolveReceiving(dref)) is not { } p)
-                return BoundRejected.Reported(ctx.Edition);
+            {
+                argumentRefused = true;   // the arguments beside it and the RETURNING item report their own faults
+                continue;
+            }
             // SR9 and SR12 over identifier-3 — with no GR6 a) 2. fallback here (SR6), a special register or a
             // compiler temporary is refused rather than passed BY CONTENT.
             if (!host.Params.ScreenSection(p, dref, DiagnosticCatalog.InvokeOperandSection,
@@ -2027,6 +2040,11 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
         Place? retPlace = null;
         WiseOwl.Cobol.Runtime.ActivationDescription? retDesc = null;
+        if (argumentRefused)
+        {
+            if (site.ReturningRef is { } returningBeside) _ = host.Expr.ResolveReceiving(returningBeside);
+            return BoundRejected.Reported(ctx.Edition);
+        }
         if (site.ReturningRef is { } retRef)
         {
             if (OoResolveReturning(retRef, methodName: null) is not { } rp) return BoundRejected.Reported(ctx.Edition);
@@ -2150,6 +2168,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 + $"of an object-reference SET ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9)");
         }
         var targets = new List<Place>(targetRefs.Count);
+        var written = new List<Core.DataReferenceContext>(targetRefs.Count);   // the reference of each target
+        bool unresolved = false;
         foreach (var t in targetRefs)
         {
             // ⛔ NO EXCEPTION-OBJECT ARM HERE. §2023:8.4.3.6.3 SR1 is one row of the receiving
@@ -2169,7 +2189,8 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             if (!indexName && probe is null)
             {
                 host.Expr.ResolveReceiving(t);                                      // ISO §2023:8.4.2.1 — the resolver's own rule
-                return new BoundUnsupported("SET object-reference receiving operand");
+                unresolved = true;   // the other receivers and the sender report their own faults
+                continue;
             }
             if (indexName || probe!.Value.Item.Pic is not { Category: PicCategory.ObjectReference })
             {
@@ -2179,6 +2200,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             }
             if (host.Expr.ResolveReceiving(t) is not { } tp) return new BoundUnsupported("SET object-reference receiving operand");   // reported by the resolver
             targets.Add(tp);
+            written.Add(t);
         }
 
         Place? src = null;
@@ -2247,7 +2269,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // a universal target copies the reference; a TYPED target gets the RUNTIME narrow check
                 // in the emitter (§2023:9.3.8.2 :12291 — EC-OO-UNIVERSAL on failure; the SR12 closed list is
                 // satisfied through the object-view-equivalent runtime conformance this register carries).
-                return new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true };
+                return unresolved ? BoundRejected.Reported(ctx.Edition) : new BoundSetObjectRef(targets, null, false, false) { FromExceptionObject = true };
             // Probe, then RESOLVE to commit, because a probe's Place is unscreened and must never enter the
             // bound tree. A function-identifier / invocation sender has no probe to take: its
             // temporary was committed when the classifier bound it, and that Place is what enters the tree.
@@ -2272,7 +2294,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                 // The receiver is named as WRITTEN: an object property receiver (§2002:8.4.2.9.2 SR6,
                 // §2023:8.4.3.9.3 SR6) is screened through its compiler temporary, whose name no source spells.
                 for (int i = 0; i < targets.Count; i++)
-                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(targetRefs[i])}' TO '{senderName}'");
+                    ScreenObjectRefAssignment(spic, targets[i].Item.Pic!, $"SET '{WrittenSource.Of(written[i])}' TO '{senderName}'");
                 src = sp;
             }
             // SR13's class-name-1 sender is a source reference and takes the §2023:8.4.6.4 scope.
@@ -2335,6 +2357,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
                     + $"or a class-name ({EditionInfo.Designated(OoConformance.SetRules(ctx.Edition.Edition))} SR9/SR12/SR13)");
             }
         }
+        if (unresolved) return BoundRejected.Reported(ctx.Edition);
         return new BoundSetObjectRef(targets, src, senderNull, senderSelf) { SourceFactoryCs = srcFactoryClassCs };
     }
 
