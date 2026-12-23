@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-22",
+ "rule-digest": "36a4b47fc650",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/13.18.63@2014-VALUE-clause/2014-GR-13_18_63_3-22; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "§2014:13.18.63.3 GR22. Elementary conditional variable: 2002-GR-13_16_61_3-21 (format indicator ignored would print AB [EE] for AB [E ]). Group variable: the draft, where a subordinate item failing format does not withhold the group's content check (line Z[EE])."
+}

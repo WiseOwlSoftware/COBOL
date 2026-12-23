@@ -413,7 +413,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                 else
                     actions.Add(new InitializeErrorAction($"INITIALIZE of the group member "
                         + $"'{child.DisplayName}' (a dynamic-capacity table in a storage form with no "
-                        + "table path — ISO §2023:14.9.20.4 GR10)"));
+                        + $"table path — {ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.19.3 GR9", "§2023:14.9.20.4 GR10")})"));
                 continue;
             }
             if (child.IsTable)
@@ -643,16 +643,19 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     // GR23/GR25/GR26 forbid it to hold anything but NULL or an address of its type; the implicit SET
                     // is the store GR4 describes, so §2023:14.9.39.3 SR19/SR20/SR22 hold it, and SR10/SR12 an object
                     // reference's class (PointerStoreScreen.ScreenImplicitSet).
-                    BoundFieldOperand { Place: var sp } =>
-                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sp,
-                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY '{sp.Item.DisplayName}'")
-                            ? new InitializeSetFrom(cur.ToPlace(), sp) : null,
+                    // identifier-2 is a data item, or an address-identifier (§2023:8.4.3.1.2 Format 9), which SET Formats 7 and 9 print.
+                    var sender and (BoundFieldOperand or BoundAddressOperand) =>
+                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sender,
+                            $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY {PointerStoreScreen.SenderText(sender)}")
+                            ? new InitializeSetFrom(cur.ToPlace(), sender) : null,
                     // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
                     BoundPredefinedNull => new InitializeSetNull(cur.ToPlace()),
                     _ => new InitializeErrorAction($"INITIALIZE REPLACING {cat} BY a function-identifier into "
-                        + $"'{item.DisplayName}' (ISO §2023:14.9.20.4 GR4 makes the implicit statement a SET, "
-                        + "and §2023:14.9.39 admits no function-identifier as a SET sending operand)"),
+                        + $"'{item.DisplayName}' ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.3 GR4", "§2023:14.9.20.4 GR4", y2014: "§2014:14.9.19.3 GR4")} "
+                        + "makes the implicit statement a SET, and "
+                        + $"{ctx.Edition.Edition.CiteFrom2002("§2002:14.8.35", "§2023:14.9.39", y2014: "§2014:14.9.35")} admits no function-identifier "
+                        + "as a SET sending operand)"),
                 }
                 : new InitializeSetNull(cur.ToPlace());                                        // GR4 SET … TO the predefined NULL
         // GR6a3 for a receiver whose MOVE would edit, justify or blank the VALUE literal a second time: the rule's
@@ -729,7 +732,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         {
             actions.Add(new InitializeErrorAction($"INITIALIZE TO VALUE of '{item.DisplayName}', whose "
                 + "table-format VALUE clause is keyed to occurrences identifier-1 does not pin at compile time "
-                + "(ISO §2023:14.9.20.4 GR5c.1.c/GR6a3)"));
+                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.19.3 GR5c.1.b / §2002:14.8.19.3 GR6a.3",
+                    "§2023:14.9.20.4 GR5c.1.c / §2023:14.9.20.4 GR6a.3", y2014: "§2014:14.9.19.3 GR5c.1.c / §2014:14.9.19.3 GR6a.3")})"));
             return;
         }
 

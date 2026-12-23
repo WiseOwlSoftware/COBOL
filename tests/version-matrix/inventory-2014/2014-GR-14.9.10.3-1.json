@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.10.3-1",
+ "rule-digest": "c0961445ea3c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-48; src/WiseOwl.Cobol.Lowering/Emit/FieldCharacters.cs#Of",
+ "test-ref": "conformance:cases/14.9.11-DISPLAY/pb148_display_forms; conformance:cases/8.3.3.2-Alphanumeric-literals/pb895_zero_length_literal; conformance:cases/13.16.2@2002-ANY-LENGTH-CLAUSE/g2-any-length-zero-length-by-content",
+ "notes": "§2014:14.9.10.3 GR1. Arms: operands in the order listed (pb148_display_forms, each bracketed line); zero-length literal (pb895 line D=[]); zero-length data item (g2-any-length line ARGLEN= 0 [], to widen to 2014); conversion is implementor-defined and documented (2014-DOC-A.1-48). The older zero-length case is 2023-only, hence the two cited."
+}

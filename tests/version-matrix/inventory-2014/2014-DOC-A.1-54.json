@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-54",
+ "rule-digest": "7a673e6c46a9",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-54; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#MaxLength; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#MaxSizeOf; src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DynMaxSize",
+ "test-ref": "conformance-test:DynamicLengthTests.LimitAboveTheImplementorMaximum_CompilesAndIsReported2027; conformance-test:DynamicLengthTests.LimitWithinTheImplementorMaximum_IsSilent",
+ "notes": "§2014:A.1 item 54. Both tests compile at 2014: a LIMIT above 1,073,741,791 draws COBOL2027, and the maximum itself is silent."
+}

@@ -13,7 +13,7 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// DESIGN-architecture-review.md §4 items 1 and 2). A refactor can change what the compiler emits through
 /// registration order, static initialization or a shared cache while every test stays green; this records, for
 /// every compile this assembly's partitioned theory families perform (the conformance suite, NIST, the version
-/// matrix and the optional-word subset sweep), the emitted C# and the diagnostic stream, so a restructuring wave can prove case by case that it changed
+/// matrix, the optional-word subset sweep and the reference pages' examples), the emitted C# and the diagnostic stream, so a restructuring wave can prove case by case that it changed
 /// neither.
 /// <para><b>The population is the suites' own.</b> Every case is enumerated from a <see cref="RowSource"/> — the
 /// <c>[PartitionedRowSource]</c> member a partitioned theory family consumes — and compiled through the SAME option
@@ -110,6 +110,10 @@ public static class ArchOracle
         // one case per spelling. Its templates live in the drift-test file; one is derived from a corpus golden.
         new(typeof(OptionalWordSubsetDriftTestsBase<>), nameof(OptionalWordSubsetDriftTestsBase<Slot0>.AllCases),
             OptionalWordSubsetDriftTestsBase<Slot0>.AllCases, OptionalWordSpelling),
+        new(typeof(ReferenceExamplesTestsBase<>), nameof(ReferenceExamplesTestsBase<Slot0>.AllExamples),
+            ReferenceExamplesTestsBase<Slot0>.AllExamples, row => PageExample(ReferenceExamples.Running, row)),
+        new(typeof(ReferenceExamplesTestsBase<>), nameof(ReferenceExamplesTestsBase<Slot0>.AllDiagnosticExamples),
+            ReferenceExamplesTestsBase<Slot0>.AllDiagnosticExamples, row => PageExample(ReferenceExamples.Drawing, row)),
     ];
 
     /// <summary>The whole population: every enrolled source's cases, one per identity, in ordinal id order. An id
@@ -187,6 +191,15 @@ public static class ArchOracle
         var spelling = OptionalWordSubsetDriftTestsBase<Slot0>.SpellingOf(name, mask);
         yield return new($"optword/{name}/{spelling.Unit}", $"optword/{edition}", () => InScratch(dir =>
             OptionalWordSubsetDriftTestsBase<Slot0>.Compile(dir, spelling, edition)));
+    }
+
+    /// <summary>An example of a reference page, of either kind.</summary>
+    private static IEnumerable<OracleCase> PageExample(string kind, object[] row)
+    {
+        string name = (string)row[0];
+        var example = ReferenceExamples.Example(kind, name);
+        yield return new($"{kind}/{name}", $"{kind}/{example.GetProperty("edition").GetInt32()}",
+            () => ReferenceExamples.Compile(example, name, Observe));
     }
 
     private static IEnumerable<OracleCase> MatrixCell(object[] row, bool permissive)

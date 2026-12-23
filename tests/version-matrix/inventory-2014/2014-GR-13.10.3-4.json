@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.10.3-4",
+ "rule-digest": "febe4e7b3f5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalArith; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantArithmetic; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode",
+ "test-ref": "conformance:cases/7.2.5@2002-COMPILE-TIME-ARITHMETIC-EXPRESSIONS/g2cta01_formation_in_range; conformance:cases/13.10-Constant/l1c05_constant_expr_truncated_integer; conformance:cases/13.10-Constant/GR-13_10_4-4",
+ "notes": "§2014:13.10.3 GR4. Arms: evaluation per 7.3.5 under STANDARD-DECIMAL (g2cta01 .2014.out C4=100; 099 under standard arithmetic); integer part, toward zero (l1c05 HALF=3 NEG=-3); class numeric and integer (used in PICTURE and OCCURS)."
+}

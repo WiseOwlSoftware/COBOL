@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.2-p3",
+ "rule-digest": "3108e693e5ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_function_method",
+ "editions": "2002,2014,2023",
+ "notes": "Defines when a method instance is active; no rule tests the active state of a method. Activation, recursion and return are carried by the §2023:14.6.2.3 and §2023:14.6.3 rows (§2023:14.6.2.3.2 'Automatic data and initial data is placed')."
+}

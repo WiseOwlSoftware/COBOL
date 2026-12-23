@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.20.2-1",
+ "rule-digest": "f52cd027dea2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#dataName",
+ "test-ref": "conformance:cases/13.18.20@2014-Entry-name-clause/2014-SR-13_18_20_2-1; conformance:cases/13.18.20-Entry-name/l1c08-entry-name-qualified; conformance:cases/13.18.20-Entry-name/l1c08-entry-name-subscripted; conformance:cases/13.18.20-Entry-name/SR-13_18_20_3-1; conformance:cases/13.18.20@2014-Entry-name-clause/2014-SR-13_18_20_2-1-2",
+ "notes": "§2014:13.18.20.2 SR1. Data description entry: qualified and subscripted entry names refused (l1c08-entry-name-qualified, l1c08-entry-name-subscripted), a simple name accepted (SR-13_18_20_3-1). Report group entry: qualified and subscripted names refused (the placed programs, COBOL0001)."
+}

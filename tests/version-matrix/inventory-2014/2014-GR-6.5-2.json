@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.5-2",
+ "rule-digest": "2121317b3c52",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter",
+ "test-ref": "conformance:cases/6@2002-Reference-format/2002-GR-6_4-2; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line; conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "notes": "§2014:6.5 item 2. Fixed (2002-GR-6_4-2 prints AB then C) and free (pb1493 free): a kept comment or blank line changes the output."
+}

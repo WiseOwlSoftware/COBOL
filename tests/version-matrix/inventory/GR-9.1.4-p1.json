@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.4-p1",
+ "rule-digest": "7658383ec6ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#OpenModeMachine.IsOpen",
+ "test-ref": "conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file; conformance:cases/14.9.30-READ/pb338_random_read_conflict_position",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.4 p1: OUTPUT, INPUT, I-O and EXTEND each link the connector to the physical file; A-REC1, A-REC2=AAAAA and A-REC3=BBBBB (written under EXTEND, read under INPUT) change if a mode did not reach the file."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.14.3-10",
+ "rule-digest": "415f87a28eb6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#NewLine; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Place",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb951_relative_sign_synonyms; conformance:cases/13.18.14-COLUMN/pb1220_column_alignment",
+ "notes": "Leading and interior unoccupied columns print as spaces, including columns an earlier line had filled (pb1220 line 2 after line 1)."
+}

@@ -103,6 +103,7 @@ operands, multiple results and the scope of END-SUBTRACT are described once for 
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
+- **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-82** (Annex A.1, implementor-defined): Floating-point numeric literals — the maximum and minimum permitted value of the exponent
 - **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->
@@ -167,6 +168,7 @@ BALANCE=-50.00
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL0844](../../../../reference/diagnostics/cobol0844/) (error): An operand of an arithmetic expression, a subscript or an arithmetic function argument is not numeric.
 - [COBOL1675](../../../../reference/diagnostics/cobol1675/) (error): An arithmetic statement's resultant identifier is not of a category its syntax rule admits.
 - [COBOL1689](../../../../reference/diagnostics/cobol1689/) (error): An arithmetic statement's operand does not fit the format its phrases select.
 - [COBOL2269](../../../../reference/diagnostics/cobol2269/) (error): A statement is written in a shape that none of its ISO general formats prints, so the standard gives it no meaning: for…

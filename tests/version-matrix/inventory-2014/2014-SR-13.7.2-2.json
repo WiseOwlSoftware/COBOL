@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.7.2-2",
+ "rule-digest": "9a14571ce031",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PrototypeSignatures.cs#SameDescription; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameElementaryLayout",
+ "test-ref": "conformance:cases/13.7@2014-Linkage-section/2014-SR-13_7_2-2; conformance:cases/10.6-COBOL-compilation-group/pb894-program-prototype-signature; conformance:cases/10.5@2002-COBOL-COMPILATION-GROUP/g2002-sr-10-5-2-3-function-signatures-differ; conformance:cases/10.6-COBOL-compilation-group/pb4491-function-prototype-pointer-formal-typed-untyped; conformance:cases/13.7-Linkage-section/pb1115-prototype-group-subordinates; conformance:cases/13.7-Linkage-section/pb1115_prototype_group_description; conformance:cases/13.7-Linkage-section/SR-13_7_3-2",
+ "notes": "§2014:13.7.2 SR2. Program prototype formal (pb894-program-prototype-signature), function prototype returning item (g2002-sr-10-5-2-3-function-signatures-differ), function prototype formal (pb4491), program prototype returning item (the placed refusal, COBOL1513). A group formal is compared by its subordinates (the pb1115 pair). Matching descriptions accepted: pb1115_prototype_group_description, SR-13_7_3-2."
+}

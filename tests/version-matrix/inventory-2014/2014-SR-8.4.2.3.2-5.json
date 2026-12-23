@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.3.2-5",
+ "rule-digest": "a1179abc64eb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModBinder.RefModOf; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModBinder.ReadScreenedRefMod",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-SR-8_4_2_3_2-5; conformance:cases/8.4.3.3-Reference-modification/pb73_table16_function_type_and_boolean_view; conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-GR-8_4_2_3_3-1; conformance:cases/13.18.38-OCCURS/pb202_odo_refmod_national_group; conformance:cases/8.4.3.3-Reference-modification/pb70_group_reference_modification; conformance:cases/14.9.48-UNSTRING/pb4305_unstring_sender_reference_modified_2002",
+ "notes": "§2014:8.4.2.3.2 SR5. Modification where an item of the class is permitted, by class, sending and receiving: alphanumeric (2002-SR-8_4_2_3_2-5), boolean (pb73), national (2002-GR-8_4_2_3_3-1 sending, pb202 receiving). Beyond MOVE: INSPECT, UNSTRING, class condition, EVALUATE and intrinsic arguments (pb70 T9, T10, T12, T14, T17, T18), UNSTRING sender (pb4305)."
+}

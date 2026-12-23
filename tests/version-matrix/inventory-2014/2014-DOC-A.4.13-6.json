@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-6",
+ "rule-digest": "37448989356c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-6; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages",
+ "notes": "§2014:A.4.13 item 6. Claimed. VALIDATE-STATUS clause: the status lines of pb5577-validate-status-stages change."
+}

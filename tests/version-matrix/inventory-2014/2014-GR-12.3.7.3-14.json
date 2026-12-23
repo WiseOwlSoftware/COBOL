@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-14",
+ "rule-digest": "34b8b4d61c34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KeywordOmittedFunction; src/WiseOwl.Cobol.Compiler/Binding/FunctionWord.cs#FunctionWord; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#IsRepositoryIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#TryIntrinsicOfThisCompilation; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#IsFunctionBearing",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/l1_repository_bare_intrinsic_names; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-GR-12_2_7_3-14; conformance:cases/12.3.8-REPOSITORY/pb1083_all_intrinsic_edition_names",
+ "notes": "§2014:12.3.7.3 GR14 \"If ALL is specified in the intrinsic format of\". ALL INTRINSIC declares every intrinsic-function-name of the 2014 list: l1_repository_bare_intrinsic_names calls INTEGER-OF-FORMATTED-DATE, a name the 2002 list lacks, without FUNCTION (BARE-IOFD=0143951); the common names (2002-GR-12_2_7_3-14); edition-specific names (pb1083_all_intrinsic_edition_names)."
+}

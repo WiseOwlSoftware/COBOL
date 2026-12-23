@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.43.3-6",
+ "rule-digest": "6b9b7dfb6f2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#FileModel.RecordWidth",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb1276_record_contains_sizes_file; conformance:cases/13.18.43-RECORD/pb5785_relative_read_return_into_larger",
+ "notes": "§2014:13.18.43.3 GR6. Fixed records of integer-1 bytes: pb1276 record count/content and the 12-byte RETURN image would change if the description sized the record."
+}

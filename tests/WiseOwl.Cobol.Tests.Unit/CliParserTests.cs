@@ -232,7 +232,8 @@ public sealed class CliParserTests
     /// <summary>⛔ <c>--repository-update</c> (DESIGN-external-repository §9.1, §7.1, REPO-8) — whether the module
     /// carries its units' signatures for a later compilation's REPOSITORY paragraph to bind against. An ABSENT option is
     /// <c>on</c>, <c>off</c> writes a module with no signature, and anything else is a CLI argument error, as for
-    /// <c>--sign-encoding</c>; the option must not swallow a following flag.</summary>
+    /// <c>--sign-encoding</c>; the option must not swallow a following flag. It is the mechanism of §2014:8.13 p3 ("a mechanism that
+    /// allows the user to specify whether to update the external repository"), so the driver options carry it.</summary>
     [Fact]
     public void RepositoryUpdate_DefaultsToOn_SelectsOff_AndRejectsAnythingElse()
     {
@@ -245,6 +246,24 @@ public sealed class CliParserTests
         Assert.Contains(Errors("a.cob", "--repository-update", "yes"), m => m.Contains("--repository-update must be one of"));
         Assert.Contains(Errors("a.cob", "--repository-update", "1"), m => m.Contains("--repository-update must be one of"));
         Assert.NotEmpty(Errors("a.cob", "--repository-update", "--run"));
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob")).RepositoryUpdate);
+        Assert.False(Program.ToDriverOptions(Resolve("a.cob", "--repository-update", "off")).RepositoryUpdate);
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob", "--repository-update", "off")).RepositoryCheck);
+    }
+
+    /// <summary><c>--repository-check</c>: §2014:8.13 p4, "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in
+    /// prototypes and definitions" (§2002:8.13 p5 and §2023:8.13 say the same). On unless the user says off, on/off in any case, anything else a CLI argument error;
+    /// the driver options carry what the command line says.</summary>
+    [Fact]
+    public void RepositoryCheck_DefaultsToOn_SelectsOff_AndRejectsAnythingElse()
+    {
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob")).RepositoryCheck);
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob", "--repository-check", "on")).RepositoryCheck);
+        Assert.False(Program.ToDriverOptions(Resolve("a.cob", "--repository-check", "off")).RepositoryCheck);
+        Assert.False(Program.ToDriverOptions(Resolve("a.cob", "--repository-check=OFF")).RepositoryCheck);
+        Assert.True(Program.ToDriverOptions(Resolve("a.cob", "--repository-check", "off")).RepositoryUpdate);
+        Assert.Contains(Errors("a.cob", "--repository-check", "yes"), m => m.Contains("--repository-check must be one of"));
+        Assert.NotEmpty(Errors("a.cob", "--repository-check", "--run"));
     }
 
     /// <summary><c>--repository-definitions</c>: off unless the publisher asks (docs/OO_DESIGN.md, "A copy of an imported class", R1), on/off in any case, anything

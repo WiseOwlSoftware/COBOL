@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.3-p3",
+ "rule-digest": "9cd1ff30211a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.1-Format-arguments-to-international-date-and/GR-15_3_1_3-p3",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.3: the day-of-month subfield runs from 01 to the last day of the month of the year."
+}

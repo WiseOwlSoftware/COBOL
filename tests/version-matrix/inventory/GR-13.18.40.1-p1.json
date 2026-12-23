@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.18.40.1-p1",
+ "rule-digest": "a960bdf3bc60",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/FMT-13_18_40_2",
+ "editions": "85,2002,2014,2023",
+ "notes": "Describes the PICTURE clause; its syntax and general rules (§2023:13.18.40) carry the effect."
+}

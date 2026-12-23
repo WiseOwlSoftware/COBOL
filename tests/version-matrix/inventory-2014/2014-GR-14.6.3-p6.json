@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p6",
+ "rule-digest": "1850c67541c6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.6.3-p6",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-14.6.3-p6 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The paragraph only defines the term (§2014:14.6.3 p6); the transfers of control it refers to are required by the other rules of the clause."
+}

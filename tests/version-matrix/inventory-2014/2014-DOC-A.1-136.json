@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-136",
+ "rule-digest": "54b4739fe142",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-136; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#ConnectorLockMax; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#LockRecord; src/WiseOwl.Cobol.Runtime/IO/Sharing/PhysicalFileTable.cs#PreflightNewLock",
+ "test-ref": "conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb338_read_lock_limit_position; conformance:cases/_unassigned/pb2848_lock_ceiling_after_record_rules",
+ "notes": "§2014:A.1 item 136. The 16th lock is status 54: the pb338 and pb2848 lines change under another ceiling."
+}

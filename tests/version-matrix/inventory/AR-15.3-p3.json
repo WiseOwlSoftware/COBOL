@@ -1,5 +1,10 @@
 {
  "rule-id": "AR-15.3-p3",
  "rule-digest": "34a2d8690e6a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IsVariableLengthGroup; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#CheckArgumentClasses",
+ "test-ref": "conformance:cases/15.3-Arguments/pb124-vlg-function-argument; conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/15.3-Arguments/function_argument_dynamic_capacity_group_refused",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3. Arms: a function that does not permit it refuses (pb124-vlg-function-argument, COBOL1627); LENGTH and BYTE-LENGTH, which permit it, accept (pb61). A group made variable-length by a dynamic-capacity table is refused (function_argument_dynamic_capacity_group_refused).",
  "sets-exception": "no"
 }

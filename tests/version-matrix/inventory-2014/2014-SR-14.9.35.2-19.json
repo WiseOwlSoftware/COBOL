@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-19",
+ "rule-digest": "dbef5caa0790",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#PtrBinder.BindSetAddress; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#AddressOfRestriction; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetPointer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb548-set-unrestricted-into-restricted; conformance:cases/13.18.60-USAGE/pb548-set-restricted-into-unrestricted; conformance:cases/14.9.39-SET/pb665-set-address-of-untyped-from-restricted; conformance:cases/14.9.39-SET/pb153-set-address-strong-to-unrestricted; conformance:cases/14.9.39-SET/pb153-set-unrestricted-to-address-of-strong; conformance:cases/14.9.39-SET/pb7702-address-of-strong-group-to-null; conformance:cases/14.9.39-SET/pb7702-address-of-restricted-pointer-to-null; conformance:cases/14.9.39-SET/pb7702_null_where_admitted; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-19",
+ "notes": "§2014:14.9.35.2 SR19. Sentence 1 (restricted identifier-5: NULL or the same type): pb548 unrestricted-into-restricted, NULL admitted in pb7702_null_where_admitted; sentence 2 (strong group or restricted pointer, no NULL): pb153 and the two pb7702 refusals (they would compile); sentence 3: pb548 restricted-into-unrestricted, pb665."
+}

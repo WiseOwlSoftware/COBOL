@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.11.2-1",
+ "rule-digest": "49fef9b0e657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlKeyRules.cs#Rules",
+ "test-ref": "conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-SR-12_4_4_11_2-1; conformance:cases/12.4.4.11@2014-RECORD-KEY-clause/2014-SR-12_4_4_11_2-1-2",
+ "notes": "§2014:12.4.4.11.2 SR1 \"Data-name-1 and data-name-2 shall not be subscripted\". data-name-1 subscripted refused and data-name-2 subscripted refused, one program each (placed, COBOL2024); the control runs."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.11.3-4",
+ "rule-digest": "74413c32a568",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#GuardedStore",
+ "test-ref": "conformance:cases/14.9.12-DIVIDE/GR-14_9_12_4-4; conformance:cases/14.8.11@2002-DIVIDE-STATEMENT/2002-GR-14_8_11_3-4",
+ "notes": "§2014:14.9.11.3 GR4. Arms: a) divisor determined first (A INTO A B prints B= 5, not 20); b) left to right with identification as each dividend is reached (D INTO I T(I): T2=20 T4=80). Matched at 2014."
+}

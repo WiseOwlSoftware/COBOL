@@ -3,6 +3,6 @@
  "rule-digest": "7c53726125a2",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#AttachPerEvaluation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
- "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-2",
+ "test-ref": "conformance:cases/8.8.4@2002-Conditional-expressions/2002-GR-8_8_4_3-2; conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb7906_inserted_subject_evaluated_anew",
  "notes": "§2002:8.8.4.3 GR2 'Values are established for arithmetic expressions and functions if and when the conditions containing them are evaluated.' Case run at --std 2002: MATCH (3 / 1 / NOT-TRUE): 'PERFORM UNTIL I * 2 > N' sees N changed inside the loop (exit at I=3), 'UNTIL FUNCTION MAX(K N) > 5' re-evaluates the function at each test (K=1), NOT (I * 2 > N) is evaluated when reached. The condition renders as a C# expression evaluated at each test; per-evaluation function activations attach to the condition (AttachPerEvaluation, from PerformBinder and from non-first AND/OR operands in BindFlatSequence) so they run only when C#'s short-circuit reaches them."
 }

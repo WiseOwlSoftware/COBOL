@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-21",
+ "rule-digest": "a5507ee70ed7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb5577-validate-content-stage; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-20; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-21",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Entries that did not act in the content stage would print Z:OK and drop EC-VALIDATE-CONTENT lines."
+}

@@ -53,6 +53,9 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
         gap = new(null, item);
         // A report SUM counter's register: the engine holds its value, so its place is the counter's.
         if (facts.SumCounterPlaceOf(item) is { } counter) return counter;
+        // A CAPACITY register is a view over its table's current capacity (§2023:13.18.38.4 GR15), named by a data division clause.
+        if (item.CapacityOf is { } dynamicTable)
+            return indexExprs.Count == 0 && BuildTablePath(dynamicTable) is { } tablePath ? new CapacityRegisterPlace(tablePath, item) : null;
         // A level-66 RENAMES entry (ISO §2023:13.18.45) is a data item of its own that owns no storage — its place is
         // composed from the places of the items it renames (it is built HERE, in the one builder,
         // so every caller — a reference-modified alias above all — receives it the same way).
@@ -332,6 +335,17 @@ internal sealed class PlaceBuilder(IPlaceFacts facts)
     /// data-name-1 instead of the area precisely because the area was not a thing a verb could simply ask
     /// for.</para></summary>
     public Place? RecordArea(FileModel file) => file.AreaRecord is { } area ? ResolveItem(area) : null;
+
+    /// <summary>The control data items GENERATE and TERMINATE store into for <paramref name="report"/>, which the statement never names:
+    /// "If any control footing is defined for the report, the current contents of control data items are saved and the corresponding
+    /// prior controls are stored in the control data items before any control footing is printed" (§2023:13.18.16.4 GR4a; GR5 for
+    /// TERMINATE). None for a report with no control footing (GR4b stores the prior controls alone).</summary>
+    public IEnumerable<Place> ControlStores(ReportModel report)
+    {
+        if (!report.Groups.Any(g => g.Kind == ReportGroupKindModel.ControlFooting)) yield break;
+        foreach (var control in report.Controls)
+            if (control.Item is { } item && ResolveOccurrence(item, control.Occurrence) is { } place) yield return place;
+    }
 
     /// <summary>⛔ THE PLACES AN INPUT-OUTPUT STATEMENT STORES INTO THROUGH ITS FILE CONNECTOR, which the statement names
     /// by its file and never by the item: <paramref name="store"/> of <paramref name="file"/>. Asked by

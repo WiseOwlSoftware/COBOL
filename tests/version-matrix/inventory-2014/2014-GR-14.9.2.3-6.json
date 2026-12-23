@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.2.3-6",
+ "rule-digest": "dd641c45f238",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/EcNameSetBinder.cs#EcWrap; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#BindAddCorresponding",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_sending_sweep; conformance:cases/14.9.2-ADD/pb230_incompatible_corresponding; conformance:cases/14.9.2-ADD/corresponding_rounded_mode; conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.2-ADD/GR-14_9_2_4-5; conformance:cases/14.9.2-ADD/ca4_giving_composite",
+ "notes": "§2014:14.9.2.3 GR6 points to five clauses; each is wired to ADD: incompatible data (pb230 sweep, ADD 1 TO N lines; pb230 CORR 'CAUGHT='), ROUNDED (corresponding_rounded_mode 'NEAR  P=1.3'), SIZE ERROR (phrase_order_arithmetic 'ADD2-ON'), CORRESPONDING (GR-14_9_2_4-5), arithmetic statements (ca4). The contents of those clauses are judged on their own rows. All passed at 2014 (some need widening)."
+}

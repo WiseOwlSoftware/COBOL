@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-80",
+ "rule-digest": "3489b2290f40",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-80; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Clock",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_formatted_current_date_accuracy",
+ "notes": "§2014:A.1 item 80. Seven clock digits: the FRAC7=NUMERIC line of the case, and zeros from the eighth digit on."
+}

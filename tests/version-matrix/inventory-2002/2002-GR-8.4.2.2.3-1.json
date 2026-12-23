@@ -3,6 +3,6 @@
  "rule-digest": "ec0018e6114f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBinder.UdfActivate",
- "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-GR-8_4_2_2_3-1-2",
+ "test-ref": "conformance:cases/8.4.2.2@2002-FUNCTION-IDENTIFIER/2002-GR-8_4_2_2_3-1-2; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb7741_returned_value_is_a_native_operand",
  "notes": "§2002:8.4.2.2.3 GR1. The intrinsic half is witnessed by 2002-GR-8_4_2_2_3-1; this case shows the user-function half with three RETURNING descriptions (numeric-edited, numeric with a decimal, alphanumeric) that would print differently if the temporary took any other description. UdfBinder.UdfActivate clones the RETURNING item for the result temporary."
 }

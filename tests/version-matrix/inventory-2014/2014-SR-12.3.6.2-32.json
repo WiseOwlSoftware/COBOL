@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-32",
+ "rule-digest": "2c78a1f651a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#DynamicLengthStructureBind",
+ "test-ref": "conformance:cases/8.3.1.1.2@2014-System-names/2014-GR-8_3_1_1_2_9-p1",
+ "notes": "§2014:12.3.6.2 SR32. The implementor's set of physical-structure-names is empty and documented (docs/CONFORMANCE D-DL3). Run at --std 2014: VSTRING refused COBOL2257; supporting a name the documentation does not specify would accept this program."
+}

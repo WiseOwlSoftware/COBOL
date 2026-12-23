@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.19.3-9",
+ "rule-digest": "c2dc69a7b681",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Model/OccurrenceCounts.cs#Capacity; src/WiseOwl.Cobol.Lowering/Verbs/InitializeEmitter.cs#EmitAction",
+ "test-ref": "conformance:cases/8.4.3.11-Data-address-identifier/pb1042_cell_variable_components; conformance:cases/14.9.20-INITIALIZE/pb393_initialize_dyn_group; conformance:cases/14.9.20-INITIALIZE/GR-14_9_20_4-10",
+ "notes": "§2014:14.9.19.3 GR9. Arms: without the INITIALIZED phrase every element up to the current capacity is initialized and the capacity is unchanged (pb393_initialize_dyn_group, GR-14_9_20_4-10); with the INITIALIZED phrase the same (pb1042 line 5: capacity 5, five blank and zero elements)."
+}

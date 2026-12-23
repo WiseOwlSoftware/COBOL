@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.63.2-3",
+ "rule-digest": "e31ae9c257b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#CobolIntrinsics.NumvalCDec",
+ "test-ref": "conformance:cases/15.55@2002-NUMVAL-C-FUNCTION/2002-AR-15_55_2-3-2; conformance:cases/15.68.3-Argument-rules/pb4359_numval_c_anycase_2002",
+ "notes": "Ignoring or always applying case folding changes the ANYCASE and exception lines (both arms)."
+}

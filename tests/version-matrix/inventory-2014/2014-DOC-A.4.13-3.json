@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.13-3",
+ "rule-digest": "1c996ed93cdc",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.13-3; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder",
+ "test-ref": "conformance:cases/13.18.18-DESTINATION/pb5577-validate-default-destination",
+ "notes": "§2014:A.4.13 item 3. Claimed. DESTINATION clause: the items pb5577-validate-default-destination fills change."
+}

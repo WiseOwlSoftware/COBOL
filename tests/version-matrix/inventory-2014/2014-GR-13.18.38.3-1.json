@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-1",
+ "rule-digest": "4d4f91402a3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolTable.cs#At; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RefReceiving; src/WiseOwl.Cobol.Lowering/DataDivision/FieldInitializer.cs#FieldInit",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence; conformance:cases/13.18.38-OCCURS/l1c20_occurs_usage_per_occurrence; conformance:cases/13.18.38-OCCURS/l1c20_occurs_dynamic_clauses_per_occurrence; conformance:cases/13.18.38-OCCURS/l1c20_occurs_dynamic_usage_per_occurrence",
+ "notes": "Same words as 2023. Arms: clauses and usages per occurrence in fixed and dynamic tables; a clause applied only to the first occurrence changes a printed line. The index rules that share the heading are other rows."
+}

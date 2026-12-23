@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.12-p1",
+ "rule-digest": "fbb241d042fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand",
+ "test-ref": "conformance:cases/11.3-CLASS-ID/GR-11_3_4-5; conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-3; conformance:cases/9.3-Objects/GR-9_3_12-p1",
+ "editions": "2002,2014,2023",
+ "notes": "Expansion with a class actual runs as an ordinary class. Arm interface-name as a class actual: probe only, passes. §2023:9.3.12."
+}

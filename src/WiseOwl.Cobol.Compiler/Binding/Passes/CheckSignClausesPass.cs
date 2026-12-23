@@ -84,7 +84,7 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// <summary>A numeric data description entry whose WRITTEN picture character-string contains the symbol 'S' — the
     /// entry both editions' SIGN rules name; at --std 85 a BLANK WHEN ZERO promotion of one is such an entry too
     /// (<see cref="PicInfo.PictureIsSignedNumeric"/>).</summary>
-    private static bool IsSignedNumericEntry(DataItem d) =>
+    internal static bool IsSignedNumericEntry(DataItem d) =>
         d.IsElementary && d.Pic is { PictureIsSignedNumeric: true } && d.PictureText is not null;
 
     /// <summary>The signed numeric items below <paramref name="group"/> that its own clause applies to: every one not

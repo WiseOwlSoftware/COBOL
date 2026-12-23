@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-13",
+ "rule-digest": "70de0e5c3100",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupCensus",
+ "test-ref": "conformance:cases/13.18.57-TYPE/pb1299-two-report-headings; conformance:cases/13.18.57-TYPE/pb1299-two-page-headings; conformance:cases/13.18.57-TYPE/pb1299-two-page-footings; conformance:cases/13.18.57-TYPE/pb1299-two-report-footings; conformance:cases/13.18.57-TYPE/pb1299_report_group_census_legal",
+ "notes": "A second RH, PH, PF or RF is refused per kind and one of each accepted; a kind missing from the census would compile its refusal program."
+}

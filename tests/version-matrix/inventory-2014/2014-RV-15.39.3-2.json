@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.39.3-2",
+ "rule-digest": "72d3e3b0ecb2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#IntrinsicBinder.BindAlgebraicFold",
+ "test-ref": "conformance:cases/15.43.4-Returned-value-rules/l1_highest_algebraic_note_table",
+ "notes": "Any other extreme value changes a line of the NOTE table."
+}

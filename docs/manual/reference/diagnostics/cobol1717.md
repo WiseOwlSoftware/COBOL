@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `usage-encoding-phrase-scope`
 - **Rule:** ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) / [§2023:13.18.60.4 GR20](../../../standard/2023/clause-13-18-60/#13-18-60-4-gr20)
-- **At `--std 85`:** The fixed-width binary usages (BINARY-CHAR and its kin), the ENDIANNESS and encoding phrases of USAGE, and the ARITHMETIC clause are not in ANSI X3.23-1985, so the 1985 text has no rule of them.
+- **At `--std 85`:** [§1985:VI.5.14.2](../../../standard/1985/section-vi-5/#vi-5-14-2)
 
 ISO [§2023:13.18.60.2](../../../standard/2023/clause-13-18-60/#13-18-60-2) general format: the encoding-phrase is written only with the standard DECIMAL floating-point usages, FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 — it is absent from every other line of the figure, the standard BINARY float usages included. [§2023:13.18.60.4](../../../standard/2023/clause-13-18-60/#13-18-60-4) general rule 20a says the same in prose: "The BINARY-ENCODING phrase specifies that the encoding of the information in a data item described with any standard decimal floating-point usage is the binary encoding as specified in ISO/IEC 60559:2020, 3.5."
 <!-- /generated:summary -->

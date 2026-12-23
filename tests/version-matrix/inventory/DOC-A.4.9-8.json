@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.9-8",
  "rule-digest": "a30200d49cf5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.9; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/GR-13_18_40_5-14; conformance:cases/14.6.13.2-Incompatible-data/pb835_numvalc_locale_grouping",
+ "editions": "2014,2023",
+ "notes": "Claimed; the item is right justified in SIZE positions, and the EDIT line has the separators of the locale.",
  "enumerates": "none"
 }

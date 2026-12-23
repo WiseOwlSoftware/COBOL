@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.16.2-1",
+ "rule-digest": "1dd7d1e8e34f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindGoTo; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandClassScreen.cs#OperandClassScreen",
+ "test-ref": "conformance:cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1; conformance:cases/14.9.17-GO-TO/pb210-go-to-depending-noninteger; conformance:cases/14.9.17-GO-TO/pb212_operand_class_screens; conformance:cases/8.4.3.2-Function-identifier/pb1421-goto-depending-numeric-function; conformance:cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-2; conformance:cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1-3",
+ "notes": "§2014:14.9.16.2 SR1. Arms: elementary integer admitted (pb212, controls); non-integer refused (pb210); numeric function refused (pb1421); alphanumeric, numeric-edited and group selectors refused (drafts, COBOL2324)."
+}

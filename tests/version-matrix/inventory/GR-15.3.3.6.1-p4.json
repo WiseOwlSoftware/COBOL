@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.6.1-p4",
+ "rule-digest": "f937a3f79032",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Analyze",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/offset_zero_sign_requires_zero_offset",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.6.1: a zero sign is valid only with a zero offset (offset_zero_sign_requires_zero_offset)."
+}

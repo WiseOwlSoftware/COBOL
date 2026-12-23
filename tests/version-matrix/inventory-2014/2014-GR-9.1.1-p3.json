@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-p3",
+ "rule-digest": "60e5c45ce10b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.1-p3",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.1-p3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. Both sentences are vocabulary: the distinction, and what a logical record is; what the statements do with a record is required by 2014-GR-9.1.1-p2 and the READ and WRITE rules (§2014:9.1.1 p3)."
+}

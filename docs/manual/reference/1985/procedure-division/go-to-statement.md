@@ -66,6 +66,10 @@ header and a format 1 GO TO statement ([§1985:VI.6.15.3 SR2](../../../../standa
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
+The conformance statement records these entries for this entry's COBOL-85 rules:
+
+- **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
+
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
@@ -150,7 +154,7 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.17-GO-TO/pb2610_go_to_before_conditional`
@@ -163,4 +167,5 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/suite02-go-to-optional-flagged`
+- `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->

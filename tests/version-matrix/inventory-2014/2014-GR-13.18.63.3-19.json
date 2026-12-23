@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-19",
+ "rule-digest": "4c7b688e0b96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#FieldPlacements; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#LinePresent; src/WiseOwl.Cobol.Lowering/Verbs/ReportSectionEmitter.cs#RepetitionTest",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-report-suppress; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry",
+ "notes": "Text equal to the twins; nothing it refers to differs at 2014. Arms: printed (line 1), GROUP INDICATE (line 2), PRESENT WHEN (lines 2 and 3), OCCURS DEPENDING ([CCC CCC] would gain items)."
+}

@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.8.4.1.1.10-1",
  "rule-digest": "25ee5c3b9707",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FieldOperand; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderNumericRelational",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#FieldOperand; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#NumericRelationalNode",
  "test-ref": "conformance:cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/l1c32_index_name_relation",
- "notes": "Own verdict from the read lineage-reads-2002/x-20.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.4.2.13-1, witnessed at 2002 by the cases test-ref names. The read: Word-identical to 1985 VI.6.3.1.1.3 (1) (as corrected by Amendment 2 for item 2), whose record is KEPT to the word-identical 2023 rule GR-8.8.4.2.13-1. 2002 adds no index form a 1985 program lacks for this pair, and the tests run at --std 2002 with the expected result. Cited: §2002:8.8.4.1.1.10 GR1."
+ "notes": "Own verdict from the read lineage-reads-2002/x-20.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer GR-8.8.4.2.13-1, witnessed at 2002 by the cases test-ref names. The read: Word-identical to 1985 VI.6.3.1.1.3 (1) (as corrected by Amendment 2 for item 2), whose record is KEPT to the word-identical 2023 rule GR-8.8.4.2.13-1. 2002 adds no index form a 1985 program lacks for this pair, and the tests run at --std 2002 with the expected result. Cited: §2002:8.8.4.1.1.10 GR1. retired-witness: src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#RenderNumericRelational (RenderNumericRelational is now ConditionRenderer.NumericRelationalNode (kb/Work PB7884))"
 }

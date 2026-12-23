@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.1.2.2-1",
+ "rule-digest": "dc15d0c51a67",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ActiveClassFormalMismatch",
+ "test-ref": "conformance:cases/14.8.1.2@2014-Elementary-items/2014-SR-14_8_1_2_2-1; conformance:cases/14.7.1.2@2002-Elementary-items/2002-SR-14_7_1_2_2-1",
+ "notes": "§2014:14.8.1.2.2 SR1. Accepted with SELF, SUPER and an ACTIVE-CLASS reference, arguments ACTIVE-CLASS, SELF, NULL and FACTORY (third draft; also 2002-SR-14_7_1_2_2-1 for SELF). Invoked through a plain class reference refused (first draft). FACTORY presence differing refused (second draft)."
+}

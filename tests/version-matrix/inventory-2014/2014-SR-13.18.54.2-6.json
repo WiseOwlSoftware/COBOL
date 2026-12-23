@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.54.2-6",
+ "rule-digest": "3cabf02c8d46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ReportSectionNameIn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#SubscriptWordsOfReference; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandNames.cs#ScreenReportSubscripts",
+ "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-SR-13_18_54_2-6; conformance:cases/13.18.54-SUM/SR-13_18_54_3-6; conformance:cases/13.18.54-SUM/pb883-sum-expression-report-section; conformance:cases/13.18.54-SUM/pb1295-sum-expression-subscripted-by-sum-counter; conformance:cases/13.16.52@2002-SUM-CLAUSE/2002-SR-13_16_52_2-5",
+ "notes": "§2014:13.18.54.2 SR6. An arithmetic expression addend whose identifiers are outside the report section, or sum counters of this report: SR-13_18_54_3-6. A report section name refused: pb883-sum-expression-report-section and 2002-SR-13_16_52_2-5; a sum counter as subscript: pb1295. Identifiers of the file, local-storage and linkage sections: the placed program (each section has its own total)."
+}

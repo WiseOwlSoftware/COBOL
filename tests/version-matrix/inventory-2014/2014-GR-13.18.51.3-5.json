@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.51.3-5",
+ "rule-digest": "0254ca045939",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#RecordFormat.ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#FileRegistrationEmitter.RecordFormatRegistration",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-5; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_without_code_set_or_format_has_no_effect",
+ "notes": "§2014:13.18.51.3 GR5 with docs/conformance/12/2014-DOC-A.1-154.md (the clause takes effect for none of the statements). Arms: READ (select_when_without_code_set_or_format_has_no_effect); WRITE FILE and REWRITE FILE give 00 for an unmatched tag (the placed program)."
+}

@@ -4672,7 +4672,13 @@
     "VCR-7.137",
     "VCR-7.141",
     "VCR-7.142",
-    "VCR-7.146"
+    "VCR-7.146",
+    "VCR-7.147",
+    "VCR-7.148",
+    "VCR-7.149",
+    "VCR-7.150",
+    "VCR-7.151",
+    "VCR-7.152"
    ],
    "verdict": "not-variant",
    "class": "later-edge",

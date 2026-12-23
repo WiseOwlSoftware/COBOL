@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.6.3-1",
+ "rule-digest": "07c83ee74875",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConfigurationStep.cs#Inherit; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ConfigurationNames.cs#MnemonicNamed",
+ "test-ref": "conformance:cases/11.9-OPTIONS/pb60_nested_configuration_inheritance; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/_unassigned/pb3154_contained_symbolic_character; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-1",
+ "notes": "§2014:12.3.6.3 GR1: contained programs' class, currency, switch, alphabet, locale and symbolic-character results change if not inherited (run at 2014). Probe gr1_nested also used mnemonic-name, alphabet in SORT and currency symbol from a doubly nested program."
+}

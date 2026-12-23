@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.6.3-7",
+ "rule-digest": "239454c575d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseByFormat; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl",
+ "test-ref": "conformance:cases/12.4.6.4-SAME/pb235_same_record_area_close; conformance:cases/14.9.6-CLOSE/GR-14_9_6_4-7",
+ "notes": "The area stays available while another SAME RECORD AREA file is open (A and B keep their content on the CLOSE-A= line). Unavailability and undefined availability cannot be observed without referencing an unavailable area, which has no defined result. Widen to 2014: GR-14_9_6_4-7 (accept {from: 2023})."
+}

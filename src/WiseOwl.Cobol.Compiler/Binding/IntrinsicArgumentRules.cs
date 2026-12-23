@@ -897,7 +897,10 @@ internal static partial class IntrinsicArgumentRules
         // §2023:15.18.1's own result table enumerates only display and national boolean rows — usage bit satisfies neither of
         // r2's families, so the screen rejects it. A numeric result answers null here (a VALUE, not a stored character
         // string): §2023:15.2 states no usage for it. The usage-by-type table is the ONE IntrinsicSig.ImplicitUsageOf.
-        //
+        // An INDEX function (§2023:15.2 GR6) is an index data item (§2023:8.5.2.8), whose usage is index: the screens refuse
+        // `BASECONVERT(MAX(IX1 IX2) 16 10)` and `CONVERT(MAX(IX1 IX2) ANY ANUM HEX)` as they refuse IX1. Asked before the category,
+        // which folds index into numeric.
+        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultType: IntrinsicType.Index } } => Usage.Index,
         BoundComputedOperand { Expr: BoundIntrinsicCall ic } => IntrinsicSig.ImplicitUsageOf(ic.ResultCategory),
         // ⛔ A COUNTER REGISTER IS AN ITEM WITH A USAGE LINAGE-COUNTER's description is a DISPLAY
         // integer item and LINE-/PAGE-COUNTER's an unsigned 32-bit BINARY one (AlgebraicRanges.CounterRegisterUsage, the ONE
@@ -1711,7 +1714,7 @@ internal static partial class IntrinsicArgumentRules
     private static BoundExpr? LiteralScaleZeroForm(BoundExpr e)
     {
         // ⛔ A SUBTREE THAT NEEDS NO REWRITE IS RETURNED AS THE INSTANCE IT WAS: the binder's evaluation-order analysis
-        // (ArgumentOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node made it lose
+        // (OperandOrder, §2023:8.4.3.2.4 GR2) holds an argument by reference, and a rebuilt-but-equal node made it lose
         // the frozen value of `FUNCTION SUM(WS-B * WS-B, FUNCTION RVBMP(WS-B))` (pb3974_expression_subject_frozen_past_carrier);
         // an integer constant such as `10 ** 40` is no business of this rewrite either.
         if (!WrittenWithFraction(e)) return e;

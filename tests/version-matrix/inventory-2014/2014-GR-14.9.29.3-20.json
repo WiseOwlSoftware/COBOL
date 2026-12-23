@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-20",
+ "rule-digest": "577b3f90d651",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead",
+ "test-ref": "conformance:cases/14.9.30-READ/pb340_advancing_on_lock_relative; conformance:cases/14.9.30-READ/pb340_advancing_on_lock_indexed; conformance:cases/14.8.29@2002-READ-STATEMENT/g2rd-format-arms",
+ "notes": "§2014:14.9.29.3 GR20. Skips repeatedly to an unlocked record with no conflict: T3 of the pb340 cases. End of file under NEXT: T5=EOF|10; beginning under PREVIOUS: T4B=EOF|10. A file not open for sharing ignores the phrase: line S1 of g2rd-format-arms."
+}

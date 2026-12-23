@@ -63,13 +63,16 @@ class OlderAnnex(NamedTuple):
 
     section: str   #: its section of the statement
     edition: int   #: the edition whose annex it is
-    annex: str     #: the list the edition's catalog files the items under (its rows' `section`)
+    annex: str     #: the list the edition's catalog files the items under: its rows' `section`, or the clause its rows'
+                   #: sections are subclauses of (2014's A.4, whose lists are A.4.1 to A.4.13)
     shares: str    #: the section whose row keys a row's `Shares` cell may name
 
 
 #: The older editions' annex registers: 2002's Annex B.1 (implementor-defined, sharing §7's A.1 determinations) and Annex B.3
-#: (processor-dependent, sharing §2's A.3 dispositions).
-OLDER_ANNEXES = (OlderAnnex("10", 2002, "B.1", A1_SECTION), OlderAnnex("11", 2002, "B.3", A3_SECTION))
+#: (processor-dependent, sharing §2's A.3 dispositions); 2014's Annexes A.1, A.3 and A.4 (the optional elements, sharing §5's).
+OLDER_ANNEXES = (OlderAnnex("10", 2002, "B.1", A1_SECTION), OlderAnnex("11", 2002, "B.3", A3_SECTION),
+                 OlderAnnex("12", 2014, "A.1", A1_SECTION), OlderAnnex("13", 2014, "A.3", A3_SECTION),
+                 OlderAnnex("14", 2014, "A.4", A4_SECTION))
 
 #: A section heading: `## 7. Annex A.1 …` or `### 3.2 Nonstandard extensions …` — its level, its number, nothing after the
 #: number but the full stop the top-level headings carry.

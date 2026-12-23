@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.2-T2.2",
+ "rule-digest": "3555c1f39957",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_2-T2_2",
+ "notes": "§2014:8.1.2 Table 2 row 2. All ten digits in literals and values (the 1234567890 and 246913569 lines)."
+}

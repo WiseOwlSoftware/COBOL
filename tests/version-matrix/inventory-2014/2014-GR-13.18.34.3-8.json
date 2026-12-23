@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-8",
+ "rule-digest": "0711e8dfc5f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-22; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "Pages are contiguous (§2014:13.18.34.3 GR8): any added spacing would change LINAGE=/AAA////BBB/ and the B@= 11 position."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.1.3-9",
+ "rule-digest": "d4c3b64f0645",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/AcceptSource.cs#Day",
+ "test-ref": "conformance:cases/14.8.1@2002-ACCEPT-STATEMENT/g2acp01_chronological_items; conformance:cases/14.9.1-ACCEPT/GR-14_9_1_4-9",
+ "notes": "§2014:14.9.1.3 GR9. Arms: five digits ('GR9 INTO X(7)' changes), two low-order year digits then day of year 001-366 ('GR9 DAY: 5 DIGITS = YYDDD', computed from INTEGER-OF-DATE). Both passed at 2014."
+}

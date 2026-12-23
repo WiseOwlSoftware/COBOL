@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-B.1-p2",
+ "rule-digest": "60b71df5ed74",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Additional; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsWordCharacter",
+ "test-ref": "conformance:cases/C@2002-Rules/2002-SR-C-p2; conformance:cases/C@2002-Rules/2002-SR-C-p3",
+ "notes": "§2014:B.1 p2. The paragraph admits three characters to words. MIDDLE DOT: 2002-SR-C-p2 (its words with U+00B7 would be refused). Hyphen and underscore: 2002-SR-C-p3 (WS_COUNT-1, WS-COUNT_1)."
+}

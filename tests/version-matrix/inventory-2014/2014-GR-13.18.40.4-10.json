@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.4-10",
+ "rule-digest": "4cded38bc74d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolLocaleEdit.cs#Format",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-10; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2pic01_cd_record_picture-ws",
+ "notes": "Zero into a BLANK WHEN ZERO locale item is all spaces while the same picture without it prints 0.00 (L2 vs L3)."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.6-p6",
+ "rule-digest": "67c997dc2e93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Deferred; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#DeferralRegion",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb230_incompatible_corresponding",
+ "editions": "2002,2014,2023",
+ "notes": "pb230: the first pair holds invalid data, B2=2 C2=3 are still added and moved, and CAUGHT=EC-DATA-INCOMPATIBLE runs after them, for ADD and MOVE CORRESPONDING. A WHEN phrase also runs after all pairs (probed at 2023: X2 = 001002)."
+}

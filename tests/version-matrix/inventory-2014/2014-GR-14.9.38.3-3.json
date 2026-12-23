@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.38.3-3",
+ "rule-digest": "d630e8b4ccd9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem",
+ "notes": "§2014:14.9.38.3 GR3. STOP RUN WITH NORMAL ends the process with exit status 0."
+}

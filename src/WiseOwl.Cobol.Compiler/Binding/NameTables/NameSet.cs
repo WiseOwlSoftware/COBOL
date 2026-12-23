@@ -31,8 +31,10 @@ internal enum NameSetClass
     CdName = 1 << 8,
     /// <summary>A named CAPACITY register.</summary>
     CapacityRegister = 1 << 9,
+    /// <summary>A record-key-name.</summary>
+    RecordKeyName = 1 << 10,
     /// <summary>Every class.</summary>
-    All = (1 << 10) - 1,
+    All = (1 << 11) - 1,
 }
 
 /// <summary>⛔ THE NAME SET OF ONE SOURCE ELEMENT: §1985:X.1.3.8.2 GR1's set of names across every class, as ONE ordered list of rows
@@ -48,7 +50,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
     /// other classes are answered by the data-name lookup itself (a data item, a report entry, a sum counter) or by their own one
     /// lookup (a CAPACITY register, <c>ReferenceResolver.CapacityRegisterFor</c>).</summary>
     internal const NameSetClass ReferenceableOtherThanData = NameSetClass.ConstantName | NameSetClass.IndexName
-        | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.ConditionName;
+        | NameSetClass.FileName | NameSetClass.ReportName | NameSetClass.CdName | NameSetClass.ConditionName | NameSetClass.RecordKeyName;
 
     /// <summary>One row's arm: it offers each declaration of <paramref name="key"/> its class holds that the written
     /// <paramref name="qualifiers"/> reach, in the view <paramref name="referencedIn"/> names (null: as declared), to
@@ -61,7 +63,7 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
 
     /// <summary>⛔ THE ONE ENUMERATION OF THE CLASSES, IN THE ARM ORDER (at a tie the first row keeps the
     /// answer): data item, report entry, sum counter, constant-name, index-name, file-name, report-name, cd-name, condition-name,
-    /// CAPACITY register. A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, sum counter or CAPACITY
+    /// CAPACITY register, record-key-name (which one file-name may qualify). A class that takes no qualifier (a file-name, report-name, constant-name, cd-name, sum counter or CAPACITY
     /// register held by spelling) is in the set only for an unqualified reference: qualification is applied first, and a qualified
     /// reference does not identify it. A type declaration's condition-name identifies nothing alone (§2023:13.18.58.4 GR1), so it is
     /// not in the set.</summary>
@@ -149,6 +151,14 @@ internal sealed class NameSet(SymbolTable table, ForestSlice forest, ReportScope
         {
             if (qualifiers.Count == 0 && s.Table.CapacityRegisters.NearestCapacityRegisterTable(name) is { } register)
                 Offer(ref nearest, new(DeclarationKind.CapacityRegister, Depth: register.Depth, Line: register.Line));
+        }),
+        // A record-key-name: this element's own file control entries', and every containing element's GLOBAL files' (§2023:8.4.6.2.4), in
+        // both views, each at its file's depth (SymbolTable.IdentifyRecordKeyName is its lookup).
+        new(NameSetClass.RecordKeyName, static (s, name, key, qualifiers, referencedIn, ref nearest) =>
+        {
+            foreach (var file in s.Table.Files.FilesInNameSet)
+                if (FileNames.DeclaresRecordKeyName(file, key, qualifiers))
+                    Offer(ref nearest, new(DeclarationKind.RecordKeyName, Depth: s.Inherited.FileDepth(file), Line: file.EntryAt.Line));
         }),
     ];
 

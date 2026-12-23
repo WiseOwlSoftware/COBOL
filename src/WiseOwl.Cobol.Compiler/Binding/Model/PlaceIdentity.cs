@@ -47,6 +47,7 @@ internal static class PlaceIdentity
         (PositionBinary x, PositionBinary y) => x.Op == y.Op && SamePosition(x.Left, y.Left) && SamePosition(x.Right, y.Right),
         (PositionNegate x, PositionNegate y) => SamePosition(x.Operand, y.Operand),
         (PositionGroup x, PositionGroup y) => SamePosition(x.Inner, y.Inner),
+        (PositionLiteralExpression x, PositionLiteralExpression y) => SamePosition(x.Value, y.Value),
         (PositionOffset x, PositionOffset y) => SamePosition(x.Origin, y.Origin) && x.Terms.Count == y.Terms.Count
             && x.Terms.Zip(y.Terms).All(t => t.First.Stride == t.Second.Stride && SamePosition(t.First.Index, t.Second.Index)),
         _ => false,

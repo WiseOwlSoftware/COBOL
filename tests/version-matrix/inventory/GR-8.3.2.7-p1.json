@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.7-p1",
+ "rule-digest": "e19cb12d623a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ExceptionNameRule.cs#ExceptionNameRule",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_2-2",
+ "editions": "2002,2014,2023",
+ "notes": "Defines exception-name; its effect is carried by §2023:14.6.13.1.1 (the hierarchy and list) and the statements and TURN directive that name one. (§2023:14.6.13.1.1 p6 \"Exception-names are organized into a hierarchy of three levels\")"
+}

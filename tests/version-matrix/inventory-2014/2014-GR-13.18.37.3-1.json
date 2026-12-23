@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.37.3-1",
+ "rule-digest": "0521be6b7ecc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Terminate",
+ "test-ref": "conformance:cases/13.18.37-NEXT-GROUP/pb957_next_group_control; conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03",
+ "notes": "A lower-level control footing's NEXT GROUP has no effect (N11 then J12, not J15; at TERMINATE N12 then J13); the break-level one applies."
+}

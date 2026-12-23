@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-11.1-p2",
+ "rule-digest": "34251924481f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#programIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#objectParagraph",
+ "test-ref": "conformance:cases/11.4-FACTORY/FMT-11_4_2; conformance:cases/11.8-OBJECT/GR-11_8_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:11.1: the header says what the division introduces. FMT-11_4_2 prints COUNT 1, COUNT 2 only if the FACTORY header is taken as a factory definition under CLASS-ID; GR-11_8_4-1 prints HELLO FROM GREETER only if OBJECT and METHOD-ID are taken as their kinds."
+}

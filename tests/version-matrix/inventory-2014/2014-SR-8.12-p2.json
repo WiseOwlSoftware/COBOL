@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.12-p2",
+ "rule-digest": "5f68226a7bda",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#CompilerDirectiveWords",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb5703_define_name_2014_exception_name",
+ "notes": "§2014:8.12 p2. An exception-name is refused as a compiler-directive word: pb5703_define_name_2014_exception_name defines EC-FLOW-SEARCH, refused COBOL2650 at 2014. Every other exception-name of the 2014 table refused in >>DEFINE, and names only a later edition has accepted: probe only."
+}

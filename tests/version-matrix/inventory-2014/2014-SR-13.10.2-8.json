@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.10.2-8",
+ "rule-digest": "e7fd9d9a5ad8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantFrom",
+ "test-ref": "conformance:cases/13.10-Constant/SR-13_10_3-8; conformance:cases/13.10-Constant/constant-from-compilation-variable; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-after-define-off; conformance:cases/7.3.11-DEFINE/pb1368-constant-from-defined-later",
+ "notes": "§2014:13.10.2 SR8. Arms: defined accepted; never defined, DEFINE ... OFF before the entry, and defined only after it each refused."
+}

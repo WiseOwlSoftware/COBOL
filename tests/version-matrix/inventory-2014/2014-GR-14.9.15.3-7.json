@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.15.3-7",
+ "rule-digest": "d69c0ab10731",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportInactiveError",
+ "test-ref": "conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-inactive-report; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/2002-GR-14_8_15_3-7",
+ "notes": "§2014:14.9.15.3 GR7. Arms: data-name and report-name forms, before INITIATE and after TERMINATE, raise EC-REPORT-INACTIVE."
+}

@@ -26,7 +26,7 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// another tree walk.
 /// <list type="bullet">
 ///   <item>The KEY half is <see cref="OccursSpec.Keys"/> (phrase order — §2023:13.18.38.4 GR3 makes that the order of
-///   significance) resolved through <see cref="OdoModel.KeyItems"/>.</item>
+///   significance) resolved through <see cref="OdoModel.NamedKeyItems"/>.</item>
 ///   <item>The WHEN half is the <c>condition</c> parse tree decomposed into conjuncts, each carrying a KEY side
 ///   and a SENDING side.</item>
 /// </list>
@@ -86,7 +86,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
             return false;
         }
 
-        var keyItems = OdoModel.KeyItems(table);
+        var keyItems = OdoModel.NamedKeyItems(table);
         string firstIndex = table.IndexNames[0];
         // SR11's accumulator: which KEY PHRASE POSITIONS the WHEN referenced. Format 2's general format prints ONE
         // WHEN phrase (its ellipsis sits on the AND bracket, not on the WHEN brace as Format 1's does), and the
@@ -251,6 +251,7 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                 + "condition-name, and Format 2 prints condition-name-1 as an ALTERNATIVE to the whole "
                 + $"`data-name-1 IS EQUAL TO …` comparison, never as its receiving operand ({Format2}). "
                 + $"Write `WHEN {WrittenSource.Of(dref)}` alone, or compare the key data-name itself.");
+        if (pos < 0 && NamesUnidentifiedKey(dref, keys, keyItems)) return false;   // the OCCURS clause's own error, reported there
         if (pos < 0)
             return Key(table, $"'{WrittenSource.Of(dref)}' is not referenced in the KEY phrase of the OCCURS clause "
                 + $"associated with '{table.DisplayName}' — "
@@ -440,6 +441,16 @@ internal readonly struct SearchAllFormat2Rules(DataBinder data, ReferenceResolve
                     + $" ({Rule("SR11")}). The KEY phrase declares {KeyList(keys)}, in descending order of "
                     + $"significance ({KeyOrderRule}).");
         return ok;
+    }
+
+    /// <summary>Whether <paramref name="dref"/> writes the name of a KEY data-name that identifies no item (COBOL2353 or an ambiguous name, reported at the
+    /// OCCURS clause): the KEY phrase does reference that name, so SR8's "not referenced in the KEY phrase" would be false.</summary>
+    private static bool NamesUnidentifiedKey(Core.DataReferenceContext dref, IReadOnlyList<OccursKey> keys, IReadOnlyList<DataItem?> keyItems)
+    {
+        if (WrittenQualifiedName.Of(dref) is not { } written) return false;
+        for (int i = 0; i < keys.Count; i++)
+            if (keyItems[i] is null && NameKeys.Key(keys[i].Operand.Name) == NameKeys.Key(written.Name)) return true;
+        return false;
     }
 
     // ── Shared predicates over the model ─────────────────────────────────────────────────────────────────────

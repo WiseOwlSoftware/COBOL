@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-15",
+ "rule-digest": "747f34f75ddf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ScreenRedefinesEntry; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#StartBitOf",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-character-over-mid-byte-bits; conformance:cases/13.18.44-REDEFINES/pb1280-redefines-aligned-over-mid-byte-bits; conformance:cases/_unassigned/pb3166_redefines_bit_item_in_shared_byte; conformance:cases/13.18.44-REDEFINES/SR-13_18_44_3-15",
+ "notes": "§2014:13.18.44.2 SR15. A character subject and an ALIGNED bit subject over a mid-byte item are refused (each pinned \"requires a byte boundary\"); an equal mid-byte bit alignment (RB2 over RB) and equal SYNCHRONIZED alignment are accepted, and would fail if refused."
+}

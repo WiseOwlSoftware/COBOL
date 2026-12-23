@@ -78,6 +78,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-GLOBAL-EXIT** (determination): EC-FLOW-GLOBAL-EXIT is set at 2002 and 2014, and never from 2023
 - **D-RETURN-TO-NON-COBOL** (determination): Return to a NON-COBOL activating runtime element ([§2023:14.9.18.4 GR1a](../../../../standard/2023/clause-14-9-18/#14-9-18-4-gr1) — "If the activating runtime element is a non-COBOL element, execution continues in the activating element in an…
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
+- **DOC-A.1-19** (Annex A.1, implementor-defined): CANCEL statement — result of canceling a non-COBOL program
 - **DOC-A.1-65** (Annex A.1, implementor-defined): EXIT PROGRAM and GOBACK — how execution continues in a non-COBOL activating runtime element
 <!-- /generated:specifics -->
 

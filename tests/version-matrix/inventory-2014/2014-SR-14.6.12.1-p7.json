@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.6.12.1-p7",
+ "rule-digest": "5c345eebab95",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.6.12@2014-Exception-condition-handling/2014-SR-14_6_12_1-p7; conformance:cases/14.5.12@2002-Condition-handling/2002-SR-14_5_12_1-p7-legal",
+ "notes": "§2014:14.6.12.1 p7. Arms: a character outside the permitted set refused: this case (COBOL0711); underscore permitted, the condition raised and nonfatal: 2002-SR-14_5_12_1-p7-legal. A trailing hyphen or underscore is refused by the word rule as well: probe only."
+}

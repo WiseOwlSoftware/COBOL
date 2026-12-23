@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-B.1-p2",
  "rule-digest": "d771e6dc91de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters_2023",
+ "editions": "2002,2014,2023",
+ "notes": "Classifies basic and extended letters; the effect is carried by the §2023:8.1.3.2 GR4 and §2023:8.3.2.1 rows (witness: cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters_2023).",
  "restricts": "no",
  "identified-as": "other"
 }

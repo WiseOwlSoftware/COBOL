@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.29.1-p2",
  "rule-digest": "aef17f5c0712",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ExceptionFile",
+ "test-ref": "conformance:cases/15.3-Arguments/pb63_exception_file_select_names; conformance:cases/15.28.1-EXCEPTION-FILE-function/RV-15_28_1-p2",
+ "editions": "2023",
+ "notes": "§2023:15.29.1. ARGN=[10MixedExtF] 011 and NFC=[42Closed] go through DISPLAY-OF, which requires a national argument. Current I-O status as for 15.28 (§2023:15.29.4 RV2). The current status, read after a later operation on the connector, is shown by the placed case.",
  "facility": "function:EXCEPTION-FILE-N"
 }

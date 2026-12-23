@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.1.5.3-4",
+ "rule-digest": "fe1a1bcc79e5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Power; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#Pow",
+ "test-ref": "conformance:cases/8.8.1.5@2014-Standard-decimal-arithmetic/2014-GR-8_8_1_5_3-4",
+ "notes": "§2014:8.8.1.5.3 GR4. 0 ** 0 under STANDARD-DECIMAL sets EC-SIZE-EXPONENTIATION and raises the size error: the placed program prints the name and keeps X=005."
+}

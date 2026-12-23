@@ -19,7 +19,7 @@ sidebar:
 - **Rule:** ISO [§2023:8.4.6.5](../../../standard/2023/clause-8-4/#8-4-6-5) / [§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7) / Annex A.4.10 item 3 / [§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3) / [§2002:8.4.5.4](../../../standard/2002/clause-8/#8-4-5-4)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-Two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface: methods of the same method resolution signature break [§2023:8.4.6.5](../../../standard/2023/clause-8-4/#8-4-6-5) ("The methods declared in an object class definition shall have unique method resolution signatures within that object class definition"), and methods of one name distinguished by their method resolution signatures are parametric polymorphism ([§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3), method overloading), an OPTIONAL element ([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.10 item 3) whose support WiseOwl COBOL does not claim: the method resolution signature is the method name alone, so a method-name is defined once per definition. See the conformance statement, section 5.
+Two methods of one name in a factory or instance definition, or two method prototypes of one name in an interface: methods of the same method resolution signature break [§2023:8.4.6.5](../../../standard/2023/clause-8-4/#8-4-6-5) ("The methods declared in an object class definition shall have unique method resolution signatures within that object class definition"), and methods of one name distinguished by their method resolution signatures are parametric polymorphism ([§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3), method overloading), an OPTIONAL element ([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.10 item 3) whose support WiseOwl COBOL does not claim, so a method-name is defined once per definition. See the conformance statement, section 5.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -30,8 +30,8 @@ prototypes with the same name, so that only their parameters tell them apart. Th
 polymorphism. [§2023:9.3.5.3](../../../standard/2023/clause-9/#9-3-5-3): "Parametric polymorphism, sometimes called method
 overloading, allows methods within a class to have the same method name, differing in the number and type of
 parameters." It is an optional element of COBOL-2023
-([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.10 item 3), and WiseOwl COBOL does not support it: a
-method is identified by its name alone, so each name is defined once in a factory or instance definition.
+([§2023:4.2.7](../../../standard/2023/clause-4/#4-2-7); Annex A.4.10 item 3), and WiseOwl COBOL does not support it:
+each name is defined once in a factory or instance definition.
 
 To fix it, give each method a name of its own, and invoke each by that name. If the two methods differ only in an
 optional argument, keep one method and pass the argument every time.

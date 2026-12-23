@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.53.2-1",
+ "rule-digest": "fe8d67460456",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportSourceClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SOURCES",
+ "test-ref": "conformance:cases/13.18.14-COLUMN/pb1221_report_keyword_prefixes; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings; conformance:cases/13.18.53-SOURCE/SR-13_18_53_3-6",
+ "notes": "§2014:13.18.53.2 SR1. Either word missing from the grammar stops these programs compiling. Arms: SOURCES ARE and SOURCE IS (pb1221); SOURCE ARE and SOURCES IS (pb7608)."
+}

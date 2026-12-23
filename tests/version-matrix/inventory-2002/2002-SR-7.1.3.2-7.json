@@ -1,7 +1,8 @@
 {
  "rule-id": "2002-SR-7.1.3.2-7",
  "rule-digest": "5769f9c02112",
- "test-ref": "conformance:cases/7.2.4-REPLACE/replace-literal-partial-word",
+ "test-ref": "conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-2; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-3; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-4; conformance:cases/7.2.3@2014-REPLACE-statement/2014-SR-7_2_3_2-7-5; conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-7",
+ "notes": "retired-witness: conformance:cases/7.2.4-REPLACE/replace-literal-partial-word (it writes a bare literal, which the general format refuses first (COBOL1641), so it cannot fail if this rule broke)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

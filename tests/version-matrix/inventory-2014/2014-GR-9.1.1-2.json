@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.1-2",
+ "rule-digest": "366ed32a8f2f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.Resolve.cs#FileControlBinder.ResolveFiles",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-9.1.1-2",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-9.1.1-2 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row is item 2 of the same descriptive list: it names identification as a physical feature of a file without saying what it is (§2014:9.1.1 GR2). The requirements are the ASSIGN clause rules of the file control entry."
+}

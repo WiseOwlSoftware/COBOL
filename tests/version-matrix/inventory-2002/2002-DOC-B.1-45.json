@@ -3,6 +3,6 @@
  "rule-digest": "0a8cb2f18554",
  "verdict": "CONFORMS",
  "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-45; src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter",
- "test-ref": "conformance-test:NonCobolActivatorReturnTests.GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite; conformance-test:NonCobolActivatorReturnTests.ExitFunctionAt2002_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite",
- "notes": "§2002:B.1 item 45 (§2002:14.8.13.3 GR4; §2002:14.8.17.3 GR1), shared with DOC-A.1-65: an ordinary managed return, with no condition or exception in the host. A C# host calls elements compiled at --std 2002: GOBACK, EXIT PROGRAM and EXIT FUNCTION return to its call site and it goes on."
+ "test-ref": "conformance-test:NonCobolActivatorReturnTests.GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite; conformance-test:NonCobolActivatorReturnTests.ExitFunction_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite",
+ "notes": "§2002:B.1 item 45 (§2002:14.8.13.3 GR4; §2002:14.8.17.3 GR1), shared with DOC-A.1-65: an ordinary managed return, with no condition or exception in the host. A C# host calls elements compiled at --std 2002: GOBACK, EXIT PROGRAM and EXIT FUNCTION return to its call site and it goes on. retired-witness: conformance-test:NonCobolActivatorReturnTests.ExitFunctionAt2002_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite (renamed: the test runs at more than the 2002 edition now)"
 }

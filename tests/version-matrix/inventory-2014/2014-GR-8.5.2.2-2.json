@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.2-2",
+ "rule-digest": "fb34a4be65aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/Passes/SynthesizeImpliedPicturesPass.cs#SynthesizeImpliedPicturesPass",
+ "test-ref": "conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_2-2",
+ "notes": "§2014:8.5.2.2 GR2. VALUE \"HELLO\" with no PICTURE: [HELLO], length 5, MOVE \"AB\" space-fills and compares equal to \"AB   \"."
+}

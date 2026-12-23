@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.1.2-1",
+ "rule-digest": "5d34f280ee4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.LengthViolation",
+ "test-ref": "conformance:cases/8.3.1.2.1@2014-Alphanumeric-literals/2014-SR-8_3_1_2_1_2-1; conformance:cases/8.3.3.2-Alphanumeric-literals/pb1615_literal_over_160_positions; conformance:cases/8.3.1.2.1@2014-Alphanumeric-literals/2014-SR-8_3_1_2_1_2-1-2; conformance:cases/8.3.1.2.1@2014-Alphanumeric-literals/2014-SR-8_3_1_2_1_2-1-legal; conformance:cases/8.3.1.2.1@2014-Alphanumeric-literals/2014-SR-8_3_1_2_1_2-1-legal-2",
+ "notes": "§2014:8.3.1.2.1.2. An alphanumeric literal is at most 8,191 positions: over 160 is accepted (pb1615, 200 positions); 8,191 accepted ([A]) and 8,192 refused (COBOL0814), in format 1 and hexadecimal: the four placed programs."
+}

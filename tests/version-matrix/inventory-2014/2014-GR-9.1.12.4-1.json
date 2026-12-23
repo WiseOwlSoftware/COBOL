@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.4-1",
+ "rule-digest": "ca6ace433d40",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Rewrite",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-1-2; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-1; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position",
+ "notes": "§2014:9.1.12.4 GR1 \"A sequence error exists for a sequentially\". Arms: prime key changed before REWRITE (4-1-2 CHGKEY=21); ascending sequence violated (4-1 S2=21, l1_open_extend_position XW2=21)."
+}

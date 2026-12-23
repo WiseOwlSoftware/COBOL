@@ -72,7 +72,7 @@ internal static class FunctionValueLane
     /// round-to-nearest-even, as every binary64 operation's result does, and the receiver takes that binary64 by its mode (exactly, into a
     /// binary64 item). Truncating it compounded the error: <c>FUNCTION SUM (A / 3, A / 3, A / 3)</c> stored 6.999999999999999 where the
     /// exact value and main store 7. Every other value keeps the receiver's mode on every digit: an exact fixed-family value
-    /// (<c>COMPUTE F2 = R</c>) and an SDIDI value that IS exact (a floating-point literal, NUMVAL's parse, whose truncation
+    /// (<c>COMPUTE F2 = R</c>) and an SDIDI value that IS exact (NUMVAL's parse, whose truncation
     /// the implementor's determination above fixes). Native arithmetic only (a decimal engine's SDIDI is the arithmetic's own intermediate,
     /// the standard-decimal intermediate data item of §2023:8.8.1.5.2, which the receiver's ROUNDED mode rounds). <c>NumericRenderer.Render</c> asks it of a statement's final transfer, in the context it renders in.</summary>
     internal static bool DeliversByNearest(BoundExpr value, LaneContext ctx) =>
@@ -116,18 +116,18 @@ internal static class FunctionValueLane
         if (IntrinsicCarrierRules.ReturnsExactParse(sig.Name)) return NumericLane.Sdidi;
         // A function of a non-numeric result (reachable in a numeric context only under --permissive) is an exact value
         // (RenderNum's alphanumeric-decode arm). ⛔ AN INTEGER FUNCTION IS NOT EXEMPT:
-        // RenderNum has no integer early-out, so INTEGER(1.5E0) computes FloorDec on the SDIDI, a SUM over wide integer
+        // RenderNum has no integer early-out, so INTEGER(NUMVAL("1.5")) computes FloorDec on the SDIDI, a SUM over wide integer
         // items takes RenderNum's cross-aligning arm onto the SDIDI, and INTEGER of a COMP-2 item takes FloorReal. §2023:15.2 GR5 fixes the
         // value's TYPE ("an integer function has an operational sign and no digits to the right of the decimal point"),
         // never its carrier. The exemption that stood here predicted an exact value for a nested call the renderer hands
-        // its caller on the SDIDI, so ANNUITY(INTEGER(1.5E0) 3) got a COMP-2 intermediate that rounded AnnuityDec's value
+        // its caller on the SDIDI, so ANNUITY(INTEGER(NUMVAL("1.5")) 3) got a COMP-2 intermediate that rounded AnnuityDec's value
         // in a multi-receiver MOVE (§2023:15.4.1: "the returned value is the same for all instances of a given function").
         if (call.ResultCategory is not PicCategory.Numeric) return NumericLane.Scaled;
         bool anySdidi = args.Any(a => a.Lane == NumericLane.Sdidi);
         bool anyBinary64 = args.Any(a => a.IsBinary64);
         bool allBinary64 = args.Count > 0 && args.All(a => a.IsBinary64);
         bool sdidiBody = HasNativeSdidiBody(call);
-        // The SDIDI lane precedes the float lane: an SDIDI-carried argument (a floating-point literal, ...) is computed
+        // The SDIDI lane precedes the float lane: an SDIDI-carried argument (a NUMVAL value, ...) is computed
         // on the SDIDI by a function that has a body for it (RenderNum's `AnyDecRaw(ic) && RenderDec(ic)` arm).
         if (anySdidi && sdidiBody) return OnSdidiBody(sig.Name);
         // A cross-aligning arm (SUM / RANGE / MEDIAN / MIDRANGE) whose aligned arguments may leave the Int128 carrier

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.10-24",
+ "rule-digest": "36884cf7ccc0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.10-24; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindTerminate",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/pb1187_terminate_restore_last_85",
+ "notes": "§2014:A.4.10 item 24. Claimed. TERMINATE: the lines printed by pb1187 at TERMINATE change."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-11",
+ "rule-digest": "92494d7b3b23",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.8.21@2002-INSPECT-STATEMENT/g2-inspect-length-and-scan",
+ "notes": "§2014:14.9.21.3 GR11. The counter preset to 05 prints Z1=05 and Z2=07; an initialized identifier-2 would print 00 and 02."
+}

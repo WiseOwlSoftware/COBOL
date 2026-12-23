@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.1-p1",
+ "rule-digest": "511354a8497f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ReturningConformanceReason",
+ "test-ref": "conformance:cases/13.7-Linkage-section/pb133-arg-conformance; conformance:cases/14.9.4-CALL/pb133-arg-count",
+ "editions": "2002,2014,2023",
+ "notes": "Says when the rules apply at compile time. §2023:14.9.4.3 SR25 (row SR-14.9.4.3-25) and the INVOKE and function syntax rules carry it. (§2023:14.8.1 'apply at compile time when an explicit reference is made to them from a syntax rule')"
+}

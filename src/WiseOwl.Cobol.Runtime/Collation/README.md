@@ -75,7 +75,7 @@ other Han FB80, everything else FBC0 — the ranges are derived from the UCD by 
 manifest, never hand-maintained). An unpaired surrogate is walked as its own code unit and takes an implicit
 weight, so ill-formed text still orders deterministically; `Collator.IsWellFormed` reports it.
 
-**Format** (`Data/root-collation.bin`, format 3; the reordering groups and the decimal-digit runs follow what is listed here): `"CNCT"`, u32 raw length, raw-deflate payload of — u16 format,
+**Format** (`Data/root-collation.bin`, format 4; the reordering groups, each with the last primary the DUCET marks variable, and the decimal-digit runs follow what is listed here): `"CNCT"`, u32 raw length, raw-deflate payload of — u16 format,
 u8 primary shift, two length-prefixed UTF-8 strings (UCA version, source tag), the element pool (u16 primary, u16
 secondary, u8 tertiary, u8 flags), the single-code-point mappings (u32 cp, u32 pool offset, u8 count; sorted), the
 contractions (u8 n, n × u32 cp, u32 offset, u8 count), the non-starters (u32 cp, u8 ccc), the implicit ranges (u32
@@ -109,7 +109,8 @@ spaces and punctuation, the CLDR `maxVariable=punct` set the source marks with `
 primary-ignorable element that follows one is dropped everywhere, and every other element takes the maximum weight
 at level 4. So `"a-b"` and `"ab"` are equal through level 3 and differ at level 4 under `CollationEngine.Standard`,
 while `"a-b" < "ab"` at level 1 under `Root`. **`MaxVariable`** widens or narrows the variable set by reordering
-group (`Space`, `Punct` (default), `Symbol`, `Currency`).
+group (`Space`, `Punct` (default), `Symbol`, `Currency`); `Ducet` is the set the DUCET (`allkeys.txt`) marks, which adds the
+symbols other than currency signs, so `"a+b"` and `"ab"` are equal through level 3 under `CollationEngine.Standard` too.
 
 **Strength** truncates the levels considered; `Quaternary` under `NonIgnorable` behaves as `Tertiary` on a table
 with no tailored quaternary weight (the root; there is no fourth level to weigh) and compares those weights on a
@@ -130,7 +131,7 @@ inserted in front of tertiary level"): one case weight (lower < mixed < upper; r
 element that has a weight at the level before it — a primary at primary strength, so "accents ignored, case taken into
 account" is `strength primary` + `caseLevel on`, a secondary above it — compared between level 2 and level 3 at EVERY
 strength; the tertiary weight then carries no case prefix. **`NumericOrdering`** (`[numericOrdering on]`, `-u-kn-true`):
-a maximal run of decimal digits (General_Category Nd, from the table's own Unicode data: format 3 carries the 77
+a maximal run of decimal digits (General_Category Nd, from the table's own Unicode data: the table carries the 77
 runs of ten) is one number, ordered by value — a lead element (the digit zero's, one primary lower: before every string
 that begins with a digit-like character, as ICU has it, and equal to nothing but another number's lead), the count of
 significant digits, then the digits; leading zeros, scripts and widths drop out; the identical-prefix skip is off (a run straddles any
@@ -270,8 +271,8 @@ Bump the pinned inputs by replacing the files under `data/unicode/` (record the 
 `data/unicode/SOURCES.md`), regenerate all three artifacts, re-run the tests — including the full conformance files
 of the SAME CLDR tag and the ICU cross-check — and commit data, tables, pack, manifests and any tailoring whose
 `@version` changes, together. A `.tailor` file's numeric weights are relative to the table version its `@version`
-names; the version guard refuses a stale one. The table format is 3 (reordering groups, case bits and
-the decimal-digit runs `numericOrdering` reads); the runtime reads format 3 only.
+names; the version guard refuses a stale one. The table format is 4 (reordering groups with the
+reach of the DUCET's variables, case bits and the decimal-digit runs `numericOrdering` reads); the runtime reads format 4 only.
 
 ## 9. The pipeline at a glance
 

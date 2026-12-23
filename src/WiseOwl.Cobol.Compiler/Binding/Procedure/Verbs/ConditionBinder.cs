@@ -39,7 +39,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
 
     private AbbreviatedConditionBinder? _abbreviated;
     /// <summary>The abbreviated combined relation condition and the partial expressions of EVALUATE (ISO §2023:8.8.4.12).</summary>
-    internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, this);
+    internal AbbreviatedConditionBinder Abbreviated => _abbreviated ??= new AbbreviatedConditionBinder(ctx, host, this);
 
     private ClassConditionBinder? _class;
     /// <summary>The class condition, its operand screen and a user-defined class-name (ISO §2023:8.8.4.3).</summary>
@@ -82,13 +82,13 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Bind a left-to-right logical sequence (an OR / XOR / AND chain, leading or succeeding), threading
     /// the abbreviation <paramref name="carry"/> through every operand in SOURCE ORDER so a later abbreviated relation
     /// sees the subject / operator an earlier one established. A lone operand returns its own condition (no wrapper).
-    /// A user-function reference in a NON-FIRST operand of an AND/OR chain is CONDITIONALLY evaluated
-    /// (§2023:8.8.4.13 GR1 — evaluation stops when the hierarchical level's truth value is determined; r2 — functions
-    /// are evaluated "if and when the conditions containing them are evaluated"), so that operand's activations
-    /// attach to the operand itself (<c>OperandEvaluationWindow.AttachPerEvaluation</c>) and run only when C#'s matching
-    /// short-circuit reaches it. The FIRST operand always evaluates — its activations stay statement-hoisted
-    /// (exact) unless an ENCLOSING repeated window drains them. XOR is exempt: both operands are always
-    /// required (§2023:8.8.4.9), so a hoist is exact for every XOR operand.</summary>
+    /// The operands are "evaluated in order from left to right" (§2023:8.8.4.13 GR1) and a function "if and when" the
+    /// condition containing it is evaluated (GR2), so what a NON-FIRST operand activates attaches to the operand itself
+    /// (<c>OperandEvaluationWindow.AttachPerEvaluation</c>): it runs after every operand to its left, and, in an AND or OR
+    /// level, only when the emitted short-circuit reaches it. An XOR level needs every operand for its truth value, but its
+    /// order is the same rule's: hoisted, a later operand's function would change the data an earlier operand has yet to
+    /// read. The FIRST operand is the first evaluation of its level, so its activations stay statement-hoisted (exact) unless
+    /// an ENCLOSING window drains them.</summary>
     private BoundCondition BindFlatSequence(IParseTree ctx, LogicalOperator op, AbbrevCarry carry)
     {
         var parts = new List<BoundCondition>();
@@ -99,7 +99,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
             if (ch is ITerminalNode or Core.XorOperatorContext) continue;
             var udfMark = host.Window.Mark;
             parts.Add(BindCondition(ch, carry));
-            if (parts.Count > 1 && op != LogicalOperator.Xor)
+            if (parts.Count > 1)
                 parts[^1] = host.Window.AttachPerEvaluation(parts[^1], udfMark);
         }
         return parts.Count == 1 ? parts[0] : new BoundLogical(op, parts);

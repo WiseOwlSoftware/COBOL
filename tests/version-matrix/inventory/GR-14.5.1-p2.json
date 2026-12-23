@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.5.1-p2",
+ "rule-digest": "84f9753e8e86",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#ReportConditionalOperand",
+ "test-ref": "conformance:cases/14.5.3-Scope-of-statements/GR-14_5_3_2-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "Classifies statements; the effects are carried by the USE statement rules and by 14.5.1 paragraph 4 and §2023:14.5.3.2 (\"explicit scope terminator terminates the scope of\")."
+}

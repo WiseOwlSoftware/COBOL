@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.2.2-4",
+ "rule-digest": "b931cb225740",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#NumericLiteral.CheckFloatingPointForm",
+ "test-ref": "conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-SR-8_3_1_2_2_2-4-2; conformance:cases/8.3.1.2.2@2014-Numeric-literals/2014-SR-8_3_1_2_2_2-4-2",
+ "notes": "§2014:8.3.1.2.2.2. A zero significand takes a zero exponent (2002-SR-8_3_1_2_2_2-4-2 refused; -4 accepted) and neither significand nor exponent has a negative sign: -0.0E0 and 0.0E-0 are the placed refusals (COBOL1661)."
+}

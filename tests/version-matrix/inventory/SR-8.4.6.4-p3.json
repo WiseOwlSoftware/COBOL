@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.6.4-p3",
  "rule-digest": "f3ffea0ff8f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1c15-interface-inherits-not-in-repository; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2; conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p3; conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_4-p3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.4 p3. An interface of the group absent from REPOSITORY is refused COBOL0813; declared, it serves the element and a contained one. IMPLEMENTS/INHERITS positions refuse COBOL0840 (draft); an interface names itself without REPOSITORY (probed). add 2023 to 2002-SR-8_4_5_3-p3, 2002-SR-8_4_5_3-p3-legal (run at 2023: passes).",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

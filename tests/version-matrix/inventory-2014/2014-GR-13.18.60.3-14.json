@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.60.3-14",
+ "rule-digest": "fba49959309b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer; src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#IsSingle",
+ "test-ref": "conformance:cases/13.18.60-USAGE/float_binary; conformance:cases/13.18.60-USAGE/GR-13_18_60_4-15",
+ "notes": "§2014:13.18.60.3 GR14. binary64: byte length (float_binary B64BYTES line) and significand precision (GR-13_18_60_4-15 lines would change at another width). The interchange bit image of 1.0: probe only (matched, high-order first)."
+}

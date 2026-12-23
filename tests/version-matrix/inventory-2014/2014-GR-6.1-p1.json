@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.1-p1",
+ "rule-digest": "9174baea6956",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/InitialReferenceFormat.cs#InitialReferenceFormat",
+ "test-ref": "conformance-test:CompilationDefaultsTests.AGroupWithNoFormatStated_IsReadInFixedForm; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/6@2002-Reference-format/2002-GR-6-1; conformance:cases/6@2002-Reference-format/2002-GR-6-1-last-string",
+ "notes": "§2014:6.1 p1. A group with no format stated is read in fixed form; fixed and free form are each read, and a SOURCE FORMAT directive mixes them between source and library text."
+}

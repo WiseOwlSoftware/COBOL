@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.17.3-3",
+ "rule-digest": "e898d76c189e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EmitGoback; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#RaisingStage",
+ "test-ref": "conformance:cases/14.9.18-GOBACK/pb892_operand_activation_resume; conformance:cases/14.8.17@2002-GOBACK-STATEMENT/pb5715_goback_in_function_global_declarative_range; conformance:cases/14.9.18-GOBACK/GR-14_9_18_4-5",
+ "notes": "§2014:14.9.17.3 GR3. Arms: the function returns its result at GOBACK (pb892 X2= and X3= lines); a plain GOBACK that is not the last statement ends the function (GR-14_9_18_4-5 prints 42, not 9999); RAISING is raised in the activating element (pb892 DECL-Z lines); within a GLOBAL declarative range it acts as EXIT FUNCTION (pb5715, EC-FLOW-GLOBAL-EXIT). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#RaisingStage (RaisingStage is now TerminationNodes.RaisingStage (kb/Work PB7884))"
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-19",
+ "rule-digest": "91d67e5150c3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#SelectSequentialSlot; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#SelectSequentialRecord",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_selection_fpi; conformance:cases/14.9.30-READ/pb344_read_previous_indexed_2014; conformance:cases/14.9.30-READ/pb334_read_previous_sequential_2002; conformance:cases/14.9.30-READ/pb343_read_previous_relative_2002; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/GR-12_4_5_7_4-1",
+ "notes": "§2014:14.9.29.3 GR19. Arms (g2_read_selection_fpi lines): a) NOP 46; b) OPT 10; c1, d) SEQ; relative key overflow REL10 14; e1) DUP/DUPEND 10; e2) PRV/PRVEND; c2) PREVIOUS after OPEN: pb344 2014 P1, P3, P5; d) PREVIOUS sequential/relative: pb334, pb343; collating sequence of the file: GR-12_4_5_7_4-1."
+}

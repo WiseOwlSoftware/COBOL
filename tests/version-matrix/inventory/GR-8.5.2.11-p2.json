@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.11-p2",
+ "rule-digest": "42711a63965f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#PicInfo",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb492_national_edited_2023",
+ "editions": "2002,2014,2023",
+ "notes": "The sentence only names the items of the category (national-edited data item); it obliges nothing by itself. Its effect is carried by the PICTURE rule GR-13.18.40.4-10 (§2023:13.18.40.4 GR10 \"To define an item as national-edited\")."
+}

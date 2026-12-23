@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.8.3-4",
+ "rule-digest": "0c4e6cdaccdd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoPredefinedSearchRoot; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#ResolveSuperCalls; src/WiseOwl.Cobol.Lowering/Verbs/OoClassMembers.cs#SuperCall",
+ "test-ref": "conformance:cases/8.4.2.8@2014-SELF-and-SUPER/2014-GR-8_4_2_8_3-4; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/8.4.2.8@2002-SELF-AND-SUPER/pb5580_super_reaches_shadowed_method",
+ "notes": "§2014:8.4.2.8.3 GR4. The search starts at class-name-1 even where the first superclass shadows the method: pb5580_super_reaches_shadowed_method, pb5580_multiple_inheritance. Only class-name-1 is searched: the placed refusal, a method that only the other base has (COBOL0825). retired-witness: src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#SuperCallTarget (SuperCallTarget is now OoClassMembers.SuperCall (kb/Work PB7884))"
+}

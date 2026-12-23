@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.25.1",
+ "rule-digest": "614d79c42e4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#multiplyStatement",
+ "test-ref": "conformance:cases/14.9.25@2014-MULTIPLY-statement/2014-FMT-14_9_25_1; conformance:cases/VI.6.20@1985-MULTIPLY-STATEMENT/pb7030_multiply_operands_and_forms_85; conformance:cases/14.9.26-MULTIPLY/GR-14_9_26_4-3; conformance:cases/VI.6.20@1985-MULTIPLY-STATEMENT/g85_bf14_05; conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.9.26-MULTIPLY/SR-14_9_26_3-1; conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.9.26-MULTIPLY/SR-14_9_26_3-3; conformance:cases/14.9.2-ADD/optional_on_size_error; conformance:cases/14.9.25@2014-MULTIPLY-statement/2014-FMT-14_9_25_1-2; conformance:cases/14.9.25@2014-MULTIPLY-statement/2014-FMT-14_9_25_1-3",
+ "notes": "§2014:14.9.25.1 general format. Arms by suite case: pb7030_multiply_operands_and_forms_85 [F1 lit, F1 bare, F1 ON SIZE, F1 SIZE, F1 NOT ON, F1 NOT SIZE, F1 END, F2 lit1, F2 lit2, F2 multi giving, F2 bare, F2 ON SIZE, F2 SIZE, F2 NOT ON, F2 NOT SIZE, F2 END]; GR-14_9_26_4-3 [F1 id, F2 id, F2 rounded]; g85_bf14_05 [F1 multi recv, F1 rounded]; phrase_order_arithmetic [F1 NOT then ON]. Further cases kept: SR-14_9_26_3-1, l1c04_arith_multiple_receivers, SR-14_9_26_3-3, optional_on_size_error. Arms by placed program: 14.9.25.1-not-on-size-error-first [NOT ON SIZE ERROR written before ON SIZE ERROR in the formats no case reaches: format 2]; 14.9.25.1-rounded-second-receiver [format 1: ROUNDED on the second receiver only]; 14.9.25.1-two-by-operands-giving-refused (refused, COBOL1689) [format 2: two operands after BY]."
+}

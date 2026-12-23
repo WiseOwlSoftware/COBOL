@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-4",
+ "rule-digest": "cbed69f76063",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyItemFault",
+ "test-ref": "conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-4-occ-sr4-national; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-4-occ-sr4-national-ok; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-4-occ-sr4-strong; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-4-occ-sr4-strong-ok; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-4-occ-sr4-bit; conformance:cases/13.18.38-OCCURS/pb1263-occurs-key-under-nested-table; conformance:cases/13.18.38-OCCURS/pb5192_occurs_between_key_and_subject_2002; conformance:cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted",
+ "notes": "§2014:13.18.38.2 SR4. A key subordinate to a group within the table that has OCCURS is refused when the group is alphanumeric (pb1263-occurs-key-under-nested-table), national, strongly typed or bit (placed cases, message pinned; no conforming bit control exists, a key in a bit group being boolean and refused by SR8); a group without OCCURS is admitted (pb5192, and pb1263_occurs_key_items_admitted to be widened)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.6.2-2",
+ "rule-digest": "e7dfe8579512",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/Place.cs#ExceptionObjectPlace; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#IsExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ImplicitRegisters.cs#ExceptionObjectRegister; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTreeRegisters.cs#ReadRegister",
+ "test-ref": "conformance:cases/8.4.3.1-Identifier/pb922_exception_object_reference; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-14; conformance:cases/8.4.3.6-EXCEPTION-OBJECT/gl2m2_exception_object_identity",
+ "notes": "§2014:8.4.2.6.2 SR2. Object reference compared with NULL and SET to identifiers (pb922); universal: INVOKE EXCEPTION-OBJECT \"GET-VAL\" with no class to resolve it against (2002-GR-14_8_45_3-14); external, one item seen by a separately compiled program (gl2m2 SUB-E). All run at 2014."
+}

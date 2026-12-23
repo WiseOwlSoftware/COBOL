@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.5.1-p1",
+ "rule-digest": "c5960a0dab8f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/GroupMove.cs#GroupMove.VariableLength; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.Recreate",
+ "test-ref": "conformance:cases/8.5.1.9.6-Exceeding-capacity/pb1144_dyn_move_recreate",
+ "notes": "If a §2014:8.5.1.6.3.5.1 move did not recreate the receiving table from the sender, the stale OL2/OL3 occurrences would survive in lines A and B2."
+}

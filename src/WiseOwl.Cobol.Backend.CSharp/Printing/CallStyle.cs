@@ -49,7 +49,7 @@ internal static class CallStyle
         ctor.DeclaringType is RuntimeType { Type: { Namespace: "WiseOwl.Cobol.Runtime", Name: "MoveSending" } } ? MoveSendingOptions : [];
 
     private static readonly ImmutableArray<string> MoveSendingOptions =
-        ["StorageImage", "Group", "Fill", "Numeric", "Unscaled", "Scale", "Real", "Approximate", "Computed"];
+        ["StorageImage", "Group", "Fill", "Numeric", "Unscaled", "Scale", "Real", "Approximate", "Computed", "NationalGroup"];
 
     private static readonly ImmutableArray<string> RegisterOptions =
         ["staticReset", "formalCount", "requiredCount", "argMismatchChecking", "returning", "formals", "isFunction", "externalizedName"];

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.5-7",
+ "rule-digest": "b06c5df931d4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#FixedAttributeConflict; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ValidateFixedFileAttributes; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FixedAttributeConflict",
+ "test-ref": "conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/open_fixed_attribute_conflict",
+ "notes": "§2014:9.1.12.5 GR7 \"The OPEN statement is unsuccessful because a\". A fixed-attribute conflict at OPEN is 39 (S2-BIGGER=39, S13, S14 would be 00)."
+}

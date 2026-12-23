@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.4-p1",
+ "rule-digest": "61370aaebcf3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#FileControlBinder",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-13.4-p1",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-13.4-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence states what the section is for; its structure is required by 2014-FMT-13.4.1 and its content by the FD and SD entry rules (§2014:13.4 p1)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.1.1.2-5",
+ "rule-digest": "041edd507290",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionOf; src/WiseOwl.Cobol.Compiler/Binding/NameTables/QualifierChains.cs#ConditionQualifierChainMatches",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb567_condition_name_qualification; conformance:cases/8.4.2.2-Qualification/pb567-condition-name-misqualified",
+ "notes": "§2014:8.4.1.1.2 SR5. Qualification by the conditional variable and by its own qualifiers (Q1-Q7 lines); an unrelated qualifier refused."
+}

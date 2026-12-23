@@ -58,12 +58,13 @@ internal sealed class VaryingCounterNames(ElementEntries entries, ReportModel mo
     /// <summary>Declare one data-name-1 of a data description entry's VARYING clause (the VALIDATE leg, §2023:13.18.64.3 SR2), <paramref name="word"/>,
     /// against <paramref name="own"/>, the counters the clause declared before it, and <paramref name="enclosing"/>, those of the entries the entry is
     /// subordinate to: the same verdicts as a report group description entry's (<see cref="Declare"/>), over the walk the data division's entries
-    /// already carry.</summary>
+    /// already carry. <paramref name="declares"/> is false for a copy a TYPE or SAME AS clause made of the clause: the word declares the name once,
+    /// where it is written, and the copy's conflicts are asked all the same.</summary>
     public static VaryingCounterDeclaration DeclareInDataEntry(ElementEntries entries, Frontend.Parsing.CobolParserCore.CobolWordContext word,
-        IEnumerable<string> own, IEnumerable<string> enclosing)
+        IEnumerable<string> own, IEnumerable<string> enclosing, bool declares)
     {
         string name = word.GetText();
-        entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
+        if (declares) entries.Enter(NameClass.ReportVarying, name, NameKeys.PositionOf(word.Start), word);
         var key = NameKeys.Key(name);
         return own.Any(n => NameKeys.Key(n) == key) ? VaryingCounterDeclaration.TwiceInEntry
             : enclosing.Any(n => NameKeys.Key(n) == key) ? VaryingCounterDeclaration.DeclaredAbove

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.20.2-1",
+ "rule-digest": "fee40bc7e4e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#ParseTurn; src/WiseOwl.Cobol.Frontend/Common/CompilerDirectiveWords.cs#IsReserved",
+ "test-ref": "conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-SR-7_2_19_2-1; conformance:cases/7.3.25-TURN/pb5599_turn_file_name_push; conformance:cases/7.3.25-TURN/pb5599_turn_file_name_flag_85",
+ "notes": "Arms: an EC- word after EC-I-O is an exception-name (2002-SR-7_2_19_2-1 prints 'EC-SIZE RAISED'); a 2014 directive word is refused as file-name-1 (the flag_85 record lists 2014); PUSH is not a 2014 directive word, so it is a file-name (push lists 2014). Widen 2002-SR-7_2_19_2-1."
+}

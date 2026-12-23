@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.2-2",
+ "rule-digest": "eafa9be25847",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Validate; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb528-picture-precedence; conformance:cases/13.18.40-PICTURE/pb528_picture_composition_legal_85",
+ "notes": "If the precedence table broke, the violating PICTUREs would compile or the legal ones in pb528_picture_composition_legal_85 would be refused."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.73",
+ "rule-digest": "17d31a29517d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#CobolIntrinsics.StandardCompare",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-1; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-2; conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-argument-classes; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare",
+ "notes": "§2014:15.6 Table 22 row 73. A wrong comparison character would change RV-15_85_4-1's lines. Arms: alphanumeric result and value: RV-15_85_4-1; national arguments: RV-15_85_4-2 and g2-stdcmp-argument-classes line A1NAT; alphabetic argument: g2-stdcmp-argument-classes line A1ALPHA; ordering argument and level: pb101_standard_compare."
+}

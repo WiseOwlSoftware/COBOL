@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.5-1",
+ "rule-digest": "d7521f1f92ea",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.5-1; src/WiseOwl.Cobol.Runtime/Values/Text/CobolCollation.cs#CobolCollation",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:A.4.5 item 1. Claimed: extended letters in user-defined words; the case is refused or its output changes without them."
+}

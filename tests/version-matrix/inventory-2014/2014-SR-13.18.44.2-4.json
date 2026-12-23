@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.44.2-4",
+ "rule-digest": "d91a7f22766e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRedefinesPass.cs#ResolveRedefinesPass",
+ "test-ref": "conformance:cases/13.18.44@2014-REDEFINES-clause/2014-SR-13_18_44_2-4; conformance:cases/13.16.42@2002-REDEFINES-CLAUSE/g2-redefines-cd-entry-rules-ws",
+ "notes": "§2014:13.18.44.2 SR4. Arms: a lower level number between data-name-2 and the subject refused (the placed program, breaking no other rule); higher levels between accepted (g2-redefines-cd-entry-rules-ws)."
+}

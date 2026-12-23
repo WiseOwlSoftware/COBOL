@@ -96,9 +96,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
 - **D-RM1** (determination): a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function
 - **D-OVL2** (Annex A.2, undefined): an overlapping MOVE writes its receiver while it reads its sender: GnuCOBOL's order
+- **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
-- **A.4.11** (Annex A.4, optional module): The LINAGE clause (item 10, [§2023:13.18.34](../../../../standard/2023/clause-13-18-34/#13-18-34)) is CLAIMED and implemented whole
+- **A.4.11** (Annex A.4, optional module): Claimed
 - **A.4.8** (Annex A.4, optional module): Partial
 - **DOC-A.1-79** (Annex A.1, implementor-defined): FLAG-02 directive — the warning mechanism
 <!-- /generated:specifics -->

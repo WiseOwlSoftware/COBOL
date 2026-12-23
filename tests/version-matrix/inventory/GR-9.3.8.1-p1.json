@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.1-p1",
+ "rule-digest": "f72cbae0ddc7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#OoConformance.InterfaceConformsTo",
+ "test-ref": "conformance:cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-2; conformance:cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter",
+ "editions": "2002,2014,2023",
+ "notes": "Names the object-oriented sense of \"conformance\" and obliges nothing; its effect is carried by the rows of §2023:9.3.8.2.3 (\"interface-1 conforms to interface-2 if and only if\") and by the runtime checks of object views and universal references (their own rows). Witnesses: cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-2; cases/9.3.8.2.3-Conformance-between-interfaces/pb7269-group-formal-shorter."
+}

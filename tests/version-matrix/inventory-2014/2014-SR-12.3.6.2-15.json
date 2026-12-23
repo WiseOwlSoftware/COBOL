@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.6.2-15",
+ "rule-digest": "ac1d3c793de7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplementorCodeNames.cs#ImplementorCodeNames; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetCodeName",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb793_code_name_alphabets; conformance:cases/12.3.7-SPECIAL-NAMES/pb770-alphabet-unsupported-code-name",
+ "notes": "§2014:12.3.6.2 SR15 is implementor-defined: ASCII and EBCDIC order as documented and another name is refused COBOL1907 (run at 2014)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.4.4.10.3-5",
+ "rule-digest": "ce4f2e79b2a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrameHead; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#ReadFrame; src/WiseOwl.Cobol.Runtime/IO/RecordFraming.cs#EncodeFrame",
+ "test-ref": "conformance:cases/VII.2.8@1985-RECORD-DELIMITER/w85_pb7142_rd_absent_lengths_read_back",
+ "notes": "§2014:12.4.4.10.3 GR5. No clause, variable-length records: LEN= 3, 8, 5 would change if the implementor method (2014-DOC-A.1-132) did not carry each length."
+}

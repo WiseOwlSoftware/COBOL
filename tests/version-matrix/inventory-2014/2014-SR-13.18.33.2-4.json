@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.33.2-4",
+ "rule-digest": "5cf748fa2f8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/LevelNumberPass.cs#Classify",
+ "test-ref": "conformance:cases/13.18.33@2014-Level-number/2014-SR-13_18_33_2-4; conformance:cases/13.15-Report-group-description/pb485-level-66-report-group; conformance:cases/13.18.63-VALUE/pb558-condition-name-in-report-section; conformance:cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/1985-SR-XIII_3_9_3-3; conformance:cases/13.18.35-LINE/SR-13_18_35_3-3; conformance:cases/13.18.33@2014-Level-number/2014-SR-13_18_33_2-4-legal",
+ "notes": "§2014:13.18.33.2 SR4. In a report group a level outside 1 to 49 is refused with COBOL1746: 66 (pb485-level-66-report-group), 88 (pb558-condition-name-in-report-section), 50 (1985-SR-XIII_3_9_3-3, to be widened) and 77 (placed rd-77). Level 49 is accepted (placed rd-control) and 01, 05, 10 run in SR-13_18_35_3-3 (to be widened)."
+}

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.ReportSection;
 using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
@@ -107,6 +108,10 @@ internal sealed class ReportSectionBinder(DataBinder host, ReportScope scope) : 
         var entries = rd.reportGroupEntry();
         var runs = ReportEntryScreens.ReportEntryRuns(rd);
         Screens.ScreenReportDescriptionHasGroup(entries, model);
+        // Data-name-1 of a report group description entry, whatever its level, is a data-name of the source element (§2023:8.3.2.2).
+        foreach (var entry in entries)
+            if (entry.dataName() is { } written && written.NameOrNull() is { } name)
+                using (Edition.At(written)) _d.Words.DeclareUserWord(name, UserWordKind.DataName);
         // The flat screens read the level hierarchy of the WRITTEN entries, so each runs over one run between constant
         // entries: a constant ends the report group before it (see ReportEntryRuns), and an entry
         // after it is subordinate to nothing before it.

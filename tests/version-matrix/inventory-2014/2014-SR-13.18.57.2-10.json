@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.57.2-10",
+ "rule-digest": "c40d286533ba",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ControlLevelOf; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportControlOperands.cs#ControlOperandRef",
+ "test-ref": "conformance:wiseowl/cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-10-refmod; conformance:wiseowl/cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-10-refmod-control; conformance:wiseowl/cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-10-final; conformance:wiseowl/cases/13.18.57@2014-TYPE-clause/2014-SR-13_18_57_2-10-final-control; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_reset_type_qualified_refmod; conformance:cases/13.18.57-TYPE/pb205-type-control-operand-other-slice",
+ "notes": "§2014:13.18.57.2 SR10. Qualified and reference-modified operands accepted: g2sum04_reset_type_qualified_refmod. A data-name that is no CONTROL operand refused: pb205-type-control-operand-other-slice. A non-literal reference modifier refused (pinned by its message, since the operand then also differs from the CONTROL operand) and FINAL absent from CONTROL refused: the two WiseOwl cases and their controls."
+}

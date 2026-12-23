@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2.6-p1",
+ "rule-digest": "c66a5b2c75d1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#RestrictedFunctionPrototypeOf",
+ "test-ref": "conformance:cases/8.4.3.10-NULL-address-pointer-and-message-tag/pb452_set_function_pointer",
+ "notes": "SET of a function address into USAGE FUNCTION-POINTER items compiles only if their category is function-pointer (§2014:8.5.2.6); probes also refuse SET of one into a data- or program-pointer."
+}

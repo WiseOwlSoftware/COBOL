@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.6.3.2-p1",
+ "rule-digest": "393d9b06c694",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefReceiving",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_6-1; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1042_external_dynamic_table",
+ "notes": "§2014:8.5.1.6.3.2 p1. The capacity becomes the subscript: CAP=[5] and CAP AFTER 12 (dyn_implicit_grow, GR-8_5_1_9_6-1). The intermediate occurrences are created: line A2 of pb1042 shows occurrence 3 present after a store into 4 from capacity 2."
+}

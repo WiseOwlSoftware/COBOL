@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-9",
+ "rule-digest": "ad4667928197",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ReportNotTerminatedError; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitImplicitClose",
+ "test-ref": "conformance:cases/14.9.5@2014-CANCEL-statement/2014-GR-14_9_5_3-9; conformance:cases/14.9.5-CANCEL/pb5847_cancel_implicit_close_status; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/2002-GR-14_8_5_3-9; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/g2can07_cancel_active_report_close",
+ "notes": "§2014:14.9.5.3 GR9. Internal connectors closed at CANCEL and reopened with 00, the external connector still open (WRITE 00, both records read back) (this draft); status updated by the implicit CLOSE and no CLOSE of a closed file (pb5847_cancel_implicit_close_status, 2002-GR-14_8_5_3-9); each file-name of one program (g2can07_cancel_active_report_close). Continuing after a failing implicit CLOSE and running no USE procedure: no program makes it fail; by reading, the implicit path has no USE hook."
+}

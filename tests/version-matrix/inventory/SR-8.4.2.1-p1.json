@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.4.2.1-p1",
  "rule-digest": "8c4ab9144056",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/l1m7-implicit-qualifier-ambiguous; conformance:cases/8.4.2.2-Qualification/pb1476-type-member-lapse; conformance:cases/14.9.49-USE/pb365-report-group-ambiguous",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.2.1: a reference that does not identify one resource is refused: data (l1m7, pb1476-type-member-lapse, COBOL1639), report group (pb365). Probed refused for data, condition-name, index-name, paragraph, section, file, record, mnemonic, constant, type, alphabet, class, symbolic, locale, dynamic-length, ordering and program names; qualified, subscripted and reference-modified forms resolve.",
  "restricts": "yes",
  "restricts-by": "shall",
  "identified-as": "syntax-rule"

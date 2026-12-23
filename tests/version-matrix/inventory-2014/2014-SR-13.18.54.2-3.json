@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.54.2-3",
+ "rule-digest": "24c4903bb9f3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticCatalog.cs#ReportSumRoundedWithoutColumn; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#BindSumClause",
+ "test-ref": "conformance:cases/13.18.54-SUM/pb883-sum-rounded-without-column; conformance:cases/13.18.54-SUM/SR-13_18_54_3-3",
+ "notes": "§2014:13.18.54.2 SR3. Arms: ROUNDED without COLUMN refused (COBOL2143 would vanish); ROUNDED with COLUMN accepted (SR-13_18_54_3-3 would not print 7)."
+}

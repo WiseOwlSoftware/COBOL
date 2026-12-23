@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.7.3-2",
+ "rule-digest": "12a1c993e99f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#Lookup; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#FindByExternalizedName; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolvePrograms; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:cases/8.3.2.2-User-defined-words/pb237_program_prototype",
+ "notes": "§2014:12.3.7.3 GR2. Class, interface, function and property literals (pb974: each line fails if the word were used); program literal (pb237 SCALED line). When AS is required is the documented implementor determination."
+}

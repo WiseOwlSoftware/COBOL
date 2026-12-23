@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.4.4.2-p1",
  "rule-digest": "bc41ae07c8bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.4.2 p1. Comment lines in free form (pb1493 free).",
  "restricts": "no",
  "identified-as": "other"
 }

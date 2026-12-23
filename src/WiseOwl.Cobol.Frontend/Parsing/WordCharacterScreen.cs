@@ -301,7 +301,8 @@ public static class WordCharacterScreen
         else
             sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordCharacterNotPermitted.Code,
                 DiagnosticSeverity.Error, DiagnosticCatalog.WordCharacterNotPermitted.Id, character, "",
-                "ISO §2023:8.3.2.1; Annex B.3"));
+                edition.CiteRuleFrom2002("§2002:8.3.1.1; §2002:8.1.2.1 GR4", "§2023:8.3.2.1; Annex B.3",
+                    y2014: "§2014:8.3.1.1; §2014:8.1.2.1 GR4")));
     }
 
     /// <summary>One walk of <paramref name="tree"/>, which does not descend into a comment-entry: the stream indexes of every

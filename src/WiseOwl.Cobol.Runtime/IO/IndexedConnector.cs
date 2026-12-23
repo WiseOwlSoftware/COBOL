@@ -370,6 +370,28 @@ public sealed class IndexedConnector : KeyedConnector
         return null;
     }
 
+    /// <summary>The key of reference, the file position indicator — the key value, its validity, where in its set of duplicates the
+    /// prior READ stood and which statement set it — and the highest prime key released since the OPEN
+    /// (<see cref="OrganizationState"/>). A key value is never written in place, so the arrays are shared.</summary>
+    private sealed record SavedState(int KeyOfReference, byte[] KeyValue, bool Valid, ulong ReadOrdinal, char Positioner, byte[]? LastWrittenPrime)
+        : OrganizationState;
+
+    /// <inheritdoc/>
+    private protected override OrganizationState SaveOrganizationState() =>
+        new SavedState(_refKey, _fpiKey, FpiValid, _readOrdinal, _positioner, _lastWrittenPrime);
+
+    /// <inheritdoc/>
+    private protected override void RestoreOrganizationState(OrganizationState state)
+    {
+        var saved = (SavedState)state;
+        (_refKey, _fpiKey, FpiValid, _readOrdinal, _positioner) =
+            (saved.KeyOfReference, saved.KeyValue, saved.Valid, saved.ReadOrdinal, saved.Positioner);
+        RestoreWriteAnchor(state);
+    }
+
+    /// <inheritdoc/>
+    private protected override void RestoreWriteAnchor(OrganizationState state) => _lastWrittenPrime = ((SavedState)state).LastWrittenPrime;
+
     // ── The record an entry names ───────────────────────────────────────────────────────────────────────────────
 
     /// <summary>One record a tree entry names: its prime key, its frame (decoded), the key of reference's value in it and
@@ -746,7 +768,7 @@ public sealed class IndexedConnector : KeyedConnector
                 .. alternates.Select((value, i) => UniqueValueHolding(i, value)).OfType<byte[]>()],
                 () => Write(originalImage, length, originalExtents), requestsRecordLock: true) is { } ended)
             return ended;   // '51' (RETRY: GR16), '54' / '53'
-        if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(originalImage, length, originalExtents));   // 2.2.2.14
+        if (RemovedFileRefusal is { } gone) return Status = gone;
         // §2023:14.9.51.4 GR40 — the WRITE RELEASES the record, so it is positioned last in the duplicate set of
         // EVERY key at once: one fresh ordinal stamped into every slot (the prime slot doubles as the record's
         // release order in the physical file).

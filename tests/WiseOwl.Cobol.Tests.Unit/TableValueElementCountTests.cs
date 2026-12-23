@@ -108,6 +108,40 @@ public sealed class TableValueElementCountTests
         Assert.Empty(TableValueOdometer.Resolve(inner, [Spec(["A"], [1, 1], [2, 3])]));
     }
 
+    private static TableValueDim Expected(int capacity) => new(Item(), capacity, Dynamic: true);
+
+    /// <summary>§2023:13.18.63.3 SR20/SR21 at a dynamic-capacity dimension: a subscript above the expected capacity names an element (GR16a
+    /// says what it does to the initial capacity), up to the implementor's highest occurrence number (§2023:8.4.2.3.4 GR2). The fill goes
+    /// on to subscript-2 (GR13), and carries at the expected capacity in the rows before it (GR12). Each phrase's elements, in fill
+    /// order: every one listed has its literal, and the elements beside them have none.</summary>
+    [Fact]
+    public void ASubscriptAboveTheExpectedCapacity_NamesItsElements()
+    {
+        TableValueDim[] one = [Expected(4)];
+        Assert.Equal(6, TableValueOdometer.ElementCount(one, S(1), S(6)));
+        Assert.Equal(2, TableValueOdometer.ElementCount(one, S(6), S(7)));
+        const int highest = WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences;
+        Assert.Equal(highest, TableValueOdometer.ElementCount(one, S(1), S(highest)));
+        Assert.Null(TableValueOdometer.ElementCount(one, S(1), S(highest + 1)));
+
+        TableValueDim[] two = [Fixed(3), Expected(4)];
+        AssertFills(two, [1, 3], [2, 6], [(1, 3), (1, 4), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (2, 6)]);
+        AssertFills(two, [1, 6], [3, 5], [(1, 6), (2, 1), (2, 2), (2, 3), (2, 4), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5)]);
+        AssertFills(two, [2, 5], [2, 7], [(2, 5), (2, 6), (2, 7)]);
+
+        static void AssertFills(TableValueDim[] dims, int[] from, int[] to, (int, int)[] order)
+        {
+            var plan = Plan(dims, Spec(["A", "B", "C"], from, to));
+            Assert.Equal(order.Length, plan.Phrases.Sum(p => p.Count));
+            for (int i = 1; i <= 3; i++)
+                for (int j = 1; j <= 8; j++)
+                {
+                    int at = Array.IndexOf(order, (i, j));
+                    Assert.Equal(at < 0 ? null : "ABC"[at % 3].ToString(), plan.LiteralAt(S(i, j)));
+                }
+        }
+    }
+
     // ── The plan is its PHRASES, and every reader is checked against the element-by-element ──
     //    odometer fill (built here from Step, the GR12 carry chain, as the oracle).
 

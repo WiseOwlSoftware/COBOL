@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1-6",
+ "rule-digest": "09ba48ca32b4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#IsNumericIntegerOperand",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-SR-8_8_4_1_1-6; conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_national_function_controls; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-numeric-not-integer",
+ "notes": "§2014:8.8.4.1.1 SR6. A numeric integer operand compared with class alphanumeric: 2002-SR-8_8_4_1_1-6 (EQUAL). With class national: pb3691 (02 EQ, 03 NE). A noninteger numeric operand refused: pb1468 (COBOL2532)."
+}

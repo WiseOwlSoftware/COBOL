@@ -6,8 +6,9 @@ generate-collation-table.py — build WiseOwl COBOL's DERIVED root collation tab
 
 Inputs (all pinned, all committed under data/unicode/, all under the Unicode License — data/unicode/LICENSE-UNICODE.txt):
   allkeys_CLDR.txt   the CLDR ROOT collation in DUCET format (cldr/common/uca, release tag in SOURCES.md) — the weights
-  allkeys.txt        the DUCET of the same UCA version — read ONLY for its @version cross-check (the CLDR file's own
-                     @version is authoritative; a mismatch aborts, so the two sources can never drift silently)
+  allkeys.txt        the DUCET of the same UCA version — read for its @version cross-check (the CLDR file's own
+                     @version is authoritative; a mismatch aborts, so the two sources can never drift silently) and for
+                     its VARIABLE marking, which reaches into the CLDR symbol group (the runtime's MaxVariable.Ducet)
   UnicodeData.txt    the DECIMAL DIGITS (General_Category Nd, field 2; digit value, field 6) → the runs of ten the
                      runtime's `numericOrdering` reads a number from (UTS #35 Part 5: "any sequence of Decimal Digits
                      (General_Category = Nd) is sorted at a primary level with its numeric value"); canonical combining classes (field 3) → the NON-STARTER set the runtime needs for canonical
@@ -53,7 +54,7 @@ from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parents[1]))  # scripts/, for standard_streams
 from standard_streams import ensure_utf8  # noqa: E402
 
-FORMAT_VERSION = 3          # 3: + the decimal-digit runs; 2: + reordering groups; element flags bit 1 = uppercase (case bit)
+FORMAT_VERSION = 4          # 4: + the last DUCET-variable primary of each group; 3: + the decimal-digit runs; 2: + reordering groups; element flags bit 1 = uppercase (case bit)
 PRIMARY_SHIFT = 4          # stored primaries are the raw 16-bit CLDR values; the runtime shifts them left by this
 MAGIC = b"CNCT"            # "WiseOwl COBOL Collation Table"
 
@@ -67,14 +68,6 @@ def sha256(path: str) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
-
-
-def read_version(path: str) -> str:
-    with open(path, encoding="utf-8") as f:
-        for line in f:
-            if line.startswith("@version"):
-                return line.split()[1].strip()
-    raise SystemExit(f"{path}: no @version line")
 
 
 def parse_allkeys(path: str):
@@ -398,6 +391,21 @@ def reorder_groups(markers, firsts, singles_first_primary, aliases):
     return out
 
 
+def ducet_variable_reach(groups, singles_first_primary, ducet_entries):
+    """For each group, the highest primary (CLDR scale) of a member the DUCET marks variable, 0 when it marks none.
+    Verified: inside a group the DUCET's variables come first, so the one primary states the set."""
+    ducet = {cps[0]: next((v for p, _, _, v in ces if p), None) for cps, ces in ducet_entries if len(cps) == 1}
+    reach = []
+    for codes, lo, hi in groups:
+        members = [(p, ducet[cp]) for cp, p in singles_first_primary.items() if lo <= p <= hi and ducet.get(cp) is not None]
+        last = max((p for p, v in members if v), default=0)
+        mixed = [p for p, v in members if not v and p <= last]
+        if mixed:
+            raise SystemExit(f"group {codes}: primary {min(mixed):04X} is not variable in the DUCET and precedes one that is ({last:04X})")
+        reach.append(last)
+    return reach
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data", default="data/unicode")
@@ -416,7 +424,7 @@ def main() -> int:
             raise SystemExit(f"missing input {p} — see data/unicode/SOURCES.md for the pinned URLs")
 
     version, entries = parse_allkeys(p_cldr)
-    ducet_version = read_version(p_ducet)
+    ducet_version, ducet_entries = parse_allkeys(p_ducet)
     if ducet_version != version:
         raise SystemExit(f"UCA version skew: allkeys_CLDR.txt is {version}, allkeys.txt is {ducet_version}")
     ccc, assigned, nfd, digit_runs = parse_unicode_data(p_ud)
@@ -482,6 +490,8 @@ def main() -> int:
         if p0 and (v0 != (var_lo <= p0 <= var_hi)):
             raise SystemExit(f"U+{cp:04X}: variable flag {v0} disagrees with the space/punct group range")
 
+    ducet_reach = ducet_variable_reach(groups, singles_first_primary, ducet_entries)
+
     # ---- serialize --------------------------------------------------------------------------------------------
     source_tag = f"CLDR allkeys_CLDR.txt (UCA {version}) + UCD {version}"
     body = bytearray()
@@ -518,9 +528,9 @@ def main() -> int:
         for d in seq:
             body += struct.pack("<I", d)
     body += struct.pack("<H", len(groups))
-    for codes, lo, hi in groups:
+    for (codes, lo, hi), ducet_last in zip(groups, ducet_reach):
         b = " ".join(codes).encode("ascii")
-        body += struct.pack("<B", len(b)) + b + struct.pack("<HH", lo, hi)
+        body += struct.pack("<B", len(b)) + b + struct.pack("<HHH", lo, hi, ducet_last)
     body += struct.pack("<H", len(digit_runs))
     for cp in digit_runs:
         body += struct.pack("<I", cp)
@@ -553,8 +563,9 @@ def main() -> int:
         implicitRanges=[OrderedDict(first=f"U+{lo:04X}", last=f"U+{hi:04X}", base=f"0x{base:04X}",
                                     subtract=f"0x{sub:04X}", kind=("siniform", "han-core", "han-other")[kind])
                         for lo, hi, base, sub, kind in ranges],
-        reorderGroups=[OrderedDict(codes=" ".join(codes), firstPrimary=f"0x{lo:04X}", lastPrimary=f"0x{hi:04X}")
-                       for codes, lo, hi in groups],
+        reorderGroups=[OrderedDict([("codes", " ".join(codes)), ("firstPrimary", f"0x{lo:04X}"), ("lastPrimary", f"0x{hi:04X}")]
+                                   + ([("lastDucetVariable", f"0x{ducet_last:04X}")] if ducet_last else []))
+                       for (codes, lo, hi), ducet_last in zip(groups, ducet_reach)],
     )
     with open(os.path.join(args.out, "root-collation.manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(manifest, f, indent=2)

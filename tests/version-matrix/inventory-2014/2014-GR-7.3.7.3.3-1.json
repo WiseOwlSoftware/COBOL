@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.7.3.3-1",
+ "rule-digest": "9a4458a44d4c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvalDefined; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine",
+ "test-ref": "conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/g2dc01_defined_condition",
+ "notes": "§2014:7.3.7.3.3 GR1. TRUE while defined: after DEFINE, after a redefinition that follows OFF, and for a DEFINE in an included branch (g2dc01 D1, D3, D4); FALSE otherwise (N2, N4)."
+}

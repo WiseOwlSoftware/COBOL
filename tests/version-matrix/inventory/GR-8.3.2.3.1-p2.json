@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.1-p2",
+ "rule-digest": "bb9c89e76fee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/pb764-reserved-word-as-system-name",
+ "editions": "85,2002,2014,2023",
+ "notes": "The list of system-name types obliges nothing alone; its effect is in the rules on system-names (§2023:8.3.2.3.1 on device, feature and switch names, §2023:8.3.2.4.1 on reserved words). (§2023:8.3.2.3.1 \"shall not belong to more than one of the following types of system-names\")"
+}

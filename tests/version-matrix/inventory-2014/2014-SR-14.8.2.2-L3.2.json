@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.8.2.2-L3.2",
+ "rule-digest": "9059390add57",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#AsIfElementaryPartners",
+ "test-ref": "conformance:cases/14.8.2@2014-Returning-items/2014-SR-14_8_2_2-L3_2; conformance:cases/14.7.2@2002-Returning-items/2002-SR-14_7_2_2-L3_2-2",
+ "notes": "§2014:14.8.2.2, the bit group rule. A bit group returning item matches an elementary usage bit item of the same length, in both directions: the draft. Unequal lengths refused: 2002-SR-14_7_2_2-L3_2-2."
+}

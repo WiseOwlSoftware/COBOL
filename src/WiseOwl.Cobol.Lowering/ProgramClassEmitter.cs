@@ -227,13 +227,13 @@ internal sealed class ProgramClassEmitter
                 members.Add(b.Stamp(new MethodDecl("NonfatalDispatch", [b.Stamp(new ParameterDecl("__ec", str, Nullability.Oblivious, null))], new PrimitiveType(Primitive.Int32),
                     Nullability.Oblivious, false, Visibility.Private, b.Block(b.Return(select)), [], (RuntimeType)RuntimeRefs.Types.INonfatalSelector)));
             }
-            // A COBOL-85 element's intrinsic argument that breaks its function's argument rules terminates the run unit
-            // (§1989:A.2.2 p3: the result is undefined; §1993:p.B-46 allows termination). The activation
-            // boundary installs this for the activation; a later edition emits nothing and raises EC-ARGUMENT-FUNCTION.
-            if (unit.IsCobol85Element)
+            // The element's edition, which the activation boundary installs for the activation: a run-time answer that differs by
+            // edition is this element's, and a run-time message cites its rules. The interface's default is COBOL-2023.
+            if (unit.Data.DialectLevel < 2023)
             {
-                members.Add(b.Stamp(new PropertyDecl("IsCobol85", flag, Nullability.Oblivious, false, Visibility.Private,
-                    b.Block(b.Return(b.Constant(flag, true))), program)));
+                var year = new PrimitiveType(Primitive.Int32);
+                members.Add(b.Stamp(new PropertyDecl("Edition", year, Nullability.Oblivious, false, Visibility.Private,
+                    b.Block(b.Return(b.Constant(year, unit.Data.DialectLevel))), program)));
             }
             if (unit.Children.Count > 0 && ChainHasGlobalUse(unit))
             {

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-4",
+ "rule-digest": "4fafc81cc3f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/HostEntryEmitter.cs#HostEntryEmitter; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance-test:NonCobolActivatorReturnTests.GobackAndExitProgram_ReturnToANonCobolHost_WhichContinuesAtItsCallSite; conformance-test:NonCobolActivatorReturnTests.ExitFunction_ReturnsItsValueToANonCobolHost_WhichContinuesAtItsCallSite",
+ "notes": "§2014:14.9.13.3 GR4. A .NET host calls a program that ends with EXIT PROGRAM or GOBACK and a function that ends with EXIT FUNCTION, and continues at its call site."
+}

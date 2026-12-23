@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.112",
+ "rule-digest": "21d362f8543f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-RANGE-PERFORM-VARYING Fatal: table13-fatal prints 'RANGE EC-RANGE-PERFORM-VARYING' and no 'NOT FATAL' line, so the condition is fatal."
+}

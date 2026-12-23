@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.19.3-1",
+ "rule-digest": "0b023ae70220",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/StorageFormPass.cs#Classify; src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#Store",
+ "test-ref": "conformance:cases/13.18.19-DYNAMIC-LENGTH/GR-13_18_19_4-1; conformance:cases/13.18.19-DYNAMIC-LENGTH/pb695_dynamic_length_omitted; conformance:cases/8.3.3.6-Figurative-constant-values/pb7201_figurative_national_dynamic_length",
+ "notes": "§2014:13.18.19.3 GR1. Arms: length varies and may be zero (GR-13_18_19_4-1 prints [] after MOVE \"\"; pb695 prints initial length 0); class from the picture symbol (pb7201 national item: MOVE LOW-VALUE gives one national character, where an alphanumeric item differs)."
+}

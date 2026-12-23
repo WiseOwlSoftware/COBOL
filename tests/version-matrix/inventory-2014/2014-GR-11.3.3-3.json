@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-11.3.3-3",
+ "rule-digest": "923274f058fe",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2002-gr-11-2-3-3-final-class-as-superclass; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2002-gr-11-2-3-3-final-class-not-superclass",
+ "notes": "§2014:11.3.3 GR3. Arms: a FINAL class named as a superclass refused (-final-class-as-superclass, COBOL2791); a FINAL class that is a subclass accepted and runs (-final-class-not-superclass). Widen to 2014: both."
+}

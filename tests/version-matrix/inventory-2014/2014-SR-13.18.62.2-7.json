@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.62.2-7",
+ "rule-digest": "a495f21f45e6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatusTarget; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses",
+ "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-7; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-table-entry; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-unsubscripted; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-variable-subscript; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-subscripted-in-table; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-occurrence-counts; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-SR-13_16_60_2-6; conformance:cases/13.18.62-VALIDATE-STATUS/SR-13_18_62_3-7; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-7-2; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-7-3; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-7-4; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-SR-13_18_62_2-7-5",
+ "notes": "§2014:13.18.62.2 SR7. Table entry and non-table target, unsubscripted, variable subscript, subscripted from a table entry, unequal occurrence counts: the pb5577 cases and 2002-SR-13_16_60_2-6. Entry subordinate to OCCURS with a non-table target, wrong subscript count, unequal number of OCCURS clauses, DEPENDING maximum: the four placed refusals; the legal forms with two levels: the placed program."
+}

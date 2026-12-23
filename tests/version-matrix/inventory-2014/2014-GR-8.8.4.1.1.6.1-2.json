@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6.1-2",
+ "rule-digest": "f8884af79620",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_1-2",
+ "notes": "§2014:8.8.4.1.1.6.1 GR2: same words. Arms: shorter operand extended with alphanumeric spaces, as subject (T1, T3) and as object (T2, T4); the lines T1/T2/T4 change if unequal lengths were unequal or padded with another character."
+}

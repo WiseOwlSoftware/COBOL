@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.24.2-1",
+ "rule-digest": "774c7941ad4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#Screen",
+ "test-ref": "conformance:wiseowl/cases/13.18.24-FORMAT-clause/format_sr1_records_without_select_when; conformance:cases/13.16.22@2002-FORMAT-CLAUSE/2002-SR-13_16_22_2-1; conformance:cases/13.18.24-FORMAT-clause/SR-13_18_24_3-1",
+ "notes": "§2014:13.18.24.2 SR1. Two records without SELECT WHEN refused (format_sr1_records_without_select_when, COBOL7342); two records that both have it accepted (2002-SR-13_16_22_2-1); a single record needs none (SR-13_18_24_3-1)."
+}

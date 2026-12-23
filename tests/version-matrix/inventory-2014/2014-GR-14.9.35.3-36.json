@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-36",
+ "rule-digest": "f67c47a876a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/AlgebraicRange.cs#AlgebraicRanges.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetContentBinder.cs#BindSetContent",
+ "test-ref": "conformance:cases/14.9.39-SET/pb452_set_content_numeric",
+ "notes": "§2014:14.9.35.3 GR36. Arms: a) nearest nonzero value: pb452 D, G; c) SIGN and default positive: D, E, I; b) IN-ARITHMETIC-RANGE: probe only, no declarable item is finer than the arithmetic range, so no output can differ."
+}

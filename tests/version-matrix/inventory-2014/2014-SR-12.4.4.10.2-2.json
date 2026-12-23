@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.4.4.10.2-2",
+ "rule-digest": "3cedfc495d7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RecordDelimiterNames.cs#RecordDelimiterNames; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#ApplyRecordDelimiter",
+ "test-ref": "conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb5844_rd_word_not_a_name; conformance:wiseowl/cases/12.4.5.11-RECORD-DELIMITER/pb7783_read_previous_length_prefix; conformance:wiseowl/cases/14.8.47@2002-WRITE-STATEMENT/pb5900_io_status_2002_values",
+ "notes": "§2014:12.4.4.10.2 SR2. Names specified by the implementor (2014-DOC-A.1-131): BINARY-SEQUENTIAL accepted (pb7783), LINE-SEQUENTIAL accepted (pb5900), any other word refused COBOL7598 (word_not_a_name)."
+}

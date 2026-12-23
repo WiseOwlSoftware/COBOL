@@ -25,22 +25,22 @@ public sealed class ActivationContextTests
     {
         var s = new ModuleStack();
         Assert.Equal(default, s.Running);
-        var main = new ActivationContext(new Selector(), IsCobol85: true, 0, false);
+        var main = new ActivationContext(new Selector(), Edition: 85, 0, false);
         s.PushMain("MAIN", recursive: false, main);
-        var callee = new ActivationContext(new Selector(), IsCobol85: false, ActivatorExternalMask: 0b0101, ActivatorApplyCommit: true);
+        var callee = new ActivationContext(new Selector(), Edition: 2023, ActivatorExternalMask: 0b0101, ActivatorApplyCommit: true);
         s.Push("SUB", "SUB", isNested: false, recursive: false, callee);
         Assert.Equal(callee, s.Running);
         s.Pop();
         Assert.Equal(main, s.Running);
         s.Pop();
-        Assert.Equal(default(ActivationContext) with { IsCobol85 = true }, s.Running);   // the run unit's edition stays
+        Assert.Equal(default(ActivationContext) with { Edition = 85 }, s.Running);   // the run unit's edition stays
     }
 
     [Fact]
     public void AFrameWithoutAContext_InheritsTheRunningOne_AndAnInstallTouchesOnlyItsOwnFrame()
     {
         var s = new ModuleStack();
-        var invoker = new ActivationContext(new Selector(), IsCobol85: false, ActivatorExternalMask: 0b0010, ActivatorApplyCommit: true);
+        var invoker = new ActivationContext(new Selector(), Edition: 2023, ActivatorExternalMask: 0b0010, ActivatorApplyCommit: true);
         s.PushMain("MAIN", recursive: false, invoker);
         s.Push("M", "C", isNested: false, recursive: true);   // a method's frame: the emitted prologue's push
         Assert.Equal(invoker, s.Running);
@@ -58,9 +58,9 @@ public sealed class ActivationContextTests
         var s = new ModuleStack();
         var e = new ExceptionEngine(s);
         Assert.False(e.IsCobol85);
-        s.PushMain("MAIN85", recursive: false, new ActivationContext(null, IsCobol85: true, 0, false));
+        s.PushMain("MAIN85", recursive: false, new ActivationContext(null, Edition: 85, 0, false));
         Assert.True(e.IsCobol85);
-        s.Push("SUB23", "SUB23", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: false, 0, false));
+        s.Push("SUB23", "SUB23", isNested: false, recursive: false, new ActivationContext(null, Edition: 2023, 0, false));
         Assert.False(e.IsCobol85);   // a CALLed element of another edition answers by its own text
         s.Pop();
         Assert.True(e.IsCobol85);
@@ -77,8 +77,8 @@ public sealed class ActivationContextTests
         var s = new ModuleStack();
         var e = new ExceptionEngine(s);
         Assert.Equal("ISO §2023:14.6.11 GR2", e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));   // before a main activates (a .NET host)
-        s.PushMain("MAIN", recursive: false, new ActivationContext(null, IsCobol85: mainIsCobol85, 0, false));
-        s.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext(null, IsCobol85: !mainIsCobol85, 0, false));
+        s.PushMain("MAIN", recursive: false, new ActivationContext(null, Edition: mainIsCobol85 ? 85 : 2023, 0, false));
+        s.Push("SUB", "SUB", isNested: false, recursive: false, new ActivationContext(null, Edition: mainIsCobol85 ? 2023 : 85, 0, false));
         s.Pop();
         s.Pop();
         Assert.Equal(expected, e.EditionRule("§1985:VI.6.24.4 GR2", "ISO §2023:14.6.11 GR2"));

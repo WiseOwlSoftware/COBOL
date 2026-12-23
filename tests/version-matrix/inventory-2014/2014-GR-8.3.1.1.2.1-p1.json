@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.2.1-p1",
+ "rule-digest": "c43d67e33f65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog.CheckOperand",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.3.1.1.2.1-p1",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-2014-GR-8.3.1.1.2.1-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says what a call-convention-name identifies (§2014:8.3.1.1.2.1 p1), and no program can hold one: the implementor's set is empty (register item DOC-A.1-68, §2014:A.1 item 61) and case pb1383-call-convention-undefined-name shows the refusal at 2014; the effect of the directive is 2014-GR-7.3.8.2-2."
+}

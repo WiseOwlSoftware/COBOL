@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.5.3-6",
+ "rule-digest": "2f08ceff0665",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CancelNode",
+ "test-ref": "conformance:cases/14.8.5@2002-CANCEL-STATEMENT/g2can05_call_on_overflow_after_cancel; conformance:cases/14.8.5@2002-CANCEL-STATEMENT/2002-GR-14_8_5_3-6; conformance:cases/13.5-Working-storage-section/recursive_ws",
+ "notes": "g2can05: a CALL of another program establishes nothing and only the CALL of the canceled one starts it initial (the C= / OVF sequence would change); 2002-GR-14_8_5_3-6: the re-CALL runs. Widen to 2014: g2can05_call_on_overflow_after_cancel (accept [2002]); 2002-GR-14_8_5_3-6 (accept [2002])."
+}

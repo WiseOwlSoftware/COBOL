@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.4-p4",
+ "rule-digest": "6c098fb60a37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.4.4-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.4.4-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentence permits specifications of the environment and data divisions to name data items (§2014:8.4.4 p4); each such specification has its own rows, and resolution is 2014-GR-8.4.4-p6."
+}

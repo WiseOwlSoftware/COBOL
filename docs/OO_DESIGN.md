@@ -325,8 +325,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    group opposite an elementary alphanumeric item of no fewer bytes, a pair 3 e) never matches. Such a pair is legal source
    (kb/Work PB7491): it compiles with the advisory COBOL9508, and the statement raises EC-OO-METHOD in place of the
    activation (`BoundInvoke.NoMatch`; `OoEmitter.EmitInstanceInvoke` asks GR5's null test, then
-   `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair; method names are unique per class (D9)
-   and an override has its method's signature, so no other method could match. `--conformance-checking off`
+   `ActivationMatch.NoMatchingMethod`), the universal switch's answer for the same pair, when no other method of the name matches
+   ("Method resolution" below). `--conformance-checking off`
    (§2023:4.2.2) suppresses the refusal half alone: the match is a run-time rule, so a nonconforming invocation compiled
    with the checking off raises EC-OO-METHOD too (kb/Work PB7520). The same split covers the other match rules:
    `OoBinder.ContentArgumentVerdict` asks a BY CONTENT / BY VALUE argument's §2023:14.8.2.3.3 conformance and then rules 4 / 5
@@ -344,11 +344,12 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    COBOL-2002 name-bound relation is §2002's by definition, and a caller that names none (the run-time CALL lane, which has no edition)
    cites §2023. A BY REFERENCE INVOKE argument has NO second comparator; a reference-modified argument BY CONTENT takes
    §2023:14.8.2.3.3's MOVE rules like any operand (§2023:9.3.6 4 d)). This item is the INVOKE step of item 7, whose pair mode
-   (override, implements, property, RETURNING) asks `ActivationSignature.SignatureDifference` over the same
+   (override, implements, property, RETURNING) asks `ActivationSignature.InterfaceDifference` or `SignatureDifference` (item 7) over the same
    descriptions. What the one relation settles by
    construction: a reference-modified argument is §2023:8.4.3.3.4 GR6's PICTURE-less elementary item
    (`OfReferenceModification`), so BY REFERENCE it matches an alphanumeric group formal of no more bytes and never an
-   elementary one (3 e)) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
+   elementary one (3 e)), and it conforms to a bit or national group formal of its own number of positions without matching it (kb/Work PB8112: legal source,
+   EC-OO-METHOD at run time) — the typed lane refuses `X(1:5)` into `PIC X(5)` (§2023:14.8.2.3.2 rule 2: no PICTURE clause); a whole
    `PIC X(n)` into a group formal of no more bytes conforms (§2023:14.8.2.2 SR1) and does not match (3 e)), so it raises
    EC-OO-METHOD on both lanes (golden `9.3.6-Method-invocation/pb7491_typed_group_argument_no_match`); a bit / national group is "described with PICTURE 1(m) / N(m)" (§2023:13.18.29.4 GR1b /
    GR2 b)), so its description carries that picture's clauses: it matches an elementary bit / national item of its
@@ -357,7 +358,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    §2023:14.8.2.2 SR1 at compile time on its MAXIMUM extent (docs/CONFORMANCE.md D-RM1, the occurs-depending model of
    §2023:14.8.2.2) — identifier-1's bound, `RefModPlace.MaximumInnerPositions`: its static positions, a DYNAMIC LENGTH
    item's §2023:8.5.1.10.1 maximum size, and for an ANY LENGTH item, whose description fixes none (§2023:13.18.2.4 GR1b), the
-   carrier's ceiling, which every group formal fits — and the evaluated length at the boundary — on
+   carrier's ceiling, which every group formal fits — and the evaluated length at the boundary (a reference-modified RETURNING
+   item is described by the same `OfPlace` on every lane, so it is measured as the slice it is, kb/Work PB8110) — on
    the universal lane through the box's evaluated description (EC-OO-UNIVERSAL when it is shorter than the formal), on
    the typed lane through the carrier: such a slice states its storage AREA with its evaluated length
    (`CallArgumentNodes.AreaNode` over `PlaceTree.SlicePositions`, `CellPointer.Extent`), so a group formal is laid over a slice
@@ -393,15 +395,20 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    method, `CallArgumentViolation` for a program or function: rule 1's length or rule 2's identity, §2023:14.8.2.3.3's SET /
    COMPUTE / MOVE regime, §2023:14.8.2.2), `ReturningConformance` (`ReturningViolation` for a method, `CallReturningViolation`
    for a program or function, §2023:14.8.3), `ActivationSignature` (`SignatureDifference`, the symmetric identity of §2023:9.3.8.2.3 rules 2, 3, 6 and 7, which §2023:11.7.3 SR9, §2023:9.3.11, §2023:8.4.3.9.3 SR7 and §2023:13.7.3
-   SR2 import; null when the two are the same description), and the identities and statement validities more than one of
+   SR2 import; null when the two are the same description; and `InterfaceDifference`, which the override, IMPLEMENTS and interface
+   checks ask: that identity, but for two variable-length groups the last sentence of §2023:9.3.8.2.3, that they are compatible and every variable-length
+   data item corresponds to one, `GroupCompatibility.UnpairedTable`. The sentence asks no length, so two such groups whose last fixed run differs in
+   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table (whatever its elements hold), or beyond the other group's end, does not), and the identities and statement validities more than one of
    them reads (`MoveViolation`, `MaySet`, the clause and object-reference identities, the §2023:8.5.1.12 walk) are the
    internal `ActivationClauses`, one copy each. `ParameterConformance.CheckArgument`
    is the ONE bind-time entry: CALL Format 2, a function reference and INVOKE build the argument's description
    (`OfCallArgument` / `OfPlace` / `OfValue`, the §2023:14.9.4.4 GR8 reduction written once) and the formal's, and ask
    `CallArgumentViolation` (program, function) or `MatchViolation` then `ParameterViolation`
    (method — the match first, §2023:14.9.23.4 GR7b); the returning arm asks the returning relations. Pair mode —
-   `MethodConformanceMismatches` (override, implements, interface), the property accessor check,
-   `PrototypeSignatures` (§2023:13.7.3 SR2) and the variable-length MOVE element test — asks `SignatureDifference` through
+   `MethodConformanceMismatches` (override, implements, interface) asks `InterfaceDifference` through
+   `OoConformance.InterfaceConformanceDifference`; the property accessor check and
+   `PrototypeSignatures` (§2023:13.7.3 SR2), whose rules list no clauses, ask `OoConformance.DescriptionDifference`, which adds
+   the SYNCHRONIZED clause and a group's subordinate entries; it and the variable-length MOVE element test ask `SignatureDifference` through
    ONE entry, `OoConformance.SignatureDifference(DataItem, DataItem, …)`, which describes both items with
    `ActivationDescriptions.Of` (an item with no description is the same as nothing). There is NO
    `DataItem` comparator: `OoConformance.DescriptionMismatch`, `ContentMismatch`, `ContentValueMismatch`, the literal
@@ -439,8 +446,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    reducing a keyword-less CALL argument before dispatching its shape keeps CALL's boolean arm from passing an
    identifier that reaches a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
    BY REFERENCE. Pair mode is OUTSIDE the prototype signature classification, in the relation:
-   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors and
-   `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
+   `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors (through
+   `DescriptionDifference`) and `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name; §2023:9.3.8.2.4 makes its identity each expansion's
    question, so a pair that turns on it is admitted, `ActivationSignature.TurnsOnParameterName`). The relation
    settled one difference the comparator carried from §2023:14.8.2.2 SR1's activation reading: a 4-byte alphanumeric group
@@ -465,7 +472,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    name their prototypes. (No partition refinement makes mutually naming prototypes one
    class: under D-RP1 it would admit a prototype `USING TO Q1` for a definition `USING TO Q2` whose formal a
    caller checked against the prototype could not pass BY REFERENCE.) `PrototypeSignatures.Same` asks
-   `OoConformance.SignatureDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
+   `OoConformance.DescriptionDifference` per formal and returning item (with BY VALUE and OPTIONAL) under plain identity
    equality, so there is no `DataItem` comparator family (`DescriptionMismatch`, `StrongTypeMismatch`,
    `AsIfElementaryGroupMismatch`, `CategoryArmMismatch`, `PictureClauseIdentity.Mismatch` / `MismatchAtAnyLength`,
    `ObjectRefDescriptor.SameDescriptionAs` / `TurnsOnFormal` are deleted); the conformance
@@ -497,13 +504,13 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
 
 ### D7. Method attributes: instance methods are `virtual` by default; OVERRIDE→`override`; FINAL→`sealed override` (FINAL root → non-virtual); FACTORY methods → `virtual`/`override` members of the per-class FACTORY SINGLETON class, NEVER C# `static` (factory invocation dispatches on the runtime factory class, §2023:9.3.6, and SELF-in-factory is polymorphic, §2023:8.4.3.8.4 GR2 — statics cannot express either). Never emit C# `new`/method-hiding.
 
-**Rationale.** §2023:9.3.6 dispatch is always on the runtime class → virtual by default. §2023:11.7.3 SR4a makes redefining a base signature WITHOUT OVERRIDE a compile error, so COBOL never expresses C# hiding — the mapping stays clean and total.
+**Rationale.** §2023:9.3.6 dispatch is always on the runtime class → virtual by default. §2023:11.7.3 SR4a makes redefining a base signature WITHOUT OVERRIDE a compile error, so COBOL never expresses C# hiding. A method of the same name and another method resolution signature is legal without the phrase and takes the C# slot all the same; what an invocation runs is then "Method resolution"'s answer, not the slot's.
 
 **Rejected alternatives.** Emit non-virtual methods and only mark virtual when overridden somewhere — rejected: requires whole-program analysis to know if a class is ever subclassed and breaks separate compilation; virtual-by-default matches the spec directly.
 
 **CORRECTION (Spec corrections #4).** ABSTRACT is NOT ISO (zero occurrences in the whole spec; CLASS-ID modifiers are only AS/FINAL/INHERITS/USING, :12742-12744; method attributes only OVERRIDE and [IS] FINAL, :12798-12821). ABSTRACT (and STATIC/visibility attributes) are vendor extensions — out of the ISO surface; FACTORY methods emit as `virtual`/`override` members of the FACTORY SINGLETON class (§2023:11.4; brief D11 — NOT C# statics: SELF-in-factory dispatches on the runtime factory, SR4f/GR2), never via a method attribute. If a vendor-dialect ABSTRACT is ever wanted it is a dialect-gated extension, never default 2023 surface.
 
-**Implementation (OVERRIDE/FINAL).** The attributes are live: `METHOD-ID … [OVERRIDE] [IS FINAL]` + `CLASS-ID … [IS FINAL]` parse (spec order; the OVERRIDE token via the XOR-recipe — user word at 85, 0901 ≥2002), and STRICT §2023:11.7 is enforced at pass-1: SR4a redefinition-without-OVERRIDE = **0837** through the ONE `EditionContext.Removed` policy seam (error strict; warning + the name-match inference under `--permissive` — the documented migration leniency); SR3 OVERRIDE-without-a-base-method = **0838**; override of a FINAL method (§2023:11.7.3 SR3 second sentence, §2023:11.7.4 GR3) = **0839**; INHERITS FROM a FINAL class (§2023:11.3.3 SR5, §2023:11.3.4 GR3) is an INHERITS-clause rule = **2791** (one descriptor per rule). Both rosters (instance + factory) take identical rules. Emission is the TOTAL D7 table: override → `override` (`sealed override` when itself FINAL in a non-sealed class); FINAL root method or ANY fresh slot in a FINAL class → NON-virtual; FINAL class → `sealed` (both type halves — the generated `__Create` of a sealed factory is an `override`, never a fresh `virtual`: a `virtual` member in a `sealed` type is Roslyn **CS0549** on emitted code, the trap the table exists for, guarded by the oo_override_final golden). SR2/SR8 (no attributes in method PROTOTYPES) is enforced by the interface machinery (see below).
+**Implementation (OVERRIDE/FINAL).** The attributes are live: `METHOD-ID … [OVERRIDE] [IS FINAL]` + `CLASS-ID … [IS FINAL]` parse (spec order; the OVERRIDE token via the XOR-recipe — user word at 85, 0901 ≥2002), and STRICT §2023:11.7 is enforced at pass-1: SR4a redefinition-without-OVERRIDE = **0837** through the ONE `EditionContext.Removed` policy seam (error strict; warning + the name-match inference under `--permissive` — the documented migration leniency); SR3 OVERRIDE-without-a-base-method = **0838** (from 2014 the base method has the same signature: both rules are then asked by `OverrideResolver.CheckSignatures`, once every formal is described); override of a FINAL method (§2023:11.7.3 SR3 second sentence, §2023:11.7.4 GR3) = **0839**; INHERITS FROM a FINAL class (§2023:11.3.3 SR5, §2023:11.3.4 GR3) is an INHERITS-clause rule = **2791** (one descriptor per rule). Both rosters (instance + factory) take identical rules. Emission is the TOTAL D7 table: override → `override` (`sealed override` when itself FINAL in a non-sealed class); FINAL root method or ANY fresh slot in a FINAL class → NON-virtual; FINAL class → `sealed` (both type halves — the generated `__Create` of a sealed factory is an `override`, never a fresh `virtual`: a `virtual` member in a `sealed` type is Roslyn **CS0549** on emitted code, the trap the table exists for, guarded by the oo_override_final golden). SR2/SR8 (no attributes in method PROTOTYPES) is enforced by the interface machinery (see below).
 
 **Implementation (INTERFACE-ID / IMPLEMENTS / PROPERTY).** INTERFACE-ID (§2023:11.5/§2023:11.6) is live end-to-end.
 GRAMMAR: `interfaceDefinition` (an alternative of `compilationGroup`, superset-parsed and introduction-gated post-bind
@@ -528,11 +535,11 @@ and C# forbids the covariant interface-implementation returns that rules 5a/5c2 
 over-rejects — cured by `AdapterPairs` → explicit interface implementations
 `PROTO_RET IFACE.M(…) => (PROTO_RET)this.M(…);` as headerExtras on the instance half; the cast is what rule 5 a)
 needs when the implementation's RETURNING item is INTERFACE-typed and the prototype's universal — an interface type has
-no implicit conversion to the universal class, CS0266). The OVERRIDE of a method whose C# return type is a CLASS (the
-universal class, BASE's runtime members, or a class-name) by one whose result crosses as an INTERFACE (an interface-name
-or a carried class) has no C# covariant spelling either (CS0508), so `OoSignatureNodes.ReturnProjection` keeps the overridden
-method's projected return type and the method converts at the `return` (every
-`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance`). EMISSION: `public interface
+no implicit conversion to the universal class, CS0266). An overriding method's
+member has the return type of the root of its override chain (`OoSignatureNodes.ReturnProjection`): C# has no covariant spelling for a
+result that crosses as an INTERFACE (CS0508), and a later class may add a method of the name that returns another subclass ("Method resolution"). The
+method converts at the `return`, and the adapter pair is asked of the root's type (every
+`ObjectRefKind` has an IMPLEMENTS and an OVERRIDE leg in `pb1499_interface_return_covariance` and `pb7811_interface_return_covariance`). EMISSION: `public interface
 IFOO [: BASES]` with FieldEmitter statics (numeric profiles + group structs — C# 8+ interface statics, so
 cross-unit CONTENT conversions qualify `{IFACE}._P_n`) + the prototypes' signatures through the ONE
 `OoSignatureNodes` builder (shared with class methods and adapters — the no-drift rule); the instance base
@@ -573,7 +580,11 @@ accessor rules each have one home: §2023:11.7.3 SR5 (an explicit accessor for a
 NO GET / NO SET included) in `OoDataBinder.BindPropertyClauses`; §2023:11.7.3 SR6 / SR7 (the header — USING count, the
 RETURNING phrase, an ACTIVE-CLASS formal or returning item) on the BOUND header in `OoDataBinder.BindMethodData`, for
 instance, factory and interface-prototype accessors alike (COBOL2790); §2023:13.18.42.3 SR2/SR3/SR5/SR6
-in `OoDataBinder.BindPropertyClauses` and SR4 in `ResolveOverrides` (COBOL2563). Property REFERENCES (`P OF obj` — the §2023:8.4.3.9.4 GR1–GR3 implicit-INVOKE desugar with
+in `OoDataBinder.BindPropertyClauses` and SR4 in `ResolveOverrides` (COBOL2563), SR3's elementary half in the clause-placement
+table's ElementaryOnly row (`CheckPictureRequiredPass`). `BindPropertyClauses` runs after `BindResolve`, once, over the COMPOSED
+object data: a TYPE or SAME AS clause brings the PROPERTY clauses of the description it names (§2023:13.18.57.4 GR1, §2023:13.18.49.4
+GR1), makes its subject a group and gives it a usage, so before the composition neither the property subjects nor any rule about
+them can be read. Property REFERENCES (`P OF obj` — the §2023:8.4.3.9.4 GR1–GR3 implicit-INVOKE desugar with
 BoundSequence + temps) are live, and their OBJECT is any identifier (§2023:8.4.3.1.2 Format 7 `property-name-1 OF
 identifier-3`; §2023:8.4.3.1.3 SR1): `ObjectPropertyResolver.ResolveObjectProperty`
 (`ObjectPropertyResolver.cs`) takes over at the resolution-failure chokepoint and SPLITS the chain — the head
@@ -607,7 +618,7 @@ positions are the property's value), the SET after, and a missing GET is not ref
 store through a window once for every whole-receiver arm). The GET's PLACEMENT follows the reference's evaluation
 window exactly as a function activation's does (§2023:8.8.4.13 GR2): a reference evaluated once per
 statement is a statement-level pre-op, but one written in a per-evaluation window — a PERFORM UNTIL / VARYING
-condition, a SEARCH WHEN, an EVALUATE object, a non-first AND/OR operand, a VARYING BY / AFTER FROM operand — is
+condition, a SEARCH WHEN, an EVALUATE object, a non-first AND, OR or XOR operand, a VARYING BY / AFTER FROM operand — is
 drained by that window (`OperandEvaluationWindow.Mark` marks BOTH pending lists; `OoBinder.OoDrainPropertyGets`) and fetched at
 each evaluation, and not at all when a short-circuit never reaches it. Every such reference is sending, so the
 window never needs the GR2 SET. A RECEIVING reference identifies ONE object (§2023:14.6.4 "Item identification is the process of identifying
@@ -661,6 +672,88 @@ implementing one interface, polymorphic dispatch through an interface-typed refe
 **Rationale.** Parametric polymorphism is an OPTIONAL feature in ISO §2023:9.3.5.3 ('optional feature in this Working Draft International Standard'). COBOL resolves overloads by method-resolution-signature (PICTURE/USAGE/category, §2023:9.3.5.3) but C# resolves by .NET type — lossy: PIC 9(4) and PIC 9(8) both map to `long`, colliding in C#. No conformance/NIST OO program uses overloading (verified: every METHOD-ID name is unique within its class). Deferring is safe and spec-permitted.
 
 **Rejected alternatives.** Name-mangle each method by its full COBOL resolution signature (e.g. M__9_4) to keep distinct C# methods — rejected for v1: unidiomatic output and unneeded by the corpus; keep as the documented escape hatch if a future program needs overloading.
+
+### Method resolution: one search, asked at compile time and at run time
+
+**The algorithm** (§2014:9.3.6 and §2023:9.3.6; the 2023 text adds only the ALIGNED clause to the clauses compared). An invocation binds
+the method the class of the object at run time gives it: the factory half for a factory object, the instance half otherwise.
+
+1. The method of the name in the class of the object, when it is an exact match.
+2. Otherwise the first inherited class whose method is an exact match: each superclass in the order of the INHERITS phrase, and before the
+   next one its own superclasses, each class once (`OoClassSymbol.Lineage`).
+3. Otherwise the class of the object, when its method matches.
+4. Otherwise the first inherited class, in the same order, whose method matches.
+5. When an argument is a literal, 3 and 4 again without the no-truncation requirement.
+6. Otherwise EC-OO-METHOD.
+
+SUPER runs the same steps over a restricted set of classes (§2023:8.4.3.8.4 GR3, GR4). An interface is never searched: the object's class is.
+A match is match rules 1 to 7. An exact match adds the three criteria, and "a method invocation is considered to match exactly if all
+parameters match exactly": an argument passed by reference or omitted always does, one passed by content or by value does when it is
+described as its formal is, an alphanumeric, boolean or national literal counts as an item with no PICTURE clause (a group's description),
+and a numeric literal as an unedited DISPLAY item of its digits, sign and decimal point. The returning item takes part in the match, and in
+the exactness only between two methods of one class.
+
+COBOL-2002 asks the name alone (§2002:9.3.5): the class of the object, then the inherited classes in the same order. What the bound method's
+description refuses is then EC-OO-UNIVERSAL, not a reason to search on (§2002:14.8.22.3 GR7c). `DialectBehavior.MethodResolutionBySignatureMatch`
+is the switch.
+
+What the text leaves open: "each inherited class upward in the hierarchy of inheritance" does not say whether a superclass's own superclasses
+come before the next superclass; the depth-first reading is the documented one (docs/conformance 5/A.4.10 item 1). Two methods of one name
+in ONE class (parametric polymorphism) is the optional facility the compiler declines (COBOL0822), so the preference among them is never asked.
+The exact-match criteria are not part of that facility: they decide between classes.
+
+**When a lineage has two methods of one name.** Two superclasses that each define it, or a subclass that declares one of another method
+resolution signature. §2014:11.7.2 SR3 and §2023:11.7.3 SR3 give an OVERRIDE the signature of the method it overrides (the clauses of each
+parameter and of the returning item, §2023:9.3.5.3 6)), so a returning item of a subclass, or a group opposite a `PIC X(n)`, is not an override
+there: it is declared without the phrase (SR4 a)), conforms by SR9, and is a second method of the name. COBOL-2002 relates the two by name
+(§2002:11.6.2 SR3). `OoMethodSymbol.ResolutionSignature` is the signature (`ActivationDescriptions.SignatureOf`, empty at 2002),
+`OverrideResolver.CheckSignatures` the rule: COBOL0838 for an OVERRIDE with no method of its signature, COBOL0837 for a redefinition of the same
+signature without the phrase, COBOL0839 for a method of the signature of an inherited FINAL one ("this method shall not be overridden", GR3; a method of
+another signature overrides nothing).
+
+**What can differ.** Two methods of one name in one lineage conform to each other (SR9), so their signatures can differ in two places only: a parameter
+or a returning item that is an alphanumeric group in one and an elementary alphanumeric item in the other, which the conformance between interfaces compares by the same
+clauses, and a returning item that is an object reference (rule 5's covariance). Both kinds of item cross as one C# type. `ActivationDescriptions.KindOf` is the one
+statement of the first: the method ABI (`OoMethodSymbol.ParameterKinds`, `ReturningVaries`) and the match with the other kind (`OfOtherKind`) ask it, and
+`MethodSignatureKindSweepTests` holds it to the conformance rules and the signature over every pair of descriptions.
+
+**One implementation.** `MethodRoster.Candidates` gives the methods an invocation can bind, in search order, less any whose signature an earlier
+one has; `MethodRoster.Resolve` states the steps. Its askers:
+
+- **A typed INVOKE, SELF, SUPER, an inline invocation and an object property** (`OoBinder.OoBindSearchedInvoke`, `MethodInvocation.Select`). The compiler
+  binds the invocation against the method the described class resolves it to, which states what crosses; the class of the object, which may be compiled
+  later and elsewhere, binds the method. The invocation carries what the match rules need of it (`InvocationMatch`, `Runtime/Control/MethodInvocation.cs`):
+  for each argument whether it matches, and matches exactly, an elementary formal and a group one, and the description of its returning item. A class with
+  several methods of the name selects among them by the steps above, and one with a single method asks whether it matches. COBOL9508 is the compile-time warning on
+  each typed route: for an argument the described class's methods do not match, and, through an interface, for one that matches the prototype and no method
+  of a class of the compilation that implements the interface (`OoBinder.WarnOfImplementers`; docs/CONFORMANCE.md D-GROUP-ELEMENTARY-MATCH).
+- **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `OoUniversalDispatch.CobolInvokeMembers`). Every argument is passed by reference, so each is an
+  exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
+
+**Reaching the method.** C# has one member of a name and parameter types, so the methods of one name share one slot, whatever their signatures
+(`OverrideOf` is that C# relation).
+
+- **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
+  elementary parameter or returning item, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
+  module extends a class of another. No invocation (a .NET caller, a class compiled at COBOL-2002, a call whose method is already bound) binds the first
+  method in the order of the search. The runtime's member of a method of the standard class BASE takes none, and neither does any method that shares it
+  (`OoMethodSymbol.HasRuntimeMember`): one that overrides BASE's, and a FactoryObject or New described as BASE's in a class that does not inherit BASE. Such a method has
+  the runtime's member name and type in every class, because a class of any module may inherit it beside BASE (§2023:9.3.9) and has the two in one slot.
+- **A class with several candidates** renders the slot as a selecting member (`OoClassMembers.MethodSelector`): `MethodInvocation.Select` gives the position of
+  the method bound, and the member calls that method's own body, its SUPER target ("SUPER: the selected method's body" below; `OoClassTable.ResolveSuperCalls` records it). The
+  SUPER entries of a class select the same way over what each reaches. FINAL seals the slot only of a method that takes no invocation.
+- **The member's return type** is that of the root of the override chain (`OoSignatureNodes.ReturnProjection`), because a later class may add a method that
+  returns another subclass; the caller narrows the result to the class of the method it was bound to. An interface prototype of another type is
+  implemented by an adapter.
+- **A value that depends on the formal.** An argument passed by content is moved to the formal of the method bound, and a MOVE to a group differs from a MOVE to
+  an elementary item for a sender that is not alphanumeric. Such an argument crosses as both values, and `MethodInvocation.Content` takes the one of the formal's
+  kind once the method is bound.
+- **The constant part** of an invocation, and the returning descriptions a class selects by, are fields of the module's `__MethodResolution` class
+  (`MethodResolutionTable`), so an INVOKE in a loop allocates none.
+
+**An interface is implemented by any method of the name that conforms to the prototype** (§2023:9.3.8.2.3, "there is a method in interface-1 with the same name
+that satisfies the following conditions"): `OoConformance.ValidateImplements` asks the class's candidates in the order of the search. The interface's member is
+the slot, which selects.
 
 ### D10. Universal/dynamic INVOKE → a virtual `object? __CobolInvoke(string name, object?[] args)` on CobolObject; each class overrides with a switch over its method roster.
 
@@ -759,10 +852,12 @@ word mapping (`CobolObject.NormalizeMethodName`) the INVOKE literal (bind time) 
 §2023:8.3.2.2 1) maps a universal method-name "to the externalized name of the method to be invoked", the same roster
 key the typed path resolves by, so `METHOD-ID M2 AS "MixedExt"` answers `"MixedExt"` and not `"M2"`.
 A UNIVERSAL reference emits as **`CobolObject?`** (CobolObject IS the
-runtime universal type, GR2b defers non-COBOL interop, no cast at dispatch sites). Roster rule: cases only
-for methods the type DECLARES that are NOT overrides (the base's case + C# virtual dispatch delivers
-overrides — proven by oo_universal_inherit's DERIVED-VOICE); an absent or non-matching name chains base — the chain IS §2023:9.3.6;
-zero non-override methods ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
+runtime universal type, GR2b defers non-COBOL interop, no cast at dispatch sites). Which names a type has a
+section for is `OoClassTable.UniversalAnswer`'s: a method that overrides nothing; a name with several candidates, asked in resolution
+order ("Method resolution" above); and an override the section below would ask by another method's words, because its descriptions
+differ (COBOL-2002 overrides by name) or it does not check EC-OO-UNIVERSAL alike. Any other override is delivered by the
+inherited section and C# virtual dispatch (oo_universal_inherit's DERIVED-VOICE). An absent or non-matching name chains base;
+a type with no section ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
 factory object). Box forms are CANONICAL BY DESCRIPTION (each side's storage form is computed independently
 per unit, so "box per your own storage" would desync): a string-carried item → string; a zoned numeric → the display
 IMAGE string (the FormatDisplay/StoreDisplay overload pair bridges native↔image on each side independently); another
@@ -784,8 +879,9 @@ INVOKE lanes use — so the universal lane matches the typed lane shape by shape
 group FORMAL the relations admitted in another shape is converted by the callee (`UniversalGroupCarrier`): §2023:14.8.2.2
 rule 1's PREFIX (the formal sees the argument's leading positions; its write-back is spliced over them and the tail
 survives), §2023:8.5.1.12's fixed / variable-length pair (through the pair's two shapes, `VarGroupConversion.FromImage` / `ToImage` /
-`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.Reshape` rebuilds the argument's
-carrier in the formal's shape segment by segment of the walk's correspondence, `VarGroupConversion.Overlay` stores the
+`OverlayImage` / `OverlaidImage`, both directions, and the RETURNING delivery) and two variable-length groups of different shapes (`VarGroupConversion.ArgumentView` rebuilds the argument's
+carrier in the formal's shape segment by segment of the walk's correspondence and keeps the whole of the argument's last fixed run, because
+an override of the method bound may describe a longer group than that method does; `VarGroupConversion.Overlay` stores the
 formal's back over the argument's storage, keeping what the formal does not reach — the typed INVOKE lane uses the same
 pair, `OoEmitter.VarGroupShapes`). A REFERENCE-MODIFIED argument is the §2023:8.4.3.3.4 GR6 unique data item — no PICTURE, so it matches
 only a group formal of its class. The relation's match is the typed comparator's identity over every elementary picture,
@@ -1172,12 +1268,12 @@ definitions"):
   class, even one an imported class's module emitted in a copy, reaches its body.
 - **SUPER: the runtime class.** An unqualified SUPER searches the methods of the RUNTIME class, ignoring the containing
   class and its subclasses (§2023:8.4.3.8.4 GR3; docs/conformance/3/D-SUPER-RUNTIME-CLASS.md;
-  `OoClassSymbol.SuperSearchAnswer`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
+  `OoClassSymbol.SuperSearchMethods`), where `class-name-1 OF SUPER` (GR4) does not depend on it; the bound tree keeps them
   apart (`InvokeForm.Super` and `NewSuper`, `InvokeForm.SuperOf` and `NewSuperOf`). Each class that is not FINAL declares a
   virtual SUPER ENTRY per method-name its unqualified SUPERs search for, in each half (`OoClassSymbol.SuperEntries`,
   `NamingConvention.SuperEntryName`, `protected virtual __SUPERCALL_<n>_<CLASS>_<METHOD>`, CLASS the class's
   `SuperClassKey`, as for a target), in the type that renders its
-  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to, and the
+  definitions (its own type, or a copy of it); its body reaches the method its superclass resolves the name to (selected by the invocation where there are several), and the
   SUPER call is `this.<entry>(…)`. Each class of the compilation, as the runtime class, overrides in its own type each
   entry of its lineage whose answer it changes from what reaches it from below (`OoClassSymbol.SuperEntryBelow`, the
   emitted base's answer or the entry's default; `SuperEntryOverrides`), reaching its answer as any SUPER does: a diamond's
@@ -1235,7 +1331,8 @@ lineages, `ExternalRepositoryClassImportTests.TwoImportedClassesOnTwoLineages_Ar
    §2023:11.3.4 GR3). An importer whose lineage needs a copy of an imported class binds that class's carried definition as a COPY UNIT: the
    expansion path's parse and scope (the recorded state, the recorded resolutions, never the importer's options or words), marked so that it
    emits only its copy type (`__COPY_{k}_<CLASS>`, as an in-group copy does), declares no class identity of this group, and publishes
-   nothing. Its methods' bodies then run on the subclass's own data, which is §2002:9.3.9's obligation; a delegate to an instance of the
+   nothing. Its ACTIVE-CLASS descriptions and its SELF describe the imported class (`OoClassSymbol.ActiveClass`), as every other reference its
+   text makes to its own name does. Its methods' bodies then run on the subclass's own data, which is §2002:9.3.9's obligation; a delegate to an instance of the
    imported class would give the subclass a separate object's data and is rejected for that reason.
 2. **The conformance: a published class is referenced through its class interface.** An object of the subclass derives from the C# type
    of its emitted base, not from the second lineage's imported class, so it is not an instance of that class's C# type, and every module
@@ -1346,7 +1443,7 @@ The emitter's 'emit a data item reference' consults the bound item's owning scop
 
 The bound model carries an `ObjectRefDescriptor` (Binding/Model/ObjectRefDescriptor.cs) on `PicInfo.ObjectRef`: **Kind ∈ {Universal, Interface, ObjectClass, ActiveClass} × Name × Factory × Only** — the four axes §2023:13.18.60.2 prints. `OoDataBinder.BindObjectRefDescriptor` is the ONE adjudication of a written phrase (kind resolution against the pass-1 class table → 0813; the interface alternative's FACTORY/ONLY ban → 1925; §2023:13.18.60.3 SR16 placement → 1924), and every consumer ASKS the descriptor rather than re-deriving the kind. ⛔ It replaced a single `string? ObjectClassName`, whose one axis made ACTIVE-CLASS and ONLY unrepresentable (and therefore REJECTED as legal source), left FACTORY OF loud-staged, and spelled "universal" as "no class name recorded" — a test equally true of every other shape. INVOKE binding reads the descriptor to pick the roster: universal → the dynamic path, interface-name → `AllPrototypes()`, object-class-name/ACTIVE-CLASS → the named/containing class, and its FACTORY roster when FACTORY OF was written (§2023:9.3.6 — a class has two separate method interfaces). A class-name target (not a data item) means NEW/factory dispatch. ⛔ The method is then looked up on the roster in ONE place, `MethodRoster.Find` (Binding/Model/MethodRoster.cs), keyed by the externalized name on every arm (§2023:14.9.23.4 GR2a → §2023:8.3.2.2; §2023:11.7.4 GR1b): the invocation through a typed receiver, SELF and SUPER, a property's accessor, the statement funnel's probe, and the IMPLEMENTS and override walks all ask it, and no other site writes a `factory ? FindFactoryMethod : FindMethod` or a name search of `AllPrototypes()`. The DIAGNOSTIC-FREE reading of which methods an invocation activates, for a question asked before the statement binds, is `OoBinder.InvokedMethodsOf` (an inline invocation, segment by segment) and `InvokedMethodOf` (an INVOKE statement): they select the receiver's roster as `OoBindByReceiver` does — an object view's last AS phrase (`OoBinder.ViewRoster`, which the property-object probe reads too), SELF and SUPER through `OoPredefinedSearchRoot` with `report: false`, a function-identifier's RETURNING item, a data item's descriptor, a class-name's factory interface — and stop at the first segment they cannot select.
 
-**Conformance that depends on the INVOCATION.** An ACTIVE-CLASS formal or returning item means "the class of the object the method runs on", so ISO §2023:14.8.2.3.2 rule 4, §2023:14.8.2.3.3's ACTIVE-CLASS paragraph and §2023:14.8.3.3 rule 2 state its conformance in terms of how the method is invoked. The INVOKE binder describes that invocation ONCE, as an `ObjectRefDescriptor` (`invokedWith` — §2023:14.8.3.3 rule 2 b)'s four cases: a class-name is that object-class-name with ONLY, SELF and SUPER are ACTIVE-CLASS, an object reference is its own description), and hands it to the one entry: an ACTIVE-CLASS formal of an activation is asked `OoConformance.ActiveClassFormalMismatch` (by `OoBinder` and `OoConformance.ObjectReferenceContentMismatch`), and an ACTIVE-CLASS returning item is delivered as `OoConformance.ReturningSender(returning, invokedWith)`. The standard class BASE's New / FactoryObject results (`OoBindStandardInvoke`) read the same view. The run-time lane is the same rule with the one invocation a universal dispatch can be, a universal reference: for the returning item rule 2 b) 4., a universal sender (`ReturningConformance.ActiveClassReturningViolation`), and for an ACTIVE-CLASS formal rule 4 a) / b), which a universal invoking reference never meets, so a supplied argument cannot conform (`ArgumentConformance.ActiveClassFormalViolation`). Both are asked by `CobolObject.CheckActiveClassReturning` / `CheckActiveClassFormal` after §2023:9.3.6 bound the method (a method that does not match is EC-OO-METHOD) and proceed unchecked. The standard class BASE is a COBOL method here, its checking half always enabled (docs/CONFORMANCE.md DOC-A.1-101). The override / implements PAIR (§2023:9.3.8.2.3 GR2d) passes none and compares the two descriptions.
+**Conformance that depends on the INVOCATION.** An ACTIVE-CLASS formal or returning item means "the class of the object the method runs on", so ISO §2023:14.8.2.3.2 rule 4, §2023:14.8.2.3.3's ACTIVE-CLASS paragraph and §2023:14.8.3.3 rule 2 state its conformance in terms of how the method is invoked. The INVOKE binder describes that invocation ONCE, as an `ObjectRefDescriptor` (`invokedWith` — §2023:14.8.3.3 rule 2 b)'s four cases: a class-name is that object-class-name with ONLY, SELF and SUPER are ACTIVE-CLASS, an object reference is its own description), and hands it to the one entry: an ACTIVE-CLASS formal of an activation is asked `OoConformance.ActiveClassFormalMismatch` (by `OoBinder` and `OoConformance.ObjectReferenceContentMismatch`), and an ACTIVE-CLASS returning item is delivered as `OoConformance.ReturningSender(returning, invokedWith)`. The MATCH of an argument passed by content or by value with an ACTIVE-CLASS formal (§2023:9.3.6 rules 4 c) and 5 c)) is the same question, the SET into the receiving operand that paragraph names, and `ContentArgumentVerdict` asks it of the same method (docs/conformance/3/D-ACTIVE-CLASS-MATCH.md, kb/Work PB7819). The standard class BASE's New / FactoryObject results (`OoBindStandardInvoke`) read the same view. The run-time lane is the same rule with the one invocation a universal dispatch can be, a universal reference: for the returning item rule 2 b) 4., a universal sender (`ReturningConformance.ActiveClassReturningViolation`), and for an ACTIVE-CLASS formal rule 4 a) / b), which a universal invoking reference never meets, so a supplied argument cannot conform (`ArgumentConformance.ActiveClassFormalViolation`). Both are asked by `CobolObject.CheckActiveClassReturning` / `CheckActiveClassFormal` after §2023:9.3.6 bound the method (a method that does not match is EC-OO-METHOD) and proceed unchecked. The standard class BASE is a COBOL method here, its checking half always enabled (docs/CONFORMANCE.md DOC-A.1-101). The override / implements PAIR (§2023:9.3.8.2.3 GR2d) passes none and compares the two descriptions.
 
 ### Cross-compilation-unit resolution: the driver PROGRAM and each CLASS are separate program units in one compilation group; INVOKE in the driver references a class defined later in the file, and a method body references sibling methods/inherited members.
 

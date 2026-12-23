@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.8-5",
+ "rule-digest": "1687d4be6dc0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.8-5; src/WiseOwl.Cobol.Runtime/Globalization/TimeFacts.cs#TimeFacts",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute",
+ "notes": "§2014:A.4.8 item 5. Claimed: the locale function results of the two cases."
+}

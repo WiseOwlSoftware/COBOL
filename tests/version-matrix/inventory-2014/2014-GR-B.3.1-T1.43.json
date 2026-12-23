@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-B.3.1-T1.43",
+ "rule-digest": "a816dfda7e32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.PositionOf; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#CobolCharacterRepertoire.B2014Letters",
+ "test-ref": "conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_43; conformance:cases/B.3@2014-Rules/2014-GR-B_3_1-T1_43-2",
+ "notes": "§2014:B.3.1 Table 1 row 43. The compiler's 2014 table equals the row code point for code point. Placed: data-names holding the first, a middle and the last code point of every range of the row (or the whole row) are declared, stored into and tested; a neighbouring character outside Annex B is refused in a word (COBOL2773), with a control that runs."
+}

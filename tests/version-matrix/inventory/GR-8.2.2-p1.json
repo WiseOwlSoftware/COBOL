@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.2-p1",
+ "rule-digest": "27867c1df851",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#LocaleFacts",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb64t6_locale_edit_rules; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions",
+ "editions": "2002,2014,2023",
+ "notes": "The lead-in names fields used to describe processing; its effect is carried by the rules that use them, such as §2023:15.52.4 RV2 (d_fmt), the NUMVAL-C locale matching rules and LOCALE picture editing (both cases MATCH at 2023 by probe). (§2023:15.52.4 RV2 \"indicated in the locale by locale field d_fmt\")"
+}

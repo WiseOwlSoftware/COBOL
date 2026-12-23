@@ -4,6 +4,7 @@
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>The locale categories of ISO/IEC 1989:2023 §2023:8.2.1 / §2023:14.9.39 (SET LOCALE): LC_ALL names every category.</summary>
+[GeneratedCodeCallable]
 public enum LocaleCategory
 {
     All = 0,

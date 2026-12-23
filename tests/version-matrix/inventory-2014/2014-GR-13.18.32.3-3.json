@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.32.3-3",
+ "rule-digest": "db19c5f86f4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolString.cs#Store; src/WiseOwl.Cobol.Lowering/Verbs/AlphanumericMove.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#CharacterStore",
+ "test-ref": "conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_spellings; conformance:cases/13.18.32-JUSTIFIED/l1c16_justified_omitted_national_boolean",
+ "notes": "Without the clause the standard alignment applies (§2014:13.18.32.3 GR3): N5/N6 [AB   ] and [ABCDE], national NL [XY  ], boolean BO [1100]; justifying by default would change each."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.11",
+ "rule-digest": "09cc5d1c07d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/dyn_capacity_bounds; conformance:cases/8.3.2-COBOL-words/pb2721_context_word_user_word_slots",
+ "notes": "§2014:8.10. Not recognizing CAPACITY in OCCURS would refuse dyn_capacity_bounds; reserving it everywhere would refuse pb2721's function name CAPACITY. Arms: keyword in OCCURS: dyn_capacity_bounds; user-defined word elsewhere: pb2721."
+}

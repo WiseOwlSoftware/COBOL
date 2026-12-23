@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-2",
+ "rule-digest": "e4600b0998b6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/UsageInheritancePass.cs#UsageInheritancePass; src/WiseOwl.Cobol.Compiler/Binding/DescriptionInheritance.cs#UsageInheritanceWalk; src/WiseOwl.Cobol.Compiler/Binding/Model/UsageSpecification.cs#OfClause",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-2; conformance:cases/13.18.60-USAGE/pb495-sr2-contradicting-group-usage; conformance:cases/13.18.60-USAGE/pb3682-typedef-usage-group-contradiction; conformance:cases/13.18.60-USAGE/SR-13_18_60_3-2; conformance:cases/13.18.60-USAGE/pb7880-usage-byte-order-under-group; conformance:cases/13.18.60-USAGE/pb7880-usage-implied-byte-order-under-group; conformance:cases/13.18.60-USAGE/pb7880-usage-unsigned-under-signed-group; conformance:cases/13.18.60-USAGE/pb7880-usage-default-sign-under-unsigned-group; conformance:cases/13.18.60-USAGE/pb7880_usage_byte_order_same_as_group; conformance:cases/13.18.60-USAGE/pb7880_usage_phrase_same_as_group",
+ "notes": "§2014:13.18.60.2 SR2. Arms: a subordinate elementary item of another usage refused (pb495, pb3682); a subordinate group of another usage refused (the placed case); another byte order or sign phrase is another usage (pb7880); the same usage written again accepted. COMPUTATIONAL under BINARY stays legal by the determination DOC-A.1-208."
+}

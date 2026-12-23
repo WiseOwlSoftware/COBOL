@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.16.2-3",
+ "rule-digest": "fdc09f6688e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Render; src/WiseOwl.Cobol.Compiler/Listing/DirectiveEffectsBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Listing/ListingVisibility.cs#Apply",
+ "test-ref": "conformance-test:Listing2014Tests.ListingOff_StopsTheLinesAfterIt_UntilOn_AndEveryListingDirectiveIsListed",
+ "notes": "Every LISTING directive is listed, including a second OFF and the ON under OFF; dropping either changes the line's Listed flag. Listing2014Tests compiles at --std 2014 with a listing; its 7 methods passed on the rerun-2014 test build."
+}

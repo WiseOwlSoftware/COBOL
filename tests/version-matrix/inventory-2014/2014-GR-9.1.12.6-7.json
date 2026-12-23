@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.12.6-7",
+ "rule-digest": "33e8e795f04b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/OpenModeMachine.cs#Transition",
+ "test-ref": "conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_6-7-2; conformance:cases/9.1.13.2-Successful-completion/l1_table20_seq_relative; conformance:cases/9.1.13.6-Permanent-error-condition-with-unsuccessful-completion/pb5815_print_file_not_read_back",
+ "notes": "§2014:9.1.12.6 GR7 \"The execution of a READ or START\". Arms: START on a closed or output connector (6-7-2 START-CLOSED 47, START-OUTPUT 47); READ on output (READ-OUTPUT 47) and on extend (l1_table20 QS-E-R=47)."
+}

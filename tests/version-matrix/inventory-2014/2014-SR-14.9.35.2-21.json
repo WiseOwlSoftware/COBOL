@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.35.2-21",
+ "rule-digest": "b1412fbeec54",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetFormatSelection.cs#Select; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetPointerBinder.cs#BindSetProgramPointer",
+ "test-ref": "conformance:cases/14.9.35@2014-SET-statement/2014-SR-14_9_35_2-21; conformance:cases/14.9.39-SET/pb449-set-mixed-program-pointer-receivers; conformance:cases/14.9.39-SET/SR-14_9_39_3-21; conformance:cases/13.18.60-USAGE/program_pointer",
+ "notes": "§2014:14.9.35.2 SR21. A data-pointer sender into a program-pointer receiver: this refusal (COBOL0869). A non-program-pointer receiver: SR-14_9_39_3-21. A numeric or literal sender: probe only."
+}

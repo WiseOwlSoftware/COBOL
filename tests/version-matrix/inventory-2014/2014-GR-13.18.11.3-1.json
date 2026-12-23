@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.11.3-1",
+ "rule-digest": "79f38dc4b7d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ContentChecksOf; src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#ContentCheck",
+ "test-ref": "conformance:cases/13.16.11@2002-CLASS-clause/2002-GR-13_16_11_3-1",
+ "notes": "§2014:13.18.11.3 GR1. Arms: takes effect in VALIDATE (CONTENT ERROR line would read NO ERROR); ignored by other statements (MOVE \"ABC\" stores and DISPLAY shows ABC)."
+}

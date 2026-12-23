@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-3",
+ "rule-digest": "8e0abea2dd5c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#InitializeBinder",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-linkage-initialize; conformance:cases/13.18.63-VALUE/pb4305_value_in_linkage_2002; conformance:cases/13.6@2002-LINKAGE-SECTION/g2-lk-value-implicit-initialize",
+ "notes": "§2014:13.18.63.3 GR3. No effect on entry (ON ENTRY=[...999...]; pb4305 prints the caller's Q); effect at an explicit INITIALIZE (AFTER INITIALIZE=[ABC123XYX], formats 1 and 2). Probe only: the implicit INITIALIZE (ALLOCATE ... INITIALIZED of a based linkage record prints [ABC])."
+}

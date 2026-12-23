@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.60.2-7",
+ "rule-digest": "101e1c040055",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportUsage",
+ "test-ref": "conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-7; conformance:cases/13.18.14-COLUMN/pb541_report_national_item; conformance:cases/13.15-Report-group-description/pb541-report-usage-comp; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-GR-13_13_3-2-2; conformance:cases/13.18.60@2014-USAGE-clause/2014-SR-13_18_60_2-7-2",
+ "notes": "§2014:13.18.60.2 SR7. NATIONAL and DISPLAY accepted in report groups: pb541_report_national_item and 2002-GR-13_13_3-2-2. Another usage on a group entry refused: pb541-report-usage-comp. On an elementary entry: the two placed refusals (BINARY, PACKED-DECIMAL)."
+}

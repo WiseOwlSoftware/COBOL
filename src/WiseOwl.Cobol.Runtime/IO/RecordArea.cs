@@ -82,14 +82,20 @@ internal sealed class RecordArea
     /// <summary>The length of the record the most recent READ DELIVERED to the record area (ISO §2023:13.18.43.4 GR15; the
     /// RECORD VARYING DEPENDING item receives it after a READ): the physical record's length, except that a record longer
     /// than the RECORD IS VARYING maximum is delivered truncated to that maximum (§1985:VIII.4.5.4 GR16), so
-    /// after such a READ it is <see cref="VaryMax"/> and less than <see cref="CurrentRecord"/>'s length. ⛔ A rule about the
-    /// PHYSICAL record — the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16) — asks
-    /// <see cref="CurrentRecord"/>'s length, never this. Written only through
-    /// <see cref="NoteRecordRead"/>, beside the record it measures.</summary>
-    public int LastReadLength { get; private set; }
+    /// after such a READ it is <see cref="VaryMax"/>. ⛔ A rule about the
+    /// RECORD THAT IS READ — the size of the record a REWRITE replaces (§2023:14.9.35.4 GR16), the size SORT and MERGE test —
+    /// asks <see cref="RecordReadLength"/>, never this.</summary>
+    public int LastReadLength => CurrentRecord.Length;
+
+    /// <summary>⛔ "THE NUMBER OF BYTES IN THE RECORD THAT IS READ" (§2023:14.9.30.4 GR14, GR15; §2014:14.9.29.3 GR14, §2002:14.8.29.3 GR13), before
+    /// the READ truncates it: greater than <see cref="LastReadLength"/> only when the record is longer than the maximum size. It is
+    /// "the size of the record read" that an implicit release tests against the sort-merge file's largest and smallest record
+    /// (§2023:14.9.40.4 GR12 b), §2023:14.9.24.4 GR7 b)). Written only through <see cref="NoteRecordRead"/>.</summary>
+    public int RecordReadLength { get; private set; }
 
     /// <summary>⛔ THE CURRENT RECORD — the record the most recent successful READ made available, at its OWN
-    /// length (never fitted to the record area): §2023:13.18.43.4 GR16's "number of bytes in the current record".
+    /// length (never fitted to the record area): §2023:13.18.43.4 GR16's "number of bytes in the current record". A record longer
+    /// than the RECORD IS VARYING maximum is the current record truncated to that maximum (§2023:14.9.30.4 GR14).
     /// The record area's character image is this record fitted to <see cref="Width"/>; an OUT-OF-LINE
     /// record of the area (a dynamic-length record or a variable-length group — docs/CONFORMANCE.md §7
     /// determination D-FRA) has no window over that image and receives THIS instead, so its
@@ -104,23 +110,28 @@ internal sealed class RecordArea
     /// <see cref="NoteRecordRead"/>, beside the record it describes.</summary>
     public RecordExtents? CurrentRecordExtents { get; private set; }
 
-    /// <summary>The ONE writer of <see cref="LastReadLength"/> and <see cref="CurrentRecord"/>: every
+    /// <summary>The ONE writer of <see cref="CurrentRecord"/> and <see cref="RecordReadLength"/>: every
     /// organization's successful READ reports the record it made available here.</summary>
-    public void NoteRecordRead(string record, RecordExtents? extents)
+    /// <param name="record">The record, not yet truncated to the RECORD IS VARYING maximum.</param>
+    /// <param name="extents">The extent table it was sent with, or null.</param>
+    /// <param name="readLength">The number of bytes in the record that is read, when <paramref name="record"/> is already
+    /// the part of it this READ delivers (a line longer than the maximum size); null when it is the whole record.</param>
+    public void NoteRecordRead(string record, RecordExtents? extents, int? readLength = null)
     {
-        CurrentRecord = record;
-        CurrentRecordExtents = extents;
+        RecordReadLength = readLength ?? record.Length;
         // A record longer than the RECORD IS VARYING maximum is delivered truncated on the right to it (§1985:VIII.4.5.4 GR16,
         // §1985:IX.4.5.4 GR18, §1985:VII.4.4.4 GR13), so "the number of character positions in the record just read" that the
         // DEPENDING ON item indicates (§1985:VII.3.8.4 GR11) is the delivered record's, never above the maximum.
-        LastReadLength = IsVarying && record.Length > VaryMax ? VaryMax : record.Length;
+        bool truncated = IsVarying && record.Length > VaryMax;
+        CurrentRecord = truncated ? record[..VaryMax] : record;
+        CurrentRecordExtents = truncated ? null : extents;   // the table describes the record it was sent with (Framed)
     }
 
     // ── Record-area shaping ──────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Pad/truncate to the record width — the record-AREA image a READ makes available (a shorter
-    /// varying record space-fills the area; the length it was delivered at is <see cref="LastReadLength"/>, the physical
-    /// record's is <see cref="CurrentRecord"/>'s).
+    /// varying record space-fills the area; the length it was delivered at is <see cref="LastReadLength"/>, the length
+    /// of the record that was read is <see cref="RecordReadLength"/>).
     /// <para>⛔ A NATIONAL RECORD AREA PADS WITH THE NATIONAL SPACE (ISO §2023:14.9.30.4 GR15 — "If the record-area
     /// associated with file-name-1 is specified implicitly or explicitly as national, a trailing space is defined
     /// to be the national space character"). This channel carries one CHARACTER per BYTE, and a
@@ -178,13 +189,15 @@ internal sealed class RecordArea
     /// space character. If record-name-1 is specified implicitly or explicitly as national, a space is defined to be
     /// the national space character" — and not the area's category: an FD that carries a national record
     /// description AND an alphanumeric one writes each with its own space.</para></summary>
-    public string TrimRecordEnd(string image, bool national)
+    /// <param name="alphanumericSpace">The alphanumeric space character of <paramref name="image"/>: the native one, except for a record already in the
+    /// coded character set of a CODE-SET clause (<see cref="RecordFormat.MediumSpace"/>).</param>
+    public string TrimRecordEnd(string image, bool national, char alphanumericSpace = ' ')
     {
         // §2023:14.9.51.4 GR22: a DEPENDING-phrase file keeps the record at data-name-1's length — GR21's strip does not apply.
         if (LengthFromDepending) return image;
         // GR21's "spaces" are the alphanumeric SPACE CHARACTER only — <c>TrimEnd</c> would strip every Unicode White_Space
         // character too, so a trailing U+00A0 (a member of the line sequential character set, DOC-A.1-115) would vanish.
-        if (!national) return image.TrimEnd(' ');
+        if (!national) return image.TrimEnd(alphanumericSpace);
         int n = image.Length & ~1;                                  // whole national positions only
         while (n >= 2 && image[n - 2] == '\0' && image[n - 1] == ' ') n -= 2;
         return image[..n];

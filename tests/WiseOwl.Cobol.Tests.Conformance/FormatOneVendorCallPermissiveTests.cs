@@ -13,7 +13,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// spelling plainly intends — a literal or expression crosses as a detached BY CONTENT value, BY VALUE as the Value
 /// mode. GnuCOBOL accepts all of these on a CALL naming no prototype, and IBM / Micro Focus accept BY VALUE and a
 /// BY CONTENT literal (CLAUDE.md rule 1's precedence for implementor latitude). OMITTED passed BY REFERENCE is the
-/// sixth vendor spelling; docs/CONFORMANCE.md D-CALLV records the survey and the owner's decision.
+/// sixth vendor spelling and a function-identifier BY CONTENT the seventh (COBOL1677); docs/CONFORMANCE.md D-CALLV records the
+/// survey and the owner's decision.
 /// </summary>
 public sealed class FormatOneVendorCallPermissiveTests
 {
@@ -177,6 +178,100 @@ public sealed class FormatOneVendorCallPermissiveTests
         var (ok, errors, _) = EditionHarness.CompileFull(source, 2023, permissive: true);
         Assert.False(ok, "an omitted argument is passed BY REFERENCE only");
         Assert.Single(errors, e => e.Contains("COBOL9500") && e.Contains("OMITTED (after BY CONTENT)"));
+    }
+
+    // A function-identifier BY CONTENT is the seventh vendor spelling (docs/CONFORMANCE.md D-CALLV). Expected values, derived:
+    // UPPER-CASE of abcd is ABCD, BY CONTENT carries over the operand that follows it (§2023:14.9.4.4 GR5). A numeric function's
+    // value reaches the formal as its value (D-B4): W = 1.25 and N = -1.25 into PIC S9V99, truncated as a COMPUTE does; -15 as its
+    // digits, left-aligned in a group of PIC X(5), and 0.0001234567890123 as a 0 and its sixteen fraction digits in one of PIC X(20).
+    private const string FunctionProgram = """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7985V.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(4) VALUE "abcd".
+       01 W PIC S9V99 VALUE 1.25.
+       01 N PIC S9V99 VALUE -1.25.
+       01 M PIC S99 VALUE -15.
+       PROCEDURE DIVISION.
+           CALL "PB7985V1" USING BY CONTENT FUNCTION UPPER-CASE (X)
+               FUNCTION REVERSE (X)
+           CALL "PB7985V2" USING BY CONTENT FUNCTION MAX (W 0)
+           CALL "PB7985V2" USING BY CONTENT FUNCTION INTEGER (W)
+           CALL "PB7985V2" USING BY CONTENT FUNCTION MIN (N 0)
+           CALL "PB7985V3" USING BY CONTENT FUNCTION MIN (M 3)
+           CALL "PB7985V4" USING BY CONTENT
+               FUNCTION NUMVAL ("0.0001234567890123")
+           STOP RUN.
+       END PROGRAM PB7985V.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7985V1.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A PIC X(4).
+       01 B PIC X(4).
+       PROCEDURE DIVISION USING A B.
+           DISPLAY "A=" A " B=" B
+           GOBACK.
+       END PROGRAM PB7985V1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7985V2.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 V PIC S9V99.
+       PROCEDURE DIVISION USING V.
+           DISPLAY "V=" V
+           GOBACK.
+       END PROGRAM PB7985V2.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7985V3.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 G.
+          05 GA PIC X(5).
+       PROCEDURE DIVISION USING G.
+           DISPLAY "G=" GA "."
+           GOBACK.
+       END PROGRAM PB7985V3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB7985V4.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 G.
+          05 GA PIC X(20).
+       PROCEDURE DIVISION USING G.
+           DISPLAY "G=" GA "."
+           GOBACK.
+       END PROGRAM PB7985V4.
+       """;
+
+    /// <summary>Strict: §2023:14.9.4.3 SR3 asks of identifier-2 "an address-identifier or a data item defined in the file,
+    /// working-storage, local-storage, or linkage section", BY CONTENT too, and a function-identifier references a temporary one.</summary>
+    [Theory]
+    [InlineData(2002)]
+    [InlineData(2014)]
+    [InlineData(2023)]
+    public void FunctionIdentifierByContent_IsRejectedUnderStrict(int edition)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull(FunctionProgram, edition);
+        Assert.False(ok, "a function-identifier references no data item of a section");
+        Assert.Equal(7, errors.Count(e => e.Contains("COBOL1677") && e.Contains("FUNCTION")));
+        Assert.Equal(7, errors.Count);
+    }
+
+    /// <summary><c>--permissive</c>: one warning per function-identifier, and each value reaches its formal.</summary>
+    [Fact]
+    public void FunctionIdentifierByContent_UnderPermissive_WarnsAndPassesTheValue()
+    {
+        var (ok, errors, warnings) = EditionHarness.CompileFull(FunctionProgram, 2023, permissive: true);
+        Assert.True(ok, $"--permissive must accept a function-identifier BY CONTENT: {string.Join("\n", errors)}");
+        Assert.Equal(7, warnings.Count(w => w.Contains("COBOL1677") && w.Contains("--permissive")));
+
+        var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(FunctionProgram, 2023, permissive: true);
+        Assert.True(ranOk, detail);
+        Assert.Equal(
+            new[] { "A=ABCD B=dcba", "V=+1.25", "V=+1.00", "V=-1.25", "G=15   .", "G=00001234567890123   ." },
+            stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 
     // Permissive accepts it at 85 too. COBOL-85 has one CALL format and no

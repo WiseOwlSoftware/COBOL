@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p12",
+ "rule-digest": "5fa9104e5af4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Cancel",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/pb154_cancel_initial; conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/l1_vldi_initial_program_reverts; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_4-p12",
+ "editions": "2014,2023",
+ "notes": "§2023:8.6.4. CANCEL reverts capacity to the FROM value and a dynamic-length item without VALUE to zero: pb154 (SHOW line CAP 1, LEN 0); initial and static programs: l1_vldi_initial_program_reverts (run at 2023). Initial length from VALUE, FROM above 1, a local-storage item fresh on each call: probe only."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.3.2-3",
+ "rule-digest": "abb088585584",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#Resolve; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsic; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#ScreenRefModCount; src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FinishIntrinsic",
+ "test-ref": "conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-data; conformance:cases/8.4.3.3-Reference-modification/pb8-refmod-of-refmod-function; conformance:cases/8.4.3.3-Reference-modification/pb6304-inline-invocation-ref-mod-twice; conformance:cases/8.4.3.3-Reference-modification/SR-8_4_3_3_3-3; conformance:cases/8.4.3.3-Reference-modification/pb8_refmod_function_result",
+ "notes": "§2014:8.4.2.3.2 SR3. Arms: data item modified twice (pb8-refmod-of-refmod-data, COBOL1630 would vanish), function result twice (pb8-refmod-of-refmod-function), inline-invocation result twice (pb6304-inline-invocation-ref-mod-twice); legal subscript then modifier and single modifier on a function result are the controls (SR-8_4_3_3_3-3, pb8_refmod_function_result). One violation per refusal program; all run at 2014."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.1-p5",
+ "rule-digest": "bc2d1e342505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-13; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-7; conformance:cases/13.16-Data-description/pb79_group_usage_national; conformance:cases/13.16-Data-description/pb79_group_usage_bit",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.2.1 p5. Alphanumeric group: GR-8_8_4_2_1-13 'GROUP EQ'. Alphabetic as alphanumeric: GR-8_8_4_2_1-7. National group: pb79_group_usage_national EQ. Bit group: pb79_group_usage_bit EQ. Probe: group = numeric literal compares as characters, alphabetic follows the alphanumeric program collating sequence."
+}

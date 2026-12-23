@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-11",
+ "rule-digest": "1e62cfa792ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#ResolveProgramCollating; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#ObjectComputerEmit",
+ "test-ref": "conformance:cases/12.3.5-SOURCE-COMPUTER/pb78_object_computer_optional_name; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale; conformance:cases/14.9.16-GENERATE/pb1131_control_break_collating_85; conformance:cases/12.3.6-OBJECT-COMPUTER/alphabet_national",
+ "notes": "§2014:12.3.5.3 GR11. a) relations: pb78 (alphanumeric) and alphabet_national (national relation). b) condition-names: g2obj04 and alphabet_national 88. c) CONTROL breaks: pb1131."
+}

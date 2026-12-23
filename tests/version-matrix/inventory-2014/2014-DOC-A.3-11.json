@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.3-11",
+ "rule-digest": "337a4c60fa7c",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-11; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer",
+ "test-ref": "conformance:cases/13.18.60-USAGE/float_binary; conformance:cases/13.18.60@2014-USAGE-clause/2014-GR-13_18_60_3-15",
+ "notes": "§2014:A.3 item 11. FLOAT-BINARY-32 and -64 are claimed: float_binary; -128 is refused COBOL1564: 2014-GR-13_18_60_3-15."
+}

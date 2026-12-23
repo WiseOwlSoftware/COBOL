@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.3.2-4",
+ "rule-digest": "3df25c373290",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant; src/WiseOwl.Cobol.Lowering/Verbs/NumericStoreEmitter.cs#StoreArith",
+ "test-ref": "conformance:cases/14.7.4-ROUNDED/rounded_modes; conformance:cases/11.9.6-DEFAULT-ROUNDED/GR-11_9_6_3-2; conformance-test:RoundedDifferentialTests.ComputeRounded_Half_Positive; conformance:cases/14.7.4-ROUNDED/pb1196_float_resultant_rounded_mode; conformance:cases/14.7.4-ROUNDED/pb3829_rounded_bounded_function_modes; conformance:cases/14.6.8.4-Floating-point-numeric-edited-receiving-data/pb2638_float_edited_rounded_store",
+ "notes": "§2014:14.7.3.2 GR4. Arms: specified (NAWAY=2.3) and implied (DEFLT=2.3); tie away from zero positive and negative (GR-11_9_6_3-2 -2.5 bare); non-tie takes the nearer value (pb3829 NAFZ)."
+}

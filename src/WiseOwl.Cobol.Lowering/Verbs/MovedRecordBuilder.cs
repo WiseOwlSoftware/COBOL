@@ -62,6 +62,8 @@ internal sealed class MovedRecordBuilder(ElementaryMoveConverter converter)
                 ? b.Conditional(Is(RuntimeRefs.MoveSending.get_Numeric), EditedValue(b, record, sending),
                     b.Conditional(Is(RuntimeRefs.MoveSending.get_Fill), Repeated(), converter.CharacterStore(record, Characters(), Width)))
             : converter.CharacterStore(record, b.Conditional(Is(RuntimeRefs.MoveSending.get_Fill), Repeated(), Characters()), Width);
+        if (pic.IsCharacterEdited)   // §2023:14.9.25.4 GR6: a national group's characters are not edited
+            elementary = b.Conditional(Is(RuntimeRefs.MoveSending.get_NationalGroup), AlphanumericMove.Fit(b, Characters(), Width(), record.Justified), elementary);
         return b.Conditional(Is(RuntimeRefs.MoveSending.get_Group), ReceivingStore.GroupMoveCharacters(b, record, Characters()), elementary);
     }
 

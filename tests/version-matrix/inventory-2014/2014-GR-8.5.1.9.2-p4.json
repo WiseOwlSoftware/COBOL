@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.9.2-p4",
+ "rule-digest": "cc1f40124c5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "test-ref": "conformance:cases/14.6.9.2-Moving-a-table/pb1144_dyn_move_elements",
+ "notes": "§2014:8.5.1.9.2 p4. Corresponding dynamic tables occupy one element in the positions of what follows, whatever their capacities: pb1144 MOVE G2 TO GR2 pairs tables of FROM 1 and FROM 3 followed by further dynamic tables; using a capacity would refuse the pair."
+}

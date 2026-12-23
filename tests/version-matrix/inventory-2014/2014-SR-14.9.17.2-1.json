@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.17.2-1",
+ "rule-digest": "f6877b4c7666",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindGoback; src/WiseOwl.Cobol.Compiler/Binding/Procedure/EnclosingContext.cs#RefusedInGlobalDeclarative",
+ "test-ref": "conformance:cases/14.9.18-GOBACK/pb409-goback-in-global-declarative; conformance:cases/14.9.18-GOBACK/SR-14_9_18_3-1",
+ "notes": "Arms: refused in a GLOBAL declarative (pb409, COBOL2102); accepted in a non-GLOBAL declarative (SR-14_9_18_3-1)."
+}

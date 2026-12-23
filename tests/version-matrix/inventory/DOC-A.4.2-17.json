@@ -1,5 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-17",
  "rule-digest": "886ea66a9e04",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.36-LOWLIGHT/a42-screen-lowlight",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the LOWLIGHT clause\"; accepting the clause removes that line.",
  "enumerates": "none"
 }

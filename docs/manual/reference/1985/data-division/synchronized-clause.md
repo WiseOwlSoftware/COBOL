@@ -90,6 +90,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-195** (Annex A.1, implementor-defined): SYNCHRONIZED clause — effect on elementary items and containing records or groups; implicit filler generation
 - **DOC-A.1-196** (Annex A.1, implementor-defined): SYNCHRONIZED clause — how the records of a file are handled
 - **DOC-A.1-197** (Annex A.1, implementor-defined): SYNCHRONIZED clause — positioning when neither RIGHT nor LEFT is specified
+- **DOC-A.1-6** (Annex A.1, implementor-defined): Alignment of alphanumeric group items (and strongly-typed group items) relative to the first item within the group
 - **DOC-A.1-7** (Annex A.1, implementor-defined): Alignment of data for increased object-code efficiency (special or automatic alignment, implicit filler, semantics of statements)
 <!-- /generated:specifics -->
 

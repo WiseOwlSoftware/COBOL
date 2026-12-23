@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.5-p2",
+ "rule-digest": "ed7fcbcdec73",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#NormalizeToFreeFormMapped",
+ "test-ref": "conformance:cases/7.2.4-REPLACE/SR-7_2_4_3-8; conformance:cases/6-Reference-format/GR-6_5-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.5 p2. Lines are taken in order and joined to the latest logical line: REPLACE pseudo-text split across a continuation, and X then Z joined over a comment and a blank line. The steps themselves are the rows of GR1 to GR9."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.2-p4",
+ "rule-digest": "7ef0c67b70cc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.2-p4",
+ "notes": "CONFORMS on the informative derivation DRV-2014-GR-8.2-p4 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The sentences report what some environments provide and might provide (§2014:8.2 p4); the obligations to define and provide the two locales are 2014-GR-8.2-p5 to 2014-GR-8.2-p7."
+}

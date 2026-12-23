@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.6-4",
+ "rule-digest": "182c230df2e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs#CollationEmit; src/WiseOwl.Cobol.Lowering/Roslyn/CollationEmit.cs#Locale",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb101_alphabet_locale_pcs; conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-12; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale",
+ "notes": "§2014:14.6.6 rule 4. Arms: comparisons ('apple < Zebra') and ordering (table SORT apple, Apple, zebra, Zebra) use the locale's LC_COLLATE; native order reverses them. MATCH at 2014."
+}

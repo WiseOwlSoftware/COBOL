@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.34.3-1",
+ "rule-digest": "5d37c2b0e9cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands; conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-22; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary",
+ "notes": "Arms (§2014:13.18.34.3 GR1): sum without FOOTING: pb489 B@=11 would move if the footing were added; omitted TOP and BOTTOM are zero: 2014-GR-14_9_47_3-22 LINAGE=/AAA////BBB/ would gain lines; no FOOTING, no end-of-page short of overflow: pb686 N1 to N3 print NO-EOP. The sentence about the physical page states no obligation."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.13.3-4",
+ "rule-digest": "66676bdba9ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AddressIdentifierBinder.cs#BindProgramAddress; src/WiseOwl.Cobol.Runtime/Control/ProgramRegistry.cs#EntryOfOperand; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#FatalAmbientGates; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitSetEntry; src/WiseOwl.Cobol.Compiler/Binding/StatementRaiseDeclarations.cs#OperandRaisableNames",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/GR-8_4_3_13_4-4; conformance:cases/8.4.3.13-Program-address-identifier/pb1549_set_program_address_fatal_resume",
+ "notes": "§2014:8.4.2.13.3 GR4. SECOND NULL over a previously set pointer (GR-8_4_3_13_4-4); EC1=EC-PROGRAM-NOT-FOUND with checking on (pb1549)."
+}

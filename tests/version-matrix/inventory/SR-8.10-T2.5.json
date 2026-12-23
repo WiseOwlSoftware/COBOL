@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-8.10-T2.5",
  "rule-digest": "a4b2c6f25bb8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full; conformance:cases/_unassigned/pb301_screen_words_as_user_words_2023; conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. Keyword arm: the screen description entry is the declined screen facility (A.4.2); a42-screen-full draws COBOL1560 naming the FULL clause, so the word is read as the keyword. User-word arm: pb301_screen_words_as_user_words_2023 declares and DISPLAYs FULL. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
  "restricts": "no",
  "identified-as": "other"
 }

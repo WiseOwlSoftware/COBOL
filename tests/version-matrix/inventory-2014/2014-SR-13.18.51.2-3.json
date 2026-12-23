@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.51.2-3",
+ "rule-digest": "1f03f177901a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/ResolveRecordFormatPass.cs#ResolveRecordFormatPass.Screen",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-3; conformance:cases/13.18.51-SELECT-WHEN-clause/SR-13_18_51_3-3",
+ "notes": "§2014:13.18.51.2 SR3. Arms: two condition-names of one variable, each used once, accepted (SR-13_18_51_3-3); one condition-name used twice refused (the placed program, breaking SR3 alone)."
+}

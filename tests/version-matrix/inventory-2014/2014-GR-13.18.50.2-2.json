@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.50.2-2",
+ "rule-digest": "6ca806a253c5",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
+ "notes": "§2014:13.18.50.2 GR2 (effect only during ACCEPT). ACCEPT and DISPLAY screen handling is optional in §2014:A.4 (A.4.1, items 1 and 20 cover the screen ACCEPT and the screen description entry that carries SECURE; the list does not name the SECURE clause by itself) and docs/conformance/5/A.4.2.md records it as not claimed. a42-screen-secure refuses the clause at 2014 with 'COBOL1560: the SECURE clause'."
+}

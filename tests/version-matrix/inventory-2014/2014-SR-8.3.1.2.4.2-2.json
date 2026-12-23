@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.2.4.2-2",
+ "rule-digest": "14f0e74e6d8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NAT_BODY; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand",
+ "test-ref": "conformance:cases/8.3.3.5-National-literals/SR-8_3_3_5_3-2",
+ "notes": "§2014:8.3.1.2.4.2 SR2. Source characters with a national correspondence make up a national literal stored as national (SR-8_3_3_5_3-2 EQUAL, length and SECOND B lines change otherwise). One source representation, so both kinds of character-1 are the same arm."
+}

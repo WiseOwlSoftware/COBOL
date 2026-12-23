@@ -1,5 +1,10 @@
 {
  "rule-id": "RV-15.97.1-T1.2",
  "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.2-Types-of-functions/pb5108_function_placement_85_legal",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.97.1 Alphanumeric row: MOVE FUNCTION UPPER-CASE (W) TO U (PIC X(4)) is accepted and runs; a national-typed result is refused there.",
  "facility": "function:UPPER-CASE"
 }

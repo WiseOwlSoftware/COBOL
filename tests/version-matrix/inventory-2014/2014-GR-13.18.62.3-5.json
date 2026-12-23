@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.62.3-5",
+ "rule-digest": "6836dd77b03e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#EmitStatuses; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindStatuses",
+ "test-ref": "conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-5",
+ "notes": "Clauses apply in order until one moves (BAD:A would read B) or all are processed (GOOD:C)."
+}

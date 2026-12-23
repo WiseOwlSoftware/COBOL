@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.4.4.2-7",
+ "rule-digest": "f62781c2bcd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.4.4@2014-File-description-entry/2014-SR-13_4_4_2-7; conformance:cases/13.4.5-File-description/pb1171-report-fd-record-entry",
+ "notes": "§2014:13.4.4.2 SR7. A file description entry of a report file takes no record description entry (pb1171-report-fd-record-entry) and no constant entry (the placed refusal)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.75.2-4",
+ "rule-digest": "25c2fbf0042a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#SecondsPastMidnight",
+ "test-ref": "conformance-test:LeapSecondReportedSecondsPinTests.SecondsPastMidnight_On_LastTickBeforeLeapSecond_StaysBelow86400",
+ "notes": "§2014:15.75.2 RV4. The returned value is never 86,400 or more: under LEAP-SECOND ON, at the last tick before a leap second, it is 86399.9999999."
+}

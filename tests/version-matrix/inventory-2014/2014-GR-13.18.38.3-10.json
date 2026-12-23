@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.38.3-10",
+ "rule-digest": "c6663d822505",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntries; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#ReportOccursOf",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-GR-13_18_38_3-10; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-10; conformance:cases/13.16.36@2002-OCCURS-CLAUSE/g2-occurs-fmt3-report",
+ "notes": "§2014:13.18.38.3 GR10. a) repetition on the same line (GR-13_18_38_4-10, g2-occurs-fmt3-report); b) relative COLUMNs in a repeated group under a LINE entry without STEP and d) relative LINEs without STEP (placed case); c) g2-occurs-fmt3-report."
+}

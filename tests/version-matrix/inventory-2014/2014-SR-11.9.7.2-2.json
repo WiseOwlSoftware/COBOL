@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.9.7.2-2",
+ "rule-digest": "3a115cebcd2b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#FloatItem; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#EntryOptions",
+ "test-ref": "conformance:cases/11.9.8-FLOAT-BINARY/pb4464_method_options_float_binary",
+ "notes": "§2014:11.9.7.2 SR2. pb4464_method_options_float_binary: a method HIGH-ORDER-LEFT overrides a class HIGH-ORDER-RIGHT, line R2=[64 1] (ignoring LEFT gives 1 64). Item with own phrase keeps it: line R2R=[1 64]."
+}

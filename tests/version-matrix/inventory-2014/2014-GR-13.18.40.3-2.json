@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.40.3-2",
+ "rule-digest": "f2cd69ac5c0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#FormatSimpleInsertion",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/g2-pic38-cd-categories-locale-ws; conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_bytes",
+ "notes": "Arms: national item gets national insertion and replacement characters (NE(2:1)=N\" \"; EHIGHZEROS=6 for the numeric-edited item); otherwise alphanumeric (XE(2:1) space)."
+}

@@ -233,9 +233,9 @@ internal static class StatementRaiseDeclarations
         // emitter's run-time `__useActive` test is the raise site.
         new(s => s is BoundGoback, ["EC-FLOW-GLOBAL-GOBACK"]),
         // §2002:14.8.13.3 GR2 / §2014:14.9.13.3 GR2 — PRECISE: an EXIT PROGRAM, EXIT FUNCTION (bound as the GOBACK it is
-        // equivalent to) or a GOBACK in a function or method is the statement that sets EC-FLOW-GLOBAL-EXIT, by the same run-time
+        // equivalent to), EXIT METHOD or a GOBACK that operates as one of them (§2002:14.8.17.3 GR1, GR3, GR4) is the statement that sets EC-FLOW-GLOBAL-EXIT, by the same run-time
         // `__useActive` test. §2023 states no rule that sets it, so the row declares nothing from 2023.
-        new(s => s is BoundExitProgram or BoundGoback, ["EC-FLOW-GLOBAL-EXIT"], DialectBehavior.FlowGlobalExitIsNeverSet),
+        new(s => s is BoundExitProgram or BoundGoback or BoundMethodReturn, ["EC-FLOW-GLOBAL-EXIT"], DialectBehavior.FlowGlobalExitIsNeverSet),
         // The three Report Writer verbs. PRECISE: each condition's ONLY raise site is a precondition
         // of the engine call the node emits.
         new(s => s is BoundInitiate, InitiateNames),

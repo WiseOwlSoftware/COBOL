@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-33",
+ "rule-digest": "8f88432eb3a7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckConstantRecordSubtreesPass.cs#CheckConstantRecordSubtreesPass",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1262-constant-record-occurs-dynamic; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-33",
+ "notes": "Arms: a dynamic table under CONSTANT RECORD (COBOL1549 lost). The record item itself cannot carry OCCURS (SR1, level 01). A dynamic table outside a constant record stays legal (SR-3-33 output)."
+}

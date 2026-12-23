@@ -134,6 +134,8 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         var pairs = new List<CorrespondingPair>();
         if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
             return new BoundUnsupported(fail);
+        ctx.Data.State.ResolvedOperands.RecordPairs((Antlr4.Runtime.ParserRuleContext)sending.Parent,
+            [.. pairs.Select(pair => new OperandPair(new BoundFieldOperand(pair.Source), pair.Target))]);
         // Zero pairs is a legal EMPTY implied set (§2023:14.7.6 selects none silently): MOVE does nothing; an arithmetic
         // statement raises no size error, so a NOT ON SIZE ERROR phrase still runs (§2023:14.7.5 rule 3).
         return new BoundCorresponding(verb, hoists, pairs, rounding, rounded, sizeErr, src, dst) { PairIdentification = pairIdentification };
@@ -207,12 +209,18 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                     + "reachable from the group operand's cursor)";
             // The per-edition composite of operands is per PAIR — §2023:14.9.2.3 SR1c / §2023:14.9.44.3 SR1c: "the two
             // corresponding operands for each separate pair".
+            // Each pair is a separate ADD or SUBTRACT statement (§2023:14.9.2.4 GR5), so its own two items put its arithmetic in force
+            // (§2002:8.8.1.3), whatever the other pairs' do.
+            bool? native = verb is not CorrVerb.Move && ctx.ArithmeticIsStandard
+                ? NativeArithmeticOperations.PairUsesNativeArithmetic(s, d) : null;
+            using var arithmetic = native is { } ofThePair ? ctx.InOperationArithmetic(ofThePair) : (Scoped<bool>.RestoreScope?)null;
             if (verb is not CorrVerb.Move)
                 ctx.Validation.CheckComposite(verbName, [new BoundNumRef(sp)], [new Receiver(dp, rounding, rounded)]);
             // MOVE CORRESPONDING's implied MOVE is BOUND here, with the pair — §2023:14.9.25.4 GR11
             // makes it "the same as if the user had referred to each pair … in separate MOVE statements".
             pairs.Add(new CorrespondingPair(sp, dp)
             {
+                NativeArithmeticOperation = native,
                 Move = verb is CorrVerb.Move
                     ? host.Move.BindMoveOf(new BoundFieldOperand(sp), [dp], ImplicitMovePhrase.MoveCorresponding)
                     : null,

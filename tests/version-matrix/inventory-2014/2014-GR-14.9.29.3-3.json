@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-3",
+ "rule-digest": "d706fb336589",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Fit",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-14.9.29.3-3",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-2014-GR-14.9.29.3-3 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row declares the content of items beyond the range of the current record undefined, so every content conforms (§2014:14.9.29.3 GR3)."
+}

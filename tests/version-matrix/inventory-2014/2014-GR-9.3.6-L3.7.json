@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.6-L3.7",
+ "rule-digest": "33f3a803fb75",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ActivationMatch.cs#ReturningMatches; src/WiseOwl.Cobol.Runtime/Control/ActivationClauses.cs#MoveViolation",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb2076_universal_returning_move_match; conformance:cases/9.3.6-Method-invocation/pb480_universal_match_relations",
+ "notes": "§2014:9.3.6 match rule 7: a returning item matches only when the MOVE is valid; binding without that test would change pb2076's EC-OO-METHOD lines."
+}

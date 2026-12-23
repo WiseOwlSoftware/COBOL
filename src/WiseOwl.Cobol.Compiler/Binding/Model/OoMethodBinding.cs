@@ -45,8 +45,8 @@ public sealed class OoMethodBinding
     /// order, each null for a formal with no universal crossing form: what the universal dispatch switch's case compares an
     /// argument with (§2023:14.9.23.4 GR7 b), c)). Built by the binder's one description builder (<c>ActivationDescriptions</c>), the
     /// builder the invoking side's descriptions come from too, at the end of the bind (<c>BackendAnswers</c>)
-    /// for a method of one of the group's class units that has a case in that switch (not an override, no BY VALUE formal); null for
-    /// any other method.</summary>
+    /// for a method of one of the group's class units, or one a class of the group asks in its own switch
+    /// (<see cref="OoClassSymbol.UniversalSearches"/>), that has no BY VALUE formal; null for any other method.</summary>
     public IReadOnlyList<WiseOwl.Cobol.Runtime.ActivationDescription?>? FormalDescriptions { get; set; }
 
     /// <summary>The §2023:9.3.6 description of the <see cref="Returning"/> item, written with <see cref="FormalDescriptions"/>; null

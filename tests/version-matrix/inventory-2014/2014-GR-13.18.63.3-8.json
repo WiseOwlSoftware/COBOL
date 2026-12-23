@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.63.3-8",
+ "rule-digest": "ff2f799dd010",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#InitializerFrom; src/WiseOwl.Cobol.Lowering/Verbs/ReportWriterEmitter.cs#ReportWriterEmitter",
+ "test-ref": "conformance:cases/13.16.61@2002-VALUE-CLAUSE/g2-value-ws-report-no-editing; conformance:cases/13.16.61@2002-VALUE-CLAUSE/2002-GR-13_16_61_3-8",
+ "notes": "§2014:13.18.63.3 GR8. BLANK WHEN ZERO does not blank the initial value in format 1 (WB1=[000]), format 2 (WB, WZ) or format 4 (report 0000)."
+}

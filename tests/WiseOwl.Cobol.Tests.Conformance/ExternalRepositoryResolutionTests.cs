@@ -151,7 +151,7 @@ public sealed class ExternalRepositoryResolutionTests
             {
                 string text = Refusal1760(r, declared);
                 Assert.Contains("declared by a PROGRAM specifier in the REPOSITORY paragraph", text, StringComparison.Ordinal);
-                Assert.Contains("§2023:12.3.8.3 SR14", text, StringComparison.Ordinal);
+                Assert.Contains("§2014:12.3.7.2 SR14", text, StringComparison.Ordinal);
                 Assert.DoesNotContain("neither declared", text, StringComparison.Ordinal);
             }
             string undeclared = Refusal1760(r, "CANCEL NOSUCH");
@@ -161,12 +161,12 @@ public sealed class ExternalRepositoryResolutionTests
     }
 
     /// <summary>The SECOND route to a declared word with no prototype. <c>PROGRAM R4708P AS ""</c> is refused
-    /// by §2023:12.3.8.3 SR2 (a zero-length literal-3), so it registers no ProgramSpecifiers row, yet the REPOSITORY paragraph
+    /// by §2014:12.3.7.2 SR2 (a zero-length literal-4), so it registers no ProgramSpecifiers row, yet the REPOSITORY paragraph
     /// DECLARES the word: the refusal is reported once, where the specifier is written (COBOL1761), and CALL, CANCEL and CALL AS
     /// are its silent cascade rather than a second COBOL1760, which would call the word undeclared or repeat SR2;
     /// the USAGE PROGRAM-POINTER TO screen adds no "not declared" refusal either.</summary>
     [Fact]
-    public void AReferenceThroughASpecifierWhoseLiteral3IsRefused_IsItsSilentCascade()
+    public void AReferenceThroughAProgramSpecifierWhoseLiteralIsRefused_IsItsSilentCascade()
     {
         WithDirectory("repo-literal3-refused", dir =>
         {
@@ -190,15 +190,15 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4708C", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-3", StringComparison.Ordinal));
+            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-4", StringComparison.Ordinal));
             Assert.Single(r.Errors);   // nothing else: no COBOL1760 for the three references, no pointer-screen refusal, no COBOL2362
         });
     }
 
     /// <summary>SET ... ADDRESS OF PROGRAM, the third reader of the declared-word
-    /// question, is the same silent cascade as CALL, and a contained program inherits the container's refused literal-3.</summary>
+    /// question, is the same silent cascade as CALL, and a contained program inherits the container's refused literal.</summary>
     [Fact]
-    public void AReferenceThroughASpecifierWhoseLiteral3IsRefused_IsSilentForSetAddressOfProgramAndInContainedUnits()
+    public void AReferenceThroughAProgramSpecifierWhoseLiteralIsRefused_IsSilentForSetAddressOfProgramAndInContainedUnits()
     {
         WithDirectory("repo-literal3-refused-set", dir =>
         {
@@ -226,7 +226,7 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4708S", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-3", StringComparison.Ordinal));
+            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-4", StringComparison.Ordinal));
             Assert.Single(r.Errors);   // no COBOL2157 / COBOL1760 / COBOL1639 / COBOL2362 for the SET, the outer CALL and the contained CALL
         });
     }
@@ -234,9 +234,15 @@ public sealed class ExternalRepositoryResolutionTests
     /// <summary>Every specifier kind whose <c>AS literal-n</c> is refused by §2023:12.3.8.3 SR2 reports that refusal
     /// ALONE. The resolution rules (SR6 class, SR9 interface, SR16 property, SR10 function) ask for the externalized name,
     /// and a refused literal gives none: falling back to the word would draw a REPO-1 whose sentence said the name sought
-    /// was a word, or an <c>AS "WORD"</c>, the source never wrote.</summary>
-    [Fact]
-    public void ASpecifierWhoseLiteralIsRefused_DrawsNoRepo1ForTheWordTheSourceNeverGave()
+    /// was a word, or an <c>AS "WORD"</c>, the source never wrote. The refusal names the literal by the number the edition's
+    /// general format gives it: §2002:12.2.7.1 and §2014:12.3.7.1 number the function's literal-3, the program's literal-4 and
+    /// the property's literal-5; §2023:12.3.8.2 numbers them literal-5, literal-3 and literal-4.</summary>
+    [Theory]
+    [InlineData(2002, "literal-3", "literal-4", "literal-5", "§2002:12.2.7.2 SR2")]
+    [InlineData(2014, "literal-3", "literal-4", "literal-5", "§2014:12.3.7.2 SR2")]
+    [InlineData(2023, "literal-5", "literal-3", "literal-4", "§2023:12.3.8.3 SR2")]
+    public void ASpecifierWhoseLiteralIsRefused_DrawsNoRepo1ForTheWordTheSourceNeverGave(int edition, string function, string program,
+        string property, string rule)
     {
         WithDirectory("repo-literal-refused-all-kinds", dir =>
         {
@@ -249,25 +255,28 @@ public sealed class ExternalRepositoryResolutionTests
                     CLASS R4773K AS ""
                     INTERFACE R4773I AS ""
                     PROPERTY R4773A AS ""
+                    PROGRAM R4773P AS ""
                     FUNCTION R4773F AS "".
                 PROCEDURE DIVISION.
                     GOBACK.
                 END PROGRAM R4773C.
                 """;
-            var r = Compile(dir, "R4773C", source);
+            var r = Compile(dir, "R4773C", source, edition: edition);
             Assert.False(r.Success);
-            foreach (string literal in new[] { "literal-1", "literal-2", "literal-4", "literal-5" })
-                Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains(literal, StringComparison.Ordinal));
+            foreach (var (specifier, literal) in new[] { ("CLASS 'R4773K'", "literal-1"), ("INTERFACE 'R4773I'", "literal-2"),
+                         ("FUNCTION 'R4773F'", function), ("PROGRAM 'R4773P'", program), ("PROPERTY 'R4773A'", property) })
+                Assert.Single(r.Errors, e => e.Contains($"REPOSITORY {specifier} AS \"\": {literal} shall not be", StringComparison.Ordinal)
+                    && e.Contains(rule, StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL5962", Codes(r), StringComparison.Ordinal);
         });
     }
 
-    /// <summary>A REFERENCE to a function whose <c>AS literal-5</c> is refused (§2023:12.3.8.3 SR2) is the cascade
+    /// <summary>A REFERENCE to a function whose <c>AS literal-3</c> is refused (§2014:12.3.7.2 SR2) is the cascade
     /// of that refusal, which is reported where it is written: no COBOL1505 ("declared but no prototype") and no internal-error
     /// COBOL2362 follows it, in the explicit-FUNCTION form, through a function-pointer restricted to the word, and in a
     /// contained program that inherits the container's REPOSITORY.</summary>
     [Fact]
-    public void AReferenceToAFunctionWhoseLiteral5IsRefused_AddsNoCascade()
+    public void AReferenceToAFunctionWhoseLiteralIsRefused_AddsNoCascade()
     {
         WithDirectory("repo-literal5-refused-reference", dir =>
         {
@@ -299,19 +308,19 @@ public sealed class ExternalRepositoryResolutionTests
                 """;
             var r = Compile(dir, "R4822C", source);
             Assert.False(r.Success);
-            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-5", StringComparison.Ordinal));
+            Assert.Single(r.Errors, e => e.Contains("COBOL1761", StringComparison.Ordinal) && e.Contains("literal-3", StringComparison.Ordinal));
             Assert.DoesNotContain("COBOL1505", Codes(r), StringComparison.Ordinal);
             Assert.DoesNotContain("COBOL2362", Codes(r), StringComparison.Ordinal);
         });
     }
 
-    /// <summary>ONE cascade rule for every specifier kind whose <c>AS literal-n</c> is refused (§2023:12.3.8.3 SR2):
+    /// <summary>ONE cascade rule for every specifier kind whose <c>AS literal-n</c> is refused (§2014:12.3.7.2 SR2):
     /// the refusal is reported where the specifier is written and a reference through the word adds nothing. A kind is a row here.</summary>
     [Theory]
-    [InlineData("PROGRAM R4936X AS \"\"", "literal-3", "CALL R4936X")]
-    [InlineData("PROGRAM R4936X AS \"\"", "literal-3", "CANCEL R4936X")]
-    [InlineData("PROGRAM R4936X AS \"\"", "literal-3", "CALL \"ZZ\" AS R4936X")]
-    [InlineData("FUNCTION R4936X AS \"\"", "literal-5", "COMPUTE R = FUNCTION R4936X(1)")]
+    [InlineData("PROGRAM R4936X AS \"\"", "literal-4", "CALL R4936X")]
+    [InlineData("PROGRAM R4936X AS \"\"", "literal-4", "CANCEL R4936X")]
+    [InlineData("PROGRAM R4936X AS \"\"", "literal-4", "CALL \"ZZ\" AS R4936X")]
+    [InlineData("FUNCTION R4936X AS \"\"", "literal-3", "COMPUTE R = FUNCTION R4936X(1)")]
     public void AReferenceThroughAnyRefusedSpecifier_AddsNothingToItsRefusal(string specifier, string literal, string reference)
     {
         WithDirectory("repo-refused-cascade", dir =>
@@ -366,6 +375,7 @@ public sealed class ExternalRepositoryResolutionTests
     [Theory]   // REPO-8: an entry built with --repository-update off carries no signature to bind against (§2002:8.13, §2023:8.13); built with it on, the same caller binds.
     [InlineData(2002)]
     [InlineData(2014)]
+    [InlineData(2023)]
     public void AnEntryBuiltWithoutSignatures_IsRepo8(int edition)
     {
         WithDirectory("repo-8", dir =>
@@ -414,21 +424,38 @@ public sealed class ExternalRepositoryResolutionTests
     }
 
     [Theory]   // REPO-9 (§2002:8.13, §2023:8.13): the previous build of the output differs; --repository-check off does not compare.
-    [InlineData(2002)]
-    [InlineData(2014)]
-    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff(int edition)
+    [InlineData(2002, "ISO §2002:14.8.4.3 GR3d", "ISO §2002:8.13")]
+    [InlineData(2014, "ISO §2014:14.9.4.3 GR3d", "ISO §2014:8.13")]
+    [InlineData(2023, "ISO §2023:14.9.4.4 GR3d", "ISO §2023:8.13")]
+    public void ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff(int edition, string callRule, string repositoryRule)
     {
         WithDirectory("repo-9", dir =>
         {
             Assert.True(Compile(dir, "R2103P", Callee, edition: edition).Success);
             var changed = Compile(dir, "R2103P", CalleeChanged, edition: edition);
             Assert.True(changed.Success, Codes(changed));
-            Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal));
+            Assert.Contains(changed.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal) && w.Contains("USING formal 1", StringComparison.Ordinal)
+                && w.Contains(callRule, StringComparison.Ordinal) && w.Contains(repositoryRule, StringComparison.Ordinal));
             var unchecked_ = Compile(dir, "R2103P", Callee, check: false, edition: edition);
             Assert.True(unchecked_.Success);
             Assert.DoesNotContain(unchecked_.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
             var same = Compile(dir, "R2103P", Callee, edition: edition);
             Assert.DoesNotContain(same.Warnings, w => w.Contains("COBOL5969", StringComparison.Ordinal));
+        });
+    }
+
+    [Theory]   // REPO-7 cites the implementor-defined repository information of the edition in force.
+    [InlineData(2002, "(ISO §2002:8.13; Annex B.1 item 48)")]
+    [InlineData(2014, "(ISO §2014:8.13; Annex A.1 item 60)")]
+    [InlineData(2023, "(ISO §2023:8.13; Annex A.1 item 67)")]
+    public void AStaleEntry_IsRepo7_AndCitesTheEditionInForce(int edition, string rule)
+    {
+        WithDirectory("repo-7-cite", dir =>
+        {
+            Assert.True(Compile(dir, "R2103F", FunctionLibrary(""), edition: edition).Success);
+            MakeStale(Path.Combine(dir, "R2103F.dll"));
+            var stale = Compile(dir, "R2103FM", FunctionSpecifierCaller, edition: edition);
+            Assert.Contains(stale.Errors, e => e.Contains("COBOL5967", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal));
         });
     }
 
@@ -493,16 +520,19 @@ public sealed class ExternalRepositoryResolutionTests
         END PROGRAM R2103O.
         """;
 
-    [Fact]   // REPO-11 (§2023:6.4): the entry's formal is an object reference to a class neither this group nor any entry has.
-    public void AnEntryNamingAClassNoEntryPublishes_IsRepo11()
+    [Theory]   // REPO-11 (§2023:6.4): the entry's formal is an object reference to a class neither this group nor any entry has.
+    [InlineData(2002, "(ISO §2002:12.2.7.3 GR6)")]
+    [InlineData(2014, "(ISO §2014:12.3.7.3 GR6)")]
+    [InlineData(2023, "(ISO §2023:12.3.8.4 GR6)")]
+    public void AnEntryNamingAClassNoEntryPublishes_IsRepo11(int edition, string cite)
     {
         WithDirectory("repo-11", dir =>
         {
             // The class is published by an assembly of its own (a class the entry's own assembly or another one
             // publishes is IMPORTED, so it is answered); the program's assembly is the only place searched.
             string classes = Path.Combine(dir, "classes"), programs = Path.Combine(dir, "programs");
-            Assert.True(Compile(classes, "R2103K", ClassOnly).Success);
-            var library = Compile(programs, "R2103O", ProgramOfTheClass, repositories: [classes]);
+            Assert.True(Compile(classes, "R2103K", ClassOnly, edition: edition).Success);
+            var library = Compile(programs, "R2103O", ProgramOfTheClass, repositories: [classes], edition: edition);
             Assert.True(library.Success, Codes(library));
             var r = Compile(dir, "R2103U", """
                 IDENTIFICATION DIVISION.
@@ -514,9 +544,10 @@ public sealed class ExternalRepositoryResolutionTests
                 PROCEDURE DIVISION.
                     GOBACK.
                 END PROGRAM R2103U.
-                """, repositories: [programs]);
+                """, repositories: [programs], edition: edition);
             Assert.False(r.Success);
-            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal) && e.Contains("R2103K", StringComparison.Ordinal));
+            Assert.Contains(r.Errors, e => e.Contains("COBOL5971", StringComparison.Ordinal) && e.Contains("R2103K", StringComparison.Ordinal)
+                && e.Contains(cite, StringComparison.Ordinal));
         });
     }
 

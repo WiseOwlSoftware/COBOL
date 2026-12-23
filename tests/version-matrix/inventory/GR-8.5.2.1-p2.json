@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-p2",
+ "rule-digest": "d308829e17a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfItem; src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory.IsAlphanumericGroup; src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#StrongTypeModel.IsStrongGroup",
+ "test-ref": "conformance:cases/_unassigned/pb244-string-strong-group-pointer-leaf; conformance:cases/8.8.4.2-Simple-relation-conditions/strong-group-heterogeneous-compare; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-12; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_1-p2-sub",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.2.1. A strongly-typed group, and a group subordinate to one, has no alphanumeric class."
+}

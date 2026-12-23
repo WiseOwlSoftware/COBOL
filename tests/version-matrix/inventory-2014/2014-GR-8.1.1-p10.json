@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.1-p10",
+ "rule-digest": "6343abc12bb1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values",
+ "notes": "§2014:8.1.1 p10. One value per element (documented in DOC-A.1-32): the ORD lines for SPACE, QUOTE, ZERO, FILL, B, 0, digit 9, suppressed space, C, R, D, B, -, +, asterisk, slant, comma, period and $ would each change with the value. Passed at 2014."
+}

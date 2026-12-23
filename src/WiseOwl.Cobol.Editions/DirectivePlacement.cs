@@ -32,4 +32,12 @@ public enum DirectivePlacementRule
 /// <param name="Citation">The ISO clause and syntax rule it comes from, e.g. <c>§2023:7.3.17.3 SR1</c>.</param>
 /// <param name="Text">The rule's own words, quoted in the diagnostic — a PUSH or POP that NAMES the directive
 /// (§2023:7.3.20.3 SR2, §2023:7.3.22.3 SR2) quotes the named directive's rule here, not a paraphrase.</param>
-public sealed record DirectivePlacement(DirectivePlacementRule Rule, string Citation, string Text);
+/// <param name="Citation2014">COBOL-2014's citation of the rule, where <paramref name="Citation"/> is COBOL-2002's: a directive
+/// COBOL-2023 removed.</param>
+public sealed record DirectivePlacement(DirectivePlacementRule Rule, string Citation, string Text, string? Citation2014 = null)
+{
+    /// <summary>The rule at <paramref name="edition"/>. A COBOL-2023 citation is restated in the edition in force where the message
+    /// is recorded (<see cref="EditionInfo.CitingInForce"/>).</summary>
+    public string CitationAt(EditionInfo edition) =>
+        edition.Cite(Citation, Citation, y2002: Citation, y2014: Citation2014 ?? Citation);
+}

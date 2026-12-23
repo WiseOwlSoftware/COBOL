@@ -52,9 +52,9 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
             var run = ImmutableArray.CreateBuilder<EmitStmt>();
             var shape = SubsidiaryShapeOf(d.Quotient.Place);
             // The senders render FOR the quotient receiver (its scale governs the intermediate, GR6c/GR7) - by the ONE
-            // context rule, ReceiverContext.Of, so a floating-point numeric-edited identifier-3 is flagged as such and
+            // context rule, ArithmeticEmitter.RcvFor, so a floating-point numeric-edited identifier-3 is flagged as such and
             // a nested quotient in an operand is not cut at its mask's working-scale hint.
-            var rcv = ReceiverContext.Of(d.Quotient.Place.Item.Pic, CobolRounding.Truncation, rounded: false, scope.TakenBy(ise));
+            var rcv = arith.RcvFor(d.Quotient, ise) with { Rounding = CobolRounding.Truncation, Rounded = false };
             Quotients quotients;
             if (num.StandardDecimal || shape.Form != SubsidiaryForm.FixedPoint)
             {
@@ -180,7 +180,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
 
     /// <summary>The quotient of <see cref="EmitDivideRemainder"/> for the STANDARD-DECIMAL lane, for a
     /// FLOATING-POINT identifier-3 in every mode, and for a NATIVE sender that is a binary64 (a
-    /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a float literal, a NUMVAL value): the
+    /// FLOAT-LONG item, a float function's returned value) or an SDIDI value (a NUMVAL value): the
     /// quotient is the SAME division the statement without REMAINDER performs, <see cref="ArithmeticEmitter.FinalQuotient"/> as the final
     /// transfer into identifier-3 (§2023:14.9.12.4 GR1): under standard-decimal "the result of the arithmetic expression
     /// (dividend / divisor)"), and the subsidiary quotient is that quotient truncated into identifier-3's shape
@@ -202,7 +202,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     private ImmutableArray<EmitStmt> CarriedSubsidiaryQuotient(BoundDivideRemainder d, NumX dividend, NumX divisor, bool ise, SubsidiaryShape shape, out Quotients quotients)
     {
         var pic = d.Quotient.Place.Item.Pic;
-        NumX QuotientAt(CobolRounding mode) => arith.FinalQuotient(dividend, divisor, ReceiverContext.Of(pic, mode, d.Quotient.Rounded, scope.TakenBy(ise)));
+        NumX QuotientAt(CobolRounding mode) => arith.FinalQuotient(dividend, divisor, arith.RcvFor(d.Quotient, ise) with { Rounding = mode });
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
         // ⛔ THE SUBSIDIARY QUOTIENT IS DERIVED FROM GR1's QUOTIENT, NOT FROM THE QUOTIENT AS ITS STORE ROUNDS IT. Under ARITHMETIC IS
         // STANDARD the final transfer into identifier-3 without ROUNDED first rounds the 32-digit standard intermediate data item to 31
@@ -211,7 +211,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         // Q = .666...67 and R = 2 - (.666...6 x 3) = +.0...02, where the rounded quotient would give -.0...01. So the quotient is
         // formed and held ONCE, before the transfer, and the stored quotient is that one settled. A quotient the transfer leaves as it
         // is (every carrier but a standard intermediate data item) is held once and is both.
-        var into = ReceiverContext.Of(pic, CobolRounding.Truncation, d.Quotient.Rounded, scope.TakenBy(ise));
+        var into = arith.RcvFor(d.Quotient, ise) with { Rounding = CobolRounding.Truncation };
         NumX formed = num.Combine(dividend, "/", divisor, into, outermost: true, keepWide: true);
         NumX settled = num.Settle(formed, into, outermost: true);
         NumX quotient, truncated;
@@ -249,7 +249,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
         if (subsidiary.Dec && (dividend.Wide || dividend.Exact || divisor.Wide || divisor.Exact))
             subsidiary = new NumX(K.ExactFromDec(subsidiary.Node, null), 0, Exact: true);
         quotients = new Quotients(dividend, divisor, subsidiary,
-            mode => mode == CobolRounding.Truncation || truncated.Dec || truncated.Real ? truncated : QuotientAt(mode));
+            mode => mode == CobolRounding.Truncation || truncated.Dec || truncated.Real || truncated.Exact ? truncated : QuotientAt(mode));
         return run.ToImmutable();
     }
 
@@ -312,7 +312,7 @@ internal sealed class DivideRemainderEmitter(EmitContext ctx, NumericRenderer nu
     {
         var (entry, _, _, leading) = K.FloatResultantEntry(truncated);
         var held = B.Call(entry, null, [.. leading, Mode(CobolRounding.Truncation), Flag(pic.IsSingle)]);
-        if (truncated.Real)
+        if (truncated.Real || truncated.Exact)   // an exact quotient lands in the item once, as a binary64 one does
         {
             var real = NewLocal(ctx.Names.Next(NameStems.RemainderQuotient), new PrimitiveType(Primitive.Double));
             var held64 = B.LocalDecl(real, held);

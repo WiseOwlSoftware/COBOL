@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.78.3-1",
+ "rule-digest": "511c18b2e1c1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/IntrinsicCarrierRules.cs#IntrinsicCarrierRules.StandardArgumentKeepsAllDigits; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.Sqrt",
+ "test-ref": "conformance:cases/15.68@2002-SQRT-FUNCTION/2002-RV-15_68_3-1-2; conformance:cases/15.68@2002-SQRT-FUNCTION/2002-RV-15_68_3-1",
+ "notes": "Rounding the argument to 31 digits would print ROUNDED. Arms: standard: 2002-RV-15_68_3-1-2; standard-decimal: probe only (NOT ROUNDED with a 34-digit argument); standard-binary: documented non-support."
+}

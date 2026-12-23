@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.18.53.3-3",
+ "rule-digest": "12c5ed075507",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses",
+ "test-ref": "conformance:cases/13.18.53@2014-SOURCE-clause/2014-GR-13_18_53_3-3; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/2002-GR-13_16_51_3-3; conformance:cases/13.16.51@2002-SOURCE-CLAUSE/g2src02_source_cd_move_rounded-ws; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_unprintable_source",
+ "notes": "§2014:13.18.53.3 GR3. An unprintable SOURCE entry that no SUM refers to has no effect: the placed program records its function not called (CALLED NYY) while a summed unprintable entry and a printable one are evaluated. The SUM exception: pb1294_report_rolled_unprintable_source. A printable SOURCE item is moved: 2002-GR-13_16_51_3-3 and g2src02."
+}

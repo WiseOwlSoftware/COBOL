@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-11.10.2-4",
+ "rule-digest": "d60f7416eee3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/BinderDriver.cs#MakeUnit",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/pb7022-common-not-contained-cites-2014; conformance:cases/11.10-PROGRAM-ID/l1c21-common-outermost-program; conformance:cases/11.9@2002-PROGRAM-ID-PARAGRAPH/g2-program-id-common-sibling-call",
+ "notes": "§2014:11.10.2 SR4. pb7022-common-not-contained-cites-2014 and l1c21-common-outermost-program refused COBOL0887 at 2014; a contained COMMON program is accepted and called by a sibling (g2-program-id-common-sibling-call)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.2.3-3",
+ "rule-digest": "89acdcb2d7f1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfBindCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#DefinitionPermitsArguments; src/WiseOwl.Cobol.Compiler/Oo/OoDriver.cs; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb974_repository_as_phrase; conformance:cases/8.4.3.2-Function-identifier/pb1100_class_repository_function_program; conformance:cases/8.4.3.2-Function-identifier/GR-8_4_3_2_4-3",
+ "notes": "§2014:8.4.2.2.3 GR3: the prototype name identifies the function per §2014:12.3.7 (AS literal in pb974; class and method REPOSITORY in pb1100) and supplies the characteristics of the result; activating by the local name instead would not resolve."
+}

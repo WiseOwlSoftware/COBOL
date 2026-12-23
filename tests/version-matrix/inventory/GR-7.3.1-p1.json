@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.3.1-p1",
+ "rule-digest": "a3513bde1098",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate",
+ "test-ref": "conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
+ "editions": "2002,2014,2023",
+ "notes": "States the purposes of directives; each is carried by its own rows. Witness pb941: TURN, DEFINE and IF."
+}

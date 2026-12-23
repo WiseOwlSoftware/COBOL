@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.4.9-2",
+ "rule-digest": "c59d6264bdb4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.9-2; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#AllPrototypes",
+ "test-ref": "conformance:cases/11.6-INTERFACE-ID/l1p5_interface_inherits_multiple; conformance:cases/11.6-INTERFACE-ID/SR-11_6_3-6",
+ "notes": "§2014:A.4.9 item 2. Claimed. INHERITS with several interface names: l1p5 invokes methods that come from both inherited interfaces; SR-11_6_3-6 is the accept form."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.7.2-3",
+ "rule-digest": "43dc5b8e5657",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/UdfBinder.cs#UdfActivate",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb1418-function-arg-picture-mismatch; conformance:cases/14.8.3.3-Elementary-items/pb1164-call-returning-superclass-into-subclass; conformance:cases/13.6@2002-LINKAGE-SECTION/2002-SR-13_6_2-3",
+ "notes": "§2014:13.7.2 SR3. Arms: parameters (pb1418: COBOL2470 would vanish); returning item (pb1164: COBOL1736 under CALL AS NESTED RETURNING would vanish); conforming descriptions run (2002-SR-13_6_2-3)."
+}

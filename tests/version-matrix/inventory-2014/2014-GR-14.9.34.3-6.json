@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.34.3-6",
+ "rule-digest": "d9d627147453",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#AllScan; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#EmitSearch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
+ "test-ref": "conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-6",
+ "notes": "§2014:14.9.34.3 GR6 b): unsorted keys with no satisfying setting raise EC-RANGE-SEARCH-NO-MATCH and reach the declarative; without the exception the NOMATCH-DECL line disappears. GR6 a) leaves the outcome undefined."
+}

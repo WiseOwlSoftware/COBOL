@@ -1,6 +1,11 @@
 {
  "rule-id": "SR-6.3.1-p4",
  "rule-digest": "ba5e120b3c2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.ProgramTextStart",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-1; conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p4. Text beginning in position 8 (IDENTIFICATION, PROGRAM-ID) is read whole.",
  "restricts": "no",
  "identified-as": "other"
 }

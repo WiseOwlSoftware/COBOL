@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.19.3-5",
+ "rule-digest": "fc69db668d68",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#Qualify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#QualifiesCategorically; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandInitialize; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#ExpandTableValue; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InitializeBinder.cs#SeedOccurrenceKey; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#initializeCategoryName; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#RefModInitializeCategory; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundInitialize.cs#InitializeItemCategory",
+ "test-ref": "conformance:cases/14.8.19@2002-INITIALIZE-STATEMENT/2002-GR-14_8_19_3-5; conformance:cases/14.9.20-INITIALIZE/pb418_initialize_value_categorical; conformance:cases/14.9.20-INITIALIZE/pb418_initialize_table_value_arms; conformance:cases/14.9.11-DISPLAY/initialize_phrases; conformance:cases/14.9.20-INITIALIZE/pb415_initialize_category_set",
+ "notes": "§2014:14.9.19.3 GR5. Each exclusion or qualification changes a printed item: FILLER, REDEFINES, table occurrences, VALUE, REPLACING, DEFAULT and bare."
+}

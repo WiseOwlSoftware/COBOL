@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.3.3-1",
+ "rule-digest": "65b2b980ba84",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TextWord.cs#TextWordScanner; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingMatcher.cs#ApplyReplacements",
+ "test-ref": "conformance:cases/7.2.3-COPY/pb1352_directive_lines_not_replaced; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/g2cd06_directive_lines_not_replaced; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/2002-GR-7_2_3-1; conformance:cases/7.3-Compiler-directives/GR-7_3_4-1",
+ "notes": "§2014:7.3.3 GR1. Arms: COPY REPLACING leaves a directive line alone (g2cd06 W1-DIR-KEPT / L3-DIR-KEPT would print REPLACED; pb1352 [VV=1] would print [ELSE]); REPLACE leaves it alone (g2cd06 R-DIR-KEPT, GR-7_3_4-1 DIRECTIVE NOT REPLACED)."
+}

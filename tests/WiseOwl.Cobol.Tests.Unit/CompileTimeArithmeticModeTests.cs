@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// (§2002:7.2.5.2 GR1), a 32-digit standard intermediate data item whose every result is TRUNCATED to 32 significant
 /// digits (§2002:8.8.1.3.2, §2002:8.8.1.3.4, §2002:8.8.1.3.5) in the range 10^-999 through 10^1000 - 10^968
 /// (§2002:8.8.1.3.1.1); 2014 says "as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time"
-/// (§2014:7.3.5.2 GR1), the SDIDI decimal engine (34 digits, decimal128 range, §2023:8.8.1.5.2) with the standard-decimal
-/// default intermediate rounding NEAREST-AWAY-FROM-ZERO (§2023:11.9.11.2 GR3a); from 2023 the mode is the documented
+/// (§2014:7.3.5.2 GR1), the SDIDI decimal engine (34 digits, §2014:8.8.1.5) with the standard-decimal default intermediate
+/// rounding NEAREST-AWAY-FROM-ZERO (§2014:11.9.9.2 GR4a), and holds each result to the 2002 range (§2014:7.3.5.1 SR1c); from 2023 the mode is the documented
 /// System.Decimal one (§2023:7.3.6.3 GR2; docs/CONFORMANCE.md DOC-A.1-29). Every expected value below is derived from
 /// those rules by hand, then §2023:7.3.6.3 GR3 (truncate the final result to its integer part), never read off the
 /// compiler.
@@ -46,6 +46,8 @@ public sealed class CompileTimeArithmeticModeTests
     /// <item><c>0.0000000000000000000000000015 / 2 * 10000000000000000000000000000</c> — 1.5E-27 / 2 = 7.5E-28 is
     /// exact in the SDIDI, ×1E28 = 7.5, GR3 → 7; System.Decimal holds 28 places, so 7.5E-28 is a tie that rounds
     /// to the even digit, 8E-28, ×1E28 = 8.</item>
+    /// <item><c>.000000000000000000000000000006 * 1000000000000000 * 1000000000000000</c> — 6E-30 × 1E15 × 1E15 = 6 in the SDIDI; System.Decimal's
+    /// 28 places round the operand itself to 0 as it enters the expression.</item>
     /// </list></summary>
     [Theory]
     [InlineData("9999999999999999999999999999 * 10", 2002, "99999999999999999999999999990")]
@@ -54,6 +56,9 @@ public sealed class CompileTimeArithmeticModeTests
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2002, "7")]
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2014, "7")]
     [InlineData("0.0000000000000000000000000015 / 2 * 10000000000000000000000000000", 2023, "8")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2002, "6")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2014, "6")]
+    [InlineData(".000000000000000000000000000006 * 1000000000000000 * 1000000000000000", 2023, "0")]
     public void ModeDependentValues_FollowTheEditionsMode(string expr, int edition, string? expected)
     {
         var (r, diag) = Eval(expr, edition);
@@ -171,6 +176,53 @@ public sealed class CompileTimeArithmeticModeTests
         }
     }
 
+    /// <summary>⛔ BOTH EDGES OF THE RANGE, AT BOTH EDITIONS THAT HAVE IT: zero, or a magnitude 10^-999 through 10^1000 - 10^968
+    /// (§2002:8.8.1.3.1.1, §2014:8.8.1.3.1.1), asked of "the value of the standard intermediate data item after each operation"
+    /// (§2002:7.2.5.1 SR1c, §2014:7.3.5.1 SR1c). 10^1000 - 10^968 is 32 nines and 968 zeros. 33 nines and 967 zeros lie above it: at 2002
+    /// the result is first truncated to 32 digits and is the bound; at 2014 it keeps 34 digits and is refused. Each expression is
+    /// multiplied by 0 at the end, so only the range can refuse it.</summary>
+    [Theory]
+    [InlineData("32 nines", 968, true, true)]
+    [InlineData("33 nines", 967, true, false)]
+    [InlineData("1", 999, true, true)]
+    [InlineData("1", 1000, false, false)]
+    [InlineData("1", 6144, false, false)]
+    [InlineData("1", 6145, false, false)]
+    [InlineData("1", -999, true, true)]
+    [InlineData("5", -1000, false, false)]
+    [InlineData("1", -6176, false, false)]
+    [InlineData("1", -6177, false, false)]
+    public void RangeEdges_AreThoseOf88131AtBothEditions(string significand, int exponent, bool legalAt2002, bool legalAt2014)
+    {
+        const string Ten30 = "1000000000000000000000000000000", Nines31 = "9999999999999999999999999999999";
+        string text = significand switch
+        {
+            "32 nines" => $"({Nines31} * 10 + 9)",
+            "33 nines" => $"({Nines31} * 100 + 99)",
+            _ => significand,
+        };
+        string op = exponent < 0 ? " / " : " * ";
+        int left = Math.Abs(exponent);
+        for (; left >= 30; left -= 30) text += op + Ten30;
+        if (left > 0) text += op + "1" + new string('0', left);
+        foreach (var (edition, legal, clause) in new[] { (2002, legalAt2002, "§2002:8.8.1.3.1.1"), (2014, legalAt2014, "§2014:8.8.1.3.1.1") })
+            foreach (string sign in new[] { "", "-1 * " })
+            {
+                var (r, diag) = Eval("0 * (" + sign + text + ")", edition);
+                if (legal)
+                {
+                    Assert.Empty(diag.Reports);
+                    Assert.Equal("0", r!.Value.Literal);
+                    continue;
+                }
+                Assert.Null(r);
+                var report = Assert.Single(diag.Reports);
+                Assert.Equal(CtDiagCode.ArithmeticRule, report.Code);
+                Assert.Contains("10^1000 - 10^968", report.Message, StringComparison.Ordinal);
+                Assert.Contains(clause, report.Message, StringComparison.Ordinal);
+            }
+    }
+
     /// <summary>§2023:7.3.6.3 GR3 makes the final result "an integer numeric literal", and a fixed-point numeric literal
     /// has at most 31 digits (§2023:8.3.3.3.2). Standard arithmetic's 34-digit intermediates can carry a product no
     /// literal can spell — two 31-digit operands give about 1E62 — so the result is refused LOUDLY, never stored as a
@@ -245,6 +297,26 @@ public sealed class CompileTimeArithmeticModeTests
         Assert.Null(r);
         Assert.Contains(diag.Reports, x => x.Message.Contains("32 digit positions", StringComparison.Ordinal)
                                            && x.Message.Contains(edition == 2002 ? "§2002:8.3.1.2.2.1" : "§2023:8.3.3.3.2", StringComparison.Ordinal));
+    }
+
+    /// <summary>A literal's carrier value is exact at every length an edition admits — 31 digits fixed-point (§2023:8.3.3.3.2), 36 in a
+    /// floating-point significand (§2023:8.3.3.3.3 SR2) — so two literals that differ in the last digit order by it, and one value written
+    /// in both notations is equal (§2023:8.3.3.3.3 GR5: the significand times ten to the exponent).</summary>
+    [Theory]
+    [InlineData("1234567890123456789012345678901", "1234567890123456789012345678902", -1)]
+    [InlineData(".1234567890123456789012345678901", ".1234567890123456789012345678902", -1)]
+    [InlineData("-.1234567890123456789012345678901", "-.1234567890123456789012345678902", 1)]
+    [InlineData(".0000000000000000000000000000001", "0", 1)]
+    [InlineData("1.00000000000000000000000000000000001E1", "1.00000000000000000000000000000000002E1", -1)]
+    [InlineData("9.99999999999999999999999999999999999E-1", "1", -1)]
+    [InlineData("5.0E1", "50", 0)]
+    [InlineData("1.0E-31", ".0000000000000000000000000000001", 0)]
+    [InlineData("0.0E0", "0", 0)]
+    public void CarrierValueOfALiteral_IsExact(string left, string right, int order)
+    {
+        Assert.True(CtNumeric.TryParseLiteral(left, out var a));
+        Assert.True(CtNumeric.TryParseLiteral(right, out var b));
+        Assert.Equal(order, Math.Sign(CobolDec.Compare(a, b)));
     }
 
     /// <summary>Numeric value equality is by VALUE (§2023:7.3.11.3 SR2 redefinition / §2023:7.3.8 relation), so two carrier

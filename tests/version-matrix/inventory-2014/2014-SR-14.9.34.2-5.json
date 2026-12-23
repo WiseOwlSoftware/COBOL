@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.34.2-5",
+ "rule-digest": "6e556488aeab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/SearchAllFormat2Rules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckSearchAllFormat2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb445-search-all-no-key-phrase; conformance:cases/14.9.37-SEARCH/pb445_search_all_format2_legal",
+ "notes": "§2014:14.9.34.2 SR5. A KEY-less table in SEARCH ALL is refused COBOL1964 citing the 2014 rule; a break would let it compile."
+}

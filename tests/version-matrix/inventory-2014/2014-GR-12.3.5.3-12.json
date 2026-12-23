@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3.5.3-12",
+ "rule-digest": "d81749d55b46",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Snapshot; src/WiseOwl.Cobol.Lowering/Roslyn/ObjectComputerEmit.cs#Members",
+ "test-ref": "conformance:cases/12.3.5@2014-OBJECT-COMPUTER-paragraph/2014-GR-12_3_5_3-12; conformance:cases/12.3.6-OBJECT-COMPUTER/pb64t1_locale_declare; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale",
+ "notes": "§2014:12.3.5.3 GR12. A named locale is used whatever the current locale: this case. The unnamed arm: pb64t1_locale_declare."
+}
