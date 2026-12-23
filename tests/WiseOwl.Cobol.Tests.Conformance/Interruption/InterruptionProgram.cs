@@ -90,7 +90,6 @@ internal static class InterruptionProgram
         01 ST.
             05 RW OCCURS 3.
                10 CE PIC 9 OCCURS 3.
-        01 OB USAGE OBJECT REFERENCE CLS.
         01 J PIC 9.
         REPORT SECTION.
         RD RP PAGE LIMIT 60 LINES.
@@ -119,6 +118,7 @@ internal static class InterruptionProgram
             SELECT M ASSIGN USING MN FILE STATUS MS.
             SELECT RELF ASSIGN TO "r.dat" ORGANIZATION RELATIVE ACCESS DYNAMIC RELATIVE KEY RELK FILE STATUS FS.
             SELECT SF ASSIGN TO "s.tmp".
+            SELECT MF ASSIGN TO "t.tmp".
             SELECT RPF ASSIGN TO "rp.txt" FILE STATUS RFS.
             SELECT RQF ASSIGN TO "rq.txt" FILE STATUS RFS.
         DATA DIVISION.
@@ -133,6 +133,8 @@ internal static class InterruptionProgram
         01 RELREC PIC X(2).
         SD SF.
         01 SREC PIC X(2).
+        SD MF.
+        01 TREC PIC X(2).
         FD RPF REPORT RP.
         FD RQF REPORT RQ.
         WORKING-STORAGE SECTION.
@@ -215,6 +217,11 @@ internal static class InterruptionProgram
             DISPLAY "out"
             RETURN SF AT END DISPLAY "AE" NOT AT END DISPLAY "NAE" END-RETURN
             MOVE SREC TO OUTX.
+        OUT-MERGED.
+            RETURN MF INTO X(TR(1)) AT END DISPLAY "AE" NOT AT END DISPLAY "NAE" END-RETURN
+            DISPLAY "out"
+            RETURN MF AT END DISPLAY "AE" NOT AT END DISPLAY "NAE" END-RETURN
+            MOVE TREC TO OUTX.
 
         """;
 
@@ -239,12 +246,8 @@ internal static class InterruptionProgram
             GOBACK.
         END FUNCTION TR.
         IDENTIFICATION DIVISION.
-        CLASS-ID. CLS INHERITS BASE.
-        ENVIRONMENT DIVISION.
-        CONFIGURATION SECTION.
-        REPOSITORY.
-            CLASS BASE.
-        OBJECT.
+        CLASS-ID. CLS.
+        FACTORY.
         PROCEDURE DIVISION.
         METHOD-ID. M.
         DATA DIVISION.
@@ -257,7 +260,7 @@ internal static class InterruptionProgram
             ADD 1 TO L2
             GOBACK.
         END METHOD M.
-        END OBJECT.
+        END FACTORY.
         END CLASS CLS.
 
         """;
@@ -278,12 +281,13 @@ internal static class InterruptionProgram
 
         """;
 
-    /// <summary>The conditions of the matrix, which the USE procedures take.</summary>
-    private const string Conditions = "EC-USER-A EC-BOUND-SUBSCRIPT EC-SIZE EC-OVERFLOW EC-I-O EC-PROGRAM";
+    /// <summary>The conditions of an interrupted operand.</summary>
+    private const string OperandConditions = "EC-USER-A EC-BOUND-SUBSCRIPT";
+
+    /// <summary>The conditions of the operations. Checking for them is enabled only in the units of the forms that have one, because every enabled name adds to the code of every statement.</summary>
+    private const string OperationConditions = "EC-SIZE-ZERO-DIVIDE EC-SIZE-TRUNCATION EC-OVERFLOW EC-I-O EC-PROGRAM-NOT-FOUND";
 
     /// <summary>Checking is enabled at the statements of the cells and nowhere else. The compiler looks through every directive before a statement, so a unit has few of them.</summary>
-    private const string CheckingOn = $">>TURN {Conditions} CHECKING ON\n";
-
     private const string CheckingOff = ">>TURN EC-ALL CHECKING OFF\n";
 
     /// <summary>The cells of one program unit. A unit's paragraphs become one method, whose compile time grows faster than its size.</summary>
@@ -301,11 +305,12 @@ internal static class InterruptionProgram
         foreach (bool ends in (bool[])[false, true])
             foreach (bool takes in (bool[])[true, false])
             {
-                IEnumerable<(int No, Cell Cell)> own = (ends ? ending : cells).Select((c, i) => (i + 1, c)).Where(p => p.c.Handler == Handler.None != takes);
-                foreach (var (n, unit) in own.Chunk(ends ? EndingCellsInUnit : CellsInUnit).Index())
+                ILookup<bool, (int No, Cell Cell)> own = (ends ? ending : cells).Select((c, i) => (i + 1, c)).Where(p => p.c.Handler == Handler.None != takes).ToLookup(p => p.c.Form.Condition is not null);
+                int size = ends ? EndingCellsInUnit : CellsInUnit;
+                foreach (var (n, unit) in own[false].Chunk(size).Concat(own[true].Chunk(size)).Index())
                 {
                     string name = $"IMX{(ends ? "E" : "")}{(takes ? "U" : "N")}{n + 1}";
-                    string condition = ends ? $"IF SEL NOT < {unit[0].No} AND SEL NOT > {unit[^1].No} " : "IF SEL = 0 ";
+                    string condition = ends ? $"IF {string.Join(" OR ", unit.Select(u => $"SEL = {u.No}"))} " : "IF SEL = 0 ";
                     calls.Append(CultureInfo.InvariantCulture, $"    {condition}CALL \"{name}\" END-IF\n");
                     Unit(units, name, unit, takes, ends);
                 }
@@ -335,7 +340,7 @@ internal static class InterruptionProgram
             text.Append(CultureInfo.InvariantCulture, $"""
                 DECLARATIVES.
                 TAKE-S SECTION.
-                    USE AFTER EXCEPTION CONDITION {Conditions}.
+                    USE AFTER EXCEPTION CONDITION {OperandConditions} {OperationConditions}.
                 TAKE-P.
                     MOVE FS TO HS
                     DISPLAY "D " FUNCTION EXCEPTION-STATUS
@@ -344,7 +349,7 @@ internal static class InterruptionProgram
                 END DECLARATIVES.
 
                 """);
-        text.Append("MAIN-S SECTION.\nSTART-P.\n    INVOKE CLS \"NEW\" RETURNING OB\n");
+        text.Append("MAIN-S SECTION.\nSTART-P.\n");
         foreach (var (no, _) in cells)
         {
             string perform = $"PERFORM C-{no}-B PERFORM C-{no} THRU C-{no}-E PERFORM C-{no}-A";
@@ -352,7 +357,8 @@ internal static class InterruptionProgram
         }
         text.Append("    GOBACK.\n");
         foreach (var (no, cell) in cells) Surroundings(text, no, cell);
-        text.Append(CheckingOn).Append(CheckedProcedures);
+        string conditions = OperandConditions + (cells[0].Cell.Form.Condition is null ? "" : " " + OperationConditions);
+        text.Append(CultureInfo.InvariantCulture, $">>TURN {conditions} CHECKING ON\n").Append(CheckedProcedures);
         foreach (var (no, cell) in cells.Where(c => c.Cell.Handler != Handler.Unchecked)) Interrupted(text, no, cell);
         text.Append(">>TURN EC-USER-A CHECKING OFF\n");
         foreach (var (no, cell) in cells.Where(c => c.Cell.Handler == Handler.Unchecked)) Interrupted(text, no, cell);
