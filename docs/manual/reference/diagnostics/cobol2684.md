@@ -33,6 +33,10 @@ delimiter: "the first nonblank character of each continuation line shall be the 
 delimiter of the literal". A literal opened with a quotation mark continues with a quotation mark, and one opened with
 an apostrophe continues with an apostrophe.
 
+A line that holds the hyphen in column 7 and nothing after it is a continuation line too. A blank line is blank from
+margin C to margin R ([§1985:IV.7.2.3](../../../standard/1985/section-iv/#iv-7-2-3)), and column 7 lies between them. Such a
+line between the parts of a literal has no quotation symbol, so it is reported. Delete the hyphen, or the line.
+
 To fix it, start the continuation line with the literal's own quotation symbol. Remember that the continued line's
 literal runs to column 72, spaces included.
 <!-- /hand:cause -->

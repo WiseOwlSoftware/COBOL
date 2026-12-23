@@ -120,7 +120,7 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         private void ScreenLiteral(in TextWord word)
         {
             if (HasError || word.Kind != TextWordKind.Literal) return;
-            foreach (var v in InitialTextLiterals.Of(word, edition))
+            foreach (var v in InitialTextLiterals.OfTextWord(word, edition))
             {
                 diagnostics?.ReportError(v.Descriptor.Code, v.Message, mapped.LocateAt(v.At), default);
                 HasError |= v.Descriptor == Editions.Diagnostics.DiagnosticCatalog.LiteralUnterminated;
