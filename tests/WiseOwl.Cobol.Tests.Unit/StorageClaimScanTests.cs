@@ -125,7 +125,7 @@ public sealed class StorageClaimScanTests
             scan.ByReferenceOperands(mid, _ => false, _ => false).Select(Show));
         Assert.Equal(
             ["GC[slots]", "GA", "GA", "GB[slots]", "GA", "GA OF GB", "TBL"],
-            scan.ByReferenceOperands(mid, name => name == "UF", _ => false).Select(Show));
+            scan.ByReferenceOperands(mid, name => name.Text == "UF", _ => false).Select(Show));
     }
 
     [Fact]
@@ -156,9 +156,9 @@ public sealed class StorageClaimScanTests
         var scan = new StorageClaimScan();
 
         // One recorded walk answers two elements that disagree about which function names are user-defined.
-        int withUf = scan.ByReferenceOperands(mid, n => n == "UF", _ => false).Count();
+        int withUf = scan.ByReferenceOperands(mid, n => n.Text == "UF", _ => false).Count();
         int withoutUf = scan.ByReferenceOperands(mid, _ => false, _ => false).Count();
-        int otherName = scan.ByReferenceOperands(mid, n => n == "OTHER", _ => false).Count();
+        int otherName = scan.ByReferenceOperands(mid, n => n.Text == "OTHER", _ => false).Count();
         Assert.Equal(withoutUf + 1, withUf);
         Assert.Equal(withoutUf, otherName);
     }

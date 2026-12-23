@@ -337,9 +337,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
     /// rival, and the function-pointers are picked from that narrowed set.</summary>
     private DataItem? FunctionPointerItemNamed(IToken written, bool report) =>
-        ctx.Symbols.IdentifyDataName(new WrittenQualifiedName(written, []), report)
-                .SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { } only
-            && only.SubscriptLevels().Count == 0
+        FunctionPointerAmong(ctx.Symbols.IdentifyDataName(new WrittenQualifiedName(written, []), report));
+
+    /// <summary>The one function-pointer data item among a name's <paramref name="candidates"/> that a function-identifier may be written
+    /// with, or null. The storage-claim pass asks it too, in the scope of the element whose activations it reads.</summary>
+    internal static DataItem? FunctionPointerAmong(NameCandidates<DataItem> candidates) =>
+        candidates.SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { } only && only.SubscriptLevels().Count == 0
             ? only
             : null;
 
@@ -635,9 +638,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// diagnostic.</summary>
     private IReadOnlyList<Core.FunctionArgumentContext>? ArgumentsOf(Core.SubscriptPartContext sp)
     {
-        if (sp.subscriptList() is not { } list) return [];
         var args = new List<Core.FunctionArgumentContext>();
-        foreach (var item in list.subscriptItem())
+        foreach (var item in FunctionSuffixes.ItemsOf(sp))
         {
             if (item.functionArgument() is { } a) { args.Add(a); continue; }
             ctx.Edition.Error(DiagnosticCatalog.FunctionKeywordOrArgumentListForm, $"malformed function-argument list '{WrittenSource.Of(sp)}' — an "
@@ -741,31 +743,6 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     ? sig : null;
             default:
                 return null;
-        }
-    }
-
-    /// <summary>The parenthesized groups of a data reference that is a function-identifier written without the word FUNCTION, as
-    /// <see cref="KeywordOmittedFunction"/> tells the shapes apart: the argument list, then the reference modification of the result
-    /// (<c>name</c>, <c>name (args)</c>, <c>name (start:length)</c>, <c>name (args) (start:length)</c>).</summary>
-    private readonly record struct FunctionSuffixes(Core.SubscriptPartContext? Arguments, Core.RefModPartContext? ResultRefMod)
-    {
-        /// <summary>False when the suffixes have none of the four shapes: a qualification, a second argument list or a second modifier.</summary>
-        public static bool TryRead(Core.DataReferenceContext dref, out FunctionSuffixes read)
-        {
-            var written = dref.dataReferenceSuffix();
-            read = written switch
-            {
-                [var only] => new(only.subscriptPart(), only.refModPart()),
-                [var args, var modifier] => new(args.subscriptPart(), modifier.refModPart()),
-                _ => default,
-            };
-            return written.Length switch
-            {
-                0 => true,
-                1 => read.Arguments is not null || read.ResultRefMod is not null,
-                2 => read.Arguments is not null && read.ResultRefMod is not null,
-                _ => false,
-            };
         }
     }
 
