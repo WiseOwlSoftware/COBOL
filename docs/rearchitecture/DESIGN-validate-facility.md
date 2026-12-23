@@ -213,7 +213,7 @@ screened by `ValidateBinder`; SR3 (a VALIDATE-STATUS clause in identifier-1 that
 **Clauses a TYPE or SAME AS clause copies.** §2023:13.18.57.4 GR1 and §2023:13.18.49.4 GR1 (§2014:13.18.57.3 GR1, §2014:13.18.49.3 GR1;
 §2002:13.16.55.3 GR1, §2002:13.16.47.3 GR1) exclude none of the validation clauses, so each travels "as though the data description
 identified by type-name-1 had been coded in place". `Validation` is a field of the item, carried by the one description copy
-(`DataBinder.CopyEntryDescription`, `ValidationClauses.Compose`), the list whole: a clause added to the group is copied without being named.
+(`DescriptionCopier`, `ValidationClauses.Compose`), the list whole: a clause added to the group is copied without being named.
 The type's clauses stand where the TYPE clause stands, which orders the VALIDATE-STATUS clauses (§2023:13.18.62.4 GR5); INVALID clauses of
 both apply; a clause the general format has once that both the subject and the type write is COBOL2423, since the subject's own wins for
 VALUE and BASED alone (§2023:13.18.57.4 GR3, GR4). The content-validation entries are copied with the condition-names

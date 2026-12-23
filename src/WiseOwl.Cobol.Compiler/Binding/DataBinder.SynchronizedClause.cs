@@ -35,27 +35,54 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// "excluding the level-number, name, alignment …", so a declaration's group-level clause never reaches the TYPE
 /// subject's own entry, but under GR1 above that clause was "instead" specified on the subordinate elementary items,
 /// whose descriptions the subject does copy. The storage forest takes it once every TYPE and SAME AS reference is
-/// expanded (<see cref="ExpandTypesPass.Run"/>), so a TYPE subject that writes the clause itself reaches the leaves it copied.
-/// The walk is idempotent, so a subtree completed ahead (<see cref="DescriptionDemand.CompleteDescriptionAhead"/>) is safe to re-walk.</para>
+/// expanded (<see cref="ExpandTypesPass.Run"/>), so a SAME AS subject under a group that writes the clause has it too. Two readers ask for
+/// one description before that walk, and take it by <see cref="InheritSynchronizedFromGroups"/>: a constant that measures an item ahead of the
+/// pipeline (<see cref="ExpandTypesPass.CompleteAhead"/>), and a SAME AS clause, whose data-name-1 has the clause of the group it is
+/// subordinate to "as though it had instead been separately specified" for it (<see cref="TypeExpansion.ExpandSameAs"/>).
+/// The walk is idempotent, so what was completed early is safe to re-walk; the edition gate is asked by the two walks of whole records
+/// alone, once for each entry.</para>
 /// </summary>
 public sealed partial class DataBinder
 {
-    /// <summary>§2023:13.18.55.4 GR1 over the subtree rooted at <paramref name="item"/> — see the type summary — and the
-    /// group-item edition gate for every group entry in it that WROTE the clause.</summary>
+    /// <summary>§2023:13.18.55.4 GR1 over the record or type declaration <paramref name="root"/>, and the group-item edition gate for every
+    /// group entry in it that WROTE the clause.</summary>
+    internal void CompleteSynchronized(DataItem root)
+    {
+        foreach (var item in DataItem.SelfAndDescendantsOf(root))
+            if (item.HasSubordinates) GateSynchronizedGroup(item);
+        InheritSynchronized(root, inherited: null, permitted: true);
+    }
+
+    /// <summary>§2023:13.18.55.4 GR1 for <paramref name="item"/> and its subordinates, the clauses of the groups it is subordinate to
+    /// included, before the walk of its record.</summary>
+    internal static void InheritSynchronizedFromGroups(DataItem item)
+    {
+        SynchronizedPhrase? inherited = null;
+        bool permitted = true;
+        for (var group = item.Parent; group is not null; group = group.Parent)
+        {
+            inherited ??= group.Synchronized;
+            permitted &= PermitsSynchronizedBelow(group);
+        }
+        InheritSynchronized(item, inherited, permitted);
+    }
+
+    /// <summary>§2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down, not even
+    /// a clause a subordinate group writes itself (that entry is refused by the rule it breaks).</summary>
+    private static bool PermitsSynchronizedBelow(DataItem group) => !group.HasGroupValue && !group.IsConstantRecord;
+
+    /// <summary>§2023:13.18.55.4 GR1 over the subtree rooted at <paramref name="item"/> — see the type summary.</summary>
     /// <param name="item">The entry to visit.</param>
     /// <param name="inherited">The clause the nearest enclosing group wrote, or null.</param>
     /// <param name="permitted">False below a group-level VALUE or a CONSTANT RECORD, where the clause is not permitted.</param>
-    internal void InheritSynchronized(DataItem item, SynchronizedPhrase? inherited = null, bool permitted = true)
+    private static void InheritSynchronized(DataItem item, SynchronizedPhrase? inherited, bool permitted)
     {
-        if (item.IsElementary)
+        if (!item.HasSubordinates)   // not "has a profile": the header of a USAGE INDEX group holds one until the usage walk
         {
             if (permitted) item.Synchronized ??= inherited;
             return;
         }
-        GateSynchronizedGroup(item);
-        // §2023:13.18.63.3 SR14 and §2023:13.16.3 SR13: below a group-level VALUE or a CONSTANT RECORD nothing is handed down,
-        // not even a clause a subordinate group writes itself (that entry is refused by the rule it breaks).
-        permitted &= !item.HasGroupValue && !item.IsConstantRecord;
+        permitted &= PermitsSynchronizedBelow(item);
         var down = item.Synchronized ?? inherited;
         foreach (var c in item.Children) InheritSynchronized(c, down, permitted);
     }

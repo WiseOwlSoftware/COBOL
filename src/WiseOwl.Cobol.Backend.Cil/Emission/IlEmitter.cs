@@ -473,6 +473,7 @@ internal static class IlEmitter
                     {
                         p.Push(f.Initializer!);
                         p.Builder.Emit(IlOp.Stsfld, _fields[f]);
+                        p.Builder.ReleaseTemporaries();
                     }
                 });
             }
@@ -498,6 +499,7 @@ internal static class IlEmitter
                 printer.Builder.EmitArgument(IlOp.Ldarg, 0);
                 printer.Push(f.Initializer!);
                 printer.Builder.Emit(IlOp.Stfld, _fields[f]);
+                printer.Builder.ReleaseTemporaries();
             }
             if (type.Kind == TypeDeclKind.RecordStruct) return;
             if (call is not null) printer.BaseConstructor(call);

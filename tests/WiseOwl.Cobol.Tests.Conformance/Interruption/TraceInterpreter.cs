@@ -158,7 +158,7 @@ internal sealed class TraceInterpreter
         _trace.Add($"f{identify.Position}{(_notActivated ? Optional : "")}");
         if (_cell.Point.Position != identify.Position) return Flow.GoesOn;
         Apply(identify.Rule);
-        if (_cell.Point.Kind == PointKind.Raises) return Nonfatal("EC-USER-A", identify.Argument ? StatementRule.Argument : _cell.Form.Rule);
+        if (_cell.Point.Kind == PointKind.Raises) return Nonfatal("EC-USER-A", _cell.Form.RuleOf(identify));
         Apply(Rules.Subscript);
         return Fatal("EC-BOUND-SUBSCRIPT");
     }
@@ -174,6 +174,7 @@ internal sealed class TraceInterpreter
             return Flow.Left;
         }
         if (condition.Fatal) return Fatal(condition.Name);
+        if (condition.Own != StatementRule.ByEdition) return Nonfatal(condition.Name, condition.Own);
         if (_cell.Handler == Handler.None)
         {
             Apply(condition.EndRule!);
