@@ -4,15 +4,14 @@
     "dialect: the adapter runs the 2023 suite at -std=cobol2014, the standard dialect nearest the 2023 text, so a 2023",
     "facility cobc lacks is a measured failure, adjudicated against the 2023 text (measurements/gnucobol/2023), never an",
     "unmeasured test. The modules are the two whose syntax cobc translates at -std=cobol2002 and -std=cobol2014 (a",
-    "Report Writer RD with INITIATE/GENERATE/TERMINATE; a SCREEN SECTION); the file sharing clauses of A.4.7 are a",
-    "syntax error there (EXCLUSIVE is no reserved word of those dialects). The elements are the core facilities",
-    "cobc translates; the S3 pilot (kb/Work PB3178) verifies every claim against its recorded baseline. The A.1",
+    "Report Writer RD with INITIATE/GENERATE/TERMINATE; a SCREEN SECTION), file sharing and record locking, and the FILE",
+    "phrase of WRITE and REWRITE. The elements are the core facilities cobc translates; the S3 pilot (kb/Work PB3178) verifies every claim against its recorded baseline. The A.1",
     "values were measured: format 3 of the RECORD clause wrote a 2-character record of a 2-TO-10 file as 6 bytes",
     "(a 4-byte length prefix and the record: variable-length), and the turn-location-unspecified test printed",
     "LOCATION AVAILABLE at -std=cobol2002 and -std=cobol2014. The extra reserved words are, per edition, the",
     "words `cobc --list-reserved -std=<dialect>` lists that reserved-words.json does not reserve at that edition",
     "(at 2023 the cobol2014 list against the 2023 reserved words).",
-    "The construct rows it claims are the optional modules and hardware-dependent elements of 1985 and 2002 that cobc provides. It does not provide the communication facility (it refuses a COMMUNICATION SECTION at -std=cobol85 as \"not implemented\" and at -std=cobol2002 as not conforming), the REVERSED phrase of OPEN (\"not implemented\" at -std=cobol85) or ARITHMETIC IS STANDARD (\"not implemented\"), so a test that requires one of them is NOT APPLICABLE to GnuCOBOL where the edition makes it optional."
+    "The construct rows it claims are the optional modules and hardware-dependent elements of 1985 and 2002 that cobc provides. It does not provide the communication facility (it refuses a COMMUNICATION SECTION at -std=cobol85 as \"not implemented\" and at -std=cobol2002 as not conforming), the REVERSED phrase of OPEN (\"not implemented\" at -std=cobol85), the NO REWIND phrase of OPEN (\"not implemented\") or ARITHMETIC IS STANDARD (\"not implemented\"), so a test that requires one of them is NOT APPLICABLE to GnuCOBOL where the edition makes it optional."
   ],
   "compiler": "gnucobol",
   "editions": [
@@ -23,20 +22,31 @@
   ],
   "modules": {
     "A.4.2": "measured: a SCREEN SECTION translates at -std=cobol2002 and -std=cobol2014",
-    "A.4.11": "measured: a Report Writer RD with INITIATE, GENERATE and TERMINATE translates at -std=cobol2002 and -std=cobol2014"
+    "A.4.11": "measured: a Report Writer RD with INITIATE, GENERATE and TERMINATE translates at -std=cobol2002 and -std=cobol2014",
+    "A.4.7": "measured: SHARING, LOCK MODE, UNLOCK and the lock phrases of READ translate and run at -std=cobol2002 and -std=cobol2014 (RETRY is \"not implemented\" on 3.2.0 and 3.3-dev, and translates on 4.0)",
+    "A.4.13": "measured: WRITE FILE and REWRITE FILE translate and write the FROM operand at -std=cobol2014"
   },
   "elements": {
+    "A.3-9": "measured: DEFAULT ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO translates and a ROUNDED phrase rounds so at -std=cobol2014",
+    "A.3-14": "measured: every phrase of ROUNDED MODE but NEAREST-EVEN translates and rounds 2.5 and -2.6 as the standard says at -std=cobol2014 (NEAREST-EVEN is missing from that dialect's word list: with -freserved=NEAREST-EVEN* it does too)",
     "A.3-15": "USAGE BINARY: a core cobc usage",
     "A.3-16": "BINARY-CHAR, -SHORT, -LONG and -DOUBLE: core cobc usages",
+    "A.3-19": "measured: FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 items translate and hold 2.5 at -std=cobol2014",
     "A.3-22": "FLOAT-SHORT, -LONG and -EXTENDED: core cobc usages",
     "A.3-23": "USAGE PACKED-DECIMAL: a core cobc usage",
+    "A.3-26": "measured: RECORD DELIMITER IS STANDARD-1 on a file of variable-length records translates and runs at every -std",
+    "A.3-27": "measured: a file with CODE-SET is written and read back at every -std",
+    "A.3-28": "measured: CLOSE REEL and CLOSE UNIT translate without a not-implemented warning and run at every -std",
+    "A.3-29": "measured: CLOSE REEL FOR REMOVAL translates without a not-implemented warning and runs at every -std",
+    "A.3-30": "measured: CLOSE WITH NO REWIND translates without a not-implemented warning and runs at every -std",
     "A.3-31": "the DELETE statement on mass storage",
     "A.3-32": "the OPEN I-O phrase on mass storage",
     "A.3-34": "the OPEN EXTEND phrase",
     "A.3-35": "the REWRITE statement on mass storage",
     "A.3-36": "the USE ... I-O phrase",
     "A.3-37": "WRITE BEFORE and AFTER ADVANCING",
-    "A.3-39": "READ PREVIOUS and START LESS, NOT GREATER, LESS OR EQUAL on indexed files"
+    "A.3-39": "READ PREVIOUS and START LESS, NOT GREATER, LESS OR EQUAL on indexed files",
+    "A.3-40": "measured: a RECORD KEY with the SOURCE phrase keys an indexed file by two separate fields at -std=cobol2002 and -std=cobol2014"
   },
   "constructs": {
     "intrinsic-function-module": "measured: FUNCTION MAX translates and returns the greatest argument at -std=cobol85",
@@ -45,6 +55,14 @@
     "segment-limit-removed-2002": "measured: the SEGMENT-LIMIT clause translates and runs at -std=cobol85",
     "segment-numbers-removed-2002": "measured: segment-numbers 10 and 60 translate and run at -std=cobol85",
     "use-for-debugging-removed-2002": "measured: a USE FOR DEBUGGING procedure runs at -std=cobol85 when the environment sets COB_SET_DEBUG=Y, cobc's object time switch (§1985:XV.1.3.4)"
+  },
+  "versions": {
+    "3.3": {
+      "A.3-41": "measured on 3.3-dev r5825: the records of an indexed file come in the order of the key's COLLATING SEQUENCE at -std=cobol2002 and -std=cobol2014 (3.2.0: \"not implemented\", native order)"
+    },
+    "4.0": {
+      "A.3-41": "measured on 4.0-early-dev r5825: the records of an indexed file come in the order of the key's COLLATING SEQUENCE at -std=cobol2002 and -std=cobol2014 (3.2.0: \"not implemented\", native order)"
+    }
   },
   "implementor-defined": {
     "148": "variable",
