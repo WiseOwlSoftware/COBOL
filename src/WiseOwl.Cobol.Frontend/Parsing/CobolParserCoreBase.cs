@@ -283,6 +283,12 @@ public closed class CobolParserCoreBase : Parser
         => Word(TokenStream.LT(1), "STEP")
            && TokenStream.LT(2) is { } n && (IsIntegerToken(n) || n.Type == CobolLexer.IDENTIFIER);
 
+    /// <summary>The next word is the BYTES of a RECORD clause and no constant-name (ISO §2023:13.18.43.2 Format 2,
+    /// <c>RECORD IS VARYING IN SIZE [[FROM integer-2] [TO integer-3] {BYTES | CHARACTERS}]</c>). BYTES is a §2023:8.10
+    /// context-sensitive word of the RECORD clause from COBOL-2023; before it, the word is a user-defined one, which may be the
+    /// constant-name integer-2 is written with (§2002:13.9.2 SR2).</summary>
+    [EditionDerived] protected bool recordBytesAhead() => is2023() && TokenStream.LA(1) == CobolLexer.BYTES;
+
     /// <summary>True when the token is an unsigned integer literal — the STEP-phrase lookahead's second half.</summary>
     private static bool IsIntegerToken(IToken t)
         => t.Text.Length > 0 && Array.TrueForAll(t.Text.ToCharArray(), char.IsAsciiDigit);

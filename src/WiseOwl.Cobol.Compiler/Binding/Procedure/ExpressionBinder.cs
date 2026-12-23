@@ -751,7 +751,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         // at COBOL-85 a function argument. The §2023:8.8.1.1 positions fall through to their class screen.
         if (indexItem && !rules.NumericClassScreen)
         {
-            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayNameOrMember}' "
+            ctx.Edition.Error(DiagnosticCatalog.IndexDataItemContext, $"the index data item '{p.Item.DisplayName}' "
                 + "is an intrinsic function argument: an index data item can be referenced explicitly only in a SEARCH or "
                 + "SET statement, a relation condition, the USING phrase of a Procedure Division header, or the USING "
                 + "phrase of a CALL statement (§1985:VI.5.14.3 SR5)");
@@ -1221,7 +1221,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         {
             if (!ctx.Data.Linkage.IsFunctionFormal(stored.Item) && !stored.Item.IsWithinConstantRecord) return;
             if (!(reported ??= new(ReferenceEqualityComparer.Instance)).Add(stored.Item.IsWithinConstantRecord ? stored.Item.Root : stored.Item)) return;
-            if (ReceivingItemBar(stored, stored.Item.DisplayNameOrMember, clause ?? RoleIn(statement, stored)) is { } bar)
+            if (ReceivingItemBar(stored, stored.Item.DisplayName, clause ?? RoleIn(statement, stored)) is { } bar)
                 ctx.Edition.Error(bar.Code, bar.Message);
         }, Placed, ctx.Refs.Places.ControlStores);
 
@@ -1264,7 +1264,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     {
         if (!place.Item.IsWithinConstantRecord) return null;
         DataItem root = place.Item.Root;
-        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayNameOrMember}' — the content "
+        return $"{what} names a data item of the CONSTANT RECORD '{root.DisplayName}' — the content "
             + $"of a structured constant cannot be modified ({ctx.Edition.Edition.CiteRuleFrom2014("§2014:13.18.15.2 SR2", "§2023:13.18.15.3 SR2")})";
     }
 

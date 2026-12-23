@@ -935,7 +935,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             DataItem? bound;
             try
             {
-                bound = BindEntry(entry, section);
+                bound = BindEntry(entry, section, DescriptionInheritance.UsageHandedDownBy(lvl == 77 ? null
+                    : stack.FirstOrDefault(open => open.Level < lvl) ?? (stack.Count == 0 ? aheadOfWalkParent : null)));
                 if (bound is { } placed)
                 {
                     Demand.Placed(entry, placed);
@@ -1090,7 +1091,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private void RegisterTypeDecl(DataItem item)
     {
         if (item.Level != 1)
-            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayNameOrMember}': a type declaration shall be a "
+            Edition.Error(DiagnosticCatalog.TypeDeclarationShape, $"TYPEDEF '{item.DisplayName}': a type declaration shall be a "
                 + "level-01 record-description entry (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.56", "§2023:13.18.58", y2014: "§2014:13.18.58") + " / " + Edition.Edition.CiteFrom2002("§2002:13.14", "§2023:13.16", y2014: "§2014:13.16") + ")");
         if (item.CobolName is null)
         {
@@ -1399,7 +1400,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             int max = RecordLayout.DeclaredOccurrences(levels[i]);
             if (subscripts[i] >= 1 && subscripts[i] <= max) continue;
             edition.Error(DiagnosticCatalog.ClauseOperandSubscriptOutOfRange,
-                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayNameOrMember}', "
+                $"{face} '{written}': subscript {subscripts[i]} selects no occurrence of '{levels[i].DisplayName}', "
                 + (max == 0
                     ? "a dynamic-capacity table, whose occurrences have no location fixed when the program is compiled"
                     : $"which has occurrences 1 through {max}")
@@ -2610,8 +2611,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal static string Spelled(Antlr4.Runtime.Tree.IParseTree node) =>
         string.Join(' ', Enumerable.Range(0, node.ChildCount).Select(i => node.GetChild(i) is Antlr4.Runtime.ParserRuleContext child ? WiseOwl.Cobol.Frontend.Common.CobolWordRule.WrittenText(child) : node.GetChild(i).GetText()));
 
-    /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).</summary>
-    private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section)
+    /// <summary>Bind one data-description entry (skips level-66 RENAMES and level-88 condition names for now).
+    /// <paramref name="usageOfGroup"/> is the usage the group it is subordinate to hands down (§2023:13.18.60.4 GR1), or null.</summary>
+    private DataItem? BindEntry(Core.DataDescriptionEntryContext entry, EntrySection section, Usage? usageOfGroup)
     {
         if (entry.levelNumber().Value() is not { } level) return null;
         if (level is 66 or 88) return null; // RENAMES / condition-names: later slice.
@@ -3143,7 +3145,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         var pic = pictureText is not null
             ? PictureAnalyzer.Analyze(pictureText, entryUsage, Edition, entryWhere, ownSign, currencies: State.Configuration.CurrencySigns,
                 blankWhenZero: blankWhenZero, explicitUsage: usageText is not null, editing: editingSpecs,
-                localeFormat2: pictureLocale, decimalPointIsComma: State.Configuration.DecimalPointIsComma)
+                localeFormat2: pictureLocale, decimalPointIsComma: State.Configuration.DecimalPointIsComma, groupUsage: usageOfGroup)
             : entryUsage is Usage.Index ? PicInfo.IndexItem
             : entryUsage is Usage.Pointer ? PicInfo.PointerItem(restrictedTypeName)
             : entryUsage is Usage.ProgramPointer ? PicInfo.ProgramPointerItem(restrictedPrototypeName)   // §2023:13.18.60.4 GR24/GR25 (P10 Step 7)
@@ -3278,7 +3280,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // was the legacy accepted form (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
                 // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). Version-conditioned structural SR ⇒ read DialectLevel directly (the
                 // CheckDigitCapacity/binder-reads-edition doctrine), NOT a ConstructRegistry introduction gate.
-                : hasExternal && typeRefName is null && Edition.DialectLevel >= 2023
+                // The entry a SAME AS clause composes may take the TYPE clause from data-name-1 (TypeExpansion.ScreenExternalConstantRecord).
+                : hasExternal && typeRefName is null && sameAs is null && Edition.DialectLevel >= 2023
                     ? "a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause "
                       + "naming a strongly typed definition (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + " ¶2; ≥2023)"
                 : null;
@@ -4288,7 +4291,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             // entry (RedefinesTargetName = null, COBOL1654), so no live child can carry it here.
             if (starts[i] < 0)
                 throw new InvalidOperationException(
-                    $"'{c.DisplayNameOrMember}' REDEFINES '{c.RedefinesTargetDisplayName}', which is not a sibling in its group");
+                    $"'{c.DisplayName}' REDEFINES '{c.RedefinesTargetDisplayName}', which is not a sibling in its group");
             AssignClassBitOffsets(c, bitOff + starts[i], cls);
         }
     }

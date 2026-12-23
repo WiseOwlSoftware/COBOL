@@ -51,6 +51,16 @@ internal sealed class DescriptionInheritance(DataBinder data)
         _ => null,
     };
 
+    /// <summary>The usage the group <paramref name="group"/> hands down to an entry subordinate to it (§2023:13.18.60.4 GR1): its own or
+    /// implied one, else that of the nearest group above it which has one; null when none does. The pull-style reading for entry bind,
+    /// where every enclosing group is bound and the entry's subordinates are not.</summary>
+    internal static Usage? UsageHandedDownBy(DataItem? group)
+    {
+        for (; group is not null; group = group.Parent)
+            if (DeclaredUsageOf(group) is { } usage) return usage;
+        return null;
+    }
+
     /// <summary>One entry of the §2023:13.18.60.4 GR1 walk: screen its own clause against the one it inherited
     /// (§2023:13.18.60.3 SR2), decide what it hands DOWN, and dispatch to the group or the elementary arm.</summary>
     internal void UsageInheritanceWalk(DataItem item, InheritedUsage inherited)
@@ -423,7 +433,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// second, invented defect on one entry.</para></summary>
     internal void ApplyEffectiveUsage(DataItem item, Usage effective)
     {
-        if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective) return;
+        // An item analyzed under the same usage still owes the group's clause SR28 (§2023:12.3.7.3): its entry left the question to it.
+        if (item.Pic is not { } pic || pic.IsRecovery || pic.Usage == effective && pic.CurrencyClass is null) return;
         if (PictureAnalyzer.ScreenUsageAgainstPicture(pic.Category, effective, explicitUsage: true,
                 item.PictureText ?? "", data.Edition, $"data item '{item.DisplayName}'", pic.CurrencyClass) is not { } screened)
         {

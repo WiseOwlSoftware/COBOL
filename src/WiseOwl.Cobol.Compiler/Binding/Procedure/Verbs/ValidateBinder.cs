@@ -71,7 +71,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// clause copied it (<see cref="DataItem.ViaReference"/>), the clause's own position being the declaration's.</summary>
     private static string Subject(DataItem item) =>
         $"'{item.DisplayName}'" + (item.ReferenceSite is var site && !ReferenceEquals(site, item)
-            ? $" (in the description '{site.DisplayNameOrMember}' copies through its TYPE or SAME AS clause)"
+            ? $" (in the description '{site.DisplayName}' copies through its TYPE or SAME AS clause)"
             : item.Validation is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
 
     /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE DECLARATION's

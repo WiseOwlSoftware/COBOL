@@ -2834,7 +2834,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // fell into its `_ => null` and staged the whole intrinsic loud. A type declaration has none.
         Place? inner = op?.Place.Undecorated;
         AccessPath? basePath = inner switch { MemberPlace m => m.Path, DynTablePlace d => d.Path, _ => null };
-        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayNameOrMember}': {what} ({EditionInfo.Designated(rules)})");
+        BoundExprError Stage(string what) => BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} of '{group.DisplayName}': {what} ({EditionInfo.Designated(rules)})");
         // ⛔ A TABLE OF VARIABLE-LENGTH ELEMENTS — an OCCURS DEPENDING or dynamic-capacity table
         // whose occurrences each hold a runtime-length member — is a per-occurrence loop over run-time storage the
         // term-by-term sum below cannot write down. The group's own CurrentImage composes exactly that extent (A.1
@@ -2883,12 +2883,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 {
                     // r7c / r6c — the current capacity × the element width. ByteWidth counted ONE occurrence.
                     if (HasRuntimeLength(c) || (c.IsElementary && c.IsDynamicLength))
-                    { failure = ImageOrStage($"the dynamic-capacity table '{c.DisplayNameOrMember}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the dynamic-capacity table '{c.DisplayName}' has a runtime-length element — a per-occurrence sum"); return; }
                     // A CELL-BACKED group's table is a component of the cell: its path is the one
                     // the group cursor gives it (ViewCursor.StoragePath: the scope's cell at the table's ordinal).
                     var tablePath = cPath ?? cView?.StoragePath;
                     if (tablePath is null || c.OccursSpec?.CapacityRegister is not { } reg)
-                    { failure = Stage($"the dynamic-capacity table '{c.DisplayNameOrMember}' could not be addressed"); return; }
+                    { failure = Stage($"the dynamic-capacity table '{c.DisplayName}' could not be addressed"); return; }
                     fixedPart -= c.ByteWidth;
                     dynamicBytes = RecordLayout.ItemSize(RecordLayout.Plus(dynamicBytes, c.ByteWidth));
                     Add(new BoundBinary(new BoundNumRef(new CapacityRegisterPlace(tablePath, reg)), '*',
@@ -2910,11 +2910,11 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // A type declaration's template has no data: inside, the maximum its widths already hold stands.
                     if (op is null && dependsWithin) continue;
                     if (HasRuntimeLength(c))
-                    { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the OCCURS DEPENDING table '{c.DisplayName}' has a runtime-length element — a per-occurrence sum"); return; }
                     // The resolver wraps every ODO group operand — struct member or class-tier window — in data-name-1's place; a
                     // type declaration's data-name-1, outside the type, is an item of its own.
                     if ((op is null ? ctx.Refs.Places.ResolveOccurrence(dataName1!, spec.DependingOccurrence) : odo?.Depending) is not { } depending)
-                    { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' has no resolvable data-name-1 place"); return; }
+                    { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayName}' has no resolvable data-name-1 place"); return; }
                     int elem = c.ByteWidth, max = RecordLayout.Occurrences(c);
                     // r4a / r2a — a BASED entry not associated with actual data whose data-name-1 is inside it answers the
                     // maximum (GR8b): the entry's data-address field guards the ODO term. One whose data-name-1 is outside
@@ -2930,7 +2930,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                         // takes the ceiling (§2023:15.50.4 RV9 / §2023:15.14.4 RV4); a bit group's LENGTH is the positions.
                         int prefixBits = BitLayout.StartBitOf(group, c), strideBits = BitLayout.StrideBits(c);
                         if (prefixBits < 0)
-                        { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayNameOrMember}' follows an overlay chain whose layout is not modelled"); return; }
+                        { failure = Stage($"the OCCURS DEPENDING table '{c.DisplayName}' follows an overlay chain whose layout is not modelled"); return; }
                         // A table whose occurrences stride whole bytes (an ALIGNED table or member, §2023:13.18.1.4 GR2) has
                         // its occurrences a stride apart and the LAST one's padding is not part of the extent
                         // (BitLayout.TableBits; §2023:8.5.1.6.3 generates filler "as needed to advance alignment to a required
@@ -2974,7 +2974,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                             Walk(c, cPath?.Add(new FixedTableSegment(new PositionConstant(i), c)), cView?.Indexed(new PositionConstant(i)) as ViewCursor);
                     }
                     else if (HasRuntimeLength(c) || c.IsDynamicLength)
-                    { failure = ImageOrStage($"the table '{c.DisplayNameOrMember}' has a runtime-length element — a per-occurrence sum"); return; }
+                    { failure = ImageOrStage($"the table '{c.DisplayName}' has a runtime-length element — a per-occurrence sum"); return; }
                 }
                 else if (c.IsDynamicLength)
                 {
@@ -2985,7 +2985,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     // its place is the group cursor's (ViewCursor.ToPlace, through THE ONE window builder), at its
                     // ordinal relative to the group's own first component.
                     Place? cPlace = cPath is not null ? new MemberPlace(cPath, c) : cView?.ToPlace();
-                    if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.DisplayNameOrMember}' could not be addressed"); return; }
+                    if (cPlace is null) { failure = Stage($"the dynamic-length subordinate '{c.DisplayName}' could not be addressed"); return; }
                     Add(new BoundIntrinsicCall(sig, [new BoundFieldOperand(cPlace)], PicCategory.Numeric)
                             { Arithmetic = ctx.Options.Arithmetic, LengthInBytes = !bytes && c.Pic is { Usage: Usage.National } });
                 }
