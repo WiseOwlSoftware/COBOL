@@ -126,16 +126,31 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// double's own value on the same side of every boundary: the lowering argument <see cref="FromWideToOdd"/> and
     /// <c>CobolEdit</c>'s unsigned-wide significand rest on. The floating-point numeric-edited store takes its sender
     /// here, because a mask holds at most 31 digits and its rounding is the receiver's, not the SDIDI's. NOT an SDIDI
-    /// (it may hold more than 34 digits). The same non-finite rules as <see cref="FromBinary64"/>.</summary>
+    /// (it may hold more than 34 digits), so an infinity is no size error here: it is <see cref="FartherThanEveryMask"/>.
+    /// A NaN is <see cref="NaN"/>.</summary>
     internal static CobolDec FromBinary64ToOdd(double d)
     {
         if (double.IsNaN(d)) return NaN;
-        RejectInfinity(d);
+        if (double.IsInfinity(d)) return FartherThanEveryMask(d);
         if (d == 0) return new CobolDec(0, 0);
         var (sig, exp, sticky) = ExactDigits(d);
         if (sticky && sig % 2 == 0) sig += sig < 0 ? -1 : 1;
         return new CobolDec(sig, exp);
     }
+
+    /// <summary>⛔ AN INFINITY AS THE SENDING VALUE OF A FLOATING-POINT NUMERIC-EDITED STORE (kb/Work PB8250). It is "farther from zero
+    /// than is permitted" by any picture, so §2023:14.9.25.4 GR6d 4 a (§2014:14.9.24.3 GR6d.4.a) gives a MOVE of it EC-DATA-OVERFLOW,
+    /// and §2023:14.7.5 item 3 gives an arithmetic statement the size error condition of its resultant, as for a finite value past the
+    /// picture. The value is a signed power of ten past the largest exponent a picture has (four digits, §2023:13.18.40.4 GR13 b), so
+    /// the store's one range test (<c>CobolEdit.NormalizeFloat</c>) decides it. No conversion into an SDIDI takes this value:
+    /// <see cref="FromBinary64"/> reports EC-SIZE-OVERFLOW.</summary>
+    private static CobolDec FartherThanEveryMask(double infinity) => new(double.IsNegative(infinity) ? -1 : 1, 100_000);
+
+    /// <summary>An engine's approximation (a function's returned value) as the sending value of a floating-point numeric-edited store: its
+    /// shortest round-trip decimal (<see cref="FromApproximation"/>), and an infinity the value past every picture that a floating-point
+    /// item's is (<see cref="FromBinary64ToOdd"/>).</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec ApproximationToEdit(double d) => double.IsInfinity(d) ? FartherThanEveryMask(d) : FromApproximation(d);
 
     /// <summary>The exact expansion of a finite nonzero binary64, split at <see cref="ExactKeptDigits"/> digits: the signed
     /// 38-digit significand, the power of ten of its last digit, and whether any digit below it is nonzero. The ONE reader
