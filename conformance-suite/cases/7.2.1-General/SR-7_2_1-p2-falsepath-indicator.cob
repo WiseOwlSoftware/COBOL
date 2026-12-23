@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-7_2_1-p2-falsepath-indicator
-      *> rules: [SR-7.2.1-p2]
-      *> flag: {kind: syntax, at: {from: 2023}}
+      *> rules: [SR-7.2.1-p2, 2014-SR-7.2-p2]
+      *> flag: {kind: syntax, at: {from: 2014}}
       *> control: SR-7_2_1-p2-falsepath-control
       *> source-format: fixed
       *>---

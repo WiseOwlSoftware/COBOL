@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7908_replace_correct_elements
-      *> rules: [SR-7.2.1-p2]
+      *> rules: [SR-7.2.1-p2, 2014-SR-7.2-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
