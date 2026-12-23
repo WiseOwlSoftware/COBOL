@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-6.2.4-p7",
  "rule-digest": "67398c4da5d9",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt",
- "test-ref": "conformance:cases/6.1.2@2002-FLOATING-INDICATORS/2002-SR-6_1_2_1-3-2",
- "notes": "§2002:6.2.4 p7 (all characters of a multiple-character indicator on the same line). Refusal draft: COBOL2496 at the hyphen line that starts the continuation of the split *>; the control with *> on one line compiles and runs. Both rows share this one program."
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed; src/WiseOwl.Cobol.Editions/CobolSourceText.cs#CobolSourceText.CommentIndicatorAt; src/WiseOwl.Cobol.Frontend/Preprocessor/ContinuedCharacterString.cs#ContinuedCharacterString.At; src/WiseOwl.Cobol.Frontend/Preprocessor/ReferenceFormatDiagnostics.cs#OnBrokenElement",
+ "test-ref": "conformance:cases/6.1.2@2002-FLOATING-INDICATORS/2002-SR-6_1_2_1-3-2; conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_split; conformance:cases/6.3.5-Continuation-of-lines/pb7946_opening_delimiter_on_one_line",
+ "notes": "kb/Work PB7946: an opening delimiter such as X\" is a multiple-character separator (§2002:8.3.2 SR5) and breaking it is COBOL2688."
 }
