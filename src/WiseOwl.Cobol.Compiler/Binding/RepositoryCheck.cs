@@ -18,14 +18,16 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <list type="number">
 /// <item>(a) the PREVIOUS BUILD OF THIS OUTPUT — the file callers were compiled against, read once before the new build
 ///   replaces it (§7.5); one of another schema, runtime major or call ABI is REPO-12 and is not compared; and</item>
-/// <item>(b) every entry of the search space that publishes a unit of the same kind and externalized name
+/// <item>(b) every entry of the search space that publishes a unit of the same externalized name
 ///   (<see cref="RepositoryIndexCache.Publishing"/>), whether or not a specifier of the group names it: a definition that differs from a
 ///   published prototype, a prototype that differs from a published definition, a definition of a name another output publishes.</item>
 /// </list>
 /// What is compared is the information the clause lists that decides what a caller compiled against: the parameters and the returning
 /// item of a program, a function and each method, by the ONE signature comparison (<see cref="PrototypeSignatures.FirstDifference"/>), the
 /// unit's other signature facts (<see cref="UnitSignatureFacts"/>), each method's RAISING phrase, and a class's or an interface's FINAL phrase, superclasses, interfaces and methods (its object properties are
-/// methods: their accessors). An expansion's own staleness is <see cref="ExpansionPlacementPass"/>'s.
+/// methods: their accessors). "The type of the source unit - program, function, class, or interface" is information of the clause too, so
+/// an entry of another kind than the group's unit of its name is a difference, whatever else it records: "all instances of a given name that
+/// is externalized to the operating environment shall identify the same kind of entity or item" (§2023:8.3.2.2). An expansion's own staleness is <see cref="ExpansionPlacementPass"/>'s.
 /// <para>A difference is REPO-9, a WARNING: a signature change is a normal event, this compilation is the update, and §2023:10.6.2
 /// SR2 / SR3's "shall" is scoped to one compilation group. The cost is one prefetched read of the previous output when it
 /// exists, one listing of the search space, and the records of the entries that publish a compared name (§16).</para>
@@ -47,7 +49,7 @@ internal static class RepositoryCheck
     {
         var space = session.SearchSpace;
         if (!space.Check) return;
-        var subjects = Subjects(units, classes, table, sources, session).ToLookup(s => (s.Family, CobolNames.Fold(s.ExternalizedName)));
+        var subjects = Subjects(units, classes, table, sources, session).ToLookup(s => CobolNames.Fold(s.ExternalizedName));
         if (subjects.Count == 0) return;
         var records = new List<(string Source, RepositoryRecord Record, bool Previous)>();
         // The previous build is the compilation's OWN output path, which the compilation then replaces. A finding against it
@@ -57,7 +59,7 @@ internal static class RepositoryCheck
         if (space.OutputPath is { } output && File.Exists(output))   // not a compilation input: the compilation's own output, see above
             records.AddRange(PreviousBuild(Path.GetFullPath(output), session).Select(r => ($"the previous build '{Path.GetFullPath(output)}'", r, true)));
         records.AddRange(session.Repository.External
-            .Publishing(row => FamilyOf(row.Kind) is { } family && subjects.Contains((family, CobolNames.Fold(row.ExternalizedName))))
+            .Publishing(row => FamilyOf(row.Kind) is not null && subjects.Contains(CobolNames.Fold(row.ExternalizedName)))
             .Select(e => ($"the repository entry '{e.Path}'", e.Record, false)));
 
         // What the records describe is compared, never joined to the group's types (a signature identity is a function of
@@ -65,16 +67,19 @@ internal static class RepositoryCheck
         foreach (var (source, record, previous) in records)
         {
             if (FamilyOf(record.Kind) is not { } family) continue;
-            foreach (var subject in subjects[(family, CobolNames.Fold(record.ExternalizedName))])
+            foreach (var subject in subjects[CobolNames.Fold(record.ExternalizedName)])
             {
-                if (Decode(record, session) is not { } decoded || subject.Difference(record, decoded) is not { } difference) continue;
+                string? difference = subject.Family == family
+                    ? Decode(record, session) is { } decoded ? subject.Difference(record, decoded) : null
+                    : $"the type of the source unit (there {Described(family)})";
+                if (difference is null) continue;
                 if (previous) space.Inputs.RecordRepositoryRead();
                 using var _ = session.Edition.At(subject.At);
                 session.Edition.Warning(DiagnosticCatalog.RepositorySignatureDiffers,
                     $"{subject.Described} AS \"{subject.ExternalizedName}\" differs from "
                     + $"{(record.Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? "the prototype" : "the definition")} "
                     + $"{source} records, first in {difference}: "
-                    + (family is RepositoryFamily.Program or RepositoryFamily.Function
+                    + (family == subject.Family && family is RepositoryFamily.Program or RepositoryFamily.Function
                         ? "callers compiled against that entry are checked at run time "
                           + $"by {session.Edition.Edition.CiteRuleFrom2002("§2002:14.8.4.3 GR3d", "§2023:14.9.4.4 GR3d", y2014: "§2014:14.9.4.3 GR3d")} when checking is enabled in both, and adopt the arguments positionally otherwise; recompile them"
                         : "recompile the source units compiled against that entry")
@@ -82,6 +87,14 @@ internal static class RepositoryCheck
             }
         }
     }
+
+    private static string Described(RepositoryFamily family) => family switch
+    {
+        RepositoryFamily.Program => "a program",
+        RepositoryFamily.Function => "a function",
+        RepositoryFamily.Class => "a class",
+        _ => "an interface",
+    };
 
     /// <summary>The units of the group the check compares. A class or an interface is read through the record the
     /// group would publish (<see cref="RepositoryCodec"/>), which is never written over a tree the binder refused: a group with an error
