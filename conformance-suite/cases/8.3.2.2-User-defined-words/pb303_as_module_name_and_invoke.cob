@@ -24,8 +24,10 @@
        *>    8.3.2.2, User-defined words", i.e. against the externalized name.  The method
        *>    is therefore reachable ONLY under its AS literal, exactly as CALL is.
        *> 3. CLASS-ID PB303CL AS "PB303CLX" carries the phrase too (ISO 11.3.2), while the
-       *>    object-class-name stays the word every reference uses (8.4.6.4) - the
-       *>    REPOSITORY entry and the OBJECT REFERENCE clause below both name PB303CL.
+       *>    object-class-name stays the word every reference uses (8.4.6.4), as the
+       *>    OBJECT REFERENCE clause below does.  The REPOSITORY entry gives the
+       *>    externalized name beside it: without AS it would ask for a class externalized
+       *>    as PB303CL (§2023:12.3.8.3 SR6b), and there is none.
 
        IDENTIFICATION DIVISION.
        CLASS-ID. PB303CL AS "PB303CLX" INHERITS FROM BASE.
@@ -51,7 +53,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS PB303CL.
+           CLASS PB303CL AS "PB303CLX".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  WS-OBJ USAGE OBJECT REFERENCE PB303CL.
