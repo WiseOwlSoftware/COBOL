@@ -398,7 +398,7 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    SR2 import; null when the two are the same description; and `InterfaceDifference`, which the override, IMPLEMENTS and interface
    checks ask: that identity, but for two variable-length groups the last sentence of §2023:9.3.8.2.3, that they are compatible and every variable-length
    data item corresponds to one, `GroupCompatibility.UnpairedTable`. The sentence asks no length, so two such groups whose last fixed run differs in
-   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table, or beyond the other group's end, does not), and the identities and statement validities more than one of
+   length conform, and a dynamic-capacity table opposite a fixed or OCCURS DEPENDING table (whatever its elements hold), or beyond the other group's end, does not), and the identities and statement validities more than one of
    them reads (`MoveViolation`, `MaySet`, the clause and object-reference identities, the §2023:8.5.1.12 walk) are the
    internal `ActivationClauses`, one copy each. `ParameterConformance.CheckArgument`
    is the ONE bind-time entry: CALL Format 2, a function reference and INVOKE build the argument's description

@@ -203,7 +203,7 @@ public sealed class ExceptionCatalogTests
     public void IoMaskBits_AreDistinctAndRoundTrip()
     {
         var seen = new HashSet<int>();
-        foreach (string name in ExceptionCatalog.IoMaskNames)
+        foreach (string name in ExceptionCatalog.IoMaskNames.Concat(ExceptionCatalog.KeySequenceMaskNames))
         {
             int bit = ExceptionCatalog.IoBit(name);
             Assert.True(bit != 0, name);

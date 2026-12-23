@@ -1411,8 +1411,11 @@ boundary carrier (`AsVarImage`/`FromVarImage`) and the record layout (`CobolCont
 `DataItem.CurrentExtentComposes` is the matching gate, so the format on screen, the crossing and the file image
 cannot disagree about a member. The member kinds: **Fixed** (the member-image law), **DynLeaf**, **DynTable**,
 **Nested** (a scalar variable-length group, flattened in place), **NestedTable** (a FIXED-OCCURS table of
-variable-length elements: `Occurs` flattened copies, a compile-time multiplicity — also `Atoms`' unrolling in the
-§2023:8.5.1.12 correspondence and the per-occurrence `FUNCTION LENGTH` walk), **OdoFixed** (a member of fixed image
+variable-length elements: `Occurs` flattened copies, a compile-time multiplicity — also the per-occurrence
+`FUNCTION LENGTH` walk; in the §2023:8.5.1.12 correspondence the pair decides, `GroupAtom.HoldsVariableElements`: opposite a
+dynamic-capacity table it is one table, moved and compared element by element, each occurrence the window
+`VarGroupGeometry.Occurrences` cuts from the carrier, and opposite anything else its occurrences' items one by one, the
+form `GroupCompatibility.Pair` gives the pair), **OdoFixed** (a member of fixed image
 that holds the group's OCCURS DEPENDING table as its trailing storage, §2023:13.18.38.3 SR22; where the table lies in it is
 `OdoModel.GeometryOf`, the ONE geometry `OdoModel.WrapGroup` also gives a group operand — bytes on the physical
 basis, so a national element counts its two bytes a position; the runtime states it as
@@ -1428,7 +1431,8 @@ tail counts the run's earlier bits as lead (`BitLayout.BitsBeforeInRun`)) and **
 when its ELEMENTS are variable-length groups: `NestedTable` at a count that is a parameter - the first `__odo`
 occurrences' carriers at a statement, all of them at a boundary - with the maximum's fixed width and component
 count, so every earlier component keeps its position; the receiving `FromVarImage` loops to the maximum and a
-slice the carrier did not carry is the §2023:14.9.25.4 GR9b excess part; `Atoms` unrolls it at the maximum). A
+slice the carrier did not carry is the §2023:14.9.25.4 GR9b excess part; its atom is a table like the `NestedTable`'s, whose
+occurrences are those carried, §2023:14.6.9.1). A
 statement's RECEIVING operand uses the table only to the count §2023:13.18.38.4 GR8a names (`FromVarImage`'s `__odo`,
 supplied by `PlaceTree.WriteVarGroupImage(receivingOperand: true)` through the same `UsesCurrentExtent` law the
 fixed-length receiver asks; `OdoFixed` splices the member's current image over the unused occurrences, `OdoTable` loops
@@ -1763,9 +1767,8 @@ in a class condition — split by descriptor: `strong-move-mismatch`/`strong-com
 strong group compares for equality/inequality only; the NAMED spec rule; its second descriptor, the staged
 RENAMES-in-TYPEDEF refusal, is gone — a TYPEDEF's RENAMES clauses are cloned onto each subject); **1555/1556/1557** SAME AS subject-entry / referenced-entry / cycle rule families
 (§2023:13.16.3 SR12 + §2023:13.18.49.3); **1558** EXTERNAL-type conformance (§2023:13.18.22.4 GR2/SR5); **0899**
-`strong-group-comparison-member` (a strong-group relation that reaches a dynamic-capacity table member, an OCCURS
-DEPENDING ON object inside a table, or a REDEFINES storage tier the element walk cannot reach — the residue of the
-§2023:8.8.4.2.12 element order below).
+`strong-group-comparison-member` (a strong-group relation that reaches an OCCURS DEPENDING ON object inside a table or a
+storage form the element walk cannot reach, §2023:8.8.4.2.12 below; no program the data division's rules accept is known to hold one).
 
 **Strongly-typed group RELATIONS compare element by element (§2023:8.8.4.2.12).** "Each elementary item
 of the first operand is compared with the corresponding elementary item of the second operand, in accordance with
@@ -1781,6 +1784,9 @@ pointer leaves — so no leaf kind is special-cased and the next one is automati
 subscripted strong group keeps its subscripts; a fixed OCCURS expands per occurrence, and an OCCURS DEPENDING
 occurrence beyond the minimum is guarded by `data-name-1 >= k` (§2023:13.18.38.4 GR8 — one count serves both operands:
 outside the group it is one item, inside it SR20 places it before the table so it was already compared equal).
+An OCCURS DYNAMIC table is one `BoundTableComparison`, a loop over its occurrences at run time, because each operand has its own
+current capacity: corresponding elements first, then each remaining element of the larger table with spaces (§2023:14.6.9.3), nested
+tables alike; what a remaining item is that has no comparison with spaces is the determination D-STRONG-TABLE-SPACES.
 Correspondence is by leaf POSITION (§2023:8.5.3.1 defines equivalence over elementary items, not group structure);
 REDEFINES entries are set aside (⚠ determination — the redefined entry's storage is already compared at its
 position). §2023:8.8.4.2.3 SR4's equality-only screen asks the §2023:8.5.2.1 class lattice (`IntrinsicArgumentRules.ClassOfItem`),

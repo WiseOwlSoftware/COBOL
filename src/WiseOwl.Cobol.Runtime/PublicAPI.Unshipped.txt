@@ -28,6 +28,10 @@
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalDescriptor.StrongTypeKey.init -> void
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.get -> string?
 *REMOVED*WiseOwl.Cobol.Runtime.ExternalDescriptor.ValueImage.init -> void
+*REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.Atom.get -> int
+*REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.Deconstruct(out WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, out bool OnFirst, out int Atom, out int OtherAtom, out long Position, out WiseOwl.Cobol.Runtime.GroupMismatch? Inner, out long FirstLength, out long SecondLength) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.GroupMismatch(WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, bool OnFirst, int Atom, int OtherAtom, long Position, WiseOwl.Cobol.Runtime.GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0) -> void
+*REMOVED*WiseOwl.Cobol.Runtime.GroupMismatch.OtherAtom.get -> int
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.AddRolled(WiseOwl.Cobol.Runtime.IO.ReportGroup! source, int sumId, int presentSlot, System.Func<System.Int128, System.Int128>! apply) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Generate(string? detailName, System.Func<int, bool>? beforeReporting = null) -> void
 *REMOVED*WiseOwl.Cobol.Runtime.IO.CobolReport.Terminate(System.Func<int, bool>? beforeReporting = null) -> void
@@ -174,6 +178,7 @@
 *REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromReal(double v, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromScaled(System.Int128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
 *REMOVED*static WiseOwl.Cobol.Runtime.FloatResultant.TryFromUnsignedScaled(System.UInt128 unscaled, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, bool single, out double landed) -> bool
+*REMOVED*static WiseOwl.Cobol.Runtime.GroupCompatibility.Walk(WiseOwl.Cobol.Runtime.GroupAtom![]! a, WiseOwl.Cobol.Runtime.GroupAtom![]! b, System.Collections.Generic.List<(int First, int Second)>? pairs = null, WiseOwl.Cobol.Runtime.GroupCharTally? tally = null) -> WiseOwl.Cobol.Runtime.GroupMismatch?
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.CloseIfOpen(string! name) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenExtend(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
 *REMOVED*static WiseOwl.Cobol.Runtime.IO.CobolFile.OpenIO(string! name, string! assign, bool assignDynamic, WiseOwl.Cobol.Runtime.IO.LinagePage? page) -> void
@@ -618,6 +623,24 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsRoot.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
+WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int
+WiseOwl.Cobol.Runtime.GroupAtom.Occurs.init -> void
+WiseOwl.Cobol.Runtime.GroupMismatch.Atom.get -> WiseOwl.Cobol.Runtime.GroupAtom?
+WiseOwl.Cobol.Runtime.GroupMismatch.Deconstruct(out WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, out bool OnFirst, out WiseOwl.Cobol.Runtime.GroupAtom? Atom, out WiseOwl.Cobol.Runtime.GroupAtom? OtherAtom, out long Position, out WiseOwl.Cobol.Runtime.GroupMismatch? Inner, out long FirstLength, out long SecondLength) -> void
+WiseOwl.Cobol.Runtime.GroupMismatch.GroupMismatch(WiseOwl.Cobol.Runtime.GroupMismatchKind Kind, bool OnFirst, WiseOwl.Cobol.Runtime.GroupAtom? Atom, WiseOwl.Cobol.Runtime.GroupAtom? OtherAtom, long Position, WiseOwl.Cobol.Runtime.GroupMismatch? Inner = null, long FirstLength = 0, long SecondLength = 0) -> void
+WiseOwl.Cobol.Runtime.GroupMismatch.OtherAtom.get -> WiseOwl.Cobol.Runtime.GroupAtom?
+WiseOwl.Cobol.Runtime.GroupPair
+WiseOwl.Cobol.Runtime.GroupPair.<Clone>$() -> WiseOwl.Cobol.Runtime.GroupPair!
+WiseOwl.Cobol.Runtime.GroupPair.Deconstruct(out WiseOwl.Cobol.Runtime.GroupAtom![]! First, out WiseOwl.Cobol.Runtime.GroupAtom![]! Second, out System.Collections.Generic.List<(int First, int Second)>! Pairs) -> void
+WiseOwl.Cobol.Runtime.GroupPair.Equals(WiseOwl.Cobol.Runtime.GroupPair? other) -> bool
+WiseOwl.Cobol.Runtime.GroupPair.First.get -> WiseOwl.Cobol.Runtime.GroupAtom![]!
+WiseOwl.Cobol.Runtime.GroupPair.First.init -> void
+WiseOwl.Cobol.Runtime.GroupPair.GroupPair(WiseOwl.Cobol.Runtime.GroupAtom![]! First, WiseOwl.Cobol.Runtime.GroupAtom![]! Second, System.Collections.Generic.List<(int First, int Second)>! Pairs) -> void
+WiseOwl.Cobol.Runtime.GroupPair.Pairs.get -> System.Collections.Generic.List<(int First, int Second)>!
+WiseOwl.Cobol.Runtime.GroupPair.Pairs.init -> void
+WiseOwl.Cobol.Runtime.GroupPair.Second.get -> WiseOwl.Cobol.Runtime.GroupAtom![]!
+WiseOwl.Cobol.Runtime.GroupPair.Second.init -> void
 WiseOwl.Cobol.Runtime.HostLanding
 WiseOwl.Cobol.Runtime.IBaseFactoryInterface
 WiseOwl.Cobol.Runtime.IBaseFactoryInterface.__New() -> WiseOwl.Cobol.Runtime.CobolObject?
@@ -1430,6 +1453,7 @@ const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.FactoryFileBand = "::FACT::" -> s
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.InstanceFileBand = "::INST::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.Separator = "::" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.SortFileBand = "::SORT::" -> string!
+const WiseOwl.Cobol.Runtime.IO.FileStatusCode.KeyOutsideLocaleSequence = "9A" -> string!
 const WiseOwl.Cobol.Runtime.IO.FileStatusCode.RecordIdentificationFailure = "45" -> string!
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.BySelectWhen = -1 -> int
 const WiseOwl.Cobol.Runtime.IO.RecordFormat.NoSelection = -1 -> int
@@ -1461,6 +1485,9 @@ override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.Equals(object? obj) -> b
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.ExternalRecordDescriptor.ToString() -> string!
 override WiseOwl.Cobol.Runtime.Globalization.LocaleTag.ToString() -> string!
+override WiseOwl.Cobol.Runtime.GroupPair.Equals(object? obj) -> bool
+override WiseOwl.Cobol.Runtime.GroupPair.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.GroupPair.ToString() -> string!
 override WiseOwl.Cobol.Runtime.IO.KeySegment.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.IO.RecordGuard.Equals(object? obj) -> bool
 override WiseOwl.Cobol.Runtime.IO.RecordGuard.GetHashCode() -> int
@@ -1881,6 +1908,10 @@ static WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Root.get -> WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.ForPicture(WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention c, bool pictureHasCurrencySymbol) -> WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention
 static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.NegativeByPattern.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention>
 static WiseOwl.Cobol.Runtime.Globalization.MonetaryPlacement.PositiveByPattern.get -> System.Collections.Immutable.ImmutableArray<WiseOwl.Cobol.Runtime.Globalization.MonetaryConvention>
+static WiseOwl.Cobol.Runtime.GroupCompatibility.Pair(WiseOwl.Cobol.Runtime.GroupAtom![]! a, WiseOwl.Cobol.Runtime.GroupAtom![]! b, out WiseOwl.Cobol.Runtime.GroupMismatch? why) -> WiseOwl.Cobol.Runtime.GroupPair?
+static WiseOwl.Cobol.Runtime.GroupCompatibility.Walk(WiseOwl.Cobol.Runtime.GroupAtom![]! a, WiseOwl.Cobol.Runtime.GroupAtom![]! b, WiseOwl.Cobol.Runtime.GroupCharTally? tally = null) -> WiseOwl.Cobol.Runtime.GroupMismatch?
+static WiseOwl.Cobol.Runtime.GroupPair.operator !=(WiseOwl.Cobol.Runtime.GroupPair? left, WiseOwl.Cobol.Runtime.GroupPair? right) -> bool
+static WiseOwl.Cobol.Runtime.GroupPair.operator ==(WiseOwl.Cobol.Runtime.GroupPair? left, WiseOwl.Cobol.Runtime.GroupPair? right) -> bool
 static WiseOwl.Cobol.Runtime.HostLanding.Dec(System.Int128 unscaled, int scale) -> WiseOwl.Cobol.Runtime.CobolDec
 static WiseOwl.Cobol.Runtime.HostLanding.Decimal(System.Int128 unscaled, int scale) -> decimal
 static WiseOwl.Cobol.Runtime.HostLanding.Integer(System.Int128 unscaled, int scale) -> System.Int128
@@ -2062,6 +2093,7 @@ static readonly WiseOwl.Cobol.Runtime.Collation.Locale.LocaleCollationResolver.D
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2002 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2014 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
 static readonly WiseOwl.Cobol.Runtime.ConformanceClauses.Iso2023 -> WiseOwl.Cobol.Runtime.ConformanceClauses!
+static readonly WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.KeySequenceMaskNames -> string![]!
 static readonly WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.SizeErrorNames -> string![]!
 static readonly WiseOwl.Cobol.Runtime.MessageTag.Null -> WiseOwl.Cobol.Runtime.MessageTag
 static readonly WiseOwl.Cobol.Runtime.MoveCitations.Iso2002 -> WiseOwl.Cobol.Runtime.MoveCitations!
