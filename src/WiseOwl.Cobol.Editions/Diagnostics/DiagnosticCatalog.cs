@@ -6321,7 +6321,7 @@ public static class DiagnosticCatalog
         Rule1985: "§1985:VI.6.21.3 / §1985:VI.6.21.3 SR4 / §1985:VI.6.21.3 SR7a / §1985:VI.6.21.3 SR9");
     /// <summary>A TYPE entry violates §2023:13.16.3 SR14's same-entry composition rule — the TYPE clause's twin of
     /// SR12, which COBOL1555 carries for SAME AS. The two rules are the WARRANT for the one description copy
-    /// (<c>DataBinder.CopyEntryDescription</c>, whose receiver-wins <c>??=</c> is safe only while neither
+    /// (<c>DescriptionCopier</c>, whose receiver-wins <c>??=</c> is safe only while neither
     /// subject can own the clauses it carries), so leaving SR14 unenforced did not merely accept illegal source:
     /// the subject's own PICTURE / USAGE / REDEFINES won, and silently DISCARDED the type's declared description
     /// — <c>01 T IS TYPEDEF PIC X(3). 01 A TYPE T PIC 9(5).</c> gave A a 5-digit numeric description the type
