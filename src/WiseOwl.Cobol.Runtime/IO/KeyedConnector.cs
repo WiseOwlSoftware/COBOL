@@ -898,13 +898,14 @@ public abstract class KeyedConnector : FileConnector
 
     /// <summary>⛔ THE RECORD'S OWN RULES, WRITTEN ONCE FOR EVERY KEYED WRITE AND REWRITE: the size
     /// (§2023:14.9.51.4 GR14 / §2023:14.9.35.4 GR20, '44': <i>"If this rule is violated, the execution of the WRITE statement is
-    /// unsuccessful and the I-O status of the write file connector is set to '44'"</i>), then a character with no
+    /// unsuccessful and the I-O status of the write file connector is set to '44'"</i>), of the record and of the FILE phrase's
+    /// operand alike (<see cref="FileConnector.RecordOutsideRange"/>), then a character with no
     /// byte image in the file's coded character set ('91', docs/CONFORMANCE.md DOC-A.1-110). Each statement asks it
     /// after its open-mode rule (and REWRITE's GR5 '43') and BEFORE any key or invalid key rule, which is the order
     /// the general rules state them in (DOC-A.1-104); every organization asks it here, once. Returns the failing status, or null with the record as stored.</summary>
     private protected string? RecordRulesFailure(string image, int length, out string stored)
     {
-        if (Area.Stored(image, length) is not { } record)
+        if (Area.Stored(image, length) is not { } record || RecordOutsideRange(Area, record.Length))
         {
             stored = "";
             return FileStatusCode.RecordSizeViolation;
