@@ -129,11 +129,15 @@ internal sealed class ProcedureBindState
 /// <param name="Steps">How many operand-evaluation steps.</param>
 /// <param name="OfClauses">Whether some are written in a clause of an item, file or report the statement refers to, and so carry no checking state of their own
 /// (<see cref="Bound.BoundActivationSite.EvaluatesClauses"/>).</param>
-public readonly record struct OperandEvaluationCount(int Steps, bool OfClauses)
+/// <param name="OfArguments">Whether one of them evaluates an argument (<see cref="Bound.BoundActivationSite.EvaluatesArguments"/>).</param>
+public readonly record struct OperandEvaluationCount(int Steps, bool OfClauses, bool OfArguments)
 {
     /// <summary>The count with <paramref name="steps"/> more steps of the statement's own operands.</summary>
     public OperandEvaluationCount Plus(int steps) => this with { Steps = Steps + steps };
 
+    /// <summary>The count with <paramref name="step"/> more.</summary>
+    public OperandEvaluationCount Plus(Bound.BoundStatement step) => this with { Steps = Steps + 1, OfArguments = OfArguments || step.ArgumentEvaluation };
+
     /// <summary>The count with the steps of one clause more.</summary>
-    public OperandEvaluationCount PlusClause() => new(Steps + 1, true);
+    public OperandEvaluationCount PlusClause() => this with { Steps = Steps + 1, OfClauses = true };
 }
