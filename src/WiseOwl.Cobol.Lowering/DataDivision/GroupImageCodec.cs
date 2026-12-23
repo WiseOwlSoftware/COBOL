@@ -187,7 +187,7 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
     /// <summary>One variable-length component of a declared group's record layout, as <c>CobolContiguousLayout.Of</c> takes
     /// it (the one builder a cell-backed group's layout calls too): its offset in the FIXED run, its maximum
     /// (a table's maximum capacity; a dynamic-length item's maximum size in image characters, <see cref="DataItem.SlotMaxSize"/>),
-    /// its layout code and its table element width (0 for a dynamic-length item).</summary>
+    /// its layout code and its table element width (<see cref="CellComponents.TableWidthOf"/>).</summary>
     private readonly record struct LayoutComponent(int FixedAt, int MaxSize, int LayoutCode, int TableWidth);
 
     /// <summary>The flattened component list <c>CobolContiguousLayout.Of</c> builds a record's layout from: each
@@ -206,9 +206,9 @@ internal sealed partial class GroupImageCodec(PhysicalModel phys)
             switch (p.Kind)
             {
                 case VarPartKind.Fixed: off = RecordLayout.Advance(off, p.Field.Width); break;
-                case VarPartKind.DynLeaf: layout.Add(new(off, p.Item!.SlotMaxSize, RecordLayout.LayoutCodeOf(p.Item), 0)); break;
+                case VarPartKind.DynLeaf: layout.Add(new(off, p.Item!.SlotMaxSize, RecordLayout.LayoutCodeOf(p.Item), CellComponents.TableWidthOf(p.Item))); break;
                 case VarPartKind.DynTable:
-                case VarPartKind.DynGroupTable: layout.Add(new(off, p.Item!.VariableComponentMax, RecordLayout.LayoutCodeOf(p.Item), p.Field.Width)); break;
+                case VarPartKind.DynGroupTable: layout.Add(new(off, p.Item!.VariableComponentMax, RecordLayout.LayoutCodeOf(p.Item), CellComponents.TableWidthOf(p.Item))); break;
                 case VarPartKind.Nested: ContiguousLayout(p.Item!, off, layout, tails); off = RecordLayout.Advance(off, p.FixedWidth); break;
                 case VarPartKind.NestedTable:
                 case VarPartKind.OdoTable:   // the components at the table's MAXIMUM: where compare / the boundary look for them
