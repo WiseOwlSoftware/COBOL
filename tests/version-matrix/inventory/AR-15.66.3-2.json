@@ -2,10 +2,10 @@
  "rule-id": "AR-15.66.3-2",
  "rule-digest": "ed2021621e54",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KnownWidth",
- "test-ref": "conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.66-NATIONAL-OF/AR-15_66_3-2",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#KnownWidth; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Substituted; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#LengthViolation",
+ "test-ref": "conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic; conformance:cases/15.66-NATIONAL-OF/AR-15_66_3-2; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_at_run_time; conformance:cases/15.70.3-Argument-rule/pb8170_one_character_argument_dynamic_length",
  "editions": "2002,2014,2023",
- "notes": "LANDED 2026-08-09 (PB59): the same totalization on the NATIONAL-OF side - the two-position refmod view N4(1:2), the PIC N(2) group, and ALL QQ all draw 1546 naming the width and 15.66.3 rule 2 (the fixtures pin the RULE ORDINAL in the .err substring, not the bare code - a swapped-rule regression cannot pass green). One-position national group probed positive. retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic)",
+ "notes": "LANDED 2026-08-09 (PB59): the same totalization on the NATIONAL-OF side - the two-position refmod view N4(1:2), the PIC N(2) group, and ALL QQ all draw 1546 naming the width and 15.66.3 rule 2 (the fixtures pin the RULE ORDINAL in the .err substring, not the bare code - a swapped-rule regression cannot pass green). One-position national group probed positive. retired-witness: conformance-test:CorpusRunnerTests.EnabledNegativeCase_RejectsWithItsDiagnostic (kb/Work PB3177 replaced the corpus runner with the conformance suite's: the refusal is asserted by ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic) || kb/Work PB8170: the length half has a run-time side, and it was missing: an argument-2 whose length only the run knows (a reference modification of a computed length, an OCCURS DEPENDING group, an ANY LENGTH item, a function result, a DYNAMIC LENGTH item) and is not one raised nothing. IntrinsicArguments.LengthViolation asks it now and sets EC-ARGUMENT-FUNCTION; the witness runs each shape with a legal and an illegal length.",
  "sets-exception": "yes",
  "sets-exception-by": "one character",
  "facility": "function:NATIONAL-OF"
