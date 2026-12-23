@@ -29,10 +29,12 @@ public sealed record CollationOptions(
     /// <summary>The CLDR default: tertiary, non-ignorable, maxVariable punct, caseFirst off, forward secondaries.</summary>
     public static CollationOptions Default { get; } = new();
 
-    /// <summary>The ISO/IEC 14651-style default STANDARD-COMPARE uses: four levels, variables shifted, and the variables are the
+    /// <summary>The settings STANDARD-COMPARE's ordering tables are read under: four levels, variables shifted ("The CTT for
+    /// ISO/IEC 14651 is constructed … with the Shifted option for variable weighting", UTS #10), and the variables are the
     /// DUCET's: the spaces, the punctuation and the symbols other than currency signs. ISO's table gives each of those no
-    /// weight at the first three levels (<c>+</c> as <c>-</c>) and a currency sign a primary weight; the CLDR root's own
-    /// marking (<see cref="MaxVariable.Punct"/>) leaves the symbols out.</summary>
+    /// weight at the first three levels (<c>+</c> as <c>-</c>) and a currency sign a primary weight. A
+    /// <see cref="DefaultOrderingTable"/> marks its own; in a table derived from the CLDR root, whose marking
+    /// (<see cref="MaxVariable.Punct"/>) leaves the symbols out, the reordering groups say how far the DUCET's reaches.</summary>
     public static CollationOptions Standard { get; } = new(CollationStrength.Quaternary, AlternateHandling.Shifted, MaxVariable.Ducet);
 
     /// <summary>True when only <see cref="Strength"/> and <see cref="Alternate"/> may differ from the defaults —

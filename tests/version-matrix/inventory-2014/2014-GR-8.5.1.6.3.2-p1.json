@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-8.5.1.6.3.2-p1",
  "rule-digest": "393d9b06c694",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefReceiving",
- "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_6-1; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1042_external_dynamic_table",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable.RefReceiving; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#ReferenceElements; src/WiseOwl.Cobol.Lowering/Roslyn/PlaceTree.cs#AfterValue",
+ "test-ref": "conformance:cases/8.5.1.9-Dynamic-capacity-tables/dyn_implicit_grow; conformance:cases/8.5.1.9-Dynamic-capacity-tables/GR-8_5_1_9_6-1; conformance:cases/8.5.1.9-Dynamic-capacity-tables/pb1042_external_dynamic_table; conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/pb8040_call_creates_element; conformance:cases/14.9.23-INVOKE/pb8040_invoke_creates_element; conformance:cases/8.5.1.9.3-Dynamic-capacity-tables/pb8041_receiving_slice_and_group; conformance:cases/14.9.43-STRING/pb8041_string_into_creates_element; conformance:cases/8.5.1.9.6-Exceeding-capacity/gr_8_5_1_9_6_1_implicit_overflow; conformance:wiseowl/cases/8.5.1.9-Dynamic-capacity-tables/pb8041_size_error_creates_nothing",
  "notes": "§2014:8.5.1.6.3.2 p1. The capacity becomes the subscript: CAP=[5] and CAP AFTER 12 (dyn_implicit_grow, GR-8_5_1_9_6-1). The intermediate occurrences are created: line A2 of pb1042 shows occurrence 3 present after a store into 4 from capacity 2."
 }

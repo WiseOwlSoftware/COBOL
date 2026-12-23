@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -80,7 +81,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             binder.State.StorageTier.AddBasedBridge(cls.BackingClrName, cls.BackingCellClrName, pointer, cls.Width);
         }
 
-        // The addressed names: this unit's own procedure division(s), plus every CONTAINED
+        // The addressed names: this unit's own divisions, plus every CONTAINED
         // program's, restricted to this unit's GLOBAL names (ResolveStorageClaimHead resolves a contained head among
         // them alone). §2023:13.18.27.4 GR2 lets a contained program reference
         // a global name "without describing it again", and the storage it references is THIS unit's, so the
@@ -124,26 +125,27 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         // storage, so a program that passes nothing by reference pays nothing. An operand whose area the cell cannot
         // carry, or that is ambiguous here (the CALL bind reports it), keeps its ordinary storage and crosses through its
         // carrier alone — an area formal then holds a copy, stored back at return.
-        // A CLASS unit's statements live in its METHODS' procedure divisions, each resolved in its own method's scope
-        // (§2023:11.7.4 GR5) — the ADDRESS OF scan's rule (PtrScanAddressOfTargets); the INVOKE operands are scanned with the
-        // CALL ones (the INVOKE arm of the same rule).
-        // §2023:8.4.6.6: a REPOSITORY function-prototype-name or the containing FUNCTION definition's own name — a program's
-        // own name is no user function (the test does not admit it whatever the unit's kind).
-        bool IsUserFunction(string fn) => binder.Symbols.Prototypes.DeclaresFunctionPrototype(fn);
+        // §2023:8.4.3.2.2: a function-identifier names a REPOSITORY function-prototype-name or the containing FUNCTION definition's own
+        // name (§2023:8.4.6.6; a program's own name is no user function, whatever the unit's kind), or a function-pointer data item, read in
+        // the scope of the element that writes it.
+        bool ActivatesFunction(IToken name, OoMethodSymbol? method) =>
+            binder.Symbols.Prototypes.DeclaresFunctionPrototype(name.Text)
+            || NameResolution.FunctionPointerAmong(binder.Symbols.IdentifyDataName(new WrittenQualifiedName(name, []), ScopeOf(method), report: false)) is not null;
         // §2023:8.4.6.8: a REPOSITORY program-prototype-name or a containing PROGRAM definition's own name; a CALL without the AS
         // phrase whose bare target word is one is Format 2, whose keyword-less arguments take GR9's mode. This is
         // THIS element's scope; a contained program's CALL also sees its own name and those of the contained programs between it
         // and this element, which the scan itself records (StorageClaimScan.AskedWord.NamesContainingProgram).
         bool IsProgramPrototype(string word) => binder.Symbols.Prototypes.DeclaresPrototypeName(word, function: false);
-        var own = binder.Oo.IsClassUnit
-            ? binder.Oo.BoundMethods.Select(m => (Method: m, Body: binder.Oo.BodyOf(m))).Where(b => b.Body is not null)
-                .SelectMany(b => binder.ClaimScans.ByReferenceOperands(b.Body!, IsUserFunction, IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)b.Method)))
-            : program.procedureDivision() is { } opd
-                ? binder.ClaimScans.ByReferenceOperands(opd, IsUserFunction, IsProgramPrototype).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null))
-                : [];
-        var operands = own.Select(t => (t.Written, t.Invoke, t.SlotsOnly, t.Method, Contained: false))
-            .Concat(containedPrograms.SelectMany(n => binder.ClaimScans.ByReferenceOperands(n, IsUserFunction, IsProgramPrototype))
-                .Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
+        var operands = OwnRegions(binder, program)
+            .SelectMany(r => binder.ClaimScans.ByReferenceOperands(r.Region, name => ActivatesFunction(name, r.Method), IsProgramPrototype)
+                .Select(t => (t.Written, t.Invoke, t.SlotsOnly, r.Method, Contained: false)))
+            // A contained program's data division is not bound yet, so a name that may be its own function-pointer is taken for one
+            // (StorageClaimScan.DescribesFunctionPointer): a claim the reference turns out not to need costs a cell.
+            .Concat(containedPrograms.SelectMany(n =>
+            {
+                bool mayBePointer = binder.ClaimScans.DescribesFunctionPointer(n);
+                return binder.ClaimScans.ByReferenceOperands(n, name => mayBePointer || ActivatesFunction(name, null), IsProgramPrototype);
+            }).Select(t => (t.Written, t.Invoke, t.SlotsOnly, Method: (OoMethodSymbol?)null, Contained: true)));
         foreach (var (written, invoke, slotsOnly, method, contained) in operands)
         {
             if (ResolveStorageClaimHead(binder, written, method, contained, firstOfSeveral: false) is not { } hit) continue;
@@ -160,6 +162,20 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             // passed BY CONTENT (GR6 a) 2.) and needs no cell.
             if (invoke && binder.Oo.IsObjectData(root)) continue;
             if (binder.ForceStringCanonical(root, "BY REFERENCE operand") is { } cls) binder.State.StorageTier.ClaimAddressableCell(cls);
+        }
+
+        // ⛔ AN ITEM SUBJECT TO AN APPLY COMMIT CLAUSE LIVES IN A CELL (§2023:12.4.6.3): COMMIT saves and ROLLBACK restores a storage area whatever is
+        // in it (CommitItem, SavedDataItems), and a cell is the one storage that holds every category §2023:12.4.6.3.3 SR7 and SR10 admit. Claimed for this
+        // element's own items, each clause's operands and SR9's file status, LINAGE and RECORD items, and for the GLOBAL ones a contained program's
+        // clause makes subject. A formal parameter is its argument's storage already.
+        var commitItems = (binder.FileControl.ApplyCommit?.Items ?? []).Select(i => i.Item)
+            .Concat(containedPrograms.SelectMany(binder.ClaimScans.CommitOperands)
+                .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true, firstOfSeveral: false)).OfType<DataItem>());
+        foreach (var root in commitItems.Select(i => i.Root).Distinct())
+        {
+            if (binder.State.Forest.DeclaringDepth(root) != 0 || binder.AlreadyInACell(root)
+                || binder.Linkage.Formals.Any(f => f.CarrierResident && ReferenceEquals(f.Item, root))) continue;
+            if (binder.ForceStringCanonical(root, "APPLY COMMIT item") is { } cls) binder.State.StorageTier.ClaimAddressableCell(cls);
         }
 
         // ⛔ THE ACTIVATED HALF FOR A RETURNING ITEM WHOSE VALUES RIDE MANAGED SLOTS: a strongly-typed
@@ -193,7 +209,7 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     private static DataItem? ResolveStorageClaimHead(DataBinder binder, WrittenQualifiedName written, OoMethodSymbol? method, bool contained,
         bool firstOfSeveral)
     {
-        var scope = method is null ? Model.Scope.Program : new Model.Scope(method.DataScope);
+        var scope = ScopeOf(method);
         DataItem? hit;
         if (written.QualifierWords.Count == 0)
         {
@@ -209,7 +225,30 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
         return hit is not null && binder.State.Forest.DeclaringDepth(hit) == 0 ? hit : null;
     }
 
-    /// <summary>The data-names taken by every §2023:8.4.3.11 DATA-ADDRESS-IDENTIFIER in the unit's own procedure division(s)
+    /// <summary>The scope a name written in <paramref name="method"/>'s own divisions is read in, the unit's when it is null.</summary>
+    private static Model.Scope ScopeOf(OoMethodSymbol? method) => method is null ? Model.Scope.Program : new Model.Scope(method.DataScope);
+
+    /// <summary>The divisions this unit itself writes operands in, each with the method whose scope resolves them: its data division (a report's
+    /// SOURCE, SUM and PRESENT WHEN clauses and the VALIDATE clauses hold expressions and conditions) and its procedure division. A CLASS unit's
+    /// statements live in its METHODS' procedure divisions — the synthetic unit OoDriver binds carries the data divisions only — so each method
+    /// gives its own two (§2023:11.7.4 GR5).</summary>
+    private static IEnumerable<(ParserRuleContext Region, OoMethodSymbol? Method)> OwnRegions(DataBinder binder, Core.ProgramUnitContext program)
+    {
+        if (program.dataDivision() is { } data) yield return (data, null);
+        if (!binder.Oo.IsClassUnit)
+        {
+            if (program.procedureDivision() is { } statements) yield return (statements, null);
+            yield break;
+        }
+        foreach (var method in binder.Oo.BoundMethods)
+        {
+            if (binder.Oo.BodyOf(method) is not { } body) continue;
+            if ((body.Parent as Core.MethodDefinitionContext)?.dataDivision() is { } own) yield return (own, method);
+            yield return (body, method);
+        }
+    }
+
+    /// <summary>The data-names taken by every §2023:8.4.3.11 DATA-ADDRESS-IDENTIFIER in the unit's own divisions
     /// (<see cref="StorageClaimScan.AddressTargets"/> — the head name + its OF/IN qualifiers, for EVERY operand shape: a
     /// subscripted operand forces the same containing record, the occurrence displacement being a bind-time offset over
     /// the ONE cell, never separate storage).
@@ -220,21 +259,6 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
     /// of them is forced here by construction. The receiving <c>ADDRESS OF data-name-1</c> of SET Format 7 is a
     /// different rule (<c>setToReceiver</c>) and is never forced: it names a BASED item.
     /// </para></summary>
-    private static IEnumerable<(WrittenQualifiedName Written, OoMethodSymbol? Method)> PtrScanAddressOfTargets(DataBinder binder, Core.ProgramUnitContext program)
-    {
-        // A CLASS unit's statements live in its METHODS' procedure divisions — the synthetic unit OoDriver
-        // binds carries the data divisions only — so each method body is scanned and its targets carry the
-        // method whose scope resolves them.
-        if (binder.Oo.IsClassUnit)
-        {
-            foreach (var m in binder.Oo.BoundMethods)
-                if (binder.Oo.BodyOf(m) is { } mpd)
-                    foreach (var target in binder.ClaimScans.AddressTargets(mpd))
-                        yield return (target.Written, m);
-            yield break;
-        }
-        if (program.procedureDivision() is not { } pd) yield break;
-        foreach (var target in binder.ClaimScans.AddressTargets(pd))
-            yield return (target.Written, null);
-    }
+    private static IEnumerable<(WrittenQualifiedName Written, OoMethodSymbol? Method)> PtrScanAddressOfTargets(DataBinder binder, Core.ProgramUnitContext program) =>
+        OwnRegions(binder, program).SelectMany(r => binder.ClaimScans.AddressTargets(r.Region).Select(t => (t.Written, r.Method)));
 }

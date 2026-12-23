@@ -114,6 +114,10 @@ public sealed class SortFileTable
         if (_exitTerminated is { } t && CobolNames.Comparer.Equals(t, name)) _exitTerminated = null;
     }
 
+    /// <summary>Is a file SORT or a MERGE statement of this run unit active (ISO §2023:9.1.18.7: "while a merge or a file sort is active")? A store exists only
+    /// while its statement executes. A SORT of a table has none.</summary>
+    internal bool AnyActive => _stores.Count > 0;
+
     /// <summary>Is a procedure of an executing SORT/MERGE statement of this run unit — in one of
     /// <paramref name="phases"/> — running, whatever file it names?</summary>
     internal bool AnyInPhase(ReadOnlySpan<ProcedurePhase> phases)

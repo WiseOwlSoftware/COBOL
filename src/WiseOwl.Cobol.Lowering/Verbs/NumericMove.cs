@@ -106,7 +106,7 @@ internal static class NumericMove
         if (FloatReceiverCarrier(target) is { } floatReceiver)
         {
             var converted = FixedPointSender(ctx, b, tree.Places, sender, target.Item) is { } fixedPoint ? FloatOf(b, fixedPoint, sender, floatReceiver)
-                : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real.Value, floatReceiver)
+                : FloatSent(b, tree.Places, sender, target.Item) is { } real ? FloatStored(b, real, floatReceiver)
                 : DecimalSent(b, tree.Places, sender) is { } exact ? DecimalStoredAsFloat(b, exact, floatReceiver)
                 : null;
             if (converted is null) return false;
@@ -289,7 +289,7 @@ internal static class NumericMove
     {
         if (target.Pic!.IsFloatEdited)
             return EditedSender(ctx, b, places, sender, target) is { } value ? FloatEdited(b, FloatEditedEntry.Of(b, value), target)
-                : FloatSent(b, places, sender, target) is var (real, approximate) ? FloatEdited(b, FloatEditedEntry.Of(b, real, approximate), target)
+                : FloatSent(b, places, sender, target) is { } real ? FloatEdited(b, FloatEditedEntry.Of(b, real), target)
                 : DecimalSent(b, places, sender) is { } exact ? FloatEdited(b, new FloatEditedEntry(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [exact]), target)
                 : null;
         return (EditedSender(ctx, b, places, sender, target) ?? Landed(b, places, sender, target) ?? DecimalLanded(b, places, sender, target)) is { } landed
@@ -310,8 +310,7 @@ internal static class NumericMove
                 : null);
 
     /// <summary>The overload of <c>CobolEdit.FormatFloatStore</c> a sender's carrier takes and its leading value arguments, as nodes: a
-    /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself, an
-    /// approximation (a function's frozen value) its shortest round-trip decimal (<c>CobolDec.ApproximationToEdit</c>), and a standard decimal value itself.</summary>
+    /// fixed-point value its unscaled <c>Int128</c> and scale (an unsigned 16-byte one its <c>UInt128</c> through <c>FormatFloatStoreU</c>), a binary64 value itself.</summary>
     private readonly record struct FloatEditedEntry(MethodRef Store, EmitExpr[] Leading)
     {
         public static FloatEditedEntry Of(EmitBuilder b, NumValue value) =>
@@ -320,10 +319,8 @@ internal static class NumericMove
                 : new(RuntimeRefs.CobolEdit.FormatFloatStore_Int128_Int32_String_CobolRounding_Boolean_Boolean_EditRuleArray,
                     [NumValue.Widened(b, value.Unscaled) ?? value.Unscaled, b.Constant(Int, value.Scale)]);
 
-        public static FloatEditedEntry Of(EmitBuilder b, EmitExpr real, bool approximate) =>
-            approximate
-                ? new(RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.ApproximationToEdit, null, real)])
-                : new(RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
+        public static FloatEditedEntry Of(EmitBuilder b, EmitExpr real) =>
+            new(RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray, [real]);
     }
 
     /// <summary>⛔ THE FLOATING-POINT EDIT OF A MOVE (§2023:14.6.8.4: the receiver takes the sender's value as a floating-point numeric-edited item, its significand's
@@ -553,7 +550,7 @@ internal static class NumericMove
     /// <summary>⛔ A FLOATING-POINT SENDER OF ANOTHER USAGE THAN THE RECEIVER'S (§2023:14.9.25.4 GR6d.2, a numeric sending operand; GR6c does not apply): its binary64
     /// value read as a MOVE's numeric sending operand (<see cref="FloatRead"/> under <see cref="SendingRef.MoveToNumeric"/>). Null for any other sender, for an item stored as
     /// its image (the windowed decode), and for a sender of the receiver's own floating-point usage, which is GR6c's copy (<see cref="SameUsageFloat"/>) or the text.</summary>
-    private static (EmitExpr Value, bool Approximate)? FloatSent(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
+    private static EmitExpr? FloatSent(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target) =>
         sender is BoundFieldOperand field
         && !(target.Pic is { IsFloat: true } receiving && field.Place.Item.Pic is { IsFloat: true } sending && receiving.Usage == sending.Usage)
             ? FloatRead(b, places, field.Place, SendingRef.MoveToNumeric)
@@ -561,15 +558,14 @@ internal static class NumericMove
 
     /// <summary>⛔ THE ONE BINARY64 READ OF A FLOATING-POINT ITEM HELD IN ITS NATIVE CARRIER, as nodes: <c>NumericRenderer.ReadOf</c>'s floating-point arm, the item's
     /// <c>float</c> or <c>double</c> read explicitly as <c>double</c>, checked by <c>CobolFloat.Sending</c> where <paramref name="sending"/>'s context checks a standard
-    /// floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/>), and whether the item holds an approximation (a function's frozen value,
-    /// <see cref="DataItem.HoldsApproximation"/>). The MOVE's floating-point sender reads it here. Null for any other place, and for an item stored as its image.</summary>
-    private static (EmitExpr Value, bool Approximate)? FloatRead(EmitBuilder b, PlaceTree places, Place place, SendingRef sending)
+    /// floating-point usage (§2023:14.6.13.2 GR3, <see cref="SendingRefRules.FloatChecked"/>). The MOVE's floating-point sender reads it here. Null for any other place, and for an item stored as its image.</summary>
+    private static EmitExpr? FloatRead(EmitBuilder b, PlaceTree places, Place place, SendingRef sending)
     {
         if (place is not (MemberPlace or DynTablePlace)
             || place.Item is not { IsGroup: false, StoreAsImage: false, Pic: { IsFloat: true } pic } item
             || !places.TryRead(place, out var read) || read.Type is not PrimitiveType { Kind: Primitive.Single or Primitive.Double } carrier) return null;
         var real = b.Convert(read, Double, carrier.Kind == Primitive.Double ? ConversionKind.Identity : ConversionKind.NumericWiden);
-        return (sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real, item.HoldsApproximation);
+        return sending.FloatChecked(pic) ? b.Call(RuntimeRefs.CobolFloat.Sending_Double, null, real) : real;
     }
 
     /// <summary>A floating-point sender's value stored into a floating-point receiver of another usage, <c>ElementaryMoveConverter.Convert</c>'s floating-point arm for a binary64
@@ -579,15 +575,15 @@ internal static class NumericMove
         carrier.Kind == Primitive.Single ? b.Call(RuntimeRefs.CobolFloat.StoreSingleChecked, null, real) : b.Convert(real, carrier, ConversionKind.Identity);
 
     /// <summary>⛔ A FLOATING-POINT SENDER LANDED AT A FIXED-POINT RECEIVER'S SCALE (§2023:14.6.8.2 GR4: the value "is transferred to the receiving digits with zero fill or
-    /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> (or <c>ToScaledApproximationUnchecked</c> for an approximation) at the
+    /// truncation on either end as required"): <c>CobolFloat.ToScaledUnchecked</c> at the
     /// receiver's <see cref="PicInfo.ReceiverScale"/> with truncation, the low-order digits past the carrier kept as a MOVE keeps them, so the store or the edit that
     /// follows aligns nothing. <c>NumericRenderer.StoreNode</c>' and <c>EditedLandingNode</c>'s floating-point arms of an unchecked MOVE, as nodes; null for any sender
     /// <see cref="FloatSent"/> refuses.</summary>
     private static NumValue? Landed(EmitBuilder b, PlaceTree places, BoundOperand sender, DataItem target)
     {
-        if (FloatSent(b, places, sender, target) is not var (real, approximate)) return null;
+        if (FloatSent(b, places, sender, target) is not { } real) return null;
         int scale = target.Pic!.ReceiverScale();
-        var landed = b.Call(approximate ? RuntimeRefs.CobolFloat.ToScaledApproximationUnchecked : RuntimeRefs.CobolFloat.ToScaledUnchecked, null, real,
+        var landed = b.Call(RuntimeRefs.CobolFloat.ToScaledUnchecked, null, real,
             b.Constant(Int, scale), b.Constant(RuntimeRefs.Types.CobolRounding, (int)CobolRounding.Truncation));
         return new NumValue(landed, scale);
     }

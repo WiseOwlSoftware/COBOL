@@ -3,6 +3,6 @@
  "rule-digest": "8d1b3fa43a94",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ProcedureHeaderScreen.cs#CheckReturning",
- "test-ref": "conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-5",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/SR-14_2_2-5; conformance:cases/14.2-Procedure-division-structure/returning-item-below-level-1; conformance:cases/14.2-Procedure-division-structure/pb7724-returning-item-not-linkage-root",
  "notes": "Own verdict from the read lineage-reads-2002/u-19.json: a SAME its refuter UPHELD, for a rule with no candidate pair; the verdict of its pointer SR-14.2.2-5, witnessed at 2002 by the cases test-ref names. The read: Identical rule (NOTE numbering only). Cited: §2002:14.1.2 SR5."
 }

@@ -508,18 +508,10 @@ public sealed class ExceptionEngine
     /// <item><see cref="DispatchResult.NoHandler"/> — no qualifying declarative (or this element has no F3 machinery at all): #4, the raise
     /// site returns and its caller's documented outcome stands (the substitution character is stored, the table
     /// grows, the range is empty).</item>
-    /// <item><see cref="DispatchResult.Normal"/> — the declarative RAN and completed normally (§2023:14.6.13.1.2). #3's own sentence places the
-    /// return: "If execution of the declarative completes normally, execution continues as specified in the
-    /// RULES FOR NORMAL EXECUTION", and every condition reaching this method has a rule that names that
-    /// continuation outright — §2023:14.7.8 GR2 ("upon completion of any exception processing, execution proceeds
-    /// as if the range of values were empty"), §2023:8.5.1.9.6 GR1 (the capacity change happens), §2023:14.9.39 Format 16
-    /// GR37/GR38 (the length is 0 / clamped), §2023:15.19.4 RV3 (the substitution character is used). So the raise site
-    /// returns and the statement finishes. ⚠ §2023:14.9.49.4 GR13a — "control is returned to an implicit CONTINUE
-    /// statement following the statement whose execution caused the exception" — reads as the alternative for a
-    /// condition whose statement rules name NO continuation (a RAISE, a size error: there the raise is at the end
-    /// of the statement's own execution and the two readings coincide). Where a specific rule DOES name one, #3's
-    /// "the rules for normal execution" is that rule, and it is the only reading under which §2023:14.7.8's empty range
-    /// is observable at all.</item>
+    /// <item><see cref="DispatchResult.Normal"/> — a USE procedure or a WHEN phrase RAN and completed. Where execution goes on is
+    /// <see cref="NonfatalOutcome(int, AfterProcedure)"/>'s one rule: at COBOL-2023 after the interrupted statement, unless the condition's own
+    /// rule goes on inside it (<paramref name="after"/>); at COBOL-2002 and COBOL-2014 inside it, so the raise site returns and the
+    /// statement finishes.</item>
     /// <item><see cref="DispatchResult.ResumeNext"/> / <c>≥ 0</c> — RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2) / RESUME AT procedure-name
     /// (GR3, ≡ GO TO): an explicit transfer of control out of the interrupted statement, which unwinds the rest
     /// of it through <see cref="RaiseResumeSignal"/> — the raise site's own leg of the unwind, landing at the
@@ -530,32 +522,85 @@ public sealed class ExceptionEngine
     /// running activation's, pushed with its frame by the activation boundary (<c>ProgramTable</c>) and installed by a
     /// method's prologue, so a condition raised inside a CALLed program selects THAT program's declaratives
     /// (§2023:14.9.49.4 GR4a) and never the activator's.</para></summary>
-    /// <param name="nextStatementContinues">True for a condition whose own rule names RESUME AT NEXT STATEMENT as
-    /// a CONTINUATION of the interrupted operation rather than a transfer out of it — today only EC-BOUND-OVERFLOW,
-    /// whose §2023:8.5.1.9.6 GR1 says a declarative "that executes a RESUME statement with the NEXT STATEMENT phrase"
-    /// leaves "the operation … allowed to continue, thus exceeding the receiving table's specified expected
-    /// capacity". The raise site then returns as it does for a declarative that completed
-    /// normally; the statement finishes and control reaches the next statement, which is where the resume was
-    /// going. RESUME AT procedure-name (≥ 0) still unwinds.</param>
-    private void NonfatalIfEnabled(bool enabled, string ec, bool nextStatementContinues = false)
+    /// <param name="after">What the condition's own rule says of the interrupted operation once a procedure has run.</param>
+    private void NonfatalIfEnabled(bool enabled, string ec, AfterProcedure after = AfterProcedure.LeavesTheStatement)
     {
         if (!enabled) return;
         Set(ec, fatal: false);
         int r = _activations.Running.Selector?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
-        // Normal (#3, the declarative completed normally; NotNormal, it fell off its end after a fatal exception in its
-        // scope — §2023:14.6.13.1.2 GR1, which no rule of THIS statement keys on) and NoHandler (#4, none qualified) all
-        // leave the statement to finish under its own rules; only an explicit RESUME transfers control out of it.
-        if (DispatchResult.FinishesStatement(r))
-        {
-            if (!nextStatementContinues) EndIdentifyingStatement();   // §2023:8.5.1.9.6: a dynamic-capacity table's overflow lets the operation continue
-            return;
-        }
-        if (nextStatementContinues && r == DispatchResult.ResumeNext) return;
+        r = NonfatalOutcome(r, after);
+        if (DispatchResult.FinishesStatement(r)) return;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
     }
 
+    /// <summary>What the rule of a nonfatal condition says of the interrupted operation when a USE procedure or a WHEN phrase that
+    /// ran for it completes normally.</summary>
+    private enum AfterProcedure
+    {
+        /// <summary>Nothing: §2023:14.9.49.4 GR13 a) and §2023:14.9.28.4 GR20 send control after the statement.</summary>
+        LeavesTheStatement,
+
+        /// <summary>The rule names what follows (§2023:14.7.8 GR2: "upon completion of any exception processing, execution proceeds as
+        /// if the range of values were empty"), or it states the whole result of the operation beside the condition (§2023:14.9.39.4 GR37,
+        /// GR38; §2023:14.9.6.4 GR5), so completing it is the end of the statement that raised.</summary>
+        GoesOn,
+
+        /// <summary>EC-BOUND-OVERFLOW: §2023:8.5.1.9.6 GR1 lets the operation continue when the procedure "executes a RESUME statement
+        /// with the NEXT STATEMENT phrase", and names no other completion of the procedure that does.</summary>
+        GoesOnAfterResumeNext,
+
+        /// <summary>EC-BOUND-SET: the rule leaves the capacity unchanged for EC-BOUND-TABLE-LIMIT alone, and "In all other cases, the new
+        /// capacity of the table shall become the current capacity" (§2023:14.9.39.4 GR30), whether the procedure completes normally or
+        /// executes RESUME AT NEXT STATEMENT; the statement after the SET is where either sends control.</summary>
+        GoesOnEitherWay,
+    }
+
+    /// <summary>⛔ WHERE CONTROL GOES AFTER A NONFATAL CONDITION WAS PROCESSED, THE ONE RULE, read by every raise site: the emitted
+    /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="NonfatalIfEnabled"/>). <paramref name="selected"/> is the
+    /// selection's result; the answer is <see cref="DispatchResult.ResumeNext"/> where the statement is left, as RESUME AT NEXT STATEMENT
+    /// leaves it, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
+    /// <list type="bullet">
+    /// <item>RESUME AT NEXT STATEMENT leaves the statement, unless the condition's rule lets the operation continue after it
+    /// (<paramref name="after"/>).</item>
+    /// <item>Under <see cref="IdentificationEndsStatement"/> "execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2;
+    /// §2002:14.6.4 p2), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
+    /// resumes as indicated for that exception condition".</item>
+    /// <item>COBOL-2023, a procedure that completed (<see cref="DispatchResult.Normal"/>, or <see cref="DispatchResult.NotNormal"/>, which no
+    /// rule of an interrupted statement keys on): "If the exception condition is not fatal, control is returned to an implicit CONTINUE statement following the
+    /// statement whose execution caused the exception" (§2023:14.9.49.4 GR13 a), of a USE procedure; §2023:14.9.28.4 GR20 says the same
+    /// of a WHEN phrase). The statement goes on instead where a rule says so: the condition's own (<paramref name="after"/>) or the statement's
+    /// (<see cref="NonfatalGoesOnChecking"/>).</item>
+    /// <item>COBOL-2002, COBOL-2014, the same procedure: "execution continues as specified in the statement for normal execution"
+    /// (§2002:14.5.12.1.3 2); §2014:14.6.12.1.3 2)), and their USE statements have no rule like GR13 a). The statement goes on.</item>
+    /// </list>
+    /// After a procedure the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
+    /// <see cref="ActivationContext.HandledNonfatals"/> tells it.</summary>
+    private int NonfatalOutcome(int selected, AfterProcedure after)
+    {
+        if (DispatchResult.IsTransfer(selected)) return selected;
+        bool continuesAfterResumeNext = after is AfterProcedure.GoesOnAfterResumeNext or AfterProcedure.GoesOnEitherWay;
+        if (selected == DispatchResult.ResumeNext && !continuesAfterResumeNext) return selected;
+        if (selected != DispatchResult.NoHandler) NoteHandledNonfatal();
+        if (selected == DispatchResult.ResumeNext) return DispatchResult.Normal;
+        if (IdentificationEndsStatement && !continuesAfterResumeNext) return DispatchResult.ResumeNext;
+        bool goesOn = selected == DispatchResult.NoHandler || after is AfterProcedure.GoesOn or AfterProcedure.GoesOnEitherWay || NonfatalGoesOnChecking
+            || !DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
+        return goesOn ? selected : DispatchResult.ResumeNext;
+    }
+
+    /// <summary><see cref="NonfatalOutcome(int, AfterProcedure)"/> for an emitted raise site. <paramref name="fatal"/>: the condition a returning
+    /// element propagated, or a message control statement set, is fatal, which is known at run time only; its result stands.</summary>
+    public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement);
+
+    /// <summary>The result of the selection for an exception object an activation propagated to the evaluation of an operand. An object is not one of the conditions
+    /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
+    /// (§2023:14.6.13.1.5), except that an arithmetic statement which was identifying its operands ceases (<see cref="IdentificationEndsStatement"/>). One no
+    /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
+    public int ObjectOutcomeOf(int selected) =>
+        IdentificationEndsStatement && DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? DispatchResult.ResumeNext : selected;
+
     /// <summary>True while an arithmetic statement with a SIZE ERROR phrase runs: a condition raised while it identifies its operands is processed and then "execution of the
-    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2). Every nonfatal condition such a statement can raise is one of its operands'
+    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2; <see cref="NonfatalOutcome(int, AfterProcedure)"/>). Every nonfatal condition such a statement can raise is one of its operands'
     /// identification (its own arithmetic raises the EC-SIZE names, which are fatal), so the whole statement stands under it; the statements of its phrases do not
     /// (<see cref="PushAllCheckingOff"/>).</summary>
     public bool IdentificationEndsStatement
@@ -564,13 +609,31 @@ public sealed class ExceptionEngine
         set => _checking.IdentificationEndsStatement = value;
     }
 
-    /// <summary>⛔ THE ONE PLACE A PROCESSED NONFATAL CONDITION ENDS THE STATEMENT IT WAS RAISED IN: under <see cref="IdentificationEndsStatement"/> the rest of the statement is
-    /// unwound to its landing (<see cref="RaiseResumeSignal"/>), which goes on with the next statement; otherwise it returns and the statement finishes (§2023:14.6.13.1.4 3)
-    /// and 4)). Asked by <see cref="NonfatalIfEnabled"/> for a condition the run time raises and by generated code for one an activation propagates.</summary>
-    /// <exception cref="RaiseResumeSignal">The statement ends.</exception>
-    public void EndIdentifyingStatement()
+    /// <summary>The result the input-output check hands a SUCCESSFUL statement after it selected over a warning
+    /// (<see cref="DispatchResult.ForHandledWarning"/>), counted for the statement's NOT phrase. The operation is complete, so there is
+    /// nothing of it to leave (§2023:14.9.49.4 GR7 b), GR12 b)).</summary>
+    public int HandledWarning(int selected)
     {
-        if (IdentificationEndsStatement) throw new RaiseResumeSignal(DispatchResult.ResumeNext);
+        int result = DispatchResult.ForHandledWarning(selected);
+        if (result == DispatchResult.HandledNonfatal) NoteHandledNonfatal();
+        return result;
+    }
+
+    private void NoteHandledNonfatal() =>
+        _activations.Running = _activations.Running with { HandledNonfatals = _activations.Running.HandledNonfatals + 1 };
+
+    /// <summary>The running activation's <see cref="ActivationContext.HandledNonfatals"/>, which a statement with a NOT phrase reads
+    /// when it begins and again before the phrase.</summary>
+    public int HandledNonfatals => _activations.Running.HandledNonfatals;
+
+    /// <summary>True while the executing statement is one whose own rule goes on after a nonfatal condition: GENERATE and TERMINATE
+    /// ("execution resumes at the next report item, line, or report group", §2023:14.9.16.4 GR8, §2023:14.9.46.4 GR5) and VALIDATE
+    /// ("execution continues as if the exception condition had not been set to exist", §2023:14.9.50.4 GR6). Checking state of the
+    /// statement like every other flag here, so a procedure or a called element that runs meanwhile starts without it.</summary>
+    public bool NonfatalGoesOnChecking
+    {
+        get => _checking.NonfatalGoesOn;
+        set => _checking.NonfatalGoesOn = value;
     }
 
     // ── EC-ARGUMENT-FUNCTION ambient statement gate ───────────────────────────────────────────────────────────
@@ -730,7 +793,8 @@ public sealed class ExceptionEngine
     /// <see cref="BoundSetError"/> shares: only while checking for the condition is enabled (§2023:14.6.13.1.1) it sets
     /// the last exception status and runs the activation's declarative selection (<see cref="ActivationContext.Selector"/>),
     /// and a declarative that executes RESUME unwinds the rest of the statement through
-    /// <see cref="RaiseResumeSignal"/>. When the raise returns, the caller applies the substitution character.</summary>
+    /// <see cref="RaiseResumeSignal"/>, as one that completes does at COBOL-2023 (<see cref="NonfatalOutcome(int, AfterProcedure)"/>). When the raise
+    /// returns, the caller applies the substitution character.</summary>
     public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
 
     // ── EC-BOUND-OVERFLOW ambient statement gate (OCCURS DYNAMIC implicit growth past expected capacity) ───────
@@ -748,10 +812,11 @@ public sealed class ExceptionEngine
     /// subscript, §2023:8.5.1.9.3; a variable-length group transfer's recreation, §2023:14.6.9.2) first exceeds its expected
     /// capacity (§2023:8.5.1.9.6 GR1) — an already-exceeded implicit change raises nothing; <c>CobolDynTable</c> asks
     /// that). Nonfatal (Table 13); it sets the last exception status only while checking is enabled
-    /// (§2023:14.6.13.1.1). The change proceeds regardless — after a declarative that completes normally AND after one
-    /// that executes RESUME AT NEXT STATEMENT, which §2023:8.5.1.9.6 GR1 names as this condition's continuation.</summary>
+    /// (§2023:14.6.13.1.1). The change proceeds with no procedure to run, and after one that executes RESUME AT NEXT STATEMENT, which
+    /// §2023:8.5.1.9.6 GR1 names as this condition's continuation; after one that completes normally it proceeds at COBOL-2014 only
+    /// (<see cref="NonfatalOutcome(int, AfterProcedure)"/>).</summary>
     public void BoundOverflowError(string detail) =>
-        NonfatalIfEnabled(BoundOverflowChecking, "EC-BOUND-OVERFLOW", nextStatementContinues: true);
+        NonfatalIfEnabled(BoundOverflowChecking, "EC-BOUND-OVERFLOW", AfterProcedure.GoesOnAfterResumeNext);
 
     // ── EC-BOUND-SET ambient statement gate (OCCURS DYNAMIC explicit SET past the expected capacity) ─────────────
 
@@ -765,8 +830,9 @@ public sealed class ExceptionEngine
 
     /// <summary>Record EC-BOUND-SET when a SET Format 14 statement gives a dynamic-capacity table a new capacity
     /// above its expected maximum capacity (§2023:14.9.39.4 GR30, second arm — every such SET, not only the first
-    /// crossing). Nonfatal (Table 13), so it never throws on its own account; the change follows the raise.</summary>
-    public void BoundSetError(string detail) => NonfatalIfEnabled(BoundSetChecking, "EC-BOUND-SET");
+    /// crossing). Nonfatal (Table 13), so it never throws on its own account; the change follows the raise, whichever way
+    /// the procedure ends at the next statement (<see cref="AfterProcedure.GoesOnEitherWay"/>).</summary>
+    public void BoundSetError(string detail) => NonfatalIfEnabled(BoundSetChecking, "EC-BOUND-SET", AfterProcedure.GoesOnEitherWay);
 
     // ── EC-RANGE-INVALID ambient statement gate (an inverted alphanumeric/national THROUGH range) ──────────────
 
@@ -781,7 +847,7 @@ public sealed class ExceptionEngine
     /// <summary>Record EC-RANGE-INVALID for a THROUGH range whose starting value collates AFTER its ending value
     /// (§2023:14.7.8 GR2 — a level-88 VALUE THRU or an EVALUATE WHEN range). Nonfatal (Table 13): the range is
     /// treated as empty whether or not the condition is raised.</summary>
-    public void RangeInvalidError(string detail) => NonfatalIfEnabled(RangeInvalidChecking, "EC-RANGE-INVALID");
+    public void RangeInvalidError(string detail) => NonfatalIfEnabled(RangeInvalidChecking, "EC-RANGE-INVALID", AfterProcedure.GoesOn);
 
     // ── EC-STORAGE-NOT-AVAIL ambient statement gate (SET [SIZE OF] dynamic-length-item TO …) ───────────────────
 
@@ -797,7 +863,7 @@ public sealed class ExceptionEngine
     /// (§2023:14.9.39 Format 16 GR37) or exceeds the item's maximum size (GR38). Nonfatal (Table 13): the length is
     /// set to 0 / clamped to the maximum whether or not the condition is raised. (The ALLOCATE raise of the same
     /// name is detected by the GENERATED code — §2023:14.9.3.4 GR5c — and dispatches at its own site.)</summary>
-    public void StorageNotAvailError(string detail) => NonfatalIfEnabled(StorageNotAvailChecking, "EC-STORAGE-NOT-AVAIL");
+    public void StorageNotAvailError(string detail) => NonfatalIfEnabled(StorageNotAvailChecking, "EC-STORAGE-NOT-AVAIL", AfterProcedure.GoesOn);
 
     // ── EC-BOUND-REF-MOD ambient statement gate (reference modification out of bounds / zero-length) ───────────
 
@@ -1527,7 +1593,7 @@ public sealed class ExceptionEngine
     /// qualifying declarative (§2023:14.6.13.1.4). Raised for the implicit CLOSE of a CANCEL (§2023:14.9.5.4 GR9), after the
     /// CANCEL's own effects are complete (<c>ProgramTable.Cancel</c>), so a RESUME leaves nothing half canceled.</summary>
     public void ReportNotTerminatedError()
-        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED");
+        => NonfatalIfEnabled(ReportNotTerminatedChecking, "EC-REPORT-NOT-TERMINATED", AfterProcedure.GoesOn);
 
     /// <summary>True while the currently-executing statement has EC-REPORT-LINE-OVERLAP checking enabled
     /// (nonfatal).</summary>
@@ -2717,6 +2783,26 @@ public static class ExceptionState
     /// <inheritdoc cref="ExceptionEngine.BoundSetError"/>
     public static void BoundSetError(string detail) => E.BoundSetError(detail);
 
+    /// <inheritdoc cref="ExceptionEngine.NonfatalOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int NonfatalOutcomeOf(int selected, bool fatal) => E.NonfatalOutcomeOf(selected, fatal);
+
+    /// <inheritdoc cref="ExceptionEngine.HandledWarning"/>
+    [GeneratedCodeCallable]
+    public static int HandledWarning(int selected) => E.HandledWarning(selected);
+
+    /// <inheritdoc cref="ExceptionEngine.HandledNonfatals"/>
+    [GeneratedCodeCallable]
+    public static int HandledNonfatals => E.HandledNonfatals;
+
+    /// <inheritdoc cref="ExceptionEngine.NonfatalGoesOnChecking"/>
+    [GeneratedCodeCallable]
+    public static bool NonfatalGoesOnChecking
+    {
+        get => E.NonfatalGoesOnChecking;
+        set => E.NonfatalGoesOnChecking = value;
+    }
+
     /// <inheritdoc cref="ExceptionEngine.RangeInvalidChecking"/>
     [GeneratedCodeCallable]
     public static bool RangeInvalidChecking
@@ -2747,9 +2833,9 @@ public static class ExceptionState
         set => E.IdentificationEndsStatement = value;
     }
 
-    /// <inheritdoc cref="ExceptionEngine.EndIdentifyingStatement"/>
+    /// <inheritdoc cref="ExceptionEngine.ObjectOutcomeOf"/>
     [GeneratedCodeCallable]
-    public static void EndIdentifyingStatement() => E.EndIdentifyingStatement();
+    public static int ObjectOutcomeOf(int selected) => E.ObjectOutcomeOf(selected);
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     [GeneratedCodeCallable]

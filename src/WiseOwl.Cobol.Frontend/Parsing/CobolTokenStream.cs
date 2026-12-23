@@ -104,6 +104,9 @@ public static class CobolTokenStream
     public static CobolParserCore Parser(ITokenStream tokens, EditionInfo edition, CobolWordsMap words,
         IAntlrErrorListener<IToken>? errors = null)
     {
+        // The text predicates read ahead by stream index (TokenSpan), which finds only the tokens the stream has buffered: a stream still
+        // reading its source on demand would show them an end where the text goes on.
+        if (tokens is BufferedTokenStream onDemand) onDemand.Fill();
         var parser = new CobolParserCore(tokens) { Edition = edition, CobolWords = words };
         parser.RemoveErrorListeners();
         if (errors is not null) parser.AddErrorListener(errors);

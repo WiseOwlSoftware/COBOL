@@ -103,7 +103,7 @@ connector's print stream.
 - **One managed-reference carrier** — `ManagedPointer<T>` for BY REFERENCE, POINTER, ADDRESS OF, BASED, ALLOCATE.
 - **Backend-neutral runtime contract** — semantics in the binder; both backends call identical runtime entry points.
 - **EC checking off by default** — classic ON SIZE ERROR/AT END/INVALID KEY always active; `>>TURN` folds at compile time.
-- **Signals as exceptions** — `StopRun`, `ProgramReturn`, `MethodReturn`, `ResumeSignal`, `ExitPerformSignal`.
+- **Signals as exceptions** — `StopRun`, `ProgramReturn`, `MethodReturn`, `ResumeSignal`, `HandlerExitSignal`.
 - **Injectable clock** — deterministic CURRENT-DATE/WHEN-COMPILED for golden-output conformance.
 
 ## See also

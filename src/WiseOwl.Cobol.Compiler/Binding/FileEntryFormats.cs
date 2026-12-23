@@ -49,7 +49,9 @@ internal static class FileEntryFormats
         // 2023 entry writes no clause of any format (FileControlBinder captures it as `InEdition`) and the version gate
         // refuses it. DiagramOracle covers the 2023 rows; the 1985 and 2002 oracle is PaddingClause_IsCarriedBySequentialFormatAlone.
         new("a PADDING CHARACTER clause", FileFormats.Format3, f => f.Padding is { InEdition: true }),
-        // `RECORD SEQUENTIAL` and the bare `SEQUENTIAL` are one phrase (RECORD is an optional word, §2023:12.4.5.10.2).
+        // `RECORD SEQUENTIAL` and the bare `SEQUENTIAL` select one organization (RECORD is an optional word of the ORGANIZATION clause, §2023:12.4.5.10.2), but
+        // Format 4 prints the bare word alone, so an entry that writes RECORD is a Format 3 entry.
+        new("ORGANIZATION IS RECORD SEQUENTIAL", FileFormats.Format3, f => f.RecordSequentialPhraseWritten),
         new("ORGANIZATION IS SEQUENTIAL", FileFormats.Format3 | FileFormats.Format4,
             f => f.OrganizationWritten && f.Organization is FileOrganization.Sequential),
         new("ACCESS MODE IS SEQUENTIAL", Formats123, f => f.AccessModeWritten && f.AccessMode is FileAccessMode.Sequential),

@@ -149,6 +149,7 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// against a boolean operand is non-boolean.</summary>
     public BoundCondition CheckedRelational(BoundOperand left, RelationalOperator op, BoundOperand right)
     {
+        (left, right) = (BesideBoolean(left, right), BesideBoolean(right, left));
         // The edition-invariant §2023:8.8.4.2.2 / §2023:8.8.4.2.3 SR band (class-boolean comparability + the
         // strongly-typed-group rules) is the ONE StatementValidation home (10t/3 — the 10o deviation-(b)
         // pure-lift discharged); the node is always built (a PURE emission check, no verdict).
@@ -171,6 +172,14 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
         }
         return new BoundRelational(left, op, right);
     }
+
+    /// <summary><paramref name="operand"/> as the operand of a relation with <paramref name="other"/>: the figurative ZERO in
+    /// parentheses is an arithmetic expression (§2023:8.8.1.1) and a boolean expression (§2023:8.8.2), and against a boolean
+    /// operand it is the second, the boolean zeros of §2023:8.3.3.6.4 GR4, exactly as a bare ZERO is.</summary>
+    private BoundOperand BesideBoolean(BoundOperand operand, BoundOperand other) =>
+        Written(operand) is BoundComputedOperand { ExpressionAsWritten: true, Expr: BoundNumLiteral { FigurativeZero: true } }
+            && IntrinsicResultType.OperandCategory(Written(other)) is PicCategory.Boolean
+            ? new BoundFigurative('Z') { ExpressionAsWritten = true } : operand;
 
     /// <summary>The first operand of a relation whose operands <paramref name="order"/> took, held where the second one's activation would
     /// overtake it (<see cref="OperandOrder.Sequence"/>). The §2023:8.8.4.2 operand rules read through the held item to the operand
@@ -233,6 +242,16 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// dispatch rather than keeping an arm-for-arm copy, so a parenthesized operand maps to the item it encloses in both. <paramref name="role"/>
     /// names the operand in the refusal of a shape no arm reads.</summary>
     internal BoundOperand ComparisonOperandOf(Core.ValueOperandContext? vo, string role = "comparison operand")
+    {
+        var operand = BindComparisonOperand(vo, role);
+        // The literal the operand stands for, for the post-bind reader of what a relation tests for (FLAG-14 e and f). A folded
+        // function-identifier's value is no literal the source wrote or named.
+        if (vo is not null && operand is BoundStringLiteral or BoundAllLiteral or BoundNumericLiteral { FunctionValue: false })
+            ctx.Data.State.ResolvedOperands.RecordLiteral(vo, operand);
+        return operand;
+    }
+
+    private BoundOperand BindComparisonOperand(Core.ValueOperandContext? vo, string role)
     {
         // §2023:8.8.3.3 GR3: a concatenation expression folds to (and compares as) the equivalent single literal.
         // Through the ONE literal mapping, which has the hexadecimal arm: `IF A = X"6162"` — conforming source, since §2023:8.8.4.2.1 bars only a relation whose operands are BOTH

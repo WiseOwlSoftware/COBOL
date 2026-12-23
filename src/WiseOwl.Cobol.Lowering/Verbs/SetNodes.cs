@@ -268,10 +268,11 @@ internal static class SetNodes
 
     /// <summary><c>SET SIZE OF data-name TO amount</c> (§2023:14.9.39 Format 16): the dynamic-length item takes <c>CobolDynString.SetSize</c> of its current content and the amount
     /// evaluated once on its own lane, the runtime holding GR37 to GR39 (the sign and toward-zero truncation of the exact value, the clamp to the LIMIT, the space fill of grown
-    /// positions, and the nonfatal EC-STORAGE-NOT-AVAIL of the clamp): an exact amount as its scaled <c>Int128</c> (an unsigned 16-byte value's <c>UInt128</c> through that
-    /// overload) and scale, a binary64 value and a standard decimal value on their own overloads, never lifted or narrowed (a fraction in (−1, 0) still raises, and
-    /// 2.99999999999999999 truncates to 2 where a binary64 image is 3.0).</summary>
-    public static EmitStmt Size(EmitContext ctx, NumericRenderer num, BoundSetSize s)
+    /// positions): an exact amount as its scaled <c>Int128</c> (an unsigned 16-byte value's <c>UInt128</c> through that overload) and scale, a binary64 value and a standard
+    /// decimal value on their own overloads, never lifted or narrowed (a fraction in (−1, 0) still raises, and 2.99999999999999999 truncates to 2 where a binary64 image is 3.0).
+    /// The nonfatal EC-STORAGE-NOT-AVAIL of GR37 and GR38 is raised after the store, because the rules set the length and then the condition: a declarative sees the new length, and
+    /// one that executes RESUME leaves it.</summary>
+    public static ImmutableArray<EmitStmt> Size(EmitContext ctx, NumericRenderer num, BoundSetSize s)
     {
         var tree = ctx.RequiredTree("SET SIZE OF");
         var b = tree.Builder;
@@ -279,14 +280,21 @@ internal static class SetNodes
         var amount = Rendered(b, num.Render(s.Amount, ReceiverContext.None));
         var current = tree.Places.Read(s.Target);
         var limit = b.Constant(Int, s.MaxSize);
+        var notAvailable = b.NewLocal(NameStems.SetSizeNotAvailable.At(ctx.Names.Ordinal(NameSequence.SetAmount)), Bool);
+        var answer = b.AddressOf(b.LocalAt(notAvailable), EmitRefKind.Out);
         var resized = amount.Lane switch
         {
-            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32, null, current, amount.Value, limit),
-            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32, null, current, amount.Value, limit),
-            _ => b.Call(NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32 : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32,
-                null, current, amount.Value, b.Constant(Int, amount.Scale), limit),
+            AmountLane.Binary64 => b.Call(RuntimeRefs.CobolDynString.SetSize_String_Double_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+            AmountLane.Decimal => b.Call(RuntimeRefs.CobolDynString.SetSize_String_CobolDec_Int32_RefBoolean, null, current, amount.Value, limit, answer),
+            _ => b.Call(NumValue.IsUnsignedWide(amount.Value) ? RuntimeRefs.CobolDynString.SetSize_String_UInt128_Int32_Int32_RefBoolean : RuntimeRefs.CobolDynString.SetSize_String_Int128_Int32_Int32_RefBoolean,
+                null, current, amount.Value, b.Constant(Int, amount.Scale), limit, answer),
         };
-        return tree.Places.Write(s.Target, resized);
+        return
+        [
+            b.LocalDecl(notAvailable),
+            tree.Places.Write(s.Target, resized),
+            b.If(b.Load(b.LocalAt(notAvailable)), b.Block([b.Do(b.Call(RuntimeRefs.CobolDynString.SizeNotAvailable, null))])),
+        ];
     }
 
     // ── the landing ────────────────────────────────────────────────────────────────────────────

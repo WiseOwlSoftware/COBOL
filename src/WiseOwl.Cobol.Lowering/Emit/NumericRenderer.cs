@@ -728,12 +728,6 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // §2023:14.9.25.4 GR4); strict conformance rejects a group arithmetic operand (§2023:8.8.1.1, COBOL0844), so the reach is --permissive.
         if (pic is null) return new(new(0), () => AlnumNum(OnPlaces(CurrentTree(), places => PlaceFacts.IsVarGroupOperand(p)
             ? places.CurrentImage(p, transfer: true, NumericGroupUse) : places.SendingGroupValue(p, NumericGroupUse, transfer: true)), sending).Node);
-        // The intermediate that holds a value with every digit (DataItem.HoldsExactValue) reads as that exact value; a decimal engine takes it as an
-        // operand of its own intermediate form, as it takes a floating-point literal past the Int128 lane (LiteralNum).
-        if (p.Item.HoldsExactValue)
-            return StandardDecimal
-                ? new(new(0, Dec: true), () => StandardIntermediate ? K.DecToSidi(K.ExactImage(PlaceValue(p)), IntermediateModeNode) : K.ExactImage(PlaceValue(p)))
-                : new(new(0, Exact: true), () => PlaceValue(p));
         // ⛔ EVERY WINDOWED (StoreAsImage) numeric leaf decodes through THE ONE windowed reader, WindowedNode — float, unsigned-wide and the signed
         // Int128 lane alike. It precedes the native float arm: with the order reversed, a Tier-B float view rendered the float read of a string window.
         // An operand of standard-decimal arithmetic is read from its own carrier: which NaN it is decides an exception (CobolFloat.SignalInvalid).
@@ -746,7 +740,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // The sending read is wrapped in CobolFloat.Sending (EC-DATA-NOT-FINITE for NaN/±Inf under checking, §2023:14.6.13.2 item 3) UNLESS this is an exempt
         // context (sign condition / same-usage MOVE). A frozen function value reads as itself (Approximate).
         if (pic.IsFloat)
-            return new(FloatShape(p.Item), () =>
+            return new(FloatShape, () =>
             {
                 using (K.B.Family(EmitFamily.FloatingData))
                 {
@@ -808,13 +802,13 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// a slice's characters).</summary>
     internal EmitExpr PlaceValue(Place p) => OnPlaces(CurrentTree(), places => places.Read(p));
 
-    /// <summary>A floating-point item's value: binary64, an approximation when the item holds one (a frozen function value).</summary>
-    private static NumShape FloatShape(DataItem item) => new(0, Real: true, Approximate: item.HoldsApproximation);
+    /// <summary>A floating-point item's value: binary64.</summary>
+    private static readonly NumShape FloatShape = new(0, Real: true);
 
     /// <summary>⛔ A WINDOWED READ STATES THE ITEM'S DIGIT BOUND, AS A FIELD READ DOES: the value decoded from the image is the item's value, so its bound is the
     /// description's (PicInfo.UnscaledDigitBound), whether storage holds it as a field or as an image. The bound is kept here, since dropping it would make a product's lane
     /// depend on a storage decision the expression's lane (NumericLanes.LaneOf, read before storage is laid out) cannot see. A floating-point window is binary64.</summary>
-    private static NumShape WindowedShape(DataItem item, PicInfo pic) => pic.IsFloat ? FloatShape(item)
+    private static NumShape WindowedShape(DataItem item, PicInfo pic) => pic.IsFloat ? FloatShape
         : new(pic.Scale, U: pic.IsUnsignedWideBinary, Digits: pic.Category is PicCategory.Numeric ? pic.UnscaledDigitBound : 0);
 
     /// <summary>⛔ THE ONE RENDERING OF AN ALPHANUMERIC OR NATIONAL OPERAND READ IN A NUMERIC CONTEXT (ISO

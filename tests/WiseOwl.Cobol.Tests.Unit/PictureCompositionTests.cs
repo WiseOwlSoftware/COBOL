@@ -292,7 +292,6 @@ public sealed class PictureCompositionTests
     [InlineData("LL$$9", false)]
     [InlineData("$$LL9", false)]
     [InlineData("LL$$$9.99", false)]
-    [InlineData("LL$9", true)]
     [InlineData("$LL99", true)]
     [InlineData("LL99", true)]
     [InlineData("$$99", true)]
@@ -304,6 +303,30 @@ public sealed class PictureCompositionTests
             decimalPointIsComma: false, ed, "data item 'T'");
         Assert.Equal(legal, shape is not null);
         if (legal) Assert.Empty(ed.Diagnostics); else Assert.Contains(ed.Diagnostics, d => d.Contains("SR27"));
+    }
+
+    /// <summary>
+    /// SR26 of an extended sign: the currency symbol is "either the leftmost symbol in character-string-1, optionally preceded by
+    /// character-1, or the rightmost symbol in character-string-1 optionally followed by character-1" (§2023:13.18.40.3), so
+    /// one character-1 may precede it and a floating string may not; at the right end it may follow the string.
+    /// </summary>
+    [Theory]
+    [InlineData("LL$9", false)]
+    [InlineData("LL,$99", false)]
+    [InlineData("LL$99F", false)]
+    [InlineData("L$99", true)]
+    [InlineData("LL99$", true)]
+    [InlineData("LL99$F", true)]
+    [InlineData("L99$", true)]
+    public void ACurrencySymbol_AfterAFloatingExtendedString_IsRefusedBySR26(string picture, bool legal)
+    {
+        var ed = new EditionContext(2023);
+        var extended = new HashSet<char> { 'L', 'F' };
+        var shape = PictureComposition.Validate(picture, picture, '$', extended, extended, blankWhenZero: false,
+            decimalPointIsComma: false, ed, "data item 'T'");
+        Assert.Equal(legal, shape is not null);
+        if (legal) Assert.Empty(ed.Diagnostics);
+        else if (picture.StartsWith("LL")) Assert.Contains(ed.Diagnostics, d => d.Contains("SR26"));
     }
 
     /// <summary>

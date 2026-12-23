@@ -82,6 +82,7 @@ public sealed class MarginRCutTokenTests : IDisposable
         string warning = Assert.Single(Of(diagnostics, Warning));
         Assert.Contains("main.cob(10,73): warning", warning);
         Assert.Contains("'EFG' (positions 73 to 75)", warning);
+        Assert.Contains("runs to position 72 of this line with the cut text right after it and goes on in the continuation line", warning);
     }
 
     [Fact] // a data name the margin cut in two: the parse takes the short name, only the warning says why

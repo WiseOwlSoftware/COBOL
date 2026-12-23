@@ -1,0 +1,116 @@
+*>--- conformance-case
+*> id: expands_two_parameters_in_order
+*> rules: [GR-12.3.8.4-3, GR-12.3.8.4-4, GR-12.3.8.4-5, GR-12.3.8.4-8, 2002-GR-12.2.7.3-3, 2002-GR-12.2.7.3-4,
+*>    2002-GR-12.2.7.3-5, 2002-GR-12.2.7.3-8, 2014-GR-12.3.7.3-3, 2014-GR-12.3.7.3-4, 2014-GR-12.3.7.3-5,
+*>    2014-GR-12.3.7.3-8]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2023:12.3.8.4 GR3 and GR4 (§2014:12.3.7.3, §2002:12.2.7.3): the USING operands are the actual parameters; GR5 and
+*> GR8: each formal parameter is replaced "by the corresponding actual parameter". Two formals and both orders of the
+*> actuals: PAB runs A then B, PBA B then A; the method MM of IBA takes (EB, EA), so ECL implements it with those two
+*> types and the INVOKE passes them in that order.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. EA INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. NM.
+       PROCEDURE DIVISION.
+           DISPLAY "A".
+       END METHOD NM.
+       END FACTORY.
+       END CLASS EA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. EB INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. NM.
+       PROCEDURE DIVISION.
+           DISPLAY "B".
+       END METHOD NM.
+       END FACTORY.
+       END CLASS EB.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. P2 INHERITS BASE USING T U.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE CLASS T CLASS U.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. RUNIT.
+       PROCEDURE DIVISION.
+           INVOKE T "NM"
+           INVOKE U "NM".
+       END METHOD RUNIT.
+       END FACTORY.
+       END CLASS P2.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IG USING X Y.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS X CLASS Y.
+       PROCEDURE DIVISION.
+       METHOD-ID. MM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A OBJECT REFERENCE X.
+       01 B OBJECT REFERENCE Y.
+       PROCEDURE DIVISION USING A B.
+       END METHOD MM.
+       END INTERFACE IG.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ECL INHERITS BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE CLASS EA CLASS EB INTERFACE IG
+           INTERFACE IBA EXPANDS IG USING EB EA.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IBA.
+       PROCEDURE DIVISION.
+       METHOD-ID. MM.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 A OBJECT REFERENCE EB.
+       01 B OBJECT REFERENCE EA.
+       PROCEDURE DIVISION USING A B.
+           DISPLAY "MM".
+       END METHOD MM.
+       END OBJECT.
+       END CLASS ECL.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXP2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS P2 CLASS EA CLASS EB CLASS ECL
+           CLASS PAB EXPANDS P2 USING EA EB
+           CLASS PBA EXPANDS P2 USING EB EA
+           INTERFACE IG
+           INTERFACE IBA EXPANDS IG USING EB EA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 I OBJECT REFERENCE IBA.
+       01 A OBJECT REFERENCE EA.
+       01 B OBJECT REFERENCE EB.
+       PROCEDURE DIVISION.
+           INVOKE PAB "RUNIT"
+           INVOKE PBA "RUNIT"
+           INVOKE ECL "NEW" RETURNING I
+           INVOKE I "MM" USING B A
+           STOP RUN.
+       END PROGRAM EXP2.

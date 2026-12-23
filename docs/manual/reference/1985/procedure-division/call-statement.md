@@ -133,7 +133,7 @@ sit inside another conditional statement.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
+- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -160,6 +160,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-174** (Annex A.1, implementor-defined): SET statement — the effect of SET on the FUNCTION whose address is being stored in a function-pointer
 - **DOC-A.1-216** (Annex A.1, implementor-defined): USAGE POINTER clause — alignment, size, representation, and range of values
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
+- **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -266,12 +267,9 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-exception`
-- `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-not-exception`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-FMT-X_5_2_2`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-1`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-13`
@@ -297,6 +295,6 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f21_07`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7033_call_forms_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7773-call-using-operand-due-85`
-- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb8220_call_overflow_or_exception`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/w85_1985-FMT-X_5_2_2`
 <!-- /generated:proven-by -->

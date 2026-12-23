@@ -1,0 +1,9 @@
+write 45
+write 00
+write record 00
+read 00 A012
+rewrite 45
+read 00 A012
+rewrite 00
+read 00 Bnew
+read 45

@@ -629,6 +629,29 @@ public sealed class StopGobackExitCodeTests
         Assert.DoesNotContain(errors, e => e.Contains("§2023:8.8.1.1", StringComparison.Ordinal));
     }
 
+    /// <summary>The refusal cites the rule of the edition in force: the STOP statement's in each edition that has the STATUS phrase, and the GOBACK statement's where that
+    /// statement has the phrase, COBOL 2023 alone (§2014:14.9.17.2 has SR1 to SR5 and §2002:14.8.17.2 SR1 only). COBOL 2002 has no zero-length-literal rule in its STOP
+    /// statement; there the literal itself is what the text does not admit (§2002:8.3.1.2.1.2 SR1).</summary>
+    [Theory]
+    [InlineData(2023, "1.5", "(§2023:14.9.42.3 SR3 for STOP RUN; §2023:14.9.18.3 SR7 for GOBACK)")]
+    [InlineData(2014, "1.5", "(§2014:14.9.38.2 SR3)")]
+    [InlineData(2002, "1.5", "(§2002:14.8.38.2 SR3)")]
+    [InlineData(2023, "\"\"", "(§2023:14.9.42.3 SR4 for STOP RUN; §2023:14.9.18.3 SR8 for GOBACK)")]
+    [InlineData(2014, "\"\"", "(§2014:14.9.38.2 SR4)")]
+    [InlineData(2002, "\"\"", "(§2002:8.3.1.2.1.2 SR1)")]
+    public void TheStatusRefusal_CitesTheRuleOfItsEdition(int edition, string literal, string citation)
+    {
+        var (ok, errors, _) = EditionHarness.CompileFull($"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB8014ST.
+            PROCEDURE DIVISION.
+            MAIN.
+                STOP RUN WITH ERROR STATUS {literal}.
+            """, edition);
+        Assert.False(ok);
+        Assert.Contains(errors, e => e.Contains("COBOL1704", StringComparison.Ordinal) && e.Replace("ISO ", "", StringComparison.Ordinal).Contains(citation, StringComparison.Ordinal));
+    }
+
     /// <summary>A GOBACK status phrase in a CALLED subprogram is INERT (ISO §2023:14.9.18.4 GR2 returns to the
     /// activator; the STATUS/ERROR indication of GR3/GR7–GR10 applies "in a main program" only). The sub's
     /// <c>GOBACK WITH ERROR STATUS 9</c> must NOT set the exit code — the main resumes after the CALL and its

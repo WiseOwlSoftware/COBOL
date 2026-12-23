@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1219_code_set_record_less_fd
-*> rules: [SR-13.18.13.3-3]
+*> rules: [FMT-13.18.13.2, SR-13.18.13.3-3]
 *> accept: [2002]
 *> source-format: free
 *> portable: unverified

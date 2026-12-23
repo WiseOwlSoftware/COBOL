@@ -198,7 +198,7 @@ public sealed class SymbolTable
     /// candidates BY KIND (the FUNCTION-POINTER of §2023:8.4.3.2.3 SR4, a dynamic-capacity table) filters THIS set, never the
     /// raw one: filtering first skips a nearer declaration of another kind — or counts a container's hidden global of
     /// the same kind as a rival — and so resolves the name to an item §2023:8.4.6.2.1 GR3a) makes inaccessible (wave 69 Z,
-    /// found by the train-68b review on <c>IntrinsicBinder.FunctionPointerNamed</c>).</summary>
+    /// found by the train-68b review on <c>NameResolution.FunctionPointerNamed</c>).</summary>
     internal bool TryResolveUnqualified(string name, Scope scope)
     {
         if (!DataNames.TryResolve(NameKeys.Key(name), scope, out var items)) return false;

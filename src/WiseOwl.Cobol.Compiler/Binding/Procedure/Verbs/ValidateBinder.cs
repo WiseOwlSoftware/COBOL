@@ -71,7 +71,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// clause copied it (<see cref="DataItem.ViaReference"/>), the clause's own position being the declaration's.</summary>
     private static string Subject(DataItem item) =>
         $"'{item.DisplayName}'" + (item.ReferenceSite is var site && !ReferenceEquals(site, item)
-            ? $" (in the description '{site.DisplayNameOrMember}' copies through its TYPE or SAME AS clause)"
+            ? $" (in the description '{site.DisplayName}' copies through its TYPE or SAME AS clause)"
             : item.Validation is { CopiedFrom: not null } ? " (whose TYPE or SAME AS clause copies the description)" : "");
 
     /// <summary>Whether <paramref name="item"/>'s entry decides what <paramref name="operand"/> names. A data item's always does. A TYPE DECLARATION's
@@ -1372,7 +1372,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 return null;
             }
             if (receiver.Steps.Count > 0)
-                ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(receiver.Value), receiver.Steps, []));
+                ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(receiver.Value), receiver.Steps, [], []));
             receivers.Add(receiver.Value);
         }
         return receivers;
@@ -1714,7 +1714,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (BindWhen(when, item, container, operand, activations, $"the WHEN phrase of the content-validation entry of '{item.DisplayName}'") is not { } bound) return null;
             entries.Add((entry.Values, bound));
         }
-        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..]);
+        return new ContentChecks(tests, entries, activations, declared?.ContentEntries is [{ Valid: true }, ..],
+            ctx.EcState.Turn.AnyEnabledFor("EC-RANGE-INVALID"));
     }
 
     /// <summary>How a group's CLASS test applies to <paramref name="place"/>, a subordinate elementary item or a group below it (§2023:13.18.11.4 GR4:
@@ -1804,9 +1805,11 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Stage three's checks of one element, built over a place: the element itself, or the default value stage one holds for it.
     /// <paramref name="Entries"/> are one kind, VALID or INVALID (<paramref name="Valid"/>; §2002:13.16.61.2 SR27). <paramref name="Activations"/> are
-    /// the function activations the entries' WHEN conditions read, run once per check ahead of the entries (<see cref="BindWhen"/>).</summary>
+    /// the function activations the entries' WHEN conditions read, run once per check ahead of the entries (<see cref="BindWhen"/>).
+    /// <paramref name="CheckRanges"/>: a THROUGH range that its collating sequence inverts can set EC-RANGE-INVALID (§2023:14.7.8 GR2), whose checking is the VALIDATE
+    /// statement's (its guard).</summary>
     private sealed record ContentChecks(IReadOnlyList<ClassCheck> Classes, IReadOnlyList<(Condition88 Values, BoundCondition? When)> Entries,
-        IReadOnlyList<BoundStatement> Activations, bool Valid)
+        IReadOnlyList<BoundStatement> Activations, bool Valid, bool CheckRanges)
     {
         public bool IsEmpty => Classes.Count == 0 && Entries.Count == 0;
 
@@ -1823,7 +1826,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                 var members = new List<BoundCondition>();
                 foreach (var (values, when) in Entries)
                 {
-                    BoundCondition member = new BoundCondition88(at, values);
+                    BoundCondition member = new BoundCondition88(at, values, CheckRanges);
                     members.Add(when is null ? member : new BoundLogical(LogicalOperator.And, [when, member]));
                 }
                 BoundCondition inSet = members.Count == 1 ? members[0] : new BoundLogical(LogicalOperator.Or, members);

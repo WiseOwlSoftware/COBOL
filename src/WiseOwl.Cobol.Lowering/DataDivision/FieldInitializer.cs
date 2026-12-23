@@ -26,24 +26,14 @@ internal sealed class FieldInitializer(PhysicalModel phys, ValueInitializer vals
     /// table VALUE live on an entry SUBORDINATE to the OCCURS (SR18) and span several dimensions (GR12's
     /// odometer); before it, both were refused.</para></summary>
     /// <param name="recipe">The rule this seed is composed by (<see cref="SeedRecipe"/>) — the initial state
-    /// everywhere except inside the INITIALIZED seed of a dynamic-capacity table's new elements.</param>
+    /// everywhere except inside a dynamic-capacity table that writes INITIALIZED.</param>
     public EmitExpr FieldInit(DataItem item, Subscripts outer = default, SeedRecipe recipe = SeedRecipe.InitialState)
     {
         recipe = ValueInitializer.RecipeFor(item, recipe);
         // A DYNAMIC-capacity table (§2023:13.18.38 Format 4, D9): an out-of-line CobolDynTable seeded per occurrence with
-        // the SAME one-occurrence initializer the fixed path repeats (heed DEVLOG 643 — seed EVERY occurrence). Opens
+        // the SAME one-occurrence initializer the fixed path repeats. Opens
         // at FROM (min), raised to the §2023:13.18.63.4 GR16 initial capacity when a table VALUE applies; TO is the
-        // expected capacity.
-        // ⛔ TWO SEEDS WHEN INITIALIZED IS WRITTEN. The occurrences the table OPENS with belong to
-        // the initial state (this call's own recipe); an element a STATEMENT creates later belongs to §2023:8.5.1.9.5 —
-        // "any elementary items not referenced as receiving operands in a statement that creates new elements in
-        // that table are first initialized as though they had been the subject of a statement of the form
-        // INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT" — so it takes the SeedRecipe.Initialize
-        // composition. The two differ on a VALUE-less numeric-edited leaf (edited ZERO vs the background), under an
-        // OPTIONS INITIALIZE fill, and under a group-level VALUE; where they compose the same text the second seed
-        // is omitted (null), so the common table carries one lambda. Without INITIALIZED "the content of any
-        // unreferenced locations in the new table element and the content of the other new occurrences are
-        // undefined", and the initial-state seed is a conforming choice for it (docs/CONFORMANCE.md DOC-A.1-61).
+        // expected capacity. The INITIALIZED phrase chooses the recipe of every occurrence (ValueInitializer.DynTableNew).
         if (item.IsDynamicTable)
             return ValueInitializer.DynTableNew(item, item.ElementTreeType(), (o, r) => ElementInit(item, outer.With(o), r), recipe,
                 valuesSeedInitialState: true, outer);

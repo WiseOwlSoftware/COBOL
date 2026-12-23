@@ -181,8 +181,8 @@ cceRelationOrBoolean
 ```
 
 * **Operand-kind disambiguation** uses the existing `boolExprAhead()` predicate (the mechanism the source
-  `primaryCondition` rule already uses): `booleanExpression` is entered only when a real B-operator is present or
-  a grouping-paren run opens on a boolean literal — `(B"101")`, §2023:8.8.2's "a boolean expression enclosed in
+  operand positions already use): `booleanExpression` is entered only when the operand has a B-operator of its own or
+  is a parenthesized boolean literal — `(B"101")`, §2023:8.8.2's "a boolean expression enclosed in
   parentheses", which carries no operator to find (the same predicate serves the runtime
   conditions, so `IF (B"1") = F` is recognized too); otherwise arithmetic (incl. a single numeric literal) or a
   non-numeric literal. A parenthesized boolean NAME with no operator is not token-decidable (its category is a
@@ -355,7 +355,8 @@ form is now accepted and evaluated per rule 7b. Existing COBOL1569 tests flip fr
   the leaf UPSTREAM, so no `ALL literal` operand ever reaches a binary/shift combine. (The runtime `ConditionBinder`
   keeps its COBOL1511 rule-4/5 checks — it DOES admit the §2023:8.8.2 figuratives; only the frontend fold does not.)
 
-The **`boolExprAhead()` predicate** (`CobolParserCoreBase`) was completed to also detect the four shift operators
+The **`boolExprAhead()` predicate** (`BooleanExpressionLookahead`) reads one operand, so in `>>DISPLAY "a" B"1" B-OR B"0"`
+the B-OR belongs to the second operand (§2023:7.3.12.2). It also detects the four shift operators
 `B-SHIFT-L/R/LC/RC` (never legal user words), so a shift-only boolean expression (`A B-SHIFT-L 2`) is recognized —
 both in the directive fragment (`compileTimeOperand`) and, as a latent-gap fix, in the main-parse `primaryCondition`.
 

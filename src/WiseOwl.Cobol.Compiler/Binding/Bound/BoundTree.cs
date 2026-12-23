@@ -353,6 +353,11 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// <c>IntrinsicBinder.OperandOf</c>.</summary>
     public bool FunctionValue { get; init; }
 
+    /// <summary>True when the source wrote the figurative constant ZERO as the arithmetic operand (§2023:8.8.1.1), set by its one
+    /// reading (<c>ExpressionBinder.ZeroOperand</c>). Enclosed in parentheses it is a boolean expression too
+    /// (§2023:8.8.2), which the literal 0 is not: <c>RelationConditionBinder.CheckedRelational</c> asks it.</summary>
+    public bool FigurativeZero { get; init; }
+
     /// <summary>The §2023:15.2 type of the folded function, set where the fold is made (<c>IntrinsicBinder.Folded</c>);
     /// null for a literal the source wrote. The folded TEXT does not carry the type: HIGHEST-ALGEBRAIC of a PIC ZZ9
     /// item folds to <c>999</c> and is a NUMERIC function (§2023:15.43.1), which §2023:8.4.3.2.3 SR11 refuses where an integer
@@ -680,9 +685,9 @@ public sealed record BoundIntrinsicCall(
 
     /// <summary>STANDARD-COMPARE (§2023:15.85.2's optional <c>ordering-name-1</c>): the DECODED literal-9 of the
     /// SPECIAL-NAMES ORDER TABLE clause the name resolves to (§2023:12.3.7.4 GR17 — literal-9 identifies the cultural
-    /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>. <see langword="null"/> when no
-    /// ordering-name was written, which §2023:15.85.3 AR5 defines as "the default ordering table 'ISO
-    /// 14651_2020_TABLE1' … shall be used", and for every other function.
+    /// ordering table), captured at bind time from <c>SpecialNamesBinder.OrderTables</c>; when no ordering-name was
+    /// written, the name of the default ordering table of the edition in force (§2023:15.85.3 AR5). <see langword="null"/> for
+    /// every other function.
     /// <para>⚠ The NAME is not carried: §2023:12.3.7.3 SR9 confines an ordering-name to this one function, so it
     /// identifies nothing outside the SPECIAL-NAMES paragraph, and a bound node carries complete semantics
     /// (the backend never asks the configuration model anything).</para></summary>
@@ -2013,8 +2018,11 @@ public sealed record BoundContinueAfter(BoundExpr Seconds, bool CheckLessThanZer
 /// per-evaluation window runs again when the phrase is evaluated (a dynamic SEARCH's scan-bound prelude): the program
 /// wrote their operands in that phrase, so they are the phrase's references and never the statement's (X3.23-1985 USE FOR DEBUGGING
 /// general rules 5 and 6: "If identifier-1 is specified in a phrase that is not executed or evaluated, the associated debugging section
-/// is not executed").</para></summary>
-public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false) : BoundStatement;
+/// is not executed").</para>
+/// <para><paramref name="OwnScope"/> marks a sequence whose steps the element runs at another point too: the operand of a multi-operand statement that every
+/// implicit statement evaluates for itself (<c>StatementBinder.ImplicitStatement</c>). The steps are one bound instance, so a local one of them
+/// declares (<see cref="BoundIdentify"/>, a function activation's own identification) is declared at each point; the sequence is the scope of its declarations.</para></summary>
+public sealed record BoundSequence(IReadOnlyList<BoundStatement> Steps, bool RepeatsPhraseOperands = false, bool OwnScope = false) : BoundStatement;
 
 /// <summary>⛔ ONE WRITTEN STATEMENT THAT *IS* N SEPARATE STATEMENTS — the multi-operand rule the standard states
 /// SEVEN times, once per verb, in identical words: CLOSE (ISO §2023:14.9.6.4 GR10), FREE (§2023:14.9.15.4 GR2), INITIALIZE
@@ -2381,17 +2389,26 @@ public sealed record BoundSearchWhen(BoundCondition Condition, IReadOnlyList<Bou
 /// of each superordinate table to search is specified by the user in the WHEN phrases"); empty when identifier-1 wrote its own. They are
 /// written in a WHEN phrase, so they are that phrase's references and never the statement's: a data item written only there is not
 /// referenced by an execution that evaluates no WHEN phrase (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6: "If identifier-1 is
-/// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed").</para></summary>
+/// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed").</para>
+/// <para><paramref name="Reference"/> is the reference the statement makes to the table: its first occurrence under the enclosing
+/// subscripts identifier-1 wrote, located once before the scan (<c>SearchBinder.ReferenceOf</c>).</para></summary>
 public sealed record BoundSearch(
-    string IndexField, long Count, TableAllPlace Table, BoundSetTarget? AlsoVaried,
+    string IndexField, TableAllPlace Table, BoundSetTarget? AlsoVaried,
     IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundSearchWhen> Whens, IReadOnlyList<Position> WhenSubscripts,
-    bool IsAll = false, Place? DependItem = null, AccessPath? DynTable = null,
+    Place? Reference, bool IsAll = false, AccessPath? DynTable = null,
     bool CheckSearchIndex = false, bool CheckSearchNoMatch = false, bool IndexBelowTableIsUnsuccessful = true,
     SetIndexTarget? VaryingIndex = null) : BoundStatement, IBoundEvaluatedPhrases, IBoundImplicitOperands
 {
     /// <summary>The OCCURS DEPENDING ON item the scan's bound reads is the table's, not an operand the program wrote (X3.23-1985 USE FOR
     /// DEBUGGING general rule 5: "explicitly references"); the subscripts borrowed from the WHEN phrases are the phrases' own operands.</summary>
-    public IEnumerable<object> ImplicitOperands => DependItem is null ? WhenSubscripts : [DependItem, .. WhenSubscripts];
+    public IEnumerable<object> ImplicitOperands =>
+        [.. new[] { DependItem, Reference }.OfType<Place>(), .. WhenSubscripts];
+
+    /// <summary>The number of occurrences the scan is bounded by: the count of the table's own level (<see cref="Table"/>).</summary>
+    public AllCount Occurrences => Table.Counts[^1];
+
+    /// <summary>The OCCURS DEPENDING ON item whose value is <see cref="Occurrences"/>, or null for a table of another format.</summary>
+    public Place? DependItem => (Occurrences as AllCount.Odo)?.Depending;
 
     /// <summary>Each WHEN condition is evaluated only when the scan reaches it and every earlier one was false.</summary>
     public IReadOnlyList<object> PhraseOperands => [.. Whens.Select(w => (object)w.Condition)];
@@ -2724,8 +2741,10 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 /// it is stored — and not at all when that store raised a size error. Two kinds of receiver carry such steps
 /// (<paramref name="Receiver"/>):
 /// <list type="bullet">
-///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation and the §2023:8.4.3.9.4 GR1 GET (the latter only when the
-///     statement also READS the property), Close is the GR2 SET (<c>OoBinder.OoWrapPropertyOps</c>);</item>
+///   <item>an OBJECT PROPERTY: Open is identifier-3's evaluation, <paramref name="Fetch"/> the §2023:8.4.3.9.4 GR1 GET (when the
+///     statement also READS the property), Close is the GR2 SET (<c>OoBinder.OoWrapPropertyOps</c>). GR3 gives the GET to the "sending
+///     operations" of a property used both ways, so Fetch runs after Open for an operation that reads the property and not for one that only
+///     stores it: the setting operation of a PERFORM VARYING level, whose augmenting operation reads it (§2023:14.9.28.4 GR12, GR13);</item>
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
@@ -2733,7 +2752,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 ///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
 /// </list></summary>
-public sealed record ReceiverBracket(ReceiverBracketKey Receiver, IReadOnlyList<BoundStatement> Open, IReadOnlyList<BoundStatement> Close);
+public sealed record ReceiverBracket(ReceiverBracketKey Receiver, IReadOnlyList<BoundStatement> Open, IReadOnlyList<BoundStatement> Fetch, IReadOnlyList<BoundStatement> Close);
 
 /// <summary>Which receiving operand a <see cref="ReceiverBracket"/> belongs to — the question the emitter asks of each store
 /// (<see cref="Names"/>).</summary>
@@ -2789,13 +2808,13 @@ public sealed record WrittenReceiverKey(Place Reference) : ReceiverBracketKey
 public sealed record BoundReceiverBrackets(BoundStatement Inner, IReadOnlyList<ReceiverBracket> Brackets) : BoundStatement
 {
     /// <summary>Every statement the brackets hold, in source order of the receivers — what an EC pass must reach.</summary>
-    public IEnumerable<BoundStatement> AllSteps() => Brackets.SelectMany(b => b.Open.Concat(b.Close));
+    public IEnumerable<BoundStatement> AllSteps() => Brackets.SelectMany(b => b.Open.Concat(b.Fetch).Concat(b.Close));
 
     /// <summary>This node with <paramref name="map"/> applied to <see cref="Inner"/> and to every bracket step.</summary>
     public BoundReceiverBrackets Mapped(Func<BoundStatement, BoundStatement> map) => this with
     {
         Inner = map(Inner),
-        Brackets = [.. Brackets.Select(b => b with { Open = [.. b.Open.Select(map)], Close = [.. b.Close.Select(map)] })],
+        Brackets = [.. Brackets.Select(b => b with { Open = [.. b.Open.Select(map)], Fetch = [.. b.Fetch.Select(map)], Close = [.. b.Close.Select(map)] })],
     };
 }
 

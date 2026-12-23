@@ -2157,8 +2157,11 @@ have the effect of a CONTINUE statement (§2023:14.9.7.4 GR1 / §2023:14.9.36.4 
   `InheritStep.Seed` records in `InheritedGlobals.Files` before the unit binds, never an undefined data-name), and the claimed
   clauses' antecedent family (LOCK MODE, SAME, OPEN sharing, READ/REWRITE lock phrases, UNLOCK) refuses its forbidden
   shapes in its own right (COBOL2974). The run unit's half of the statements is `TransactionControl`: each element
-  instance's activated clause is a PARTICIPANT whose emitted `__CommitSave` / `__CommitRestore` copy its data items (the
-  listed identifiers and SR9's file status, LINAGE and RECORD DEPENDING items) to and from an image the instance keeps,
+  instance's activated clause is a PARTICIPANT whose emitted `__CommitItems` answers WHERE its data items are (the
+  listed identifiers and SR9's file status, LINAGE and RECORD DEPENDING items), never what they hold: every such item lives in a
+  `StorageCell` (`PtrBindBasedAndAddressablesPass`), and `SavedDataItems` keeps one saved state per cell for the whole run unit, so an item
+  several clauses name (an external item, a container's GLOBAL item, an argument and its formal) has one state and a later activation
+  takes no second one. A formal whose argument is no area is known by its carrier (`CommitItem.Formal`). The states are
   saved at activation (a ROLLBACK before the first COMMIT restores the state at activation, §2023:14.9.36.4 GR3) and at every
   COMMIT that succeeds (§2023:14.9.7.4 GR5); a canceled element or a returned INITIAL program RETIRES its participant (no
   longer restored; deactivated by the next COMMIT or ROLLBACK, §2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6), and the deactivation

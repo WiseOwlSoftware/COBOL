@@ -5,8 +5,8 @@
       "source": "catalog",
       "id": "intrinsic-argument-not-a-value",
       "severity": "error",
-      "title": "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. The phrase words belong to the few functions whose own general format prints them (FIND-STRING, SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — §2023:15.3's argument types are identifiers, literals, and expressions, never a bare reserved word.",
-      "rule": "ISO §2023:8.4.3.2.3 SR8 / §2023:15.3 / §2023:4.2.2 ¶3 (the function's own general format in clause 15 decides)",
+      "title": "A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) that no phrase of the function's general format takes there. An argument is an identifier, a literal, a boolean expression or an arithmetic expression, and a reserved word is none of them. Five functions have phrases made of these words: CONVERT, FIND-STRING, MODULE-NAME, SUBSTITUTE and TRIM. The message names the clause that prints the function's general format.",
+      "rule": "ISO §2023:8.4.3.2.3 SR8 / §2023:4.2.2 ¶3",
       "rule1985": "§1985:IV.4.3.8.3.3 SR1"
     }
   ]

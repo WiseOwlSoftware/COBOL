@@ -1,0 +1,8 @@
+PERFORM L=Rc-Main; Start-Up OF Upper-S;   |
+PERFORM N=Rc-Main; Start-Up OF Upper-S;   |
+GOBACK  L=Rc-Dn; ;                        |
+GOBACK  N=Rc-Dn; ;                        |
+MOVE    L=Rc-In; Only-Sect;               |
+MOVE    N=Rc-In; Only-Sect;               |
+OFF L=[ ]
+OFF N=[ ]

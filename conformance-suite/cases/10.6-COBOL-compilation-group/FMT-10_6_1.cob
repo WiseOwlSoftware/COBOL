@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: FMT-10_6_1
       *> rules: [FMT-10.6.1, GR-10.2-p1, GR-10.2-p2, GR-10.2-p4,
-      *>    GR-10.3-p3, GR-14.6.2.2-p4, GR-14.6.1-p2, 2014-FMT-10.6.1]
+      *>    GR-10.3-p3, GR-14.6.2.2-p4, GR-14.6.1-p2, 2014-FMT-10.6.1,
+      *>    FMT-11.10.2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

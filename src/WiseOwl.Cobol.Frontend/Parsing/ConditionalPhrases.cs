@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Frozen;
 using Antlr4.Runtime;
+using Antlr4.Runtime.Misc;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 
@@ -71,6 +72,10 @@ public static class ConditionalPhrases
         CobolLexer.END_OF_PAGE or CobolLexer.EOP => ConditionalPhraseFamily.EndOfPage,
         _ => null,
     };
+
+    /// <summary>The tokens <see cref="FamilyOfHeadToken"/> names a family for.</summary>
+    internal static readonly int[] HeadTokens =
+        [CobolLexer.SIZE, CobolLexer.EXCEPTION, CobolLexer.OVERFLOW, CobolLexer.INVALID, CobolLexer.END, CobolLexer.END_OF_PAGE, CobolLexer.EOP];
 
     /// <summary>The kind of a parsed phrase.</summary>
     public static ConditionalPhraseKind KindOf(Core.ConditionalPhraseContext phrase)
@@ -467,13 +472,7 @@ public static class ConditionalPhraseAssociation
         const string AlreadySpecified = ": \"If all permitted occurrences of a phrase have already been specified for a given statement, a "
             + "subsequent occurrence of that phrase is not syntactically associated with that statement\"";
         if (KindAt(stream, offending.TokenIndex) is not { } kind) return null;
-        var candidates = new List<Core.ConditionalPhrasesContext>();
-        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
-        {
-            if (c is Core.ConditionalPhrasesContext open) candidates.Add(open);
-            for (var d = ParseTreeTail.LastRuleChild(c); d is not null; d = ParseTreeTail.LastRuleChild(d))
-                if (d is Core.ConditionalPhrasesContext ended) candidates.Add(ended);
-        }
+        var candidates = Candidates(context);
         // Not this rule's error when a candidate may take the phrase: the parse failed for another reason.
         if (candidates.Any(p => MayAssociate(p, kind, edition, Reading.Presumed, anyEditionConstruct: true)))
             return null;
@@ -542,6 +541,40 @@ public static class ConditionalPhraseAssociation
             _ => node.GetRuleContexts<Core.ConditionalPhrasesContext>() is [_, ..]
                 && FormatsOf(node.RuleIndex).Any(f => f.Phrases.Any(k => k.Words == phrase)),
         };
+    }
+
+    /// <summary>The statements a phrase written at a syntax error could be a phrase of: those still open at <paramref name="context"/>
+    /// and those that ended just before it, innermost first.</summary>
+    private static List<Core.ConditionalPhrasesContext> Candidates(ParserRuleContext? context)
+    {
+        var candidates = new List<Core.ConditionalPhrasesContext>();
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+        {
+            if (c is Core.ConditionalPhrasesContext open) candidates.Add(open);
+            for (var d = ParseTreeTail.LastRuleChild(c); d is not null; d = ParseTreeTail.LastRuleChild(d))
+                if (d is Core.ConditionalPhrasesContext ended) candidates.Add(ended);
+        }
+        return candidates;
+    }
+
+    /// <summary>The words of a phrase that no general format of a statement open at <paramref name="context"/> prints at
+    /// <paramref name="edition"/> after <paramref name="previous"/>, when that is the NOT, ON or AT that opens a phrase; empty anywhere else.
+    /// One rule spells the phrases of every statement, so a syntax error after the word finds all of them expected (CALL ... ON: SIZE
+    /// ERROR, and at 2023 the OVERFLOW that edition deleted), and the message names only those a statement open there prints.</summary>
+    internal static IntervalSet WordsNotPrinted(ParserRuleContext? context, ITokenStream stream, IToken? previous, EditionInfo edition)
+    {
+        var none = new IntervalSet();
+        if (previous?.Type is not (CobolLexer.NOT or CobolLexer.ON or CobolLexer.AT) || Candidates(context) is not { Count: > 0 } candidates)
+            return none;
+        bool negated = previous.Type == CobolLexer.NOT || TokenSpan.PreviousDefault(stream, previous.TokenIndex)?.Type == CobolLexer.NOT;
+        var printed = candidates.SelectMany(p => FormatsOf(OwnerRule(p)))
+            .Where(f => f.Construct is null || ConstructRegistry.IsAvailable(edition, f.Construct))
+            .SelectMany(f => f.Phrases).Where(k => k.Negated == negated).Select(k => k.Family).ToHashSet();
+        foreach (int keyword in ConditionalPhrases.HeadTokens)
+            if (!printed.Contains(ConditionalPhrases.FamilyOfHeadToken(keyword)!.Value)) none.Add(keyword);
+        if (!printed.Overlaps([ConditionalPhraseFamily.SizeError, ConditionalPhraseFamily.Exception, ConditionalPhraseFamily.Overflow])) none.Add(CobolLexer.ON);
+        if (!printed.Overlaps([ConditionalPhraseFamily.AtEnd, ConditionalPhraseFamily.EndOfPage])) none.Add(CobolLexer.AT);
+        return none;
     }
 
     /// <summary>The conditional phrase the default-channel tokens from <paramref name="index"/> spell, or null.</summary>

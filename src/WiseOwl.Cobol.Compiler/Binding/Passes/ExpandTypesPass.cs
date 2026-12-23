@@ -135,9 +135,10 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     /// <para>The restriction's carried identity is more than the NAME: the name alone decides correctly WITHIN a
     /// source element (§2023:8.3.2.2 lets a user-defined word be only one type of user-defined word there) and wrongly ACROSS them: two elements may each
     /// declare a non-equivalent type under one name, and §2023:8.5.3.1 makes equivalence — not the spelling — the
-    /// test §2023:14.9.39.3 SR19, §2023:14.9.3.3 SR4/SR5 and §2023:14.8.2.3.2 spend. No diagnostic is
-    /// raised for an unresolved name: §2023:13.18.60.3 SR18 already requires such an entry to be a TYPEDEF, and a
-    /// restriction whose declaration is not in hand falls back to the name comparison rather than rejecting.</para>
+    /// test §2023:14.9.39.3 SR19, §2023:14.9.3.3 SR4/SR5 and §2023:14.8.2.3.2 spend.</para>
+    /// <para>Every declaration visible to the entry is known by now, a later one and the entry's own included (a node type may hold
+    /// a pointer to itself), so a name that finds none is no type-name, and the entry that writes it is refused, once: a copy a
+    /// TYPE clause made of it is not asked again.</para>
     /// <para>⛔ It walks <see cref="DataBinder.ClauseResolutionForest"/>, the TYPEDEF templates too: a template is
     /// itself a form of the type declaration the model compares and keys (<c>StrongTypeModel.EquivalentTypeDeclarations</c>,
     /// <c>TypeIdentityKey</c>), so a pointer member restricted to a type must resolve in the template exactly as in the
@@ -145,9 +146,20 @@ internal sealed class ExpandTypesPass(Core.ProgramUnitContext program) : IDescri
     private static void ResolveRestrictedTypes(DataBinder binder)
     {
         foreach (var item in binder.ClauseResolutionForest())
-            if (item.Pic is { Category: PicCategory.Pointer, RestrictedTypeName: not null, RestrictedTypeDecl: null }
-                && binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
+        {
+            if (item.Pic is not { Category: PicCategory.Pointer, RestrictedTypeName: { } typeName, RestrictedTypeDecl: null }) continue;
+            if (binder.Symbols.Types.TypeDeclarationOf(item, TypeNameCarried.RestrictedPointer) is { } decl)
+            {
                 item.Pic = item.Pic with { RestrictedTypeDecl = decl };
+                continue;
+            }
+            // The refused word restricts nothing, so no later rule compares the pointer's type with an operand's.
+            item.Pic = item.Pic with { RestrictedTypeName = null };
+            if (item.TypeName is not null || item.ClonedFrom is not null || binder.Edition.GateRefuses(WiseOwl.Cobol.Editions.Constructs.UsagePointer2002)) continue;
+            using var _ = binder.Edition.At(item);
+            binder.Expansion.ReportTypeNameUndefined($"USAGE POINTER TO '{typeName}' on '{item.DisplayName}'", typeName,
+                binder.Edition.Edition.CiteRuleFrom2002("§2002:13.16.58.3 GR15", "§2023:13.18.60.4 GR23", y2014: "§2014:13.18.60.3 GR22"));
+        }
     }
 
     /// <summary>Index the lapsed type-declaration members (§2023:8.4.2.2.1 SR4) in the symbol table, now that every declaration

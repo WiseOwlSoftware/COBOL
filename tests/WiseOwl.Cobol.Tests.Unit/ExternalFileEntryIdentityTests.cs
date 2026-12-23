@@ -32,7 +32,38 @@ public sealed class ExternalFileEntryIdentityTests
     /// <summary>A key-level clause naming one key by its bare data-name, unresolved (no record items in this model),
     /// so the fingerprint keys the operand by its spelling.</summary>
     private static KeyLevelCollatingClause KeyClause(string key, string alphabet) =>
-        new([new CollatingKeyOperand { Operand = new WrittenDataName(key) }], alphabet, default);
+        new([new CollatingKeyOperand { Operand = new WrittenDataName(key) }], Standard1(alphabet), default);
+
+    /// <summary>The alphabet-name <paramref name="name"/> of an <c>ALPHABET name IS STANDARD-1</c> clause.</summary>
+    private static CollatingAlphabet Standard1(string name) => new(name, AlphabetDef.Native with { Phrase = "STANDARD-1" }, null, false);
+
+    /// <summary>The alphabet-name <paramref name="name"/> of an <c>ALPHABET name IS "Z" THRU "A"</c> clause.</summary>
+    private static CollatingAlphabet Reversed(string name)
+    {
+        var characters = Enumerable.Range(0, 26).Select(i => (char)('Z' - i)).ToList();
+        var table = CollatingTable.Build(characters.Select((c, i) => (c, i)).ToDictionary(x => x.c, x => x.i), characters, [.. characters], 26);
+        return new(name, new AlphabetDef(CodedSetClass.Alphanumeric, table, null, "literal-phrase"), null, false);
+    }
+
+    /// <summary>§2023:12.4.5.3 GR1g, "The same specification of COLLATING SEQUENCE clauses": an alphabet-name is its own source element's word, so one name for
+    /// two sequences disagrees and two names for one sequence agree, at the file level and at the key level.</summary>
+    [Fact]
+    public void CollatingSequence_IsComparedByTheSequenceItsNameReferences()
+    {
+        FileModel FileLevel(CollatingAlphabet a) { var f = Entry(); f.FileLevelCollating = (a, null); return f; }
+        FileModel KeyLevel(CollatingAlphabet a)
+        {
+            var f = Entry();
+            f.KeyLevelCollating.Add(new([new CollatingKeyOperand { Operand = new WrittenDataName("XA") }], a, default));
+            return f;
+        }
+        foreach (var entry in new Func<CollatingAlphabet, FileModel>[] { FileLevel, KeyLevel })
+        {
+            Assert.False(Agree(entry(Standard1("AA")), entry(Reversed("AA"))));
+            Assert.True(Agree(entry(Standard1("AA")), entry(Standard1("BB"))));
+            Assert.True(Agree(entry(Reversed("AA")), entry(Reversed("BB"))));
+        }
+    }
 
     public static TheoryData<string, Action<FileModel>> Items => new()
     {
@@ -43,7 +74,7 @@ public sealed class ExternalFileEntryIdentityTests
         { "d) RESERVE integer-1", f => f.ReserveAreas = 3 },
         { "e) organization", f => f.Organization = FileOrganization.Relative },
         { "f) access mode", f => f.AccessMode = FileAccessMode.Random },
-        { "g) file-level COLLATING SEQUENCE", f => f.FileLevelCollating = ("REV", null) },
+        { "g) file-level COLLATING SEQUENCE", f => f.FileLevelCollating = (Standard1("REV"), null) },
         { "g) key-level COLLATING SEQUENCE", f => f.KeyLevelCollating.Add(KeyClause("XA", "REV")) },
         { "k) DUPLICATES phrase", f => f.AlternateKeyNames[0] = new AlternateKeyClause { Operand = new WrittenDataName("XA"), Duplicates = false } },
         { "k) number of alternate record keys", f => f.AlternateKeyNames.Clear() },

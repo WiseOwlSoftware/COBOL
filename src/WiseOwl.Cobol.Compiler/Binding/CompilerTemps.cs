@@ -151,7 +151,7 @@ internal sealed class CompilerTemps(DataBinder data)
         t.Uid = data.TakeUid();
         if (model.IsGroup)
             foreach (var child in model.Children)
-                t.AddMember(CloneNode(child, t));
+                AddClone(t, CloneNode(child, t));
         data.State.Forest.AddTemporaryRoot(t);
         Clones.Add((t, model));
         return t;
@@ -164,7 +164,7 @@ internal sealed class CompilerTemps(DataBinder data)
     /// model whose one member is <see cref="CloneNode"/>'s clone of the element with this table's OCCURS clause in place of the
     /// element's own, so the description clauses are copied by the one <see cref="DataBinder.CopyDescriptionToTemp"/> and none is listed here.
     /// <paramref name="cell"/> is the table's member, the item an occurrence of it is addressed by; a dynamic table's CAPACITY
-    /// register (the view <c>DynamicResolve</c> mints for every declared one, §2023:13.18.38.4 GR15) is minted here the same way.</summary>
+    /// register is the one every cloned table gets (<see cref="AddClone"/>).</summary>
     internal DataItem CreateTable(DataItem element, int? occurs, string cobolPrefix, string csPrefix, string tag, out DataItem cell)
     {
         var model = new DataItem { Level = 1, CobolName = cobolPrefix + "MODEL", ClrName = csPrefix + "model" };
@@ -175,15 +175,6 @@ internal sealed class CompilerTemps(DataBinder data)
         model.AddMember(CloneNode(element, model, table));
         var temp = Create(model, cobolPrefix, csPrefix, tag);
         cell = temp.Children[0];
-        if (cell.OccursSpec is { IsDynamic: true } spec)
-            spec.CapacityRegister = new DataItem
-            {
-                Level = 49,
-                ClrName = NamingConvention.CapacityRegisterName(cell.ClrName),
-                Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
-                Parent = cell.Parent,
-                Uid = data.TakeUid(),
-            };
         Clones.Add((cell, element));   // the member's storage form follows the element's (StorageFormPass)
         return temp;
     }
@@ -214,18 +205,7 @@ internal sealed class CompilerTemps(DataBinder data)
         var temp = Create(model, cobolPrefix, csPrefix, tag);
         cell = temp;
         for (int i = 0; i <= dimensions.Count; i++)
-        {
             cell = cell.Children[0];
-            if (cell.OccursSpec is { IsDynamic: true } spec)   // its CAPACITY register, as CreateTable mints one
-                spec.CapacityRegister = new DataItem
-                {
-                    Level = 49,
-                    ClrName = NamingConvention.CapacityRegisterName(cell.ClrName),
-                    Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
-                    Parent = cell.Parent,
-                    Uid = data.TakeUid(),
-                };
-        }
         Clones.Add((cell, element));   // the cell's storage form follows the element's (StorageFormPass)
         return temp;
     }
@@ -257,7 +237,26 @@ internal sealed class CompilerTemps(DataBinder data)
         clone.Uid = data.TakeUid();
         clone.Parent = newParent;
         foreach (var child in src.Children)
-            clone.AddMember(CloneNode(child, clone));
+            AddClone(clone, CloneNode(child, clone));
         return clone;
+    }
+
+    /// <summary>Adds <paramref name="clone"/> to its place in a compiler temporary, and gives a dynamic-capacity table its CAPACITY
+    /// register: the view of the current capacity (§2023:13.18.38.4 GR15) that <c>DynamicResolve</c> mints for a declared table, unnamed
+    /// here because no reference reaches a temporary's subordinate. A copy without it would have no readable count, so the element moves of
+    /// a held variable-length group (§2023:14.6.9.2) could not be built. The register is named after the table once its new siblings have
+    /// allocated its name.</summary>
+    private void AddClone(DataItem parent, DataItem clone)
+    {
+        parent.AddMember(clone);
+        if (clone.OccursSpec is { IsDynamic: true } spec)
+            spec.CapacityRegister = new DataItem
+            {
+                Level = 49,
+                ClrName = NamingConvention.CapacityRegisterName(clone.ClrName),
+                Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
+                Parent = parent,
+                Uid = data.TakeUid(),
+            };
     }
 }

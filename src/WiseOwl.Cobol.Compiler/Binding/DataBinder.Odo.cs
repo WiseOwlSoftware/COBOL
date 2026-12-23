@@ -92,11 +92,11 @@ public sealed partial class DataBinder
                 else if (ph.INITIALIZED() is not null) initialized = true;
                 else if (ph.FROM() is not null && ph.integerOperand() is { } fl)
                 {
-                    if (IntegerOperands.IntegerOperandValue(fl, where) is { } from) fromCap = DynamicBoundWithinMaximum(ph, "FROM", from);
+                    if (IntegerOperands.IntegerOperandValue(fl, where) is { } from) fromCap = DynamicBoundWithinMaximum(ph, "FROM", fl, from);
                 }
                 else if (ph.TO() is not null && ph.integerOperand() is { } tl)
                 {
-                    if (IntegerOperands.IntegerOperandValue(tl, where) is { } to) toCap = DynamicBoundWithinMaximum(ph, "TO", to);
+                    if (IntegerOperands.IntegerOperandValue(tl, where) is { } to) toCap = DynamicBoundWithinMaximum(ph, "TO", tl, to);
                 }
             }
             var dyn = new OccursSpec
@@ -220,10 +220,12 @@ public sealed partial class DataBinder
     /// permissible occurrence number of a dynamic-capacity table, <c>CobolDynTable.MaxOccurrences</c>
     /// (docs/CONFORMANCE.md DOC-A.1-60), and a FROM / TO value above it is refused HERE — it would otherwise compile and
     /// give capacity 0, a table smaller than its written minimum. Returns null for a refused value, under an
-    /// already-failed compile.</summary>
-    private int? DynamicBoundWithinMaximum(Core.OccursDynamicPhraseContext phrase, string which, int? value)
+    /// already-failed compile. A literal beyond the host limit of every integer-n was refused with its value before the bind
+    /// (<c>IntegerOperandPass</c>, COBOL2427), so it is not reported again here.</summary>
+    private int? DynamicBoundWithinMaximum(Core.OccursDynamicPhraseContext phrase, string which, Core.IntegerOperandContext operand, int v)
     {
-        if (value is not { } v || v <= WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences) return value;
+        if (v <= WiseOwl.Cobol.Runtime.CobolDynTable<byte>.MaxOccurrences) return v;
+        if (operand.integerLiteral() is { } literal && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.BeyondHostLimit(literal)) return null;
         using var _ = Edition.At(phrase);
         Edition.Error(DiagnosticCatalog.OccursDynamicBoundAboveMaximum,
             $"OCCURS DYNAMIC {which} {v}: the value exceeds this implementation's maximum of "

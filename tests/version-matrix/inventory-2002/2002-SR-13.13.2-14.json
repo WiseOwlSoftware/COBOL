@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-13.13.2-14",
  "rule-digest": "cb00479c3e47",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#ImpliedReportPicture; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportGroups",
- "test-ref": "conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rg-implied-picture; conformance:cases/13.13@2002-Report-group-description-entry/2002-SR-13_13_2-14",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#ImpliedReportPicture; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ImpliedPicture.cs#Sr9ImpliedFor; src/WiseOwl.Cobol.Compiler/Binding/ReportSectionBinder.cs#BindReportGroups; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.ReportItemDescription.cs#Sr14ImpliedFor",
+ "test-ref": "conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rg-implied-picture; conformance:cases/13.13@2002-Report-group-description-entry/2002-SR-13_13_2-14; conformance:cases/13.15-Report-group-description/pb8077_several_literals_imply_the_picture; conformance:cases/13.15-Report-group-description/pb8077-literals-of-two-classes",
  "notes": "§2002:13.13.2 SR14 implies PIC X(n), 1(n), N(n) for a report item with an alphanumeric, boolean or national VALUE and no PICTURE; with COLUMN PLUS 1 placement (§2002:13.16.14.3 GR3, GR8, GR9) the items abut and print ABCDEFGH101XYZ. The --std 2002 run printed [ABCDEFGH101XYZ      ], equal to the derivation. The national item's two-column width follows §2002:13.16.14.3 GR2 (implementor-defined) and the documented choice DOC-A.1-160."
 }

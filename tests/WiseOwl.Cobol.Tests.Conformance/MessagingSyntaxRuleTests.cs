@@ -236,6 +236,20 @@ public sealed class MessagingSyntaxRuleTests
         else EditionHarness.AssertNoDiagnostic(diagnostics, "COBOL0001");
     }
 
+    /// <summary>§2023:14.9.31.2 prints GIVING underlined and without brackets, so a RECEIVE that omits it is refused for that word, with the optional FROM and without
+    /// it, and never in the words of the communication facility's RECEIVE (MESSAGE or SEGMENT).</summary>
+    [Theory]
+    [InlineData("RECEIVE MT WS-MSG WS-LEN END-RECEIVE.")]
+    [InlineData("RECEIVE FROM MT WS-MSG WS-LEN END-RECEIVE.")]
+    public void ReceiveWithoutGiving_IsRefusedForThatWord(string statement)
+    {
+        var diagnostics = EditionHarness.GetDiagnostics(Prog("PB8014RG", "", statement), 2023);
+        var refusal = Assert.Single(diagnostics, d => d.Contains("error", StringComparison.Ordinal));
+        Assert.Contains("COBOL1850", refusal);
+        Assert.Contains("the GIVING phrase is required on every RECEIVE statement", refusal);
+        Assert.Contains("§2023:14.9.31.2", refusal);
+    }
+
     /// <summary>Below the edition that introduced the facility the edition pass's COBOL0900 is the whole answer: the operands are not
     /// asked, so a program of an earlier edition draws no message-tag screen for a statement its edition does not have.</summary>
     [Theory]

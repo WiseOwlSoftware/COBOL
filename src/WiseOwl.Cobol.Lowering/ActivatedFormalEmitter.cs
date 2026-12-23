@@ -390,7 +390,8 @@ internal sealed class ActivatedFormalEmitter
     }
 
     /// <summary>The <c>CobolArgAdapt.StoreReturn</c> overload a value of its type binds to, with the conversion C# applies to the argument stated: a fixed-point numeric with its
-    /// profile delivers as <c>Int128</c> (an unsigned 16-byte carrier as <c>UInt128</c>) or as its image, every other value as itself.</summary>
+    /// profile delivers as <c>Int128</c> (<see cref="NumValue.Widened"/>: the conversion is stated, as C# finds a <c>ulong</c> argument ambiguous between the two
+    /// 16-byte overloads; an unsigned 16-byte carrier as <c>UInt128</c>) or as its image, every other value as itself.</summary>
     private static EmitExpr StoreReturn(EmitBuilder b, EmitExpr value, EmitExpr? profile)
     {
         string Refused() => $"a RETURNING item delivered as {value.Type}{(profile is null ? "" : " with its profile")} binds no CobolArgAdapt.StoreReturn overload";
@@ -399,8 +400,6 @@ internal sealed class ActivatedFormalEmitter
             {
                 PrimitiveType { Kind: Primitive.String } => b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_String_NumProfile, null, Ret(b), value, profile),
                 PrimitiveType { Kind: Primitive.UInt128 } => b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_UInt128_NumProfile, null, Ret(b), value, profile),
-                // a ulong converts to Int128 and to UInt128 alike: the C# call is ambiguous (CS0121)
-                PrimitiveType { Kind: Primitive.UInt64 } => throw new NotSupportedException(Refused()),
                 _ when NumValue.Widened(b, value) is { } wide => b.Call(RuntimeRefs.CobolArgAdapt.StoreReturn_Nullable_CobolArg_Int128_NumProfile, null, Ret(b), wide, profile),
                 _ => throw new NotSupportedException(Refused()),
             };

@@ -334,7 +334,7 @@ public sealed record OptionsInitialize(OptionsSections Sections, OptionsFill Fil
     public bool Governs(DataItem root, bool workingStorageRoot, bool localStorageRoot) =>
         ((Sections.HasFlag(OptionsSections.WorkingStorage) && workingStorageRoot)
          || (Sections.HasFlag(OptionsSections.LocalStorage) && localStorageRoot))
-        && !(root.HasExternalClause && !root.IsConstantRecord);
+        && !(root.IsDescribedExternal && !root.IsConstantRecord);
 }
 
 /// <summary>The sections an INITIALIZE OPTIONS clause targets (a flags set; ALL ⇒ all three).</summary>

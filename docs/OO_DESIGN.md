@@ -443,9 +443,8 @@ The procedure-division header's BY phrases parse and CARRY on a method: `OoDataB
    characters is `ActivationCategory.FigurativeBoolean`), and a MOVE refusal that names its rule (`MoveViolation`) —
    and the bind-time copy's one refusal the standard does not make is gone (a group argument BY CONTENT into a numeric
    formal: §2023:14.8.2.2 SR2's MOVE admits it). The GR8 reduction is written once (`ActivationArguments.Reduce`);
-   reducing a keyword-less CALL argument before dispatching its shape keeps CALL's boolean arm from passing an
-   identifier that reaches a boolean node on a later argument's B-operator BY CONTENT where §2023:14.9.4.4 GR9a.1 assumes
-   BY REFERENCE. Pair mode is OUTSIDE the prototype signature classification, in the relation:
+   a keyword-less CALL argument is reduced before its shape is dispatched, so a sole identifier is passed BY REFERENCE
+   (§2023:14.9.4.4 GR9 a) 1.). Pair mode is OUTSIDE the prototype signature classification, in the relation:
    `MethodConformanceMismatches` (every formal and a non-object RETURNING), the property accessors (through
    `DescriptionDifference`) and `MoveBinder.ElementMovesOf` ask `OoConformance.SignatureDifference`, and an object-reference description carries
    `ObjectNameIsParameter` (a skeleton's parameter-name; §2023:9.3.8.2.4 makes its identity each expansion's
@@ -627,7 +626,7 @@ evaluates identifier-3 once, with its Prelude, into an identified-object tempora
 and both accessors invoke on that temporary, so the GET and the SET reach the same object however the statement changes
 identifier-3's subscripts in between. WHERE the steps go is the statement's: a binder that places its receivers CLAIMS each
 property receiver (`ProcedureBindState.ClaimInterleavedReceiver`), the wrap gives it a `ReceiverBracket` (the OPEN steps: the
-identification and the GET; the CLOSE steps: the SET) under a `BoundReceiverBrackets` node, and `ReceiverBracketEmitter` places
+identification; the FETCH steps: the GET, left out where the operation only stores, as the initial setting of a PERFORM VARYING property does, §2023:8.4.3.9.4 GR2; the CLOSE steps: the SET) under a `BoundReceiverBrackets` node, and `ReceiverBracketEmitter` places
 it at one of two timings. IDENTIFIED AS IT IS STORED (`Receive` opens the bracket just before the receiver's store and closes
 it just after): the arithmetic statements (§2023:14.7.7 GR4b, through `SizeErrorScope.GuardedStore`, skipping the SET for a
 receiver whose store raised a size error), every MOVE built by `MoveBinder.BindMoveOf` — the written MOVE and the implicit
@@ -859,8 +858,8 @@ differ (COBOL-2002 overrides by name) or it does not check EC-OO-UNIVERSAL alike
 inherited section and C# virtual dispatch (oo_universal_inherit's DERIVED-VOICE). An absent or non-matching name chains base;
 a type with no section ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
 factory object). Box forms are CANONICAL BY DESCRIPTION (each side's storage form is computed independently
-per unit, so "box per your own storage" would desync): a string-carried item → string; a zoned numeric → the display
-IMAGE string (the FormatDisplay/StoreDisplay overload pair bridges native↔image on each side independently); another
+per unit, so "box per your own storage" would desync): a string-carried item → string; a fixed-point numeric of usage DISPLAY or NATIONAL → its
+character IMAGE string (the image is formed from the native value and read back on each side independently); another
 numeric → the native value; an object reference → the reference. Binder:
 `BoundInvokeUniversal`/`BoundUniversalArg` (facts differ in KIND from BoundInvoke — no roster exists);
 SR6/SR7/SR8/SR10 + Tier-C = **0866**. SET Format 5 is live (grammar `dataReference+`; a

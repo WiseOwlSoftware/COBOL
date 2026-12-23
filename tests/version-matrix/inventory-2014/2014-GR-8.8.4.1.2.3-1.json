@@ -3,6 +3,6 @@
  "rule-digest": "1cd97a2c6636",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs; src/WiseOwl.Cobol.Frontend/Expressions/BitString.cs; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindSimpleBooleanCondition",
- "test-ref": "conformance:cases/8.8.4.3-Simple-boolean-condition/SR-8_8_4_3_3-1; conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-SR-8_8_4_1_2_2-1",
+ "test-ref": "conformance:cases/8.8.4.3-Simple-boolean-condition/SR-8_8_4_3_3-1; conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-SR-8_8_4_1_2_2-1; conformance:cases/8.8.4.3-Simple-boolean-condition/pb8050_bnot_before_a_function_identifier; conformance:cases/8.8.2-Boolean-expressions/pb8050_operand_a_word_or_an_invocation_begins",
  "notes": "§2014:8.8.4.1.2.3 GR1: same words. Arms: result 1 is true and result 0 false, for a bare item (SR-8_8_4_3_3-1 T1/F2) and for operator expressions (T3-T5; 2002-SR-8_8_4_1_2_2-1 lines)."
 }

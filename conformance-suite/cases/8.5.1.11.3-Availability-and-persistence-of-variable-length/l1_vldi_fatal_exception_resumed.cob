@@ -1,11 +1,11 @@
 *>--- conformance-case
 *> id: l1_vldi_fatal_exception_resumed
-*> rules: [GR-8.5.1.11.3-5]
-*> accept: [2014]
+*> rules: [GR-8.5.1.11.3-5, 2014-GR-8.5.1.8.2-p2]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---
-      *> ISO 8.5.1.11.3 5) - a fatal exception that is RESUMEd leaves
+      *> ISO 2023:8.5.1.11.3 5) (2014:8.5.1.8.2 5)) - a fatal exception that is RESUMEd leaves
       *> the program's variable-length items as they were
       *> Resources "may be freed automatically when ... 5) the program
       *> containing the data item encounters a fatal exception", but

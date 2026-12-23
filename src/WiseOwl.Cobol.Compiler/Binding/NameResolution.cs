@@ -54,6 +54,22 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
     private IEnumerable<object> QualifierItems(string qualifier) =>
         data.Symbols.DataNames.TryResolve(NameKeys.Key(qualifier), data.ActiveScope, out var items) ? items : [];
 
+    /// <summary>⛔ THE ONE §2023:8.4.3.2.3 SR4 TEST, "Function-pointer-name-1 shall be defined as a function-pointer data item": the
+    /// FUNCTION-POINTER data item the word <paramref name="written"/> names in the active scope, or null. The name is the word the
+    /// reference writes, identified by the symbol table (<see cref="SymbolTable.IdentifyDataName"/>, unqualified: qualification
+    /// is not part of the name form); its candidates are the NEAREST declaring source element's (§2023:8.4.6.2.1 GR3), so a
+    /// contained program's own FUNCTION-POINTER hides a container's GLOBAL one of the same name instead of counting it as a
+    /// rival, and the function-pointers are picked from that narrowed set. A function-identifier with or without the word FUNCTION asks it
+    /// (<c>IntrinsicBinder</c>), and the two readers of a '(' after a name in a list: the subscript segmenter
+    /// (<c>SubscriptBinder.CannotBeSubscripted</c>) and the position walk (<c>PositionBinder.IsFunctionBearing</c>).</summary>
+    internal DataItem? FunctionPointerNamed(Antlr4.Runtime.IToken written, bool report) =>
+        FunctionPointerAmong(data.Symbols.IdentifyDataName(new WrittenQualifiedName(written, []), report));
+
+    /// <summary>The one function-pointer data item among a name's <paramref name="candidates"/> that a function-identifier may be written
+    /// with, or null. The storage-claim pass asks it too, in the scope of the element whose activations it reads.</summary>
+    internal static DataItem? FunctionPointerAmong(NameCandidates<DataItem> candidates) =>
+        candidates.SingleWhere(static c => c.Pic?.Category is PicCategory.FunctionPointer) is { IsTableElement: false } only ? only : null;
+
     /// <summary>The COBOL1639 report for a reference no declaration identifies (kb/Work R30): "not defined"
     /// when the bare name exists nowhere; "does not uniquely identify" when it exists but the qualifiers or an
     /// ambiguity defeat resolution (§2023:8.4.2.2 — qualification shall establish uniqueness). <paramref name="written"/> is the
@@ -166,7 +182,15 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
                     : $"no object or class that '{string.Join(" OF ", spelledQualifiers)}' names has that property ("
                       + data.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.9.2 SR3, SR4", "§2023:8.4.3.9.3 SR3, SR4", y2014: "§2014:8.4.2.9.2 SR3, SR4") + ").");
         else if (data.Symbols.DataNameDeclarationCounts(name, qualifiers, data.ActiveScope) is not { Declared: > 0 } counts)
-            msg = $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
+            // ⛔ NOR IS A SWITCH-STATUS CONDITION-NAME: SPECIAL-NAMES declares it, and its one format is the word alone, so a subscript or a
+            // qualifier leaves the reference in no format; written alone where a data item is required, it identifies none.
+            msg = written is not null && data.Symbols.Identify(dref.cobolWord(), NameClasses.SwitchCondition, report: false)?.Symbol is { } status
+                ? $"'{spelled}' is the condition-name of the {(status.IsOn ? "on" : "off")} status of the switch '{status.ImplementorName}' that SPECIAL-NAMES declares, "
+                  + (qualifiers.Count > 0 || dref.dataReferenceSuffix().Length > 0
+                      ? $"and '{text}' is no reference to it: a switch-status condition-name is written alone, with no qualifier or subscript ("
+                        + data.Edition.Edition.CiteRule("§1985:VI.6.3.1.4", "§2023:8.4.4.2", y2002: "§2002:8.4.3.1", y2014: "§2014:8.4.3.1") + ")."
+                      : $"not a data item, so this reference identifies no data item ({data.Edition.Edition.Quoted()}).")
+                : $"'{text}' is not defined — no declaration in this source element gives the name '{spelled}', so "
                 + $"the statement's reference identifies no resource ({data.Edition.Edition.Quoted()}). Check the spelling, or declare the item.";
         else if (qualifiers.Count == 0)
             msg = $"'{text}' does not uniquely identify a data item — {counts.Declared + reportEntries} declarations share the "
@@ -281,7 +305,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The screen of <see cref="ScreenImplicitLinkageReferences"/> over OCCURS DEPENDING ON objects a statement
     /// reads beside its operand's place: the SEARCH statement's, whose search ends at the table's current number of
-    /// occurrences (<c>OdoModel.SearchDepending</c>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
+    /// occurrences (<see cref="Bound.BoundSearch.DependItem"/>), and the counts of <see cref="ScreenImplicitLinkageCounts"/>.</summary>
     internal void ScreenImplicitLinkageObjects(Core.DataReferenceContext dref, IEnumerable<Place> objects)
     {
         if (!data.Linkage.HasUnreferenceableLinkage) return;

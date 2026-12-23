@@ -26,13 +26,9 @@
       *>    conjunction (8.8.2) => B"1000"; 8.8.2 rule 10 fixes the value length at the largest boolean
       *>    ITEM referenced (4), and the formal is PIC 1(4), so DISPLAY shows "1000". The whole channel
       *>    used to be refused outright at bind.
-      *>  S6 - `USING "AB" B1 B-AND B2` is TWO arguments, and the first one lands in a booleanExpression
-      *>    node on the SECOND one's B-operator (the {boolExprAhead()}? predicate's scan runs to the
-      *>    statement's period). GR8 reduces it back: an operator-free booleanExpression IS its bare
-      *>    valueOperand, whose two legs are `arithmeticExpression | nonNumericLiteral` - so "AB" is
-      *>    literal-2 and crosses to the PIC X(2) formal => "AB", beside B"1000" for the second. Recovering
-      *>    only the arithmetic leg left the literal classified as nothing and staged a RUN-TIME
-      *>    NotImplemented ("CALL USING argument '\"AB\"'") on conforming source.
+      *>  S6 - `USING "AB" B1 B-AND B2` is TWO arguments, and the B-AND is the second one's alone (8.8.2
+      *>    joins two operands with it). "AB" is literal-2 (GR8) and crosses to the PIC X(2) formal
+      *>    => "AB", beside B"1000" for the second.
       *>  S5 - `USING 7` with a BY VALUE formal: 14.9.4.4 GR9 b) assumes BY VALUE (the mode is derived from
       *>    the formal, not left to the copy-out), 14.9.4.3 SR23 is satisfied because 7 is a numeric
       *>    literal, and GR10's COMPUTE gives +0007; MOVE to PIC ZZZ9 => "   7".

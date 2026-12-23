@@ -340,12 +340,14 @@ unaryLogicalExpression
 
 primaryCondition
     // COBOL-2002 boolean forms (ISO §2023:8.8.4.2.2 relation / §2023:8.8.4.3 simple condition) — gated by the
-    // boolExprAhead() predicate so it fires ONLY when a B-operator (or a parenthesized boolean literal — kb/Work
-    // PB1370) is actually present in this condition;
-    // a normal comparison returns false and falls to comparisonExpression UNCHANGED (the shared rule is
+    // boolRelationAhead() predicate, so it fires ONLY when one of the relation's two operands, or the simple condition's
+    // one, is a boolean expression by its own tokens: a boolean operator beside an operand at this nesting level, or a
+    // parenthesized boolean literal (kb/Work PB1370, PB8050). A boolean operator in a function's argument or a subscript
+    // is that argument's, so `FUNCTION INTEGER-OF-BOOLEAN(A B-OR B) = 7` is a normal comparison.
+    // A normal comparison returns false and falls to comparisonExpression UNCHANGED (the shared rule is
     // untouched — the DEVLOG-621 regression lesson). booleanExpression's leaf is valueOperand, so the binder
-    // unwraps a B-op-free operand back to a normal operand (BindPrimaryBoolean).
-    : {boolExprAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
+    // unwraps the relation's operator-free operand back to a normal operand (BindPrimaryBoolean).
+    : {boolRelationAhead()}? booleanExpression ( comparisonOperator booleanExpression )?
     | comparisonExpression
     | booleanLiteral
     | LPAREN condition RPAREN
@@ -382,8 +384,8 @@ comparisonOperand
 // arithmeticExpression (kb/Work PB1413: the "but ONE" this comment then claimed was the same kind of false). Both
 // are screened by ExpressionFormationPass / ArithmeticFormationRules (COBOL1719), alongside §2023:8.8.1.2 Table 3's
 // (unary, unary) cell — one mechanism for both adjacency tables, run by the compile-time evaluator too. The tiers
-// are SUPERSET-parsed (no edition predicate); they are reached ONLY through the boolExprAhead()-gated
-// primaryCondition ENTRY (or COMPUTE F2), so a condition with no B-operator and no parenthesized boolean literal
+// are SUPERSET-parsed (no edition predicate); they are reached ONLY through the boolRelationAhead()-gated
+// primaryCondition ENTRY, the boolExprAhead()-gated operands and COMPUTE F2, so a condition with no B-operator and no parenthesized boolean literal
 // never enters them (the shared comparisonExpression rule is untouched — the DEVLOG-621 lesson). The introduction
 // gates (B-operators 2002, shifts 2023) are the ONE BooleanOperatorGate, asked per site by VersionConformancePass
 // and per directive fragment by the conditional-compilation stage — residue migration #2, kb/Work PB1370. ──
@@ -412,12 +414,9 @@ comparisonExpression
     | comparisonOperand IS? NOT? (POSITIVE | NEGATIVE | ZERO)      // sign condition (merged from signCondition); §2023:8.8.4.7.2 prints the keyword ZERO only — PB510
     | comparisonOperand ( comparisonOperator comparisonOperand )?  // existing relational + bare operand
     ;
-    // NOTE (Phase-4a increment 2, DEVLOG 621): the boolean RELATION (§2023:8.8.4.2.2) and the simple boolean
-    // CONDITION (§2023:8.8.4.3) are STAGED RESIDUE — a booleanExpression alternative here disturbed the shared
-    // parser's comparison DFA (subscripted / ref-mod comparisons at 2002+ regressed: `ELEM(I) = x` → "no
-    // viable alternative"), so the condition-context boolean forms are deferred to a focused grammar pass.
-    // The boolean OPERATORS work in COMPUTE Format 2 (its own dedicated computeStatement alt, isolated from
-    // conditions). `IF (a B-AND b)` etc. are NOT yet supported.
+    // The boolean relation (§2023:8.8.4.2.2 Format 2) and the simple boolean condition (§2023:8.8.4.3) are
+    // primaryCondition's own alternative, never one here: a booleanExpression alternative in this shared rule disturbed
+    // its prediction (`ELEM(I) = x` drew "no viable alternative").
 
 // ⛔ THE ONE CLASS-CONDITION ALTERNATIVE LIST (ISO §2023:8.8.4.4.2), read off the PRINTED general format (PDF
 // page 224 / printed 194, rendered): identifier-1 IS [NOT] followed by a brace group of FOURTEEN alternatives
@@ -709,9 +708,9 @@ functionArgList
 // §2023:8.4.3.2.2 format's argument alternative (SR7 bars it for intrinsics — a bind-time diagnostic, not a parse
 // error). A superset rule: which words a given function admits is the binder's §15 job.
 // §2023:8.4.3.2.3 SR8: "Argument-1 shall be an identifier, a literal, a boolean expression, or an arithmetic
-// expression." The boolean arm sits behind the ARGUMENT-scoped boolArgAhead() predicate (kb/Work PB65,
-// FMT-15.45.2): it fires only when a B-operator belongs to THIS argument, so a bare boolean literal / item still
-// takes its literal / expression arm and a following B-AND outside the argument list is not this argument's.
+// expression." The boolean arm sits behind the boolExprAhead() predicate (kb/Work PB65, FMT-15.45.2): it fires only when
+// a B-operator belongs to THIS argument, so a bare boolean literal / item still takes its literal / expression arm, and a
+// B-AND of a later argument, of a nested function's argument or after the argument list is not this argument's.
 // An ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier Format 9) is "an identifier" in SR8's sense, and SR10 names class
 // pointer for a user-defined function's BY VALUE argument (kb/Work PB1060: `F(ADDRESS OF A)` was COBOL0901
 // "'ADDRESS' is a reserved word"). It is the ONE `addressIdentifier` rule (kb/Work PB1021); ADDRESS heads no other
@@ -720,7 +719,7 @@ functionArgument
     : fnArgPhraseWord
     | OMITTED
     | addressIdentifier
-    | {boolArgAhead()}? booleanExpression
+    | {boolExprAhead()}? booleanExpression
     | nonNumericLiteral
     | arithmeticExpression
     ;
@@ -746,7 +745,7 @@ fnArgPhraseWord
 // CompileTimeExpressionEvaluator (DESIGN-compile-time-expressions.md §4). ──
 
 // One compile-time operand (a >>DEFINE value, a >>EVALUATE selection-subject / >>WHEN object). Operand-kind
-// disambiguation reuses the boolExprAhead() predicate (the primaryCondition mechanism): booleanExpression is
+// disambiguation is the boolExprAhead() predicate every other operand position asks: booleanExpression is
 // entered ONLY when a real B-operator is present, or the operand is a parenthesized boolean literal — §2023:8.8.2's
 // "a boolean expression enclosed in parentheses", which has no operator to find (kb/Work PB1370: `>>DEFINE X AS
 // (B"101")` was malformed); otherwise an arithmetic operand (a single numeric literal too — GR5 reclassification
@@ -873,12 +872,9 @@ argument
 // literal-2, a figurative constant, NULL and a lone numeric literal keep the literal arm — and a numeric literal that is
 // the LEFT OPERAND of an operator does not (`{!numericLiteralIsLeftOperand()}?`: `5 + 1` is the expression).
 // `booleanExpression` is a separate value channel (D-B1: a '0'/'1' bit-string world), and it takes the proven
-// {boolExprAhead()}? gate — the predicate `primaryCondition` uses — because its leaf `valueOperand` is
-// `arithmeticExpression | nonNumericLiteral` and matches every operand the other arms match. The gate's scan is
-// condition-shaped and runs to the statement's period, so in `USING BY CONTENT N + 1 BY CONTENT B1 B-AND B2` the FIRST
-// argument already takes this arm. That is harmless by construction: the binder reduces an operator-free boolean node
-// to its bare operand (ActivationArguments.Reduce, kb/Work PB3760), so the predicate decides which NODE an operand
-// parses into, never what it MEANS; narrowing a SHARED condition predicate for a local reason is the DEVLOG-621 lesson.
+// {boolExprAhead()}? gate, because its leaf `valueOperand` is `arithmeticExpression | nonNumericLiteral` and matches
+// every operand the other arms match. The gate reads THIS operand alone, so in `USING BY CONTENT N + 1 BY CONTENT B1
+// B-AND B2` the first argument is the arithmetic expression it is written as.
 // ⛔ THE ADDRESS-IDENTIFIER (§2023:8.4.3.1.2 identifier FORMAT 9) IS identifier-4 / identifier-5 HERE (kb/Work PB239 for
 // CALL, §2023:14.9.4.3 SR3/SR4; PB1021 for INVOKE, §2023:14.9.23.3 SR9/SR19): a sending operand whatever the mode.
 // ADDRESS is reserved and heads no other alternative, so the arm is unambiguous.
@@ -1183,9 +1179,13 @@ subscriptList
     ;
 
 // ALL is §2023:8.4.2.3.3 SR6's subscript (an intrinsic argument's `table (ALL)`, a SORT table's rightmost subscript); the
-// binder screens it where SR6 does not admit it.
+// binder screens it where SR6 does not admit it. Before a literal or a figurative-constant word it is the ALL of the
+// figurative constant that word completes (§2023:8.3.3.6.2 Formats 1 to 6), an argument of the keyword-omitted function
+// (§2023:8.4.3.2.3 SR8): no subscript is a literal of those kinds. Before any other word it is a subscript here, and
+// `ALL constant-name` and `ALL symbolic-character` (Formats 6 and 7) are read by the binder, which knows the reference is a
+// function's (WrittenListReader.ArgumentItems).
 subscriptItem
-    : ALL
+    : {!allFigurativeAhead()}? ALL
     | functionArgument
     ;
 
@@ -1258,9 +1258,10 @@ functionAddressIdentifier
 // ⛔ §2023:8.4.3.13.3 SR4 ("This identifier format shall not be specified as a receiving operand") is why the rule
 // appears only in the SENDER slot below.
 // ⛔ identifier-1 IS ANY IDENTIFIER FORMAT (§2023:8.4.3.1.3 SR1), so it is the one sendingIdentifier and the binder asks its
-// category (§2023:8.4.3.13.3 SR1). The nonNumericLiteral arm is first and cannot overlap: a literal heads no identifier.
+// category (§2023:8.4.3.13.3 SR1). The literal arm is first and cannot overlap: a literal heads no identifier. It is every literal, as CALL's
+// literal-1 is, because the class of literal-1 is a syntax rule (SR2) the binder states about the literal, not a parse error at the word after it.
 programAddressIdentifier
-    : ADDRESS OF? PROGRAM (nonNumericLiteral | sendingIdentifier)
+    : ADDRESS OF? PROGRAM (literal | sendingIdentifier)
     ;
 
 // ⛔ THE IDENTIFIER IN A SENDING POSITION IS ONE RULE. Where a general format writes `identifier-n` and the statement only reads

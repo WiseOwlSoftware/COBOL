@@ -3,6 +3,6 @@
  "rule-digest": "e39b69a7c17a",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMembers; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
- "test-ref": "conformance:cases/14.9.2-ADD/pb228_add_corresponding_values; conformance:cases/14.9.2-ADD/GR-14_9_2_4-5; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb228_add_corresponding_values; conformance:cases/14.9.2-ADD/GR-14_9_2_4-5; conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair; conformance:cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4; conformance:cases/14.7.6-CORRESPONDING/pb8042_corresponding_dynamic_table",
  "notes": "§2014:14.9.2.3 GR5. Arms: pairs chosen by 14.7.5 (pb228 'K=42 N=4 T=9': the non-numeric namesake and unmatched items stay); each pair as its own ADD: truncation per pair (pb228 'B= 3.3') and size error per pair (pb229 'B= 15 C=999'). pb228 passed at 2014; the others passed when run at 2014 (widen). A probe with a REDEFINES overlap showed the pairs applied one after another."
 }

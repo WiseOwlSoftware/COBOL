@@ -62,6 +62,8 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
 
         public ImmutableArray<EmitStmt> EmitProcedureRange(PcRange range, string comment = "", Local? lastUsed = null) =>
             owner.Isolated(() => inner.EmitProcedureRange(range, comment, lastUsed));
+
+        public EmitExpr? NothingHandled() => inner.NothingHandled();
     }
 
     /// <summary>What <paramref name="write"/> lowers outside the two-phase shape being built (another emitter's statements, a statement of a phrase): the shape the
@@ -185,7 +187,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     {
         if (!brackets.HasBrackets(receiver)) return body();
         var scope = ecState.SizeScope;
-        return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body), scope?.Identification is { } phase ? phase.Identifying : null));
+        return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body), around: scope?.Identification is { } phase ? phase.Identifying : null));
     }
 
     /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A STATEMENT WITH NO SIZE ERROR PHRASE AND CHECKING OFF. "If the
