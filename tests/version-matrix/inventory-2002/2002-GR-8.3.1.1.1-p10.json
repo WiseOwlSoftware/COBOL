@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.3.1.1.1-p10",
  "rule-digest": "86d1f3ec3908",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same",
- "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p10",
- "notes": "§2002:8.3.1.1.1 p10 second sentence: two source elements naming the same externalized (EXTERNAL) name refer to the same instance. Caller sets HELLO, callee shows it and sets WORLD, caller shows WORLD; matches .out at 2002. The first sentence (one kind per name) is a program obligation; the reader reported COBOL2213 refusals of a program-name/EXTERNAL-data clash at 2002 from 2023 twins, but no 2002 suite case witnesses that arm."
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames.Same; src/WiseOwl.Cobol.Compiler/Binding/ExternalizedNamespace.cs#Check",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-GR-8_3_1_1_1-p10; conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-program; conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-class; conformance:cases/8.3.2.2-User-defined-words/pb8150-property-and-method; conformance:cases/8.3.2.2-User-defined-words/pb8150-method-and-external-data",
+ "notes": "§2002:8.3.1.1.1 p10. Second sentence: two source elements naming the same externalized (EXTERNAL) name refer to the same instance: the caller sets HELLO, the callee shows it and sets WORLD, the caller shows WORLD. First sentence (one kind per name): COBOL2213 refuses, at 2002, one name for a method and a program, a class, an EXTERNAL item or a property (kb/Work PB8150); the control pb8150_externalized_names_of_one_kind runs."
 }
