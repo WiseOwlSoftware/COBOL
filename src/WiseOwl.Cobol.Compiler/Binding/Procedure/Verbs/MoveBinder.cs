@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Antlr4.Runtime;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Oo;
@@ -186,11 +187,11 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (move.sendingOperand() is not { } send || move.moveReceivingPhrase() is not { } targets)
             return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"MOVE '{WrittenSource.Of(move)}': Format 1 prints one sending operand and "
                 + $"TO identifier-2 … ({ctx.Edition.Edition.CiteRule("§1985:VI.6.18.2", "§2023:14.9.25.2", y2002: "§2002:14.8.24.1", y2014: "§2014:14.9.24.1")})");
-        BoundOperand source = SendingOperand(send, "MOVE source");
+        BoundOperand source = host.SendingId.Bind(send, "MOVE source");
         // An INDEX-NAME sending operand (kb/Work R16): MOVE is not among §2023:13.18.38.3 SR7's five index-name
         // contexts — the same judgment the SR1 arm below applies to class-index DATA ITEMS (COBOL0809).
         // Without it, a string-category receiver would abort at RUN time and a numeric one silently compute.
-        if (send.dataReference() is { } sdref)
+        if (send.sendingIdentifier()?.dataReference() is { } sdref)
         {
             using var sendingAt = ctx.Edition.At(sdref);   // the operand's own position, not the statement's
             if (host.Expr.ScreenIndexNameOperand(source, WrittenSource.Of(sdref), "a MOVE sending operand"))
@@ -438,24 +439,6 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     private static Place ElementPlace(PlaceCursor tableCursor, DataItem table, MethodLocal v) =>
         (table.IsDynamicTable ? tableCursor.DynamicElement(new PositionLocal(v)) : null)?.ToPlace() ?? tableCursor.Indexed(new PositionLocal(v)).ToPlace();
 
-    /// <summary>
-    /// ⛔ THE ONE BINDING OF A <c>{identifier | literal}</c> SENDING OPERAND — the grammar's one
-    /// <c>sendingOperand</c> rule, as MOVE's identifier-1 / literal-1 (§2023:14.9.25.2), the FROM phrases of WRITE,
-    /// REWRITE and RELEASE (their implicit MOVE, <see cref="BindFromPhrase"/>) and INITIALIZE's REPLACING item
-    /// (§2023:14.9.20.3 SR4's "MOVE statement with identifier-2 or literal-1 as the sending item"). A function-identifier
-    /// is a sending item of its function's category (§2023:15.2), and an inline method invocation is one of the
-    /// identifier formats §2023:14.9.25.3 SR3's designation reaches (§2023:8.4.3.1.2 Format 4);
-    /// §2023:8.4.3.2.3 SR1 and §2023:8.4.3.4.3 SR1 keep both off the receiving side, where no rule offers them.
-    /// <paramref name="position"/> names the operand in the refusal of a shape the rule cannot produce.
-    /// </summary>
-    public BoundOperand SendingOperand(Core.SendingOperandContext send, string position) =>
-        send.literal() is { } lit ? host.Expr.LiteralOperand(lit)
-        : send.dataReference() is { } dref ? host.Expr.FieldOperand(dref)
-        : send.functionCall() is { } fc ? host.Intrinsic.IntrinsicOperand(fc)
-        : send.inlineMethodInvocation() is { } imi ? host.Oo.OoInlineInvocationOperand(imi)
-        : send.classObjectOrPointerIdentifier() is { } id ? host.AddressId.ClassObjectOrPointerOperand(id, position)
-        : BoundFailure.Refused<BoundOperandError>(ctx.Edition, position);
-
     // ── The … FROM and … INTO phrases ───────────────────────────────────────────────────────
 
     /// <summary>The FUNCTION-IDENTIFIER class restriction of a FROM phrase (<see cref="FromPhraseRules.FunctionCategories"/>): a SET per
@@ -477,9 +460,9 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     /// RESULT, whose class and category are its type-name (§2023:8.5.2.1), so a function returning one is no alphanumeric,
     /// boolean or national function and every FROM-phrase function rule refuses it (§2023:14.9.51.3 SR4, §2023:14.9.32.3 SR2,
     /// §2023:14.9.35.3 SR9). It is asked first, as the category screens ask it.</para></summary>
-    private bool ScreenFromFunctionClass(BoundOperand source, Core.FunctionCallContext? fc, FromPhraseRules rules, FileModel file)
+    private bool ScreenFromFunctionClass(BoundOperand source, Core.SendingOperandContext send, IToken? functionName, FromPhraseRules rules, FileModel file)
     {
-        if (fc is null || rules.FunctionCategories is not { } admitted || rules.FunctionRuleCite is not { } functionRule)
+        if (functionName is null || rules.FunctionCategories is not { } admitted || rules.FunctionRuleCite is not { } functionRule)
             return true;
         string category;
         if (source is BoundFieldOperand { Place.Item: var resultItem } && StrongTypeModel.StrongGroupType(resultItem).Name is { } typeName)
@@ -489,10 +472,10 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // §2002:14.8.33.2 SR8 / SR9 restrict only "an intrinsic function"; a user-defined function (a signature the unit's
         // functions hold) is judged by the verb's MOVE-validity rule alone until COBOL-2014 widens the rule to "a function"
         // (§2014:14.9.33.2 SR7 / SR8, §2023:14.9.35.3 SR8 / SR9).
-        if (rules.IntrinsicOnlyBefore2014 && ctx.Edition.DialectLevel < 2014 && host.Intrinsic.SignatureOf(fc) is not null)
+        if (rules.IntrinsicOnlyBefore2014 && ctx.Edition.DialectLevel < 2014 && host.Intrinsic.SignatureOf(functionName) is not null)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.FromPhraseFunctionClass,
-            $"{rules.Statement} {WrittenSource.Of(fc)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "
+            $"{rules.Statement} {WrittenSource.Of(send)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "
             + $"category {category}");
         return false;
     }
@@ -514,7 +497,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
     public BoundMove? BindFromPhrase(FromPhraseRules rules, FileModel file, Place record, Core.SendingOperandContext? send)
     {
         if (send is null) return null;   // no FROM phrase
-        BoundOperand source = SendingOperand(send, rules.Statement);
+        BoundOperand source = host.SendingId.Bind(send, rules.Statement, out var functionName);
         // identifier-1 shall not be the file's record area (§1985:IX.4.9.3 SR1 and siblings) — the rule is the
         // verb's own, asked before the implicit MOVE's, exactly as BindIntoPhrase asks it through CheckIntoReceiver.
         if (source is BoundFieldOperand { Place: var sender })
@@ -523,7 +506,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // extended to an inline method invocation. §2023:14.9.51.3 SR4, §2023:14.9.35.3 SR9 and §2023:14.9.32.3 SR2 each restrict
         // "a FUNCTION-IDENTIFIER" by name, and none states a rule for an inline invocation, so what governs it is
         // the phrase's own implicit MOVE, which BindMoveOf applies.
-        ScreenFromFunctionClass(source, send.functionCall(), rules, file);
+        ScreenFromFunctionClass(source, send, functionName, rules, file);
 
         // ── §2023:14.9.32.3 SR4, "Literal-1 shall not be a zero-length literal." RELEASE's alone: neither
         // §2023:14.9.51.3 nor §2023:14.9.35.3 states it for the FROM phrase of WRITE / REWRITE, so it is carried on the
@@ -569,10 +552,10 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                 $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.DisplayName}' has no FROM phrase");
             return null;
         }
-        BoundOperand source = SendingOperand(send, rules.Statement);
+        BoundOperand source = host.SendingId.Bind(send, rules.Statement, out var functionName);
         if (source is BoundOperandError) return null;   // already diagnosed
         sending = source;
-        if (!ScreenFromFunctionClass(source, send.functionCall(), rules, file)) return null;
+        if (!ScreenFromFunctionClass(source, send, functionName, rules, file)) return null;
         // literal-1 "shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant".
         if (source is BoundNumericLiteral { FunctionValue: false } or BoundFigurative or BoundAllLiteral or BoundPredefinedNull)
         {

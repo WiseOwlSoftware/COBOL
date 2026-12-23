@@ -1554,19 +1554,19 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
             Cite2014 = "ISO §2014:14.9.13.3 GR6, through §2014:14.9.17.3 GR1 (implementor extension)",
         };
 
-    /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one: §2002:13.16.16.2 SR2,
+    /// <summary>The DEFAULT clause's establishment of a default value at the VALIDATE statement's stage one: §2023:13.18.17.3 SR2,
     /// "Literal-1 or the data item referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of
     /// the entry as the receiving operand". The validity is asked once per entry (<c>ValidateBinder.ScreenClauses</c>), so the move each VALIDATE
     /// binds takes <see cref="ValidityAskedByStatement"/>.</summary>
     public static readonly ImplicitMovePhrase ValidateDefault =
-        new("a DEFAULT clause", "§2023:13.18.17.3 SR2") { Cite2002 = "§2002:13.16.16.2 SR2", Cite2014 = "§2014:13.18.17.2 SR2" };
+        new("a DEFAULT clause", "ISO §2023:13.18.17.3 SR2") { Cite2002 = "ISO §2002:13.16.16.2 SR2", Cite2014 = "ISO §2014:13.18.17.2 SR2" };
 
-    /// <summary>The DESTINATION clause's implicit MOVE at the VALIDATE statement's stage two: §2002:13.16.17.2 SR1, "a
+    /// <summary>The DESTINATION clause's implicit MOVE at the VALIDATE statement's stage two: §2023:13.18.18.3 SR1, "a
     /// syntactically correct MOVE statement results when that data item is the receiving operand and the subject of the entry … is the sending
     /// operand", and §2002:13.16.17.3 GR6, the move "according to the rules for the MOVE statement". Screened once per entry, as
     /// <see cref="ValidateDefault"/>.</summary>
     public static readonly ImplicitMovePhrase ValidateDestination =
-        new("a DESTINATION clause", "§2023:13.18.18.3 SR1") { Cite2002 = "§2002:13.16.17.2 SR1", Cite2014 = "§2014:13.18.18.2 SR1" };
+        new("a DESTINATION clause", "ISO §2023:13.18.18.3 SR1") { Cite2002 = "ISO §2002:13.16.17.2 SR1", Cite2014 = "ISO §2014:13.18.18.2 SR1" };
 
     /// <summary>The VALIDATE statement's hold of an occurs-depending table's number of occurrences: §2023:14.9.50.4 GR7 c, the value of the data item
     /// the DEPENDING phrase references "is evaluated as soon as the clause is encountered during the format validation stage" and "establishes, for
@@ -1576,12 +1576,12 @@ public sealed record ImplicitMovePhrase(string Statement, string Cite)
         new("the evaluation of an OCCURS clause's DEPENDING phrase", "§2023:14.9.50.4 GR7c")
         { Cite2002 = "§2002:14.8.46.3 GR7c", Cite2014 = "§2014:14.9.46.3 GR7c" };
 
-    /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2002:13.16.60.2 SR1, "Literal-1 or the data item
+    /// <summary>The VALIDATE-STATUS clause's implicit MOVE at the VALIDATE statement's stage five: §2023:13.18.62.3 SR1, "Literal-1 or the data item
     /// referenced by identifier-1 shall be valid as a sending operand for a MOVE statement specifying the subject of the entry as the receiving operand",
     /// and §2002:13.16.60.3 GR4, "an implicit MOVE statement in which literal-1 or the current content of the data item referenced by identifier-1 is the
     /// sending operand". Screened once per entry, as <see cref="ValidateDefault"/>.</summary>
     public static readonly ImplicitMovePhrase ValidateStatus =
-        new("a VALIDATE-STATUS clause", "§2023:13.18.62.3 SR1") { Cite2002 = "§2002:13.16.60.2 SR1", Cite2014 = "§2014:13.18.62.2 SR1" };
+        new("a VALIDATE-STATUS clause", "ISO §2023:13.18.62.3 SR1") { Cite2002 = "ISO §2002:13.16.60.2 SR1", Cite2014 = "ISO §2014:13.18.62.2 SR1" };
 
     /// <summary>ACCEPT format 2's transfer — ISO §2023:14.9.1.4 GR6, "The ACCEPT statement causes the information
     /// requested to be transferred to the data item specified by identifier-2 according to the rules for the MOVE

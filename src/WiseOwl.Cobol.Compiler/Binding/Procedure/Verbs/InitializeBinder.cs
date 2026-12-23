@@ -542,8 +542,8 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
             return InitializeQualification.ViaValue;
         // GR5c2 — "The REPLACING phrase is specified and the category of the elementary data item is one of the
         // categories specified in the REPLACING phrase".
-        foreach (var (rcats, _, _) in spec.Replacements)
-            if (rcats.Contains(cat)) return InitializeQualification.ViaReplacing;
+        foreach (var replacement in spec.Replacements)
+            if (replacement.Categories.Contains(cat)) return InitializeQualification.ViaReplacing;
         // GR5c3 — "The DEFAULT phrase is specified"; GR5c4 — "Neither the REPLACING phrase nor the VALUE phrase is
         // specified" (the bare COBOL-85 form, which defaults everything GR5a did not exclude).
         if (spec.ToDefault || (!spec.ToValue && !spec.HasReplacing)) return InitializeQualification.ViaDefault;
@@ -655,11 +655,11 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
                     // GR23/GR25/GR26 forbid it to hold anything but NULL or an address of its type; the implicit SET
                     // is the store GR4 describes, so §2023:14.9.39.3 SR19/SR20/SR22 hold it, and SR10/SR12 an object
                     // reference's class (PointerStoreScreen.ScreenImplicitSet).
-                    // identifier-2 is a data item, an object-view (§2023:8.4.3.1.2 Format 5), or an address-identifier (Format 9), which SET
-                    // Formats 7 and 9 print.
-                    { Sender: BoundFieldOperand or BoundAddressOperand } replacement =>
-                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), replacement.Sender, replacement.Written, $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY")
-                            ? new InitializeSetFrom(cur.ToPlace(), replacement.Sender) : null,
+                    // identifier-2 is a data item, or an identifier that references a temporary one: an object-view (§2023:8.4.3.1.2
+                    // Format 5), SELF, an address-identifier (Format 9), a function's or a method's result.
+                    { Sender: BoundFieldOperand { Place: var sender } } replacement =>
+                        host.PointerStore.ScreenImplicitSet(cur.ToPlace(), sender.Item, replacement, $"INITIALIZE REPLACING {InitializeCategories.Spelling(cat)} DATA BY")
+                            ? new InitializeSetFrom(cur.ToPlace(), sender) : null,
                     // `REPLACING … BY NULL`: GR4's SET receiving-operand TO NULL — the same
                     // action the GR6c default gives, written this time rather than implied.
                     { Sender: BoundPredefinedNull } => new InitializeSetNull(cur.ToPlace()),

@@ -86,10 +86,12 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
         var identificationMark = host.Window.Mark;
         Place src;
-        if (host.Expr.ComputedIdentifier(sending) is { } computed)
+        if (host.SendingId.Temporary(sending, $"{verbName} CORRESPONDING") is { } computed)
         {
-            // A function-identifier or an inline method invocation (§2023:8.4.3.1.2 Formats 1 and 4): its temporary item is the group,
-            // evaluated once, at the start of the statement (§2023:14.7.6). An intrinsic function's value is elementary (§2023:8.4.3.2.4 GR1).
+            // An identifier that references a temporary item: a function's or a method's result is the group when its RETURNING item is
+            // one (§2023:8.4.3.2.4 GR1), evaluated once, at the start of the statement (§2023:14.7.6). An operand with no item is an
+            // intrinsic function's value or a counter register, both elementary; the item of an address-identifier, an object-view or
+            // SELF is elementary too, and the group screen below refuses it as it refuses a declared one.
             if (computed is not BoundFieldOperand { Place: var temporary })
             {
                 if (computed is not BoundOperandError)

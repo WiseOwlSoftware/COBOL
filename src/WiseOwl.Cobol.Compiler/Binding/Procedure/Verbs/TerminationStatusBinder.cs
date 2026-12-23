@@ -101,21 +101,20 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     /// error of rejecting a legal STATUS literal.</summary>
     private BoundOperand? StatusOperand(Core.StatusPhraseContext sp)
     {
-        if (sp.sendingOperand() is not { } send)
-            return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
-        using var statusAt = ctx.Edition.At(send);   // the operand's own position, not the statement's
-        // The one reading of `{identifier | literal}` (§2023:8.3.3 for a literal; a function-identifier and an inline method invocation are identifiers).
-        var op = host.Move.SendingOperand(send, "the STOP RUN / GOBACK status operand");
+        if (sp.sendingOperand() is not { } written) return null;   // WITH ERROR / NORMAL, no STATUS value — GR2/GR3's implementor indication
+        using var statusAt = ctx.Edition.At(written);   // the operand's own position, not the statement's
+        string text = WrittenSource.Of(written);
+        var op = host.SendingId.Bind(written, "the STOP RUN / GOBACK status operand");
         // §2023:13.18.38.3 SR7 — the STATUS phrase is NOT one of the five contexts that may reference an
         // index-name (a subscript, PERFORM/SEARCH VARYING, SET, a relation condition).
-        if (host.Expr.ScreenIndexNameOperand(op, WrittenSource.Of(send), "the STOP RUN / GOBACK status operand"))
-            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{WrittenSource.Of(send)}' in a termination-status phrase");
-        return ScreenStatusOperand(op, WrittenSource.Of(send));
+        if (host.Expr.ScreenIndexNameOperand(op, text, "the STOP RUN / GOBACK status operand"))
+            return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"index-name '{text}' in a termination-status phrase");
+        return ScreenStatusOperand(op, text);
     }
 
     /// <summary>⛔ THE POSITION'S SCREEN, KEYED ON THE BOUND SHAPE — never on which parse arm produced it.
-    /// Asking SR3/SR4 inside the <c>sp.literal()</c> arm and SR2 inside the
-    /// <c>sp.dataReference()</c> arm would be wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
+    /// Asking SR3/SR4 of the operand written as a literal and SR2 of the one written as an identifier
+    /// would be wrong on BOTH sides of the general format: §2023:13.10.4 GR1 makes a
     /// constant-name's effect "as if literal-1 … were written where constant-name-1 is written", so
     /// <c>78 K VALUE 1.5.</c> + <c>STATUS K</c> arrives on the dataReference arm AS a numeric literal and would skip
     /// SR3 entirely (compiling clean and exiting 1); and §2023:12.3.7.4 GR11 makes a symbolic-character
@@ -141,9 +140,19 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
     {
         switch (op)
         {
+            // SR2/SR6 for a FUNCTION-IDENTIFIER, asked before the literal rules because a function folded to its value is still
+            // identifier-1: the item it references is an integer one (an integer function, §2023:15.2 GR5) or of usage display or
+            // national (an alphanumeric or a national function, GR1 and GR3). A numeric function that is no integer
+            // function, an index function and a boolean one meet neither alternative.
+            case var _ when IntrinsicArgumentRules.FunctionIsNotDisplayOrNational(op, out var category):
+                if (category is PicCategory.Numeric && IntrinsicResultType.IsIntegerOperand(op)) break;
+                StatusError($"the status operand '{text}' is a function-identifier of category {ItemCategory.CategoryName(category)}"
+                    + (category is PicCategory.Numeric ? " whose function is not an integer function" : "")
+                    + "; it shall reference an integer data item or a data item with usage display or usage national", "SR2", "SR6");
+                break;
             // SR3/SR7 — a NUMERIC literal-1 shall be an integer. (A non-numeric literal-1 is unconstrained here;
             // SR4/SR8 bars only the zero-length one.)
-            case BoundNumericLiteral { FunctionValue: false } num when !IsIntegerLiteralText(num.Text):
+            case BoundNumericLiteral num when !IsIntegerLiteralText(num.Text):
                 StatusError($"the numeric status literal '{text}' shall be an integer", "SR3", "SR7");
                 break;
             // SR4/SR8 — literal-1 shall not be a zero-length literal (alphanumeric, national or boolean alike).
@@ -155,9 +164,6 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
             // it (COBOL2576) and handed back a BoundOperandError.
             // SR2/SR6 — an integer data item, OR a data item with usage display or usage national.
             case BoundFieldOperand { Place: var place } when !AdmittedStatusItem(place):
-            // …and an operand that references a temporary item without storage: an intrinsic function's value, a counter register, an
-            // address-identifier.
-            case BoundComputedOperand or BoundNumericLiteral { FunctionValue: true } or BoundAddressOperand when !AdmittedStatusValue(op):
                 StatusError($"the status operand '{text}' shall reference an integer data item or a data "
                     + "item with usage display or usage national", "SR2", "SR6");
                 break;
@@ -212,15 +218,6 @@ internal sealed class TerminationStatusBinder(BinderContext ctx, StatementBinder
         // makes `WS-CODE PIC X(3)` legal, and the one the arithmetic funnel could not express).
         return usage is Usage.Display or Usage.National;
     }
-
-    /// <summary>§2023:14.9.42.3 SR2 / §2023:14.9.18.3 SR6 of a temporary item that has no storage: an integer function's value or a counter
-    /// register is an integer data item (the ONE integer classifier); an alphanumeric function has "an implicit usage display" and a national
-    /// one "an implicit usage national" (§2023:15.2). A numeric function is neither: "A numeric function shall not be specified where an
-    /// integer operand is required" (§2023:8.4.3.2.3 SR11), and §2023:15.2 gives it no usage. A boolean function's usage is bit, and an
-    /// address-identifier is of class pointer.</summary>
-    private static bool AdmittedStatusValue(BoundOperand value) =>
-        IntrinsicResultType.IsIntegerOperand(value)
-        || IntrinsicResultType.OperandCategory(value) is PicCategory.Alphanumeric or PicCategory.National;
 
     /// <summary>A numeric literal is an INTEGER when it carries no decimal separator and no exponent
     /// (§2023:8.3.3.3.2 / §2023:8.3.3.3 — the literal's written form decides; DECIMAL-POINT IS COMMA is normalized by

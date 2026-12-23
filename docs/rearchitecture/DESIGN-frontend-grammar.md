@@ -2969,8 +2969,8 @@ its own generated accessors.
 
 | Rule | Shape | Positions | Bound by |
 |---|---|---|---|
-| `sendingOperand` | `literal \| functionCall \| inlineMethodInvocation \| dataReference`: a SENDING `{identifier-n \| literal-n}` (§2023:8.4.3.1.2 Formats 1 and 4 are identifiers) | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1, the status operand of STOP RUN and GOBACK, the method name of INVOKE | `MoveBinder.SendingOperand` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
-| `sendingIdentifier` | `functionCall \| inlineMethodInvocation \| dataReference`: a SENDING `identifier-n` whose position prints no literal | identifier-1 of ADD, SUBTRACT and MOVE CORRESPONDING, identifier-10 of SET LOCALE | `ExpressionBinder.ComputedIdentifier` for the function-identifier (the word FUNCTION written or omitted) and the method invocation, which reference a temporary data item; the position's own reading of the data reference |
+| `sendingIdentifier` | `addressIdentifier \| functionCall \| inlineMethodInvocation \| dataReference \| objectView \| selfAndSuper`: a SENDING `identifier-n`, which is "any of the formats for an identifier" (§2023:8.4.3.1.3 SR1) | PERFORM TIMES, GO TO DEPENDING, WRITE ADVANCING, STRING and UNSTRING senders, INSPECT's identifier-1, INVOKE's identifier-2, SET LOCALE, SEND, identifier-1 of ADD, SUBTRACT and MOVE CORRESPONDING, the operand of ADDRESS OF PROGRAM and ADDRESS OF FUNCTION, and `sendingOperand` | `SendingIdentifierBinder` |
+| `sendingOperand` | `literal \| sendingIdentifier`: a SENDING `{identifier-n \| literal-n}` | the operands of ADD, SUBTRACT, MULTIPLY, DIVIDE ahead of TO / FROM / BY / INTO, MOVE, the WRITE / REWRITE / RELEASE FROM phrases, INITIALIZE REPLACING, every INSPECT operand after identifier-1, the CALL and CANCEL target, the STOP / GOBACK status, the report CODE clause, DEFAULT, VALIDATE-STATUS, ENABLE / DISABLE KEY | `SendingIdentifierBinder` (INITIALIZE first admits NULL on the literal slot, §2023:8.4.3.10.3 SR1; INSPECT applies its own §2023:14.9.22.3 SR3 screens); the arithmetic verbs bind it through the expression spine |
 | `arithmeticPhraseOperand` (written `+` at every position) | Format 1's receivers `{identifier [rounded-phrase]} …` or a GIVING form's one sending operand, every shape with an optional ROUNDED | ADD TO, SUBTRACT FROM, MULTIPLY BY, DIVIDE INTO, DIVIDE BY | `ArithmeticBinder.Format1Receivers` / `GivingSendingOperand`, through `ArithmeticOperandRole` |
 | `arithmeticGivingPhrase` | `GIVING {identifier [rounded-phrase]} …` | ADD, SUBTRACT, MULTIPLY, DIVIDE | `ArithmeticBinder` |
 
@@ -2980,14 +2980,29 @@ must reach `ArithmeticBinder` at every verb and draw the one COBOL1689 refusal t
 own wider rule and ADD / SUBTRACT / DIVIDE INTO a narrower one, the same error was a named refusal at MULTIPLY and
 a parse error (COBOL2269) at the other three, and DIVIDE's REMAINDER formats bound the INTO phrase whole, so `INTO
 B C` compiled clean; DIVIDE's BY phrase, which prints the same sending operand in Formats 3–5, wrote
-`sendingOperand` and parse-errored on both shapes. The fold only widens what parses; the four verbs' refusal goldens show it. A position whose printed shape differs is not a copy: an identifier only (INSPECT's identifier-1, GO TO
-DEPENDING, STRING / UNSTRING's sender), an identifier or an integer (PERFORM TIMES, WRITE ADVANCING), and the
-argument forms of CALL and INVOKE. DISPLAY's `{identifier-1 | literal-1} …` IS this shape but still writes the set
+`sendingOperand` and parse-errored on both shapes. The fold only widens what parses; the four verbs' refusal goldens show it. A position whose printed shape differs is not a copy, but its identifier is still the one rule: an identifier only
+(INSPECT's identifier-1, GO TO DEPENDING, STRING / UNSTRING's sender) is `sendingIdentifier`, an identifier or an integer
+(PERFORM TIMES, WRITE ADVANCING) is `integerLiteral | sendingIdentifier`, and the argument forms of CALL and INVOKE have
+their own shapes. DISPLAY's `{identifier-1 | literal-1} …` IS this shape but still writes the set
 inline: naming the rule parses every legal DISPLAY identically and moves the error-recovery boundary, so `DISPLAY
 COLUMN.` (a data item named by a reserved word) counts more syntax errors on its way to the §2023:8.9 funnel's named
 diagnostic.  It stays inline until that recovery is settled.
 
-  No rule other than `sendingOperand` offers its four shapes as sibling alternatives. 
+**A sending identifier is parsed by format and judged by its position.** `sendingIdentifier` lists the formats of
+§2023:8.4.3.1.2 once, and no position lists formats of its own, so a format is never a parse error at one statement
+and legal at the next. `SendingIdentifierBinder` resolves the format once: a function-identifier written with or without the word
+FUNCTION (§2023:8.4.3.2.3 SR2; without it the word parses as a `dataReference`), an inline method invocation, an
+object-view, SELF, an address-identifier, a counter register, or a reference to a declared item. The class, category or integer a
+position asks for is a syntax rule of its statement; the statement asks it of the BOUND operand and refuses it with its own
+message and citation. A position whose rules give a bare word another meaning first (CALL's program-prototype-name, SET
+LOCALE's locale-name, INSPECT's receiving identifier-1) asks `SendingIdentifierBinder.Temporary`, which answers only an
+identifier that references a temporary item. `SendingIdentifierPositionTests` states the answer of every position for every
+format at every edition from COBOL-2002.
+
+Five rules list formats of an identifier themselves, each because its shape is not a sending identifier:
+`primaryExpression` (an address-identifier is no operand of an expression, and an expression follows), `objectReferenceTerm`
+and `propertyObject` (an object reference), `arithmeticPhraseOperand` (a receiver and a sender in one slot) and
+`displayStatement` (below). `SendingOperandDriftTests` fails on a sixth.
 
 A literal position admits a constant-name too: "constant-name-1 may be used anywhere that a format specifies a literal
 of the class and category of constant-name-1" (§2023:13.10.3 SR2). So a slot that prints `literal-n` writes

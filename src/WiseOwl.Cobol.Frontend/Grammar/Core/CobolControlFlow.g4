@@ -123,11 +123,9 @@ performOptions
 
 // §2023:14.9.28.2 Format 2: `{identifier-1 | integer-1} TIMES` — an identifier includes a function-identifier
 // (§2023:8.4.3.1.2 / §2023:8.4.3.2.4 GR1: it references a temporary item; SR2's "an integer" is met by an integer-type
-// function). functionCall FIRST — it begins with the FUNCTION token, so the alternation is unambiguous (the
-// DISPLAY / INSPECT / FROM slots follow the same shape). kb/Work PB86: the arm was missing (a parse error), and
-// the keyword-omitted spelling bound but ran ONCE.
+// function), so the arm is the one sendingIdentifier.
 performTimes
-    : (integerLiteral | functionCall | inlineMethodInvocation | refDataReference1=dataReference) TIMES
+    : (integerLiteral | sendingIdentifier) TIMES
     ;
 
 performUntil
@@ -376,15 +374,13 @@ evaluateWhenItem
 // narrowing belongs HERE, in the parser, not in a pair of bind-time ifs.
 // Arm order is deliberate — ANTLR takes the first matching alternative, and Format 2 is a proper superset of
 // Format 1's prefix.
-// identifier-1 is an IDENTIFIER, so it admits §2023:8.4.3.1.2 Format 1 (a function-identifier) and Format 4 (an inline
-// method invocation) as every sending identifier position does (kb/Work PB1421 — the PB86 PERFORM … TIMES shape:
-// the arm was missing and `DEPENDING ON FUNCTION INTEGER(X)` was a parse error). A function-identifier references
+// identifier-1 is an IDENTIFIER, so it is the one sendingIdentifier. A function-identifier references
 // a temporary elementary data item (§2023:8.4.3.2.4 GR1), so §2023:14.9.17.3 SR1's "numeric elementary data item that is an
 // integer" is met by an integer function and refused for a numeric one (§2023:8.4.3.2.3 SR11) — at bind, by the ONE
-// operand-class screen (OperandPositions.GoToDependingSelector). functionCall FIRST: it is keyword-led.
+// operand-class screen (OperandPositions.GoToDependingSelector).
 goToStatement
     : GO TO? refProcedureName1=procedureName+ DEPENDING ON?                 // §2023:14.9.17.2 Format 2 (depending)
-      (functionCall | inlineMethodInvocation | refDataReference1=dataReference)
+      sendingIdentifier
     | GO TO? refProcedureName2=procedureName                                // §2023:14.9.17.2 Format 1 (unconditional)
     | GO TO?                                              // ANSI X3.23-1985 target-less GO TO — no ISO 2023
                                                           // format prints it; DELETED by ISO 2002 and gated by
@@ -597,8 +593,9 @@ stopStatement
 // status-phrase) — only `ERROR` and `NORMAL` are underlined, and `WITH` and `STATUS` are not; the STOP figure
 // at §2023:14.9.42.2 carries the identical underlining, which is why ONE rule is right for both verbs and why
 // fixing it here fixes both (feedback_scan_all_similar).
-// The operand is `{identifier-n | literal-n}` in a sending role, so the one sendingOperand rule: a function-identifier and an
-// inline method invocation are identifiers (§2023:8.4.3.1.2 Formats 1 and 4; kb/Work PB7995).
+// The operand is `identifier-1 | literal-1` and the statement only reads it ("literal-1 or the contents of the data item
+// referenced by identifier-1 are passed to the operating system", §2023:14.9.42.4 GR5): the one sendingOperand, whose class
+// TerminationStatusBinder asks (§2023:14.9.42.3 SR2).
 statusPhrase
     : WITH? (ERROR | NORMAL) STATUS? sendingOperand?
     ;

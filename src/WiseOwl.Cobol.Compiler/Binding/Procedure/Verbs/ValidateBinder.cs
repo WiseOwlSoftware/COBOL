@@ -497,7 +497,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var targets = new List<ValidateStatusFor>();
             foreach (var dref in status.dataReference())
             {
-                if (ReferenceEquals(dref, status.refDataReference1)) continue;   // identifier-1, the sending operand
                 using var atTarget = ctx.Edition.At(dref);
                 if (Decides(item, dref) && ScreenStatusTarget(item, dref) is { } target) targets.Add(target);
                 else clean = false;
@@ -616,20 +615,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// reported. A constant-name or symbolic-character stands where literal-1 does (§2023:13.10.3 SR2), asked first, as <see cref="DefaultSender"/> asks.</summary>
     private BoundOperand? StatusSender(Core.ValidateStatusClauseContext s)
     {
-        if (s.literal() is { } lit) return host.Expr.LiteralOperand(lit);
-        return SenderOf(s.refDataReference1, "a VALIDATE-STATUS clause's sending operand");
+        return SenderOf(s.sendingOperand(), "a VALIDATE-STATUS clause's sending operand");
     }
 
-    /// <summary>Identifier-1 of a DEFAULT or VALIDATE-STATUS clause, a sending operand of the MOVE the clause makes (§2023:13.18.17.3 SR2), classified
+    /// <summary>Literal-1 or identifier-1 of a DEFAULT or VALIDATE-STATUS clause, identifier-1 being a sending operand of the MOVE the clause makes (§2023:13.18.17.3 SR2), classified
     /// as every procedure operand is (<c>ExpressionBinder.ClassifyBareReference</c>): a VARYING counter of the entry or of an entry above it in scope
     /// (§2023:13.18.64.4 GR4 NOTE: "as a source data item ... or as part of the identifier in the DEFAULT clause"), a constant-name or symbolic-character
-    /// standing for a literal (§2023:13.10.3 SR2), a keyword-omitted function, a register, or the data item the reference resolves to. An index-name
+    /// standing for a literal (§2023:13.10.3 SR2), a register, the data item the reference resolves to, or the temporary item of any other identifier format. An index-name
     /// is no MOVE sending operand (§2023:13.18.38.3 SR7). Null when the reference is refused (reported).</summary>
-    private BoundOperand? SenderOf(Core.DataReferenceContext dref, string where)
+    private BoundOperand? SenderOf(Core.SendingOperandContext? operand, string where)
     {
-        using var at = ctx.Edition.At(dref);
-        var sender = host.Expr.FieldOperand(dref);
-        if (host.Expr.ScreenIndexNameOperand(sender, WrittenSource.Of(dref), where)) return null;
+        if (operand is null) return null;
+        using var at = ctx.Edition.At(operand);
+        var sender = host.SendingId.Bind(operand, where);
+        if (host.Expr.ScreenIndexNameOperand(sender, WrittenSource.Of(operand), where)) return null;
         return sender is BoundOperandError ? null : sender;
     }
 
@@ -887,14 +886,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// (GR4, "NONE" being a context-sensitive word of the clause, §2023:8.10) and for an identifier the resolver reported.</summary>
     private BoundOperand? DefaultSender(Core.ValidateDefaultClauseContext d)
     {
-        if (d.literal() is { } lit) return host.Expr.LiteralOperand(lit);
         if (IsNone(d)) return null;
-        return SenderOf(d.dataReference(), "a DEFAULT clause's sending operand");
+        return SenderOf(d.sendingOperand(), "a DEFAULT clause's sending operand");
     }
 
     /// <summary>DEFAULT NONE (§2002:13.16.16.1): the context-sensitive word (§2023:8.10), which the grammar reads as a one-word data reference.</summary>
     private bool IsNone(Core.ValidateDefaultClauseContext d) =>
-        d.dataReference() is { } r && ctx.CobolWords.Is(r.GetText(), "NONE");   // a >>COBOL-WORDS synonym of NONE included (§2023:7.3.10.4 GR2)
+        d.sendingOperand()?.sendingIdentifier()?.dataReference() is { } r && ctx.CobolWords.Is(r.GetText(), "NONE");   // a >>COBOL-WORDS synonym of NONE included (§2023:7.3.10.4 GR2)
 
     /// <summary>Bind <c>VALIDATE { identifier-1 } …</c> (§2023:14.9.50.2).</summary>
     public BoundStatement Bind(Core.ValidateFacilityStatementContext v)
@@ -1476,7 +1474,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private bool DefaultReadsHeldCell(DataItem item, Operand operand)
     {
         var (declared, container) = ClausesOf(item);
-        if (declared?.Default is not { } clause || clause.dataReference() is null || IsNone(clause) || _refusedClauses.Contains(item)
+        if (declared?.Default is not { } clause || clause.sendingOperand()?.sendingIdentifier() is null || IsNone(clause) || _refusedClauses.Contains(item)
             || OperandsOf(declared, container, operand) is not { DefaultSender: { } sender } operands)
             return false;
         bool found = false;
@@ -1532,7 +1530,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier is or names a VARYING counter of its entry or of an entry above it
     /// (§2002:13.16.62.2 SR2), so its value depends on the occurrence.</summary>
     private bool DefaultReadsCounter(DataItem item) =>
-        ClausesOf(item).Clauses?.Default?.dataReference() is { } written
+        ClausesOf(item).Clauses?.Default?.sendingOperand()?.sendingIdentifier() is { } written
         && CountersInScope(item).Any(c => ReportGroupRules.HasWord(written, c.Name));
 
     /// <summary>How a reference a condition or another clause of the statement makes reads its data item (§2002:13.16.16.3 GR1, through

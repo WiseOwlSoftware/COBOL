@@ -112,6 +112,14 @@ internal static class ReceivingOperandForms
         : n.functionAddressIdentifier() is not null ? NonReceivableForm.FunctionAddress
         : NonReceivableForm.ProgramAddress;
 
+    /// <summary>The form of a <c>sendingIdentifier</c> whose statement makes it a receiving operand (INSPECT's identifier-1 with
+    /// REPLACING or CONVERTING), or null for a data reference, which the resolved receiver's own prohibitions judge, and for the two
+    /// computed formats (see <see cref="NonReceivableForm"/>).</summary>
+    internal static NonReceivableForm? FormOf(Core.SendingIdentifierContext s) =>
+        s.addressIdentifier() is { } address
+            ? address.programAddressIdentifier() is not null ? NonReceivableForm.ProgramAddress : NonReceivableForm.DataAddress
+            : FormOfOoIdentifier(s.objectView() ?? (Antlr4.Runtime.ParserRuleContext?)s.selfAndSuper());
+
     /// <summary>The form of an OO identifier written as the sole primary of an expression (<c>SoleOperand.OoIdentifier</c>)
     /// where the position makes it a receiving operand without a receiving grammar slot — CALL Format 1's keyword-less
     /// identifier-2 under the prevailing BY REFERENCE (§2023:14.9.4.3 SR5 "specified or implied"). Null for an inline method
