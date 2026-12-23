@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-10_5_3-1
-      *> rules: [2002-GR-10.5.3-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-10.5.3-1, 2014-FMT-10.6.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:10.5.3 GR1 (COBOL compilation group). An output test: the

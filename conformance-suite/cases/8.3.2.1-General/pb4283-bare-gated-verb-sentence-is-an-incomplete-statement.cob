@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4283-bare-gated-verb-sentence-is-an-incomplete-statement
-*> rules: [SR-8.3.2.1-1]
+*> rules: [SR-8.3.2.1-1, 2014-FMT-14.9.14.1]
 *> source-format: free
 *> portable: unverified
 *>---

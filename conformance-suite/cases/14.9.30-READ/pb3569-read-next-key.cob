@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3569-read-next-key
-      *> rules: [GR-14.9.30.4-19, FMT-14.9.30.2]
+      *> rules: [GR-14.9.30.4-19, FMT-14.9.30.2, 2014-FMT-14.9.29.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

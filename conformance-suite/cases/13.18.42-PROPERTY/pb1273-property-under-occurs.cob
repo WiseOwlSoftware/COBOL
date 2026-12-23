@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1273-property-under-occurs
-*> rules: [SR-13.18.42.3-2]
+*> rules: [SR-13.18.42.3-2, 2014-SR-13.18.42.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

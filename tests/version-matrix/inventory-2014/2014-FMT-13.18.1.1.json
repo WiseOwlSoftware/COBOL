@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.1.1",
+ "rule-digest": "f7db596b2c89",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#alignedClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#ALIGNED",
+ "test-ref": "conformance:cases/13.18.1-ALIGNED/pb487_aligned_bit_layout",
+ "notes": "One required word. The bit positions pb487_aligned_bit_layout prints change if ALIGNED is dropped."
+}

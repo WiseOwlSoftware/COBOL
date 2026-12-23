@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7655_char_standard1_positions
       *> rules: [AR-15.15.3-2, GR-12.3.7.4-7, GR-12.3.7.4-8,
-      *>    2014-AR-15.14.2-2]
+      *>    2014-AR-15.14.2-2, 2014-FMT-15.14.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

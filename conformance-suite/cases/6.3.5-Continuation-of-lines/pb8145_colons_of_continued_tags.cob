@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8145_colons_of_continued_tags
-      *> rules: [SR-6.3.5-2]
+      *> rules: [SR-6.3.5-2, 2014-SR-6.3.4-p7]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

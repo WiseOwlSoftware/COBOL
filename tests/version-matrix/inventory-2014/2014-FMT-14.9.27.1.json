@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.27.1",
+ "rule-digest": "de79be7702a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performTarget; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#BindPerform",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-FMT-14_9_27_1; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-FMT-14_8_27_1; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf20_inline_outofline_set; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf21_varying_sequence; conformance:cases/14.9.28-PERFORM/l1_perform_thru_through_equivalent; conformance:cases/14.9.28-PERFORM/pb86_perform_times_function_count; conformance:cases/14.9.28-PERFORM/l1_perform_test_before_default; conformance:cases/14.9.28-PERFORM/pb431-inline-head-two-control-phrases; conformance:cases/14.9.28-PERFORM/pb438-f3-when-other-below-2023; conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85",
+ "notes": "§2014:14.9.27.1. Out-of-line and inline, THRU and THROUGH, TIMES identifier and integer, UNTIL with TEST BEFORE and AFTER, VARYING with AFTER and BY omitted: the accept cases (g2prf21 omits BY); TEST without WITH: pb7030_perform_through_test_forms_85; two control phrases inline refused (COBOL2117): pb431; the 2023 exception-checking format refused: pb438; UNTIL EXIT refused: the draft."
+}

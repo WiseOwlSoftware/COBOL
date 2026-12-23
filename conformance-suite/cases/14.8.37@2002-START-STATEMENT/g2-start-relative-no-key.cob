@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-start-relative-no-key
-      *> rules: [2002-GR-14.8.37.3-8, 2014-GR-14.9.37.3-8]
+      *> rules: [2002-GR-14.8.37.3-8, 2014-GR-14.9.37.3-8,
+      *>    2014-FMT-14.9.37.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

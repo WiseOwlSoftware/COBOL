@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_10-p1
-      *> rules: [2002-GR-8.10-p1]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.10-p1, 2014-GR-8.10-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.10 p1 (Language fundamentals). An output test: the

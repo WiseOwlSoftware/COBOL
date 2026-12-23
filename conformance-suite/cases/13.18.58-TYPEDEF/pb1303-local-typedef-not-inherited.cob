@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1303-local-typedef-not-inherited
 *> rules: [GR-13.18.58.4-3, SR-8.4.6.2.1-p1, GR-8.4.6.2.2-p2,
-*>    2014-GR-13.18.58.3-3]
+*>    2014-GR-13.18.58.3-3, 2014-GR-8.4.5.1.1-p2]
 *> source-format: free
 *> portable: unverified
 *>---

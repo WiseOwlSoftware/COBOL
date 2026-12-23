@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-national-of-refmod-substitution
-*> rules: []
+*> rules: [2014-AR-15.61.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

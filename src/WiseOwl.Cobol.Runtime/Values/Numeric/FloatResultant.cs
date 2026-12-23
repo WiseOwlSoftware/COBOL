@@ -96,14 +96,14 @@ public static class FloatResultant
     /// <summary>The unchecked landing of an SDIDI <c>Sig × 10^Exp</c> (exact — its significand never exceeds 34
     /// digits, so its magnitude always fits the carrier).</summary>
     [GeneratedCodeCallable]
-    public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNaN ? double.NaN :
+    public static double FromDec(CobolDec v, CobolRounding mode, bool single) => v.IsNonFinite ? v.ToDouble() :
         Unchecked(LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o), o, mode);
 
     /// <inheritdoc cref="TryFromReal"/>
     [GeneratedCodeCallable]
     public static bool TryFromDec(CobolDec v, CobolRounding mode, bool single, bool underflowIsSizeError, out double landed)
     {
-        if (v.IsNaN) { landed = double.NaN; return true; }   // no size error: the item holds the NaN
+        if (v.IsNonFinite) { landed = v.ToDouble(); return true; }   // no size error: the item holds the NaN or the infinity
         landed = LandExact(v.Sig < 0, CobolDec.UAbs(v.Sig), -v.Exp, mode, single, out Outcome o);
         return Admits(o, mode, underflowIsSizeError);
     }
@@ -182,10 +182,10 @@ public static class FloatResultant
 
     /// <summary>The unchecked (no-phrase) landing's disposition: the landed value, an overflow included (ISO/IEC 60559's
     /// overflow result for the mode, CONFORMANCE.md DOC-A.1-70), EXCEPT a PROHIBITED value the format cannot represent
-    /// exactly, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
+    /// exactly, one past its range included, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
     /// identifier unchanged whether or not checking is enabled.</summary>
     private static double Unchecked(double landed, Outcome o, CobolRounding mode) =>
-        o is Outcome.Rounded or Outcome.Underflow && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
+        o != Outcome.Exact && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
 
 
     /// <summary>A binary64 intermediate. Into a binary64 resultant it IS representable — every mode stores it

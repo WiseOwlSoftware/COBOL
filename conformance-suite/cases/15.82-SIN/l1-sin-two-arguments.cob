@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1-sin-two-arguments
-      *> rules: [FMT-15.82.2, RV-15.6-T21.76, 2014-RV-15.6-T22.71]
+      *> rules: [FMT-15.82.2, RV-15.6-T21.76, 2014-RV-15.6-T22.71,
+      *>    2014-FMT-15.77.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

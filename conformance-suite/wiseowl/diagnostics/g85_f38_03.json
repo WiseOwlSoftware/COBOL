@@ -1,6 +1,4 @@
 {
-  "refuse-at": [
-    "85"
-  ],
+  "refuse-at": ["85", "2014"],
   "expect": "COBOL1504"
 }

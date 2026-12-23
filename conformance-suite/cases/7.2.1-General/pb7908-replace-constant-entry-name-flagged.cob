@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7908-replace-constant-entry-name-flagged
-      *> rules: [SR-7.2.1-p2]
+      *> rules: [SR-7.2.1-p2, 2014-SR-7.2-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7908_replace_correct_elements
       *> source-format: fixed

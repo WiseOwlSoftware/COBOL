@@ -509,7 +509,7 @@ public sealed class ExceptionEngine
     /// site returns and its caller's documented outcome stands (the substitution character is stored, the table
     /// grows, the range is empty).</item>
     /// <item><see cref="DispatchResult.Normal"/> — a USE procedure or a WHEN phrase RAN and completed. Where execution goes on is
-    /// <see cref="NonfatalOutcome(int, bool)"/>'s one rule: at COBOL-2023 after the interrupted statement, unless the condition's own
+    /// <see cref="NonfatalOutcome(int, AfterProcedure)"/>'s one rule: at COBOL-2023 after the interrupted statement, unless the condition's own
     /// rule goes on inside it (<paramref name="after"/>); at COBOL-2002 and COBOL-2014 inside it, so the raise site returns and the
     /// statement finishes.</item>
     /// <item><see cref="DispatchResult.ResumeNext"/> / <c>≥ 0</c> — RESUME AT NEXT STATEMENT (§2023:14.9.33.4 GR2) / RESUME AT procedure-name
@@ -528,12 +528,7 @@ public sealed class ExceptionEngine
         if (!enabled) return;
         Set(ec, fatal: false);
         int r = _activations.Running.Selector?.NonfatalDispatch(ec) ?? DispatchResult.NoHandler;
-        if (after is AfterProcedure.GoesOnAfterResumeNext or AfterProcedure.GoesOnEitherWay && r == DispatchResult.ResumeNext)
-        {
-            NoteHandledNonfatal();
-            return;
-        }
-        r = NonfatalOutcome(r, goesOn: after is AfterProcedure.GoesOn or AfterProcedure.GoesOnEitherWay);
+        r = NonfatalOutcome(r, after);
         if (DispatchResult.FinishesStatement(r)) return;
         throw new RaiseResumeSignal(r);   // §2023:14.9.33.4 GR2 (DispatchResult.ResumeNext) / GR3 (≥ 0)
     }
@@ -560,34 +555,59 @@ public sealed class ExceptionEngine
         GoesOnEitherWay,
     }
 
-    /// <summary>⛔ WHERE CONTROL GOES AFTER THE PROCEDURE OF A NONFATAL CONDITION, THE ONE RULE, read by every raise site: the emitted
-    /// selections (<c>EcEmitter.Select</c>), the run time's own (<see cref="NonfatalIfEnabled"/>) and the input-output check
-    /// (<see cref="HandledWarning"/>). <paramref name="selected"/> is the selection's result; only a procedure that completed
-    /// (<see cref="DispatchResult.Normal"/>, or <see cref="DispatchResult.NotNormal"/>, which no rule of an interrupted statement keys on) is
-    /// changed.
+    /// <summary>⛔ WHERE CONTROL GOES AFTER A NONFATAL CONDITION WAS PROCESSED, THE ONE RULE, read by every raise site: the emitted
+    /// selections (<c>EcEmitter.Select</c>) and the run time's own (<see cref="NonfatalIfEnabled"/>). <paramref name="selected"/> is the
+    /// selection's result; the answer is <see cref="DispatchResult.ResumeNext"/> where the statement is left, as RESUME AT NEXT STATEMENT
+    /// leaves it, a result of <see cref="DispatchResult.FinishesStatement"/> where it goes on, and a RESUME AT procedure-name as it came.
     /// <list type="bullet">
-    /// <item>COBOL-2023: "If the exception condition is not fatal, control is returned to an implicit CONTINUE statement following the
+    /// <item>RESUME AT NEXT STATEMENT leaves the statement, unless the condition's rule lets the operation continue after it
+    /// (<paramref name="after"/>).</item>
+    /// <item>Under <see cref="IdentificationEndsStatement"/> "execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2;
+    /// §2002:14.6.4 p2), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
+    /// resumes as indicated for that exception condition".</item>
+    /// <item>COBOL-2023, a procedure that completed (<see cref="DispatchResult.Normal"/>, or <see cref="DispatchResult.NotNormal"/>, which no
+    /// rule of an interrupted statement keys on): "If the exception condition is not fatal, control is returned to an implicit CONTINUE statement following the
     /// statement whose execution caused the exception" (§2023:14.9.49.4 GR13 a), of a USE procedure; §2023:14.9.28.4 GR20 says the same
-    /// of a WHEN phrase). The result is <see cref="DispatchResult.ResumeNext"/>, which leaves the statement as RESUME AT NEXT STATEMENT
-    /// does. The statement goes on instead where a rule says so: the condition's own (<paramref name="goesOn"/>) or the statement's
+    /// of a WHEN phrase). The statement goes on instead where a rule says so: the condition's own (<paramref name="after"/>) or the statement's
     /// (<see cref="NonfatalGoesOnChecking"/>).</item>
-    /// <item>COBOL-2002, COBOL-2014: "execution continues as specified in the statement for normal execution"
-    /// (§2002:14.5.12.1.3 2); §2014:14.6.12.1.3 2)), and their USE statements have no rule like GR13 a). The result stands: the statement
-    /// goes on.</item>
+    /// <item>COBOL-2002, COBOL-2014, the same procedure: "execution continues as specified in the statement for normal execution"
+    /// (§2002:14.5.12.1.3 2); §2014:14.6.12.1.3 2)), and their USE statements have no rule like GR13 a). The statement goes on.</item>
     /// </list>
-    /// Either way the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
+    /// After a procedure the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
     /// <see cref="ActivationContext.HandledNonfatals"/> tells it.</summary>
-    private int NonfatalOutcome(int selected, bool goesOn)
+    private int NonfatalOutcome(int selected, AfterProcedure after)
     {
-        if (selected is not (DispatchResult.Normal or DispatchResult.NotNormal)) return selected;
-        NoteHandledNonfatal();
-        return DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition) && !goesOn && !NonfatalGoesOnChecking
-            ? DispatchResult.ResumeNext : selected;
+        if (DispatchResult.IsTransfer(selected)) return selected;
+        bool continuesAfterResumeNext = after is AfterProcedure.GoesOnAfterResumeNext or AfterProcedure.GoesOnEitherWay;
+        if (selected == DispatchResult.ResumeNext && !continuesAfterResumeNext) return selected;
+        if (selected != DispatchResult.NoHandler) NoteHandledNonfatal();
+        if (selected == DispatchResult.ResumeNext) return DispatchResult.Normal;
+        if (IdentificationEndsStatement && !continuesAfterResumeNext) return DispatchResult.ResumeNext;
+        bool goesOn = selected == DispatchResult.NoHandler || after is AfterProcedure.GoesOn or AfterProcedure.GoesOnEitherWay || NonfatalGoesOnChecking
+            || !DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition);
+        return goesOn ? selected : DispatchResult.ResumeNext;
     }
 
-    /// <summary><see cref="NonfatalOutcome(int, bool)"/> for an emitted raise site. <paramref name="fatal"/>: the condition a returning
+    /// <summary><see cref="NonfatalOutcome(int, AfterProcedure)"/> for an emitted raise site. <paramref name="fatal"/>: the condition a returning
     /// element propagated, or a message control statement set, is fatal, which is known at run time only; its result stands.</summary>
-    public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, goesOn: false);
+    public int NonfatalOutcomeOf(int selected, bool fatal) => fatal ? selected : NonfatalOutcome(selected, AfterProcedure.LeavesTheStatement);
+
+    /// <summary>The result of the selection for an exception object an activation propagated to the evaluation of an operand. An object is not one of the conditions
+    /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
+    /// (§2023:14.6.13.1.5), except that an arithmetic statement which was identifying its operands ceases (<see cref="IdentificationEndsStatement"/>). One no
+    /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
+    public int ObjectOutcomeOf(int selected) =>
+        IdentificationEndsStatement && DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? DispatchResult.ResumeNext : selected;
+
+    /// <summary>True while an arithmetic statement with a SIZE ERROR phrase runs: a condition raised while it identifies its operands is processed and then "execution of the
+    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2; <see cref="NonfatalOutcome(int, AfterProcedure)"/>). Every nonfatal condition such a statement can raise is one of its operands'
+    /// identification (its own arithmetic raises the EC-SIZE names, which are fatal), so the whole statement stands under it; the statements of its phrases do not
+    /// (<see cref="PushAllCheckingOff"/>).</summary>
+    public bool IdentificationEndsStatement
+    {
+        get => _checking.IdentificationEndsStatement;
+        set => _checking.IdentificationEndsStatement = value;
+    }
 
     /// <summary>The result the input-output check hands a SUCCESSFUL statement after it selected over a warning
     /// (<see cref="DispatchResult.ForHandledWarning"/>), counted for the statement's NOT phrase. The operation is complete, so there is
@@ -773,7 +793,7 @@ public sealed class ExceptionEngine
     /// <see cref="BoundSetError"/> shares: only while checking for the condition is enabled (§2023:14.6.13.1.1) it sets
     /// the last exception status and runs the activation's declarative selection (<see cref="ActivationContext.Selector"/>),
     /// and a declarative that executes RESUME unwinds the rest of the statement through
-    /// <see cref="RaiseResumeSignal"/>, as one that completes does at COBOL-2023 (<see cref="NonfatalOutcome(int, bool)"/>). When the raise
+    /// <see cref="RaiseResumeSignal"/>, as one that completes does at COBOL-2023 (<see cref="NonfatalOutcome(int, AfterProcedure)"/>). When the raise
     /// returns, the caller applies the substitution character.</summary>
     public void DataConversionError(string detail) => NonfatalIfEnabled(DataConversionChecking, "EC-DATA-CONVERSION");
 
@@ -794,7 +814,7 @@ public sealed class ExceptionEngine
     /// that). Nonfatal (Table 13); it sets the last exception status only while checking is enabled
     /// (§2023:14.6.13.1.1). The change proceeds with no procedure to run, and after one that executes RESUME AT NEXT STATEMENT, which
     /// §2023:8.5.1.9.6 GR1 names as this condition's continuation; after one that completes normally it proceeds at COBOL-2014 only
-    /// (<see cref="NonfatalOutcome(int, bool)"/>).</summary>
+    /// (<see cref="NonfatalOutcome(int, AfterProcedure)"/>).</summary>
     public void BoundOverflowError(string detail) =>
         NonfatalIfEnabled(BoundOverflowChecking, "EC-BOUND-OVERFLOW", AfterProcedure.GoesOnAfterResumeNext);
 
@@ -2804,6 +2824,18 @@ public static class ExceptionState
 
     /// <inheritdoc cref="ExceptionEngine.StorageNotAvailError"/>
     public static void StorageNotAvailError(string detail) => E.StorageNotAvailError(detail);
+
+    /// <inheritdoc cref="ExceptionEngine.IdentificationEndsStatement"/>
+    [GeneratedCodeCallable]
+    public static bool IdentificationEndsStatement
+    {
+        get => E.IdentificationEndsStatement;
+        set => E.IdentificationEndsStatement = value;
+    }
+
+    /// <inheritdoc cref="ExceptionEngine.ObjectOutcomeOf"/>
+    [GeneratedCodeCallable]
+    public static int ObjectOutcomeOf(int selected) => E.ObjectOutcomeOf(selected);
 
     /// <inheritdoc cref="ExceptionEngine.BoundRefModChecking"/>
     [GeneratedCodeCallable]

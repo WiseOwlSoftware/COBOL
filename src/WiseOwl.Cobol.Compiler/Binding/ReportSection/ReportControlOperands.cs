@@ -33,7 +33,7 @@ internal sealed class ReportControlOperands(DataBinder host, ReportScope scope) 
         Core.DataReferenceContext dref, DiagnosticDescriptor code, string where, EditionRule rule)
     {
         var operand = DataBinder.KeyReference(dref);
-        var sfx = RefModBinder.ReadOperandSuffixes(dref);
+        var sfx = _d.ReadOperandSuffixes(dref);
         string subscript = "";
         if (sfx.Subscripts > 0)
         {

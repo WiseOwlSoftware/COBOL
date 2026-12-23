@@ -30,7 +30,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 > `(Int128 value, int scale)`** — i.e. `CobolInt` with its `Scale` field resolved statically. Rationale: the
 > renderer computes every scale at compile time and emits them as constants; a runtime `Scale` field would box
 > static knowledge into per-value state and add construction ceremony to every generated expression for no
-> semantic gain. The kernel surface (`Rescale`, `Store`, `TryStore`, `Divide`, `AddChecked`,
+> semantic gain. The kernel surface (`Rescale`, `Store`, `TryStore`, `Divide`,
 > `FormatDisplay*`, `ParseDisplay`, `DigitMagnitude`/`FromAlphanumeric`/`FromAlphanumericSending` — D25) IS this
 > section's Align/Add/Sub/Mul/Div engine, in Int128.
 > Every emitted operation forces wide math (`(Int128)(a) op (b)`); a ≤18-digit receiver stores through one
@@ -749,8 +749,13 @@ statement's EC-SIZE checking (uncaught, the raise would end the run unit).
 `FromDouble`, no `checkedTransfer` mask in `TransferWide` and no `CobolFloat.InexactAtScale` gate at the top of
 `StoreArith`. A gate that tests a binary64 value before the store lands it exists only for a checked statement, and
 unchecked, every one of those landings would store the value cut, while the standard-decimal lane, whose rounding table
-always raised, would terminate the run unit instead. A value that is exact but too big is §2023:14.7.5 case 3 alone (the
-low-order digits unchecked).
+always raised, would terminate the run unit instead. 
+**The rule is of the whole value.** A value farther from zero than the resultant permits (12345 into `PIC 9(3)`) has no exact
+representation in it either, so an unchecked store under PROHIBITED never keeps low-order digits: `CobolNum.Store` and `StoreU`
+answer what `TryStore` answers or raise the same `ProhibitedInexact` (`CobolNum.ExactOnly`), the carrier's landings raise it for a
+value past the carrier (`Int128Landing`, `CobolFloat.ToScaled`, `RescaleStoreCap`), the float resultants for their overflow
+outcome, and a numeric-edited image is formed by its Try format (`NumericMove.EditedOrProhibited`). A negative value stored in an
+unsigned resultant is the magnitude rule's in every mode (§2023:14.9.25.4 GR6 d 2 b), not this one's.
 
 **No landing clamps to a function's codomain.** A clamp on this landing for the functions whose §15.x.4 rule bounds the
 returned value (ACOS, ASIN, ATAN, RANDOM, FRACTION-PART), cutting a ROUNDED landing back inside the bound, would read a
@@ -864,7 +869,7 @@ if (CobolNum.IsNumericClass(rawImageOrValue, P_X)) ...
 
 ### Int128 escape boundary: EVERY arithmetic operation on the intermediate, not only MULTIPLY (§2023:14.7.5 rule 5).
 
-**The governing rule.** §2023:8.8.1.3 makes native arithmetic implementor-defined; this design defines the intermediate as unscaled `Int128` and declares its range **CHECKED**, which is precisely the precondition of §2023:14.7.5 rule 5 — *"if native arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range"*. So **any** step that leaves the carrier is the size error condition: it lands on `ON SIZE ERROR` leaving the receiver unchanged (§2023:14.7.5 rule 1), or terminates the run unit when neither the phrase nor EC-SIZE checking is present. **A wrap is never an answer** — §2023:15.4.1 asks at worst for "an implementor-defined approximation", and a sign-flipped value approximates nothing.
+**The governing rule.** §2023:8.8.1.3 makes native arithmetic implementor-defined; this design defines the intermediate as unscaled `Int128` and declares its range **CHECKED**, which is precisely the precondition of §2023:14.7.5 rule 5 — *"if native arithmetic is in effect and the implementor defines that the range of values allowed for the intermediate data item is to be checked, when an arithmetic operation on the intermediate data item would cause the new value to be outside of the allowed range"*. The declaration holds where EC-SIZE-OVERFLOW is taken, by the SIZE ERROR phrase or by EC-SIZE checking: a sum, a difference, a negation or an exact function's value that leaves the carrier is then the size error condition, which lands on `ON SIZE ERROR` leaving the receiver unchanged (§2023:14.7.5 rule 1) or raises EC-SIZE-OVERFLOW. Where it is not taken, the range is not checked and the value is exact on the wide form (`NumericLanes.Additive`, `Negation`; `IntrinsicCarrierRules.ValueMayPassTheLane`; `NumericRenderer.InCheckedRange`; DOC-A.1-179). An operation whose digit bounds prove that it stays in the carrier is the bare `Int128` operator either way. **A wrap is never an answer** — §2023:15.4.1 asks at worst for "an implementor-defined approximation", and a sign-flipped value approximates nothing.
 
 ⛔ **The guard is not for MULTIPLY alone.** A guard written for products only would leave the intrinsic family's ADD and SUBTRACT unguarded: MEDIAN/MIDRANGE, SUM's `s += x` and RANGE's `max - min` would wrap — `FUNCTION SUM` would store a sign-flipped value through an `ON SIZE ERROR` phrase that was NOT taken, and `FUNCTION RANGE` would return a NEGATIVE range, a value §2023:15.76.4 RV1 cannot produce. The policy is per-OPERATION: `CobolIntrinsics.Exact.cs#SizeEscape` is the one raise site, with `ExactAdd` / `ExactSub` / `ExactMul` beside it; every exact-carrier entry point is guarded or explicitly exempted.
 
@@ -1195,7 +1200,9 @@ different things:** a DISPLAY / COMP / PACKED receiver takes the DECIMAL low-ord
 `RescaleStoreCap` (the ≤38-digit cap applied BEFORE the multiply — exact, since 10^D divides 10^38 for every
 D ≤ 38, hence (v·10^s mod 10^38) mod 10^D = v·10^s mod 10^D); a BinaryCapacity receiver (COMP-5 / the BINARY-CHAR
 family, §2023:13.18.60.4 GR12 / DOC-A.1-208) takes the CONTAINER's two's-complement residue, and there the carrier's own wrap IS
-modulo 2^128, which 2^bits divides — so that arm keeps `Rescale` and is exact as it stands. `StoreU` has had this
+modulo 2^128, which 2^bits divides — so that arm keeps `Rescale` and is exact as it stands. A value already past the carrier (a wide sum or
+product, a power, a binary64) lands in such a receiver by its low-order bits (`ReceiverContext.LowOrderBits`, `CobolExact.ToUnscaledBits`),
+because the low-order 38 digits the other landings keep do not determine them. `StoreU` has had this
 split since R10 (its cap argument is the binary modulus or the decimal one); `Store` was the unfixed arm — the
 [[two_arm_dispatch]] shape again. The lowering names this landing too: `NumNodes.RescaleStore(…, bool
 checkedPath)` has NO default, and no plain-rescale helper carries one. Goldens
@@ -1354,7 +1361,7 @@ and `MoveAlphanumericSenderTests`.
    lands from the EXACT quotient rounded once at the receiver (`CobolExact.QuotientAtScale`: a size error stores the exact quotient's own low-order digits) — GnuCOBOL's `cob_decimal_div`
    then `cob_decimal_get_field`, a NESTED one is `CobolWide.DivTruncated` or `CobolBig.DivTruncated`, D2. An exponentiation whose base is not exact or whose exponent is not an integer
    takes the SDIDI or binary64 as before; an unknown bound is the `Int128` carrier's own, 39 digits (the checked multiply at
-   the summed scale raised the size error when the SCALE left the carrier), so a native product never wraps. The old emitter
+   the summed scale raised the size error when the SCALE left the carrier), so a native product never wraps, and a sum, a difference and a negation follow the same rule (`NumericLanes.Additive`, `Negation`). The old emitter
    multiplied unchecked and `PIC 9V9(30)` × `PIC 9V9(30)` — a legal statement, §2023:14.7.7 SR2a caps the COMPOSITE — stored a
    wrapped product. The same bound drives `IntrinsicCarrierRules.AlignmentMayLeaveCarrier` (the one reader, in `compiler.bound`; the renderer and the bind-time lane prediction both ask it): SUM / RANGE / MEDIAN /
    MIDRANGE align every argument to the list's maximum scale, and when the SUM of the magnitudes the function adds (each
@@ -1486,7 +1493,7 @@ is `NumericRenderer.LiftRounds`, the one predicate `DecOperand` acts on. Under S
 value has an EQUIVALENT ARITHMETIC EXPRESSION — ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1),
 FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicCarrierRules.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
 SDIDI (§2023:15.4.1 r1), so its argument is an operand the expression lifts, and D3's "the exact Int128 body is digit-identical to
-the SDIDI evaluation" holds only while the lift is exact. `IntrinsicRenderer.RenderDec` therefore claims such a call when
+the SDIDI evaluation" holds only while the lift is exact. `FunctionCarrierLaw` therefore sends such a call to the SDIDI body when
 `LiftRounds` is true for its argument (a 16-byte container, an unknown bound) and leaves it on the Int128 body otherwise:
 `FUNCTION ABS(S)` with S = −2^127 in `PIC S9(19) COMP-5` is the rounded 170141183460469231731687303715884100000, a value its
 receiver holds, where the Int128 body answered the size error of |−2^127|, and `FUNCTION FRACTION-PART` of a
@@ -1498,7 +1505,7 @@ integer functions is contained in a temporary standard data item in the intermed
 (§2023:15.4.1, §2014:15.4.1, §2002:15.3.1), so the value is rounded where the function returns it and a MOVE, a DISPLAY, an expression and a
 relation read one value. **INTEGER (`Floor`)** has no equivalent arithmetic expression (§2023:15.44.4 RV1), so its argument is taken whole and
 the integer it gives is lifted. **MAX, MIN, ORD-MAX and ORD-MIN** compare "according to the rules for simple conditions" (§2023:15.59.4 RV1),
-which convert each operand into the intermediate (§2023:8.8.4.2.4), so `ArgumentRoundsAtLift` sends a list with such an argument to the
+which convert each operand into the intermediate (§2023:8.8.4.2.4), so `ArgumentCarrier.LiftRounds` sends a list with such an argument to the
 SDIDI body, and two arguments that differ only past the 34th digit are equal. **HIGHEST-, LOWEST- and SMALLEST-ALGEBRAIC** are folded at bind
 time, and `ArithmeticModes.ReturnedValueText` rounds the folded text (the NOTE of §2023:15.43.1 sends a program that wants the exact extreme to
 SET). The intrinsic renderer asks `LiftRounds` and never restates 34. Under native arithmetic the value is whole on every channel:

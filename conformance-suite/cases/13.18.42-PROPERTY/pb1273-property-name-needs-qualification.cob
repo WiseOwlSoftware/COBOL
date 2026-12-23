@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1273-property-name-needs-qualification
-*> rules: [SR-13.18.42.3-3]
+*> rules: [SR-13.18.42.3-3, 2014-SR-13.18.42.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

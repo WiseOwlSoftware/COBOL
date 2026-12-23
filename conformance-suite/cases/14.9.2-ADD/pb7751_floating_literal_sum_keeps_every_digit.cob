@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7751_floating_literal_sum_keeps_every_digit
-      *> rules: [GR-14.9.2.4-4, GR-14.9.44.4-4]
+      *> rules: [GR-14.9.2.4-4, GR-14.9.44.4-4, 2014-GR-14.9.2.3-4]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

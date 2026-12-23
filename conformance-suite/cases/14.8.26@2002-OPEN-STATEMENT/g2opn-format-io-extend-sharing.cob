@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2opn-format-io-extend-sharing
       *> rules: [2002-FMT-14.8.26.1, 2014-DOC-A.3-26, 2014-DOC-A.3-28,
-      *>    2014-DOC-A.3-29]
+      *>    2014-DOC-A.3-29, 2014-FMT-14.9.26.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

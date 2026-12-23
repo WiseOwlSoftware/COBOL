@@ -312,6 +312,10 @@ public struct CheckingFlags
     /// zero nor a space caused by a suppressed zero (§2023:13.18.40.5 GR14b; Table 13 Fatal; T6).</summary>
     public bool LocaleSize;
 
+    /// <summary>The executing statement ends at a nonfatal condition raised while it identifies its operands (<see cref="ExceptionEngine.IdentificationEndsStatement"/>). No
+    /// exception-name's checking: a fact of the statement, kept with its checking state because it has the same scope.</summary>
+    public bool IdentificationEndsStatement;
+
     /// <summary>The AMBIENT STATEMENT CONTEXT (<see cref="ExceptionEngine.EnterStatement"/>): the executing statement's
     /// Table 12 name and location, and the exception-names whose enabling TURN carried WITH LOCATION there — what a raise
     /// with no explicit pair answers for §2023:15.32.3 RV2 / §2023:15.30.3 r2. It is part of THIS value, not a field beside it,

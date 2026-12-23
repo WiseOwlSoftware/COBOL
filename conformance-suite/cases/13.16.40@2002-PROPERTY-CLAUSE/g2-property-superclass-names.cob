@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-property-superclass-names
-      *> rules: [2002-SR-13.16.40.2-4, 2014-GR-9.3.9-p2]
+      *> rules: [2002-SR-13.16.40.2-4, 2014-GR-9.3.9-p2,
+      *>    2014-SR-13.18.42.2-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

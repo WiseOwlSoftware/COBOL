@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7751_36_digit_literal_native
       *> rules: [GR-8.3.3.3.3-5, DOC-A.1-82, DOC-A.1-123,
-      *>     GR-11.9.11.2-1]
+      *>     GR-11.9.11.2-1, 2014-GR-8.3.1.2.2.2-5]
       *> accept: {from: 2014}
       *> requires: [A.3-1]
       *> source-format: fixed

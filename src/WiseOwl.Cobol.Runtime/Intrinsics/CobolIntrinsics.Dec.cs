@@ -87,6 +87,7 @@ public static partial class CobolIntrinsics
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
+        if (b.IsInfinite && !a.IsNonFinite) return a;   // nothing of the divisor goes into it, as in binary64 (0 times an infinity is no 0)
         return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));   // the expression's own steps, as MOD's
     }
 

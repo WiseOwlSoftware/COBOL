@@ -33,7 +33,7 @@ internal sealed class ReplacedElementSyntax(MappedText text, IReadOnlyList<TextW
             if (words[i].Kind != TextWordKind.Literal) continue;
             int at = words[i].Start;
             Parsing.LiteralScreen.ReportIncorrect(words[i].Value, edition,
-                (descriptor, message) => diagnostics.ReportError(descriptor.Code, message + " — " + Rule, text.LocateAt(at), default));
+                (code, severity, message, flag) => diagnostics.Report(code, severity, message + " — " + Rule, text.LocateAt(at), default, flag));
         }
         _entries ??= IncorrectEntries();
         while (_entries.TryPeek(out var entry) && entry.First < end)

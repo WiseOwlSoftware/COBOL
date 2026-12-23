@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7248-validate-odo-group-current-length
-      *> rules: [GR-14.9.50.4-7, GR-13.18.38.4-8, GR-13.18.17.4-1]
+      *> rules: [GR-14.9.50.4-7, GR-13.18.38.4-8, GR-13.18.17.4-1,
+      *>    2014-GR-14.9.46.3-7]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

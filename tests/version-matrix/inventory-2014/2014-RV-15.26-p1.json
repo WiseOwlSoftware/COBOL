@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.26-p1",
+ "rule-digest": "863818f43749",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#FileN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_24-p1; conformance:cases/15.24@2002-EXCEPTION-FILE-N-function/2002-RV-15_24_2-1",
+ "notes": "§2014:15.26 p1. Arms: status and file-name of the connector of the last exception status: 2002-RV-15_24-p1 (the lines STATUS OK and NAME OK would change); no file connector: 2002-RV-15_24_2-1 (prints ZEROS). The national class is row 15.26-p2."
+}

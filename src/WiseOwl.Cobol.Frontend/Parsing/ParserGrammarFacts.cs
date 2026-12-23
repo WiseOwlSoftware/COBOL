@@ -179,6 +179,31 @@ internal static class ParserGrammarFacts
     /// holds <c>IDENTIFIER</c> is a name slot, and no keyword is spelled there.</summary>
     internal static bool IsNameSlot(Transition edge) => edge is SetTransition && edge.Label.Contains(CobolLexer.IDENTIFIER);
 
+    /// <summary>⛔ IS THE RULE ONE CONTEXT WORD THAT IS NO TOKEN: a rule whose every IDENTIFIER edge a text predicate opens
+    /// (<c>constantByteLengthWord : {wordAhead("BYTE-LENGTH")}? IDENTIFIER</c>), or <c>formatWord</c>, whose callers carry the
+    /// predicate? An IDENTIFIER edge anywhere else takes a user-defined word.</summary>
+    internal static bool IsContextWordRule(int rule) => ContextWordRules[rule];
+
+    private static readonly PerIndex<bool> ContextWordRules = PerRule<bool>(static rule =>
+    {
+        if (rule == CobolParserCore.RULE_formatWord) return true;
+        bool TakesAWord(ATNState state) => TokenEdges(state).Any(t => t.Label.Contains(CobolLexer.IDENTIFIER));
+        return StatesOf(rule).Any(TakesAWord) && !CallsIn(rule).Any()
+               && !Closure(Atn.ruleToStartState[rule], ClosureEdges.WithinTheRule).Any(TakesAWord);
+    });
+
+    /// <summary>⛔ THE CONSTRUCT WHOSE GENERAL FORMAT A WORD STANDS IN: a statement, an entry of a section or paragraph, or a paragraph
+    /// that is one format. §2023:8.10 asks a context-sensitive word's question of "the general format"; a rule above these is a list of
+    /// formats.</summary>
+    internal static bool IsFormatRule(int rule) => IsStatementRule(rule) || rule is
+        CobolParserCore.RULE_programIdParagraph or CobolParserCore.RULE_classIdParagraph or CobolParserCore.RULE_functionIdParagraph
+        or CobolParserCore.RULE_optionsParagraph or CobolParserCore.RULE_factoryParagraph or CobolParserCore.RULE_objectParagraph
+        or CobolParserCore.RULE_sourceComputerParagraph or CobolParserCore.RULE_objectComputerParagraph or CobolParserCore.RULE_specialNameEntry
+        or CobolParserCore.RULE_repositoryEntry or CobolParserCore.RULE_fileControlClauseGroup or CobolParserCore.RULE_ioControlParagraph
+        or CobolParserCore.RULE_fileDescriptionEntry or CobolParserCore.RULE_sortMergeDescriptionEntry or CobolParserCore.RULE_communicationDescriptionEntry
+        or CobolParserCore.RULE_reportDescriptionEntry or CobolParserCore.RULE_reportGroupEntry or CobolParserCore.RULE_screenDescriptionEntry
+        or CobolParserCore.RULE_constantEntry or CobolParserCore.RULE_dataDescriptionEntry;
+
     /// <summary>The token edges reachable from <paramref name="from"/> over epsilon edges alone, calling no rule.</summary>
     internal static IEnumerable<Transition> FirstTokenEdges(ATNState from)
         => Closure(from, ClosureEdges.Predicates).SelectMany(TokenEdges);

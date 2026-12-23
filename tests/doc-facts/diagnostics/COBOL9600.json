@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9600",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "context-sensitive-word-as-name",
+      "severity": "error",
+      "title": "A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword. §2023:8.10: \"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated as a keyword; otherwise it is treated as a user-defined word.\" After COLUMN the format permits the keyword CENTER, so COLUMN CENTER does not name a constant CENTER, and the clause has no column number. The word stays a user-defined word at every position where the format does not print it.",
+      "rule": "ISO §2023:8.10",
+      "no1985Rule": "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3)."
+    }
+  ]
+}

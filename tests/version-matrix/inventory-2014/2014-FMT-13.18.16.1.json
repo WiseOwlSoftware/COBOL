@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.16.1",
+ "rule-digest": "0d0b9edaab03",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportControlClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindReportDescriptionClauses",
+ "test-ref": "conformance:cases/13.18.16-CONTROL/SR-13_18_16_3-3; conformance:cases/13.18.41-PRESENT-WHEN/pb4517-report-clause-functions; conformance:cases/13.18.16-CONTROL/GR-13_18_16_4-2; conformance:cases/13.18.16-CONTROL/pb1234_report_control_float; conformance:cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/g2-control-forms-cd-ws; conformance:cases/13.16.15@2002-CONTROL-CLAUSE/2002-SR-13_16_15_2-6; conformance:cases/13.18.57@2014-TYPE-clause/2014-GR-13_18_57_3-7; conformance:cases/13.18.35-LINE/pb7608-report-synonym-spellings; conformance:cases/13.18.16-CONTROL/pb483-control-final-placement; conformance:cases/13.18.16-CONTROL/pb205-control-operand-not-unique; conformance:cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/1985-FMT-XIII_3_5_2",
+ "notes": "§2014:13.18.16.1. CONTROL and CONTROLS, with and without IS or ARE: g85_bf36_03, g2-control-forms-cd-ws and pb7608-report-synonym-spellings. FINAL and data-names, one and several: GR-13_18_16_4-2, 2014-GR-13_18_57_3-7 and 2002-SR-13_16_15_2-6. FINAL after a data-name: 1985-FMT-XIII_3_5_2 is refused with COBOL2421. FINAL written twice: pb483-control-final-placement is refused. A data-name twice: pb205-control-operand-not-unique is refused."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_78_2
-      *> rules: [FMT-15.78.2, RV-15.6-T21.72]
-      *> accept: [2002, 2023]
+      *> rules: [FMT-15.78.2, RV-15.6-T21.72, 2014-FMT-15.73.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.78.2 (REVERSE function). An output test: the program

@@ -134,10 +134,23 @@ internal static class ExpressionSymbolPairs
     {
         int closed = 0;
         for (var t = Before(stream, token.TokenIndex); t is not null && t.Type != Core.DOT; t = Before(stream, t.TokenIndex))
-            if (t.Type is Core.RPAREN or Core.FNARG_RPAREN) closed++;
+            if (IsRightParenthesis(t)) closed++;
             else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN && closed-- == 0) return t;
         return null;
     }
+
+    /// <summary>Is the left parenthesis that is open before <paramref name="token"/> closed at the token or after it, in its sentence?</summary>
+    internal static bool IsClosedLater(ITokenStream stream, IToken token)
+    {
+        int opened = 0;
+        for (int i = token.TokenIndex; stream.Get(i) is { } t && t.Type is not (Core.DOT or TokenConstants.EOF); i++)
+            if (t.Channel != TokenConstants.DefaultChannel) continue;
+            else if (IsRightParenthesis(t) && opened-- == 0) return true;
+            else if (t.Type is Core.LPAREN or Core.REF_LPAREN or Core.FNARG_LPAREN) opened++;
+        return false;
+    }
+
+    private static bool IsRightParenthesis(IToken token) => token.Type is Core.RPAREN or Core.FNARG_RPAREN or Core.REF_RPAREN;
 
     /// <summary>The table of the operator whose operand the left parenthesis <paramref name="open"/> begins, further left
     /// parentheses skipped, or null.</summary>

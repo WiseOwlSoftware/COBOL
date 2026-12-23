@@ -73,8 +73,8 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>A radix-point alignment to <paramref name="toScale"/> fraction digits past what the receiving item permits:
     /// §2023:14.7.5 case 3, EC-SIZE-TRUNCATION, the receiver unchanged. The ONE wording of the checked alignment of the
     /// scaled carrier, signed and unsigned (<c>CobolNum.RescaleChecked</c>, <c>CobolNum.RescaleCheckedU</c>).</summary>
-    internal static CobolSizeError AlignmentTruncation(int toScale) =>
-        Truncation($"radix point alignment to {toScale} fraction digits is further from zero "
+    internal static CobolSizeError AlignmentTruncation(int toScale, CobolRounding mode) => mode == CobolRounding.Prohibited ? ProhibitedInexact()
+        : Truncation($"radix point alignment to {toScale} fraction digits is further from zero "
             + "than permitted for the receiving data item (ISO §2023:14.7.5 GR3 — EC-SIZE-TRUNCATION; the "
             + "receiver is left unchanged)");
 
@@ -82,8 +82,8 @@ public sealed class CobolSizeError : CobolFatalException
     /// fixed-point receiver can hold because the <see cref="Int128"/> carrier cannot: §2023:14.7.5 case 3, EC-SIZE-TRUNCATION.
     /// The ONE raise of the value-past-the-carrier landing (<c>Int128Landing</c>) and of the float lane's
     /// (<c>CobolFloat.ToScaled</c>).</summary>
-    internal static CobolSizeError BeyondCarrier(string value) =>
-        Truncation($"{value} is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
+    internal static CobolSizeError BeyondCarrier(string value, CobolRounding mode) => mode == CobolRounding.Prohibited ? ProhibitedInexact()
+        : Truncation($"{value} is further from zero than any fixed-point receiver permits (ISO §2023:14.7.5 "
             + "case 3 — EC-SIZE-TRUNCATION; the receiver is left unchanged)");
 
     /// <summary>An intermediate (<paramref name="what"/> says which, and past what) further from zero than the native carrier
@@ -126,11 +126,15 @@ public sealed class CobolSizeError : CobolFatalException
     /// <summary>⛔ THE ONE RAISE OF §2023:14.7.4.3 RULE 7: "If the PROHIBITED phrase is specified, and the
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
     /// condition is set to exist, the size error condition exists, and the content of the resultant identifier is
-    /// unchanged". Every final transfer that rounds raises it from its rounding decision — the scaled carrier's
+    /// unchanged". The rule is of the whole value: one farther from zero than the resultant permits (12345 into PIC 9(3)) is
+    /// refused as an inexact one is, from the store's capacity test (<c>CobolNum.ExactOnly</c>, the value past the carrier's
+    /// <see cref="BeyondCarrier"/> and <see cref="AlignmentTruncation"/>, and a numeric-edited image's Try format). Every final
+    /// transfer that rounds raises it from its rounding decision — the scaled carrier's
     /// <c>RoundingRule</c> over <c>CobolNum.RoundDiv</c>, the SDIDI's <c>CobolDec.RoundFromRemainder</c>, a floating-point resultant's
     /// <see cref="FloatResultant"/> and a floating-point edited one's <c>CobolEdit</c> store — whether or not checking is
     /// enabled, because the rule does not depend on it: PROHIBITED is never a rounding direction, and no landing stores
     /// a value it cut (a Try form answers false instead).</summary>
+    [GeneratedCodeCallable]
     public static CobolSizeError ProhibitedInexact() =>
         new("ROUNDED MODE IS PROHIBITED and the value cannot be represented exactly in the resultant identifier "
             + "(ISO §2023:14.7.4.3 GR7 — EC-SIZE-TRUNCATION; the resultant identifier is unchanged)", ExceptionCatalog.SizeTruncation)

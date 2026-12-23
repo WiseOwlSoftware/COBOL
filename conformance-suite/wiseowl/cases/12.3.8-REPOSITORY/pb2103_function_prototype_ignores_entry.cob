@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2103_function_prototype_ignores_entry
-*> rules: [GR-12.3.8.4-11]
+*> rules: [GR-12.3.8.4-11, 2014-GR-12.3.7.3-11]
 *> accept: {from: 2002}
 *> files: [pb2103_fp_lib.cbl]
 *> build: ["pb2103_fp_lib.cbl > P2103FP", "{self}"]

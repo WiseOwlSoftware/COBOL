@@ -433,7 +433,7 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     private static BoundExpr? NumberOf(BoundOperand operand) => operand switch
     {
         BoundFieldOperand { Place: var place } when IntrinsicArgumentRules.IsArithmeticOperandClass(operand) => new BoundNumRef(place),
-        BoundNumericLiteral literal => new BoundNumLiteral(literal.Text),
+        BoundNumericLiteral literal => new BoundNumLiteral(literal.Text, literal.Carrier),
         // A function-identifier written as identifier-1 is a number only when its result is numeric.
         BoundComputedOperand computed when IntrinsicResultType.OperandCategory(computed) is PicCategory.Numeric => computed.Expr,
         BoundFigurative { Kind: 'Z' } => new BoundNumLiteral("0"),

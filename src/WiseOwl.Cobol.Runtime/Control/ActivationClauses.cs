@@ -65,9 +65,9 @@ internal static class ActivationClauses
     /// The LOCALE phrase's external identification is compared too (3 e) 3. b.; "Additionally" a)).</summary>
     internal static bool SameClausesAtFormalLength(ActivationDescription argument, ActivationDescription formal) =>
         (formal.AnyLength && !argument.AnyLength
-            ? string.Equals(argument.AnyLengthClauses, formal.Clauses, StringComparison.Ordinal)
+            ? TypeIdentityText.Same(argument.AnyLengthClauses, formal.Clauses)
             : argument.AnyLength == formal.AnyLength
-              && string.Equals(argument.Clauses, formal.Clauses, StringComparison.Ordinal))
+              && TypeIdentityText.Same(argument.Clauses, formal.Clauses))
         && SameAligned(argument, formal)
         && SameLocaleIdentification(argument, formal);
 
@@ -110,7 +110,7 @@ internal static class ActivationClauses
     /// external identification ("Additionally" a)).</summary>
     internal static bool SameElementaryClauses(ActivationDescription a, ActivationDescription b) =>
         string.Equals(a.Category, b.Category, StringComparison.Ordinal)
-        && string.Equals(a.Clauses, b.Clauses, StringComparison.Ordinal)
+        && TypeIdentityText.Same(a.Clauses, b.Clauses)
         && SameAligned(a, b)
         && SameLocaleIdentification(a, b);
 
@@ -192,7 +192,7 @@ internal static class ActivationClauses
     /// "no compile-time signature" arm). The identity rules — §2023:14.8.2.3.2's "of the same type"
     /// (<c>ArgumentConformance.RestrictedPointerTypeViolation</c>) and the clause identity of §2023:9.3.6 3 e) and §2023:14.8.3.3 — compare the TO
     /// phrase by the prototype it names and never ask a signature.</summary>
-    private static bool SamePointerRestriction(string a, string b) => string.Equals(a, b, StringComparison.Ordinal);
+    private static bool SamePointerRestriction(string a, string b) => TypeIdentityText.Same(a, b);
 
     /// <summary>An object-reference description as the §2023:14.9.39 Format 5 table reads it. An ACTIVE-CLASS description
     /// names its containing class through its class facts (the first of <see cref="ActivationDescription.ObjectClasses"/>),
@@ -206,7 +206,7 @@ internal static class ActivationClauses
 
     /// <summary>§2023:9.3.6 rule 7 and §2023:14.8.2.3.3 rule 2 d): is a MOVE of <paramref name="sending"/> to
     /// <paramref name="receiving"/> valid by ISO §2023:14.9.25.3? Its syntax rules over two descriptions, in SR order: SR1
-    /// (neither of class index, object or pointer — the receiving side is not, or rule 6 would apply), SR2 (a
+    /// (neither of class index, object or pointer), SR2 (a
     /// strongly-typed group receiver takes only a group of the same type), SR5's SPACE arm / SR6 / SR7 (SPACE into a
     /// numeric or numeric-edited receiver, a figurative constant into an alphabetic or a boolean receiver), SR8 (a
     /// binary-char/-short/-long/-double sender needs a numeric or numeric-edited receiver), SR9 (a variable-length group
@@ -218,10 +218,17 @@ internal static class ActivationClauses
         // SR1. The predefined NULL is of class object or pointer (§2023:8.4.3.7.3 SR2, §2023:8.4.3.10.1), whichever it is associated with.
         if (SetClass(sending) is not null || sending.Shape is ActivationShape.PredefinedNull)
             return $"the sending operand is of class index, object or pointer, which no MOVE sends (ISO {c.MoveClass})";
+        // The receiving side reaches this only opposite a group: a formal of these classes and an elementary argument take a SET's rules.
+        if (SetClass(receiving) is not null)
+            return $"the receiving operand is of class index, object or pointer, which no MOVE stores into (ISO {c.MoveClass})";
+        // A message-tag reaches only a message-tag: §2023:14.8.2.3.3 sends it to this MOVE, which SR1 forbids both ways, though §2023:14.9.23.3 SR15 passes one
+        // BY VALUE, so the pair of two is admitted as a SET's is (§2023:14.9.39.1) and the pair of one is refused.
+        if (IsMessageTag(sending) != IsMessageTag(receiving))
+            return $"the {(IsMessageTag(sending) ? "sending" : "receiving")} operand is of class message-tag, which no MOVE takes (ISO {c.MoveClass})";
         // "a group item of the same type": a strongly-typed one, or below COBOL-2023 a weakly-typed group of an equivalent
         // declaration (§2002:8.5.3 p6 has no STRONG conjunct), whose description carries its type identity too.
         if (receiving.Shape is ActivationShape.StrongGroup
-            && !string.Equals(receiving.StrongType, sending.StrongType, StringComparison.Ordinal))
+            && !TypeIdentityText.Same(receiving.StrongType, sending.StrongType))
             return $"the sending operand shall be a group item of the same type (ISO {c.MoveStrongType})"; // SR2
         if (FigurativeSenderOf(sending) is { } figurative                                                     // SR5-SR7
             && MoveValidity.FigurativeRefusal(figurative, receiving.Table16, c.Move) is { } figurativeWhy)
@@ -233,6 +240,9 @@ internal static class ActivationClauses
             return lengthWhy + $" (ISO {c.MoveVariableLength})";                                                      // SR9
         return MoveValidity.Table16Refusal(sending.Table16, receiving.Table16, c.Move);                               // SR10
     }
+
+    private static bool IsMessageTag(ActivationDescription d) =>
+        d.Shape is ActivationShape.Elementary && d.Category is ActivationCategory.MessageTag;
 
     /// <summary>The §2023:14.9.25.3 sender a figurative-constant or ALL-literal argument stands for, or null when
     /// <paramref name="d"/> is no such argument.</summary>

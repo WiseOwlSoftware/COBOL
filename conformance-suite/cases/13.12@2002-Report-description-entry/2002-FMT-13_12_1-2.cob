@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_12_1-2
-      *> rules: [2002-FMT-13.12.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-13.12.1, 2014-FMT-13.18.39.1,
+      *>    2014-FMT-13.14.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.12.1 (Report description entry). An output test: the

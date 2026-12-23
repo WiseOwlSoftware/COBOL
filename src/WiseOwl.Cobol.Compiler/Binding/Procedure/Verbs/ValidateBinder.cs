@@ -890,9 +890,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return SenderOf(d.sendingOperand(), "a DEFAULT clause's sending operand");
     }
 
-    /// <summary>DEFAULT NONE (§2002:13.16.16.1): the context-sensitive word (§2023:8.10), which the grammar reads as a one-word data reference.</summary>
-    private bool IsNone(Core.ValidateDefaultClauseContext d) =>
-        d.sendingOperand()?.sendingIdentifier()?.dataReference() is { } r && ctx.CobolWords.Is(r.GetText(), "NONE");   // a >>COBOL-WORDS synonym of NONE included (§2023:7.3.10.4 GR2)
+    /// <summary>DEFAULT NONE (§2002:13.16.16.1), whose NONE the grammar reads as the clause's keyword (§2023:8.10).</summary>
+    private static bool IsNone(Core.ValidateDefaultClauseContext d) => d.defaultNoneWord() is not null;
 
     /// <summary>Bind <c>VALIDATE { identifier-1 } …</c> (§2023:14.9.50.2).</summary>
     public BoundStatement Bind(Core.ValidateFacilityStatementContext v)

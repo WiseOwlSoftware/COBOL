@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-record-varying-unstated-max
-      *> rules: [2002-GR-13.16.41.3-10, 2014-GR-13.18.43.3-10]
+      *> rules: [2002-GR-13.16.41.3-10, 2014-GR-13.18.43.3-10,
+      *>    2014-FMT-13.18.43.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

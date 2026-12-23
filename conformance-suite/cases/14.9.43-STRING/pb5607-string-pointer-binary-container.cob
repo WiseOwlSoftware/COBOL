@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5607-string-pointer-binary-container
-      *> rules: [SR-14.9.43.3-7]
+      *> rules: [SR-14.9.43.3-7, 2014-SR-14.9.39.2-7]
       *> accept: {from: 2014}
       *> requires: [A.3-16]
       *> source-format: fixed

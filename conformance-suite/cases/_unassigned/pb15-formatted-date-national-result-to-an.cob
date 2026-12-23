@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb15-formatted-date-national-result-to-an
-*> rules: [RV-15.39.1-T1.2, 2014-RV-15.6-T22.29, 2014-AR-15.35.2-1]
+*> rules: [RV-15.39.1-T1.2, 2014-RV-15.6-T22.29, 2014-AR-15.35.2-1,
+*>    2014-RV-15.35-T1.2]
 *> source-format: free
 *> portable: unverified
 *>---

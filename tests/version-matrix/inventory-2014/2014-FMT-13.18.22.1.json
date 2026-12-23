@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.22.1",
+ "rule-digest": "09ce531bf932",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#externalClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntry; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#ExternalizedSubjects",
+ "test-ref": "conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-FMT-13_16_20_1; conformance:cases/8.3.2.2-User-defined-words/pb511_external_as_name; conformance:cases/13.16.20@2002-EXTERNAL-CLAUSE/2002-GR-13_16_20_3-4; conformance:cases/13.4.4@2014-File-description-entry/2014-FMT-13_4_4_1-9",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: IS written: 2002-FMT-13_16_20_1; IS omitted and AS omitted: 2002-GR-13_16_20_3-4; AS literal-1: 2002-FMT-13_16_20_1, pb511_external_as_name; AS without literal refused: 2014-FMT-13_4_4_1-9."
+}

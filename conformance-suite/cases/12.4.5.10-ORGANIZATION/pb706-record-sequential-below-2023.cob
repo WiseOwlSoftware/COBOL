@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb706-record-sequential-below-2023
-      *> rules: [FMT-12.4.5.10.2]
+      *> rules: [FMT-12.4.5.10.2, 2014-FMT-12.4.4.9.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

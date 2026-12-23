@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.18.1",
+ "rule-digest": "2b9e0a5fec0e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckOperand; src/WiseOwl.Cobol.Editions/DirectiveOperandSyntax.cs#DirectiveOperandSyntax",
+ "test-ref": "conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-FMT-7_3_18_1; conformance:cases/7.3.21-PROPAGATE/FMT-7_3_21_2; conformance:cases/7.3.18@2014-PROPAGATE-directive/2014-GR-7_3_18_3-1-2; conformance:cases/7.2@2002-COMPILER-DIRECTIVES/g2dir01_every_directive_spacing",
+ "notes": "§2014:7.3.18.1 [ON|OFF]. ON and the bare directive: FMT-7_3_21_2; OFF: g2dir01_every_directive_spacing; bare also in 2014-GR-7_3_18_3-1-2; another word refused: this draft (COBOL1911)."
+}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: format_record_less_status_44_and_30
-*> rules: [GR-13.18.24.4-2, GR-13.18.24.4-9, GR-9.1.13.6-1]
+*> rules: [GR-13.18.24.4-2, GR-13.18.24.4-9, GR-9.1.13.6-1,
+*>    2014-GR-14.9.47.3-15]
 *> accept: {from: 2002}
 *> constructs: [format-clause-2002]
 *> source-format: free

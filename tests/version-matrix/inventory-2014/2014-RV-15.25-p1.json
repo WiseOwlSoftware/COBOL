@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.25-p1",
+ "rule-digest": "9e2e03dc7b53",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#File",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_23-p2",
+ "notes": "Arms: status and SELECT file-name of the connector of the last EC-I-O status (2002-RV-15_23-p1 prints 10 and MYFILE; a wrong status or name changes it); 'if any' with no connector (2002-RV-15_23-p2 prints [00...]). Both MATCH at 2014."
+}

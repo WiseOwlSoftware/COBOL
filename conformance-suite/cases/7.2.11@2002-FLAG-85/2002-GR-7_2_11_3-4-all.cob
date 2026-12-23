@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-7_2_11_3-4-all
-*> rules: [2002-GR-7.2.11.3-4]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.11.3-4, 2014-GR-7.3.12.3-4]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> §2002:7.2.11.3 GR4: the words after FLAG-85 name the syntax to

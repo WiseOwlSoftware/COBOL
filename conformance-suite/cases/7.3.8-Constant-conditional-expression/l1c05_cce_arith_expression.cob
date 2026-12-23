@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05_cce_arith_expression
-      *> rules: [SR-7.3.8.2-2, 2014-GR-7.3.5.2-2]
+      *> rules: [SR-7.3.8.2-2, 2014-GR-7.3.5.2-2, 2014-SR-7.3.7.1-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

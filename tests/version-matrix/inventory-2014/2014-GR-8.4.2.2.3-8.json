@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.2.2.3-8",
+ "rule-digest": "34c9af6c1677",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/OmittedFormal.cs#Ref; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#FunctionArgOmittedError; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OmittedArgumentBinder.cs#ElementKindOf",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb971_function_arg_omitted; conformance:cases/8.4.3.2-Function-identifier/pb7802_omitted_formal_forwarded_to_function; conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb7802_omitted_formal_to_intrinsic; conformance:cases/8.4.3.2-Function-identifier/pb8182_address_of_omitted_function_method",
+ "notes": "§2014:8.4.2.2.3 GR8. A reference to an omitted formal parameter in an activated function sets EC-FUNCTION-ARG-OMITTED [pb971_function_arg_omitted], also in ADDRESS OF, where a method has its own condition [pb8182_address_of_omitted_function_method]. Exceptions: as an argument of a user-defined function it sets no condition and the inner parameter is omitted (§2014:8.8.4.1.7.3 GR1c) [pb7802_omitted_formal_forwarded_to_function]; the omitted-argument condition itself sets none [pb971_function_arg_omitted]. As an argument of an intrinsic function the result rests on the determination D-OMITTED-INTRINSIC (docs/conformance/3): an intrinsic function has no formal parameter that could be omitted, OMITTED may not be written for it (§2014:8.4.2.2.2 SR7), and no rule gives the value it takes, so the result is undefined (§2014:3.4) and WiseOwl reports the reference by the condition of GR8 [pb7802_omitted_formal_to_intrinsic]."
+}

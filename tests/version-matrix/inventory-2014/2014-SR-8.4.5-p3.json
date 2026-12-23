@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.5-p3",
+ "rule-digest": "e2905f8f01f6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CopyProcessor.ResolveOneCopy",
+ "test-ref": "conformance:cases/8.4.6-Scope-of-names/SR-8_4_6_1-p2; conformance:cases/8.4@2002-References/2002-SR-8_4_5-p3",
+ "notes": "§2014:8.4.5 p3. Library-name and text-name referenced from any source unit: SR-8_4_6_1-p2 copies one text of one library in the containing, the contained and the separate program and prints from each; 2002-SR-8_4_5-p3 does it with the text-name alone."
+}

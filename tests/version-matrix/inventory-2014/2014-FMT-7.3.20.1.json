@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.20.1",
+ "rule-digest": "a2635c5b9954",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/TurnDirectiveProcessor.cs#TurnDirectiveProcessor",
+ "test-ref": "conformance:cases/7.3.20@2014-TURN-directive/2014-FMT-7_3_20_1; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/2002-FMT-7_2_19_1; conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms; conformance:cases/7.3.25-TURN/pb1365_turn_checking_implied_on; conformance:cases/7.3.25-TURN/pb1365_turn_checking_location_optional_with; conformance:cases/7.3.25-TURN/pb1365_turn_checking_with_location_implied_on; conformance:cases/7.3.25-TURN/pb1365-turn-off-with-location; conformance:cases/7.3-Compiler-directives/pb1365-turn-directive-trailing-word; conformance:cases/7.3.20@2014-TURN-directive/2014-FMT-7_3_20_1-2",
+ "notes": "§2014:7.3.20.1. Several exception-names, one and several file-names: pb963_turn_file_name_arms, 2002-FMT-7_2_19_1; ON written and omitted, WITH omitted before LOCATION, ON omitted before WITH LOCATION: the pb1365_turn_checking_* cases; OFF: 2002-FMT-7_2_19_1; OFF WITH LOCATION and a trailing word refused: pb1365-turn-off-with-location, pb1365-turn-directive-trailing-word; CHECKING missing refused: the first draft; exception-name missing refused: the second draft."
+}

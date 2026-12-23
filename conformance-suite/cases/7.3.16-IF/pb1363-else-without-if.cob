@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1363-else-without-if
-*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2]
+*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2, 2014-FMT-7.3.14.1]
 *> source-format: free
 *> portable: unverified
 *>---

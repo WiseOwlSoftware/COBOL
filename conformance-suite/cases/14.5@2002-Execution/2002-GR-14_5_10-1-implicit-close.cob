@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_5_10-1-implicit-close
-      *> rules: [2002-GR-14.5.10-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.5.10-1, 2014-GR-14.6.10-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> output-file: {name: W6KEPT.DAT, expected: 2002-GR-14_5_10-1-implicit-close.dat}
       *>---

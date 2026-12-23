@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7369-use-global-exception-condition
-*> rules: [FMT-14.9.49.2]
+*> rules: [FMT-14.9.49.2, 2014-FMT-14.9.45.1]
 *> source-format: free
 *> portable: unverified
 *>---

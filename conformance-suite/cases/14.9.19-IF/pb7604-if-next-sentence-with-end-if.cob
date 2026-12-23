@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7604-if-next-sentence-with-end-if
-      *> rules: [FMT-14.9.19.2, 2002-FMT-14.8.18.1]
+      *> rules: [FMT-14.9.19.2, 2002-FMT-14.8.18.1, 2014-FMT-14.9.18.1]
       *> source-format: fixed
       *> portable: unverified
       *>---

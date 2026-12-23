@@ -299,6 +299,32 @@ public static class TableValueRuns
         return runs;
     }
 
+    /// <summary>The runs of occurrences 1..<paramref name="n"/> whose content REPEATS, where
+    /// <paramref name="same"/>(a, b) compares occurrences a and b — the slicer's runs, whose occurrences are windows
+    /// of one compile-time area (<see cref="GroupArea"/>) and are compared directly rather than derived from a table
+    /// VALUE. Each run is grown from its first occurrence under period 1 and under <paramref name="hint"/> (the
+    /// period the area's repeated unit gives this element width, <see cref="GroupArea.PeriodFor"/>), and the longer
+    /// one is kept, so a figurative fill is one run and an ALL literal one periodic run.</summary>
+    public static IReadOnlyList<OccurrenceRun> OfRepeats(int n, int hint, Func<int, int, bool> same)
+    {
+        var runs = new List<OccurrenceRun>();
+        int start = 1;
+        while (start <= n)
+        {
+            int bestPeriod = 1, bestLast = start;
+            foreach (int p in hint > 1 ? new[] { 1, hint } : [1])
+            {
+                int o = start + p;
+                while (o <= n && same(o - p, o)) o++;
+                int last = Math.Min(o - 1, n);
+                if (last > bestLast) (bestPeriod, bestLast) = (p, last);
+            }
+            runs.Add(new OccurrenceRun(start, bestLast, Math.Min(bestPeriod, bestLast - start + 1)));
+            start = bestLast + 1;
+        }
+        return runs;
+    }
+
     /// <summary>The highest occurrence of <paramref name="table"/> some phrase of a table VALUE at or beneath it names at the table's own dimension
     /// (<paramref name="level"/> OCCURS levels lie above it), 0 when none does. It lies above the initial capacity where subscript-2 is above
     /// the expected capacity (§2023:13.18.63.4 GR16 a) leaves the capacity unchanged), and an occurrence a statement creates up to it still takes

@@ -3,11 +3,21 @@
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using Core = WiseOwl.Cobol.Frontend.Parsing.CobolParserCore;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 public sealed partial class DataBinder
 {
+    /// <summary>The SELECT WHEN clause as written: OTHER, or condition-name-1 with its qualifiers and its integer-literal subscripts
+    /// (§2023:5.2.4), captured and screened as every data-name-n clause operand is (<see cref="ClauseDataNameSubscripted"/>).</summary>
+    private SelectWhenSpec CaptureSelectWhen(Core.SelectWhenClauseContext clause)
+    {
+        if (clause.dataReference() is not { } reference) return new SelectWhenSpec { At = Edition.Cursor };
+        var (name, subscripts) = ClauseDataNameSubscripted(reference, "SELECT WHEN", SubscriptedClauseOperand.SelectWhen, "");
+        return new SelectWhenSpec { Operand = name, Subscripts = subscripts, At = Edition.Cursor };
+    }
+
     /// <summary>Record the SELECT WHEN clause of one data description entry (ISO §2023:13.18.51; ISO/IEC 1989:2002 §13.16.49) on the item.
     /// SR1 — <i>"A SELECT WHEN clause may be specified only at the 01 level of a record description entry"</i> — is the only rule an entry
     /// can answer alone; a clause that breaks it is refused and dropped, so the entry binds as though it had not been written under an

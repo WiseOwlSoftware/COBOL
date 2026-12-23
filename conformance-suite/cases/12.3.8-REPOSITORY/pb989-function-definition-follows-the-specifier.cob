@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb989-function-definition-follows-the-specifier
-*> rules: [GR-12.3.8.4-11, SR-12.3.8.3-10, SR-8.4.6.7-p1]
+*> rules: [GR-12.3.8.4-11, SR-12.3.8.3-10, SR-8.4.6.7-p1,
+*>    2014-SR-12.3.7.2-10]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -22,7 +22,7 @@
 *>   -> OK  15.67.4 1)  (Returned value rules)
 *> EXPECTED OUTPUT, derived (M: MOVE to a group; C: CALL ... AS NESTED, the formal known; each group holds one PIC X(20)
 *> item, left-aligned and space filled to the right, 14.6.8.5. A CALL that names no prototype takes no function-identifier,
-*> 14.9.4.3 SR3; its --permissive lane is conformance-test FormatOneVendorCallPermissiveTests):
+*> 14.9.4.3 SR3):
 *>   v:1 NUMVAL("0.0001234567890123") -> digits 00001234567890123 (leading zero and 15 fraction digits, 6 would cut to 000012)
 *>   v:2 NUMVAL("2")                  -> digits 2                  (not 2000000)
 *>   v:3 NUMVAL("-1.5")               -> digits 15                 (the operational sign is not moved)

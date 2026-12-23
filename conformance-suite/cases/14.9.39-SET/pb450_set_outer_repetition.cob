@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb450_set_outer_repetition
       *> rules: [GR-14.9.39.4-8, FMT-14.9.39.2, 2014-FMT-14.9.35.1,
-      *>    2014-GR-14.9.35.3-5, 2014-GR-12.1-p1]
+      *>    2014-GR-14.9.35.3-5, 2014-GR-12.1-p1, 2014-GR-14.9.35.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

@@ -38,7 +38,16 @@ public static class CobolString
     /// Tier-B REDEFINES backing over a fixed-OCCURS entry, where every occurrence takes the VALUE (ISO §2023:13.18.63
     /// GR9). n ≤ 1 returns the image unchanged.</summary>
     [GeneratedCodeCallable]
-    public static string Repeat(string s, int n) => n <= 1 ? s : string.Concat(Enumerable.Repeat(s, n));
+    public static string Repeat(string s, int n)
+    {
+        if (n <= 1 || s.Length == 0) return s;
+        return string.Create(checked(s.Length * n), s, static (image, unit) =>
+        {
+            unit.CopyTo(image);
+            for (int done = unit.Length; done < image.Length; done *= 2)   // what is written is repeated, so each copy doubles it
+                image[..Math.Min(done, image.Length - done)].CopyTo(image[done..]);
+        });
+    }
 
     /// <summary>
     /// ⛔ THE ONE §2023:8.3.3.6.4 GR2 SIZING of a figurative constant against an associated operand.

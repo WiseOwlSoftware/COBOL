@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.7.1-2",
+ "rule-digest": "45ab1a2ff5c0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#FormationViolation; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode",
+ "test-ref": "conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce10_arith_standard_range; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce11_exponentiation_refused; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce12_division_by_zero_refused; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/g2cce13_floating_literal_refused; conformance:cases/7.2.7@2002-CONSTANT-CONDITIONAL-EXPRESSION/pb7782-if-above-range-refused; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/pb7782_directives_in_range; conformance:cases/7.3.8-Constant-conditional-expression/l1c05_cce_arith_expression; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-arith-division-by-zero; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-arith-exponentiation; conformance:cases/7.3.8-Constant-conditional-expression/l1c05-cce-arith-nonnumeric-operand",
+ "notes": "§2014:7.3.7.1 SR2: the arithmetic expression of a constant conditional expression is screened as §2014:7.3.5 requires: exponentiation, a floating-point or nonnumeric operand, a division by zero and a value above the range are refused, and expressions in the range decide the >>IF. Would fail if the condition evaluated its operands without the formation or the range screen."
+}

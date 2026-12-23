@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.8.1",
+ "rule-digest": "fd856dd99f06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#continueStatement",
+ "test-ref": "conformance:cases/14.8.8@2002-CONTINUE-STATEMENT/2002-FMT-14_8_8_1; conformance:cases/14.9.9-CONTINUE/pb241-continue-after-zero-below-2023",
+ "notes": "§2014:14.9.8.1. CONTINUE alone, as 2002; 2023 adds AFTER ... SECONDS. Arms: the bare word: 2002-FMT-14_8_8_1; the 2023 phrase refused at 2014 (COBOL0900): pb241-continue-after-zero-below-2023, which a compiler applying the 2023 format would compile."
+}

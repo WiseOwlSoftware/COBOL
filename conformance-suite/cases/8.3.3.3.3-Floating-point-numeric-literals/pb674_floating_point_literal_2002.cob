@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb674_floating_point_literal_2002
-*> rules: [SR-8.3.3.3.3-1, GR-8.3.3.3.3-5]
+*> rules: [SR-8.3.3.3.3-1, GR-8.3.3.3.3-5, 2014-GR-8.3.1.2.2.2-5]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

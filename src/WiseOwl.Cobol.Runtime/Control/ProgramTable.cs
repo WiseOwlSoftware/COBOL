@@ -408,7 +408,7 @@ public sealed class ProgramTable
             ?? throw new CobolCallException(
                 asFunction
                     ? $"FUNCTION '{ExternalizedNames.Form(name)}': the user-defined function could not be located in the run unit"
-                      + $"{Probe.NotLocatedReason(name, wantFunction: true)} (ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5 — {notFoundEc})"
+                      + $"{Probe.NotLocatedReason(name, wantFunction: true)} (ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
                     : $"CALL '{ExternalizedNames.Form(name)}': program not found in the run unit{Probe.NotLocatedReason(name, wantFunction: false)} "
                       + $"({rules.NotFound})",
                 notFoundEc);
@@ -560,7 +560,7 @@ public sealed class ProgramTable
             throw new CobolCallException(
                 function
                     ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
-                      + $"(ISO §2023:8.4.3.2.4 GR6b, §2002:8.4.2.2.3 GR5 — {notFoundEc})"
+                      + $"(ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
                     : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
                 notFoundEc);
         }

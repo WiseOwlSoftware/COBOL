@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.2-p2",
+ "rule-digest": "2250916161c5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString",
+ "test-ref": "conformance:cases/14.9.43-STRING/pb8181_string_content_at_its_turn; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_2-p2; conformance:cases/14.6.13-Exception-condition-handling/GR-14_6_13_2-p2",
+ "notes": "§2014:14.6.12.2 p2. Incompatible content that the statement does not reference raises nothing: lines U1 to U7 of pb8181_string_content_at_its_turn. Referenced content raises the condition: lines R1 to R3. A receiving item raises nothing: V1, 2002-GR-14_5_12_2-p2 and GR-14_6_13_2-p2. The result of an unchecked reference is undefined, which asks nothing."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.12.1",
+ "rule-digest": "42cd56c401fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirective.cs#FlagDirectiveLine; src/WiseOwl.Cobol.Frontend/Preprocessor/FlagDirectiveProcessor.cs#FlagDirectiveProcessor",
+ "test-ref": "conformance:cases/7.3.12@2014-FLAG-85-directive/2014-FMT-7_3_12_1; conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-options-and-defaults; conformance:cases/7.2.11@2002-FLAG-85-directive/2002-FMT-7_2_11_1; conformance:cases/7.2.11@2002-FLAG-85/pb5600-flag85-trailing-text; conformance:cases/7.3.12@2014-FLAG-85-directive/2014-FMT-7_3_12_1-2",
+ "notes": "§2014:7.3.12.1. Every option word, several options, ALL, ON written and omitted, OFF, bare: pb5600-flag85-options-and-defaults, 2002-FMT-7_2_11_1; ON out of place refused: pb5600-flag85-trailing-text; an unknown option word refused: the first draft; an option written twice refused (§2014:5.2.5.3 choice indicators): the second draft."
+}

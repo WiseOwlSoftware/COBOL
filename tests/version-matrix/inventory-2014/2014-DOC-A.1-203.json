@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-203",
+ "rule-digest": "941a47a8420b",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-203; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#FeatureAdvancing",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-203; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-write-advancing-device-mnemonic",
+ "notes": "§2014:A.1 item 203, §2014:14.9.47.2 SR16. Arms: C01 writes a form feed, CSP a carriage return with no line feed, each read back from the file; a mnemonic-name of a device is no feature-name and is refused (COBOL2243)."
+}

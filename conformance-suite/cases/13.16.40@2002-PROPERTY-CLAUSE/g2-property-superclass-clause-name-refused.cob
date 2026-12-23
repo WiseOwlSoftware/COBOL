@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-property-superclass-clause-name-refused
-      *> rules: [2002-SR-13.16.40.2-4]
+      *> rules: [2002-SR-13.16.40.2-4, 2014-SR-13.18.42.2-4]
       *> source-format: fixed
       *>---
       *> §2002:13.16.40.2 SR4 - "The data-name for the subject of the

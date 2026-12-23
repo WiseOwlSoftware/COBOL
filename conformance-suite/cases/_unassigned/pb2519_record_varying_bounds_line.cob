@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb2519_record_varying_bounds_line
-*> rules: []
-*> accept: [2002]
+*> rules: [2014-FMT-13.18.12.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

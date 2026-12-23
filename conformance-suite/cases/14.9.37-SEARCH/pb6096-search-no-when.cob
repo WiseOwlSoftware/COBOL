@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6096-search-no-when
-*> rules: [FMT-14.9.37.2, 1985-FMT-VI.6.22.2]
+*> rules: [FMT-14.9.37.2, 1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1]
 *> source-format: free
 *> portable: unverified
 *>---

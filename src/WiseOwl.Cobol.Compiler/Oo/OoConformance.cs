@@ -527,11 +527,11 @@ public static class OoConformance
                    || !StrongTypeModel.SameElementaryLayout(first, first, EditionInfo.Latest)
                    || !StrongTypeModel.SameElementaryLayout(second, second, EditionInfo.Latest)
                 ? null
-                : $"the {firstRole} ('{first.CobolName}') and the {secondRole} ('{second.CobolName}') are groups whose elementary items "
+                : $"the {firstRole} ('{first.DisplayName}') and the {secondRole} ('{second.DisplayName}') are groups whose elementary items "
                   + "do not have the same positions, lengths and clauses";
         return first.Synchronized == second.Synchronized ? null
-            : $"the {firstRole} ('{first.CobolName}') is described {Spelled(first.Synchronized)} and the {secondRole} "
-              + $"('{second.CobolName}') {Spelled(second.Synchronized)}";
+            : $"the {firstRole} ('{first.DisplayName}') is described {Spelled(first.Synchronized)} and the {secondRole} "
+              + $"('{second.DisplayName}') {Spelled(second.Synchronized)}";
 
         static string Spelled(SynchronizedPhrase? phrase) => phrase switch
         {

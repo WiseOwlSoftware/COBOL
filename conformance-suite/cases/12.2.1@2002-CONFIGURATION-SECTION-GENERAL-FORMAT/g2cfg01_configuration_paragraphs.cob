@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cfg01_configuration_paragraphs
-      *> rules: [2002-FMT-12.2.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-12.2.1, 2014-FMT-12.3.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

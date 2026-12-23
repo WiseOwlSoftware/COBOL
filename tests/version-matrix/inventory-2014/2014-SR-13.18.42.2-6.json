@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.42.2-6",
+ "rule-digest": "531fe0c9e438",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/pb1273-property-active-class; conformance:cases/13.18.42-PROPERTY/pb7851-property-type-of-active-class; conformance:cases/13.18.42-PROPERTY/pb1273_property_subject; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-6; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-6-legal",
+ "notes": "§2014:13.18.42.2 SR6. PROPERTY on an object reference described with ACTIVE-CLASS is refused COBOL2563 [pb1273-property-active-class], also where a TYPE clause brings the phrase [pb7851-property-type-of-active-class] and in the spelling FACTORY OF ACTIVE-CLASS [2014-SR-13_18_42_2-6]; FACTORY OF a named class is accepted [2014-SR-13_18_42_2-6-legal], and so is the clause on other elementary items [pb1273_property_subject]. A compiler that looked at the written USAGE clause of the entry alone would accept the TYPE case."
+}

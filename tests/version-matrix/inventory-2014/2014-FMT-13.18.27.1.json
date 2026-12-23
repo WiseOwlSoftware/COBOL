@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.27.1",
+ "rule-digest": "e658fa3a584e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#globalClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#InheritContainerGlobalData; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#GlobalRoots",
+ "test-ref": "conformance:cases/13.16.25@2002-GLOBAL-CLAUSE/2002-FMT-13_16_25_1; conformance:cases/11.10-PROGRAM-ID/pb1133_recursive_container_static_ws",
+ "notes": "The 2014 diagram matches 2002 and 2023 by reading. All run at 2014. Arms: IS GLOBAL: 2002-FMT-13_16_25_1 (the contained program prints the name); IS omitted: pb1133_recursive_container_static_ws. The format has no alternative or order to refuse."
+}

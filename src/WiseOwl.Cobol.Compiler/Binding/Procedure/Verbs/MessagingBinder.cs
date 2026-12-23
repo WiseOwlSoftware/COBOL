@@ -318,7 +318,7 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
     /// <param name="clause">the ONE clause whose general format prints this operand — <see cref="SendClause"/> or <see cref="ReceiveClause"/> — quoted in the
     /// refusal, so a RECEIVE operand is never told SEND's format and a SEND operand never RECEIVE's.</param>
     private bool ScreenName(Core.DataReferenceContext dref, string face, string clause) =>
-        DataBinder.ScreenDataNameShape(dref, face, ctx.Edition,
+        ctx.Data.ScreenDataNameShape(dref, face,
             $"a name is what the statement's general format prints here ({clause})");
 
     /// <summary>⛔ §2023:14.9.38.2 prints `END-SEND` on its own line with NO brackets in BOTH formats, and Format 1's `RETURNING data-name-1` line with none either,

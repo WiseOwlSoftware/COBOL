@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.2.2.1-5",
+ "rule-digest": "613b38a8af3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Scan",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1359-floating-on-fixed-continuation; conformance:cases/6.2.3-Floating-indicators/pb7780-floating-after-continued-literal; conformance:cases/6.2.3-Floating-indicators/pb7780_floating_on_separator_continuation; conformance:cases/6.1.2@2002-FLOATING-INDICATORS/pb7780_floating_on_word_continuation",
+ "notes": "§2014:6.2.2.1 SR5: a line whose column-7 hyphen continues a literal and which itself ends in a floating indicator is refused with COBOL2686, whether the indicator belongs to the continued literal or to a later one; the two controls carry the indicator on a line whose hyphen continues a word or a separator and are accepted. Would fail if the hyphen of a word counted as a fixed literal continuation indicator, or if only the continued literal were looked at."
+}

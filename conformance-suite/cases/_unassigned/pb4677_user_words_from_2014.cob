@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4677_user_words_from_2014
-      *> rules: []
+      *> rules: [2014-SR-8.3.1.1.3-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

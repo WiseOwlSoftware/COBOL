@@ -149,6 +149,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 - **D-CORR66** (determination): which data items are "in" a level-66 THROUGH alias for the CORRESPONDING phrase, and how they are qualified ([§2023:14.7.6 GR1](../../../../standard/2023/clause-14-7/#14-7-6-gr1) over [§2023:13.18.45.4 GR2](../../../../standard/2023/clause-13-18-45/#13-18-45-4-gr2))
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs
 - **D-INCOMPATIBLE-FIXED** (determination): Incompatible data in a fixed-point numeric sending operand ([§2023:14.6.13.2 GR2](../../../../standard/2023/clause-14-6/#14-6-13-2-gr2))
+- **D-SIZE-ERROR-IN-IDENTIFICATION** (determination): an exception condition raised while an arithmetic statement with a SIZE ERROR phrase identifies its operands (COBOL-2002 and later)
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
 - **DRV-1985-GR-VI.6.4-p1** (signed derivation): informative
 - **DRV-1985-GR-VI.6.4.5-p1** (signed derivation): undefined-in-rule
@@ -253,7 +254,7 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
@@ -277,5 +278,6 @@ SIZE ERROR
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5501_size_error_in_condition_continues`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5630-subordinate-group-of-index-group`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb7030_composite_18_digits_85`
+- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb8201_function_argument_at_1985`
 - `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->

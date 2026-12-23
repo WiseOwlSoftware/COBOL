@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb4592_exact_past_the_wide_form
-      *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6]
+      *> rules: [DOC-A.1-123, DOC-A.1-179, GR-8.8.1.2-6,
+      *>    2014-DOC-A.1-160]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

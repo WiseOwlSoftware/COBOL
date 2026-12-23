@@ -112,6 +112,9 @@ public sealed class FloatResultantTests
         Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromDec(new CobolDec(1, -1), CobolRounding.Prohibited, Single)).IsProhibitedInexact);
         Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromUnsignedScaled(1, 1, CobolRounding.Prohibited, Binary64)).IsProhibitedInexact);
         Assert.Equal(0.5, FloatResultant.FromScaled(5, 1, CobolRounding.Prohibited, Single));
+        // A value past the format's range is no more represented than one between two of its values; an infinity is one of them.
+        Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromReal(1e200, CobolRounding.Prohibited, Single)).IsProhibitedInexact);
+        Assert.Equal(double.PositiveInfinity, FloatResultant.FromReal(double.PositiveInfinity, CobolRounding.Prohibited, Single));
         Assert.Equal(0.1, FloatResultant.FromReal(0.1, CobolRounding.Prohibited, Binary64));
         // Checked, every other mode commits an inexact value.
         Assert.True(FloatResultant.TryFromScaled(1, 1, CobolRounding.Truncation, Single, false, out double t));
@@ -235,10 +238,12 @@ public sealed class FloatResultantTests
         Assert.Equal(double.PositiveInfinity, CobolFloat.AddChecked(double.MaxValue, double.MaxValue, SizeChecks.Truncation));
         Assert.Equal(double.PositiveInfinity, CobolPower.Binary64Checked(1e300, 2, SizeChecks.None));
         Assert.Equal("EC-SIZE-ZERO-DIVIDE", Ec(() => CobolFloat.DivChecked(1, 0, SizeChecks.None)));
-        // The scaled Int128 carrier's sum raises EC-SIZE-OVERFLOW alone, and wraps like the bare operator without it.
-        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolNum.AddChecked(Int128.MaxValue, 1, SizeChecks.Overflow)));
-        Assert.Equal(Int128.MinValue, CobolNum.AddChecked(Int128.MaxValue, 1, SizeChecks.Underflow | SizeChecks.Truncation));
-        Assert.Equal(Int128.MaxValue, CobolNum.SubChecked(Int128.MinValue, 1, SizeChecks.None));
+        // The scaled Int128 carrier's sum raises EC-SIZE-OVERFLOW alone, and is the exact value without it.
+        CobolWide past = CobolWide.Add(CobolWide.From(Int128.MaxValue), CobolWide.From(1));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolWide.InIntermediateRange(past, SizeChecks.Overflow)));
+        Assert.Equal("EC-SIZE-OVERFLOW", Ec(() => CobolWide.InIntermediateRange(CobolWide.Negate(CobolWide.From(Int128.MinValue)), SizeChecks.All)));
+        Assert.Equal(0, CobolWide.Compare(past, 0, CobolWide.InIntermediateRange(past, SizeChecks.Underflow | SizeChecks.Truncation), 0));
+        Assert.Equal(0, CobolWide.Compare(CobolWide.From(Int128.MinValue), 0, CobolWide.InIntermediateRange(CobolWide.From(Int128.MinValue), SizeChecks.Overflow), 0));
     }
 
     [Fact]

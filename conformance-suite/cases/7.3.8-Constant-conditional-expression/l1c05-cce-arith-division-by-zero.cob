@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c05-cce-arith-division-by-zero
-      *> rules: [SR-7.3.8.2-2]
+      *> rules: [SR-7.3.8.2-2, 2014-SR-7.3.7.1-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

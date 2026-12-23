@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: national_of_argument_forms
-*> rules: [FMT-15.66.2, RV-15.6-T21.60]
-*> accept: [2002, 2023]
+*> rules: [FMT-15.66.2, RV-15.6-T21.60, 2014-FMT-15.61.1]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---

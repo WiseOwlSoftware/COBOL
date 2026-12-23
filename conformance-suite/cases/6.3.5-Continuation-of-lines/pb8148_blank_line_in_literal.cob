@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8148_blank_line_in_literal
-      *> rules: [SR-6.3.5-2, 2002-SR-6.2.5-p1]
+      *> rules: [SR-6.3.5-2, 2002-SR-6.2.5-p1, 2014-SR-6.3.5-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

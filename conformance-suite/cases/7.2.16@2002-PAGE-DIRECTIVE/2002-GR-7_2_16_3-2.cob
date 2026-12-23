@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_2_16_3-2
-      *> rules: [2002-GR-7.2.16.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.16.3-2, 2014-FMT-7.3.17.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.16.3 GR2 (PAGE directive). An output test: the

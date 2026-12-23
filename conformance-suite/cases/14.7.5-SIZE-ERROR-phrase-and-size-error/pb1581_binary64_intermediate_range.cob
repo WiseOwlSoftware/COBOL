@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1581_binary64_intermediate_range
-      *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2, 2014-GR-14.7.4-6]
+      *> rules: [GR-14.7.5-L2.1, GR-14.7.5-L3.2, 2014-GR-14.7.4-6,
+      *>    2014-DOC-A.1-160]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
@@ -20,6 +21,9 @@
       *> With the phrase the resultants keep their values (phrase rule
       *> 1); without it, under EC-SIZE checking, the USE declarative
       *> runs (14.6.13.1.3 item 5) and RESUME AT NEXT STATEMENT goes on.
+      *> SUM (1E308 1E308) is a function's evaluation, item
+      *> identification (14.6.4): its condition is the declarative's and
+      *> the statement ceases, whatever the phrase (14.7.5 p2; PB8201).
       *> Expected values (binary64 range 4.9E-324 .. 1.8E+308):
       *>   1E300*1E300 = 1E600, 1E300**2 = 1E600: past it (OVERFLOW)
       *>   1E-300*1E-300 = 1E-600, 1E-300/1E300: nonzero, round to 0
@@ -83,6 +87,7 @@
            END-MULTIPLY
            MOVE "SUM" TO TAG
            MOVE 7 TO F
+           DISPLAY TAG
            COMPUTE F = FUNCTION SUM (C2 C2)
                ON SIZE ERROR PERFORM SE NOT ON SIZE ERROR PERFORM NS
            END-COMPUTE

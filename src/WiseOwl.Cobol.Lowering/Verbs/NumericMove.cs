@@ -73,7 +73,7 @@ internal static class NumericMove
         {
             BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } f =>
                 b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, width)),
-            BoundAllLiteral { IsDigitOnly: false } all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, width)),
+            BoundAllLiteral { IsDigitOnly: false } all => LongText.Repeated(b, all.Literal, width),
             _ => throw new InvalidOperationException($"MoveKind.FigurativeToNumericImage with a non-fill source ({sender.GetType().Name}): MoveClassifier and this store have drifted"),
         };
         if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.Write(target, image);
@@ -275,7 +275,7 @@ internal static class NumericMove
         return sender switch
         {
             BoundFigurative { Kind: not 'Z' } f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, target)), b.Constant(Int, length)),
-            BoundAllLiteral all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, length)),
+            BoundAllLiteral all => LongText.Repeated(b, all.Literal, length),
             _ => null,
         };
     }
@@ -394,6 +394,19 @@ internal static class NumericMove
             DefaultCurrency(b, RuntimeRefs.CobolEdit.TryFormat), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Text, pic.CurrencyString));
     }
 
+    /// <summary>⛔ THE EDIT OF A FIXED-POINT VALUE UNDER ROUNDED MODE IS PROHIBITED WITH CHECKING OFF: the image of a value the picture holds whole, and for any other the
+    /// raise of §2023:14.7.4.3 GR7, <c>(TryFormat(…, out var image, …) ? image : throw CobolSizeError.ProhibitedInexact())</c>, which the caller's keep takes. The plain
+    /// <see cref="Edited"/> drops the high-order digits a MOVE drops, and rule 7 stores no part of a value it refuses.</summary>
+    internal static EmitExpr EditedOrProhibited(EmitBuilder b, NameAllocator names, NumValue value, DataItem target) =>
+        ImageOrThrow(b, names, image => TryEdited(b, value, target, image), b.Call(RuntimeRefs.CobolSizeError.ProhibitedInexact, null));
+
+    /// <summary>A Try format's image as an expression: <paramref name="tryFormat"/> into a fresh image local, whose false answer throws <paramref name="error"/>.</summary>
+    internal static EmitExpr ImageOrThrow(EmitBuilder b, NameAllocator names, Func<EmitExpr, EmitExpr> tryFormat, EmitExpr error)
+    {
+        var image = b.NewLocal(names.Next(NameStems.StoredValue), Text);
+        return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)), b.ThrowExpr(error, Text));
+    }
+
     /// <summary>⛔ THE EDIT OF A VALUE INTO A FLOATING-POINT NUMERIC-EDITED RECEIVER (D21): <c>CobolEdit.FormatFloatStore</c> over the value's exact form
     /// (<see cref="FloatEditEntry"/>), its significand's dropped digits rounded by <paramref name="mode"/>: truncation for a MOVE (§2023:14.6.8.4 GR2), the receiver's
     /// §2023:14.7.4.3 mode for an arithmetic store and the report's rounded implicit COMPUTE, where an inexact PROHIBITED raises <c>CobolSizeError.ProhibitedInexact</c>
@@ -440,7 +453,7 @@ internal static class NumericMove
     /// <summary>The floating-point numeric-edited form's entry (unchecked and checked members and the leading value arguments) for a value's carrier — ONE choice for the
     /// two forms, total over <see cref="NumXCarrier"/> and the exact value a floating-point resultant takes whole (<see cref="NumericRenderer.ExactWhole"/>). The unsigned-wide carrier takes its own distinctly named entries (so a <c>UInt128</c> is never handed to the
     /// <c>Int128</c> overload). An engine-produced approximation (a function's returned value, a non-integer power) is its SHORTEST ROUND-TRIP decimal - 0.3 is
-    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromApproximation</c>); only a
+    /// +3.0000000000000000E-01, not the binary expansion's +2.9999999999999998E-01 - exactly as beside an operator (<c>CobolDec.FromNativeApproximation</c>); only a
     /// floating-point DATA ITEM is read by its exact binary value.</summary>
     private static (MethodRef Store, MethodRef Try, EmitExpr[] Leading) FloatEditEntry(EmitBuilder b, NumX value) => value.Exact
         ? (RuntimeRefs.CobolEdit.FormatFloatStoreExact,
@@ -448,7 +461,7 @@ internal static class NumericMove
         : value.Carrier switch
     {
         NumXCarrier.Binary64 when value.Approximate => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
-            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromApproximation, null, value.Node)]),
+            RuntimeRefs.CobolEdit.TryFormatFloat_CobolDec_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, value.Node)]),
         NumXCarrier.Binary64 => (RuntimeRefs.CobolEdit.FormatFloatStore_Double_String_CobolRounding_Boolean_Boolean_EditRuleArray,
             RuntimeRefs.CobolEdit.TryFormatFloat_Double_String_RefString_CobolRounding_Boolean_Boolean_Boolean_EditRuleArray, [value.Node]),
         NumXCarrier.Sdidi => (RuntimeRefs.CobolEdit.FormatFloatStore_CobolDec_String_CobolRounding_Boolean_Boolean_EditRuleArray,
@@ -597,10 +610,10 @@ internal static class NumericMove
     /// <summary>The text of a sender that is a numeric literal: one the source wrote, or a value the binder computed and holds as a literal, an operand wrapping a
     /// <see cref="BoundNumLiteral"/> with no floating-point carrier (the extreme a SET CONTENT stores, §2023:14.9.39.4 GR32 and GR36, which <c>SetContentBinder</c> binds as
     /// the MOVE's sender). <c>NumericRenderer</c> renders both through its one literal rendering, <c>LiteralNum</c>; a literal that denotes a binary float carrier's value
-    /// (<see cref="BoundNumLiteral.Carrier"/>) renders on the binary64 lane for a floating-point resultant and is not one. Null for every other sender.</summary>
+    /// (<see cref="BoundNumLiteral.Carrier"/>) is that value on the binary64 lane and is not one. Null for every other sender.</summary>
     private static string? LiteralText(BoundOperand sender) => sender switch
     {
-        BoundNumericLiteral literal => literal.Text,
+        BoundNumericLiteral { Carrier: null } literal => literal.Text,
         BoundComputedOperand { Expr: BoundNumLiteral { Carrier: null } computed } => computed.Text,
         _ => null,
     };

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-58",
+ "rule-digest": "22fd03851eb1",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-58; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#PowStandard",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-58; conformance:wiseowl/cases/B@2002-Rules/2002-DOC-B_1-46",
+ "notes": "§2014:A.1 item 58, §2014:8.8.1.3.6 rule 2e. Arms: whole exponent by the loop, exponent past 500,000 by the logarithm, 1 and -1, zero operand-1, the size errors. Expected digits computed apart from the compiler in exact decimal arithmetic; another loop order, limit or working precision changes the last digits."
+}

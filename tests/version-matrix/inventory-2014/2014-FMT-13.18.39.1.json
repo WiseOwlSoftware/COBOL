@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.39.1",
+ "rule-digest": "e432f09c46c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageWidth; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportPageSubclause",
+ "test-ref": "conformance:cases/13.18.39-PAGE/pb3751_page_limit_optional_words; conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width; conformance:cases/13.18.14-COLUMN/pb1059_page_width_only; conformance:cases/13.16.37@2002-PAGE-CLAUSE/2002-SR-13_16_37_2-4; conformance:cases/13.16.37@2002-PAGE-CLAUSE/g2002-page-phrases-with-limit; conformance:cases/13.12@2002-Report-description-entry/2002-FMT-13_12_1-2; conformance:cases/13.14-Report-description/pb483-report-format-element-repeated; conformance:cases/13.18.39-PAGE/pb3751-page-limit-mixed-alternatives; conformance:cases/13.18.39@2014-PAGE-clause/2014-FMT-13_18_39_1",
+ "notes": "§2014:13.18.39.1. Arms: LIMIT, IS, LIMITS, ARE written and omitted: pb3751_page_limit_optional_words; LINES, COLUMNS, COLS: pb1059_*; the phrases in any order: 2002-SR-13_16_37_2-4; FIRST DE and LAST DE: 2002-FMT-13_12_1-2; a phrase repeated refused: pb483-report-format-element-repeated; LIMIT ARE refused: pb3751-page-limit-mixed-alternatives. COLS before LINES: the refusal in place-r36b."
+}

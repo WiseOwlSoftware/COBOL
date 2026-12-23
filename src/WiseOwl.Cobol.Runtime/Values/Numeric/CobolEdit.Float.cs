@@ -137,10 +137,11 @@ public static partial class CobolEdit
 
     /// <summary>An exact value of any width (<see cref="CobolExact"/>: a product past the Int128 carrier, a sum with a floating-point literal of a far exponent) from every
     /// digit: a significand of 33 to 36 digits (§2023:13.18.40.3 SR15) is not two digits coarser than the SDIDI's 34, so the value's 34-digit image would
-    /// round it twice. A NaN has no exact form and keeps the SDIDI's edit.</summary>
+    /// round it twice. A NaN or an infinity has no exact form and is edited as the binary64 it is.</summary>
     [GeneratedCodeCallable]
     public static string FormatFloatStoreExact(CobolExact value, string picture, CobolRounding mode, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {
+        if (value.IsNonFinite(out double binary64)) return FormatFloatStore(binary64, picture, mode, blankWhenZero, commaMode, edits);
         if (value.IsNaN) return FormatFloatStore(value.Image, picture, mode, blankWhenZero, commaMode, edits);
         var exact = value.EveryDigit;
         return FormatFloatStoreCore(exact.Value, -exact.Scale, picture, mode, blankWhenZero, commaMode, edits);
@@ -151,8 +152,8 @@ public static partial class CobolEdit
         var m = FloatMask.Parse(picture, commaMode, edits);
         string image = FormatFloatCore(NormalizeFloat(sig, exp10, m, mode), m, blankWhenZero, out var outcome);
         // §2023:14.7.4.3 GR7 holds whether or not checking is enabled: a PROHIBITED value the significand cannot hold
-        // exactly is never stored (a truncated landing would be wrong).
-        if (outcome == FloatStoreOutcome.Inexact) throw CobolSizeError.ProhibitedInexact();
+        // exactly is never stored (a truncated landing would be wrong), one farther from zero than the picture permits included.
+        if (outcome == FloatStoreOutcome.Inexact || (outcome == FloatStoreOutcome.Overflow && mode == CobolRounding.Prohibited)) throw CobolSizeError.ProhibitedInexact();
         if (outcome == FloatStoreOutcome.Overflow)
             ExceptionState.FloatOverflowError($"the value {sig}E{exp10} is farther from zero than the picture {picture} permits");
         return commaMode ? SwapSeparators(image) : image;
@@ -192,6 +193,7 @@ public static partial class CobolEdit
     [GeneratedCodeCallable]
     public static bool TryFormatFloatExact(CobolExact value, string picture, out string image, CobolRounding mode, bool underflowIsSizeError, bool blankWhenZero, bool commaMode, EditRule[]? edits)
     {
+        if (value.IsNonFinite(out double binary64)) return TryFormatFloat(binary64, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
         if (value.IsNaN) return TryFormatFloat(value.Image, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);
         var exact = value.EveryDigit;
         return TryFormatFloatCore(exact.Value, -exact.Scale, picture, out image, mode, underflowIsSizeError, blankWhenZero, commaMode, edits);

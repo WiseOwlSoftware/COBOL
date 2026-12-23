@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.55.1",
+ "rule-digest": "34a7eb815bfa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#syncClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#SYNCHRONIZED",
+ "test-ref": "conformance:cases/13.18.55@2014-SYNCHRONIZED-clause/2014-FMT-13_18_55_1; conformance:cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02; conformance:cases/8.5.1.6.4-Item-alignment-for-increased-object-code/l1_byte_length_implicit_filler; conformance:cases/13.16.53@2002-SYNCHRONIZED-CLAUSE/2002-SR-13_16_53_2-2; conformance:cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85",
+ "notes": "§2014:13.18.55.1. Arms: SYNC and SYNCHRONIZED with nothing, LEFT, RIGHT: g85_bf04_02, l1_byte_length_implicit_filler, 2002-SR-13_16_53_2-2, pb7033_dd_forms_85; LEFT with RIGHT: this case."
+}

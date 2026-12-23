@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb438-f3-when-other-below-2023
-*> rules: [GR-14.9.28.4-18]
+*> rules: [GR-14.9.28.4-18, 2014-FMT-14.9.27.1]
 *> source-format: free
 *> portable: unverified
 *>---

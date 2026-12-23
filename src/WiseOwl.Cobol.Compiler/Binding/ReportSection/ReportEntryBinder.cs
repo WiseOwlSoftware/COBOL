@@ -322,7 +322,9 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                 else if (clause.valueClause() is { } value)
                 {
                     // Format 4 (report-section), ISO §2023:13.18.63.2 — `{literal-1}…`: its literals are the description's
-                    // (DescribeReportItem); the connective and the WRITTEN count are the walk's.
+                    // (DescribeReportItem); the format screen, the connective and the WRITTEN count are the walk's. A clause of another
+                    // format is refused whole: neither the connective nor the count of Format 4 is asked of it.
+                    if (_d.ReportValueFormatRefused(value, $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'")) continue;
                     _d.CheckValueConnective(value, pairedConnective: true,
                         $"RD '{model.DisplayName}' entry '{entryName ?? "FILLER"}'");
                     valueOpsWritten += value.valueItem().FirstOrDefault()?.valueClauseOperand().Length ?? 0;

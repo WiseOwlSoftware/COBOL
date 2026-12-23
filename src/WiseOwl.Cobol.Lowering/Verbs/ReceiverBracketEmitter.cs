@@ -70,7 +70,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         return lowered;
     }
 
-    /// <summary>Whether any bracket the statement being emitted stands in has CLOSE steps: <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool)"/> then gates them on the
+    /// <summary>Whether any bracket the statement being emitted stands in has CLOSE steps: <see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> then gates them on the
     /// statement's size-error flag (§2023:14.7.7 GR4b), so the arithmetic statement must declare one. Conservative over the enclosing
     /// statements' brackets, which only costs a flag the statement did not need.</summary>
     public bool ClosesAfterStore => _scopes.Any(s => s.Brackets.Any(b => b.Close.Count > 0));
@@ -104,16 +104,20 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already placed them, the CLOSE steps after.
     /// <paramref name="sizeErrorFlag"/> is the statement's size-error flag variable while size errors are being checked,
     /// else null. <paramref name="storesOnly"/> says the operation does not read the receiver, so a property the statement reads in another
-    /// operation is not fetched for this one (<see cref="ReceiverBracket"/>).</summary>
-    public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store, bool storesOnly = false)
+    /// operation is not fetched for this one (<see cref="ReceiverBracket"/>).
+    /// <paramref name="around"/> is what a statement with a SIZE ERROR phrase puts around the accessors' statements
+    /// (<see cref="OperandIdentificationPhase.Identifying"/>).</summary>
+    public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store, bool storesOnly = false,
+        Func<ImmutableArray<EmitStmt>, ImmutableArray<EmitStmt>>? around = null)
     {
+        ImmutableArray<EmitStmt> Accessors(IEnumerable<BoundStatement> steps) => around is null ? Steps(steps) : around(Steps(steps));
         var found = Find(receiver);
         if (found.Count == 0) return store();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var (scope, bracket) in found)
         {
             if (!scope.Opened.Contains(bracket))
-                body.AddRange(Steps(storesOnly ? bracket.Open : [.. bracket.Open, .. bracket.Fetch]));
+                body.AddRange(Accessors(storesOnly ? bracket.Open : [.. bracket.Open, .. bracket.Fetch]));
             scope.Placed.Add(bracket);
         }
         // The brackets nest: the first found opened first, so it closes last.
@@ -126,7 +130,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         if (sizeErrorFlag is null)
         {
             body.AddRange(store());
-            body.AddRange(Steps(close));
+            body.AddRange(Accessors(close));
             return body.ToImmutable();
         }
         // The flag accumulates over the statement's receivers; this receiver's own outcome needs it clear around its store.
@@ -138,16 +142,16 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         body.Add(b.LocalDecl(prior, Flag()));
         body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));
         body.AddRange(store());
-        body.Add(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(Steps(close))));
+        body.Add(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(Accessors(close))));
         body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Binary(BinaryOp.Or, Flag(), b.Load(b.LocalAt(prior))))));
         return body.ToImmutable();
     }
 
-    /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool)"/> would
+    /// <summary>Whether <paramref name="receiver"/>'s store has object-property accessors around it (<see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> would
     /// return statements for it): a converted store that cannot place them keeps the text (kb/Work PB6874).</summary>
     public bool HasBrackets(Place receiver) => Find(receiver).Count > 0;
 
-    /// <summary><see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool)"/> for a SET-family receiver: an index-name is no data item and
+    /// <summary><see cref="Receive(Place, Local?, Func{ImmutableArray{EmitStmt}}, bool, Func{ImmutableArray{EmitStmt}, ImmutableArray{EmitStmt}}?)"/> for a SET-family receiver: an index-name is no data item and
     /// has no accessors.</summary>
     public ImmutableArray<EmitStmt> Receive(BoundSetTarget receiver, Func<ImmutableArray<EmitStmt>> store, bool storesOnly = false) =>
         receiver is SetPlaceTarget { Place: var place } ? Receive(place, null, store, storesOnly) : store();

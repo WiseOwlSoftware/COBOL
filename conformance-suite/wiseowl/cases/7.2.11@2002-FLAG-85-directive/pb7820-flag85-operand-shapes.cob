@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7820-flag85-operand-shapes
-      *> rules: [2002-GR-7.2.11.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.2.11.3-4, 2014-GR-7.3.12.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified
       *>---

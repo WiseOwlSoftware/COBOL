@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5607-unstring-pointer-too-small
-      *> rules: [SR-14.9.48.3-6]
+      *> rules: [SR-14.9.48.3-6, 2014-SR-14.9.44.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

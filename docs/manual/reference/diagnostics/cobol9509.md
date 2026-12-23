@@ -29,8 +29,12 @@ cause is a misspelled directive. The word `IMP` is a separate case:
 [§2023:7.3.3 SR9](../../../standard/2023/clause-7/#7-3-3-sr9) reserves it for a directive that the implementor defines, and
 WiseOwl COBOL defines none.
 
-To fix it, correct the directive's spelling, or remove the line. A directive that only another compiler has can stand in a
-branch that a `>>IF` directive omits, where it is not compiled.
+To fix it, correct the directive's spelling, or remove the line. A branch that a `>>IF` or `>>EVALUATE` directive leaves out
+does not hide the line: compiler directives "shall be syntactically correct in the initial source text and library text"
+([§2023:7.2.1](../../../standard/2023/clause-7/#7-2-1)), and a branch that is left out is part of that text. Keep a
+directive that only another compiler has in library text of its own, and copy it only where that compiler reads it.
+
+`>>IMP` is accepted in a branch that is left out, because its syntax belongs to the implementor that defines it.
 <!-- /hand:cause -->
 
 ## Example

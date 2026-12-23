@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7268-raise-without-exception-keyword
-      *> rules: [FMT-14.9.29.2]
+      *> rules: [FMT-14.9.29.2, 2014-FMT-14.9.28.1]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.29.2 (§2002:14.8.28.1): RAISE { EXCEPTION

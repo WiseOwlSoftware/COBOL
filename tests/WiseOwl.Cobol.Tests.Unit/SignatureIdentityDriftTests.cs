@@ -74,7 +74,7 @@ public sealed class SignatureIdentityDriftTests
             {
                 compared++;
                 bool same = PrototypeSignatures.Same(r.Signature, s.Signature);
-                bool equal = r.Identity == s.Identity;
+                bool equal = WiseOwl.Cobol.Runtime.TypeIdentityText.Same(r.Identity, s.Identity);
                 if (same != equal)
                     failures.Add($"{s.Case} {s.Name} and {r.Case} {r.Name}: Same is {same}, identities {(equal ? "equal" : "differ")}");
                 joined |= equal;

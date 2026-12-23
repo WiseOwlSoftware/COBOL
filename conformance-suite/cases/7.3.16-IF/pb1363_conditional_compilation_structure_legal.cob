@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1363_conditional_compilation_structure_legal
 *> rules: [SR-7.3.16.3-7, FMT-7.3.13.2, FMT-7.3.16.2,
-*>    2014-SR-7.3.14.2-7]
+*>    2014-SR-7.3.14.2-7, 2014-FMT-7.3.14.1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

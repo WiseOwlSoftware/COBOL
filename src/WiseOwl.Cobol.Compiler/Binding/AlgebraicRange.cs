@@ -6,7 +6,9 @@ using WiseOwl.Cobol.Frontend.Common;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
-/// <summary>The extreme values ONE data description permits, rendered as decimal literal TEXT.</summary>
+/// <summary>The extreme values ONE data description permits, rendered as decimal literal TEXT: the exact value of a fixed-point
+/// or numeric-edited description, and the shortest decimal that identifies the value of a binary floating-point one, which a consumer
+/// that evaluates it reads through <see cref="AlgebraicRanges.BinaryCarrierOf"/>.</summary>
 /// <param name="Farthest">The POSITIVE algebraic value of greatest finite magnitude the description permits —
 /// ISO §2023:15.43.4 RV2 ("the positive algebraic value of greatest finite magnitude that may be represented in
 /// argument-1") and §2023:14.9.39.4 GR32a ("the value farthest away from zero permitted by the specifications of
@@ -52,6 +54,11 @@ internal readonly record struct AlgebraicRange(string Farthest, string? Farthest
 /// statement, regardless of the mode of arithmetic that is in effect."</para></summary>
 internal static class AlgebraicRanges
 {
+    /// <summary>The binary format whose value an extreme's text identifies (<see cref="Bound.BoundNumLiteral.Carrier"/>), or null for a
+    /// description whose text is the value itself.</summary>
+    internal static Bound.BinaryFloatCarrier? BinaryCarrierOf(PicInfo pic) =>
+        !pic.IsBinaryFloat ? null : pic.IsSingle ? Bound.BinaryFloatCarrier.Binary32 : Bound.BinaryFloatCarrier.Binary64;
+
     /// <summary>The extremes of <paramref name="pic"/>. The caller has already established that the item is an
     /// admissible operand for its own rule; this reads the description's capacity discipline and nothing else.
     /// Returns <c>null</c> only for a description with no numeric capacity at all (a group, an index, a

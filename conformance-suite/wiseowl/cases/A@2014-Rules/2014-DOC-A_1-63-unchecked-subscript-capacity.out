@@ -1,0 +1,10 @@
+-01 [vv] [00] [qq]
++00 [vv] [00] [qq]
++01 [ab] [12] [ab]
++02 [ab] [12] [ab]
++03 [vv] [00] [qq]
++04 [vv] [00] [qq]
+LOST 02 abab 1212 abab
+LARGER 04 ababvvzz 12120007 ababqqzz
+OUTER [ww] []
+THEN [wwwwwwww]

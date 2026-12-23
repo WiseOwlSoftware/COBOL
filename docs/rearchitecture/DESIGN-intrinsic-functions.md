@@ -2,7 +2,7 @@
 
 Scope: how the compiler knows what an intrinsic function is, from the edition tables through binding, the bound tree
 and lowering to the runtime bodies. This document states the structure to build, the measurements it rests on, and the
-steps that reach it. It is a design; nothing in it is implemented.
+steps that reach it. Step 1 of §7, the carrier law (§5.4), is built; nothing else in it is.
 
 ## 1. Recommendation
 
@@ -15,21 +15,20 @@ rest code that the C# compiler checks for completeness:
 2. **One numeric profile row per numeric function, in `compiler.bound`**, for what the implementor determines: the
    carriers the function has a body on and the shape of its value. Ten name sets and one dictionary become one row.
 3. **One carrier law**: the decision "which carrier does this call's value arrive on" is written once, as a pure
-   function in `compiler.bound`. The bind-time prediction and the renderer both call it. Today it is written three
-   times.
+   function in `compiler.bound`. The bind-time prediction and the renderer both call it (built, §5.4).
 4. **A function identity that is an `enum`**, and per-function code written as total `switch` expressions over it, so
    that a new function fails the build in every layer until each has said what it does with it.
 5. **Binding procedures, emission recipes and runtime bodies stay code.** The irregular formats (12 functions) keep a
    binder each, selected by a closed format type; about 60 functions keep a hand-written emission arm.
 
-The smallest part worth doing alone is step 1 of §7, the carrier law. §7 also says where to stop.
+Step 1 of §7, the carrier law, stands alone. §7 also says where to stop.
 
 The strongest argument against the whole design is in §4.4: about half of the recent intrinsic defects are errors
 inside one body or one rule, which no arrangement of tables prevents.
 
 ## 2. What exists, measured
 
-The tree measured is `79ce4ca50c`. The counting scripts match string literals that equal one of the 94 function
+The tree measured is `79ce4ca50c`, before step 1. The counting scripts match string literals that equal one of the 94 function
 names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTION-")` is not counted.
 
 ### 2.1 Size
@@ -79,8 +78,8 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | Edition differences inside a function | `ConstructRegistry` rows, `DialectBehaviors`, `ArgPredicate.Since`, `IntrinsicSig.ArgumentsIntroducedBy`, and direct comparisons of the dialect level in the binder | five mechanisms |
 | The rule number at each edition | a 2023 citation in a string, translated by a regular expression through `IntrinsicCitationConcordance` and the two renumbering tables | data and text |
 | Which carriers a function has, and its value's shape | 10 name sets and `WideWorkRules` in `IntrinsicCarrierRules`; `IntrinsicResultType.ValueMayLeaveCarrier` | data, by name |
-| Which carrier a call takes | `FunctionValueLane.Of` (11 arms), `IntrinsicRenderer.RenderNum` (15 arms before its name switch), the gate of `IntrinsicRenderer.RenderDec` | the same cascade three times |
-| The body on each carrier | the name switch of `RenderNum` (the Int128 bodies), `Binary64Bodies`, `IntrinsicCarrierBodies.Rows` (five columns), the name switch of `RenderStringValue` | four tables |
+| Which carrier a call takes | `FunctionCarrierLaw.Decide` (§5.4) | code, once |
+| The body on each carrier | the name switch of `RenderScaled` (the Int128 bodies), `Binary64Bodies`, `IntrinsicCarrierBodies.Rows` (five columns), the name switch of `RenderStringValue` | four tables |
 | The runtime member | `IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody` (224 `nameof` constants) | checked by the build |
 | The DISPLAY form of the value | `IntrinsicSig.DeviceForm`, and `FunctionDeviceText` (MEAN by name) | data and code |
 
@@ -90,9 +89,9 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 |---|---|---|
 | The set of function names | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `Verified` + `DeliberatelyUnscreened`, the concordance | a throw when the catalog is built (catalog row without a name); drift tests for the other directions |
 | A name used as a key | every set and dictionary of §2.2 | `IntrinsicCarrierRuleKeyDriftTests` for the carrier rules; nothing for a `case` label or a predicate (a misspelt name is an arm never taken) |
-| The carrier of a call | `FunctionValueLane.Of`, `RenderNum`, `RenderDec` | one shared decider for binary64 (`FunctionValueLane.IsBinary64`); for the rest `NumericRenderer.AssertLane` (an internal error at compile time when the rendered carrier is outside the predicted set), `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests` and one golden matrix |
-| "The function has an SDIDI body" | `IntrinsicCarrierRules.NativeSdidiBodies` and its two subsets; `IntrinsicCarrierBodies.Rows` | `FunctionValueLaneDriftTests` |
-| "The function has a binary64 body" | `IntrinsicSig.Float`, `Binary64Bodies`, `IntrinsicArgumentRules.ArgumentRunIsAllNumeric` | `IntrinsicFloatLaneArgumentRunDriftTests`; a throw in `Binary64Body` at compile time |
+| The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
+| "The function has an SDIDI body" | `IntrinsicCarrierRules.NativeSdidiBodies` and its two subsets; `IntrinsicCarrierBodies.Rows` | `FunctionCarrierLawTests` for the columns, `FunctionValueLaneDriftTests` for the two subsets |
+| "The function has a binary64 body" | `IntrinsicSig.Float`, `Binary64Bodies`, `IntrinsicArgumentRules.ArgumentRunIsAllNumeric` | `FunctionCarrierLawTests`, `IntrinsicFloatLaneArgumentRunDriftTests`; a throw in `Binary64Body` at compile time |
 | An argument position is an integer position | the schema; `IntrinsicCarrierFacts.IntegerPositions`; the choice of `IntArg`, `IntArgWide` or `IntArgWideSaturating` in each emission arm | nothing for the third |
 | The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing (kb/Work PB4125) |
 | A phrase a function accepts | the bespoke binder; the message of a refused word | nothing |
@@ -286,63 +285,87 @@ and `Intrinsic1989ModuleDriftTests`, which read the headings and rules of each e
 
 ### 5.4 The numeric profile and the carrier law
 
-```csharp
-namespace WiseOwl.Cobol.Compiler.Binding.Bound;
+**The law (built).** `Binding/Bound/FunctionCarrierLaw.cs` decides once which carrier a call's value is formed on:
 
+```csharp
+internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair)
+{   CarrierColumns Columns { get; } }   // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi,
+                                        // StandardExpression, Binary64; derived from the name sets
+internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds,
+    bool Unsigned);
+internal readonly record struct ReceiverFacts(int? ScaleHeadroom);
+
+internal closed record CarrierChoice;   // OnScaled, OnWide(WorkDigits), OnPastWide, OnWholeAligned, OnExactUnary,
+                                        // OnSdidi(Standard), OnStandardExpression, OnBinary64(Approximation)
+internal static class FunctionCarrierLaw
+{
+    static CarrierChoice Decide(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ArithmeticMode arithmetic,
+        ReceiverFacts receiver, bool checksIntermediateRange);
+    static CarrierChoice? DecidedByFunction(CarrierProfile function, ArithmeticMode arithmetic);
+    static NumericLane ValueLane(CarrierProfile function, CarrierChoice choice);
+    static NodeLane Widen(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments,
+        IReadOnlyList<IReadOnlySet<NumericLane>> argumentLanes, ArithmeticMode arithmetic, CarrierChoice choice,
+        bool checksIntermediateRange);
+}
+```
+
+Two callers ask it:
+
+- `FunctionValueLane.Of`, the call arm of the bind-time lane walk, calls `Decide` with the arguments the bound tree describes and
+  returns `Widen` of the answer.
+- `IntrinsicRenderer.CarrierOf` calls `Decide` with the operands it rendered, and `RenderNum` switches on the answer. No body
+  lookup returns null to mean "try the next arm".
+
+An argument is read twice. `Lane` is what the bound tree proves of it; the binder and the renderer hold the same value, and it
+alone decides whether the call is a binary64. `Held` and `Stated` are the form and the digits of the value as far as the asker
+knows them, which the renderer knows more precisely. So the two calls agree on binary64 and can differ only inside the exact
+family, where the invariant is `ValueLane(Decide(precise)) ∈ Widen(Decide(coarse))`. `Widen` asks the law again with each
+argument moved to the other exact forms its own lanes include, so it adds the SDIDI only where the function would form its value
+there.
+
+`OnWide` has two ways in: an argument that is wide, and a value that may pass the `Int128` carrier of arguments that are not
+(`IntrinsicCarrierRules.ValueMayPassTheLane`: ABS of the least 16-byte binary value, a sum of values bounded only by their carrier).
+The second is taken only where the statement does not check the range of its native intermediate (`checksIntermediateRange`,
+DOC-A.1-179); where it does, the `Int128` body raises the size error condition. Both callers pass it from `LaneContext`. It moves the
+choice inside the exact family alone, so a reader with no statement (the type 6 classifier) leaves it false.
+
+An infinity is not a carrier: it is a value of the exact form and of the SDIDI under native arithmetic (`CobolExact`, `CobolDec`), and
+the law does not read it.
+
+`FunctionCarrierLawTests` checks these properties over every numeric function of the catalog, every combination of 15 argument
+states up to three arguments (the unsigned 16-byte item among them) and four receivers, without compiling a program:
+
+- the invariant, and the agreement on binary64;
+- `Decide` returns only a column the function declares, and each declared column is returned for some arguments;
+- a function with an SDIDI body never takes `OnScaled` for an argument past the Int128 carrier, and the work of `OnWide` fits
+  the wide form;
+- a value that may pass its arguments' carrier is on an exact carrier that holds it, or on `OnScaled` where the range is checked, and
+  the checked range changes no other choice;
+- the declared columns are the rows of `IntrinsicCarrierBodies.Rows` and `IntrinsicRenderer.Binary64Bodies`;
+- the argument states cover every `NumericLane`, so a new lane fails the test. A new `CarrierChoice` fails the build in the
+  renderer, in `ValueLane` and in the test.
+
+`NumericRenderer.AssertLane` stays as the check on real programs.
+
+**The profile row (step 3, not built).** `CarrierProfile` derives its columns from the name sets. The row that replaces them:
+
+```csharp
 /// <summary>What the implementor determines for a numeric or integer function: the shape of its value and the
 /// carriers it has a body on. One row per function; null for a function that returns characters or bits.</summary>
 internal sealed record NumericProfile(
     ValueShape Shape,                 // Unary, Pair, Selection, Ordinal, Sum, Difference, Mean, Halved, Parse, Constant, Other
     NativeFamily Family,              // Binary64 (the family of §2023:15.4.1) or Exact
-    CarrierColumns Columns,           // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi, Binary64
+    CarrierColumns Columns,
     SdidiResult SdidiResult,          // the SDIDI body returns an SDIDI, a whole exact value, or a scale-0 integer
     ValueBound Bound,                 // ByArguments, or the function that says when the value may leave Int128
     bool StandardValueFixedByRule = false,
     bool ExactParse = false);
-
-/// <summary>One argument as the law reads it. The prediction fills it from the bound tree; the renderer from the
-/// operand it rendered.</summary>
-internal readonly record struct ArgumentCarrier(NumericLane Lane, bool Integral, int? Digits, int Scale,
-    bool FloatItem, bool TableAll, bool Significance, bool Approximation);
-
-/// <summary>The carrier a call takes. Closed: the renderer switches on it.</summary>
-internal closed record CarrierChoice;
-internal sealed record OnScaled : CarrierChoice;
-internal sealed record OnWide(int WorkDigits) : CarrierChoice;
-internal sealed record OnWholeAligned : CarrierChoice;
-internal sealed record OnExactUnary : CarrierChoice;
-internal sealed record OnSdidi(bool Standard) : CarrierChoice;
-internal sealed record OnBinary64(bool Approximation) : CarrierChoice;
-
-internal static class FunctionCarrierLaw
-{
-    /// <summary>The one decision. Pure: no tree, no emitter.</summary>
-    internal static CarrierChoice Decide(NumericProfile profile, IReadOnlyList<ArgumentCarrier> arguments,
-        ArithmeticFacts arithmetic, ReceiverFacts receiver);
-
-    /// <summary>The lanes a consumer may meet when the arguments' digit bounds are not all known.</summary>
-    internal static NodeLane Widen(CarrierChoice choice);
-}
 ```
 
-The lane predicted at bind time and the lane rendered become one fact in this way:
-
-- `NumericLanes.CallLane` calls `Decide` with arguments read from the bound tree and returns `Widen` of the answer.
-- `IntrinsicRenderer` calls `Decide` with arguments read from the operands it rendered, and switches on the
-  `CarrierChoice`. It asks no condition of its own and no body lookup returns null to mean "try the next arm".
-- The bound tree does not know every digit bound the renderer computes, so the two calls can differ inside the exact
-  family. The invariant is `Decide(precise) ∈ Widen(Decide(coarse))`. It is a property of a pure function, so a unit
-  test checks it over every profile and a generated set of argument shapes without compiling a program. `AssertLane`
-  stays as the check on real programs.
-- `CarrierColumns` is the contract with lowering. Lowering's body table must give a body for exactly the declared
-  columns, and fails when it is built if it does not.
-- The same unit test holds the law to three more properties for every profile: `Decide` returns only a column the
-  profile declares; it never returns `OnScaled` or `OnWide` for an argument whose digits that carrier cannot hold; and
-  it returns `OnBinary64` only for a profile that declares the column.
-
-The ten name sets are columns or derivations of this row. `SelectionFunctions`, `CrossAligningFunctions` and
+The thirteen name sets are columns or derivations of this row. `SelectionFunctions`, `CrossAligningFunctions` and
 `ValueStandsAtTheCommonScale` are functions of `Shape`; `NativeSdidiBodies` and its two subsets are `Columns` and
-`SdidiResult`; `ExactParseFunctions`, `SdidiQuotientFunctions` and `StandardValueFixedByRule` are the named columns;
+`SdidiResult`; `ExactParseFunctions`, `SdidiQuotientFunctions` and `StandardValueFixedByRule` are the named columns; `ExactUnaryBodies`,
+`StandardOnlySdidiBodies` and `StandardExpressionFunctions` are `Columns`;
 `WideWorkRules` is a function of `Shape`. Each derivation is proved equal to the set it replaces in the change that
 deletes the set (§7, step 3).
 
@@ -426,12 +449,12 @@ rows with weaker checks, and there is no reader of it outside C#.
 ### 5.9 What is deleted
 
 `IntrinsicFunctionNames` (its lists), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
-`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, the ten name sets and `WideWorkRules` of `IntrinsicCarrierRules`,
-`FunctionValueLane.Of`'s cascade, the cascade of `RenderNum` and the gate of `RenderDec`, `Binary64Bodies`,
+`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, the thirteen name sets and `WideWorkRules` of `IntrinsicCarrierRules`,
+`Binary64Bodies`,
 `IntrinsicCarrierBodies.Rows`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
-expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Five are
-certain: `IntrinsicCarrierRuleKeyDriftTests`, `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests`,
-`IntrinsicRealArgDriftTests` and `IntrinsicFloatLaneArgumentRunDriftTests`. Each of the others goes in the step that
+expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Four are
+certain: `IntrinsicCarrierRuleKeyDriftTests`, `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests` and
+`IntrinsicFloatLaneArgumentRunDriftTests`. Each of the others goes in the step that
 removes the second home of the fact it guards. The tests that read the standard's text stay.
 
 ### 5.10 Earlier decisions
@@ -603,7 +626,7 @@ on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched
 
 | # | Step | Behavior | Files | Lines | Model |
 |---|---|---|---|---|---|
-| 1 | **The carrier law.** Add `ArgumentCarrier`, `CarrierChoice`, `FunctionCarrierLaw.Decide` and `Widen`. `FunctionValueLane.Of`, `RenderNum`'s cascade and `RenderDec`'s gate call it. The name sets stay as they are and feed it. Add the unit test of the invariant of §5.4 | Neutral | 5 | 800 | Opus |
+| 1 | **The carrier law. Built** (§5.4). `FunctionValueLane.Of` and `IntrinsicRenderer.CarrierOf` call it; the name sets feed it | Neutral, and fixes PB8310, PB8311 and PB8312 | 9 | 1,100 | Opus |
 | 2 | **The identity.** Add `IntrinsicFunction`; `IntrinsicSig.Id`; re-key every set, dictionary, label, arm and predicate of §2.2; make each switch a `FunctionTable` row function. Delete `IntrinsicCarrierRuleKeyDriftTests` | Neutral | 14 | 1,000 | Sonnet |
 | 3 | **The profile and the recipe table.** Add `NumericProfile` and its table; each name set is asserted equal to its derivation in a test of the same change and then deleted with the test. Add `FunctionRecipe`; move the Int128 arms, `Binary64Bodies` and `IntrinsicCarrierBodies.Rows` into it; check declared columns against bodies when the table is built. Delete the four carrier drift tests | Neutral | 9 | 1,800 | Opus |
 | 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. One resolved type on the call. Delete `IntrinsicCarrierFacts` | Neutral, and fixes PB4125 | 18 | 2,300 | Opus for the types and ten rows, Sonnet for the other 84 |
@@ -613,8 +636,8 @@ on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched
 
 Order: 1, 2, 3, then 4, then 5; 6 and 7 are independent of each other and follow 4 and 3.
 
-**The smallest prefix worth doing alone is step 1.** It removes the one duplication that is behavior and not data,
-it is the place the open lane defects are debugged, and it needs none of the later steps.
+**Step 1 stands alone.** It removed the one duplication that was behavior and not data, and it is the place the open lane
+defects are debugged.
 
 **Stop after step 3** if the aim is the carrier class of defects only: after it, a numeric function's carriers are
 one row, one recipe and one law, checked when the tables are built.
@@ -627,13 +650,10 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 
 ## 8. Risks, and what would show the design wrong
 
-1. **The law may not be pure.** `RenderNum` today learns that an arm does not apply by trying to render it and
-   getting null. If, in step 1, more than two arms cannot be decided from `ArgumentCarrier`, the profile and the
-   arithmetic and receiver facts, the cascade depends on the emitter and §5.4 is wrong as drawn. The step then
-   stops at a shared ordered list of named conditions, which still removes two of the three statements.
-2. **Prediction and rendering may differ beyond the exact family.** If the invariant test of §5.4 needs `Widen` to
-   include binary64 for a choice in the exact family, the bound layer lacks a fact that decides the family, and the
-   fact (not the law) has to move into the bound tree first.
+1. **The law may not be pure.** Settled by step 1: every arm is decided from the profile, the arguments' carriers, the
+   arithmetic mode and the receiver's headroom.
+2. **Prediction and rendering may differ beyond the exact family.** Settled by step 1: the family is decided from
+   `ArgumentCarrier.Lane`, which both callers hold.
 3. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing (PB8006).
    This design does not unify them; it belongs to the numeric lanes. If most lane defects after step 1 are context
    disagreements, the next design to write is that one, not steps 4 to 7 of this.
@@ -652,8 +672,7 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 
 ## 9. Not checked
 
-- No step was prototyped. That `RenderNum`'s cascade can be reproduced by a pure function without changing an
-  emitted tree is an estimate from reading it.
+- Steps 2 to 7 were not prototyped.
 - The counts of §2.2 come from pattern matching on string literals, not from the compiler's syntax trees.
 - The split of the drift tests into 8 and 9 is from which files each test reads, not from reading each test.
 - The 60 `ByHand` functions and the 12 that keep a format binder were counted from the present switches and binders;

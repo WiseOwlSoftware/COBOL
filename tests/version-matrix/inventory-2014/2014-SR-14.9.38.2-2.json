@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.38.2-2",
+ "rule-digest": "90f5b63441ea",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#ScreenStatusOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#AdmittedStatusItem; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#StatusNum",
+ "test-ref": "conformance:cases/14.9.42-STOP/pb8137-status-packed-not-integer; conformance:cases/14.9.42-STOP/pb8137_status_packed_integer; conformance:cases/14.9.42-STOP/pb5892_status_p_scaled_integer; conformance:cases/14.9.42-STOP/pb7995_stop_status_function_identifier; conformance:cases/14.9.42-STOP/pb7995-stop-status-boolean-function; conformance:cases/14.9.42-STOP/pb7995-stop-status-numeric-function; conformance:cases/14.9.42-STOP/pb7920-stop-status-pointer-function; conformance:cases/14.9.42-STOP/pb7920-stop-status-function; conformance:cases/14.9.18-GOBACK/pb411-status-strongly-typed-group; conformance:cases/14.9.42-STOP/pb217-status-bit-group; conformance:cases/14.9.42-STOP/pb169-status-index-name; conformance-test:StopGobackExitCodeTests.AStatusItemOfAnyCategory_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode",
+ "notes": "§2014:14.9.38.2 SR2: identifier-1 is accepted as an integer item of any usage and as an item of usage display or national (the exit codes of the unit tests), and refused as a packed item with decimals, a bit group, a strongly typed group, an index-name, and a function that is neither. Would fail if a non-integer item of another usage were accepted, or an alphanumeric or national item refused."
+}

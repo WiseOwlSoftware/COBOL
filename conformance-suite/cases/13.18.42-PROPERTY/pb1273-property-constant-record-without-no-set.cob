@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1273-property-constant-record-without-no-set
-*> rules: [SR-13.18.42.3-5]
+*> rules: [SR-13.18.42.3-5, 2014-SR-13.18.42.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

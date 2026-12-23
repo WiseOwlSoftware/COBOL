@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb400_evaluate_condition_subject_forms
       *> rules: [GR-8.8.4.6.3-1, GR-14.9.13.4-4, GR-14.9.39.4-5,
-      *>    FMT-8.8.4.6.2, 2014-SR-8.8.4.1.5-p1, 2014-GR-8.8.4.1.5.2-p1]
+      *>    FMT-8.8.4.6.2, 2014-SR-8.8.4.1.5-p1, 2014-GR-8.8.4.1.5.2-p1,
+      *>    2014-FMT-8.8.4.1.5.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *> portable: unverified

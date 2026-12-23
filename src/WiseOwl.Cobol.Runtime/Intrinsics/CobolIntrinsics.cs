@@ -232,6 +232,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec IntegerArgUnboundedDec(CobolDec v)
     {
+        if (v.IsInfinite) return CobolDec.From(IntegerArgWideReal(v.ToDouble()), 0);   // no integer, as the floating-point intake's
         RequireIntegral(v.HasFraction, () => v.ToDouble().ToString("R", System.Globalization.CultureInfo.InvariantCulture));
         return v.TruncateToInteger();
     }

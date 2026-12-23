@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb5579_rewrite_file_2002
-*> rules: [2002-SR-14.8.33.2-10, 2002-GR-14.8.33.3-8]
-*> accept: [2002]
+*> rules: [2002-SR-14.8.33.2-10, 2002-GR-14.8.33.3-8,
+*>    2014-FMT-14.9.33.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
 *> kb/Work PB5579 - (the 2002 twin of pb5579_rewrite_file: one program, the 2002 rules it witnesses) - REWRITE FILE file-name-1 [RECORD] FROM { identifier-1 | literal-1 }, the FILE alternative of the

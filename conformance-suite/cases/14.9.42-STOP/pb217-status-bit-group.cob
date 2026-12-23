@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb217-status-bit-group
-*> rules: [SR-14.9.42.3-2]
+*> rules: [SR-14.9.42.3-2, 2014-SR-14.9.38.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: FMT-15_77_2
-      *> rules: [FMT-15.77.2, RV-15.77.1-p2]
-      *> accept: [2002, 2023]
+      *> rules: [FMT-15.77.2, RV-15.77.1-p2, 2014-FMT-15.72.1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.77.2 (REM function). An output test: the program must

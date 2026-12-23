@@ -63,6 +63,11 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // identifier-3's storage (§2023:14.9.43.4 GR10): that operand is read AGAIN at its own transfer (D-STR1, D-STR2
         // below). A function is never such an operand: its result is a temporary item (§2023:8.4.3.2.4 GR1), evaluated once
         // here (D-STR4, kb/Work PB4973). The first sending follows no store, so it is never such an operand.
+        // ⛔ THE CONTENT OF A SENDING OPERAND IS REFERENCED AT ITS TURN, NOT AT ITS IDENTIFICATION. §2023:14.9.43.4 GR3 processes the
+        // sending operands in sequence and GR8 a) moves "no further data" once the position is outside identifier-3, so an operand
+        // after that point is never referenced and §2023:14.6.13.2's last paragraph applies: "If the content of a sending operand is not
+        // referenced by a given execution of a statement, any incompatible data in that operand is not detected." The read here takes the
+        // characters unchecked (SendingRef.NotReferenced) where the statement checks content, and the check follows at the turn (Checks).
         var sendings = new List<StringSending>(s.Sendings.Count);
         foreach (var snd in s.Sendings)
         {
@@ -71,15 +76,16 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
             // GR2: a figurative literal-1 / literal-2 is a one-character item of identifier-3's usage, so its
             // HIGH-/LOW-VALUE comes from THAT usage's program collating sequence (§2023:8.3.3.6.4 GR6).
             var rereads = new List<(Local Local, EmitExpr Read)>();
+            var checks = new List<(Local Local, EmitExpr Read)>();
             // The FIRST sending follows no store of the statement, so nothing can reach its operands (GR10 needs a transfer
             // that stored before the operand is read): it is always read once, in order.
             bool first = sendings.Count == 0;
-            body.AddRange(ReadOperand(b, snd.Value, NameStems.StringSending.At(id, sendings.Count), s, first, rereads, out var src));
+            body.AddRange(ReadOperand(b, snd.Value, NameStems.StringSending.At(id, sendings.Count), s, first, rereads, checks, out var src));
             EmitExpr delim;
             if (snd.BySize || snd.Delimiter is null) delim = b.Constant(Text, null);
-            else body.AddRange(ReadOperand(b, snd.Delimiter, NameStems.StringDelimiter.At(id, sendings.Count), s, first, rereads, out delim));
+            else body.AddRange(ReadOperand(b, snd.Delimiter, NameStems.StringDelimiter.At(id, sendings.Count), s, first, rereads, checks, out delim));
             bool reachable = !first && (ReadsStorageOf(snd.Value, s.Into) || (!snd.BySize && snd.Delimiter is { } d && ReadsStorageOf(d, s.Into)));
-            sendings.Add(new StringSending(src, delim, reachable, rereads));
+            sendings.Add(new StringSending(src, delim, reachable, rereads, checks));
         }
         // ⚖ A DYNAMIC-LENGTH identifier-3 (DETERMINATION D-DL2, docs/CONFORMANCE.md §3): GR6 and
         // GR8 are written over "the number of character positions in the data item referenced by identifier-3",
@@ -142,6 +148,22 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
                     into.Add(StoreImage());
                     foreach (var (local, read) in sendings[k].Rereads) into.Add(b.Do(b.Store(b.LocalAt(local), read)));
                 }
+                if (sendings[k].Checks.Count > 0)
+                {
+                    // The operand's turn, when a character of it can be moved (GR8): the checked read of its content. The characters moved so far, and the
+                    // pointer they advanced (GR6), are stored first, so a declarative the check runs sees the statement as it stands. An object
+                    // property's SET still follows the one store its bracket makes.
+                    var turn = ImmutableArray.CreateBuilder<EmitStmt>();
+                    if (k > 0)
+                    {
+                        if (!sendings[k].ReadsReceiver) turn.Add(StoreImage());
+                        if (s.Pointer is { } moved)
+                            turn.Add(b.If(b.Binary(BinaryOp.NotEqual, Load(ptr), Load(ptr0)),
+                                b.Block(numericStore.StoreArith(moved, new NumX(Load(ptr), 0), CobolRounding.Truncation))));
+                    }
+                    foreach (var (local, read) in sendings[k].Checks) turn.Add(b.Do(b.Store(b.LocalAt(local), read)));
+                    into.Add(b.If(b.Call(RuntimeRefs.CobolStringOps.StringAccepts, null, Load(acc), Load(ptr), Load(ovf)), b.Block(turn.ToImmutable())));
+                }
                 into.Add(b.Do(b.Call(RuntimeRefs.CobolStringOps.StringTransfer, null, Load(acc), sendings[k].Source, sendings[k].Delimiter,
                     b.AddressOf(b.LocalAt(ptr)), b.AddressOf(b.LocalAt(ovf)))));
             }
@@ -167,14 +189,14 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
 
     /// <summary>STRING's in-order read of one sending operand or delimiter: the <paramref name="read"/> is evaluated into
     /// <paramref name="local"/> at this point of the statement when the operand identifies at run time
-    /// (<see cref="ItemIdentification.IdentifiesAtRunTime(BoundOperand)"/>), so its range tests run in statement order; a
-    /// literal or figurative constant evaluates nothing and stays inline. It returns the local's declaration, and the operand's value through
+    /// (<see cref="ItemIdentification.IdentifiesAtRunTime(BoundOperand)"/>), so its range tests run in statement order, or when its own turn reads it again
+    /// (<paramref name="readAgain"/>); a literal or figurative constant evaluates nothing and stays inline. It returns the local's declaration, and the operand's value through
     /// <paramref name="value"/>.</summary>
-    private ImmutableArray<EmitStmt> ReadInOrder(EmitBuilder b, BoundOperand operand, EmitExpr read, string name, out EmitExpr value, out Local? local)
+    private ImmutableArray<EmitStmt> ReadInOrder(EmitBuilder b, BoundOperand operand, EmitExpr read, string name, bool readAgain, out EmitExpr value, out Local? local)
     {
         local = null;
         value = read;
-        if (!ItemIdentification.IdentifiesAtRunTime(operand)) return [];
+        if (!readAgain && !ItemIdentification.IdentifiesAtRunTime(operand)) return [];
         local = b.NewLocal(name, Text);
         var declaration = b.LocalDecl(local, read);
         value = b.Load(b.LocalAt(local));
@@ -189,15 +211,26 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     /// (D-STR4, kb/Work PB4973): a function-identifier "references a temporary data item whose value is determined when the
     /// function is referenced at runtime" (§2023:8.4.3.2.4 GR1), so no transfer can store into it and §2023:14.9.43.4 GR10's overlap
     /// never reaches it; it is evaluated once, with the statement's other identifiers (§2023:14.6.4 GR7), whatever its
-    /// arguments are, FUNCTION RANDOM and a user-defined function included.</summary>
+    /// arguments are, FUNCTION RANDOM and a user-defined function included. A data item whose content the statement checks
+    /// (<see cref="ChecksContent"/>) is read here unchecked and adds its (local, checked rendering) pair to
+    /// <paramref name="checks"/>, which the emitter assigns at the operand's turn.</summary>
     private ImmutableArray<EmitStmt> ReadOperand(EmitBuilder b, BoundOperand operand, string name, BoundStringStmt s, bool first, List<(Local Local, EmitExpr Read)> rereads,
-        out EmitExpr value)
+        List<(Local Local, EmitExpr Read)> checks, out EmitExpr value)
     {
-        var read = chars.AsString(operand, category: s.CharacterCategory);
-        var declared = ReadInOrder(b, operand, read, name, out value, out var local);
+        bool checkedAtTurn = ChecksContent(operand);
+        var read = chars.AsString(operand, sending: checkedAtTurn ? SendingRef.NotReferenced : SendingRef.Normal, category: s.CharacterCategory);
+        var declared = ReadInOrder(b, operand, read, name, checkedAtTurn, out value, out var local);
         if (!first && ReadsStorageOf(operand, s.Into) && local is not null) rereads.Add((local, read));
+        if (checkedAtTurn) checks.Add((local!, chars.AsString(operand, category: s.CharacterCategory)));
         return declared;
     }
+
+    /// <summary>Does this statement check the content of the data item <paramref name="operand"/> (§2023:14.6.13.2 rules 1 to 3): an item of category numeric or
+    /// boolean, where checking for the rule's exception condition is on?</summary>
+    private bool ChecksContent(BoundOperand operand) =>
+        operand is BoundFieldOperand { Place: var p }
+        && (p is RefModPlace window ? window.Category : p.Item.Pic?.Category) is PicCategory.Numeric or PicCategory.Boolean
+        && (ec.EnabledHere("EC-DATA-INCOMPATIBLE") || ec.EnabledHere("EC-DATA-NOT-FINITE"));
 
     /// <summary>⛔ CAN A TRANSFER OF THIS STRING REACH THIS OPERAND? (kb/Work PB1908; §2023:14.9.43.4 GR10, Annex A.2 item
     /// 60). Identifier-3 is the one place a STRING stores before it ends (the POINTER item is stored last, after every
@@ -212,8 +245,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
     /// <summary>One sending (identifier/literal-1 with its DELIMITED BY phrase) as <c>StringTransfer</c> takes it:
     /// <paramref name="Source"/> and <paramref name="Delimiter"/> are the characters (a local or the inline rendering,
     /// <c>null</c> for DELIMITED BY SIZE); <paramref name="ReadsReceiver"/> says some operand of it may share
-    /// identifier-3's storage, and <paramref name="Rereads"/> are the locals to assign again at its transfer.</summary>
-    private sealed record StringSending(EmitExpr Source, EmitExpr Delimiter, bool ReadsReceiver, IReadOnlyList<(Local Local, EmitExpr Read)> Rereads);
+    /// identifier-3's storage, and <paramref name="Rereads"/> are the locals to assign again at its transfer;
+    /// <paramref name="Checks"/> are the locals whose content is checked at its turn.</summary>
+    private sealed record StringSending(EmitExpr Source, EmitExpr Delimiter, bool ReadsReceiver, IReadOnlyList<(Local Local, EmitExpr Read)> Rereads,
+        IReadOnlyList<(Local Local, EmitExpr Read)> Checks);
 
     /// <summary>UNSTRING (ISO §2023:14.9.48): the sender's image and the delimiter values are read at initiation and
     /// AGAIN before each later receiving area wherever a store of the statement can reach them (operand overlap is
@@ -336,9 +371,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // acted upon; without an overlap that is "its value at the beginning plus the count". Stored BEFORE the pointer
         // so that, when both name one item, the pointer is the last value stored (D-UNS3; libcob cob_unstring_finish).
         if (s.Tallying is { } t)
-            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreArith(t,
-                new NumX(nodes.Add(NumericRenderer.AlignNode(num.AsNum(new BoundFieldOperand(t), ReceiverContext.None), 0), Load(tly)), 0),
-                CobolRounding.Truncation)));
+            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreSum(t, "+", new NumX(Load(tly), 0))));
         // GR13 — stored only when the pointer moved (as in STRING), so a pointer that
         // was out of range before any examination keeps its exact value.
         if (s.Pointer is { } p)
@@ -502,9 +535,10 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
 
     /// <summary>The character image of the STRING receiver, in the direction its store takes (§1985:VI.5.8.4 GR3b; §2023:13.18.38.4 GR8b):
     /// a group holding an OCCURS DEPENDING ON table whose object lies inside the group is a receiving item of its MAXIMUM
-    /// length, so the image read here is as long as the one <see cref="WriteImage"/> stores.</summary>
+    /// length, so the image read here is as long as the one <see cref="WriteImage"/> stores. Identifier-3 is a receiving operand, whose
+    /// content no rule of §2023:14.6.13.2 checks (its NOTE 2).</summary>
     private EmitExpr ReadReceiverImage(EmitBuilder b, Place p) =>
-        p is OdoGroupPlace ? Places.ReceivingGroupValue(p) : chars.AsString(new BoundFieldOperand(p));
+        p is OdoGroupPlace ? Places.ReceivingGroupValue(p) : chars.AsString(new BoundFieldOperand(p), sending: SendingRef.NotReferenced);
 
     /// <summary>Store the character <paramref name="image"/> into the conceptual dynamic-length item <paramref name="p"/> (<c>ReceivingStore.Characters</c>: a dynamic-length
     /// receiver replaces its content, truncating on the right at its maximum size and padding nothing, §2023:8.5.1.10.4).</summary>

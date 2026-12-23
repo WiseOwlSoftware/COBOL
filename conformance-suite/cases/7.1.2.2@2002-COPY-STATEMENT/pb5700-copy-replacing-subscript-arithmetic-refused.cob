@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5700-copy-replacing-subscript-arithmetic-refused
-      *> rules: [2002-SR-7.1.2.2-9]
+      *> rules: [2002-SR-7.1.2.2-9, 2014-SR-7.2.2.2-9]
       *> files: [PB5700S.cpy]
       *> source-format: fixed
       *> portable: unverified

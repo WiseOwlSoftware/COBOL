@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c06_currency_non_cobol_symbols
       *> rules: [DOC-A.1-43, DOC-A.1-44, SR-12.3.7.3-20,
-      *>    SR-13.18.40.3-3, GR-8.1.2-p18, 2014-SR-12.3.6.2-20]
+      *>    SR-13.18.40.3-3, GR-8.1.2-p18, 2014-SR-12.3.6.2-20,
+      *>    2014-DOC-A.1-40, 2014-DOC-A.1-41]
       *> accept: {from: 2014}
       *> source-format: fixed
       *> portable: unverified

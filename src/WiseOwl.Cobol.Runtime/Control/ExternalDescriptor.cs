@@ -42,7 +42,7 @@ public sealed record ExternalRecordDescriptor(
             ? ExternalRecordFacts.Size
         : compared.HasFlag(ExternalRecordFacts.ValueClause) && !string.Equals(ValueImage, other.ValueImage, StringComparison.Ordinal)
             ? ExternalRecordFacts.ValueClause
-        : compared.HasFlag(ExternalRecordFacts.StrongType) && !string.Equals(StrongTypeKey, other.StrongTypeKey, StringComparison.Ordinal)
+        : compared.HasFlag(ExternalRecordFacts.StrongType) && !TypeIdentityText.Same(StrongTypeKey, other.StrongTypeKey)
             ? ExternalRecordFacts.StrongType
         : compared.HasFlag(ExternalRecordFacts.ConstantRecord) && ConstantRecord != other.ConstantRecord
             ? ExternalRecordFacts.ConstantRecord

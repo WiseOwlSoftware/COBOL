@@ -19,6 +19,96 @@ public sealed partial class OneFaultOneDiagnosticTests
 {
     public static TheoryData<string, int, string, string> Programs => new()
     {
+        // §2002:15.23.1 and §2014:15.25.1 — EXCEPTION-FILE has no argument before COBOL-2023, so the edition gate is the one report: the
+        // rule that argument-1 names a file connector (§2023:15.28.3 AR1) is asked where the edition has it.
+        { "exception-file-argument-2002", 2002, "(9,12) COBOL0900", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF02.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        { "exception-file-argument-2014", 2014, "(9,12) COBOL0900", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF14.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        { "exception-file-argument-2023", 2023, "(9,12) COBOL1574", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXCF23.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION EXCEPTION-FILE("X") TO S
+           STOP RUN.
+""" },
+        // §2023:8.3.5 SR4 — an argument list without its right parenthesis: the list is the fault, not the word TO that ends it.
+        { "argument-list-not-closed", 2023, "(9,36) COBOL5506", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. NOPAREN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X PIC X(9).
+       01  S PIC X(9).
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           MOVE FUNCTION REVERSE(X TO S
+           STOP RUN.
+""" },
+        // §2023:8.10 — NUMBERS after COLUMN is the keyword, so the word IS that §2023:13.18.14.3 SR5 forbids after it is the fault,
+        // and the name reading that fails at the same word is no second one.
+        { "context-word-reading-fails-at-the-next-word", 2002, "(17,32) COBOL0001", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CTXNEXT.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT ASSIGN TO "ctxnext.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  NUMBERS CONSTANT AS 5.
+       REPORT SECTION.
+       RD  R1.
+       01  D1 TYPE DETAIL.
+           03  LINE PLUS 1.
+      * NUMBERS is a constant of the program too.
+               05  COL NUMBERS IS 3 PIC X VALUE "A".
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           STOP RUN.
+""" },
+        { "context-word-reading-fails-at-the-next-word", 2023, "(17,32) COBOL0001", null! },
+        // §2023:8.10 — the name reading completes the clause, so the word is the fault.
+        { "context-word-as-a-name", 2002, "(6,28) COBOL9600", """
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CTXNAME.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  BYTE-LENGTH CONSTANT AS 4.
+       01  C-1 CONSTANT AS BYTE-LENGTH + BYTE-LENGTH.
+       PROCEDURE DIVISION.
+       MAIN-PARAGRAPH.
+           DISPLAY C-1
+           STOP RUN.
+""" },
+        { "context-word-as-a-name", 2014, "(6,28) COBOL9600", null! },
         // kb/Work PB7380 — §2023:7.2.4.4 GR9 / §1985:XII.3.4 GR5: the produced REPLACE statement is reported and left out, with
         // its period, so the parser does not refuse it again (it drew COBOL0001 "unexpected 'REPLACE'" after COBOL2574).
         { "replace-produces-replace", 85, "(7,8) COBOL2574", """

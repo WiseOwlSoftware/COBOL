@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ca6_binary_operand_composite
 *> rules: [SR-14.9.2.3-1, GR-14.9.2.4-1, GR-14.9.2.4-4,
-*>    2014-SR-14.7.6-2]
+*>    2014-SR-14.7.6-2, 2014-GR-14.9.2.3-4]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

@@ -2,7 +2,7 @@
       *> id: l1_pi_format_native
       *> rules: [RV-15.73.3-1, FMT-15.73.2, RV-15.6-T21.67,
       *>    RV-15.73.1-p1, RV-15.73.1-p2, 2014-RV-15.68.2-1,
-      *>    2014-RV-15.68-p2]
+      *>    2014-RV-15.68-p2, 2014-FMT-15.68.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

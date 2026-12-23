@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.3.1",
+ "rule-digest": "039d2618023c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RefModBinder.cs#RefModBinder.ReadRefMod; src/WiseOwl.Cobol.Compiler/Binding/PositionBinder.cs#PositionBinder.BindPosition",
+ "test-ref": "conformance:cases/8.4.2.3@2002-REFERENCE-MODIFICATION/2002-FMT-8_4_2_3_1; conformance:cases/8.4.3.1-Identifier/pb1407-ref-mod-leftmost-position-omitted",
+ "notes": "§2014:8.4.2.3.1. leftmost-position with length, length omitted, data-name and arithmetic-expression operands: 2002-FMT-8_4_2_3_1; leftmost-position omitted refused COBOL2876: pb1407-ref-mod-leftmost-position-omitted."
+}

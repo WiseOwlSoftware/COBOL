@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.34.1",
+ "rule-digest": "d701aebfa24e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#nextSentenceStatement; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitNextSentenceStatement; tests/version-matrix/constructs/next-sentence-archaic-2002.json",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/FMT-14_9_37_2; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/pb5723_search_next_sentence_archaic; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-GR-14_8_34_3-4; conformance:cases/14.9.37-SEARCH/pb446-search-all-second-when; conformance:cases/_unassigned/pb445-search-all-when-ordering-operator; conformance:cases/14.9.37-SEARCH/pb6096-search-no-when; conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-3; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-7; conformance:cases/14.8.34@2002-SEARCH-STATEMENT/2002-SR-14_8_34_2-7; conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/pb7030_search_forms_85; conformance:cases/VI.6.22@1985-SEARCH-STATEMENT/pb7198_search_all_conditions_85",
+ "notes": "§2014:14.9.34.1. Same two formats in 2002 and 2023. Arms: serial SEARCH with VARYING, AT END, several WHEN, NEXT SENTENCE: FMT-14_9_37_2, SR-13_18_38_3-7, pb5723; SEARCH ALL with AND: GR-13_18_38_4-3; condition-name-1 as the SEARCH ALL condition: 2002-SR-14_8_34_2-7; a second WHEN, an ordering operator in ALL, and no WHEN refused: pb446, pb445, pb6096."
+}

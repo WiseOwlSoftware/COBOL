@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5641_table_sort_nested_subject_all
-      *> rules: [2002-SR-14.8.36.2-13, 2002-FMT-14.8.36.1]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.36.2-13, 2002-FMT-14.8.36.1,
+      *>    2014-FMT-14.9.36.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.36.2 SR13: "If data-name-2 is subject to more than one level of OCCURS clauses, subscripts shall be

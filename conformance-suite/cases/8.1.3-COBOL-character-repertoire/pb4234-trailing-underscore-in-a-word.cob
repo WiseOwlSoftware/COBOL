@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4234-trailing-underscore-in-a-word
-*> rules: [GR-8.1.3.2-4, SR-B.3-3, SR-B.3-p255, 2014-GR-B.3.2-p1]
+*> rules: [GR-8.1.3.2-4, SR-B.3-3, SR-B.3-p255, 2014-GR-B.3.2-p1,
+*>    2014-SR-8.3.1.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

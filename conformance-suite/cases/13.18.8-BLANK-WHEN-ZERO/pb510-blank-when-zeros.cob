@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb510-blank-when-zeros
-*> rules: [FMT-13.18.8.2]
+*> rules: [FMT-13.18.8.2, 2014-FMT-13.18.8.1]
 *> source-format: free
 *> portable: unverified
 *>---

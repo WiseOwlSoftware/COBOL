@@ -28,10 +28,9 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (wr.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
-        if (wr.FromMove is { } fromMove) body.AddRange(io.FromMove(b, wr.File, move.Emit(fromMove)));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
+        body.AddRange(io.Released.FromPhrase(b, wr.File, wr.Record, wr.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var image));   // §2023:14.9.51.4 GR5, GR8
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         var name = FileOperands.Key(ctx, b, wr.File);
-        var image = io.Released.SentRecordImage(wr.File, wr.Record);   // THE ONE record-area channel (D-WRT1)
         // ⛔ ONE CALL FOR EVERY WRITE SHAPE. §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): the governed
         // WRITE — single locking releases the connector's prior lock, WITH LOCK locks the record written — and
         // both are ALL FILES rules, so the ADVANCING phrases are the statement's PRESENTATION shape and travel
@@ -168,9 +167,8 @@ internal sealed class WriteEmitter(EmitContext ctx, NumericRenderer num, MoveEmi
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
         if (rw.Unsupported is { } u) { body.Add(LoudStmt(b, u)); body.AddRange(debug.LandBeforeIo()); return body.ToImmutable(); }
-        if (rw.FromMove is { } fromMove) body.AddRange(io.FromMove(b, rw.File, move.Emit(fromMove)));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
+        body.AddRange(io.Released.FromPhrase(b, rw.File, rw.Record, rw.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var image));   // §2023:14.9.35.4 GR7, GR9
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
-        var image = io.Released.SentRecordImage(rw.File, rw.Record);   // THE ONE record-area channel (D-WRT1)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY sequential REWRITE routes through the governed
         // runtime entry — the pre-operation conflict check on the last-read record (51 leaves the record unrewritten)
         // and the GR12 lock discipline. Unconditional, and the runtime body governs every
