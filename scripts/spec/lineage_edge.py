@@ -52,6 +52,9 @@ REPO = inventory_schema.REPO
 #: A clause number inside a rule's text: what a renumbering changes and nothing else.
 CLAUSE = re.compile(r"\b(?:[1-9]\d?|[A-H])(?:\.\d+)+\b")
 
+#: The heading a page of the source PDF leaves in a transcription.
+PAGE = re.compile(r"^## Page \d+\s*$", re.M)
+
 Rule = dict[str, Any]
 
 
@@ -143,9 +146,10 @@ def _pairs_of(s: Screen) -> Iterable[tuple[Rule, Rule]]:
 
 
 def _clause_words(s: Screen, year: int, clause: str) -> list[str] | None:
-    """The words of a clause of `year` with its subclauses, None when the text has no such clause."""
+    """The words of a clause of `year` with its subclauses, None when the text has no such clause. The transcription's page headings
+    (`## Page 200`) are no words of it."""
     texts = s.clauses(year)
-    return s.once(f"words {year} {clause}", lambda: screen.diff_words(texts.subtree(clause))) if clause in texts.own else None
+    return s.once(f"words {year} {clause}", lambda: screen.diff_words(PAGE.sub("", texts.subtree(clause)))) if clause in texts.own else None
 
 
 def _cited_clause(s: Screen, p: dict[str, Any]) -> Marks:

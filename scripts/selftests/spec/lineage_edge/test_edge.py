@@ -66,9 +66,9 @@ def case_02_a_clause_cited_whose_words_differ_flags_the_rule_that_cites_it(expec
            _rule("o-2", "See 14.5.4, Items.", "14.8.24.3", ordinal=2)]
     new = [_rule("n-1", "See 14.6.9, Overlapping operands.", "14.9.24.3"),
            _rule("n-2", "See 14.6.4, Items.", "14.9.24.3", ordinal=2)]
-    s = _screen(old, new, {"14.5.9": "The result is undefined.", "14.5.4": "Same.", "14.5.4.1": "Below 14.5.9."},
+    s = _screen(old, new, {"14.5.9": "The result is undefined.", "14.5.4": "Same.\n## Page 400", "14.5.4.1": "Below 14.5.9."},
                 {"14.6.9": "The result is defined.", "14.6.4": "Same.", "14.6.4.1": "Below 14.6.9."})
-    expect.equal("only the rule whose cited clause differs; a renumbering inside a clause is no difference", _flags(s),
+    expect.equal("only the rule whose cited clause differs; a renumbering or a page heading in a clause is no difference", _flags(s),
                  {"cited-clause": {"o-1"}})
     gone = _screen(old[:1], new[:1], {"14.5.9": "The result is undefined."}, {})
     expect.equal("a cited clause the text does not hold is asked about", _flags(gone), {"cited-clause": {"o-1"}})

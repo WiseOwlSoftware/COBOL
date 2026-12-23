@@ -96,6 +96,15 @@
    "reason": "the rule uses a term 2002 defines and 2014's definitions clause does not"
   },
   {
+   "name": "term-moved",
+   "mechanism": "text-pattern",
+   "params": {
+    "pattern": "variable-length data item"
+   },
+   "source": "§2002:13.16.36.3 GR8 and §2014:8.5.1.8",
+   "reason": "2002 calls a group that holds an OCCURS DEPENDING table a variable-length data item; 2014 calls it an occurs-depending group and gives the name to an item of dynamic length or capacity"
+  },
+  {
    "name": "cited-clause",
    "mechanism": "cited-clause",
    "params": {},
