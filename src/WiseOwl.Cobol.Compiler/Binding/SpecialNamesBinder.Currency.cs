@@ -354,7 +354,7 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
     internal const string SpecialCharacters = " +-,.*/;()\"=";
 
     internal static readonly CurrencySymbolExclusion Cobol85 =
-        new("ABCDPRSVXZ", EveryLowercaseLetter: true, Year: 1985, "§1985:VI.4.5.4 GR11");
+        new("ABCDPRSVXZ", EveryLowercaseLetter: true, Year: 85, "§1985:VI.4.5.4 GR11");
 
     internal static readonly CurrencySymbolExclusion Cobol2002 =
         new("ABCDENPRSVXZ", EveryLowercaseLetter: false, Year: 2002, "ISO §2002:12.2.6.2 SR19/SR23");
@@ -366,13 +366,7 @@ internal sealed record CurrencySymbolExclusion(string UppercaseLetters, bool Eve
         Cobol2014 with { Year = 2023, Citation = "ISO §2023:12.3.7.3 SR22/SR27" };
 
     /// <summary>The row of the edition <paramref name="year"/>.</summary>
-    internal static CurrencySymbolExclusion For(int year) => year switch
-    {
-        < 2002 => Cobol85,
-        < 2014 => Cobol2002,
-        < 2023 => Cobol2014,
-        _ => Cobol2023,
-    };
+    internal static CurrencySymbolExclusion For(int year) => EditionInfo.Of(year).Choose(Cobol85, Cobol2023, y2002: Cobol2002, y2014: Cobol2014);
 
     internal bool Excludes(char c) =>
         char.IsAsciiDigit(c)
@@ -415,7 +409,7 @@ internal static class CurrencySymbolEquivalence
         if (char.IsAscii(c)) return char.ToUpperInvariant(c);
         // A BMP letter's Annex mapping is a BMP letter (AnnexBCDriftTests).
         if (!CobolCharacterRepertoire.IsOutsideRepertoire(c, dialectLevel)) return (char)CobolNames.Fold(c, dialectLevel);
-        if (dialectLevel < 2014) return c;
+        if (!EditionInfo.Of(dialectLevel).CurrencySymbolOutsideRepertoireHasEquivalents) return c;
         char upper = char.ToUpperInvariant(c);
         return CobolCharacterRepertoire.IsOutsideRepertoire(upper, dialectLevel) ? upper : c;
     }

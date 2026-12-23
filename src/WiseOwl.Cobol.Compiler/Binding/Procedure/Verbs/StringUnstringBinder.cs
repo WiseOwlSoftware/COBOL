@@ -219,7 +219,7 @@ internal sealed class StringUnstringBinder(BinderContext ctx, StatementBinder ho
             return Reject(alias.Constant is not null
                 ? $"UNSTRING sender '{senderText}' is a constant-name, which stands only where a format specifies a "
                     + $"literal; identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")}{ctx.Edition.Edition.Cite("", "; §2023:13.10.3 SR2", y2002: "; §2002:13.9.2 SR2", y2014: "; §2014:13.10.2 SR2")})"
-                : $"UNSTRING sender '{senderText}' is a symbolic-character, a figurative constant ({ctx.Edition.Edition.Cite("§1985:III.2", "ISO §2023:12.3.7.4 GR11a", y2002: "ISO §2002:12.2.6.3 GR11a", y2014: "ISO §2014:12.3.6.3 GR11a")}); "
+                : $"UNSTRING sender '{senderText}' is a symbolic-character, a figurative constant ({ctx.Edition.Edition.CiteRule("§1985:III.2", "§2023:12.3.7.4 GR11a", y2002: "§2002:12.2.6.3 GR11a", y2014: "§2014:12.3.6.3 GR11a")}); "
                     + $"identifier-1 is a data item ({ctx.Edition.Edition.CiteRule("§1985:VI.6.27.3 SR2", "§2023:14.9.48.3 SR8", y2002: "§2002:14.8.44.2 SR8", y2014: "§2014:14.9.44.2 SR8")})");
         // SR2 — identifier-1 (the sender) shall be category alphanumeric or national (a fixed-length group and a
         // reference-modified slice are alphanumeric-image senders and remain permitted). A numeric item — INCLUDING

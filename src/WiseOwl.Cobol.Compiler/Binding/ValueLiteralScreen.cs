@@ -333,7 +333,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 Edition.Error(DiagnosticCatalog.FloatingLiteral, $"{where}: the VALUE literal {raw} lies outside the range of the "
                     + $"item's {(pic.IsSingle ? "binary32" : "binary64")} ({UsageFamilies.UsageWord(pic.Usage)}) "
                     + "usage — a numeric VALUE shall be a permissible value within the range the USAGE indicates (ISO " + Edition.Edition.CiteFrom2002("§2002:13.16.61.2 SR2", "§2023:13.18.63.3 SR2", y2014: "§2014:13.18.63.2 SR2") + "; "
-                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 item 3") + ")");
+                    + "the exponent range is implementor-defined, " + Edition.Edition.CiteFrom2002("§2002:8.3.1.2.2.2 SR3", "§2023:8.3.3.3.3 SR3", y2014: "§2014:8.3.1.2.2.2 SR3") + ")");
                 return raw;
             //    SR2's second sentence — "The values specified shall be representable exactly in the subject of the entry, without truncation of
             //    leading or trailing nonzero digits" — with exception b) for "a standard binary floating-point usage and the value is a noninteger
@@ -721,7 +721,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 ScreenTableValueLiterals(item, where);
             });
 
-        var conditionSubject = ValueSubject.ForConditionName(pic, Edition.DialectLevel);
+        var conditionSubject = ValueSubject.ForConditionName(pic, Edition.Edition);
         foreach (var cond in item.Own88s)
         {
             using var _ = Edition.At(cond.DeclaredAt);

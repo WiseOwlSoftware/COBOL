@@ -239,12 +239,12 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
         new(ArgPredicateKind.CharacterCategory, clause, Since: since);
 
     /// <summary>Does the rule of <paramref name="editionYear"/> (85, 2002, 2014, 2023) state this predicate?</summary>
-    public bool AppliesAt(int editionYear) => editionYear >= Since;
+    public bool AppliesAt(int editionYear) => new EditionWindow(Since).IsInForceAt(editionYear);
 
     /// <summary>A message's words where they follow whether the edition states this predicate: <paramref name="stated"/> from
     /// <see cref="Since"/> on, <paramref name="otherwise"/> before it.</summary>
     public string Words(EditionInfo edition, string stated, string otherwise) => edition.Cite(
-        Since <= 85 ? stated : otherwise, stated, Since <= 2002 ? stated : otherwise, Since <= 2014 ? stated : otherwise);
+        AppliesAt(85) ? stated : otherwise, stated, AppliesAt(2002) ? stated : otherwise, AppliesAt(2014) ? stated : otherwise);
 }
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>
@@ -967,17 +967,17 @@ internal static partial class IntrinsicArgumentRules
 
     /// <summary>The words that say WHY a function-identifier of <paramref name="category"/> is not usage display or
     /// national — the one spelling STRING and INSPECT put in their diagnostic, citing the function-type rule of
-    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 item 2, item 4, item 5 and item 6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
+    /// <paramref name="edition"/>: §2002:15.1 GR2, GR4, GR5 and GR6; §2014:15.2 GR2, GR4, GR5 and GR6; §2023:15.2 GR2, GR4, GR5 and GR6. COBOL-85
     /// defines no intrinsic function (§1985 has no function-type rule), so its reason carries no citation.</summary>
     public static string FunctionUsageReason(PicCategory category, EditionInfo edition) => category == PicCategory.Boolean
         ? edition.Cite("a boolean function, which has no usage description in COBOL-85",
             "a boolean function, which §2023:15.2 GR2 gives the implicit usage bit",
             "a boolean function, which §2002:15.1 GR2 gives the implicit usage bit",
-            "a boolean function, which §2014:15.2 item 2 gives the implicit usage bit")
+            "a boolean function, which §2014:15.2 GR2 gives the implicit usage bit")
         : edition.Cite("a numeric, integer or index function, which has no usage description in COBOL-85",
             "a numeric, integer or index function, to which §2023:15.2 GR4, GR5 and GR6 give no usage",
             "a numeric, integer or index function, to which §2002:15.1 GR4, GR5 and GR6 give no usage",
-            "a numeric, integer or index function, to which §2014:15.2 item 4, item 5 and item 6 give no usage");
+            "a numeric, integer or index function, to which §2014:15.2 GR4, GR5 and GR6 give no usage");
 
     /// <summary>ONE class for every position — the shape most §15.x.3 argument rules actually have ("argument-1
     /// shall be of class numeric", with argument-1 repeating for a variadic list). Expressed as a variadic TAIL

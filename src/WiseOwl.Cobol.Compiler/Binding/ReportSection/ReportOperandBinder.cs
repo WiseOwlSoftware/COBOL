@@ -377,7 +377,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
                 + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
                 + "modification creates a data item of class and category alphanumeric unless the usage is "
-                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6 c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
+                + $"national ({Edition.Edition.Cite("§1985:IV.4.3.8.4.4 GR5", "§2023:8.4.3.3.4 GR6c", y2002: "§2002:8.4.2.3.3 GR6c", y2014: "§2014:8.4.2.3.3 GR6c")}), so a reference-modified addend is never numeric.");
             addend.Rejected = true;
         }
         return addend;

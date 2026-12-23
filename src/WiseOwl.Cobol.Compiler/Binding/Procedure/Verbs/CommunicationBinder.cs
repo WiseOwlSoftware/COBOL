@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// ⛔ THE STATEMENTS OF THE COMMUNICATION FACILITY (ISO/IEC 1989:2002 Annex A.2; docs/rearchitecture/DESIGN-communication-facility.md §4): one
 /// <see cref="BoundCommunicationStatement"/> per statement, carrying the CD's implicit description as its area. Each method asks the statement's syntax rules:
 /// A.2.1.2, A.2.2.2, A.2.3.2, A.2.4.2, A.2.5.2 and A.2.6.2, and X3.23-1985's §1985:XIV.3 where its rules differ. The facility's edges are the edition pass's; the one
-/// edition fact read here is <see cref="Prints2002"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
+/// edition fact read here is <see cref="ItemHasAClassRule"/>, which text the program's edition prints: the class rules ISO 2002 added on the RECEIVE and SEND identifier-1,
 /// and the numbering and wording every diagnostic quotes (<see cref="SyntaxRule"/>).
 /// </summary>
 internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder host)
@@ -62,7 +62,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     /// identifier-1 (§1985:XIV.3.5.3 has SR1 alone) and restricts SEND's only when it is a function-identifier (§1985:XIV.3.6.3 SR6), so at 85 a numeric,
     /// numeric-edited or alphabetic item is legal there and RECEIVE moves the message into its character positions (§1985:XIV.3.5.4 GR3). (2) The rule a diagnostic
     /// quotes (<see cref="Cite"/>).</summary>
-    private bool Prints2002 => ctx.Edition.Edition.Year >= 2002;
+    private bool ItemHasAClassRule => ctx.Edition.Edition.MessageItemHasAClassRule;
 
     /// <summary>The rule as the program's edition prints it, located and quoted.</summary>
     private string Citation(SyntaxRule rule) =>
@@ -148,7 +148,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
     {
         var cd = ResolveCommunicationCd(s.cobolWord(), ReceiveRule);
         if (host.Expr.ResolveReceiving(s.receivingIdentifier()) is not { } into) return BoundRejected.Reported(ctx.Edition);
-        if (Prints2002 && !ItemCategory.IsAlphanumeric(into, ctx.Edition.Edition))
+        if (ItemHasAClassRule && !ItemCategory.IsAlphanumeric(into, ctx.Edition.Edition))
             using (ctx.Edition.At(s.receivingIdentifier()))
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"RECEIVE INTO {WrittenSource.Of(s.receivingIdentifier())}: the item is not of category alphanumeric; "
                     + "§2002:A.2.5.2 SR2: \"Identifier-1 shall reference a data item of category alphanumeric.\"");
@@ -182,7 +182,7 @@ internal sealed class CommunicationBinder(BinderContext ctx, StatementBinder hos
             && !(ctx.Edition.Edition.AlphabeticIsAlphanumeric && sendClass is CobolClass.Alphabetic))
         {
             using var at = ctx.Edition.At(s.sendingIdentifier());
-            if (Prints2002)
+            if (ItemHasAClassRule)
                 ctx.Edition.Error(DiagnosticCatalog.CommunicationStatementOperand, $"SEND FROM {WrittenSource.Of(s.sendingIdentifier())}: the operand is not of class alphanumeric; "
                     + $"§2002:A.2.6.2 SR2: \"Identifier-1 shall reference a data item of class alphanumeric\", and SR7 asks a function-identifier the same.");
             else if (s.sendingIdentifier().functionCall() is not null)

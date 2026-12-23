@@ -135,7 +135,7 @@ public sealed class ExceptionEngine
     /// <see cref="LeaveDeclarative"/> and <see cref="DeclarativeNotNormal"/> take.</summary>
     public int EnterDeclarative(object owner)
     {
-        _declaratives.Add((owner, FatalCounts: Edition >= 2023, NotNormal: false));
+        _declaratives.Add((owner, FatalCounts: DialectBehaviors.IsActive(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, Edition), NotNormal: false));
         IO.IoStatusTrace.Enter(_declaratives.Count, SelectedBy);
         SelectedBy = null;   // taken: a declarative this one runs was not selected by that status
         return _declaratives.Count - 1;

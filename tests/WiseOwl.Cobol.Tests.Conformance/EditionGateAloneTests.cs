@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Frontend.Preprocessor;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -80,6 +81,61 @@ public sealed class EditionGateAloneTests
         var diags = EditionHarness.GetDiagnostics(Program(entries, statements), edition);
         Assert.NotEmpty(diags);
         Assert.All(diags, d => Assert.Contains("COBOL0900", d));
+    }
+
+    private const string NestedTableSort = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB8410G.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 T.
+                  05 A OCCURS 2.
+                     10 B OCCURS 3 PIC 9.
+               PROCEDURE DIVISION.
+               MAIN.
+                   SORT B (1) ASCENDING.
+                   STOP RUN.
+        """;
+
+    private const string StandardFloatLimit = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB8411G.
+               OPTIONS.
+                   ARITHMETIC IS STANDARD.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 F USAGE FLOAT-BINARY-32.
+               PROCEDURE DIVISION.
+               MAIN.
+                   IF FUNCTION HIGHEST-ALGEBRAIC (F) NOT = 0
+                       DISPLAY "A" END-IF
+                   STOP RUN.
+        """;
+
+    private const string FloatingOnFixedDebuggingLine = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB8412G.
+               PROCEDURE DIVISION.
+               MAIN.
+                   DISPLAY "A".
+              D    >>D DISPLAY "B".
+                   STOP RUN.
+        """;
+
+    /// <summary>A rule one edition alone has is asked at that edition alone: where another edition's gate refuses the construct the rule speaks of, the gate
+    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's
+    /// (kb/Work PB8410); the usages barred from HIGHEST-ALGEBRAIC under standard arithmetic are §2014:15.39.2 AR2's (kb/Work PB8411);
+    /// a floating debugging indicator beside a fixed one is §2002:6.1.2.1 SR8's (kb/Work PB8412).</summary>
+    [Theory]
+    [InlineData(85, "COBOL0900", NestedTableSort)]
+    [InlineData(2002, "COBOL0900", StandardFloatLimit)]
+    [InlineData(2014, "COBOL0902", FloatingOnFixedDebuggingLine)]
+    [InlineData(2023, "COBOL0902", FloatingOnFixedDebuggingLine)]
+    public void ARuleOfOneEdition_IsNotAskedWhereAnotherEditionsGateSpeaks(int edition, string gate, string source)
+    {
+        var diags = EditionHarness.Compile(source, edition, format: InitialReferenceFormat.Fixed).Diagnostics;
+        Assert.NotEmpty(diags);
+        Assert.All(diags, d => Assert.Contains(gate, d));
     }
 
     /// <summary>A constant entry at COBOL-85 is its gate's alone; the 25-digit literal it names is a second construct the

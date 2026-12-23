@@ -56,7 +56,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
         }
         if (to is not null)
         {
-            if (!Format1Receivers("ADD", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 1", "§2023:14.9.2.2", y2002: "§2002:14.8.2.1 Format 1", y2014: "§2014:14.9.2.1 Format 1"), to))
+            if (!Format1Receivers("ADD", ctx.Edition.Edition.Cite("§1985:VI.6.6.2 Format 1", "§2023:14.9.2.2 Format 1", y2002: "§2002:14.8.2.1 Format 1", y2014: "§2014:14.9.2.1 Format 1"), to))
                 return BoundRejected.Reported(ctx.Edition);
             var recv = host.Expr.Receivers(to, editedOk: false, new("§1985:VI.6.6.3 SR1", "§2023:14.9.2.3 SR2", "§2002:14.8.2.2 SR2", "§2014:14.9.2.2 SR2"));
             ctx.Validation.CheckComposite("ADD", addends, recv);
@@ -89,7 +89,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             ctx.Validation.CheckComposite("SUBTRACT", [.. minuends, fromX], []);
             return new BoundSubtractGiving([.. minuends.Select(o => order.Of(o))], order.Of(fromX), recv, sizeErr);
         }
-        if (!Format1Receivers("SUBTRACT", ctx.Edition.Edition.Cite("§1985:VI.6.26.2 Format 1", "§2023:14.9.44.2", y2002: "§2002:14.8.40.1 Format 1", y2014: "§2014:14.9.40.1 Format 1"), from))
+        if (!Format1Receivers("SUBTRACT", ctx.Edition.Edition.Cite("§1985:VI.6.26.2 Format 1", "§2023:14.9.44.2 Format 1", y2002: "§2002:14.8.40.1 Format 1", y2014: "§2014:14.9.40.1 Format 1"), from))
             return BoundRejected.Reported(ctx.Edition);
         var targets = host.Expr.Receivers(from, editedOk: false, new("§1985:VI.6.26.3 SR1", "§2023:14.9.44.3 SR2", "§2002:14.8.40.2 SR2", "§2014:14.9.40.2 SR2"));
         ctx.Validation.CheckComposite("SUBTRACT", minuends, targets);
@@ -113,7 +113,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             return new BoundMultiplyGiving(order.Of(a), order.Of(b), recv, sizeErr);
         }
         // In-place: each BY operand is itself the receiver (target ← target × a).
-        if (!Format1Receivers("MULTIPLY", ctx.Edition.Edition.Cite("§1985:VI.6.20.2 Format 1", "§2023:14.9.26.2", y2002: "§2002:14.8.25.1 Format 1", y2014: "§2014:14.9.25.1 Format 1"), byOps))
+        if (!Format1Receivers("MULTIPLY", ctx.Edition.Edition.Cite("§1985:VI.6.20.2 Format 1", "§2023:14.9.26.2 Format 1", y2002: "§2002:14.8.25.1 Format 1", y2014: "§2014:14.9.25.1 Format 1"), byOps))
             return BoundRejected.Reported(ctx.Edition);
         var byRecv = host.Expr.Receivers(byOps, editedOk: false, new("§1985:VI.6.20.3 SR1", "§2023:14.9.26.3 SR1", "§2002:14.8.25.2 SR1", "§2014:14.9.25.2 SR1"));
         ctx.Validation.CheckComposite("MULTIPLY", [a], byRecv, CompositeMembers.ReceivingItems85);
@@ -177,7 +177,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                 ctx.Validation.CheckComposite("DIVIDE", [dividendX, a], recv, CompositeMembers.ReceivingItems85);
                 return new BoundDivideGiving(order.Of(dividendX), order.Of(a), recv, sizeErr);
             }
-            if (!Format1Receivers("DIVIDE", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 1", "§2023:14.9.12.2", y2002: "§2002:14.8.11.1 Format 1", y2014: "§2014:14.9.11.1 Format 1"), into))
+            if (!Format1Receivers("DIVIDE", ctx.Edition.Edition.Cite("§1985:VI.6.11.2 Format 1", "§2023:14.9.12.2 Format 1", y2002: "§2002:14.8.11.1 Format 1", y2014: "§2014:14.9.11.1 Format 1"), into))
                 return BoundRejected.Reported(ctx.Edition);   // a receiver-less BoundDivideInto crashed the emitter (targets.Max on empty)
             var intoRecv = host.Expr.Receivers(into, editedOk: false, new("§1985:VI.6.11.3 SR1", "§2023:14.9.12.3 SR1", "§2002:14.8.11.2 SR1", "§2014:14.9.11.2 SR1"));
             ctx.Validation.CheckComposite("DIVIDE", [a], intoRecv, CompositeMembers.ReceivingItems85);
@@ -309,7 +309,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             + $"not '{WrittenSource.Of(expr)}' (ISO {BooleanComputeClause} Format 2 / "
             + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.2", "§2023:8.8.2", y2014: "§2014:8.8.2") + ")");
         return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"COMPUTE boolean receiver takes a boolean expression, not '{WrittenSource.Of(expr)}' "
-            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.7.1 Format 2", "§2023:14.9.8 Format 2", y2014: "§2014:14.9.7.1 Format 2")})");
+            + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.7 Format 2", "§2023:14.9.8 Format 2", y2014: "§2014:14.9.7 Format 2")})");
     }
 
     private BoundStatement BindComputeBoolean(Core.ComputeStatementContext compute, Core.BooleanExpressionContext boolExpr)

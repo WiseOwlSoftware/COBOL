@@ -228,8 +228,8 @@ internal sealed class OdoResolvePass : IBindPass
                         "§1985:VI.5.8.3 SR2: only qualification of data-name-1 is permitted, and a data-name in a general format \"must not be reference-modified, subscripted, or qualified unless specifically permitted\", §1985:III.2",
                         "§2023:13.18.38.3 SR2",
                         // Not reached at 2002, which admits the subscript (§2002:13.16.36.2 SR2 says only "may be qualified";
-                        // SubscriptedClauseOperand.OccursDependingOn): its arm is the next edition's rule.
-                        y2002: "§2014:13.18.38.2 SR2", y2014: "§2014:13.18.38.2 SR2") + ")" + via);
+                        // SubscriptedClauseOperand.OccursDependingOn).
+                        y2002: null, y2014: "§2014:13.18.38.2 SR2") + ")" + via);
 
             // SR1(b)/SR10: "complex ODO" is illegal at every edition — tables may be nested only when the
             // DEPENDING phrase is absent, and no OCCURS subject may have an occurs-depending table beneath it. The
@@ -239,7 +239,7 @@ internal sealed class OdoResolvePass : IBindPass
                 binder.Edition.Error(DiagnosticCatalog.OccursDependingTableNested, $"occurs-depending table '{subject}' is subordinate to the "
                     + $"OCCURS item '{enclosing.SubscriptLevels()[^1].DisplayName}': tables may be nested only when the "
                     + "DEPENDING phrase is "
-                    + "absent (" + binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR1b", "§2023:13.18.38.3 SR1(b)/SR10",
+                    + "absent (" + binder.Edition.Edition.CiteRule("§1985:VI.5.8.3 SR1b", "§2023:13.18.38.3 SR1b/SR10",
                         "§2002:13.16.36.2 SR1b/SR9", "§2014:13.18.38.2 SR1b/SR10") + ")" + via);
 
             // §2023:13.18.44 SR: neither the redefined item nor a redefinition may include an occurs-depending table.

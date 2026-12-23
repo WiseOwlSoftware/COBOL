@@ -1353,7 +1353,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 edition.Error(DiagnosticCatalog.ClauseOperandSubscriptNotLiteral,
                     $"{clauseFace} '{WrittenSource.Of(dref)}': the subscript is not an integer literal. The clause's {term} may be "
                     + "subscripted ("
-                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+                    + edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
                     + $"; the clause's own rule, {EditionInfo.Designated(admission.Rule)}, refuses no subscript), and each subscript "
                     + $"shall be an integer literal here: {subscriptedOperand.LiteralReason}");
             if (refModified) ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1372,8 +1372,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                     // At COBOL-2002 a data-name-n includes subscription (§2002:5.1.3); what refuses it here is the caller's own rule.
                     y2002: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2002:5.1.3) whose "
                         + "subscription the clause's own rule restricts",
-                    y2014: ", whose subscripting each clause's own rule restricts (ISO §2014:E.2 item 25, \"Restrictions for "
-                        + "Qualification and Subscripting of data-name-n\")")
+                    y2014: ", a user-defined word \"including qualification and subscription if needed\" (ISO §2014:5.2.3) whose "
+                        + "subscription the clause's own rule restricts")
                 + (subscriptRule.Length > 0 ? ", and " + subscriptRule : ""));
         else if (refModified)
             ReportReferenceModified(dref, clauseFace, edition, term);
@@ -1523,7 +1523,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             + "divides, raises to a power, reads a floating-point item, combines a fractional item with an operator, or can exceed "
             + "18 digits, or reads an item of a record held in a storage cell) into a temporary that only a statement holds, and not yet "
             + "on a clause's operand; the clause admits it ("
-            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:E.2 item 25")
+            + Edition.Edition.CiteRule("§1985:III.2 p69", "§2023:5.2.4", y2002: "§2002:5.1.3", y2014: "§2014:5.2.3")
             + "). Compute the subscript into a data item and subscript the operand with it.");
 
     /// <summary>The subscripts as written, <c>(2, 1)</c>, for a diagnostic; empty for none.</summary>
@@ -1990,7 +1990,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                                 // ValueSubject.ForConditionName, which carries the conditional variable's size only at 85
                                 // (the derivation is on that factory).
                                 (rawLo, rawHi) = ValueLiterals.ScreenRangeLiterals(rp, rawLo, rawHi, subject,
-                                    ValueSubject.ForConditionName(rp, Edition.DialectLevel));
+                                    ValueSubject.ForConditionName(rp, Edition.Edition));
                             }
                             cond.Values.Add((rawLo, rawHi));
                         }
@@ -2012,7 +2012,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                                 if (RawValueOperandText(op, subject) is not { } raw) continue;
                                 if (parent.OperandPic is { } sp)
                                     raw = ValueLiterals.ScreenValueLiteral(sp, raw, subject,
-                                        ValueSubject.ForConditionName(sp, Edition.DialectLevel));
+                                        ValueSubject.ForConditionName(sp, Edition.Edition));
                                 cond.Values.Add((raw, null));
                             }
                     }
@@ -2154,7 +2154,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // NULL = not a literal position at all, already reported at the ONE report.
         if (RawValueOperandText(falseOp, where) is not { } raw) return;
         if (parent.OperandPic is { } fp)
-            raw = ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.DialectLevel));
+            raw = ValueLiterals.ScreenValueLiteral(fp, raw, where, ValueSubject.ForConditionName(fp, Edition.Edition));
         cond.FalseValue = raw;
         CheckFalseValueDistinct(cond, parent, where);
     }
@@ -3176,10 +3176,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
                 // VCR 16 (ISO §2023:13.16.3 SR13 ¶2; Annex E.2 item 10): the "EXTERNAL CONSTANT RECORD requires a strong
                 // TYPE" requirement is a COBOL-2023 addition — below 2023 the bare external constant record (no TYPE)
                 // was the legacy accepted form (its content initializes per §2023:13.18.15.4 GR1 and is not re-initialized
-                // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). Version-conditioned structural SR ⇒ read DialectLevel directly (the
-                // CheckDigitCapacity/binder-reads-edition doctrine), NOT a ConstructRegistry introduction gate.
+                // on run-unit re-entry, §2023:11.9.10.4 GR7 / §2023:14.6.2.3.3). A rule, not a construct: EditionInfo
+                // states it, and no ConstructRegistry row gates it.
                 // The entry a SAME AS clause composes may take the TYPE clause from data-name-1 (TypeExpansion.ScreenExternalConstantRecord).
-                : hasExternal && typeRefName is null && sameAs is null && Edition.DialectLevel >= 2023
+                : hasExternal && typeRefName is null && sameAs is null && Edition.Edition.ExternalConstantRecordNeedsStrongType
                     ? "a CONSTANT RECORD clause specified with the EXTERNAL clause requires a TYPE clause "
                       + "naming a strongly typed definition (ISO " + Edition.Edition.CiteFrom2014("§2014:13.16.2 SR13", "§2023:13.16.3 SR13") + " ¶2; ≥2023)"
                 : null;

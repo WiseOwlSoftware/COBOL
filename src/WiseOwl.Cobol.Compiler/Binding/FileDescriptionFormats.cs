@@ -55,7 +55,7 @@ internal sealed record FileDescriptionClauseRow(
     int IntroducedIn = 85, FileDescriptionFormat? Formats1985 = null)
 {
     /// <summary>The formats whose printed clause list contains the clause in <paramref name="edition"/>'s text.</summary>
-    public FileDescriptionFormat FormatsIn(EditionInfo edition) => edition.Has(2002) ? Formats : Formats1985 ?? Formats;
+    public FileDescriptionFormat FormatsIn(EditionInfo edition) => edition.FileDescriptionFormatIsPerModule ? Formats1985 ?? Formats : Formats;
 
     /// <summary>The clause's edition window: introduced in <see cref="IntroducedIn"/>, removed by 2002 when
     /// <see cref="DeletedAt2002"/>. Whether the clause is in force at an edition is the window's answer.</summary>
