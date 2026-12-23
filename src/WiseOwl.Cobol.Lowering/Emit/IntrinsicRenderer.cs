@@ -82,7 +82,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             OnPastWide => RenderPastWide(ic),
             OnWholeAligned => RenderWholeAligned(ic),
             OnExactUnary => RenderExactUnary(ic, RawWideArg(ic, 0)),
-            OnSdidi { Standard: var standard } => RenderSdidi(ic, standard),
+            OnSdidi { Standard: var standard } => RenderDec(ic, standard),
             OnStandardExpression => RenderStandardExpression(ic),
             OnBinary64 { Approximation: var approximation } => RenderFloat(ic, Binary64Body(sig), approximation),
         };
@@ -173,7 +173,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                     : new NumX(Body(sig.Name is "INTEGER" ? IntrinsicBody.Floor : IntrinsicBody.Truncate, a.Node, Int(a.Scale)), 0);
                 // ⛔ THE RETURNED VALUE IS CONTAINED IN THE INTERMEDIATE, THE ARGUMENT IS NOT: INTEGER has no equivalent arithmetic expression
                 // (§2023:15.44.4 RV1), so its argument is taken whole, and under a standard mode the greatest integer it gives is held in the mode's
-                // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderSdidi's.)
+                // intermediate (§2023:15.4.1), which rounds one of more digits than it holds. (INTEGER-PART of such an argument is RenderDec's.)
                 return num.StandardDecimal && num.LiftRounds(a.Shape) ? new NumX(num.DecOperandNode(whole), 0, Dec: true) : whole;
             }
             case "ABS":                                                         // §2023:15.7 ABS — argument's own scale
@@ -246,7 +246,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             }
             // (MEAN, §2023:15.60, has NO arm in this switch: its value is the SDIDI quotient of its equivalent arithmetic expression in
             // every arithmetic mode and for every receiver, IntrinsicCarrierRules.SdidiQuotientFunctions, so the carrier law hands it to
-            // RenderSdidi's MeanExact or MeanDec. An arm here is where a receiver-scale read lives.)
+            // RenderDec's MeanExact or MeanDec. An arm here is where a receiver-scale read lives.)
             case "ORD-MAX" or "ORD-MIN" when ic.ComparesStrings:                // all-string form (PCS via CollatePrefix, CA23)
                 return new NumX(Body(sig.Name is "ORD-MAX" ? IntrinsicBody.OrdMaxString : IntrinsicBody.OrdMinString,
                     [.. CollatePrefix(ic), .. StrArgList(ic)]), 0);
@@ -359,7 +359,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 // ⛔ ARGUMENT-2 IS TAKEN EXACTLY, NEVER LANDED. §2023:15.17.3 AR2 requires only
                 // "standard numeric time form", which §2023:15.5.5 defines by MAGNITUDE — no fraction-digit limit —
                 // so a receiver-derived working scale has nothing to round to. A Dec/float argument-2 never reaches here at all: it
-                // is claimed by RenderSdidi's own arm, which is what lets this arm consume the operand at its OWN scale. A
+                // is claimed by RenderDec's own arm, which is what lets this arm consume the operand at its OWN scale. A
                 // standard mode never does either: there the value is the §2023:15.17.4 RV1 expression evaluated in the intermediate
                 // (§2023:15.4.1 RV1), whose addition rounds a date beside more than 27 fraction digits (IntrinsicCarrierRules.StandardValueFixedByRule).
                 // ⛔ THE UNSIGNED-WIDE LANE ENTERS THE Int128 RUNTIME PARAMETER THROUGH THE ONE FUNNEL: a 16-byte unsigned
@@ -478,7 +478,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         if (method == IntrinsicBody.CombinedDatetimeReal) return BodyN(method, [Dbl(ic, 0), Dbl(ic, 1)], LeapSecondFlag);
         // A variadic body whose EAE CANCELS across its list takes an all-exact list as its EXACT values
         // (see ExactListBodies): the expression formed exactly and divided once in the native intermediate rounding mode, narrowed
-        // once. PRESENT-VALUE's rate leads unscreened, exactly as on RenderSdidi's arm: the exact body decides §2023:15.74.3 AR2 on the
+        // once. PRESENT-VALUE's rate leads unscreened, exactly as on RenderDec's arm: the exact body decides §2023:15.74.3 AR2 on the
         // exact rate itself (PresentValueExact), so a leading table(ALL) stays one CobolExact[] enumeration.
         if (method == IntrinsicBody.PresentValue && !AnyRealArgument(ic))
             return LeadThenTail(ic, method, [Mode], ExactType, a => ExactValueOf(ic, a));
@@ -569,7 +569,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// VARIANCE of the 31-digit items 10^30, 10^30 + 1, 10^30 + 1 0.2222223333 for 2/9, and 34-digit term quotients made
     /// PRESENT-VALUE (0, P, 1 − P) of a 36-digit P 0 for 1. Under native arithmetic the value is the expression's exact
     /// value rounded once (CONFORMANCE.md DOC-A.1-123, GnuCOBOL's by CLAUDE.md rule 1), on every lane: here for a fixed-point
-    /// list, through <see cref="RenderSdidi"/>'s native arms for an SDIDI or wide argument.</para>
+    /// list, through <see cref="RenderDec"/>'s native arms for an SDIDI or wide argument.</para>
     /// <para>A list with a FLOATING argument keeps the binary64 body — its EAE is evaluated in binary64, the
     /// determination CONFORMANCE.md DOC-A.1-92b states for the exact family's floating arm. An SDIDI argument is
     /// claimed by the native SDIDI body (<see cref="FunctionCarrierLaw"/>) before the float family is reached.
@@ -703,7 +703,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // SIN(0.00000000000000000001)` printed `1E-20`, CobolFloat.Display's binary64 E-notation, where the
         // SDIDI's own item-92 text (CobolDec.ToFunctionText) is `0.00000000000000000001`.
         // The residue this reaches is exactly the prose family with no §2023:15.4.1 r1 equivalent arithmetic expression
-        // and no RenderSdidi body — ACOS, ASIN, ATAN, COS, SIN, TAN, LOG, LOG10, RANDOM: everything else with
+        // and no RenderDec body — ACOS, ASIN, ATAN, COS, SIN, TAN, LOG, LOG10, RANDOM: everything else with
         // Float: true has another carrier under a standard mode (FunctionCarrierLaw.DecidedByFunction).
         //
         // ⛔ UNDER A STANDARD MODE THE RESULT CONVERTS IN, IT DOES NOT QUANTIZE. The prose
@@ -876,7 +876,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// §2023:15.67 prescribes no working scale
     /// at all — the family's value is fixed by §2023:15.67.4 RV1 and renders on the SDIDI carrier in every mode.
     /// ⛔ THE §2023:15.4.1 r1 FAMILY DOES NOT PASS THROUGH HERE: under a standard mode a
-    /// Dec/float-bearing exact-family call routes to <see cref="RenderSdidi"/> BEFORE any landing, so this
+    /// Dec/float-bearing exact-family call routes to <see cref="RenderDec"/> BEFORE any landing, so this
     /// truncation serves only the residual non-EAE consumers (the integer-argument intake via
     /// <c>AsInt</c>, and the arms with no Dec body) — where scale-0/format semantics make the landing the
     /// defined behavior rather than an approximation.</para>
@@ -1255,7 +1255,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>The value on the function's SDIDI body for the arithmetic mode (<see cref="OnSdidi"/>), which lands at the receiver ONCE: under a
     /// standard mode the equivalent expression evaluated on the SDIDI (§2023:15.4.1 RV1), under native arithmetic the exact arguments' value.</summary>
-    private NumX RenderSdidi(BoundIntrinsicCall ic, bool standard) =>
+    private NumX RenderDec(BoundIntrinsicCall ic, bool standard) =>
         Sdidi(ic, IntrinsicCarrierBodies.Of(ic.Sig.Name)?.SdidiFor(standard) ?? throw NoBody(ic, standard ? "standard-mode SDIDI" : "native SDIDI"));
 
     /// <summary>The law chose a column the carrier-body table has no body in (<c>FunctionCarrierLawTests</c> holds the two together).</summary>
@@ -1348,7 +1348,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// around the call keeps its other operands exact (<c>NumericRenderer.CombineCore</c>), so a body over the argument's 34-digit
     /// image made <c>FUNCTION INTEGER (P + FUNCTION NUMVAL ("0")) - P</c> of a 39-digit P the image's residue (99001 for 0). Every other function
     /// with such an argument has another body: a type-6 position took its integer already (<see cref="RawWideArg"/>), and the
-    /// selection, MOD/REM and statistics bodies take it exact on the SDIDI lane (<see cref="RenderSdidi"/>'s native arms over
+    /// selection, MOD/REM and statistics bodies take it exact on the SDIDI lane (<see cref="RenderDec"/>'s native arms over
     /// <see cref="ExactValueArg"/>).
     /// </summary>
     private NumX RenderExactUnary(BoundIntrinsicCall ic, NumX x)
@@ -1382,7 +1382,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <para>WHEN. Some argument is wide and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
     /// expression in which a wide value met an SDIDI operand, whose scale no aligned body can know; a call with one
     /// returns its value on the SDIDI, and
-    /// takes the wide argument there EXACTLY: <see cref="RenderSdidi"/>'s native arms over <see cref="ExactValueArgList"/>,
+    /// takes the wide argument there EXACTLY: <see cref="RenderDec"/>'s native arms over <see cref="ExactValueArgList"/>,
     /// so ORD-MAX (P - 1, P, NUMVAL ("2")) is 2 and MOD (P, 2 ** 10) 999), and the arguments' digit bounds prove the WORK fits the wide
     /// form's 77 digits: each argument aligned to the common scale (its digits plus the scale gap), plus what the function adds to
     /// it (a digit per tenfold argument count for SUM, nine more for a table(ALL) argument, one for RANGE's difference and
@@ -1451,7 +1451,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         IntrinsicCarrierBodies.WideShape.Sum or IntrinsicCarrierBodies.WideShape.Difference or IntrinsicCarrierBodies.WideShape.Halved
             => RenderWholeAligned(ic),
         IntrinsicCarrierBodies.WideShape.Selection or IntrinsicCarrierBodies.WideShape.Ordinal or IntrinsicCarrierBodies.WideShape.Mean
-            or IntrinsicCarrierBodies.WideShape.Pair => RenderSdidi(ic, standard: false),
+            or IntrinsicCarrierBodies.WideShape.Pair => RenderDec(ic, standard: false),
         _ => RenderExactUnary(ic, RunTimeScaled(RawWideArg(ic, 0))),
     };
 
