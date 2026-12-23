@@ -53,10 +53,12 @@ public static partial class CobolIntrinsics
     /// wide arm of <see cref="IntegerArgWide"/> for a value on the wide form, <see cref="IntegerArgUnboundedDec"/> for one the SDIDI
     /// carries, so the integer keeps every digit the value has and the one integrality test applies to both.</summary>
     /// <remarks>A value at a scale of 0 or less is an integer already and is its own integer, even where its digits written out pass
-    /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it.</remarks>
+    /// the wide form (<c>P * 1.0E40</c>), which <see cref="CobolExact.TryWide"/> cannot write and whose image would round it. An infinity or a
+    /// NaN is no integer: the floating-point intake's rule (<see cref="IntegerArgWideReal"/>).</remarks>
     [GeneratedCodeCallable]
     public static CobolExact IntegerArgExact(CobolExact v) =>
-        v.Scale <= 0 ? v.WithPrecision(0)
+        v.IsNonFinite(out double nonFinite) ? CobolExact.From(IntegerArgWideReal(nonFinite), 0)
+        : v.Scale <= 0 ? v.WithPrecision(0)
         : v.TryWide(out CobolWide wide, out int scale)
             ? CobolExact.FromWide(IntegerArgWide(wide, scale), 0)
             : v.IsBig ? BigIntegerArg(v)

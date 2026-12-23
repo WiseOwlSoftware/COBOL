@@ -69,19 +69,22 @@ fileDescriptionClauses
 // RECORDS, VALUE OF) which are superset-parsed and removal-gated post-bind. The last alternative is the error
 // production, NOT a vendor hook — see CobolExpressions.g4#unrecognizedDataClause (the form a level-number may
 // follow).
-// ⚠ The first five alternatives are the FILE CONTROL ENTRY's clauses (§2023:12.4.5.1), which no FD format contains.
+// ⚠ The five alternatives after recordClause are the FILE CONTROL ENTRY's clauses (§2023:12.4.5.1), which no FD format contains.
 // They are SUPERSET-PARSED here so the binder can refuse them BY NAME ("a clause of the file control entry —
 // write it in the SELECT entry", COBOL2604) instead of a token error; and which of the three formats an entry
 // is — and so which of the other clauses it admits — is decided in ONE place, Binding/FileDescriptionFormats.cs
 // (kb/Work PB1238), whose table FileDescriptionFormatDriftTests holds total over this rule's alternatives.
+// ⚠ recordClause STANDS BEFORE recordKeyClause: `RECORD K1` satisfies both (CONTAINS, CHARACTERS and KEY are optional words, and an
+// integer constant-name may stand for integer-1, §2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2), and the clause of a file
+// description entry is the RECORD clause. `RECORD KEY K` and `RECORD IS K` are the file control entry's clause alone (kb/Work PB8211).
 fileDescriptionClause
-    : organizationClause
+    : recordClause
+    | organizationClause
     | accessModeClause
     | recordKeyClause
     | alternateKeyClause
     | fileStatusClause
     | blockContainsClause
-    | recordClause
     | codeSetClause
     | formatClause
     | labelRecordsClause
@@ -131,10 +134,10 @@ blockContainsClause
 // context-sensitive word outside its format "is treated as a user-defined word"), so `01 BYTES PIC X.`
 // stays legal COBOL-85 — the gate is on the CLAUSE, never on the word.
 // The FROM and TO phrases of format 2 are optional and FROM is an optional word, so `RECORD VARYING BYTES` reads BYTES as
-// the phrase and not as integer-2's constant-name where the word belongs to the clause (recordBytesAhead).
+// the phrase and not as integer-2's constant-name where the word belongs to the clause (recordSizeWordAhead).
 recordClause
     : RECORD CONTAINS? refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? (CHARACTERS | BYTES)?
-    | RECORD IS? VARYING IN? SIZE? ((FROM | {!recordBytesAhead()}?) refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
+    | RECORD IS? VARYING IN? SIZE? ({!recordSizeWordAhead()}? FROM? refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
     ;
 
 // CODE-SET clause (§2023:13.18.13.2 — the 2002 two-class format; kb/Work PB110): IS alphabet-name-1
@@ -406,16 +409,12 @@ alignedClause
 // (SR1: level 01), resolved and screened by ResolveRecordFormatPass (SR2 - SR6, COBOL7343), gated by VersionConformancePass.VisitSelectWhenClause.
 //
 // SHAPE: `SELECT WHEN { condition-name-1 | OTHER }`. Plain braces, NO choice indicators: exactly one of the
-// two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word.
-// OTHER leads so ANTLR's first-match cannot route it into the conditionName slot (OTHER is reserved at every
-// edition and is not cobolWord-admitted, so this is belt-and-braces, not load-bearing).
+// two. SELECT, WHEN and OTHER are underlined (required words); condition-name-1 is a user-defined word "including
+// qualification and subscripting if needed" (§2023:5.2.4), so `dataReference` reads it, as it reads every other condition-name
+// reference: two record description entries may each have a level-88 of one name, told apart by the record (kb/Work PB8210).
+// What the reference may carry (no reference modifier) is DataBinder.ScreenDataNameShape's, as for every data-name-n of a clause.
 selectWhenClause
-    : SELECT WHEN (nnOther1=OTHER | refConditionName1=conditionName)
-    ;
-
-// condition-name-1 of the SELECT WHEN clause (§2023:13.18.51.2) — a user-defined word, the level-88 name slot.
-conditionName
-    : nameCobolWord1=cobolWord
+    : SELECT WHEN (OTHER | refDataReference1=dataReference)
     ;
 
 // GROUP-USAGE clause (COBOL-2002 §2023:13.18.29): the group item is treated as an elementary item of usage bit /

@@ -158,6 +158,22 @@ internal sealed class ConfigurationNames(ElementEntries entries)
     internal bool IsAlphabetName(string name) =>
         _alphabets.Declares(NameKeys.Key(name)) || _nationalAlphabets.Declares(NameKeys.Key(name));
 
+    /// <summary>What the SPECIAL-NAMES paragraph declares <paramref name="name"/> as, for a refusal that says what the word is
+    /// (<see cref="Declarations.OtherThanData"/>), or null. A symbolic-character is not among the answers: it is a figurative constant,
+    /// which an operand position takes.</summary>
+    internal DeclarationKind? DeclaredKind(string name)
+    {
+        var key = NameKeys.Key(name);
+        return IsAlphabetName(name) ? DeclarationKind.AlphabetName
+            : _userClasses.Declares(key) ? DeclarationKind.ClassName
+            : _locales.Declares(key) ? DeclarationKind.LocaleName
+            : _orderTables.Declares(key) ? DeclarationKind.OrderingName
+            : _dynamicLengthStructures.Declares(key) ? DeclarationKind.DynamicLengthStructureName
+            : _switchConditions.Declares(key) ? DeclarationKind.SwitchConditionName
+            : MnemonicDeclaration(key) is not null ? DeclarationKind.MnemonicName
+            : null;
+    }
+
     /// <summary>Is <paramref name="name"/> an alphabet "associated with a locale" (§2023:8.8.4.4.3 SR2), of either class? Such an
     /// alphabet defines a collating sequence only (§2023:12.3.7.4 GR7, Table 6).</summary>
     internal bool IsLocaleAlphabet(string name) =>

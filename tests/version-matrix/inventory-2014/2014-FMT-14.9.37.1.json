@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.37.1",
+ "rule-digest": "4ee3fdfb2523",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStartStatement; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitStartWithLength; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Start; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-FMT-14_8_37_1; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-7; conformance:cases/14.8.37@2002-START-STATEMENT/g2-start-relative-no-key; conformance:cases/14.9.41-START/pb332-start-key-needs-operator; conformance:cases/14.9.41-START/pb332-start-length-word-required; conformance:cases/14.9.41-START/pb332_start_length_optional_with",
+ "notes": "§2014:14.9.37.1. Same format in 2002 and 2023. Arms: FIRST, KEY with data-name and record-key-name and WITH LENGTH, LAST, no positioning phrase, INVALID/NOT INVALID KEY: the accept cases; KEY without an operator and a LENGTH without its word refused: the pb332 cases."
+}

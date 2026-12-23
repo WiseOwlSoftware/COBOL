@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-160",
+ "rule-digest": "3ab14b46eb88",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-160; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Widen; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToUnscaledIntermediate; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#InBinary64Range; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#MulChecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#AddChecked; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolBig.cs; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolExact.cs#Pow",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-160; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/highest_algebraic_comp5_unsigned; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb4092_size_checking_is_per_name; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb1581_binary64_intermediate_range; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb4592_exact_past_the_wide_form",
+ "notes": "§2014:A.1 item 160, §2014:14.7.4 case 6. Arms: scaled intermediate past its range, EC-SIZE-OVERFLOW; nonzero binary64 result rounded to zero, EC-SIZE-UNDERFLOW; both with a SIZE ERROR phrase; checking per name (pb4092); exact values past the wide form (pb4592). An unchecked range would print only the AFTER lines."
+}

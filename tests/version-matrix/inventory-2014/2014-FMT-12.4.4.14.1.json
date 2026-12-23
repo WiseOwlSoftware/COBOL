@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.4.14.1",
+ "rule-digest": "4e3538e0d02b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#sharingMode; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSharingClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapSharing",
+ "test-ref": "conformance:cases/12.4.4.14@2014-SHARING-clause/2014-FMT-12_4_4_14_1; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1; conformance:cases/12.4.5.15-SHARING/FMT-12_4_5_15_2; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-23",
+ "notes": "§2014:12.4.4.14.1. ALL OTHER, NO OTHER, READ ONLY: GR-14_9_27_4-23; ALL, NO and WITH omitted: 2014-FMT-12_4_4_1, FMT-12_4_5_15_2; a phrase outside the brace (SHARING WITH READ without ONLY) refused: the draft."
+}

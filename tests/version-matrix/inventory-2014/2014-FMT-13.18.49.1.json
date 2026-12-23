@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.49.1",
+ "rule-digest": "7d9f122f2a7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#sameAsClause; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitSameAsClause; src/WiseOwl.Cobol.Frontend/Cst/DataDescriptionCst.cs#SameAsTarget; src/WiseOwl.Cobol.Compiler/Binding/SubscriptedClauseOperand.cs#SameAs",
+ "test-ref": "conformance:cases/13.18.49@2014-SAME-AS-clause/2014-FMT-13_18_49_1; conformance:cases/13.16.47@2002-SAME-AS-CLAUSE/2002-FMT-13_16_47_1",
+ "notes": "§2014:13.18.49.1. Arms: SAME AS data-name-1: 2002-FMT-13_16_47_1; AS omitted: this case."
+}

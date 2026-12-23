@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.4.9.1",
+ "rule-digest": "10c8b0e8c1bd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#organizationClause; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#MapOrganization",
+ "test-ref": "conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-2; conformance:cases/12.4.4@2014-File-control-entry/2014-FMT-12_4_4_1-4; conformance:cases/12.4.5.10-ORGANIZATION/pb688-line-sequential-below-2023; conformance:cases/12.4.5.10-ORGANIZATION/pb706-record-sequential-below-2023",
+ "notes": "2023 adds LINE and RECORD SEQUENTIAL. Arms: SEQUENTIAL, RELATIVE, INDEXED, ORGANIZATION IS written, IS omitted and the whole phrase omitted (2014-FMT-12_4_4_1, -2, -4); LINE and RECORD SEQUENTIAL refused at 2014 (pb688, pb706)."
+}

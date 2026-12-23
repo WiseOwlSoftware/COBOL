@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-93",
+ "rule-digest": "958810fabfcb",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-93; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#FactoryObject; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#__CobolInvoke; src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#RequireForMethod; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#OoMethodViolation; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-93",
+ "notes": "§2014:A.1 item 93, §2014:14.9.22.3 GR7 b). A method that invokes itself without end reaches EC-OO-METHOD and its declarative; without the stack check the process would end with no NO-STACK line."
+}

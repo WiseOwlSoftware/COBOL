@@ -594,6 +594,20 @@ internal static class BitLayout
         return bit;
     }
 
+    /// <summary>The start bit of <paramref name="item"/> within its level-01 record at the occurrence the integer-literal
+    /// <paramref name="occurrence"/> subscripts select, outermost first: <see cref="StartBitInRecord(DataItem)"/> plus, for each OCCURS
+    /// level, the occurrences before the selected one, each the level's stride (<see cref="StrideBits"/> for a usage bit table, whole
+    /// bytes for any other). The caller has screened the subscripts (<c>DataBinder.ScreenOperandOccurrence</c>).</summary>
+    public static long? StartBitInRecord(DataItem item, IReadOnlyList<int> occurrence)
+    {
+        if (StartBitInRecord(item) is not { } bit) return null;
+        var levels = occurrence.Count == 0 ? [] : item.SubscriptLevels();
+        for (int i = 0; i < levels.Count && i < occurrence.Count; i++)
+            bit += (occurrence[i] - 1L) * (IsBitItem(levels[i]) ? StrideBits(levels[i])
+                : RecordLayout.ExactPhysicalOccurrenceWidth(levels[i]) * (long)BitsPerCharacter);
+        return bit;
+    }
+
     /// <summary>⛔ EVERY DIRECT CHILD'S start bit RELATIVE to <paramref name="group"/>, in <c>group.Children</c>
     /// order, from <see cref="Walk"/> — the one §2023:8.5.1.6.3 placement. A redefining child's entry is its target's
     /// (§2023:13.18.44.4 GR1); -1 marks an unresolvable overlay chain, exactly as <see cref="StartBitWithin"/> reports

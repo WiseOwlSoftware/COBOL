@@ -23,10 +23,10 @@ public sealed class CrossRunUnitSequentialLockDriftTests
 {
     public enum Framing { Fixed, Line, Varying }
 
-    private static void Register(FileRegistry reg, string name, string host, Framing framing, bool shared = true)
+    private static void Register(FileRegistry reg, string name, string host, Framing framing, bool shared = true, int edition = 2023)
     {
         reg.Register(name, host, recordWidth: 4, lineSequential: framing == Framing.Line, optional: false,
-            varyMin: framing == Framing.Varying ? 1 : -1, varyMax: framing == Framing.Varying ? 4 : -1);
+            varyMin: framing == Framing.Varying ? 1 : -1, varyMax: framing == Framing.Varying ? 4 : -1, edition: edition);
         if (shared) reg.RegisterSharing(name, FileSharing.AllOther, FileLockMode.Manual, multiple: false);
     }
 
@@ -59,15 +59,25 @@ public sealed class CrossRunUnitSequentialLockDriftTests
 
     /// <summary>A record one run unit holds is '51' to the other's READ WITH LOCK and REWRITE, IGNORING LOCK still
     /// reads it, and the holder's UNLOCK gives it to the other run unit — which then rewrites the record the FILE
-    /// holds, and the first run unit's next READ sees that rewrite rather than its own read-ahead.</summary>
+    /// holds, and the first run unit's next READ sees that rewrite rather than its own read-ahead. The connector that holds the
+    /// lock is not refused: it rewrites its locked record and keeps the lock. The rule is COBOL-2014's too, §2014:9.1.15 p4:
+    /// "While locked by a given file connector, a record is not accessible to another file connector in the same or a different run unit, except by
+    /// the execution of a READ statement with the IGNORING LOCK phrase. A locked record may be re-accessed by the same file connector that holds the
+    /// lock"; the status is §2014:9.1.12.7 GR1's.</summary>
     [Theory]
-    [InlineData(Framing.Fixed, RegionHostKind.OfThisProcess)]
-    [InlineData(Framing.Line, RegionHostKind.OfThisProcess)]
-    [InlineData(Framing.Varying, RegionHostKind.OfThisProcess)]
-    [InlineData(Framing.Fixed, RegionHostKind.LockFiles)]
-    [InlineData(Framing.Line, RegionHostKind.LockFiles)]
-    [InlineData(Framing.Varying, RegionHostKind.LockFiles)]
-    public void AnotherRunUnitsRecordLock_Answers51_AndItsRewriteIsReadFromTheFile(Framing framing, RegionHostKind regionHost)
+    [InlineData(Framing.Fixed, RegionHostKind.OfThisProcess, 2014)]
+    [InlineData(Framing.Line, RegionHostKind.OfThisProcess, 2014)]
+    [InlineData(Framing.Varying, RegionHostKind.OfThisProcess, 2014)]
+    [InlineData(Framing.Fixed, RegionHostKind.LockFiles, 2014)]
+    [InlineData(Framing.Line, RegionHostKind.LockFiles, 2014)]
+    [InlineData(Framing.Varying, RegionHostKind.LockFiles, 2014)]
+    [InlineData(Framing.Fixed, RegionHostKind.OfThisProcess, 2023)]
+    [InlineData(Framing.Line, RegionHostKind.OfThisProcess, 2023)]
+    [InlineData(Framing.Varying, RegionHostKind.OfThisProcess, 2023)]
+    [InlineData(Framing.Fixed, RegionHostKind.LockFiles, 2023)]
+    [InlineData(Framing.Line, RegionHostKind.LockFiles, 2023)]
+    [InlineData(Framing.Varying, RegionHostKind.LockFiles, 2023)]
+    public void AnotherRunUnitsRecordLock_Answers51_AndItsRewriteIsReadFromTheFile(Framing framing, RegionHostKind regionHost, int edition)
     {
         using var forced = RegionHostSeam.Use(regionHost);
         string host = FileHarness.Tmp($"lock-{framing}");
@@ -76,8 +86,8 @@ public sealed class CrossRunUnitSequentialLockDriftTests
             Seed(host, framing, "AAAA", "BBBB", "CCCC");
             var a = new FileRegistry();
             var b = new FileRegistry();
-            Register(a, "A", host, framing);
-            Register(b, "B", host, framing);
+            Register(a, "A", host, framing, edition: edition);
+            Register(b, "B", host, framing, edition: edition);
             a.OpenStatic("A", FileOpenMode.IO);
             b.OpenStatic("B", FileOpenMode.IO);
             Assert.Equal("00", a.Status("A"));
@@ -86,6 +96,9 @@ public sealed class CrossRunUnitSequentialLockDriftTests
             Assert.Equal("00", Read(a, "A", FileRecordLock.WithLock, out string first));   // A's buffer now holds the file
             Assert.Equal("AAAA", first);
             // §2023:9.1.16 / §2023:9.1.13.8 GR1 — record 1 is not accessible to B, in another run unit.
+            Assert.Equal("51", Read(b, "B", FileRecordLock.WithLock, out _));
+            // §2014:9.1.15 p4 — the connector that holds the lock re-accesses the record; WITH LOCK, it holds it afterwards too.
+            Assert.Equal("00", a.RewriteShared("A", "AAAA", -1, FileRecordLock.WithLock, FileRetryKind.None, 0));
             Assert.Equal("51", Read(b, "B", FileRecordLock.WithLock, out _));
             // §2023:14.9.30.4 GR12 — IGNORING LOCK makes it available "even if it is locked".
             Assert.Equal("00", Read(b, "B", FileRecordLock.None, out string ignored, ignoringLock: true));
@@ -99,7 +112,7 @@ public sealed class CrossRunUnitSequentialLockDriftTests
             a.Close("A");   // the CLOSE gives A's locks back to every run unit
             b.Close("B");
             var c = new FileRegistry();
-            Register(c, "C", host, framing);
+            Register(c, "C", host, framing, edition: edition);
             c.OpenStatic("C", FileOpenMode.IO);
             Assert.Equal("00", Read(c, "C", FileRecordLock.WithLock, out _));
             c.Close("C");

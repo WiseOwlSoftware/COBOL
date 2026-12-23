@@ -153,6 +153,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-EDIT-SIGN-ZERO** (determination): The editing sign of a value the store truncates to zero ([§2023:13.18.40.5 GR5](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr5), [§2023:14.9.25.4 GR6](../../../../standard/2023/clause-14-9-25/#14-9-25-4-gr6), [§2023:14.6.8.2 GR5](../../../../standard/2023/clause-14-6/#14-6-8-2-gr5); owner decision)
 - **D-FLOAT-STRING-INSERTION** (determination): A floating string's landed text on a simple insertion symbol embedded in it ([§2023:13.18.40.5 GR6](../../../../standard/2023/clause-13-18-40/#13-18-40-5-gr6), 6 a); [§2023:13.18.40.4 GR14](../../../../standard/2023/clause-13-18-40/#13-18-40-4-gr14))
 - **D-INH1** (determination): interface multiple inheritance: what SR5 asks of the inheriting interface, and what "the same interface-name" means in SR6
+- **D-INS5** (determination): a character that is not a digit, put by INSPECT REPLACING or CONVERTING into the position of a signed item that carries its over-punched sign ([§2023:14.9.22.4 GR4](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr4) d) and GR17, [§2014:14.9.21.3 GR4](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr4) d)…
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
 - **D-ITEM-SIZE** (determination): The size of one data item ([§2023:4.5](../../../../standard/2023/clause-4/#4-5), [§1985:I.1.7](../../../../standard/1985/section-i/#i-1-7) — the limits of an implementation)
 - **D-TW1** (determination): a period, comma or semicolon written immediately before a closing pseudo-text delimiter is a SEPARATOR, so ==STOP RUN.== holds the text-words STOP RUN
@@ -326,12 +327,15 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/pb490_simple_insertion_strings_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb530_picture_floating_anchor_85`
 - `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
 - `conformance-suite/cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point`
+- `conformance-suite/cases/13.18.40-PICTURE/pb8166_comma_mode_trailing_periods`
+- `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings`
+- `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_1-p1`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-GR-VI_5_9_4-1`

@@ -336,7 +336,7 @@ public readonly record struct MoveSending([property: GeneratedCodeCallable] stri
     /// value 0.3 as a double is 0.299999999999999988897769753748..., and the receiver's mask would show that noise.</summary>
     [GeneratedCodeCallable]
     public CobolDec ExactValue => Real is not { } r ? CobolDec.From(Unscaled, Scale)
-        : Approximate ? CobolDec.FromApproximation(r) : CobolDec.FromBinary64ToOdd(r);
+        : Approximate ? CobolDec.FromNativeApproximation(r) : CobolDec.FromBinary64ToOdd(r);
 }
 
 /// <summary>

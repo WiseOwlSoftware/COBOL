@@ -206,9 +206,11 @@ mode or per mode (`Row.SdidiFor`, read by `IntrinsicRenderer.RenderDec`), the bo
 (`RenderWholeAligned`). Each body carries its INTAKE (how its argument list is built) and its RESULT carrier or SHAPE, and the
 renderer holds one arm per intake or shape, never one per function. The binary64 column is `IntrinsicRenderer.Binary64Bodies`
 (function-keyed already, with the intake refinements `WholeRangeBodies`, `WideBodies` and `ExactListBodies`), and the scaled
-Int128 column is `RenderNum`'s explicit switch, whose arms each take their arguments their own way. Which column a call takes is
-the lane decision (`RenderNum`, `IntrinsicCarrierRules`), not the table's. The bound layer's restatement of the SDIDI column
-(`IntrinsicCarrierRules.NativeSdidiBodies` and its two result sets) agrees with the rows.
+Int128 column is `RenderScaled`'s explicit switch, whose arms each take their arguments their own way. Which column a call takes is
+`FunctionCarrierLaw.Decide`'s answer, not the table's: one pure function of the function, its arguments' carriers, the arithmetic mode
+and the receiver, asked by the bind-time lane walk (`FunctionValueLane`) and by the renderer (`IntrinsicRenderer.CarrierOf`);
+`docs/rearchitecture/DESIGN-intrinsic-functions.md` §5.4. The columns the law declares for a function (`CarrierProfile.Columns`) are the
+rows' (`FunctionCarrierLawTests`).
 
 ## Hard problems
 
@@ -484,6 +486,13 @@ the data path and died "not defined"). `ResultRefMod` carries no SR6 arm — a r
 FOLLOWS an argument list or sits on a zero-argument function (`CURRENT-DATE (1:8)`, the standard's own D.14.3.6
 shape), and it applies §2023:8.4.3.3.3 SR2 (class) only. `FunctionRefModSr6SweepTests` sweeps the CATALOG: every
 argument-permitting row in both forms draws 1543 (never 1504/1639), every zero-argument row does not.
+
+**The other side of SR6: a function whose definition permits no arguments does not take the parenthesis.** The lexer types the
+parenthesis before the definition is known, so `IntrinsicBinder.ReadListsByDefinition` runs over each sentence before it binds: where a
+parenthesis without a colon follows such a function (the catalogue's signature at the edition, or a prototype without formals), `ListReading`
+parses the nearest list around the function again with the parenthesis as the start of the next item, and puts the new list in the tree.
+`FUNCTION MAX (FUNCTION PI (A) B)` has three arguments. Where no list can take it (`COMPUTE N = FUNCTION PI (A)`), the function's
+binding refuses it with SR6 (`FunctionParenthesisTests`).
 
 ### The class of a function's RESULT is asked of ONE classifier — `IntrinsicResultType.OperandCategory`.
 
@@ -817,7 +826,7 @@ a literal that divides exactly within the nested quotient's guard digits (`Numer
 `TerminatesWithinGuardDigits`), which stays the exact nested quotient. The one rule is read by `LaneOf` (through `LaneContext`) and
 by the renderer's `NestedQuotient`, so the lane assertion holds; every arm of `LaneOf`, the call arm included, reads an argument in
 `LaneContext.ArgumentContext`, the bound twin of the renderer's argument context. A call's family has one decider,
-`FunctionValueLane.IsBinary64`, which `RenderNum` and `LaneOf` both read: DOC-A.1-92b is stated there, so a binary64 argument makes
+`FunctionCarrierLaw`, from the lanes the bound tree proves (`ArgumentCarrier.Lane`): DOC-A.1-92b is stated there, so a binary64 argument makes
 the call binary64 also beside a value that is on the SDIDI only because it keeps significance (`ABS (SUM (FG, A / 3) * 3)` is the
 binary64 8.5). `ArgumentLaneSweepTests` compiles a generated
 grammar of argument shapes under every receiver kind to hold it. A fixed working scale (the first form of this fix) cut `1 / T` at
@@ -1212,8 +1221,9 @@ for that latitude CLAUDE.md rule 1 makes GnuCOBOL the answer, and its argument t
 - **The intake keeps the form.** `IntrinsicRenderer.RawWideArg` is the position intake rendered with `keepWide`; at a §2023:15.3
   type-6 position a wide operand takes its integer on the wide form (`CobolIntrinsics.IntegerArgWide`, the same integrality
   test). `RawArg` is `RawWideArg` lowered, for every consumer with no wide form.
-- **The family evaluates on it.** `IntrinsicRenderer.RenderWide`, consulted under native arithmetic before the SDIDI arm, takes a
-  call with a wide argument and no SDIDI or binary64 one (a call with one returns its value on the SDIDI, below) whose arguments'
+- **The family evaluates on it.** `IntrinsicRenderer.RenderWide`, the body of the law's `OnWide` under native arithmetic, takes a
+  call with a wide argument, or one whose value may pass the carrier of its arguments in a statement that does not check the range
+  (DOC-A.1-179), and no SDIDI or binary64 argument (a call with one returns its value on the SDIDI, below) whose arguments'
   digit bounds prove the work fits 77 digits: ABS, SIGN, INTEGER, INTEGER-PART and FRACTION-PART at the argument's scale; MOD and REM over their type-6 integers;
   MAX, MIN, ORD-MAX, ORD-MIN, SUM, RANGE, MEDIAN and MIDRANGE over the arguments aligned to the common scale, as the `…Scaled`
   bodies take them (`CobolIntrinsics.Wide.cs`). A call past the bound (`IntrinsicCarrierRules.WideWork`) is formed exactly on

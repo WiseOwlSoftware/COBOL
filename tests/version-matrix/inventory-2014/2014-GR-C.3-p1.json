@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-C.3-p1",
+ "rule-digest": "d788a13aace2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/CobolNames.cs#CobolNames.Fold",
+ "test-ref": "conformance:cases/D.2@2002-Rules/2002-GR-D_2_2-p1-2; conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:C.3. Final sigma U+03C2 folds to U+03C3: 2002-GR-D_2_2-p1-2 (unfolded it is refused COBOL1639); dotless i U+0131 is not folded to the basic letter i (§2014:8.1.2.1 GR4c folds to the corresponding lowercase extended letter; determination DOC-A.1-20): pb1402_extended_letters declares both words as two items and displays each."
+}

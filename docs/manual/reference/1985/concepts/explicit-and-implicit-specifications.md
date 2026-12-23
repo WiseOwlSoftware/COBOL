@@ -195,14 +195,24 @@ DONE
 ## Diagnostics
 
 <!-- generated:diagnostics -->
-No diagnostic's descriptor cites a rule of this entry.
+- [COBOL9642](../../../../reference/diagnostics/cobol9642/) (error): A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator…
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-at-end-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-else-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-end-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-end-of-page-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-exception-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-not-size-error-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-size-error-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-when-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-when-other-after-period`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_1-p1`

@@ -94,15 +94,15 @@ internal sealed class OperandCharacters(NumericRenderer num)
     /// <summary>⛔ THE CHARACTERS A NUMERIC ITEM HOLDS, for a statement that reads the item "as alphanumeric" (INSPECT, §1985:VI.6.18.4 GR3b; the 1985 mixed comparison): a P
     /// scaling position "is not counted in the size of the data item" (§1985:VI.5.9.4 GR8), so the zeros <see cref="AsString"/> laid for it are cut. Every other operand is
     /// <see cref="AsString"/>'s.</summary>
-    public EmitExpr AsItemCharacters(BoundOperand op, bool deSign, PicCategory? category = null)
+    public EmitExpr AsItemCharacters(BoundOperand op, bool deSign, PicCategory? category = null, SendingRef sending = SendingRef.Normal)
     {
         using var own = Own();
         if (!deSign || op is not BoundFieldOperand { Place: var p and not RefModPlace }
             || p.Item.Pic is not { Category: PicCategory.Numeric, IsFloat: false, HasPScaling: true } pic)
-            return AsString(op, deSign, category: category);
+            return AsString(op, deSign, sending, category);
         // the zeros a trailing P laid follow the item's digits, and those a leading P laid precede them
         var b = B;
-        var text = AsString(op, deSign, category: category);
+        var text = AsString(op, deSign, sending, category);
         return pic.TrailingPScaling > 0
             ? b.Call(RuntimeRefs.String.Substring_Int32_Int32, text, b.Constant(Int, 0), b.Constant(Int, pic.Digits))
             : b.Call(RuntimeRefs.String.Substring_Int32, text, b.Constant(Int, pic.LeadingPScaling));

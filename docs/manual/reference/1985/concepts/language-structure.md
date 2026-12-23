@@ -81,6 +81,7 @@ separator except an opening quotation mark, where the space is part of the liter
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
+- **D-RELATIONAL-OPERATOR-SPACING** (determination): a relational operator written as characters needs no space beside it from COBOL-2002
 - **DRV-1985-GR-III.2-p231** (signed derivation): definitional
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -150,19 +151,22 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - [COBOL2633](../../../../reference/diagnostics/cobol2633/) (error): A literal's opening delimiter is not immediately preceded by a space, left parenthesis or opening pseudo-text…
 - [COBOL3407](../../../../reference/diagnostics/cobol3407/) (error): A separator period is written between two entries of an I-O-CONTROL, SPECIAL-NAMES or REPOSITORY paragraph, or an…
 - [COBOL3408](../../../../reference/diagnostics/cobol3408/) (error): An I-O-CONTROL, SPECIAL-NAMES, REPOSITORY, SOURCE-COMPUTER or OBJECT-COMPUTER paragraph that holds entries ends without…
+- [COBOL5506](../../../../reference/diagnostics/cobol5506/) (error): The element written is not of a kind expected at its position.
 - [COBOL5842](../../../../reference/diagnostics/cobol5842/) (error): An embedded-language block, EXEC language-name, has no END-EXEC before the separator period that ends its sentence.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_separator_spaces`
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma`
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon`
+- `conformance-suite/cases/8.3.5-Separators/pb8224-reference-modifier-not-closed`
+- `conformance-suite/cases/8.3.5-Separators/pb8224-subscript-not-closed`
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85`

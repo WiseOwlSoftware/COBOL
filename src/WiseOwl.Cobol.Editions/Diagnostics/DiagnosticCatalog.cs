@@ -581,9 +581,11 @@ public static class DiagnosticCatalog
         + "(the 2002 standard's list, Annex E.3.3 item 13 for COBOL-2023, otherwise COBOL-2014): §2023:8.10 treats such a word as a keyword only where the construct is a construct of the edition, "
         + "so ROUNDED MODE names its eight mode words from COBOL-2014 and OPTIONS ARITHMETIC names NATIVE and "
         + "STANDARD at COBOL-2002 and adds STANDARD-BINARY and STANDARD-DECIMAL from COBOL-2014; where no word is left to name, the "
-        + "message is the bare COBOL0001.",
-        "ISO §2023:5.2.1 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.9 · §2023:8.10 · §2023:E.3.3 13)",
-        Rule1985: "§1985:IV.2.1 / §1985:IV.6.4.1.2");
+        + "message is the bare COBOL0001. Where the element stands in a subscript, a reference modifier or a function's argument list that has no "
+        + "right parenthesis, the message names that parenthesis: parentheses \"may appear only in balanced pairs of left and right parentheses\" "
+        + "(§2023:8.3.5 SR4).",
+        "ISO §2023:5.2.1 · §2023:8.3.3.1 · §2023:8.3.3.3.2 · §2023:8.3.2.1 · §2023:8.3.5 SR4 · §2023:8.9 · §2023:8.10 · §2023:E.3.3 13)",
+        Rule1985: "§1985:IV.2.1 / §1985:IV.4.2.1 SR4 / §1985:IV.6.4.1.2");
 
     public static readonly DiagnosticDescriptor RedefinesPointerObject = new(
         "COBOL1697", "redefines-pointer-object", DiagnosticSeverity.Error,
@@ -1360,9 +1362,7 @@ public static class DiagnosticCatalog
         + "USING phrase \"[ BY REFERENCE ] { identifier-2 } …\" and \"BY CONTENT { identifier-2 } …\" and nothing else "
         + "(ISO §2023:14.9.4.2 Format 1); BY VALUE, the OMITTED phrase and the expression operands (arithmetic-expression-1, "
         + "boolean-expression-1, literal-2) are the program-prototype format's (Format 2, which a CALL selects by writing "
-        + "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014). Under --permissive the vendor "
-        + "spellings of a CALL naming no prototype — BY VALUE, a literal or expression argument, and OMITTED passed BY "
-        + "REFERENCE — are a warning and bind with their program-prototype meaning (the conformance statement, D-CALLV).",
+        + "NESTED or a program-prototype-name; Format 3 in COBOL-2002 and COBOL-2014).",
         "ISO §2023:14.9.4.2 Formats 1 and 2",
         No1985Rule: "Every spelling this descriptor refuses (BY VALUE, a literal or expression argument, OMITTED) is a 2002 construct gated at --std 85 (call-by-value-2002, call-literal-expression-argument-2002, omitted-arguments-2002); the 1985 CALL statement prints one USING list of identifier-2 BY REFERENCE or BY CONTENT (§1985:X.5.2.2), and each operand must be a data item (§1985:X.5.2.3 SR3).");
 
@@ -1913,7 +1913,8 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Directive);
     /// <summary>COBOL9509 — the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
     /// which §2023:7.3.3 SR9 reserves for the implementor and WiseOwl COBOL defines no directive for (Annex A.1 item 30).
-    /// <c>ConditionalCompilationProcessor</c> is its only reporter, on a line of a compiled branch at an edition that has directives, and consumes the line.</summary>
+    /// <c>ConditionalCompilationProcessor</c> is its only reporter, at an edition that has directives, and consumes the line: in every branch for a misspelled word or none
+    /// (§2023:7.2.1), in a compiled branch for IMP.</summary>
     public static readonly DiagnosticDescriptor UnknownCompilerDirective = new(
         "COBOL9509", "unknown-compiler-directive", DiagnosticSeverity.Error,
         "The word after the compiler directive indicator >> is not the word of a compiler directive. A directive is \"composed of "
@@ -2214,7 +2215,7 @@ public static class DiagnosticCatalog
     // with a USAGE BIT descendant was staged loud here as recognized-not-implemented, on the ground that
     // §2023:13.18.63.4 GR5 had no area to deposit into. It has one, in the OTHER UNIT: §2023:13.18.29.4 GR1b makes a bit
     // group an as-if `PICTURE 1(m)` item, so its area is m BOOLEAN POSITIONS from the §2023:8.5.1.6.3 walk, and
-    // GroupValueSlicer.AreaOf composes it for both initializer lanes. The other half of the refused population
+    // GroupArea.Of composes it for both initializer lanes. The other half of the refused population
     // — an ALPHANUMERIC group with a USAGE BIT subordinate — was never a compiler gap either: it violates
     // §2023:13.18.63.3 SR14 and is reported as GroupValueSubordinate (COBOL1702) now that this descriptor no
     // longer sits in front of that rule. Do not reintroduce the name.
@@ -4684,7 +4685,7 @@ public static class DiagnosticCatalog
         + "a reference-modified INSPECT … REPLACING ALL over the trailing span, and SEARCH … NOT AT END "
         + "becomes a WHEN branch.",
         "ISO §2023:4.2.2",
-        Rule1985: "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2");
+        Rule1985: "§1985:I.1.5.2.5.2 / §1985:IV.2.1 / §1985:IV.4.3.8.1 / §1985:VI.4.5.3 SR2 / §1985:VI.6.10.2 / §1985:VI.6.11.2 / §1985:VI.6.16.2 / §1985:VI.6.18.2 / §1985:VI.6.19.2 / §1985:VI.6.20.2 / §1985:VI.6.22.2 / §1985:VI.6.23.2 / §1985:VI.6.26.2 / §1985:VI.6.5.2 / §1985:VI.6.6.2 / §1985:VII.4.7.2");
     // ── The ASSIGN … USING operand screens: §2023:12.4.5.2 SR7's two halves, checked post-build once
     // the data forest is indexed. Two codes, not one, because the halves have different causes and different
     // repairs — a wrong category is a declaration to change, a subordinate operand is a whole design to move. ──
@@ -9910,8 +9911,9 @@ public static class DiagnosticCatalog
         "COBOL0843", "object-property-reference-rule", DiagnosticSeverity.Error,
         "An object-property reference breaks a rule of §2023:8.4.3.9.3: SR1 \"Property-name-1 shall be an object property "
         + "specified in the REPOSITORY paragraph\"; SR2: \"Identifier-1 shall be an object reference\"; SR3, as a sending item, needs a get property method; SR4: \"If the object "
-        + "property is used as a receiving item, a set property method shall exist for property-name-1\".",
-        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4",
+        + "property is used as a receiving item, a set property method shall exist for property-name-1\". Its general format (§2023:8.4.3.9.2) "
+        + "writes the property-name, the word OF and the object: IN does not stand for OF there.",
+        "ISO §2023:8.4.3.9.3 SR1, SR2, SR3, SR4 / §2023:8.4.3.9.2",
         No1985Rule: No1985Oo);
 
     /// <summary>COBOL0844 — arithmetic operand not numeric.</summary>
@@ -10120,7 +10122,7 @@ public static class DiagnosticCatalog
         + "least one symbol '9' of a fixed-point numeric string; GR6 and GR7 define the alphanumeric and "
         + "alphanumeric-edited strings, and §2023:13.18.40.3 SR2 limits the string to the allowable picture symbols.",
         "ISO §2023:13.18.40.3 SR2; §2023:13.18.40.4 GR6-GR11",
-        Rule1985: "§1985:VI.5.9.3 SR2");
+        Rule1985: "§1985:VI.5.9.3 SR2 / §1985:VI.5.9.4 GR3 / §1985:VI.5.9.4 GR4 / §1985:VI.5.9.4 GR5");
 
     /// <summary>COBOL1501 — intrinsic function unknown.</summary>
     public static readonly DiagnosticDescriptor IntrinsicFunctionUnknown = new(
@@ -11256,6 +11258,82 @@ public static class DiagnosticCatalog
         "ISO §2023:4.2.6 ¶3 / Annex A.3 item 8 / §2023:14.9.9.4 GR1", RecognizedNotImplemented,
         Annex: DeclinedAnnex.A3,
         No1985Rule: "The AFTER phrase of CONTINUE is not in ANSI X3.23-1985, whose CONTINUE statement is the word alone, so the 1985 text has no rule of it.");
+
+    /// <summary>COBOL9600 — a §2023:8.10 context-sensitive word written as a user-defined word at a position where the general format permits
+    /// its keyword. Emitted at the parse layer (<c>CobolParserCoreBase.ExitRule</c>), where the grammar offers the word both ways.</summary>
+    public static readonly DiagnosticDescriptor ContextSensitiveWordAsName = new(
+        "COBOL9600", "context-sensitive-word-as-name", DiagnosticSeverity.Error,
+        "A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword. §2023:8.10: "
+        + "\"If a context-sensitive word is used where the context-sensitive word is permitted in the general format, the word is treated "
+        + "as a keyword; otherwise it is treated as a user-defined word.\" After COLUMN the format permits the keyword CENTER, so COLUMN "
+        + "CENTER does not name a constant CENTER, and the clause has no column number. The word stays a user-defined word at every "
+        + "position where the format does not print it.",
+        "ISO §2023:8.10",
+        No1985Rule: "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3).");
+
+    /// <summary>COBOL9640: the declaratives of a procedure division are not closed or not opened, or hold no section. The keywords
+    /// DECLARATIVES and END DECLARATIVES stand around one or more sections (§2023:14.2.1, §2023:14.3). Reported by the parser's diagnosis
+    /// (<c>ParseErrorDiagnoses</c>), at the DECLARATIVES whose end is missing or at the END that ends none.</summary>
+    public static readonly DiagnosticDescriptor DeclarativesDelimiters = new(
+        "COBOL9640", "declaratives-delimiters", DiagnosticSeverity.Error,
+        "The declaratives of a procedure division shall be grouped at its beginning, preceded by the keyword DECLARATIVES and followed by "
+        + "the keywords END DECLARATIVES (§2023:14.3), with one or more sections between them (§2023:14.2.1). One of the "
+        + "two is written without the other, or no section is between them.",
+        "ISO §2023:14.3; §2023:14.2.1", Rule1985: "§1985:IV.6.4.1.1");
+
+    /// <summary>COBOL9641: a separator period in the procedure division that ends no statement. "A sentence is a sequence of one or more
+    /// procedural statements, the last of which is terminated by a separator period" (§2023:14.5.1), so two periods in succession, or a
+    /// period alone on a line, are no sentence.</summary>
+    public static readonly DiagnosticDescriptor SentenceWithoutStatement = new(
+        "COBOL9641", "sentence-without-statement", DiagnosticSeverity.Error,
+        "A separator period in the procedure division ends no statement. A sentence is a sequence of one or more statements, the last of "
+        + "which is ended by a separator period (§2023:14.5.1). Remove the period, or write CONTINUE before it.",
+        "ISO §2023:14.5.1", Rule1985: "§1985:IV.6.4.1.2");
+
+    /// <summary>COBOL9642: a conditional phrase written after the separator period that ended its statement (§2023:14.5.3.3: a separator
+    /// period ends every statement of the sentence), so it begins no statement.</summary>
+    public static readonly DiagnosticDescriptor PhraseAfterTheSentence = new(
+        "COBOL9642", "conditional-phrase-after-period", DiagnosticSeverity.Error,
+        "A conditional phrase (AT END, ON SIZE ERROR, ELSE, WHEN and the others of §2023:14.5.1 Table 12) follows a separator period. The "
+        + "period ended the statement, and every statement around it (§2023:14.5.3.3), and a phrase begins no statement. Remove the period.",
+        "ISO §2023:14.5.3.3; §2023:14.5.2", Rule1985: "§1985:IV.4.4.4");
+
+    /// <summary>COBOL9700 — a report group description entry whose VALUE clause is written in a format other than the report-section one.
+    /// The grammar admits every VALUE format through one rule: the THROUGH phrase left the printable item without a value, so it printed
+    /// spaces, and the IN, FALSE, VALID and INVALID phrases were read and ignored.</summary>
+    public static readonly DiagnosticDescriptor ReportValueFormat = new(
+        "COBOL9700", "report-value-format", DiagnosticSeverity.Error,
+        "The VALUE clause of a report group description entry is written in a format of another entry. The report-section format is "
+        + "{ VALUE IS | VALUES ARE } { literal-1 } …, one literal or a list of them. The THROUGH phrase, IN alphabet-name, WHEN SET TO FALSE, "
+        + "VALID and INVALID belong to the condition-name and content-validation formats, which \"shall not be specified in the report "
+        + "section\" (§2023:13.18.63.3 SR30), and FROM (subscript) to the table format, which the general format of the entry does not name "
+        + "(§2023:13.15.2). To give each repetition of an entry its own value, write one literal for each.",
+        "ISO §2023:13.18.63.3 SR30 / §2023:13.18.63.2 Format 4 / §2023:13.15.2",
+        Rule1985: "§1985:XIII.3.22.2");
+
+    /// <summary>COBOL9680 — partial-word-2 of a COPY REPLACING LEADING or TRAILING phrase written as a word, an identifier or a literal
+    /// (<c>ReplacingOperandReader</c>).</summary>
+    public static readonly DiagnosticDescriptor CopyPartialWordNotPseudoText = new(
+        "COBOL9680", "copy-partial-word-not-pseudo-text", DiagnosticSeverity.Error,
+        "The operand after BY of a LEADING or TRAILING phrase of a COPY statement is not written between == delimiters. The general format "
+        + "prints LEADING or TRAILING, then == partial-word-1 == BY == partial-word-2 ==, and no other form (§2023:7.2.3.2). The identifier, "
+        + "literal and word operands of COBOL-2002 and COBOL-2014 belong to the REPLACING phrase without LEADING and TRAILING.",
+        "ISO §2023:7.2.3.2",
+        No1985Rule: "The LEADING and TRAILING phrases of COPY REPLACING are not in ANSI X3.23-1985, whose REPLACING phrase replaces whole text words only (§1985:XII.2.2).");
+
+    /// <summary>COBOL9740: the different text constants of the generated program are more than one .NET assembly holds. The literals of an
+    /// assembly share a heap that instructions address with 24 bits (ECMA-335 II.24.2.4, III.1.9), 16 MB of two bytes a character. The repeated
+    /// text of a figurative constant or an ALL literal is generated as a fill (<c>LongText</c> in the lowering), so only the text the source
+    /// itself writes counts. Reported once for the compilation group, by whichever back end writes the assembly
+    /// (<c>TreePrinterBackend</c>), at every edition: §1985:I.1.7 and §2023:4.5 admit the limits of an implementation.</summary>
+    public static readonly DiagnosticDescriptor ProgramTextBeyondLimit = new(
+        "COBOL9740", "program-text-beyond-limit", DiagnosticSeverity.Error,
+        "IMPLEMENTOR-DEFINED LIMIT. The literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 "
+        + "characters. Each different literal counts once; the text that ALL literal and the other figurative constants repeat does not count. "
+        + "ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE "
+        + "names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-TEXT.",
+        "ISO §2023:4.5",
+        Rule1985: "§1985:I.1.7");
 
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>

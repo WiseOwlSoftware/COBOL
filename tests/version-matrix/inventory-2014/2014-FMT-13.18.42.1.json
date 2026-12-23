@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.42.1",
+ "rule-digest": "15e1eafcdf2e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.18.42-PROPERTY/l1c21_property_clause_format; conformance:cases/13.16@2014-Data-description-entry/2014-FMT-13_16_1; conformance:cases/13.18.42-PROPERTY/l1c21-property-no-get-and-set; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-FMT-13_18_42_1",
+ "notes": "§2014:13.18.42.1. Arms: bare, WITH NO GET, NO GET, WITH NO SET, NO SET, FINAL, IS FINAL: l1c21_property_clause_format, 2014-FMT-13_16_1; GET with SET refused by the braces: l1c21-property-no-get-and-set (COBOL1941). FINAL before WITH NO: the refusal in place-r36b."
+}

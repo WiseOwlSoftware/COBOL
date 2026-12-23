@@ -889,6 +889,12 @@ public enum DialectBehavior
     /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
     /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
     NonfatalProcedureLeavesTheStatement = 97,
+    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
+    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
+    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
+    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
+    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
+    SizeErrorPhraseExcludesItemIdentification = 98,
 }
 
 /// <summary>
@@ -1356,6 +1362,10 @@ public static class DialectBehaviors
             "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
             "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
             + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
+        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
+            "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
+            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
+            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
     ];
 
     static DialectBehaviors()

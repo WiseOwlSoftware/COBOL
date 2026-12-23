@@ -342,10 +342,15 @@ build; there was a predicate that stopped short.
   resolver, the INITIALIZE cursor and the MOVE CORRESPONDING cursor — is built by the ONE factory
   `RedefViewPlace.For`; those three each had their own copy of the offset law, which is how the bit unit came to
   be missing from all three at once. Full derivation in `docs/DATA_MODEL_DESIGN.md` D19.
+- **A numeric item under a group VALUE stores its image when its native field cannot hold the literal's characters**
+  (§2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3): `01 G VALUE "A4". 05 N PIC 9(2).` starts N at `A4`, whether or not a statement
+  refers to G. `StorageFormPass` arm (8) asks `GroupValueLeaves.HeldAsImage`, which walks the area `GroupArea.Of` gives (the
+  one area rule, in the model so that the binder and both initializers read it) and compares each numeric leaf's characters
+  with what the runtime's own decode and encode return. `VALUE ZERO` over unsigned items therefore keeps the native field.
 - **A class under a group VALUE is seeded from the group's AREA, whatever tier it is and wherever it is rooted**
   (§2023:13.18.63.4 GR5, §1985:VI.5.15.6 GR3). The area of a group VALUE governs every physical field
   below it: a class rooted AT the VALUE group is seeded by the image lane from the group's own area
-  (`ImageInitializer.ImageInitOf` → `GroupValueSlicer.AreaOf`), and a class rooted at a MEMBER takes the slice of the
+  (`ImageInitializer.ImageInitOf` → `GroupArea.Of`), and a class rooted at a MEMBER takes the slice of the
   area over that member from the ONE positional walk (`FieldInitializer.ComposedInit` → `SliceInit`/`SliceBitInit` →
   `MemberFromSlice`): a Tier-A canonical's typed field decodes its slice like any typed member, a Tier-B canonical's
   backing is seeded from it by `ImageInitializer.BackingSeedOver`, and every redefiner takes no slice (it overlays

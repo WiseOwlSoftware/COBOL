@@ -3,6 +3,6 @@
  "rule-digest": "a9fbf394fc76",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4",
- "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-GR-8_3_1-p1",
+ "test-ref": "conformance:cases/8.3@2002-Lexical-elements/2002-GR-8_3_1-p1; conformance:wiseowl/cases/8.3.1-General/pb8168_relational_operator_without_spaces",
  "notes": "§2002:8.3.1 p1: a character-string is delimited by separators. The case runs at 2002 and matches: COMPUTE X = A-B reads the one word A-B (7) while COMPUTE Y = A - B reads three strings (5 - 1 = 4); the output would change if the hyphen were a separator or the spaces were not. The lexer's IDENTIFIER rule takes the maximal hyphenated word and the space delimits it."
 }

@@ -66,15 +66,18 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         EmitExpr Displacement() => a.OccursDisplacement is null or [] && a.RefMod is null
             ? b.Convert(b.Constant(Int, item.ClassOffset), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
             : NumValue.Widened(b, Offset())!;
+        // ⛔ ADDRESS OF a formal parameter is a REFERENCE to it, wherever the address-identifier stands: what the class is reached through, its data-address pointer or its cell, is
+        // read through the parameter's omitted-argument guard (§2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8, §2023:14.9.23.4 GR10; docs/conformance D-OMITTED-ADDRESS).
         if (cls.BasedPointerField is { } addr)
         {
-            var based = b.Load(Tree.Places.PointerFieldPlace(addr));
+            EmitExpr based = b.Load(places.PointerFieldPlace(addr));
+            if (OmittedFormalGuard.Of(root) is { } formal) based = places.OmittedChecked(based, formal);
             return item.ClassOffset == 0 && ReferenceEquals(item, root) && a.OccursDisplacement is null && a.RefMod is null
                 ? based
                 : b.Call(RuntimeRefs.CobolPtr.UpBy, null, based, Displacement(), b.Constant(Bool, false));
         }
-        if (cls.IsCellBacked)
-            return b.Call(RuntimeRefs.ManagedPointer.At, null, places.RootStorage(RootFieldSegment.ForCell(cls, null)), Offset());
+        if (cls.IsCellBacked && PlaceBuilder.BuildCellPath(cls) is { } path)
+            return b.Call(RuntimeRefs.ManagedPointer.At, null, places.PathValue(path, AccessDir.Sending), Offset());
         return LoudPointer($"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 

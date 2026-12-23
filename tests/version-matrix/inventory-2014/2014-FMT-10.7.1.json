@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-10.7.1",
+ "rule-digest": "0e6bbcaf722a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#endProgramHeader; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#methodDefinition; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitFunctionIdParagraph",
+ "test-ref": "conformance:cases/10.7@2014-End-markers/2014-FMT-10_7_1; conformance:cases/10.7-End-markers/pb988_end_markers; conformance:cases/10.7@2014-End-markers/2014-FMT-10_7_1-2; conformance:cases/10.7@2014-End-markers/2014-FMT-10_7_1-3",
+ "notes": "§2014:10.7.1. All nine alternatives accepted: pb988_end_markers (program prototype, program, class, factory, function prototype, user function, object, method named and unnamed, interface). Refusals the format implies: END PROGRAM with no name, END FACTORY with a name, an end marker with no period (the three drafts)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.1.2.1",
+ "rule-digest": "ee158539281e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptBinder",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-FMT-8_4_1_2_1; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.1.2@2002-Subscripts/2002-GR-8_4_1_2_3-1; conformance:cases/8.4.2.3-Subscripts/pb1030-all-subscript-outside-function; conformance:cases/8.4.2.3-Subscripts/pb6366-index-subscript-multiplied",
+ "notes": "§2014:8.4.1.2.1. Arms: arithmetic-expression and index-name +/- integer (2002-FMT-8_4_1_2_1); ALL and several dimensions (g2-subscript-all-function-and-sort); subscripted condition-name, format 2 (2002-SR-8_4_1_2_2-7); ALL outside its places refused COBOL2363 (pb1030-all-subscript-outside-function); index-name with another operator refused COBOL1637 (pb6366-index-subscript-multiplied)."
+}

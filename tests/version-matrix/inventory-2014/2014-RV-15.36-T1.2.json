@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.36-T1.2",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15.40.3-Argument-rules/l1-fdt-national-result-to-alphanumeric",
+ "notes": "§2014:15.36 T1 row 2: MOVE of FORMATTED-DATETIME(N\"YYYYMMDDThhmmss\" ...) to PIC X refused COBOL0819 at 2014; an alphanumeric typing would accept it."
+}

@@ -372,8 +372,7 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
         {
             Ctx = op, Reference = dref, Operand = DataBinder.KeyReference(dref), Written = written,
         };
-        var sfx = RefModBinder.ReadOperandSuffixes(dref);
-        if (sfx.RefMods > 0)
+        if (RefModBinder.SuffixParts(dref).RefMods.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumAddendNotNumeric, $"RD '{model.DisplayName}': SUM addend '{written}' is reference-modified. "
                 + $"The addend shall specify a numeric data item ({Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR5", y2002: "§2002:13.16.52.2 SR4", y2014: "§2014:13.18.54.2 SR5")}), and reference "
@@ -399,11 +398,11 @@ internal sealed class ReportOperandBinder(DataBinder host, ReportScope scope, Re
     {
         var quals = ReferenceResolver.ReadWritten(dref).Qualifiers;
         string written = WrittenSource.Of(dref);
-        var sfx = RefModBinder.ReadOperandSuffixes(dref);
-        if (sfx.Subscripts > 0 || sfx.RefMods > 0)
+        var (subscripts, refMods) = RefModBinder.SuffixParts(dref);
+        if (subscripts.Count > 0 || refMods.Count > 0)
         {
             Edition.Error(DiagnosticCatalog.ReportSumUponNotDetail, $"RD '{model.DisplayName}': the UPON operand '{written}' is "
-                + $"{(sfx.RefMods > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
+                + $"{(refMods.Count > 0 ? "reference-modified" : "subscripted")}. Data-name-2 shall be the name of "
                 + $"a detail ({Edition.Edition.CiteRuleByChain("§2023:13.18.54.3 SR7", y2002: "§2002:13.16.52.2 SR6", y2014: "§2014:13.18.54.2 SR7")}) — a report group is named, never indexed, and where a general "
                 + "format writes data-name-n reference modification is not permitted"
                 + Edition.Edition.Cite("", " (§2023:8.4.3.3.3 SR5 NOTE)",

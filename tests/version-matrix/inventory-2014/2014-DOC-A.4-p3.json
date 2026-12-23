@@ -2,6 +2,7 @@
  "rule-id": "2014-DOC-A.4-p3",
  "rule-digest": "58bae0606afc",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4-p3",
- "notes": "§2014:A.4 p3. A documentation duty, met by the section 14 entry, which identifies the optional elements claimed; no program observes it."
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4-p3; src/WiseOwl.Cobol.Editions/Diagnostics/DiagnosticDescriptor.cs#PostureClause",
+ "test-ref": "unit:DeclinedFacilityAnnexDriftTests.EveryDeclinedDescriptor_AgreesWithTheConformanceRegisters; unit:FileDescriptionFormatDriftTests.TheLinageClaim_AgreesWithTheFileDescriptionFormatTable",
+ "notes": "§2014:A.4 p3. A documentation duty, met by the section 14 entry, which identifies the optional elements claimed at 2014. Section 5 describes the same modules under the 2023 numbers; the tests hold the diagnostics that decline an element, and the LINAGE claim, to it."
 }

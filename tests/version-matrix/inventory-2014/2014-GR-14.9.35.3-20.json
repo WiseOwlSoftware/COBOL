@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-20",
+ "rule-digest": "ce759f9d2290",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindSetUpDown; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitSetPointerUpDown; src/WiseOwl.Cobol.Runtime/Control/CobolPtr.cs#UpBy",
+ "test-ref": "conformance:cases/14.9.39-SET/pb8120_set_pointer_order; conformance:cases/14.9.39-SET/pointer_arith; conformance:cases/14.9.39-SET/pb465_set_pointer_range_ec; conformance:cases/14.8.35@2002-SET-STATEMENT/set-pointer-by-standard-sdidi-amount",
+ "notes": "§2014:14.9.35.3 GR20: each identifier-9 is moved UP or DOWN by the bytes of arithmetic-expression-3, in order and identified just before its store; an address outside the documented range sets EC-RANGE-PTR and the pointer is unchanged. Would fail if the receivers were identified at the start, or if the range were tested as the size of the amount."
+}

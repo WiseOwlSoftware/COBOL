@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.12.1",
+ "rule-digest": "ea998ad60678",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateWhenClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateWhenOther; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateWhenItem; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#valueRange; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#evaluateSubject; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#RangeAlphabet; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/WhenPhraseBinder.cs#ScreenObjectNegation",
+ "test-ref": "conformance:cases/14.9.12@2014-EVALUATE-statement/2014-FMT-14_9_12_1; conformance:cases/14.8.12@2002-EVALUATE-STATEMENT/g2eva02_format_arms; conformance:cases/14.9.13-EVALUATE/pb396-evaluate-when-other-repeated; conformance:cases/14.9.13-EVALUATE/pb2722-evaluate-not-any; conformance:cases/14.9.13-EVALUATE/pb2722-evaluate-not-true; conformance:cases/14.9.13-EVALUATE/pb2722-evaluate-not-false; conformance:cases/13.18.63-VALUE/pb983_range_alphabet_in_optional",
+ "notes": "§2014:14.9.12.1. Selection subjects and objects, ALSO, stacked WHEN, range with IN alphabet-name-1: g2eva02_format_arms (S1-S14); IN omitted: pb983_range_alphabet_in_optional; a second WHEN OTHER refused (COBOL2073): pb396; NOT before ANY, TRUE or FALSE refused (COBOL3710): the pb2722 cases; EVALUATE with no WHEN phrase refused: the draft."
+}

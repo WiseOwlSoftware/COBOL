@@ -212,7 +212,7 @@ public sealed record BoundInvokeArg(
 
 /// <summary>A bound UNIVERSAL-receiver INVOKE (deep-dive D10/D-U5): there is NO formal roster at compile
 /// time, so the bound facts differ in KIND from <see cref="BoundInvoke"/> — the method selector is a
-/// bind-normalized literal OR a data-item Place read at runtime (§2023:14.9.23.3 SR7), and every argument
+/// literal, as the source writes it, OR a data-item Place read at runtime (§2023:14.9.23.3 SR7), and every argument
 /// carries its caller-side DESCRIPTION (<see cref="WiseOwl.Cobol.Runtime.ActivationDescription"/>, built by
 /// <see cref="WiseOwl.Cobol.Compiler.Oo.ActivationDescriptions"/>), which the callee's generated switch hands to the run-time
 /// relations: no §2023:9.3.6 match is EC-OO-METHOD after the INHERITS walk, a bound method's §2023:14.8 violation is

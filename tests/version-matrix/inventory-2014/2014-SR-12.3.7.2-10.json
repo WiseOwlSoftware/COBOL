@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-12.3.7.2-10",
+ "rule-digest": "e44fbea4396b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ReportUnanswered; src/WiseOwl.Cobol.Compiler/Binding/RepositoryResolver.cs#ResolveFunction; src/WiseOwl.Cobol.Compiler/Binding/RepositoryPrototypeBinder.cs#ResolveFunctions",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/pb7833-function-literal-names-nothing; conformance:cases/12.3.8-REPOSITORY/pb7833_function_literal_names_function; conformance:cases/12.3.8-REPOSITORY/pb989-function-definition-follows-the-specifier; conformance:cases/12.3.8-REPOSITORY/pb1100-class-repository-function-undefined; conformance:cases/12.3.8-REPOSITORY/udf_prototype; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_repo13_across_repository; conformance:cases/12.2.7@2002-REPOSITORY-PARAGRAPH/2002-SR-12_2_7_2-10",
+ "notes": "§2014:12.3.7.2 SR10: a FUNCTION specifier whose literal-3, or whose name without a literal, is no prototype of the group, no earlier definition and no external repository entry is refused, and so is a definition that follows the specifier; the three accepted sources are each shown, the external repository by the two-step build of pb2103_repo13_across_repository. Would fail if the word were looked up where literal-3 is given."
+}

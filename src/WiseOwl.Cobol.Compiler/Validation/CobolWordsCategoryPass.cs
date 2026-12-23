@@ -3,6 +3,8 @@
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Diagnostics;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Compiler.Validation;
 
@@ -28,14 +30,29 @@ internal static class CobolWordsCategoryPass
         foreach (var op in map.Ops)
         {
             using var _ = sink.At(op.At);   // the directive's own line and column
-            // The existing word is a KEYWORD, written in basic letters: one written with an extended letter (DİSPLAY,
-            // U+0130) is no reserved word, and the fold never makes it one (§2023:8.1.3.2 3) a), 4) b)).
-            if (op.Existing is { } e && !IsReservedContextOrIntrinsic(e))
-                Invalid(sink, $"the existing word '{e}' is not a reserved word, "
-                    + "context-sensitive word, or intrinsic-function name (ISO §2023:7.3.10.3 SR3)");
-            if (op.New is { } n && IsReservedContextOrIntrinsic(n))
-                Invalid(sink, NewWordRefusal(n));
+            foreach (string violation in Violations(op)) Invalid(sink, violation);
         }
+    }
+
+    /// <summary>Judge the directives that conditional compilation left out (§2023:7.2.1: the compiler directives of the initial source
+    /// text and library text shall be syntactically correct), each at the place it is written.</summary>
+    public static void RunOmitted(IReadOnlyList<OmittedCobolWords> omitted, DiagnosticBag diagnostics)
+    {
+        foreach (var (op, at) in omitted)
+            foreach (string violation in Violations(op))
+                diagnostics.ReportError(DiagnosticCatalog.CobolWordsDirectiveInvalid.Code, violation, at, default);
+    }
+
+    /// <summary>What SR3 and SR4 refuse of one operation.</summary>
+    private static IEnumerable<string> Violations(CobolWordsOp op)
+    {
+        // The existing word is a KEYWORD, written in basic letters: one written with an extended letter (DİSPLAY,
+        // U+0130) is no reserved word, and the fold never makes it one (§2023:8.1.3.2 3) a), 4) b)).
+        if (op.Existing is { } e && !IsReservedContextOrIntrinsic(e))
+            yield return $"the existing word '{e}' is not a reserved word, "
+                + "context-sensitive word, or intrinsic-function name (ISO §2023:7.3.10.3 SR3)";
+        if (op.New is { } n && IsReservedContextOrIntrinsic(n))
+            yield return NewWordRefusal(n);
     }
 
     /// <summary>SR4's sentence for <paramref name="word"/>, which names the cause: a word this implementation reserves for a

@@ -3,6 +3,7 @@
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -376,18 +377,42 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         return new RefModSpec(rmStart, rmLen, data.RefModZeroLength.IsOnAt(rmp.Start.Line));
     }
 
+    /// <summary>The subscript lists and the reference modifiers written on ONE data reference, in written order, on the base word
+    /// and on every qualifier: a qualification carries its OWN tail, so <c>C IN G (1:3)</c> hangs the modifier off the
+    /// qualification. The one walk of the suffixes: a caller that asks only whether one is written counts these, and
+    /// <see cref="ReadOperandSuffixes"/> reads their values.</summary>
+    internal static (IReadOnlyList<Core.SubscriptPartContext> Subscripts, IReadOnlyList<Core.RefModPartContext> RefMods) SuffixParts(
+        Core.DataReferenceContext dref)
+    {
+        List<Core.SubscriptPartContext> subscripts = [];
+        List<Core.RefModPartContext> refMods = [];
+        foreach (var suffix in dref.dataReferenceSuffix())
+        {
+            if (suffix.qualification() is { } q)
+            {
+                subscripts.AddRange(q.subscriptPart());
+                refMods.AddRange(q.refModPart());
+            }
+            else if (suffix.refModPart() is { } rmp) refMods.Add(rmp);
+            else if (suffix.subscriptPart() is { } sp) subscripts.Add(sp);
+        }
+        return (subscripts, refMods);
+    }
+
     /// <summary>The suffixes written on ONE data reference, read LEXICALLY — how many subscript lists and
     /// reference modifiers it carries, and, for a single ref-mod whose two positions are INTEGER LITERALS, their
-    /// values.
+    /// values. An integer constant-name is the literal it stands for: it "may be used anywhere that a format specifies a literal
+    /// of the class and category of constant-name-1" (§2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2).
     /// <para>This is the DATA-DIVISION read: the clauses that admit a reference-modified operand all restrict it
     /// to integer literals (ISO §2023:13.18.16.3 SR4, §2023:13.18.54.3 SR8, §2023:13.18.57.3 SR10), so no expression renderer and
     /// no procedure-phase state are involved. A position that is anything else — a data-name, an arithmetic
     /// expression, a figurative constant — comes back <see cref="RefModSuffixes.NonLiteral"/>, for the CLAUSE's own
     /// syntax rule to reject with its own diagnostic.</para></summary>
-    internal static RefModSuffixes ReadOperandSuffixes(Core.DataReferenceContext dref)
+    /// <param name="dref">The operand as written.</param>
+    /// <param name="constantOf">The constant a bare reference names (<see cref="ConstantEntryBinder.ConstantOf"/>), or null.</param>
+    internal static RefModSuffixes ReadOperandSuffixes(Core.DataReferenceContext dref, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
     {
-        int refMods = 0, subscripts = 0;
-        Core.RefModPartContext? first = null;
+        var (subscriptParts, refModParts) = SuffixParts(dref);
         // ⛔ THE SUBSCRIPTS' VALUES ARE READ HERE TOO, in written order: a clause that admits a
         // subscripted data-name-n (COBOL-2002, §2002:5.1.3 "including qualification and subscription if needed") fixes the
         // item at compile time, so it reads each subscript as the INTEGER LITERAL it must be — the same lexical reading
@@ -397,33 +422,22 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
         bool subscriptNonLiteral = false;
         void ReadSubscripts(Core.SubscriptPartContext part)
         {
-            subscripts++;
             values ??= [];
             if (part.subscriptList() is not { } list) { subscriptNonLiteral = true; return; }
             foreach (var item in list.subscriptItem())
             {
-                if (item.functionArgument() is { } arg && !WritesFigurativeZero(arg)
-                    && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(arg.GetText(), out int v, out _))
+                if (item.functionArgument() is { } arg && IntegerLiteralText(arg, constantOf) is { } text
+                    && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(text, out int v, out _))
                     values.Add(v);   // a literal beyond the host range saturates, and no OCCURS count reaches it: the range screen refuses it
                 else subscriptNonLiteral = true;
             }
         }
-        foreach (var suffix in dref.dataReferenceSuffix())
-        {
-            // A qualification carries its OWN (subscriptPart | refModPart)* tail — `C IN G (1:3)` hangs the
-            // ref-mod off the qualification, not off the base word.
-            if (suffix.qualification() is { } q)
-            {
-                foreach (var sp in q.subscriptPart()) ReadSubscripts(sp);
-                foreach (var rp in q.refModPart()) { refMods++; first ??= rp; }
-            }
-            else if (suffix.refModPart() is { } rmp) { refMods++; first ??= rmp; }
-            else if (suffix.subscriptPart() is { } subscriptPart) ReadSubscripts(subscriptPart);
-        }
+        foreach (var part in subscriptParts) ReadSubscripts(part);
+        int refMods = refModParts.Count, subscripts = subscriptParts.Count;
         var written = new WrittenSubscripts(values ?? [], subscriptNonLiteral);
         if (refMods != 1) return new RefModSuffixes(refMods, subscripts, null, null, false, written);
 
-        var (start, length, ok, beyond) = ReadLiteralPositions(first!);
+        var (start, length, ok, beyond) = ReadLiteralPositions(refModParts[0], constantOf);
         return ok && beyond
             ? new RefModSuffixes(refMods, subscripts, null, null, false, written, BeyondHostLimit: true)
             : new RefModSuffixes(refMods, subscripts, ok ? start : null, ok ? length : null, !ok, written);
@@ -435,17 +449,26 @@ internal sealed class RefModBinder(ReferenceResolver refs, DataBinder data)
     /// ⛔ Read through THE ONE integer-literal reader, <see cref="WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(string, out int, out bool)"/>:
     /// an int.TryParse would send an 11-digit literal to the "not an integer literal" branch, a false
     /// sentence; the reader answers "integer literal, beyond the host range" (<c>Beyond</c>) instead.</summary>
-    private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(Core.RefModPartContext rmp)
+    private static (int Start, int? Length, bool Ok, bool Beyond) ReadLiteralPositions(
+        Core.RefModPartContext rmp, Func<Core.DataReferenceContext, ConstantDef?> constantOf)
     {
         var spec = rmp.refModSpec();
-        if (spec.leftmost is null || WritesFigurativeZero(spec.leftmost)
-            || !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(spec.leftmost.GetText(), out int start, out bool b0))
+        if (spec.leftmost is null || IntegerLiteralText(spec.leftmost, constantOf) is not { } leftmost
+            || !WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(leftmost, out int start, out bool b0))
             return (0, null, false, false);
         if (spec.length is null) return (start, null, true, b0);
-        return !WritesFigurativeZero(spec.length)
-            && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(spec.length.GetText(), out int len, out bool b1)
+        return IntegerLiteralText(spec.length, constantOf) is { } length
+            && WiseOwl.Cobol.Compiler.Validation.IntegerOperandRules.TryHostValue(length, out int len, out bool b1)
             ? (start, len, true, b0 || b1) : (0, null, false, false);
     }
+
+    /// <summary>The text a subscript or a reference-modifier position is read as an integer literal from: the integer of the
+    /// constant-name it is (null for a constant that is not an integer), else its own source text, which the integer-literal
+    /// reader then accepts or refuses. Null for the figurative ZERO.</summary>
+    private static string? IntegerLiteralText(Core.FunctionArgumentContext position, Func<Core.DataReferenceContext, ConstantDef?> constantOf) =>
+        WritesFigurativeZero(position) ? null
+        : SoleOperand.DataRef(position.arithmeticExpression()) is { } word && constantOf(word) is { } constant ? constant.IntegerText
+        : position.GetText();
 
     /// <summary>True when the position's source is the figurative ZERO (the <c>ZERO_ARITH</c> token the rewriter mints,
     /// whose text is "0"): §2023:13.18.16.3 SR4 and its twins want an INTEGER LITERAL, and ZERO is a figurative constant

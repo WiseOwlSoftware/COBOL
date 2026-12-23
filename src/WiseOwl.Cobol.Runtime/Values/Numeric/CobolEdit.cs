@@ -235,8 +235,9 @@ public static partial class CobolEdit
         bool floatingChar1 = facts.FloatingChar1;
         int effectiveDigitCount = facts.Capacity;
 
-        // The mask's fraction scale: digit positions after the point (V in the picture, or the '.' insertion).
-        int fracDigits = facts.FractionDigits(picture);
+        // The decimal point position (V, P, or the '.' insertion) and the mask's fraction scale.
+        var point = facts.PointOf(picture);
+        int fracDigits = point.Scale;
 
         // Align the operand to the mask's scale (truncation — §2023:14.9.25 GR: excess fraction digits truncate) and
         // render the absolute digit string at the mask's capacity (excess INTEGER digits truncate high-order).
@@ -369,14 +370,12 @@ public static partial class CobolEdit
         bool inString = false;   // a Z / * / floating member has been seen — only then is an insertion "part of the string"
         bool asteriskFill = pattern.Contains('*');
         bool allIntegerSuppressed = true;
-        // ⛔ THE IMPLIED DECIMAL POINT ENDS THE WALK AS THE '.' DOES. Rules 6 a) and 7 a) both stop at "the decimal
+        // ⛔ THE DECIMAL POINT ENDS THE WALK, IMPLIED OR WRITTEN. Rules 6 a) and 7 a) both stop at "the decimal
         // point position", and 6 b) / 7 b) read a nonzero value as if the string "were defined only to the left of
-        // the decimal point position"; V holds no character position, so the pattern has no symbol there and the
-        // position is carried as an index.
-        int pointAt = ImpliedPointAt(picture);
-        for (int i = 0; i < pattern.Length && suppressing; i++)
+        // the decimal point position"; V and P hold no character position, so the point is carried as an index
+        // (leading P put it left of every digit position: nothing of PZZ is suppressed unless the value is zero).
+        for (int i = 0; i < point.At && suppressing; i++)
         {
-            if (i == pointAt) break;
             char p = char.ToUpperInvariant(pattern[i]);
             if ((p == currencyChar && !isFixedCurrency) || RuleFor(pattern[i], edits) is { Floating: true })
             {
@@ -402,9 +401,6 @@ public static partial class CobolEdit
                     inString = true;
                     if (output[i] == '0') output[i] = ' ';
                     else { suppressing = false; allIntegerSuppressed = false; }
-                    break;
-                case '.':
-                    suppressing = false;
                     break;
                 case '9':
                     suppressing = false;
@@ -455,17 +451,17 @@ public static partial class CobolEdit
         // Floating symbol placement: the symbol lands at the rightmost suppressed position of its floating zone.
         if (plusCount > 0 && plusCount + minusCount > 1)
         {
-            int pos = FindFloatingPlacement(pattern, output, '+', edits);
+            int pos = FindFloatingPlacement(pattern, output, '+', edits, point.At);
             if (pos >= 0) { output[pos] = negative ? '-' : '+'; if (placedBy is not null) placedBy[pos] = '+'; }
         }
         else if (minusCount > 0 && plusCount + minusCount > 1)
         {
-            int pos = FindFloatingPlacement(pattern, output, '-', edits);
+            int pos = FindFloatingPlacement(pattern, output, '-', edits, point.At);
             if (pos >= 0) { output[pos] = negative ? '-' : ' '; if (placedBy is not null) placedBy[pos] = '-'; }
         }
         if (currencyCount > 1)
         {
-            int pos = FindFloatingPlacement(pattern, output, currencyChar, edits);
+            int pos = FindFloatingPlacement(pattern, output, currencyChar, edits, point.At);
             if (pos >= 0) { output[pos] = currencyChar; if (placedBy is not null) placedBy[pos] = char.ToUpperInvariant(currencyChar); }
         }
         // A FLOATING extended editing sign control symbol lands by the SAME rule 6 a) walk — Table 9 selects
@@ -475,7 +471,7 @@ public static partial class CobolEdit
             foreach (var e in edits)
             {
                 if (!e.Floating) continue;
-                int pos = FindFloatingPlacement(pattern, output, e.Char1, edits);
+                int pos = FindFloatingPlacement(pattern, output, e.Char1, edits, point.At);
                 if (pos < 0) continue;
                 string lit = negative ? e.Neg : e.Pos;
                 output[pos] = lit.Length > 0 ? lit[0] : ' ';
@@ -483,19 +479,6 @@ public static partial class CobolEdit
             }
 
         return (output, placedBy, negative);
-    }
-
-    /// <summary>The index in the output pattern (the mask without V and P, which hold no character position,
-    /// §2023:13.18.40.3) of the first symbol AFTER the implied decimal point <c>V</c>, or -1 when the mask holds no V.</summary>
-    private static int ImpliedPointAt(string picture)
-    {
-        int at = 0;
-        foreach (char c in picture)
-        {
-            if (c == 'V') return at;
-            if (c != 'P') at++;
-        }
-        return -1;
     }
 
     /// <summary>⛔ ISO §2023:13.18.8.4 GR3's CONTENT TEST — "the content of the sending data item is all spaces",
@@ -556,6 +539,7 @@ public static partial class CobolEdit
         char currencyChar = facts.CurrencyChar;
         bool fixedCs = facts.FixedCurrency;
         int csWidth = currencyString is { Length: > 1 } ? currencyString.Length : 1;
+        var point = facts.PointOf(picture);   // a floating string lands left of it, so a landing is read back only there
 
         Int128 value = 0;
         bool negative = false;
@@ -575,14 +559,14 @@ public static partial class CobolEdit
         // The extent of the mask's floating '+'/'-' string: only a character-1 INSIDE it (embedded, or immediately
         // right of its last symbol) can hold the landed sign; one left of it always shows its literal.
         var (signStart, signEnd) = facts.Plus + facts.Minus > 1 && edits is not null
-            ? FloatingZone(pattern, facts.Plus > 0 ? '+' : '-', edits)
+            ? FloatingZone(pattern, facts.Plus > 0 ? '+' : '-', edits, point.At)
             : (-1, -1);
         // The floating strings whose whole landed text (a currency string, an extended sign control literal) can
         // stand on a simple insertion symbol embedded in them, and the sign of a floating extended
         // sign control symbol whose NEGATIVE text is blank: a blank cannot be read at a position, because every
         // suppressed position of the string is a space too, so the item is negative exactly when the POSITIVE
         // text never landed (rule 6 a: a nonzero value always lands one).
-        var landings = LandingZones(pattern, edits, currencyChar, !fixedCs && csWidth > 1, currencyString);
+        var landings = LandingZones(pattern, edits, currencyChar, !fixedCs && csWidth > 1, currencyString, point.At);
         bool signByAbsence = false;
         if (edits is not null)
             foreach (var fe in edits)
@@ -680,7 +664,7 @@ public static partial class CobolEdit
             // Re-edit through the PUBLIC entry with the ORIGINAL mask and flag: the comma swap belongs to the
             // logical image (a currency string or an editing literal may itself hold a separator), so it is
             // Format's to apply, never a swap over the physical result.
-            string expected = Format(result, MaskScale(picture, edits, currency, commaMode: false), rawPicture,
+            string expected = Format(result, point.Scale, rawPicture,
                 blankWhenZero, currency, commaMode, edits, currencyString);
             if (expected != physical)
                 incompatible = $"the content '{physical}' is not a possible result of editing into {picture} (a de-editing MOVE, ISO §2023:14.6.13.2 GR4)";
@@ -846,17 +830,17 @@ public static partial class CobolEdit
     {
         if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13)
         var facts = MaskFacts.Of(picture, edits, currency);
-        return (facts.Capacity, facts.FractionDigits(picture));
+        return (facts.Capacity, facts.PointOf(picture).Scale);
     }
 
-    /// <summary>The mask's fraction scale — digit positions right of the point (<c>V</c> or <c>.</c>). Public so
+    /// <summary>The mask's fraction scale — the digit positions right of the point (<c>MaskFacts.PointOf</c>). Public so
     /// the compiler can fold the working scale of an edited RECEIVER at emit time (a quotient/ROUNDED result must
     /// be computed and rounded AT this scale before editing, ISO §2023:14.7.4/§2023:14.7.7). <paramref name="edits"/> is
     /// required for the reason <see cref="MaskCapacity"/>'s is.</summary>
     public static int MaskScale(string picture, EditRule[]? edits, char currency = '$', bool commaMode = false)
     {
         if (commaMode) picture = SwapSeparators(picture);   // canonicalize (§2023:13.18.40.3 SR13) — the comma IS the decimal position
-        return MaskFacts.Of(picture, edits, currency).FractionDigits(picture);
+        return MaskFacts.Of(picture, edits, currency).PointOf(picture).Scale;
     }
 
     /// <summary>⭐ THE EDITED CHARACTER CATEGORIES' formatter — ISO §2023:13.18.40.5 <b>Table 7</b> gives category
@@ -957,9 +941,10 @@ public static partial class CobolEdit
     /// floating insertion editing is specified, or the decimal point position — which is exactly the rightmost
     /// position of the string that pass 2 left suppressed; "Any character positions preceding this (these)
     /// insertion character(s) will contain the space character", which pass 2 has already done.</summary>
-    private static int FindFloatingPlacement(string pattern, char[] output, char floatChar, EditRule[]? edits)
+    private static int FindFloatingPlacement(string pattern, char[] output, char floatChar, EditRule[]? edits,
+        int pointAt)
     {
-        var (start, end) = FloatingZone(pattern, floatChar, edits);
+        var (start, end) = FloatingZone(pattern, floatChar, edits, pointAt);
         int lastSuppressed = -1;
         for (int i = start; i >= 0 && i < end; i++)
         {
@@ -974,16 +959,19 @@ public static partial class CobolEdit
     /// "Any of the simple insertion editing symbols embedded in this string or to the immediate right of this
     /// string are part of the string", so the string runs from the first <paramref name="floatChar"/> through
     /// every following occurrence of it or simple insertion symbol (<see cref="TrySimpleInsertion"/>), and ends at
-    /// the first other symbol. A simple insertion symbol LEFT of the first occurrence is not part of it and always
-    /// shows its own character. Returns the half-open range, <c>Start = -1</c> when the mask holds
-    /// no occurrence.</summary>
-    private static (int Start, int End) FloatingZone(string pattern, char floatChar, EditRule[]? edits)
+    /// the first other symbol or at the decimal point position <paramref name="pointAt"/>, whichever comes first: rule
+    /// 6 a) lands the symbol immediately before "the decimal point position" at the latest, and rule 6 b) treats a
+    /// string that goes past the point "as if the floating insertion editing were defined only to the left of the
+    /// decimal point position", so <c>$VB$</c> shows its currency symbol left of the B's space. A simple insertion symbol
+    /// LEFT of the first occurrence is not part of it and always shows its own character. Returns the half-open range,
+    /// <c>Start = -1</c> when the mask holds no occurrence.</summary>
+    private static (int Start, int End) FloatingZone(string pattern, char floatChar, EditRule[]? edits, int pointAt)
     {
         char target = char.ToUpperInvariant(floatChar);
         int start = pattern.AsSpan().IndexOfAny(target, char.ToLowerInvariant(target));
         if (start < 0) return (-1, -1);
         int end = start;
-        while (end < pattern.Length
+        while (end < pointAt
                && (char.ToUpperInvariant(pattern[end]) == target || TrySimpleInsertion(pattern[end], edits, out _)))
             end++;
         return (start, end);
@@ -1009,19 +997,19 @@ public static partial class CobolEdit
     /// when the mask holds none, so the common mask pays nothing. They are the strings
     /// <see cref="Materialize"/> writes with a landing on an embedded symbol.</summary>
     private static List<LandingZone>? LandingZones(string pattern, EditRule[]? edits, char currencyChar,
-        bool floatingWideCurrency, string? currencyString)
+        bool floatingWideCurrency, string? currencyString, int pointAt)
     {
         List<LandingZone>? zones = null;
         if (edits is not null)
             foreach (var e in edits)
             {
                 if (!e.Floating) continue;
-                var (start, end) = FloatingZone(pattern, e.Char1, edits);
+                var (start, end) = FloatingZone(pattern, e.Char1, edits, pointAt);
                 if (start >= 0) (zones ??= []).Add(new LandingZone(start, end, e.Neg, e.Pos));
             }
         if (floatingWideCurrency)
         {
-            var (start, end) = FloatingZone(pattern, currencyChar, edits);
+            var (start, end) = FloatingZone(pattern, currencyChar, edits, pointAt);
             if (start >= 0) (zones ??= []).Add(new LandingZone(start, end, currencyString!, currencyString!));
         }
         return zones;

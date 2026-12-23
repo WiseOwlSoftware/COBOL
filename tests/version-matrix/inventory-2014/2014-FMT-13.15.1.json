@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.15.1",
+ "rule-digest": "4f637bd1fe76",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportSectionEntries",
+ "test-ref": "conformance:cases/13.15@2014-Report-group-description-entry/2014-FMT-13_15_1; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/2002-FMT-13_13_1; conformance:cases/13.15-Report-group-description/pb1226_report_filler_entry_name; conformance:cases/13.18.28-GROUP-INDICATE/l1c12_group_indicate; conformance:cases/13.18.54-SUM/GR-13_18_54_4-10; conformance:cases/13.15-Report-group-description/SR-13_15_3-15; conformance:cases/XIII.3.21@1985-USAGE-CLAUSE/g85_bf13_06; conformance:cases/13.15-Report-group-description/pb541-report-usage-comp; conformance:cases/13.15-Report-group-description/pb5243-source-with-value; conformance:cases/13.18.52-SIGN/pb917-report-group-picture-twice; conformance:cases/13.18.38@2014-OCCURS-clause/2014-FMT-13_18_38_1-3",
+ "notes": "§2014:13.15.1. Level, name, TYPE, NEXT GROUP, LINE, PICTURE, SIGN, JUSTIFIED, COLUMN, NATIONAL, OCCURS with STEP and DEPENDING ON, VARYING, SOURCE, SUM, VALUE: 2002-FMT-13_13_1; FILLER: pb1226_report_filler_entry_name; DISPLAY: g85_bf13_06; GROUP INDICATE: l1c12_group_indicate; PRESENT WHEN: GR-13_18_54_4-10; BLANK WHEN ZERO: SR-13_15_3-15; other USAGE, SOURCE with VALUE and a repeated clause refused; DEPENDING without ON: 2014-FMT-13_18_38_1-3; BLANK ZERO without WHEN and DISPLAY without USAGE, report read back: the draft."
+}

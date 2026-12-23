@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-82",
+ "rule-digest": "856b8dac4fd4",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-82; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProbeSiblingModule; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Runtime/Control/ActivationStack.cs#IsAvailable; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram; src/WiseOwl.Cobol.Runtime/Repository/RepositoryLocator.cs#Find; src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Create; src/WiseOwl.Cobol.Lowering/Verbs/CallEmitter.cs#EnabledCallNames",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-82",
+ "notes": "§2014:A.1 item 82, §2014:8.4.2.2.3 GR6 c). A function that activates itself without end reaches EC-PROGRAM-RESOURCES and its declarative; without the stack check the process would end with no NO-STACK line."
+}

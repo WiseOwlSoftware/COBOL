@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.51.1",
+ "rule-digest": "33508f415119",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#selectWhenClause; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.SelectWhen.cs#BindSelectWhen",
+ "test-ref": "conformance:cases/13.16.49@2002-SELECT-WHEN-CLAUSE/2002-FMT-13_16_49_1; conformance:cases/13.16.49@2002-SELECT-WHEN-CLAUSE/g2sw02_select_when_storage_sections_no_effect; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-FMT-13_18_51_1-qualified; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-FMT-13_18_51_1-when-missing; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-FMT-13_18_51_1-when-missing-control; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5-subscript; conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-SR-13_18_51_2-5-subscript-control",
+ "notes": "§2014:13.18.51.1. WHEN condition-name and WHEN OTHER: 2002-FMT-13_16_49_1; a condition-name in the storage sections: g2sw02_select_when_storage_sections_no_effect. A qualified condition-name: 2014-FMT-13_18_51_1-qualified selects each record by its own and prints A1234 and BXYZ. WHEN missing: 2014-FMT-13_18_51_1-when-missing is refused with COBOL5506; its control prints OK. A subscripted condition-name: 2014-SR-13_18_51_2-5-subscript-control accepts IS-A (1), 2014-SR-13_18_51_2-5-subscript refuses IS-A (2) by SR5, so the subscript is read."
+}

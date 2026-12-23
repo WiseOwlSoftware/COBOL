@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.46.3-3",
+ "rule-digest": "483853616f00",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/StatementBinder.cs#ImplicitStatement",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb8121_validate_order; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-3; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-3-2; conformance:cases/14.9.49-USE/pb7243-validate-resume-next-statement",
+ "notes": "§2014:14.9.46.3 GR3: VALIDATE of two operands validates the first before the subscript of the second is evaluated, as two statements would; a RESUME AT NEXT STATEMENT in the declarative of the first goes on with the second (2002-GR-14_8_46_3-3 and its -2, run at 2014: both match). Would fail if the operands were identified together, or if RESUME left the whole statement."
+}

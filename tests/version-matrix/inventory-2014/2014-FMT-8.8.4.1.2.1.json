@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.1.2.1",
+ "rule-digest": "b10ded63a2e9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindPrimary; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/BooleanExpressionBinder.cs#BindPrimaryBoolean; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.1.2@2002-Boolean-condition/2002-FMT-8_8_4_1_2_1",
+ "notes": "§2014:8.8.4.1.2.1 [NOT] boolean-expression-1. Arms: without and with NOT (2002-FMT-8_8_4_1_2_1, F1 T2 T3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.2.2-5",
+ "rule-digest": "2976be871905",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#TryExpandFloatingPoint; src/WiseOwl.Cobol.Frontend/Common/NumericLiteral.cs#TryParseExact; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec.FromParsed",
+ "test-ref": "conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb7751_36_digit_literal_moved_and_added; conformance:wiseowl/cases/8.3.3.3.3-Floating-point-numeric-literals/pb7751_36_digit_literal_native; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-GR-8_3_1_2_2_2-5; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb674_floating_point_literal_2002; conformance:cases/8.3.3.3.3-Floating-point-numeric-literals/pb156_float_literal_exact_native",
+ "notes": "§2014:8.3.1.2.2.2 GR5: a floating-point literal has the exact product of significand and power of ten, a 36-digit significand included, when it is moved, added and compared. Would fail if the literal passed through a carrier of fewer digits, as the 36-digit one did."
+}

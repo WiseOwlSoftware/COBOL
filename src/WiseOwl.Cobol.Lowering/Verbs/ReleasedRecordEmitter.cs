@@ -1,8 +1,10 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
+using WiseOwl.Cobol.Lowering.Roslyn;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -13,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// (§2023:14.9.32.4 GR3): the image the statement sends, and the store that makes it also available in the SAME RECORD AREA
 /// the file shares. One of the parts <see cref="SequentialIoEmitter"/> composes (DESIGN-architecture-review §8.3).
 /// </summary>
-internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io)
+internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, SequentialIoEmitter io, EcEmitter ec)
 {
 
     /// <summary>⛔ THE IMAGE A WRITE / REWRITE SENDS (determination D-WRT1, docs/CONFORMANCE.md §3; kb/Work PB1907).
@@ -36,6 +38,42 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// one of the file's records (<c>WRITE FILE F FROM R</c>, <c>REWRITE FILE F FROM R</c>) is that record, sized as record-name-1 is:
     /// §2023:14.9.51.4 GR7 says so of WRITE, and REWRITE, whose rules have no such sentence, is read alike (kb/Work PB8135).</summary>
     internal static bool IsImplicitRecord(FileModel file, Place record) => !file.HoldsRecord(record.Item);
+
+    /// <summary>The MOVE a FROM phrase stands for, then the image the WRITE or REWRITE sends: the MOVE to record-name-1 the binder bound (<paramref name="recordMove"/>,
+    /// §2023:14.9.51.4 GR5, §2023:14.9.35.4 GR7), or the FILE phrase's, or nothing where the statement has no such phrase.
+    /// <para>⛔ WHAT IS LEFT OF THE FILE PHRASE'S IMPLICIT MOVE: "MOVE identifier-1 TO implicit-record-1", whose receiver has "the same description as identifier-1"
+    /// (§2023:14.9.51.4 GR8, §2023:14.9.35.4 GR9), copies identifier-1's characters to themselves, so the statement sends identifier-1's own image and nothing is moved. The
+    /// MOVE still REFERENCES the content of its sending operand, which is checked (§2023:14.6.13.2 rules 1 and 2) as the record-name form's MOVE checks it: the checked
+    /// read of an elementary numeric or boolean item that can hold content no typed field can, evaluated for its condition alone. Rule 3 exempts a MOVE between items of
+    /// one standard floating-point usage. A group's MOVE references no numeric or boolean item. Empty where the record is one of the file's own (the statement then names a
+    /// record, and moves nothing) and where the statement does not check the condition. The WRITE or REWRITE begins after it (<see cref="SequentialIoEmitter.FromMove"/>).</para></summary>
+    /// <param name="b">The builder.</param>
+    /// <param name="file">The write file or the rewrite file.</param>
+    /// <param name="record">The record of the statement.</param>
+    /// <param name="recordMove">The statements of the MOVE to record-name-1; null where the binder bound none.</param>
+    /// <param name="image">The image the statement sends (<see cref="SentRecordImage"/>). An identifier-1 that is identified when the program runs is read into a local here: a
+    /// condition of its identification is the MOVE's, which leaves the I-O status as it was (docs/conformance D-IO-EVALUATED-CONDITION).</param>
+    internal ImmutableArray<EmitStmt> FromPhrase(EmitBuilder b, FileModel file, Place record, ImmutableArray<EmitStmt>? recordMove, out EmitExpr image)
+    {
+        if (recordMove is { } moved)
+        {
+            image = SentRecordImage(file, record);
+            return io.FromMove(b, file, moved);
+        }
+        image = SentRecordImage(file, record);
+        if (!IsImplicitRecord(file, record)) return [];
+        var move = ImmutableArray.CreateBuilder<EmitStmt>();
+        if (!record.Item.IsGroup && ec.EnabledHere("EC-DATA-INCOMPATIBLE")
+            && (record.Item.Pic?.Category is PicCategory.Boolean || record.Item.Pic?.Category is PicCategory.Numeric && PlaceFacts.HoldsNumericImage(record)))
+            move.Add(b.Do(new FieldCharacters(Tree).Of(record, deSign: false, SendingRef.SameUsageMove, deviceComma: null)));
+        if (ItemIdentification.IdentifiesAtRunTime(record))
+        {
+            var local = b.NewLocal(ctx.Names.Next(NameStems.ReleasedRecord), new PrimitiveType(Primitive.String));
+            move.Add(b.LocalDecl(local, image));
+            image = b.Load(b.LocalAt(local));
+        }
+        return io.FromMove(b, file, move.ToImmutable());
+    }
 
     /// <summary>The <c>implicitRecord</c> argument, parameter <paramref name="position"/> of <paramref name="statement"/>: that the image sent
     /// is the FILE phrase's operand itself (<see cref="IsImplicitRecord"/>), so the runtime tests the operand's own size beside the number of

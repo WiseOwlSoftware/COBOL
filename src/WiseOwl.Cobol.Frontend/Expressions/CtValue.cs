@@ -17,6 +17,9 @@ public enum CtCategory
     National,
     /// <summary>A boolean value (§2023:7.3.7 / §2023:8.8.2 result or a boolean literal), compared by bit value.</summary>
     Boolean,
+    /// <summary>The category of a compilation-variable-name in text that conditional compilation leaves out, where no name stands
+    /// for a value (<see cref="CtValue.Unread"/>): no rule about a category is decided of it.</summary>
+    Unread,
 }
 
 /// <summary>
@@ -51,6 +54,10 @@ public sealed record CtValue
     /// reads it: <c>X"41"</c> and <c>"A"</c> are one value (§2023:7.3.11.3 SR2).</summary>
     public string? WrittenLiteral { get; init; }
 
+    /// <summary>False for the operand of a directive that conditional compilation leaves out and that holds a
+    /// compilation-variable-name (<see cref="Unread"/>): its category may be known from its form, its value is not.</summary>
+    public bool HasValue { get; private init; } = true;
+
     private CtValue(CtCategory category, CobolDec number, string text, BitString? bits)
     {
         Category = category; Number = number; Text = text; Bits = bits;
@@ -59,11 +66,15 @@ public sealed record CtValue
     public static CtValue Numeric(CobolDec number, string text) => new(CtCategory.Numeric, number, text, null);
     public static CtValue Alphanumeric(string text) => new(CtCategory.Alphanumeric, default, text, null);
     public static CtValue National(string text) => new(CtCategory.National, default, text, null);
+    /// <summary>An operand whose value a compilation-variable-name in left-out text decides. <paramref name="category"/> is the one
+    /// its form gives it (an arithmetic expression is numeric, a boolean expression boolean), else
+    /// <see cref="CtCategory.Unread"/>.</summary>
+    public static CtValue Unread(CtCategory category) => new(category, default, "", null) { HasValue = false };
     public static CtValue Boolean(BitString bits) => new(CtCategory.Boolean, default, "", bits);
 
     // Numeric equality is VALUE equality (CobolDec.Compare), never the record struct's member-wise (Sig, Exp)
     // equality: 1 and 1.0 are one value with two carrier spellings.
-    public bool Equals(CtValue? other) => other is not null && Category == other.Category && Category switch
+    public bool Equals(CtValue? other) => other is not null && HasValue && other.HasValue && Category == other.Category && Category switch
     {
         CtCategory.Numeric => CobolDec.Compare(Number, other.Number) == 0,
         CtCategory.Boolean => Bits is not null && other.Bits is not null && Bits.Equals(other.Bits),
@@ -74,12 +85,19 @@ public sealed record CtValue
     /// numeric by value; boolean per §2023:8.8.4.2.8 (shorter operand RIGHT-zero-extended — NOT length-sensitive);
     /// alphanumeric/national per §2023:7.3.8.3 GR2 (binary, LENGTH-sensitive). Distinct from <see cref="Equals(CtValue?)"/>,
     /// which is the §2023:7.3.11.3 SR2 redefinition equality (boolean length-sensitive).</summary>
-    public bool RelationalEquals(CtValue other) => Category == other.Category && Category switch
+    public bool RelationalEquals(CtValue other) => HasValue && other.HasValue && Category == other.Category && Category switch
     {
         CtCategory.Numeric => CobolDec.Compare(Number, other.Number) == 0,
         CtCategory.Boolean => Bits is not null && other.Bits is not null && BitString.EqualExtended(Bits, other.Bits),
         _ => string.Equals(Text, other.Text, StringComparison.Ordinal),
     };
+
+    /// <summary>Whether both categories are known and they differ (§2023:7.3.8.2 SR1a.1; §2023:7.3.13.3 SR11).</summary>
+    public bool IsOfAnotherCategoryThan(CtValue other) =>
+        Category != other.Category && Category != CtCategory.Unread && other.Category != CtCategory.Unread;
+
+    /// <summary>Whether the category is known and is not numeric (§2023:7.3.8.2 SR1a.2; §2023:7.3.13.3 SR12).</summary>
+    public bool IsNonNumeric => Category is not (CtCategory.Numeric or CtCategory.Unread);
 
     public override int GetHashCode() => Category switch
     {

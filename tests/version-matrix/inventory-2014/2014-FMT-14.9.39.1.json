@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.39.1",
+ "rule-digest": "2aafcae3d48f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#stringStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#delimitedByPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14.9.39@2014-STRING-statement/2014-FMT-14_9_39_1; conformance:cases/14.9.48-UNSTRING/phrase_order_overflow; conformance:cases/VI.6.25@1985-STRING-STATEMENT/pb7030_string_forms_85; conformance:cases/14.9.43-STRING/l1_string_delimited_omitted_size; conformance:cases/14.9.39@2014-STRING-statement/2014-FMT-14_9_39_1-2",
+ "notes": "§2014:14.9.39.1. Identifier and literal senders, DELIMITED identifier, literal and SIZE, POINTER, both overflow phrases in either order: phrase_order_overflow and the STRING cases; WITH, BY and ON omitted: pb7030_string_forms_85; DELIMITED omitted: l1_string_delimited_omitted_size; no sender and POINTER before INTO refused: the drafts."
+}

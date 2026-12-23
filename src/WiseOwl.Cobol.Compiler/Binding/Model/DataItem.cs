@@ -33,7 +33,8 @@ public sealed class DataItem
 
     /// <summary><see cref="CobolName"/> AS THE DECLARING TOKEN WROTE IT, which a listing prints (<see cref="CobolName"/> is the lexer's
     /// edition spelling, <c>CobolNames.EditionSpelling</c>, the one comparer's key); null when the word is written as it is spelled, and for
-    /// an item no token declares.</summary>
+    /// an item no token declares. A compiler temporary carries the identifier it stands for, as the source writes it
+    /// (<c>CompilerTemps.Create</c>).</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "the name travels with the clone exactly as CobolName does: both GR-1 exclusion lists exclude the NAME of a subject, a cloned SUBORDINATE keeps its own")]
     public string? WrittenName { get; init; }
@@ -248,7 +249,7 @@ public sealed class DataItem
     /// answer differently: <c>DataDivision.ValueInitializer.InitializerFor</c> (the C# back end) (the record-struct
     /// fields) and <c>DataDivision.ImageInitializer.ImageInitOf</c> (the C# back end) (the character-image backings).
     /// A GROUP subject's answer is its group-level VALUE either way — §2023:13.18.63.3 SR16 carries SR13 onto format 2,
-    /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupValueSlicer.AreaOf</c> reads this too.</summary>
+    /// and §2023:13.18.63.4 GR5 initializes the AREA — so <c>GroupArea.Of</c> reads this too.</summary>
     public string? ValueAt(Subscripts subs) => TableValuePlan is { } plan ? plan.LiteralAt(subs) : RawValue;
 
     /// <summary>The entry this entry's VALUE clause (<see cref="RawValue"/> or <see cref="TableValues"/>) was

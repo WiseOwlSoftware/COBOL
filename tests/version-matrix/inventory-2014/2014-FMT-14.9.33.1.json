@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.33.1",
+ "rule-digest": "551de4f62abf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRewrite; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitRewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-FMT-14_8_33_1; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_rewrite_file_2002; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_record_lock_release; conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/file_sharing_mutate; conformance:cases/14.9.30-READ/pb5158_io_phrases_reversed; conformance:cases/14.9.30-READ/pb331-rewrite-ignoring-lock; conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85",
+ "notes": "§2014:14.9.33.1. Same format in 2002 and 2023. Arms: record-name-1 and FILE file-name-1, RECORD, FROM identifier/literal, retry-phrase, WITH LOCK / NO LOCK, INVALID KEY pair in either order: the accept cases; a READ-only lock phrase refused: pb331-rewrite-ignoring-lock."
+}

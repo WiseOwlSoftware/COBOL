@@ -641,7 +641,6 @@ internal static class OoExpansion
     internal static readonly IReadOnlyDictionary<Type, string> DeclarationSlots = new Dictionary<Type, string>
     {
         [typeof(Core.DataNameContext)] = "data-name",
-        [typeof(Core.ConditionNameContext)] = "condition-name",
         [typeof(Core.IndexNameListContext)] = "index-name",
         [typeof(Core.ParagraphNameContext)] = "paragraph-name",
         [typeof(Core.SectionNameContext)] = "section-name",

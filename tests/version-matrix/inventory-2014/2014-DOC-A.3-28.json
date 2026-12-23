@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-28",
  "rule-digest": "f7711d8d5b4b",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-28",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-28; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OpenCore",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing",
  "notes": "§2014:A.3 item 28. OPEN EXTEND: the O3 SQ AAAA BBBB line of g2opn shows the record appended after the first."
 }

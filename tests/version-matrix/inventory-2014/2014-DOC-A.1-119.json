@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-119",
+ "rule-digest": "562860593712",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-119; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenWriter; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#BeginLinagePage; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Advance; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#EmitTopMarginIfPending",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-119; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§2014:A.1 item 119, §2014:14.9.26.3 GR16. Arms: OPEN writes nothing (the empty file); the first WRITE AFTER ADVANCING PAGE begins with a form feed, so the medium stood at the top of page 1; LINAGE, the top margin of the first page, pb523."
+}

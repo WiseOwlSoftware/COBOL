@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.38.2-26",
+ "rule-digest": "adef351a29aa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#StepTooSmall; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportGroupLines; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportLayoutScreens.cs#ScreenReportColumnArrangement; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportPageGeometry.cs#RepetitionsApart",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb7850-step-over-relative-repetitions; conformance:cases/13.18.38-OCCURS/pb7850-step-over-mixed-lines; conformance:cases/13.18.38-OCCURS/pb7850-step-over-nested-lines; conformance:cases/13.18.38-OCCURS/pb7850-step-over-multiple-column; conformance:cases/13.18.38-OCCURS/pb7850-step-over-nested-columns; conformance:cases/13.18.38-OCCURS/pb7850_step_keeps_repetitions_apart; conformance:cases/13.15-Report-group-description/pb565_report_repeating_entry; conformance:cases/13.15-Report-group-description/pb565_report_vertical_repetition",
+ "notes": "§2014:13.18.38.2 SR26: a STEP smaller than the lines (vertical) or the columns (horizontal) one occurrence takes is refused; the smallest STEP that keeps the occurrences apart is accepted and its layout printed. Would fail if the span were taken from the first line, or the first COLUMN operand, of the occurrence."
+}

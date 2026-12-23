@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.3.1",
+ "rule-digest": "1c6b7f76cc0a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classIdParagraph; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
+ "test-ref": "conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-FMT-11_3_1; conformance:cases/11.3-CLASS-ID/pb759_parameterized_class; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/2002-GR-11_2_3-1; conformance:cases/11.7-METHOD-ID/oo_override_final; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/pb5580_multiple_inheritance; conformance:cases/11.4-FACTORY/GR-11_4_4-2; conformance:cases/11.3-CLASS-ID/SR-11_3_3-9; conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-FMT-11_3_1-2; conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-FMT-11_3_1-3; conformance:cases/11.3@2014-CLASS-ID-paragraph/2014-FMT-11_3_1-4",
+ "notes": "§2014:11.3.1. AS: 2002-GR-11_2_3-1; IS FINAL: oo_override_final; INHERITS FROM with several: pb5580_multiple_inheritance; INHERITS without FROM: GR-11_4_4-2; USING one and several: pb759_parameterized_class, SR-11_3_3-9; FINAL without IS: first draft; FINAL after INHERITS, empty INHERITS and empty USING refused: the other three drafts."
+}

@@ -312,7 +312,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             EmitExpr Obj() => b.Load(b.LocalAt(propagatedObject));
             arm.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ExceptionState.SetObject, null, Obj())), "GR1b2 — the current exception object HERE (the activator)"));
             var result = b.NewLocal(NameStems.ObjectDispatchResult.At(id), Int);
-            arm.Add(b.Commented(b.LocalDecl(result, ec.ObjectDispatch(Obj())), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
+            // An object a declarative took is a processed condition of the operand's evaluation, as a named one is (EcEmitter.Select): the landing ends the statement.
+            var taken = ec.EndsIdentification ? b.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, ec.ObjectDispatch(Obj())) : ec.ObjectDispatch(Obj());
+            arm.Add(b.Commented(b.LocalDecl(result, taken), "rule 2 — USE AFTER EXCEPTION OBJECT (GR14)"));
             EmitExpr Result() => b.Load(b.LocalAt(result));
             arm.Add(b.Commented(dispatch.ResumeLandingNode(b, Result()), "RESUME AT procedure-name"));
             // The object was RAISED here iff a USE AFTER EXCEPTION OBJECT declarative took it; one no declarative took becomes the NAMED EC-OO-EXCEPTION below, raised (and

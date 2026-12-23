@@ -138,11 +138,25 @@ public static class DiagnosticDescriptors
     public static readonly DiagnosticDescriptor COBOL2269 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.StatementFormatShape.Code, "{0}");
 
+    // COBOL9640-9642: the delimiters of the declaratives, a period that ends no statement, a conditional phrase after the period that
+    // ended its statement: the sentences are composed at the arms of ParseErrorDiagnoses. Same single-sourcing as 2269.
+    public static readonly DiagnosticDescriptor COBOL9640 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.DeclarativesDelimiters.Code, "{0}");
+    public static readonly DiagnosticDescriptor COBOL9641 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.SentenceWithoutStatement.Code, "{0}");
+    public static readonly DiagnosticDescriptor COBOL9642 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.PhraseAfterTheSentence.Code, "{0}");
+
     // COBOL5506: the element written is not of a kind the parse expects at its position (what is named is what the PARSE expects, a superset of the general format, less the keywords the compile edition
     // does not have) — CobolErrorStrategy hint 0i, worded by AdmittedKinds. Same single-sourcing
     // as 2269.
     public static readonly DiagnosticDescriptor COBOL5506 = new(
         WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.WrittenKindNotAdmitted.Code, "{0}");
+
+    // COBOL9600: a context-sensitive word written as a name where the general format permits its keyword
+    // (CobolParserCoreBase.ExitRule composes the message). Same single-sourcing as 2269.
+    public static readonly DiagnosticDescriptor COBOL9600 = new(
+        WiseOwl.Cobol.Editions.Diagnostics.DiagnosticCatalog.ContextSensitiveWordAsName.Code, "{0}");
 
     // ══════════════════════════════════════
     // CBL3620–3622: COPY preprocessing (ISO §2023:7.2.3). All three are unconditional errors: CBL3620 is library

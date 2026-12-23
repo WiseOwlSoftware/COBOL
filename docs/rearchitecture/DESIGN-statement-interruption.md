@@ -13,8 +13,8 @@ things, in this order:
 
 1. **One disposition function.** "A condition was raised here, a handler answered this: what now" is one total function
    in the run time, over five inputs: the condition's own rule, the statement's own rule, the phase of the statement
-   (identifying its operands, or operating), the handler's answer, and the edition. `NonfatalOutcome` and
-   `EndIdentifyingStatement` are two halves of it (section 7.2).
+   (identifying its operands, or operating), the handler's answer, and the edition. `NonfatalOutcome` is that function; the types of its inputs are still to
+   change (section 7.2).
 2. **An interruption matrix as a test**: statement form x interruption point x handler x edition x back end, generated,
    with the expected trace computed from a declared step list for each form. It is
    `tests/WiseOwl.Cobol.Tests.Conformance/Interruption/` (section 4.1). Section 4 describes the hand-checked sweep it grew from.
@@ -131,7 +131,7 @@ is a lower bound and says so.
 | A condition an emitted site raises (a propagated condition, CALL, SEARCH, CONTINUE, messaging) | `EcEmitter.Select` (5 call sites found in `Lowering/Verbs`, lower bound) | shared function, per-statement call |
 | Where control goes after a nonfatal procedure | `ExceptionEngine.NonfatalOutcome`, with three inputs that arrive by three routes: the private enum `AfterProcedure` (4 members, passed by 5 raise helpers), the run-time flag `NonfatalGoesOnChecking`, set by the guard when `EcStatementInfo.StatementName` is `"GENERATE"`, `"TERMINATE"` or `"VALIDATE"` (`EcEmitter.GoesOnAfterNonfatal`), and `DialectBehavior.NonfatalProcedureLeavesTheStatement` | one function; the statement's part is a list of names |
 | The same for a successful input-output statement with a warning | `ExceptionEngine.HandledWarning`, from the generated `__IoCheckEc` (42 references in 9 lowering files) | a second path |
-| The same during the identification of an arithmetic statement (branch `fix14-merge4`) | `ExceptionEngine.EndIdentifyingStatement`, the flag `IdentificationEndsStatement`, `OperandIdentificationPhase`, and one more test in `CallEmitter` | a third path |
+| The same during the identification of an arithmetic statement | `ExceptionEngine.NonfatalOutcome`, by the flag `IdentificationEndsStatement`; `ObjectOutcomeOf` for an exception object; `OperandIdentificationPhase` | the same function; the flag is a fourth route to it |
 | The NOT phrase after a handled condition | `ActivationContext.HandledNonfatals`, compared by `EcEmitter.NothingHandled`; asked through `ConditionalPhrase` (13 uses in 9 files) | shared helper, called by each verb emitter that has a NOT phrase |
 | The SIZE ERROR phrase | `SizeErrorScope` (331 lines; 8 uses in 6 files) | the arithmetic family |
 | The I-O status before a handler | `EcEmitter.WithStatusStores`, `PendingStatusStores` (5 uses), `StatementRaiseDeclarations.IoOperation` | shared for the statement kinds that function lists |
@@ -331,7 +331,9 @@ holds. The binder nodes that are not statements of the source (`BoundSequence`, 
 `RuleRef` is a citation per edition. Where editions differ in a step, the builder takes the edition; no such difference
 was found in section 2.1 between 2002, 2014 and 2023, and 1985 was not read for it.
 
-### 7.2 The disposition (layer: run time) and the merged form of `NonfatalOutcome` and `EndIdentifyingStatement`
+### 7.2 The disposition (layer: run time) and the form `NonfatalOutcome` is to have
+
+The function is one already, and holds the rule of an arithmetic statement that ceases. What remains is the types of its inputs.
 
 ```csharp
 /// What a condition's own rule says of the interrupted operation (today the private enum AfterProcedure).
@@ -348,7 +350,10 @@ public enum StatementPhase : byte { Identifying, Operating }
 /// ResumeNext when the statement is left, `selected` when it goes on.
 private int NonfatalOutcome(int selected, ConditionCompletion condition)
 {
-    if (selected is DispatchResult.NoHandler || DispatchResult.IsTransfer(selected)) return selected;
+    if (DispatchResult.IsTransfer(selected)) return selected;
+    if (selected is DispatchResult.NoHandler)
+        return _checking.Statement is { Completion: IdentificationCeases, Phase: Identifying } && condition is not (GoesOnAfterResumeNext or GoesOnEitherWay)
+            ? DispatchResult.ResumeNext : selected;             // §2023:14.7.5 p2 names no handler
     bool resumedNext = selected == DispatchResult.ResumeNext;
     NoteHandledNonfatal();                                      // the NOT phrase, every edition
     if (resumedNext)
@@ -367,24 +372,19 @@ Callers: `NonfatalIfEnabled` (the run time's raises) and `NonfatalOutcomeOf` (em
 
 What this merges and removes:
 
-- `EndIdentifyingStatement()` and the public flag `IdentificationEndsStatement` go. "Ceases" is one more reason for the
-  answer `ResumeNext`, decided inside `NonfatalOutcome`, after the handled count, so the order the handoff asks for
-  ("NonfatalOutcome must run first") is the only order there is. The `ended` call in `EcEmitter.Select` and the extra
-  test in `CallEmitter` go with it.
+- The public flag `IdentificationEndsStatement` goes. "Ceases" is one more reason for the answer `ResumeNext`, decided
+  inside `NonfatalOutcome`, after the handled count.
 - `OperandIdentificationPhase` stays as the emitter of the phase mark, and writes `StatementPhase` instead of a flag of
   its own. `OperandIdentificationPhase.Operating` is the phase change.
 - `NonfatalGoesOnChecking` and `EcEmitter.GoesOnAfterNonfatal`'s list of names go; the guard writes
   `StatementCompletion` from the profile.
 - `AfterProcedure` becomes the public `ConditionCompletion` column of the catalog.
-- The line marked §2023:14.7.5 keeps the handoff's finding: an implicit change past the expected capacity at 2002 and
-  2014 goes on (their expected values 0011 and 0070), and at 2023 the statement is left (0000 and 0007), so
-  `pb8201_table_overflow_continues` and `pb8201_conversion_of_operand_content` each need a 2023 twin. That line is the
-  one place in the function where this document is least sure of the text: whether "ceases" overrides §2014's
-  capacity rule at 2014 was taken from the handoff and not re-derived.
-- One question the merge must adjudicate and this design does not: with checking enabled and **no** handler, does the
-  arithmetic statement cease? §2023:14.7.5 says the condition "is processed as defined for that exception condition and
-  execution of the arithmetic statement ceases", with no mention of a handler; the function above goes on, as both
-  branches do today.
+- An implicit change past the expected capacity goes on at 2014 (`pb8201_table_overflow_continues`), and at 2023 the
+  statement is left (`pb8201_table_overflow_at_2023`). The same split holds for the content of an operand whose conversion
+  fails (`pb8201_conversion_of_operand_content`, `pb8201_conversion_of_operand_content_at_2023`).
+- With checking enabled and **no** handler the arithmetic statement ceases too: the condition "is processed as defined for
+  that exception condition and execution of the arithmetic statement ceases" (§2023:14.7.5 p2) names no handler
+  (D-SIZE-ERROR-IN-IDENTIFICATION).
 
 `HandledWarning` stays a separate entry: a successful input-output statement has nothing left to leave. It calls the
 same `NoteHandledNonfatal`.
@@ -422,7 +422,7 @@ emitter for an interruption question.
 ### 7.6 Deleted
 
 `AfterProcedure` as a private enum; `NonfatalGoesOnChecking`; `EcEmitter.GoesOnAfterNonfatal`;
-`IdentificationEndsStatement` and `EndIdentifyingStatement` (from `fix14-merge4`); the `is IArithmeticStatement` and
+`IdentificationEndsStatement`; the `is IArithmeticStatement` and
 statement-name tests in the guard; at S5 and S6, for each migrated family, its `PlaceIdentification.SenderFirst` calls,
 its binder `Hoist` calls for operands of declared slots, and `BoundStatement.OperandEvaluation`.
 
@@ -520,7 +520,7 @@ One chunk branch. Each step is separately landable and behavior-neutral unless i
 
 | Step | What | Proof | Size | Model |
 |---|---|---|---|---|
-| S1 | The disposition function of section 7.2: `ConditionCompletion` in the catalog, `StatementCompletion` and `StatementPhase` in the statement context, `EndIdentifyingStatement` folded in. Done as the merge of this tree with `fix14-merge4`. Fixes the two 2023 expected values the handoff names | the PB8012, PB8013 and PB8201 conformance cases at each edition, the two new 2023 twins, `ExceptionRaiseHelperDriftTests` | 8 files, about 250 lines | Opus |
+| S1 | The disposition function of section 7.2: `ConditionCompletion` in the catalog, `StatementCompletion` and `StatementPhase` in the statement context, in place of `AfterProcedure`, `NonfatalGoesOnChecking` and `IdentificationEndsStatement` | the PB8012, PB8013 and PB8201 conformance cases at each edition, `ExceptionRaiseHelperDriftTests` | 8 files, about 250 lines | Opus |
 | S2 | The interruption matrix: a table of statement forms with tracing operands, a generator, a small interpreter that cuts a form's step list at the interruption to give the expected trace, run at 2002, 2014, 2023 on three back ends (section 4.1). The step lists live in the test project at this step. W1 and W2 are PB8290 and PB8291, listed as known failures. Rows at 1985 for the phrases and USE AFTER ERROR are not part of it | the test itself; the prototype's 28 forms must reproduce `probes/p1.cmp.txt` | 6 files, about 1,000 lines for 120 forms | Sonnet for the forms, Opus for the interpreter |
 | | **Smallest prefix worth doing alone: S1 and S2.** | | | |
 | S3 | `InterruptionProfile` as the required member of `BoundStatement`; the phrases and completion parts are read by the guard (the name list and the flags of section 7.6 go); the step lists move from the test project to the binders, and the matrix reads them from the bound tree | emitted C# byte-identical for the conformance population except the removed flag writes; the matrix | about 30 files, about 700 lines | Opus |
@@ -616,6 +616,5 @@ as the matrix's oracle. Generated identification (S5, S6) stands only on evidenc
   was built, and `ExceptionState.cs` was read in parts.
 - The step lists of section 8 were written from the text and the probes; none was compiled. The count of opaque
   statements in section 8.9 is an estimate.
-- The probed compiler is the `followup-2023` Release build, not a build of this tree. `fix14-merge4` was read for
-  `EndIdentifyingStatement` only; its behavior was not run.
+- The probed compiler is the `followup-2023` Release build, not a build of this tree.
 - Determination files under `docs/conformance/` were not opened; they are named from the work notes and the handoff.

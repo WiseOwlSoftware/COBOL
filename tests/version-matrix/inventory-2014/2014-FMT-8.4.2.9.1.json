@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.9.1",
+ "rule-digest": "9d1f0b949ed8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.PropertyObject.cs#OoBindPropertyObject; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty; src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#propertyObject",
+ "test-ref": "conformance:cases/8.4.2.9@2014-Object-property/2014-FMT-8_4_2_9_1; conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier; conformance:cases/11.7-METHOD-ID/pb1449_interface_property; conformance:cases/8.4.2.9@2014-Object-property/2014-FMT-8_4_2_9_1-2",
+ "notes": "§2014:8.4.2.9.1 property-name-1 OF {class-name-1|identifier-1}. OF identifier and OF class-name: pb1425_object_property_identifier, pb1449_interface_property; OF identifier also in the accept draft; IN, which the format does not print, refused: the refusal draft."
+}

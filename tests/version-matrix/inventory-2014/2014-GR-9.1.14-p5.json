@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.14-p5",
+ "rule-digest": "c95585579578",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Table19.Conflicts; src/WiseOwl.Cobol.Runtime/IO/Sharing/RunUnitFileLock.cs#Take",
+ "test-ref": "unit:SharingFacilityEditionTests.EveryOtherRunUnitsConnectorMustAllowTheOpen_AndTheOpenMustPermitEveryOneOfThem; unit:SharingFacilityEditionTests.ASecondRunUnitIsNotRefusedAtCobol85; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-2; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-3; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-4; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration",
+ "notes": "§2014:9.1.14 p5. Arms: every pair of sharing mode and open mode in one run unit (the four §2014:14.9.26.3 GR2 cases, 144 pairs); the other connectors are in other run units, at 2014, for each organization; the first sentence alone (a READ ONLY reader refuses an ALL OTHER request for I-O); the second sentence alone (a READ ONLY request for INPUT is refused by a holder open I-O in ALL OTHER); \"all other\": of two holders only one is in the way, in both orders, and the OPEN is 00 once that one has closed."
+}

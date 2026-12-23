@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.1",
+ "rule-digest": "2caadff63e0e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inputOutputSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#environmentDivision; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4-Input-output-section/l1c16_io_section_paragraphs; conformance:cases/12.4-Input-output-section/l1c16-io-control-before-file-control",
+ "notes": "§2014:12.4.1. Empty section, FILE-CONTROL alone, I-O-CONTROL alone and both paragraphs: the four programs of l1c16_io_section_paragraphs; I-O-CONTROL before FILE-CONTROL refused: l1c16-io-control-before-file-control."
+}
