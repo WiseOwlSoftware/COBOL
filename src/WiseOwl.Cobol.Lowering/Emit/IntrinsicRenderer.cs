@@ -1379,7 +1379,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// implementor's, and §2023:15.4.1 the returned value's characteristics; for that latitude CLAUDE.md rule 1 makes GnuCOBOL the
     /// answer, and its argument temporary is arbitrary-precision. The argument does not reach the function as its 34-digit
     /// round-to-odd image: that would make <c>ABS (BIG * BIG * K3)</c> show <c>…100000</c> for <c>…000999</c>, and MOD of it by 1000 0 for 999.</para>
-    /// <para>WHEN. Some argument is wide and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
+    /// <para>WHEN (<see cref="FunctionCarrierLaw"/>, <see cref="OnWide"/>). Some argument is wide and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
     /// expression in which a wide value met an SDIDI operand, whose scale no aligned body can know; a call with one
     /// returns its value on the SDIDI, and
     /// takes the wide argument there EXACTLY: <see cref="RenderDec"/>'s native arms over <see cref="ExactValueArgList"/>,
