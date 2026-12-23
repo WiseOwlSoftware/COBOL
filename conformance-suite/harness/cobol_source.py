@@ -272,7 +272,49 @@ def _source_units(tokens: list[Token]) -> list[SourceUnit]:
         if division is not None:
             getattr(units[-1], division).append(tok)
         i += 1
+    for k, unit in enumerate(units):
+        if names := _repository_functions(configuration_environment(units, k)):
+            unit.procedure = _with_function_words(unit.procedure, names)
     return units
+
+
+def _repository_functions(environment: list[Token]) -> frozenset[str]:
+    """The intrinsic functions the REPOSITORY paragraph of `environment` names in a function-specifier (`FUNCTION ALL INTRINSIC`,
+    `FUNCTION f ... INTRINSIC`): each "may be
+    specified in a function-identifier without being preceded by the word FUNCTION" (§2002:12.2.7.3 GR13)."""
+    names: set[str] = set()
+    i = 0
+    while i < len(environment):
+        if environment[i].kind == WORD and environment[i].upper == "FUNCTION":
+            end = next((j for j in range(i + 1, len(environment)) if environment[j].kind == PERIOD
+                        or environment[j].upper in ("FUNCTION", "CLASS", "INTERFACE", "PROGRAM", "PROPERTY", "INTRINSIC")), len(environment))
+            if end < len(environment) and environment[end].upper == "INTRINSIC":
+                named = {t.upper for t in environment[i + 1:end]}
+                names |= set(INTRINSIC_FUNCTIONS) if named == {"ALL"} else named & set(INTRINSIC_FUNCTIONS)
+            i = end
+        else:
+            i += 1
+    return frozenset(names)
+
+
+def _with_function_words(procedure: list[Token], names: frozenset[str]) -> list[Token]:
+    """`procedure` with the word FUNCTION written before each reference to a function of `names` that leaves it out, so every
+    reader of a function-identifier meets one form."""
+    out: list[Token] = []
+    for i, t in enumerate(procedure):
+        if t.kind == WORD and t.upper in names and not (i and procedure[i - 1].upper == "FUNCTION") and not (
+                i + 1 < len(procedure) and procedure[i + 1].upper == "OF"):
+            out.append(Token(WORD, "FUNCTION", t.line, t.source))
+        out.append(t)
+    return out
+
+
+def without_directives(tokens: list[Token]) -> list[Token]:
+    """`tokens` without the compiler directives: a directive "shall be specified on one
+    line" (§2002:7.2.2 SR1), and none of its words is
+    program text. Every branch of a conditional directive stays, since the lint judges any text a run may hold."""
+    lines = {(t.source, t.line) for t in tokens if t.kind == DIRECTIVE}
+    return [t for t in tokens if (t.source, t.line) not in lines] if lines else tokens
 
 
 def same_record_areas(environment: list[Token]) -> list[list[str]]:
@@ -424,6 +466,7 @@ class _Entry:
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
     usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
+    described_by: tuple[str, ...] = ()  # the name a SAME AS or TYPE clause takes the description from, then its qualifiers
 
 
 def _entries(tokens: list[Token]) -> list[_Entry]:
@@ -450,9 +493,75 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
             e = _entry(sentence, section == "SCREEN")
             if e.level == 1:
                 e.record_area = record_area
+            if e.constant == _NAMED_CONSTANT:
+                e.constant = next((o.constant for o in reversed(entries) if o.constant and o.name == e.described_by[0]), UNKNOWN_CLASS)
+                e.described_by = ()
             entries.append(e)
         sentence = []
-    return entries
+    return _with_descriptions(entries)
+
+
+#: The class of a constant entry whose value is another constant-name, until `_entries` finds that one.
+_NAMED_CONSTANT = "another constant"
+#: What an entry takes with a description it does not write itself: "as though the data description identified by data-name-1
+#: had been coded in place of the SAME AS clause, excluding the level-number, name, and the EXTERNAL, GLOBAL, REDEFINES, and
+#: SELECT WHEN clauses" (§2002:13.16.47.3 GR1; a TYPE clause's: §2002:13.16.55.3 GR1).
+_DESCRIPTION = ("picture", "usage", "group_usage", "sign", "sign_position", "synchronized", "blank_when_zero", "usage_word",
+                "indexes", "occurs")
+
+
+def _with_descriptions(entries: list[_Entry]) -> list[_Entry]:
+    """`entries` with every SAME AS and TYPE clause carried out: the subject takes the description of the entry it names,
+    the usage and sign that entry's groups pass to it included, and a group's subordinate entries follow the subject
+    (§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2). An entry whose name is not declared here (a GLOBAL type of a container)
+    keeps no description, and so stays unclassifiable. The words of a usage stay with the entry that writes them."""
+    if not any(e.described_by for e in entries):
+        return entries
+
+    def described(i: int, active: frozenset[int]) -> list[_Entry]:
+        e = entries[i]
+        source = _described_entry(entries, e.described_by) if e.described_by and i not in active else None
+        if source is None:   # its own description, a name declared elsewhere, or a circular reference (a refusal's test)
+            return [e]
+        inner = described(source, active | {i})
+        taken = replace(e, **{f: getattr(inner[0], f) for f in _DESCRIPTION if not getattr(e, f)}, value=e.value or inner[0].value)
+        for j in _groups_above(entries, source):
+            taken.usage = taken.group_usage or taken.usage or entries[j].group_usage or entries[j].usage
+            if taken.sign is None:
+                taken.sign, taken.sign_position = entries[j].sign, entries[j].sign_position
+            taken.synchronized |= entries[j].synchronized
+        out = [taken, *(replace(k, level=e.level + 1 + k.level) for k in inner[1:])]
+        base = entries[source].level
+        for j in range(source + 1, len(entries)):
+            if entries[j].level != 88 and not base < entries[j].level <= 49:
+                break
+            out += [replace(k, level=k.level if k.level == 88 else e.level + k.level - base, usage_words=())
+                    for k in described(j, active | {i})]
+        return out
+
+    return [k for i in range(len(entries)) for k in described(i, frozenset())]
+
+
+def _groups_above(entries: list[_Entry], i: int) -> list[int]:
+    """The groups that hold entry `i`, innermost first."""
+    out, level = [], entries[i].level
+    for j in range(i - 1, -1, -1):
+        if 1 <= level <= 49 and 1 <= entries[j].level < level:
+            out.append(j)
+            level = entries[j].level
+        if level == 1:
+            break
+    return out
+
+
+def _described_entry(entries: list[_Entry], name: tuple[str, ...]) -> int | None:
+    """The entry the name of a SAME AS or TYPE clause (with its qualifiers) names: the one whose groups hold every qualifier."""
+    for i, e in enumerate(entries):
+        if e.name == name[0] and e.level != 88:
+            holders = {entries[j].name for j in _groups_above(entries, i)} | {e.record_area}
+            if set(name[1:]) <= holders:
+                return i
+    return None
 
 
 def _entry(sentence: list[Token], screen: bool) -> _Entry:
@@ -488,10 +597,13 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
         elif w == "SEPARATE":
             e.sign = "separate"
         elif w == "CONSTANT":
-            lit = next((t for t in rest[i + 1:] if t.upper not in ("AS", "IS", "GLOBAL")), None)
-            e.constant = (ALPHANUMERIC_CLASS if lit is not None and lit.kind == ALPHANUMERIC else
-                          NATIONAL_CLASS if lit is not None and lit.kind == NATIONAL else
-                          NUMERIC_DISPLAY_CLASS if lit is not None and lit.kind == NUMBER else UNKNOWN_CLASS)
+            k = next((k for k in range(i + 1, len(rest)) if words[k] not in ("AS", "IS", "GLOBAL")), None)
+            e.constant = UNKNOWN_CLASS if k is None else _constant_class(rest[k:])
+            if e.constant == _NAMED_CONSTANT:
+                e.described_by = (words[k],)
+            break
+        elif w in ("SAME", "TYPE") and not screen and (at := [j for j in _slot_names(rest, i, screen)]):
+            e.described_by = tuple(words[j] for j in at)
         elif w == "GROUP-USAGE" and i + 1 < len(words):
             j = i + 2 if words[i + 1] == "IS" and i + 2 < len(words) else i + 1
             e.group_usage = NATIONAL_CLASS if words[j] == "NATIONAL" else BOOLEAN_CLASS if words[j] == "BIT" else None
@@ -511,6 +623,23 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
                           if i not in operands and i not in group_usage_operand
                           and (words[i] in _USAGE_WORDS or _IMPLEMENTOR_USAGE.match(words[i])))
     return e
+
+
+def _constant_class(value: list[Token]) -> str:
+    """The class of the literal a constant-name stands for (§2002:13.9.3 GR1), from the words after AS: a literal's own, or a
+    concatenation expression's (its operands are of one class, §2002:8.8.3.2 SR1); a number for a LENGTH or BYTE-LENGTH phrase
+    and for an arithmetic expression; another constant-name's when it is the whole value. A value taken from a compilation
+    variable (the FROM phrase) is in no entry, so it is unclassifiable."""
+    first = value[0]
+    literal = {ALPHANUMERIC: ALPHANUMERIC_CLASS, NATIONAL: NATIONAL_CLASS, BOOLEAN: BOOLEAN_CLASS,
+               NUMBER: NUMERIC_DISPLAY_CLASS}.get(first.kind)
+    if literal is not None:
+        return literal
+    if first.upper == "FROM":
+        return UNKNOWN_CLASS
+    if first.kind == WORD and first.upper not in ("LENGTH", "BYTE-LENGTH") and (len(value) == 1 or value[1].text == "&"):
+        return _NAMED_CONSTANT
+    return NUMERIC_DISPLAY_CLASS
 
 
 #: The data items a communication description entry's clauses define, each with the PICTURE the standard gives its
@@ -3869,6 +3998,9 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
             if t.kind in (NATIONAL, BOOLEAN, NUMBER):
                 issues.append(PortabilityIssue(t.line, t.source, t.text, f"a {t.kind}"))
                 j += 1
+                continue
+            if t.text == "&" and j > i + 1:
+                j += 1  # a concatenation expression, whose operands are literals: each is judged as itself (§2002:8.8.3.3 GR1)
                 continue
             if t.kind != WORD:
                 issues.append(PortabilityIssue(t.line, t.source, t.text,

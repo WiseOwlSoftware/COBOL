@@ -32,6 +32,21 @@ def _data(*lines):
                                             "       DATA DIVISION.", "       WORKING-STORAGE SECTION.", *lines)) for t in u.data]
 
 
+def case_a_concatenation_expression_is_judged_operand_by_operand(expect):
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    expect.equal("alphanumeric operands and figurative constants pass", _issues(data, '"A" & "B" & SPACE X.', 'N"A" & N"B".'),
+                 ['N"A"', 'N"B"'])
+
+
+def case_a_constant_name_is_judged_by_its_literal(expect):
+    """§2002:13.9.3 GR1, GR2."""
+    data = ("       WORKING-STORAGE SECTION.", '       01 A CONSTANT AS "A" & "B".', "       01 B CONSTANT GLOBAL AS A.",
+            "       01 N CONSTANT AS 5 + 1.", "       01 L CONSTANT AS LENGTH OF X.", "       01 F CONSTANT FROM CV.",
+            '       01 T CONSTANT AS B"1".', "       01 X PIC X.")
+    expect.equal("an alphanumeric literal, itself or through another constant-name, is portable",
+                 _issues(data, "A.", "B.", "N.", "L.", "F.", "T."), ["N", "L", "F", "T"])
+
+
 def case_a_copy_statement_names_the_library_its_of_or_in_phrase_gives(expect):
     # §1985:XII.2.2: COPY text-name-1 [{OF|IN} library-name-1] [REPLACING ...]
     cp = _toks(*HEAD, "           COPY T1 OF LIBA.", "           COPY T2 IN LIBB REPLACING ==X== BY ==Y==.", "           COPY T3.",
@@ -39,6 +54,45 @@ def case_a_copy_statement_names_the_library_its_of_or_in_phrase_gives(expect):
     got = [(c.name, c.library, c.replacing) for c in cobol_text.copy_statements(cp)]
     expect.equal("OF and IN give the library as written, a COPY with neither gives none", got,
                  [("T1", "LIBA", False), ("T2", "LIBB", True), ("T3", None, False)])
+
+
+def case_a_directive_line_is_no_program_text(expect):
+    toks = T.without_directives(_toks("       DATA DIVISION.", "       WORKING-STORAGE SECTION.", "       >>LISTING OFF",
+                                      '       01 X PIC X VALUE "A".', "       PROCEDURE DIVISION.", "           DISPLAY X."))
+    expect.equal("the entry after a directive keeps its description", _operands(toks), [])
+
+
+def case_a_floating_debug_indicator_begins_a_debugging_line(expect):
+    """§2002:6.3.4 p1: `>>D` is an indicator, so what follows it is the program text of a debugging line, a COPY among it."""
+    toks = _toks("       >>D COPY T1.", "       >>DEFINE K AS 1")
+    expect.equal("the indicator is no token", [t.text for t in toks], ["COPY", "T1", ".", "DEFINE", "K", "AS", "1"])
+    expect.equal("its COPY is a COPY statement", [c.name for c in cobol_text.copy_statements(toks)], ["T1"])
+
+
+def case_a_function_the_repository_names_needs_no_function_word(expect):
+    """§2002:12.2.7.3 GR13."""
+    data = ("       WORKING-STORAGE SECTION.", "       01 X PIC X.")
+    repository = ("       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       REPOSITORY.")
+    shows = ("UPPER-CASE (X).", "LENGTH (X).", "MAX (1 2).")
+    expect.equal("ALL INTRINSIC", _issues(data, *shows, environment=(*repository, "           FUNCTION ALL INTRINSIC.")),
+                 ["FUNCTION LENGTH", "FUNCTION MAX"])
+    expect.equal("the named ones alone", _issues(data, *shows, environment=(
+        *repository, "           FUNCTION F1 FUNCTION UPPER-CASE LENGTH INTRINSIC.")), ["FUNCTION LENGTH", "MAX"])
+    expect.equal("none without a specifier", _issues(data, *shows), ["UPPER-CASE", "LENGTH", "MAX"])
+
+
+def case_a_literal_continued_with_a_floating_indicator_is_one_literal(expect):
+    """§2002:6.1.2, 6.2.4 SR2, 6.3.1 p2: the hyphen after the closing quotation symbol continues the literal, across comment
+    and blank lines (6.2.4 p8, 6.3.1 p4), in both forms, and never reads as an operator."""
+    fixed = _toks(*HEAD, '           DISPLAY "AB"-  ', "      * a comment", "", '               "CD"-', "      *> another",
+                  '      D        "EF" "G"', "           STOP RUN.")
+    expect.equal("fixed form", [t.text for t in fixed if t.kind == cobol_text.ALPHANUMERIC], ['"ABCDEF"', '"G"'])
+    expect.equal("no operand of the DISPLAY is refused", _operands(fixed), [])
+    free = cobol_text.tokenize(cobol_text.read_lines(
+        "PROCEDURE DIVISION.\nDISPLAY 'IT'-\n\n*> between\n  'S' N'X'-\n'Y'\nSTOP RUN.\n", "free"))
+    expect.equal("free form, a national literal too", [t.text for t in free if t.text[-1] == "'"], ["'ITS'", "N'XY'"])
+    held = _toks('           DISPLAY "A', "", '      -    "B".')
+    expect.equal("a blank line leaves a fixed-form literal open", [t.text for t in held], ["DISPLAY", '"AB"', "."])
 
 
 def case_a_portable_computer_name_is_the_suite_placeholder(expect):
@@ -750,6 +804,15 @@ def case_renames_takes_the_class_of_what_it_renames(expect):
                  _issues(data, "R1", "R2", "R3", "R4"), ["R2", "R3"])
 
 
+def case_replace_also_and_last_off_keep_the_statement_before(expect):
+    """§2002:7.1.3.3 GR6, GR7."""
+    toks = _toks("       REPLACE ==A== BY ==P==.", "       A B.", "       REPLACE ALSO ==B== BY ==Q== ==A== BY ==R==.",
+                 "       A B.", "       REPLACE LAST OFF.", "       A B.", "       REPLACE ALSO ==B== BY ==S==.",
+                 "       REPLACE OFF.", "       A B.", "       REPLACE LAST OFF.", "       A B.")
+    expect.equal("the words each statement in effect leaves", " ".join(t.text for t in cobol_text.apply_replace_statements(toks)),
+                 "P B . R Q . P B . A B . A B .")
+
+
 def case_replace_period_in_pseudo_text(expect):
     plain = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==.", "           SHOW.", "           STOP RUN.")
     holds = _toks(*HEAD, "       REPLACE ==SHOW== BY ==DISPLAY N==", "           ==Q== BY ==P2. CONTINUE==.", "           SHOW.",
@@ -767,6 +830,18 @@ def case_replacing_operands_may_be_the_word_by_and_a_function_identifier(expect)
                  _operands(expand), [])
     expect.equal("the replaced text holds the literals", [t.text for t in expand if t.kind == cobol_text.ALPHANUMERIC],
                  ['"A"', '"B"', '"7"'])
+
+
+def case_same_as_and_type_take_the_description_they_name(expect):
+    """§2002:13.16.47.3 GR1, GR2; §2002:13.16.55.3 GR1, GR2."""
+    data = ("       WORKING-STORAGE SECTION.", "       01 T TYPEDEF.", "          02 TA PIC X.", "          02 TB COMP PIC 9.",
+            "       01 X PIC X(3).", "       01 N PIC 99.", "       01 G USAGE NATIONAL.", "          02 GI PIC 9.",
+            "       01 V TYPE T.", "       01 W SAME AS X.", "       01 M SAME AS N.", "       01 I SAME AS GI OF G.",
+            "       01 R.", "          02 RV TYPE TO T.", "          02 RX SAME X.", "       01 L SAME AS NOWHERE.",
+            "       01 C.", "          02 CC SAME AS C.")
+    expect.equal("a group holds the subordinate items, an item has the class, a group's usage is taken along",
+                 _issues(data, "V.", "TA OF V.", "TB OF V.", "W.", "M.", "I.", "R.", "RX.", "TA OF RV.", "L."),
+                 ["V", "TB", "M", "I", "R", "L"])
 
 
 def case_signed_binary_packed_and_scaled_items_are_offered_with_their_value_pictures(expect):
@@ -1124,6 +1199,23 @@ def case_the_computer_name_substitution_holds_the_shared_fixture(expect):
         except ValueError:
             got = None
         expect.equal(case["name"], got, None if case.get("refused") else case["output"])
+
+
+def case_the_free_form_part_of_a_fixed_form_text_has_no_margin(expect):
+    long = " " * 80 + "DISPLAY X."
+    expect.equal("the lines a SOURCE FORMAT directive puts in free form are not judged", cobol_text.program_text_past_margin(
+        "\n".join(["       >>SOURCE FORMAT IS FREE", long, ">>SOURCE FIXED", long])), [4])
+
+
+def case_the_partial_word_phrases_replace_the_end_of_a_text_word(expect):
+    """§2002:7.1.2.3 GR10, §2002:7.1.3.3 GR8b, GR8f."""
+    lib = _toks("       XX-A OLD-XX XX.")
+    copy = _toks("       COPY T REPLACING LEADING ==XX== BY ==YY==", "           TRAILING ==-XX== BY == ==.")
+    expect.equal("LEADING and TRAILING, a partial-word-2 of no text word deleting the match",
+                 [t.text for t in cobol_text.expand_copies(copy, lambda n: lib)], ["YY-A", "OLD", "YY", "."])
+    named = _toks("       REPLACE LEADING BY TRAILING. LEADING-A LEADING.")
+    expect.equal("LEADING with no pseudo-text delimiters is a word", [t.text for t in cobol_text.apply_replace_statements(named)],
+                 ["LEADING-A", "TRAILING", "."])
 
 
 def case_usage_a_later_edition_usage_is_refused_below_it(expect):

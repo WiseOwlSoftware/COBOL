@@ -150,6 +150,7 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
             for number in cobol_text.program_text_past_margin(program_text):
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
+    expanded = cobol.without_directives(expanded)
     for issue in cobol.display_issues(expanded):
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
