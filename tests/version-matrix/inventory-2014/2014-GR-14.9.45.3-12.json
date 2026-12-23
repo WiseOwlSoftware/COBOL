@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.45.3-12",
+ "rule-digest": "809b50e19e49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#SetIo",
+ "test-ref": "conformance:cases/14.9.49-USE/pb367b_use_selection_tiers; conformance:cases/14.8.45@2002-USE-STATEMENT/2002-GR-14_8_45_3-12; conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_41",
+ "notes": "§2014:14.9.45.3 GR12. Arms: non-fatal status returns to the next statement for exception-name-2 level-3 and level-2 with FILE and for exception-name-1 (pb367b AFTER-F1, AFTER-F2, AFTER-F3; 2002-GR-14_8_45_3-12); fatal status, implementor determines: EC-I-O-LINAGE runs the format 3 procedure and then ends the run unit (T14_41: AFTER OPEN would appear)."
+}

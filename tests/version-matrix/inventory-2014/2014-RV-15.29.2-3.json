@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.29.2-3",
+ "rule-digest": "ba7d93a206d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Table12StatementNames.cs#Table12StatementNames",
+ "test-ref": "conformance:cases/15.29@2014-EXCEPTION-STATEMENT-function/2014-RV-15_29_2-3; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/2002-RV-15_27_2-3; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/g2-exception-statement-31; conformance:cases/15.29@2014-EXCEPTION-STATEMENT-function/2014-RV-15_29_2-3-2; conformance:cases/15.29@2014-EXCEPTION-STATEMENT-function/2014-RV-15_29_2-3-3",
+ "notes": "§2014:15.29.2 RV3. Arms: table 13 names across the procedural statements (three placed cases), including GO TO for a GO written without TO, which a compiler returning the first source word would print as GO; COMPUTE, DIVIDE and STRING also 2002-RV-15_27_2-3 and g2-exception-statement-31."
+}

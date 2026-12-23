@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.36.2-2",
+ "rule-digest": "0ceb2d4ffd85",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FormatKindsAdmittedBy",
+ "test-ref": "conformance:cases/15.36@2014-FORMATTED-DATETIME-function/2014-AR-15_36_2-2; conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera; conformance:cases/15.36@2014-FORMATTED-DATETIME-function/2014-AR-15_36_2-2-2",
+ "notes": "§2014:15.36.2 AR2. Arms: date-only and time-only formats refused (one placed case each); combined accepted (their controls); a string that is no format refused (pb11-format-kind-chimera)."
+}

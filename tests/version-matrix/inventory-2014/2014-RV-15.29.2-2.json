@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.29.2-2",
+ "rule-digest": "6ac5f04a83ab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Statement; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#StatementLength; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+ "test-ref": "conformance:cases/15.29@2014-EXCEPTION-STATEMENT-function/2014-RV-15_29_2-2; conformance:cases/15.27@2002-EXCEPTION-STATEMENT-FUNCTION/g2-exception-statement-31; conformance:cases/7.2.19@2002-TURN-DIRECTIVE/g2tn05_with_location",
+ "notes": "§2014:15.29.2 RV2. Arms: uppercase although the statement is written in lowercase (the placed case); 31 characters (g2-exception-statement-31, A-TL); left-justified and space-filled (both, and g2tn05_with_location)."
+}
