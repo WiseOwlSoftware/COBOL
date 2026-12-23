@@ -86,6 +86,17 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
         ("    DISPLAY X\"ABC\".", "COBOL1635"),           // three hexadecimal digits
         ("    DISPLAY B\"102\".", "COBOL2630"),           // a boolean literal holding '2'
         ("    DISPLAY N\"OPEN.", "COBOL5563"),            // a national literal its line ends inside
+        ("    DISPLAY\"AB\".", "COBOL2633"),              // an opening delimiter against the word before it
+        ("    DISPLAY \"AB\"ZZ1.", "COBOL2633"),          // a closing delimiter against the word after it
+        ("    DISPLAY \"AB\"(1:1).", "COBOL2633"),        // a left parenthesis is no separator after a literal
+        ("    DISPLAY \"AB\".DISPLAY A.", "COBOL2632"),   // the period after a literal without its space
+        ("COPY\"NOSUCH\".", "COBOL2633"),                // the library-text literal against COPY
+        ("COPY NOSUCH REPLACING ==\"A\"C== BY ==B==.", "COBOL2633"), // a literal of pseudo-text
+        (">>IF 1 = 1\n    DISPLAY\"AB\".\n>>END-IF", "COBOL2633"),  // a nested false path
+        (">>IF \"A\"= \"A\"\n>>END-IF", "COBOL2633"),    // a compiler directive's operand
+        (">>DEFINE 1-2 AS 1", "COBOL2651"),              // a compilation-variable-name with no letter
+        (">>IF 1-2 IS DEFINED\n>>END-IF", "COBOL2693"),
+        ("01 C CONSTANT FROM 1-2.", "COBOL0001"),
         ("COPY .", "COBOL2449"),                          // a COPY statement naming no library text
         ("COPY NOSUCH REPLACING ==A== BY.", "COBOL2449"), // a REPLACING operand with no replacement
         ("01 C CONSTANT FROM.", "COBOL0001"),             // FROM naming no compilation-variable-name-1
@@ -108,7 +119,8 @@ public sealed class TextManipulationStageOrderTests : WiseOwlCobolTestBase
         // NOSUCH exists in no library: step 1 lets the false path's lines be omitted from the expanded group, so the COPY
         // statement is judged for its syntax and its library text is not incorporated (CBL3620 would say it is missing).
         var (text, diagnostics) = Manipulate(InFalsePath(
-            "COPY NOSUCH REPLACING ==A== BY ==B==.\n01 C CONSTANT IS GLOBAL FROM V.\n    DISPLAY \"CLOSED\" X\"AB\" B\"10\" N\"N\"."), edition);
+            "COPY NOSUCH REPLACING ==A== BY ==B==.\n01 C CONSTANT IS GLOBAL FROM V.\n    DISPLAY \"CLOSED\" X\"AB\" B\"10\" N\"N\"."
+            + "\n    DISPLAY (\"A\"), \"B\"; \"C\".\nEXEC SQL SELECT A||\"B\"||C END-EXEC.\n>>PAGE\"X\"\n>>IF (\"A\" = \"A\")\n>>END-IF"), edition);
         Assert.False(diagnostics.HasErrors, string.Join("\n", diagnostics.Diagnostics));
         Assert.Contains("KEPT", text);
     }

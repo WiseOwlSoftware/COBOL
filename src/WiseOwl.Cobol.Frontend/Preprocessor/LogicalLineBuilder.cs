@@ -342,8 +342,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             if (!fixedContinuation)
             {
                 Classify(site, PhysicalLineKind.Blank);
-                Discard(site);   // a blank line (§2023:6.3.6): discarded; a blank continuation has no text to append
+                Discard(site);   // a blank line (§2023:6.3.6): discarded
             }
+            else ContinueWithoutText(site);
             return;
         }
         if (CommentAt(text, first))
@@ -363,6 +364,28 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         else if (_latest >= 0 && _literal.AwaitsFloating) ContinueFloating(text, first, site, fixedContinuation);
         else if (_latest >= 0 && fixedContinuation) ContinueFixed(text, first, site);
         else NewLine(text, site);
+    }
+
+    /// <summary>A line whose indicator area holds the hyphen and whose program-text area is all spaces. "A blank line is one that
+    /// contains only space characters between margin C and margin R" (§2023:6.3.6; §2014:6.3.5; §2002:6.2.5; §1985:IV.7.2.3 "blank from
+    /// margin C to margin R, inclusive"), and the indicator area lies between those margins, so this is no blank line to pass over: it
+    /// is the continuation line.
+    /// <list type="bullet">
+    /// <item>A literal is being continued: the line's first nonblank character shall be the literal's quotation symbol, and it has
+    /// none, whichever indicator says the literal goes on (COBOL2684). The literal stays open, so the line after it is read as the
+    /// continuation the author meant and the one fault is reported once.</item>
+    /// <item>The continued line ended on its literal's quotation symbol: nothing doubles it here, so it closed the literal, and a
+    /// later continuation line follows a closed literal.</item>
+    /// <item>Anything else is being continued (a word, a number, the text between complete words): the program-text area "may
+    /// contain" all spaces under any indicator (§2023:6.3.4; §2014:6.3.3; §2002:6.2.3), and its content from the first nonblank
+    /// character on, which is none, is appended (§2023:6.5 GR6b). The line is legal and adds nothing; the next continuation line
+    /// still continues the latest logical line.</item>
+    /// </list></summary>
+    private void ContinueWithoutText(TextSite site)
+    {
+        if (_latest < 0 || _latestIsDirective || !_literal.InLiteral) return;
+        if (_literal.PendingClose && !_literal.AwaitsFloating) _literal = LiteralState.Outside;
+        else gates.OnContinuationWithoutQuote(file, site.Line, _literal.Quote);
     }
 
     /// <summary>§2023:7.3.3 SR1: a line that would continue a compiler directive line — a fixed-form hyphen in column 7, or
@@ -430,7 +453,15 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // §2023:6.5 GR6b: "the content of the program-text area, beginning with the first non-space character, is
             // appended immediately to the right of the last character in the latest logical line". Which element the break
             // divides is ContinuedCharacterString's answer, and what the edition says of breaking it is the gates'.
-            if (LastNonSpace(head) is { } prev)
+            head = head.TrimSpacesEnd();
+            // §2023:7.3.3 SR1: the directive indicator on one line and its directive word, or the word's end, on the next is a
+            // compiler directive that is not "specified on one line". That is the one fault of the join, which is kept, so the
+            // directive the author meant is read. An indicator that is itself split is that fault (COBOL2496), below.
+            bool completesDirective = gates.HasCompilerDirectives
+                && head.AsSpan().TrimStart(' ').StartsWith(CompilerDirectiveLine.Indicator, StringComparison.Ordinal)
+                && IsDirectiveLine(head + area[first..]);
+            if (completesDirective) gates.OnDirectiveContinued(file, site.Line, site.Col(first));
+            else if (LastNonSpace(head) is { } prev)
             {
                 ReportBrokenElement(head, area[first..], site);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 SR2: "All characters composing any multiple-character separator or
@@ -440,10 +471,12 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
                     if (prev == indicator[0] && area.AsSpan(first).StartsWith(indicator.AsSpan(1), StringComparison.Ordinal))
                         gates.OnSplitFloatingIndicator(file, site.Line, indicator);
                 foreach (var token in MultipleCharacterSeparators)
-                    if (prev == token[0] && area.AsSpan(first).StartsWith(token.AsSpan(1), StringComparison.Ordinal))
+                    if (prev == token[0] && area.AsSpan(first).StartsWith(token.AsSpan(1), StringComparison.Ordinal)
+                        && (token != InvocationOperator || CanBeInvocationOperator(head, area.AsSpan(first))))
                         gates.OnSplitSeparator(file, site.Line, token);
             }
-            Join(head.TrimSpacesEnd(), area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
+            Join(head, area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
+            _latestIsDirective |= completesDirective;
             return;
         }
 
@@ -611,7 +644,16 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
 
     /// <summary>The multiple-character separator and the invocation operator (§2023:8.3.5 SR6) the pseudo-text delimiter, §2023:8.3.5
     /// 7) the invocation operator <c>::</c>) that §2023:6.3.5 SR2 requires on one line.</summary>
-    private static readonly string[] MultipleCharacterSeparators = ["==", "::"];
+    private static readonly string[] MultipleCharacterSeparators = ["==", InvocationOperator];
+
+    private const string InvocationOperator = "::";
+
+    /// <summary>Whether two colons, one ending <paramref name="head"/> and one beginning <paramref name="next"/>, can be the invocation
+    /// operator, "which shall be immediately preceded and followed by a separator space" (§2023:8.7.4), at an edition that has
+    /// it. Two colons with text on both sides (<c>:A:</c> continued by <c>:B:</c>, the tags of a COPY REPLACING operand) are no
+    /// operator but two separators, each on one line.</summary>
+    private bool CanBeInvocationOperator(string head, ReadOnlySpan<char> next) => gates.HasInvocationOperator
+        && (head.Length == 1 || head[^2] == ' ' || next.Length == 1 || next[1] == ' ');
 
     /// <summary>The form of continuation a literal has been continued with so far (§2023:6.2.3.2 SR4: "A given literal shall
     /// not be continued with more than one form of continuation").</summary>

@@ -29,7 +29,7 @@ A separator or operator of more than one character, such as the pseudo-text deli
 rule 2: "All characters composing any multiple-character separator or multiple-character indicator shall be specified
 on the same line. All characters forming an invocation operator shall be specified on the same line." COBOL-85's
 continuation ([§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)) joins the continuation line to the last
-nonblank character of the line before it, so it too reports the split delimiter.
+nonblank character of the line before it, so it too reports the split `==`; it has neither of the other two.
 
 To fix it, write all the characters of the separator on one line. Break the line before the separator, or after it.
 <!-- /hand:cause -->

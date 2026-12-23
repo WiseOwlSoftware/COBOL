@@ -420,6 +420,7 @@ public static partial class ConditionalCompilationProcessor
                 bool changesState = false;
                 bool emitting = _stack.Count == 0 || _stack.Peek().Emitting;
                 var (keyword, rest) = SplitDirective(trimmed);
+                int reportedBefore = _bag?.Diagnostics.Count ?? 0;
                 // ── THE edition gate for EVERY compiler directive ────────────────────────
                 // ISO §2023:7.3.2 gives ONE general format for all of them — `>>compiler-instruction` — and
                 // §2023:7.3.3 SR6 opens compiler-instruction with a compiler-directive word (§2023:8.12). So "may this
@@ -642,6 +643,12 @@ public static partial class ConditionalCompilationProcessor
                         }
                         break;
                 }
+                // The literals of the operand and the separators beside them, for every directive and in every branch: the operand is
+                // read by a parser that skips spaces, so a missing one never stops it. Asked last, of a line nothing else refused: a
+                // separator the directive could not be read without (>>DEFINE V AS"X") is already the reported fault.
+                if (_bag is not null && CompilerDirectiveCatalog.IsDirective(keyword) && !_bag.Diagnostics.Skip(reportedBefore).Any(d => d.IsError))
+                    foreach (var v in InitialTextLiterals.OfDirectiveLine(line, keyword, _edition))
+                        _bag.ReportError(v.Descriptor.Code, v.Message, origin.Locate(v.At), default);
                 _encounters.Add(new StateEncounter(_renderBase + output.Count, changesState));
                 output.Add(emit);
                 outputOrigins.Add(emit.Length == 0 ? origin.AsConsumedDirective() : origin);
@@ -910,7 +917,7 @@ public static partial class ConditionalCompilationProcessor
         // §2023:8.3.2.1 applies to the compilation-variable-name — a word the tree-walk funnel never sees. Checked at
         // the DEFINITION site (the root: an over-long word can never become defined, so a reference-site spelling
         // is already diagnosed as an unknown variable). Report and continue, matching the funnel's posture.
-        foreach (var (code, violation, flag) in CobolWordRule.DirectiveWordViolations(name, dialectLevel)) diag.WordRule(code, violation, flag);
+        diag.CompilationVariableName(name);
         if (!apply)
         {
             // A DEFINE in an omitted branch changes nothing, but it is still a directive in the initial source text, so its
@@ -1078,6 +1085,7 @@ public static partial class ConditionalCompilationProcessor
             ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseOperand(t, diag.Edition) is not null);
             return null;
         }
+        if (!compiled) diag.ScreenNames(frag, definedConditionsOnly: false);
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -1090,6 +1098,7 @@ public static partial class ConditionalCompilationProcessor
             ReportUnparsed(text, diag, where, t => DirectiveExpressionFragment.ParseCce(t, diag.Edition) is not null);
             return null;
         }
+        diag.ScreenNames(frag, definedConditionsOnly: compiled);
         return diag.ScreenFragment(frag, text, compiled) ? frag : null;
     }
 
@@ -1407,10 +1416,27 @@ public static partial class ConditionalCompilationProcessor
             if (bag is not null) new BagSink(bag, at).Report(FlagOptions.Warning(option, where, edition));
         }
 
-        /// <summary>COBOL1567 / COBOL2773 — the §2023:8.3.2.1 word length and word characters of a directive-carried
-        /// word, the SAME codes and text the tree-walk funnel emits (CobolWordRule owns both).</summary>
-        public void WordRule(string code, string violation, EditionFlag? flag) =>
-            bag?.Report(code, DiagnosticSeverity.Error, violation, At, default, flag);
+        /// <summary>COBOL1567 / COBOL2773 / COBOL2693 — the word length, the word characters and the letter of a
+        /// compilation-variable-name, a user-defined word (§2023:8.3.2.2.3), under the codes and in the text the tree-walk funnel and
+        /// the declaration funnel use (<see cref="CobolWordRule"/> owns the rules).</summary>
+        public void CompilationVariableName(string name)
+        {
+            foreach (var (code, violation, flag) in CobolWordRule.UserDefinedWordViolations(name, "compilation-variable-name", edition))
+                bag?.Report(code, DiagnosticSeverity.Error, violation, At, default, flag);
+        }
+
+        /// <summary>The compilation-variable-names of a parsed directive fragment, each a word the lexer made: <c>1-2</c> is one, and a
+        /// numeric literal or an arithmetic expression (<c>1 - 2</c>, whose operator has its spaces) is none. In a compiled branch
+        /// only the name of a defined condition is asked (<paramref name="definedConditionsOnly"/>): it is legal for a variable nobody
+        /// defined, so nothing else judges it, where any other operand names a defined variable, whose DEFINE was judged, or is refused
+        /// as undefined.</summary>
+        public void ScreenNames(Antlr4.Runtime.Tree.IParseTree fragment, bool definedConditionsOnly)
+        {
+            if (fragment is CobolParserCore.CobolWordContext word
+                && (!definedConditionsOnly || word.Parent is CobolParserCore.DefinedConditionContext))
+                CompilationVariableName(CobolWordRule.WrittenSpelling(word, word.GetText()));
+            for (int i = 0; i < fragment.ChildCount; i++) ScreenNames(fragment.GetChild(i), definedConditionsOnly);
+        }
 
         private void Emit(string code, string message) =>
             bag?.ReportError(code, message, At, default);

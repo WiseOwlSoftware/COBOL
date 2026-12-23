@@ -17,8 +17,9 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <list type="bullet">
 /// <item>COPY statements, by the parse of an included one, without their library text
 /// (<see cref="CopyProcessor.CheckOmittedCopyStatements"/>);</item>
-/// <item>literal text-words (§2002:7.1.1.4 2)): closed, and their content within the literal rules
-/// (<see cref="Parsing.LiteralScreen.ReportIncorrect"/>);</item>
+/// <item>literal text-words (§2002:7.1.1.4 2)): closed, their content within the literal rules, and the separators required
+/// before and after them written (<see cref="InitialTextLiterals.Of(in TextWord, EditionInfo)"/>); the text of an embedded
+/// precompiler block is another language and holds none;</item>
 /// <item>constant entries specifying a FROM phrase: compilation-variable-name-1 written after FROM, then the separator period
 /// (§2002:13.9.1; §2014:13.10.1; §2023:13.10.2; <see cref="ConstantEntryFromPhrase"/>).</item>
 /// </list>
@@ -44,10 +45,13 @@ internal static class FalsePathSyntax
             while (nextCopy < copies.Count && copies[nextCopy].End <= word.Start) nextCopy++;
             if (nextCopy < copies.Count && copies[nextCopy].Start <= word.Start) continue;   // judged by the statement's parse
             if (TextCarrier.DebugLine.HoldsLineAt(text, word.Start)) continue;
-            if (word.Kind == TextWordKind.Literal)
-                Parsing.LiteralScreen.ReportIncorrect(word.Value, edition,
-                    (descriptor, message) => diagnostics.ReportError(descriptor.Code, message + " — " + Rule(edition),
-                        omitted.LocateAt(word.Start), default));
+            if (InitialTextLiterals.EmbeddedBlockEnd(word, edition) is var blockEnd and > 0)
+            {
+                while (i + 1 < words.Count && words[i + 1].Start < blockEnd) i++;
+            }
+            else if (word.Kind == TextWordKind.Literal)
+                foreach (var v in InitialTextLiterals.Of(word, edition))
+                    diagnostics.ReportError(v.Descriptor.Code, v.Message + " — " + Rule(edition), omitted.LocateAt(v.At), default);
             else if (ConstantEntryFromPhrase.At(words, i) is { } entry
                 && ConstantEntryFromPhrase.Incorrect(words, entry, textMayGoOn: false) is { } incorrect)
                 diagnostics.ReportError(DiagnosticDescriptors.COBOL0001.Code,
