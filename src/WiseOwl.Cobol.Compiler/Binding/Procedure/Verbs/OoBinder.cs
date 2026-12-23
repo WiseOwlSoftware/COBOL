@@ -1817,8 +1817,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
             case BoundStringLiteral { Category: PicCategory.Boolean } boolLit:
                 // A BOOLEAN literal (or a boolean concatenation expression, §2023:8.8.3.3 GR3) is a boolean VALUE with no
                 // storage, so it rides the boolean channel — Table 16's BOOLEAN row (§2023:14.8.2.3.3 rule 2d), the same
-                // receivers the boolean-expression arm takes, from the SAME rule. A LITERAL contributes no item width
-                // to §2023:8.8.2 GR10, so the value crosses at the formal's width (BooleanRenderer.RenderAtItemWidth).
+                // receivers the boolean-expression arm takes, from the SAME rule.
                 var boolLitVerdict = ContentArgumentVerdict(oof, LiteralArg(null) with { ContentBool = new BoundBoolLiteral(boolLit.Value) });
                 if (boolLitVerdict.Refusal is { } blErr)
                 {
