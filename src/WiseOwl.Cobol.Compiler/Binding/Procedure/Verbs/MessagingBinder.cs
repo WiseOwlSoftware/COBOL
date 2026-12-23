@@ -40,6 +40,9 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         var references = r.dataReference();
         BoundStatement? refusal = null;
         Place? from = null, into = null, length = null;
+        // "GIVING" is an underlined word outside every bracket of the format, so it is required (§2023:5.2.2).
+        if (ctx.Validation.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
+            refusal = BoundRejected.Reported(ctx.Edition);
         if (ScreenName(references[0], "RECEIVE data-name-1", ReceiveClause)) from = Receiving(references[0], ref refusal);
         else refusal ??= BoundRejected.Reported(ctx.Edition);
         into = Receiving(references[1], ref refusal);

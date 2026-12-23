@@ -78,17 +78,17 @@ public static class DispatchResult
     /// transfer: it is asked inside <c>__RunUse</c>, before any raise site's landing has left the statement.</summary>
     public static bool CompletedNotNormally(int result) => result == ResumeNext || result == NotNormal || result >= 0;
 
-    /// <summary>Does a raise site that selected a procedure LET THE INTERRUPTED STATEMENT FINISH? True when no RESUME
-    /// redirected control: the procedure fell off its end (<see cref="Normal"/>, or <see cref="NotNormal"/> — how it
-    /// completed does not matter to a statement whose own rule names the continuation, §2023:14.6.13.1.4 GR3) or none
+    /// <summary>Does a raise site that selected a procedure LET THE INTERRUPTED STATEMENT FINISH? Asked of
+    /// <see cref="ExceptionEngine.NonfatalOutcomeOf"/>'s result: true when the procedure fell off its end and the statement goes on
+    /// (<see cref="Normal"/>, or <see cref="NotNormal"/>: how it completed does not matter to it, §2023:14.6.13.1.4 GR3) or none
     /// qualified (<see cref="NoHandler"/>, #4).</summary>
     public static bool FinishesStatement(int result) => result is Normal or NoHandler or NotNormal;
 
     /// <summary>The result an I-O hook's SUCCESSFUL arm hands the verb site after selecting over a nonfatal warning
     /// (§2023:14.6.13.1.4 2)/3)): nothing applied (<see cref="NoHandler"/>) is <see cref="Normal"/>, a
     /// handler that fell off its end (<see cref="Normal"/> or <see cref="NotNormal"/>) is <see cref="HandledNonfatal"/>
-    /// — the statement's NOT phrase is skipped — and a RESUME action passes through unchanged.</summary>
-    [GeneratedCodeCallable]
+    /// — the statement's NOT phrase is skipped — and a RESUME action passes through unchanged. Asked through
+    /// <see cref="ExceptionEngine.HandledWarning"/>, which counts it.</summary>
     public static int ForHandledWarning(int selected) =>
         selected == NoHandler ? Normal : selected is Normal or NotNormal ? HandledNonfatal : selected;
 

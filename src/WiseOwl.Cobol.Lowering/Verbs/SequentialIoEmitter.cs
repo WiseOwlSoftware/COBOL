@@ -66,11 +66,10 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     /// every I-O statement and at every edition (the determination is on <see cref="UseTierEmitter"/>),
     /// and the only per-statement inputs are the phrases it wrote, which are the flags
     /// below.</para></summary>
-    /// <para>⛔ THE RESULT CARRIES THE NOT-PHRASE GATE. A raised-and-handled nonfatal condition on a
-    /// SUCCESSFUL statement (EC-I-O-WARNING on a '0x' status) runs the WHEN / USE and then "the imperative-statement in
-    /// [the NOT] phrase is not executed" (§2023:14.6.13.1.4 2)/3); §2023:9.1.14 item 2 gives the NOT INVALID KEY phrase to a
-    /// successful completion that nothing interrupted). <see cref="UseHookResult.NotPhraseGate"/> is the C#
-    /// condition a statement's NOT phrase must also satisfy — null where no EC hook can interrupt it.
+    /// <para>A raised-and-handled nonfatal condition on a SUCCESSFUL statement (EC-I-O-WARNING on a '0x' status) runs the
+    /// WHEN / USE and then "the imperative-statement in [the NOT] phrase is not executed" (§2023:14.6.13.1.4 2)/3);
+    /// §2023:9.1.14 item 2 gives the NOT INVALID KEY phrase to a successful completion that nothing interrupted): the check counts
+    /// it (<c>ExceptionState.HandledWarning</c>) and <see cref="ConditionalPhrase"/> reads the count.
     /// <paramref name="successArm"/> is a call from a statement's SUCCESS branch (a sequential READ, whose failure
     /// branch owns the plain hook): only the EC bridge can raise there, so nothing is emitted without an EC-I-O
     /// mask.</para></summary>
@@ -141,14 +140,14 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
                 // ENABLED fatal condition with no procedure returns NoHandler too (the verb disposes of it, §2023:14.6.13.1.3
                 // 2)), so a SORT/MERGE transfer adds the "not enabled" half an explicit statement gets from that throw.
                 var noHandler = Is(result, Runtime.Exceptions.DispatchResult.NoHandler);
-                return new UseHookResult(notNormalLabel is not null, Is(result, Runtime.Exceptions.DispatchResult.Normal),
+                return new UseHookResult(notNormalLabel is not null,
                     Uncovered(verbDisposes ? b.Logical(LogicalOp.AndAlso, noHandler, b.Unary(UnaryOp.Not, CheckingEnabled(b, key, mask))) : noHandler));
             }
             if (!ctx.Element.UseDecls)
             {
                 body.AddRange(EmitItem8Rollback(b, Item8Question()));   // no declarative: the question and the ROLLBACK are adjacent
                 Completed(b.Constant(Flag, false));
-                return new UseHookResult(false, null, Uncovered(null));
+                return new UseHookResult(false, Uncovered(null));
             }
             // An ON EXCEPTION phrase is the statement's own handler for EVERY unsuccessful family (§2023:14.9.10.4
             // GR20c) — no declarative runs, and the plain path has no EC to raise, so the hook is a no-op (item 1
@@ -163,9 +162,9 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
             {
                 NotNormal(plainResult);
                 Completed(Is(plainResult, Runtime.Exceptions.DispatchResult.Normal));
-                return new UseHookResult(notNormalLabel is not null, null, Uncovered(Is(plainResult, Runtime.Exceptions.DispatchResult.NoHandler)));
+                return new UseHookResult(notNormalLabel is not null, Uncovered(Is(plainResult, Runtime.Exceptions.DispatchResult.NoHandler)));
             }
-            return new UseHookResult(false, null, Uncovered(plain.Ran is { } ran ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(ran))) : null));
+            return new UseHookResult(false, Uncovered(plain.Ran is { } ran ? b.Unary(UnaryOp.Not, b.Load(b.LocalAt(ran))) : null));
 
             // ⛔ A FATAL I-O STATUS WITH NEITHER A FILE STATUS CLAUSE NOR AN APPLICABLE USE PROCEDURE TERMINATES THE RUN
             // UNIT (Annex A.1 item 103, docs/CONFORMANCE.md DOC-A.1-103). §2023:9.1.13.1 leaves the action
@@ -376,27 +375,23 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
         return [b.If(cond, b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.TerminateOnUncoveredFatalStatus, null, key, b.Constant(Str, verb)))))];
     }
 
-    /// <summary>A NOT phrase's body (rendered by <see cref="ConditionalPhrase.Not"/>), behind <see cref="UseHookResult.NotPhraseGate"/> when the statement's hook can
-    /// interrupt a successful completion — else the bare list, so a build with no enabled EC-I-O
-    /// name emits byte-identical text. It takes the whole <paramref name="hook"/>, never its gate string: a caller
-    /// with no hook to pass cannot render a NOT phrase here, so the gate cannot be dropped on the way.</summary>
-    internal ImmutableArray<EmitStmt> EmitNotPhrase(UseHookResult hook, IReadOnlyList<BoundStatement> body)
+    /// <summary>The NOT phrase of an arm that is itself the statement's success (rendered by <see cref="ConditionalPhrase.Not"/>).</summary>
+    internal ImmutableArray<EmitStmt> EmitNotPhrase(IReadOnlyList<BoundStatement> body)
     {
         var b = ctx.RequiredTree("an input-output statement").Builder;
         using var family = b.Family(EmitFamily.FileInputOutput);
-        return ConditionalPhrase.Not(b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, hook.NotPhraseGate));
+        return ConditionalPhrase.Not(b, statements, body, new NotPhraseNodes(null, ComplementsPhrase: false, Gate: null));
     }
 
 
 
     /// <summary>What <see cref="EmitUseHook"/> tells its statement: whether the hook can leave the statement by a
     /// transfer the USE-procedure's completion rules turn on (<see cref="Terminable"/>, the SORT/MERGE
-    /// implicit transfers), and the C# condition the statement's NOT phrase must also satisfy
-    /// (<see cref="NotPhraseGate"/> — null when no EC-I-O hook can interrupt a success).
+    /// implicit transfers).
     /// <para><see cref="Uncovered"/> is set for the SORT/MERGE implicit transfers only: the question
     /// DOC-A.1-103 asks of a fatal status, which the verb's disposition renders; null when the file's FILE STATUS
     /// clause covers the status. An explicit statement's hook renders that termination itself.</para></summary>
-    internal readonly record struct UseHookResult(bool Terminable, EmitExpr? NotPhraseGate, UncoveredFatal? Uncovered = null);
+    internal readonly record struct UseHookResult(bool Terminable, UncoveredFatal? Uncovered = null);
 
     /// <summary>DOC-A.1-103's "nothing covers this status" for a file with no FILE STATUS clause:
     /// <see cref="NoProcedure"/> is the C# test that no USE procedure applied and no checking is enabled for the raised
@@ -435,12 +430,12 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     private static EmitExpr NoRetryAmount(EmitBuilder b) => b.Constant(new PrimitiveType(Primitive.Int64), 0L);
 
     /// <summary><see cref="EmitInvalid"/> as nodes: the INVALID KEY / NOT INVALID KEY pair over the status local <paramref name="st"/> (§2023:9.1.14), through <see cref="ConditionalPhrase.Pair"/>.</summary>
-    internal ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik, UseHookResult hook)
+    internal ImmutableArray<EmitStmt> InvalidPhrase(EmitBuilder b, Local st, KeyedInvalidKey? ik)
     {
         if (ik is null) return [];
         EmitExpr Status() => b.Load(b.LocalAt(st));
         return ConditionalPhrase.Pair(b, statements, IoStatusClass.InvalidKey(b, Status()), ik.Invalid, ik.NotInvalid,
-            new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, hook.NotPhraseGate));
+            new NotPhraseNodes(IoStatusClass.Successful(b, Status()), ComplementsPhrase: false, Gate: null));
     }
 
     /// <summary>The resolved <c>RECORD VARYING … DEPENDING ON</c> item of <paramref name="file"/> (ISO §2023:13.18.43

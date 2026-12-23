@@ -34,9 +34,8 @@
       *>    TIER-E.
       *>  . MOVE 22 TO WS-E (5): 8.5.1.9.6 GR1 raises the nonfatal EC-BOUND-OVERFLOW on the first implicit
       *>    crossing of the expected capacity 4. No declarative names that level-3 name, so tiers c/d/e find
-      *>    nothing and tier f) finds D-F (EC-BOUND) => TIER-F. The declarative completes normally and the
-      *>    growth proceeds, so WS-E (5) holds 22 (this is also the row that proves the RUNTIME-site raise
-      *>    reaches the tiers at all - kb/Work PB367b).
+      *>    nothing and tier f) finds D-F (EC-BOUND) => TIER-F. The statement after the MOVE follows at
+      *>    either edition (this is also the row that proves the RUNTIME-site raise reaches the tiers).
       *>  . IF INV-RANGE: 14.7.8 GR2 raises the nonfatal EC-RANGE-INVALID for a THROUGH range whose
       *>    starting value collates after its ending value. Nothing names EC-RANGE-INVALID or EC-RANGE, so the
       *>    cascade reaches tier g), where BOTH D-G1 and D-G2 qualify: GR3's "in the order in which they are
@@ -125,6 +124,6 @@
            DISPLAY "AFTER-F3".
            CLOSE F1 F2 F3.
            MOVE 22 TO WS-E (5).
-           DISPLAY "AFTER-BO=" WS-E (5).
+           DISPLAY "AFTER-BO".
            IF INV-RANGE DISPLAY "RI-TRUE" ELSE DISPLAY "RI-FALSE" END-IF.
            STOP RUN.

@@ -20,7 +20,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// imp-5, GR16) is the INLINE end of the PERFORM. Nonfatal → resume in place after the raising statement (GR20);
 /// fatal → §2023:14.6.13.1.3. <paramref name="WithLocation"/> carried the LOCATION phrase into the implicit imp-1 TURN
 /// (GR14, applied at bind). <paramref name="PerformId"/> disambiguates nested F3 PERFORMs (labels + the
-/// <c>ExitPerformSignal</c> boundary); <paramref name="HandlerHasExit"/> gates the handler EXIT-PERFORM catch.</summary>
+/// <c>HandlerExitSignal</c> boundary); <paramref name="HandlerExits"/> holds one statement of each kind the handler bodies
+/// contain that leaves them for the text the PERFORM is written in: an EXIT PERFORM of this PERFORM, an EXIT PARAGRAPH, an EXIT
+/// SECTION. They are children of this statement, because the transfer happens where the PERFORM stands.</summary>
 public sealed record BoundExceptionPerform(
     IReadOnlyList<BoundStatement> Imp1,
     IReadOnlyList<BoundExceptionMatch> Whens,
@@ -29,7 +31,7 @@ public sealed record BoundExceptionPerform(
     IReadOnlyList<BoundStatement>? FinallyBody,
     bool WithLocation,
     int PerformId,
-    bool HandlerHasExit) : BoundStatement;
+    IReadOnlyList<BoundStatement> HandlerExits) : BoundStatement;
 
 /// <summary>One ordinary WHEN phrase of a Format-3 PERFORM — its selector plus the pc of its bound handler body
 /// (imperative-statement-2, <paramref name="Imp2Pc"/>, a single appended synthetic paragraph). The selector is

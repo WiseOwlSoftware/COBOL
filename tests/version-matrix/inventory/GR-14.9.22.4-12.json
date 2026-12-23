@@ -3,7 +3,7 @@
  "rule-digest": "8660317bf3be",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Tally; src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#OpenLeadingAnchors",
- "test-ref": "conformance:cases/14.9.22-INSPECT/pb1124_inspect_leading_anchor_at_first_eligible_cycle",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1124_inspect_leading_anchor_at_first_eligible_cycle; conformance:cases/14.9.22-INSPECT/l1p5_inspect_general_rules",
  "editions": "85,2002,2014,2023",
  "notes": "kb/Work PB1124: a LEADING run anchors at the first cycle inside its region, whichever operand that cycle matches."
 }

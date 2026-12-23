@@ -199,13 +199,12 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
         {
             dispatchState.CurrentPc = i;
             string paraName = bound.Paragraphs[i].CobolName;   // "" for the paragraph-name-OMITTED paragraph (§2023:14.4.3)
-            // An appended Format-3 handler pc-range (imp-2/3/4): mark the region so an EXIT PERFORM in
-            // its body throws ExitPerformSignal to the owning PERFORM boundary (§2023:14.9.14.4 GR4), not a
-            // dispatcher break. Owner = F3HandlerOwners[i − base] (the PerformId).
-            bool isHandler = bound.F3HandlerBasePc is int hb && i >= hb;
-            var f3saved = isHandler
-                ? dispatchState.SetF3Region(F3Region.Handler, bound.F3HandlerOwners![i - bound.F3HandlerBasePc!.Value])
-                : default;
+            // An appended Format-3 handler pc-range (imp-2/3/4): mark the case and the region, so a statement in its
+            // body that leaves the phrase throws HandlerExitSignal to the owning PERFORM boundary (§2023:14.9.14.4 GR4, GR6,
+            // GR7), not a dispatcher break. Owner = F3HandlerOwners[i − base] (the PerformId).
+            int? owner = bound.F3HandlerBasePc is int hb && i >= hb ? bound.F3HandlerOwners![i - hb] : null;
+            dispatchState.HandlerOwner = owner;
+            var f3saved = owner is { } performId ? dispatchState.SetF3Region(F3Region.Handler, performId) : default;
             var body = new List<EmitStmt>();
             // X3.23-1985 USE FOR DEBUGGING (VCR Table 7 row 7.17): a debug SUBJECT procedure fires
             // its debugging declarative just BEFORE its own body — populate DEBUG-ITEM from the
@@ -227,7 +226,8 @@ internal sealed class DispatchEmitter(EmitContext ctx, DispatchState dispatchSta
                 body.AddRange(dispatchState.DebugCauseNodes(ctx.Element, b, self, "FallThrough", bound.Paragraphs[i].SourceLine));
                 body.Add(Set(b, b.LocalAt(pc), b.Constant(Int, i + 1)));   // the section completes: control leaves the switch
             }
-            if (isHandler) dispatchState.RestoreF3Region(f3saved);
+            if (owner is not null) dispatchState.RestoreF3Region(f3saved);
+            dispatchState.HandlerOwner = null;
             body[0] = b.Commented(body[0], paraName.Length == 0 ? "(sentences without a paragraph-name)" : paraName, CommentPlacement.OwnLine);
             return b.Section([i], b.Block([.. body]));
         }
