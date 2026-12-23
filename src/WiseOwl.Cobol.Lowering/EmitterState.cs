@@ -496,8 +496,8 @@ internal sealed class EcState
     /// <summary>The size error conditions whose checking is enabled at the statement being emitted:
     /// §2023:14.6.13.1.1 raises a condition only "if checking for an exception condition is enabled", which is per
     /// level-3 NAME, never per family. The receiver-less numeric renders inside the statement — a relation operand, a
-    /// function argument, a subscript, a SET amount — take the CHECKED operators for exactly these (AddChecked /
-    /// MulChecked, the checked NUMVAL landing), so an intermediate that leaves its range raises the CobolSizeError of an
+    /// function argument, a subscript, a SET amount — take the CHECKED operators for exactly these (the scaled sum's range,
+    /// the binary64 operators, the checked NUMVAL landing), so an intermediate that leaves its range raises the CobolSizeError of an
     /// ENABLED name for the ambient EC-SIZE guard to dispatch (§2023:14.7.5 no-phrase rule 3 + §2023:14.6.13.1.3) and takes the
     /// not-enabled disposition (DOC-A.1-70: the unchecked value, execution continuing) for every other name. A name with
     /// no <see cref="SizeChecks"/> bit (EC-SIZE-ZERO-DIVIDE, -EXPONENTIATION) is raised by every kernel and dispatched or

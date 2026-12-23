@@ -120,12 +120,12 @@ internal static partial class NumericLanes
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
         public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
         public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false, ctx);
-        public NodeLane Visit(BoundIndexRef n) => Whole;
-        public NodeLane Visit(BoundLinageCounterRef n) => Whole;
-        public NodeLane Visit(BoundReportCounterRef n) => Whole;
-        public NodeLane Visit(BoundVaryingCounterRef n) => Whole;
-        public NodeLane Visit(BoundOdoExtent n) => Whole;
-        public NodeLane Visit(BoundPositionRead n) => Whole;
+        public NodeLane Visit(BoundIndexRef n) => Counter;
+        public NodeLane Visit(BoundLinageCounterRef n) => Counter;
+        public NodeLane Visit(BoundReportCounterRef n) => Counter;
+        public NodeLane Visit(BoundVaryingCounterRef n) => Counter;
+        public NodeLane Visit(BoundOdoExtent n) => Counter;
+        public NodeLane Visit(BoundPositionRead n) => Counter;
         public NodeLane Visit(BoundBinary n) => BinaryLane(n, ctx);
         public NodeLane Visit(BoundNegate n) => NegateLane(LaneOf(n.Operand, ctx), ctx);
         public NodeLane Visit(BoundPower n) => PowerLane(n, ctx);
@@ -147,8 +147,12 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundBoolOperand n) => Whole;
     }
 
-    /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an occurrence number, a
-    /// counter, an extent, an error node's stand-in, and an operand that decodes as an unsigned integer.</summary>
+    /// <summary>An occurrence number, a counter, a position or an extent: an integer the run time holds in 8 bytes at most
+    /// (<see cref="PicInfo.LongDigitBound"/>), never an approximation.</summary>
+    private static NodeLane Counter => NodeLane.Of(NumericLane.Scaled, 0, PicInfo.LongDigitBound) with { Intake = IntakeCarrier.Exact(true) };
+
+    /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an error node's stand-in, and an
+    /// operand that decodes as an unsigned integer.</summary>
     private static NodeLane Whole => NodeLane.Of(NumericLane.Scaled) with { Intake = IntakeCarrier.Exact(true) };
 
     /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a numeric literal of either
@@ -240,12 +244,13 @@ internal static partial class NumericLanes
         return lane with { Intake = intake };
     }
 
-    /// <summary><c>NumericRenderer.Visit(BoundNegate)</c> / <c>Negate</c>: the carrier is kept (an unsigned-wide value under a decimal
+    /// <summary><c>NumericRenderer.Visit(BoundNegate)</c> / <c>Negate</c>: the digit law's form (<see cref="Negation"/>; an unsigned-wide value under a decimal
     /// engine enters the SDIDI), and so is the intake carrier, marks and all.</summary>
     private static NodeLane NegateLane(NodeLane o, LaneContext ctx) =>
-        ctx.DecimalEngine && o.Lanes.Contains(NumericLane.Scaled)
-            ? new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Sdidi }, false, 0, 0, null) { Intake = o.Intake }
-            : o;
+        !o.Lanes.Contains(NumericLane.Scaled) ? o
+        : ctx.DecimalEngine ? new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Sdidi }, false, 0, 0, null) { Intake = o.Intake }
+        : o.Known ? Lane(Negation(Facts(o))) with { Intake = o.Intake }
+        : new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Wide }, false, 0, 0, null) { Intake = o.Intake };
 
     /// <summary>A binary operation: its lanes (<see cref="BinaryLane(NodeLane, char, NodeLane, LaneContext, bool)"/>) and its intake carrier
     /// (<see cref="BinaryIntake"/>), over the operands' lanes in this context.</summary>

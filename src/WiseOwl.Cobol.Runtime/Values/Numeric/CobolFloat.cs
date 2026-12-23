@@ -410,6 +410,17 @@ public static class CobolFloat
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
 
+    /// <summary><see cref="ToScaledUnchecked"/> into a native binary container of <paramref name="bits"/> bits, which keeps the low-order bits of a value past the
+    /// carrier (<see cref="CobolExact.ToUnscaledBits"/>).</summary>
+    [GeneratedCodeCallable]
+    public static Int128 ToScaledBits(double v, int scale, CobolRounding mode, int bits) =>
+        !double.IsFinite(v) ? Int128.Zero : TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits);
+
+    /// <summary><see cref="ToScaledBits"/> of an approximation, by its shortest round-trip decimal.</summary>
+    [GeneratedCodeCallable]
+    public static Int128 ToScaledApproximationBits(double v, int scale, CobolRounding mode, int bits) =>
+        !double.IsFinite(v) ? Int128.Zero : CobolDec.FromApproximation(v).ToUnscaledBits(scale, mode, bits);
+
     // ── THE APPROXIMATION'S THREE LANDINGS ────────────────────────────────────────────────
     // An engine-produced APPROXIMATION (a §2023:15.4.1 function's returned value, a non-integer native power) is not a
     // floating-point data item's content, so it lands by the value the implementor's determination gives it - its
@@ -478,7 +489,7 @@ public static class CobolFloat
     }
 
     /// <summary>The CHECKED native binary64 sum — emitted where a range condition's checking is enabled (an ON SIZE
-    /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <c>CobolNum.AddChecked</c> on the scaled carrier. A sum of
+    /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <see cref="CobolWide.InIntermediateRange"/> on the scaled carrier. A sum of
     /// finite binary64 values that is nonzero is never rounded to zero (every such sum is a multiple of the smallest
     /// subnormal), so only the overflow half applies. <paramref name="taken"/>: see <see cref="InBinary64Range"/>.</summary>
     [GeneratedCodeCallable]

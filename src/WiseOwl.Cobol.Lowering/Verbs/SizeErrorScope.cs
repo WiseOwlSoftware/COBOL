@@ -299,7 +299,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
             // ⛔ THE PHRASE IS THE STATEMENT'S ARITHMETIC'S, NOT ITS OPERANDS' IDENTIFICATION'S (§2023:14.7.5 p2; OperandIdentificationPhase).
             Identification: sizeErr is not null && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Data.DialectLevel)
                 ? new OperandIdentificationPhase(B, ctx.Names, contentCanRaise: ec.EnabledHere("EC-DATA-CONVERSION")) : null);
-        // Checked renders: AddChecked / SubChecked / the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
+        // Checked renders: the range of a sum, the binary64 operators, the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
         // CobolSizeError; an intermediate that overflows the long engine raises OverflowException. Both are the statement's size error condition (ISO §2023:14.7.5 —
         // the phrase ENABLES checking, incl. case 5 intermediate overflow). This OUTER try catches only the INITIAL evaluation's raises (a statement with no
         // formable initial value has no results to store); each receiver's compute+store sits in its own GuardedStore try (§2023:14.7.7 GR4b: "processing proceeds

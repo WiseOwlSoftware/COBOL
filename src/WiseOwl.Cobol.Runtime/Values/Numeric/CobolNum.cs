@@ -181,7 +181,8 @@ public static partial class CobolNum
         // The UNSIGNED 16-BYTE container: its magnitude range [0, 2^128) is past the Int128 landing.
         if (HoldsPastInt128(receiver))
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
-        return Commit(value.ToUnscaled(receiver.FractionScale, mode), receiver);
+        return Commit(receiver.Truncation == NumericTruncation.BinaryCapacity
+            ? value.ToUnscaledBits(receiver.FractionScale, mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, mode), receiver);
     }
 
     /// <summary>Does this receiver's container hold a value past <see cref="Int128.MaxValue"/> — an UNSIGNED 16-byte
@@ -844,37 +845,6 @@ public static partial class CobolNum
     /// <summary><see cref="HasFraction(Int128, int)"/> for an UNSIGNED-WIDE value.</summary>
     internal static bool HasFraction(UInt128 unscaled, int scale) =>
         scale > 0 && unscaled % Pow10U(scale) != 0;
-
-    /// <summary>The checked sum and difference of the scaled Int128 lane (§2023:14.7.5 case 5, kb/Work R10): a
-    /// sum/difference at the very top of a 16-byte BinaryCapacity container can exceed the Int128
-    /// engine itself (HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5 is exactly <see cref="Int128.MaxValue"/>, so
-    /// <c>ADD 1</c> overflows the CARRIER, not merely the receiver), and an unchecked <c>+</c> would wrap to
-    /// the far end of the container and store "in range" with NO size error. Emitted inside a statement that
-    /// carries an ON SIZE ERROR phrase and in the receiver-less renders of an EC-SIZE-checked
-    /// statement — elsewhere an add stays a bare unchecked <c>+</c>. (A product has no checked twin: the renderer forms
-    /// one whose digit bound may leave the carrier exactly, on the 256-bit lane or the SDIDI.) Raises
-    /// <see cref="CobolSizeError"/> (the size error condition), never a bare OverflowException.
-    /// <para><paramref name="taken"/>: the raise is EC-SIZE-OVERFLOW, so it stands only where that
-    /// condition's checking is enabled; without <see cref="SizeChecks.Overflow"/> the not-enabled disposition is the bare
-    /// operator's wrap (DOC-A.1-70), exactly as in a statement that checks nothing. A statement chooses this kernel at
-    /// compile time only when it takes the condition; the report compose, compiled once for every presenting statement,
-    /// passes the presenting statement's enablement at run time.</para></summary>
-    [GeneratedCodeCallable]
-    public static Int128 AddChecked(Int128 a, Int128 b, SizeChecks taken)
-    {
-        if ((taken & SizeChecks.Overflow) == 0) return unchecked(a + b);
-        try { return checked(a + b); }
-        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate sum exceeds the Int128 carrier"); }
-    }
-
-    /// <inheritdoc cref="AddChecked"/>
-    [GeneratedCodeCallable]
-    public static Int128 SubChecked(Int128 a, Int128 b, SizeChecks taken)
-    {
-        if ((taken & SizeChecks.Overflow) == 0) return unchecked(a - b);
-        try { return checked(a - b); }
-        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate difference exceeds the Int128 carrier"); }
-    }
 
     /// <summary>
     /// The COBOL DISPLAY image of a fixed-point value: its unscaled digits, zero-padded on the left to the

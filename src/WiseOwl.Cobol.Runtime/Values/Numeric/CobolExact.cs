@@ -451,6 +451,15 @@ public readonly struct CobolExact
             ? (UInt128)Int128.Abs(QuotientAtScale(a, b, toScale, mode, checkedTransfer))
             : CobolBig.QuotientMagnitudeAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
 
+    /// <summary><see cref="QuotientAtScale"/> into a native binary container (<see cref="ToUnscaledBits"/>).</summary>
+    [GeneratedCodeCallable]
+    public static Int128 QuotientBitsAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, int bits)
+    {
+        if (TryBinary64Operands(a, b, out double x, out double y)) return CobolFloat.ToScaledBits(CobolFloat.Div(x, y), toScale, mode, bits);
+        if (b.Sign == 0) throw CobolSizeError.ZeroDivide();
+        return CobolBig.QuotientBitsAtScale(a.AsBig(), b.AsBig(), toScale, mode, bits);
+    }
+
     /// <summary>The final-transfer quotient on the 256-bit form: both operands on it, the dividend's alignment to the receiver's scale
     /// on it, and the truncated quotient and the divisor within 128 bits (so the remainder is, and <see cref="RoundingRule"/>
     /// rounds it once). Anything wider is the third form's, which is exact at any size.</summary>
@@ -598,6 +607,16 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) =>
         IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
+
+    /// <summary>⛔ THE UNCHECKED TRANSFER INTO A NATIVE BINARY CONTAINER of <paramref name="bits"/> bits (COMP-5, BINARY-CHAR and its family), which keeps the
+    /// low-order BITS of a value past it (DOC-A.1-70): the value rounded once in the receiver's <paramref name="mode"/>, its magnitude reduced modulo
+    /// 2^<paramref name="bits"/> with the sign kept, which the store's own wrap turns into the container's content. The low-order 38 DIGITS that
+    /// <see cref="ToUnscaled"/> keeps past the carrier do not determine them: 10^38 is a multiple of 2^38 and of no higher power of 2.</summary>
+    [GeneratedCodeCallable]
+    public Int128 ToUnscaledBits(int toScale, CobolRounding mode, int bits) =>
+        IsNonFinite(out double binary64) ? CobolFloat.ToScaledBits(binary64, toScale, mode, bits)
+        : !_isBig && !_sdidi && _scale == toScale && _wide.TryToInt128(out Int128 whole) ? whole
+        : AsBig().ToUnscaledBits(toScale, mode, bits);
 
     /// <summary>The value on the wide form at a scale of at least 0 (an integer the product of a positive exponent left at a
     /// negative scale written out there), or false for an SDIDI value, an arbitrary-precision one, or one that leaves the form when

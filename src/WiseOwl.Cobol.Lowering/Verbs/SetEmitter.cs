@@ -5,9 +5,8 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.DataDivision;
-using WiseOwl.Cobol.Lowering.Roslyn;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Lowering.Tree;
 
 namespace WiseOwl.Cobol.Lowering.Verbs;
@@ -190,7 +189,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     public ImmutableArray<EmitStmt> AugmentSetTarget(BoundSetTarget t, bool down, NumX amount, string detail)
     {
         if (t is SetPlaceTarget { Place: var p } && p.Item.Pic is not { Usage: Usage.Index })
-            return numericStore.StoreArith(p, num.Combine(num.FieldNum(p), down ? "-" : "+", amount, ReceiverContext.None), CobolRounding.Truncation);
+            return numericStore.StoreSum(p, down ? "-" : "+", amount);
         return [SetNodes.Augment(ctx, t, down, amount, detail)];
     }
 

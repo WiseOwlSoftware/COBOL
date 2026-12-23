@@ -244,7 +244,12 @@ internal sealed partial class CallEmitter
                               && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
             ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false))
             : ReceiverContext.None;
-        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
+        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless));
+        // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
+        if (rcv.Receiverless)
+            rendered = rendered.Wide && (rendered.Scale == 0 || NumericLanes.DigitBound(NumericRenderer.Facts(rendered)) <= PicInfo.CarrierDigitBound)
+                ? NumericRenderer.TransferWide(rendered, rendered.Scale, CobolRounding.Truncation, checkedTransfer: true, unsignedWide: false, lowOrderBits: 0)
+                : NumericRenderer.LowerWide(rendered);
         if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
             return SdidiArg(a.Mode, dec);
         if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
