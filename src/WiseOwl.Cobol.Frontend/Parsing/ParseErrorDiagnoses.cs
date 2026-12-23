@@ -232,6 +232,11 @@ internal static class ParseErrorDiagnoses
     // PHRASE is misplaced or repeated; anything else means the phrase is where it belongs and its
     // imperative-statement is missing. The parser reports at WHEN (the clause-repetition decision) or at
     // OTHER (a WHEN group cannot spell it), so both spellings are recognised here.
+    // ⛔ Neither rule is about the word OTHER: it opens the WHEN OTHER phrase only after WHEN, in a construct whose format
+    // prints the phrase or where a statement of the procedure division could end (the construct closed, or the recovery left it).
+    // Elsewhere (`SELECT WHEN C1 OTHER`, `PRESENT WHEN OTHER`, `SHARING WITH OTHER`, SEARCH's WHEN) the format of the clause
+    // written decides, and the arm says nothing (kb/Work PB8215). An OTHER without its WHEN where a WHEN group has no
+    // statement yet (`WHEN 1 OTHER DISPLAY`) is the group's missing statement.
     private static void WhenOtherPhrase(Fault fault, List<DiagnosticHint> hints)
     {
         var recognizer = fault.Recognizer;
@@ -242,7 +247,12 @@ internal static class ParseErrorDiagnoses
             : token.Type == CobolLexer.WHEN && GetToken(stream, token.TokenIndex + 1)?.Type == CobolLexer.OTHER
                 ? token.TokenIndex + 1
                 : -1;
-        if (otherIndex >= 0)
+        var when = otherIndex >= 0 ? TokenSpan.PreviousDefault(stream, otherIndex) : null;
+        var placement = WhenOtherPlacement(recognizer, when, out var owner);
+        if (when?.Type == CobolLexer.WHEN
+                ? placement != PhrasePlacement.None
+                  || token.TokenIndex == when.TokenIndex && IsInTheProcedureDivision(recognizer.Context) && at.AStatementMayEndBefore()
+                : placement == PhrasePlacement.InPlace && HoldsNoStatementYet(recognizer.Context, owner))
         {
             // PERFORM Format 3 prints `WHEN OTHER EXCEPTION imperative-statement-3` with EXCEPTION NOT
             // underlined — an optional word (§2023:8.3.2.4.3), so it is never the body.
@@ -258,11 +268,7 @@ internal static class ParseErrorDiagnoses
             // before it: a statement missing its operand (`WHEN A = 2 DISPLAY WHEN OTHER …`), or the WHEN group's own
             // statement. A parse that took the WHEN as the group's next selection phrase and died at the OTHER (`WHEN 1
             // WHEN OTHER …`) did so because the group has no statement yet, its required imperative-statement-1.
-            ParserRuleContext? owner = null;
-            var placement = bodyPresent && at.Carried is null
-                ? WhenOtherPlacement(recognizer, TokenSpan.PreviousDefault(stream, otherIndex), out owner)
-                : PhrasePlacement.None;
-            if (placement == PhrasePlacement.InPlace && token.TokenIndex == otherIndex && owner is not null)
+            if (bodyPresent && at.Carried is null && placement == PhrasePlacement.InPlace && token.TokenIndex == otherIndex && owner is not null)
                 hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2072, HintRank.Structural, [EmptyBlockMessage(StatementNames.Owning(owner), EditionOf(recognizer))]));
             else if (!(bodyPresent && (at.Carried is not null || placement is PhrasePlacement.InPlace or PhrasePlacement.Unread)))
                 hints.Add(bodyPresent
@@ -1139,6 +1145,22 @@ internal static class ParseErrorDiagnoses
             return holdsAGroup ? PhrasePlacement.InPlace : PhrasePlacement.Misplaced;
         }
         return PhrasePlacement.None;
+    }
+
+    /// <summary>Does the statement block the parse stands in, within <paramref name="construct"/>, hold no statement yet
+    /// (<c>WHEN 1</c> before its imperative-statement)?</summary>
+    private static bool HoldsNoStatementYet(ParserRuleContext? context, ParserRuleContext? construct)
+    {
+        for (var c = context; c is not null && c != construct; c = c.Parent as ParserRuleContext)
+            if (c.RuleIndex == CobolParserCore.RULE_statementBlock) return c.ChildCount == 0;
+        return true;
+    }
+
+    private static bool IsInTheProcedureDivision(ParserRuleContext? context)
+    {
+        for (var c = context; c is not null; c = c.Parent as ParserRuleContext)
+            if (c.RuleIndex == CobolParserCore.RULE_procedureDivision) return true;
+        return false;
     }
 
     /// <summary>The words of the edition in force, <see cref="EditionInfo.Cite"/>'s choice (kb/Work PB4950, PB7495): every edition's
