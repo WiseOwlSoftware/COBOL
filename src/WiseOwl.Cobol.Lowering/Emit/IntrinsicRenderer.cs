@@ -224,7 +224,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // (The float lane's precondition is IntrinsicArgumentRules.ArgumentRunIsAllNumeric — an argument run binary64
         // can carry — and its trigger is a binary64 operand at a §2023:15.3 TYPE-10 position: AnyRealArgument reads the
         // operands through RawArg, where a type-6 operand is already its integer. That is also why no
-        // integer-only function needs a by-name exemption: FACTORIAL, whose result binary64 cannot carry (33! ≈ 8.7e36),
+        // integer-only function needs a by-name exemption: FACTORIAL, whose result binary64 cannot carry exactly,
         // never reaches the lane, because its one position is type 6.)
         // MAX / MIN / ORD-MAX / ORD-MIN — and MEDIAN over an odd count — are pure SELECTION: §2023:15.59.4 RV1 /
         // §2023:15.63.4 RV1 "the returned value is the CONTENT of the argument-1 having the greatest [least] value",

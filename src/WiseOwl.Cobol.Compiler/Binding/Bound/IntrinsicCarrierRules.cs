@@ -342,8 +342,8 @@ internal static class IntrinsicCarrierRules
     ///   <item><c>Sqrt</c> — §2023:15.84.4 RV2 fixes the 34-digit correctly-rounded root; without this the early-out
     ///         returned null for a plain-operand call and SQRT fell to binary64. The arm's own
     ///         <c>when num.StandardDecimal</c> guard keeps a NATIVE call on the float lane.</item>
-    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, where 34! is exact against the native lane's
-    ///         documented 33 cap; same <c>when</c> guard, same reason.</item>
+    ///   <item><c>Factorial</c> — §2023:15.36.4 RV1c on the SDIDI, each multiplication rounded as the mode rounds it, where a native
+    ///         call's value is exact; same <c>when</c> guard, same reason.</item>
     ///   <item><c>Annuity</c> / <c>PresentValue</c> / <c>Variance</c> / <c>StandardDeviation</c> — the four
     ///         INEXACT-EAE functions: their equivalent arithmetic expressions DIVIDE, so even an all-fixed-point
     ///         argument list must evaluate in SDIDI form. This is what removed their COBOL0899 stage.</item>
