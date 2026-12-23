@@ -236,8 +236,17 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + "characters of a multiple-character floating indicator shall be on the same line (ISO §2023:6.2.3.2 SR3)",
             At(file, line, FixedFormLine.IndicatorColumn), default);
 
+    /// <summary>Whether the edition has the literals whose opening delimiter is more than a quotation symbol (<c>B"</c>, <c>N"</c>,
+    /// <c>X"</c>, <c>BX"</c>, <c>NX"</c>): the boolean, national and hexadecimal formats COBOL-2002 introduced together
+    /// (§2002:8.3.2 SR5).</summary>
+    public bool HasPrefixedLiterals => ConstructRegistry.IsAvailable(Edition, Constructs.NationalLiteral2002);
+
+    /// <summary>Whether the edition has the invocation operator <c>::</c> (§2002:8.7.4), a COBOL-2002 introduction: at COBOL-85 two
+    /// contiguous colons are two separators.</summary>
+    public bool HasInvocationOperator => ConstructRegistry.IsAvailable(Edition, Constructs.InlineMethodInvocation2002);
+
     /// <summary>§2023:6.3.5 SR2 — COBOL2688: a continuation line completes a multiple-character separator or invocation
-    /// operator (<c>==</c>, <c>::</c>) begun at the end of the latest logical line. COBOL-85 states it of the one such
+    /// operator (<c>==</c>, a literal's opening delimiter such as <c>N"</c>, <c>::</c>) begun at the end of the latest logical line. COBOL-85 states it of the one such
     /// separator it has, the pseudo-text delimiter, in §1985:IV.7.2.2 (kb/Work PB4950).</summary>
     public void OnSplitSeparator(string file, int line, string token)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.MultipleCharacterTokenSplit.Code,
@@ -257,6 +266,17 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
             + $"symbol used in the literal's opening delimiter ({Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.2.3.2 SR6",
                 y2002: "§2002:6.1.2.1 SR6",
                 y2014: "§2014:6.2.2.1 SR6")})", At(file, line, column), default);
+
+    /// <summary>§2023:6.3.6 / §2023:6.3.5 SR2 — COBOL2684 for the continuation line of a literal that holds the fixed continuation
+    /// indicator and nothing else: the hyphen keeps it from being a blank line, and it has no quotation symbol.</summary>
+    public void OnContinuationWithoutQuote(string file, int line, char quote)
+        => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.LiteralContinuationQuote.Code,
+            "the hyphen in the indicator area makes this line the continuation line of a literal, for a blank line holds only spaces "
+            + $"from margin C to margin R ({Edition.CiteRule("§1985:IV.7.2.3", "§2023:6.3.6", y2002: "§2002:6.2.5 p1", y2014: "§2014:6.3.5 p1")}), and "
+            + $"nothing follows the hyphen; the first nonblank character of a continuation line of a literal shall be {QuoteName(quote)}, the "
+            + $"quotation symbol used in the literal's opening delimiter ({Edition.CiteRule("§1985:IV.7.2.2", "§2023:6.2.3.2 SR6",
+                y2002: "§2002:6.1.2.1 SR6",
+                y2014: "§2014:6.2.2.1 SR6")})", At(file, line, FixedFormLine.IndicatorColumn), default);
 
     /// <summary>§2023:6.3.5 SR2 — COBOL2685: a national literal continued by the fixed continuation indicator.</summary>
     public void OnNationalFixedContinuation(string file, int line)
