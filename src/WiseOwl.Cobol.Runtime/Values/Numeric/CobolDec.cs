@@ -925,7 +925,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// transfer's pair. <paramref name="checkedTransfer"/> — the statement is under ON SIZE ERROR / EC-SIZE checking —
     /// raises on a product the Int128 carrier cannot hold, which no fixed-point receiver can hold either (§2023:14.7.5 case 3,
     /// EC-SIZE-TRUNCATION); unchecked, such a product keeps the low-order digits a ≤38-digit store can use, which the
-    /// store's own capacity rules then apply to. ROUNDED MODE IS PROHIBITED on an inexact product raises
+    /// store's own capacity rules then apply to. ROUNDED MODE IS PROHIBITED on an inexact product, or on one the carrier cannot hold, raises
     /// <see cref="CobolSizeError.ProhibitedInexact"/> in BOTH forms (§2023:14.7.4.3 GR7), as
     /// <see cref="CobolNum.Divide"/> does for a quotient.</para></summary>
     [GeneratedCodeCallable]
