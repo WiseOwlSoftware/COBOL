@@ -22,6 +22,7 @@
   an item whose SOURCE operand or VARYING expression has no value is not presented and moves no column, as an absent item does not;
   an entry whose PRESENT WHEN condition has no value is absent, with everything subordinate to it, and the conditions of the other entries are evaluated;
   a SUM addend without a value adds nothing, and the others are added, because "the result is the same as when all the addends were summed separately" (§2023:13.18.54.4 GR9);
+  a VARYING counter without a value leaves without one the SUM addends and the PRESENT WHEN conditions that name it, and no other;
   a CODE identifier without a value leaves the one in force, which "is used until the next evaluation" (§2023:13.18.12.4 GR3). Before any evaluation has given one, the characters of the code are spaces. The text gives no value for this case, and it does not allow the
   characters to be left out: they "are included in the logical record size" (GR2), so without them the line would start in the columns of the code. A space is what the text puts in a position of a line that no
   item fills ("Any unoccupied columns in each print line are filled with space characters", §2023:13.18.14.4 GR10), and it shows no code that the program did not compute.
@@ -37,5 +38,6 @@
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8351_condition_of_a_returned_value`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_report_clause_of_a_function_not_activated`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_report_clause_with_no_procedure`,
+  `conformance:wiseowl/cases/13.18.54-SUM/pb8481_sum_varying_counter_without_value`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_code_of_a_function_not_activated`,
   `conformance:wiseowl/cases/8.4.3.2-Function-identifier/pb8352_code_before_any_value`.

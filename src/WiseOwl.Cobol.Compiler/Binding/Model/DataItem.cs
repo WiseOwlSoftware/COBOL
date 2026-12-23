@@ -1473,10 +1473,18 @@ public sealed class DataItem
     internal static bool HasRefusedDescription(DataItem item)
     {
         if (item.Pic is { IsRecovery: true }) return true;
+        if (item.Renames is not null) return SubordinatesOf(item).Any(static i => i.Pic is { IsRecovery: true });   // a RENAMES entry's items are the renamed ones
         foreach (var c in item.Children)
             if (HasRefusedDescription(c)) return true;
         return false;
     }
+
+    /// <summary>Does the storage area <paramref name="members"/> share hold an entry whose description was refused? Such an area
+    /// has no layout to judge, so each report that an area cannot be laid out — a file's record area, a file record, an EXTERNAL
+    /// record's or a BASED item's cell — asks this first and leaves the refusal at the entry as the one diagnostic
+    /// (<see cref="HasRefusedDescription"/>; kb/Work PB8596). The area stays without storage, and a reference to it finds the
+    /// refused entry (<c>EditionContext.IsEntryRefusalReported</c>).</summary>
+    internal static bool AreaHasRefusedDescription(IEnumerable<DataItem> members) => members.Any(HasRefusedDescription);
 
     /// <summary>An OCCURS DEPENDING clause on <paramref name="c"/> itself or any subordinate — the shape the
     /// current-extent composer must classify (see <see cref="CurrentExtentImageCapable"/>). The composer screens

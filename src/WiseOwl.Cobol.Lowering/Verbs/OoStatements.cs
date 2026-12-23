@@ -34,12 +34,6 @@ internal sealed partial class OoEmitter
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
 
-    /// <summary>Whether the sequence <paramref name="s"/> identifies its operands (<see cref="BoundIdentify"/>) ahead of an INVOKE, or of a function's activation, among its own steps: the
-    /// activation's BY REFERENCE views read the identified storage from inside their lambdas throughout (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), so the sequence is one capture frame
-    /// (<see cref="PlaceIdentification.InCaptureFrame"/>) around the identification and every step that reads it.</summary>
-    internal static bool CapturesIdentification(BoundStatement s) =>
-        s is BoundSequence { Steps: var steps } && steps.Any(step => step is BoundIdentify) && steps.Any(step => step is BoundInvoke or BoundInvokeUniversal or BoundCallProgram);
-
     /// <summary>Every invocation of the standard class BASE's New (ISO §2023:16.2.1) — through a class-name (§2023:14.9.23.3
     /// SR3), a FACTORY OF reference (§2023:14.9.23.3 SR4 a/c) or SELF/SUPER in a factory method (§2023:14.9.23.3 SR4 f/h) —
     /// reaches the ONE body <c>__FACTORY_BASE.__New</c> on the factory object the form names, so
@@ -273,6 +267,11 @@ internal sealed partial class OoEmitter
         return b.AddressOf(b.FieldAt(null, new FieldRef(ClassNamed(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
     }
 
+    /// <summary>The carrier of a VARIABLE-length group argument: an OCCURS DEPENDING table in it at its current count BY CONTENT, at its maximum BY REFERENCE (§2023:14.8.2.2).</summary>
+    private static EmitExpr VarGroupArgument(PlaceTree places, BoundInvokeArg a, Place group) => a.ByContent
+        ? places.VarGroupContentImage(group, "INVOKE argument")
+        : places.VarGroupBoundaryImage(group, "INVOKE argument", byReference: a.WriteBack);
+
     /// <summary>⛔ THE VALUE OF ONE ARGUMENT IN ITS FORMAL'S CROSSING FORM (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
     /// holds and what a BY REFERENCE view reads. <paramref name="profile"/> is the formal's profile in its owner (<see cref="OwnerProfile"/>).</summary>
     private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile) =>
@@ -300,8 +299,11 @@ internal sealed partial class OoEmitter
             // The formal is the method's the compiler sees; the one that runs may describe a longer group (§2023:9.3.8.2.3), so both keep the whole of the argument's last run.
             if (a.Source is not { } vgp) return b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
             if (FixedArgumentShapes(vgp, a.Formal) is var (argImageShape, formalShapeOfFixed))
-                return b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
-            var carrier = places.VarGroupBoundaryImage(vgp, "INVOKE argument", byReference: a.WriteBack);
+                return a.ByContent
+                    ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, places.FixedGroupCarrier(vgp, argImageShape, U.Call.ContentImage(vgp)), AtomsNode(b, argImageShape),
+                        AtomsNode(b, formalShapeOfFixed))
+                    : b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
+            var carrier = VarGroupArgument(places, a, vgp);
             return VarGroupShapes(vgp, a.Formal) is var (argShape, formalShape)
                 ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
                 : carrier;
@@ -309,7 +311,7 @@ internal sealed partial class OoEmitter
         // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table
         // fitted to the formal's occurrence count (§2023:8.5.1.12.3 sentence 3) — BY REFERENCE the argument's STORAGE, whose tables show the occurrences past their capacity.
         if (a.Source is { } vsp && VarPlaceShapes(vsp, a.Formal) is var (vsArg, vsFormal))
-            return b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, places.VarGroupBoundaryImage(vsp, "INVOKE argument", byReference: a.WriteBack),
+            return b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, VarGroupArgument(places, a, vsp),
                 AtomsNode(b, vsArg), AtomsNode(b, vsFormal), b.Constant(Int, a.Formal.ImageWidth));
         // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION. §2023:14.8.2.3.3 2) a) — "the same as for a COMPUTE statement" — and §2023:14.2.3 GR9's "a
         // COMPUTE statement without the ROUNDED phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an arithmetic-expression-1

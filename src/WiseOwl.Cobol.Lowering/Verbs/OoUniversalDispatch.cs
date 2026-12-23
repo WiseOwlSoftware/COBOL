@@ -54,8 +54,7 @@ internal sealed partial class OoEmitter
                 if (described[i] is { } fd) members.Add(Described(c, i, fd));
             if (binding.ReturningDescription is { } rd) members.Add(Described(c, -1, rd));
         }
-        // public override void __CobolInvoke(string __name, string __written, CobolInvokeArg[] __a, CobolInvokeArg? __ret): its body reads the parameters as locals (Closures.Body captures the
-        // arguments the formals' views read)
+        // public override void __CobolInvoke(string __name, string __written, CobolInvokeArg[] __a, CobolInvokeArg? __ret): its body names the parameters as locals (Closures.Body)
         var name = b.NewLocal("__name", Str);
         var written = b.NewLocal("__written", Str);
         var args = b.NewLocal("__a", InvokeArgs);
@@ -92,7 +91,7 @@ internal sealed partial class OoEmitter
                 b.Stamp(new ParameterDecl(name.Name, Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl(written.Name, Str, Nullability.Oblivious, null)),
                 b.Stamp(new ParameterDecl(args.Name, InvokeArgs, Nullability.Oblivious, null)),
                 b.Stamp(new ParameterDecl(ret.Name, RuntimeRefs.Types.CobolInvokeArg, Nullability.Nullable, null)),
-            ], OoSignatureNodes.Void, Nullability.Oblivious, IsStatic: false, Visibility.Public, b.Block(Closures.Body(b, [name, written, args, ret], body)), []))
+            ], OoSignatureNodes.Void, Nullability.Oblivious, IsStatic: false, Visibility.Public, b.Block(Closures.Body([name, written, args, ret], body)), []))
             with { Slot = MethodSlot.Override, Overridden = overridden });
         return members.ToImmutable();
     }

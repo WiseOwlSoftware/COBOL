@@ -276,7 +276,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             return true;
         }
         // declared here, with or without a value, so the debugger lists it in the scope of the block that declares it and not of the first block that uses it
-        IlLocal local = LocalOf(n.Local);
+        IlLocal local = DeclareLocal(n.Local);
         if (n.Init is { } init)
         {
             Emit(init);
@@ -323,7 +323,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         // a variable the condition declares (out var) is the while statement's own, visible over its condition and its body (AddressOf.Declares; ECMA-334 §7.7.1): a scope
         // that encloses the body's block, the variable declared in it before the body, whose code precedes the test's
         _il.OpenLocalScope();
-        foreach (Local declared in OutDeclarations(n.Condition)) LocalOf(declared);
+        foreach (Local declared in OutDeclarations(n.Condition)) DeclareLocal(declared);
         IlLabel test = _il.DefineLabel(), body = _il.DefineLabel();
         _il.Branch(IlOp.Br, test);
         _il.MarkLabel(body);
@@ -368,7 +368,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         if (n.Environment is { } id)
         {
             // the loop's variables are one variable for the whole loop (ECMA-334 §13.9.4), fields of an environment made at the for's entry, as C# makes it
-            IlEnvironment environment = OpenEnvironment(id, n.Init.Select(i => i.Local), !_isStatic && Closures.CapturesThis(id, n.Body));
+            IlEnvironment environment = OpenEnvironment(id, n.Init.Select(i => i.Local), !_isStatic && Closures.CapturesThis(id, n));
             foreach (var init in n.Init)
                 if (init.Init is { } value)
                 {
@@ -613,7 +613,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
             firsts.Add(first);
             // the catch variable is visible over its clause, its filter included: a scope that encloses the body's block, as Roslyn writes a catch's own scope
             _il.OpenLocalScope();
-            if (c.Variable is { } declared && Held(declared) is null) LocalOf(declared);
+            if (c.Variable is { } declared && Held(declared) is null) DeclareLocal(declared);
             if (c.Filter is { } filter)
             {
                 Filter(c, filter);
@@ -1022,6 +1022,7 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
 
     public Unit Visit(AddressOf n)
     {
+        if (n is { Declares: true, Place: LocalPlace { Local: var declared } } && Held(declared) is null) DeclareLocal(declared);
         AddressOfPlace(n.Place);
         return default;
     }
@@ -1240,12 +1241,12 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         _il.Emit(IlOp.Ldloca, _frameLocal);
     }
 
-    /// <summary>Store the value on the stack into <paramref name="local"/>: its IL local, or its field of the frame (through a temporary, since the frame's address comes first).</summary>
+    /// <summary>Store the value on the stack into <paramref name="local"/>, the variable a catch or a pattern declares: its IL local, or its field of the frame (through a temporary, since the frame's address comes first).</summary>
     private void StoreTop(Local local)
     {
         if (Held(local) is not { } held)
         {
-            _il.Emit(IlOp.Stloc, LocalOf(local));
+            _il.Emit(IlOp.Stloc, DeclareLocal(local));
             return;
         }
         IlLocal temporary = _il.DeclareLocal(_refs.Type(local.Type));
@@ -2247,20 +2248,34 @@ internal sealed class IlBodyEmitter : IEmitStmtVisitor<bool>, IEmitExprVisitor<I
         (IlOp.Ldelem_U4, IlOp.Stelem_I4), (IlOp.Ldelem_I8, IlOp.Stelem_I8), (IlOp.Ldelem_R4, IlOp.Stelem_R4), (IlOp.Ldelem_R8, IlOp.Stelem_R8), (IlOp.Ldelem_Ref, IlOp.Stelem_Ref),
     ];
 
-    private int Argument(ParamPlace p) => p.Index + (_isStatic ? 0 : 1);
+    private int Argument(ParamPlace p)
+    {
+        Parameter(p);
+        return p.Index + (_isStatic ? 0 : 1);
+    }
 
-    private bool IsByRef(ParamPlace p) =>
-        p.Index < _parameters.Length ? _parameters[p.Index].RefKind != EmitRefKind.None
-            : throw new IlModelException($"the parameter {p.Name} at {p.Index} of a method with {_parameters.Length}");
+    private bool IsByRef(ParamPlace p) => Parameter(p).RefKind != EmitRefKind.None;
+
+    /// <summary>The parameter of this body <paramref name="p"/> names, by its index and its name: another name is another function's parameter, which only a closure environment reaches
+    /// (<see cref="LocalOf"/>).</summary>
+    private ParameterDecl Parameter(ParamPlace p) =>
+        p.Index < _parameters.Length && _parameters[p.Index] is var parameter && parameter.Name == p.Name ? parameter
+            : throw new IlModelException($"the parameter '{p.Name}' at {p.Index} is named in a body that does not declare it");
 
     private bool IsValueType(EmitType type) => type is not ByRefType && _refs.Type(type).IsValueType;
 
-    private IlLocal LocalOf(Local local)
+    /// <summary>The IL local of <paramref name="local"/>, made where the tree declares it.</summary>
+    private IlLocal DeclareLocal(Local local)
     {
         if (!_locals.TryGetValue(local.Id, out IlLocal? made))
             _locals.Add(local.Id, made = _il.DeclareLocal(_refs.Type(local.Type), local.Name));
         return made;
     }
+
+    /// <summary>⛔ THE IL LOCAL OF A LOCAL THIS BODY DECLARES. A body that names one it does not declare names a variable of another method (a lambda's of the method it is made in, which
+    /// <see cref="Closures"/> converts before any back end reads the tree), and a local made for it here would be one nothing stores: refused, in the product as in a test host.</summary>
+    private IlLocal LocalOf(Local local) =>
+        _locals.TryGetValue(local.Id, out IlLocal? made) ? made : throw new IlModelException($"the local '{local.Name}' is named in a body that does not declare it");
 
     private IlLabel LabelOf(LabelRef label)
     {

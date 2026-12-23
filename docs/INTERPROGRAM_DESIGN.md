@@ -493,7 +493,9 @@ adapter's character copy), and ONE receiving half fills it (`ElementaryMoveConve
   group — §2023:12.3.8.4 GR10a takes the details only from a definition *"specified previously"*): the activating
   element states the SENDING half of the MOVE for each BY CONTENT argument (`CobolArg.Sending`, a `MoveSending`
   rendered by `CallEmitter.WithMoveSending` from the argument's description — its characters as a MOVE sends them,
-  the group / figurative-fill flags and the algebraic value a numeric-edited receiver edits; an evaluated expression
+  the group / figurative-fill flags and the algebraic value a numeric-edited receiver edits, which a numeric-edited
+  argument states as its de-edit, `MoveSending.DeEdit`, performed only where the record reads the value, because only a
+  de-editing MOVE sets EC-DATA-INCOMPATIBLE (§2023:14.6.13.2 GR4); an evaluated expression
   is read back from its cell, `CobolArgAdapt.WithValueSending`; and, for a sender of usage national or bit — an
   item, a national literal, a national or boolean function — its REPRESENTATION beside its characters,
   `MoveSending.StorageImage`: an elementary formal reads the characters, but a plain-group formal's record is
@@ -742,7 +744,12 @@ described as an occurs-depending group item passed by reference, the maximum len
 group item passed by content, the length of the argument is determined by the rules of the OCCURS clause for a
 sending data item." BY REFERENCE reads `CallArgumentNodes.BoundaryImage` (the whole allocation); BY CONTENT reads
 `CallArgumentNodes.ContentImage` — the §2023:13.18.38.4 GR8 current extent through `PlaceTree.SendingGroupImage` — at the
-CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`.
+CALL snapshot and at the INVOKE BY CONTENT arm alike. Golden `2002/pb965_odo_group_argument_length`. A variable-length
+group that ends in such a table has the same two lengths: `PlaceTree.VarGroupBoundaryImage` by reference,
+`PlaceTree.VarGroupContentImage` by content (`pb8371_variable_group_odo_argument_by_content`,
+`pb8372_odo_group_invoke_argument_by_content`). The length of an image does not tell the count of occurrences that share
+bytes, so a BY CONTENT argument with a packed bit table states it (`CobolArg.Occurrences`, `CobolVarGroup.WithOccurrences`;
+`pb8334_packed_bit_table_argument_by_content`).
 
 `CobolVarGroup` is `(string Fixed, VarComponent[] Components)` and is the §2023:8.5.1.12 model itself, not an encoding:
 `Fixed` is the group's image with every variable-length component collapsed to nothing — the exact accounting
@@ -780,7 +787,7 @@ Tier-C loud rather than crossing. (A runtime-length item inside a DYNAMIC-CAPACI
 as a nested component; a FIXED-length group opposite it at the boundary converts through the pair's two shapes
 like any other, element by element; goldens `2014/pb2690_fixed_group_vlg_element_tables_call` and
 `_invoke`.) (An OCCURS DEPENDING table BESIDE a dynamic member, and a runtime-length item inside a FIXED-OCCURS
-element, cross: the former rides the carrier's fixed run at its **maximum** — §2023:14.8.2.2, "the
+element, cross: the former rides the carrier's fixed run, BY REFERENCE at its **maximum** — §2023:14.8.2.2, "the
 maximum length is used" — through `PlaceTree.VarGroupBoundaryImage`, the latter flattens `Occurs` times in place,
 `VarPartKind.NestedTable`; so does an OCCURS DEPENDING table whose ELEMENTS hold runtime-length items,
 `VarPartKind.OdoTable`: all `Max` occurrences' carriers flatten in place at a boundary, and the formal's atoms unroll
