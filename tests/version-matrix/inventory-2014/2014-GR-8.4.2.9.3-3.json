@@ -3,6 +3,6 @@
  "rule-digest": "9cd51bb8e8a1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoWrapPropertyOps; src/WiseOwl.Cobol.Compiler/Binding/ObjectPropertyResolver.cs#ResolveObjectProperty",
- "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property; conformance:cases/8.4.3.9-Object-property/GR-8_4_3_9_4-3",
+ "test-ref": "conformance:cases/8.4.3.9-Object-property/pb1448_group_valued_property; conformance:cases/8.4.3.9-Object-property/GR-8_4_3_9_4-3; conformance:cases/8.4.3.9-Object-property/pb8064_perform_varying_property_initial_setting",
  "notes": "§2014:8.4.2.9.3 GR3. pb1448 INSPECT: GET-CALLED then SET-CALLED 456ZYZ through one temporary with the returning item's description; GR-8_4_3_9_4-3 ADD to a property stores a value built from the got one (1.20)."
 }

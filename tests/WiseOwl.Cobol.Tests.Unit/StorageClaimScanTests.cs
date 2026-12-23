@@ -183,7 +183,39 @@ public sealed class StorageClaimScanTests
     }
 
     [Fact]
-    public void ARegionIsAProcedureDivisionOrAContainedProgram_NothingElse()
+    public void EveryFormOfAnActivationIsRead_InTheDataDivisionToo()
+    {
+        var program = Parse(
+            """
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. ACTP.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01 GA PIC X.
+                   01 GB PIC X INVALID WHEN UF (GA) = "x".
+                   PROCEDURE DIVISION.
+                       MOVE UF (GA) TO GB
+                       MOVE FP (GB GA) TO GB
+                       MOVE OBJ :: "M" (GA GB) TO GB
+                       DISPLAY TBL (UF (GB))
+                       IF UF (GA (1:2)) = "x" CONTINUE END-IF
+                       GOBACK.
+                   END PROGRAM ACTP.
+
+            """.ReplaceLineEndings("\r\n"));
+        var scan = new StorageClaimScan();
+        bool Activates(Antlr4.Runtime.IToken name) => name.Text is "UF" or "FP";
+
+        // §2023:14.2.3 GR8 asks one storage area of every argument passed by reference, and §2023:8.4.3.2.3 SR2 and §2023:8.4.3.4.4 GR1 make each of these
+        // an activation. TBL is no function, so its list is a subscript list.
+        Assert.Equal(["GA"], scan.ByReferenceOperands(program.dataDivision(), Activates, _ => false).Select(Show));
+        Assert.Equal(["GA", "GB", "GA", "GA[invoke]", "GB[invoke]", "GB", "GA"],
+            scan.ByReferenceOperands(program.procedureDivision(), Activates, _ => false).Select(Show));
+        Assert.Equal(["GA[invoke]", "GB[invoke]"], scan.ByReferenceOperands(program.procedureDivision(), _ => false, _ => false).Select(Show));
+    }
+
+    [Fact]
+    public void ARegionIsADataDivisionAProcedureDivisionOrAContainedProgram_NothingElse()
     {
         var top = Parse();
         var scan = new StorageClaimScan();

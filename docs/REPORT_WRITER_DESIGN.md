@@ -730,7 +730,8 @@ off-by-one through every later counter check.
   relative operand exists) realizes the §2023:13.18.14.4 GR7/GR8/GR9 horizontal counter, and `int __raN` the
   §2023:13.18.38.4 GR12 step anchors of this line's repeating entries.
 - Construction decoration: a group with a conditioned entry gets `__rg.SetPresence(n, __RPT_P_{r}_{g})` (its
-  presence probe, run once per presentation — GR2); a conditioned line appends its snapshot slot
+  presence probe, run once per presentation, which evaluates each PRESENT WHEN clause once into a local of its own that
+  every slot under the entry reads — GR2); a conditioned line appends its snapshot slot
   to its `ReportGroupLine`, and a conditioned SUM entry appends its slot to `AddSum` (the GR3g reset
   suppression, read from the same snapshot as its printable face). Both parameters are optional —
   unconditioned emission is byte-identical.
