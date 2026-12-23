@@ -512,14 +512,19 @@ internal sealed partial class PlaceTree
             RootFieldSegment field => RootField(field),
             LocalRootSegment local => Placed(RootVariable(local), root),
         };
+        if (guard.PassesCarrier) return new Access(null, OmittedChecked(Loaded(storage), guard), null, root.Type);
         var type = StorageTypes.Of(root.Type);
         var presence = Presence(guard.Presence);
         var kind = _b.Constant(RuntimeRefs.Types.ActivatedElementKind, (int)guard.Kind);
         var formal = _b.Constant(new PrimitiveType(Primitive.String), guard.FormalName);
-        if (guard.PassesCarrier)
-            return new Access(null, _b.Call(new MethodInstance(OmittedCarrier, [type]), null, Loaded(storage), presence, kind, formal), null, root.Type);
         return Placed(_b.DerefAt(_b.Call(new MethodInstance(OmittedRef, [type]), null, _b.AddressOf(Place(storage, "a guarded root"), EmitRefKind.Ref), presence, kind, formal)), root);
     }
+
+    /// <summary>The value <paramref name="carrier"/> a formal parameter is reached through (its carrier, its storage cell, its data-address pointer), passed through the runtime
+    /// guard that raises when the argument was omitted (<c>OmittedFormal.Carrier</c>).</summary>
+    public EmitExpr OmittedChecked(EmitExpr carrier, OmittedFormalGuard guard) =>
+        _b.Call(new MethodInstance(OmittedCarrier, [carrier.Type]), null, carrier, Presence(guard.Presence),
+            _b.Constant(RuntimeRefs.Types.ActivatedElementKind, (int)guard.Kind), _b.Constant(new PrimitiveType(Primitive.String), guard.FormalName));
 
     /// <summary>⛔ A REFERENCE THAT HAPPENS WITHOUT AN ACCESS: <c>if (presence) OmittedFormal.Raise(kind, "formal");</c>, the raise <see cref="Guarded"/>'s guard makes, for a reference
     /// whose storage is not accessed where it is referenced. A CALL's RETURNING item is identified "at the beginning of the execution of the CALL statement" (§2023:14.9.4.4 GR3a),
