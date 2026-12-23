@@ -849,9 +849,10 @@ public static class CobolDate
 
     /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) on the EXACT carrier: <c>a1 + a2/100000</c> as an exact scaled
     /// value at scale (a2.scale + 5) — the arm an all-fixed-point argument list takes, where the EAE's division
-    /// by 10⁵ IS the scale shift and nothing is rounded. A Dec- or float-carried argument-2 takes
-    /// <see cref="CombinedDatetimeDec"/> instead. The §2023:15.17.3 argument screen is shared by both
-    /// carriers — see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
+    /// by 10⁵ IS the scale shift and nothing is rounded, under native arithmetic. A Dec-carried argument-2 and a standard arithmetic mode take
+    /// <see cref="CombinedDatetimeDec"/> instead, and an argument-2 whose fraction digits leave no room for the date in the carrier
+    /// <see cref="CombinedDatetimeWhole"/>. The §2023:15.17.3 argument screen is shared by every
+    /// carrier — see <see cref="CombinedDatetimeOutOfRange"/>.</summary>
     [GeneratedCodeCallable]
     public static Int128 CombinedDatetime(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
     {
@@ -865,9 +866,19 @@ public static class CobolDate
         return CobolIntrinsics.ExactAdd(CobolIntrinsics.ExactMul(integerDate, Pow10.AsWide(secScale + 5), "COMBINED-DATETIME"), secUnscaled, "COMBINED-DATETIME");
     }
 
+    /// <summary>COMBINED-DATETIME (§2023:15.17.4 RV1) under native arithmetic at a run-time scale: the exact <c>a1 + a2/100000</c> of
+    /// seconds whose fraction digits, five more, stand past the Int128 carrier beside the date (<see cref="CombinedDatetime"/>), for the
+    /// receiver to round once.</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact CombinedDatetimeWhole(long integerDate, Int128 secUnscaled, int secScale, bool leapSecond = false)
+        => CombinedDatetimeOutOfRange(integerDate, CobolDec.From(secUnscaled, secScale), leapSecond)
+            ? CobolExact.From(0, 0)
+            : CobolExact.Add(CobolExact.From(integerDate, 0), CobolExact.From(secUnscaled, secScale + 5));
+
     /// <summary>
     /// COMBINED-DATETIME on the SDIDI carrier — §2023:15.17.4 RV1's equivalent arithmetic expression written out,
-    /// <c>argument-1 + (argument-2 / 100000)</c>, where §2023:15.4.1 r1 requires the returned value to EQUAL it.
+    /// <c>argument-1 + (argument-2 / 100000)</c>, in the arithmetic in effect (<see cref="DecArithmetic"/>: 34 digits, or the 32 of
+    /// ARITHMETIC IS STANDARD at 2014), where §2023:15.4.1 r1 requires the returned value to EQUAL it.
     /// </summary>
     /// <remarks>
     /// <para>⛔ THE ARGUMENT IS NOT BOUNDED IN ITS FRACTION DIGITS, so no compile-time working scale may stand in
@@ -881,16 +892,16 @@ public static class CobolDate
     /// arithmetic expression — displayed 1.03661123456, and §2023:15.4.1 RV1's relation condition (its NOTE 2)
     /// <c>function-identifier = equivalent-arithmetic-expression</c>, which "will evaluate to true", evaluated
     /// FALSE.</para>
-    /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale; it
+    /// <para>The division is by a power of ten, so it is exact on a decimal carrier at every argument scale, and the addition rounds: the date
+    /// 150000 beside 86399.99999999999999999999999999 seconds needs 37 digits, so the value is 150000.864. It
     /// is written as the EAE's own <c>/ 100000</c> rather than as an exponent shift so the body reads as the rule
     /// it implements. Both carriers share ONE argument screen, so the §2023:15.17.3 guards cannot drift apart.</para>
     /// </remarks>
     [GeneratedCodeCallable]
-    public static CobolDec CombinedDatetimeDec(CobolRounding mode, long integerDate, CobolDec seconds, bool leapSecond = false)
+    public static CobolDec CombinedDatetimeDec(DecArithmetic ar, long integerDate, CobolDec seconds, bool leapSecond = false)
         => CombinedDatetimeOutOfRange(integerDate, seconds, leapSecond)
             ? CobolDec.From(0, 0)
-            : CobolDec.Add(CobolDec.From(integerDate, 0),
-                           CobolDec.Div(seconds, CobolDec.From(100000, 0), mode), mode);
+            : ar.Add(CobolDec.From(integerDate, 0), ar.Div(seconds, CobolDec.From(100000, 0)));
 
     /// <summary>
     /// The SAME §2023:15.17.3 screen on the BINARY64 carrier — the THIRD arm of a two-arm question.
