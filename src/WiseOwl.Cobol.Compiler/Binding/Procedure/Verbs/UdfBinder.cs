@@ -177,6 +177,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // ⛔ §2023:8.4.3.2.4 GR2 — the arguments evaluate "individually in the order specified in the list of arguments, from
         // left to right": the window records each operand and the pre-ops it registered, and Freeze below stores an
         // earlier argument's value before a later argument's activation can change it (OperandOrder).
+        int beforeArguments = Pending.Mark();
         using var order = host.OperandOrder.Open();
         using var crossing = ctx.Data.Procedure.ShowsValues.Push(false);   // an argument is evaluated for its formal parameter (§2023:14.2.3 GR9), whatever shows the function's result
         var operands = new List<BoundOperand?>();
@@ -305,6 +306,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         var identification = new OperandIdentification(ctx.Data);
         var (identifiedArgs, identifiedReturning) = CallBinder.IdentifyAliasing(identification, callArgs, tempPlace);
         var identify = identification.Step();
+        host.Window.MarkArgumentSteps(beforeArguments);   // §2023:8.4.3.2.4 GR6a
         Pending.Add(pointer is null
             ? new BoundCallProgram(fn.Externalized, null, identifiedArgs, identifiedReturning, null, null)
                 { IsFunction = true, CalleeSignatureKnown = true, CalleeCompiledHere = calleeCompiledHere, ReturningDescription = returningDescription, Identify = identify }

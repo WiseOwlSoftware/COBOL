@@ -291,7 +291,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 // A function whose value is on the exact wide form (an exact-family call over an argument expression past the
                 // Int128 carrier) is kept exact here and TRANSFERRED at the mask's scale, so the edit sees
                 // the value's own low-order digits and not its 34-digit image.
-                var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
+                var sent = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
                 return Edited(target, unroundedCompute ? num.SidiMovedUnrounded(sent) : sent, rounding, raiseOnSizeError);
             // An ELEMENTARY ALPHANUMERIC source into a numeric-edited receiver IS a legal move (§2023:14.9.25.3
             // Table 16): the sending characters are treated as an unsigned integer and EDITED into the mask
@@ -375,7 +375,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
-        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric, keepWide: true);
+        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(pic), SendingRef.MoveToNumeric, keepWide: true);
         if (!value.Exact) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
@@ -405,7 +405,7 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr FixedPointConverted(BoundOperand source, DataItem target, CobolRounding rounding, bool raiseOnSizeError, bool unroundedCompute, EmitExpr? receiverProfile)
     {
         var b = B;
-        NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, SenderContext(target), SendingRef.MoveToNumeric, keepWide: true);
+        NumX n = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.SendingTo(target.Pic), SendingRef.MoveToNumeric, keepWide: true);
         if (unroundedCompute) n = num.SidiMovedUnrounded(n);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the ONE receiver-scale rule
@@ -489,24 +489,4 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Long = new(Primitive.Int64);
     private static readonly CtorRef StringOfFill = new(StringType, [CharType, IntType]);
-
-    /// <summary>The RECEIVER-SCALE context a numeric MOVE source renders under (RV-15.68.4-1 half 2).
-    /// <c>Receiverless</c> STAYS TRUE — the float family keeps its deliberate binary64
-    /// sending value (only a genuinely receiver-less render keeps a float in binary64, per
-    /// <see cref="ReceiverContext"/>'s own doc; MOVE's float landing owns the <c>ToScaled</c> at the receiver
-    /// scale) — but the SCALE and the Int128-headroom cap now carry the ACTUAL receiver, so an exact-family
-    /// intrinsic source renders at the precision the receiver can store instead of the receiver-less floor.
-    /// Measured: <c>MOVE FUNCTION NUMVAL-C("$0.123456789") TO PIC S9(4)V9(9)</c> stored 0.123456000 while
-    /// COMPUTE stored the exact value — §2023:15.68.4 RV1 carries no channel qualification. The scale mirrors
-    /// <c>NumericStoreEmitter.ScaleOf</c> (a numeric-edited receiver's scale is its MASK's) and the digits
-    /// <c>ReceiverContext.Of</c>'s integer-digit rule (from <c>DigitPositions</c>, never the '9' count — under-counting
-    /// breaks the saturation-is-visible invariant).</summary>
-    internal static ReceiverContext SenderContext(DataItem target)
-    {
-        if (target.Pic is not { } pic) return ReceiverContext.None;
-        // The ONE receiver-scale rule (PicInfo.ReceiverScale): pic.Scale alone is 0 for a format-2 LOCALE item,
-        // which would silently truncate a fractional sender.
-        int scale = pic.ReceiverScale();
-        return ReceiverContext.None with { Scale = scale, IntegerDigits = Math.Max(0, pic.DigitPositions - scale) };
-    }
 }
