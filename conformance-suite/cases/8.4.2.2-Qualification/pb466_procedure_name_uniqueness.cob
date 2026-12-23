@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb466_procedure_name_uniqueness
       *> rules: [SR-8.4.2.2.1-6, SR-8.4.2.2.3-7, 2014-SR-8.4.1.1-6,
-      *>    2014-SR-8.4.1.1.2-7, 2014-SR-8.4.1.1.2-3]
-      *> accept: [85, 2002, 2014]
+      *>    2014-SR-8.4.1.1.2-7, 2014-SR-8.4.1.1.2-3, FMT-8.4.2.2.2,
+      *>    2002-FMT-8.4.1.1.1, 2014-FMT-8.4.1.1.1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB466 - the LEGAL side of procedure-name uniqueness, pinned so that a later "make resolution

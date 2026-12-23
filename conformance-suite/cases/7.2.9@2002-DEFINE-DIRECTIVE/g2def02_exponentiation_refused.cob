@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2def02_exponentiation_refused
-      *> rules: [2002-SR-7.2.9.2-3, 2014-SR-7.3.9.2-3]
+      *> rules: [2002-SR-7.2.9.2-3, 2014-SR-7.3.9.2-3,
+      *>    SR-7.3.11.3-3]
       *> source-format: fixed
       *> portable: unverified
       *>---
