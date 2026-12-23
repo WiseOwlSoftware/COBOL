@@ -121,10 +121,10 @@ public sealed class CobolEditFloatRoundingTests
     public void AnInfinity_IsFartherFromZeroThanThePicturePermits(double infinity, string saturated)
     {
         Assert.Equal(saturated, CobolEdit.FormatFloatStore(infinity, Mask, CobolRounding.Truncation));
-        Assert.Equal(saturated, CobolEdit.FormatFloatStore(CobolDec.ApproximationToEdit(infinity), Mask, CobolRounding.Truncation));
+        Assert.Equal(saturated, CobolEdit.FormatFloatStore(CobolDec.FromNativeApproximation(infinity), Mask, CobolRounding.Truncation));
         Assert.Equal(saturated, CobolEdit.FormatFloatStoreExact(CobolExact.FromStandardFloat(infinity), Mask, CobolRounding.Truncation, blankWhenZero: false, commaMode: false, edits: null));
         Assert.False(CobolEdit.TryFormatFloat(infinity, Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
-        Assert.False(CobolEdit.TryFormatFloat(CobolDec.ApproximationToEdit(infinity), Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
+        Assert.False(CobolEdit.TryFormatFloat(CobolDec.FromNativeApproximation(infinity), Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
         Assert.False(CobolEdit.TryFormatFloatExact(CobolExact.FromStandardFloat(infinity), Mask, out _, CobolRounding.Truncation, underflowIsSizeError: false, blankWhenZero: false, commaMode: false, edits: null));
     }
 

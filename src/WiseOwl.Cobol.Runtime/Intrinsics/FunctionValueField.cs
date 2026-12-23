@@ -55,8 +55,6 @@ public readonly struct FunctionValueField
     private readonly int _positions;
     private readonly int _bytes;
     private readonly CobolExact _exact;
-    /// <summary>The infinity a binary64 temporary holds, else 0. No SDIDI holds one, so it is the temporary's value in <see cref="Exact"/>.</summary>
-    private readonly double _infinity;
 
     private FunctionValueField(Shape shape, CobolDec value, in NumProfile item, int positions, int bytes, string? image = null)
     {
@@ -75,10 +73,6 @@ public readonly struct FunctionValueField
     /// <summary>A temporary holding its value exactly, <paramref name="shape"/> saying what describes it.</summary>
     private FunctionValueField(Shape shape, CobolExact exact, in NumProfile item, int positions, int bytes)
         : this(shape, exact.Image, item, positions, bytes) => _exact = exact;
-
-    /// <summary>A binary64 temporary holding an infinity.</summary>
-    private FunctionValueField(double infinity, in NumProfile item, int bytes, string image)
-        : this(Shape.Float, CobolDec.NaN, item, bytes, image) => _infinity = infinity;
 
     /// <summary>Is <see cref="_exact"/> the value, and <see cref="_value"/> its image?</summary>
     private bool HoldsExact => _shape is Shape.Exact or Shape.ExactItem;
@@ -146,7 +140,7 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public static FunctionValueField OfValue(CobolDec value)
     {
-        if (value.IsNaN) return OfFloat(double.NaN);   // no digits describe it: the floating-point temporary shows it
+        if (value.IsNonFinite) return OfFloat(value.ToDouble());   // no digits describe it: the floating-point temporary shows it
         // The description is fixed when the temporary is made - its sign position follows the value's sign THEN, so ABS of a
         // negative expression is a signed item holding the magnitude, as GnuCOBOL's is. A value of more than 38 digits has no
         // Int128 unscaled form to show an item by; its text is composed from the value, and the description it keeps is the
@@ -200,7 +194,7 @@ public readonly struct FunctionValueField
     }
 
     /// <summary>This temporary's value exactly: its own exact value, or its SDIDI value at its own exponent.</summary>
-    private CobolExact Exact() => HoldsExact ? _exact : _infinity != 0 ? CobolExact.FromBinary64(_infinity) : CobolExact.FromDec(_value);
+    private CobolExact Exact() => HoldsExact ? _exact : CobolExact.FromDec(_value);
 
     /// <summary>⛔ THE ONE ORDERING OF TWO TEMPORARIES (§2023:8.8.4.2.4 - a comparison of the algebraic values; §2023:15.59.4, §2023:15.63.4, §2023:15.61.4
     /// compare "according to the rules for simple conditions"). Two temporaries neither of which is a wide value are ordered by their
@@ -211,7 +205,7 @@ public readonly struct FunctionValueField
     /// it has the second's image BELOW the first. The exact order is <see cref="CobolExact.Compare"/>, the one the native SDIDI lane's
     /// selections take over the same mixed carriers, so DISPLAY and an operand select the same argument.</summary>
     private static int Compare(in FunctionValueField a, in FunctionValueField b) =>
-        !a.HoldsExact && !b.HoldsExact && a._infinity == 0 && b._infinity == 0
+        !a.HoldsExact && !b.HoldsExact
             ? CobolDec.Compare(a._value, b._value)
             : CobolExact.Compare(a.Exact(), b.Exact());
 
@@ -219,15 +213,15 @@ public readonly struct FunctionValueField
     /// image names (<c>CobolDec.FromApproximation</c>, the lift of an engine-produced approximation). It is the 8 bytes of a binary64
     /// item (<see cref="ByteLength"/>).</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField OfFloat(double value) => double.IsInfinity(value) ? new(value, default, sizeof(double), CobolFloat.Display(value))
-        : new(Shape.Float, CobolDec.FromApproximation(value), default, sizeof(double), CobolFloat.Display(value));
+    public static FunctionValueField OfFloat(double value) =>
+        new(Shape.Float, double.IsInfinity(value) ? CobolDec.Infinite(value) : CobolDec.FromApproximation(value), default, sizeof(double), CobolFloat.Display(value));
 
     /// <summary>A binary64 the program computed (an expression such as <c>F + 0</c>): no approximation, so it orders by its EXACT value
     /// (<see cref="CobolDec.FromBinary64"/> in <paramref name="mode"/>, the lift <c>DecOperandExact</c> gives the same operand on
     /// COMPUTE) and shows the shortest image of its own DISPLAY. A pair holding it is ordered as COMPUTE orders it.</summary>
     [GeneratedCodeCallable]
-    public static FunctionValueField OfBinary64(double value, CobolRounding mode) => double.IsInfinity(value) ? new(value, default, sizeof(double), CobolFloat.Display(value))
-        : new(Shape.Float, CobolDec.FromBinary64(value, mode), default, sizeof(double), CobolFloat.Display(value));
+    public static FunctionValueField OfBinary64(double value, CobolRounding mode) =>
+        new(Shape.Float, CobolDec.OfNative(value, mode), default, sizeof(double), CobolFloat.Display(value));
 
     /// <summary>A floating-point ITEM argument: it orders by its exact value (<paramref name="exactValue"/>, the data item's one
     /// SDIDI lift, never an approximation) and shows the image its own DISPLAY writes (a binary32 item's shortest binary32
@@ -241,7 +235,7 @@ public readonly struct FunctionValueField
     /// only the standard-decimal lift refuses it (§2023:8.8.1.5.2 GR2).</summary>
     [GeneratedCodeCallable]
     public static FunctionValueField OfNativeFloatItem(double content, CobolRounding mode, in NumProfile item, string image, int bytes) =>
-        double.IsInfinity(content) ? new(content, item, bytes, image) : OfFloatItem(CobolDec.FromBinary64(content, mode), item, image, bytes);
+        OfFloatItem(CobolDec.OfNative(content, mode), item, image, bytes);
 
     /// <summary>The same description holding the magnitude of the value (§2023:15.7.1 - ABS returns the absolute value of its
     /// argument; GnuCOBOL stores it in a copy of the argument's item, so the sign stays a position of the item and shows
@@ -249,7 +243,6 @@ public readonly struct FunctionValueField
     [GeneratedCodeCallable]
     public FunctionValueField Abs() => _shape switch
     {
-        Shape.Float when _infinity != 0 => new(Math.Abs(_infinity), _item, _bytes, _image![0] == '-' ? _image[1..] : _image),
         Shape.Float => new(Shape.Float, new CobolDec(Int128.Abs(_value.Sig), _value.Exp), _item, _positions, _bytes, _image![0] == '-' ? _image[1..] : _image),
         Shape.Exact or Shape.ExactItem => new(_shape, _exact.Sign < 0 ? CobolExact.Negate(_exact) : _exact, _item, _positions, _bytes),
         _ => new(_shape, new CobolDec(Int128.Abs(_value.Sig), _value.Exp), _item, _positions, _bytes),

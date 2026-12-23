@@ -141,8 +141,10 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     /// <summary><c>CobolDec.FromBinary64(x, mode)</c>: a float item's value as the SDIDI (§2023:8.8.1.5.1).</summary>
     public EmitExpr DecFromBinary64(EmitExpr real, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.FromBinary64, null, real, mode);
-    /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal.</summary>
-    public EmitExpr DecFromApproximation(EmitExpr real) => b.Call(RuntimeRefs.CobolDec.FromApproximation, null, real);
+    /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal. Under native arithmetic an infinity (a power or a
+    /// function past binary64's range) is an operand too, <c>CobolDec.FromNativeApproximation(x)</c>; a standard mode refuses it.</summary>
+    public EmitExpr DecFromApproximation(EmitExpr real, bool native) =>
+        b.Call(native ? RuntimeRefs.CobolDec.FromNativeApproximation : RuntimeRefs.CobolDec.FromApproximation, null, real);
     /// <summary><c>CobolDec.Add/Sub/Mul/Div</c> under <paramref name="mode"/>.</summary>
     public EmitExpr DecDyadic(char op, EmitExpr left, EmitExpr right, EmitExpr mode) => b.Call(op switch
     {

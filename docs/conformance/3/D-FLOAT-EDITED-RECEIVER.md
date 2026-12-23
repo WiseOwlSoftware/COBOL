@@ -10,7 +10,7 @@
   with no exception. **An infinity is a value farther from zero than every picture permits**, and has the disposition of a finite
   one: a MOVE of it sets EC-DATA-OVERFLOW, and with checking off stores the saturated image with its sign (`+9.99E+99`, `-9.99E+99`),
   and an arithmetic statement of native arithmetic meets the size error condition of its resultant (`CobolDec.FromBinary64ToOdd`,
-  `CobolDec.ApproximationToEdit`; an infinite operand of a standard-decimal expression is EC-SIZE-OVERFLOW before any store,
+  `CobolDec.FromNativeApproximation`; an infinite operand of a standard-decimal expression is EC-SIZE-OVERFLOW before any store,
   D-FLOAT-TO-SDIDI). A NaN has no digits and stores the zero image, as a fixed-point receiver of it holds zero. With checking for
   EC-DATA-NOT-FINITE on, a standard floating-point sending item that holds either one meets that condition first (D-FLOAT-EC-DATA).
   Pinned by `conformance:cases/14.9.25-MOVE/pb8250_infinity_overflows_float_edited` and
