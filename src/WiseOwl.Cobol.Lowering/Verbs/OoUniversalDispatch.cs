@@ -54,9 +54,10 @@ internal sealed partial class OoEmitter
                 if (described[i] is { } fd) members.Add(Described(c, i, fd));
             if (binding.ReturningDescription is { } rd) members.Add(Described(c, -1, rd));
         }
-        // public override void __CobolInvoke(string __name, CobolInvokeArg[] __a, CobolInvokeArg? __ret): its body reads the parameters as locals (Closures.Body captures the
+        // public override void __CobolInvoke(string __name, string __written, CobolInvokeArg[] __a, CobolInvokeArg? __ret): its body reads the parameters as locals (Closures.Body captures the
         // arguments the formals' views read)
         var name = b.NewLocal("__name", Str);
+        var written = b.NewLocal("__written", Str);
         var args = b.NewLocal("__a", InvokeArgs);
         var ret = b.NewLocal("__ret", NullableInvokeArg);
         var next = b.NewLabel("__inherited");
@@ -85,12 +86,13 @@ internal sealed partial class OoEmitter
             b.Label(next),
             // §2023:9.3.6 2)/4): a class that declares no method of this name, or whose method does not MATCH the invocation, hands the search to the class it inherits from; the
             // CobolObject root is step 6) — EC-OO-METHOD (§2023:14.9.23.4 GR7b).
-            b.Do(b.BaseCall(self, overridden, b.Load(b.LocalAt(name)), b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)))));
+            b.Do(b.BaseCall(self, overridden, b.Load(b.LocalAt(name)), b.Load(b.LocalAt(written)), b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)))));
         members.Add(b.Stamp(new MethodDecl(overridden.Name,
             [
-                b.Stamp(new ParameterDecl(name.Name, Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl(args.Name, InvokeArgs, Nullability.Oblivious, null)),
+                b.Stamp(new ParameterDecl(name.Name, Str, Nullability.Oblivious, null)), b.Stamp(new ParameterDecl(written.Name, Str, Nullability.Oblivious, null)),
+                b.Stamp(new ParameterDecl(args.Name, InvokeArgs, Nullability.Oblivious, null)),
                 b.Stamp(new ParameterDecl(ret.Name, RuntimeRefs.Types.CobolInvokeArg, Nullability.Nullable, null)),
-            ], OoSignatureNodes.Void, Nullability.Oblivious, IsStatic: false, Visibility.Public, b.Block(Closures.Body(b, [name, args, ret], body)), []))
+            ], OoSignatureNodes.Void, Nullability.Oblivious, IsStatic: false, Visibility.Public, b.Block(Closures.Body(b, [name, written, args, ret], body)), []))
             with { Slot = MethodSlot.Override, Overridden = overridden });
         return members.ToImmutable();
     }

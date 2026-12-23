@@ -3,6 +3,7 @@
 
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
+using WiseOwl.Cobol.Runtime.Repository;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit;
@@ -61,12 +62,12 @@ public sealed class StandardMethodBindingByEditionTests
         {
             var factory = new ThingFactory(2002);
             var returning = new CobolInvokeArg(TypedP);
-            factory.__CobolInvoke("NEW", [], returning);
+            factory.__CobolInvoke("NEW", "New", [], returning);
             var made = Assert.IsType<Thing>(returning.Value);   // §2002:16.1.1.1 GR1: "returns a reference to the created object"
             Assert.Same(factory, made.__FactoryObject());
 
             var factoryObject = new CobolInvokeArg(ObjectReference(ObjectReferenceKind.ObjectClass, "p", factory: true));
-            made.__CobolInvoke("FACTORYOBJECT", [], factoryObject);
+            made.__CobolInvoke("FACTORYOBJECT", "FactoryObject", [], factoryObject);
             Assert.Same(factory, factoryObject.Value);   // §2002:16.1.2.1 GR1
         });
     }
@@ -79,7 +80,7 @@ public sealed class StandardMethodBindingByEditionTests
         Checked(universal: false, method: true, () =>
         {
             var returning = new CobolInvokeArg(TypedP);
-            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(edition).__CobolInvoke("NEW", [], returning));
+            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(edition).__CobolInvoke("NEW", "New", [], returning));
             Assert.Equal("EC-OO-METHOD", raised.EcName);
             Assert.Null(returning.Value);
         });
@@ -94,7 +95,7 @@ public sealed class StandardMethodBindingByEditionTests
         Checked(universal: true, method: true, () =>
         {
             var returning = new CobolInvokeArg(Universal);
-            new ThingFactory(edition).__CobolInvoke("NEW", [], returning);
+            new ThingFactory(edition).__CobolInvoke("NEW", "New", [], returning);
             Assert.IsType<Thing>(returning.Value);
         });
     }
@@ -112,12 +113,12 @@ public sealed class StandardMethodBindingByEditionTests
         {
             var factory = new ThingFactory(edition);
             var newInto = new CobolInvokeArg(ObjectReference(ObjectReferenceKind.ObjectClass, "base"));
-            Assert.Equal("EC-OO-UNIVERSAL", Assert.Throws<CobolFatalException>(() => factory.__CobolInvoke("NEW", [], newInto)).EcName);
+            Assert.Equal("EC-OO-UNIVERSAL", Assert.Throws<CobolFatalException>(() => factory.__CobolInvoke("NEW", "New", [], newInto)).EcName);
             Assert.Null(newInto.Value);
 
             var factoryInto = new CobolInvokeArg(ObjectReference(ObjectReferenceKind.ObjectClass, "base", factory: true));
             Assert.Equal("EC-OO-UNIVERSAL",
-                Assert.Throws<CobolFatalException>(() => factory.__New()!.__CobolInvoke("FACTORYOBJECT", [], factoryInto)).EcName);
+                Assert.Throws<CobolFatalException>(() => factory.__New()!.__CobolInvoke("FACTORYOBJECT", "FactoryObject", [], factoryInto)).EcName);
             Assert.Null(factoryInto.Value);
         });
     }
@@ -137,19 +138,19 @@ public sealed class StandardMethodBindingByEditionTests
         CobolInvokeArg? Returning() => returns ? new CobolInvokeArg(rule == "§2002:14.7.2.2" ? Numeric : Universal) : null;
         Checked(universal: true, method: true, () =>
         {
-            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(2002).__CobolInvoke("NEW", Args(), Returning()));
+            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(2002).__CobolInvoke("NEW", "New", Args(), Returning()));
             Assert.Equal("EC-OO-UNIVERSAL", raised.EcName);   // §2002:14.8.22.3 GR7c, not GR7b's EC-OO-METHOD
             Assert.Contains(rule, raised.Message);
         });
         Checked(universal: false, method: true, () =>
         {
-            var stopped = Assert.Throws<CobolImplementorFatalException>(() => new ThingFactory(2002).__CobolInvoke("NEW", Args(), Returning()));
+            var stopped = Assert.Throws<CobolImplementorFatalException>(() => new ThingFactory(2002).__CobolInvoke("NEW", "New", Args(), Returning()));
             Assert.Contains(rule, stopped.Message);
         });
         // From 2014 the same invocation matches no method: EC-OO-METHOD (§2023:9.3.6 GRL2.6).
         Checked(universal: true, method: true, () =>
             Assert.Equal("EC-OO-METHOD",
-                Assert.Throws<CobolFatalException>(() => new ThingFactory(2023).__CobolInvoke("NEW", Args(), Returning())).EcName));
+                Assert.Throws<CobolFatalException>(() => new ThingFactory(2023).__CobolInvoke("NEW", "New", Args(), Returning())).EcName));
     }
 
     [Fact]
@@ -157,9 +158,30 @@ public sealed class StandardMethodBindingByEditionTests
     {
         Checked(universal: true, method: true, () =>
         {
-            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(2002).__CobolInvoke("NOSUCH", [], null));
+            var raised = Assert.Throws<CobolFatalException>(() => new ThingFactory(2002).__CobolInvoke("NOSUCH", "NoSuch", [], null));
             Assert.Equal("EC-OO-METHOD", raised.EcName);
             Assert.Contains("§2002:9.3.5 GRL2.2", raised.Message);
         });
     }
+
+    /// <summary>A class as the compiler emits it: a generated type name, and the word its CLASS-ID paragraph declares (<see cref="CobolUnitAttribute"/>).</summary>
+    [CobolUnit(RepositoryUnitKind.Class, "Cb-Thing", "Cb-Thing")]
+    private sealed class CbThing : BASE;
+
+    private sealed class __FACTORY_CbThing : __FACTORY_BASE
+    {
+        protected internal override Type? __InstanceClassType => typeof(CbThing);
+    }
+
+    /// <summary>kb/Work PB8203. The message names what the source holds: the declared class-name, and the method-name as the INVOKE writes it or as identifier-2 holds it
+    /// (§2023:14.9.23.4 GR2a) without its padding; never the generated type or the folded dispatch key.</summary>
+    [Fact]
+    public void TheMessageOfAMissingMethod_NamesTheClassAndTheMethodAsWritten() => Checked(universal: true, method: true, () =>
+    {
+        string written = "Do-Something   ", key = CobolObject.NormalizeMethodName(written);
+        string ofObject = Assert.Throws<CobolFatalException>(() => new CbThing().__CobolInvoke(key, written, [], null)).Message;
+        Assert.Contains("class 'Cb-Thing' implements no method named 'Do-Something'", ofObject);
+        string ofFactory = Assert.Throws<CobolFatalException>(() => new __FACTORY_CbThing().__CobolInvoke(key, written, [], null)).Message;
+        Assert.Contains("the factory object of class 'Cb-Thing' implements no method named 'Do-Something'", ofFactory);
+    });
 }
