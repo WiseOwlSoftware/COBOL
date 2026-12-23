@@ -77,13 +77,13 @@ public sealed class FunctionCarrierLawTests
     {
         foreach (var sig in IntrinsicCatalog.All)
         {
-            bool numeric = sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer || IntrinsicCarrierRules.SelectionFunctions.Contains(sig.Id);
+            bool numeric = sig.Type is IntrinsicType.Numeric or IntrinsicType.Integer || (NumericProfiles.Of(sig.Id)?.Shape.Selects() ?? false);
             if (!numeric || sig.Bind != IntrinsicBind.Runtime || count < sig.MinArgs || (sig.MaxArgs >= 0 && count > sig.MaxArgs)) continue;
             bool outgrows = sig.Id is IntrinsicFunction.Factorial or IntrinsicFunction.IntegerOfBoolean;
             foreach (bool mayLeave in outgrows ? new[] { false, true } : [false])
                 foreach (bool strings in sig.Id is IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin ? new[] { false, true } : [false])
                     foreach (bool mean in sig.Id is IntrinsicFunction.Median ? new[] { false, true } : [false])
-                        yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Float, sig.Type is IntrinsicType.Integer,
+                        yield return new(new IntrinsicCarrierFacts(sig.Id, sig.Type is IntrinsicType.Integer,
                             [.. Enumerable.Range(0, count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
                             IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, count), mayLeave), strings, mean);
         }
@@ -224,7 +224,7 @@ public sealed class FunctionCarrierLawTests
                 foreach (var list in Lists(function))
                     foreach (var rendered in Rendered(list).Where(r => r.All(a => a is { Held: NumericLane.Scaled, Lane: NumericLane.Scaled, Stated: not null })))
                     {
-                        bool passes = IntrinsicCarrierRules.ValueMayPassTheLane(function.Id, [.. rendered.Select(a =>
+                        bool passes = IntrinsicCarrierRules.ValueMayPassTheLane(function.Shape, [.. rendered.Select(a =>
                             new IntrinsicCarrierRules.WideArgument(a.Stated!.Value.Scale,
                                 NumericLanes.DigitBound(new ExactFacts(NumericLane.Scaled, a.Stated!.Value.Scale, a.Stated!.Value.Digits, null)), a.Stated!.Value.TableAll))]);
                         var free = FunctionCarrierLaw.Decide(function, rendered, ArithmeticMode.Native, ReceiverFacts.Unknown, checksIntermediateRange: false);
@@ -249,24 +249,16 @@ public sealed class FunctionCarrierLawTests
             Assert.Subset(argument.Lanes.ToHashSet(), argument.Rendered.Select(r => r.Held).ToHashSet());
     }
 
-    /// <summary>⛔ THE COLUMNS THE LAW CHOOSES FROM ARE THE BODIES THE LOWERING HAS: each function's declared columns are its row of
-    /// <c>IntrinsicCarrierBodies.Rows</c>, and it declares binary64 only with a row in <c>IntrinsicRenderer.Binary64Bodies</c>.</summary>
+    /// <summary>⛔ THE COLUMNS THE LAW CHOOSES FROM ARE THE BODIES THE LOWERING HAS: the recipe table is built, which refuses a recipe whose
+    /// bodies are not the columns its function's <see cref="NumericProfile"/> declares (<see cref="FunctionRecipe.Checked"/>), and a recipe
+    /// that lacks one is refused.</summary>
     [Fact]
-    public void TheDeclaredColumns_AreTheLoweringsBodies()
+    public void ARecipe_HasABodyForEachColumnItsProfileDeclares()
     {
-        const CarrierColumns table = CarrierColumns.Wide | CarrierColumns.WholeAligned | CarrierColumns.ExactUnary
-            | CarrierColumns.NativeSdidi | CarrierColumns.StandardSdidi;
-        var functions = Enumerable.Range(0, 3).SelectMany(Functions).Where(f => !f.ComparesStrings).DistinctBy(f => f.Id).ToDictionary(f => f.Id);
-        Assert.Empty(IntrinsicCarrierBodies.Rows.Keys.Except(functions.Keys));
-        foreach (var (id, function) in functions)
-        {
-            var row = IntrinsicCarrierBodies.Of(id);
-            var bodies = (row?.Wide is null ? 0 : CarrierColumns.Wide) | (row?.WholeAligned is null ? 0 : CarrierColumns.WholeAligned)
-                | (row?.Exact is null ? 0 : CarrierColumns.ExactUnary) | (row?.SdidiFor(standard: false) is null ? 0 : CarrierColumns.NativeSdidi)
-                | (row?.SdidiFor(standard: true) is null ? 0 : CarrierColumns.StandardSdidi);
-            Assert.True(bodies == (function.Columns & table), $"FUNCTION {id} declares {function.Columns & table} and has bodies on {bodies}");
-            if (function.Has(CarrierColumns.Binary64))
-                Assert.True(IntrinsicRenderer.Binary64Bodies.ContainsKey(id), $"FUNCTION {id} declares binary64 and has no binary64 body");
-        }
+        foreach (var function in FunctionTable<FunctionRecipe>.Functions)
+            Assert.Equal(NumericProfiles.Of(function) is not null, IntrinsicRenderer.Recipe(function) is NumericRecipe or FoldedRecipe);
+        var sum = (NumericRecipe)IntrinsicRenderer.Recipe(IntrinsicFunction.Sum);
+        Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.Sum, sum with { Wide = null }));
+        Assert.Throws<System.Diagnostics.UnreachableException>(() => FunctionRecipe.Checked(IntrinsicFunction.UpperCase, sum));
     }
 }

@@ -2,7 +2,8 @@
 
 Scope: how the compiler knows what an intrinsic function is, from the edition tables through binding, the bound tree
 and lowering to the runtime bodies. This document states the structure to build, the measurements it rests on, and the
-steps that reach it. Steps 1 and 2 of §7, the carrier law (§5.4) and the identity (§5.1), are built; nothing else in it is.
+steps that reach it. Steps 1 to 3 of §7 are built: the carrier law and the numeric profile (§5.4), the identity (§5.1)
+and the recipe table (§5.6). Nothing else in it is.
 
 ## 1. Recommendation
 
@@ -13,13 +14,13 @@ rest code that the C# compiler checks for completeness:
    editions, the general format (positions, classes, predicates, keywords), the type rule, the length of the returned
    value, the value domain, what fixes the value, and the rule numbers of each edition. Four tables become one.
 2. **One numeric profile row per numeric function, in `compiler.bound`**, for what the implementor determines: the
-   carriers the function has a body on and the shape of its value. Ten name sets and one dictionary become one row.
+   carriers the function has a body on and the shape of its value. It took the place of thirteen name sets and one dictionary (built, §5.4).
 3. **One carrier law**: the decision "which carrier does this call's value arrive on" is written once, as a pure
    function in `compiler.bound`. The bind-time prediction and the renderer both call it (built, §5.4).
 4. **A function identity that is an `enum`**, and per-function code written as total `switch` expressions over it, so
    that a new function fails the build in every layer until each has said what it does with it.
 5. **Binding procedures, emission recipes and runtime bodies stay code.** The irregular formats (12 functions) keep a
-   binder each, selected by a closed format type; about 60 functions keep a hand-written emission arm.
+   binder each, selected by a closed format type; 69 functions keep emission code of their own.
 
 Step 1 of §7, the carrier law, stands alone. §7 also says where to stop.
 
@@ -28,7 +29,7 @@ inside one body or one rule, which no arrangement of tables prevents.
 
 ## 2. What exists, measured
 
-The tree measured is `79ce4ca50c`, before steps 1 and 2. The counting scripts match string literals that equal one of the 94 function
+The tree measured is `79ce4ca50c`, before steps 1 to 3. The counting scripts match string literals that equal one of the 94 function
 names, so the counts are lower bounds: a test such as `Name.StartsWith("EXCEPTION-")` is not counted.
 
 ### 2.1 Size
@@ -71,16 +72,16 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | Fact | Stated in | Form |
 |---|---|---|
 | The name is a function of an edition | `IntrinsicFunctionNames` (four lists) | data |
-| Type, arity, fold or runtime, binary64 family, domain, device form, length, value source | `IntrinsicCatalog` (`IntrinsicSig`) | data |
+| Type, arity, fold or runtime, domain, device form, length, value source | `IntrinsicCatalog` (`IntrinsicSig`) | data |
 | Argument classes, predicates, cross rule | `IntrinsicArgumentRules.Verified` (86) and `DeliberatelyUnscreened` (8) | data |
 | Type rule of an argument-dependent function | `IntrinsicSig.Result`, `IntrinsicResultType.Resolve`, and `BindConvert` for CONVERT | data and code |
 | Keyword phrases, name arguments, folds | 12 bespoke binders in `IntrinsicBinder`, entered by name tests in `BindFunctionResult` | code |
 | What a phrase or a rule left on the call | 24 init-only properties of `BoundIntrinsicCall` (`TrimMode`, `FindLast`, `SubstituteModes`, `LengthInBytes`, …) | fields any call can carry |
 | Edition differences inside a function | `ConstructRegistry` rows, `DialectBehaviors`, `ArgPredicate.Since`, `IntrinsicSig.ArgumentsIntroducedBy`, and direct comparisons of the dialect level in the binder | five mechanisms |
 | The rule number at each edition | a 2023 citation in a string, translated by a regular expression through `IntrinsicCitationConcordance` and the two renumbering tables | data and text |
-| Which carriers a function has, and its value's shape | 10 name sets and `WideWorkRules` in `IntrinsicCarrierRules`; `IntrinsicResultType.ValueMayLeaveCarrier` | data, by name |
+| Which carriers a function has, and its value's shape | `NumericProfile` (§5.4) | data, one row |
 | Which carrier a call takes | `FunctionCarrierLaw.Decide` (§5.4) | code, once |
-| The body on each carrier | the name switch of `RenderScaled` (the Int128 bodies), `Binary64Bodies`, `IntrinsicCarrierBodies.Rows` (five columns), the name switch of `RenderStringValue` | four tables |
+| The body on each carrier, and the body of a function of characters | `FunctionRecipe` (§5.6) | one table |
 | The runtime member | `IntrinsicBody`, `DateBody`, `LocaleBody`, `EcBody` (224 `nameof` constants) | checked by the build |
 | The DISPLAY form of the value | `IntrinsicSig.DeviceForm`, and `FunctionDeviceText` (MEAN by name) | data and code |
 
@@ -89,10 +90,10 @@ With the runtime's messages the name literals number 1,027 in 46 files.
 | Fact | Places | What forces agreement |
 |---|---|---|
 | The set of functions | `IntrinsicFunctionNames`, `IntrinsicCatalog`, `IntrinsicArgumentRules`, each a total row function over `IntrinsicFunction`; the concordance | the build (CS8509) |
-| A function used as a key | every set, dictionary, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile. A set still says nothing about a function it leaves out |
+| A function used as a key | every table, label and predicate over `IntrinsicFunction` | the build: a misspelt member does not compile |
 | The carrier of a call | `FunctionCarrierLaw`, asked with what the binder knows of the arguments and with what the renderer knows | `FunctionCarrierLawTests` (the rendered carrier lies in the predicted ones); `NumericRenderer.AssertLane`, an internal error at compile time when it does not |
-| "The function has an SDIDI body" | `IntrinsicCarrierRules.NativeSdidiBodies` and its two subsets; `IntrinsicCarrierBodies.Rows` | `FunctionCarrierLawTests` for the columns, `FunctionValueLaneDriftTests` for the two subsets |
-| "The function has a binary64 body" | `IntrinsicSig.Float`, `Binary64Bodies`, `IntrinsicArgumentRules.ArgumentRunIsAllNumeric` | `FunctionCarrierLawTests`, `IntrinsicFloatLaneArgumentRunDriftTests`; a throw in `Binary64Body` at compile time |
+| The carriers a function has a body on | `NumericProfile.Columns`; the bodies of its `NumericRecipe` | `FunctionRecipe.Checked`, when the recipe table is built |
+| "A binary64 argument makes the call a binary64" | `CarrierColumns.Binary64`; `IntrinsicArgumentRules.ArgumentRunIsAllNumeric`, which the law asks | `FunctionCarrierLawTests` for the functions that have a runtime body; nothing for LENGTH and BYTE-LENGTH, where the two differ (kb/Work PB8360) |
 | An argument position is an integer position | the schema; `IntrinsicCarrierFacts.IntegerPositions`; the choice of `IntArg`, `IntArgWide` or `IntArgWideSaturating` in each emission arm | nothing for the third |
 | The type of a call | `BoundIntrinsicCall.ResultType` and `ResultCategory` | nothing (kb/Work PB4125) |
 | A phrase a function accepts | the bespoke binder; the message of a refused word | nothing |
@@ -202,8 +203,7 @@ The per-function code takes one of three forms:
 - **A switch over functions another row already selected** (the message clause of the ALGEBRAIC and LOCALE functions, the
   emission arms of the renderer) names the functions it serves and throws for any other. The selecting row is the total one;
   a total switch here would repeat it.
-- **A predicate or a set** names members of the enum. The sets are those of `IntrinsicCarrierRules`, which step 3
-  replaces with columns.
+- **A predicate** names members of the enum.
 
 ### 5.2 The definition: what the standard states
 
@@ -301,8 +301,9 @@ and `Intrinsic1989ModuleDriftTests`, which read the headings and rules of each e
 
 ```csharp
 internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool ComparesStrings, bool MeanOfMiddlePair)
-{   CarrierColumns Columns { get; } }   // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi,
-                                        // StandardExpression, Binary64; derived from the name sets
+{   NumericProfile Function { get; }    // the function's row
+    CarrierColumns Columns { get; } }   // [Flags] Scaled, Wide, WholeAligned, ExactUnary, NativeSdidi, StandardSdidi,
+                                        // StandardExpression, Binary64; the row's, less those that serve no string selection
 internal readonly record struct ArgumentCarrier(NumericLane Lane, NumericLane Held, AlignedOperand? Stated, bool LiftRounds,
     bool Unsigned);
 internal readonly record struct ReceiverFacts(int? ScaleHeadroom);
@@ -353,33 +354,32 @@ states up to three arguments (the unsigned 16-byte item among them) and four rec
   the wide form;
 - a value that may pass its arguments' carrier is on an exact carrier that holds it, or on `OnScaled` where the range is checked, and
   the checked range changes no other choice;
-- the declared columns are the rows of `IntrinsicCarrierBodies.Rows` and `IntrinsicRenderer.Binary64Bodies`;
+- the recipe table is built, which refuses a recipe whose bodies are not its profile's columns;
 - the argument states cover every `NumericLane`, so a new lane fails the test. A new `CarrierChoice` fails the build in the
   renderer, in `ValueLane` and in the test.
 
 `NumericRenderer.AssertLane` stays as the check on real programs.
 
-**The profile row (step 3, not built).** `CarrierProfile` derives its columns from the name sets. The row that replaces them:
+**The profile row (built).** `Binding/Bound/NumericProfile.cs` has one row per function, null for one that returns characters or bits:
 
 ```csharp
-/// <summary>What the implementor determines for a numeric or integer function: the shape of its value and the
-/// carriers it has a body on. One row per function; null for a function that returns characters or bits.</summary>
 internal sealed record NumericProfile(
-    ValueShape Shape,                 // Unary, Pair, Selection, Ordinal, Sum, Difference, Mean, Halved, Parse, Constant, Other
-    NativeFamily Family,              // Binary64 (the family of §2023:15.4.1) or Exact
+    ValueShape Shape,                 // Magnitude, Sign, Floor, Truncation, Fraction, Modulus, Remainder, Selection, Ordinal, Middle,
+                                      // Midrange, Sum, Difference, Mean, Parse, Other
     CarrierColumns Columns,
-    SdidiResult SdidiResult,          // the SDIDI body returns an SDIDI, a whole exact value, or a scale-0 integer
-    ValueBound Bound,                 // ByArguments, or the function that says when the value may leave Int128
-    bool StandardValueFixedByRule = false,
-    bool ExactParse = false);
+    NativeFamily Family,              // Binary64 (the family of §2023:15.4.1) or Exact
+    SdidiResult NativeSdidiResult,    // the native SDIDI body returns an SDIDI, a whole exact value, or a scale-0 integer
+    ValueBound Bound,                 // ByArguments, ByFactorial, ByBooleanPositions
+    StandardArgument StandardArgument); // Rounded, KeepsAllDigits, ByEdition: an argument under ARITHMETIC IS STANDARD
 ```
 
-The thirteen name sets are columns or derivations of this row. `SelectionFunctions`, `CrossAligningFunctions` and
-`ValueStandsAtTheCommonScale` are functions of `Shape`; `NativeSdidiBodies` and its two subsets are `Columns` and
-`SdidiResult`; `ExactParseFunctions`, `SdidiQuotientFunctions` and `StandardValueFixedByRule` are the named columns; `ExactUnaryBodies`,
-`StandardOnlySdidiBodies` and `StandardExpressionFunctions` are `Columns`;
-`WideWorkRules` is a function of `Shape`. Each derivation is proved equal to the set it replaces in the change that
-deletes the set (§7, step 3).
+The shape is as fine as the questions asked of it. INTEGER and INTEGER-PART differ in the work digit a floor adds, MEDIAN and MIDRANGE in
+that MEDIAN selects, and MOD and REM in the terms their alignment adds, so no coarser class (unary, pair, halved) answers for them. What
+follows from the shape is a switch over every member: `ValueShapes.Selects`, `StandardValueIsTheSdidiBodys` and
+`ConvertsTheArgument`; `IntrinsicCarrierRules.WideWork`, `ValueMayPassTheLane` and `AlignmentMayLeaveCarrier`; and the arms of
+`RenderWide`, `RenderPastWide` and `RenderExactUnary`. An exact parse and a value a rule fixes are the shapes `Parse` and `Other`, not columns
+of their own. `StandardArgument` is a column, because which functions have an equivalent arithmetic expression at 2002 and 2014 is read from the
+text and follows from no shape.
 
 ### 5.5 Binding
 
@@ -418,21 +418,27 @@ The binder is four types in place of one:
 
 ### 5.6 Lowering
 
-One `FunctionTable<FunctionRecipe>` replaces the two name switches, `Binary64Bodies` and `IntrinsicCarrierBodies.Rows`:
+**The recipe table (built).** One `FunctionTable<FunctionRecipe>`, `IntrinsicRenderer.Recipes.cs`, says how each function is emitted:
 
 ```csharp
-/// <summary>How a function is emitted. Closed.</summary>
+internal delegate NumX NumberBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+internal delegate EmitExpr ValueBody(IntrinsicRenderer renderer, BoundIntrinsicCall call);
+
 internal closed record FunctionRecipe;
-/// <summary>A numeric function whose bodies follow its shape: one body per declared carrier column.</summary>
-internal sealed record ByCarrier(ImmutableDictionary<CarrierColumns, CarrierBody> Bodies, ScaledRecipe? Scaled = null) : FunctionRecipe;
-/// <summary>A function with an arm of its own.</summary>
-internal sealed record ByHand(Func<FunctionEmitter, BoundIntrinsicCall, EmitExpr> Emit) : FunctionRecipe;
-internal sealed record Folded : FunctionRecipe;    // the binder folded it; nothing reaches lowering
+/// <summary>A numeric function: one body per carrier its profile declares.</summary>
+internal sealed record NumericRecipe : FunctionRecipe
+{   NumberBody? Scaled; string? Wide; string? WholeAligned; string? ExactUnary; SdidiBody? NativeSdidi; SdidiBody? StandardSdidi;
+    ValueBody? StandardExpression; Binary64Body? Binary64; ValueBody? OfCharacters; }
+internal sealed record CharacterRecipe(ValueBody Value) : FunctionRecipe;
+internal sealed record FoldedRecipe : FunctionRecipe;    // the binder folds every call; nothing reaches lowering
 ```
 
-`NumericFunctionRenderer` executes a `CarrierChoice` against a `ByCarrier` recipe; the shape enums that exist today
-(`SdidiIntake`, `ExactShape`, `WideShape`) remain its vocabulary. `TextFunctionRenderer` holds the `ByHand` arms. All
-three back ends consume the emit tree these produce and are not touched.
+A numeric function has bodies on several carriers and, for the Int128 one, arguments taken its own way, so "by carrier" and "by hand" are
+not two kinds of function: `Scaled` is code and the other columns are named bodies. `OfCharacters` is the string form of MAX and MIN. The
+renderer executes a `CarrierChoice` against the recipe. How an SDIDI or a binary64 body takes its arguments is its intake (`SdidiIntake`,
+`Binary64Intake`); the scale of the exact bodies' arguments and value follows from the shape. `FunctionRecipe.Checked` refuses a recipe whose
+bodies are not the columns of the function's profile, when the table is built. All three back ends consume the emit tree these produce and are
+not touched. The split into `NumericFunctionRenderer` and `TextFunctionRenderer` is step 7.
 
 The integer intake of a position (`IntArg`, `IntArgWide`, `IntArgWideSaturating`) is chosen from `Position.Integer`
 by one function, not in each arm.
@@ -461,13 +467,12 @@ rows with weaker checks, and there is no reader of it outside C#.
 ### 5.9 What is deleted
 
 `IntrinsicFunctionNames` (its row function), `IntrinsicSig` and `IntrinsicCatalog.Build`, `IntrinsicArgumentRules.Verified` and
-`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, the thirteen name sets and `WideWorkRules` of `IntrinsicCarrierRules`,
-`Binary64Bodies`,
-`IntrinsicCarrierBodies.Rows`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
-expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Three are
-certain: `FunctionValueLaneDriftTests`, `IntrinsicCarrierAgreementDriftTests` and
-`IntrinsicFloatLaneArgumentRunDriftTests`. Each of the others goes in the step that
-removes the second home of the fact it guards. The tests that read the standard's text stay.
+`DeliberatelyUnscreened`, `IntrinsicCarrierFacts`, `IntrinsicBind.Deferred`, the 24 properties of the call node, the citation regular
+expressions and renumbering tables, and the drift tests that hold one part of the compiler to another. Each goes in the step that
+removes the second home of the fact it guards. Three that carry "drift" in their name are tests of behavior and stay:
+`IntrinsicCarrierAgreementDriftTests` runs the runtime bodies of one function on several carriers and compares their values,
+`IntrinsicFloatLaneArgumentRunDriftTests` compiles a program per function, and `FunctionValueLaneDriftTests` holds the work bound's values at the
+77-digit boundary. The tests that read the standard's text stay.
 
 ### 5.10 Earlier decisions
 
@@ -499,14 +504,15 @@ IntrinsicFunction.Max => new(Max, "MAX", Since1989,
     ResultLength.OfOneArgument, ValueSource.Arguments),
 
 // compiler.bound
-IntrinsicFunction.Max => new(ValueShape.Selection, NativeFamily.Exact,
-    Scaled | Wide | WholeAligned | NativeSdidi | StandardSdidi | Binary64, SdidiResult.Whole, ValueBound.ByArguments),
+IntrinsicFunction.Max => new(ValueShape.Selection,
+    Scaled | Wide | WholeAligned | NativeSdidi | StandardSdidi | Binary64, SdidiResult.Whole, ValueBound.ByArguments,
+    StandardArgument.KeepsAllDigits),
 ```
 
 "The returned value is the content of the argument-1 having the greatest value" (§2023:15.59.4 RV1), so `Decide` sends a
 list that mixes a binary64 item with a fixed-point item to the SDIDI, where each argument keeps its own digits; that
 is one arm of the law, reached through `Shape == Selection`. The string form (all arguments alphanumeric or national)
-resolves to a character type, has no profile choice to make, and is a `ByHand` arm keyed on the resolved type.
+resolves to a character type, has no profile choice to make, and is the recipe's `OfCharacters`.
 
 ### 6.2 CONCAT and CONVERT: the class comes from the arguments
 
@@ -547,15 +553,16 @@ IntrinsicFunction.Factorial => new(Factorial, "FACTORIAL", Since1989,
     new Positional(Format(Factorial), [new(ArgClass.Integer, Ar(Factorial, 1), Integer: IntegerDomain.NonNegative)]),
     new FixedType(IntrinsicType.Integer), default, ValueSource.Arguments),
 
-IntrinsicFunction.Factorial => new(ValueShape.Other, NativeFamily.Exact,
-    Scaled | NativeSdidi | StandardSdidi, SdidiResult.Whole,
-    ValueBound.UnlessArgumentAtMost(33)),
+IntrinsicFunction.Factorial => new(ValueShape.Other,
+    Scaled | NativeSdidi | StandardSdidi, NativeSdidiResult: SdidiResult.Whole,
+    Bound: ValueBound.ByFactorial, StandardArgument: StandardArgument.KeepsAllDigits),
 ```
 
-`Decide` asks `Bound` once (INTEGER-OF-BOOLEAN's is `UnlessPositionsAtMost(127)`); where the argument's description
-does not prove the value fits Int128 the choice is
+`IntrinsicResultType.ValueMayLeaveCarrier` switches on `Bound` when the call is bound (INTEGER-OF-BOOLEAN's is `ByBooleanPositions`), because
+it reads the argument's description, which the law does not; where that
+does not prove the value fits Int128 `Decide` chooses
 `OnSdidi`, whose native body is the exact one. The intake of the position follows from `IntegerDomain.NonNegative`.
-Its facts are these two rows, one `ByCarrier` recipe and the bodies.
+Its facts are these two rows, one recipe and the bodies.
 
 ### 6.5 RANDOM: state
 
@@ -590,9 +597,9 @@ LOCALE functions, STANDARD-COMPARE and the EXCEPTION-FILE pair bind without a bi
 ### 6.8 NUMVAL: an exact parse
 
 "The returned value is the numeric value represented by argument-1" (§2023:15.67.4 RV1). The profile is
-`new(ValueShape.Parse, NativeFamily.Exact, NativeSdidi | StandardSdidi, SdidiResult.Sdidi, ValueBound.ByArguments, ExactParse: true)`.
-`Decide`'s first arm returns `OnSdidi` for `ExactParse` in every arithmetic mode. The profile declares no `Scaled`
-column, so no recipe can give NUMVAL an Int128 body.
+`new(ValueShape.Parse, NativeSdidi | StandardSdidi)`.
+`Decide`'s first arm returns `OnSdidi` for `ValueShape.Parse` in every arithmetic mode. The profile declares no `Scaled`
+column, so a recipe that gave NUMVAL an Int128 body would be refused.
 
 ### 6.9 TRIM: rules that differ by edition
 
@@ -625,10 +632,10 @@ name position (the four LOCALE functions, STANDARD-COMPARE, EXCEPTION-FILE and E
 locale phrase (UPPER-CASE and LOWER-CASE). Whether those two bind from a row with one phrase word is the first thing
 step 5 has to show.
 
-An emission arm of its own (`ByHand`): about 60 functions, every one that returns characters or bits and every
-numeric one that is not shape-driven (the date, TEST and ordinal functions). 27 numeric functions are `ByCarrier`; 7
-are `Folded` or folded in some forms. The count of 60 is from the present switches and is the least certain number
-here.
+Emission code of its own (a `ValueBody` or a `NumberBody` in the recipe): 69 functions, the 31 that return characters or bits and the 38 with
+an Int128 body, several of which call a method they share (`PairScaled`, `SelectionScaled`, `AlignedScaled`, `TestDate`, …). The bodies of the
+other 22 numeric functions are named in the row (E, PI, EXP and EXP10 have a standard-mode expression besides). 3 functions are folded in
+every call.
 
 ## 7. Migration
 
@@ -640,7 +647,7 @@ on the C#, cecil and srm back ends in Debug and Release. Sizes are lines touched
 |---|---|---|---|---|---|
 | 1 | **The carrier law. Built** (§5.4). `FunctionValueLane.Of` and `IntrinsicRenderer.CarrierOf` call it; the name sets feed it | Neutral, and fixes PB8310, PB8311 and PB8312 | 9 | 1,100 | Opus |
 | 2 | **The identity. Built** (§5.1). Every set, dictionary, label, arm and predicate of §2.2 is keyed by `IntrinsicFunction` | Neutral | 27 | 2,000 | Opus |
-| 3 | **The profile and the recipe table.** Add `NumericProfile` and its table; each name set is asserted equal to its derivation in a test of the same change and then deleted with the test. Add `FunctionRecipe`; move the Int128 arms, `Binary64Bodies` and `IntrinsicCarrierBodies.Rows` into it; check declared columns against bodies when the table is built. Delete the three carrier drift tests | Neutral | 9 | 1,800 | Opus |
+| 3 | **The profile and the recipe table. Built** (§5.4, §5.6). The derivation of every name set from its row was compared with the set before the set was deleted | Neutral | 30 | 3,000 | Opus |
 | 4 | **The definition row.** Add `FunctionDefinition` in `Editions`; move the catalog rows, the names and the argument schemas into it, proved row by row equal to the old tables before they are deleted. One resolved type on the call. Delete `IntrinsicCarrierFacts` | Neutral, and fixes PB4125 | 18 | 2,300 | Opus for the types and ten rows, Sonnet for the other 84 |
 | 5 | **Binding from the format.** `Evaluation` and name positions in the positional binder; `FormatBinding` in place of the node's properties; the binder split of §5.5; edition elements through the registry (TRIM's argument-2 gets a construct row). The sweep test of §3 (every function, every admitted operand form, three back ends) | Neutral in output; the wording of a refusal changes only where its note says so (PB7997's message reads the row) | 14 | 3,200 | Opus |
 | 6 | **Typed citations.** `RuleRef` at the 99 call sites of `IntrinsicCitations`; delete the regular expressions and the renumbering tables | Neutral (the diagnostics of the oracle are the proof) | 6 | 900 | Sonnet |
@@ -669,9 +676,8 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 3. **The two contexts.** `ReceiverContext` and `LaneContext` stay two types that must say the same thing (PB8006).
    This design does not unify them; it belongs to the numeric lanes. If most lane defects after step 1 are context
    disagreements, the next design to write is that one, not steps 4 to 7 of this.
-4. **A derivation may not equal its set.** If a name set of `IntrinsicCarrierRules` is not a function of `Shape` and
-   the named columns, it becomes a `bool` column of its own. More than three such columns means `ValueShape` is the
-   wrong classification.
+4. **A derivation may not equal its set.** Settled by step 3: every name set is a function of `Shape` and `Columns` but one, the
+   functions whose argument ARITHMETIC IS STANDARD does not round, which is the column `StandardArgument`.
 5. **`Editions` grows.** The definition table brings about 600 lines and eight small types into the lowest assembly.
    If a row needs a type of the compiler (a `PicCategory`, a bound node), it has been given binding knowledge and the
    fact belongs in a binder.
@@ -684,10 +690,10 @@ Steps 6 and 7 are worth doing only together with other work in the same files.
 
 ## 9. Not checked
 
-- Steps 3 to 7 were not prototyped.
+- Steps 4 to 7 were not prototyped.
 - The counts of §2.2 come from pattern matching on string literals, not from the compiler's syntax trees.
 - The split of the drift tests into 8 and 9 is from which files each test reads, not from reading each test.
-- The 60 `ByHand` functions and the 12 that keep a format binder were counted from the present switches and binders;
+- The 12 functions that keep a format binder were counted from the present binders;
   no row was written out for the other 82 functions.
 - `DESIGN-locale-facility.md`, `docs/INTRINSICS_DESIGN.md` and the runtime bodies were not read for this design.
 - Three probe programs were run (a 48-digit FACTORIAL through 18 functions; index arguments at `--std 85`; the integer

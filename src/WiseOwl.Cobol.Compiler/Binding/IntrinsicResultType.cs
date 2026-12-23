@@ -154,13 +154,12 @@ public enum IntrinsicResultRule
 /// </remarks>
 internal static class IntrinsicResultType
 {
-    /// <summary>⛔ THE CATALOG FACTS OF A CALL THAT DECIDE ITS CARRIER the function's name and
-    /// floating-math membership (its catalog row), its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
+    /// <summary>⛔ THE CATALOG FACTS OF A CALL THAT DECIDE ITS CARRIER: the function, its resolved type, and, for the arguments written, which positions are §2023:15.3 type 6
     /// (integer) positions and whether the run is numeric-only (its argument schema). The bound layer's carrier rules read them as data
     /// (<see cref="IntrinsicCarrierFacts"/>, on <see cref="BoundIntrinsicCall.CarrierFacts"/>), decided once with the call's type.</summary>
     public static IntrinsicCarrierFacts CarrierFacts(IntrinsicSig sig, IReadOnlyList<BoundOperand> args, IntrinsicType type)
     {
-        return new IntrinsicCarrierFacts(sig.Id, sig.Float, type is IntrinsicType.Integer,
+        return new IntrinsicCarrierFacts(sig.Id, type is IntrinsicType.Integer,
             [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(sig.Id, i))],
             IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, args.Count),
             ValueMayLeaveCarrier(sig.Id, args));
@@ -171,17 +170,22 @@ internal static class IntrinsicResultType
     /// (§2023:15.36.4 RV1), so the bound the argument's description gives decides the carrier (<c>FunctionValueLane</c>,
     /// <c>IntrinsicRenderer.RenderNum</c>); an argument with no bound may pass it. Every other numeric function's value is bounded by the
     /// values of its arguments, which <see cref="IntrinsicCarrierRules"/> reads.</summary>
-    private static bool ValueMayLeaveCarrier(IntrinsicFunction function, IReadOnlyList<BoundOperand> args) => (function, args) switch
-    {
-        (IntrinsicFunction.IntegerOfBoolean, [{ } boolean, ..]) =>
-            Procedure.Verbs.BooleanExpressionBinder.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions,
-        (IntrinsicFunction.Factorial, [BoundNumericLiteral literal, ..]) =>
-            !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > CobolIntrinsics.ScaledFactorialArgument,
-        // A one-digit integer item is at most 9; two digits reach 99.
-        (IntrinsicFunction.Factorial, [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..]) => false,
-        (IntrinsicFunction.Factorial, _) => true,
-        _ => false,
-    };
+    private static bool ValueMayLeaveCarrier(IntrinsicFunction function, IReadOnlyList<BoundOperand> args) =>
+#pragma warning disable CS8524 // every member is named
+        (NumericProfiles.Of(function)?.Bound ?? ValueBound.ByArguments) switch
+        {
+            ValueBound.ByArguments => false,
+            ValueBound.ByBooleanPositions => args is [{ } boolean, ..]
+                && (Procedure.Verbs.BooleanExpressionBinder.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions),
+            ValueBound.ByFactorial => args switch
+            {
+                [BoundNumericLiteral literal, ..] => !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > CobolIntrinsics.ScaledFactorialArgument,
+                // A one-digit integer item is at most 9; two digits reach 99.
+                [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..] => false,
+                _ => true,
+            },
+        };
+#pragma warning restore CS8524
 
     /// <summary>
     /// The §2023:15.2 type of this call: the row's declared <see cref="IntrinsicSig.Type"/> for a

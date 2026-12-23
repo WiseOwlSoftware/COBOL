@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Binding;
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Editions;
@@ -45,7 +46,7 @@ namespace WiseOwl.Cobol.Tests.Unit;
 ///
 /// <para><b>The probe is the GENERATED C#</b>, because the property is about which BODY is called: a call that
 /// stayed in its own lane names the catalog row's own runtime method, never that name with a <c>Real</c> suffix
-/// (<c>IntrinsicRenderer.Binary64Bodies</c>). A compile that fails in the BACKEND is a failure outright —
+/// (<c>NumericRecipe.Binary64</c>). A compile that fails in the BACKEND is a failure outright —
 /// that is the defect's own signature.</para>
 /// </remarks>
 public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBase
@@ -89,6 +90,10 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             .Where(sig => !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, PastEveryDeclaredPosition))
             .Select(sig => sig.Name)];
 
+    /// <summary>The binary64 bodies of the lowering's recipes.</summary>
+    private static readonly string[] Binary64Bodies =
+        [.. FunctionTable<FunctionRecipe>.Functions.Select(f => (IntrinsicRenderer.Recipe(f) as NumericRecipe)?.Binary64?.Body).OfType<string>()];
+
     [Fact]
     public void AFloatArgument_NeverMovesAMixedClassCallToTheBinary64Lane()
     {
@@ -110,8 +115,8 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
             }
             if (result.GeneratedCsPath is not { } csPath || !File.Exists(csPath)) continue;
             string generated = File.ReadAllText(csPath);
-            // A mixed-class function has no binary64 body (IntrinsicRenderer.Binary64Bodies): any binary64 body named is the lane's.
-            string? realName = IntrinsicRenderer.Binary64Bodies.Values.FirstOrDefault(body => generated.Contains("." + body + "(", StringComparison.Ordinal));
+            // A mixed-class function has no binary64 body (NumericRecipe.Binary64): any binary64 body named is the lane's.
+            string? realName = Binary64Bodies.FirstOrDefault(body => generated.Contains("." + body + "(", StringComparison.Ordinal));
             if (realName is not null)
                 offenders.Add($"{name}: the emitted C# calls {realName} — a float argument moved the whole call "
                     + "to the binary64 lane, where every argument including the non-numeric ones is converted to "
@@ -125,28 +130,23 @@ public sealed class IntrinsicFloatLaneArgumentRunDriftTests : WiseOwlCobolTestBa
     }
 
     /// <summary>
-    /// ⛔ THE OTHER ARM (feedback_two_arm_dispatch). <c>RenderNum</c> has TWO routes into
-    /// <see cref="IntrinsicRenderer.RenderFloat"/>: the ARGUMENT one this file guards, and the FAMILY one —
-    /// <c>if (sig.Float) return RenderFloat(ic, Binary64Body(sig))</c> — which runs FIRST and consults no
-    /// argument at all. A <c>Float: true</c> row with a non-numeric §2023:15.3 position would ride that arm straight
-    /// into the same binary64 conversion of every argument, and would NOT show up as a missing <c>…Real</c> body
-    /// because the exact name exists: the failure would be a wrong ANSWER, not a crash, which is strictly worse.
-    /// Every <c>Float: true</c> row is all-numeric today (the §2023:15.4.1 float family is the trig / log / financial
-    /// set), and this says so out loud rather than leaving it true by luck.
+    /// ⛔ THE OTHER ARM. <see cref="FunctionCarrierLaw"/> has TWO routes to the binary64 body: the ARGUMENT one the test above guards, and the
+    /// FAMILY one (<see cref="NativeFamily.Binary64"/>), which consults no argument at all. A function of the family with a non-numeric
+    /// §2023:15.3 position would ride that arm straight into the same binary64 conversion of every argument, and its body exists: the failure
+    /// would be a wrong ANSWER, not a crash.
     /// </summary>
     [Fact]
-    public void NoFloatFamilyRow_MixesANonNumericArgumentPosition()
+    public void NoFunctionOfTheBinary64Family_MixesANonNumericArgumentPosition()
     {
         var mixed = IntrinsicCatalog.All
-            .Where(sig => sig.Float && !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, PastEveryDeclaredPosition))
+            .Where(sig => sig.IsOfTheBinary64Family && !IntrinsicArgumentRules.ArgumentRunIsAllNumeric(sig.Id, PastEveryDeclaredPosition))
             .Select(sig => sig.Name)
             .Order(StringComparer.Ordinal)
             .ToList();
         Assert.True(mixed.Count == 0,
-            "a Float: true catalog row now declares a non-numeric §2023:15.3 argument position, and RenderNum's "
-            + "`if (sig.Float)` arm reaches RenderFloat WITHOUT asking about the argument run — every argument, "
-            + "the character ones included, would be converted to double and the answer would simply be wrong "
-            + "(kb/Work PB635). Either the row is not a float-family function or that arm needs the same "
+            "a function of NativeFamily.Binary64 now declares a non-numeric §2023:15.3 argument position, and the law takes the family to its "
+            + "binary64 body WITHOUT asking about the argument run: every argument, the character ones included, would be converted to double "
+            + "and the answer would be wrong (kb/Work PB635). Either the function is not of the family or that arm needs the same "
             + $"precondition:\n  {string.Join("\n  ", mixed)}");
     }
 

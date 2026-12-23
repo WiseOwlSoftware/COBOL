@@ -104,21 +104,9 @@ public sealed class ExactCarrierBoundaryDriftTests
     {
         foreach (var sel in new[] { IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin })
         {
-            Assert.False(IntrinsicCarrierRules.CrossAligningFunctions.Contains(sel),
+            Assert.False(NumericProfiles.Required(sel).Shape.StandardValueIsTheSdidiBodys(),
                 $"{sel} is pure selection (RawArgPairs rescales each argument to its OWN scale) — it forms no "
                 + "common scale and has no boundary to escape (kb/Work PB65)");
         }
-    }
-
-    /// <summary>The selection arms stay OUT of the set of equivalent expressions for the reason MAX / MIN left the cross-aligned set: the
-    /// returned value is the CONTENT of an argument (§2023:15.59.4 RV1, §2023:15.63.4 RV1), not an expression over it. A standard mode
-    /// converts their arguments for the comparison (§2023:8.8.4.2.4), through <c>SelectionFunctions</c>.</summary>
-    [Fact]
-    public void ThePureSelectionArms_AreNotRoutedByTheirArgumentLift()
-    {
-        foreach (var sel in new[] { IntrinsicFunction.Max, IntrinsicFunction.Min, IntrinsicFunction.OrdMax, IntrinsicFunction.OrdMin, IntrinsicFunction.Integer })
-            Assert.False(IntrinsicCarrierRules.EquivalentExpressionUnaryArms.Contains(sel),
-                $"{sel} returns a value defined without an equivalent arithmetic expression (§2023:15.59.4 r1, §2023:15.63.4 r1, "
-                + "§2023:15.71.4 r1, §2023:15.72.4 r1, §2023:15.44.4 r1), so it is no member of the set of equivalent expressions (kb/Work PB2965)");
     }
 }
