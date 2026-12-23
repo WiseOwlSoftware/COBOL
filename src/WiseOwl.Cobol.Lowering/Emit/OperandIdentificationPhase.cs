@@ -16,10 +16,17 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// (<see cref="Hold"/>), and the steps that identify a receiver inside that try, a subscript's evaluation or an object property's accessors, run while <see cref="Running"/>
 /// is set, which the try's catches refuse (docs/conformance/3/D-SIZE-ERROR-IN-IDENTIFICATION.md). The binder's pre-operations (a sending subscript, a user function, an
 /// inline invocation) stand ahead of the statement already.
+/// <para>What the statement evaluates outside those steps is its operation. One nonfatal condition arises there: EC-DATA-CONVERSION, of the storage image of an operand's own
+/// content (docs/CONFORMANCE.md DOC-A.1-31). It is no condition of identification, so it does not end the statement (§2023:14.6.13.1.4 3) and 4)): where it is checked
+/// (<paramref name="contentCanRaise"/>) the run time's <c>ExceptionState.IdentificationEndsStatement</c> stands while the statement identifies and not while it operates
+/// (<see cref="Operating"/>).</para>
 /// <para>COBOL-85 has no item identification and no such paragraph: its phrase takes every size error (<c>DialectBehavior.SizeErrorPhraseExcludesItemIdentification</c>), and
 /// the statement has no phase.</para>
 /// </summary>
-internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator names)
+/// <param name="b">The builder of the statement's nodes.</param>
+/// <param name="names">The unit's generated names.</param>
+/// <param name="contentCanRaise">EC-DATA-CONVERSION is checked at the statement.</param>
+internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator names, bool contentCanRaise)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
 
@@ -55,13 +62,19 @@ internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator na
         return b.Load(b.LocalAt(local));
     }
 
+    /// <summary>What ends the initial identification and starts the statement's operation: nothing where no condition of an operand's content is checked.</summary>
+    public ImmutableArray<EmitStmt> Operating => Ends(false);
+
     /// <summary><paramref name="steps"/>, the statements that identify a receiver, run with <see cref="Running"/> set.</summary>
     public ImmutableArray<EmitStmt> Identifying(ImmutableArray<EmitStmt> steps)
     {
         if (steps.IsEmpty) return steps;
         Running ??= b.NewLocal(names.Next(NameStems.SizeErrorIdentifying), Bool);
-        return [Set(true), .. steps, Set(false)];
+        return [Set(true), .. Ends(true), .. steps, .. Ends(false), Set(false)];
     }
+
+    private ImmutableArray<EmitStmt> Ends(bool value) =>
+        contentCanRaise ? [b.Do(b.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, b.Constant(Bool, value)))] : [];
 
     private EmitStmt Set(bool value) => b.Do(b.Store(b.LocalAt(Running!), b.Constant(Bool, value)));
 

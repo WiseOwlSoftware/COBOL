@@ -296,7 +296,8 @@ internal sealed partial class EcEmitter
     {
         List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
         // An arithmetic statement with a SIZE ERROR phrase ends where a condition of its operands' identification was processed (EcStatementInfo): the same scope and landing.
-        bool ends = ec.Info.IdentificationEndsStatement;
+        // A group with no EC feature raises nothing: its activations have no pickup either.
+        bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
         if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));
         if (flags.Count == 0) return EmitArgOrPlain(ec);
         var b = B;
@@ -308,8 +309,8 @@ internal sealed partial class EcEmitter
             var inner = EmitArgOrPlain(ec).Statements;
             // Only a unit with F3 selection machinery can produce a RESUME here at all: with none, NonfatalDispatch answers "no qualifying declarative" and nothing is thrown, so the catch
             // would be dead text in every such program (the zero-scaffolding invariant applies to what CAN happen). A `goto` out of a catch CLAUSE is legal C# (only a finally BLOCK may not
-            // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site.
-            ImmutableArray<CatchClause> catches = UnitHasDispatchFunnel
+            // be left that way), so the resume landing uses the same dispatcher-transfer idiom as every other raise site. The declarative of an exception object is a format 4 one.
+            ImmutableArray<CatchClause> catches = UnitHasDispatchFunnel || (ends && ctx.Element.UnitHasF4)
                 ? [ResumeCatch(b, NameStems.NonfatalResume.At(id), "RESUME out of a runtime-site nonfatal raise: AT procedure-name transfers (§2023:14.9.33.4 GR3), AT NEXT STATEMENT abandons the interrupted statement (GR2)")]
                 : ends ? [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())] : [];   // no RESUME can come: the statement ended, and the next one follows
             // with no catch the guarded statements stand as they are: the scope's own try carries the restore
