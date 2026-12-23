@@ -103,7 +103,8 @@ def case_05_the_summary_counts_defects_requests_and_what_is_owed(expect):
     [s] = U.summary(notes, measured)
     expect.equal("a withdrawn record is no known defect, and a request is counted apart", (s["defects"], s["requests"]),
                  ({"known": 2, "unreported": 1, "without a test": 0}, {"known": 1, "unreported": 1, "without a test": 0}))
-    expect.equal("the failures linked, unlinked and unclassified", (s["linked"], s["unlinked"], s["unclassified"]),
+    at = s["versions"]["3.2.0"]
+    expect.equal("the failures linked, unlinked and unclassified", (at["linked"], at["unlinked"], at["unclassified"]),
                  (3, {"2023": 1}, {"2023": 1}))
     line = U.headline(s)
     expect("the one line says both numbers and that they are a lower bound while failures are owed",
@@ -111,6 +112,36 @@ def case_05_the_summary_counts_defects_requests_and_what_is_owed(expect):
     [done] = U.summary(notes, _measured({"defects": ["PB1"]}))
     expect("with nothing owed the line claims no bound", "at least" not in U.headline(done), U.headline(done))
     expect.equal("and a record no test shows is counted", done["defects"]["without a test"], 1)
+
+
+def case_06_each_version_measured_is_answered_for_by_itself(expect):
+    trunk = "4.0-dev r5800"
+    fails = {"cause": "gnucobol-nonconformance", "citation": "§2023:8.1"}
+    root = scratch_dir("work-upstream-versions-") / "suite"
+    at = root / "measurements" / "gnucobol"
+    (at / "2023").mkdir(parents=True)
+    (at / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {"2023": 0},
+                                                "versions": {trunk: {"2023": 1}}}), encoding="utf-8")
+    for name, own, there, judged in (("still", "x", "x", {}), ("fixed", "x", None, {}), ("other", "x", "y", {"y": {"cause": "unclassified"}})):
+        note = {"still": "PB1", "fixed": "PB2", "other": "PB3"}[name]
+        entry = {"verdict": "FAIL", "bucket": own, **fails, "defects": [note],
+                 "versions": {trunk: {"verdict": "FAIL", "bucket": there} if there else {"verdict": "PASS"}}}
+        (at / "2023" / f"{name}.json").write_text(json.dumps({**entry, **({"judged": judged} if judged else {})}), encoding="utf-8")
+    measured, bad = U.measured_failures(root)
+    assert not bad, bad
+    notes = [_note("PB1", upstream_in=["3.2.0"]), _note("PB2", upstream_in=["3.2.0"]), _note("PB3", upstream_in=["3.2.0"]),
+             _note("PB4", upstream_in=["3.2.0", trunk], upstream_status="reported")]
+    expect.equal("no link is wrong", U.link_problems(notes, measured), [])
+    [s] = U.summary(notes, measured)
+    expect.equal("on trunk: a test shows PB1 and a repro PB4, PB2's test passes, and PB3's test fails otherwise",
+                 {k: s["versions"][trunk][k] for k in ("there", "there and unreported", "gone", "not known", "unclassified")},
+                 {"there": 2, "there and unreported": 1, "gone": 1, "not known": 1, "unclassified": {"2023": 1}})
+    expect("the line says so", U.version_line(trunk, s["versions"][trunk]).startswith(
+        f"{trunk}: 2 of the defects are there, 1 of those not reported; 1 are gone, 1 not known"), U.version_line(trunk, s["versions"][trunk]))
+    gone = [_note("PB1", upstream_in=["3.2.0"], upstream_not_in=[trunk]), *notes[1:]]
+    problems = U.link_problems(gone, measured)
+    expect("a failure shared with a version whose record says the defect is gone is asked for again",
+           len(problems) == 1 and "fails too, and PB1" in problems[0], str(problems))
 
 
 if __name__ == "__main__":

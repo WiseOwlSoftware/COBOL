@@ -81,9 +81,10 @@ def has_defect(it: dict, version: str) -> bool | None:
 # ── the measured failures ────────────────────────────────────────────────────────────────────────────────────────────
 
 def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    """`{compiler: {"version": the version measured, "failures": [(edition, test, its failure)]}}` for every compiler that
-    records every verdict (measurements.py), and its problems: a record that does not load is `generate.py --check`'s to
-    explain, and nothing here can be counted from it."""
+    """`{compiler: {"version": the version its record is of, "versions": {version: what it measured}}}` for every compiler that
+    records every verdict (measurements.py), the record's own version first; what a version measured is `{"failures": [(edition,
+    test, its failure)], "passed": the (edition, test) pairs that did not fail, "owed": {edition: (unclassified, unlinked)}}`.
+    And its problems: a record that does not load is `generate.py --check`'s to explain, and nothing here can be counted from it."""
     sys.path.append(str(SUITE / "harness"))
     import measurements  # noqa: PLC0415  (the suite's reader of its own records)
 
@@ -96,10 +97,15 @@ def measured_failures(suite: pathlib.Path = SUITE) -> tuple[dict[str, dict[str, 
             bad.append(f"conformance-suite/{measurements.DIRECTORY}/{compiler}: the record does not load "
                        f"(`python conformance-suite/harness/generate.py --check` says why)")
             continue
-        version = _MEASURED.search(raw["version"])
-        out[compiler] = {"version": version.group() if version else raw["version"],
-                         "failures": [(e, t, f) for e, body in raw["editions"].items() for t, f in body["failures"].items()],
-                         "owed": {e: tuple(map(len, measurements.owed(body))) for e, body in raw["editions"].items()}}
+        named = _MEASURED.search(raw["version"])
+        own = named.group() if named else raw["version"]
+        versions: dict[str, dict[str, Any]] = {}
+        for version, edition, body in measurements.bodies(raw):
+            at = versions.setdefault(version or own, {"failures": [], "passed": set(), "owed": {}})
+            at["failures"] += [(edition, t, f) for t, f in body["failures"].items()]
+            at["passed"] |= {(edition, t) for t in body["verdicts"] if t not in body["failures"]}
+            at["owed"][edition] = tuple(map(len, measurements.owed(body)))
+        out[compiler] = {"version": own, "versions": versions}
     return out, bad
 
 
@@ -109,35 +115,49 @@ def is_record_of(it: dict | None, compiler: str) -> bool:
 
 def link_problems(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[str]:
     """Every link that does not hold: one line per note and reason, naming the first test and how many show it, so a renamed or
-    withdrawn note is one problem and not one per test."""
+    withdrawn note is one problem and not one per test. A failure that several versions show is one judgement: each of its
+    records says that one of those versions has the defect, and each of those versions has one of its defects."""
     import measurements  # noqa: PLC0415  (loaded by `measured_failures`)
 
     by_id = {it.get("id"): it for it in items}
     found: dict[str, list[str]] = {}
     for compiler, record in measured.items():
-        for edition, test, failure in record["failures"]:
+        judged: dict[tuple[str, str, str], tuple[dict[str, Any], list[str]]] = {}
+        for version, at in record["versions"].items():
+            for edition, test, failure in at["failures"]:
+                if failure.get(measurements.DEFECTS):
+                    judged.setdefault((edition, test, failure["bucket"]), (failure, []))[1].append(version)
+        for (edition, test, _), (failure, versions) in judged.items():
             where = f"{compiler} {edition} {test}"
-            notes = [by_id.get(i) for i in failure.get(measurements.DEFECTS, ())]
-            for nid, it in zip(failure.get(measurements.DEFECTS, ()), notes):
+            ids = failure[measurements.DEFECTS]
+            notes = [by_id.get(i) for i in ids]
+            sound = True
+            for nid, it in zip(ids, notes):
                 if it is None:
                     why = f"{nid} is no note of kb/Work"
                 elif not is_record_of(it, compiler):
                     why = f"{nid} is no `kind: upstream` record of {compiler}"
                 elif it.get("upstream_status") == "withdrawn":
                     why = f"{nid} is withdrawn: it is no defect of {compiler}, or another record holds it"
-                elif has_defect(it, record["version"]) is not True:
-                    why = (f"{nid} does not say that {record['version']}, the version measured, has the defect "
+                elif not any(has_defect(it, v) for v in versions):
+                    why = (f"{nid} does not say that {' or '.join(versions)}, the version measured, has the defect "
                            f"({IN} {it.get(IN)}, {NOT_IN} {it.get(NOT_IN)})")
                 else:
                     continue
+                sound = False
                 found.setdefault(why, []).append(where)
-            if notes and all(is_record_of(it, compiler) for it in notes):
-                requests = all(it.get("upstream_edition") == work.UPSTREAM_FEATURE_EDITION for it in notes)
+            if sound:
+                for v in versions:
+                    if all(has_defect(it, v) is False for it in notes):
+                        found.setdefault(f"{v} fails too, and {', '.join(ids)} say it does not have the defect: its failure is "
+                                         f"another one, or the record is wrong", []).append(where)
+            if all(is_record_of(it, compiler) for it in notes):
+                requests = all(is_request(it) for it in notes)
                 if requests != (failure["cause"] == measurements.EDITION_UNCLAIMED):
-                    names = ", ".join(failure[measurements.DEFECTS])
                     found.setdefault(
-                        f"the cause {failure['cause']} disagrees with {names}: `{measurements.EDITION_UNCLAIMED}` goes with records "
-                        f"of edition {work.UPSTREAM_FEATURE_EDITION} alone, and with every failure that shows no other", []).append(where)
+                        f"the cause {failure['cause']} disagrees with {', '.join(ids)}: `{measurements.EDITION_UNCLAIMED}` goes with "
+                        f"records of edition {work.UPSTREAM_FEATURE_EDITION} alone, and with every failure that shows no other",
+                        []).append(where)
     return [f"{tests[0]}{f' and {len(tests) - 1} more' if len(tests) > 1 else ''}: {why}" for why, tests in found.items()]
 
 
@@ -149,13 +169,15 @@ def live_problems(items: list[dict]) -> list[str]:
 
 # ── the view ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
-def shown_by(measured: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
-    """`{note id: the tests that show it}`, each test once whatever the editions it fails at."""
+def shown_by(measured: dict[str, dict[str, Any]], version: str | None = None) -> dict[str, list[str]]:
+    """`{note id: the tests that show it}` on `version`, or on any version measured: each test once whatever the editions it
+    fails at."""
     tests: dict[str, set[str]] = collections.defaultdict(set)
     for record in measured.values():
-        for _, test, failure in record["failures"]:
-            for nid in failure.get("defects", ()):
-                tests[nid].add(test)
+        for v, at in record["versions"].items():
+            for _, test, failure in at["failures"] if version in (None, v) else ():
+                for nid in failure.get("defects", ()):
+                    tests[nid].add(test)
     return {nid: sorted(t) for nid, t in tests.items()}
 
 
@@ -164,15 +186,35 @@ def is_request(it: dict) -> bool:
     return it.get("upstream_edition") == work.UPSTREAM_FEATURE_EDITION
 
 
+def state_at(it: dict, version: str, record: dict[str, Any]) -> bool | None:
+    """Whether `version` has the record's defect: what the record says of exactly that version, else what the version measured
+    (a test that shows the defect fails there; every test that shows it on another version passes there), else what the record
+    says of an older build of the same line (`has_defect_at`), else None, not known."""
+    if version in (it.get(IN) or []):
+        return True
+    if version in (it.get(NOT_IN) or []):
+        return False
+    at = record["versions"].get(version)
+    if at:
+        shown = {(e, t) for v in record["versions"].values() for e, t, f in v["failures"] if it["id"] in f.get("defects", ())}
+        here = {(e, t) for e, t, f in at["failures"] if it["id"] in f.get("defects", ())}
+        if here and has_defect(it, version) is not False:
+            return True
+        if shown and shown <= at["passed"]:
+            return False
+    return has_defect_at(it, version)
+
+
 def summary(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """One entry per project of the records: how many defects and feature requests are known (every record but a withdrawn one),
-    how many of each are unreported and how many no test shows, the same by status and class, what each says of the measured
-    version and of the newest development revision a repro ran on, and the failures still unlinked and unclassified."""
+    how many of each are unreported and how many no test shows, the same by status and class, and for each version measured, with
+    the newest development revision a repro ran on, how many of the defects are there and how many of those are unreported, how
+    many are gone or not known, and what its record still owes."""
     shown = shown_by(measured)
     out = []
     for project in sorted({str(it.get("upstream_project")) for it in items if it.get("kind") == "upstream"}):
         records = [it for it in items if is_record_of(it, project.lower()) and it.get("upstream_status") != "withdrawn"]
-        held = measured.get(project.lower(), {"version": None, "failures": [], "owed": {}})
+        held = measured.get(project.lower(), {"version": None, "versions": {}})
         by: dict[tuple[str, str], collections.Counter] = collections.defaultdict(collections.Counter)
         for it in records:
             by[str(it.get("upstream_status")), str(it.get("upstream_class"))].update(
@@ -185,17 +227,24 @@ def summary(items: list[dict], measured: dict[str, dict[str, Any]]) -> list[dict
             return {"known": len(chosen), "unreported": sum(it.get("upstream_status") == "unreported" for it in chosen),
                     "without a test": sum(it["id"] not in shown for it in chosen)}
 
+        versions = {}
+        for v in dict.fromkeys([*held["versions"], *([development] if development else [])]):
+            states = [(state_at(it, v, held), it) for it in records if not is_request(it)]
+            at = held["versions"].get(v)
+            versions[v] = {
+                "there": sum(s is True for s, _ in states),
+                "there and unreported": sum(s is True and it.get("upstream_status") == "unreported" for s, it in states),
+                "gone": sum(s is False for s, _ in states), "not known": sum(s is None for s, _ in states),
+                "tests": len(at["passed"]) + len(at["failures"]) if at else 0,
+                "linked": sum(1 for _, _, f in at["failures"] if f.get("defects")) if at else 0,
+                "unclassified": {e: n for e, (n, _) in at["owed"].items()} if at else {},
+                "unlinked": {e: n for e, (_, n) in at["owed"].items()} if at else {}}
         out.append({
             "project": project, "measured": held["version"],
             "defects": counts(it for it in records if not is_request(it)),
             "requests": counts(it for it in records if is_request(it)),
             "by_status_and_class": [{"status": s, "class": c, **n} for (s, c), n in sorted(by.items())],
-            "versions": {v: collections.Counter({True: "has it", False: "does not", None: "not tried"}[has_defect_at(it, v)]
-                                                for it in records)
-                         for v in (held["version"], development) if v},
-            "unclassified": {e: n for e, (n, _) in held["owed"].items()},
-            "unlinked": {e: n for e, (_, n) in held["owed"].items()},
-            "linked": sum(1 for _, _, f in held["failures"] if f.get("defects"))})
+            "versions": versions})
     return out
 
 
@@ -211,7 +260,8 @@ def has_defect_at(it: dict, version: str) -> bool | None:
 def headline(s: dict[str, Any]) -> str:
     """The one line that answers "how many defects are known, how many are not reported"."""
     d, r = s["defects"], s["requests"]
-    owed = sum(s["unlinked"].values()), sum(s["unclassified"].values())
+    own = s["versions"].get(s["measured"], {"unlinked": {}, "unclassified": {}})
+    owed = sum(own["unlinked"].values()), sum(own["unclassified"].values())
     line = f"{s['project']}: {d['known']} defects and missing features known, {d['unreported']} of them not reported"
     line += f"; {r['known']} facilities new in COBOL {work.UPSTREAM_FEATURE_EDITION} known to be missing, {r['unreported']} not requested"
     if any(owed):
@@ -219,16 +269,22 @@ def headline(s: dict[str, Any]) -> str:
     return line
 
 
+def version_line(version: str, n: dict[str, Any]) -> str:
+    """The one line that answers "how many of them are still there on this version, and how many of those are unreported"."""
+    line = (f"{version}: {n['there']} of the defects are there, {n['there and unreported']} of those not reported; {n['gone']} are "
+            f"gone, {n['not known']} not known")
+    if not n["tests"]:
+        return line + "; the suite was not measured on it"
+    return (line + f"; {n['tests']} results, {n['linked']} failures linked, unlinked "
+            + " · ".join(f"{e} {k}" for e, k in n["unlinked"].items()) + ", unclassified "
+            + " · ".join(f"{e} {k}" for e, k in n["unclassified"].items()))
+
+
 def print_summary(summaries: list[dict[str, Any]]) -> None:
     for s in summaries:
         print(headline(s))
+        for version, n in s["versions"].items():
+            print(f"  {version_line(version, n)}")
         print(f"  {'status':15} {'class':28} {'records':>7} {'without a test':>14}")
         for row in s["by_status_and_class"]:
             print(f"  {row['status']:15} {row['class']:28} {row['records']:7} {row['without a test']:14}")
-        for version, n in s["versions"].items():
-            print(f"  {version}: " + " · ".join(f"{n[k]} records say it {k}" if k != "not tried" else f"{n[k]} not tried"
-                                                for k in ("has it", "does not", "not tried")))
-        if s["measured"]:
-            print(f"  measured on {s['measured']}: {s['linked']} failures linked; unlinked "
-                  + " · ".join(f"{e} {n}" for e, n in s["unlinked"].items()) + "; unclassified "
-                  + " · ".join(f"{e} {n}" for e, n in s["unclassified"].items()))
