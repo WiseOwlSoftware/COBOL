@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-DOC-A_1-63-unchecked-subscript-far
       *> rules: [2002-DOC-B.1-51, 2014-DOC-A.1-63, DOC-A.1-70]
-      *> accept: { from: 2002 }
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> D-FATAL-UNCHECKED (docs/conformance section 3): in a record
@@ -16,6 +16,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 I PIC S9(18).
+       01 J PIC S9(18).
        01 K PIC 9.
        01 R.
           05 T PIC X(4) OCCURS 3.
@@ -47,4 +48,17 @@
               MOVE B"1111" TO B (I)
            END-PERFORM.
            DISPLAY R9 " " S9 " " Q9.
+      *> Two subscripts far off on opposite sides do not cancel:
+      *> the places are 35 thousand million characters before the
+      *> record, 8 thousand million past it, and farther on either
+      *> side.
+           MOVE 536870913 TO I. MOVE -9999999999 TO J.
+           DISPLAY "[" P (I J) "]". MOVE "****" TO P (I J).
+           MOVE 2147483649 TO I. MOVE -2147483647 TO J.
+           DISPLAY "[" P (I J) "]". MOVE "****" TO P (I J).
+           MOVE 999999999999999999 TO I. MOVE -999999999999999999 TO J.
+           MOVE "****" TO P (I J).
+           MOVE -999999999999999999 TO I. MOVE 999999999999999999 TO J.
+           MOVE "****" TO P (I J).
+           DISPLAY S9.
            STOP RUN.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-DOC-A_1-63-unchecked-subscript-number
       *> rules: [2002-DOC-B.1-51, 2014-DOC-A.1-63, DOC-A.1-70]
-      *> accept: { from: 2002 }
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> D-FATAL-UNCHECKED (docs/conformance section 3): in a record
