@@ -1,0 +1,6 @@
+LENGTH 06
+STRING [1234ZZ|             ] 08
+JUST   [    1234ZZ]
+EQUAL
+LENGTH 09
+STRING [ab1cd2ef3|          ] 11
