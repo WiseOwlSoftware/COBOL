@@ -158,13 +158,25 @@ public static class CobolTable
     /// — a Tier-B view's window over its class's one backing: the §2023:8.4.2.3.4 GR2 range test
     /// (<see cref="Permissible"/> / <see cref="SubscriptOutOfRange"/>, the same ONE test and raise) against
     /// <paramref name="highest"/>, the table's highest permissible occurrence number. Returns the subscript's value; with
-    /// checking off the reference continues, as every out-of-range reference does.</summary>
+    /// checking off the reference continues, as every out-of-range reference does, with a value no farther than
+    /// <see cref="FarPosition"/>, so the products of a computed address stay within <c>long</c>.</summary>
     [GeneratedCodeCallable]
     public static long Subscript(Occurrence occurrence, long highest)
     {
-        if (!Permissible(occurrence.Value, highest)) SubscriptOutOfRange(occurrence, highest);
-        return occurrence.Value;
+        if (Permissible(occurrence.Value, highest)) return occurrence.Value;
+        SubscriptOutOfRange(occurrence, highest);
+        return Math.Clamp(occurrence.Value, -FarPosition, FarPosition);
     }
+
+    /// <summary>A position past every record on either side: no storage holds 2^30 characters, the limit of a string.</summary>
+    private const int FarPosition = 1 << 30;
+
+    /// <summary>A computed position as the <c>int</c> a window helper takes. One that <c>int</c> cannot hold comes of a subscript
+    /// out of range with checking off, and is outside the record: it stays outside (<see cref="FarPosition"/>), where a wrapped one
+    /// could come back in and select an occurrence the subscript does not name.</summary>
+    [GeneratedCodeCallable]
+    public static int WindowPosition(long position) =>
+        (int)position == position ? (int)position : position < 0 ? -FarPosition : FarPosition;
 
     /// <summary>The <see cref="Subscript(Occurrence, long)"/> of an element of an occurs-depending table: the same bound test of
     /// data-name-1 (§2023:13.18.38.4 GR7) the <see cref="At{T}(T[], Occurrence, Occurrence, int, int)"/> of an
