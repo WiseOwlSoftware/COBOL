@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb19-boolean-arg-alphanumeric
-*> rules: []
+*> rules: [2014-AR-15.41.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

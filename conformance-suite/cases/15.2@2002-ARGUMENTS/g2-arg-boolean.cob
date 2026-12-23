@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-arg-boolean
-      *> rules: [2002-AR-15.2-3, 2014-AR-15.3-3]
+      *> rules: [2002-AR-15.2-3, 2014-AR-15.3-3, 2014-AR-15.41.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

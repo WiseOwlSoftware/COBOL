@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.40.2-1",
+ "rule-digest": "5e4a69b9f544",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.44.3-Argument-rule/l1-integer-class; conformance:cases/15.3-Arguments/intrinsic-index-argument; conformance:cases/15.44.3-Argument-rule/l1_integer_floor_85; conformance:cases/15.44-INTEGER/AR-15_44_3-1",
+ "notes": "§2014:15.40.2 AR1. Arms: non-numeric class refused, l1-integer-class (COBOL1627 on PIC X(4)) would compile if broken; index class refused, intrinsic-index-argument; numeric accepted, l1_integer_floor_85 would be refused. Widen AR-15_44_3-1."
+}

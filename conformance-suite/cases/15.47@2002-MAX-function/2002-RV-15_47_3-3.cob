@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_47_3-3
-      *> rules: [2002-RV-15.47.3-3]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.47.3-3, 2014-RV-15.55.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.47.3 RV3 (MAX function). An output test: the program

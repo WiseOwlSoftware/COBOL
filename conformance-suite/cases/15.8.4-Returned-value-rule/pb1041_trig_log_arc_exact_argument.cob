@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1041_trig_log_arc_exact_argument
       *> rules: [RV-15.8.4-1, RV-15.9.4-1, RV-15.10.4-1, RV-15.20.4-1,
-      *>    RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1, RV-15.89.4-1]
-      *> accept: [85, 2002]
+      *>    RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1, RV-15.89.4-1,
+      *>    2014-RV-15.51.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB1041 - SIN / COS / TAN, LOG / LOG10 and ACOS / ASIN of

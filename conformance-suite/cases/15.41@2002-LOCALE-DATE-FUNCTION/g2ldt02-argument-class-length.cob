@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2ldt02-argument-class-length
-      *> rules: [2002-AR-15.41.2-1, 2014-RV-15.6-T22.42]
+      *> rules: [2002-AR-15.41.2-1, 2014-RV-15.6-T22.42,
+      *>    2014-AR-15.48.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

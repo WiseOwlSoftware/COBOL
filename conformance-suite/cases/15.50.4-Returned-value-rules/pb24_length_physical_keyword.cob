@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb24_length_physical_keyword
 *> rules: [RV-15.50.4-8, FMT-15.50.2, 2014-RV-15.6-T22.40,
-*>    2014-FMT-15.46.1]
+*>    2014-FMT-15.46.1, 2014-RV-15.46.3-8]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_60_3-1
-      *> rules: [AR-15.60.3-1]
-      *> accept: [2002, 2023]
+      *> rules: [AR-15.60.3-1, 2014-AR-15.56.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:15.60.3 AR1 (MEAN function). An output test: the program

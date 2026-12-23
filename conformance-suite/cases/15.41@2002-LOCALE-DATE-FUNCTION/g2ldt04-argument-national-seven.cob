@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2ldt04-argument-national-seven
-      *> rules: [2002-AR-15.41.2-1]
+      *> rules: [2002-AR-15.41.2-1, 2014-AR-15.48.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

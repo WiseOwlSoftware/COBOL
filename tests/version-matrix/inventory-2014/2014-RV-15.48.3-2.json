@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.48.3-2",
+ "rule-digest": "634cfa72f441",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Runtime/Globalization/LocaleFacts.cs#DateFormat",
+ "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/g2002-locale-date-function",
+ "notes": "§2014:15.48.3 RV2. One arm: DATE-FR, DATE-DE, DATE-US and DATE-NAT-FR follow each locale's d_fmt and would change under a fixed format. Widen the case."
+}

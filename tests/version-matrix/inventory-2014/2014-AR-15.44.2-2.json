@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.44.2-2",
+ "rule-digest": "3921c9db6cdc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FormatKindsAdmittedBy",
+ "test-ref": "conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-AR-15_44_2-2; conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-AR-15_44_2-4; conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-AR-15_44_2-5; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1; conformance:cases/15.44@2014-INTEGER-OF-FORMATTED-DATE-function/2014-AR-15_44_2-2-2",
+ "notes": "§2014:15.44.2 AR2. Arms: date formats accepted, 2014-AR-15_44_2-4 and AR-15_48_3-1; combined format accepted, 2014-AR-15_44_2-5; time format refused and a literal that is no format refused, the two placed cases (COBOL1631)."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1398-length-of-arithmetic-expression
-*> rules: []
+*> rules: [2014-AR-15.46.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

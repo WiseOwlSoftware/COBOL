@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb5622-case-reverse-zero-length
-*> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1, 2014-DOC-A.1-83]
+*> rules: [AR-15.78.3-1, AR-15.97.3-1, AR-15.57.3-1, 2014-DOC-A.1-83,
+*>    2014-AR-15.53.2-1]
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free

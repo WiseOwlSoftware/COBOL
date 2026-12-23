@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb31-max-mixed-argument-classes
-*> rules: [AR-15.59.3-2]
+*> rules: [AR-15.59.3-2, 2014-AR-15.55.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

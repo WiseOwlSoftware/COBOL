@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb65_boolean_expression_argument
-*> rules: [GR-15.2-2, AR-15.3-3, AR-15.45.3-1, FMT-15.45.2]
-*> accept: {from: 2023}
+*> rules: [GR-15.2-2, AR-15.3-3, AR-15.45.3-1, FMT-15.45.2,
+*>    2014-AR-15.41.2-1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

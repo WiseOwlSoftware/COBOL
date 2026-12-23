@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb43_usage_bit_occupies_bits
 *> rules: [GR-13.18.60.4-5, RV-15.50.4-5, 2014-GR-13.18.60.3-5,
-*>    2014-GR-13.18.60.3-7]
+*>    2014-GR-13.18.60.3-7, 2014-RV-15.46.3-9, 2014-RV-15.46.3-5]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

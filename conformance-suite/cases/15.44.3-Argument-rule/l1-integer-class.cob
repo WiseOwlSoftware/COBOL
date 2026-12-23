@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-integer-class
-*> rules: [AR-15.44.3-1]
+*> rules: [AR-15.44.3-1, 2014-AR-15.40.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

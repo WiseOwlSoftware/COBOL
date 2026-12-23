@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.49.2-2",
+ "rule-digest": "7b9741a0ae8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
+ "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
+ "notes": "§2014:15.49.2 AR2: arms: HHMMSS digits (AFTER-NON-DIGIT line goes if broken); CURRENT-DATE ranges, minutes 00-59 (AFTER-MINUTE-60); a valid value formats (TIME-DE). Run at 2014: match."
+}

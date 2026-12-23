@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7277_length_receiving_odo_outside
       *> rules: [GR-13.18.38.4-8, RV-15.50.4-4, RV-15.14.4-2,
-      *>    2014-AR-15.13.2-1]
+      *>    2014-AR-15.13.2-1, 2014-RV-15.46.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

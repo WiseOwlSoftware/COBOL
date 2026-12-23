@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb25_figurative_intrinsic_argument
-*> rules: [RV-15.57.4-1]
-*> accept: [2002, 2023]
+*> rules: [RV-15.57.4-1, 2014-RV-15.53.3-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 8.3.3.6.3 SR1 - "A figurative constant may be used whenever 'literal'

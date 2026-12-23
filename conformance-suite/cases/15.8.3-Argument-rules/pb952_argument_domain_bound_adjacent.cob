@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb952_argument_domain_bound_adjacent
 *> rules: [AR-15.8.3-2, AR-15.10.3-2, AR-15.74.3-2, 2014-AR-15.8.2-2,
-*>    2014-AR-15.9.2-2, 2014-AR-15.10.2-2]
+*>    2014-AR-15.9.2-2, 2014-AR-15.10.2-2, 2014-AR-15.51.2-2,
+*>    2014-AR-15.52.2-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

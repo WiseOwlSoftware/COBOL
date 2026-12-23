@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_f37_04
-      *> rules: [1989-AR-A.2.26.3-1, 1989-RV-A.2.26.4-1]
-      *> accept: [85, 2002]
+      *> rules: [1989-AR-A.2.26.3-1, 1989-RV-A.2.26.4-1,
+      *>    2014-RV-15.58.3-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1989:A.2.26.3 AR1 - every argument is class numeric (integer

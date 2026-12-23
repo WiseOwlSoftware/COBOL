@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1-lowest-algebraic-std-decimal-binary-float
-*> rules: [AR-15.58.3-2]
+*> rules: [AR-15.58.3-2, 2014-AR-15.54.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

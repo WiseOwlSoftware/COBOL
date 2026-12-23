@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5130_integer_date_form_bounded
       *> rules: [AR-15.46.3-1, AR-15.22.3-1, 2014-AR-15.19.2-1,
-      *>    2014-AR-15.21.2-1, 2014-AR-15.42.2-1]
+      *>    2014-AR-15.21.2-1, 2014-AR-15.42.2-1, 2014-AR-15.43.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

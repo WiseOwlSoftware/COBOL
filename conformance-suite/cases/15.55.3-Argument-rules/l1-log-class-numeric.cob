@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1-log-class-numeric
-      *> rules: [AR-15.55.3-1]
+      *> rules: [AR-15.55.3-1, 2014-AR-15.51.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

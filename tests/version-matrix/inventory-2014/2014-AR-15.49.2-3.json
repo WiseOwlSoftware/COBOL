@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.49.2-3",
+ "rule-digest": "89ddb2a4d2d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time",
+ "test-ref": "conformance:cases/15.42@2002-LOCALE-TIME-FUNCTION/g2002-locale-time-function",
+ "notes": "§2014:15.49.2 AR3: arms: hour 24 accepted (TIME-24=[24:00:00]); hour 25 refused (AFTER-HOUR-25); seconds 99 accepted (TIME-99). Run at 2014: match."
+}

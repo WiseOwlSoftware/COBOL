@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb194_standard_mode_algebraic_range
-*> rules: [2014-RV-15.39.3-1]
+*> rules: [2014-RV-15.39.3-1, 2014-RV-15.54.3-1]
 *> accept: [2014]
 *> source-format: free
 *> portable: unverified

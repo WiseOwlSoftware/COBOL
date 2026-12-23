@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb66-algebraic-float-edited-range
-*> rules: [RV-15.43.4-1, RV-15.58.4-1, 2014-RV-15.39.3-1]
+*> rules: [RV-15.43.4-1, RV-15.58.4-1, 2014-RV-15.39.3-1,
+*>    2014-RV-15.54.3-1]
 *> source-format: free
 *> portable: unverified
 *>---
