@@ -1,0 +1,15 @@
+1 ABCnm[ ]DEF
+2 SPACE
+3 EQUAL
+4 ABCnm[  ]DEF4
+5 EQUAL
+6 ABCnmzGHI3
+6 UNEQUAL
+7 Adynopq[   ]Z
+7 EQUAL
+8 EQUAL
+9 A[dyn  ]opqrstZ2
+10 ABCn[  ]GHI3
+11 ABnm[ ]DEF
+11 EQUAL
+12 ABnmzDEF3
