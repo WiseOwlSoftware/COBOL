@@ -266,7 +266,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-FMT-X_5_2_2`
@@ -294,5 +294,6 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f21_07`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7033_call_forms_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7773-call-using-operand-due-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/w85_1985-FMT-X_5_2_2`
 <!-- /generated:proven-by -->
