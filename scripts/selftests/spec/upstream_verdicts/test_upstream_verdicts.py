@@ -98,13 +98,14 @@ def case_04_a_record_meets_the_registers_bar(expect):
     for n, (new, request) in enumerate((({**NEW}, False), ({**NEW, "class": "feature-missing"}, True),
                                         ({**NEW, "v33dev": "compiles", "in_v33dev": False, "class": "crash", "refuted_by": "read again"}, False),
                                         ({**NEW, "v33dev": "not tried", "title": 'THING "x": y'}, False)), V.FIRST_ID):
-        (at / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, ["t1", "t2"], f"from here, key k{n}", request, "2026-01-01"), encoding="utf-8")
+        (at / f"PB{n}.md").write_text(V.record_text(f"PB{n}", new, {("2002", "t1"), (AT, "t2")}, f"from here, key k{n}", request, "2026-01-01"), encoding="utf-8")
     notes = V.work.load(at)
     expect.equal("four notes", len(notes), 4)
     for note in notes:
         expect.equal(f"{note['id']} meets the bar", V.work.upstream_problems(note), [])
     same, request, gone, untried = notes
     expect.equal("the versions of a defect that is still there", (same["upstream_in"], same["upstream_not_in"]), ([V.RELEASE, V.DEVELOPMENT], []))
+    expect.equal("the editions: those of the runs that show it, the rule's and the one it is filed under", same["editions"], ["2002", "2014", "2023"])
     expect.equal("a request is one of the 2023 edition", (request["upstream_edition"], same["upstream_edition"]), ("2023", "2014"))
     expect.equal("one the development build does not show is fixed upstream", (gone["upstream_status"], gone["upstream_not_in"], gone["status"]),
                  ("fixed-upstream", [V.DEVELOPMENT], "retired"))
@@ -121,11 +122,11 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
     (held / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {AT: 3}}), encoding="utf-8")
     for test in ("a", "b", "c"):
         (held / AT / f"{test}.json").write_text(json.dumps({"verdict": "FAIL", "bucket": "compile: x", "cause": "unclassified"}), encoding="utf-8")
-    (notes / f"PB{V.FIRST_ID}.md").write_text(V.record_text(f"PB{V.FIRST_ID}", NEW, ["z"], "by hand", False, "2026-01-01"), encoding="utf-8")
+    (notes / f"PB{V.FIRST_ID}.md").write_text(V.record_text(f"PB{V.FIRST_ID}", NEW, {(AT, "z")}, "by hand", False, "2026-01-01"), encoding="utf-8")
     (judge / "slice-01.json").write_text(json.dumps({"clusters": [{"tests": [{"edition": AT, "test": t} for t in "abc"]}]}), encoding="utf-8")
     runs = [_run("a", "new", key="thing-refused"), _run("b", "known", note=f"PB{V.FIRST_ID}", citation="§2023:8.1"), _run("c", "undecided")]
     verdicts = judge / "verdicts" / "slice-01.json"
-    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [NEW]}), encoding="utf-8")
+    verdicts.write_text(json.dumps({"slice": 1, "runs": runs, "new": [{**NEW, "edition": "2023", "class": "feature-missing"}]}), encoding="utf-8")
 
     def apply(*options):
         kept, said = (V.work_upstream.SUITE, V.work.WORK, V.suite_rules, V.work.load), io.StringIO()
@@ -146,6 +147,8 @@ def case_05_the_files_are_applied_once_and_a_second_time_change_nothing(expect):
            and "undecided: 2023 c" in said, said)
     a, b, c = (json.loads((held / AT / f"{t}.json").read_text(encoding="utf-8")) for t in "abc")
     expect.equal("the new record takes the next free number", a["defects"], [f"PB{V.FIRST_ID + 1}"])
+    [made] = [n for n in V.work.load(notes) if n["id"] == f"PB{V.FIRST_ID + 1}"]
+    expect.equal("an entry of the edition 2023 is a request, whatever its runs show beside it", made["upstream_edition"], "2023")
     expect.equal("the known defect is linked, the undecided run is as it was", (b["defects"], c["cause"]), ([f"PB{V.FIRST_ID}"], "unclassified"))
     after = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
     code, said = apply()

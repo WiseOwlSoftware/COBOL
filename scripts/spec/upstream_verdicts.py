@@ -10,10 +10,11 @@ file of the same name for each slice that is judged:
     {"slice": NN,
      "runs": [{"edition", "test", "category", "note" or "key", "why"[, "citation"][, "refuted_by"]}],
      "new": [{"key", "title", "class", "rule", "quote", "program", "v320", "v33dev"[, "in_v33dev"][, "refuted_by"]
-              [, "expected"][, "ours"][, "command"]}]}
+              [, "edition"][, "expected"][, "ours"][, "command"]}]}
 
-A run's `note` and `key` are each one name or a list, and a run may have both: a failure can show several defects. `expected`,
-`ours` and `command` are text for the record's Expected result, Our compiler and Environment sections.
+A run's `note` and `key` are each one name or a list, and a run may have both: a failure can show several defects. An
+`edition` of "2023" says that the facility is new in 2023, as a `not-claimed` run that names the key does. `expected`, `ours` and
+`command` are text for the record's Expected result, Our compiler and Environment sections.
 
     category           the failure's cause                 its links
     known              gnucobol-nonconformance             `note` (and `key`)
@@ -164,10 +165,11 @@ def quotation_problem(rule: str, quote: str) -> str | None:
     return " ".join(line.strip() for line in lines) if code else None
 
 
-def record_text(nid: str, new: dict[str, Any], tests: list[str], source: str, request: bool, filed: str) -> str:
+def record_text(nid: str, new: dict[str, Any], shown_by: set[tuple[str, str]], source: str, request: bool, filed: str) -> str:
     """The upstream record of one `new` entry, meeting `work.upstream_problems`' bar with what the judges established and saying
-    of the rest that it is not done."""
+of the rest that it is not done. `shown_by` holds the runs that show it: `editions` is theirs and the cited rule's."""
     cited = citation.parse(new["rule"])
+    tests = sorted({t for _, t in shown_by})
     there = in_development(new)
     gone = there is False
     title = re.sub(r"\s+", " ", new["title"]).strip()
@@ -175,6 +177,8 @@ def record_text(nid: str, new: dict[str, Any], tests: list[str], source: str, re
     status = "fixed-upstream" if gone else "unreported"
     shown = ", ".join(f"`{t}`" for t in tests[:5]) + (f" and {len(tests) - 5} more" if len(tests) > 5 else "")
     edition = work.UPSTREAM_FEATURE_EDITION if request else "2014" if str(cited.edition) == "2023" else str(cited.edition)
+    named = {str(cited.edition), edition, *(e for e, _ in shown_by)}
+    editions = sorted({85 if e in ("1985", "1989", "1993") else int(e) for e in named})
     head = f"""---
 title: {q(f'{nid} - {title}', ensure_ascii=False)}
 id: {nid}
@@ -198,7 +202,7 @@ related: [PB3838]
 filed: {filed}
 source: {q(source, ensure_ascii=False)}
 tags: [upstream, gnucobol, {new['class']}]
-editions: []
+editions: {q(editions)}
 upstream_project: GnuCOBOL
 upstream_version: {RELEASE}
 upstream_in: {q([RELEASE, *([DEVELOPMENT] if there is True else [])])}
@@ -344,7 +348,8 @@ def main(argv: list[str]) -> int:
         rules, rows = suite_rules()
         judged, bad = judgements(verdicts, record, ids, rules, rows)
         by_id = {it.get("id"): it for it in items}
-        requests = {k for r in runs.values() if r["category"] == "not-claimed" for k in names(r.get("key"))}
+        requests = {k for r in runs.values() if r["category"] == "not-claimed" for k in names(r.get("key"))} | {
+            k for k, (_, new) in entries.items() if str(new.get("edition")) == work.UPSTREAM_FEATURE_EDITION}
         for nid in sorted({n for r in runs.values() for n in names(r.get("note"))}):
             if not work_upstream.is_record_of(by_id.get(nid), a.compiler) or by_id[nid].get("upstream_status") == "withdrawn":
                 bad.append(f"{nid} is no upstream record of {a.compiler} that a failure can show")
@@ -367,8 +372,8 @@ def main(argv: list[str]) -> int:
     if not a.dry_run:
         changed = measurements.judge(work_upstream.SUITE, a.compiler, judged)
         for key in sorted(fresh):
-            tests = sorted({t for (_, t), r in runs.items() if key in names(r.get("key"))})
-            text = record_text(ids[key], entries[key][1], tests, f"conformance-suite measurements of {a.compiler}, verdicts "
+            shown_by = {at for at, r in runs.items() if key in names(r.get("key"))}
+            text = record_text(ids[key], entries[key][1], shown_by, f"conformance-suite measurements of {a.compiler}, verdicts "
                                f"{entries[key][0]}, key {key}", key in requests, datetime.date.today().isoformat())
             (work.WORK / f"{ids[key]}.md").write_text(text, encoding="utf-8", newline="\n")
     print(f"{TOOL}{'WOULD APPLY' if a.dry_run else 'APPLIED'} — {len(verdicts)} slice(s), {len(runs)} run(s): {len(judged)} judged, "
