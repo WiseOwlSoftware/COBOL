@@ -94,13 +94,34 @@ public static class CobolTable
             $"{(subject is null ? "" : subject + " ")}subscript {occurrence} {outside} (ISO {(clause is null ? "" : clause + ", ")}§2023:8.4.2.3.4 GR2)");
     }
 
+    /// <summary>The empty value an occurrence out of range has: no character for a string, zero for a number, and a record of
+    /// such values whose own tables have their shape (<see cref="IOccurrenceRecord"/>), so a group is read and stored whole
+    /// like any other. A table left null would fail both.</summary>
+    [GeneratedCodeCallable]
+    public static T Empty<T>()
+    {
+        if (typeof(T) == typeof(string)) return (T)(object)string.Empty;
+        if (default(T) is not IOccurrenceRecord record) return default!;
+        record.FormEmpty();
+        return (T)record;
+    }
+
+    /// <summary>A fixed table of <paramref name="count"/> empty occurrences (<see cref="Empty{T}()"/>).</summary>
+    [GeneratedCodeCallable]
+    public static T[] EmptyOccurrences<T>(int count)
+    {
+        var all = new T[count];
+        for (int i = 0; i < all.Length; i++) all[i] = Empty<T>();
+        return all;
+    }
+
     /// <summary>The checking-off continuation of a fixed or occurs-depending table's out-of-range reference, reached
     /// only after <see cref="SubscriptOutOfRange"/> returned (the policy <see cref="At{T}(T[], Occurrence)"/> states):
     /// the per-thread scratch cell, re-defaulted on every out-of-range access to the empty value
     /// (<c>string.Empty</c> for a string element, the zeroed value otherwise).</summary>
     private static ref T OutOfRange<T>()
     {
-        Scratch<T>.Slot = typeof(T) == typeof(string) ? (T)(object)string.Empty : default!;
+        Scratch<T>.Slot = Empty<T>();
         return ref Scratch<T>.Slot;
     }
 

@@ -284,6 +284,15 @@ public sealed class CobolDynTable<T>
     [GeneratedCodeCallable]
     public void CapacityDownBy(long n) => SetCapacity((Int128)_count - n);
 
+    /// <summary>This table with no occurrence, the form it has in an empty record (<see cref="IOccurrenceRecord.FormEmpty"/>):
+    /// a read selects the value a new occurrence has, and the group that holds it has no character of it.</summary>
+    [GeneratedCodeCallable]
+    public CobolDynTable<T> WithoutOccurrences()
+    {
+        _count = 0;
+        return this;
+    }
+
     /// <summary>⛔ A DETACHED COPY OF THE TABLE: the same description — its FROM minimum, its TO expected
     /// capacity, its seeds and its INITIALIZED recipe — at the same current capacity, each occurrence copied by
     /// <paramref name="copyElement"/>, so no store through the copy reaches this table. It is the dynamic-capacity table

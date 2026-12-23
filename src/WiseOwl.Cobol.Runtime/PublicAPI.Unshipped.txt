@@ -2162,3 +2162,8 @@ WiseOwl.Cobol.Runtime.CobolExact.ToUnscaledBits(int toScale, WiseOwl.Cobol.Runti
 static WiseOwl.Cobol.Runtime.CobolExact.QuotientBitsAtScale(WiseOwl.Cobol.Runtime.CobolExact a, WiseOwl.Cobol.Runtime.CobolExact b, int toScale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolFloat.ToScaledApproximationBits(double v, int scale, WiseOwl.Cobol.Runtime.CobolRounding mode, int bits) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolTable.Empty<T>() -> T
+static WiseOwl.Cobol.Runtime.CobolTable.EmptyOccurrences<T>(int count) -> T[]!
+WiseOwl.Cobol.Runtime.CobolDynTable<T>.WithoutOccurrences() -> WiseOwl.Cobol.Runtime.CobolDynTable<T>!
+WiseOwl.Cobol.Runtime.IOccurrenceRecord
+WiseOwl.Cobol.Runtime.IOccurrenceRecord.FormEmpty() -> void
