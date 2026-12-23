@@ -23,8 +23,8 @@ public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) 
 {
     /// <summary>⛔ THE WORKING SCALE A NATIVE QUOTIENT IN <see cref="Source"/> IS EVALUATED FOR. A quotient that does not terminate is cut at guard digits
     /// past its receiver's scale (docs/CONFORMANCE.md DOC-A.1-123), and a held value is computed before the scale of what reads it is known: it takes the largest
-    /// scale a fixed-point receiver or comparand has, so no reader finds fewer digits than it would have asked for itself. A relation evaluates its
-    /// other operand for the same scale (<c>ConditionRenderer.StaticScaleOf</c>), so <c>EVALUATE A / B WHEN A / B</c> compares one value with itself.</summary>
+    /// scale a fixed-point receiver or comparand has, so no reader finds fewer digits than it would have asked for itself. A condition evaluates the
+    /// quotients beside it for the same scale (<c>ConditionRenderer.HeldScaleOf</c>), so <c>EVALUATE A / B WHEN A / B</c> compares one value with itself.</summary>
     public int WorkingScale => AsText ? 0 : PicInfo.ScaledCarrierDigits;
 }
 

@@ -149,6 +149,6 @@ internal static class PlaceFacts
     /// identifier whose content names a unit (<c>PtrEmitter.UnitName</c>, §2023:8.4.3.12.4 GR1).</summary>
     internal static bool HoldsItsCharacters(Place p) =>
         p is MemberPlace or DynTablePlace
-        && p.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false, FunctionValueSeparator: null }
+        && p.Item is { IsGroup: false, IsAnyLength: false, StoreAsImage: false }
         && p.Item.Pic is { Category: PicCategory.Alphanumeric or PicCategory.National };
 }

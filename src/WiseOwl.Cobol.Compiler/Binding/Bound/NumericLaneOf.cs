@@ -200,7 +200,7 @@ internal static partial class NumericLanes
         var lane = p.Item.Pic switch
         {
             null => NodeLane.Of(NumericLane.Scaled),
-            { IsFloat: true } => NodeLane.Of(p.Item.HoldsApproximation ? NumericLane.Approximation : NumericLane.Binary64),
+            { IsFloat: true } => NodeLane.Of(NumericLane.Binary64),
             { Category: PicCategory.NumericEdited, IsFloatEdited: true } => NodeLane.Any(NumericLane.Sdidi, NumericLane.Scaled),
             { Category: PicCategory.NumericEdited } or { LocaleEdit: not null } => NodeLane.Any(NumericLane.Scaled),
             { Category: PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean } => NodeLane.Of(NumericLane.Scaled),
@@ -215,7 +215,7 @@ internal static partial class NumericLanes
     private static IntakeCarrier ItemIntake(DataItem item, bool tableAllOperand)
     {
         if (item.Pic is not { } pic) return IntakeCarrier.Exact(true);
-        if (pic.IsFloat) return new IntakeCarrier(item.HoldsApproximation ? NumericLane.Approximation : NumericLane.Binary64);
+        if (pic.IsFloat) return new IntakeCarrier(NumericLane.Binary64);
         if (!item.StoreAsImage && pic is { Category: PicCategory.NumericEdited, IsFloatEdited: true }) return new IntakeCarrier(NumericLane.Sdidi);
         IntrinsicCarrierRules.AlignedOperand? bound = !item.StoreAsImage && pic.Category is PicCategory.Numeric
             ? new IntrinsicCarrierRules.AlignedOperand(pic.UnscaledDigitBound, pic.Scale, tableAllOperand)

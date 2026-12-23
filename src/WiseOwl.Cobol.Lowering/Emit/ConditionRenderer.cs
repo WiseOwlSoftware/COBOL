@@ -484,8 +484,10 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // carrier compares the EXACT products — §2023:8.8.4.2.4 compares algebraic values, and two products that differ below the
         // SDIDI's 34th digit are not equal; nor are `P - 1` and `FUNCTION NUMVAL ("2") + P`, an exact wide value beside an SDIDI-carried operand
         // (NumX.Exact). A pair with no exact form to compare on lowers to the SDIDI as before.
-        NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = StaticScaleOf(r.Right) }, keepWide: true),
-             rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = StaticScaleOf(r.Left) }, keepWide: true);
+        // A held value was computed for its own working scale, and a quotient beside it on either side is computed for the same one, so equal expressions are equal values.
+        int held = Math.Max(HeldScaleOf(r.Left), HeldScaleOf(r.Right));
+        NumX l = num.AsNum(r.Left, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Right)) }, keepWide: true),
+             rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Left)) }, keepWide: true);
         if (num.CompareWideNode(l, rr) is { } wideCompare)
             return nodes.Against0(r.Op, wideCompare);
         l = NumericRenderer.LowerWide(l);
@@ -772,7 +774,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // is the standard's own — §2023:8.8.4.7.4 GR2 gives a float sign test a defined answer for NaN by reading the
         // IEEE sign bit, and there is no corresponding rule making `IF N IS POSITIVE` meaningful over digits that
         // are not digits.
-        NumX v = num.Render(s.Expr, ReceiverContext.None, SendingRef.SignCondition);
+        NumX v = num.Render(s.Expr, ReceiverContext.None with { Scale = HeldScaleOf(s.Expr) }, SendingRef.SignCondition);
         // The relation of the sign test: the sign of the value against zero (POSITIVE: > 0, NEGATIVE: < 0, ZERO: == 0).
         RelationalOperator op = s.Kind switch { 'P' => RelationalOperator.Greater, 'N' => RelationalOperator.Less, _ => RelationalOperator.Equal };
         EmitExpr test;
@@ -826,8 +828,10 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         BoundNumericLiteral nl => NumericLiteral.TryUnscaledParts(nl.Text, out _, out int scale) ? Math.Max(scale, 0) : 0,
         BoundFieldOperand f => f.Place.Item.OperandPic?.Scale ?? 0,
-        // The scale the held value's own quotients were evaluated for, so a quotient written opposite is the same value.
-        BoundComputedOperand { Expr: BoundHeldValue held } => held.WorkingScale,
         _ => 0,
     };
+
+    /// <summary>The working scale of the held values an operand or expression reads (<see cref="BoundHeldValue.WorkingScale"/>), at any depth; 0 when it reads none.</summary>
+    private static int HeldScaleOf(object operand) =>
+        BoundValueWalk.SelfAndDescendants(operand).OfType<BoundHeldValue>().Select(held => held.WorkingScale).DefaultIfEmpty(0).Max();
 }
