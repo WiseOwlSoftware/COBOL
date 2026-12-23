@@ -33,6 +33,12 @@ zero", and SR3 that a program-prototype-name shall be a program prototype specif
 
 To fix it, hold the program-name in an alphanumeric item, or write it as a literal: `ADDRESS OF PROGRAM "GREET"`.
 
+A program may also name the program that contains it, without a REPOSITORY entry
+([§2023:8.4.6.8](../../../standard/2023/clause-8-4/#8-4-6-8)). When the containing program is itself contained in another
+program, it has no address, and the reference is refused:
+[§2023:8.4.3.13.4 GR2](../../../standard/2023/clause-8-4/#8-4-3-13-4-gr2) gives an address to an "outermost program".
+Call such a program by its name, or, if you mean an outermost program that has the same name, write the name as a literal.
+
 ADDRESS OF PROGRAM and program-pointers begin in COBOL-2002.
 <!-- /hand:cause -->
 

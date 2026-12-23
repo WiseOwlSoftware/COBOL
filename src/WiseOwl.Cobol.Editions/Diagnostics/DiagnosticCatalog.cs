@@ -6592,7 +6592,8 @@ public static class DiagnosticCatalog
     /// program-prototype-name-1 }` — has an operand its own syntax rules exclude: SR1 ("Identifier-1 shall be
     /// of category alphanumeric or national"), SR2 ("Literal-1 shall be an alphanumeric or national literal
     /// whose length is not zero") or SR3 ("Program-prototype-name-1 shall be a program prototype specified in
-    /// the REPOSITORY paragraph"). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
+    /// the REPOSITORY paragraph") — or names a containing program that is contained itself, which has no address
+    /// (§2023:8.4.3.13.4 GR2). The receiving operand's own category is §2023:14.9.39.3 SR21's and reports
     /// through <see cref="PointerOperandShape"/>, as the vendor ENTRY spelling's does.</summary>
     public static readonly DiagnosticDescriptor ProgramAddressOperand = new(
         "COBOL2157", "program-address-operand", DiagnosticSeverity.Error,
@@ -11332,6 +11333,20 @@ public static class DiagnosticCatalog
         + "characters. Each different literal counts once; the text that ALL literal and the other figurative constants repeat does not count. "
         + "ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE "
         + "names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-TEXT.",
+        "ISO §2023:4.5",
+        Rule1985: "§1985:I.1.7");
+
+    /// <summary>COBOL9741: the class generated for a source unit has more methods or fields than the .NET runtime loads
+    /// (<c>ClassMemberLimits</c>). The finished assembly is asked, so the report is exact; it is made once, by whichever back end wrote the
+    /// assembly (<c>TreePrinterBackend</c>), at every edition: §1985:I.1.7 and §2023:4.5 admit the limits of an implementation.</summary>
+    public static readonly DiagnosticDescriptor ProgramMembersBeyondLimit = new(
+        "COBOL9741", "program-members-beyond-limit", DiagnosticSeverity.Error,
+        "IMPLEMENTOR-DEFINED LIMIT. A program, function or class of the compilation group needs more members in its generated .NET class than the "
+        + ".NET runtime loads: 65,521 methods, 65,535 instance fields and 65,535 static fields. A data item of level 1 or 77 is a field, the "
+        + "description of a numeric item is a static field, and each reference to a user-defined function takes two methods, a field for its "
+        + "result and a field for the result's description. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of "
+        + "conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the "
+        + "conformance statement, section 3 D-PROGRAM-MEMBERS.",
         "ISO §2023:4.5",
         Rule1985: "§1985:I.1.7");
 

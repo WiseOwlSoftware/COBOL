@@ -1493,6 +1493,8 @@ A CALL or CANCEL through the prototype locates that ONE program, not its name in
 empty for an outermost program, so a contained or COMMON program of the same name is never reached (GR10 a), and it is the container's path for
 a containing definition that is itself contained (§2023:8.4.6.8). `CALL literal-1 AS program-prototype-name-1` calls the program the LITERAL reaches
 (§2023:14.9.4.4 GR3b); the call counts as one of the prototype's own definition only when `BinderDriver.ProgramVisibleFrom` reaches that definition.
+ADDRESS OF PROGRAM takes the address of an outermost program only (§2023:8.4.3.13.4 GR2), so a prototype whose `ProgramPrototype.Container` is not null,
+which is a containing definition that is itself contained, is refused there with COBOL2157.
 
 ### 8.3 Function specifier (SR10, GR11) — determination D-R3
 GR11 reads literally, keyed by EXTERNALIZED NAME: a) "if the externalized name of the function prototype is the

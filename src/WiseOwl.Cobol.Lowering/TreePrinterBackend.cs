@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Immutable;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.Passes;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -20,6 +21,9 @@ public abstract class TreePrinterBackend : CodeGenBackend
 
     /// <summary>The weight past which a method body is divided (<see cref="Tree.BodyDivision"/>), for a test that runs a small program divided; null for the bound in force.</summary>
     internal int? BodyBound { get; init; }
+
+    /// <summary>The most members a class of the program may have (COBOL9741): the runtime's own limits, for which a test puts smaller ones.</summary>
+    internal ClassMemberLimits MemberLimits { get; init; } = ClassMemberLimits.Runtime;
 
     /// <summary>The back end, and the bound on a body where a test has replaced it: the same source is then other methods.</summary>
     public override string Composition =>
@@ -51,5 +55,29 @@ public abstract class TreePrinterBackend : CodeGenBackend
         string message = "the literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 characters, each different literal counted once "
             + "(WiseOwl COBOL's conformance statement, D-PROGRAM-TEXT). " + CheckStorageLimitsPass.LimitsOfAnImplementationIn(options.Edition);
         return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], library) { BeyondLimit = true };
+    }
+
+    /// <summary>The refusal of a program one of whose classes has more members than the .NET runtime loads (COBOL9741): the one report of the limit, whichever back end wrote the image
+    /// <paramref name="excess"/> was found in.</summary>
+    internal static BackendArtifact MembersBeyondLimit(BackendOptions options, BoundCompilation program, ClassMemberExcess excess)
+    {
+        var limit = DiagnosticCatalog.ProgramMembersBeyondLimit;
+        string members = excess.Kind == ClassMemberKind.Method ? "methods" : "data fields";
+        string message = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"{SourceUnitOf(program, excess.ClassNames)} needs {excess.Count:N0} {members} in one generated .NET class, and the .NET runtime loads a class of at most {excess.Limit:N0} ")
+            + "(WiseOwl COBOL's conformance statement, D-PROGRAM-MEMBERS): divide it into several source units. " + CheckStorageLimitsPass.LimitsOfAnImplementationIn(options.Edition);
+        return new BackendArtifact(false, [new Diagnostic(limit.Code, limit.Severity, message, null, default) { Descriptor = limit }], null, null, null, [], program.MainUnit is null) { BeyondLimit = true };
+    }
+
+    /// <summary>The source unit a generated class is of, as a message names it: the innermost of <paramref name="classNames"/> that is a program's, a function's or a COBOL class's, else the
+    /// compilation group.</summary>
+    private static string SourceUnitOf(BoundCompilation program, ImmutableArray<string> classNames)
+    {
+        foreach (string name in classNames)
+        {
+            if (program.Units.FirstOrDefault(u => u.ClassName == name) is { } unit) return $"the {(unit.IsFunction ? "function" : "program")} {unit.WrittenName}";
+            if (program.ClassUnits.FirstOrDefault(c => c.Symbol.ClrName == name || c.Symbol.FactoryClrName == name) is { } type) return $"the class {type.Symbol.DisplayName}";
+        }
+        return "the compilation group";
     }
 }

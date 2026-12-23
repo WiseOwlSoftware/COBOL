@@ -9350,6 +9350,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. BIGFILL.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  BIG-BUFFER          PIC X(10000000) VALUE ALL \"AB\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF BIG-BUFFER = ALL \"AB\"\n               DISPLAY \"FILLED\"\n           END-IF\n           STOP RUN.\n",
       "expected": "FILLED\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9741_0",
+      "page": "docs/manual/reference/diagnostics/cobol9741.md",
+      "edition": 2002,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       FUNCTION-ID. NEXT-VALUE.\n       DATA DIVISION.\n       LINKAGE SECTION.\n       01  GIVEN-VALUE         PIC 9(5).\n       01  NEXT-ONE            PIC 9(5).\n       PROCEDURE DIVISION USING GIVEN-VALUE RETURNING NEXT-ONE.\n       MAIN-PARAGRAPH.\n           ADD 1 GIVEN-VALUE GIVING NEXT-ONE\n           GOBACK.\n       END FUNCTION NEXT-VALUE.\n       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COUNTUP.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           FUNCTION NEXT-VALUE.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  TOTAL-COUNT         PIC 9(5) VALUE 0.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           PERFORM 40000 TIMES\n               MOVE NEXT-VALUE(TOTAL-COUNT) TO TOTAL-COUNT\n           END-PERFORM\n           DISPLAY TOTAL-COUNT\n           STOP RUN.\n       END PROGRAM COUNTUP.\n",
+      "expected": "40000\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
