@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8237-unselected-cobol-words-no-such-word
-      *> rules: [SR-7.2.1-p2, 2014-SR-7.2-p2]
+      *> rules: [SR-7.2.1-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---
