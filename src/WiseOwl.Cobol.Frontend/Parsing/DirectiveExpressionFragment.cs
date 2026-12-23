@@ -38,7 +38,7 @@ public static class DirectiveExpressionFragment
     /// operands and the UPON phrase's words — or <see langword="null"/> on any syntax error. Each operand is the SAME
     /// <c>compileTimeOperand</c> a DEFINE value is, or a <c>PARAMETER</c> phrase.</summary>
     public static CobolParserCore.DisplayDirectiveFragmentContext? ParseDisplay(string text, EditionInfo edition) =>
-        Parse(text, edition, static p => p.displayDirectiveFragment());
+        Parse(text, edition, static p => p.displayDirectiveFragment(), operandList: true);
 
     /// <summary>True when the three directive fragment grammars spell <paramref name="word"/> as one of their own keywords
     /// (UPON, IS, DEFINED, NOT, AND, PARAMETER, …): a token edge of a rule they reach that is no name slot
@@ -66,7 +66,7 @@ public static class DirectiveExpressionFragment
     /// COBOL1619 "malformed", while <c>&gt;&gt;DEFINE DEBUGGING</c> was accepted). No declaration in the text marks it, so
     /// the parse frees it as the reservation gate does a word its keyword reading cannot parse
     /// (<see cref="FragmentParse.Parse{T}"/>'s <c>wordsFreeAt</c>).</summary>
-    private static T? Parse<T>(string text, EditionInfo edition, System.Func<CobolParserCore, T> rule) where T : class =>
-        FragmentParse.Parse(text, EditionInfo.Latest, TokenRetypes.None, static l => l.PrimeDirectiveExpr(), rewriteZero: true, rule,
+    private static T? Parse<T>(string text, EditionInfo edition, System.Func<CobolParserCore, T> rule, bool operandList = false) where T : class =>
+        FragmentParse.Parse(text, EditionInfo.Latest, TokenRetypes.None, l => l.PrimeDirectiveExpr(operandList), rewriteZero: true, rule,
             trailingSeparatorIsError: true, wordsFreeAt: edition);
 }

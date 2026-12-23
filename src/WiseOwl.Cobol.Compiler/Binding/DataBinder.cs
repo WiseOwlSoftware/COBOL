@@ -3766,7 +3766,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // THE literal-position screen (§2023:13.18.63.2 — every format writes literal-n), asked BEFORE any folding so
         // a rejected operand draws exactly one diagnostic and the ConcatFolder is never entered for it.
         if (!IsLiteralValueOperand(op)) { ReportNonLiteralValueOperand(op, where, position); return null; }
-        return op.nonNumericLiteral()?.concatenationExpression() is { } ce
+        string text = op.nonNumericLiteral()?.concatenationExpression() is { } ce
             ? ConcatFolder.Fold(ce, Edition, LiteralEnv).RawText
             // ALL literal-1 (§2023:8.3.3.6.3 SR2): `ALL` + literal-1 folded by the ONE Format 6
             // reader (a quoted literal, a concatenation expression, or a constant-name) and re-quoted, so the
@@ -3788,6 +3788,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             : ConstantValueRawText(op) is { } constantRaw ? SpecialNames.NormalizeIfNumericLiteral(constantRaw)
             : SymbolicValueRawText(op) is { } rawBare ? rawBare
             : SpecialNames.NormalizeIfNumericLiteral(op.GetText());
+        Demand.ReadValueOperand(op, text);
+        return text;
     }
 
     /// <summary>THE literal-position predicate for a VALUE operand, PURE — no folding, no

@@ -49,8 +49,8 @@ public sealed record DirectiveOperandSyntax
     /// <c>CompilerDirectiveOperandDriftTests</c> asserts every catalogued row declares one.</summary>
     public required DirectiveOperandForm Form { get; init; }
 
-    /// <summary>The general format's OPTIONAL words (§2023:5.2.3) — written or omitted freely, and ignored when
-    /// present. SOURCE FORMAT's <c>FORMAT</c> and <c>IS</c> are the whole population today.</summary>
+    /// <summary>The general format's OPTIONAL words (§2023:5.2.3), in the sequence it prints them ahead of the choice (§2023:5.2.1) —
+    /// written there or omitted freely, and ignored when present. SOURCE FORMAT's <c>FORMAT</c> and <c>IS</c> are the whole population today.</summary>
     public IReadOnlyList<string> OptionalWords { get; init; } = [];
 
     /// <summary>The closed set of operand words the general format admits — one of which is written, unless

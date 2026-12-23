@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Validation;
 
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -482,8 +483,8 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>⛔ §2023:8.4.2.3.2 WRITES A SUBSCRIPT AS EXACTLY <c>ALL | arithmetic-expression-1 | index-name-1 [{+|-} integer-1]</c>
     /// (the same three alternatives in §2002 and §2014, whose rules are §2002:8.4.1.2.3 and §2014:8.4.1.2.3's). An
-    /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and an unsigned integer
-    /// literal; it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
+    /// index-name is admitted as the WHOLE subscript or as the left operand of ONE <c>+</c> or <c>-</c> and integer-1, an integer
+    /// literal or the constant-name of one (§2023:13.10.3 SR2; <see cref="ScreenIntegerAfterIndexName"/>); it is no operand of arithmetic-expression-1 (§2023:8.8.1.1 names identifiers of numeric data items, numeric
     /// literals and ZERO), so <c>T (IX * 2)</c>, <c>T (J + IX)</c>, <c>T (IX + J)</c>, <c>T (IX + 1 + 1)</c>, <c>T (- IX)</c>
     /// and <c>T ((IX))</c> are the R29 shape (<see cref="IndexNameInArithmeticSubscriptError"/>). The 1985 edition's shape gate
     /// (<c>VisitSubscriptPart</c>) already refuses every one of them, so this asks only where the 2002 subscript is.
@@ -492,19 +493,47 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     private void ScreenIndexNameSubscriptShape(Core.ArithmeticExpressionContext expr)
     {
         if (refs.Probing || !ConstructRegistry.IsAvailable(data.Edition.Edition, Constructs.SubscriptArithmeticExpression2002)) return;
-        if (IsIndexNameSubscriptForm(expr)) return;
+        if (IndexNameSubscriptForm(expr) is { } form)
+        {
+            if (form.Integer is { } integer && FirstIndexNameOperand(form.Name) is not null) ScreenIntegerAfterIndexName(expr, integer);
+            return;
+        }
         if (FirstIndexNameOperand(expr) is not { } dref || !refs.ReportOnce(dref)) return;
         using var _ = data.Edition.At(dref);
         IndexNameInArithmeticSubscriptError(WrittenSource.Of(dref), WrittenSource.Of(expr));
     }
 
-    /// <summary>True for <c>name</c> and <c>name {+|-} integer-literal</c> — the two shapes whose name may be an index-name
-    /// (§2023:8.4.2.3.2's third alternative); whether it IS one is not asked.</summary>
-    private static bool IsIndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
+    /// <summary>The name and the integer-1 of <c>name</c> and <c>name {+|-} integer-1</c> — the two shapes whose name may be an
+    /// index-name (§2023:8.4.2.3.2's third alternative; whether it IS one is not asked) — or null for any other shape. Integer-1 is an
+    /// integer literal or an integer constant-name, which stands for one (§2023:13.10.3 SR2, §2023:13.10.4 GR1): its value as
+    /// written there, and the operand as the subscript writes it.</summary>
+    private (IParseTree Name, (string Value, string Subject)? Integer)? IndexNameSubscriptForm(Core.ArithmeticExpressionContext expr)
     {
         var terms = expr.additiveExpression().multiplicativeExpression();
-        if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return false;
-        return terms.Length == 1 || WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT }];
+        if (terms.Length > 2 || Cobol85OperandForms.SolePrimary(terms[0])?.dataReference() is null) return null;
+        if (terms.Length == 1) return (terms[0], null);
+        if (WrittenListReader.LeafTokens(terms[1]) is [{ Type: Core.INTEGERLIT, Text: var literal }])
+            return (terms[0], (literal, $"the integer operand {literal}"));
+        return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } dref && dref.dataReferenceSuffix().Length == 0
+                && data.Symbols.Identify(dref.cobolWord(), NameClasses.Constant, report: false)?.Symbol
+                    is { Category: PicCategory.Numeric, IntegerText: { } value } constant
+            ? (terms[0], (value, $"the constant-name '{constant.Name}', which stands for {value},"))
+            : null;
+    }
+
+    /// <summary>Integer-1 of the index-name form "shall be unsigned and nonzero unless otherwise specified in the associated rules"
+    /// (§2023:5.5 1), §2014:5.5 1), §2002:5.4 1)), and no rule of the subscript specifies otherwise, so <c>T (IX + 0)</c> is refused where
+    /// <c>T (N + 0)</c> over a data item is arithmetic-expression-1 and is not.</summary>
+    private void ScreenIntegerAfterIndexName(Core.ArithmeticExpressionContext expr, (string Value, string Subject) integer)
+    {
+        bool signed = integer.Value.StartsWith('-');
+        if ((!signed && !integer.Value.AsSpan().Trim('0').IsEmpty) || !refs.ReportOnce(expr)) return;
+        using var _ = data.Edition.At(expr);
+        string where = $"the subscript '{WrittenSource.Of(expr)}'";
+        if (signed)
+            data.Edition.Error(DiagnosticCatalog.IntegerOperandSigned, IntegerOperandRules.SignMessage(where, integer.Subject, data.Edition.DialectLevel));
+        else
+            data.Edition.Error(DiagnosticCatalog.IntegerOperandZero, IntegerOperandRules.ZeroMessage(where, integer.Subject, data.Edition.DialectLevel));
     }
 
     /// <summary>The first <c>dataReference</c> operand of <paramref name="node"/> whose spelling is an index-name, found without
@@ -588,7 +617,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
             data.Edition.Warning(DiagnosticCatalog.IndexNameContext, $"{what}; accepted under --permissive, computing the occurrence number");
         else
             data.Edition.Error(DiagnosticCatalog.IndexNameContext,
-                $"{what}. Write the index-name alone, or {name} + or - an integer literal, or SET a data item to the index first (SET data-item TO {name})");
+                $"{what}. Write the index-name alone, or {name} + or - an integer, or SET a data item to the index first (SET data-item TO {name})");
     }
 
 }

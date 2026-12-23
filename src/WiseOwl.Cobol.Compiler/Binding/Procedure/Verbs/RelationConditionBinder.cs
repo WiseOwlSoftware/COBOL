@@ -234,6 +234,16 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// names the operand in the refusal of a shape no arm reads.</summary>
     internal BoundOperand ComparisonOperandOf(Core.ValueOperandContext? vo, string role = "comparison operand")
     {
+        var operand = BindComparisonOperand(vo, role);
+        // The literal the operand stands for, for the post-bind reader of what a relation tests for (FLAG-14 e and f). A folded
+        // function-identifier's value is no literal the source wrote or named.
+        if (vo is not null && operand is BoundStringLiteral or BoundAllLiteral or BoundNumericLiteral { FunctionValue: false })
+            ctx.Data.State.ResolvedOperands.RecordLiteral(vo, operand);
+        return operand;
+    }
+
+    private BoundOperand BindComparisonOperand(Core.ValueOperandContext? vo, string role)
+    {
         // §2023:8.8.3.3 GR3: a concatenation expression folds to (and compares as) the equivalent single literal.
         // Through the ONE literal mapping, which has the hexadecimal arm: `IF A = X"6162"` — conforming source, since §2023:8.8.4.2.1 bars only a relation whose operands are BOTH
         // literals (the rule is the
