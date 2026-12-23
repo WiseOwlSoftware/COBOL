@@ -197,6 +197,42 @@ public sealed class LogicalLineBuilderTests
     public void MultipleCharacterToken_SplitAcrossTheJoin_IsDiagnosed(string src, string code)
         => Assert.Contains(code, Codes(Normalize(src, InitialReferenceFormat.Fixed, 2002).Bag));
 
+    [Theory] // What a hyphen continuation breaks (kb/Work PB7946). §2002:6.2.4: "A COBOL word, literal, or picture character-string may be
+             // broken", a word archaic (§2002:G.1 item 1); §2023:6.3.5 has no such sentence. An opening delimiter, never.
+    [InlineData("MOVE X", "\"41\" TO A.", "COBOL2688", "COBOL2688")]   // an opening delimiter: §2023:8.3.5 SR5
+    [InlineData("MOVE BX", "'41' TO A.", "COBOL2688", "COBOL2688")]
+    [InlineData("MOVE n", "x\"0041\" TO A.", "COBOL2688", "COBOL2688")]
+    [InlineData("MOVE BO", "X TO A.", "COBOL0903", "COBOL0902")]   // a COBOL word
+    [InlineData("COMPUTE A = 3 *", "* 2.", "COBOL0903", "COBOL0902")]
+    [InlineData("IF A <", "> B STOP RUN.", "COBOL0903", "COBOL0902")]
+    [InlineData("MOVE 12", ".5 TO A.", null, "COBOL0902")]   // a numeric literal
+    [InlineData("MOVE 1", "2 TO A.", null, "COBOL0902")]
+    [InlineData("MOVE 1.5E", "+3 TO A.", null, "COBOL0902")]
+    [InlineData("01 A PIC S9 VALUE -", "7.", null, "COBOL0902")]
+    [InlineData("01 A PIC X", "(4).", null, "COBOL0902")]   // a PICTURE character-string
+    [InlineData("01 A PICTURE IS Z,", "ZZ9.", null, "COBOL0902")]
+    [InlineData("01 A PIC +", "9(3).", null, "COBOL0902")]
+    [InlineData("MOVE E", "(2) TO A.", null, null)]   // nothing is broken
+    [InlineData("COMPUTE A = (", "B + C).", null, null)]
+    [InlineData("DISPLAY \"PIC X\"", "(1).", null, null)]
+    [InlineData("MOVE A TO B.", "STOP RUN.", null, null)]
+    [InlineData("SPECIAL-NAMES. CURRENCY SIGN IS \"E\" WITH PICTURE SYMBOL", "\"$\".", null, null)]
+    public void HyphenContinuation_IsJudgedByTheElementItBreaks(string line, string continuation, string? at2002, string? at2023)
+    {
+        foreach (var (std, expected) in new[] { (2002, at2002), (2023, at2023) })
+        {
+            var (_, bag) = Normalize($"000100     {line}\n000200-    {continuation}\n", InitialReferenceFormat.Fixed, std);
+            // The fixed continuation indicator is itself obsolete at 2023 (Annex F.2 item 4), a COBOL0903 of its own.
+            string[] codes = [.. bag.Diagnostics.Where(d => !d.Message.Contains("the fixed continuation indicator", StringComparison.Ordinal)).Select(d => d.Code)];
+            Assert.Equal(expected is null ? [] : [expected], codes);
+        }
+    }
+
+    [Fact] // The words that make a PICTURE character-string may stand on earlier lines, past comment lines and blank lines.
+    public void PictureStringBrokenAfterEarlierLines_IsReadAsOne()
+        => Assert.Contains(Normalize("000100 01 A PIC\n000200* c\n000300        IS\n000400\n000500     9\n000600-    (3).\n", InitialReferenceFormat.Fixed).Bag.Diagnostics,
+            d => d.Code == "COBOL0902" && d.Message.Contains("PICTURE character-string 9(3)", StringComparison.Ordinal));
+
     [Theory] // The 2002 introduction gate (floating-literal-continuation-2002): fixed form only, once per compilation.
     [InlineData(true, 85, 1)]
     [InlineData(true, 2002, 0)]

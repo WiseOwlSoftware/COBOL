@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.3.1.1-p1",
  "rule-digest": "9b25afb6b9fd",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.LengthViolation; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.CharacterViolation",
- "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-p1-legal; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-p1",
- "notes": "§2002:8.3.1.1 p1. p1-legal (31-character word with underscores and hyphens) runs at 2002 and matches .out; p1 (32-character word) is refused at 2002 with COBOL1567 (sidecar refuse-at 2002), confirmed by run. MaxLength is 31 at dialect 2002. Extended letters not shown at 2002."
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.LengthViolation; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.CharacterViolation; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VersionConformancePass.CheckWordLength",
+ "test-ref": "conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-p1-legal; conformance:cases/8.3.1@2002-Character-strings/2002-SR-8_3_1_1-p1; conformance:cases/8.3.2.1-General/pb7949_paragraph_name_of_32_digits; conformance:cases/8.3.2.1-General/pb7949_section_name_of_32_digits; conformance:cases/8.3.2.1-General/pb7949_procedure_name_of_31_digits",
+ "notes": "kb/Work PB7949: a paragraph-name or section-name of digits alone is a COBOL word too: 31 digits run, 32 are COBOL1567."
 }
