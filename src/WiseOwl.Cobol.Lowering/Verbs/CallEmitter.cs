@@ -168,7 +168,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
             _ => null,
         };
         EmitExpr? name = target is null ? Name(c.LiteralName, c.DynamicName) : null;
-        var callerPath = b.Constant(Text, ctx.Element.SelfPath);
+        var callerPath = CallerPath(c.ScopePath);
         var args = ArgsArray(c, describe);
         var returning = c.Returning is { } rp
             ? (EmitExpr)b.New(RuntimeRefs.Nullable_1.New.On(ArgType), ReturningArg(rp, describe ? c.ReturningDescription : null))
@@ -190,6 +190,10 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         return b.Call(RuntimeRefs.ProgramRegistry.CallProgram, null, name!, callerPath, args, returning, notFoundEc, siteArgMismatch, specifiers, siteSizeTruncation,
             b.Constant(Bool, c.IsFunction), Rule(NotFoundRule), Rule(ResourcesRule), Rule(RecursiveCallRule));
     }
+
+    /// <summary>The path whose scope of program-names (§2023:8.4.6.3) locates the program a site names: this element's own, unless a
+    /// program-prototype-name states where its program is (<see cref="BoundCallProgram.ScopePath"/>).</summary>
+    private EmitExpr CallerPath(string? scopePath) => B.Constant(Text, scopePath ?? ctx.Element.SelfPath);
 
     /// <summary>The name an activation or a CANCEL locates its program by: the literal, or the identifier's value (§2023:14.9.4.4 GR3b; §2023:14.9.5.4 GR1), formed in the
     /// edition's spelling (<c>ExternalizedNames.FormInEdition</c>) as a literal naming the same program is.</summary>
@@ -367,9 +371,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         var ecProg = EnabledProgramNames();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var (literal, dynamic) in c.Targets)
+        foreach (var (literal, dynamic, scopePath) in c.Targets)
         {
-            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), b.Constant(Text, ctx.Element.SelfPath),
+            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), CallerPath(scopePath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
             body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }
