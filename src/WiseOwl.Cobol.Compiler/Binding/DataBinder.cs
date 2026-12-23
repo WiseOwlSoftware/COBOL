@@ -1187,7 +1187,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// true of all of them.</param>
     internal WrittenDataName ClauseDataName(Core.DataReferenceContext dref, string clauseFace, string subscriptRule)
     {
-        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule)) return RefuseClauseOperand(dref);
+        if (!ScreenDataNameShape(dref, clauseFace, subscriptRule)) return RefuseClauseOperand(dref);
         return KeyReference(dref);
     }
 
@@ -1201,11 +1201,15 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal (WrittenDataName Name, IReadOnlyList<int> Subscripts) ClauseDataNameSubscripted(
         Core.DataReferenceContext dref, string clauseFace, SubscriptedClauseOperand operand, string subscriptRule)
     {
-        if (!ScreenDataNameShape(dref, clauseFace, Edition, subscriptRule, operand))
+        if (!ScreenDataNameShape(dref, clauseFace, subscriptRule, operand))
             return (RefuseClauseOperand(dref), []);
         return (KeyReference(dref),
-            operand.AdmitsAt(Edition.Edition) ? RefModBinder.ReadOperandSuffixes(dref).Subscript.Values : []);
+            operand.AdmitsAt(Edition.Edition) ? ReadOperandSuffixes(dref).Subscript.Values : []);
     }
+
+    /// <summary>What one clause operand of this element carries after its base word, an integer constant-name read as the integer
+    /// literal it stands for (<see cref="RefModBinder.ReadOperandSuffixes"/>).</summary>
+    internal RefModSuffixes ReadOperandSuffixes(Core.DataReferenceContext dref) => RefModBinder.ReadOperandSuffixes(dref, Constants.ConstantOf);
 
     private WrittenDataName RefuseClauseOperand(Core.DataReferenceContext dref)
     {
@@ -1262,7 +1266,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     internal static string OperandSubscriptRule(EditionInfo edition, string y1985, string y2002, string y2014, string y2023) =>
         edition.Cite(y1985, y2023, y2002: y2002, y2014: y2014);
 
-    /// <summary>The ONE data-name-n screen, static over the <see cref="EditionContext"/>
+    /// <summary>The ONE data-name-n screen, asked of the element's binder (it reads the element's constant-names),
     /// so a PROCEDURE-DIVISION operand written where a general format prints <i>data-name-n</i> is refused by
     /// the SAME screen: the SORT (§2023:14.9.40.2, both formats) and MERGE (§2023:14.9.24.2) KEY phrases print
     /// <c>KEY { data-name-1 } …</c>, and §2023:8.4.3.3.3's NOTE and §2023:14.9.40.3 SR14b) (<i>"Key data names shall not
@@ -1276,9 +1280,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// was false for two of the four callers.</para>
     /// <para><paramref name="subscriptedOperand"/> is the operand's row of <see cref="SubscriptedClauseOperand"/> when its clause
     /// admits a subscript in some edition; null for an operand no edition's rule lets carry one.</para></summary>
-    internal static bool ScreenDataNameShape(Core.DataReferenceContext dref, string clauseFace, EditionContext edition,
+    internal bool ScreenDataNameShape(Core.DataReferenceContext dref, string clauseFace,
         string subscriptRule, SubscriptedClauseOperand? subscriptedOperand = null)
     {
+        var edition = Edition;
         using var _ = edition.At(dref);
         string? register =
             dref.LINAGE_COUNTER() is not null ? "LINAGE-COUNTER"
@@ -1333,7 +1338,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // ⛔ THE SUFFIXES ARE READ BY THE ONE LEXICAL READER, RefModBinder.ReadOperandSuffixes: it counts the
         // `subscriptPart` and `refModPart` suffixes of the base word AND of every qualifier (`C IN G (1:3)` hangs
         // the modifier off the qualification), so every clause screen counts a written reference the same way.
-        var sfx = RefModBinder.ReadOperandSuffixes(dref);
+        var sfx = ReadOperandSuffixes(dref);
         bool subscripted = sfx.Subscripts > 0, refModified = sfx.RefMods > 0;
         // ⛔ A data-name-n IS A USER-DEFINED WORD "INCLUDING QUALIFICATION AND SUBSCRIPTING IF NEEDED" (§2002:5.1.3,
         // §2023:5.2.4), AND EACH CLAUSE'S OWN RULE DECIDES WHETHER IT KEEPS THE SUBSCRIPT IN THE EDITION IN FORCE:
@@ -1453,7 +1458,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         string face, WrittenDataName operand, Editions.DiagnosticCursor at, DataItem? table = null, ReportModel? report = null)
     {
         if (item is null || !row.AdmitsAt(Edition.Edition)) return ClauseOccurrence.None;
-        var suffixes = RefModBinder.ReadOperandSuffixes(written);
+        var suffixes = ReadOperandSuffixes(written);
         if (suffixes.Subscripts == 0 || !suffixes.Subscript.NonLiteral || !row.AdmitsAnySubscriptForm)
             return ScreenClauseOperandOccurrence(item, row, suffixes.Subscript.Values, face, operand, at)
                 ? ClauseOccurrence.Of(suffixes.Subscript.Values) : null;
@@ -1532,10 +1537,10 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// file clause or a SORT key ("where data-name-n is used in a general format or syntax rule, then
     /// reference-modification is not permitted"), so it is refused by the SAME sentence and the SAME code, and
     /// the NOTE is worded in one place. Reads the suffixes through the one lexical reader,
-    /// <see cref="RefModBinder.ReadOperandSuffixes"/>; true when the reference carries no reference modifier.</summary>
+    /// <see cref="RefModBinder.SuffixParts"/>; true when the reference carries no reference modifier.</summary>
     internal static bool ScreenReferenceModifier(Core.DataReferenceContext dref, string clauseFace, EditionContext edition)
     {
-        if (RefModBinder.ReadOperandSuffixes(dref).RefMods == 0) return true;
+        if (RefModBinder.SuffixParts(dref).RefMods.Count == 0) return true;
         using var _ = edition.At(dref);
         ReportReferenceModified(dref, clauseFace, edition);
         return false;
@@ -4245,7 +4250,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     private string? RedefinesDataName2(Core.DataReferenceContext dref, string? subject)
     {
         string face = $"'{subject ?? "FILLER"}' REDEFINES";
-        ScreenDataNameShape(dref, face, Edition, Edition.Edition.Cite(
+        ScreenDataNameShape(dref, face, Edition.Edition.Cite(
             // COBOL-85's own sentence.
             "\"the reference to data-name-2 in the REDEFINES clause may not be subscripted\" (§1985:VI.5.10.3 SR5)",
             "\"the reference to data-name-2 in the REDEFINES clause shall not be subscripted\" (ISO §2023:13.18.44.3 SR5)",

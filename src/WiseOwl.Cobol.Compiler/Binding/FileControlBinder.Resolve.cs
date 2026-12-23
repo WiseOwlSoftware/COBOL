@@ -145,7 +145,7 @@ public sealed partial class FileControlBinder
                 if (file.VaryingDependingItem is { } depending)
                 {
                     var written = DependingWritten[file];
-                    if (RefModBinder.ReadOperandSuffixes(written).Subscripts == 0)
+                    if (RefModBinder.SuffixParts(written).Subscripts.Count == 0)
                     {
                         if (!ScreenRecordDependingOccurs(file, depending, vn.Name)) file.VaryingDependingItem = null;
                     }

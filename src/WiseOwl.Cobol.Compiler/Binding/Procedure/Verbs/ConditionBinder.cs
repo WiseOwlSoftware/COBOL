@@ -537,7 +537,7 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // (IF / EVALUATE / PERFORM UNTIL / SEARCH WHEN, SET condition-name-1 TO TRUE/FALSE) resolves through here,
         // so this one screen covers them; the reference still names its level-88, so the caller binds on and the
         // compile fails here, once per source reference (the asker count is not the fact count, as below).
-        if (RefModBinder.ReadOperandSuffixes(dref).RefMods > 0 && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionNameRefMod))
+        if (RefModBinder.SuffixParts(dref).RefMods.Count > 0 && ctx.Refs.ReportOnce(dref, ReferenceReportRule.ConditionNameRefMod))
         {
             using var _ = ctx.Edition.At(dref);
             ctx.Edition.Error(DiagnosticCatalog.ConditionNameReferenceModified,

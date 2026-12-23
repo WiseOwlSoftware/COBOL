@@ -117,7 +117,7 @@ internal sealed class ReportResolver(DataBinder host, ReportScope scope) : Repor
         // whatever the base's category — so the CLASS half of SR2 is asked of the base item only when no
         // reference-modification is written, and the length is the slice's, which the logical record size needs FIXED
         // (GR2) — an integer-literal position and length, as the CONTROL operand's ref-mod requires.
-        var codeSfx = RefModBinder.ReadOperandSuffixes(reference);
+        var codeSfx = _d.ReadOperandSuffixes(reference);
         bool codeRefMod = codeSfx.RefMods > 0;
         // ⛔ "AN ALPHANUMERIC DATA ITEM" IS THE CATEGORY (§2023:8.5.2.1: a class or category named in the rules of COBOL
         // "refers to the category unless class is specifically indicated"), so it asks the ONE category reader every

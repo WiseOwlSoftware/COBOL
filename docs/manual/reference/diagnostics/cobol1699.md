@@ -31,8 +31,8 @@ COBOL-85 three rules apply ([§1985:XIII.3.7.3 SR1](../../../standard/1985/secti
 variable occurrence item under it. From COBOL-2002 the rules are
 [§2023:13.18.16.3 SR2](../../../standard/2023/clause-13-18-16/#13-18-16-3-sr2) to SR7: the item is not in the report
 section, has no OCCURS clause over it and so takes no subscript, has no occurs-depending table under it, is written once
-in the clause, and is not a variable-length group; a reference modification is allowed only with integer literals. The
-message names the rule.
+in the clause, and is not a variable-length group; a reference modification is allowed only with integer literals (or
+integer constant-names, which stand for them). The message names the rule.
 
 To fix it, name the working-storage or file item that the report's SOURCE clauses take the value from, and write each
 control once.

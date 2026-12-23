@@ -60,6 +60,9 @@
     are implicitly referenced as keys for all other record description entries of that file" (§2002:12.3.4.12.3 GR4), and a syntax
     rule compares the keys' leftmost byte positions (§2002:12.3.4.5.2 SR4), which only a location fixed when the program is
     compiled lets the compiler do.
+    An integer constant-name is that literal in this bullet and the next, "Constant-name-1 may be used anywhere that a format
+    specifies a literal of the class and category of constant-name-1" (§2002:13.9.2 SR2, §2014:13.10.2 SR2, §2023:13.10.3 SR2), and so it
+    is as the leftmost-position or length of a reference-modified CONTROL operand (kb/Work PB8211).
   - SELECT WHEN (COBOL-2002, 2014 and 2023): **each subscript is an integer literal** (COBOL7354). The conditional variables of a file's
     condition-names shall be "defined at the same position in the record" (§2002:13.16.49.2 SR4, §2014:13.18.51.2 SR4,
     §2023:13.18.51.3 SR4), and an element that an item selects at execution has no such position.

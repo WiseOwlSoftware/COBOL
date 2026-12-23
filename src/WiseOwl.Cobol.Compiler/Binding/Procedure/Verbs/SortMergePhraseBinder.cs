@@ -129,7 +129,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // identifier: §2023:8.4.3.3.3's NOTE forbids the reference-modifier and §2023:14.9.40.3 SR6b the subscript. The one
             // data-name-n screen refuses both BEFORE the resolver, which would otherwise hand back the base item
             // with the modifier dropped and key the file on the whole field.
-            if (!DataBinder.ScreenDataNameShape(dref, "SORT/MERGE key", ctx.Edition, rules == SortKeyRules.Merge
+            if (!ctx.Data.ScreenDataNameShape(dref, "SORT/MERGE key", rules == SortKeyRules.Merge
                     ? DataBinder.OperandSubscriptRule(ctx.Edition.Edition,
                         "none of the data items identified by key data-names \"can be described by an entry that either contains an "
                             + "OCCURS clause or is subordinate to an entry that contains an OCCURS clause\" (§1985:XI.4.1.3 SR4e)",
