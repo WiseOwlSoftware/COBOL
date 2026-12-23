@@ -135,6 +135,32 @@ public sealed class StatementInterruptionTableTests
     public void KnownFailures_AreNotOpen() =>
         Assert.DoesNotContain(Cells(), c => KnownFailures.Of(c.Cell) is not null && TraceInterpreter.Expect(c.Cell, c.Ending).Open is not null);
 
+    /// <summary>The words every rule quotes are in the text of the edition it cites. That they are in the cited rule is the citation audit's question
+    /// (<c>scripts/spec/audit_code_citations.py</c>), which does not report words that are nowhere.</summary>
+    [Fact]
+    public void Rules_QuoteTheirEditionsText()
+    {
+        var texts = InterruptionMatrix.Editions.ToDictionary(e => e, e => Plain(File.ReadAllText(TestRepo.At("specs", $"ISO_COBOL_{e}.md"))));
+        int read = 0;
+        foreach (var field in typeof(Rules).GetFields())
+        {
+            var rule = (Rule)field.GetValue(null)!;
+            foreach (var (edition, text) in new[] { (2002, rule.In2002), (2014, rule.In2014), (2023, rule.In2023) })
+            {
+                if (text is null) continue;
+                int open = text.IndexOf('"', StringComparison.Ordinal);
+                Assert.StartsWith($"§{edition}:", text, StringComparison.Ordinal);
+                Assert.True(texts[edition].Contains(Plain(text[(open + 1)..text.LastIndexOf('"')]), StringComparison.Ordinal), $"{field.Name}: COBOL-{edition} does not have the words of {text}");
+                read++;
+            }
+        }
+        Assert.True(read > 0);
+    }
+
+    /// <summary>The words of a text, which is what <c>cite.py</c> compares: marks and spacing are typography.</summary>
+    private static string Plain(string text) => string.Join(' ', new string([.. text.Select(c => char.IsLetterOrDigit(c) || c == '_' ? char.ToLowerInvariant(c) : ' ')])
+        .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
     /// <summary>Every form has a cell that the standard decides at every edition, beside its normal execution.</summary>
     [Fact]
     public void EveryForm_HasADecidedInterruption()
