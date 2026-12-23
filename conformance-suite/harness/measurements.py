@@ -11,12 +11,26 @@ and NO VERDICT its BUCKET and CAUSE, one file per test (config.py, ONE FILE PER 
 
     <edition>/<test id>.json   {"verdict": PASS | FAIL | NOT APPLICABLE | NO VERDICT, "bucket", "cause"[, "citation"]}
                                (run.py's vocabulary, config.VERDICTS; the bucket and cause of a FAIL or NO VERDICT only)
-    record.json                {"version": the compiler's version line, "complete": the editions whose record is complete}
+                               [, "defects": ["PB<number>", ...]]: the kb/Work `upstream` notes the failure shows
+    record.json                {"version": the compiler's version line, "complete": the editions whose record is complete,
+                               "owed": {edition: the most failures it may hold with no cause or no link}}
 
 A bucket is the mechanical key of the failure: for a compile failure the first diagnostic, its quoted names and numbers
 normalised; for an output difference the test's clause folder; for a crash or a hang the kind. The CAUSE is the
-adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the 1985 or 1989 citation that shows it), `non-portable-test`
-or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is `unclassified`, and the status line counts it.
+adjudication Stage 2 makes, one of `gnucobol-nonconformance` (with the citation of the edition's text that shows it),
+`gnucobol-edition-unclaimed` (with its citation: the test needs a facility new in an edition the compiler has no mode for, a
+feature request and no defect), `non-portable-test` or `wiseowl-expectation-defect`; a bucket nobody has adjudicated is
+`unclassified`, and the status line counts it.
+
+THE LINK. A failure of the first two causes names the kb/Work notes of kind `upstream` it shows (`defects`): one note is one
+defect or missing feature of the compiler, and many tests show it. The link is part of the test's own adjudication, so it goes
+where the file goes and `record` keeps or drops it with the cause (same bucket: kept). This module holds its shape;
+`work.py check` holds what it names (scripts/spec/work_upstream.py), since the generator reads no kb/ file. A failure with no
+cause, or with one of the two causes and no link, is OWED (`owed`): each edition's stored count is a ceiling
+(`over_ceiling`), so a new failure lands categorized and linked, and `owed --lower` brings the count down to what is held.
+
+    measurements.py owed --compiler gnucobol [--edition E] [--list] [--lower]    # the counts, the tests, the new ceiling
+    measurements.py judge --compiler gnucobol --from FILE.json                   # write causes, citations and links (`judge`)
 
 WISEOWL'S OWN FAILURES are the same mechanism with one difference (DESIGN-conformance-suite.md §5, §8, kb/Work PB7194):
 `measurements/wiseowl/<edition>/<test id>.json` exists only for a test WiseOwl FAILs or has NO VERDICT on (a test it passes has
@@ -61,7 +75,14 @@ DIRECTORY = "measurements"
 FAILED = ("FAIL", "NO VERDICT")
 UNCLASSIFIED = "unclassified"
 NON_PORTABLE = "non-portable-test"
-CAUSES = (UNCLASSIFIED, "gnucobol-nonconformance", NON_PORTABLE, "wiseowl-expectation-defect")
+NONCONFORMANCE = "gnucobol-nonconformance"
+#: The test needs a facility its edition introduced, and the compiler has no mode for that edition: a feature request.
+EDITION_UNCLAIMED = "gnucobol-edition-unclaimed"
+CAUSES = (UNCLASSIFIED, NONCONFORMANCE, EDITION_UNCLAIMED, NON_PORTABLE, "wiseowl-expectation-defect")
+#: The causes that say the compiler lacks what the edition's text requires: each carries its citation and, once it is linked,
+#: its `defects`.
+COMPILER_CAUSES = frozenset({NONCONFORMANCE, EDITION_UNCLAIMED})
+DEFECTS = "defects"
 #: The compilers whose record holds only their failures (the module docstring), by the name `measurements/` holds them under.
 FAILURES_ONLY = frozenset({"wiseowl"})
 TEST_DEFECT = "test-defect"
@@ -84,10 +105,13 @@ HEADER = "record.json"
 #: reported like a stale record, so the suites are still written for `run.py` to measure it), and no test lands
 #: unmeasured. `record` keeps it; it is never written by hand.
 COMPLETE = "complete"
-HEADER_FIELDS = frozenset({"version", COMPLETE})
+#: The header's `{edition: count}`: the most OWED failures (`owed`) an edition's record may hold. An edition it does not name
+#: may hold none. The first `record` of an edition writes its count, and `owed --lower` lowers it; nothing raises it.
+OWED = "owed"
+HEADER_FIELDS = frozenset({"version", COMPLETE, OWED})
 #: A failure's fields, in the order an entry spells them after its verdict.
-FAILURE_FIELDS = ("bucket", "cause", "citation")
-#: edition spelling -> the citation of that edition's own text a `gnucobol-nonconformance` carries (each edition stands on
+FAILURE_FIELDS = ("bucket", "cause", "citation", DEFECTS)
+#: edition spelling -> the citation of that edition's own text a failure of `COMPILER_CAUSES` carries (each edition stands on
 #: its own text): at 85 the 1985 standard or its 1989 amendment (the intrinsic function module, whose rows are rows of the 85
 #: catalog), at 2002 `§2002:`, at 2023 `§2023:`; checked with `python scripts/spec/cite.py --check` (and `--edition <year>` for an
 #: older text) before it is recorded.
@@ -98,8 +122,8 @@ def path_of(root: Path, compiler: str) -> Path:
     return root / DIRECTORY / compiler
 
 
-def entry_of(verdict: str, failure: dict[str, str] | None, fields: tuple[str, ...] = FAILURE_FIELDS) -> dict[str, str]:
-    """One test's file: its verdict and, for a failure, its bucket, cause and citation (FAILURE_FIELDS; a failures-only
+def entry_of(verdict: str, failure: dict[str, Any] | None, fields: tuple[str, ...] = FAILURE_FIELDS) -> dict[str, Any]:
+    """One test's file: its verdict and, for a failure, its bucket, cause, citation and links (FAILURE_FIELDS; a failures-only
     compiler's `WISEOWL_FIELDS`)."""
     return {"verdict": verdict, **{k: (failure or {})[k] for k in fields if k in (failure or {})}}
 
@@ -190,7 +214,7 @@ def bucket_of(result: dict[str, Any], own: bool = False) -> str:
 
 def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] | None, own: bool = False) -> dict[str, Any]:
     """The `{verdicts, failures}` of one edition from run.py's `tests` entries; an adjudicated cause of an earlier
-    record is kept for a test whose bucket is the same."""
+    record, with its citation and links, is kept for a test whose bucket is the same."""
     verdicts: dict[str, str] = {}
     failures: dict[str, dict[str, str]] = {}
     old = (previous or {}).get("failures", {})
@@ -207,8 +231,8 @@ def record_results(results: Iterable[dict[str, Any]], previous: dict[str, Any] |
 
 def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[str, str]]]:
     """`compiler`'s measurement under the suite `root` as `{"version": ..., "editions": {edition: {"verdicts": {test:
-    verdict}, "failures": {test: {bucket, cause[, citation]}}[, "complete": True]}}}`, and its problems, each `(its path
-    relative to root, what is wrong)`; a missing measurement is none (None) and no problem."""
+    verdict}, "failures": {test: {bucket, cause[, citation][, defects]}}, "owed": its stored count[, "complete": True]}}}`,
+    and its problems, each `(its path relative to root, what is wrong)`; a missing measurement is none (None) and no problem."""
     if compiler in FAILURES_ONLY:
         return load_failures(root, compiler)
     directory = path_of(root, compiler)
@@ -223,22 +247,27 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
         pass
     except ValueError as e:
         problems.append((f"{rel}/{HEADER}", f"is not JSON: {e}"))
-    if not (isinstance(header, dict) and set(header) == HEADER_FIELDS and isinstance(header["version"], str)
-            and isinstance(header[COMPLETE], list) and all(isinstance(e, str) for e in header[COMPLETE])):
-        problems.append((f"{rel}/{HEADER}", f"the record's header holds version, the compiler's version line, and "
-                                            f"{COMPLETE}, the list of the editions whose record is complete"))
+    if not (isinstance(header, dict) and HEADER_FIELDS - {OWED} <= set(header) <= HEADER_FIELDS
+            and isinstance(header["version"], str)
+            and isinstance(header[COMPLETE], list) and all(isinstance(e, str) for e in header[COMPLETE])
+            and isinstance(header.get(OWED, {}), dict)
+            and all(type(n) is int and n >= 0 for n in header.get(OWED, {}).values())):
+        problems.append((f"{rel}/{HEADER}", f"the record's header holds version, the compiler's version line, "
+                                            f"{COMPLETE}, the list of the editions whose record is complete, and {OWED}, the "
+                                            f"count of failures with no cause or no link each edition may hold"))
         header = {"version": "", COMPLETE: []}
-    problems += [(f"{rel}/{HEADER}", f"{COMPLETE} names {e}, of which the record holds no test")
-                 for e in header[COMPLETE] if e not in record]
+    ceilings = header.get(OWED, {})
+    problems += [(f"{rel}/{HEADER}", f"{key} names {e}, of which the record holds no test")
+                 for key in (COMPLETE, OWED) for e in header.get(key, ()) if e not in record]
     editions: dict[str, Any] = {}
     for edition, entries in record.items():
         verdicts: dict[str, str] = {}
-        failures: dict[str, dict[str, str]] = {}
+        failures: dict[str, dict[str, Any]] = {}
         for t, entry in entries.items():
             where = f"{rel}/{edition}/{config.sidecar_name(t)}"
             if not isinstance(entry, dict) or "verdict" not in entry or set(entry) - {"verdict", *FAILURE_FIELDS}:
                 problems.append((where, "an entry holds its verdict and, for a FAIL or NO VERDICT, its bucket, cause and, "
-                                        "for a conformance defect, citation"))
+                                        f"for a fault of the compiler, citation and {DEFECTS}"))
                 continue
             verdicts[t] = v = entry["verdict"]
             failure = {k: entry[k] for k in FAILURE_FIELDS if k in entry}
@@ -253,16 +282,46 @@ def load(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[s
                 problems.append((where, f"a {v} with no bucket and cause"))
                 continue
             failures[t] = failure
-            if failure["cause"] not in CAUSES:
-                problems.append((where, f"cause {failure['cause']!r} is not one of {', '.join(CAUSES)}"))
-            elif (failure["cause"] == "gnucobol-nonconformance") != ("citation" in failure):
-                problems.append((where, "a citation goes with the cause gnucobol-nonconformance, and only with it"))
-            elif "citation" in failure and not (edition in CITATIONS and CITATIONS[edition].match(failure["citation"])):
-                problems.append((where, f"the citation names no clause of the {edition} text "
-                                        f"({'§1985:... or §1989:...' if edition == '85' else f'§{edition}:...'})"))
-        editions[edition] = {"verdicts": verdicts, "failures": failures,
+            if why := failure_problem(edition, failure):
+                problems.append((where, why))
+        editions[edition] = {"verdicts": verdicts, "failures": failures, OWED: ceilings.get(edition, 0),
                              **({COMPLETE: True} if edition in header[COMPLETE] else {})}
     return (None if problems else {"version": header["version"], "editions": editions}), problems
+
+
+def failure_problem(edition: str, failure: dict[str, Any]) -> str | None:
+    """What is wrong with one failure's adjudication at `edition`, or None: its cause, the citation of the edition's own text
+    and the links a cause of `COMPILER_CAUSES` carries and no other does. The links are a list of one or more kb/Work ids in
+    number order, none twice: one spelling of a set, so two branches that write the same links write the same bytes. What each
+    id names is `work.py check`'s."""
+    cause, ids = failure["cause"], failure.get(DEFECTS)
+    if cause not in CAUSES:
+        return f"cause {cause!r} is not one of {', '.join(CAUSES)}"
+    if (cause in COMPILER_CAUSES) != ("citation" in failure):
+        return f"a citation goes with the causes {' and '.join(sorted(COMPILER_CAUSES))}, and only with them"
+    if "citation" in failure and not (edition in CITATIONS and CITATIONS[edition].match(failure["citation"])):
+        return (f"the citation names no clause of the {edition} text "
+                f"({'§1985:... or §1989:...' if edition == '85' else f'§{edition}:...'})")
+    if DEFECTS not in failure:
+        return None
+    if cause not in COMPILER_CAUSES:
+        return f"{DEFECTS} go with the causes {' and '.join(sorted(COMPILER_CAUSES))}, and only with them"
+    if not isinstance(ids, list) or not ids or not all(isinstance(i, str) and NOTE.match(i) for i in ids) or ids != sorted_ids(ids):
+        return f"{DEFECTS} is {ids!r}, not a list of one or more kb/Work ids (PB<number>) in number order, none twice"
+    return None
+
+
+def sorted_ids(ids: Iterable[str]) -> list[str]:
+    """kb/Work ids in number order, each once: the one spelling `defects` has."""
+    return sorted(set(ids), key=lambda i: int(i[2:]))
+
+
+def owed(body: dict[str, Any]) -> tuple[list[str], list[str]]:
+    """`(the unclassified, the unlinked)` tests of one edition's record: the failures with no cause, and those of a cause of
+    `COMPILER_CAUSES` that name no upstream note."""
+    failures = body["failures"]
+    return (sorted(t for t, f in failures.items() if f["cause"] == UNCLASSIFIED),
+            sorted(t for t, f in failures.items() if f["cause"] in COMPILER_CAUSES and DEFECTS not in f))
 
 
 def load_failures(root: Path, compiler: str) -> tuple[dict[str, Any] | None, list[tuple[str, str]]]:
@@ -311,8 +370,13 @@ def write(root: Path, compiler: str, version: str, editions: dict[str, Any]) -> 
     config.write_editions(directory, {e: {t: entry_of(v, body["failures"].get(t)) for t, v in body["verdicts"].items()}
                                       for e, body in editions.items()}, HEADER)
     directory.mkdir(parents=True, exist_ok=True)
-    config.write_entry(directory / HEADER, {"version": version, COMPLETE: sorted(
-        (e for e, body in editions.items() if body.get(COMPLETE)), key=int)})
+    write_header(root, compiler, version, editions)
+
+
+def write_header(root: Path, compiler: str, version: str, editions: dict[str, Any]) -> None:
+    config.write_entry(path_of(root, compiler) / HEADER, {
+        "version": version, COMPLETE: sorted((e for e, body in editions.items() if body.get(COMPLETE)), key=int),
+        OWED: {e: editions[e].get(OWED, 0) for e in sorted(editions, key=int)}})
 
 
 Measured = dict[str, tuple[dict[str, Any] | None, list[tuple[str, str]]]]
@@ -365,6 +429,35 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
                          f"`run.py --compiler {compiler}` and `measurements.py record` (§5, kb/Work PB7025)")
                         for t in sorted(populations[edition] - set(body["verdicts"]))]
     return out
+
+
+def over_ceiling(measured: Measured) -> list[tuple[str, str]]:
+    """Every edition whose record holds more OWED failures (`owed`) than its header's count, as `(the header, message)`: a
+    failure that arrived with no cause or no link. Like a stale record it leaves the tree RED and the suites written, because
+    `run.py` and `record` are how the failure is read."""
+    out: list[tuple[str, str]] = []
+    for compiler, (raw, _) in measured.items():
+        for edition, body in ((raw or {}).get("editions") or {}).items():
+            if compiler in FAILURES_ONLY:
+                continue
+            unclassified, unlinked = owed(body)
+            if len(unclassified) + len(unlinked) > body[OWED]:
+                out.append((f"{DIRECTORY}/{compiler}/{HEADER}",
+                            f"{edition}: {len(unclassified)} failure(s) with no cause and {len(unlinked)} linked to no upstream "
+                            f"note, and the edition may hold {body[OWED]}: give each new failure its cause and its "
+                            f"`{DEFECTS}` (`measurements.py judge`; `measurements.py owed --compiler {compiler} --edition "
+                            f"{edition} --list` names them all)"))
+    return out
+
+
+def below_ceiling(measured: Measured) -> list[str]:
+    """One line per edition whose record holds fewer owed failures than its header's count: the room a new failure could slip
+    into until `owed --lower` takes it away. No fault: branches that link side by side leave the one line to the landing."""
+    return [f"{compiler} {edition}: {n} failure(s) owed and the stored count is {body[OWED]}: "
+            f"`measurements.py owed --compiler {compiler} --lower`"
+            for compiler, (raw, _) in measured.items() if compiler not in FAILURES_ONLY
+            for edition, body in ((raw or {}).get("editions") or {}).items()
+            if (n := sum(map(len, owed(body)))) < body[OWED]]
 
 
 def unbaselined_verdicts(measured: Measured, recorded: config.Baselines, suites: dict[str, set[str]]) -> list[tuple[str, str]]:
@@ -429,7 +522,7 @@ def cleared_non_portable(measured: Measured, cases: Iterable[Any]) -> list[tuple
 #: adjudicated against the edition's own text with a citation. Every other cause holds the test back from clearing:
 #: `unclassified` is a failure nobody has read, `non-portable-test` withdraws the test (`cleared_non_portable`), and
 #: `wiseowl-expectation-defect` says the expected output is wrong.
-CLEARING_CAUSES = frozenset({"gnucobol-nonconformance"})
+CLEARING_CAUSES = COMPILER_CAUSES
 
 
 def clearing_holds(measured: Measured, case: Any, populations: dict[str, set[str]]) -> list[str]:
@@ -608,6 +701,8 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
                               **fresh[key]}.items())) for key in ("verdicts", "failures")}
     if prior.get(COMPLETE) or population_ids <= set(body["verdicts"]):
         body[COMPLETE] = True
+    # the first measurement of an edition is what its count starts from; a later one never raises it
+    body[OWED] = prior.get(OWED, sum(map(len, owed(body))))
     editions[edition] = body
     write(root, compiler, version, editions)
     baseline, problems = config.load_baseline(root, compiler)
@@ -620,7 +715,84 @@ def record(root: Path, compiler: str, edition: str, version: str, results_files:
     return body, len(cleared), aside
 
 
+def lower(root: Path, compiler: str) -> dict[str, tuple[int, int]]:
+    """Lower each edition's stored count to the owed failures its record holds, never raise one: `{edition: (before, after)}`."""
+    raw = readable(root, compiler)
+    counts = {e: (body[OWED], min(body[OWED], sum(map(len, owed(body))))) for e, body in raw["editions"].items()}
+    for e, (_, after) in counts.items():
+        raw["editions"][e][OWED] = after
+    write_header(root, compiler, raw["version"], raw["editions"])
+    return counts
+
+
+def readable(root: Path, compiler: str) -> dict[str, Any]:
+    """`load`'s measurement; a missing or malformed one raises."""
+    raw, problems = load(root, compiler)
+    if problems or raw is None:
+        raise ValueError("; ".join(f"{where}: {why}" for where, why in problems) or f"{compiler} has no measurement")
+    return raw
+
+
+#: What a judgement may state beside the test it is about: the fields of its adjudication, and the bucket it was read in.
+JUDGEMENT_FIELDS = frozenset({"edition", "test", "bucket", "cause", "citation", DEFECTS})
+
+
+def judge(root: Path, compiler: str, judgements: list[dict[str, Any]]) -> int:
+    """Write each judgement `{edition, test[, bucket][, cause][, citation][, defects]}` into its test's file, and return how
+    many files changed. A stated `cause` replaces the whole adjudication; without one, a stated `citation` or `defects`
+    replaces that field alone. A judgement of a test with no recorded failure, of another bucket than the one recorded (the
+    failure read is no longer the failure held), or that leaves a malformed entry is refused, and then nothing is written."""
+    raw = readable(root, compiler)
+    bad: list[str] = []
+    fresh: dict[tuple[str, str], dict[str, Any]] = {}
+    for j in judgements:
+        edition, test = j.get("edition"), j.get("test")
+        held = raw["editions"].get(edition, {"failures": {}})["failures"].get(test)
+        if set(j) - JUDGEMENT_FIELDS:
+            bad.append(f"{edition} {test}: a judgement holds no {', '.join(sorted(set(j) - JUDGEMENT_FIELDS))}")
+        elif held is None:
+            bad.append(f"{edition} {test}: no recorded failure")
+        elif j.get("bucket", held["bucket"]) != held["bucket"]:
+            bad.append(f"{edition} {test}: judged in the bucket {j['bucket']!r}, and the recorded bucket is {held['bucket']!r}")
+        elif (edition, test) in fresh:
+            bad.append(f"{edition} {test}: judged twice")
+        else:
+            entry = {"bucket": held["bucket"], "cause": j["cause"]} if "cause" in j else dict(held)
+            entry.update({k: j[k] for k in ("citation", DEFECTS) if k in j})
+            if why := failure_problem(edition, entry):
+                bad.append(f"{edition} {test}: {why}")
+            fresh[edition, test] = entry
+    if bad:
+        raise ValueError("\n  ".join([f"{len(bad)} judgement(s) refused, nothing written", *bad]))
+    changed = 0
+    for (edition, test), entry in fresh.items():
+        body = raw["editions"][edition]
+        if entry != body["failures"][test]:
+            changed += 1
+            config.write_entry(path_of(root, compiler) / edition / config.sidecar_name(test),
+                               entry_of(body["verdicts"][test], entry))
+    return changed
+
+
 # ── running ──────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+def print_owed(root: Path, compiler: str, edition: str | None, listed: bool, lowered: bool) -> int:
+    """The `owed` command: exit 1 when an edition holds more owed failures than its stored count."""
+    if lowered:
+        for e, (before, after) in lower(root, compiler).items():
+            print(f"  {e}: the stored count {f'falls from {before} to {after}' if after < before else f'stays {before}'}")
+    raw = readable(root, compiler)
+    parts = []
+    for e, body in raw["editions"].items():
+        if edition not in (None, e):
+            continue
+        unclassified, unlinked = owed(body)
+        for t in (unclassified + unlinked) if listed else ():
+            print(f"  {e} {t}: {body['failures'][t]['cause']}: {body['failures'][t]['bucket']}")
+        parts.append(f"{e}: {len(unclassified)} unclassified + {len(unlinked)} unlinked of {body[OWED]} allowed")
+    print(f"{VERDICT}{compiler} — {' · '.join(parts)} ===")
+    return 1 if over_ceiling({compiler: (raw, [])}) else 0
+
 
 def main(argv: list[str]) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
@@ -641,7 +813,26 @@ def main(argv: list[str]) -> int:
                                      "the manifest's `recorded-failure` comes from, which the C# runner's reading is held to")
     rd.add_argument("--root", required=True, type=Path, help="a suite root: its measurements/ directory is read")
     rd.add_argument("--compiler", default="wiseowl", choices=sorted(FAILURES_ONLY))
+    owes = sub.add_parser("owed", help="the failures with no cause or no link of a compiler that records every verdict, by edition")
+    owes.add_argument("--compiler", required=True)
+    owes.add_argument("--edition")
+    owes.add_argument("--list", action="store_true", help="name each test, with its cause and bucket")
+    owes.add_argument("--lower", action="store_true", help="lower each edition's stored count to what its record holds")
+    jud = sub.add_parser("judge", help="write causes, citations and links to upstream notes into the tests' files")
+    jud.add_argument("--compiler", required=True)
+    jud.add_argument("--from", dest="source", type=Path, required=True, metavar="FILE.json",
+                     help='a list of {"edition", "test"[, "bucket"][, "cause"][, "citation"][, "defects"]}')
     args = ap.parse_args(argv)
+    if args.command in ("judge", "owed"):
+        try:
+            if args.command == "owed":
+                return print_owed(SUITE, args.compiler, args.edition, args.list, args.lower)
+            changed = judge(SUITE, args.compiler, json.loads(args.source.read_text(encoding="utf-8")))
+        except ValueError as e:
+            print(f"{VERDICT}ERROR — {e} ===")
+            return 2
+        print(f"{VERDICT}JUDGED — {changed} file(s) changed ===")
+        return 0
     if args.command == "read":
         measured = {args.compiler: load(args.root, args.compiler)}
         problems = [list(p) for p in measured[args.compiler][1]]
@@ -649,7 +840,7 @@ def main(argv: list[str]) -> int:
                          sort_keys=True))
         return 0
     if args.command not in ("record", "verify"):
-        ap.error("a command (record, verify or read)")
+        ap.error("a command (record, verify, read, owed or judge)")
     if args.command == "record" and (args.version is None) != (args.compiler in FAILURES_ONLY):
         ap.error(f"--version is the compiler's version line, required for a compiler that records every verdict and refused "
                  f"for {', '.join(sorted(FAILURES_ONLY))}, which records none")
@@ -689,6 +880,10 @@ def main(argv: list[str]) -> int:
     print(f"{VERDICT}RECORDED — {args.compiler} at {args.edition}: {len(body['verdicts'])} of {len(ids)} tests "
           f"({' · '.join(f'{v} {n}' for v, n in by.items())}), {len(body['failures'])} bucketed, "
           f"{written} cleared verdict(s) in the baseline; {aside} result(s) of tests outside the population set aside ===")
+    unclassified, unlinked = owed(body)
+    if len(unclassified) + len(unlinked) > body[OWED]:
+        print(f"  {args.edition} holds {len(unclassified)} failure(s) with no cause and {len(unlinked)} with no link, and may "
+              f"hold {body[OWED]}: judge the new ones (`measurements.py judge`)")
     return 0
 
 

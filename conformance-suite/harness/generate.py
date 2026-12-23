@@ -1802,6 +1802,8 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unrecorded_verdicts(measured, held_populations):
         reader.stale.append(Refusal(rel, 1, message))
+    for rel, message in measurements.over_ceiling(measured):
+        reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.unbaselined_verdicts(measured, recorded, held_suites):
@@ -1827,10 +1829,12 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             counts = completeness.build(reader.cases, inputs)
             (out / COMPLETENESS_NAME).write_text(json.dumps(counts, indent=2) + "\n", encoding="utf-8", newline="\n")
             completeness.print_report(counts)
+    for line in measurements.below_ceiling(measured) if echo else ():
+        print(f"  NOTE {line}")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
-        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, or a test with no "
-              f"recorded verdict), over {len(reader.cases)} test(s); "
+        print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
+              f"recorded verdict, or a failure with no cause or link), over {len(reader.cases)} test(s); "
               f"{'the suites are written, ' if out is not None else ''}`run.py --record-baseline` and "
               f"`measurements.py record` bring them up to date ===")
         return 1, reader
@@ -2250,6 +2254,18 @@ def self_test() -> int:
               "of another cause nor an uncleared test of that cause is",
               rc_np == 1 and np_paths == ["measurements/stub/85/accepted.json"],
               [str(r) for r in np_reader.refusals][:4])
+        shutil.rmtree(root / "measurements")
+        # A second compiler's failure with no cause or no link beyond the edition's stored count leaves the tree RED, the suites
+        # written, and one within it is no fault (§5).
+        linkless = {"verdict": "FAIL", "bucket": "compile: x", "cause": "gnucobol-nonconformance", "citation": "§1985:I.1.5.1"}
+        ceilings: dict[int, tuple[int, list[str]]] = {}
+        for ceiling in (0, 1):
+            _plant(root, {"measurements/stub/record.json": json.dumps({"version": "stub 1", "complete": [], "owed": {"85": ceiling}}),
+                          "measurements/stub/85/unverified.json": json.dumps(linkless)})
+            _, owed_reader = generate(root, inputs, [], None, echo=False)
+            ceilings[ceiling] = (len(owed_reader.refusals), [r.path for r in owed_reader.stale if "upstream note" in r.message])
+        check("arm: a failure linked to no upstream note beyond the edition's stored count is reported at the header, one within it is not",
+              ceilings == {0: (0, ["measurements/stub/record.json"]), 1: (0, [])}, str(ceilings))
         shutil.rmtree(root / "measurements")
         # WiseOwl's own recorded failure reaches the wiseowl manifest as `recorded-failure` on that test's entry at that edition, and
         # on no other entry: the one place a runner reads it (§5).
