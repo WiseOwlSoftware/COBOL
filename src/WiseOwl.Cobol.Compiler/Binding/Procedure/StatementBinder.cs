@@ -63,6 +63,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
     /// <summary>The ONE binder of the §2023:8.4.3.11, §2023:8.4.3.12 and §2023:8.4.3.13 address-identifier formats, asked by
     /// every surface that takes one (SET, CALL, INVOKE, a relation, EVALUATE, a function argument).</summary>
     internal AddressIdentifierBinder AddressId => _addressIdentifierBinder ??= new AddressIdentifierBinder(Ctx, this);
+    private SendingIdentifierBinder? _sendingIdentifierBinder;
+    /// <summary>The ONE binding of an identifier in a sending position, whatever format it is written in.</summary>
+    internal SendingIdentifierBinder SendingId => _sendingIdentifierBinder ??= new SendingIdentifierBinder(Ctx, this);
     private PointerStoreScreen? _pointerStoreScreen;
     /// <summary>The ONE §2023:14.9.39.3 restriction verdict of a pointer store, asked by the SET pointer formats and by
     /// INITIALIZE … REPLACING's implicit SET.</summary>

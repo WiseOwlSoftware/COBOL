@@ -497,30 +497,6 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
         };
     }
 
-    /// <summary>⛔ THE COMPUTED IDENTIFIER OF A SENDING POSITION: the operand a function-identifier (§2023:8.4.3.1.2 Format 1, the word
-    /// FUNCTION written or omitted, §2023:8.4.3.2.3 SR2) or an inline method invocation (Format 4) is, or null when the position is
-    /// written as an ordinary data reference, which the caller resolves by its own rule. The temporary item of a user-defined
-    /// function or a method is a <see cref="BoundFieldOperand"/> of its RETURNING item's description, a group's among them
-    /// (§2023:8.4.3.2.4 GR1); an intrinsic function's value has no place, being elementary.</summary>
-    internal BoundOperand? ComputedIdentifier(Core.FunctionCallContext? function, Core.InlineMethodInvocationContext? invocation, Core.DataReferenceContext? reference) =>
-        function is not null ? host.Intrinsic.IntrinsicOperand(function)
-        : invocation is not null ? host.Oo.OoInlineInvocationOperand(invocation)
-        : reference is not null && host.Intrinsic.KeywordOmittedFunction(reference) is { } omitted ? IntrinsicBinder.OperandOf(omitted, functionValue: true)
-        : null;
-
-    /// <summary>The item of class alphanumeric or national a computed identifier references, for a statement that reads its characters at run
-    /// time: a user-defined function's or a method's own temporary item, or the §2023:15.4 returned-value item of an intrinsic function
-    /// (<see cref="SendingValueTemp"/>). Null for an intrinsic function of another category; a user-defined function's item is
-    /// screened by the caller's category rule.</summary>
-    internal Place? ComputedCharacterItem(BoundOperand computed, string tag) =>
-        computed is BoundFieldOperand f ? f.Place
-        : IntrinsicResultType.OperandCategory(computed) is PicCategory.Alphanumeric or PicCategory.National ? host.SendingValue.Materialize(computed, tag)
-        : null;
-
-    /// <summary>The computed identifier of an identifier-only position (the grammar's <c>sendingIdentifier</c>).</summary>
-    internal BoundOperand? ComputedIdentifier(Core.SendingIdentifierContext sending) =>
-        ComputedIdentifier(sending.functionCall(), sending.inlineMethodInvocation(), sending.dataReference());
-
     /// <summary>The operand of a SENDING reference to a counter register (LINE-COUNTER, PAGE-COUNTER, LINAGE-COUNTER), or null when
     /// <paramref name="dref"/> references none. Each is a "temporary unsigned integer data item" (§2023:8.4.3.15.4 GR1,
     /// §2023:8.4.3.14.4 GR1) that no program storage holds and no data description entry describes, so what a sending position reads is
@@ -1410,7 +1386,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
     public BoundExpr BindArithmeticStatementOperand(Antlr4.Runtime.ParserRuleContext wrapper, ArithmeticStatementRule statement)
     {
         var bound = BindOperandExprCore(wrapper, OperandContext.Arithmetic, statement: statement);
-        if (wrapper.GetChild(0) is Core.FunctionCallContext fc) host.Intrinsic.ScreenIdentifierPlacement(fc, bound);
+        if ((wrapper is Core.SendingOperandContext operand ? operand.sendingIdentifier()?.functionCall() : wrapper.GetChild(0) as Core.FunctionCallContext) is { } fc) host.Intrinsic.ScreenIdentifierPlacement(fc, bound);
         return bound;
     }
 
@@ -1901,7 +1877,8 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // `O :: "GET" (W)` as plain `O`. Both take the ONE entry BindPrimary uses, so §2023:8.8.1.1's class
                 // screen reaches every arithmetic verb's written operand (this arm does not bind
                 // the call UNSCREENED, digit-decoding an alphanumeric function COMPUTE rejects).
-                if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext)
+                // An object-view, SELF and SUPER take it for the refusal by class that a primary draws.
+                if (c is Core.FunctionCallContext or Core.InlineMethodInvocationContext or Core.ObjectViewContext or Core.SelfAndSuperContext)
                     return BindIdentifierOperand((Antlr4.Runtime.ParserRuleContext)c, context, statement);
                 // ⛔ A RECEIVING IDENTIFIER THAT IS NO DATA REFERENCE, READ IN ITS SENDING ROLE. The
                 // mixed arithmetic operand (arithmeticPhraseOperand, the TO / FROM / BY / INTO operand of all four verbs) is
@@ -1909,8 +1886,7 @@ internal sealed class ExpressionBinder(BinderContext ctx, StatementBinder host)
                 // statement reads the object-view, SELF, SUPER, NULL or address-identifier the receiving superset
                 // parses. It CONTAINS a data reference (a view's subject, ADDRESS OF's identifier-1), so without this
                 // arm the walk would bind `ADD 1 TO ADDRESS OF X GIVING Y` as plain X. None of them is numeric.
-                // A sendingOperand's own class-object or class-pointer identifier (Formats 6 and 9) is the same refusal.
-                if (c is Core.NonReceivableIdentifierContext or Core.ClassObjectOrPointerIdentifierContext
+                if (c is Core.NonReceivableIdentifierContext or Core.AddressIdentifierContext
                     || (c is Core.DataAddressIdentifierContext && c.Parent is Core.ReceivingIdentifierContext))
                     return NotNumericIdentifier((Antlr4.Runtime.ParserRuleContext)c, statement);
                 // ⛔ THE BARE nonNumericLiteral ARM, BEFORE the LiteralContext arm and for a

@@ -358,20 +358,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     }
 
     /// <summary>Is <paramref name="dref"/> a function-identifier written without the word FUNCTION (ISO §2023:8.4.3.2.3 SR2)? The
-    /// classification of <see cref="KeywordOmittedFunction"/> alone: nothing is bound and nothing is reported, for a position that refuses
-    /// the format before it reads the operand (a receiving operand, SR1).</summary>
-    internal bool IsKeywordOmittedFunction(Core.DataReferenceContext dref)
-    {
-        if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002) || dref.cobolWord() is not { } cw) return false;
-        var suffixes = dref.dataReferenceSuffix();
-        if (suffixes.Any(static s => s.subscriptPart() is null && s.refModPart() is null)) return false;
-        bool arguments = suffixes is [var first, ..] && first.subscriptPart() is not null;
-        if (arguments && FunctionPointerNamed(cw.Start, report: false) is not null) return true;
-        var word = FunctionWord.OfToken(cw.Start, ctx.CobolWords);
-        if (ctx.Data.Words.IsRepositoryIntrinsic(word))
-            return arguments || (ctx.Data.Words.TryIntrinsicOfThisCompilation(word, out var sig) && sig.MinArgs == 0);
-        return FunctionPrototypeWritten(cw.Start, report: false) is not null && !ctx.Symbols.DeclaresDataName(cw.GetText(), ctx.ActiveScope);
-    }
+    /// classification of <see cref="KeywordOmittedFunction"/> alone (<see cref="KeywordOmittedFunctionName"/>): nothing is bound and nothing is
+    /// reported, for a position that refuses the format before it reads the operand (a receiving operand, SR1).</summary>
+    internal bool IsKeywordOmittedFunction(Core.DataReferenceContext dref) => KeywordOmittedFunctionName(dref) is not null;
 
     /// <summary>⛔ THE ONE DIAGNOSTIC-FREE ANSWER TO "WHICH USER FUNCTION DOES THIS FUNCTION-IDENTIFIER ACTIVATE": the signature of
     /// the REPOSITORY-declared user function or the containing function itself (function-prototype-name-1) and of a
@@ -394,6 +383,23 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return FunctionPointerItemNamed(written, report: false) is { } pointer
             ? ctx.Symbols.Prototypes.FunctionPrototypeOf(pointer)?.Signature
             : null;
+    }
+
+    /// <summary>The function name of a data reference that is a function-identifier written without the word FUNCTION (§2023:8.4.3.2.3
+    /// SR2), or null: the diagnostic-free question a routing predicate or an argument reduction asks before anything is bound, over the
+    /// suffix shapes and the names <see cref="KeywordOmittedFunction"/> binds. A catalogued function the REPOSITORY does not
+    /// declare is not answered: that reference is the binder's to refuse.</summary>
+    internal IToken? KeywordOmittedFunctionName(Core.DataReferenceContext dref)
+    {
+        if (!ConstructRegistry.IsAvailable(ctx.Edition.Edition, Constructs.RepositoryFunction2002)
+            || dref.cobolWord() is not { } word || !FunctionSuffixes.TryRead(dref, out var suffixes)) return null;
+        var name = word.Start;
+        if (suffixes.Arguments is not null && FunctionPointerNamed(name, report: false) is not null) return name;
+        var functionWord = FunctionWord.OfToken(name, ctx.CobolWords);
+        if (ctx.Data.Words.IsRepositoryIntrinsic(functionWord))
+            return suffixes.Arguments is not null || suffixes.ResultRefMod is not null
+                || (ctx.Data.Words.TryIntrinsicOfThisCompilation(functionWord, out var sig) && sig.MinArgs == 0) ? name : null;
+        return FunctionPrototypeWritten(name, report: false) is not null && !ctx.Symbols.DeclaresDataName(word.GetText(), ctx.ActiveScope) ? name : null;
     }
 
     /// <summary>The function-prototype-name <paramref name="written"/> names in this element (ISO §2023:8.4.6.6), through the ONE

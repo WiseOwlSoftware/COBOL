@@ -52,8 +52,9 @@ public sealed record BoundInitialize(IReadOnlyList<InitializeAction> Actions) : 
 }
 
 /// <summary>One REPLACING item: the category-name set, its sending operand (§2023:14.9.20.2) and that operand as the source writes it, for a
-/// message.</summary>
-public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender, string Written);
+/// message. <paramref name="AddressOf"/> is the operand of the ADDRESS phrase, as written, when identifier-2 is a data-address-identifier: a
+/// restriction of its item is then that operand's (§2023:8.4.3.11.4 GR2), and of no USAGE clause.</summary>
+public sealed record InitializeReplacingItem(InitializeCategorySet Categories, BoundOperand Sender, string Written, string? AddressOf);
 
 /// <summary>One step of an expanded INITIALIZE. A <c>[BoundNode]</c> CONTAINER root: the generated
 /// <c>IInitializeActionVisitor&lt;T&gt;</c> is the one dispatch over its leaves (the emitter's and <c>UsageCollectionPass</c>'s), so
@@ -197,7 +198,7 @@ public sealed record InitializeSetNull(Place Target) : InitializeAction
 /// <c>SetEmitter.EmitSetPointer</c>'s straight handle copy for the pointer family, <c>OoEmitter</c>'s Format-5
 /// cast-and-copy (§2023:14.9.39.4 GR9, "reference copy") for an object-reference receiver — because §2023:14.9.20.4 GR4 does
 /// not describe a similar statement, it names THE SET statement.</para></summary>
-public sealed record InitializeSetFrom(Place Target, BoundOperand Source) : InitializeAction
+public sealed record InitializeSetFrom(Place Target, Place Source) : InitializeAction
 {
     /// <summary>The TARGET alone: identifier-2 is the sender (§2023:14.9.20.4 GR6b).</summary>
     public override IEnumerable<Place> Receivers() => [Target];

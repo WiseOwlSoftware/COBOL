@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Editions.Diagnostics;
@@ -95,29 +96,29 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             BoundRejected.Report(ctx.Edition, DiagnosticCatalog.SetLocalePointerCategory, $"{first} TO {written}: identifier-10 shall reference an elementary data item of category "
                 + $"data-pointer ({ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR26", "§2023:14.9.39.3 SR27", y2014: "§2014:14.9.35.2 SR27")}) — '{written}' is {what}");
         string CategoryOf(DataItem item) => item.Pic is { } pic ? $"of category {ItemCategory.CategoryName(pic)}" : "a group";
-        // identifier-10 written as a function-identifier or an inline method invocation (§2023:8.4.3.1.2 Formats 1 and 4).
-        var sending = source.sendingIdentifier();
-        if (host.Expr.ComputedIdentifier(sending) is { } computed)
-            return computed switch
-            {
-                BoundOperandError => BoundRejected.Reported(ctx.Edition),
-                BoundFieldOperand { Place: { Item.Pic.Category: PicCategory.Pointer } saved } =>
-                    new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, saved),
-                BoundFieldOperand { Place: var other } => NotADataPointer(WrittenSource.Of(sending), CategoryOf(other.Item)),
-                _ => NotADataPointer(WrittenSource.Of(sending), "an intrinsic function"),
-            };
-        var to = sending.dataReference();
-        string toText = to.GetText();
-        string toTextWritten = WrittenSource.Of(to);
+        var identifier = source.sendingIdentifier();
+        string toTextWritten = WrittenSource.Of(identifier);
+        var to = identifier.dataReference();
         // A bare word that is a declared locale-name (SR26): §2023:8.3.2.2 keeps the two name types apart within one
         // source element. A locale-name a CONTAINING element declares yields to the referring element's own item of
         // the same spelling — "a source element's reference to such a name, even when it is a different type of
         // user-defined word, is to the item which that source element describes" (§2023:8.4.6.1) — so
         // the own-item test is asked first, and only the locale-name reading records the §2023:8.3.2.2 use.
-        if (to.ChildCount == 1 && ctx.Symbols.DeclaresConfigurationName(NameClasses.Locale, toText) && !ctx.Refs.DescribesOwnItem(to)
+        if (to is { ChildCount: 1 } && ctx.Symbols.DeclaresConfigurationName(NameClasses.Locale, to.GetText()) && !ctx.Refs.DescribesOwnItem(to)
             && ctx.Symbols.Identify(to, NameClasses.Locale, report: true)?.Symbol is { } symbol)
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.LocaleName, symbol, null);
-        // identifier-10: an elementary data item of category data-pointer (SR27).
+        // identifier-10: an elementary data item of category data-pointer (SR27) — the temporary item of an identifier that references
+        // one (a function-identifier, an inline method invocation, ADDRESS OF), or a declared item.
+        if (host.SendingId.Temporary(identifier, "SET LOCALE") is { } temporary)
+        {
+            if (temporary is BoundOperandError) return BoundRejected.Reported(ctx.Edition);
+            if (temporary is not BoundFieldOperand { Place: var item })   // the value of an intrinsic function, or a counter register
+                return NotADataPointer(toTextWritten, to?.Register() is not (null or SpecialRegister.None) ? "a counter register" : "an intrinsic function");
+            return item.Item.Pic?.Category is PicCategory.Pointer
+                ? new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, item)
+                : NotADataPointer(toTextWritten, CategoryOf(item.Item));
+        }
+        if (to is null) return BoundRejected.Reported(ctx.Edition);   // a syntax error inside the identifier, reported by the parser
         if (ctx.Refs.Probe(to) is { } probe)
         {
             if (probe.Item.Pic?.Category is not PicCategory.Pointer) return NotADataPointer(toTextWritten, CategoryOf(probe.Item));
@@ -126,7 +127,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);
         }
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
-        ctx.Data.SpecialNames.ResolveLocaleName(to, toText, $"{first} TO {toTextWritten}",
+        ctx.Data.SpecialNames.ResolveLocaleName(to, to.GetText(), $"{first} TO {toTextWritten}",
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR25", "§2023:14.9.39.3 SR26", y2014: "§2014:14.9.35.2 SR26")
             + " — locale-name-1 shall be specified in the LOCALE clause of the SPECIAL-NAMES paragraph; or "
             + ctx.Edition.Edition.CiteFrom2002("SR26", "SR27", y2014: "SR27")

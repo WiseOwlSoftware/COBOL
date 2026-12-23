@@ -135,23 +135,16 @@ public sealed class NumericFunctionIdentifierDoorTests
     /// <summary>The files of the compiler that call a function-identifier door, and the rows (or the reason) that account for each.</summary>
     private static readonly Dictionary<string, string[]> FileRows = new()
     {
-        ["MoveBinder.cs"] = ["MOVE", "INITIALIZE REPLACING"],
+        ["SendingIdentifierBinder.cs"] = ["MOVE", "INITIALIZE REPLACING", "PERFORM TIMES", "GO TO DEPENDING", "WRITE ADVANCING", "SEND",
+            "INSPECT identifier-1", "INSPECT pattern", "DISPLAY"],
         ["ExpressionBinder.cs"] = ["ADD", "SUBTRACT", "MULTIPLY", "DIVIDE"],
         ["PerformVaryingBinder.cs"] = ["PERFORM VARYING FROM", "PERFORM VARYING BY"],
-        ["PerformBinder.cs"] = ["PERFORM TIMES"],
-        ["ControlFlowBinder.cs"] = ["GO TO DEPENDING"],
-        ["AcceptDisplayBinder.cs"] = ["DISPLAY"],
-        ["SequentialIoBinder.cs"] = ["WRITE ADVANCING"],
-        ["CommunicationBinder.cs"] = ["SEND"],
-        ["InspectBinder.cs"] = ["INSPECT identifier-1", "INSPECT pattern"],
     };
 
     /// <summary>The files whose calls no 85 statement reaches: the text names why, and the test that proves it.</summary>
     private static readonly Dictionary<string, string> FileReasons = new()
     {
         ["CallBinder.cs"] = "a function-identifier as a CALL USING argument is refused at 85 outright (COBOL0900, §1985:X.5.2.3 SR4), whatever its category",
-        ["MessagingBinder.cs"] = "the messaging SEND binds only where its construct exists (StatementBinder.BindIntroducedAt: a no-op at 85, the edition pass's COBOL0900 is the answer)",
-        ["OoBinder.cs"] = "INVOKE and its method arguments are COBOL-2002 object-orientation constructs, refused at 85 (COBOL0900, ISO §2023:14.9.23)",
     };
 
     private static string StripComments(string src) => Regex.Replace(src, @"//[^\r\n]*", "");

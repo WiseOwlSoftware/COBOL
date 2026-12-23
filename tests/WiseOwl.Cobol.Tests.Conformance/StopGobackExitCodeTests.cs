@@ -72,11 +72,13 @@ public sealed class StopGobackExitCodeTests
     [InlineData("STOP RUN WITH ERROR STATUS 0.", 0)]       // GR5: the value wins over ERROR too (DOC-A.1-192)
     [InlineData("STOP RUN WITH NORMAL.", 0)]               // GR3: normal indication, no value
     [InlineData("STOP RUN WITH ERROR STATUS WS-CODE.", 13)]// GR5: a data-item status value
+    [InlineData("STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is a function-identifier of an integer (§2023:15.2 GR5)
     [InlineData("STOP RUN.", 0)]                           // no status phrase — the default (regression lock)
     // main-program GOBACK — §2023:14.9.18.4 GR3 ("operates as if executing a STOP statement") / GR10 (value passed).
     [InlineData("GOBACK WITH ERROR STATUS 5.", 5)]
     [InlineData("GOBACK WITH NORMAL STATUS 0.", 0)]
     [InlineData("GOBACK WITH ERROR.", 1)]
+    [InlineData("GOBACK WITH NORMAL STATUS FUNCTION INTEGER(4.5).", 4)]
     [InlineData("GOBACK.", 0)]                             // no status phrase — the default
     public void TerminationStatus_SetsProcessExitCode(string proc, int expectedExit)
     {
@@ -97,12 +99,14 @@ public sealed class StopGobackExitCodeTests
     [InlineData(2002, "STOP RUN WITH ERROR STATUS 42.", 42)]                  // GR5: literal-1
     [InlineData(2002, "STOP RUN WITH NORMAL STATUS 7.", 7)]
     [InlineData(2002, "STOP RUN WITH ERROR STATUS WS-CODE.", 13)]             // GR5: the contents of identifier-1
+    [InlineData(2002, "STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is an integer function (§2002:15.1 GR5)
     [InlineData(2014, "STOP RUN WITH ERROR.", 1)]                             // GR2
     [InlineData(2014, "STOP RUN WITH NORMAL.", 0)]                            // GR3
     [InlineData(2014, "STOP RUN.", 0)]                                        // GR4
     [InlineData(2014, "STOP RUN WITH ERROR STATUS 42.", 42)]                  // GR5: literal-1
     [InlineData(2014, "STOP RUN WITH NORMAL STATUS 7.", 7)]
     [InlineData(2014, "STOP RUN WITH ERROR STATUS WS-CODE.", 13)]             // GR5: the contents of identifier-1
+    [InlineData(2014, "STOP RUN WITH NORMAL STATUS FUNCTION INTEGER(3.5).", 3)]   // GR5: identifier-1 is an integer function (§2014:15.2 GR5)
     public void TheStopStatement_IndicatesTheTerminationToTheOperatingSystem(int edition, string proc, int expectedExit)
     {
         var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(Prog("SGSTOP", proc));

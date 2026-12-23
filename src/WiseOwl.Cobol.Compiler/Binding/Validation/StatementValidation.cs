@@ -1471,12 +1471,6 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
-    /// <summary>SR2's refusal of an INSPECT operand written in an identifier format of class object or pointer (SELF, SUPER, an
-    /// address-identifier), whose data item has no usage SR2 admits.</summary>
-    public void ReportInspectOperandClass(string refText, string className) =>
-        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' is of class {className}, "
-            + "so it is not an elementary item described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
-
     /// <summary>The citation of the rule that an INSPECT operand reference an elementary item of usage display (or, from 2002,
     /// national): §1985:VI.6.18.3 SR2 ("must reference an elementary item described, implicitly or explicitly, as USAGE IS
     /// DISPLAY") at --std 85, §2023:14.9.22.3 SR2 from 2002 (kb/Work PB4950).</summary>
