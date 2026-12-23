@@ -1108,18 +1108,25 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
   crash exit codes; the edition map; the computer-name its compiler accepts (`computer-name`, required: the word the
   harness writes over a test's `SUITE-COMPUTER`, §3.3; WiseOwl and GnuCOBOL both declare `SUITE-COMPUTER` itself); how
-  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} -x -I . -o {program} {source}`, `{85: cobol85,
+  its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} -fformat={source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
   2002: cobol2002, 2014: cobol2014, 2023: cobol2014}` (cobc 3.2 has no 2023 dialect, so 2023 runs at the standard dialect
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
-  most 31 characters. Its flag command enables every mechanism
-  the kinds need: at `-std=cobol85 -fsyntax-only` cobc is silent on ALTER until its archaic and obsolete warnings are
-  on. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
+  most 31 characters. Its flag command enables the
+  mechanism its tests need: `-Wall` without the archaic and obsolete warnings and without `-Wextra`, since every flagged test is
+  of a violation and a warning about legal source at the same line would pass for its report (a test of another kind needs
+  them: at `-std=cobol85` cobc is silent on ALTER until they are on). **A compiler gets the options the standard needs.** Where a facility an edition requires stays off until the
+  user asks for it, the adapter asks: with an environment variable (`environment`: cobc's object time switch of 1985,
+  `COB_SET_DEBUG`) or with arguments of that edition (`edition-options`, which replace the `{edition-options}` argument of the
+  compile and flag commands). It never sets one that relaxes a check, and its comment names each option, the clause that needs it
+  and that it is the user's choice, not part of `-std`. A compiler needing more (IBM's batch jobs) supplies a Python hook with the same operations; a hook operation that
   returns None declines that one operation, which the adapter's own command then performs. Shipped: WiseOwl and
   GnuCOBOL; IBM Enterprise COBOL and Rocket Visual COBOL documented. `harness/config.py` is the one loader and validator
   of adapters, profiles and baselines, and `generate.py --check` checks each against what only the repository knows.
 - **A profile is evidence, not assertion.** Each claimed A.4 module and A.3 element carries its evidence. WiseOwl's are
   the rows `docs/CONFORMANCE.md` §5 and §2 dispose Claimed or Partial, held there and its A.1 values to §7 by DOC AUDITS
-  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. A profile's
+  (`scripts/docchecks/register.py`); GnuCOBOL's were measured on cobc 3.2.0 and S3 verifies them. What only another version
+  of the compiler provides stands under its release line in `versions` (cobc 3.3 and 4.0 order an indexed file by a key's
+  COLLATING SEQUENCE, 3.2.0 does not), and `run.py --version` and `measurements.misapplied` read it for that version. A profile's
   `constructs` claims the optional construct rows (§3.1 `requires`) with the same evidence: WiseOwl claims the
   communication facility (kb/Work PB4677) and every other row; GnuCOBOL claims the rows cobc 3.2.0 translates and runs (the
   Segmentation, Debug and Intrinsic Function modules, MULTIPLE FILE TAPE, PADDING CHARACTER) and not the communication

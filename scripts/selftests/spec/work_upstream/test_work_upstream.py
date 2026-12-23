@@ -35,7 +35,7 @@ def _measured(*failures, version="cobc (GnuCOBOL) 3.2.0"):
 
 
 def case_01_versions_have_one_order(expect):
-    spelled = ["3.1.2", "3.2.0", "3.3-dev r5751", "3.3-dev r5758", "3.3.0", "4.0-dev r100"]
+    spelled = ["3.1.2", "3.2.0", "3.3-dev r5751", "3.3-dev r5758", "3.3.0", "4.0-early-dev r100"]
     keys = [U.version_key(v) for v in spelled]
     expect("a release, the development line after it and the next release are in order", None not in keys and keys == sorted(keys), str(keys))
     for bad in ("3.2", "3.3-dev", "trunk", "v3.2.0", ""):
