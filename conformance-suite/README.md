@@ -25,8 +25,8 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
 | `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
-| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
-| `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence), its Annex A.1 values, the words it reserves beyond the standard |
+| `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
+| `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence; `versions` adds what another version of it provides), its Annex A.1 values, the words it reserves beyond the standard |
 | `baselines/<compiler>/<edition>/<test id>.json` | A compiler's recorded verdict of one test, against which a run reports its changes |
 | `measurements/<compiler>/<edition>/<test id>.json` | A compiler's verdict of one test an edition's catalog rows name (cleared or not), a failure with its bucket, cause and upstream records (`defects`), and its verdict on each other version measured; `measurements/<compiler>/record.json` holds the compiler's version line, the editions whose record is complete, and per version the editions whose first measurement is complete and per edition the most failures with no cause or no link |
 | `measurements/wiseowl/<edition>/<test id>.json` | A test WiseOwl FAILs or has NO VERDICT on (a passing test has no file), with its bucket (`refused-legal:`, `output-differs:`, `accepted-must-reject:`, `abend:`, `hang:`) and cause (`unclassified`, `test-defect`, `wiseowl-defect` with its kb/Work `note`); written by `measurements.py record --compiler wiseowl --edition 85 results.json`, checked against a run by `measurements.py verify` (kb/Work PB7195) |
@@ -192,7 +192,9 @@ windows picked by the commit's first-parent count, so every test runs that way w
 ### Writing an adapter for another compiler
 
 An adapter is configuration (`harness/config.py` documents every field). Its command templates fill `{source}`,
-`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`. The shapes for two
+`{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`; `{edition-options}` stands
+for the arguments `edition-options` lists for the test's edition. An adapter turns on what an edition requires and its
+compiler leaves off, never what relaxes a check. The shapes for two
 compilers this repository cannot run, unverified:
 
 - **IBM Enterprise COBOL** (z/OS, Python for z/OS): the warning mechanism is the `FLAGSTD` compiler option, the

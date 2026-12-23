@@ -35,12 +35,13 @@ cause, or with one of the two causes and no link, is OWED (`owed`): each edition
     measurements.py judge --compiler gnucobol --from FILE.json                   # write causes, citations and links (`judge`)
 
 THE OTHER VERSIONS. The record's `version` is the one every change is measured on (3.2.0, the release every machine installs).
-Another version of the same compiler (`3.3-dev r5751`, `4.0-dev r<revision>`) is measured beside it in the same files, by one
+Another version of the same compiler (`3.3-dev r5751`, `4.0-early-dev r<revision>`: the name the
+compiler prints and the revision it does not) is measured beside it in the same files, by one
 command, `measure_version.py`, which ends in `record --as VERSION`:
 
     {"verdict": "FAIL", "bucket": B, "cause": ..., "defects": [...],          the record's version, as above
      "versions": {"3.3-dev r5751": {"verdict": "FAIL", "bucket": B},         the same failure: judged once, above
-                  "4.0-dev r5800": {"verdict": "FAIL", "bucket": B2}},       another failure
+                  "4.0-early-dev r5800": {"verdict": "FAIL", "bucket": B2}},       another failure
      "judged": {B2: {"cause": ..., "citation": ..., "defects": [...]}}}      its judgement, once for every version that shows it
 
 A judgement belongs to a test and a BUCKET, so versions that fail alike share it, and a version that joins later finds it made.
@@ -137,7 +138,7 @@ OWED = "owed"
 VERSIONS, JUDGED = "versions", "judged"
 HEADER_FIELDS = frozenset({"version", COMPLETE, OWED, VERSIONS})
 #: How another version is named: a release, or a development line by its revision, so that a name says one build.
-VERSION_NAME = re.compile(r"\A\d+\.\d+(?:\.\d+|-dev r\d+)\Z")
+VERSION_NAME = re.compile(r"\A\d+\.\d+(?:\.\d+|(?:-early)?-dev r\d+)\Z")
 #: A failure's fields, in the order an entry spells them after its verdict.
 FAILURE_FIELDS = ("bucket", "cause", "citation", DEFECTS)
 #: edition spelling -> the citation of that edition's own text a failure of `COMPILER_CAUSES` carries (each edition stands on
@@ -544,9 +545,10 @@ def misapplied(measured: Measured, profiles: dict[str, config.Profile], entries:
         if compiler in FAILURES_ONLY or compiler not in profiles:
             continue
         for version, edition, body in bodies(raw):
+            profile = profiles[compiler].at(version or "")
             for entry in entries.get(edition, ()):
                 verdict = body["verdicts"].get(entry["id"])
-                why = profiles[compiler].declines(edition, entry)
+                why = profile.declines(edition, entry)
                 if verdict == "NOT APPLICABLE" and entry["flagged"]:
                     continue
                 if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):

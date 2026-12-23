@@ -47,7 +47,7 @@ def is_version(line: str, version: str) -> bool:
     """Whether `cobc --version`'s first line is of `version`: a release by its whole number, a development line by its major and
     minor number, for the compiler prints no revision."""
     said = re.search(r"\d+\.\d+(?:\.\d+)?", line)
-    name = version.split("-dev", 1)[0]
+    name = re.split(r"(?:-early)?-dev", version, maxsplit=1)[0]
     return bool(said) and ("-dev" in version) == ("dev" in line) and (
         said.group() == name or "-dev" in version and said.group().split(".")[:2] == name.split("."))
 
@@ -79,7 +79,8 @@ def main(argv: list[str]) -> int:
     if made.refusals:
         raise SystemExit(f"{TOOL}: generate.py refuses the tree, so no suite can be run: see generate.py --check")
     for edition, tests in todo.items():
-        results, line = bring_current.second_compiler_run(suites, edition, set(tests), a.scratch / "runs", a.jobs, a.install)
+        results, line = bring_current.second_compiler_run(suites, edition, set(tests), a.scratch / "runs", a.jobs, a.install,
+                                                           a.version)
         if not is_version(line, a.version):
             raise SystemExit(f"{TOOL}: {a.install} is {line!r}, not {a.version}: nothing recorded")
         subprocess.run([sys.executable, str(HERE / "measurements.py"), "record", "--compiler", bring_current.SECOND, "--edition", edition,

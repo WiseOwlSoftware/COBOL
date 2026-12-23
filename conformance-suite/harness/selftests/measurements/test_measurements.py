@@ -692,6 +692,10 @@ def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
     found = T.misapplied(T.load_all(root), {"stub": profile}, entries)
     expect.equal("a PASS of a test the profile declines and a NOT APPLICABLE of one it does not, but not of a flagged one",
                  [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json"])
+    later = T.config.replace(profile, versions={"3.3": {"A.4.12": "measured"}})
+    expect.equal("a claim of a release line is one of its builds and releases, and of no other version",
+                 [later.at(v).claims("A.4.12") for v in ("3.3-dev r5825", "3.3.0", "3.30.1", "4.0-early-dev r5825", "")],
+                 [True, True, False, False, False])
     expect("each says why", "requires A.4.12, which the profile does not claim" in found[0][1] and "applies" in found[1][1], str(found))
 
 

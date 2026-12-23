@@ -22,7 +22,7 @@ def case_01_a_run_covers_the_tests_with_no_result_and_goes_on_where_it_stopped(e
 
 
 def case_02_an_install_is_the_version_its_compiler_prints(expect):
-    for line, version, want in (("cobc (GnuCOBOL) 3.3-dev.0", DEV, True), ("cobc (GnuCOBOL) 4.0-early-dev.0", "4.0-dev r5800", True),
+    for line, version, want in (("cobc (GnuCOBOL) 3.3-dev.0", DEV, True), ("cobc (GnuCOBOL) 4.0-early-dev.0", "4.0-early-dev r5800", True),
                                 ("cobc (GnuCOBOL) 3.2.0", "3.2.0", True), ("cobc (GnuCOBOL) 3.2.0", DEV, False),
                                 ("cobc (GnuCOBOL) 3.3-dev.0", "3.3.0", False), ("cobc (GnuCOBOL) 4.0-early-dev.0", DEV, False),
                                 ("not found", "3.2.0", False)):

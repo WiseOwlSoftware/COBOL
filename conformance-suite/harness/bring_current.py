@@ -116,16 +116,16 @@ def wsl_path(path: pathlib.Path) -> str:
 
 
 def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out: pathlib.Path, jobs: int,
-                        install: str = "") -> tuple[pathlib.Path, str]:
+                        install: str = "", version: str = "") -> tuple[pathlib.Path, str]:
     """GnuCOBOL's run of `tests` at `edition` from the generated `suites`: its results.json (copied to `out`) and its
     version line. On Windows the run is inside WSL, in a directory of WSL's own temporary space. `install` is the prefix of
-    another version of it than the one on the path (`~` is the home of the shell that runs it)."""
+    another version of it than the one on the path (`~` is the home of the shell that runs it), and `version` its name."""
     out.mkdir(parents=True, exist_ok=True)
     results = out / f"{SECOND}-{edition}.json"
     windows = os.name == "nt"
     at = wsl_path if windows else (lambda p: str(p.resolve()))
     run_args = ["python3", "conformance-suite/harness/run.py", "--compiler", SECOND, "--editions", edition, "--population",
-                "--suites", at(suites), "--jobs", str(jobs)] + [a for t in sorted(tests) for a in ("--test", t)]
+                "--suites", at(suites), "--jobs", str(jobs), *(["--version", version] if version else [])] + [a for t in sorted(tests) for a in ("--test", t)]
     # a prefix of its own holds the compiler and the run-time library its programs load
     chosen = (f"at={shlex.quote(install)}; at=\"${{at/#\\~/$HOME}}\"; export LD_LIBRARY_PATH=\"$at/lib\"; cobc=\"$at/bin/cobc\"; "
               if install else "cobc=cobc; ")

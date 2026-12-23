@@ -32,8 +32,8 @@ import work  # noqa: E402  (THE reader of the register; it imports this module i
 
 SUITE = work.REPO / "conformance-suite"
 IN, NOT_IN = "upstream_in", "upstream_not_in"
-_VERSION = re.compile(r"\A(\d+)\.(\d+)(?:\.(\d+)|-dev r(\d+))\Z")
-_MEASURED = re.compile(r"\d+\.\d+(?:\.\d+|-dev r\d+)")
+_VERSION = re.compile(r"\A(\d+)\.(\d+)(?:\.(\d+)|(?:-early)?-dev r(\d+))\Z")
+_MEASURED = re.compile(r"\d+\.\d+(?:\.\d+|(?:-early)?-dev r\d+)")
 #: The development line of 3.3 comes before every 3.3 release, so its patch number sorts below 0.
 _DEVELOPMENT = -1
 
