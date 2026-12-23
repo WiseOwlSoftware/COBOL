@@ -119,15 +119,18 @@ internal abstract record Step
     /// <summary>The operation meets its condition, in the cells of <see cref="PointKind.Operation"/>. <paramref name="Before"/> is what the operation did before that.</summary>
     public sealed record Meets(OperationCondition Condition, Action<World> Before) : Step;
 
-    /// <summary>A choice between two lists of steps.</summary>
-    public sealed record Choose(Func<World, bool> Test, IReadOnlyList<Step> Then, IReadOnlyList<Step> Else) : Step;
+    /// <summary>The steps of the cells of <see cref="PointKind.Operation"/>, and those of the others, when the operation's condition changes what the statement does before it.</summary>
+    public sealed record Provoked(IReadOnlyList<Step> Then, IReadOnlyList<Step> Else) : Step;
 
     /// <summary>The steps of <paramref name="Test"/>, then, until <paramref name="Done"/>, the steps of <paramref name="Body"/> and the test again.</summary>
     public sealed record Until(IReadOnlyList<Step> Test, Func<World, bool> Done, IReadOnlyList<Step> Body) : Step;
 
     /// <summary>Steps that are a statement of their own, so an interruption leaves these steps and no more: a member of a series the standard executes as separate statements
-    /// (<paramref name="Rule"/>), a report item, or a statement of a procedure that the statement executes (no rule: it is one).</summary>
+    /// (<paramref name="Rule"/>), or a statement of a procedure that the statement executes (no rule: it is one).</summary>
     public sealed record Separate(IReadOnlyList<Step> Steps, Rule? Rule = null) : Step;
+
+    /// <summary>One report item of a report group that the statement presents.</summary>
+    public sealed record ReportItem(IReadOnlyList<Step> Steps) : Step;
 }
 
 /// <summary>A result the standard leaves open for some cells of a form.</summary>
@@ -208,9 +211,10 @@ internal sealed record StatementForm(string Name, string Statement, params IRead
 
     private static IEnumerable<Step> Flatten(IEnumerable<Step> steps) => steps.SelectMany(s => s switch
     {
-        Step.Choose c => Flatten(c.Then.Concat(c.Else)),
+        Step.Provoked c => Flatten(c.Then.Concat(c.Else)),
         Step.Until u => Flatten(u.Test.Concat(u.Body)),
         Step.Separate s1 => Flatten(s1.Steps),
+        Step.ReportItem r => Flatten(r.Steps),
         _ => [s],
     });
 }

@@ -345,18 +345,18 @@ internal static class InterruptionProgram
 
                 """);
         text.Append("MAIN-S SECTION.\nSTART-P.\n    INVOKE CLS \"NEW\" RETURNING OB\n");
-        if (ends)
-            foreach (var (no, _) in cells) text.Append(CultureInfo.InvariantCulture, $"    IF SEL = {no} GO TO C-{no} END-IF\n");
-        text.Append(ends ? "    GOBACK.\n" : "    CONTINUE.\n").Append(CheckingOn);
-        foreach (var (no, cell) in cells.Where(c => c.Cell.Handler != Handler.Unchecked))
+        foreach (var (no, _) in cells)
         {
-            Paragraphs(text, $"C-{no}", cell);
-            if (ends) text.Append("    GOBACK.\n");
+            string perform = $"PERFORM C-{no}-B PERFORM C-{no} THRU C-{no}-E PERFORM C-{no}-A";
+            text.Append(CultureInfo.InvariantCulture, $"    {(ends ? $"IF SEL = {no} {perform} END-IF" : perform)}\n");
         }
-        text.Append("    GO TO UNCHECKED-P.\n").Append(CheckedProcedures).Append(">>TURN EC-USER-A CHECKING OFF\nUNCHECKED-P.\n    CONTINUE.\n");
-        foreach (var (no, cell) in cells.Where(c => c.Cell.Handler == Handler.Unchecked)) Paragraphs(text, $"C-{no}", cell);
-        text.Append("    GOBACK.\n").Append(CheckingOff);
-        foreach (var (no, cell) in cells) Surroundings(text, $"C-{no}", no, cell);
+        text.Append("    GOBACK.\n");
+        foreach (var (no, cell) in cells) Surroundings(text, no, cell);
+        text.Append(CheckingOn).Append(CheckedProcedures);
+        foreach (var (no, cell) in cells.Where(c => c.Cell.Handler != Handler.Unchecked)) Interrupted(text, no, cell);
+        text.Append(">>TURN EC-USER-A CHECKING OFF\n");
+        foreach (var (no, cell) in cells.Where(c => c.Cell.Handler == Handler.Unchecked)) Interrupted(text, no, cell);
+        text.Append(CheckingOff);
         if (takes)
         {
             // RESUME names one procedure; this one goes to the end of the cell that is running.
@@ -370,11 +370,11 @@ internal static class InterruptionProgram
         text.Append(CultureInfo.InvariantCulture, $"END PROGRAM {name}.\n");
     }
 
-    /// <summary>The cell's own paragraphs: the statement, and where a RESUME AT procedure-name goes on.</summary>
-    private static void Paragraphs(StringBuilder text, string paragraph, Cell cell)
+    /// <summary>The cell's own paragraphs: the statement, and the end, to which a RESUME AT procedure-name goes.</summary>
+    private static void Interrupted(StringBuilder text, int no, Cell cell)
     {
         bool when = cell.Handler is Handler.When or Handler.WhenResumes;
-        text.Append(CultureInfo.InvariantCulture, $"{paragraph}.\n    PERFORM {paragraph}-B\n");
+        text.Append(CultureInfo.InvariantCulture, $"C-{no}.\n");
         if (when) text.Append("    PERFORM\n");
         Line(text, cell.Form.Statement);
         text.Append("    DISPLAY \"next\"\n");
@@ -383,19 +383,19 @@ internal static class InterruptionProgram
                 .Append("        MOVE FS TO HS DISPLAY \"W \" FUNCTION EXCEPTION-STATUS\n")
                 .Append(cell.Handler == Handler.WhenResumes ? "        RESUME AT NEXT STATEMENT\n" : "")
                 .Append("    END-PERFORM\n");
-        text.Append(CultureInfo.InvariantCulture, $"    .\n{paragraph}-E.\n    PERFORM {paragraph}-A.\n");
+        text.Append(CultureInfo.InvariantCulture, $"    .\nC-{no}-E.\n    EXIT.\n");
     }
 
     /// <summary>What a cell performs before its statement and after it. Checking is not enabled here, so that nothing of it is a condition of the cell.</summary>
-    private static void Surroundings(StringBuilder text, string paragraph, int no, Cell cell)
+    private static void Surroundings(StringBuilder text, int no, Cell cell)
     {
         StatementForm form = cell.Form;
         int resume = cell.Handler switch { Handler.UseResumesNext => 1, Handler.UseResumesAt => 2, _ => 0 };
-        text.Append(CultureInfo.InvariantCulture, $"{paragraph}-B.\n    MOVE {no} TO CELL-NO MOVE 0 TO TRIG MOVE {resume} TO RSM PERFORM RESET-P\n");
+        text.Append(CultureInfo.InvariantCulture, $"C-{no}-B.\n    MOVE {no} TO CELL-NO MOVE 0 TO TRIG MOVE {resume} TO RSM PERFORM RESET-P\n");
         Line(text, form.Arrange.Text);
         Line(text, cell.Point.Kind == PointKind.Operation ? form.Provoke : form.Ordinary);
         text.Append(CultureInfo.InvariantCulture, $"    MOVE {(cell.Point.Kind == PointKind.OutOfRange ? 1 : 0)} TO FMODE MOVE {cell.Point.Position} TO TRIG\n    DISPLAY \"## {no}\".\n");
-        text.Append(CultureInfo.InvariantCulture, $"{paragraph}-A.\n    MOVE 0 TO TRIG\n");
+        text.Append(CultureInfo.InvariantCulture, $"C-{no}-A.\n    MOVE 0 TO TRIG\n");
         Line(text, form.Settle.Text);
         text.Append("    PERFORM SHOW-P.\n");
     }
