@@ -72,6 +72,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), Annex A.2 item 21 d))
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **VALIDATE** (documented non-support): facility
+- **DOC-A.1-123** (Annex A.1, implementor-defined): Native arithmetic — techniques used, intermediate data item
 - **DOC-A.1-174** (Annex A.1, implementor-defined): SET statement — the effect of SET on the FUNCTION whose address is being stored in a function-pointer
 - **DOC-A.1-88** (Annex A.1, implementor-defined): Function-identifier — execution of a non-COBOL function when a function-prototype-name is specified
 - **DOC-A.1-89** (Annex A.1, implementor-defined): Function-identifier — the runtime resources checked before a user-defined function is executed
