@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-202",
+ "rule-digest": "07b55f0ab513",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-202; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#SetCapacity; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-DOC-A.1-202",
+ "notes": "CONFORMS on the indistinguishable-consequent derivation DRV-2014-DOC-A.1-202 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The time of freeing shows in no result a program can read (§2014:8.5.1.8.2), and the item need not be documented; 2014-GR-8.5.1.8.2-p2 witnesses the persistence."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-133",
+ "rule-digest": "adaa25684618",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-133; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#HoldingsGate; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#HoldingsConflict",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-133; conformance:cases/A.1-Implementor-defined-language-element-list/pb669_lock_visibility_plain_connector",
+ "notes": "§2014:A.1 item 133, §2014:9.1.15. Arms: the one circumstance, a transaction's holding, is met by a program compiled at 2014 (WRITE1 and READ2 give 51, WRITE3 gives 00), the transaction being that of a unit compiled at 2023; the ordinary locked record, pb669."
+}
