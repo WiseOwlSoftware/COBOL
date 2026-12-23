@@ -1550,7 +1550,9 @@ READ/RETURN distribution, SORT/MERGE key decode, the Tier-B REDEFINES backing �
 a binary leaf's sign is in its bytes, so `SignKind` (a DISPLAY concern) is not consulted. **THE SORT/MERGE KEY
 CONSEQUENCE (the one statement; §8.2 and FILES D7 point here):** a numeric key's compile-time descriptor carries the key
 LEAF (`BoundSortMergeKey.Item`, bound in `SortBinder`) and the runtime decodes the key's BYTE window through that
-leaf's own profile (`CobolSort.Key.Profile` → `CobolNum.ParseImage`, in `SortKeyColumns`), so a signed COMP / COMP-3 key
+leaf's own profile (`CobolSort.Key.Profile` → `CobolNum.ParseImage`, in `SortKeyColumns`), after the window's bytes are read as the
+characters of the key's USAGE (`CobolSort.Key.Unit`, `NationalImage.Characters`: a profile describes characters, and a
+national one is two bytes whatever the key's class), so a signed COMP / COMP-3 key
 orders ALGEBRAICALLY — §2023:14.9.40.4 GR8 and §2023:14.9.24.4 GR3 a)/b), both through §2023:8.8.4.2.4 — and the MERGE sequence check
 (§2023:14.9.24.4 GR6, EC-SORT-MERGE-SEQUENCE) judges on that same order. The failure mode of any other decode is SILENT:
 everything sorts, but a byte-wise compare orders a negative COMP key (two's complement, high bit set) after every

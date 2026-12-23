@@ -975,10 +975,14 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
         var b = B;
         var ctor = RuntimeRefs.CobolSort_Key.New;
         var types = ctor.ParameterTypes;
-        return b.ArrayInit(RuntimeRefs.Types.CobolSort_Key, [.. keys.Select(k => (EmitExpr)b.New(ctor, b.Constant(Int, k.Offset), b.Constant(Int, k.Length), b.Constant(Flag, k.Descending),
+        return b.ArrayInit(RuntimeRefs.Types.CobolSort_Key, [.. keys.Select(k => WithUnit(k, b.New(ctor, b.Constant(Int, k.Offset), b.Constant(Int, k.Length), b.Constant(Flag, k.Descending),
             b.Constant(types[3], (int)KeyClassOf(k.Class)), k.Item is { } item ? Tree.Places.ProfileValue(item) : b.Default(types[4]),
             k.LayoutRecord is { } record ? KeyedIoEmitter.ContiguousLayout(b, Tree.Places, record) : b.Omitted(ctor, 5),
-            k.Item?.Pic is { } pic && SendingRef.Normal.FloatChecked(pic) ? b.Constant(Flag, true) : b.Omitted(ctor, 6)))]);
+            k.Item?.Pic is { } pic && SendingRef.Normal.FloatChecked(pic) ? b.Constant(Flag, true) : b.Omitted(ctor, 6))))]);
+
+        // The bytes of one character position, stated only where they are not the one byte of every usage but national.
+        EmitExpr WithUnit(BoundSortMergeKey k, New key) =>
+            k.Unit == 1 ? key : b.ObjectInit(key, b.PropertyInit(RuntimeRefs.CobolSort_Key.Unit, b.Constant(Int, k.Unit)));
     }
 
     /// <summary>⛔ THE ONE MAPPING between the binder's <see cref="CollatingClass"/> and the runtime's <c>CobolSort.KeyClass</c> — the two enumerations state the SAME ISO rule
