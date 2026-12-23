@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8_refmod_function_result
 *> rules: [SR-8.4.3.3.3-2, SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-3,
-*>    2014-SR-8.4.2.2.2-6, 2014-SR-8.4.2.3.2-2]
+*>    2014-SR-8.4.2.2.2-6, 2014-SR-8.4.2.3.2-2, RV-15.66.1-p2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

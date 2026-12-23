@@ -156,6 +156,24 @@ public sealed class RelativeConnector : KeyedConnector
         return null;
     }
 
+    /// <summary>The file position indicator — the slot, its validity and whether the next READ includes it — and the highest slot
+    /// released since the OPEN (<see cref="OrganizationState"/>).</summary>
+    private sealed record SavedState(long Slot, bool Valid, bool Inclusive, long LastReleasedSlot) : OrganizationState;
+
+    /// <inheritdoc/>
+    private protected override OrganizationState SaveOrganizationState() => new SavedState(_fpi, FpiValid, _inclusive, _lastReleasedSlot);
+
+    /// <inheritdoc/>
+    private protected override void RestoreOrganizationState(OrganizationState state)
+    {
+        var saved = (SavedState)state;
+        (_fpi, FpiValid, _inclusive) = (saved.Slot, saved.Valid, saved.Inclusive);
+        RestoreWriteAnchor(state);
+    }
+
+    /// <inheritdoc/>
+    private protected override void RestoreWriteAnchor(OrganizationState state) => _lastReleasedSlot = ((SavedState)state).LastReleasedSlot;
+
     // ── READ (ISO §2023:14.9.30) ──────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>Sequential <c>READ [NEXT]</c> — the first existing slot at/after the FPI (inclusive after
@@ -356,7 +374,7 @@ public sealed class RelativeConnector : KeyedConnector
         if (MutationGate(() => [TransactionKeys.Record(RelativeStore.Key(slot))], () => Write(image, length, extents),
                 requestsRecordLock: true) is { } ended)
             return ended;                                                  // '51' (RETRY: §2023:14.9.51.4 GR16), '54' / '53'
-        if (FileRemovedByRollback) return WriteCreatingTheFileAgain(() => Write(image, length, extents));   // 2.2.2.14
+        if (RemovedFileRefusal is { } gone) return Status = gone;
         var written = _st.Insert(slot, frame, Entered, out bool inserted, TransactionFor(RelativeStore.Key(slot), beforeImage: null));
         if (RecordWriteFailed(written) is { } refused) return Status = refused;   // '24' §2023:14.9.51.4 GR33b / '30' §2023:9.1.13.6 GR1
         if (!inserted) return Status = FileStatusCode.DuplicateKey;        // '22' — the tree declined (GR33 a))

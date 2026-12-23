@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7874_sync_group_of_bit_items
-      *> rules: [GR-13.18.55.4-1, GR-13.18.55.4-2]
+      *> rules: [GR-13.18.55.4-1, GR-13.18.55.4-2, GR-8.5.1.6.3-p4]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

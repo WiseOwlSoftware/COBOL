@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.85",
+ "rule-digest": "09378be8ab8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-OO-NULL Fatal: table13-fatal prints 'OO EC-OO-NULL' and no 'NOT FATAL' line, so the condition is fatal."
+}

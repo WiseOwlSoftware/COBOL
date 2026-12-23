@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.2.1-p6",
+ "rule-digest": "496dec658479",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#ExpandCopiesOneLevel",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/7.2.4-REPLACE/l1c24_replace_after_conditional_2023",
+ "editions": "2002,2014,2023",
+ "notes": "Step 1: converted lines in order with library text incorporated (pb1067); REPLACING deferred and not applied to directive lines (pb1352); COPY REPLACING before REPLACE (l1c24). All run at 2023 with copybooks: MATCH. retired-witness: conformance:cases/7.2.3-COPY/pb1352_directive_lines_not_replaced (the case is a 2002 test whose rule ids have no 2023 band: not widened) retired-witness: conformance:cases/7.2.4-REPLACE/l1c24_replace_source_text_is_cc_group (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

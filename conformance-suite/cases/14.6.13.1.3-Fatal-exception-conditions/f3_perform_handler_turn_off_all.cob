@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: f3_perform_handler_turn_off_all
-*> rules: [GR-14.6.13.1.3-4, GR-14.9.28.4-14]
+*> rules: [GR-14.6.13.1.3-4, GR-14.9.28.4-14, SR-8.10-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *> portable: unverified

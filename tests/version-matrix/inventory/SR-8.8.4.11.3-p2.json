@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.8.4.11.3-p2",
+ "rule-digest": "d064b87a702a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#condition",
+ "test-ref": "conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-p2; conformance:cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-p2-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "Both unbalanced forms are refused.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

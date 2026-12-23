@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.7.1-p3",
+ "rule-digest": "a8db0e43ddd6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.3.7.1 p3. Comment lines: SR-6_3_4-1; inline comments: SR-6_2_3_2-1.",
+ "restricts": "no",
+ "identified-as": "other"
+}

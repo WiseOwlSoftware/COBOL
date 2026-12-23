@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.13-p4",
+ "rule-digest": "eda00725e360",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoExpansion.cs#Expand; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ExpansionNames.cs#GroupNameOf",
+ "test-ref": "conformance:cases/9.3.13-Parameterized-interfaces/pb7958_interface_expansion_is_its_externalized_name; conformance:cases/9.3.13-Parameterized-interfaces/pb7958-one-externalized-interface-two-actuals",
+ "editions": "2002,2014,2023",
+ "notes": "The interface a class implements under one word is the one a program names with another: the object conforms and the method is invoked through it. One word for two externalized names is two interfaces. One externalized name with two actuals is refused (COBOL2240). kb/Work PB7958."
+}

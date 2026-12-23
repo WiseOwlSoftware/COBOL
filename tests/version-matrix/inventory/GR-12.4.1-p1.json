@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-12.4.1-p1",
+ "rule-digest": "0f4cf71b73fc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inputOutputSection; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.cs#BindFileControl",
+ "test-ref": "conformance:cases/12.4.5.5-General/GR-12_4_5_5_3-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:12.4.1: the section's entries control which records move between medium and program. The case prints ALPHA 1, BRAVO 2, DELTA 3 (records and relative keys)."
+}

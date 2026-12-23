@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb167_sdidi_exponentiation
-*> rules: [GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, RV-15.4.1-3,
+*> rules: [GR-8.8.1.5.4-2, GR-8.8.1.5.4-3, RV-15.4.1-2,
 *>    2014-GR-8.8.1.5.3-2, 2014-GR-8.8.1.1-1, 2014-GR-8.8.1.1-2,
 *>    2014-GR-8.8.1.5.3-3]
 *> accept: {from: 2014}
@@ -69,10 +69,10 @@
              DISPLAY "SQRT10=EQ" ELSE DISPLAY "SQRT10=NE" END-IF.
            IF FUNCTION EXP10(0.5) = FUNCTION SQRT(10)
              DISPLAY "EXP10 =EQ" ELSE DISPLAY "EXP10 =NE" END-IF.
-      *> ...and the function against its OWN equivalent arithmetic expression, directly.  15.4.1 NOTE 1 item 3
+      *> ...and the function against its OWN equivalent arithmetic expression, directly.  15.4.1 r2 b)
       *> permits an EAE's result to be implementor-defined when a COMPOSING expression is - here 8.8.1.5.4 r2e's
-      *> non-integer power - and 15.4.1 NOTE 2 demands the permission deliver ONE value.  RV-15.4.1-3 was
-      *> refuted to PARTIAL on the observation that no leg asserted this identity; it does now.
+      *> non-integer power - and 15.4.1 r1 demands the permission deliver ONE value, the function's and the
+      *> expression's (its NOTE 2).
            IF FUNCTION EXP10(0.5) = 10 ** 0.5
              DISPLAY "EAE10 =EQ" ELSE DISPLAY "EAE10 =NE" END-IF.
            IF 2 ** 0.5 = FUNCTION SQRT(2)

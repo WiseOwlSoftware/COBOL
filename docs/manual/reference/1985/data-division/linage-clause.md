@@ -106,7 +106,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 - **ADVANCING-PAGE-OVERFLOW** (documented non-support): WRITE ADVANCING PAGE on a logical page is a page overflow
 - **ADVANCING-ZERO** (documented non-support): ADVANCING 0 is an overprint, represented by a bare carriage return
 - **LINAGE-PAGE-BOUNDARY** (documented non-support): the [§2023:14.9.51.4 GR26](../../../../standard/2023/clause-14-9-51/#14-9-51-4-gr26) a)/b) boundary at LINAGE-COUNTER = page size

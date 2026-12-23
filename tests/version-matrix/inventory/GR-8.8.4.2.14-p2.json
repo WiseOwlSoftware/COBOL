@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.14-p2",
+ "rule-digest": "8d07c58a0b82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Messaging/MessageTag.cs#SameParty; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/message-tag-relation; unit:MessageTagTests.SameParty_IsEqualityOfTheParty; unit:MessageTagTests.ANonNullTag_IsNotEqualToNull_InEitherOrder",
+ "editions": "2023",
+ "notes": "§2023:8.8.4.2.14. NULL/NULL arm: message-tag-relation lines 1-3. Same requestor or server name, and NULL against non-NULL: the unit test."
+}

@@ -1,6 +1,6 @@
 {
  "rule-id": "AR-15.69.3-1",
- "rule-digest": "6c231e3a9c17",
+ "rule-digest": "8fc612de7f45",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#PredicateViolation",
  "test-ref": "conformance:cases/15.3-Arguments/pb58_argument_predicates_legal; conformance:cases/15.67.3-Argument-rules/pb60_numval_one_scan; conformance:cases/15.67.3-Argument-rules/pb658-numval-numeric-edited-argument; unit:IntrinsicArgumentClassDriftTests.CategoryWordedStringArguments_CarryTheCategoryPredicate_AndClassWordedOnesDoNot; conformance-test:ConformanceSuiteTests.WiseOwlRefusal_RefusesTheSourceWithItsDiagnostic",

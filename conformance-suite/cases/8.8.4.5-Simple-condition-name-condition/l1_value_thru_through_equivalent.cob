@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_value_thru_through_equivalent
-      *> rules: [GR-8.8.4.5.3-1, SR-13.18.63.3-28,
+      *> rules: [GR-8.8.4.5.3-1, SR-13.18.63.3-28, GR-8.4.4.1-p2,
       *>    2014-GR-8.8.4.1.4.2-1, 2014-SR-13.18.63.2-23]
       *> accept: {from: 2002}
       *> source-format: fixed

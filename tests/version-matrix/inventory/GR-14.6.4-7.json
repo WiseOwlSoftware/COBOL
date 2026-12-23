@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.6.4-7",
- "rule-digest": "17a73a7aeeba",
+ "rule-digest": "b4141660665f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#IdentifyAliasing; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#Identified; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandIdentification.cs#Identify; src/WiseOwl.Cobol.Compiler/Binding/Bound/ItemIdentification.cs#Freeze; src/WiseOwl.Cobol.Compiler/Binding/Procedure/DebugTriggerIdentification.cs#Identify; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandOrder.cs#Operands; src/WiseOwl.Cobol.Compiler/Binding/Procedure/OperandEvaluationWindow.cs#PlacePropertyGetsAtArgument",
  "test-ref": "conformance:cases/14.6.4-Item-identification/pb1123_unstring_string_item_identification_once; conformance:cases/14.6.4-Item-identification/pb1123_returning_item_identification_once; conformance:cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once; conformance:cases/14.6.4-Item-identification/pb7993_statement_operands_left_to_right; conformance:cases/14.6.4-Item-identification/pb7993_object_operands_left_to_right; conformance:cases/14.9.51-WRITE/pb7993_write_from_before_advancing; conformance:cases/14.9.39-SET/pb8123_set_content_order; conformance:cases/14.9.39-SET/pb8123_set_object_reference_order",

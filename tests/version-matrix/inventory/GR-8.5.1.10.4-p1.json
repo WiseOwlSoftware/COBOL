@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.10.4-p1",
+ "rule-digest": "d2a86bc431ee",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/CobolDynString.cs#CobolDynString",
+ "test-ref": "conformance:cases/8.5.1.11.3-Availability-and-persistence-of-variable-length/dynamic_length_item; conformance:cases/14.9.25-MOVE/pb886_refmod_dynamic_length_positions",
+ "editions": "2014,2023",
+ "notes": "Sending operand at current length (dynamic_length_item 1LEN= and 2LEN=); reference-modified (pb886_refmod_dynamic_length_positions). Both run at 2023: MATCH."
+}

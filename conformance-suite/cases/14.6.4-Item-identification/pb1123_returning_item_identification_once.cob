@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1123_returning_item_identification_once
-*> rules: [GR-14.6.4-7, GR-14.9.23.4-7, 2014-GR-14.9.22.3-7]
+*> rules: [GR-14.6.4-7, GR-14.9.23.4-7, 2014-GR-14.9.22.3-7,
+*>    GR-14.6.4-p2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

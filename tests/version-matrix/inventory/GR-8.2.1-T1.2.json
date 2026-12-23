@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-T1.2",
+ "rule-digest": "1ee7f417017d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#UpperCase",
+ "test-ref": "conformance:cases/8.2.1-General/GR-8_2_1-T1_2; conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_classification_unavailable",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.2.1 table. LC_CTYPE: case conversion follows a switch of the category (T1_2); classification (pb64t5). retired-witness: conformance:cases/8.8.4.4-Simple-class-condition/pb64t5_character_classification (its header names a rule whose band ends before 2023, so it does not run at 2023)"
+}

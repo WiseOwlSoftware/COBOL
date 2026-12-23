@@ -39,11 +39,20 @@ internal sealed class MethodTier
     /// before any entry binds (<see cref="ConstantTier.OtherWords"/>).</summary>
     public ConstantTier Constants { get; } = new();
 
+    /// <summary>The paragraph-names and section-names the method's procedure division writes: local names of the method
+    /// (§2023:8.4.6.1), which name what the method describes "even when it is a different type of user-defined word".</summary>
+    public WrittenProcedureNames ProcedureHeaders { get; } = new();
+
+    /// <summary>The method-name its METHOD-ID paragraph declares (§2023:8.4.6.5) and that paragraph's line; null for a GET or SET PROPERTY
+    /// method, whose property-name may be a data-name's word too (§2023:8.3.2.2 exception 3).</summary>
+    public (CobolName Word, int Line)? ElementName { get; set; }
+
     /// <summary>Whether one of the method's tables declares <paramref name="word"/>.</summary>
     public bool Declares(CobolName word)
     {
         return DataNames.ContainsKey(word) || ConditionNames.ContainsKey(word) || TypeNames.ContainsKey(word)
             || CapacityRegisters.ContainsKey(word) || IndexNames.Declares(word)
-            || Constants.Declared.ContainsKey(word) || Constants.OtherWords.Contains(word);
+            || Constants.Declared.ContainsKey(word) || Constants.OtherWords.Contains(word)
+            || ProcedureHeaders.Declares(word) || ElementName?.Word == word;
     }
 }

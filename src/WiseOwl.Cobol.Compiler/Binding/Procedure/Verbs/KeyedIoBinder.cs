@@ -545,15 +545,16 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
     /// SOURCE phrase of a RECORD KEY or ALTERNATE RECORD KEY clause — and which key of <paramref name="file"/> it
     /// is (−1 = prime): one of this file's, one only ANOTHER visible file declares (the SR7 / SR11 violation), or
     /// none, when it is to be read as data-name-1 (kb/Work PB1099). The operand may carry §2023:8.4.2.2.2 Format 6's one
-    /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads; the files asked are the
-    /// VISIBLE set (<c>FileNames.VisibleFiles</c>, a container's GLOBAL file included — §2023:8.4.6.2.4 gives a GLOBAL file's
-    /// record-key-names its scope).
+    /// file-name qualifier, which <see cref="FileNames.RecordKeyNamesOf"/> reads.
     /// <para>⛔ EVERY READING IS COUNTED, NONE IS "ASKED FIRST". The KEY phrase admits
     /// data-name-1 or record-key-name-1, §2023:8.3.2.2 lets one word be a data-name and a record-key-name, and two files
-    /// (or two clauses of one file) may declare the same record-key-name. The record-key-names of every visible file
-    /// and EVERY data item the written qualifiers reach (<c>SymbolTable.IdentifyDataName</c> over the
-    /// statement's scope, the set the data-name resolution itself counts) are one candidate set for the one
-    /// ambiguity verdict: more than one is §2023:8.4.2.2.3 SR1's error, never the statement's own file's record-key-name
+    /// (or two clauses of one file) may declare the same record-key-name. The record-key-names the reference names
+    /// (<c>SymbolTable.IdentifyRecordKeyName</c>) and EVERY data item the written qualifiers reach
+    /// (<c>SymbolTable.IdentifyDataName</c> over the statement's scope, the set the data-name resolution itself counts) are
+    /// one candidate set for the one ambiguity verdict. Each lookup answers its class's nearest source element and nothing when
+    /// the other class is declared nearer (§2023:8.4.6.2.1 GR3, the one ranking of <see cref="NameSet"/>), so what is counted
+    /// here is of one source element: a container's GLOBAL item of the spelling is not a second reading of the key this
+    /// program declares. More than one is §2023:8.4.2.2.3 SR1's error, never the statement's own file's record-key-name
     /// chosen in silence. A <c>--permissive</c> verdict naming a data item answers
     /// <see cref="RecordKeyNameUse.None"/>, so the operand is read as data-name-1.</para>
     /// <para>⛔ THE DATA-NAME READINGS ARE COUNTED, NOT PROBED. A probe answers only a
@@ -565,9 +566,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                                                                 string face)
     {
         var written = DataBinder.KeyReference(dref);
-        var names = ctx.Data.Symbols.Files.RecordKeyNamesOf(file, written);
-        foreach (var other in ctx.Data.Symbols.Files.VisibleFiles)
-            if (!ReferenceEquals(other, file)) names = names.Plus(ctx.Data.Symbols.Files.RecordKeyNamesOf(other, written));
+        var names = ctx.Data.Symbols.IdentifyRecordKeyName(written, ctx.Data.ActiveScope);
         if (names.Count == 0)
             return (RecordKeyNameUse.None, 0);
         // KeyReference keeps the qualifiers and DROPS a subscript or reference-modifier, and a

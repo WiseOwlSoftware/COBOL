@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.67.1-p2",
+ "rule-digest": "adc3203557d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15.67-NUMVAL/numval_argument_formats; conformance:cases/14.9.25-MOVE/pb73-move-numval-function-to-national; conformance:cases/_unassigned/pb1007-numeric-function-two-character-receivers",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.2 item 4. NUMVAL is Numeric in the catalog; the case fails if the result is not usable as a numeric operand. The NOTE obliges nothing. Not-an-integer arm: MOVE of NUMVAL to a national item is refused (COBOL0819).",
+ "facility": "function:NUMVAL"
+}

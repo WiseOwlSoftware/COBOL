@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.6-p1",
+ "rule-digest": "ad89a5ed3520",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#ConditionRenderer.RelationalNode",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_national_mixed; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-7; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_6-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.6. Alphanumeric against national."
+}

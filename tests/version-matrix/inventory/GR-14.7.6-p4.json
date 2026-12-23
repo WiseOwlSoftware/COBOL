@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.6-p4",
+ "rule-digest": "65e6d95ab60f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair",
+ "editions": "85,2002,2014,2023",
+ "notes": "pb229 has errors in two of three pairs: the third pair is still stored (B= 15), SE prints once and NS never, for ADD and SUBTRACT CORRESPONDING (§2023:14.7.6). Add 2023 to pb229; it matches at 2023."
+}

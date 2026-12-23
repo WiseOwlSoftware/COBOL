@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-annuity-arg1-alphanumeric-refused
-      *> rules: [2002-AR-15.8.2-1]
+      *> rules: [2002-AR-15.8.2-1, RV-15.6-T21.3]
       *> source-format: fixed
       *> portable: unverified
       *>---

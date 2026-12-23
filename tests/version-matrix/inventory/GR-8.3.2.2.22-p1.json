@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.22-p1",
+ "rule-digest": "a42ce3c30b32",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/GR-12_3_8_4-2; conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L5_1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.22. A program-prototype-name identifies a program."
+}

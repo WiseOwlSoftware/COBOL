@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.9.27.1-p1",
+ "rule-digest": "5d13675a04f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_status_updated; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-5; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-6",
+ "editions": "85,2002,2014,2023",
+ "notes": "Initiation of file processing is carried by 14.9.27.4; §2023:14.9.27.4 GR4 \"The successful execution of an OPEN statement associates\"."
+}

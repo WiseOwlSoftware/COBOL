@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p7",
+ "rule-digest": "4c96d03ba1cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit",
+ "editions": "85,2002,2014,2023",
+ "notes": "Defines the case with no next executable statement (§2023:14.6.3 'the term 'next executable statement' is used to refer'); the effect is carried by the EXIT, GOBACK and STOP rows (§2023:14.9.14, §2023:14.9.18, §2023:14.9.42)."
+}

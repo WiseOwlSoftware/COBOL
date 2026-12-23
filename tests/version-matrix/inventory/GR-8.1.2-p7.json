@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p7",
+ "rule-digest": "e31eb510c19a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#EXT_CHAR; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#Violation",
+ "test-ref": "conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters_2023",
+ "editions": "2002,2014,2023",
+ "notes": "A pointer to 8.1.3, whose rows carry the source code rules."
+}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4622_float_item_function_below_2002
-*> rules: [RV-15.4.1-1, RV-15.7.4-1]
+*> rules: [RV-15.4.1-p5, RV-15.7.4-1]
 *> source-format: free
 *> portable: unverified
 *>---

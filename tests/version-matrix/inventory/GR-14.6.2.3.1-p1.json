@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.2.3.1-p1",
+ "rule-digest": "8125cf1c18b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/RecordStructEmitter.cs#StaticReset",
+ "test-ref": "conformance:cases/14.6.2.3-Initial-and-last-used-states-of/GR-14_6_2_3_2-L2_2; conformance:cases/14.6.2.3.2-Initial-state/pb1133_recursive_container_dynamic_initial",
+ "editions": "85,2002,2014,2023",
+ "notes": "Introduces the two data states; carried by the rows of §2023:14.6.2.3.2 ('Static data is placed in the initial state') and §2023:14.6.2.3.3."
+}

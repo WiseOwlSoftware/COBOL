@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-3",
+ "rule-digest": "326230bd9f9d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportSectionEntries",
+ "test-ref": "conformance:cases/13.8-Report-section/FMT-13_8_2; conformance:cases/13.15-Report-group-description/GR-13_15_4-1",
+ "editions": "2014,2023",
+ "notes": "Claimed; the constant entry and the report description entry of the section are accepted, the groups presented.",
+ "enumerates": "none"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p6",
+ "rule-digest": "cfdcae461398",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "unit:ExceptionConditionConformanceTests.Turn_Level2_CoversItsChildren; unit:ExceptionConditionConformanceTests.Turn_EcAll_CoversEveryName",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.1: EC-ALL and level-2 enablement reach level-3 names. Probe: every listed level-2 name except the unclaimed EC-SCREEN is accepted in TURN (EC-SCREEN refused COBOL1707, docs/conformance)."
+}

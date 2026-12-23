@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 
@@ -42,15 +43,16 @@ internal static class ExternalRecordDescription
     /// each named record of each external file (§2023:13.18.22.4 GR4b, GR5).</summary>
     public static IEnumerable<Description> DescribedBy(DataBindResult data)
     {
+        var edition = EditionInfo.Of(data.DialectLevel);
         foreach (var backing in data.Linkage.ExternalBackings)
             if (!backing.ExternalName.StartsWith(FileRegistryKey.ExternalRecordAreaPrefix, StringComparison.Ordinal))
-                yield return new(backing.ExternalName, $"external record '{backing.Record.DisplayName}'", backing.Record, Of(backing.Record, backing.Width));
+                yield return new(backing.ExternalName, $"external record '{backing.Record.DisplayName}'", backing.Record, Of(backing.Record, backing.Width, edition));
         foreach (var file in data.Files.Declared)
             if (file is { IsExternal: true, ExternalName: { } name })
                 foreach (var record in file.WrittenRecords)
                     if (record.CobolName is { } recordName)
                         yield return new(FileRecordName(name, recordName), $"record '{record.DisplayName}' of external file '{name}'",
-                            record, Of(record, RecordLayout.MaxRecordSize(record)));
+                            record, Of(record, RecordLayout.MaxRecordSize(record), edition));
     }
 
     /// <summary>The name an EXTERNAL file's record <paramref name="record"/> is compared under: its externalized name is its own data-name
@@ -60,11 +62,15 @@ internal static class ExternalRecordDescription
 
     /// <summary>The description a source element gives of its external record <paramref name="record"/>: its size of <paramref name="byteCount"/>
     /// bytes (null for a variable-length record, <see cref="DefinesItsSize"/>), the record name's OWN VALUE clause specification as a canonical key
-    /// (<see cref="ValueSpecificationKey"/>), the external strong TYPE name (upper-folded), and the CONSTANT RECORD presence.</summary>
-    private static ExternalRecordDescriptor Of(DataItem record, int byteCount) => new(
+    /// (<see cref="ValueSpecificationKey"/>), the identity of the strong type declaration its TYPE clause references, and the CONSTANT RECORD
+    /// presence. Two elements have "the same corresponding external strong type declarations" (§2023:14.8.4.3) when the
+    /// declarations are equivalent, "for strongly typed external items, the rules in 8.5.3, Types also apply" (§2023:13.18.22.4 GR6):
+    /// the type-name, the STRONG and EXTERNAL presence and each elementary item's position, length and clauses
+    /// (<see cref="StrongTypeModel.TypeIdentityKey(DataItem, EditionInfo)"/>).</summary>
+    private static ExternalRecordDescriptor Of(DataItem record, int byteCount, EditionInfo edition) => new(
         ByteCount: DefinesItsSize(record) ? byteCount : null,
         ValueImage: record.RawValue is { } rv ? ValueSpecificationKey(rv) : null,
-        StrongTypeKey: record.StrongType && record.TypeName is { } tn ? CobolNames.UpperFold(tn) : null,
+        StrongTypeKey: record.StrongType ? StrongTypeModel.TypeIdentityKey(record, edition) : null,
         ConstantRecord: record.IsConstantRecord);
 
     /// <summary>Whether the record's description defines its size. A variable-length record, one holding a dynamic-length item or

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb100-picture-locale-format-2
-*> rules: [GR-12.3.7.4-5, SR-13.18.40.3-34, 2014-SR-13.18.40.2-31]
+*> rules: [GR-12.3.7.4-5, SR-13.18.40.3-34, SR-13.18.40.6-p10,
+*>    2014-SR-13.18.40.2-31]
 *> source-format: free
 *> portable: unverified
 *>---

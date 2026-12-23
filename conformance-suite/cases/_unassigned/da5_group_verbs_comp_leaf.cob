@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: da5_group_verbs_comp_leaf
-      *> rules: []
+      *> rules: [GR-8.5.2.1-p3]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

@@ -125,9 +125,9 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     private static Comment Note(EmitBuilder b, string text, CommentPlacement placement = CommentPlacement.EndOfLine) => b.Stamp(new Comment(text, placement));
 
     /// <summary>⛔ THE COMMIT AND ROLLBACK STATEMENTS (§2023:14.9.7, §2023:14.9.36). The run unit commits or rolls back every active
-    /// clause (§2023:14.9.7.1). A file whose COMMIT or ROLLBACK the medium refuses is told as an input-output statement's
-    /// fatal status would be (DESIGN-runtime-library.md 2.2.1.10; docs/CONFORMANCE.md §5, A.4.3): '30' in its I-O status
-    /// and FILE STATUS item, EC-I-O-PERMANENT-ERROR through the file's exception processing — this element's USE
+    /// clause (§2023:14.9.7.1). A file whose COMMIT or ROLLBACK the medium refuses, or which a ROLLBACK cannot open again, is told as an
+    /// input-output statement's unsuccessful status would be (DESIGN-runtime-library.md 2.2.1.10, 2.2.2.7; docs/CONFORMANCE.md §5, A.4.3): '30',
+    /// or the I-O status of that OPEN, in its I-O status and FILE STATUS item, and the status's EC-I-O condition through the file's exception processing — this element's USE
     /// procedures for a file of its own clause (<see cref="BoundCommitRollback.Files"/>, which carry the statement's
     /// (EC-I-O, file) checking), and for another element's file the condition under the checking a directive naming no
     /// file (or, for a container's GLOBAL file this element can name, a directive naming it) enabled, else DOC-A.1-103's
@@ -137,7 +137,8 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
     /// element's format 1 USE procedures apply to another element's refused file as they do to any input-output
     /// statement's file, with or without checking (§2023:14.9.49.4 GR4, GR6 a)-e)): the file-name tier when the element names
     /// the file (a containing element's GLOBAL file) and the open-mode tier by the file's open mode
-    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>).</summary>
+    /// (<c>SequentialIoEmitter.EmitForeignFileIoCheck</c>), which it keeps until the statement ends when the ROLLBACK closed it (the
+    /// OPEN and CLOSE statements' scope, <c>OpenModeMachine</c>).</summary>
     public ImmutableArray<EmitStmt> EmitStatement(BoundCommitRollback n)
     {
         var tree = ctx.Tree!;
@@ -181,6 +182,7 @@ internal sealed class TransactionEmitter(EmitContext ctx, PlaceTable places, Seq
         var tail = b.Block(unnamed);
         for (int i = arms.Count - 1; i >= 0; i--)
             tail = b.Block(b.If(arms[i].Test, b.Block(arms[i].Body), tail));
-        return [declaration, b.If(b.IsNull(Refused(), negated: true), tail)];
+        var told = b.Try(tail, [], b.Block(b.Do(b.Call(RuntimeRefs.CobolFile.EndModeScope, null, Refused()))));
+        return [declaration, b.If(b.IsNull(Refused(), negated: true), b.Block(told))];
     }
 }

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb771_keyed_file_lock_2023
-*> rules: [GR-9.1.15-1, GR-9.1.15-2, GR-9.1.15-3]
+*> rules: [GR-9.1.15-1, GR-9.1.15-2, GR-9.1.15-3, DOC-A.4.7-1]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-34, A.4.7]
 *> source-format: free

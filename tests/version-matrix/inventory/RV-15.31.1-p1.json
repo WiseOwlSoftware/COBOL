@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.31.1-p1",
+ "rule-digest": "1e237e24f4f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN",
+ "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.31.1. Lines N= and RM= pass the result to DISPLAY-OF, which refuses a non-national argument.",
+ "facility": "function:EXCEPTION-LOCATION-N"
+}

@@ -215,7 +215,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Drain the property references registered since <paramref name="mark"/> for a PER-EVALUATION
     /// window (<c>OperandEvaluationWindow.AttachPerEvaluation</c> — a PERFORM UNTIL / VARYING condition, a SEARCH WHEN, an
-    /// EVALUATE object, a non-first AND/OR operand, a VARYING BY / AFTER FROM operand) and return their GETs.
+    /// EVALUATE object, a non-first AND, OR or XOR operand, a VARYING BY / AFTER FROM operand) and return their GETs.
     /// ISO §2023:8.8.4.13 GR2: "Values are established for arithmetic expressions and functions if and when the
     /// conditions containing them are evaluated" — an object-property reference is an inline activation of its
     /// GET method, so it is fetched at EACH evaluation, and not at all when a short-circuit (§2023:8.8.4.13 GR1) never

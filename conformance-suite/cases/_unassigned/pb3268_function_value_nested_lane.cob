@@ -20,7 +20,7 @@
       *>  - FUNCTION SUM over PIC 9(30) beside PIC V9(9): the aligned arguments are 39 digits, wider
       *>    than the Int128 carrier, so SUM is computed on the SDIDI (kb/Work PB621) and the outer
       *>    ANNUITY computes on it too.
-      *> Expected, derived from the equivalent arithmetic expressions of 15.4.1 r1:
+      *> Expected, derived from the equivalent arithmetic expressions (15.4.1 p5):
       *> VARN VARIANCE(0.1 0.2 0.4) = 7/450 = 0.0155555...    -> 00155555555555555555555555 (truncated)
       *> ANNN ANNUITY(0.1 3) = 0.1 / (1 - 1.1 ** -3)          -> 04021148036253776435045317 (truncated)
       *> SDVC STANDARD-DEVIATION(0.1 0.2 0.4) = sqrt(7/450)   -> 01247219128924647128527916 (truncated)

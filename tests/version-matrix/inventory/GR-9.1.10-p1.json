@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.10-p1",
+ "rule-digest": "8cfeb3408411",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.CloseReelUnit",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb1515_io_status_07_open_close_only",
+ "editions": "85,2002,2014,2023",
+ "notes": "Introduces the current volume pointer, a conceptual device of the document; the effects of CLOSE, OPEN, READ and WRITE on it are obliged by §2023:14.9.6.4, §2023:14.9.27.4 GR19, §2023:14.9.30.4 and §2023:14.9.51.4. (§2023:14.9.27.4 GR19 \"the current volume pointer is set\")"
+}

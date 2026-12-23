@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.3.1-2",
- "rule-digest": "67b92fa146af",
+ "rule-digest": "358e43b7f023",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/StrongTypeModel.cs#SameAnalyzedProfile; src/WiseOwl.Cobol.Compiler/Binding/Model/PictureClauseIdentity.cs; src/WiseOwl.Cobol.Compiler/Binding/Model/LocaleSymbol.cs#LocaleEditSpec",
  "test-ref": "conformance:cases/8.5.3-Types/w66g_pb1475_strong_type_locale_identification; conformance:cases/8.5.3-Types/w66g-pb1475-strong-type-dpc-differs; conformance:cases/8.5.3-Types/GR-8_5_3_1-2",

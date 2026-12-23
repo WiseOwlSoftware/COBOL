@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb58-factorial-fraction
-*> rules: []
+*> rules: [RV-15.6-T21.30]
 *> source-format: free
 *> portable: unverified
 *>---

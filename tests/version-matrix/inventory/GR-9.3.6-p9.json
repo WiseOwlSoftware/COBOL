@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.6-p9",
+ "rule-digest": "1dcb4d0d1af9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/MethodRoster.cs#Resolve",
+ "test-ref": "conformance:cases/9.3.6-Method-invocation/pb7810_search_two_superclasses; conformance:cases/9.3.6-Method-invocation/pb7810_search_returning_item; conformance:cases/9.3.6-Method-invocation/rv_method_resolution_exact_match_first; conformance:cases/9.3.6-Method-invocation/rv_method_resolution_returning_between",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.6. Exactness is judged on the parameters alone, and an exact match of a later superclass is bound before an inexact one of an earlier."
+}

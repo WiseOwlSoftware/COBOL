@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p3",
+ "rule-digest": "4ebf8f1ae31d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector",
+ "test-ref": "unit:FileLockPostureDriftTests.TheFileLockIsTheSharingMode_MeasuredFromOutsideTheConnector",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.15 p3 leaves the interaction to the implementor; DOC-A.1-75 defines it (a host lock chosen from sharing and open mode, honoured by other facilities only as such), and the unit test measures that lock from outside."
+}

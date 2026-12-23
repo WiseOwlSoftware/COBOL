@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.3-p2",
+ "rule-digest": "ca3f953ce7c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectDeclaratives; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectNondeclaratives",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.3: declarative sections are not part of the main flow; pb367's output starts at F1-A from the READ, so a declarative classed nondeclarative would print first."
+}

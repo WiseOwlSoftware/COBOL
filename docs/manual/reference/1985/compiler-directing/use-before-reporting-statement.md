@@ -94,7 +94,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-RW-85** (determination): Report Writer at --std 85 — four rules the 1985 text states differently from 2002 and 2023, the GENERATE report-name rule that only the 1985 text words, and the clause-combination table
 - **D-RW-PAGE-ADVANCE-CONTROLS** (determination): Report Writer — which control values a page group sees during a control footing's page advance ([§2023:13.18.16.4 GR4](../../../../standard/2023/clause-13-18-16/#13-18-16-4-gr4) a) from 2002; [§1985:XIII.3.20.4 GR13](../../../../standard/1985/section-xiii/#xiii-3-20-4-gr13) at --std 85)
 - **D-SORT-USE-ABNORMAL-EXIT** (determination): A USE procedure invoked while a SORT is active that does not complete normally — from the SORT's INPUT or OUTPUT PROCEDURE, or from a program CALLed or a method INVOKEd in their range…
-- **A.4.3** (Annex A.4, optional module): Claimed
+- **A.4.3** (Annex A.4, optional module): Commit and rollback
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

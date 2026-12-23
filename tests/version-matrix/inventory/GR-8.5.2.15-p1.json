@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.15-p1",
+ "rule-digest": "92559640d313",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/PicInfo.cs#ProgramPointerItem; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ParseUsage",
+ "test-ref": "conformance:cases/8.4.3.13-Program-address-identifier/FMT-8_4_3_13_2; conformance:cases/14.9.39-SET/SR-14_9_39_3-21; conformance:cases/8.4.3.13-Program-address-identifier/GR-8_4_3_13_4-3; conformance:cases/8.5.2-Class-and-category-of-data-items/GR-8_5_2_7-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.2.15: explicit usage (the program-address and SET cases) and usage from a TYPE clause (GR-8_4_3_13_4-3, GR-8_5_2_7-p1) give the category program-pointer."
+}

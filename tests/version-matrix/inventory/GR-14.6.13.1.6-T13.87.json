@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.87",
+ "rule-digest": "5788f8e9c872",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.6.13.1.6-Exception-names/table13-fatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-OO-UNIVERSAL Fatal: table13-fatal prints 'OO EC-OO-UNIVERSAL' and no 'NOT FATAL' line, so the condition is fatal."
+}

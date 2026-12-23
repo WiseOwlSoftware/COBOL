@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.30.1-p1",
+ "rule-digest": "9d858bc8927f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15.30.3-Returned-value-rules/pb63_exception_location_procedure_field",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.30.1. Lines C=, B=, A=, M= give the location of the raising statement, alphanumeric.",
+ "facility": "function:EXCEPTION-LOCATION"
+}

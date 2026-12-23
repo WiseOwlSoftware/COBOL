@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-11.7.1-p1",
+ "rule-digest": "b71091cfe854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Model/OoClassSymbol.cs#TryAddMethod",
+ "test-ref": "conformance:cases/11.7-METHOD-ID/GR-11_7_4-2; conformance:cases/11.7-METHOD-ID/GR-11_7_4-6; conformance:cases/11.8-OBJECT/GR-11_8_4-1; conformance:cases/11.7-METHOD-ID/pb6235-skeleton-override-final-method; conformance:cases/11.7-METHOD-ID/l1c18-method-prototype-final",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:11.7.1. Arms: introduces and names a method (GR-11_7_4-2, PARENT / CHILD); method prototype (GR-11_8_4-1; l1c18 refuses FINAL on one, COBOL4212); attributes OVERRIDE (GR-11_7_4-2), PROPERTY (GR-11_7_4-6, 42), FINAL (pb6235 refusal COBOL0839)."
+}

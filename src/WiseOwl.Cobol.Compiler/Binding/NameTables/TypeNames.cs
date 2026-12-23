@@ -24,9 +24,10 @@ internal enum TypeNameCarried
 /// precedence), the containers' GLOBAL ones, and the lapsed members a referenced type declaration contributes to the data-name,
 /// index-name and condition-name candidates (§2023:8.4.2.2.1 SR4). The element's table composes it (<see cref="SymbolTable.Types"/>);
 /// it enters each declaration through the element's <see cref="ElementEntries"/> and writes the forest slice it was made over.
-/// <paramref name="scopeOf"/> and <paramref name="activeScope"/> are the binder's scope questions, so the table holds no binder.</summary>
+/// <paramref name="scopeOf"/> and <paramref name="activeScope"/> are the binder's scope questions, so the table holds no binder;
+/// <paramref name="nearerHides"/> is the cross-class hide (<see cref="SymbolTable.NearerNameOfAnotherClassHides"/>).</summary>
 internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, ForestSlice forest, Func<DataItem, Scope> scopeOf,
-    Func<Scope> activeScope)
+    Func<Scope> activeScope, Func<string, IReadOnlyList<string>, int, NameSetClass, bool> nearerHides)
 {
     /// <summary>This element's own type declarations by type-name (§2023:13.18.58), the first of a spelling kept (a second is the
     /// duplicate <see cref="DeclareType"/> refuses). The declarations themselves, in source order, are the forest's
@@ -108,7 +109,8 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>⛔ THE ONE TYPE-NAME LOOKUP, in the binder's active scope: a METHOD's own declaration first,
     /// and none of its object's when the method declares the word as anything else, since "the declaration in
     /// the containing object definition is inaccessible to this method" (§2023:11.7.4 GR5); then this element's own, else the
-    /// nearest containing program's GLOBAL one.</summary>
+    /// nearest containing program's GLOBAL one, unless a nearer source element declares the word as anything else
+    /// (§2023:8.4.6.2.1 GR3a).</summary>
     internal DataItem? TypeDeclarationNamed(CobolName key) => TypeDeclarationNamed(key, activeScope());
 
     /// <summary>The type-name lookup in <paramref name="scope"/> (<see cref="TypeDeclarationNamed(CobolName)"/> asks it in the
@@ -119,9 +121,14 @@ internal sealed class TypeNames(ElementEntries entries, MethodTiers tiers, Fores
         {
             (NameTier.Method, var declaration) => declaration,
             (NameTier.Hidden, _) => null,
-            _ => _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key),
+            _ => DeclaredOrInherited(key) is { } declaration
+                && !nearerHides(key.Word, [], forest.DeclaringDepth(declaration), NameSetClass.TypeName) ? declaration : null,
         };
     }
+
+    /// <summary>The name set's type-name row as declared: this element's own declaration of the spelling, else the nearest containing
+    /// program's GLOBAL one, hidden or not.</summary>
+    internal DataItem? DeclaredOrInherited(CobolName key) => _ownTypeNames.GetValueOrDefault(key) ?? _inheritedTypeNames.GetValueOrDefault(key);
 
     /// <summary>The type declarations visible in <paramref name="scope"/>, in <see cref="TypeDeclarationNamed(CobolName, Scope)"/>'s order: a method's
     /// own, this element's, a container's GLOBAL one.</summary>

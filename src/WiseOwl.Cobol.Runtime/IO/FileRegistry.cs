@@ -605,7 +605,7 @@ public sealed class FileRegistry
         // §2023:9.1.18.5, after the commit or the rollback: "In both cases all file and record locks are then released" — the
         // file locks a CLOSE under commit control kept, the implicit CLOSEs' just above included. A
         // transaction whose rollback the medium refused is left as a death leaves it, for the dead-owner step.
-        Transactions.ReleaseAllKept(ref failures);
+        Transactions.ReleaseAllKept(ref failures, atRunUnitEnd: true);
         if (failures is [var only]) ExceptionDispatchInfo.Throw(only);
         if (failures is not null)
             throw new AggregateException("the run unit's implicit CLOSE failed for more than one file "
@@ -1274,6 +1274,9 @@ public sealed class FileRegistry
         _shareBeforeCommitControl.TryAdd(name, _connectorShares.TryGetValue(name, out var declared) ? declared : null);
         var share = ShareOf(name) with { LockMode = FileLockMode.Automatic, Multiple = true };
         if (c is not (KeyedConnector or SequentialConnector)) throw MisroutedVerb("APPLY COMMIT", name, c);
+        // The state a ROLLBACK before the next COMMIT restores is the connector's at the activation; a connector another active
+        // clause names (an EXTERNAL file, §2023:12.4.6.3.4 GR2) keeps the one it has.
+        if (!c.CommitControlled) c.NoteCommitted(IsClosedWithLock(name));
         c.CommitControlled = true;
         if (c is SequentialConnector) share = share with { Sharing = share.Sharing ?? FileSharing.NoOther };
         _connectorShares[name] = share;
@@ -1296,10 +1299,60 @@ public sealed class FileRegistry
     /// (<see cref="TransactionCoordinator"/>).</summary>
     internal void ReleaseCommitControl(string name)
     {
-        if (_files.TryGetValue(name, out var c)) c.CommitControlled = false;
+        if (_files.TryGetValue(name, out var c))
+        {
+            c.CommitControlled = false;
+            c.ForgetCommitted();
+        }
         if (!_shareBeforeCommitControl.Remove(name, out var declared)) return;
         if (declared is { } share) _connectorShares[name] = share;
         else _connectorShares.Remove(name);
+    }
+
+    /// <summary>The runtime element instance that described <paramref name="name"/> has ended (<see cref="TransactionControl.Retire"/>). Its
+    /// internal file connector ended with it (§2023:14.9.5.4 GR3, GR9), so there is no open state for a ROLLBACK to restore. An external
+    /// one is the run unit's (§2023:13.18.22.4 GR4a) and keeps its own.</summary>
+    internal void EndWithItsElement(string name)
+    {
+        if (!FileRegistryKey.IsExternal(name) && _files.TryGetValue(name, out var c)) c.ForgetCommitted();
+    }
+
+    /// <summary>The OPENs of the run unit that were successful, in order (<see cref="FileConnector.OpenNumber"/>).</summary>
+    private long _opens;
+
+    /// <summary>Whether a CLOSE WITH LOCK has locked the connector (<see cref="CloseWithLock"/>). COBOL 2023 has commit control and no WITH LOCK
+    /// phrase, so under commit control only an element of the run unit compiled for an earlier edition closes a file so: one that
+    /// describes the same external file.</summary>
+    internal bool IsClosedWithLock(string name) => _locked.Contains(name);
+
+    /// <summary>Put the CLOSE WITH LOCK state of <paramref name="name"/> back to what it was at the last COMMIT: the ROLLBACK undoes the CLOSE
+    /// that set it (§2023:14.9.36.4 GR3).</summary>
+    internal void RestoreCloseLock(string name, bool closedWithLock)
+    {
+        if (closedWithLock) _locked.Add(name);
+        else _locked.Remove(name);
+    }
+
+    /// <summary>⛔ MAKE THE OPEN THAT STOOD AT THE LAST COMMIT AGAIN, for a ROLLBACK (§2023:14.9.36.4 GR3; DESIGN-runtime-library.md 2.2.2.7): the
+    /// physical file, the sharing mode and the open mode it had, through the one OPEN arbitration
+    /// (<see cref="SharedOpenAttempt"/>), so its file lock is established and refused as any OPEN's is. No statement phrase is
+    /// evaluated again. A file open OUTPUT is opened as EXTEND opens it, for an OUTPUT opening would replace the committed records;
+    /// a file open in either mode is in one column of Table 19. A file that was there and is gone (removed outside the run unit) is '35',
+    /// and an OPTIONAL one is not created. The status is the connector's; the file is open when it is successful.</summary>
+    internal void OpenAsCommitted(string name, FileConnector c, CommittedOpen open)
+    {
+        c.AssociateAsCommitted(open);
+        if (c is KeyedConnector { KeptIsOfAnotherPath: true }) Transactions.Retire(name, c);
+        if (!open.NotPresent && HostFile.Probe(open.HostPath) is FilePresence.Absent)
+        {
+            c.SetStatus(FileStatusCode.FileNotFound);
+            return;
+        }
+        NoteOwing();
+        _ = SharedOpenAttempt(name, open.Mode is FileOpenMode.Output ? FileOpenMode.Extend : open.Mode, open.Sharing, page: null);
+        if (!c.Modes.IsOpen) return;
+        c.ResumeAsCommitted(open);
+        if (c.Physical is { } st) st.Open[name] = (open.Sharing, open.Mode);
     }
 
     /// <summary>Whether <paramref name="name"/>'s connector is under commit control — "a file subject to an active APPLY
@@ -1638,6 +1691,7 @@ public sealed class FileRegistry
         if (status[0] == '0')   // the success family '00'/'05'/'07' — §2023:9.1.13.2
         {
             st.Open[name] = (sharing, mode);   // register only a successful open
+            c.OpenNumber = ++_opens;
             if (st.Identity is null && c.FileLock is { } held) _physical.Learn(st, HostFile.IdentityOf(held.SafeFileHandle));   // the handle tells which file
             // ⛔ NOTHING AFTER c.Open(mode) MAY TOUCH THE PHYSICAL FILE. A record-locking
             // participant that is SEQUENTIAL needs its write-ordinal base (§2023:9.1.16 lock identity for the records

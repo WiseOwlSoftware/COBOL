@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w70c_pb1268_dynamic_table_bound_subscript
-*> rules: [GR-13.18.38.4-14, 2014-GR-8.5.1.6.3.1-p2, 2014-GR-A.4-p1,
-*>    2014-DOC-A.3-40]
+*> rules: [GR-13.18.38.4-14, GR-8.5.1.9.2-p2, 2014-GR-8.5.1.6.3.1-p2,
+*>    2014-GR-A.4-p1, 2014-DOC-A.3-40]
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.12]
 *> source-format: free

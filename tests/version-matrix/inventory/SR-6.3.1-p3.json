@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.1-p3",
+ "rule-digest": "ee92e303635a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.IndicatorColumn; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.KindOf",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p3. SR-6_3_4-1: sequence text in positions 1-6 is ignored and '*', '/' at position 7 act as indicators.",
+ "restricts": "no",
+ "identified-as": "other"
+}

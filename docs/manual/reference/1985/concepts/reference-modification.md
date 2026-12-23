@@ -91,10 +91,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **D-85-ARGUMENT-BREACH** (determination): an intrinsic function argument whose value breaks the function's argument rules at COBOL-85
-- **D-INTEGER-ARGUMENT-SCREEN** (determination): an intrinsic function's integer argument: what the compiler refuses, accepts, and checks at run time
 - **D-INTEGER-CARRIERS** (determination): Integer operands and host carriers ([§2023:4.5](../../../../standard/2023/clause-4/#4-5) / [§2023:4.6](../../../../standard/2023/clause-4/#4-6) — the limits of an implementation)
-- **D-NUMVAL-F-EXPONENT-SIGN** (determination): NUMVAL-F — the exponent's sign is REQUIRED, and a text without it is refused, not read ([§2023:15.69.3 AR1](../../../../standard/2023/clause-15/#15-69-3-ar1) · [§2023:15.3 AR14](../../../../standard/2023/clause-15/#15-3-ar14) · A.1 item 90)
 - **D-PROP1** (determination): an object property that a statement stores only IN PART: the GET supplies the kept positions, and a class WITH NO GET still compiles
 - **D-RD-CODE-REFMOD** (determination): RD CODE reference modification ([§2023:13.18.12.3 SR2](../../../../standard/2023/clause-13-18-12/#13-18-12-3-sr2), [§2023:13.18.12.4 GR2](../../../../standard/2023/clause-13-18-12/#13-18-12-4-gr2))
 - **D-RM1** (determination): a reference-modified argument passed BY REFERENCE to a method, a prototyped program, a program the NESTED phrase activates or a function
@@ -102,9 +99,8 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 - **REFMOD-UNCHECKED** (documented non-support): an unchecked out-of-range reference modification ends the run unit
-- **VALIDATE** (documented non-support): facility
-- **A.4.11** (Annex A.4, optional module): Claimed
-- **A.4.8** (Annex A.4, optional module): Partial
+- **A.4.11** (Annex A.4, optional module): Report Writer
+- **A.4.8** (Annex A.4, optional module): FORMAT and SELECT WHEN file handling
 - **DOC-A.1-79** (Annex A.1, implementor-defined): FLAG-02 directive — the warning mechanism
 <!-- /generated:specifics -->
 

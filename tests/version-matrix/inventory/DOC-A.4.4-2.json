@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.4-2",
+ "rule-digest": "f2e951f94b15",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.4; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#CobolDynTable; src/WiseOwl.Cobol.Runtime/Values/Tables/CobolDynTable.cs#RaiseImplicitOverflow",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/GR-13_18_38_4-17; conformance:cases/14.9.39-SET/ec_flow_search_set_capacity",
+ "editions": "2014,2023",
+ "notes": "Claimed; OCCURS format 4: the CAP lines (3, then 4 with DDD) of GR-13_18_38_4-17 change if the table does not grow.",
+ "enumerates": "none"
+}

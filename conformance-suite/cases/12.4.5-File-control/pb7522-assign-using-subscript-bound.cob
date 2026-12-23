@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7522-assign-using-subscript-bound
-      *> rules: [GR-12.4.5.3-3, GR-8.4.2.3.4-2, GR-14.6.13.1.3-5]
+      *> rules: [GR-12.4.5.3-3, GR-8.4.2.3.4-2, GR-14.6.13.1.3-5,
+      *>    GR-14.6.13.1.6-T13.13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: doc_a1_132_module_name_stack_deep
-      *> rules: [DOC-A.1-132]
+      *> rules: [DOC-A.1-132, GR-14.6.13.1.6-T13.6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

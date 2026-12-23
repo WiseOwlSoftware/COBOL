@@ -1,0 +1,10 @@
+{
+ "rule-id": "AR-15.3-p8",
+ "rule-digest": "4f3dcf3f74d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#TryBindAllArgument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindIntrinsicArgs; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#AllArgsExpr; src/WiseOwl.Cobol.Runtime/Intrinsics/IntrinsicArguments.cs#RequireArguments",
+ "test-ref": "conformance:cases/8.4.2.3-Subscripts/pb62_all_subscript_runtime_ranges; conformance:cases/15.3-Arguments/pb4162_table_all_argument_held_for_order; conformance:cases/15.3-Arguments/pb7934_all_subscript_run_time_count; conformance:cases/15.3-Arguments/pb7934_present_value_run_time_count; conformance:cases/15.3-Arguments/pb7934_present_value_dynamic_table; conformance:cases/15.3-Arguments/pb7934-concat-one-element-table; conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1; conformance:cases/15.3-Arguments/pb7935-trim-keyword-after-table; conformance:wiseowl/cases/15.3-Arguments/pb7934_all_subscript_too_few_arguments; conformance:wiseowl/cases/15.3-Arguments/pb7934_present_value_too_few_arguments",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.3. Arms: the order, the rightmost ALL varying first (pb7934 NEST, CONCAT (X (ALL ALL)) of three rows of two); the range is the object of OCCURS DEPENDING ON (pb7934 ODO3, ODO2) and each element is one argument, counted or not when the program is compiled (kb/Work PB7934), in any position (kb/Work PB7935). A range with no element is undefined by the rule and is EC-ARGUMENT-FUNCTION (determination ALL-SUBSCRIPT-NO-OCCURRENCE); one that gives a function too few arguments is the same (determination D-ALL-SUBSCRIPT-ARGUMENTS).",
+ "sets-exception": "no"
+}

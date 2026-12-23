@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.4-p1",
+ "rule-digest": "c079f6d57263",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte",
+ "test-ref": "conformance:cases/8.5.1.4-Limitations-of-character-handling/l1c05_composite_sequence_positions; conformance:cases/8.5.1.4-Limitations-of-character-handling/l1c05_surrogate_halves_positions; conformance:cases/8.5.1-Computer-independent-data-description/GR-8_5_1_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "Each code unit is one character position: combining characters (composite_sequence) and surrogate halves (surrogate_halves), both run at 2023: MATCH."
+}

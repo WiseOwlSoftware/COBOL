@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-14.3-p1",
+ "rule-digest": "f688517b6c4f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#procedureDivision; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnProcedureDivision",
+ "test-ref": "conformance:cases/14.2-Procedure-division-structure/pb5987-declaratives-after-section; conformance:cases/14.2-Procedure-division-structure/pb5987-declaratives-after-paragraph; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb367_use_procedure_is_the_section",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.3: DECLARATIVES after a nondeclarative section or paragraph is refused (COBOL2797); pb367's USE procedures run when the condition occurs.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

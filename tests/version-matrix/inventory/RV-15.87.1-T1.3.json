@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.87.1-T1.3",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IntrinsicResultType",
+ "test-ref": "conformance:cases/_unassigned/pb15-substitute-national-result-to-an; conformance:cases/15.39.3-Argument-rules/pb15_result_type_follows_argument; conformance:cases/15.87-SUBSTITUTE-function/rv_substitute_types; unit:IntrinsicResultTypeTableTests.EveryArgumentKind_GivesTheTypeOfTheFunctionsTable",
+ "editions": "2023",
+ "notes": "§2023:15.87.1. A national SUBSTITUTE result is the class DISPLAY-OF takes (line NATIONAL) and a MOVE of it to PIC X is refused.",
+ "facility": "function:SUBSTITUTE"
+}

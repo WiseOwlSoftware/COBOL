@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.9-T1.4",
+ "rule-digest": "d971ff93b50e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms; conformance:cases/8.8.4.6-Simple-switch-status-condition/l1_search_when_condition_forms",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.9. Table of AND, OR and NOT."
+}

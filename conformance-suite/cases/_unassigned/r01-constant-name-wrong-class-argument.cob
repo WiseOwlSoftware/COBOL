@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: r01-constant-name-wrong-class-argument
-*> rules: []
+*> rules: [RV-15.6-T21.78]
 *> source-format: free
 *> portable: unverified
 *>---

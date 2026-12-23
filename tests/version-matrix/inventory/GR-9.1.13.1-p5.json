@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.13.1-p5",
+ "rule-digest": "f6efe50a23af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitDeleteFile",
+ "test-ref": "conformance:cases/9.1.13-I-O-status/GR-9_1_13_1-p5; conformance:cases/14.9.10-DELETE/pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception; conformance:cases/14.9.10-DELETE/pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception; conformance:cases/14.9.10-DELETE/pb141_delete_file_ec",
+ "editions": "2023",
+ "notes": "kb/Work PB7904: __IoCheckEc sets the enabled EC-I-O condition of the status (0x other than 00 is EC-I-O-WARNING, 1x to 9x their level-3 names) and then, when the statement is a DELETE FILE with an ON EXCEPTION phrase, returns before any WHEN phrase or USE declarative is selected, for a successful status as for an unsuccessful one. The case pins the 05 on the four organizations with both phrases (NOT ON EXCEPTION runs, no declarative, EXCEPTION-STATUS names EC-I-O-WARNING), ON EXCEPTION alone, 41 (ON EXCEPTION runs, no declarative), and the declarative of a statement with neither phrase."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.2-41",
+ "rule-digest": "fdda7475dd60",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#Fit; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#ImageInto",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-A.2-41",
+ "editions": "2002,2014,2023",
+ "notes": "CONFORMS on the undefined-in-rule derivation DRV-GR-A.2-41 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The item lists contents that are undefined after a READ, so no output can be required of a program reading them (§2023:A.2 GR41). Its effect is carried by §2023:14.9.30.4 GR3, closed on its own derivation."
+}

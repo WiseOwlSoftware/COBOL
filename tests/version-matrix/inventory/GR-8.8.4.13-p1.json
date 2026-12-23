@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.13-p1",
+ "rule-digest": "f90786631238",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence",
+ "test-ref": "conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/hierarchical_levels_evaluated_in_order; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/pb7905_xor_operands_in_order",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.8.4.13. Implicit and explicit levels of AND, OR, XOR and NOT begin at the left; the order of XOR's operands is pb7905_xor_operands_in_order."
+}

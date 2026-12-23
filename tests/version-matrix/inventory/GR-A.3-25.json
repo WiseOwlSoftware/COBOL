@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-A.3-25",
+ "rule-digest": "103020e2f8d9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; docs/CONFORMANCE.md#DOC-A.3-25",
+ "test-ref": "conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-1; conformance:cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-2",
+ "editions": "2014,2023",
+ "notes": "States a dependency and a permission to omit; WiseOwl claims the facility (DOC-A.3-25), whose behavior is carried by the §2023:15.85 and §2023:12.3.7 rows (witnesses: cases/15.85-STANDARD-COMPARE-function/RV-15_85_4-1, RV-15_85_4-2)."
+}

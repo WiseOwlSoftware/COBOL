@@ -1,0 +1,10 @@
+{
+ "rule-id": "GR-11.9.1-p1",
+ "rule-digest": "e2009ecfbc9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIdentification.g4#optionsParagraph; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#OptionsBinder",
+ "test-ref": "conformance:cases/11.9.10-INITIALIZE/pb152_options_initialize_sections",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:11.9.1. L=[ZZZZ] appears only if the OPTIONS paragraph steers the generated code.",
+ "facility": "construct:options-paragraph-2002"
+}

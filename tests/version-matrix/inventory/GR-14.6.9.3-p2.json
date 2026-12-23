@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.9.3-p2",
+ "rule-digest": "e0462b272d82",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#CompareElements",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation",
+ "editions": "2014,2023",
+ "notes": "§2023:14.6.9.3 p2: lines T1 to T3 change if the larger table's remaining elements were not compared with spaces (2014 header; MATCH at 2023)."
+}

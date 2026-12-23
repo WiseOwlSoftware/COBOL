@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.2-23",
+ "rule-digest": "5bc13a370caf",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
+ "editions": "2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1560 names \"the SECURE clause\"; accepting the clause removes that line.",
+ "enumerates": "none"
+}

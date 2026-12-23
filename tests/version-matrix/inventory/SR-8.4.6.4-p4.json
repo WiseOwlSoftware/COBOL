@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.4.6.4-p4",
+ "rule-digest": "245f4a5de410",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder.Build",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p4; conformance:cases/11.6-INTERFACE-ID/GR-11_6_4-2",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.4 p4. Two INTERFACE-ID of one name are refused COBOL0820. add 2023 to 2002-SR-8_4_5_3-p4, 2002-SR-8_4_5_3-p4-legal (run at 2023: passes).",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

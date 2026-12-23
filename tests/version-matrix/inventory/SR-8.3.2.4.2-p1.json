@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.3.2.4.2-p1",
+ "rule-digest": "e305a3fb830b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#CobolErrorStrategy",
+ "test-ref": "conformance:cases/8.3.2.4.2-Required-words/pb2024-required-word-omitted",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.4.2: \"A required word is a word whose presence is required when the format in which the word appears is used\". MOVE without the keyword TO is refused, COBOL5506, at 2023.",
+ "restricts": "yes",
+ "restricts-by": "is required",
+ "identified-as": "syntax-rule"
+}

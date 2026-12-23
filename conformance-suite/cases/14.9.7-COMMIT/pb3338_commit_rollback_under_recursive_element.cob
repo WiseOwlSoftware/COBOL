@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3338_commit_rollback_under_recursive_element
-*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2]
+*> rules: [GR-14.9.7.4-2, GR-14.9.36.4-2, GR-9.1.18.7-p2, DOC-A.4.3-3,
+*>    GR-14.6.13.1.6-T13.39, GR-14.6.13.1.6-T13.32]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
@@ -17,7 +18,8 @@
 *>   HANDLED=EC-FLOW-ROLLBACK   PB3338RS's ROLLBACK, likewise
 *>   RECORD 1 ABSENT            back in PB3338RM, no recursive element is active and its ROLLBACK restores RELF to
 *>                              the start of the run unit (14.9.36.4 GR3): the COMMIT under PB3338RR committed nothing.
-*>                              That state had no file (OPEN OUTPUT created it), so the ROLLBACK removes it and the
+*>                              That state had no file (OPEN OUTPUT created it) and RELF was not open, so the ROLLBACK
+*>                              closes RELF (9.1.15), removes the file and the
 *>                              OPTIONAL file's OPEN INPUT answers 05 (9.1.13.2 item 4 a)) before the READ (kb/Work PB3492).
 *> Negative control: PB3338RM's own activation raises no EC-FLOW-APPLY-COMMIT, and its ROLLBACK raises nothing.
       >>TURN EC-FLOW-COMMIT EC-FLOW-ROLLBACK EC-FLOW-APPLY-COMMIT CHECKING ON
@@ -54,7 +56,6 @@
            WRITE RREC
            CALL "PB3338RR"
            ROLLBACK
-           CLOSE RELF
            OPEN INPUT RELF
            MOVE 1 TO RK
            READ RELF

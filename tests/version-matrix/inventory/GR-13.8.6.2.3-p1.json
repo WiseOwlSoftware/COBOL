@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.8.6.2.3-p1",
+ "rule-digest": "b44409a76bc1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#BindReportEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryBinder.cs#RepeatedPlacements",
+ "test-ref": "conformance:cases/13.15-Report-group-description/GR-13_15_4-3; conformance:cases/13.18.54-SUM/GR-13_18_54_4-1; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.53-SOURCE/pb1294_report_rolled_unprintable_source; conformance:cases/13.18.14-COLUMN/l1c03_report_column_absent_not_printed",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.8.6.2.3 p1. Arms: a printable item or adjacent set per elementary COLUMN entry (GR-13_15_4-3); value from SOURCE and VALUE (pb1129) and SUM (GR-13_18_54_4-1, -003); unprintable items feeding printable ones and a line with zero items: probe only."
+}

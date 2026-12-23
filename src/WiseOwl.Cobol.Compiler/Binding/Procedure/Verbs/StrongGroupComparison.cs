@@ -34,9 +34,26 @@ namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 /// pair of elementary items is unequal") and none of its checks can fire.</para></summary>
 internal sealed class StrongGroupComparison(BinderContext ctx)
 {
-    /// <summary>One corresponding pair of elementary items, with the run-time condition under which BOTH exist (an
-    /// occurrence of an occurs-depending table beyond its minimum) or null when they always do.</summary>
-    private readonly record struct ElementPair(Place Left, Place Right, BoundCondition? Present);
+    /// <summary>One thing the walk of an operand reaches, in declaration order: an elementary item or a dynamic-capacity table, with the run-time
+    /// condition under which it exists (it lies in an occurrence of an occurs-depending table beyond its minimum) or null when it always does.</summary>
+    private closed record Element(BoundCondition? Present);
+
+    /// <summary>An elementary item.</summary>
+    private sealed record Leaf(Place Place, BoundCondition? Present) : Element(Present);
+
+    /// <summary>A dynamic-capacity table: what one occurrence of it holds, at the occurrence number <paramref name="Var"/>, and its current capacity.</summary>
+    private sealed record Table(MethodLocal Var, AllCount Count, List<Element> Occurrence, BoundCondition? Present) : Element(Present);
+
+    /// <summary>One corresponding pair. Null on one side is a part of an element that only the larger of two tables has, which is compared with spaces
+    /// (§2023:14.6.9.3).</summary>
+    private readonly record struct ElementPair(Element? Left, Element? Right)
+    {
+        /// <summary>The condition under which the pair takes part. It is the same for both operands (<see cref="WalkTable"/>).</summary>
+        public BoundCondition? Present => (Left ?? Right)!.Present;
+    }
+
+    /// <summary>The first <see cref="StatementLocalRole.TableComparisonOccurrence"/> ordinal of the next relation.</summary>
+    private int _nextTable;
 
     /// <summary>The relation <paramref name="left"/> <paramref name="op"/> <paramref name="right"/> between two
     /// strongly-typed groups of the same type, as the condition over their elementary items — or null, with
@@ -49,22 +66,24 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
             unbuilt = $"the storage form of '{left.Item.DisplayNameOrMember}'";
             return null;
         }
-        var ll = new List<(Place Leaf, BoundCondition? Present)>();
-        var rl = new List<(Place Leaf, BoundCondition? Present)>();
-        if (!Walk(lc, lc, present: null, ll, ref unbuilt) || !Walk(rc, rc, present: null, rl, ref unbuilt)) return null;
+        var ll = new List<Element>();
+        var rl = new List<Element>();
+        // The two walks number the tables they reach alike, so corresponding tables share one occurrence counter.
+        int leftTables = _nextTable, rightTables = _nextTable;
+        if (!Walk(lc, lc, present: null, ll, ref leftTables, ref unbuilt) || !Walk(rc, rc, present: null, rl, ref rightTables, ref unbuilt)) return null;
+        _nextTable = Math.Max(leftTables, rightTables);
         // "the CORRESPONDING elementary item": §2023:8.5.3.1 makes two type declarations equivalent when "for each
         // elementary item in one type declaration there is a corresponding elementary item in the other type
         // declaration, starting at the same relative byte or bit position" — a correspondence of ELEMENTARY items by
         // position, not of the declarations' group structure (two equivalent declarations in different source
         // elements may group their leaves differently). Declaration order is position order once REDEFINES entries
         // are set aside, so the two leaf lists pair by index.
-        if (ll.Count != rl.Count)
+        if (!SameElements(ll, rl))
         {
-            unbuilt = $"the elementary items of '{left.Item.DisplayNameOrMember}' (the operands' leaf counts differ)";
+            unbuilt = $"the elementary items of '{left.Item.DisplayNameOrMember}' (the operands' elementary items do not correspond)";
             return null;
         }
-        var pairs = new List<ElementPair>(ll.Count);
-        for (int i = 0; i < ll.Count; i++) pairs.Add(new ElementPair(ll[i].Leaf, rl[i].Leaf, ll[i].Present));
+        var pairs = Pairs(ll, rl);
         return op switch
         {
             RelationalOperator.Equal => AllEqual(pairs),
@@ -77,8 +96,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
 
     /// <summary>Collect the elementary items beneath <paramref name="cur"/> in declaration order ("in the order in
     /// which the elementary items are specified"), each with the condition under which it takes part.</summary>
-    private bool Walk(PlaceCursor cur, PlaceCursor root, BoundCondition? present,
-        List<(Place Leaf, BoundCondition? Present)> leaves, ref string? unbuilt)
+    private bool Walk(PlaceCursor cur, PlaceCursor root, BoundCondition? present, List<Element> leaves, ref int tables, ref string? unbuilt)
     {
         foreach (var child in ComparedChildren(cur.Item))
         {
@@ -87,24 +105,36 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
                 unbuilt = $"the member '{child.DisplayName}' (a REDEFINES storage tier)";
                 return false;
             }
-            if (child.IsDynamicTable)
-            {
-                // A dynamic-capacity table has a per-operand RUN-TIME capacity (§2023:8.5.1.9), so its occurrences cannot
-                // be enumerated at bind, and what corresponds past the smaller capacity is §2023:14.6.9.3's table rule.
-                unbuilt = $"the dynamic-capacity table '{child.DisplayName}'";
-                return false;
-            }
-            bool ok = child.IsTable ? WalkTable(child, ccur, root, present, leaves, ref unbuilt)
-                : child.IsGroup ? Walk(ccur, root, present, leaves, ref unbuilt)
+            bool ok = child.IsDynamicTable ? WalkDynamicTable(child, ccur, root, present, leaves, ref tables, ref unbuilt)
+                : child.IsTable ? WalkTable(child, ccur, root, present, leaves, ref tables, ref unbuilt)
+                : child.IsGroup ? Walk(ccur, root, present, leaves, ref tables, ref unbuilt)
                 : Add(leaves, ccur.ToPlace(), present);
             if (!ok) return false;
         }
         return true;
     }
 
-    private static bool Add(List<(Place Leaf, BoundCondition? Present)> leaves, Place leaf, BoundCondition? present)
+    private static bool Add(List<Element> leaves, Place leaf, BoundCondition? present)
     {
-        leaves.Add((leaf, present));
+        leaves.Add(new Leaf(leaf, present));
+        return true;
+    }
+
+    /// <summary>The dynamic-capacity table <paramref name="table"/>. Its capacity is a run-time value of each operand (§2023:8.5.1.9), so its occurrences
+    /// are not written out: the elements of one occurrence are reached at the occurrence number the comparison counts.</summary>
+    private bool WalkDynamicTable(DataItem table, PlaceCursor cur, PlaceCursor root, BoundCondition? present, List<Element> leaves, ref int tables,
+        ref string? unbuilt)
+    {
+        var occurrence = new StatementLocal(StatementLocalRole.TableComparisonOccurrence, tables++);
+        if (OccurrenceCounts.Current(table, cur.StoragePath, ctx.Refs.Places) is not { } count
+            || cur.DynamicElement(new PositionLocal(occurrence)) is not { } element)
+        {
+            unbuilt = $"the dynamic-capacity table '{table.DisplayName}' (a storage form its occurrences are not reached in)";
+            return false;
+        }
+        var parts = new List<Element>();
+        if (table.IsGroup ? !Walk(element, root, present: null, parts, ref tables, ref unbuilt) : !Add(parts, element.ToPlace(), present: null)) return false;
+        leaves.Add(new Table(occurrence, count, parts, present));
         return true;
     }
 
@@ -121,8 +151,8 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// table's own subordinates follow the table — so the two counts were already compared, as elementary items, and
     /// found equal before the first occurrence is reached. The occurrence is therefore present in both or in
     /// neither, and "neither" ends the comparison (nothing follows the table).</para></summary>
-    private bool WalkTable(DataItem table, PlaceCursor cur, PlaceCursor root, BoundCondition? present,
-        List<(Place Leaf, BoundCondition? Present)> leaves, ref string? unbuilt)
+    private bool WalkTable(DataItem table, PlaceCursor cur, PlaceCursor root, BoundCondition? present, List<Element> leaves, ref int tables,
+        ref string? unbuilt)
     {
         int max = table.Occurs ?? table.OccursSpec?.Max ?? 0, always = max;
         Place? count = null;
@@ -146,7 +176,7 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
                 here = present is null ? exists : new BoundLogical(LogicalOperator.And, [present, exists]);
             }
             PlaceCursor occurrence = cur.Indexed(new PositionConstant(k));
-            bool ok = table.IsGroup ? Walk(occurrence, root, here, leaves, ref unbuilt)
+            bool ok = table.IsGroup ? Walk(occurrence, root, here, leaves, ref tables, ref unbuilt)
                 : Add(leaves, occurrence.ToPlace(), here);
             if (!ok) return false;
         }
@@ -181,6 +211,19 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
     /// REDEFINES clause … are ignored", and §2023:14.9.20.4 GR5a.3 for INITIALIZE).</summary>
     private static List<DataItem> ComparedChildren(DataItem group) =>
         [.. group.StorageChildren.Where(c => (c.IsGroup || c.IsElementary) && c.Renames is null)];
+
+    /// <summary>Do the two operands' elements correspond one to one: an elementary item to an elementary item, a table to a table whose occurrences
+    /// correspond?</summary>
+    private static bool SameElements(List<Element> left, List<Element> right) =>
+        left.Count == right.Count && left.Zip(right).All(p => (p.First, p.Second) switch
+        {
+            (Table l, Table r) => SameElements(l.Occurrence, r.Occurrence),
+            (Leaf, Leaf) => true,
+            _ => false,
+        });
+
+    /// <summary>The corresponding pairs of two lists whose elements correspond.</summary>
+    private static List<ElementPair> Pairs(List<Element> left, List<Element> right) => [.. left.Zip(right, (l, r) => new ElementPair(l, r))];
 
     /// <summary>"Two strongly-typed group operands are determined to be equal if all pairs of corresponding
     /// elementary items are equal." A pair that is absent from both operands is not a pair.</summary>
@@ -230,11 +273,47 @@ internal sealed class StrongGroupComparison(BinderContext ctx)
         : whenAbsent ? new BoundLogical(LogicalOperator.Or, [new BoundNot(present), step])
         : new BoundLogical(LogicalOperator.And, [present, step]);
 
-    /// <summary>The comparison of one corresponding pair "in accordance with the rules for comparison of elementary
-    /// items" — the relation between the two leaves, rendered by the same rules as any relation written between
-    /// them.</summary>
-    private static BoundRelational Relation(ElementPair p, RelationalOperator op) =>
-        new(new BoundFieldOperand(p.Left), op, new BoundFieldOperand(p.Right));
+    /// <summary>The comparison of one corresponding pair. Two elementary items are compared "in accordance with the rules for comparison of elementary
+    /// items": the relation between them, rendered by the same rules as any relation written between them. Two tables are compared by
+    /// §2023:14.6.9.3 (<see cref="TableRelation"/>), and what only the larger table has is compared with spaces.</summary>
+    private static BoundCondition Relation(ElementPair p, RelationalOperator op) => p switch
+    {
+        { Left: Leaf l, Right: Leaf r } => new BoundRelational(new BoundFieldOperand(l.Place), op, new BoundFieldOperand(r.Place)),
+        { Left: Leaf l } => WithSpaces(l.Place, op, spacesFirst: false),
+        { Right: Leaf r } => WithSpaces(r.Place, op, spacesFirst: true),
+        _ => TableRelation((Table?)p.Left, (Table?)p.Right, op),
+    };
+
+    /// <summary>⛔ ISO §2023:14.6.9.3 over two corresponding dynamic-capacity tables: correspondingly numbered elements first, then "each successive
+    /// remaining element of the larger table with spaces". A capacity is never compared, so tables that differ only in elements equal to spaces are equal.
+    /// <para>§2023:8.8.4.2.12 speaks of the elementary items that correspond and says nothing of an element the other table does not have. The table rule
+    /// is the one the standard states for it, and it reaches this pair because two groups of one type are compatible groups (§2023:8.5.1.12.1), whose
+    /// corresponding tables §2023:14.6.9.3 compares "subordinate to the comparison of two compatible groups".</para>
+    /// <para>One side is null when the table lies in an element that only the larger of two enclosing tables has: every element of it is then compared
+    /// with spaces.</para></summary>
+    private static BoundTableComparison TableRelation(Table? left, Table? right, RelationalOperator op)
+    {
+        TableComparisonStep Step(List<ElementPair> pairs) =>
+            new(op == RelationalOperator.Equal ? null : Before(pairs, 0, pairs.Count, op), AllEqual(pairs));
+        return new BoundTableComparison((left ?? right)!.Var, left?.Count, right?.Count,
+            Both: left is null || right is null ? null : Step(Pairs(left.Occurrence, right.Occurrence)),
+            LeftOnly: left is null ? null : Step([.. left.Occurrence.Select(e => new ElementPair(e, null))]),
+            RightOnly: right is null ? null : Step([.. right.Occurrence.Select(e => new ElementPair(null, e))]));
+    }
+
+    /// <summary>An elementary item of a remaining element compared with spaces (§2023:14.6.9.3), the figurative constant SPACE standing for the element the
+    /// other table does not have. ⚠ DETERMINATION D-STRONG-TABLE-SPACES: an item whose comparison with SPACE the standard defines (§2023:8.8.4.2.1: class
+    /// alphabetic, alphanumeric or national, and by §2023:8.8.4.2.5 a numeric integer of usage display or national) is compared by that rule. Any other item
+    /// holds a value that is not spaces, so it is not equal to them, and where the pair is ordered (never for class boolean, message-tag, object or
+    /// pointer, §2023:8.8.4.2.3 SR4) the item is the greater.</summary>
+    private static BoundCondition WithSpaces(Place item, RelationalOperator op, bool spacesFirst)
+    {
+        BoundOperand field = new BoundFieldOperand(item), spaces = new BoundFigurative('S');
+        if (IntrinsicArgumentRules.ClassOfItem(item.Item) is CobolClass.Boolean or CobolClass.MessageTag or CobolClass.Object or CobolClass.Pointer
+            || RelationComparability.Breach(field, spaces) is not null)
+            return Constant(op == (spacesFirst ? RelationalOperator.Less : RelationalOperator.Greater));
+        return spacesFirst ? new BoundRelational(spaces, op, field) : new BoundRelational(field, op, spaces);
+    }
 
     /// <summary>A constant condition — an empty conjunction is TRUE (the EVALUATE ANY convention of
     /// <see cref="BoundLogical"/>), its negation FALSE.</summary>
