@@ -16,7 +16,7 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// <para><b>One table, one edition window per word</b>. The three printed tables are not one list:
 /// §2014:8.12 adds <c>&lt;&gt;</c>, FLAG-02 and MOVE-TO-SAME-NAME to §2002:8.12's, and §2023:8.12 adds 27 more (PUSH, POP,
 /// EQUATE, SUBSTITUTE, COBOL-WORDS, FLAG-14, DISPLAY, ...) and drops FLAG-85 and FLAG-NATIVE-ARITHMETIC. Every word
-/// therefore carries the first edition whose table prints it and the last one that does, so a name that is a directive
+/// therefore carries the window of the editions whose table prints it, so a name that is a directive
 /// word only in another edition (<c>&gt;&gt;DEFINE PUSH AS 1</c> at --std 2002, <c>&gt;&gt;DEFINE FLAG-85 AS 1</c> at --std
 /// 2023) is neither wrongly refused nor wrongly accepted. COBOL-85 has no compiler directives (§2002:7.2 is the first
 /// edition to hold the facility), so no word is reserved in a directive below 2002.</para>
@@ -30,21 +30,19 @@ namespace WiseOwl.Cobol.Frontend.Common;
 /// </summary>
 public static class CompilerDirectiveWords
 {
-    /// <summary>One word of the tables: the first edition whose clause 8.12 prints it and the last one that does.</summary>
-    private readonly record struct Entry(string Word, int From, int Through);
-
-    private const int Last = int.MaxValue;
+    /// <summary>One word of the tables, and the editions whose clause 8.12 prints it.</summary>
+    private readonly record struct Entry(string Word, EditionWindow Window);
 
     private static Entry[] Build()
     {
         var all = new List<Entry>();
-        void Words(int from, int through, params string[] words)
+        void Words(EditionWindow window, params string[] words)
         {
-            foreach (string w in words) all.Add(new Entry(w, from, through));
+            foreach (string w in words) all.Add(new Entry(w, window));
         }
 
         // The words every table prints: §2002:8.12, §2014:8.12 and §2023:8.12 alike.
-        Words(2002, Last,
+        Words(new(2002),
             "ALL", "AND", "AS",
             "B-AND", "B-NOT", "B-OR", "B-XOR",
             "CALL-CONVENTION", "CHECKING", "COBOL", "CORRESPONDING",
@@ -64,11 +62,11 @@ public static class CompilerDirectiveWords
             "ZERO-LENGTH",
             "+", "-", "*", "/", "<=", ">=", "<", ">", "=", "(", ")");
         // Printed by §2002:8.12 and §2014:8.12, dropped by §2023:8.12 (Annex E.2 item 21).
-        Words(2002, 2014, "FLAG-85", "FLAG-NATIVE-ARITHMETIC");
+        Words(new(2002, RemovedIn: 2023), "FLAG-85", "FLAG-NATIVE-ARITHMETIC");
         // First printed by §2014:8.12.
-        Words(2014, Last, "<>", "FLAG-02", "MOVE-TO-SAME-NAME");
+        Words(new(2014), "<>", "FLAG-02", "MOVE-TO-SAME-NAME");
         // First printed by §2023:8.12.
-        Words(2023, Last,
+        Words(new(2023),
             "B-SHIFT-L", "B-SHIFT-R", "B-SHIFT-LC", "B-SHIFT-RC",
             "COBOL-WORDS", "COMPILE-TIME-ARITHMETIC-EXPRESSIONS",
             "DISPLAY", "EQUATE", "EXCLUSIVE-OR", "EXTERNAL-FILE-FILE-STATUS",
@@ -92,7 +90,7 @@ public static class CompilerDirectiveWords
     /// <summary>The words of the clause-8.12 table of <paramref name="edition"/> (2002, 2014 or 2023), in no printed order; empty
     /// below 2002, which has no compiler directives.</summary>
     public static IReadOnlyList<string> Of(int edition) =>
-        [.. Table.Where(e => e.From <= edition && edition <= e.Through).Select(e => e.Word)];
+        [.. Table.Where(e => e.Window.IsInForceAt(edition)).Select(e => e.Word)];
 
     /// <summary>True when <paramref name="word"/> is reserved in compiler directives at <paramref name="edition"/> (the
     /// targeted edition's year): a word of that edition's clause-8.12 table, or an exception-name of the edition's
@@ -100,8 +98,8 @@ public static class CompilerDirectiveWords
     /// §2023:8.12 reserves the family whether or not an implementor defines a member). Case-insensitive, like every COBOL
     /// word (§2023:8.3.1).</summary>
     public static bool IsReserved(string word, int edition) =>
-        (ByWord.TryGetValue(word, out var e) && e.From <= edition && edition <= e.Through)
-        || (edition >= 2002
+        (ByWord.TryGetValue(word, out var e) && e.Window.IsInForceAt(edition))
+        || (EditionInfo.Of(edition).HasCompilerDirectives
             && ((ExceptionCatalog.TryGet(word, out var ec) && new EditionWindow(ec.IntroducedIn).IsInForceAt(edition))
                 || ExceptionCatalog.IsImplementorSuffixForm(word)));
 

@@ -57,7 +57,6 @@ public sealed partial class DataBinder
     /// <see cref="ClauseSubjectRules.SignClauseElementaryDefect"/>'s, asked by the walk where the printable item's picture is known.</summary>
     internal void ScreenReportSignClauses(Core.ReportGroupEntryContext[] entries, ReportModel model)
     {
-        if (Edition.DialectLevel >= 2002) return;
         for (int i = 0; i < entries.Length; i++)
         {
             var ge = entries[i];

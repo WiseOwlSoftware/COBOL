@@ -298,18 +298,16 @@ public static class IntrinsicCatalog
 
         // The first function clause of each edition whose numbers Paragraph derives: the clauses before the first function (15.1 General
         // format of functions and the like) differ by edition. One lazy map per edition, so an edition not asked for is never built.
-        private static readonly Lazy<(FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)> Of2002 = new(() => Build(2002, 6));
-        private static readonly Lazy<(FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)> Of2014 = new(() => Build(2014, 7));
-        private static readonly Lazy<(FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)> Of2023 = new(() => Build(2023, 7));
+        private static readonly Dictionary<int, Lazy<(FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)>> Maps = new()
+        {
+            [2002] = new(() => Build(2002, 6)),
+            [2014] = new(() => Build(2014, 7)),
+            [2023] = new(() => Build(2023, 7)),
+        };
 
         /// <summary>The clause maps of <paramref name="editionYear"/>, or null for an edition whose §15 this does not number.</summary>
-        public static (FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)? ClausesOf(int editionYear) => editionYear switch
-        {
-            2002 => Of2002.Value,
-            2014 => Of2014.Value,
-            2023 => Of2023.Value,
-            _ => null,
-        };
+        public static (FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause)? ClausesOf(int editionYear) =>
+            Maps.TryGetValue(editionYear, out var map) ? map.Value : null;
 
         private static (FrozenDictionary<string, int> ByName, FrozenDictionary<int, string> ByClause) Build(int editionYear, int firstFunctionClause)
         {

@@ -51,8 +51,8 @@ internal static class ClauseSubjectRules
     /// one that was not, because the 2002 and later texts state no usage exclusion for it and leave an index item's alignment
     /// to the implementor (§2002:13.16.58.3 GR9). So the rule is asked of the edition; the usage is the
     /// item's, written or inherited (§1985:VI.5.14.4 GR1).</summary>
-    public static string? SynchronizedViolation(PicInfo pic, int dialectLevel) =>
-        dialectLevel < 2002 && pic.Usage is Usage.Index
+    public static string? SynchronizedViolation(PicInfo pic, EditionInfo edition) =>
+        !edition.IndexItemMayBeSynchronized && pic.Usage is Usage.Index
             ? "the SYNCHRONIZED clause must not be specified for a data item whose usage is INDEX (§1985:VI.5.14.3 SR6: "
                 + "\"The BLANK WHEN ZERO, JUSTIFIED, PICTURE, SYNCHRONIZED, and VALUE clauses must not be specified for data items "
                 + "whose usage is INDEX\")"

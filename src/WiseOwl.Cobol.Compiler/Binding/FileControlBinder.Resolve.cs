@@ -229,7 +229,7 @@ public sealed partial class FileControlBinder
                     y2002: FileStatusUnsubscripted2014, y2014: FileStatusUnsubscripted2014)
             // §2023:12.4.5.8.3 SR4 is new in 2023: §2002:12.3.4.7.2 (SR1, SR2) and §2014:12.4.4.7.2 (SR1 to SR3) let a based item, or an
             // item of a based group, hold the status, and the store goes to the item its address refers to (§2002:13.16.5.3 GR1).
-            : SubjectToBased(item) && Edition.Edition.Has(2023)
+            : SubjectToBased(item) && !Edition.Edition.FileStatusItemMayBeBased
                 ? "is subject to a BASED clause; data-name-1 shall not be subject to a BASED clause in its data "
                   + "description (ISO §2023:12.4.5.8.3 SR4)"
             : VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(item, Edition.Edition) is { } variableShape

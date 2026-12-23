@@ -472,7 +472,7 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         // §2002:14.8.33.2 SR8 / SR9 restrict only "an intrinsic function"; a user-defined function (a signature the unit's
         // functions hold) is judged by the verb's MOVE-validity rule alone until COBOL-2014 widens the rule to "a function"
         // (§2014:14.9.33.2 SR7 / SR8, §2023:14.9.35.3 SR8 / SR9).
-        if (rules.IntrinsicOnlyBefore2014 && ctx.Edition.DialectLevel < 2014 && host.Intrinsic.SignatureOf(functionName) is not null)
+        if (rules.IntrinsicOnlyBefore2014 && !ctx.Edition.Edition.FromPhraseRuleReachesEveryFunction && host.Intrinsic.SignatureOf(functionName) is not null)
             return true;
         ctx.Edition.Error(DiagnosticCatalog.FromPhraseFunctionClass,
             $"{rules.Statement} {WrittenSource.Of(send)}: {functionRule.At(ctx.Edition.DialectLevel, file.Organization)} — this function's result is of "

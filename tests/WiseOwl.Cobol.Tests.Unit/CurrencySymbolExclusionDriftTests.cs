@@ -75,9 +75,9 @@ public sealed class CurrencySymbolExclusionDriftTests
     /// GR13, §2014:12.3.6.2 SR20, §2023:12.3.7.3 SR20); one outside it is the implementor's from 2014 (DOC-A.1-43) and only
     /// itself below.</summary>
     [Theory]
-    [InlineData(1985, 's', 'S', true)]
+    [InlineData(85, 's', 'S', true)]
     [InlineData(2023, 's', 'S', true)]
-    [InlineData(1985, 'é', 'É', false)]        // no extended letters (§1985:VI.5.9.3 SR3)
+    [InlineData(85, 'é', 'É', false)]        // no extended letters (§1985:VI.5.9.3 SR3)
     [InlineData(2002, 'é', 'É', true)]         // (00C9,00E9)
     [InlineData(2014, 'é', 'É', true)]
     [InlineData(2023, 'é', 'É', true)]
@@ -107,7 +107,7 @@ public sealed class CurrencySymbolExclusionDriftTests
     /// <summary>Every character of the BMP keeps its class: a character of the repertoire and one outside it have one key only
     /// where the edition's own mapping gives it, and the key of a key is that key.</summary>
     [Theory]
-    [InlineData(1985)]
+    [InlineData(85)]
     [InlineData(2002)]
     [InlineData(2014)]
     [InlineData(2023)]

@@ -202,7 +202,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// reference is rejected.</summary>
     private bool ScreenTableSubjectRightmostAll(Core.DataReferenceContext dref, DataItem table)
     {
-        if (data.Edition.DialectLevel >= 2014 || table.SubscriptArity < 2) return false;
+        if (!data.Edition.Edition.TableSortSubjectWritesRightmostAll || table.SubscriptArity < 2) return false;
         if (refs.Probing) return true;   // R30 purity: a probe never diagnoses
         if (!refs.ReportOnce(dref)) return true;
         data.Edition.Error(DiagnosticCatalog.TableSortSubjectRightmostAll,

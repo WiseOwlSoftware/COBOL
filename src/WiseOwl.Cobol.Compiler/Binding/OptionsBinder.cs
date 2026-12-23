@@ -47,7 +47,7 @@ internal static class OptionsBinder
 
         // options-paragraph-2002: the pass owns the edition gate (Exec Step E); below 2002 the paragraph is
         // routed INERT (the baseline) — the strict compile fails on the pass's diagnostic before the model matters.
-        if (edition is { DialectLevel: < 2002 })
+        if (edition is not null && !ConstructRegistry.IsAvailable(edition.Edition, Constructs.OptionsParagraph2002))
             return start;
 
         // The clauses fold in written order; a clause written twice or out of the §2023:11.9.2 sequence is refused by

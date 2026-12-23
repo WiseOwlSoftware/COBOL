@@ -180,7 +180,7 @@ internal sealed class SetFormatSelection(BinderContext ctx, StatementBinder host
 
     /// <summary>The row's format exists in the compiled edition: <see cref="Row.IntroducedIn"/> is the first edition
     /// whose general-format list prints it.</summary>
-    private bool InEdition(Row row) => ctx.Edition.Edition.Has(row.IntroducedIn);
+    private bool InEdition(Row row) => new EditionWindow(row.IntroducedIn).IsInForceAt(ctx.Edition.DialectLevel);
 
     /// <summary>The row's receiving brace in the governing edition's words. A row the edition lacks is never named
     /// in <see cref="ReportNoFormat"/>'s list, but <see cref="ReportNotAdmitted"/> and
