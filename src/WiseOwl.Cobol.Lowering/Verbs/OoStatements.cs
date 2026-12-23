@@ -108,6 +108,7 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
+        body.AddRange(tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving));   // §2023:14.9.23.3 SR20, SR22
         // ⛔ NO METHOD MATCHES (kb/Work PB7491): the arguments conform (§2023:14.9.23.3 SR5c) and one does not match its formal (§2023:9.3.6 rule 3), so the method
         // is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)). The operands were identified ahead of this node (GR7a); a null identifier-1 is still GR5's
         // EC-OO-NULL, which terminates the statement first; then EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.
@@ -623,6 +624,8 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         int id = Ctx.Names.Ordinal(NameSequence.StoreTemporary);
+        // every identifier argument is BY REFERENCE (§2023:14.9.23.3 SR6), so each is a receiving operand (SR20), as the RETURNING item is (SR22)
+        body.AddRange(tree.Places.ReferenceElements([.. u.Args.Select(a => a.Source), u.Returning], AccessDir.Receiving));
         var argType = RuntimeRefs.Types.CobolInvokeArg;
         var boxes = ImmutableArray.CreateBuilder<EmitExpr>();
         foreach (var a in u.Args)
