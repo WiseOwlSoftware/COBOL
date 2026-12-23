@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8001_evaluate_quotient_subject_whole
 *> rules: [GR-14.9.13.4-3, GR-14.9.13.4-4, GR-8.4.3.2.4-2,
-*>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4]
+*>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-8.4.2.2.3-2]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-16]
 *> source-format: free
@@ -13,7 +13,7 @@
 *> 1. A / B is equal to the same quotient written as an object, and 2. not less than it;
 *> 3. 1 / 10**18 / 10**6 is not zero;
 *> 4. a user function in the first object, which changes the external item A, does not change the subject;
-*> 5. an argument is evaluated in its place in the list (§2023:8.4.3.2.4 GR2), before the function after it changes A, and MAX returns it
+*> 5. an argument is evaluated in its place in the list (§2023:8.4.3.2.4 GR2, §2014:8.4.2.2.3 GR2), before the function after it changes A, and MAX returns it
 *>    whole: 30 decimals of 4 / 7.
 *> Why it can fail: a compiler that keeps the value for a later WHEN phrase, or for the next argument, in an item of a description it chose
 *> cuts the quotient.

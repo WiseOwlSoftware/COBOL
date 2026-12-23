@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8001_evaluate_quotient_subject_whole_standard
 *> rules: [2002-GR-14.8.12.3-3, 2002-GR-14.8.12.3-4, 2002-GR-8.4.2.2.3-2,
-*>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4]
+*>    2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-4, 2014-GR-8.4.2.2.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
@@ -12,7 +12,7 @@
 *> 1. A / B is equal to the same quotient written as an object, and 2. not less than it;
 *> 3. 1 / 10**18 / 10**6 is not zero;
 *> 4. a user function in the first object, which changes the external item A, does not change the subject;
-*> 5. an argument is evaluated in its place in the list (§2002:8.4.2.2.3 GR2), before the function after it changes A, and MAX returns it
+*> 5. an argument is evaluated in its place in the list (§2002:8.4.2.2.3 GR2, §2014:8.4.2.2.3 GR2), before the function after it changes A, and MAX returns it
 *>    whole: 30 decimals of 4 / 7.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. PB8001C.

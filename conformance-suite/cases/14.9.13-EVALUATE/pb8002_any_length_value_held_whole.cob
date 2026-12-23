@@ -4,7 +4,7 @@
 *>    GR-8.4.3.2.4-2, 2014-GR-14.9.12.3-3, 2014-GR-14.9.12.3-2,
 *>    2014-GR-14.9.24.3-1, 2014-GR-13.18.2.3-1, 2002-GR-14.8.12.3-3,
 *>    2002-GR-14.8.12.3-2, 2002-GR-14.8.24.3-1, 2002-GR-13.16.2.3-1,
-*>    2002-GR-8.4.2.2.3-2]
+*>    2014-GR-8.4.2.2.3-2, 2002-GR-8.4.2.2.3-2]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
@@ -15,7 +15,7 @@
 *> 1. a MOVE moves its content to EACH receiver (§2023:14.9.25.4 GR1, §2014:14.9.24.3 GR1, §2002:14.8.24.3 GR1);
 *> 2. to 5. a selection subject "is assigned the value and class of the data item" (§2023:14.9.13.4 GR3 a, §2014:14.9.12.3 GR3 a,
 *>    §2002:14.8.12.3 GR3 a), alphanumeric, national and boolean, against a value and a range;
-*> 6. an argument is evaluated in its place in the list (§2023:8.4.3.2.4 GR2), before the function after it changes the argument.
+*> 6. an argument is evaluated in its place in the list (§2023:8.4.3.2.4 GR2, §2014:8.4.2.2.3 GR2), before the function after it changes the argument.
 *> Why it can fail: the PICTURE clause names one position, and an item of that description holds one.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. PB8002A.

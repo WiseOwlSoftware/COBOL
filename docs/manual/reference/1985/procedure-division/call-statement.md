@@ -160,6 +160,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-174** (Annex A.1, implementor-defined): SET statement — the effect of SET on the FUNCTION whose address is being stored in a function-pointer
 - **DOC-A.1-216** (Annex A.1, implementor-defined): USAGE POINTER clause — alignment, size, representation, and range of values
 - **DOC-A.1-70** (Annex A.1, implementor-defined): Fatal exception condition — whether execution continues, and how a numeric receiving operand is affected, when checking for the condition is NOT enabled: the arithmetic size error condition without a…
+- **DOC-A.1-92** (Annex A.1, implementor-defined): Characteristics and representation of a numeric intrinsic function's returned value, and its text image
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
