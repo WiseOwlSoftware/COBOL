@@ -14,10 +14,12 @@
        PROGRAM-ID. BANDTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  R-X PIC X(4).
        01 B1 PIC 1(4) USAGE DISPLAY VALUE B"1100".
        01 B2 PIC 1(4) USAGE DISPLAY VALUE B"1010".
        01 R  PIC 1(4) USAGE DISPLAY.
        PROCEDURE DIVISION.
            COMPUTE R = B1 B-AND B2
-           DISPLAY R
+           MOVE R TO R-X
+           DISPLAY R-X
            STOP RUN.

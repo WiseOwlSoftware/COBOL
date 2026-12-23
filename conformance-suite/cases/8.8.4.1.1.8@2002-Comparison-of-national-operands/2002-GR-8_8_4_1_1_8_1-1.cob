@@ -13,6 +13,13 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATCMP.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE
+               FOR NATIONAL IS UCS.
+       SPECIAL-NAMES.
+           ALPHABET UCS FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X1 PIC N(2) VALUE N"AZ".
@@ -31,7 +38,7 @@
            ELSE
                DISPLAY "DIFFERENT"
            END-IF
-           IF (X1 < X2 AND Y1 < Y2) OR (X1 > X2 AND Y1 > Y2)
+           IF X1 < X2 AND Y1 < Y2
                DISPLAY "FIRST PAIR DECIDES"
            ELSE
                DISPLAY "WRONG"

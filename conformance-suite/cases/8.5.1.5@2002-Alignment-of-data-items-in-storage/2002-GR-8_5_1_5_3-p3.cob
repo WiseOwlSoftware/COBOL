@@ -5,38 +5,45 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:8.5.1.5.3 p3 (Alignment of data items in storage). An
-      *> output test: the program must translate and run at 2002 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.5.1.5.3 p3: "Alignment of elementary bit data items of
+      *> level 1 or level 77 and a level 1 bit group are at the first
+      *> bit of a byte." An elementary level 1 bit item E, a level 77
+      *> one F and a level 1 bit group G, each based, take the address
+      *> of the one character item X, which is the address of a byte
+      *> (§2002:8.5.1.5.1). All three begin at the first bit of that
+      *> byte, so the boolean value moved to E is the value F and G1
+      *> hold, and the one moved to G is the value of E and F. An item
+      *> aligned at another bit of the byte holds another value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BITALIGN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 B1 PIC 1(8) USAGE BIT.
-       01 X1 REDEFINES B1 PIC X.
-       01 B2 PIC 1(8) USAGE BIT.
-       01 X2 REDEFINES B2 PIC X.
-       01 G USAGE BIT.
-          05 G1 PIC 1(4).
-          05 G2 PIC 1(4).
-       01 GX REDEFINES G PIC X.
+       01 X PIC X VALUE SPACE.
+       01 E PIC 1(4) USAGE BIT BASED.
+       77 F PIC 1(4) USAGE BIT BASED.
+       01 G GROUP-USAGE BIT BASED.
+          05 G1 PIC 1(3).
+          05 G2 PIC 1.
        PROCEDURE DIVISION.
-           MOVE B"01000001" TO B1
-           MOVE B"00000000" TO B2
-           MOVE X1 TO X2
-           IF B2 = B"01000001"
-               DISPLAY "ITEM ALIGNED"
+       MAIN-PARA.
+           SET ADDRESS OF E TO ADDRESS OF X
+           SET ADDRESS OF F TO ADDRESS OF X
+           SET ADDRESS OF G TO ADDRESS OF X
+           MOVE B"0110" TO E
+           IF F = B"0110"
+               DISPLAY "LEVEL 77 AT THE FIRST BIT"
            ELSE
-               DISPLAY "ITEM MISALIGNED"
+               DISPLAY "LEVEL 77 MISPLACED"
            END-IF
-           MOVE B"0000" TO G1
-           MOVE B"0000" TO G2
-           MOVE X1 TO GX
-           IF G1 = B"0100" AND G2 = B"0001"
-               DISPLAY "GROUP ALIGNED"
+           IF G1 = B"011" AND G2 = B"0"
+               DISPLAY "GROUP AT THE FIRST BIT"
            ELSE
-               DISPLAY "GROUP MISALIGNED"
+               DISPLAY "GROUP MISPLACED"
+           END-IF
+           MOVE B"1001" TO G
+           IF E = B"1001" AND F = B"1001"
+               DISPLAY "ITEMS HOLD THE GROUP"
+           ELSE
+               DISPLAY "ITEMS MISPLACED"
            END-IF
            STOP RUN.

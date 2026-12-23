@@ -30,6 +30,7 @@
        PROGRAM-ID. G2CAT05.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  WB-X PIC X(5).
        01  K  CONSTANT AS "KK".
        01  KB CONSTANT AS B"10".
        01  KN CONSTANT AS N"Q".
@@ -42,7 +43,8 @@
            DISPLAY "C2 " "X" & K & "Y".
            DISPLAY "C3 " K & "Z".
            MOVE B"01" & B"1" & KB TO WB.
-           DISPLAY "C4 " WB.
+           MOVE WB TO WB-X
+           DISPLAY "C4 " WB-X.
            MOVE KN & N"AB" & N"C" TO WN.
            IF WN = N"QABC" DISPLAY "C5 T" ELSE DISPLAY "C5 F".
            IF "AB" & K = W4 DISPLAY "C6 T" ELSE DISPLAY "C6 F".

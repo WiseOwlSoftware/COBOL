@@ -66,6 +66,8 @@
            MOVE LINAGE-COUNTER OF LPF TO N.
            MOVE N TO N-E
            DISPLAY "LC4 " N-E.
+           MOVE 1 TO OUT-COUNT.
+           MOVE "TERM1" TO OUT-DEST.
            SEND OUT-CD FROM MSG WITH EMI
                AFTER ADVANCING LINAGE-COUNTER LINES.
            DISPLAY "SENT".

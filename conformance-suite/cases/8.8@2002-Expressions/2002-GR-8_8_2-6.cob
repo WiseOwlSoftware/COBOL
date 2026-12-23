@@ -14,18 +14,24 @@
        PROGRAM-ID. BOOLPREC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  RES-X PIC X.
        01 BIT1 PIC 1 VALUE B"1".
        01 BIT0 PIC 1 VALUE B"0".
        01 RES  PIC 1.
        PROCEDURE DIVISION.
            COMPUTE RES = BIT1 B-OR BIT0 B-AND BIT0
-           DISPLAY RES
+           MOVE RES TO RES-X
+           DISPLAY RES-X
            COMPUTE RES = BIT1 B-XOR BIT1 B-OR BIT1
-           DISPLAY RES
+           MOVE RES TO RES-X
+           DISPLAY RES-X
            COMPUTE RES = B-NOT BIT0 B-AND BIT0
-           DISPLAY RES
+           MOVE RES TO RES-X
+           DISPLAY RES-X
            COMPUTE RES = BIT1 B-XOR BIT1 B-AND BIT0
-           DISPLAY RES
+           MOVE RES TO RES-X
+           DISPLAY RES-X
            COMPUTE RES = (BIT1 B-OR BIT0) B-AND BIT0
-           DISPLAY RES
+           MOVE RES TO RES-X
+           DISPLAY RES-X
            STOP RUN.

@@ -14,14 +14,18 @@
        PROGRAM-ID. BOOLX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  R-X PIC X(4).
        01 A PIC 1(4) VALUE B"1010".
        01 B PIC 1(2) VALUE B"11".
        01 R PIC 1(4).
        PROCEDURE DIVISION.
            COMPUTE R = A B-XOR B
-           DISPLAY R
+           MOVE R TO R-X
+           DISPLAY R-X
            COMPUTE R = A B-AND B
-           DISPLAY R
+           MOVE R TO R-X
+           DISPLAY R-X
            COMPUTE R = A B-OR B
-           DISPLAY R
+           MOVE R TO R-X
+           DISPLAY R-X
            STOP RUN.

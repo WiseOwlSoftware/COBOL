@@ -14,10 +14,12 @@
        PROGRAM-ID. BXOR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  WR-X PIC X(4).
        01 WA PIC 1(4) VALUE B"1100".
        01 WB PIC 1(4) VALUE B"1010".
        01 WR PIC 1(4).
        PROCEDURE DIVISION.
            COMPUTE WR = WA B-XOR WB
-           DISPLAY WR
+           MOVE WR TO WR-X
+           DISPLAY WR-X
            STOP RUN.

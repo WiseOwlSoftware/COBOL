@@ -123,6 +123,11 @@ def case_a_portable_computer_name_is_the_suite_placeholder(expect):
     expect.equal("the placeholder anywhere but the slot is refused",
                  _system_issues(("85",), data=("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")),
                  [("SUITE-COMPUTER", 6)])
+    both = (_CONFIGURATION, "       SOURCE-COMPUTER. SUITE-COMPUTER.")
+    data = ("       WORKING-STORAGE SECTION.", "       01 SUITE-COMPUTER PIC X.")
+    expect.equal("from 2002 the word may also be a user-defined word (§2002:8.3.1.1 SR4)",
+                 _system_issues(("2002",), *both, data=data), [])
+    expect.equal("not at 1985", _system_issues(("85", "2002"), *both, data=data), [("SUITE-COMPUTER", 7)])
 
 
 def case_a_relation_of_literals_is_judged_at_the_oldest_edition_held(expect):
@@ -723,6 +728,21 @@ def case_names_a_clause_takes_are_user_words(expect):
           "       01 U PIC X USAGE OBJECT REFERENCE.", "       01 V PIC N USAGE NATIONAL."]
     expect.equal("only the items whose USAGE says so are refused", _issues(ws, "S1 (1)", "S2 (1)", "E3 (1)", "E4 (1)",
                                                                           "U", "V"), ["U", "V"])
+
+
+def case_ordering_reads_of_national_operands_follow_the_national_sequence(expect):
+    """§2002:8.8.4.1.1.5 p1, §2002:8.8.4.1.1.8 p1."""
+    def refused(alphabet, condition):
+        return len(T.ordering_issues(_toks(
+            "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       OBJECT-COMPUTER. SUITE-COMPUTER",
+            "           COLLATING SEQUENCE FOR NATIONAL IS NS.", "       SPECIAL-NAMES.",
+            f"           ALPHABET NS FOR NATIONAL IS {alphabet}.", "       DATA DIVISION.", "       WORKING-STORAGE SECTION.",
+            "       01 N PIC N.", "       01 X PIC X.", "       PROCEDURE DIVISION.",
+            f"           IF {condition} STOP RUN.")))
+    expect.equal("a sequence ISO/IEC 10646-1 gives settles a comparison with a national operand",
+                 [refused("UCS-4", c) for c in ('N < N"A"', "X > N")], [0, 0])
+    expect.equal("not one of two alphanumeric operands", refused("UCS-4", 'X < "A"'), 1)
+    expect.equal("and no other alphabet does", [refused(a, "N < X") for a in ("NATIVE", "LOCALE")], [1, 1])
 
 
 def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fixes_it(expect):

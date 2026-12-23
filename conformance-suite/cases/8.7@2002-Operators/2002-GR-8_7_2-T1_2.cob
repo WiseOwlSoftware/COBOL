@@ -14,10 +14,12 @@
        PROGRAM-ID. BOROP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  C-X PIC X(4).
        01 A PIC 1(4) VALUE B"1100".
        01 B PIC 1(4) VALUE B"1010".
        01 C PIC 1(4).
        PROCEDURE DIVISION.
            COMPUTE C = A B-OR B
-           DISPLAY C
+           MOVE C TO C-X
+           DISPLAY C-X
            STOP RUN.

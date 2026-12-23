@@ -2072,7 +2072,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
     - a computer-name in a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph other than SUITE_COMPUTER, the placeholder the
       harness replaces with each compiler's own name (§1985:C.2 item 8, item 9); the placeholder in a library text, which
       the harness does not substitute; and the placeholder anywhere but a computer-name, since every whole word of it is
-      replaced;
+      replaced (from 2002 it may also be a user-defined word of a program that names its computer: §2002:8.3.1.1 SR4);
     - a SPECIAL-NAMES entry `implementor-name IS mnemonic-name`, or its ON STATUS and OFF STATUS form, whatever the name
       (§1985:C.2 item 12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14);
     - a RECORD DELIMITER clause: implementor-name-1 is the implementor's (§1985:C.2 item 53), and STANDARD-1 is a magnetic
@@ -2124,11 +2124,15 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str]) -> list[Por
                             f"({cite(53)})")
                 issues.append(PortabilityIssue(env[j].line, env[j].source, f"RECORD DELIMITER {word}", why))
     for t in tokens:
-        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots:
+        if t.kind == WORD and t.upper == SUITE_COMPUTER and id(t) not in slots and not (
+                slots and "85" not in editions and t.source is None):
+            # From 2002 "a given word may be used as a system-name and as a user-defined word" (§2002:8.3.1.1 SR4), so a
+            # program that names its computer may give the word its other use too: the harness replaces both.
             issues.append(PortabilityIssue(
                 t.line, t.source, SUITE_COMPUTER,
                 f"{SUITE_COMPUTER} is the suite's computer-name placeholder, which the harness replaces wherever it is "
-                f"written; it names nothing but the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph"))
+                f"written; it names the computer-name of a SOURCE-COMPUTER or OBJECT-COMPUTER paragraph, and from 2002 a "
+                f"user-defined word of the same program"))
     return issues
 
 
@@ -2299,13 +2303,14 @@ class _Read:
     """One operand of a relation condition, read from the tokens: whether it is nonnumeric, whether it is HIGH-VALUE or
     LOW-VALUE (the highest and lowest place of whatever the sequence is, so its order against any character is the same
     in every sequence), the characters of an alphanumeric literal, the character SPACE or QUOTE repeats (`figurative`) and
-    the name of an unqualified, unsubscripted data item (`name`)."""
+    the name of an unqualified, unsubscripted data item (`name`). `national` is an operand of class national."""
 
     nonnumeric: bool
     end_of_sequence: bool = False
     literal: str | None = None
     figurative: str | None = None
     name: str | None = None
+    national: bool = False
 
 
 def _qualified_start(tokens: list[Token], e: int) -> int:
@@ -2332,7 +2337,8 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
     if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN):
         if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "ALL":
             return _Read(True)
-        return _Read(True, literal=_literal_value(t) if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES else None)
+        return _Read(True, literal=_literal_value(t) if t.kind == ALPHANUMERIC and t.text[:1] in _QUOTES else None,
+                     national=t.kind == NATIONAL)
     if t.kind == NUMBER:
         return _Read(False)
     if t.kind == PUNCT and t.text == ")":
@@ -2349,11 +2355,12 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return _Read(False)   # a parenthesized arithmetic expression
         if k >= 2 and tokens[k - 2].kind == WORD and tokens[k - 2].upper == "FUNCTION":
             result, _ = _function_result(tokens, k - 2, lookup)
-            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
         if any(tokens[m].kind == PUNCT and tokens[m].text == ":" for m in range(k, e)):
             return _Read(True)   # a reference-modified item is alphanumeric (reference modification, §1985:IV.4.3.8.4)
         start = _qualified_start(tokens, k - 1)
-        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))))
+        classes = lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))
+        return _Read(_is_nonnumeric_class(classes), national=classes == {NATIONAL_CLASS})
     if t.kind == WORD:
         word = t.upper
         if word in _CHARACTER_FIGURATIVES:
@@ -2365,10 +2372,10 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return None
         if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "FUNCTION":
             result, _ = _function_result(tokens, e - 1, lookup)
-            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+            return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
         start = _qualified_start(tokens, e)
-        return _Read(_is_nonnumeric_class(lookup(tokens[start].upper, _qualifiers(tokens, start, e))),
-                     name=word if start == e else None)
+        classes = lookup(tokens[start].upper, _qualifiers(tokens, start, e))
+        return _Read(_is_nonnumeric_class(classes), name=word if start == e else None, national=classes == {NATIONAL_CLASS})
     return None
 
 
@@ -2386,7 +2393,7 @@ def _read_operand_starting(tokens: list[Token], j: int, lookup: Callable[..., se
         if end < len(tokens) and tokens[end].kind == PUNCT and tokens[end].text in _ARITHMETIC:
             return _Read(False)
         result, _ = _function_result(tokens, j, lookup)
-        return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS))
+        return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
     if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER) or (t.kind == WORD and t.upper not in _NOT_OPERANDS):
         k = j
         while k + 2 < len(tokens) and tokens[k + 1].kind == WORD and tokens[k + 1].upper in ("OF", "IN") and tokens[k + 2].kind == WORD:
@@ -2450,11 +2457,13 @@ def _relation_settled(left: _Read, right: _Read, places: _Places, values: Callab
 
 
 def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None], places: _Places,
-                        values: Callable[[str], list[str] | None]) -> list[Token]:
+                        values: Callable[[str], list[str] | None], national: bool = False) -> list[Token]:
     """The first tokens of the ordering relation conditions of `proc` that read the program collating sequence: a
     relation with a nonnumeric operand ("a comparison is made with respect to a specified collating sequence of
     characters", §1985:VI.6.3.1.1.2 p1), unless one operand is HIGH-VALUE or LOW-VALUE (the highest and lowest place of
-    every sequence) or the places `places` fixes order every pair of values the operands can hold (`_relation_settled`)."""
+    every sequence) or the places `places` fixes order every pair of values the operands can hold (`_relation_settled`), or
+    an operand is of class national, so the national sequence orders the two (§2002:8.8.4.1.1.5 p1, §2002:8.8.4.1.1.8 p1), and
+    the program fixes that one (`national`)."""
     found: list[Token] = []
     subject: _Read | None = None
     for start, end in _relation_operators(proc):
@@ -2467,7 +2476,7 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
         subject = left
         if not (left.nonnumeric or right.nonnumeric) or left.end_of_sequence or right.end_of_sequence:
             continue
-        if _relation_settled(left, right, places, values):
+        if national and (left.national or right.national) or _relation_settled(left, right, places, values):
             continue
         found.append(proc[start])
     return found
@@ -2972,7 +2981,8 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         reads: list[tuple[Token, str]] = []
         if places is not None:
             thru = "a THRU range of alphanumeric literals"
-            reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values)]
+            reads += [(t, "an ordering relation condition") for t in _ordering_relations(
+                proc, lookup, places, values, _national_sequence_is_fixed(environment))]
             reads += [(t, thru) for t in _thru_ranges_of_characters(
                 proc, places, lambda j: _evaluate_subject_values(proc, j, values))]
             owner: str | None = None
@@ -3675,6 +3685,24 @@ def program_alphabet(environment: list[Token]) -> str | None:
         if words[k:k + 3] == ["PROGRAM", "COLLATING", "SEQUENCE"]:
             return collating_alphabet(environment, k + 3)
     return None
+
+
+def _national_sequence_is_fixed(environment: list[Token]) -> bool:
+    """Whether the national program collating sequence is one ISO/IEC 10646-1 gives: the PROGRAM COLLATING SEQUENCE clause
+    names FOR NATIONAL an alphabet the SPECIAL-NAMES paragraph defines as UCS-4, UTF-8 or UTF-16 (§2002:12.2.6.3 GR8)."""
+    words = [t.upper for t in environment]
+    named = None
+    if "COLLATING" in words:
+        at = words.index("COLLATING")
+        for k in range(at, len(words) - 2):
+            if words[k:k + 2] == ["FOR", "NATIONAL"]:
+                named = words[k + 3] if words[k + 2] == "IS" and k + 3 < len(words) else words[k + 2]
+                break
+            if environment[k].kind == PERIOD:
+                break
+    return named is not None and any(
+        words[k:k + 2] == ["ALPHABET", named] and next((w for w in words[k + 2:k + 6] if w not in ("FOR", "NATIONAL", "IS")), "")
+        in ("UCS-4", "UTF-8", "UTF-16") for k in range(len(words) - 2))
 
 
 def collating_alphabet(tokens: list[Token], i: int) -> str | None:

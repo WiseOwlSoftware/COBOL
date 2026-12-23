@@ -27,6 +27,8 @@
        PROGRAM-ID. G2BOOL01.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  BM-X PIC X(4).
+       01  BB-X PIC X(4).
        01  BB  PIC 1(4) USAGE BIT VALUE B"1010".
        01  BM  PIC 1(4) USAGE BIT VALUE B"0000".
        01  L   PIC 9(3).
@@ -53,7 +55,9 @@
            MOVE FUNCTION LENGTH(BX"F") TO L.
            MOVE L TO L-E
            DISPLAY "L2 " L-E.
-           DISPLAY "V1 " BB.
+           MOVE BB TO BB-X
+           DISPLAY "V1 " BB-X.
            MOVE BX"C" TO BM.
-           DISPLAY "M1 " BM.
+           MOVE BM TO BM-X
+           DISPLAY "M1 " BM-X.
            STOP RUN.

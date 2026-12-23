@@ -13,5 +13,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T.
        PROCEDURE DIVISION.
-           DISPLAY FUNCTION DISPLAY-OF(FUNCTION NATIONAL-OF("ABC")).
+           IF FUNCTION NATIONAL-OF("ABC") = N"ABC"
+               DISPLAY "ABC"
+           ELSE
+               DISPLAY "NOT ABC"
+           END-IF.
            STOP RUN.

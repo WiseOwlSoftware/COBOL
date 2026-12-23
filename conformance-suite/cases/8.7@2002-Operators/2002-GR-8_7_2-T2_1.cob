@@ -14,9 +14,11 @@
        PROGRAM-ID. BNOT1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       01  B2-X PIC X(4).
        01 B1 PIC 1(4) VALUE B"0101".
        01 B2 PIC 1(4).
        PROCEDURE DIVISION.
            COMPUTE B2 = B-NOT B1
-           DISPLAY B2
+           MOVE B2 TO B2-X
+           DISPLAY B2-X
            STOP RUN.
