@@ -65,11 +65,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         return taken == SizeChecks.None ? null : K.Checks(taken);
     }
 
-    /// <summary>The intrinsic-function render dispatch (ISO §15; IntrinsicRenderer.cs) — created lazily because
-    /// the two renderers are mutually recursive (an intrinsic renders its numeric arguments through THIS).</summary>
     /// <summary>The unit context the renderer builds for, for the function renderers that read a place tree through it.</summary>
     internal EmitContext Context => ctx;
 
+    /// <summary>How the run time is told where a function's arguments are read.</summary>
+    internal ArgumentConditions Arguments => new(ctx, ecState);
+
+    /// <summary>The intrinsic-function render dispatch (ISO §15; IntrinsicRenderer.cs) — created lazily because
+    /// the two renderers are mutually recursive (an intrinsic renders its numeric arguments through THIS).</summary>
     internal IntrinsicRenderer Intrinsics => _intrinsics ??= new IntrinsicRenderer(ctx, this);
     private IntrinsicRenderer? _intrinsics;
 
@@ -629,7 +632,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private NumX ValueOf(BoundIntrinsicCall n)
     {
         using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
-        return FunctionValue(Bounded(Intrinsics.RenderNum(n)));
+        var value = Intrinsics.RenderNum(n);
+        // a function of a string class reads its arguments where its characters are formed (IntrinsicRenderer.RenderStringNode)
+        return FunctionValue(Bounded(n.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean ? value : Arguments.Evaluated(value)));
     }
 
     /// <summary>A function's scaled value whose body returns an <c>int</c> or a <c>long</c> (LENGTH, ORD, a position, a date) states that carrier's digit bound, so an
