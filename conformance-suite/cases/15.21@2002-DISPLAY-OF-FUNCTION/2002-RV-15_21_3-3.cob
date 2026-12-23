@@ -11,19 +11,27 @@
       *> substitution character is used as the corresponding
       *> alphanumeric character and the EC-DATA-CONVERSION exception
       *> condition is set to exist." For characters that have a
-      *> representation nothing is raised. Whether N-W has one is the
-      *> implementor's: either its conversion raises the exception,
-      *> or the result is a representation that NATIONAL-OF turns
-      *> back into N-W. A result that is neither, a silent
-      *> substitution, is wrong.
+      *> representation nothing is raised. N-W is the character of
+      *> UCS-4 position 19991, an ideograph. Whether it has one is
+      *> the implementor's: either its conversion raises the
+      *> exception, or the result is a representation that
+      *> NATIONAL-OF turns back into N-W. A result that is neither, a
+      *> silent substitution, is wrong.
            >>TURN EC-DATA-CONVERSION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DSPSUB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ UCS-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET UCS-SEQ FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RAISED PIC X VALUE "N".
        01 N-S PIC N(3) VALUE N"XYZ".
-       01 N-W PIC N(1) VALUE NX"4E16".
+       01 N-W PIC N(1).
        01 A-S PIC X(8) VALUE SPACES.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -35,6 +43,7 @@
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
+           MOVE FUNCTION CHAR-NATIONAL (19991) TO N-W
            MOVE FUNCTION DISPLAY-OF (N-S) TO A-S
            IF RAISED = "N" AND A-S = "XYZ"
                DISPLAY "REPRESENTED OK"

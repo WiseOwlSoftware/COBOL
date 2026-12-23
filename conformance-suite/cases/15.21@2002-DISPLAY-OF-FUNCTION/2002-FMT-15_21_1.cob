@@ -11,17 +11,26 @@
       *> 2): with argument-2 "the alphanumeric substitution character
       *> is returned for each national character in argument-1 that
       *> has no corresponding alphanumeric character representation."
-      *> Whether N-W has one is the implementor's, so the last value
+      *> N-W is the character of UCS-4 position 19991, an ideograph.
+      *> Whether it has one is the implementor's, so the last value
       *> is either the substitution character or a representation
       *> that NATIONAL-OF turns back into N-W; nothing else is right.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DSPOF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ UCS-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1
+           ALPHABET UCS-SEQ FOR NATIONAL IS UCS-4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N-S PIC N(3) VALUE N"XYZ".
-       01 N-W PIC N(1) VALUE NX"4E16".
+       01 N-W PIC N(1).
        PROCEDURE DIVISION.
        MAIN-P.
+           MOVE FUNCTION CHAR-NATIONAL (19991) TO N-W
            IF FUNCTION DISPLAY-OF (N-S) = "XYZ"
                DISPLAY "ONE ARGUMENT OK"
            ELSE

@@ -14,16 +14,17 @@
       *> three for XYZ, one for one character. 2): with argument-2
       *> "each character in argument-1 that has no corresponding
       *> national representation is converted to the substitution
-      *> character specified by argument-2." Whether the byte of
-      *> value 255 has one is the implementor's, so the last value is
-      *> either the substitution character or a character that
-      *> DISPLAY-OF turns back into that byte.
+      *> character specified by argument-2." HIGH-VALUE is the
+      *> character of the highest position in the native sequence;
+      *> whether it has one is the implementor's, so the last value
+      *> is either the substitution character or a character that
+      *> DISPLAY-OF turns back into that character.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATOF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A-S PIC X(3) VALUE "XYZ".
-       01 A-W PIC X(1) VALUE X"FF".
+       01 A-W PIC X(1) VALUE HIGH-VALUE.
        PROCEDURE DIVISION.
        MAIN-P.
            IF FUNCTION NATIONAL-OF (A-S) = N"XYZ" AND FUNCTION
