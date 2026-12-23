@@ -132,7 +132,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // profile is EcNameSetBinder.EcWrap's sequence stamp, which reaches these steps (and the brackets' through
         // BoundReceiverBrackets).
         var evaluations = ctx.Data.Procedure.OperandEvaluations;
-        evaluations.Advance(evaluations.Current + Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close)));
+        evaluations.Advance(evaluations.Current.Plus(Evaluations(pre) + Evaluations(post) + brackets.Sum(b => Evaluations(b.Open) + Evaluations(b.Fetch) + Evaluations(b.Close))));
         BoundStatement inner = brackets.Count == 0 ? core : new BoundReceiverBrackets(core, brackets);
         return pre.Count + post.Count == 0
             ? inner

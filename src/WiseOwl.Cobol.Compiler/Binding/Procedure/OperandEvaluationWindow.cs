@@ -144,11 +144,11 @@ internal sealed class OperandEvaluationWindow(BinderContext ctx, StatementBinder
             var step = taken[i] with { OperandEvaluation = true };
             if (step is IProfiledStatement a)
             {
-                profile ??= ctx.EcState.Turn.ProfileAt(host.StatementLine);
+                profile ??= host.StatementLine is { } line ? ctx.EcState.Turn.ProfileAt(line) : EcCheckingProfile.OfEvaluatingStatement;
                 step = a.WithCheckingProfile(profile);
             }
             taken[i] = step;
-            ctx.Data.Procedure.OperandEvaluations.Advance(ctx.Data.Procedure.OperandEvaluations.Current + 1);
+            ctx.Data.Procedure.OperandEvaluations.Advance(ctx.Data.Procedure.OperandEvaluations.Current.Plus(1));
         }
         return taken;
     }
