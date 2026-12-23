@@ -673,7 +673,8 @@ content-validation half is answered by the same conjunction: a content-validatio
   the same mechanism one level down, and every capacity rule (§2023:8.5.1.9.2–.6, SET Format 14, EC-BOUND-*) stays
   `CobolDynTable`'s. In the fixed run a table RESERVES its one-element `ByteWidth` (the D-SLOT pointer reason: every
   following offset is the byte-addressed walk's) and the cell composers cut the reservations out
-  (`VarGroupWindow.DynTable` = each component's element width, 0 for a dynamic-length item). A reference walks its
+  (`VarGroupWindow.DynTable` = `CellComponents.TableWidthOf`: each table's element width, 0 when its element has no
+  fixed part, and `CellGroupShape.DynamicLengthItem` for a dynamic-length item). A reference walks its
   subscript levels through ONE walk (`PlaceBuilder.WindowScopeOf`, folding the one per-level step `WindowScope.Cross` the
   group cursor `ViewCursor.Indexed` takes too): a fixed level displaces offset, bit offset
   and ordinal; a dynamic-capacity level enters the occurrence's element cell (`CellTableSegment` +
