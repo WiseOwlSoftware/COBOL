@@ -912,7 +912,7 @@ public enum DialectBehavior
     /// §1985:VI.6.19.4 GR1 makes it separate MOVE statements and GR2 evaluates a subscript of the receiving group immediately before the data is moved, so at COBOL-85
     /// each pair identifies the groups afresh (VCR row 7.155; D-CORR85). The consumer is <c>CorrespondingBinder</c>.</summary>
     CorrespondingMoveIdentifiesOnce = 102,
-    /// <summary>§2023:9.1.13.6 GR4 b) — a READ whose record holds an OCCURS DEPENDING ON count that makes it longer than the file description allows is unsuccessful,
+    /// <summary>§2023:9.1.13.6 GR4b — a READ whose record holds an OCCURS DEPENDING ON count that makes it longer than the file description allows is unsuccessful,
     /// I-O status 34. The status 34 of the earlier editions (§2014:9.1.12.5 GR3) is of an attempt to write only, and §1985:IX.4.5.4 GR18 truncates a longer record, so there
     /// the READ is successful (VCR row 7.156). The consumer is <c>ReadEmitter.OdoRecordExceedsMaximum</c>.</summary>
     OdoRecordPastMaximumIsUnsuccessful = 103,
@@ -1412,7 +1412,7 @@ public static class DialectBehaviors
             "MOVE CORRESPONDING identifies its two groups once, at the start of the statement, only from COBOL-2002; at COBOL-85 "
             + "each pair of items identifies them afresh"),
         new(DialectBehavior.OdoRecordPastMaximumIsUnsuccessful, "odo-record-past-maximum-is-unsuccessful", 2023,
-            "7.156", "§2023:9.1.13.6 GR4 b)", "§1985:IX.4.5.4 GR18",
+            "7.156", "§2023:9.1.13.6 GR4b", "§1985:IX.4.5.4 GR18",
             "a READ of a record whose OCCURS DEPENDING ON count makes it longer than the file description allows is unsuccessful "
             + "with I-O status 34 only from COBOL-2023; before, it is successful"),
         new(DialectBehavior.FatalExceptionEndsDeclarativeAbnormally, "fatal-exception-ends-declarative-abnormally", 2023,
