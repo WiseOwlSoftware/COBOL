@@ -2482,8 +2482,8 @@ internal sealed class VersionConformancePass
         /// <summary>CALL phrases: ON OVERFLOW (the COBOL-74 synonym for ON EXCEPTION, REMOVED at 2023), RETURNING and the AS
         /// phrase. OVERFLOW fires on the ON OVERFLOW phrase (matching BoundCallProgram.UsedOverflowSpelling). An ARGUMENT's
         /// spelling (BY VALUE, OMITTED, a literal or expression) is judged in ONE place at every edition,
-        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the vendor extension under
-        /// --permissive: gating it here too reported it twice and contradicted the permissive verdict.</summary>
+        /// CallBinder.Format1Narrowing, which reports the 2002 introduction below 2002 and the format from 2002 on:
+        /// gating it here too would report it twice.</summary>
         public override object? VisitCallStatement(CobolParserCore.CallStatementContext ctx)
         {
             // The phrases are the ONE conditionalPhrases rule (kb/Work PB3830).

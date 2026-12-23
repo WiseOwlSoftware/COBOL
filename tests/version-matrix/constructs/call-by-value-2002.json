@@ -1,9 +1,10 @@
 {
  "id": "call-by-value-2002",
- "description": "CALL ... USING BY VALUE argument phrase, ISO 14.9.4 - introduced 2002 (BY REFERENCE/BY CONTENT are 85). Gated in ONE place, CallBinder.Format1Narrowing (kb/Work PB4503): below 2002 a Format 1 CALL BY VALUE is this COBOL0900, and under --permissive the vendor extension. Probe spelled as FORMAT 2 (AS NESTED, contained callee with a BY VALUE formal): Format 1 prints no BY VALUE arm and is rejected at every edition since kb/Work PB130/PB132.",
+ "description": "CALL ... USING BY VALUE argument phrase, ISO 14.9.4 - introduced 2002 (BY REFERENCE/BY CONTENT are 85). Gated in ONE place, CallBinder.Format1Narrowing (kb/Work PB4503): below 2002 a CALL BY VALUE is this COBOL0900, under --permissive too (kb/Work PB8227). Probe spelled as FORMAT 2 (AS NESTED, contained callee with a BY VALUE formal): Format 1 prints no BY VALUE arm and is rejected at every edition since kb/Work PB130/PB132.",
  "display": "the CALL BY VALUE phrase",
  "diagnosticCode": "COBOL0900",
  "citation": "ISO §2023:14.9.4.3 SR21 (the BY VALUE phrase)",
+ "rule1985": "§1985:X.5.2.2 (the CALL USING phrase prints BY REFERENCE and BY CONTENT only)",
  "introducedIn": 2002,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",

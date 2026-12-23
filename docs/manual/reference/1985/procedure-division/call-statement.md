@@ -133,7 +133,7 @@ sit inside another conditional statement.
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-CALLV** (determination): the --permissive vendor spellings of a Format 1 CALL's USING phrase
+- **D-CALLV** (determination): the USING phrase of a CALL that names no program prototype takes no vendor spelling, under --permissive either
 - **DRV-1985-GR-X.2.3.3-3** (signed derivation): unpopulatable-antecedent
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
