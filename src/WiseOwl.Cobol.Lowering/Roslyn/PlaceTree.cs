@@ -39,9 +39,9 @@ internal sealed partial class PlaceTree
     private static readonly MethodRef OmittedCarrier = RuntimeRefs.OmittedFormal.Carrier;
     private static readonly MethodRef Window = RuntimeRefs.CobolString.Window;
     private static readonly MethodRef WindowInto = RuntimeRefs.CobolString.WindowInto;
-    private static readonly MethodRef Subscript = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64;
-    private static readonly MethodRef SubscriptPositive = RuntimeRefs.CobolTable.Subscript_Occurrence;
-    private static readonly MethodRef SubscriptOdo = RuntimeRefs.CobolTable.Subscript_Occurrence_Int64_Occurrence_Int32_Int32;
+    private static readonly MethodRef Displacement = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64;
+    private static readonly MethodRef DisplacementOdo = RuntimeRefs.CobolTable.Displacement_Occurrence_Int64_Int64_Occurrence_Int32_Int32;
+    private static readonly MethodRef RequirePositiveSubscript = RuntimeRefs.CobolTable.RequirePositiveSubscript;
     private static readonly PrimitiveType Char = new(Primitive.Char);
     private static readonly MethodRef RefMod = RuntimeRefs.CobolString.RefMod;
     private static readonly MethodRef SpliceInto = RuntimeRefs.CobolString.SpliceInto;
@@ -213,7 +213,7 @@ internal sealed partial class PlaceTree
         // (CobolBits.ReadWindow), a national member's UTF-16BE pairs transcoded to its value (NationalImage.ReadWindow, the offset counted from zero), and a dynamic-length
         // member's content on its cell's slot, agreed with this description's maximum (§2023:14.6.13.2 GR5, CobolDynString.Agree)
         RedefViewPlace { Coding: BitWindow bits } v =>
-            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(bits.Offset), _b.Constant(Int, bits.Bits)),
+            _b.Call(RuntimeRefs.CobolBits.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), BitPositionOf(bits.Offset), _b.Constant(Int, bits.Bits)),
         RedefViewPlace { Coding: NationalWindow national } v =>
             _b.Call(RuntimeRefs.NationalImage.ReadWindow, null, Value(Walk(v.Backing, AccessDir.Sending)), Int32Of(v.Offset), _b.Constant(Int, national.Positions)),
         RedefViewPlace { Coding: DynSlotWindow slot } v => _b.Call(RuntimeRefs.CobolDynString.Agree, null, SlotContent(v, slot), _b.Constant(Int, v.ViewItem.DynMaxSize)),
@@ -400,7 +400,7 @@ internal sealed partial class PlaceTree
         var backing = Value(Walk(v.Backing, AccessDir.Receiving));
         var spliced = v.Coding switch
         {
-            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, Int32Of(bits.Offset),
+            BitWindow bits => _b.Call(RuntimeRefs.CobolBits.WriteWindow, null, backing, BitPositionOf(bits.Offset),
                 _b.Call(RuntimeRefs.CobolBool.Store, null, rhs, _b.Constant(Int, bits.Bits), _b.Constant(Bool, false))),
             NationalWindow national => _b.Call(RuntimeRefs.NationalImage.WriteWindow, null, backing, Int32Of(v.Offset), _b.Constant(Int, national.Positions), rhs),
             _ => throw new InvalidOperationException($"CodedWindowWrite has no arm for a {v.Coding!.GetType().Name}"),
@@ -416,11 +416,30 @@ internal sealed partial class PlaceTree
         return v.ViewItem.ImageUnit > 1 ? _b.Call(RuntimeRefs.NationalImage.FromStorage, null, content) : content;
     }
 
-    /// <summary>A position as the <c>int</c> a runtime window helper takes, <c>(int)(position)</c>: its <c>long</c> narrowed unchecked.</summary>
-    private EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
+    /// <summary>A position as the <c>int</c> a runtime window helper takes (<see cref="ToInt32"/>).</summary>
+    public EmitExpr Int32Of(Position position) => ToInt32(PositionOf(position));
 
-    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, any other narrowed unchecked from its <c>long</c>.</summary>
-    private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e : _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked);
+    /// <summary>A position counted in bits as an <c>int</c>, by the saturating <c>CobolNum.Position32</c>: 2^30 bits may lie inside a record.</summary>
+    private EmitExpr BitPositionOf(Position position)
+    {
+        var at = PositionOf(position);
+        return IsFixed(at) || IsInt(at) ? ToInt32(at) : _b.Call(Position32, null, WideOf(at));
+    }
+
+    /// <summary><paramref name="e"/> as the <c>int</c> a runtime window helper takes: an <c>int</c> position (a component ordinal base) as it is, one of
+    /// constants alone narrowed, and any other by <c>CobolTable.WindowPosition</c>, which keeps a position <c>int</c> cannot hold outside the record.</summary>
+    private EmitExpr ToInt32(EmitExpr e) => EmitTypeText.Is(e.Type, Primitive.Int32) ? e
+        : IsFixed(e) ? _b.Convert(ToLong(e), Int, ConversionKind.NumericNarrowUnchecked)
+        : _b.Call(RuntimeRefs.CobolTable.WindowPosition, null, ToLong(e));
+
+    /// <summary>Whether <paramref name="e"/> is made of constants alone: a position the layout fixes, inside its record.</summary>
+    private static bool IsFixed(EmitExpr e) => e switch
+    {
+        Constant => true,
+        Conversion c => IsFixed(c.Operand),
+        Binary b => IsFixed(b.Left) && IsFixed(b.Right),
+        _ => false,
+    };
 
     /// <summary>The store of a figurative constant's fill character or an <c>ALL literal</c>'s literal, <paramref name="seed"/>, into the slice <paramref name="p"/>: the seed
     /// repeated character by character over every position of the slice (§2023:8.3.3.6.4 GR2, sized against the data item §2023:8.4.3.3.4 GR5 makes the slice), whose length
@@ -504,13 +523,13 @@ internal sealed partial class PlaceTree
         _ => throw new InvalidOperationException($"the bounds of a {p.GetType().Name}, which tests none of its own (ItemIdentification.TestsBounds)"),
     };
 
-    /// <summary>One test of an operand's bounds with no access of the operand: a subscript against its table (<c>CobolTable.Subscript</c>, the test a table step's
+    /// <summary>One test of an operand's bounds with no access of the operand: a subscript against its table (<c>CobolTable.Displacement</c>, the test a table step's
     /// <c>CobolTable.At</c> makes), or the place's own bounds (<see cref="BoundsTest(Place)"/>).</summary>
     public EmitExpr BoundsTest(ItemIdentification.BoundsTest test) => test switch
     {
         { Subscript: null } => BoundsTest(test.Place),
-        { Subscript: { } subscript, Highest: { } highest } => TermIndex(new OffsetTerm(subscript, 1, new OccurrenceBound(highest, test.Odo))),
-        { Subscript: { } subscript } => _b.Call(SubscriptPositive, null, ToOccurrence(PositionOf(subscript))),
+        { Subscript: { } subscript, Highest: { } highest } => TermDisplacement(new OffsetTerm(subscript, 1, new OccurrenceBound(highest, test.Odo))),
+        { Subscript: { } subscript } => _b.Call(RequirePositiveSubscript, null, ToOccurrence(PositionOf(subscript))),
     };
 
     /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
@@ -521,7 +540,7 @@ internal sealed partial class PlaceTree
     private EmitExpr WindowStart(RedefViewPlace v)
     {
         var start = Arithmetic(BinaryOp.Add, PositionOf(v.Offset), LongConstant(1));
-        return IsInt(start) ? start : _b.Convert(start, Int, ConversionKind.NumericNarrowUnchecked);
+        return ToInt32(start);
     }
 
     // ── the walk ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -1075,8 +1094,7 @@ internal sealed partial class PlaceTree
             ?? throw new UnbuiltPlaceException("a clause operand's evaluated subscript where no member can evaluate it"),
         // origin + Σ (index − 1) × stride, outermost level first: the one form of a computed address (DESIGN-binder-bound-tree.md §3.9.1), each operation promoted as
         // C# promotes it (an int loop counter's term stays an int until it meets a long)
-        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at,
-            Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, TermIndex(t), LongConstant(1)), LongConstant(t.Stride)))),
+        PositionOffset o => o.Terms.Aggregate(PositionOf(o.Origin), (at, t) => Arithmetic(BinaryOp.Add, at, TermDisplacement(t))),
         // a pointer's displacement is its long offset into the cell storage it addresses (CobolPtr.OffsetOf)
         PositionPointerOffset ptr => _b.Call(RuntimeRefs.CobolPtr.OffsetOf, null, Pointer(ptr.PointerField)),
         // the component ordinal base is the runtime's int: it stays an int where it meets an int (Arithmetic), as C# promotes it
@@ -1086,14 +1104,14 @@ internal sealed partial class PlaceTree
     /// <summary>The tree of <paramref name="p"/> as a <c>long</c>: an <see cref="Occurrence"/> position goes through its implicit conversion, as a numeric value reads it.</summary>
     public EmitExpr LongPositionOf(Position p) => ToLong(PositionOf(p));
 
-    /// <summary>A subscript term's one-based index, tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
-    /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Subscript</c>, the window's twin of the <c>CobolTable.At</c> a table step
+    /// <summary>A subscript term's displacement, (index − 1) × stride, its one-based index tested where the term locates a table element by arithmetic against the range its bound carries (§2023:8.4.2.3.4 GR2,
+    /// and for an occurs-depending level §2023:13.18.38.4 GR7's data-name-1 test): <c>CobolTable.Displacement</c>, the window's twin of the <c>CobolTable.At</c> a table step
     /// calls.</summary>
-    private EmitExpr TermIndex(OffsetTerm t) => t.Bound switch
+    private EmitExpr TermDisplacement(OffsetTerm t) => t.Bound switch
     {
-        null => PositionOf(t.Index),
-        { Odo: null } b => _b.Call(Subscript, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest)),
-        { Odo: { } odo } b => _b.Call(SubscriptOdo, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest),
+        null => Arithmetic(BinaryOp.Multiply, Arithmetic(BinaryOp.Subtract, PositionOf(t.Index), LongConstant(1)), LongConstant(t.Stride)),
+        { Odo: null } b => _b.Call(Displacement, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest), LongConstant(t.Stride)),
+        { Odo: { } odo } b => _b.Call(DisplacementOdo, null, ToOccurrence(PositionOf(t.Index)), LongConstant(b.Highest), LongConstant(t.Stride),
             ToOccurrence(CountRead(odo.Depending)), _b.Constant(Int, odo.MinOccurs), _b.Constant(Int, odo.MaxOccurs)),
     };
 

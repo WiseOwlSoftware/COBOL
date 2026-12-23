@@ -10,7 +10,7 @@
       *> kb/Work PB8253: a floating-point argument that holds an infinity, beside a fixed-point argument.
       *>
       *> ISO 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value." An infinity is farther
-      *> from zero than every finite value and equal to itself (D-FATAL-UNCHECKED, EC-DATA-NOT-FINITE), so MAX (I W) is the
+      *> from zero than every finite value and equal to itself (A.1 item 123), so MAX (I W) is the
       *> content of I and MIN (I W) that of W. ORD-MAX and ORD-MIN give the position of that argument, an odd MEDIAN the content
       *> of the middle one, an even MEDIAN and MIDRANGE half of the sum of two, RANGE the difference of MAX and MIN: an
       *> infinity when one of the two is. A selected finite value stays exact, whatever is beside it.

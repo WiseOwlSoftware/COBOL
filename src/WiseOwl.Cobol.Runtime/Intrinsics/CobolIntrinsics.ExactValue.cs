@@ -188,6 +188,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec ModExact(CobolRounding mode, CobolExact a, CobolExact b)
     {
+        if (ModOfNoInteger(a, b)) return CobolDec.From(0, 0);
         if (b.Sign == 0) return CobolDec.From(ModZeroDivisor(), 0);
         return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
             ? ModWide(v[0], v[1]).ToDecRounded(s, mode)
@@ -206,6 +207,9 @@ public static partial class CobolIntrinsics
             : CobolExact.Remainder(a, b, floored: false).ToDecRounded(mode);
     }
 
+    /// <summary>An argument of MOD that the integer intake refused (<see cref="IntegerArgExact"/>): the value is 0 (DOC-A.1-90).</summary>
+    private static bool ModOfNoInteger(CobolExact a, CobolExact b) => a.IsNonFinite(out _) || b.IsNonFinite(out _);
+
     /// <summary>MOD (§2023:15.64.4 RV1): <c>argument-1 − argument-2 × FUNCTION INTEGER (argument-1 / argument-2)</c>, the floored modulus of the
     /// exact values (the renderer passes the §2023:15.3 type-6 integers; <see cref="ModWide"/>), returned WHOLE for the receiver to round once
     /// (§2023:14.7.4.3), never cut to the SDIDI's 34 digits: the value is below the divisor's magnitude, which may be 62 digits, and the 34-digit
@@ -214,6 +218,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolExact ModWhole(CobolExact a, CobolExact b)
     {
+        if (ModOfNoInteger(a, b)) return CobolExact.From(0, 0);
         if (b.Sign == 0) return CobolExact.From(ModZeroDivisor(), 0);
         return CobolExact.TryAlign([a, b], out CobolWide[] v, out int s)
             ? CobolExact.FromWide(ModWide(v[0], v[1]), s)
@@ -335,7 +340,7 @@ public static partial class CobolIntrinsics
     {
         if (!rate.TryBinary64(out double binaryRate)) return CobolExact.FromDec(AnnuityDec(DecArithmetic.Sdidi(mode), rate.Image, periods));
         double n = periods.ToDouble();
-        return binaryRate < 0 || periods.Sig <= 0
+        return binaryRate < 0 || periods.Sig <= 0 || periods.IsNonFinite
             ? CobolExact.From(AnnuityDomain(binaryRate, n), 0)
             : CobolExact.FromApproximation(Annuity(binaryRate, n));
     }

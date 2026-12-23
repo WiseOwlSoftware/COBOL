@@ -458,7 +458,7 @@ public static partial class CobolIntrinsics
     /// precision, so the result is the ordinary §2023:15.4.1 approximation for every legal rate.</remarks>
     [GeneratedCodeCallable]
     public static double Annuity(double rate, double periods) =>
-        periods <= 0 ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's
+        periods <= 0 || !double.IsFinite(periods) ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's
         : rate == 0 ? 1d / periods : rate / -ExpMinusOne(-periods * LogOnePlus(rate));
 
     /// <summary>e^y − 1 for a y that carries binary64's RELATIVE precision (Kahan's formulation: u = e^y rounds, and
@@ -638,7 +638,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 RandomSeed(CobolExact seed)
     {
-        if (seed.Sign < 0) return -1;
+        if (seed.Sign < 0 || seed.IsNonFinite(out _)) return -1;   // the second is refused by the intake already, and the function's result is 0
         ReadOnlySpan<byte> bytes = seed.IntegerMagnitudeBytes();
         uint low = 0;
         for (int i = 0; i < Math.Min(4, bytes.Length); i++) low |= (uint)bytes[i] << (8 * i);

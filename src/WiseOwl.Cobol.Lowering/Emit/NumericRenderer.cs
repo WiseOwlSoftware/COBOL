@@ -347,6 +347,17 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : K.ExactCompare(ExactOperandNode(l), ExactOperandNode(r));
     }
 
+    /// <summary>The order of a binary64 operand and one whose exact value the range of binary64 may not hold (an SDIDI-carried or a run-time-scaled
+    /// value; the scaled and the wide lanes stay below 10 ** 308), as the binary64 a relation compares with zero
+    /// (<c>CobolExact.OrderBinary64</c>); null for every other pair, which compares as two binary64 values.</summary>
+    public EmitExpr? OrderBesideBinary64(NumX l, NumX r)
+    {
+        using var scope = Numeric();
+        return l.Real && (r.Dec || r.Exact) ? K.OrderBinary64(l.Node, ExactOperandNode(r))
+            : r.Real && (l.Dec || l.Exact) ? K.OrderWithBinary64(ExactOperandNode(l), r.Node)
+            : null;
+    }
+
     /// <summary>Render a bound expression that the FORMAT admits only as an OPERAND — PERFORM VARYING's FROM / BY
     /// (ISO §2023:14.9.28.2: identifier, index-name or literal; the binder types them BoundExpr for convenience). A bare
     /// floating-point literal keeps its EXACT value (`FROM 1.0E+3` must not set a 20-decimal item to
