@@ -576,7 +576,25 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             : null;
     }
 
-    public NumX Visit(BoundIntrinsicCall n)   // FUNCTION call (ISO §15)
+    /// <summary>A FUNCTION call (ISO §15). In an arithmetic statement with a SIZE ERROR phrase its evaluation is item identification, which the phrase does not cover
+    /// (§2023:14.7.5 p2): it is evaluated ahead of the statement, as an operand: its landing in a resultant is the statement's own arithmetic, so it is not evaluated as the
+    /// final transfer (<see cref="Outermost"/>). Its value past its carrier is a size error whichever names the line enables (<c>SizeErrorScope.Identified</c> disposes of it).</summary>
+    public NumX Visit(BoundIntrinsicCall n)
+    {
+        if (ecState.SizeScope is not { Identification: { } phase } shape) return ValueOf(n);
+        var saved = _rcv;
+        bool outer = _outermost;
+        return phase.Hold(n, _rcv, () =>
+        {
+            ecState.SizeScope = null;
+            _rcv = _rcv with { Checks = SizeChecks.All };
+            _outermost = false;
+            try { return ValueOf(n); }
+            finally { ecState.SizeScope = shape; _rcv = saved; _outermost = outer; }
+        });
+    }
+
+    private NumX ValueOf(BoundIntrinsicCall n)
     {
         using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
         return FunctionValue(Intrinsics.RenderNum(n));

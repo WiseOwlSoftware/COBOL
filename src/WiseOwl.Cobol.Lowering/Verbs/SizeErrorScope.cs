@@ -20,7 +20,9 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <param name="Phrase">The statement has a SIZE ERROR phrase, ON or NOT.</param>
 /// <param name="NotPhraseOnly">The phrase is NOT ON SIZE ERROR alone: "a SIZE ERROR phrase is not specified" (§2023:14.7.5), so an exception condition is set by the
 /// no-phrase rules.</param>
-internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IReadOnlyList<string>? OnlyNames, bool Phrase = false, bool NotPhraseOnly = false)
+/// <param name="Identification">What the statement evaluates while it identifies its operands, which the phrase does not cover; null without the phrase and at COBOL-85.</param>
+internal sealed record SizeScope(Local? Flag, Local? Ec, SizeChecks Checks, IReadOnlyList<string>? OnlyNames, bool Phrase = false, bool NotPhraseOnly = false,
+    OperandIdentificationPhase? Identification = null)
 {
     /// <summary>The flag for a store that takes the CHECKED LANDING: the statement's flag while it takes EC-SIZE-TRUNCATION, else none - the store is then the unchecked one.</summary>
     public Local? LandingFlag => (Checks & SizeChecks.Truncation) != 0 ? Flag : null;
@@ -86,8 +88,15 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     /// violation ends the run unit exactly as it does with checking off (DOC-A.1-70), where a family-wide catch would latch it, drop it and go on with the receiver
     /// unchanged. A statement WITH the phrase catches everything: §2023:14.7.5 enables checking of all of it. So does a COBOL-85 statement without it, which checks nothing and
     /// ends only itself (§1985:VI.6.4.2 p3; <see cref="EmitArith"/>).</para></summary>
-    private ImmutableArray<CatchClause> SizeCatches(Local? flag, Local? ecn, IReadOnlyList<string>? only, ImmutableArray<EmitStmt> alsoOnCatch = default)
+    /// <param name="flag">The statement's flag; null in a flagless statement.</param>
+    /// <param name="ecn">The local that latches the condition's name.</param>
+    /// <param name="only">The names a statement without the phrase takes; null takes every one.</param>
+    /// <param name="alsoOnCatch">Statements each catch runs besides.</param>
+    /// <param name="identifying">The local that is true while a receiver's identification runs (<see cref="OperandIdentificationPhase.Running"/>): no catch takes what is
+    /// raised then, so it leaves the statement as the condition of a statement without the phrase does.</param>
+    private ImmutableArray<CatchClause> SizeCatches(Local? flag, Local? ecn, IReadOnlyList<string>? only, ImmutableArray<EmitStmt> alsoOnCatch = default, Local? identifying = null)
     {
+        EmitExpr? Operation() => identifying is null ? null : Not(Load(identifying));
         var also = alsoOnCatch.IsDefault ? [] : alsoOnCatch;
         var sizeError = RuntimeRefs.Types.CobolSizeError;
         var overflow = RuntimeRefs.Types.OverflowException;
@@ -96,11 +105,11 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
             // A FLAGLESS STATEMENT (EmitArith): nothing reads the outcome, so the catches only end the statement.
             return [B.Catch(sizeError, null, null, B.Block()), B.Catch(overflow, null, null, B.Block())];
         }
-        if (ecn is null)
-            return [B.Catch(sizeError, null, null, B.Block([Assign(flag, Flag(true)), .. also])), B.Catch(overflow, null, null, B.Block([Assign(flag, Flag(true)), .. also]))];
+        if (ecn is null && only is null)
+            return [B.Catch(sizeError, null, Operation(), B.Block([Assign(flag, Flag(true)), .. also])), B.Catch(overflow, null, Operation(), B.Block([Assign(flag, Flag(true)), .. also]))];
         var cse = NewLocal(ctx.Names.Next(NameStems.SizeErrorCaught), sizeError);
         var name = B.Call(RuntimeRefs.CobolFatalException.get_EcName, B.Convert(Load(cse), RuntimeRefs.Types.CobolFatalException, ConversionKind.Reference, false));
-        EmitExpr? taken = null;
+        EmitExpr? taken = Operation();
         if (only is not null)
         {
             taken = B.Call(RuntimeRefs.CobolSizeError.get_IsProhibitedInexact, Load(cse));
@@ -108,9 +117,10 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
                 taken = B.Logical(LogicalOp.OrElse, taken, B.Call(RuntimeRefs.String.op_Equality, null, name, Str(n)));
         }
         var catches = ImmutableArray.CreateBuilder<CatchClause>();
-        catches.Add(B.Catch(sizeError, cse, taken, B.Block([Assign(flag, Flag(true)), Assign(ecn, name), .. also])));
+        ImmutableArray<EmitStmt> Taken(EmitExpr condition) => [Assign(flag, Flag(true)), .. ecn is null ? ImmutableArray<EmitStmt>.Empty : [Assign(ecn, condition)], .. also];
+        catches.Add(B.Catch(sizeError, cse, taken, B.Block(Taken(name))));
         if (only is null || only.Contains("EC-SIZE-OVERFLOW"))
-            catches.Add(B.Catch(overflow, null, null, B.Block([Assign(flag, Flag(true)), Assign(ecn, Str("EC-SIZE-OVERFLOW")), .. also])));
+            catches.Add(B.Catch(overflow, null, Operation(), B.Block(Taken(Str("EC-SIZE-OVERFLOW")))));
         return catches.ToImmutable();
     }
 
@@ -175,7 +185,7 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
     {
         if (!brackets.HasBrackets(receiver)) return body();
         var scope = ecState.SizeScope;
-        return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body)));
+        return Isolated(() => brackets.Receive(receiver, flag, () => Under(scope, body), scope?.Identification is { } phase ? phase.Identifying : null));
     }
 
     /// <summary>⛔ §2023:14.7.4.3 RULE 7 IN A STATEMENT WITH NO SIZE ERROR PHRASE AND CHECKING OFF. "If the
@@ -285,7 +295,10 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         // by it, the store chooses the checked landing by it, and the catches below catch exactly it - a condition not
         // taken is the not-enabled disposition (DOC-A.1-70), never a dropped one.
         var scope = new SizeScope(flag, ecnVar, sizeErr is not null ? SizeChecks.All : EcState.ChecksOf(ecSize), sizeErr is null && !catchesEveryCondition ? ecSize : null,
-            Phrase: sizeErr is not null, NotPhraseOnly: sizeErr is { OnError: null });
+            Phrase: sizeErr is not null, NotPhraseOnly: sizeErr is { OnError: null },
+            // ⛔ THE PHRASE IS THE STATEMENT'S ARITHMETIC'S, NOT ITS OPERANDS' IDENTIFICATION'S (§2023:14.7.5 p2; OperandIdentificationPhase).
+            Identification: sizeErr is not null && DialectBehaviors.IsActive(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, ctx.Data.DialectLevel)
+                ? new OperandIdentificationPhase(B, ctx.Names) : null);
         // Checked renders: AddChecked / SubChecked / the checked landings (§2023:14.7.5). A zero divisor / PROHIBITED-inexact quotient raises
         // CobolSizeError; an intermediate that overflows the long engine raises OverflowException. Both are the statement's size error condition (ISO §2023:14.7.5 —
         // the phrase ENABLES checking, incl. case 5 intermediate overflow). This OUTER try catches only the INITIAL evaluation's raises (a statement with no
@@ -294,7 +307,14 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
         // (a zero divisor): no receiver was stored, so no debugging section for the item alone follows (§1985:XV.3.2.4 GR6).
         var body = Under(scope, () => emitStores(true));
         ImmutableArray<EmitStmt> cleared = [.. debug.StoreFlags.Select(f => Assign(f.Stored, Flag(false)))];
-        statement.Add(B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared)));
+        if (scope.Identification is { } phase)
+        {
+            statement.AddRange(Identified(phase, flag, ecnVar));
+            if (phase.Running is { } running) statement.Add(B.LocalDecl(running, Flag(false)));
+        }
+        EmitStmt guarded = B.Try(B.Block(body), SizeCatches(flag, ecnVar, scope.OnlyNames, cleared, scope.Identification?.Running));
+        // A function whose value no intermediate holds leaves the statement no operand: its size error is already the statement's.
+        statement.Add(scope.Identification is { Functions.Count: > 0 } ? B.If(Not(Load(flag)), B.Block(guarded)) : guarded);
 
         // With an ON SIZE ERROR phrase the phrase takes the condition (§2023:14.6.13.1.3 #1): the last exception status is set and the phrase runs below. Without one the
         // §2023:14.9.49 F3 selection and the fatal default follow (every EC-SIZE-* is fatal, Table 13), which the exception family's emitter builds.
@@ -305,6 +325,22 @@ internal sealed class SizeErrorScope(EmitContext ctx, EcState ecState, EcEmitter
             new NotPhraseNodes(Not(Load(flag)), ComplementsPhrase: true, Gate: null)));
         return statement.ToImmutable();
     }
+
+    /// <summary>⛔ THE EVALUATION OF THE STATEMENT'S FUNCTIONS, AHEAD OF ITS TWO-PHASE SHAPE. A size error whose name the line enables is an exception condition raised during item
+    /// identification: it is processed as it is in a statement without the phrase and the statement ceases (§2023:14.7.5 p2; <see cref="EmitArith"/>'s shape around the
+    /// evaluations alone). Where the name is not enabled no exception condition is raised, and p2 does not say what the phrase does
+    /// (docs/conformance/3/D-SIZE-ERROR-IN-IDENTIFICATION.md): a function VALUE no intermediate data item holds is an operand the statement's arithmetic cannot use, so it is
+    /// the statement's size error and the phrase takes it; a zero divisor or an invalid power in an argument is not, and ends the run unit (docs/CONFORMANCE.md DOC-A.1-70).</summary>
+    private ImmutableArray<EmitStmt> Identified(OperandIdentificationPhase phase, Local flag, Local? ecn)
+    {
+        if (phase.Functions.Count == 0) return [];
+        var evaluated = ec.OperandEvaluation(() => EmitArith(null, _ => [.. phase.Functions.Select(f => Assign(f.Local, f.Value))], arithmeticStatement: false));
+        return [.. phase.Functions.Select(f => B.LocalDecl(f.Local, B.Default(f.Value.Type))),
+            B.Try(B.Block(evaluated), SizeCatches(flag, ecn, ValueRange))];
+    }
+
+    /// <summary>The conditions of a value outside its intermediate data item's range.</summary>
+    private static readonly string[] ValueRange = ["EC-SIZE-OVERFLOW", "EC-SIZE-UNDERFLOW"];
 
     /// <summary>The store of a receiver with no ROUNDED phrase that DIVIDE ... REMAINDER stores after the quotient (identifier-4): <paramref name="emitOne"/> stores
     /// through the place it is handed. §2023:14.9.12.4 GR6c stores identifier-4 only "if the size error condition is not raised": under a SIZE ERROR phrase (ON, NOT

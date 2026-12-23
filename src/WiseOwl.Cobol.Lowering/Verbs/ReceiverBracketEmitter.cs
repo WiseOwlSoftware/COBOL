@@ -103,16 +103,19 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
     /// <summary>One receiver's access-and-store (<paramref name="store"/>) with its object-property accessors around
     /// it, when it has any: the OPEN steps first unless <see cref="Identify"/> already placed them, the CLOSE steps after.
     /// <paramref name="sizeErrorFlag"/> is the statement's size-error flag variable while size errors are being checked,
-    /// else null.</summary>
-    public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store)
+    /// else null. <paramref name="around"/> is what a statement with a SIZE ERROR phrase puts around the accessors' statements
+    /// (<see cref="OperandIdentificationPhase.Identifying"/>).</summary>
+    public ImmutableArray<EmitStmt> Receive(Place receiver, Local? sizeErrorFlag, Func<ImmutableArray<EmitStmt>> store,
+        Func<ImmutableArray<EmitStmt>, ImmutableArray<EmitStmt>>? around = null)
     {
+        ImmutableArray<EmitStmt> Accessors(IEnumerable<BoundStatement> steps) => around is null ? Steps(steps) : around(Steps(steps));
         var found = Find(receiver);
         if (found.Count == 0) return store();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         foreach (var (scope, bracket) in found)
         {
             if (!scope.Opened.Contains(bracket))
-                body.AddRange(Steps(bracket.Open));
+                body.AddRange(Accessors(bracket.Open));
             scope.Placed.Add(bracket);
         }
         // The brackets nest: the first found opened first, so it closes last.
@@ -125,7 +128,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         if (sizeErrorFlag is null)
         {
             body.AddRange(store());
-            body.AddRange(Steps(close));
+            body.AddRange(Accessors(close));
             return body.ToImmutable();
         }
         // The flag accumulates over the statement's receivers; this receiver's own outcome needs it clear around its store.
@@ -137,7 +140,7 @@ internal sealed class ReceiverBracketEmitter(EmitContext ctx, IStatementSink sta
         body.Add(b.LocalDecl(prior, Flag()));
         body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Constant(bracketBool, false))));
         body.AddRange(store());
-        body.Add(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(Steps(close))));
+        body.Add(b.If(b.Unary(UnaryOp.Not, Flag()), b.Block(Accessors(close))));
         body.Add(b.Do(b.Store(b.LocalAt(sizeErrorFlag), b.Binary(BinaryOp.Or, Flag(), b.Load(b.LocalAt(prior))))));
         return body.ToImmutable();
     }
