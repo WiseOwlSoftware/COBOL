@@ -11,8 +11,9 @@
       *> in effect for the CALL decides, not that of the called program. After RESUME with NEXT STATEMENT "the operation shall
       *> be allowed to continue": the called program runs and its value arrives.
       *>  1  BY REFERENCE.  2  RETURNING.  3  RETURNING with the NESTED phrase.
-      *>  4  two arguments: the second finds the expected capacity already exceeded, "no exception shall exist"; the CALL is
-      *>     successful and NOT ON EXCEPTION runs.
+      *>  4  two arguments: the second finds the expected capacity already exceeded, "no exception shall exist", so DECL is
+      *>     displayed once. A USE procedure ran for a condition of the CALL, so of its NOT ON EXCEPTION phrase "the
+      *>     imperative-statement in that phrase is not executed" (2023:14.6.13.1.4 3); 2014:14.6.12.1.3 2)).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8040CO.
 DATA DIVISION.

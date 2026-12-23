@@ -1,1 +1,1 @@
-{"refuse-at": ["2023"], "expect": "COBOL0901: 'CAFÉ' is a reserved word"}
+{"refuse-at": ["2023"], "expect": "COBOL0901: 'CAFÉ' is reserved by the >>COBOL-WORDS RESERVE directive"}
