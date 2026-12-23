@@ -64,7 +64,8 @@ internal enum SendingRef
     /// <summary>A read that takes an item's characters without REFERENCING its content as a sending operand, so no rule of §2023:14.6.13.2 checks it: a receiving
     /// operand's present characters (its NOTE 2: "The content of a data item is not referenced when the data item is a receiving operand"), and a sending operand
     /// read at its identification, whose own turn in the statement checks the content or never comes ("If the content of a sending operand is not referenced by a given
-    /// execution of a statement, any incompatible data in that operand is not detected"). Exempt from rules 1, 2 AND 3.</summary>
+    /// execution of a statement, any incompatible data in that operand is not detected"), and an unsigned numeric item that INSPECT reads "as though it had been redefined
+    /// as alphanumeric" (§2023:14.9.22.4 GR4 b), where the item read is the redefinition. Exempt from rules 1, 2 AND 3.</summary>
     NotReferenced,
 
     /// <summary>A sending operand read under the MOVE rules with a NUMERIC or NUMERIC-EDITED receiving item and
