@@ -330,6 +330,9 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>Whether the compilation group can enable a condition an operand's bounds set (<see cref="UnitChecking.OperandBoundsChecking"/>).</summary>
     public bool OperandBoundsChecking => State.UnitChecking.OperandBoundsChecking;
 
+    /// <summary>Whether the compilation group can enable the condition of a content with no one-byte image (<see cref="UnitChecking.DataConversionChecking"/>).</summary>
+    public bool DataConversionChecking => State.UnitChecking.DataConversionChecking;
+
     /// <summary><see cref="IPlaceFacts"/>: the place of the non-repeating sum counter whose register <paramref name="item"/>
     /// is. A register is a level-49 item with no parent (<c>ReportOperandBinder.SumFamilyOf</c>), which no
     /// written entry is, so every other item is answered by that test alone.</summary>

@@ -213,6 +213,18 @@ internal static class Rules
         """§2014:14.9.30.3 GR4 "is equivalent to the execution of the following statements in the order specified" """,
         """§2023:14.9.32.4 GR4 "is equivalent to the execution of the following statements in the order specified" """);
 
+    /// <summary>The conditions of PRESENT WHEN clauses are evaluated before the group is presented.</summary>
+    public static readonly Rule PresentWhen = new(
+        """§2002:13.16.39.3 GR2 "condition-1 of each PRESENT WHEN clause is evaluated before the processing of any LINE clauses for the report group" """,
+        """§2014:13.18.41.3 GR2 "condition-1 of each PRESENT WHEN clause is evaluated before the processing of any LINE clauses for the report group" """,
+        """§2023:13.18.41.4 GR2 "condition-1 of each PRESENT WHEN clause is evaluated before the processing of any LINE clauses for the report group" """);
+
+    /// <summary>The addends of a SUM clause are added as if each were summed alone.</summary>
+    public static readonly Rule SumAddends = new(
+        """§2002:13.16.52.3 GR9 "the result is the same as when all the addends were summed separately" """,
+        """§2014:13.18.54.3 GR9 "the result is the same as when all the addends were summed separately" """,
+        """§2023:13.18.54.4 GR9 "the result is the same as when all the addends were summed separately" """);
+
     /// <summary>A nonfatal condition in a GENERATE: the statement goes on with the next report item.</summary>
     public static readonly Rule GenerateItems = new(
         """§2002:14.8.15.3 GR8 "execution resumes at the next report item, line, or report group, whichever follows in logical order" """,
@@ -232,6 +244,12 @@ internal static class Rules
         """§2002:8.4.1.2.3 GR1b "the EC-BOUND-SUBSCRIPT exception condition is set to exist" """,
         """§2014:8.4.1.2.3 GR1b "the EC-BOUND-SUBSCRIPT exception condition is set to exist" """,
         """§2023:8.4.2.3.4 GR2 "the EC-BOUND-SUBSCRIPT exception condition is set to exist" """);
+
+    /// <summary>The condition of a content read as storage: "€" has no byte in the storage image of USAGE DISPLAY (determination DOC-A.1-31).</summary>
+    public static readonly Rule DataConversion = new(
+        """§2002:14.5.12.1.5 "Conversion failed because of incomplete character correspondence" """,
+        """§2014:14.6.12.1.5 "Conversion failed because of incomplete character correspondence" """,
+        """§2023:14.6.13.1.6 "Conversion failed because of incomplete character correspondence" """);
 
     /// <summary>A nonfatal condition whose checking is not enabled.</summary>
     public static readonly Rule NotChecked = new(
