@@ -1022,7 +1022,7 @@ public sealed class ReferenceResolver
     /// and builds no place: the two faults a procedure-division reference has (<see cref="CapacityPlaceOf"/>). True having reported.</summary>
     internal bool RegisterLengthOperandRefused(Core.DataReferenceContext dref, DataItem register, bool subscripted)
     {
-        string text = WrittenSource.Of(dref), subject = register.DisplayNameOrMember, table = register.CapacityOf?.DisplayNameOrMember ?? "the entry being described";
+        string text = WrittenSource.Of(dref), subject = register.DisplayName, table = register.CapacityOf?.DisplayName ?? "the entry being described";
         if (subscripted) ReportSubscriptedRegister(text, subject, table);
         else if (register.SubscriptArity > 0) ReportRegisterUnderATable(text, subject, table);
         else return false;
