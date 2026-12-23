@@ -702,11 +702,8 @@ public abstract class OptionalWordSubsetDriftTestsBase<TSlot>
     // MEASURED on the printed page (PDF pages 774 and 775 — Format 1 and Format 2 print the same line): of the
     // four words only DUPLICATES carries an underline rule, so WITH, IN and ORDER are all optional (§2023:5.2.3) and
     // all eight subsets are conforming spellings of the SAME phrase.
-    // ⛔ WRITTEN TWICE, AT 85 AND AT 2023, AND THE SECOND ROW IS THE REGRESSION. §2023:8.9 reserves
-    // ORDER from 2002, and while the word rode `cobolWord` the §2023:8.9 funnel — which screens every IDENTIFIER
-    // occurrence POSITION-BLIND — read the format's own word as a user-defined one: the four spellings that
-    // WRITE ORDER were COBOL0901 at 2002/2014/2023 and clean at 85. A single-edition row would have passed
-    // the whole time (feedback_edition_gate_sweep).
+    // ⛔ WRITTEN TWICE, AT 85 AND AT 2023: every edition reserves ORDER (§2023:8.9), and a phrase that reached the
+    // §2023:8.9 funnel through `cobolWord` would have the format's own word refused as a user-defined one.
     // The observable is §2023:14.9.40.4 GR3b: among records equal on every key the order of return is the order in
     // which the input procedure RELEASED them, so the output pins the phrase's ONE semantic effect and not
     // merely that it parsed.

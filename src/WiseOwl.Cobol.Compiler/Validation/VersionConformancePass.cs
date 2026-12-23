@@ -3345,8 +3345,9 @@ internal sealed class VersionConformancePass
         /// SPECIAL-NAMES operands, statement operands, FUNCTION arguments), and no data-side gate covers the
         /// construct — recognition of the parse node IS the one funnel. One Check per concatenation
         /// expression; the &amp; token appears in no other rule, so recognition is exact. The §2023:8.8.3.2 SR
-        /// checks (same class / no ALL figurative / 8,191 cap) are the binder's ConcatFolder — edition-
-        /// invariant semantics, not gates.</summary>
+        /// checks are the binder's ConcatFolder, not gates: same class and no ALL figurative are edition-invariant,
+        /// and the length cap is the edition's (<c>ConcatFolder.ResultLengthViolation</c>: 160 character positions below
+        /// COBOL-2014, 8,191 from it).</summary>
         public override object? VisitConcatenationExpression(CobolParserCore.ConcatenationExpressionContext ctx)
         {
             Check(Constructs.ConcatOperator2002, "a concatenation expression (the & operator)");

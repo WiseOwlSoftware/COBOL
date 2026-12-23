@@ -17,8 +17,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// value rescales to the caller's scale — through <see cref="CobolNum.RescaleEscape"/>, so a result that
 /// genuinely cannot be represented at that scale inside the intermediate is the size-error condition, never
 /// a wrap. The aligned forms remain for all-fitting argument lists (the emitter's capacity choice); the
-/// arithmetic-bearing statistics (SUM / RANGE / MEAN / MEDIAN / MIDRANGE) genuinely need aligned addition
-/// and now ride the escape-checked alignment instead of the silent one.
+/// arithmetic-bearing statistics (SUM / RANGE / MEDIAN / MIDRANGE) need aligned addition and take the
+/// escape-checked alignment; MEAN has no aligned body, its value being the SDIDI quotient (<see cref="MeanDec"/>).
 /// </remarks>
 public static partial class CobolIntrinsics
 {
