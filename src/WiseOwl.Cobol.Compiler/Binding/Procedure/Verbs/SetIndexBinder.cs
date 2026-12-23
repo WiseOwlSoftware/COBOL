@@ -56,7 +56,13 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
 
     /// <summary>Format 1's sending brace, <c>{ arithmetic-expression-1 | index-name-2 | identifier-2 }</c> (ISO
     /// §2023:14.9.39.2, the rendered figure: three alternatives, one required).</summary>
-    private enum IndexAssignmentSender { ArithmeticExpression, IndexName, IndexDataItem }
+    private enum IndexAssignmentSender
+    {
+        ArithmeticExpression, IndexName, IndexDataItem,
+        /// <summary>A reference that resolves to no item, or to one whose description was refused: which alternative it is cannot be said, so
+        /// neither SR3 nor SR4 is asked of its pairings. <see cref="FormatOneValueOf"/> resolves it, which reports it or finds it reported.</summary>
+        Undetermined,
+    }
 
     /// <summary>Which of Format 1's three sending alternatives the sender IS — or null, after reporting, when it is
     /// none of them.
@@ -100,6 +106,7 @@ internal sealed class SetIndexBinder(BinderContext ctx, StatementBinder host, Se
                         y2014: "neither identifier-2 — ISO §2014:14.9.35.2 SR2: \"Identifier-2 shall reference a data item of class index\" — nor a "
                         + "numeric operand of arithmetic-expression-1 (ISO §2014:8.8.1)"));
                 return null;
+            case SetOperandKind.Unclassified: return IndexAssignmentSender.Undetermined;
             default: return IndexAssignmentSender.ArithmeticExpression;
         }
     }

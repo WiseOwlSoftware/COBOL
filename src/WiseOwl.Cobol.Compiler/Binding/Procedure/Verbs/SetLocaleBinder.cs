@@ -126,6 +126,7 @@ internal sealed class SetLocaleBinder(BinderContext ctx, StatementBinder host)
                 return toAnswer.Refusal(ctx.Edition);   // the resolver's answer
             return new BoundSetLocale(categories, setsUserDefault, LocaleSetSource.SavedPointer, null, place);
         }
+        if (ctx.Refs.NamedItem(to) is not null) return host.Expr.ResolveSending(to).Refusal(ctx.Edition);   // identifier-10, whose description was refused
         // Neither: the ONE undeclared-locale-name diagnostic, with this site named (SR26).
         ctx.Data.SpecialNames.ResolveLocaleName(to, to.GetText(), $"{first} TO {toTextWritten}",
             ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.35.2 SR25", "§2023:14.9.39.3 SR26", y2014: "§2014:14.9.35.2 SR26")

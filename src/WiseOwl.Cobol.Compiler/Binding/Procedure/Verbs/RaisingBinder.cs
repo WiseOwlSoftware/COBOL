@@ -232,7 +232,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
     /// identifier is undefined (kb/Work PB7268). True having reported.</summary>
     private bool ExceptionNameWithoutKeyword(Core.DataReferenceContext written, EcRaiseSite site, DiagnosticDescriptor rule)
     {
-        if (ctx.Refs.Probe(written) is not null) return false;
+        if (ctx.Refs.NamedItem(written) is not null) return false;
         if (!ExceptionNameRule.TryGet(written.GetText(), site.Context, ctx.Edition.Edition, out var info, out _)) return false;
         string word = WrittenSource.Of(written);
         using var atWord = ctx.Edition.At(written);
@@ -303,9 +303,11 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
                 : (od.Kind is ObjectRefKind.Interface ? "b" : "a", $"no class or interface the RAISING phrase of the "
                     + "procedure division header of the containing source element specifies can be the one "
                     + $"'{od.Written}' names in an expansion — it shall be specified there");
+        if (od.NameRefused) return null;   // the refusal at the USAGE clause is the one diagnostic
         if (od.Kind is ObjectRefKind.Interface)
         {
             var mine = table?.Names.InterfaceOf(od);
+            if (mine is { ClosureUndecided: true }) return null;   // it may inherit from an interface the phrase lists
             foreach (var t in raising)
                 if (t.Kind is RaisingTargetKind.Interface && mine is not null
                     && table?.Names.InterfaceOf(t) is { } listed
@@ -339,6 +341,7 @@ internal sealed class RaisingBinder(BinderContext ctx, StatementBinder host)
             return (sub, $"the RAISING phrase of the procedure division header specifies '{fm.Spelled}', and the "
                 + $"FACTORY phrase is {(od.Factory ? "" : "not ")}specified in the description of identifier-1 — its "
                 + "presence or absence shall be the same in both");
+        if (table?.Names.ClassOf(od) is { LineageUndecided: true }) return null;   // a superclass may be one the phrase lists
         return (sub, $"{what} (or a superclass) shall be specified in the RAISING phrase of the procedure division "
             + "header of the containing source element");
     }

@@ -449,7 +449,7 @@ public static class ArchOracle
     // ── the capture entry (tests/WiseOwl.Cobol.ArchOracle) ──────────────────────────────────────────────────────────
 
     /// <summary>
-    /// <c>capture --out DIR [--jobs N]</c> compiles every case and writes, under DIR, each case's emitted C#
+    /// <c>capture --out DIR [--only IDS] [--jobs N]</c> compiles every case (or only those IDS names) and writes, under DIR, each case's emitted C#
     /// (<c>&lt;id&gt;.g.cs</c>) and diagnostic stream (<c>&lt;id&gt;.diag.txt</c>), <c>cases.tsv</c> — one line
     /// per case, ordinal order: id, population, SHA-256 of the C# (<c>-</c> when none), SHA-256 of the diagnostics, the TreeHash, the
     /// RoslynIlHash (<c>-</c> when none; kb/Work PB6856) and the families of the tree (kb/Work PB6871).
@@ -475,7 +475,7 @@ public static class ArchOracle
             switch (args[i])
             {
                 case "--out" when i + 1 < args.Length: outDir = args[++i]; break;
-                case "--only" when i + 1 < args.Length && verb is "parse" or "memberrefs": only = args[++i]; break;
+                case "--only" when i + 1 < args.Length: only = args[++i]; break;
                 // child-budget-exempt: the oracle's own thread count, see `jobs` above.
                 case "--jobs" when i + 1 < args.Length && int.TryParse(args[i + 1], out int j) && j > 0: jobs = j; i++; break;
                 default: return Usage(stderr, $"unrecognized argument '{args[i]}'");
@@ -551,7 +551,7 @@ public static class ArchOracle
     private static int Usage(TextWriter stderr, string message)
     {
         stderr.WriteLine($"error: {message}");
-        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
+        stderr.WriteLine("usage: WiseOwl.Cobol.ArchOracle list | capture --out DIR [--only IDS] [--jobs N] | parse --out DIR [--only IDS] [--jobs N] | memberrefs --out FILE [--only IDS] [--jobs N]");
         return 2;
     }
 
