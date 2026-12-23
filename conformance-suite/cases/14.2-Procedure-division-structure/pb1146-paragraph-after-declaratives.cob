@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1146-paragraph-after-declaratives
-*> rules: [FMT-14.2.1]
+*> rules: [FMT-14.2.1, 2014-SR-14.4-p1]
 *> source-format: free
 *> portable: unverified
 *>---

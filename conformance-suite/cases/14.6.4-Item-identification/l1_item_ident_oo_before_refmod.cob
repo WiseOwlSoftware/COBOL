@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_item_ident_oo_before_refmod
-*> rules: [GR-14.6.4-3, GR-14.6.4-5, 2014-GR-14.6.4-3, 2014-GR-14.6.4-5]
+*> rules: [GR-14.6.4-3, GR-14.6.4-5, 2014-GR-14.6.4-3, 2014-GR-14.6.4-5,
+*>    2014-GR-14.6.4-p1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

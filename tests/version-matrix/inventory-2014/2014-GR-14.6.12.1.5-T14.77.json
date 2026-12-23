@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.77",
+ "rule-digest": "9de0dcac30a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#CallProgram",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_77; conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects_2002",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 77. Raised by a recursive CALL of an active program (this case; doc_a1_17_call_other_effects_2002). Fatal (§2014:14.6.12.1.2 GR2): the declarative completes normally and NOT REACHED is not printed (this case)."
+}

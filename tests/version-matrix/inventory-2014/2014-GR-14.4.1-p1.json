@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.4.1-p1",
+ "rule-digest": "ad0308d57a3c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sectionDefinition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#CollectSectionBody; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ProcedureTableBuilder.cs#OpenSection",
+ "test-ref": "conformance:cases/14.3@2002-Procedures/2002-GR-14_3_1-p1; conformance:cases/14@2002-Procedure-division/2002-SR-14_3-p1; conformance:cases/14@2002-Procedure-division/2002-SR-14_2-p1",
+ "notes": "§2014:14.4.1. Arms: zero paragraphs and several, section ends before the next section: 2002-GR-14_3_1-p1 (P2A would print); ends at end of the procedure division: 2002-SR-14_3-p1 (PERFORM SEC-B); ends at END DECLARATIVES: 2002-SR-14_2-p1 (the declarative would run on into MAIN-LOGIC)."
+}

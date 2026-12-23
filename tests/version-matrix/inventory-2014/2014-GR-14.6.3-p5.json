@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.3-p5",
+ "rule-digest": "e0f53435a847",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_3-p5",
+ "notes": "§2014:14.6.3. PERFORM and GO TO of an empty paragraph behave as CONTINUE: START, AFTER PERFORM, FELL THROUGH."
+}

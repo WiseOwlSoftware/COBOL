@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3511_implicit_goback_function_method
-*> rules: [GR-14.6.3-3, GR-14.9.18.4-4, GR-14.9.18.4-5]
-*> accept: [2002]
+*> rules: [GR-14.6.3-3, GR-14.9.18.4-4, GR-14.9.18.4-5,
+*>    2014-GR-14.6.2.1.1-p2]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4305_sentences_before_first_paragraph_2002
-      *> rules: [FMT-14.2.1]
+      *> rules: [FMT-14.2.1, 2014-GR-14.4.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

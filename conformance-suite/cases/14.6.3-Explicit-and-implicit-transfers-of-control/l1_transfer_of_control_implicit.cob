@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_transfer_of_control_implicit
-      *> rules: [GR-14.6.3-3]
+      *> rules: [GR-14.6.3-3, 2014-GR-14.6.3-p4, 2014-GR-14.6.3-p7]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7993_object_operands_left_to_right
       *> rules: [GR-14.6.4-7, GR-8.4.3.4.4-1, GR-8.4.3.9.4-1,
-      *>    GR-14.9.23.4-7]
+      *>    GR-14.9.23.4-7, 2014-GR-14.6.4-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified

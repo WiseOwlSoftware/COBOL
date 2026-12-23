@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb351-return-at-end-conditional
-*> rules: [FMT-14.9.34.2]
+*> rules: [FMT-14.9.34.2, 2014-GR-14.5-p5, 2014-SR-14.5-p7,
+*>    2014-GR-14.5-p4]
 *> source-format: free
 *> portable: unverified
 *>---
