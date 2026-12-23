@@ -477,6 +477,7 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
                     chain.Add((level, ownCond, ReportOperandBinder.EntryRepetitions(columns, ownOccurs), entryName));
                     return;
                 }
+                _d.Demand.DescribedPrintable(ge, pic);
                 // §2023:13.18.60.3 SR7 over a usage NO clause ever stated — one IMPLIED by the picture
                 // character-string (§2023:13.18.60.4 GR7/GR8: "The implicit or explicit USAGE DISPLAY clause…", "The
                 // implicit or explicit USAGE NATIONAL clause…"). A usage this entry or an enclosing group entry

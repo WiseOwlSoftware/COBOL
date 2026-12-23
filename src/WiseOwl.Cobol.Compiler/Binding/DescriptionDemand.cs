@@ -461,6 +461,24 @@ internal sealed class DescriptionDemand(DataBinder owner)
     /// instead of re-deriving it from the clauses written on the entry.</summary>
     internal DataItem? ItemOf(Core.DataDescriptionEntryContext entry) => _entryItems.GetValueOrDefault(entry);
 
+    private readonly Dictionary<Core.ReportGroupEntryContext, PicInfo> _reportPictures = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<Core.ValueClauseOperandContext, string> _valueTexts = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>The printable item of <paramref name="entry"/> has <paramref name="picture"/>, written or implied by its VALUE literal
+    /// (<see cref="DataBinder.ReportPrintablePicture"/>).</summary>
+    internal void DescribedPrintable(Core.ReportGroupEntryContext entry, PicInfo picture) => _reportPictures[entry] = picture;
+
+    /// <summary>The picture of the printable item <paramref name="entry"/> describes, or null for an entry that describes none.</summary>
+    internal PicInfo? ReportPictureOf(Core.ReportGroupEntryContext entry) => _reportPictures.GetValueOrDefault(entry);
+
+    /// <summary>The VALUE operand <paramref name="operand"/> stands for the literal <paramref name="text"/>
+    /// (<see cref="DataBinder.RawValueOperandText"/>).</summary>
+    internal void ReadValueOperand(Core.ValueClauseOperandContext operand, string text) => _valueTexts[operand] = text;
+
+    /// <summary>The text of the literal the VALUE operand <paramref name="operand"/> stands for (a constant-name's literal, a
+    /// concatenation expression's equivalent one), or null for an operand that stands for none.</summary>
+    internal string? ValueTextOf(Core.ValueClauseOperandContext operand) => _valueTexts.GetValueOrDefault(operand);
+
     /// <summary><paramref name="item"/>'s OCCURS clause, whose bounds bind once the item exists and is linked
     /// (<see cref="DataBinder.BindTableBounds"/>).</summary>
     internal void DeferTableBounds(DataItem item, Core.OccursClauseContext occurs) => _pendingTableBounds[item] = occurs;

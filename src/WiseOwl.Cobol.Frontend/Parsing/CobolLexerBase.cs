@@ -206,6 +206,12 @@ public closed class CobolLexerBase : Lexer
     // never subscripts, so every '(' is unambiguously a group (confirmed by token dump, DESIGN §4.1): GROUPING-PAREN-ONLY.
     private bool _primeDirectiveExpr;
 
+    // The primed text is a LIST of operands (the DISPLAY directive's, §2023:7.3.12.2), so between two of them, outside every
+    // parenthesis, a sign that touches its digits begins a literal as it does in a list region: `>>DISPLAY 1 -1` writes two
+    // operands, for a binary operator is followed by a space (§2023:8.7.1). A single operand or a condition has no such place, and
+    // its `1 -1` is an operator without its space.
+    private bool _primeOperandList;
+
     private bool InListRegion() => _openListRegions > 0;
 
     // ⛔ A LIST SEPARATOR IS A BOUNDARY ONLY BETWEEN AN ITEM THAT HAS ENDED AND ONE THAT BEGINS. The comma or
@@ -269,7 +275,12 @@ public closed class CobolLexerBase : Lexer
 
     // Fragment re-parse hook (the compile-time directive-expression parse): treat the WHOLE input as a directive
     // operand / cce region — DEFINED is a token and every '(' groups (DESIGN §4.1).
-    public void PrimeDirectiveExpr() => _primeDirectiveExpr = true;
+    // operandList: the region is a list of operands (_primeOperandList).
+    public void PrimeDirectiveExpr(bool operandList = false)
+    {
+        _primeDirectiveExpr = true;
+        _primeOperandList = operandList;
+    }
 
     // IDENTIFIER's action in a primed directive expression: the §2023:7.3.8.4.4 keyword DEFINED is the one word the region
     // makes a token (a virtual token — see the tokens block). Reached only when primed, so the Text it reads is never
@@ -392,7 +403,7 @@ public closed class CobolLexerBase : Lexer
     // before the input index.
     private bool SignedLiteralCanStart()
     {
-        if (!InListRegion()) return false;
+        if (!InListRegion() && !(_primeOperandList && _parenRegions.Count == 0)) return false;
         int start = TokenStartCharIndex;
         int before = InputStream.LA(start - 1 - InputStream.Index);   // LA(-k) is the character k before the index
         return before == ' ' || before == '\n' || before == ',' || before == ';'
