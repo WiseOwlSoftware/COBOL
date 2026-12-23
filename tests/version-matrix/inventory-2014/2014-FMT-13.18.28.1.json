@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.28.1",
+ "rule-digest": "e622ce512129",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupIndicateClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupClause",
+ "test-ref": "conformance:cases/13.18.28@2014-GROUP-INDICATE-clause/2014-FMT-13_18_28_1; conformance:cases/13.13@2002-REPORT-GROUP-DESCRIPTION-ENTRY/g2-rgd-elementary-clauses; conformance:cases/13.18.28-GROUP-INDICATE/l1c12_group_indicate",
+ "notes": "§2014:13.18.28.1. Arms: GROUP INDICATE: g2-rgd-elementary-clauses; INDICATE omitted: l1c12_group_indicate; INDICATE without GROUP: this case."
+}

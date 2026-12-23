@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.34.1",
+ "rule-digest": "d9efafbc5646",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#linageClause; src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#Begin",
+ "test-ref": "conformance:cases/13.18.34-LINAGE/pb524_linage_operand_shapes; conformance:cases/13.18.34-LINAGE/pb489_linage_qualified_operands; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85; conformance:cases/13.18.34-LINAGE/pb489-linage-phrases-out-of-order; conformance:cases/13.18.34@2014-LINAGE-clause/2014-FMT-13_18_34_1",
+ "notes": "§2014:13.18.34.1. Arms: data-name and integer operands, each phrase, the optional words written and omitted: pb524, pb489_linage_qualified_operands, pb523; the phrases out of the printed order refused: pb489-linage-phrases-out-of-order (COBOL1970). A phrase written twice: the refusal in place-r36b."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.37-T1.1",
+ "rule-digest": "fb02dc41ea16",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format",
+ "notes": "§2014:15.37 T1 row 1: the ANU lines MOVE FORMATTED-TIME of an alphanumeric literal to PIC X (ANU-EXT=[12:34:56]); a national typing would refuse the MOVE. MATCH at 2014."
+}

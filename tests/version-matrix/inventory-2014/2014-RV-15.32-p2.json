@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.32-p2",
+ "rule-digest": "abd06ed5822c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_32-p2; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_30-p1",
+ "notes": "§2014:15.32 p2. Arms: a value with decimals: 2002-RV-15_30-p1; not integer: this case (MOD(EXP10(0.5) 3) refused, COBOL1627)."
+}

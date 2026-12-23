@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.30.1",
+ "rule-digest": "71b868c2211a",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight",
+ "notes": "Screen handling is not claimed (§2014:A.4.1 item 16; docs/conformance row 2014-DOC-A.4.1-16). a42-screen-highlight is refused by name (COBOL1560) at 2014, rerun. The same holds for every arm of the format, since the clause is refused whole. "
+}
