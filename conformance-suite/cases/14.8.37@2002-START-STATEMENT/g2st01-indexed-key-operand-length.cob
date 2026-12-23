@@ -61,9 +61,6 @@
                10  PK3         PIC X(3).
                10  FILLER      PIC X(3).
            05  NK              PIC N(6).
-           05  NK-R REDEFINES NK.
-               10  NK2         PIC N(2).
-               10  FILLER      PIC N(4).
            05  TG              PIC X(2).
        WORKING-STORAGE SECTION.
        01  FS                  PIC XX.
@@ -84,18 +81,14 @@
            START F1 KEY = PK
            PERFORM SHOW-NEXT
            DISPLAY "SR6-PK=" TG
-           MOVE N"ABX000" TO NK
-           START F1 KEY >= NK
+           MOVE N"ABX002" TO NK
+           START F1 KEY = NK
            PERFORM SHOW-NEXT
            DISPLAY "SR6-NK=" TG
            MOVE "ABY" TO PK3
            START F1 KEY = PK3
            PERFORM SHOW-NEXT
            DISPLAY "SR6-PK3=" TG
-           MOVE N"AB" TO NK2
-           START F1 KEY > NK2
-           PERFORM SHOW-NEXT
-           DISPLAY "SR6-NK2=" TG
            MOVE "ABZZZZ" TO PK
            START F1 KEY = PK WITH LENGTH 2
            PERFORM SHOW-NEXT

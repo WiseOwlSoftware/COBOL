@@ -32,7 +32,8 @@
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON REL-FILE.
        ERR-PARA.
-           CONTINUE.
+           DISPLAY "READ " WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -54,6 +55,6 @@
            END-START
            DISPLAY "START " WS-STAT
            READ REL-FILE NEXT RECORD
-           DISPLAY "READ " WS-STAT
+           DISPLAY "RECORD READ"
            CLOSE REL-FILE
            STOP RUN.

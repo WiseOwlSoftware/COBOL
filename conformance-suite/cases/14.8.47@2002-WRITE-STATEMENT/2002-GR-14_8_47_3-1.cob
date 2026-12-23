@@ -30,7 +30,8 @@
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON TFILE.
        ERR-PARA.
-           CONTINUE.
+           DISPLAY "WRITE " WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -42,6 +43,6 @@
            DISPLAY "OPEN " WS-STAT
            MOVE "KLMNOPQRST" TO TREC
            WRITE TREC
-           DISPLAY "WRITE " WS-STAT
+           DISPLAY "WRITE ACCEPTED"
            CLOSE TFILE
            STOP RUN.

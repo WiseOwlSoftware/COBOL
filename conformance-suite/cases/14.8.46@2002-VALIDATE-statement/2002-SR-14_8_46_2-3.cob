@@ -18,9 +18,9 @@
        01  IN-REC.
            05  IN-NUM      PIC 9(3).
        01  STATUS-ITEMS.
-           05  ST-ERR      PIC X
+           05  ST-ERR      PIC X VALUE SPACE
                VALIDATE-STATUS IS "E" WHEN ERROR FOR IN-NUM.
-           05  ST-OK       PIC X
+           05  ST-OK       PIC X VALUE SPACE
                VALIDATE-STATUS IS "K" WHEN NO ERROR FOR IN-NUM.
        PROCEDURE DIVISION.
        MAIN-PARA.

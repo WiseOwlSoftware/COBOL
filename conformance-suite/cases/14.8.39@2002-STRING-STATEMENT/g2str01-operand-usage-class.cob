@@ -73,7 +73,11 @@
            STRING NS NZ DELIMITED BY SIZE N"AB*C" DELIMITED BY N"*"
                   INTO NR
            END-STRING
-           DISPLAY "NAT=[" FUNCTION DISPLAY-OF(NR) "]"
+           IF NR = N"XYZ 7AB-"
+               DISPLAY "NAT=RIGHT"
+           ELSE
+               DISPLAY "NAT=WRONG"
+           END-IF
            STRING "A" N9 "B" DELIMITED BY SIZE INTO RN
            END-STRING
            DISPLAY "NUMN=[" RN "]"

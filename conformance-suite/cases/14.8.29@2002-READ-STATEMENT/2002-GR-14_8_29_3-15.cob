@@ -27,13 +27,14 @@
        WORKING-STORAGE SECTION.
        01  WS-KEY  PIC 9(4).
        01  WS-STAT PIC XX.
-       01  WS-ERR  PIC X VALUE "N".
        PROCEDURE DIVISION.
        DECLARATIVES.
        ERR-SEC SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON RFILE.
        ERR-PARA.
-           MOVE "Y" TO WS-ERR.
+           DISPLAY WS-STAT
+           DISPLAY "USE PROCEDURE"
+           STOP RUN.
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN-PARA.
@@ -51,7 +52,6 @@
            DISPLAY WS-STAT
            READ RFILE NEXT RECORD
            END-READ
-           DISPLAY WS-STAT
-           DISPLAY WS-ERR
+           DISPLAY "RECORD READ"
            CLOSE RFILE
            STOP RUN.

@@ -29,7 +29,8 @@
        F1-ERR SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
        F1-ERR-P.
-           CONTINUE.
+           DISPLAY WS-STAT
+           STOP RUN.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-P.
@@ -38,5 +39,5 @@
            CLOSE F1 WITH LOCK
            DISPLAY WS-STAT
            OPEN OUTPUT F1
-           DISPLAY WS-STAT
+           DISPLAY "OPENED AGAIN"
            STOP RUN.
