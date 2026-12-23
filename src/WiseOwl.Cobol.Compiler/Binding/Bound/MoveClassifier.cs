@@ -329,6 +329,9 @@ public static class MoveClassifier
         // THROUGH alias RECEIVER is a group item (§2023:13.18.45.4 GR2) exactly as it is a group SENDER — this line
         // does not re-spell the structural test, which would answer the two sides differently.
         if (IsGroupPlace(target)) return MoveKind.Group;
+        // A variable-length group sent to a bit or national group: both are group items, so GR9 moves them by their
+        // corresponding tables; GR4's "treated as elementary" is for a move that "does not reference a variable-length group".
+        if (VariableLengthGroupSender(source, target) is not null) return MoveKind.Group;
         if (IsGroupSender(source)) return MoveKind.GroupToElementary;
         // A slice is never numeric (§2023:8.4.3.3.4 GR6c), so only a whole receiver (one that denotes its item)
         // can be sent a number by a fill.
@@ -351,8 +354,9 @@ public static class MoveClassifier
     /// </summary>
     public static bool CanClassify(MoveKind kind, Table16Category sender, Table16Category receiver) => kind switch
     {
-        // IsGroupPlace(target): an alphanumeric group or a level-66 THROUGH alias, neither of which is a Table 16 heading.
-        MoveKind.Group => receiver is Table16Category.None,
+        // IsGroupPlace(target): an alphanumeric group or a level-66 THROUGH alias, neither of which is a Table 16 heading. A national or bit group
+        // reads as its as-if picture's heading, and is here only for a variable-length group sender (GR9), which has no heading.
+        MoveKind.Group => receiver is Table16Category.None || sender is Table16Category.None && receiver is Table16Category.National or Table16Category.Boolean,
         // IsGroupSender(source) into an elementary receiver (a bit or national group receiver reads as its as-if picture's heading).
         MoveKind.GroupToElementary => sender is Table16Category.None && receiver is not Table16Category.None,
         // SendsNumber: a figurative (None) or an ALL literal (its literal's category) into a numeric or numeric-edited receiver.
