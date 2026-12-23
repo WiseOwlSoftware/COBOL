@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.15.1",
+ "rule-digest": "990662132714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#generateStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupReference; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindGenerate",
+ "test-ref": "conformance:cases/14.9.15@2014-GENERATE-statement/2014-FMT-14_9_15_1; conformance:cases/14.8.15@2002-GENERATE-STATEMENT/g2-generate-first-and-later",
+ "notes": "§2014:14.9.15.1. data-name-1, bare and qualified, and report-name-1: g2-generate-first-and-later; GENERATE with no operand refused: the draft."
+}

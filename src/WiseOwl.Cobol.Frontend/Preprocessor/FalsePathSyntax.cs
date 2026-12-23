@@ -17,14 +17,15 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// <list type="bullet">
 /// <item>COPY statements, by the parse of an included one, without their library text
 /// (<see cref="CopyProcessor.CheckOmittedCopyStatements"/>);</item>
-/// <item>literal text-words (§2002:7.1.1.4 2)): closed, their content within the literal rules, and the separators required
+/// <item>literal text-words (§2002:7.1.1.4 2)): closed, of a format the edition has, their content within the literal rules, and the separators required
 /// before and after them written (<see cref="InitialTextLiterals.Of(in TextWord, EditionInfo)"/>); the text of an embedded
 /// precompiler block is another language and holds none;</item>
 /// <item>constant entries specifying a FROM phrase: compilation-variable-name-1 written after FROM, then the separator period
 /// (§2002:13.9.1; §2014:13.10.1; §2023:13.10.2; <see cref="ConstantEntryFromPhrase"/>).</item>
 /// </list>
 /// The other two elements are judged where they already are, on every path: a compiler directive by the driver itself, which
-/// parses the operands of a directive in an omitted branch without evaluating them, and the indicators by logical conversion,
+/// refuses a <c>&gt;&gt;</c> line that heads no directive of the edition and asks the operands of a directive in an omitted
+/// branch the rules of their written form, and the indicators by logical conversion,
 /// which reads every line before conditional compilation begins. A debugging line is left alone: without WITH DEBUGGING
 /// MODE it is a comment line, which the true path's screen does not read either.
 /// </summary>
@@ -39,19 +40,21 @@ internal static class FalsePathSyntax
         var copies = copy?.CheckOmittedCopyStatements(omitted) ?? [];
         var words = TextWordScanner.MatchWords(text, edition.HasCompilerDirectives);
         int nextCopy = 0;
+        bool pseudoText = false;   // of a REPLACE statement, which is not read here
         for (int i = 0; i < words.Count; i++)
         {
             var word = words[i];
             while (nextCopy < copies.Count && copies[nextCopy].End <= word.Start) nextCopy++;
             if (nextCopy < copies.Count && copies[nextCopy].Start <= word.Start) continue;   // judged by the statement's parse
             if (TextCarrier.DebugLine.HoldsLineAt(text, word.Start)) continue;
-            if (InitialTextLiterals.EmbeddedBlockEnd(word, edition) is var blockEnd and > 0)
+            if (word.Kind == TextWordKind.PseudoTextDelimiter) pseudoText = !pseudoText;
+            else if (InitialTextLiterals.EmbeddedBlockEnd(word, edition) is var blockEnd and > 0)
             {
                 while (i + 1 < words.Count && words[i + 1].Start < blockEnd) i++;
             }
             else if (word.Kind == TextWordKind.Literal)
-                foreach (var v in InitialTextLiterals.Of(word, edition))
-                    diagnostics.ReportError(v.Descriptor.Code, v.Message + " — " + Rule(edition), omitted.LocateAt(v.At), default);
+                foreach (var v in InitialTextLiterals.Of(word, edition, pseudoText))
+                    diagnostics.Report(v.Code, v.Severity, v.Message + " — " + Rule(edition), omitted.LocateAt(v.At), default, v.Flag);
             else if (ConstantEntryFromPhrase.At(words, i) is { } entry
                 && ConstantEntryFromPhrase.Incorrect(words, entry, textMayGoOn: false) is { } incorrect)
                 diagnostics.ReportError(DiagnosticDescriptors.COBOL0001.Code,

@@ -271,7 +271,7 @@ public sealed class ParseRecoveryCascadeTests
     // A statement still short of its operand is refused at the word by its own fault, not taken for the left IF's phrase.
     [InlineData("IF W-N = 1 DISPLAY \"Q\" IF W-K = 1 END-IF ADD 1 TO ELSE DISPLAY \"Z\".", "COBOL2072@END-IF", "COBOL5506@ELSE")]
     // A phrase word met after the sentence's period is the next sentence's: no left statement awaits it.
-    [InlineData("IF W-N = 1 DISPLAY \"Q\" IF W-K = 1 END-IF. ELSE DISPLAY \"Z\".", "COBOL2072@END-IF", "COBOL0001@ELSE")]
+    [InlineData("IF W-N = 1 DISPLAY \"Q\" IF W-K = 1 END-IF. ELSE DISPLAY \"Z\".", "COBOL2072@END-IF", "COBOL9642@ELSE")]
     public void APhraseWordOfAStatementTheRecoveryLeft_IsItsOwn_AndDrawsNoSecondReport(string statements, params string[] diagnostics)
         => AssertDiagnostics(statements, diagnostics);
 

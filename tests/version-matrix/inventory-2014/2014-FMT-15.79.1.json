@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.79.1",
+ "rule-digest": "275cf955332a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/2002-RV-15_69_3-5-2; conformance:cases/12.3.7-SPECIAL-NAMES/pb101_standard_compare; conformance:cases/15.79@2014-STANDARD-COMPARE-function/2014-RV-15_79_3-4; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.79.1. FUNCTION STANDARD-COMPARE, the printed format. Suite cases run at 2014: two arguments [2002-RV-15_69_3-5-2]; ordering-name-1 alone and with argument-4: its L1..L4 lines change [pb101_standard_compare]; argument-4 without ordering-name-1 [2014-RV-15_79_3-4]. The unit test's STANDARD-COMPARE row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for one argument fewer than the format requires and for one argument beyond the last."
+}

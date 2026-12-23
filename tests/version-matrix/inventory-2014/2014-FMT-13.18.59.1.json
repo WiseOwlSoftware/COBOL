@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.59.1",
+ "rule-digest": "9f4f5ca9cdb9",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.59-UNDERLINE/a42-screen-underline",
+ "notes": "§2014:13.18.59.1. Format is the one word UNDERLINE (screen description clause); same diagram in 2002 and 2023. WiseOwl does not claim screen handling (docs/CONFORMANCE.md: SCREEN handling is a refusal). a42-screen-underline: COBOL1560 naming the UNDERLINE clause would disappear if the clause were silently accepted."
+}

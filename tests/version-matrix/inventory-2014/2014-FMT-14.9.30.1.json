@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.30.1",
+ "rule-digest": "43f45889176b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#releaseStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+ "test-ref": "conformance:cases/14.9.30@2014-RELEASE-statement/2014-FMT-14_9_30_1; conformance:cases/14.8.30@2002-RELEASE-STATEMENT/2002-FMT-14_8_30_1",
+ "notes": "§2014:14.9.30.1. No FROM, FROM identifier-1, FROM literal-1: 2002-FMT-14_8_30_1; two FROM operands refused: the draft."
+}

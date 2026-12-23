@@ -24,7 +24,7 @@ public sealed class AutoBackendTests
     private sealed class StubIlPrinter : TreePrinterBackend
     {
         public override BackendId Id => BackendId.CilCecil;
-        internal override BackendArtifact Print(EmitModule module, BoundCompilation program, BackendOptions options) =>
+        internal override BackendArtifact PrintModule(EmitModule module, BoundCompilation program, BackendOptions options) =>
             throw new InvalidOperationException("the IL emitter printed a module Admission declined");
     }
 

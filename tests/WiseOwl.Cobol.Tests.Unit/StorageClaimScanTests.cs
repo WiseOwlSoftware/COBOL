@@ -163,6 +163,31 @@ public sealed class StorageClaimScanTests
         Assert.Equal(withoutUf, otherName);
     }
 
+    /// <summary>Every form of an activation whose arguments may be passed by reference (§2023:14.2.3 GR8): the word FUNCTION may be
+    /// omitted (§2023:8.4.3.2.3 SR2), and an inline invocation has INVOKE's arguments (§2023:8.4.3.4.4 GR1). TBL (GA) is a data
+    /// reference like UF (GA) until the asking element names UF a function.</summary>
+    [Fact]
+    public void AnActivationWithoutTheWordFunctionAndAnInlineOneAreClaimed()
+    {
+        var program = Parse(
+            "       IDENTIFICATION DIVISION.\r\n"
+            + "       PROGRAM-ID. FORMSP.\r\n"
+            + "       DATA DIVISION.\r\n"
+            + "       WORKING-STORAGE SECTION.\r\n"
+            + "       01 GA PIC X.\r\n"
+            + "       01 GB PIC X.\r\n"
+            + "       PROCEDURE DIVISION.\r\n"
+            + "           MOVE UF (GA, GB OF GC, \"A\") TO GB\r\n"
+            + "           MOVE TBL (GA) TO GB\r\n"
+            + "           MOVE OBJ :: \"M\" (GB, OMITTED, GA) TO GB\r\n"
+            + "           GOBACK.\r\n"
+            + "       END PROGRAM FORMSP.\r\n");
+        var scan = new StorageClaimScan();
+
+        Assert.Equal(["GA", "GB OF GC", "GB[invoke]", "GA[invoke]"],
+            scan.ByReferenceOperands(program.procedureDivision(), name => name.Text == "UF", _ => false).Select(Show));
+    }
+
     [Fact]
     public void TheTreeIsWalkedOnce_HoweverManyRegionsAskAndInWhateverOrder()
     {

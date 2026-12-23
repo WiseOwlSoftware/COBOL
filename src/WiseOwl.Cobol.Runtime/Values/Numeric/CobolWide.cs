@@ -77,8 +77,8 @@ public readonly struct CobolWide
     internal bool TryToInt128(out Int128 value)
     {
         value = 0;
-        if (_hi != 0 || _lo > (UInt128)Int128.MaxValue) return false;
-        value = _negative ? -(Int128)_lo : (Int128)_lo;
+        if (_hi != 0 || _lo > (UInt128)Int128.MaxValue + (_negative ? UInt128.One : UInt128.Zero)) return false;
+        value = unchecked(_negative ? -(Int128)_lo : (Int128)_lo);
         return true;
     }
 
@@ -267,6 +267,15 @@ public readonly struct CobolWide
     }
 
     private static CobolSizeError Overflow() => CobolSizeError.IntermediateOverflow("a native intermediate exceeds the exact 256-bit range");
+
+    /// <summary>⛔ THE RANGE OF THE NATIVE INTERMEDIATE DATA ITEM, A SCALED <see cref="Int128"/> (§2023:14.7.5 case 5; DOC-A.1-179): the value itself, or the size
+    /// error condition with EC-SIZE-OVERFLOW where <paramref name="taken"/> has that condition and the unscaled value leaves the carrier. The compiler asks it of
+    /// a sum, a difference and a negation of carrier values that it forms here because their digit bounds do not prove that the carrier holds the result, in a statement
+    /// that takes the condition; elsewhere the exact value stands (DOC-A.1-70).
+    /// The report compose, compiled once for every presenting statement, passes the presenting statement's enablement at run time.</summary>
+    [GeneratedCodeCallable]
+    public static CobolWide InIntermediateRange(CobolWide value, SizeChecks taken) =>
+        (taken & SizeChecks.Overflow) == 0 || value.TryToInt128(out _) ? value : throw CobolSizeError.Overflow("intermediate sum exceeds the Int128 carrier");
 
     [GeneratedCodeCallable]
     public static CobolWide Negate(CobolWide a) => new(!a._negative, a._hi, a._lo);

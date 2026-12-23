@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-154",
+ "rule-digest": "ad2983ec54cd",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-154; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Lowering/Verbs/FileRegistrationEmitter.cs#RecordFormatRegistration",
+ "test-ref": "conformance:cases/13.18.51@2014-SELECT-WHEN-clause/2014-GR-13_18_51_3-5; conformance:wiseowl/cases/13.18.51-SELECT-WHEN-clause/select_when_without_code_set_or_format_has_no_effect",
+ "notes": "§2014:A.1 item 154, §2014:13.18.51.3 GR5. With neither CODE-SET nor FORMAT no record description is selected: records that match no SELECT WHEN are written and read successfully, where a clause that took effect would give status 45."
+}

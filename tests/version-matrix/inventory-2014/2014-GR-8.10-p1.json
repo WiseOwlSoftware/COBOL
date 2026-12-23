@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.10-p1",
+ "rule-digest": "59ecd942e06c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find; src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWords.AdmitsAsKeyword",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_10-p1; conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_1; conformance:cases/8.10-Context-sensitive-words/pb8160_inspect_backward_before_2023; conformance:cases/8.10-Context-sensitive-words/pb8160_record_varying_bytes_before_2023; conformance:cases/8.10-Context-sensitive-words/pb8160-dynamic-length-structure-name; conformance:cases/8.10-Context-sensitive-words/pb8160_dynamic_length_structure_free_position; conformance:cases/8.10-Context-sensitive-words/pb8160-object-view-only-qualified; conformance:cases/8.10-Context-sensitive-words/pb8160-alphabet-ucs-4-through",
+ "notes": "§2014:8.10 p1. A listed word in its context is the keyword: the pb8160 refusals (COBOL9600) use it there as a name. Outside the context it is an ordinary word: 2002-GR-8_10-p1, 2002-SR-8_10-T1_1 and pb8160_dynamic_length_structure_free_position. A word that only a later list has is free: pb8160_inspect_backward_before_2023 and pb8160_record_varying_bytes_before_2023."
+}

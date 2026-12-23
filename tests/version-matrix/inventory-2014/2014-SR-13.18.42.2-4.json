@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.42.2-4",
+ "rule-digest": "adce2fa12a7a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#ScreenInheritedPropertyNames",
+ "test-ref": "conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-4; conformance:cases/13.18.42-PROPERTY/pb1274-property-name-of-later-superclass; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-in-superclass; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-named-in-superclass; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-named-in-superclass; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-superclass-names; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-superclass-method-name-refused; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/g2-property-superclass-clause-name-refused; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-4-legal",
+ "notes": "§2014:13.18.42.2 SR4. Property-name of an indirect superclass, two levels up: refused COBOL2563 [2014-SR-13_18_42_2-4]; the same three classes with another name accepted [2014-SR-13_18_42_2-4-legal]. Direct superclass: named by a PROPERTY clause [g2-property-superclass-clause-name-refused], by a method with the PROPERTY phrase, as the NOTE says [g2-property-superclass-method-name-refused], and written later in the group [pb1274-property-name-of-later-superclass]: each refused; other names accepted [g2-property-superclass-names]. Names given through TYPE and SAME AS: refused [pb7851-property-of-a-type-in-superclass, pb7851-property-of-a-type-named-in-superclass, pb7851-property-same-as-named-in-superclass]."
+}

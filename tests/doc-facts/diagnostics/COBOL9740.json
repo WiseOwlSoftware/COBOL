@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9740",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "program-text-beyond-limit",
+      "severity": "error",
+      "title": "IMPLEMENTOR-DEFINED LIMIT. The literals of the compilation group are more text than one .NET assembly holds: 16 MB, about 8,300,000 characters. Each different literal counts once; the text that ALL literal and the other figurative constants repeat does not count. ISO §2023:4.5: 'Translation may be unsuccessful due to factors other than lack of conformance of a compilation group', and its NOTE names 'the limits of an implementation'. The limit is documented in the conformance statement, section 3 D-PROGRAM-TEXT.",
+      "rule": "ISO §2023:4.5",
+      "rule1985": "§1985:I.1.7"
+    }
+  ]
+}

@@ -238,7 +238,8 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
 - **The §2023:14.6.13.2 EXEMPTION TABLE IS A STRUCTURE, not a per-rule flag (`Lowering/Emit/SendingRef.cs`).** The
   clause states five sibling conditions over ONE subject — the content of a sending operand that is not valid —
   and each carries its own list of contexts in which the reference is exempt. `SendingRef` names the context ONCE
-  at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`) and each
+  at the reference site (`Normal` · `ClassCondition` · `SignCondition` · `SameUsageMove` · `Validate`, and `NotReferenced` for a read that references
+  no content, which every rule exempts) and each
   rule reads its own list off it: `FixedPointChecked()` is rule 2's TWO exemptions (class condition, VALIDATE),
   `FloatChecked()` is rule 3's FOUR (those two plus a sign condition and a same-usage MOVE). **A boolean could not
   carry both**, which is why the retired `floatCheck` / `floatSendingExempt` pair could only ever serve rule 3 —
@@ -258,6 +259,9 @@ propagation slot + the EC-ARGUMENT-FUNCTION ambient gate), `EcFunctions` (§2023
   boolean RESULT. **`CobolBool.Sending`** raises it, at BOTH boolean sending-read channels: the value channel
   (`BooleanRenderer`'s `BoundBoolRef`) and the character channel (`FieldCharacters`' verbatim read, the one place a character read of an item whose
   stored image is its value decides the category question, which a bare `PlaceTree.Read` could not hold).
+  The category asked is the operand's own: a reference-modified item has its item's class and category, a numeric or edited one alphanumeric
+  (§2023:8.4.3.3.4 GR6, `RefModPlace.Category`), so the part of a boolean item is checked and the part of a numeric one is not. The operand
+  positions of every statement, with the class of each, are the table of kb/Work PB8186.
   **`CobolClass.IsBoolean`** is §2023:8.8.4.4.4 GR3 e's predicate for the class condition; rule 1's test differs from it
   at exactly ZERO LENGTH — the class condition is false there (§2023:8.8.4.4.4 GR1) while rule 1 has no content to
   call invalid (the clause's closing paragraph), and zero-length boolean operands are ordinary (§2023:8.8.2 NOTE 2) —
@@ -738,7 +742,9 @@ exception" (§2023:14.9.49.4 GR13 a); §2023:14.9.28.4 GR20 for a WHEN phrase), 
 AT NEXT STATEMENT leaves it; at COBOL-2002 and 2014 execution goes on "as specified in the statement for normal execution" and the statement
 finishes (`DialectBehavior.NonfatalProcedureLeavesTheStatement`). Two things make a 2023 statement go on: a rule of the condition
 (`AfterProcedure`: the range is empty, the length is 0 or clamped) and a rule of the statement (`NonfatalGoesOnChecking`: GENERATE, TERMINATE,
-VALIDATE). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
+VALIDATE). One thing ends it in every edition that has the phrase's rule, with a procedure or without one: a condition raised while an
+arithmetic statement with a SIZE ERROR phrase identifies its operands (`IdentificationEndsStatement`; "execution of the arithmetic
+statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
 `ActivationContext.HandledNonfatals`, and a statement with a NOT phrase compares the count before and after (`ConditionalPhrase.Gated`). The
 determination, with each rule quoted, is D-NONFATAL-PROCEDURE-COMPLETION (`docs/conformance/3/`). A RESUME is different — it is
 an explicit transfer — and it unwinds through `RaiseResumeSignal`, a type DISTINCT from `ResumeSignal` because the

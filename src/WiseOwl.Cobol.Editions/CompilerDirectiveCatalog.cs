@@ -40,12 +40,16 @@ public static class CompilerDirectiveCatalog
     public static IEnumerable<string> Words => Map.Value.Keys.Order(StringComparer.Ordinal);
 
     /// <summary>The registry row gating <paramref name="word"/>, or <see langword="null"/> when the word heads no
-    /// recognized directive — an unrecognized <c>&gt;&gt;</c> word is LEFT IN the text so it surfaces downstream
-    /// as a syntax error (catching typos like <c>&gt;&gt;IFF</c>) rather than being silently swallowed.</summary>
+    /// recognized directive (<c>&gt;&gt;IFF</c>), which the conditional-compilation stage refuses by name.</summary>
     public static ConstructDialectStatus? Find(string word) => Map.Value.GetValueOrDefault(word);
 
     /// <summary>True when <paramref name="word"/> heads a recognized ISO §2023:7.3 compiler directive.</summary>
     public static bool IsDirective(string word) => Map.Value.ContainsKey(word);
+
+    /// <summary>True when <paramref name="word"/> heads a compiler directive <paramref name="edition"/> has: introduced at or before
+    /// it and not removed by it.</summary>
+    public static bool IsInForce(string word, EditionInfo edition) =>
+        Find(word) is { } row && row.Window.IsInForceAt(edition.Year);
 
     /// <summary>
     /// The ONE edition gate for a compiler-directive line (§2023:7.3.3 SR6 + §2023:7.3.2): reject <paramref name="word"/>

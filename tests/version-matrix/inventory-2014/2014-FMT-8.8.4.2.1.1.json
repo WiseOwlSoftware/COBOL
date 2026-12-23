@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.8.4.2.1.1",
+ "rule-digest": "6072160143d5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.2.1@2002-Negated-conditions/2002-FMT-8_8_4_2_1_1; conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
+ "notes": "§2014:8.8.4.2.1.1 NOT condition-1. Arm: negation of a condition (2002-FMT-8_8_4_2_1_1; l1_perform_until_condition_forms)."
+}

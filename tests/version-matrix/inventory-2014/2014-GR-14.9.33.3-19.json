@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-19",
+ "rule-digest": "2162939d82b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb8135_rewrite_file_operand_size_depending; conformance:cases/14.8.47@2002-WRITE-STATEMENT/pb5579_relative_write_rewrite_2002; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/_unassigned/pb2848_lock_ceiling_after_record_rules; conformance:cases/14.9.33@2014-REWRITE-statement/2014-GR-14_9_33_3-19",
+ "notes": "§2014:14.9.33.3 GR19, RECORD VARYING 2 TO 6. 2014-GR-14_9_33_3-19: on an indexed file with DEPENDING ON, record-name-1 of 1 and 7 bytes and literal-1 of 7 and 1 bytes give 44 and the record stays, 2 and 6 bytes give 00; on an indexed and a relative file without DEPENDING ON, identifier-1 of 7 and 1 bytes gives 44, of 2 and 6 bytes 00. Relative file with DEPENDING ON, record-name-1 of 1 and 7 bytes: 44, record unchanged [pb5579_relative_write_rewrite_2002]. Operand and DEPENDING ON item that disagree, relative and indexed, dynamic, random and sequential access [pb8135_rewrite_file_operand_size_depending]. Indexed record-name-1 above the range, RW 44 [l1c23_record_varying_bounds_depending], and below it, X-RW-SHORT 44 [pb2848_lock_ceiling_after_record_rules]. A compiler that measured the DEPENDING ON item alone, or one organization alone, would print 00. The words on the FORMAT clause have no case: format 2 of the file description entry has no FORMAT clause (§2014:13.4.4.2 SR6), and the compiler refuses one there (COBOL2604)."
+}

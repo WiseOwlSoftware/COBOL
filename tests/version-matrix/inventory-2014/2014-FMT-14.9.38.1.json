@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.38.1",
+ "rule-digest": "2d6df9657436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#stopStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#BindTerminationStatus; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun",
+ "test-ref": "conformance:cases/14.9.38@2014-STOP-statement/2014-FMT-14_9_38_1; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-FMT-14_8_38_1; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-2; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-5; conformance:cases/_unassigned/pb169_status_operand_shapes; conformance:cases/_unassigned/stop-literal; conformance:cases/14.9.38@2014-STOP-statement/2014-FMT-14_9_38_1-2",
+ "notes": "§2014:14.9.38.1. Bare STOP RUN, ERROR and NORMAL, STATUS present and omitted, identifier and literal: the accept cases and pb169_status_operand_shapes; ERROR or NORMAL without WITH: the accept draft; STATUS without ERROR or NORMAL refused: the refusal draft; the removed STOP literal refused (COBOL0902): stop-literal."
+}

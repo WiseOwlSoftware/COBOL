@@ -627,6 +627,8 @@ primaryExpression
 // SR6 — "if a function's definition permits arguments … the left parenthesis is ALWAYS … that function's
 // arguments" — is a CATALOG question the grammar cannot answer, so the binder enforces it (IntrinsicBinder):
 // a bare ref-mod directly after an argument-PERMITTING function name is an SR6/SR8 argument-list error.
+// A parenthesis with no colon after a function that permits none begins the next item of the list around it, and the
+// binder reads that list again (ListReading).
 // ── THE KEYWORD-OMITTED FORM FOR A RESERVED INTRINSIC NAME (fix-queue PB9) ────────────────────────────────
 // §2023:8.4.3.2.3 SR2 lets the word FUNCTION be omitted for any intrinsic the REPOSITORY declares. For an ordinary
 // intrinsic name that omission is the D2 IRREDUCIBLE AMBIGUITY — `FOO(1)` is equally a subscripted data
@@ -1391,7 +1393,7 @@ objectView
 // refuses FACTORY / ONLY on an interface-name once the name resolves.
 objectViewPhrase
     : AS UNIVERSAL
-    | AS (FACTORY OF?)? refClassName1=className ONLY?
+    | AS (FACTORY OF?)? refClassName1=className ({objectViewOnlyHere()}? ONLY)?
     ;
 
 selfAndSuper

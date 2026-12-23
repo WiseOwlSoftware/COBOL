@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.7.2-p1",
+ "rule-digest": "76b0fc257619",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs",
+ "derivation": "docs/CONFORMANCE.md#DRV-2014-GR-8.5.1.7.2-p1",
+ "notes": "CONFORMS on the unfalsifiable-under-determination derivation DRV-2014-GR-8.5.1.7.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The place of the storage is the implementor's (§2014:8.5.1.7.2 p1); what an operation on the group shows is 2014-GR-8.5.1.8.1-p1's."
+}

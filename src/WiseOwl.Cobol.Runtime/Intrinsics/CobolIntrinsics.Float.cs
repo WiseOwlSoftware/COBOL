@@ -194,7 +194,7 @@ public static partial class CobolIntrinsics
     public static double Log(CobolDec? x) =>
         x is not { } v ? double.NaN
         : NearOne(v, out double u) ? LogOnePlus(u)
-        : v.ToDouble() is var d && double.IsNormal(d) ? Math.Log(d) : Math.Log((double)v.Sig) + v.Exp * Ln10;
+        : v.ToDouble() is var d && (double.IsNormal(d) || v.IsInfinite) ? Math.Log(d) : Math.Log((double)v.Sig) + v.Exp * Ln10;
 
     /// <summary>§2023:15.56 LOG10 of an exact argument: log10 Sig + Exp off the normal binary64 range, and log10(1 + u)
     /// of the EXACT u = x − 1 near 1. <c>null</c> = rejected by §2023:15.56.3 r2.</summary>
@@ -202,7 +202,7 @@ public static partial class CobolIntrinsics
     public static double Log10(CobolDec? x) =>
         x is not { } v ? double.NaN
         : NearOne(v, out double u) ? Log10OnePlus(u)
-        : v.ToDouble() is var d && double.IsNormal(d) ? Math.Log10(d) : Math.Log10((double)v.Sig) + v.Exp;
+        : v.ToDouble() is var d && (double.IsNormal(d) || v.IsInfinite) ? Math.Log10(d) : Math.Log10((double)v.Sig) + v.Exp;
 
     /// <summary>Whether x lies within ½ of 1 — where ln x ≈ x − 1 and the logarithm's condition number 1/|ln x| is
     /// unbounded — and, if so, <paramref name="u"/> = x − 1 formed on the EXACT carrier (one 34-digit rounding at
@@ -220,7 +220,7 @@ public static partial class CobolIntrinsics
     private static double LogOnePlus(double u)
     {
         double w = 1 + u;
-        return w == 1 ? u : Math.Log(w) * (u / (w - 1));
+        return w == 1 ? u : double.IsPositiveInfinity(w) ? w : Math.Log(w) * (u / (w - 1));
     }
 
     /// <summary>log10(1 + u) — <see cref="LogOnePlus"/>'s formulation over log10.</summary>
@@ -282,7 +282,7 @@ public static partial class CobolIntrinsics
     public static double Sin(CobolDec x)
     {
         double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi) return Math.Sin(d);
+        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Sin(d);
         return SinReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -299,7 +299,7 @@ public static partial class CobolIntrinsics
     public static double Cos(CobolDec x)
     {
         double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi) return Math.Cos(d);
+        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Cos(d);
         return CosReduced(ReduceQuarterTurns(x));
     }
 
@@ -319,7 +319,7 @@ public static partial class CobolIntrinsics
     public static double Tan(CobolDec x)
     {
         double d = x.ToDouble();
-        if (Math.Abs(d) <= QuarterPi) return Math.Tan(d);
+        if (Math.Abs(d) <= QuarterPi || x.IsNonFinite) return Math.Tan(d);
         return TanReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -399,6 +399,7 @@ public static partial class CobolIntrinsics
     public static double Exp(CobolDec x)
     {
         double d = x.ToDouble();
+        if (x.IsNonFinite) return Exp(d);
         if (!(Math.Abs(d) is >= 1 and <= 1000)) return InBinary64Range(Math.Exp(d), nonzero: true, "EXP");
         double i = Math.Truncate(d);
         return InBinary64Range(Math.Exp(i) * Math.Exp(FractionAfter(x, i)), nonzero: true, "EXP");
@@ -410,6 +411,7 @@ public static partial class CobolIntrinsics
     public static double Exp10(CobolDec x)
     {
         double d = x.ToDouble();
+        if (x.IsNonFinite) return Exp10(d);
         if (!(Math.Abs(d) is >= 1 and <= 400)) return InBinary64Range(Math.Pow(10, d), nonzero: true, "EXP10");
         double i = Math.Truncate(d);
         return InBinary64Range(Math.Pow(10, i) * Math.Pow(10, FractionAfter(x, i)), nonzero: true, "EXP10");
@@ -456,7 +458,7 @@ public static partial class CobolIntrinsics
     /// precision, so the result is the ordinary §2023:15.4.1 approximation for every legal rate.</remarks>
     [GeneratedCodeCallable]
     public static double Annuity(double rate, double periods) =>
-        periods <= 0 ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's
+        periods <= 0 || !double.IsFinite(periods) ? AnnuityDomain(rate, periods)          // r2 (rate ≥ 0) is the screen's
         : rate == 0 ? 1d / periods : rate / -ExpMinusOne(-periods * LogOnePlus(rate));
 
     /// <summary>e^y − 1 for a y that carries binary64's RELATIVE precision (Kahan's formulation: u = e^y rounds, and
@@ -636,7 +638,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static Int128 RandomSeed(CobolExact seed)
     {
-        if (seed.Sign < 0) return -1;
+        if (seed.Sign < 0 || seed.IsNonFinite(out _)) return -1;   // the second is refused by the intake already, and the function's result is 0
         ReadOnlySpan<byte> bytes = seed.IntegerMagnitudeBytes();
         uint low = 0;
         for (int i = 0; i < Math.Min(4, bytes.Length); i++) low |= (uint)bytes[i] << (8 * i);

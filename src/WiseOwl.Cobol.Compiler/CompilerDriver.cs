@@ -382,6 +382,7 @@ public static class CompilerDriver
         // errors instead of losing it behind them. A directive that fails SR3/SR4 on a program that parses
         // reaches the bind with the same diagnostics on the edition's sink, as before.
         Validation.CobolWordsCategoryPass.Run(parsed.Directives.CobolWordsMap, edition);
+        Validation.CobolWordsCategoryPass.RunOmitted(parsed.OmittedCobolWords, diagnostics);
         // The records of the diagnostics reported so far, and of <later> (an expansion's own compilation, the backend): the one list
         // every return below carries as Result.Diagnostics (DESIGN-listing.md section 6.3).
         Diagnostic[] Reported(IEnumerable<Diagnostic>? later = null) => [.. diagnostics.Diagnostics, .. edition.Records, .. later ?? []];
@@ -457,7 +458,7 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePath)));
             if (!artifact.Success)
-                return new Result(artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
+                return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
                     artifact.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).ToList(), warnings)
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],

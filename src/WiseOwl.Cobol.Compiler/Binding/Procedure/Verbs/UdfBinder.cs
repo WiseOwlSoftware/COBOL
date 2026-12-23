@@ -189,8 +189,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // missing trailing slot as the omitted carrier (§2023:8.4.3.2.4 GR7), exactly as they do for CALL.
         if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
-            ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule,
-                $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
+            ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule, pointer is null && fn.Formals.Count == 0
+                ? $"FUNCTION {name.ToUpperInvariant()}: {host.Intrinsic.ParenthesisNotOfTheFunction}"
+                : $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
                 + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
                 + "formals, and only trailing OPTIONAL formals may be omitted ("
                 + EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount) + ")");
@@ -279,7 +280,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // specified in the RETURNING phrase"), declared like any other item via the Roots pipeline. A GROUP
         // model deep-clones its subtree (CompilerTemps.Create's group leg) so the FieldEmitter declares the
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
-        var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name);
+        var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name,
+            $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
         // A result whose values ride managed slots is delivered into the temporary's AREA.
         ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)

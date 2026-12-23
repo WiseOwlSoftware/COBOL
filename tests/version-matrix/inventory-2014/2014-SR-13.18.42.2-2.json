@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.42.2-2",
+ "rule-digest": "eb366234533c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/RecordLayout.cs#OccursSubjectOf; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#BindPropertyClauses",
+ "test-ref": "conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-2; conformance:cases/13.18.42-PROPERTY/pb1273-property-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-of-a-type-under-occurs; conformance:cases/13.18.42-PROPERTY/pb7851-property-same-as-in-a-table; conformance:cases/13.16.40@2002-PROPERTY-CLAUSE/2002-SR-13_16_40_2-2; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-2-2; conformance:cases/13.18.42@2014-PROPERTY-clause/2014-SR-13_18_42_2-2-legal",
+ "notes": "§2014:13.18.42.2 SR2. PROPERTY and OCCURS in one entry, fixed table: refused COBOL2563 [2014-SR-13_18_42_2-2]; dynamic-capacity table: refused COBOL2563 [2014-SR-13_18_42_2-2-2]; the same class without OCCURS accepted [2014-SR-13_18_42_2-2-legal]. Item subordinate to a table: refused as written [pb1273-property-under-occurs], through TYPE [pb7851-property-of-a-type-under-occurs] and through SAME AS [pb7851-property-same-as-in-a-table]. An item not in a table accepted and read as a property [2002-SR-13_16_40_2-2]. A compiler that asked only the containing entries, or only the entry itself, would accept one of the refusals."
+}

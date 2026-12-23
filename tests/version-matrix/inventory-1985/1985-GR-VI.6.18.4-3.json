@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-GR-VI.6.18.4-3",
  "rule-digest": "9343c624046e",
- "test-ref": "conformance:cases/14.9.22-INSPECT/pb1128_inspect_signed_sign_retained",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1128_inspect_signed_sign_retained; conformance:cases/14.9.22-INSPECT/pb8183_inspect_unsigned_as_alphanumeric; conformance:cases/14.9.22-INSPECT/pb8184_inspect_signed_separate_characters",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

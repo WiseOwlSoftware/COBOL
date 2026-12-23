@@ -269,7 +269,7 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             // ⛔ A GROUP-LEVEL VALUE INITIALIZES THE AREA (ISO §2023:13.18.63.4 GR5 — "the group area is initialized
             // without consideration for the individual elementary or group items contained within this group"),
             // so it REPLACES the member-wise composition below rather than being composed alongside it. The one
-            // area rule is GroupValueSlicer.AreaOf, shared with the record-struct lane.
+            // area rule is GroupArea.Of, shared with the record-struct lane.
             //
             // ⚠ THIS ARM IS REQUIRED: without it the VALUE is a silent wrong answer on LEGAL source.
             // ImageInitOf is THE seeder for every character-image backing —
@@ -284,10 +284,10 @@ internal sealed class ImageInitializer(EmitContext ctx, ValueInitializer vals)
             //
             // ⛔ The UNIT is not restated here: an exclusion keyed on GROUP-USAGE BIT would be a
             // predicate NARROWER than the fact it protects, and a refusal would reject legal source.
-            // GroupValueSlicer.AreaOf answers with the area AND its unit,
+            // GroupArea.Of answers with the area AND its unit,
             // so this lane cannot disagree with the record-struct lane about what a bit group's area is.
             //
-            if (useValues && recipe is SeedRecipe.InitialState && GroupValueSlicer.AreaOf(item, ctx, subs) is { } area)
+            if (useValues && recipe is SeedRecipe.InitialState && GroupArea.Of(item, ctx.Data.Configuration.CollatingSequence, ctx.Data.Configuration.NationalCollating, subs) is { } area)
                 return AreaImageOf(b, item, area);
 
             // ⛔ A BIT GROUP'S IMAGE IS ITS PACKED AREA, NOT ITS MEMBERS' IMAGES CONCATENATED. Each bit member

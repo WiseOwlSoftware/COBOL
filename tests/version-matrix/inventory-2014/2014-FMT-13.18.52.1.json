@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.52.1",
+ "rule-digest": "c33a102180bb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolData.g4#signClause; src/WiseOwl.Cobol.Frontend/Cst/ClauseCardinality.cs#ClauseCardinalities; src/WiseOwl.Cobol.Compiler/Validation/ClosedFormatPass.cs#ScreenClauseRepetition",
+ "test-ref": "conformance:cases/13.18.52@2014-SIGN-clause/2014-FMT-13_18_52_1; conformance:cases/13.18.52-SIGN/FMT-13_18_52_2; conformance:cases/VI.5.12@1985-SIGN-CLAUSE/1985-FMT-VI_5_12_2; conformance:cases/13.18.52-SIGN/pb803_sign_valid_set; conformance:cases/13.18.52-SIGN/pb486-sign-written-twice",
+ "notes": "§2014:13.18.52.1. Arms: SIGN IS written, CHARACTER written and omitted: FMT-13_18_52_2; SIGN IS omitted: 1985-FMT-VI_5_12_2; SEPARATE omitted: pb803_sign_valid_set; the clause written twice: pb486-sign-written-twice (COBOL2423); neither LEADING nor TRAILING: this case (SIGN IS SEPARATE refused)."
+}

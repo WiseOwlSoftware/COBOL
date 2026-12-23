@@ -28,8 +28,9 @@
   performs the ISO/IEC 60559 conversion and keeps its result — ±Infinity for an over-range value, zero for an
   under-range one, which is not this EC in either direction. `2023/pb271_float_receiver_overflow` pins that
   half; `2023/ec_data_overflow` pins the checking-ON half.
-  **Documented gaps:** (a) a floating-point NUMERIC-EDITED MOVE receiver is not covered by the EC-DATA-OVERFLOW seam
-  (§2023:14.9.25.4 GR4 also names it) — deferred until floating-point numeric-edited PICTUREs are supported; (b) a
+  A floating-point NUMERIC-EDITED receiver raises the same condition, for an infinite sender too, and its unchecked content is the
+  saturated image (D-FLOAT-EDITED-RECEIVER).
+  **Documented gap:** a
   multi-receiver `ADD/SUBTRACT … TO/FROM` with several float receivers under EC-DATA-NOT-FINITE checking can
   half-commit earlier receivers before a later non-finite receiver's read raises — only observable under USE-F3 +
   RESUME NEXT STATEMENT, where a fatal-EC-interrupted statement already leaves undefined results (§2023:14.6.13.1.3), a

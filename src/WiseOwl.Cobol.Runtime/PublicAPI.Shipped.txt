@@ -2617,8 +2617,8 @@ static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArg(System.Int128 v) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgDec(WiseOwl.Cobol.Runtime.CobolDec v) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgReal(double v) -> long
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgScaled(System.Int128 unscaled, int scale) -> long
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWideDec(WiseOwl.Cobol.Runtime.CobolDec v) -> System.Int128
-static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWideReal(double v) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWideDec(WiseOwl.Cobol.Runtime.CobolDec v, long refused) -> System.Int128
+static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWideReal(double v, long refused) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerArgWideScaled(System.Int128 unscaled, int scale) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.IntegerOfBoolean(string! boolean) -> System.Int128
 static WiseOwl.Cobol.Runtime.CobolIntrinsics.Length(string! s) -> long

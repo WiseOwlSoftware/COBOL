@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.37-T1.2",
+ "rule-digest": "c115a81bfb33",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#Resolve",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-RV-15_37-T1_2; conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format",
+ "notes": "§2014:15.37 Table 1 row 2. Arms: a national result: this case (an alphanumeric typing is refused at DISPLAY-OF); its value: l1_formatted_time_national_format."
+}

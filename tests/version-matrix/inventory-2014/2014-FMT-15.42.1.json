@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.42.1",
+ "rule-digest": "db2082e08c65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.42@2014-INTEGER-OF-DATE-function/2014-AR-15_42_2-1; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.42.1. FUNCTION INTEGER-OF-DATE: the printed format, run at 2014: 2014-AR-15_42_2-1. The unit test's INTEGER-OF-DATE row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
+}

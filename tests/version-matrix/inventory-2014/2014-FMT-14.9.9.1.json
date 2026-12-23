@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.9.1",
+ "rule-digest": "b010c324346e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#deleteFileStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindDeleteFile",
+ "test-ref": "conformance:cases/14.9.9@2014-DELETE-statement/2014-FMT-14_9_9_1; conformance:cases/14.8.9@2002-DELETE-STATEMENT/g2del01_record_format_phrases; conformance:cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85; conformance:cases/14.9.9@2014-DELETE-statement/2014-FMT-14_9_9_1-2",
+ "notes": "§2014:14.9.9.1. RECORD present and absent, retry-phrase forms, INVALID KEY and NOT INVALID KEY alone, both and either order, END-DELETE: g2del01_record_format_phrases; INVALID without KEY: pb7032; DELETE FILE and a repeated INVALID KEY refused: the drafts."
+}

@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-26",
  "rule-digest": "dee992947cf3",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-26",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-26; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector.Open; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OpenCore",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing",
  "notes": "§2014:A.3 item 26. OPEN I-O: the O4 lines of g2opn-format-io-extend-sharing change if it were not provided."
 }

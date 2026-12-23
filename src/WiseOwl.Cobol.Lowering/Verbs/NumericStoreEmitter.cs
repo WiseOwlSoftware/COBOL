@@ -44,6 +44,19 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
         return StoreNodes(target, value, mode);
     }
 
+    /// <summary>The place's content plus or minus <paramref name="amount"/>, stored back unchecked: the addition of a statement that is no arithmetic
+    /// statement (SET UP or DOWN BY, a PERFORM VARYING augment, the TALLYING counters of INSPECT and UNSTRING). A sum past the native carrier lands with every
+    /// digit the place can use, as an arithmetic statement's does.</summary>
+    public ImmutableArray<EmitStmt> StoreSum(Place target, string op, NumX amount)
+    {
+        using var family = B.Family(EmitFamily.Arithmetic);
+        NumX sum = num.Combine(num.FieldNum(target), op, amount, ReceiverContext.None, keepWide: true);
+        sum = target.Item.Pic is { IsFloat: true } or { IsFloatEdited: true } ? NumericRenderer.ExactWhole(sum)
+            : NumericRenderer.TransferWide(sum, ScaleOf(target), CobolRounding.Truncation, checkedTransfer: false,
+                target.Item.Pic is { IsUnsignedWideBinary: true }, target.Item.Pic?.NativeBinaryBits ?? 0);
+        return StoreNodes(target, sum, CobolRounding.Truncation);
+    }
+
     /// <summary>Store an arithmetic result into a numeric target place, rounding to the receiver scale with
     /// <paramref name="mode"/> (the receiver's ROUNDED phrase, ISO §2023:14.7.4), in the family scope its caller has open (an arithmetic statement's receiver store,
     /// which may stand inside a receiver's object-property accessors). Inside an ON SIZE ERROR statement
@@ -229,7 +242,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>A fixed-point numeric-edited resultant (a mask's, or a format-2 LOCALE picture's when <paramref name="locale"/> is set) stores the EDITED image of the
     /// value landed at the receiver's scale (<see cref="NumericRenderer.EditedLandingNode"/>, the checked landing under ON SIZE ERROR / EC-SIZE checking, where the
-    /// capacity-checked <c>TryFormat</c> answers false for a value the mask cannot hold).</summary>
+    /// capacity-checked <c>TryFormat</c> answers false for a value the mask cannot hold). Without checking the mask keeps the low-order digits, except under
+    /// ROUNDED MODE IS PROHIBITED, whose rule 7 refuses a value the mask cannot hold (<see cref="NumericMove.EditedOrProhibited"/>).</summary>
     private ImmutableArray<EmitStmt> EditedStore(Place target, NumX value, CobolRounding mode, int scale, LocaleEditSpec? locale)
     {
         var item = target.Item;
@@ -239,7 +253,8 @@ internal sealed class NumericStoreEmitter(EmitContext ctx, NumericRenderer num, 
             var landed = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: true), scale);
             return CheckedLanding(scope, NewLocal(ctx.Names.Next(NameStems.StoredValue), Text), image => NumericMove.TryEdited(B, landed, item, image), shown => WritePlace(target, shown));
         }
-        return [WritePlace(target, NumericMove.Edited(B, new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale), item))];
+        var landedValue = new NumValue(NumericRenderer.EditedLandingNode(value, scale, mode, checkedLanding: false), scale);
+        return [WritePlace(target, mode == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(B, ctx.Names, landedValue, item) : NumericMove.Edited(B, landedValue, item))];
     }
 
     /// <summary>The receiver's working scale: a masked edited receiver's is its MASK's fraction scale (a `.`-pointed

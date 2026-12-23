@@ -307,7 +307,7 @@ internal static class RecordLayout
     /// zero-occurrence national table would send half its maximum image.</summary>
     internal static int PhysicalOccurrenceWidth(DataItem item) => ItemSize(ExactPhysicalOccurrenceWidth(item));
 
-    private static long ExactPhysicalOccurrenceWidth(DataItem item) =>
+    internal static long ExactPhysicalOccurrenceWidth(DataItem item) =>
         item.IsGroup ? ExactPhysicalWidth(item) : ExactByteWidth(item);
 
     /// <summary>The item's character offset within its record AREA on the PHYSICAL (codec) basis: the offset inside

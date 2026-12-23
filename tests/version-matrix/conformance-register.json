@@ -5114,6 +5114,7 @@
   "D-85-USE-FILE-NAME-SCOPE",
   "D-ACTIVE-CLASS-MATCH",
   "D-ADDRNF",
+  "D-ALGEBRAIC-EXTREME-VALUE",
   "D-ALL-SUBSCRIPT-ARGUMENTS",
   "D-ALR1",
   "D-ARGEXPR",
@@ -5164,6 +5165,7 @@
   "D-F3S",
   "D-FACTORY-INSTANCE-METHOD-NAMES",
   "D-FALSE-PATH-NOT-COMPARED",
+  "D-FATAL-UNCHECKED",
   "D-FIGURATIVE-UNSPECIFIED-LENGTH",
   "D-FIXED-REWRITE-SIZE",
   "D-FLOAT-EC-DATA",
@@ -5187,6 +5189,7 @@
   "D-INS2",
   "D-INS3",
   "D-INS4",
+  "D-INS5",
   "D-INTEGER-ARGUMENT-SCREEN",
   "D-INTEGER-CARRIERS",
   "D-IO-EVALUATED-CONDITION",
@@ -5219,6 +5222,7 @@
   "D-NUMVAL-F-EXPONENT-SPACE",
   "D-ODO1",
   "D-ODO2",
+  "D-OMITTED-ADDRESS",
   "D-OMITTED-INTRINSIC",
   "D-OO-EXCEPTION-PROPAGATED",
   "D-OOCIRC",
@@ -5232,6 +5236,7 @@
   "D-PERFORM-WHEN-IO",
   "D-PERFORM-WHEN-OTHER",
   "D-PRINT-CLOSE-ENDS-THE-LINE",
+  "D-PROGRAM-TEXT",
   "D-PROP",
   "D-PROP1",
   "D-PROPAGATED-NOT-ON-EXCEPTION",
@@ -5241,6 +5246,7 @@
   "D-RD-CODE-REFMOD",
   "D-READ-INTO-WARNING",
   "D-READ-KEY-ACCESS",
+  "D-RELATIONAL-OPERATOR-SPACING",
   "D-RELCLASS",
   "D-RELINDEXEXPR",
   "D-RELLITERAL",
@@ -5266,6 +5272,7 @@
   "D-SET-SIZE-TRUNCATION",
   "D-SIGN1",
   "D-SIGN2",
+  "D-SIZE-ERROR-IN-IDENTIFICATION",
   "D-SKE",
   "D-SMA",
   "D-SMF",
@@ -7516,6 +7523,20 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-DOC-A.1-19",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-GR-14.9.5.3-7",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
+  },
+  {
+   "key": "DRV-2014-DOC-A.1-202",
+   "arm": "indistinguishable-consequent",
+   "names": "2014-GR-8.5.1.8.2-p2",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-3.2.9-1",
    "arm": "informative",
    "names": "describes the standard's vocabulary of nonstandard extensions: \"documented language elements not defined in this International Standard\"",
@@ -7894,6 +7915,20 @@
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
   {
+   "key": "DRV-2014-GR-8.5.1.6.3-p2",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.7.2-p1",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
+  },
+  {
    "key": "DRV-2014-GR-8.5.1.8-p1",
    "arm": "informative",
    "names": "describes the standard's term variable-length data item: \"refers to either a dynamic-capacity table or a dynamic-length elementary item\"",
@@ -8137,6 +8172,13 @@
    "names": "DOC-A.1-75",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-9.1.15-p6",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-152",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-doc.jsonl"
   },
   {
    "key": "DRV-2014-GR-9.1.19-p1",

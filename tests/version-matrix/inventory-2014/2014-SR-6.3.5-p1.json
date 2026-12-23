@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-6.3.5-p1",
+ "rule-digest": "8b568891708b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#ContinueWithoutText; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine",
+ "test-ref": "conformance:cases/6.3.5-Continuation-of-lines/pb8148_blank_line_in_literal; conformance:cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_between_words; conformance:cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_within_word; conformance:cases/6.3.5-Continuation-of-lines/pb8148-hyphen-line-in-literal; conformance:cases/6.3.5-Continuation-of-lines/pb8148-hyphen-line-after-floating-indicator; conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-3; conformance:cases/6.2@2002-Fixed-form-reference-format/2002-SR-6_2_5-p1; conformance:cases/6.3.4-Program-text-area/l1c11_program_text_all_spaces",
+ "notes": "§2014:6.3.5 p1. Only spaces between margin C and margin R is a blank line: l1c11_program_text_all_spaces and SR-6_3_4-3 compile and print. As any line of the group: 2002-SR-6_2_5-p1. Between the lines of a literal: pb8148_blank_line_in_literal prints the joined literal. A hyphen in the indicator area with no text is no blank line: pb8148-hyphen-line-in-literal and pb8148-hyphen-line-after-floating-indicator are refused, pb8148_hyphen_line_between_words and pb8148_hyphen_line_within_word print."
+}

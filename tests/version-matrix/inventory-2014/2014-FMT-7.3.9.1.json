@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-7.3.9.1",
+ "rule-digest": "431e197bb0db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#ApplyDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#TrySplitDefine; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateOperandText",
+ "test-ref": "conformance:cases/7.3.11-DEFINE/pb1367_define_general_format_alternatives; conformance:cases/7.3.11-DEFINE/pb5601_define_boolean_expression; conformance:cases/7.3.11-DEFINE/pb1367-define-off-override; conformance:cases/7.3.11-DEFINE/pb1367-define-without-operand; conformance:cases/7.3.11-DEFINE/pb1367-define-words-after-off; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/2002-FMT-7_2_9_1",
+ "notes": "§2014:7.3.9.1. Arms: AS written and omitted, numeric, alphanumeric and boolean literal, arithmetic expression, PARAMETER, OVERRIDE, OFF (pb1367_define_general_format_alternatives); boolean expression refused at 2014, COBOL0900 (pb5601_define_boolean_expression); OFF OVERRIDE, no operand, words after OFF refused COBOL2651 (pb1367-define-*)."
+}

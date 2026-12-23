@@ -74,6 +74,20 @@ internal static class ReplacingOperandReader
                 Constructs.ReplacingPartialWord2002, $"{Rules.Statement} REPLACING {phrase.Value.ToUpperInvariant()}");
         }
 
+        /// <summary>COBOL9680 — partial-word-2 of a COPY REPLACING phrase written without the pseudo-text delimiters. The LEADING and
+        /// TRAILING phrases print one form for their second operand, <c>== partial-word-2 ==</c> (§2002:7.1.2.1, §2014:7.2.2.1,
+        /// §2023:7.2.3.2); the identifier, literal and word operands of COBOL-2002 and COBOL-2014 stand in the braces of the other
+        /// phrase. Below COBOL-2002 the phrase itself is refused (<see cref="PartialWord"/>).</summary>
+        public void PartialWord2NotPseudoText(int at)
+        {
+            if (edition.Year < 2002) return;
+            string clause = edition.CiteFrom2002("§2002:7.1.2.1", "§2023:7.2.3.2", y2014: "§2014:7.2.2.1");
+            diagnostics?.ReportError(Editions.Diagnostics.DiagnosticCatalog.CopyPartialWordNotPseudoText.Code,
+                "COPY statement: the operand after BY of a LEADING or TRAILING phrase is not written between == delimiters. The general "
+                + $"format prints one form for it, \"BY == partial-word-2 ==\" ({clause}); write ==word==, or ==== to delete the "
+                + "matched characters", mapped.LocateAt(at), default);
+        }
+
         /// <summary>COBOL7006 — a word that may not be word-1 or word-2 of a COPY REPLACING phrase. Each
         /// edition that has the word operand forms bars a set: §1985:XII.2.3 SR6 "Word-1 or word-2 may be any single COBOL
         /// word except 'COPY'"; §2002:7.1.2.2 SR10 adds the compiler directive indicator <c>&gt;&gt;</c>, the floating debug
@@ -284,7 +298,8 @@ internal static class ReplacingOperandReader
     /// (§2023:7.2.4.2) into <paramref name="into"/>: one or more <c>[LEADING | TRAILING] operand BY operand</c> pairs, up
     /// to (not including) the separator period, each pair screened by <see cref="ScreenOperandPair"/>.
     /// <paramref name="nonPseudoText"/> is told of each operand that is not <c>==pseudo-text==</c> (COPY: the Annex
-    /// E.2 removal gate; REPLACE: COBOL1641); <paramref name="nestedCopy"/> (COPY only) of each COPY word inside
+    /// E.2 removal gate; REPLACE: COBOL1641), except partial-word-2 of COPY, whose format never had another form
+    /// (<see cref="OperandScreen.PartialWord2NotPseudoText"/>); <paramref name="nestedCopy"/> (COPY only) of each COPY word inside
     /// pseudo-text (§2023:7.2.3.3 SR1); <paramref name="identifierOperand"/> (COPY only) of each operand that is an identifier
     /// and not a single word — qualified, subscripted, reference-modified or a function-identifier, the 2002 text-1 / text-2
     /// that §2002:7.1.2.2 SR9 calls archaic (a single word satisfies word-1's rule, §2002:7.1.2.2 SR10, and is never told).</summary>
@@ -316,7 +331,9 @@ internal static class ReplacingOperandReader
             c.Advance(by);
             // Only a whole replacement places its operand as text; partial-word-2 replaces characters INSIDE the matched
             // text-word (§2023:7.2.3.4 GR9f, §2023:7.2.4.4 GR8f), so the separators beside its delimiters are not its own.
-            if (ReadOperand(c, screen, nonPseudoText, nestedCopy, identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
+            bool copyPartialWord = phrase && screen.Rules.Statement == "COPY";
+            if (ReadOperand(c, screen, copyPartialWord ? screen.PartialWord2NotPseudoText : nonPseudoText, nestedCopy,
+                    copyPartialWord ? null : identifierOperand, placed: kind == ReplaceKind.Whole) is not { } to) return;
             ScreenOperandPair(screen, from, to, kind);
             into.Add(new Replacement(from.MatchWords, to.Written, to.IsPseudoText, kind,
                 kind == ReplaceKind.Whole ? ForbiddenIn(to.Text, screen.Rules.Result, screen.Edition) : null,

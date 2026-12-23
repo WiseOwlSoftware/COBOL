@@ -199,6 +199,10 @@ internal sealed partial class CallEmitter
             // MOVE of it to the group stores it (docs/CONFORMANCE.md D-B4).
             case BoundNumericLiteral n when a.Formal is { IsGroup: true }:
                 return NewArg(a.Mode, Cell(Text, GroupMoveSender(n)));
+            // The greatest or lowest value of a floating-point item (BoundNumLiteral.Carrier) is that binary value, not the decimal its text shows, so it crosses as the
+            // function's value it is.
+            case BoundNumericLiteral { Carrier: { } carrier } extreme:
+                return ComputedArg(a, new BoundComputedOperand(new BoundNumLiteral(extreme.Text, carrier)), ref approximateReal);
             case BoundNumericLiteral n:
                 return NumericLiteralArg(a.Mode, n.Text);
             // ⛔ A CHARACTER-VALUED INTRINSIC FUNCTION-IDENTIFIER CROSSES ON THE STRING CHANNEL: §2023:15.4 puts the returned value in "a temporary elementary data item" of the
@@ -240,7 +244,12 @@ internal sealed partial class CallEmitter
                               && a.Formal is { IsGroup: false, Pic: { IsClassNumeric: true } formalPic }
             ? ReceiverContext.Of(formalPic, CobolRounding.Truncation, rounded: false, ecState.EnabledChecks, FloatUnderflow.IsSizeError(ctx, formalPic, phrase: false))
             : ReceiverContext.None;
-        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless));
+        NumX rendered = NumericRenderer.DeU(num.Render(expr.Expr, rcv, outermost: !rcv.Receiverless, keepWide: rcv.Receiverless));
+        // An exact value whose own scale the Int128 cell holds crosses with every digit; any other as the 34-digit SDIDI value.
+        if (rcv.Receiverless)
+            rendered = rendered.Wide && (rendered.Scale == 0 || NumericLanes.DigitBound(NumericRenderer.Facts(rendered)) <= PicInfo.CarrierDigitBound)
+                ? NumericRenderer.TransferWide(rendered, rendered.Scale, CobolRounding.Truncation, checkedTransfer: true, unsignedWide: false, lowOrderBits: 0)
+                : NumericRenderer.LowerWide(rendered);
         if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
             return SdidiArg(a.Mode, dec);
         if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
@@ -321,8 +330,8 @@ internal sealed partial class CallEmitter
         int? width = FigurativeFillWidth(formal);
         return fill switch
         {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds.
-            BoundAllLiteral all => b.Constant(Text, width is { } w ? EmitText.RepeatToWidth(all.Literal, w) : all.Literal),
+            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule LongText.Repeated states.
+            BoundAllLiteral all => width is { } w ? LongText.Repeated(b, all.Literal, w) : b.Constant(Text, all.Literal),
             BoundFigurative fig => b.New(RuntimeRefs.String.New_Char_Int32,
                 b.Constant(new PrimitiveType(Primitive.Char), formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal)),
                 b.Constant(Int, width ?? 1)),
@@ -407,17 +416,14 @@ internal sealed partial class CallEmitter
         if (view.Coding is VarGroupWindow g)
         {
             if (view.DescribedItem is not { } group || VariableLengthCompatibility.GroupAtoms(group) is not { } atoms) return null;
-            var dynBase = places.PositionOf(g.DynBase);
             return b.ObjectInit(area,
-                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, EmitTypeText.Is(dynBase.Type, Primitive.Int32) ? dynBase : b.Convert(dynBase, Int, ConversionKind.NumericNarrowUnchecked)),
+                b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(g.DynBase)),
                 b.PropertyInit(RuntimeRefs.CellPointer.Shape, ctx.Atoms.RefNode(b, atoms)));
         }
         // a dynamic-length elementary item has no character position either: its content is the component its window names
         if (view.Coding is DynSlotWindow d)
         {
-            var ordinal = places.PositionOf(d.Ordinal);
-            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase,
-                EmitTypeText.Is(ordinal.Type, Primitive.Int32) ? ordinal : b.Convert(ordinal, Int, ConversionKind.NumericNarrowUnchecked)));
+            return b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.DynBase, places.Int32Of(d.Ordinal)));
         }
         return extent is null ? area
             : b.ObjectInit(area, b.PropertyInit(RuntimeRefs.CellPointer.Extent, b.New(RuntimeRefs.Nullable_1.New.On(Int), extent)));

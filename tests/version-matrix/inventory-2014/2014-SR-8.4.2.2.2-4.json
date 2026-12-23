@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.4.2.2.2-4",
+ "rule-digest": "cff6bfeb65dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FunctionPointerNamed",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb7805-data-item-is-no-function-pointer; conformance:cases/8.4.3.2-Function-identifier/pb7805_function_pointer_name; conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call",
+ "notes": "§2014:8.4.2.2.2 SR4: a function reference through a data item that is no function-pointer is refused with COBOL9510; a function-pointer data item activates its function. Would fail if the name were taken for an undefined function or accepted whatever its usage."
+}

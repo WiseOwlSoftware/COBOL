@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.12.1",
+ "rule-digest": "fd1d5d0e5066",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindCodeClause; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportResolver.cs#ResolveReportCode",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_literal; conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier; conformance:cases/13.18.12-CODE/pb5078-code-identifier-legal; conformance:cases/_unassigned/pb2519_record_varying_bounds_line; conformance:cases/13.16.12@2002-CODE-clause/2002-GR-13_16_12_3-3; conformance:cases/13.18.12-CODE/pb1129-code-literal-numeric",
+ "notes": "§2014:13.18.12.1. CODE literal: pb1129_rd_code_literal prints the code before each line. CODE identifier: pb1129_rd_code_identifier and pb5078-code-identifier-legal. More spellings: pb2519_record_varying_bounds_line and 2002-GR-13_16_12_3-3. An operand the format does not have: pb1129-code-literal-numeric is refused."
+}

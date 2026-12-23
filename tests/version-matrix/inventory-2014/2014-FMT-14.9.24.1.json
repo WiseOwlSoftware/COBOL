@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.24.1",
+ "rule-digest": "2fbc3ac665d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#Bind; src/WiseOwl.Cobol.Frontend/Parsing/CobolErrorStrategy.cs#GuessCobolIntent; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveStatement; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#moveReceivingPhrase; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#sendingOperand",
+ "test-ref": "conformance:cases/14.9.25-MOVE/pb421_move_general_formats; conformance:cases/14.9.25-MOVE/pb6096-move-corr-two-receivers; conformance:cases/14.9.25-MOVE/pb6113-move-size-error-no-receiver",
+ "notes": "§2014:14.9.24.1. Same two formats in 2002 and 2023. Arms: identifier and literal senders, several receivers, CORRESPONDING and CORR: pb421_move_general_formats; two CORRESPONDING receivers refused: pb6096; no receiver refused: pb6113."
+}

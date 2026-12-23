@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-15.77.1",
+ "rule-digest": "2d62dcfba533",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#RowArityRefused",
+ "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value; conformance:cases/15.82-SIN/l1-sin-two-arguments; conformance-test:IntrinsicArgumentCount2014Tests.ArgumentCount_IsTheOneTheGeneralFormatPrints",
+ "notes": "§2014:15.77.1. FUNCTION SIN, the printed format. Suite cases run at 2014: one argument: its values change [l1_sin_format_value]; two arguments refused [l1-sin-two-arguments]. The unit test's SIN row compiles the fewest and the most arguments the format prints and requires one COBOL1504 for no argument (the empty list and the bare name) and for one argument beyond the last."
+}

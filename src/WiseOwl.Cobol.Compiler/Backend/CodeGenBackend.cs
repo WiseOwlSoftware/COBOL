@@ -104,6 +104,11 @@ public sealed record BackendArtifact(bool Success, IReadOnlyList<Diagnostic> Dia
     /// Set only on a failed artifact, and nothing was written.</summary>
     public bool Refused { get; init; }
 
+    /// <summary>The program is past a limit of this implementation that only its generated code shows (COBOL9740: more text constants than an assembly holds), which
+    /// <see cref="Diagnostics"/> reports by the catalog's descriptor. No back end compiles it, so the driver reports it as it reports every limit the binder finds
+    /// (COBOL7641): the source is refused. Set only on a failed artifact.</summary>
+    public bool BeyondLimit { get; init; }
+
     /// <summary>The back end that produced (or refused) the artifact, when a composite chose one (<c>auto</c>, kb/Work PB6855): <see cref="BackendId.CSharp"/>, or the IL writer.
     /// Null for a back end that is no composite. Reported by <c>--timings</c> and the listing.</summary>
     public BackendId? Chosen { get; init; }

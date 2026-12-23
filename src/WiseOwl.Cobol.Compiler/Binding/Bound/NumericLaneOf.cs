@@ -10,10 +10,12 @@ namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 /// operation onto binary64, the receiver's scale sets a nested quotient's working scale, and a floating-point numeric-edited receiver
 /// makes every quotient a final one. <see cref="KeepsSignificance"/> is an argument a floating-point receiver takes the function's value
 /// of (<see cref="NumericLanes.ArgumentKeepsSignificance"/>): a quotient in it that may not terminate is final.
+/// <see cref="ChecksIntermediateRange"/> is a statement whose native intermediate has a checked range (DOC-A.1-179), an input of
+/// <see cref="FunctionCarrierLaw"/>; it chooses among the exact lanes and never the family, so a reader without a statement leaves it false.
 /// <see cref="Argument"/> is an expression with no receiver: an intrinsic function's argument at an integer position as the type 6
 /// classifier reads it.</summary>
 internal readonly record struct LaneContext(ArithmeticMode Arithmetic, bool FloatReceiver, int ReceiverScale, bool FloatEdited,
-    bool KeepsSignificance = false)
+    bool KeepsSignificance = false, bool ChecksIntermediateRange = false)
 {
     public static LaneContext Argument(ArithmeticMode arithmetic) => new(arithmetic, false, 0, false);
 
@@ -117,14 +119,14 @@ internal static partial class NumericLanes
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, ctx);
+        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
         public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false, ctx);
-        public NodeLane Visit(BoundIndexRef n) => Whole;
-        public NodeLane Visit(BoundLinageCounterRef n) => Whole;
-        public NodeLane Visit(BoundReportCounterRef n) => Whole;
-        public NodeLane Visit(BoundVaryingCounterRef n) => Whole;
-        public NodeLane Visit(BoundOdoExtent n) => Whole;
-        public NodeLane Visit(BoundPositionRead n) => Whole;
+        public NodeLane Visit(BoundIndexRef n) => Counter;
+        public NodeLane Visit(BoundLinageCounterRef n) => Counter;
+        public NodeLane Visit(BoundReportCounterRef n) => Counter;
+        public NodeLane Visit(BoundVaryingCounterRef n) => Counter;
+        public NodeLane Visit(BoundOdoExtent n) => Counter;
+        public NodeLane Visit(BoundPositionRead n) => Counter;
         public NodeLane Visit(BoundBinary n) => BinaryLane(n, ctx);
         public NodeLane Visit(BoundNegate n) => NegateLane(LaneOf(n.Operand, ctx), ctx);
         public NodeLane Visit(BoundPower n) => PowerLane(n, ctx);
@@ -134,7 +136,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundHeldValue n) => HeldLane(n, ctx);
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, floatCarrier: false, ctx);
+        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
         public NodeLane Visit(BoundFieldOperand n) => PlaceLane(n.Place, tableAllOperand: n.Place is TableAllPlace, ctx);
         public NodeLane Visit(BoundComputedOperand n) => LaneOf(n.Expr, ctx);
         public NodeLane Visit(BoundFigurative n) => Whole;
@@ -152,34 +154,43 @@ internal static partial class NumericLanes
     /// terminate is the approximation it is unheld, so the receiver takes it by round-to-nearest either way.</summary>
     private static NodeLane HeldLane(BoundHeldValue held, LaneContext ctx)
     {
-        var hold = new LaneContext(held.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Arithmetic, false, held.WorkingScale, false);
+        var hold = new LaneContext(held.NativeArithmeticOperation is true ? ArithmeticMode.Native : ctx.Arithmetic, false, held.WorkingScale, false,
+            ChecksIntermediateRange: ctx.ChecksIntermediateRange);
         var lane = LaneOf(held.Source, hold);
         return ctx.KeepsSignificance ? lane with { Intake = LaneOf(held.Source, hold with { KeepsSignificance = true }).Intake } : lane;
     }
 
-    /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an occurrence number, a
-    /// counter, an extent, an error node's stand-in, and an operand that decodes as an unsigned integer.</summary>
+    /// <summary>An occurrence number, a counter, a position or an extent: an integer the run time holds in 8 bytes at most
+    /// (<see cref="PicInfo.LongDigitBound"/>), never an approximation.</summary>
+    private static NodeLane Counter => NodeLane.Of(NumericLane.Scaled, 0, PicInfo.LongDigitBound) with { Intake = IntakeCarrier.Exact(true) };
+
+    /// <summary>A value that is an integer on the Int128 lane with no stated bound, never an approximation: an error node's stand-in, and an
+    /// operand that decodes as an unsigned integer.</summary>
     private static NodeLane Whole => NodeLane.Of(NumericLane.Scaled) with { Intake = IntakeCarrier.Exact(true) };
 
     /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a numeric literal of either
     /// notation is its exact scaled value, whose digit bound the ONE decomposition and the ONE bound reader the renderer's operand
     /// uses state (<see cref="NumericLiteral.TryUnscaledParts"/>, <see cref="NumericLiteral.UnscaledDigitBound"/>: leading zeros carry no
-    /// magnitude), and a binary64 one under a floating-point receiver where the binder gave it a binary carrier. A floating-point literal whose
+    /// magnitude). One the binder gave a binary carrier (<paramref name="floatCarrier"/>) is that binary64 value, as a floating-point item is, or, as a
+    /// function's value (<paramref name="functionValue"/>) under standard-decimal arithmetic, the SDIDI it is contained in. A floating-point literal whose
     /// exponent places it past the Int128 lane (<see cref="LiteralLeavesScaledLane"/>) is the run-time-scaled exact value, or the SDIDI its
     /// operation converts it into under a decimal engine; the intake lowers it to the SDIDI. The intake reads the literal as written, whatever
     /// the receiver, and never as an approximation.</summary>
-    private static NodeLane LiteralLane(string text, bool floatCarrier, LaneContext ctx)
+    private static NodeLane LiteralLane(string text, bool floatCarrier, bool functionValue, LaneContext ctx)
     {
-        bool binary64 = floatCarrier && ctx.FloatReceiver && !ctx.DecimalEngine;
+        if (floatCarrier)
+        {
+            var held = functionValue && ctx.DecimalEngine && ctx.Arithmetic is not ArithmeticMode.Standard ? NumericLane.Sdidi : NumericLane.Binary64;
+            return NodeLane.Of(held) with { Intake = new IntakeCarrier(held) };
+        }
         bool integral = NumericLiteral.TryGetIntegerValue(text, out _);
         if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
             return NodeLane.Of(NumericLane.Binary64) with { Intake = IntakeCarrier.Exact(integral) };
         if (LiteralLeavesScaledLane(text, scale))
-            return (binary64 ? NodeLane.Of(NumericLane.Binary64)
-                    : NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact, precision: Math.Max(0, scale)))
+            return NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact, precision: Math.Max(0, scale))
                 with { Intake = new IntakeCarrier(NumericLane.Sdidi) };
         int bound = NumericLiteral.UnscaledDigitBound(digits);
-        return (binary64 ? NodeLane.Of(NumericLane.Binary64) : NodeLane.Of(NumericLane.Scaled, scale, bound))
+        return NodeLane.Of(NumericLane.Scaled, scale, bound)
             with { Intake = IntakeCarrier.Exact(integral, new IntrinsicCarrierRules.AlignedOperand(bound, scale, false)) };
     }
 
@@ -222,12 +233,13 @@ internal static partial class NumericLanes
         return IntakeCarrier.Exact(IsIntegerByValue(NumericLane.Scaled, pic.ReceiverScale()), bound);
     }
 
-    /// <summary><c>NumericRenderer.Visit(BoundNegate)</c> / <c>Negate</c>: the carrier is kept (an unsigned-wide value under a decimal
+    /// <summary><c>NumericRenderer.Visit(BoundNegate)</c> / <c>Negate</c>: the digit law's form (<see cref="Negation"/>; an unsigned-wide value under a decimal
     /// engine enters the SDIDI), and so is the intake carrier, marks and all.</summary>
     private static NodeLane NegateLane(NodeLane o, LaneContext ctx) =>
-        ctx.DecimalEngine && o.Lanes.Contains(NumericLane.Scaled)
-            ? new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Sdidi }, false, 0, 0, null) { Intake = o.Intake }
-            : o;
+        !o.Lanes.Contains(NumericLane.Scaled) ? o
+        : ctx.DecimalEngine ? new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Sdidi }, false, 0, 0, null) { Intake = o.Intake }
+        : o.Known ? Lane(Negation(Facts(o))) with { Intake = o.Intake }
+        : new(new HashSet<NumericLane>(o.Lanes) { NumericLane.Wide }, false, 0, 0, null) { Intake = o.Intake };
 
     /// <summary>A binary operation: its lanes (<see cref="BinaryLane(NodeLane, char, NodeLane, LaneContext, bool)"/>) and its intake carrier
     /// (<see cref="BinaryIntake"/>), over the operands' lanes in this context.</summary>

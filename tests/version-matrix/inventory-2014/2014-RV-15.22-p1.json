@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.22-p1",
+ "rule-digest": "88d16cd3c2c4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DayToYyyydddAt",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_20-p1; conformance:cases/15.20@2002-DAY-TO-YYYYDDD-FUNCTION/2002-RV-15_20_3-1-2",
+ "notes": "Arms: conversion with a window ending at argument-2 plus argument-3 (2002-RV-15_20-p1: 2050123, 1951001, 1999365 change if the window end or argument-3 were ignored); negative argument-2 (2002-RV-15_20_3-1-2: (95005 -10 2013) = 1995005). Both MATCH at 2014. §2014:15.22.3 RV1 delegates to YEAR-TO-YYYY, as the code does."
+}

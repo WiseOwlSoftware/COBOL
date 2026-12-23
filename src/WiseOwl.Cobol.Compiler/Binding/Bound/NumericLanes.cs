@@ -159,17 +159,18 @@ internal static partial class NumericLanes
     /// the operands' <see cref="ExactFacts.FractionPrecision"/>.</summary>
     private static int? Carried(ExactFacts a, ExactFacts b, int value) => a.Precision is null && b.Precision is null ? null : value;
 
-    /// <summary>⛔ A SUM OR DIFFERENCE OF TWO EXACT OPERANDS (<c>NumericRenderer.CombineAdditive</c>). Its digit bound is both operands aligned to the common scale plus one carry digit, known only when both bounds are and
-    /// "unknown" (0) past the Int128 lane's 38. Beside a WIDE operand it stays on the wide form while that bound fits it, else the
+    /// <summary>⛔ A SUM OR DIFFERENCE OF TWO EXACT OPERANDS (<c>NumericRenderer.CombineAdditive</c>). Its digit bound is both operands aligned to the common scale plus one carry digit. Beside a WIDE operand it stays on the wide form while that bound fits it, else the
     /// run-time-scaled exact form; otherwise it leaves the Int128 lane for the exact form when the ALIGNMENT shifts an operand past 38
     /// digits (an operand of no bound of its own counted at its 39-digit carrier), or when two known bounds within the lane sum past
-    /// it. A sum with no shift whose operand is a container leaves the lane at its top: that size error is the documented one
-    /// (DOC-A.1-179 (1)).</summary>
+    /// it. ⛔ A SUM STAYS ON THE Int128 LANE ONLY WHERE ITS BOUND PROVES THE LANE HOLDS IT, as a product does (<see cref="Product"/>): with no
+    /// shift, an operand whose bound is the carrier's own (a 16-byte binary item, or no stated bound) makes the sum a 40-digit value of the
+    /// wide form, so <c>X + 1</c> of the largest <c>PIC S9(31) COMP-5</c> value is one more than it and never the negative number the carrier wraps to
+    /// (DOC-A.1-179).</summary>
     internal static ExactFacts Additive(ExactFacts a, ExactFacts b)
     {
         int s = Math.Max(a.Scale, b.Scale);
         int? precision = Carried(a, b, Math.Max(a.FractionPrecision, b.FractionPrecision));
-        int digits = a.Digits > 0 && b.Digits > 0 ? Math.Max(a.Digits + (s - a.Scale), b.Digits + (s - b.Scale)) + 1 : 0;
+        int knownDigits = a.Digits > 0 && b.Digits > 0 ? Math.Max(a.Digits + (s - a.Scale), b.Digits + (s - b.Scale)) + 1 : 0;
         if (a.Lane == NumericLane.Wide || b.Lane == NumericLane.Wide)
         {
             int wideDigits = Math.Max(DigitBound(a) + (s - a.Scale), DigitBound(b) + (s - b.Scale)) + 1;
@@ -177,11 +178,17 @@ internal static partial class NumericLanes
         }
         bool alignmentLeavesLane = AlignmentLeavesLane(a.Scale != s || b.Scale != s,
             Math.Max(DigitBound(a) + (s - a.Scale), DigitBound(b) + (s - b.Scale)));
-        bool knownSumLeavesLane = digits > PicInfo.ScaledCarrierDigits && a.Digits <= PicInfo.ScaledCarrierDigits
+        bool knownSumLeavesLane = knownDigits > PicInfo.ScaledCarrierDigits && a.Digits <= PicInfo.ScaledCarrierDigits
             && b.Digits <= PicInfo.ScaledCarrierDigits;
         if (alignmentLeavesLane || knownSumLeavesLane) return ExactFacts.RunTimeScaled;
-        return new(NumericLane.Scaled, s, digits > PicInfo.ScaledCarrierDigits ? 0 : digits, precision);
+        int bound = Math.Max(DigitBound(a) + (s - a.Scale), DigitBound(b) + (s - b.Scale)) + 1;
+        return new(bound <= PicInfo.ScaledCarrierDigits ? NumericLane.Scaled : NumericLane.Wide, s, bound, precision);
     }
+
+    /// <summary>⛔ THE NEGATION OF AN EXACT OPERAND (<c>NumericRenderer.Negate</c>): its own form, except that a value whose bound is the
+    /// <see cref="Int128"/> carrier's own is negated on the wide form, because the carrier holds -2^127 and not 2^127.</summary>
+    internal static ExactFacts Negation(ExactFacts x) =>
+        x.Lane == NumericLane.Scaled && DigitBound(x) > PicInfo.ScaledCarrierDigits ? new(NumericLane.Wide, x.Scale, DigitBound(x), x.Precision) : x;
 
     /// <summary>⛔ DOES ALIGNING EXACT OPERANDS TO THEIR COMMON SCALE LEAVE THE Int128 LANE? Only when the
     /// alignment SHIFTS an operand (<paramref name="shifted"/>; with no shift it is the identity) and the widest aligned operand

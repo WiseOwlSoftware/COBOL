@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.11.1",
+ "rule-digest": "647bbe395568",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenEntry",
+ "test-ref": "conformance:cases/13.18.11@2014-CLASS-clause/2014-FMT-13_18_11_1; conformance:cases/13.16.11@2002-CLASS-clause/2002-FMT-13_16_11_1; conformance:cases/13.18.57-TYPE/pb7890_type_copies_validation_clauses",
+ "notes": "§2014:13.18.11.1. NUMERIC, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, alphabet-name, class-name: 2002-FMT-13_16_11_1; IS omitted: pb7890_type_copies_validation_clauses; a second alternative in one clause refused: the draft."
+}

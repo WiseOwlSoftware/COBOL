@@ -30,7 +30,7 @@ public sealed partial class DataBinder
     /// <summary><paramref name="dref"/> when it is written with a subscript that is not an integer literal and <paramref name="row"/> admits one in
     /// the edition in force, so its positions are bound once the operand resolves (<see cref="ResolveClauseOccurrence"/>); null otherwise.</summary>
     internal Core.DataReferenceContext? RunTimeSubscripted(Core.DataReferenceContext dref, SubscriptedClauseOperand row) =>
-        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && RefModBinder.ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
+        row.AdmitsAt(Edition.Edition) && row.AdmitsAnySubscriptForm && ReadOperandSuffixes(dref) is { Subscripts: > 0, Subscript.NonLiteral: true }
             ? dref : null;
 
     internal DataItem? DeclarationDepending(DataItem table)

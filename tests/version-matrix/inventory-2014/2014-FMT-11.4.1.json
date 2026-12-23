@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-11.4.1",
+ "rule-digest": "680a1f11f7c2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#factoryParagraph; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#implementsClause; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#classDefinition",
+ "test-ref": "conformance:cases/11.4@2014-FACTORY-paragraph/2014-FMT-11_4_1; conformance:cases/11.4-FACTORY/oo_implements_repeated; conformance:cases/11.4-FACTORY/GR-11_4_4-1",
+ "notes": "§2014:11.4.1. IMPLEMENTS omitted and written, one name and a repeated list: oo_implements_repeated, GR-11_4_4-1; FACTORY. IMPLEMENTS. with no name refused: the draft."
+}

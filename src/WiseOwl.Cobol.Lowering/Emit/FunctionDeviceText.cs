@@ -231,6 +231,8 @@ internal sealed class FunctionDeviceText(NumericRenderer num)
                 // argument's content; a standard mode holds it in the intermediate (§2023:15.4.1), which the lift below rounds it into.
                 if (!pic.IsFloat && HoldsMoreThanSdidi(read))
                     return B.Call(RuntimeRefs.FunctionValueField.OfWideItem, null, NumericRenderer.WideOperand(read), Int(read.Scale), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));
+                if (pic.IsFloat && read.Real && !num.StandardDecimal)
+                    return B.Call(RuntimeRefs.FunctionValueField.OfNativeFloatItem, null, read.Node, num.IntermediateModeNode, num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth));
                 return pic.IsFloat
                     ? B.Call(RuntimeRefs.FunctionValueField.OfFloatItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), new OperandCharacters(num).AsTransferString(a, "DISPLAY of"), Int(place.Item.ByteWidth))
                     : B.Call(RuntimeRefs.FunctionValueField.OfItem, null, num.DecOperandNode(read), num.Context.RequiredTree("a function value field").Places.Profile(place.Item), Int(ItemLength.Positions(place.Item)), Int(place.Item.ByteWidth));

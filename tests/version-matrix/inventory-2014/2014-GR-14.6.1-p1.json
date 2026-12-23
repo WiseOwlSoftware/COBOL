@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.1-p1",
+ "rule-digest": "5338d7151885",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#RunUnit.Begin",
+ "test-ref": "conformance-test:RunUnitScopeHostTests.ASecondRunUnitInOneProcess_InheritsNoSwitchAndNoFactoryData",
+ "notes": "§2014:14.6.1 p1: a run unit is an independent entity. A program compiled at 2014 runs twice in one process: the second run unit has its switch OFF and its factory data in the initial state (SW1 OFF, COUNT 1 both times); state kept from the first prints SW1 ON and COUNT 2."
+}

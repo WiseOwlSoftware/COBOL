@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.61.1",
+ "rule-digest": "68db40296e3b",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
+ "test-ref": "conformance:wiseowl/cases/13.18.61-USING/a42-screen-using",
+ "notes": "§2014:13.18.61.1. USING identifier-1, a screen description clause; same diagram in 2002 and 2023. Screen handling is not claimed (docs/CONFORMANCE.md). a42-screen-using: COBOL1560 naming the USING clause would disappear if the clause were silently accepted."
+}

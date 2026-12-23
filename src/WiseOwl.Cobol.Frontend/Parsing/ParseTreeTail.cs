@@ -26,4 +26,22 @@ internal static class ParseTreeTail
                 return c.GetChild(i) as ParserRuleContext;
         return null;
     }
+
+    /// <summary>The last child of <paramref name="c"/> that wrote something before <paramref name="token"/>, when it is a rule context,
+    /// past a separator period: what a separator period before the token ended, wherever the parse went from there (a
+    /// construct the parse opened at the token is passed over).</summary>
+    public static ParserRuleContext? LastRuleChildBefore(ParserRuleContext c, IToken token)
+    {
+        for (int i = c.ChildCount - 1; i >= 0; i--)
+            switch (c.GetChild(i))
+            {
+                case ParserRuleContext { ChildCount: 0 }:
+                case ParserRuleContext { Start: { } start } when start.TokenIndex >= token.TokenIndex:
+                case Antlr4.Runtime.Tree.ITerminalNode { Symbol: { } symbol } when symbol.Type == CobolLexer.DOT || symbol.TokenIndex >= token.TokenIndex:
+                    continue;
+                case var child:
+                    return child as ParserRuleContext;
+            }
+        return null;
+    }
 }

@@ -138,6 +138,10 @@ internal sealed class InvocationSite
     /// <c>the inline method invocation of</c>.</summary>
     public required string Verb { get; init; }
 
+    /// <summary>The inline form as the source writes it, through this site's segment; empty for INVOKE, whose result goes to a written
+    /// identifier.</summary>
+    public string Written { get; init; } = "";
+
     /// <summary>Set by the resolved-invocation tail when <see cref="ReturningImplicit"/> holds: the
     /// §2023:8.4.3.4.4 GR1 b)/c) temporary the activation delivers into, which the inline expression then reads.
     /// </summary>
@@ -159,8 +163,8 @@ internal sealed class InvocationSite
     }
 
     /// <summary>One <c>:: literal-1 [ ( arguments ) ]</c> segment of an inline method invocation
-    /// (§2023:8.4.3.4.2).</summary>
-    public static InvocationSite OfInlineSegment(Core.InlineInvocationSegmentContext seg)
+    /// (§2023:8.4.3.4.2); <paramref name="written"/> is the invocation through it.</summary>
+    public static InvocationSite OfInlineSegment(Core.InlineInvocationSegmentContext seg, string written)
     {
         var raw = seg.argumentList()?.argument() ?? [];
         var args = new InvocationArg[raw.Length];
@@ -179,6 +183,7 @@ internal sealed class InvocationSite
             ArgsWritten = seg.LPAREN() is not null,
             ReturningImplicit = true,
             Verb = "the inline method invocation of",
+            Written = written,
         };
     }
 }
@@ -288,7 +293,7 @@ internal sealed partial class OoBinder
                 return BoundFailure.Refused<BoundExprError>(ctx.Edition, "inline method invocation method name");
             }
             ctx.Refs.Subscripts.ReadList(seg.argumentList);   // a '(' no table owns begins the next argument
-            var site = InvocationSite.OfInlineSegment(seg);
+            var site = InvocationSite.OfInlineSegment(seg, written);
             var activation = chained is { } prev
                 ? OoBindInstanceInvoke(site, prev, methodName, receiverText)
                 : OoBindByReceiver(site, term!, methodName);

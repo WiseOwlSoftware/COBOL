@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-8",
+ "rule-digest": "644d48aa9aca",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#BindSetCondition; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSet",
+ "test-ref": "conformance:cases/14.9.39-SET/pb8120_set_condition_name_order; conformance:cases/14.9.39-SET/pb8120_set_condition_name_order_fn; conformance:cases/14.9.39-SET/pb450_set_condition_mixed_groups; conformance:cases/14.9.39-SET/pb450_set_outer_repetition",
+ "notes": "§2014:14.9.35.3 GR8: SET of several condition-names stores as separate SET statements in the order written: a later receiver whose subscript (an item, an expression, a function value) depends on an earlier store is identified after that store. Would fail if every receiver were identified before the first store."
+}

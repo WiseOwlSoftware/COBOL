@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-13.16.22.3-11",
  "rule-digest": "ca91620a7844",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord",
- "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#TextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#ImageOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#FloatTextOf; src/WiseOwl.Cobol.Runtime/IO/ExternalNumber.cs#FloatImageOf",
+ "test-ref": "conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_character_numeric; conformance:cases/13.18.24-FORMAT-clause/format_roundtrip_bit; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_every_content; conformance:cases/13.18.24-FORMAT-clause/pb8241_format_restores_signed_values; conformance:cases/13.18.24-FORMAT-clause/pb8242_format_restores_non_finite",
  "notes": "kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:13.16.22.3 GR11: restored; exclusions DOC-A.1-85."
 }

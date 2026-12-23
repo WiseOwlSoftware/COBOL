@@ -10,9 +10,9 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// lookup (<see cref="TryResolveCondition"/>, the lapsed type conditions added), the candidates the written qualifiers reach and their
 /// nearest declaring tier. The element's table composes it (<see cref="SymbolTable.ConditionNames"/>); its typed funnel
 /// <see cref="SymbolTable.IdentifyConditionName"/> asks it, and the cross-class rules (the nearer declaration of another class, the
-/// COBOL-85 data-name set) stay the element's. <paramref name="scopeOf"/> is the binder's scope question.</summary>
+/// COBOL-85 data-name set) stay the element's.</summary>
 internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, TypeNames types, DataNames dataNames,
-    QualifierChains qualifiers, Func<DataItem, Scope> scopeOf)
+    QualifierChains qualifiers)
 {
     /// <summary>The level-88 condition-names of this source element and the GLOBAL ones a container offered → the conditions of
     /// that name (a list: one name may be declared under several conditional variables and told apart by qualification).</summary>
@@ -61,13 +61,4 @@ internal sealed class ConditionNames(ElementEntries entries, MethodTiers tiers, 
     /// <paramref name="written"/> qualifiers reach (§2023:8.4.6.2.1 GR3, <see cref="DataNames.NearestDeclaring{T}"/>).</summary>
     internal List<Condition88> ConditionTier(CobolName key, IReadOnlyList<string> written, Scope scope) =>
         dataNames.NearestDeclaring(ConditionsUnderQualifiers(key, written, scope), static c => c.Parent);
-
-    /// <summary>The level-88 entries a SELECT WHEN clause of <paramref name="record"/> may name (§2023:13.18.51.1: the clause
-    /// "specifies a condition-name condition under which a record description entry is associated" with a record): every condition-name of the spelling the clause carries, resolved from the record that carries it as slice 6 resolved a
-    /// restricted pointer's prototype from its item (section 6.7.1, "A name a SYMBOL carries is resolved by the table from the
-    /// symbol"), in the scope that owns the record (<c>DataBinder.ScopeOf</c> of its root) through the one condition lookup
-    /// <see cref="TryResolveCondition"/>: a method's own LOCAL-STORAGE or LINKAGE record names the method's own level-88, which
-    /// hides the object's of the spelling (§2023:11.7.4 GR5). Empty when the record has no SELECT WHEN condition-name.</summary>
-    internal IReadOnlyList<Condition88> SelectWhenConditionsOf(DataItem record) =>
-        record.SelectWhen is { ConditionName: { } name } && TryResolveCondition(NameKeys.Key(name), scopeOf(record.Root), out var list) ? list : [];
 }

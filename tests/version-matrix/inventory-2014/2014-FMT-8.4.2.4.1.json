@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-8.4.2.4.1",
+ "rule-digest": "0cf9fe444d45",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineMethodInvocation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolOO.g4#inlineInvocationSegment; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#argument; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBindInlineInvocation; src/WiseOwl.Cobol.Frontend/Parsing/ParseErrorDiagnoses.cs#IsEmptyInlineArgumentList; src/WiseOwl.Cobol.Frontend/Parsing/SeparatorRule.cs#Violations",
+ "test-ref": "conformance:cases/8.4.2.4@2014-Inline-method-invocation/2014-FMT-8_4_2_4_1; conformance:cases/8.4.3.1-Identifier/pb428_inline_method_invocation; conformance:cases/8.4.3.4-Inline-method-invocation/pb1430_operator_separator_spaces; conformance:cases/14.2@2014-Procedure-division-structure/2014-GR-14_2_3-3; conformance:cases/8.4.3.1-Identifier/pb1430-inline-invocation-empty-arguments; conformance:cases/9.3.6-Method-invocation/pb7810_search_levels_and_factory",
+ "notes": "§2014:8.4.2.4.1. class-name-1 and identifier receiver, chained, arithmetic-expression, identifier and numeric literal arguments, no parentheses: pb428_inline_method_invocation; several arguments: pb1430_operator_separator_spaces; OMITTED: 2014-GR-14_2_3-3; empty parentheses refused: pb1430-inline-invocation-empty-arguments; literal argument: pb7810_search_levels_and_factory; boolean-expression argument (line 1=1011) and alphanumeric literal (2=AB): the draft."
+}

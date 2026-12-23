@@ -339,8 +339,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     internal EmitStmt Snapshot(NumX v, out NumX snapshot)
     {
         var name = ctx.Names.Next(NameStems.IntermediateEntry);
-        // Total over the carriers: a float sender is a double, a scaled one an Int128 (the unsigned-wide one a UInt128).
-        EmitExpr init = v.Wide || v.Exact || v.Dec || v.Real || v.U ? v.Node : NumValue.Widened(B, v.Node) ?? v.Node;
+        EmitExpr init = NumValue.Held(B, v);
         var local = NewLocal(name, init.Type);
         var declaration = B.LocalDecl(local, init);
         snapshot = v with { Node = Load(local), WithPrecision = null };   // the snapshot is stored, never re-evaluated through another spelling

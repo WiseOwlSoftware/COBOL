@@ -258,7 +258,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
         // ALL "literal" (§2023:8.3.3.6.2 Format 6, where ALL is REQUIRED): the literal repeated to the item width
         // (ISO §2023:8.3.3.6.4 GR2; §2023:8.3.3.6.3 SR3 forbids a multi-character literal-1 on a numeric item). Read through
         // THE one operand classifier, so this arm and the SET store see the same spellings.
-        if (AllLiteralValue(raw, pic) is { } allFill) return SeedNodes.Text(b, allFill);
+        if (AllLiteralValue(b, raw, pic) is { } allFill) return allFill;
 
         // A numeric-edited item's NUMERIC VALUE was composed above (NumericEditedValueSeed); an alphanumeric
         // literal stores verbatim (§2023:13.18.63.3 SR7 / NOTE 3: the programmer supplies the edited form).
@@ -330,7 +330,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <c>ImageInitializer.BooleanImageOf</c>'s single decision.</summary>
     public EmitExpr BooleanCarrierOf(EmitBuilder b, string raw, PicInfo pic) =>
         FigurativeInitializer(b, raw, pic)
-        ?? (AllLiteralValue(raw, pic) is { } all ? SeedNodes.Text(b, all) : null)
+        ?? AllLiteralValue(b, raw, pic)
         ?? SeedNodes.BoolStore(b, SeedNodes.Text(b, CobolLiteral.Decode(raw)), pic.Length);
 
     /// <summary>The characters of a non-numeric item's <c>ALL literal</c> VALUE repeated to its width, or null when <paramref name="raw"/> is none: ⛔ THE ONE READER OF A FORMAT-6
@@ -340,9 +340,9 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// <c>ImageInitializer</c>'s character-image seed — the third asker is needed because a record that is the base of
     /// a REDEFINES (a Tier-B image-backed record) would otherwise seed `PIC X(6) VALUE ALL "."` with the parse text
     /// `ALL"."` instead of six periods (the image seed is a second copy of this recipe).</summary>
-    internal static string? AllLiteralValue(string raw, PicInfo pic) =>
+    internal static EmitExpr? AllLiteralValue(EmitBuilder b, string raw, PicInfo pic) =>
         pic.Category is not PicCategory.Numeric && FigurativeConstants.Classify(raw).AllLiteral is { } allLit
-            ? EmitText.RepeatToWidth(CobolLiteral.Decode(allLit), pic.Length)
+            ? LongText.Repeated(b, CobolLiteral.Decode(allLit), pic.Length)
             : null;
 
     /// <summary>If <paramref name="raw"/> is a figurative constant, its initializer given the receiver's category
@@ -364,7 +364,7 @@ internal sealed class ValueInitializer(EmitContext ctx)
     /// (ISO §2023:8.3.3.6.2) — or null when it is not one of those (a Format-6 <c>ALL literal-1</c> is the literal
     /// path below). The ONE detector shared by <see cref="FigurativeInitializer"/>, the VCR 35 numeric-edited
     /// figurative-ZERO branch, and the §2023:13.18.63.4 GR5 group-area rule
-    /// (<see cref="GroupValueSlicer.AreaOf"/> — internal for that third rider); it reads the
+    /// (<see cref="GroupArea.Of"/> — internal for that third rider); it reads the
     /// operand through <see cref="FigurativeConstants.Classify"/>, THE one classifier the SET store and the
     /// condition test read it through as well.</summary>
     internal static char? FigurativeKind(string raw) => FigurativeConstants.Classify(raw).Kind;

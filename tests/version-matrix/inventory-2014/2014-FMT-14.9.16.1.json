@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.16.1",
+ "rule-digest": "63cbdaff4cfd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/GoToFormat.cs#GoToFormats.Of; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoTo; src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#EmitGoToDepending",
+ "test-ref": "conformance:cases/14.8.16@2002-GO-TO-STATEMENT/2002-FMT-14_8_16_1; conformance:cases/14.9.17-GO-TO/pb412_go_to_general_formats; conformance:cases/14.9.17-GO-TO/pb412-go-to-names-without-depending",
+ "notes": "§2014:14.9.16.1. Same two formats in 2002 and 2023. Arms: unconditional and DEPENDING ON with ON written or omitted: 2002-FMT-14_8_16_1 and pb412_go_to_general_formats; several names without DEPENDING refused (COBOL2172): pb412-go-to-names-without-depending."
+}

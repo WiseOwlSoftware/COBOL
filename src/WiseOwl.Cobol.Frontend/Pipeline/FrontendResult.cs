@@ -45,6 +45,11 @@ public sealed record FrontendResult(
     /// Empty for a program with no debugging line whose reading changes, and at every later edition.</summary>
     public IReadOnlyList<OtherDebuggingReading> OtherDebuggingReadings { get; init; } = [];
 
+    /// <summary>The <c>&gt;&gt;COBOL-WORDS</c> directives that conditional compilation left out
+    /// (<see cref="ConditionalCompilationResult.OmittedCobolWords"/>): no directive state, and the categories of their words are judged
+    /// beside those of <see cref="DirectiveResults.CobolWordsMap"/>.</summary>
+    public IReadOnlyList<OmittedCobolWords> OmittedCobolWords { get; init; } = [];
+
     /// <summary>The result of a source whose text was never read: no tree and every fact at its empty value.</summary>
     public static FrontendResult None { get; } = new(null, SourceLineMap.Identity("<source>", 0), DirectiveResults.None, FixedFormAreas.None, [],
         ListedPass.None);
