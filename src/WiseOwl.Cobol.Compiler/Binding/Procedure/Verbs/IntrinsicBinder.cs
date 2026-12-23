@@ -1103,8 +1103,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     private bool RowArityRefused(IntrinsicSig sig, long given, string citation)
     {
         if (given >= sig.MinArgs && given <= sig.MaxArgs) return false;
+        // The bounds the message states are the edition's: a function whose arguments a later edition added takes none before it.
+        int most = sig.PermitsArgumentsAt(ctx.Edition.Edition) ? sig.MaxArgs : 0;
         ctx.Edition.Error(DiagnosticCatalog.IntrinsicFunctionFormInvalid, $"FUNCTION {sig.Name} takes "
-            + (sig.MinArgs == sig.MaxArgs ? $"{sig.MinArgs}" : sig.MaxArgs == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{sig.MaxArgs}")
+            + (most == 0 ? "no" : sig.MinArgs == most ? $"{sig.MinArgs}" : most == int.MaxValue ? $"at least {sig.MinArgs}" : $"{sig.MinArgs}..{most}")
             + $" argument(s); {given} given ({citation})");
         return true;
     }
@@ -1136,7 +1138,10 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// two spaces when it was never opened/attempted/accessed (r2a). Introduction-gated at 2023 (COBOL0900).</summary>
     private BoundExpr BindExceptionFileArg(IntrinsicSig sig, Core.FunctionArgumentContext argCtx)
     {
+        // Below its edition the function has no argument-1, so the gate's report is the one report: no rule of the later format is
+        // asked of the argument.
         ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, sig.ArgumentsIntroducedBy!, $"FUNCTION {sig.Name}(file-connector-name)");
+        if (ctx.Edition.GateRefuses(sig.ArgumentsIntroducedBy!)) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name} argument");
         // The argument is a FILE-NAME, so it is written alone: a qualified, subscripted or
         // reference-modified reference is refused by the ONE file-name shape rule, never looked up by its glued
         // text (`F OF G` → `FOFG`). Any other shape is no name at all and falls to the not-a-file refusal below.
@@ -3270,7 +3275,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         foreach (var a in argCtxs)
         {
             if (TryBindAllArgument(sig, a, args)) continue;
-            args.Add(BindArgOperand(a));
+            args.Add(BindArgOperand(a, functionName: sig.Name));
         }
         return args;
     }
@@ -3297,15 +3302,15 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// the item N, because the expression binder drops grouping parentheses; the intrinsic arm wraps them as well (the tail
     /// of <c>BindArgOperandCore</c>), but only an activation argument's sole numeric literal is read from the parse tree.</item>
     /// </list></para></summary>
-    internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, bool activationArgument = false)
+    internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, bool activationArgument = false, string? functionName = null)
     {
         var before = host.Window.Mark;
-        var operand = BindArgOperandCore(a, activationArgument);
+        var operand = BindArgOperandCore(a, activationArgument, functionName);
         host.OperandOrder.Record(operand, before);   // §2023:8.4.3.2.4 GR2 — the window settles the order (OperandOrder)
         return operand;
     }
 
-    private BoundOperand BindArgOperandCore(Core.FunctionArgumentContext a, bool activationArgument)
+    private BoundOperand BindArgOperandCore(Core.FunctionArgumentContext a, bool activationArgument, string? functionName)
     {
         if (a.OMITTED() is not null)
         {
@@ -3324,8 +3329,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 + ctx.Edition.Edition.Choose(
                     "an argument \"must be an identifier, a literal, or an arithmetic expression\" (§1985:IV.4.3.8.3.3 SR1), "
                     + "and a phrase word is none of them",
-                    "this function's §15.x.2 general format takes no phrase — a phrase word is not an identifier, "
-                    + "literal, or expression (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.3") + ")"));
+                    // The generic path names its function, whose format prints no phrase. The walk of a phrase-bearing function takes
+                    // the words of its own format before it reads an operand, so a word that arrives from there is another function's.
+                    (functionName is null ? "the general format of this function does not print it here"
+                        : $"the general format of FUNCTION {functionName} prints no phrase")
+                    + ": an argument is an identifier, a literal, or an expression ("
+                    + ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.4.2.2.2 SR6", "§2023:8.4.3.2.3 SR8", y2014: "§2014:8.4.2.2.2 SR8") + ")"));
             return BoundFailure.Refused<BoundOperandError>(ctx.Edition, $"intrinsic argument '{kw.GetText()}'");
         }
         if (a.nonNumericLiteral() is { } nn)

@@ -2969,10 +2969,10 @@ public static class DiagnosticCatalog
         "COBOL1638", "intrinsic-argument-not-a-value", DiagnosticSeverity.Error,
         "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, "
         + "FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. "
-        + "The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, "
+        + "The phrase words belong to the few functions whose own general format prints them (FIND-STRING, "
         + "SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — "
         + "§2023:15.3's argument types are identifiers, literals, and expressions, never a bare reserved word.",
-        "ISO §2023:15.3 / §2023:4.2.2 ¶3 (the per-function §15.x.2 general format decides)",
+        "ISO §2023:8.4.3.2.3 SR8 / §2023:15.3 / §2023:4.2.2 ¶3 (the function's own general format in clause 15 decides)",
         Rule1985: "§1985:IV.4.3.8.3.3 SR1");
     // kb/Work R30. Found while probing R22's name-collision control: MOVE NO-SUCH-NAME TO X and DISPLAY
     // NO-SUCH-NAME compiled with zero diagnostics, exit 0, and threw NotImplementedCobolFeatureException at

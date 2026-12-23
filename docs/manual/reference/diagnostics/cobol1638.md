@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `intrinsic-argument-not-a-value`
-- **Rule:** ISO [§2023:15.3](../../../standard/2023/clause-15/#15-3) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) ¶3 (the per-function §15.x.2 general format decides)
+- **Rule:** ISO [§2023:8.4.3.2.3 SR8](../../../standard/2023/clause-8-4/#8-4-3-2-3-sr8) / [§2023:15.3](../../../standard/2023/clause-15/#15-3) / [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) ¶3 (the function's own general format in clause 15 decides)
 - **At `--std 85`:** [§1985:IV.4.3.8.3.3 SR1](../../../standard/1985/section-iv/#iv-4-3-8-3-3-sr1)
 
-An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — [§2023:15.3](../../../standard/2023/clause-15/#15-3)'s argument types are identifiers, literals, and expressions, never a bare reserved word.
+An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. The phrase words belong to the few functions whose own general format prints them (FIND-STRING, SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — [§2023:15.3](../../../standard/2023/clause-15/#15-3)'s argument types are identifiers, literals, and expressions, never a bare reserved word.
 <!-- /generated:summary -->
 
 ## Cause and fix

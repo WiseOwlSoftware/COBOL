@@ -305,6 +305,7 @@ SAME 012 012
 - [COBOL2404](../../../../reference/diagnostics/cobol2404/) (error): An EXTERNAL or GLOBAL clause was specified where its syntax rules do not admit it: below level 1, outside the sections…
 - [COBOL2510](../../../../reference/diagnostics/cobol2510/) (error): A TYPE or SAME AS clause brings a BASED clause (from the description of type-name-1 or data-name-1) into a data…
 - [COBOL2739](../../../../reference/diagnostics/cobol2739/) (error): A REDEFINES clause violates one of its entry-level syntax rules.
+- [COBOL9700](../../../../reference/diagnostics/cobol9700/) (error): The VALUE clause of a report group description entry is written in a format of another entry.
 <!-- /generated:diagnostics -->
 
 ## Proven by
