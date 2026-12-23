@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_1_2-p1
       *> rules: [2002-GR-7.1.1.2-p1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> files: [PDSTMT.cpy, WSITEM.cpy]
       *> source-format: fixed
       *>---

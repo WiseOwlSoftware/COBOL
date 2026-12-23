@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5615-alphabetic-operands-2002
       *> rules: [2002-SR-14.8.4.2-1, 2002-SR-14.8.44.2-2, 2002-AR-15.75.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5615 - §2002:8.5.2.1: "An alphabetic data item may be

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-6_1_2_1-3
       *> rules: [2002-SR-6.1.2.1-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.1.2.1 SR3 (Floating indicators). An output test: the

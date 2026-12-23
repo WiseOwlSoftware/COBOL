@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_1_1
       *> rules: [2002-FMT-13.16.1.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.1.1 (ALIGNED clause). An output test: the program

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-6_3_1-p3
       *> rules: [2002-SR-6.3.1-p3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:6.3.1 p3 (Free-form reference format). An output test:

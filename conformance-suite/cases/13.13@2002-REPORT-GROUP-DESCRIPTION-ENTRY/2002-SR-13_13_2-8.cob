@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_13_2-8
       *> rules: [2002-SR-13.13.2-8]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.13.2 SR8 (Report group description entry). An output

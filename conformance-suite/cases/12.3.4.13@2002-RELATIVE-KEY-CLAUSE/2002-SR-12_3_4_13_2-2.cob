@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_13_2-2
       *> rules: [2002-SR-12.3.4.13.2-2]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.13.2 SR2 (RELATIVE KEY clause). An output test:

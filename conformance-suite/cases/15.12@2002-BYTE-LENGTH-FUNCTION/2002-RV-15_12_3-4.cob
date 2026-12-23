@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_12_3-4
       *> rules: [2002-RV-15.12.3-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.12.3 RV4 (BYTE-LENGTH function). An output test: the

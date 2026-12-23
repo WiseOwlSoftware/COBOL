@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-12_2_5_3-6
       *> rules: [2002-GR-12.2.5.3-6]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.2.5.3 GR6 (OBJECT-COMPUTER paragraph). An output test:

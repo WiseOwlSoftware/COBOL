@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-7_1_2_2-16
       *> rules: [2002-SR-7.1.2.2-16]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> files: [LIBTX16.cpy]
       *> source-format: fixed
       *>---

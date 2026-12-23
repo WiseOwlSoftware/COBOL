@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2obj02_classification_cd_record
       *> rules: [2002-GR-12.2.5.3-7]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

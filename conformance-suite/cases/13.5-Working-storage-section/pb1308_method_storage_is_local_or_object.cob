@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1308_method_storage_is_local_or_object
 *> rules: [SR-13.5.3-1, 2002-SR-13.4.2-1]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1308, decision R62 - what a method DOES have, now that its WORKING-STORAGE is illegal at every edition.

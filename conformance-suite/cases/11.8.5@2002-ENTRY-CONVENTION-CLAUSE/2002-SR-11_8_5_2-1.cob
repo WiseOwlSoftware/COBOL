@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-11_8_5_2-1
       *> rules: [2002-SR-11.8.5.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:11.8.5.2 SR1 (ENTRY-CONVENTION clause). An output test:

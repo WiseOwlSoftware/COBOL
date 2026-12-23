@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf40_08
       *> rules: [1989-RV-A.2.42.4-1, 1989-RV-A.2.42.4-2, 1989-RV-A.2.42.4-3]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1989:A.2.42.4 RV1 - the sum of the arguments (SUM1, SUM4,

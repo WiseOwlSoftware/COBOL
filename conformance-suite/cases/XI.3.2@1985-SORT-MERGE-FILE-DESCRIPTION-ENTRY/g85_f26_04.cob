@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_f26_04
       *> rules: [1985-SR-XI.3.2.3-3]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:XI.3.2.3 SR3 - "One or more record description entries

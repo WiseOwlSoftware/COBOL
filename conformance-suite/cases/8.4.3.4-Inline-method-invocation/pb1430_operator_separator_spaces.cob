@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1430_operator_separator_spaces
 *> rules: [FMT-8.4.3.4.2, 2002-FMT-8.4.2.4.1]
-*> accept: [2002]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1430 - the conforming side of two rules this compiler

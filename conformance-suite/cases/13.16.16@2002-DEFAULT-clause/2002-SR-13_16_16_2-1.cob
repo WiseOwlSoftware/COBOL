@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_16_2-1
       *> rules: [2002-SR-13.16.16.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.16.2 SR1 (DEFAULT clause). An output test: the

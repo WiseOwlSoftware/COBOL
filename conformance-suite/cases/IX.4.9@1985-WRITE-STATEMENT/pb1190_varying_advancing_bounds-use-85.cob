@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1190_varying_advancing_bounds-use-85
       *> rules: [1985-GR-IX.4.9.4-8]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.9.4 GR8: "the I-O status of the file associated

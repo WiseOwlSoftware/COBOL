@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_47_2-4
       *> rules: [2002-SR-13.16.47.2-4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:13.16.47.2 SR4 (SAME AS clause). An output test: the

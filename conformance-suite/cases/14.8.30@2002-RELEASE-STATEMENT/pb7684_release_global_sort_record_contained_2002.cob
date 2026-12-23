@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7684_release_global_sort_record_contained_2002
       *> rules: [2002-SR-14.8.30.2-1, 2002-SR-13.16.25.2-3]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB7684 - a contained program that the input procedure

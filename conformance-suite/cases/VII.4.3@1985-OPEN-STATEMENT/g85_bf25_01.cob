@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf25_01
       *> rules: [1985-GR-VII.4.3.4-25]
-      *> accept: [85, 2002]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VII.4.3.4 GR25 - the record sizes of a sequential file

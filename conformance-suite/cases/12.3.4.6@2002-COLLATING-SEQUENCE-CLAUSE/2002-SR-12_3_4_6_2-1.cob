@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_6_2-1
       *> rules: [2002-SR-12.3.4.6.2-1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.6.2 SR1 (COLLATING SEQUENCE clause). An output

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-7_2_17_1
       *> rules: [2002-FMT-7.2.17.1]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:7.2.17.1 (PROPAGATE directive). An output test: the

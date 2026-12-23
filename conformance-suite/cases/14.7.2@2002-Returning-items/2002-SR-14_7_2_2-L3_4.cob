@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2_2-L3_4
       *> rules: [2002-SR-14.7.2.2-L3.4]
-      *> accept: [2002]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.7.2.2 SRL3.4 (Returning items). An output test: the
