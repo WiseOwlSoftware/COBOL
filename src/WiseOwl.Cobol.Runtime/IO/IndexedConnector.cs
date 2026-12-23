@@ -44,7 +44,7 @@ public sealed class IndexedConnector : KeyedConnector
     private readonly bool _primeNational;
     private readonly List<(KeySegment[] Segments, int Len, bool Dups, CobolCollation? Collation, bool National, string? Suppress)> _alts = [];
     /// <summary>The key sequences IN EFFECT for the current OPEN — index 0 the prime key, 1.. the alternates — each the
-    /// declared sequence's <see cref="CobolCollation.Snapshot"/> taken by <see cref="FreezeOpenSequences"/>. Every key
+    /// declared sequence's <see cref="CobolCollation.KeyOrderSnapshot"/> taken by <see cref="FreezeOpenSequences"/>. Every key
     /// comparison and the declared attributes read these (<see cref="SequenceOf"/>), never the declared carriers: a
     /// declared current-locale sequence (<see cref="LocaleCollation.Current"/>) resolves the run unit's locale at each
     /// use, and a SET LOCALE between two statements on the open file would otherwise reorder the keys it holds.</summary>
@@ -224,9 +224,38 @@ public sealed class IndexedConnector : KeyedConnector
     private protected override void FreezeOpenSequences()
     {
         var sequences = new CobolCollation?[_alts.Count + 1];
-        sequences[0] = _primeCollation?.Snapshot();
-        for (int i = 0; i < _alts.Count; i++) sequences[i + 1] = _alts[i].Collation?.Snapshot();
+        sequences[0] = _primeCollation?.KeyOrderSnapshot();
+        for (int i = 0; i < _alts.Count; i++) sequences[i + 1] = _alts[i].Collation?.KeyOrderSnapshot();
         _openSequences = sequences;
+    }
+
+    /// <inheritdoc/>
+    private protected override void RequireOpenSequences()
+    {
+        foreach (var sequence in _openSequences) sequence?.Require();
+    }
+
+    /// <summary>⛔ THE LOCALE CONDITION OF A STATEMENT'S OWN KEY, ASKED ONCE, BEFORE THE FILE IS SEARCHED BY IT (ISO
+    /// §2023:8.8.4.2.11: <i>"If the locale does not define a collating sequence for all characters of the operands, the
+    /// EC-LOCALE-INCOMPATIBLE exception condition is set to exist"</i>; the comparison of record keys is a relation
+    /// condition's, §2023:12.4.5.12.4 GR1). With the checking enabled the statement is unsuccessful: '9A' with the condition's
+    /// name, the file unchanged; null when the sequence orders the key, or when the checking is off (the engine's order
+    /// then stands, determination L6). Changes no position: a READ or START goes through <see cref="ReadKeyUnordered"/>.</summary>
+    private string? KeyUnordered(int keyIndex, ReadOnlySpan<byte> key)
+    {
+        if (OrderOf(keyIndex) is not WeightedKeyOrder order) return null;
+        try { order.RequireOrdered(key); }
+        catch (Exceptions.CobolFatalException e) when (IsKeySequenceCondition(e)) { return SetIoCondition(FileStatusCode.KeyOutsideLocaleSequence, e.EcName); }
+        return null;
+    }
+
+    /// <summary><see cref="KeyUnordered"/> of a READ or START, which leaves no valid record position (§2023:14.9.30.4 GR18,
+    /// §2023:14.9.41.4 GR7).</summary>
+    private string? ReadKeyUnordered(int keyIndex, ReadOnlySpan<byte> key)
+    {
+        if (KeyUnordered(keyIndex, key) is not { } refused) return null;
+        InvalidateFilePosition();
+        return refused;
     }
 
     /// <inheritdoc/>
@@ -596,6 +625,7 @@ public sealed class IndexedConnector : KeyedConnector
         _refKey = keyIndex;                                                // GR30/GR31
         if (RandomReadAbsentOptionalGuard() is { } absent) return Unsuccessful(absent);  // '23' §2023:9.1.13.5 3 b)
         byte[]? value = KeyBytes(AreaKey(keyedRecordImage, areaExtents, keyIndex));
+        if (value is not null && ReadKeyUnordered(keyIndex, value) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (FindRandom(keyIndex, value, out var selected) != StoreStatus.Ok)   // §2023:14.9.30.4 GR32 + §2023:12.4.5.6.4 GR6 — the ONE copy
             return Unsuccessful(FileStatusCode.PermanentError);            // a torn page: '30' §2023:9.1.13.6 GR1
         if (selected is not { } found) return Unsuccessful(FileStatusCode.RecordNotFound);   // '23' GR32
@@ -716,6 +746,7 @@ public sealed class IndexedConnector : KeyedConnector
         extents = framed.Extents;
         image = _layoutKeys ? stored : Area.Fit(image);   // key slices come from the record-area image (KeyOf pads on demand)
         byte[] prime = KeyBytes(KeyOf(image, extents, PrimeKey))!;
+        if (KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (sequentialRelease && _lastWrittenPrime is { } lastPrime && _orders.Prime.Compare(prime, lastPrime) <= 0)
             return Status = FileStatusCode.SequenceError;                  // '21' GR38/GR42a
         if (_st.Get(_orders, prime, out var present) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
@@ -726,6 +757,7 @@ public sealed class IndexedConnector : KeyedConnector
         {
             // §2023:14.9.51.4 GR41 — a suppressed alternate key provides no access path and never duplicates.
             if ((alternates[i] = AlternateValue(image, extents, i)) is not { } value) continue;
+            if (KeyUnordered(i, value) is { } unorderedAlternate) return unorderedAlternate;   // '9A' §2023:8.8.4.2.11
             if (Duplicates(i, value, self: null, out bool exists) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
             if (exists && !_alts[i].Dups) return Status = FileStatusCode.DuplicateKey;   // '22' GR40/GR42c
             if (exists) duplicateAlt = true;
@@ -782,6 +814,7 @@ public sealed class IndexedConnector : KeyedConnector
         extents = framed.Extents;
         image = _layoutKeys ? stored : Area.Fit(image);   // the WRITE's key image rule
         byte[] prime = KeyBytes(KeyOf(image, extents, PrimeKey))!;
+        if (KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         // '21' §2023:14.9.35.4 GR22 — the prime key of the replaced record must EQUAL that of the last record read;
         // equality is collating-sequence-based per §2023:12.4.5.12.4 GR1 (the prime key's order), not ordinal.
         if (sequential && (_lastReadPrime is not { } lastPrime || _orders.Prime.Compare(prime, lastPrime) != 0))
@@ -797,6 +830,7 @@ public sealed class IndexedConnector : KeyedConnector
         for (int i = 0; i < _alts.Count; i++)
         {
             byte[]? now = AlternateValue(image, extents, i);
+            if (now is not null && KeyUnordered(i, now) is { } unorderedAlternate) return unorderedAlternate;   // '9A' §2023:8.8.4.2.11
             byte[]? old = AlternateValue(target.Image, target.Extents, i);
             // The ONE definition of "this REWRITE changed alternate key i" that GR24 a)/b), GR24's SUPPRESS WHEN
             // sub-rules and §2023:9.1.13.2 2 c) all key off. §2023:14.9.35.4 GR24's closing sentence — "The comparison used for
@@ -852,6 +886,7 @@ public sealed class IndexedConnector : KeyedConnector
             ? _lastReadPrime
             : KeyBytes(AreaKey(keyedRecordImage, areaExtents, PrimeKey));
         if (prime is null) return Status = FileStatusCode.RecordNotFound;
+        if (Access != KeyedAccess.Sequential && KeyUnordered(PrimeKey, prime) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11
         if (_st.Get(_orders, prime, out var storedPrime, out var frame) != StoreStatus.Ok) return Status = FileStatusCode.PermanentError;
         if (frame is null) return Status = FileStatusCode.RecordNotFound;
         prime = storedPrime!;   // the record's identity is the spelling its prime tree holds (IndexedStore.Get)
@@ -896,6 +931,7 @@ public sealed class IndexedConnector : KeyedConnector
         // GR17 a)/b) — the first temporary area. KeyOf pads the area to the key's own span, so the slice is
         // always in range once GR14 above has bounded compareLength by that span.
         if (KeyBytes(AreaKey(keyedRecordImage, areaExtents, keyIndex)[..compareLength]) is not { } value) return StartFail();
+        if (ReadKeyUnordered(keyIndex, value) is { } unordered) return unordered;   // '9A' §2023:8.8.4.2.11, asked of GR17's temporary area
         var relation = op switch
         {
             "==" => SeekRelation.Equal,

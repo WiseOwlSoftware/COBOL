@@ -4428,9 +4428,9 @@ public static class DiagnosticCatalog
         NotImplemented, "strong-group-comparison-member", DiagnosticSeverity.Error,
         "A relation between strongly-typed group items reaches a member this implementation cannot yet compare "
         + "element by element (ISO §2023:8.8.4.2.12 — \"each elementary item of the first operand is compared with the "
-        + "corresponding elementary item of the second operand\"): a dynamic-capacity table (whose occurrences are "
-        + "a run-time count per operand), an OCCURS DEPENDING ON object that is itself inside a table, or a member "
-        + "in a REDEFINES storage tier the element walk has no access path to.", "ISO §2023:8.8.4.2.12",
+        + "corresponding elementary item of the second operand\"): an OCCURS DEPENDING ON object that is itself inside "
+        + "a table, or a member in a storage form the element walk has no access path to. No program that the rules of the "
+        + "data division accept is known to hold such a member.", "ISO §2023:8.8.4.2.12",
         RecognizedNotImplemented,
         No1985Rule: No1985Type);
 

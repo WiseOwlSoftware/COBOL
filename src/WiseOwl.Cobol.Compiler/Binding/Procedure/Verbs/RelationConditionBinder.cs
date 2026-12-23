@@ -160,10 +160,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             && left is BoundFieldOperand { Place: var lp } && right is BoundFieldOperand { Place: var rp })
         {
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;
-            ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
-                + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
-                + "implementation cannot yet compare element by element "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
+            // A member the walk does not reach is one the data division's rules already refused (a REDEFINES in a strong type, §2023:13.18.44.3 SR14):
+            // that is the program's one mistake, and the relation adds none.
+            if (!ctx.Edition.HasErrors)
+                ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
+                    + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
+                    + "implementation cannot yet compare element by element "
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);

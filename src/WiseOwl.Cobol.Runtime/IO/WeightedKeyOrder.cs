@@ -143,6 +143,14 @@ internal sealed class WeightedKeyOrder(CodeSetConversion? codeSet, CobolCollatio
         return probe.Against(Decode(stored, chars));
     }
 
+    /// <summary>Set the condition the sequence sets when it does not order all characters of <paramref name="key"/>
+    /// (<see cref="CobolCollation.RequireOrdered"/>): asked of the key a statement names, or of its leading positions for a
+    /// START, before the search by it.</summary>
+    public void RequireOrdered(ReadOnlySpan<byte> key)
+    {
+        if (!_positional) collation!.RequireOrdered(Decoded(key));
+    }
+
     /// <summary>The key's prefix shape under its collating sequence's operand rule
     /// (<see cref="CobolCollation.PrefixShapeOf"/>); zeros for a positional comparison, whose prefixes narrow.</summary>
     public TreeMarks MarksOf(ReadOnlySpan<byte> key)

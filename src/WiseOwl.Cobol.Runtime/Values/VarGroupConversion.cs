@@ -136,7 +136,7 @@ public static class VarGroupConversion
     private static CobolVarGroup Rebuilt(CobolVarGroup v, GroupAtom[] from, GroupAtom[] to, bool wholeTail)
     {
         if (GroupCompatibility.SameShape(from, to)) return v;
-        var pairs = VarGroupGeometry.Correspondence(from, to);
+        (from, to, var pairs) = VarGroupGeometry.Correspondence(from, to);
         var src = VarGroupGeometry.Of(from);
         var dst = VarGroupGeometry.Of(to);
         var fixedRun = new System.Text.StringBuilder(v.Fixed.Length);
@@ -152,11 +152,19 @@ public static class VarGroupConversion
             GroupAtom a = from[pa], b = to[pb];
             // A view of STORAGE shows a fixed table's occurrences past the dynamic table's capacity as it would create them.
             var create = a.IsComponent && !b.IsComponent ? v.CreatedAt(src.Ordinal[pa]) : null;
-            if (VarGroupGeometry.IsNested(a) || VarGroupGeometry.IsNested(b))
+            if (VarGroupGeometry.ByElement(a, b))
             {
                 // The element-by-element move (§2023:14.6.9.2): every occurrence the sender has, in the receiver's element shape.
                 var moved = src.Occurrences(v, pa) is { } occ ? Reshaped(occ, VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)) : null;
-                if (!b.IsComponent)
+                if (b.HoldsVariableElements)
+                {
+                    int have = moved?.Length ?? 0;
+                    for (int n = 0; n < b.Occurs; n++)
+                        AppendOccurrence(fixedRun, components, VarGroupGeometry.ElementShape(b), n < have ? moved![n]
+                            : create is null ? null
+                            : Reshape(create(n + 1), VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b)));
+                }
+                else if (!b.IsComponent)
                 {
                     var table = new System.Text.StringBuilder(moved is null ? "" : FixedImages(moved), b.Chars);
                     if (create is not null && moved is not null && b.ElementChars > 0)
@@ -188,6 +196,20 @@ public static class VarGroupConversion
             (prevA, prevB) = (pa + 1, pb + 1);
         }
         return new CobolVarGroup(fixedRun.ToString(), [.. components]);
+    }
+
+    /// <summary>One occurrence of a fixed table of variable-length elements appended to the carrier being built, its fixed
+    /// characters and its components in the element shape <paramref name="shape"/>. A null <paramref name="occurrence"/> is
+    /// one the sending table lacks, "space filled" (§2023:14.6.9.2 item 2): spaces, and components not carried, which the
+    /// receiving store gives §2023:14.9.25.4 GR9b's fill (a dynamic-length item the length zero, a dynamic-capacity table
+    /// §2023:14.6.9.4's).</summary>
+    private static void AppendOccurrence(System.Text.StringBuilder fixedRun, List<VarComponent> components, GroupAtom[] shape,
+        CobolVarGroup? occurrence)
+    {
+        var geometry = VarGroupGeometry.Of(shape);
+        fixedRun.Append(CobolString.Store(occurrence?.Fixed ?? "", geometry.FixedLength));
+        for (int k = 0; k < geometry.ComponentCount; k++)
+            components.Add(occurrence is not null && occurrence.HasDyn(k) ? occurrence.Components[k] : VarComponent.NotCarried);
     }
 
     /// <summary>Each of <paramref name="occurrences"/> rebuilt from the element shape <paramref name="from"/> in
@@ -248,7 +270,7 @@ public static class VarGroupConversion
         GroupAtom[] viewShape, ReceivingReferences? received)
     {
         if (GroupCompatibility.SameShape(currentShape, viewShape)) return view;
-        var pairs = VarGroupGeometry.Correspondence(currentShape, viewShape);
+        (currentShape, viewShape, var pairs) = VarGroupGeometry.Correspondence(currentShape, viewShape);
         var arg = VarGroupGeometry.Of(currentShape);
         var formal = VarGroupGeometry.Of(viewShape);
         var fixedRun = new System.Text.StringBuilder(current.Fixed.Length);
@@ -263,10 +285,23 @@ public static class VarGroupConversion
             if (k == pairs.Count) break;
             GroupAtom a = currentShape[pa], b = viewShape[pb];
             int ord = arg.Ordinal[pa];
-            if (VarGroupGeometry.IsNested(a) || VarGroupGeometry.IsNested(b))
+            if (VarGroupGeometry.ByElement(a, b))
             {
                 var seen = formal.Occurrences(view, pb);
-                if (!a.IsComponent)
+                if (a.HoldsVariableElements)
+                {
+                    // The argument's table keeps its occurrence count; one the formal's table lacks is space filled.
+                    var element = VarGroupGeometry.ElementShape(a);
+                    var was = arg.Occurrences(current, pa)!;
+                    var run = new List<VarComponent>();
+                    for (int n = 0; n < a.Occurs; n++)
+                        AppendOccurrence(fixedRun, run, element, seen is null ? n < was.Length ? was[n] : null
+                            : n >= seen.Length ? null
+                            : Overlay(n < was.Length ? was[n] : SpaceFilled(element), seen[n], element,
+                                VarGroupGeometry.ElementShape(b), received?.Element(formal.Ordinal[pb], n + 1)));
+                    for (int n = 0; n < run.Count && ord + n < components.Length; n++) components[ord + n] = run[n] with { Created = null };
+                }
+                else if (!a.IsComponent)
                     fixedRun.Append(CobolString.Store(
                         seen is null ? arg.Content(current, pa) ?? "" : FixedImages(Reshaped(seen, VarGroupGeometry.ElementShape(b), VarGroupGeometry.ElementShape(a))),
                         a.Chars));
@@ -275,7 +310,7 @@ public static class VarGroupConversion
                     var now = OverlaidOccurrences(arg.Occurrences(current, pa) ?? [], seen, resize: b.IsComponent,
                         VarGroupGeometry.ElementShape(a), VarGroupGeometry.ElementShape(b), current.CreatedAt(ord),
                         b.IsComponent ? TableReferences.OfDynamic(received, formal.Ordinal[pb])
-                                      : TableReferences.OfFixed(received?.From(formal.StorageAt(pb)), b.ElementChars));
+                                      : TableReferences.OfFixed(received?.From(formal.StorageAt(pb), formal.Ordinal[pb]), b));
                     components[ord] = VarGroupGeometry.IsNested(a) ? new VarComponent("", now) : FixedImages(now);
                 }
             }
@@ -328,35 +363,35 @@ public static class VarGroupConversion
     private static CobolVarGroup SpaceFilled(GroupAtom[] shape)
     {
         var geometry = VarGroupGeometry.Of(shape);
-        int components = 0;
-        foreach (var atom in shape)
-            if (atom.IsComponent) components++;
-        var empty = new VarComponent[components];
+        var empty = new VarComponent[geometry.ComponentCount];
         Array.Fill(empty, VarComponent.EmptyContent);
-        return new CobolVarGroup(new string(' ', geometry.FixedChars(0, shape.Length)), empty);
+        return new CobolVarGroup(new string(' ', geometry.FixedLength), empty);
     }
 
     /// <summary>⛔ ONE TABLE OF THE FORMAL'S RECEIVING REFERENCES, OCCURRENCE BY OCCURRENCE
     /// (<see cref="ReceivingReferences"/>). A FIXED table's occurrences are positions of the formal's storage, each
-    /// <c>ElementChars</c> wide from the table's own record (<see cref="OfFixed"/>); a DYNAMIC-CAPACITY table's are scopes of
+    /// <c>ElementChars</c> wide from the table's own record (<see cref="OfFixed"/>), each holding
+    /// <c>ElementComponents</c> of the formal's components; a DYNAMIC-CAPACITY table's are scopes of
     /// their own (an element cell, whose positions start again at zero), read by the table's component ordinal
     /// <c>Component</c> in the formal and the occurrence number (<see cref="OfDynamic"/>; <see cref="ReceivingReferences.Element"/>).
     /// Null <c>Record</c>: nothing recorded the references, and the store is recognised by its effect.</summary>
-    private readonly record struct TableReferences(ReceivingReferences? Record, int Component, int ElementChars)
+    private readonly record struct TableReferences(ReceivingReferences? Record, int Component, int ElementChars, int ElementComponents)
     {
-        public static TableReferences OfFixed(ReceivingReferences? record, int elementChars) => new(record, -1, elementChars);
+        public static TableReferences OfFixed(ReceivingReferences? record, GroupAtom table) => new(record, -1, table.ElementChars,
+            table.HoldsVariableElements ? VarGroupGeometry.Of(VarGroupGeometry.ElementShape(table)).ComponentCount : 0);
 
-        public static TableReferences OfDynamic(ReceivingReferences? record, int component) => new(record, component, 0);
+        public static TableReferences OfDynamic(ReceivingReferences? record, int component) => new(record, component, 0, 0);
 
         /// <summary>The record of occurrence <paramref name="index"/> (zero-based).</summary>
         public ReceivingReferences? Occurrence(int index) =>
             Record is null ? null
             : Component >= 0 ? Record.Element(Component, index + 1)
-            : Record.From(index * ElementChars);
+            : Record.From(index * ElementChars, index * ElementComponents);
 
         /// <summary>True when the activated element referenced occurrence <paramref name="index"/> (zero-based) of a FIXED
         /// table as a receiving item.</summary>
-        public bool Referenced(int index) => Occurrence(index)?.Within(0, ElementChars) == true;
+        public bool Referenced(int index) => Occurrence(index) is { } occurrence
+            && (occurrence.Within(0, ElementChars) || occurrence.AnyElement(ElementComponents));
     }
 
     /// <summary><paramref name="was"/> with its leading characters replaced by <paramref name="now"/>'s, its length
@@ -405,8 +440,7 @@ public static class VarGroupConversion
     /// <paramref name="current"/> count, or the highest occurrence of <paramref name="seen"/> past it that the callee
     /// referenced as a receiving item (<paramref name="table"/>, the formal's fixed table's record) or that differs from what the view showed there — the created element (<paramref name="create"/>) seen in
     /// the formal's element shape <paramref name="seenShape"/> (<see cref="Reshape"/>), or, when the carrier states no
-    /// creation (a table without INITIALIZED), the space fill: a fixed-length element's carrier with a blank fixed run and
-    /// no components.</summary>
+    /// creation (a table without INITIALIZED), the space fill (<see cref="IsSpaceFill"/>).</summary>
     private static int GrownCount(int current, CobolVarGroup[] seen, GroupAtom[] wasShape, GroupAtom[] seenShape,
         Func<int, CobolVarGroup>? create, TableReferences table)
     {
@@ -415,11 +449,29 @@ public static class VarGroupConversion
             if (table.Referenced(end - 1)) return end;
             var s = seen[end - 1];
             bool shown = create is null
-                ? s.Components.Length == 0 && !s.Fixed.AsSpan().ContainsAnyExcept(' ')
+                ? IsSpaceFill(s, seenShape)
                 : SameContent(s, Reshape(create(end), wasShape, seenShape));
             if (!shown) return end;
         }
         return current;
+    }
+
+    /// <summary>Whether <paramref name="v"/>, of shape <paramref name="shape"/>, is what a formal is shown of an occurrence the
+    /// argument's table lacks: §2023:14.9.25.4 GR9b's fill, spaces with every dynamic-length item at the length zero and
+    /// every occurrence of a dynamic-capacity table the same fill.</summary>
+    private static bool IsSpaceFill(CobolVarGroup v, GroupAtom[] shape)
+    {
+        var geometry = VarGroupGeometry.Of(shape);
+        for (int i = 0; i < shape.Length; i++)
+        {
+            bool filled = shape[i].Kind is GroupAtomKind.DynamicLength ? geometry.Content(v, i) is null or ""
+                : VarGroupGeometry.ByElement(shape[i], shape[i])
+                    ? geometry.Occurrences(v, i) is not { } occurrences
+                      || Array.TrueForAll(occurrences, o => IsSpaceFill(o, VarGroupGeometry.ElementShape(shape[i])))
+                : !(geometry.Content(v, i) ?? "").AsSpan().ContainsAnyExcept(' ');
+            if (!filled) return false;
+        }
+        return true;
     }
 
     /// <summary>Whether two carriers of one shape hold the same content: the same fixed run, the same components and

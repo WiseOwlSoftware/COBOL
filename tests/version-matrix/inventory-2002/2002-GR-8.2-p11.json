@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-8.2-p11",
  "rule-digest": "5916fafb4687",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromLocale",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p11-2",
- "notes": "§2002:8.2 p11: a locale that is not found makes EC-LOCALE-MISSING exist and the operation unsuccessful. The case sets LC_ALL to es-ES, then to the unavailable \"xx-NOWHERE\": the declarative runs and the current locale is unchanged, so n z still precedes n-tilde u (LT), which a fallback to the root collation would turn into GT. LC_COLLATE is the runtime own data, not the host. The EC-LOCALE-INVALID sentence has no observable witness. This replaces the placed case 2002-GR-8_2-p11 (USER-DEFAULT, no missing locale)."
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState.SetFromLocale; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RequireOpenSequences",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-GR-8_2-p11-2; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_key_sequence_open; conformance:wiseowl/cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_open_modes; conformance:wiseowl/cases/12.4.5.7-COLLATING-SEQUENCE/pb7910_missing_locale_sort_and_use",
+ "notes": "§2002:8.2 p11: a locale that is not found makes EC-LOCALE-MISSING exist and the operation unsuccessful. The case sets LC_ALL to es-ES, then to the unavailable \"xx-NOWHERE\": the declarative runs and the current locale is unchanged, so n z still precedes n-tilde u (LT), which a fallback to the root collation would turn into GT. LC_COLLATE is the runtime own data, not the host. The EC-LOCALE-INVALID sentence has no observable witness. This replaces the placed case 2002-GR-8_2-p11 (USER-DEFAULT, no missing locale). An indexed file whose key sequence names the missing locale: the OPEN is the unsuccessful operation, its status set before the procedure runs, the file as it was (kb/Work PB7910)."
 }

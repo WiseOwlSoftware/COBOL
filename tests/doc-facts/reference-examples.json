@@ -2998,15 +2998,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol0899_1",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRONGCMP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-T IS TYPEDEF STRONG.\n           05  LINE-COUNT      PIC 9(2).\n           05  ORDER-LINE      PIC X(4) OCCURS 3 TIMES.\n       01  FIRST-ORDER         TYPE ORDER-T.\n       01  SECOND-ORDER        TYPE ORDER-T.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           INITIALIZE FIRST-ORDER SECOND-ORDER\n           IF FIRST-ORDER = SECOND-ORDER\n               DISPLAY \"SAME\"\n           END-IF\n           STOP RUN.\n",
-      "expected": "SAME\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0900_1",
       "page": "docs/manual/reference/diagnostics/cobol0900.md",
       "edition": 2002,
@@ -10960,19 +10951,6 @@
       "diagnostics": [
         {
           "code": "COBOL0898",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol0899_0",
-      "page": "docs/manual/reference/diagnostics/cobol0899.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STRONGCMP.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  ORDER-T IS TYPEDEF STRONG.\n           05  LINE-COUNT      PIC 9(2).\n           05  ORDER-LINE      PIC X(4)\n                               OCCURS DYNAMIC CAPACITY IN LINE-CAP.\n       01  FIRST-ORDER         TYPE ORDER-T.\n       01  SECOND-ORDER        TYPE ORDER-T.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           IF FIRST-ORDER = SECOND-ORDER\n               DISPLAY \"SAME\"\n           END-IF\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL0899",
           "severity": "error"
         }
       ]
