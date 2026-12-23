@@ -7,7 +7,7 @@
 *> in a CALL statement, an INITIALIZE statement, an INVOKE statement, a SET statement, a relation condition, ...".
 *> GO TO is not on the list, so the statement is refused. ADDRESS OF X is a well-formed data-address-identifier,
 *> "a unique data item of class pointer and category data-pointer" (§2023:8.4.3.11.4 GR1), and ADDRESS is its keyword, so the refusal
-*> is of the operand's class (COBOL9590) and not of a reserved word used as a name. The control is pb8154_address_of_where_a_pointer_may_be.
+*> is of the operand's class, by the statement's own rule for identifier-1 (COBOL2324), and not of a reserved word used as a name. The control is pb8154_address_of_where_a_pointer_may_be.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB8154B.
 DATA DIVISION.
