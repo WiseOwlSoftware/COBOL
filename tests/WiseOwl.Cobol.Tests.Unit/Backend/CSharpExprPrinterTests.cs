@@ -60,9 +60,9 @@ public sealed class CSharpExprPrinterTests
         var b = Builder(out var family);
         using var scope = family;
         var action = new RuntimeType(new TypeRef("System.Runtime", "System", "Action", 0));
-        var save = new MethodRef(Self, "__CommitSave", [], VoidT, false, 0);
-        Assert.Equal("__CommitSave", Print(b.MethodGroup(save, action, b.Load(b.ThisAt(Self)))));
-        Assert.Equal("other.__CommitSave", Print(b.MethodGroup(save, action, b.Load(b.LocalAt(b.NewLocal("other", Self))))));
+        var save = new MethodRef(Self, "__CommitStatus", [], VoidT, false, 0);
+        Assert.Equal("__CommitStatus", Print(b.MethodGroup(save, action, b.Load(b.ThisAt(Self)))));
+        Assert.Equal("other.__CommitStatus", Print(b.MethodGroup(save, action, b.Load(b.LocalAt(b.NewLocal("other", Self))))));
         Assert.Equal("Prog.Run", Print(b.MethodGroup(new MethodRef(Self, "Run", [], VoidT, true, 0), action)));
     }
 
