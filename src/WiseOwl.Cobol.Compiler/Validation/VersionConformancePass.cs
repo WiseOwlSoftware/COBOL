@@ -3418,6 +3418,30 @@ internal sealed class VersionConformancePass
             CobolLexer.DEBUGGING, CobolLexer.REFERENCES, CobolLexer.PROCEDURES,
         ];
 
+        /// <summary>A paragraph-name or a section-name may be written in digits alone (§2023:8.3.2.2: every other user-defined word
+        /// "shall contain at least one basic letter or extended letter"), and such a name reaches the tree as an integer token, never
+        /// as a <c>cobolWord</c>. It is a COBOL word all the same, so the length limit is asked of it here, its definition, its
+        /// references and their qualifier alike.</summary>
+        public override object? VisitProcedureName(CobolParserCore.ProcedureNameContext ctx)
+        {
+            foreach (var digits in ctx.INTEGERLIT())
+                if (!clientWritten.Contains(digits.Symbol)) CheckWordLength(digits.Symbol);
+            return base.VisitProcedureName(ctx);
+        }
+
+        /// <summary>COBOL1567 for a COBOL word longer than the edition lets one be (§2023:8.3.2.1), once a distinct word.</summary>
+        private void CheckWordLength(Antlr4.Runtime.IToken word)
+        {
+            string raw = word.Text;
+            int max = CobolWordRule.MaxLength(_p._edition.Year);   // ONE ceiling — the directive stages share it
+            if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
+                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
+                    DiagnosticSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
+                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
+                        y2002: "ISO §2002:8.3.1.1",
+                        y2014: "ISO §2014:8.3.1.1")));
+        }
+
         /// <summary>
         /// The §2023:8.9 reserved-word funnel (P2.4): every user-defined word reaches the tree through the
         /// <c>cobolWord</c> rule — IDENTIFIER plus the allowlisted context-keyword tokens — so ONE text-based
@@ -3440,18 +3464,11 @@ internal sealed class VersionConformancePass
             // A word the CLIENT wrote into an expansion's text (an actual, the renamed header) is the written tree's to judge, where the
             // client wrote it: this walk of the expansion's text must not report it again at the EXPANDS entry.
             if (clientWritten.Contains(ctx.Start)) return base.VisitChildren(ctx);
-            string raw = ctx.Start.Text;
-            int max = CobolWordRule.MaxLength(_p._edition.Year);   // ONE ceiling — the directive stages share it
+            CheckWordLength(ctx.Start);
             // §2023:8.3.2.1's OTHER half — the word CHARACTER SET (fix-queue R02; the underscore's 2002 gate, the extended
             // letters' 2002 gate and Annex B.3) — is asked of every word the LEXER produced, in
             // WordCharacterScreen (Frontend), not here: this funnel walks the parse tree and so never ran on a source
             // that does not parse.
-            if (CobolCharacterRepertoire.LengthInCharacters(raw) > max && (_overlongWords ??= []).Add(CobolNames.Fold(raw)))
-                _p._sink.Report(new EditionDiagnostic(DiagnosticCatalog.WordLengthExceeded.Code,
-                    DiagnosticSeverity.Error, DiagnosticCatalog.WordLengthExceeded.Id,
-                    CobolWordRule.LengthViolation(raw, _p._edition.Year)!, "", _p._edition.Cite("§1985:IV.4.2.2.1", "ISO §2023:8.3.2.1",
-                        y2002: "ISO §2002:8.3.1.1",
-                        y2014: "ISO §2014:8.3.1.1")));
             if (!CheckedTokenTypes.Contains(ctx.Start.Type) && !IsProvableUserWordPosition(ctx))
                 return base.VisitChildren(ctx);
             string word = CobolNames.UpperFold(ctx.Start.Text);
