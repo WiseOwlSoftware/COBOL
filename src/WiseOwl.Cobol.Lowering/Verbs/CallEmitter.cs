@@ -73,6 +73,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         {
             // Nothing catches: the condition leaves the statement and takes §2023:14.6.13.1. A NOT ON phrase is reached only by a normal return (GR3i).
             stmts.Add(invocation);
+            stmts.AddRange(ElementReturned());
             stmts.AddRange(brackets.Settle(receivers));
             stmts.AddRange(EmitActivationReturned(c, out var propagatedBare, reportRaised: c.NotOnException is not null));
             if (c.NotOnException is { } notBare)
@@ -102,6 +103,7 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
                 "§2023:14.9.4.4 GR3h item 1 (checking not enabled → no status is set) / GR3i"))));
         }
         stmts.Add(b.Try(body, catches.ToImmutable()));
+        stmts.AddRange(ElementReturned());
         if (called is not null)
             stmts.Add(b.If(b.Load(b.LocalAt(called)), b.Block(brackets.Settle(receivers))));
         else
@@ -256,6 +258,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
     private EmitExpr EcNameOf(Local failed) => B.Call(RuntimeRefs.CobolCallException.get_EcName, B.Load(B.LocalAt(failed)));
 
     private EmitExpr NotTransferred(Local failed) => B.Unary(UnaryOp.Not, B.Call(RuntimeRefs.CobolCallException.get_ControlTransferred, B.Load(B.LocalAt(failed))));
+
+    /// <inheritdoc cref="EcEmitter.ElementReturned"/>
+    public ImmutableArray<EmitStmt> ElementReturned() => ec.ElementReturned();
 
     // ── The activating statement's tail ────────────────────────────────────────────────────────
 

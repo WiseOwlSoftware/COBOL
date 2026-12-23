@@ -25,18 +25,11 @@ internal static class KnownFailures
         // A later receiver is identified although the initial evaluation raised the size error.
         new("PB8291", ["COMPUTE-ZERO-DIVIDE", "COMPUTE-ZERO-DIVIDE-SIZE-ERROR", "DIVIDE-ZERO-DIVIDE-SIZE-ERROR"], static c => c.Point.Kind == PointKind.Operation),
 
-        // CALL and INVOKE activate the element although an exception condition exists.
-        new("PB8292", ["CALL", "CALL-NOT-FOUND-PHRASES", "CALL-NOT-FOUND-NOT-PHRASE", "INVOKE"],
-            static c => c.Point.Kind == PointKind.Raises && (c.Handler == Handler.None || c is { Handler: Handler.UseCompletes, Edition: < 2023 })),
-
         // ALLOCATE evaluates its RETURNING item first.
         new("PB8293", ["ALLOCATE"], static _ => true),
 
         // A nonfatal condition in a SOURCE clause runs no exception procedure.
         new("PB8294", ["GENERATE", "TERMINATE"], static c => c.Point.Kind == PointKind.Raises && c.Handler is Handler.UseCompletes or Handler.UseResumesAt),
-
-        // RESUME AT NEXT STATEMENT in a procedure of a SORT leaves the SORT.
-        new("PB8295", ["SORT-RELEASE-FROM", "SORT-RETURN-INTO"], static c => c.Handler == Handler.UseResumesNext),
     ];
 
     /// <summary>The entry that lists <paramref name="cell"/>, or null.</summary>

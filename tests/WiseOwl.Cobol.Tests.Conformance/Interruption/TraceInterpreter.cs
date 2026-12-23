@@ -47,6 +47,9 @@ internal sealed class TraceInterpreter
         /// <summary>At the implicit CONTINUE after the statement.</summary>
         Left,
 
+        /// <summary>At the implicit CONTINUE after the SORT statement whose procedure was executing.</summary>
+        SortLeft,
+
         /// <summary>At the procedure a RESUME statement names.</summary>
         Transferred,
 
@@ -74,7 +77,7 @@ internal sealed class TraceInterpreter
         var run = new TraceInterpreter(cell, ending);
         cell.Form.Arrange.Effect(run._world);
         Flow flow = run.Run(cell.Form.Steps);
-        if (flow is Flow.GoesOn or Flow.Left) run._trace.Add("next");
+        if (flow is Flow.GoesOn or Flow.Left or Flow.SortLeft) run._trace.Add("next");
         if (flow != Flow.Ended) cell.Form.Settle.Effect(run._world);
         OpenResult[] open = [.. cell.Form.Open.Where(o => o.In(cell))];
         return new Expectation(run._trace, run._world, run._rules, run._open ?? open.FirstOrDefault(o => o.Items is null)?.Reason, [.. open.SelectMany(o => o.Items ?? [])]);
@@ -200,7 +203,7 @@ internal sealed class TraceInterpreter
                 return ByOwnRule(own);
             case Handler.UseCompletes:
                 Take("D", condition);
-                if (own != StatementRule.ByEdition) return ByOwnRule(own);
+                if (own is not (StatementRule.ByEdition or StatementRule.Sort)) return ByOwnRule(own);
                 if (condition.StartsWith("EC-I-O", StringComparison.Ordinal))
                 {
                     Apply(Rules.UseCompletesInputOutput);
@@ -210,8 +213,7 @@ internal sealed class TraceInterpreter
                 return _cell.Edition >= 2023 ? Flow.Left : Flow.GoesOn;
             case Handler.UseResumesNext:
                 Take("D", condition);
-                Apply(Rules.ResumeNext);
-                return Flow.Left;
+                return ResumedNext();
             case Handler.UseResumesAt:
                 Take("D", condition);
                 Apply(Rules.ResumeAt);
@@ -231,7 +233,7 @@ internal sealed class TraceInterpreter
     {
         switch (own)
         {
-            case StatementRule.ByEdition:
+            case StatementRule.ByEdition or StatementRule.Sort:
                 return Flow.GoesOn;
             case StatementRule.SizeErrorPhrase:
                 Apply(Rules.SizeErrorPhraseCeases);
@@ -269,8 +271,7 @@ internal sealed class TraceInterpreter
         {
             case Handler.UseResumesNext:
                 Take("D", condition);
-                Apply(Rules.ResumeNext);
-                return Flow.Left;
+                return ResumedNext();
             case Handler.UseResumesAt:
                 Take("D", condition);
                 Apply(Rules.ResumeAt);
@@ -295,6 +296,17 @@ internal sealed class TraceInterpreter
             default:
                 throw new InvalidOperationException($"{_cell}: {_cell.Handler} does not continue the run unit after a fatal condition");
         }
+    }
+
+    /// <summary>Where RESUME AT NEXT STATEMENT in a USE procedure sends control: after the statement in which the condition arose, unless that statement is one of a SORT's procedure. The
+    /// procedure then did not complete normally, and the SORT is terminated.</summary>
+    private Flow ResumedNext()
+    {
+        Apply(Rules.ResumeNext);
+        if (_cell.Form.Rule != StatementRule.Sort) return Flow.Left;
+        Apply(Rules.ResumeIsNotNormal);
+        Apply(Rules.SortTerminated);
+        return Flow.SortLeft;
     }
 
     private void Take(string handler, string condition)

@@ -309,8 +309,8 @@ internal static class StatementForms
             // The rightmost subscript of the table a SORT names stands for all of it.
             new("SORT-TABLE", "SORT CE(TR(2) ALL) ON ASCENDING KEY CE", Sub(2, Rules.LeftToRight), Set("R2", "123")),
             new("SORT-RELEASE-FROM", "SORT SF ON ASCENDING KEY SREC INPUT PROCEDURE IS IN-FROM OUTPUT PROCEDURE IS OUT-LIST",
-                new Separate([Sub(1, Rules.ReleaseFrom), Set("OUT", "x1")]), Shows("in")) { Without = s_insideSort, Open = [s_moveOfFrom] },
-            new("SORT-RETURN-INTO", "SORT SF ON ASCENDING KEY SREC INPUT PROCEDURE IS IN-PLAIN OUTPUT PROCEDURE IS OUT-INTO", Returned("s1", "s2")) { Without = s_insideSort },
+                new Separate([Sub(1, Rules.ReleaseFrom), Set("OUT", "x1")]), Shows("in")) { Rule = StatementRule.Sort, Without = s_insideSort, Open = [s_moveOfFrom] },
+            new("SORT-RETURN-INTO", "SORT SF ON ASCENDING KEY SREC INPUT PROCEDURE IS IN-PLAIN OUTPUT PROCEDURE IS OUT-INTO", Returned("s1", "s2")) { Rule = StatementRule.Sort, Without = s_insideSort },
             new("MERGE-RETURN-INTO", "MERGE MF ON ASCENDING KEY TREC USING F G OUTPUT PROCEDURE IS OUT-MERGED", Returned("g1", "r1"))
             {
                 Without = s_insideSort, Arrange = ("PERFORM MAKE-F PERFORM MAKE-G MOVE \"--\" TO FS GS", static _ => { }),

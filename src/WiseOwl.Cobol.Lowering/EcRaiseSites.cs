@@ -64,7 +64,7 @@ internal sealed partial class EcEmitter
         body.AddRange(PendingStatusStores(b));
         var selected = DispatchCall(ecName(), file?.Invoke() ?? b.Constant(StrT, ""));
         // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
-        // procedure in the unit it still ends an arithmetic statement whose operand raised it (§2023:14.7.5 p2).
+        // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
         if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
             selected = b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
         body.Add(b.LocalDecl(r, selected));
@@ -84,9 +84,16 @@ internal sealed partial class EcEmitter
         return body.ToImmutable();
     }
 
-    /// <summary>True while an operand of an arithmetic statement with a SIZE ERROR phrase is evaluated: a condition processed there ends the statement
+    /// <summary>True while an operand of a statement that a condition of its identification ends (<see cref="IdentificationRule"/>) is evaluated: a condition processed there ends the statement
     /// (<c>ExceptionState.IdentificationEndsStatement</c>).</summary>
     public bool EndsIdentification => dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true };
+
+    /// <summary>The statements that stand after the activation of a CALL's or an INVOKE's element: a condition from here on is no condition of the statement's operands, so it does
+    /// not end the statement (<see cref="IdentificationRule.NothingActivated"/>). Nothing for any other activation: one in an operand is part of the identification.</summary>
+    public ImmutableArray<EmitStmt> ElementReturned() =>
+        ecState.Active && !dispatch.InOperandEvaluation && ecState.Info is { Identification: IdentificationRule.NothingActivated }
+            ? [B.Do(B.Call(RuntimeRefs.ExceptionState.IdentificationEndsStatement.Setter!, null, B.Constant(BoolT, false)))]
+            : [];
 
     /// <summary><paramref name="build"/>'s statements as an operand-evaluation step of the statement being lowered: a RESUME among them unwinds to the statement's landing
     /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
@@ -375,7 +382,7 @@ internal sealed partial class EcEmitter
     private Lowered EmitGatesWithin(BoundEcChecked ec)
     {
         List<string> flags = [.. NonfatalAmbientGates.Where(g => ec.Info.Enabled.Any(p => p.Ec == g.Ec)).Select(g => g.Flag)];
-        // An arithmetic statement with a SIZE ERROR phrase ends where a condition of its operands' identification was processed (EcStatementInfo): the same scope and landing.
+        // A statement with that rule of its own ends where a condition of its operands' identification was processed (EcStatementInfo.Identification): the same scope and landing.
         // A group with no EC feature raises nothing: its activations have no pickup either.
         bool ends = ecState.Active && ec.Info.IdentificationEndsStatement;
         if (ends) flags.Add(nameof(ExceptionState.IdentificationEndsStatement));

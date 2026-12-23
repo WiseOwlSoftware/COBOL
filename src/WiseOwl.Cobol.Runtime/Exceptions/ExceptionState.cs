@@ -563,7 +563,7 @@ public sealed class ExceptionEngine
     /// <item>RESUME AT NEXT STATEMENT leaves the statement, unless the condition's rule lets the operation continue after it
     /// (<paramref name="after"/>).</item>
     /// <item>Under <see cref="IdentificationEndsStatement"/> "execution of the arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2;
-    /// §2002:14.6.4 p2), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
+    /// §2002:14.6.4 p2), "no program is called" (§2023:14.9.4.4 GR3a) and "no method is invoked" (§2023:14.9.23.4 GR7a), whether a procedure ran or none qualified, unless the condition's rule lets the operation continue: "Execution
     /// resumes as indicated for that exception condition".</item>
     /// <item>COBOL-2023, a procedure that completed (<see cref="DispatchResult.Normal"/>, or <see cref="DispatchResult.NotNormal"/>, which no
     /// rule of an interrupted statement keys on): "If the exception condition is not fatal, control is returned to an implicit CONTINUE statement following the
@@ -594,15 +594,16 @@ public sealed class ExceptionEngine
 
     /// <summary>The result of the selection for an exception object an activation propagated to the evaluation of an operand. An object is not one of the conditions
     /// of <see cref="NonfatalOutcome(int, AfterProcedure)"/>: after its procedure "execution continues as specified in the activating statement for normal execution"
-    /// (§2023:14.6.13.1.5), except that an arithmetic statement which was identifying its operands ceases (<see cref="IdentificationEndsStatement"/>). One no
+    /// (§2023:14.6.13.1.5), except that a statement which such a condition ends while it identifies its operands is left (<see cref="IdentificationEndsStatement"/>). One no
     /// procedure took is raised as EC-OO-EXCEPTION next, whose selection decides.</summary>
     public int ObjectOutcomeOf(int selected) =>
         IdentificationEndsStatement && DispatchResult.FinishesStatement(selected) && selected != DispatchResult.NoHandler ? DispatchResult.ResumeNext : selected;
 
-    /// <summary>True while an arithmetic statement with a SIZE ERROR phrase runs: a condition raised while it identifies its operands is processed and then "execution of the
-    /// arithmetic statement ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2; <see cref="NonfatalOutcome(int, AfterProcedure)"/>). Every nonfatal condition such a statement can raise is one of its operands'
-    /// identification (its own arithmetic raises the EC-SIZE names, which are fatal), so the whole statement stands under it; the statements of its phrases do not
-    /// (<see cref="PushAllCheckingOff"/>).</summary>
+    /// <summary>True while a statement runs whose own rule ends it when a condition was raised while its operands were identified (<see cref="NonfatalOutcome(int, AfterProcedure)"/>):
+    /// an arithmetic statement with a SIZE ERROR phrase, of which "execution … ceases" (§2023:14.7.5 p2; §2014:14.7.4 p2; §2002:14.6.4 p2), and a CALL or INVOKE statement until
+    /// its element returns, for "If an exception condition exists, no program is called" (§2023:14.9.4.4 GR3a; §2014:14.9.4.3 GR3a; §2002:14.8.4.3 GR3a; INVOKE §2023:14.9.23.4
+    /// GR7a). Every nonfatal condition such an arithmetic statement can raise is one of its operands' identification (its own arithmetic raises the EC-SIZE names, which are
+    /// fatal), so the whole statement stands under it. The statements of a phrase do not, nor does the activated element (<see cref="PushAllCheckingOff"/>).</summary>
     public bool IdentificationEndsStatement
     {
         get => _checking.IdentificationEndsStatement;

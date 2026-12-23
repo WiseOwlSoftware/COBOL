@@ -81,6 +81,9 @@ internal enum StatementRule
 
     /// <summary>TERMINATE: the statement goes on with the next report item.</summary>
     Terminate,
+
+    /// <summary>A format 1 SORT: a USE procedure that does not complete normally, invoked by a statement of the input or output procedure, terminates it.</summary>
+    Sort,
 }
 
 /// <summary>The condition a statement's operation meets.</summary>

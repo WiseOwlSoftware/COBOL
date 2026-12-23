@@ -177,7 +177,7 @@ a missing program, STRING overflow with each phrase, and a WHEN phrase for a fat
 Result:
 
 - Disposition: as the general rule says in every cell. Left at 2023, finished at 2002 and 2014, left after RESUME and after a
-  fatal condition at each; the CALL at 2002 and 2014 follows the general rule where its own rule says otherwise (PB8292); the WHEN phrase and the USE procedure agree in all 60 cells compared; the NOT phrase is skipped
+  fatal condition at each; CALL and INVOKE have a rule of their own, which the sweep did not apply (PB8292); the WHEN phrase and the USE procedure agree in all 60 cells compared; the NOT phrase is skipped
   wherever one was written.
 - Two wrong answers, both in the **order of identification**, both at 2002, 2014 and 2023:
 
@@ -203,9 +203,10 @@ meets its condition (size error, overflow, a missing program, at end, invalid ke
 enabled, a USE procedure that completes normally, that executes RESUME AT NEXT STATEMENT or RESUME AT a procedure-name, and at
 2023 a WHEN phrase. A fatal condition that ends the run unit is a run of its own, one for each form.
 
-What it found beyond W1 and W2: PB8292 (CALL and INVOKE activate the element although a condition exists in an argument), PB8293
-(ALLOCATE evaluates its RETURNING item first), PB8294 (a nonfatal condition in a SOURCE clause runs no USE procedure during GENERATE or
-TERMINATE), PB8295 (RESUME AT NEXT STATEMENT in a procedure of a SORT leaves the SORT). The three back ends agree in every cell.
+What it found beyond W1 and W2: PB8292 (CALL and INVOKE activated the element although a condition existed in an argument), PB8293
+(ALLOCATE evaluated its RETURNING item first), PB8294 (a nonfatal condition in a SOURCE clause ran no USE procedure during GENERATE or
+TERMINATE). RESUME AT NEXT STATEMENT in a procedure of a SORT leaves the SORT, which is the SORT's own rule (§2023:14.9.40.4 GR17); the
+matrix applies it (PB8295). The three back ends agree in every cell.
 
 Results the text leaves open are declared with the form and not asserted: a condition-name series of SET when a member is left; the output
 of WRITE, REWRITE and RELEASE FROM when the implicit MOVE is left; an arithmetic statement with a SIZE ERROR phrase when nothing
