@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.30.4-32, GR-14.9.30.4-30, GR-14.9.30.4-31]
 *> accept: {from: 2002}
 *> source-format: free
+*> portable: unverified
 *>---
       *> 14.9.30.4 GR32: a random READ by an alternate key makes available "the first record in a sequence of duplicates
       *> that was released to the operating environment"; "If no record is so identified, the invalid key condition exists

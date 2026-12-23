@@ -3,6 +3,7 @@
 *> rules: [GR-14.9.27.4-6]
 *> accept: {from: 2023}
 *> source-format: free
+*> portable: unverified
 *>---
 *> 14.9.27.4 GR6: when a file connector is not open no statement shall reference the file "except for a MERGE or SORT
 *> statement with the USING or GIVING phrase, the COMMIT and ROLLBACK statements, a DELETE FILE statement, or an OPEN
