@@ -3562,6 +3562,9 @@ two intakes, and which one is not a property of the renderer arm — it is a pro
   rate an enormous n leaves `(1 + rate) ** n` outside the decimal128 range, which is the EXPRESSION'S size condition
   (EC-SIZE-OVERFLOW, §2023:8.8.1.5.2 GR2), the same at n = 10^6 and n = 10^20 — never an EC-ARGUMENT-FUNCTION that
   depends on whether n fits a native integer.
+  That is standard-decimal arithmetic, where the value equals the expression's (§2023:15.4.1). Native arithmetic approximates the
+  expression's value, so `AnnuityExact` divides by `CobolDec.AnnuityDivisor`, which forms neither a `1 + rate` that has lost the rate nor a
+  power past the range: `ANNUITY(1.0E-38, 1.0E+38)` is 1.58E-38 there and a zero divisor under standard-decimal arithmetic.
 
 ⚠ **The membership is not a maintained list anywhere.** Declaring the body's carrier IS the claim, and the
 renderer arm takes the intake its body's carrier names. A new total function widens its body and its renderer arm.
@@ -3576,8 +3579,9 @@ STAYS on the SDIDI (`CobolIntrinsics.IntegerArgUnboundedDec`: the integrality te
 because an SDIDI holds 34 significant digits at any exponent and its integer reaches far past `Int128` —
 MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A are integers the SDIDI body evaluates,
 and landing them on `Int128` was EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the `Int128` its unscaled
-value rides, and a float past it (±1.7e38, ±∞ included) raises EC-ARGUMENT-FUNCTION through
-`CobolIntrinsics.IntegerArgWideReal`. ⛔ The position intake never CLAMPS: a clamp
+value rides. A binary64 operand is the integer of its exact expansion on the run-time-scaled exact form
+(`CobolIntrinsics.IntegerArgExact`), so 1.0E+39 and 1.0E+300 are the integers they are; an infinity or a NaN is no integer and is
+refused there. ⛔ The position intake never CLAMPS: a clamp
 answers for a different integer, so `MOD(1.0E39, 7)` answered 1 where the operand's integer answers 5. Clamping is right only where the function answers the same for every integer past a bound — TEST-DATE-YYYYMMDD
 / TEST-DAY-YYYYDDD argument-1 (the r1a catch-all) and FIND-STRING argument-3 (0 once every match is ignored) — and
 those arms alone take `IntrinsicRenderer.IntArgWideSaturating` (`CobolIntrinsics.IntegerArgSaturatingReal`). An integer has no binary64-ness, so a float at a type-6 position never moves a call to the

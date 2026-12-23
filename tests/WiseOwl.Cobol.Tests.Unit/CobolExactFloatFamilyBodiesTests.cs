@@ -63,6 +63,31 @@ public sealed class CobolExactFloatFamilyBodiesTests
         Assert.Equal(CobolIntrinsics.AnnuityDec(DecArithmetic.Sdidi(Away), CobolDec.From(1, 1), three), fixedRate.Image);
     }
 
+    /// <summary>§2023:15.4.1: under native arithmetic ANNUITY approximates the value of its expression (§2023:15.9.4 RV1b), whatever a 34-digit
+    /// intermediate would lose of it. With r·n = 1 the value is r / (1 − 1/e); with r·n large, r; with r tiny and n = 12, 1/12; and 1.05 ** 1000000, which
+    /// no decimal128 holds, leaves 0.05. A rate from 1E-4 up and one just below it agree with the reference.</summary>
+    [Theory]
+    [InlineData(1, 38, 1, 38, 1.5819767068693264244)]
+    [InlineData(1, 39, 1, 39, 1.5819767068693264244)]
+    [InlineData(1, 6000, 1, 6000, 1.5819767068693264244)]
+    [InlineData(1, 39, 1, 45, 1)]
+    [InlineData(5, 2, 1, 6, 1)]
+    [InlineData(5, 2, 1, 6000, 1)]
+    [InlineData(1, 5, 1, 7, 1)]
+    [InlineData(1, 5, 3, 5, 1.0523965236076777958)]   // r·n = 3, past the series band
+    public void Annuity_OfAnExactRate_ApproximatesTheExpressionsValue(int rate, int places, int count, int zeros, double timesRate)
+    {
+        CobolDec r = CobolDec.From(rate, places), n = CobolDec.From(count, -zeros);
+        CobolDec value = CobolIntrinsics.AnnuityExact(Away, CobolExact.FromDec(r), n).Image;
+        Assert.Equal(timesRate, CobolDec.Div(value, r, Away).ToDouble(), 1e-15);
+    }
+
+    [Theory]
+    [InlineData(38)]
+    [InlineData(6000)]   // the square of the rate is below the decimal128 range
+    public void Annuity_OfTwelvePeriodsAtATinyRate_IsATwelfth(int places) =>
+        Assert.Equal(1d / 12, CobolIntrinsics.AnnuityExact(Away, CobolExact.FromDec(CobolDec.From(1, places)), CobolDec.From(12, 0)).Image.ToDouble(), 1e-17);
+
     [Fact]
     public void SubsidiaryQuotient_OfAFloatItemsContent_IsTheTruncatedBinary64Quotient()
     {

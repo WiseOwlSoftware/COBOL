@@ -2146,7 +2146,8 @@ public sealed record BoundSetPointer(
 /// BASED item the value IS its implicit data-address pointer (§2023:8.6.5 :8791); for a cell-backed record the
 /// emitter renders <c>ManagedPointer.At(cell, classOffset)</c> over the item's forced/EXTERNAL storage cell.
 /// <paramref name="OccursDisplacement"/> carries a SUBSCRIPTED operand's occurrence displacement — the typed
-/// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) of character positions added to the item's class offset
+/// <c>(idx − 1) × width</c> terms (<see cref="OffsetTerm"/>) added to the item's class offset, in bytes and for a bit item in bits,
+/// as its class offset then is (<see cref="DataItem.ClassBitOffset"/>; §2023:8.5.1.6.3)
 /// (the occurrences lie end-to-end in the ONE cell image, §2023:8.4.3.11.4 GR1 — the address OF THE OCCURRENCE); null for an
 /// unsubscripted operand.
 /// <paramref name="RefMod"/> carries a REFERENCE-MODIFIED operand's leftmost position (null when none
@@ -2169,10 +2170,9 @@ public sealed record BoundAddressOf(DataItem Item, IReadOnlyList<OffsetTerm>? Oc
 /// holds an OCCURS DEPENDING ON table (§2023:13.18.38.4 GR8) — it replaces <paramref name="Positions"/>, the
 /// maximum, which a read of the same reference never measures against;
 /// <paramref name="UnitBits"/> the storage width of one position (<see cref="RefModPlace.PositionBits"/>: 8 for a
-/// character, 16 for a national character, 1 for a bit) and <paramref name="LeadBits"/> the bit within its first
-/// byte at which identifier-1 starts (nonzero only for a bit item, whose SR4 b) alignment proof guarantees the
+/// character, 16 for a national character, 1 for a bit item, whose SR4 b) alignment proof guarantees that the
 /// slice itself starts on a byte boundary).</summary>
-public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits, int LeadBits,
+public sealed record AddressRefMod(RefModSpec Spec, int? Positions, int UnitBits,
     OdoGroupPlace? CurrentExtent = null);
 
 /// <summary>A bound §2023:8.4.3.13 PROGRAM-ADDRESS-IDENTIFIER (<c>ADDRESS OF PROGRAM …</c>) as a pointer VALUE: the

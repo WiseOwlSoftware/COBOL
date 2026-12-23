@@ -59,7 +59,7 @@ internal static class FunctionValueLane
     }
 
     /// <summary>Each argument's lanes, its intake carrier as its position takes it: at a §2023:15.3 type-6 (integer) position a binary64 or
-    /// fractional fixed-point operand is already its INTEGER on the exact carrier (<c>IntrinsicRenderer.RawArg</c>), so it moves no call onto
+    /// fractional fixed-point operand is already its INTEGER on an exact carrier (<c>IntrinsicRenderer.RawArg</c>), so it moves no call onto
     /// the float lane; an SDIDI operand stays on the SDIDI (as its integer).</summary>
     private static List<NodeLane> Read(BoundIntrinsicCall call, LaneContext ctx) =>
         [.. call.Args.Select((a, i) =>
