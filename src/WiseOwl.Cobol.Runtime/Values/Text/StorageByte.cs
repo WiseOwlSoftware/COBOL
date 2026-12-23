@@ -54,11 +54,22 @@ public static class StorageByte
     /// one comparison.</summary>
     internal static byte ImageByte(char c) => c <= 'ÿ' ? (byte)c : ImageByteBeyondLatin1(c);
 
+    private const string NoImage =
+        "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 GR1; CONFORMANCE.md DOC-A.1-31, DOC-A.1-46, DOC-A.1-209)";
+
     private static byte ImageByteBeyondLatin1(char c)
     {
         if (c == NativeCollatingSequence.HighValue) return 0xFF;
-        Exceptions.ExceptionState.DataConversionError(
-            "the code unit has no one-byte image in the 8-bit usage-DISPLAY storage image (§2023:8.1.2 GR1; CONFORMANCE.md DOC-A.1-31, DOC-A.1-46, DOC-A.1-209)");
+        Exceptions.ExceptionState.DataConversionError(NoImage);
+        return SubstituteByte;
+    }
+
+    /// <summary><see cref="ImageByte"/> of a byte of the value FUNCTION CONVERT returns (§2023:15.19.4 RV2): the condition is the function's own, raised after its arguments
+    /// were evaluated (<c>ExceptionEngine.ReturnedValueConversionError</c>).</summary>
+    internal static byte ReturnedByte(char c)
+    {
+        if (HasByte(c)) return ToByte(c);
+        Exceptions.ExceptionState.ReturnedValueConversionError(NoImage);
         return SubstituteByte;
     }
 

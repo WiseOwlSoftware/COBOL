@@ -55,6 +55,7 @@ internal static class NameStems
     // ── the exception machinery ──────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem RaiseResult = new("__r", NameSequence.Exception);
     public static readonly NameStem ActivationResume = new("__as", NameSequence.Exception);
+    public static readonly NameStem ArgumentsBegun = new("__arg", NameSequence.Exception);
     public static readonly NameStem NonfatalResume = new("__nr", NameSequence.Exception);
     public static readonly NameStem StatusBefore = new("__ios", NameSequence.Exception);
     public static readonly NameStem EnteredStatement = new("__ecs", NameSequence.Exception);

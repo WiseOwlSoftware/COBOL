@@ -438,6 +438,19 @@ public sealed record PicInfo(
         !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
         && clause.CharacterString.AsSpan().IndexOfAny('S', 's') >= 0;
 
+    /// <summary>Whether BLANK WHEN ZERO made this item numeric-edited (ISO §2023:13.18.8.4 GR2; §1985:VI.5.4.4 GR2): its PICTURE
+    /// character-string describes a numeric item, for it holds no symbol but '9', 'S', 'V' and 'P' and their repetition counts
+    /// (§2023:13.18.40.4 GR11). Read from the recorded PICTURE as <see cref="BlankWhenZeroSigned"/> is.</summary>
+    public bool IsBlankWhenZeroPromotion() =>
+        !IsRecovery && Category is PicCategory.NumericEdited && Clause is { } clause
+        && clause.CharacterString.AsSpan().IndexOfAnyExcept("9SVPsvp()0123456789") < 0;
+
+    /// <summary>The numeric profile <see cref="IsBlankWhenZeroPromotion()"/> was made from.</summary>
+    public PicInfo WithoutBlankWhenZeroPromotion() => this with
+    {
+        Category = PicCategory.Numeric, EditMask = null, EditingRules = null, Signed = BlankWhenZeroSigned, Length = Digits,
+    };
+
     /// <summary>Whether the PICTURE character-string describes a signed numeric item — category numeric with an 'S', or a
     /// COBOL-85 BLANK WHEN ZERO promotion of one (<see cref="BlankWhenZeroSigned"/>). The ONE question every SIGN clause
     /// subject rule asks of a profile (the elementary screen, the 1985 group screen, the inherited-clause rule).</summary>
@@ -851,7 +864,7 @@ public sealed record PicInfo(
             ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
-    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,
+    /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ReceiverContext.SendingTo</c>,
     /// <c>NumericStoreEmitter.ScaleOf</c> and the
     /// report-writer SUM binder, so each answers the same question; a copy that fell to
     /// <c>Scale</c> = 0 for a locale item would truncate a fractional sender): a format-2 (LOCALE) receiver's scale is the
@@ -1070,6 +1083,10 @@ public sealed record PicInfo(
         or Usage.FloatShort or Usage.FloatLong or Usage.FloatExtended
         or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
         or Usage.FloatDecimal16 or Usage.FloatDecimal34;
+
+    /// <summary>A receiver of this description is floating-point: a floating-point usage (<see cref="IsFloat"/>) or a floating-point numeric-edited item
+    /// (<see cref="IsFloatEdited"/>). It has no fraction scale to give the value it takes.</summary>
+    public bool IsFloatingPointReceiver => IsFloat || IsFloatEdited;
 
     /// <summary>True for a SINGLE-precision float usage (COMP-1 / FLOAT-SHORT / FLOAT-BINARY-32 = IEEE binary32) —
     /// drives the <c>f</c> literal suffix and the <c>(float)</c> store cast; every other float usage is double.</summary>

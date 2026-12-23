@@ -82,6 +82,7 @@ internal sealed partial class OoEmitter
             call = b.Call(newMethod, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null));
         body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         body.Add(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
+        body.AddRange(U.Call.ElementReturned());
         body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
         return body.ToImmutable();
     }
@@ -186,6 +187,7 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
+            body.AddRange(U.Call.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
@@ -200,7 +202,10 @@ internal sealed partial class OoEmitter
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
         }
         else
+        {
             body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
+            body.AddRange(U.Call.ElementReturned());
+        }
         body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
         return body.ToImmutable();
     }
@@ -268,6 +273,11 @@ internal sealed partial class OoEmitter
         return b.AddressOf(b.FieldAt(null, new FieldRef(ClassNamed(owner), formal.ProfileName, RuntimeRefs.Types.NumProfile, true)), EmitRefKind.In);
     }
 
+    /// <summary>The carrier of a VARIABLE-length group argument: an OCCURS DEPENDING table in it at its current count BY CONTENT, at its maximum BY REFERENCE (§2023:14.8.2.2).</summary>
+    private static EmitExpr VarGroupArgument(PlaceTree places, BoundInvokeArg a, Place group) => a.ByContent
+        ? places.VarGroupContentImage(group, "INVOKE argument")
+        : places.VarGroupBoundaryImage(group, "INVOKE argument", byReference: a.WriteBack);
+
     /// <summary>⛔ THE VALUE OF ONE ARGUMENT IN ITS FORMAL'S CROSSING FORM (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
     /// holds and what a BY REFERENCE view reads. <paramref name="profile"/> is the formal's profile in its owner (<see cref="OwnerProfile"/>).</summary>
     private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile)
@@ -291,8 +301,11 @@ internal sealed partial class OoEmitter
             // The formal is the method's the compiler sees; the one that runs may describe a longer group (§2023:9.3.8.2.3), so both keep the whole of the argument's last run.
             if (a.Source is not { } vgp) return b.Load(b.FieldAt(null, RuntimeRefs.CobolVarGroup.Empty));
             if (FixedArgumentShapes(vgp, a.Formal) is var (argImageShape, formalShapeOfFixed))
-                return b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
-            var carrier = places.VarGroupBoundaryImage(vgp, "INVOKE argument", byReference: a.WriteBack);
+                return a.ByContent
+                    ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, places.FixedGroupCarrier(vgp, argImageShape, U.Call.ContentImage(vgp)), AtomsNode(b, argImageShape),
+                        AtomsNode(b, formalShapeOfFixed))
+                    : b.Call(RuntimeRefs.VarGroupConversion.ArgumentImageView, null, U.Call.BoundaryImage(vgp), AtomsNode(b, argImageShape), AtomsNode(b, formalShapeOfFixed));
+            var carrier = VarGroupArgument(places, a, vgp);
             return VarGroupShapes(vgp, a.Formal) is var (argShape, formalShape)
                 ? b.Call(RuntimeRefs.VarGroupConversion.ArgumentView, null, carrier, AtomsNode(b, argShape), AtomsNode(b, formalShape))
                 : carrier;
@@ -300,7 +313,7 @@ internal sealed partial class OoEmitter
         // ⛔ A VARIABLE-length group argument into a FIXED-length group formal (§2023:14.8.2.2): the formal reads the argument's carrier in its own shape, each corresponding table
         // fitted to the formal's occurrence count (§2023:8.5.1.12.3 sentence 3) — BY REFERENCE the argument's STORAGE, whose tables show the occurrences past their capacity.
         if (a.Source is { } vsp && VarPlaceShapes(vsp, a.Formal) is var (vsArg, vsFormal))
-            return b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, places.VarGroupBoundaryImage(vsp, "INVOKE argument", byReference: a.WriteBack),
+            return b.Call(RuntimeRefs.VarGroupConversion.ToImage, null, VarGroupArgument(places, a, vsp),
                 AtomsNode(b, vsArg), AtomsNode(b, vsFormal), b.Constant(Int, a.Formal.ImageWidth));
         // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION. §2023:14.8.2.3.3 2) a) — "the same as for a COMPUTE statement" — and §2023:14.2.3 GR9's "a
         // COMPUTE statement without the ROUNDED phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an arithmetic-expression-1
@@ -681,6 +694,7 @@ internal sealed partial class OoEmitter
         }
         var receiver = RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectTypeOf(u.Receiver));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, written, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
+        body.AddRange(U.Call.ElementReturned());
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));

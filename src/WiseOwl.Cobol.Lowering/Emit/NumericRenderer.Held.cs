@@ -9,12 +9,12 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 internal sealed partial class NumericRenderer
 {
     /// <summary>⛔ A VALUE HELD FOR THE STATEMENT (<see cref="BoundHoldValue"/>): the expression rendered once, unsettled, in the context of no receiver at
-    /// the hold's working scale (<see cref="BoundHeldValue.WorkingScale"/>), into a local of the type of the carrier it was computed on. The local's facts
+    /// the hold's working scale (<see cref="BoundHeldValue.WorkingScale"/>), keeping significance where a floating-point receiver takes it, into a local of the type of the carrier it was computed on. The local's facts
     /// (scale, digit bound, precision, whether it is an approximation) are the value's own, so every read of it is that value.</summary>
     public EmitStmt Hold(BoundHeldValue held)
     {
         var tree = ctx.RequiredTree("a held value");
-        NumX value = Render(held.Source, ReceiverContext.None with { Scale = held.WorkingScale }, keepWide: true);
+        NumX value = Render(held.Source, ReceiverContext.None with { Scale = held.WorkingScale, KeepsSignificance = held.KeepsSignificance }, keepWide: true);
         using var scope = Numeric();
         var b = tree.Builder;
         // An SDIDI value whose precision the run time knows is held with it: the working scale of a quotient over the value reads it.

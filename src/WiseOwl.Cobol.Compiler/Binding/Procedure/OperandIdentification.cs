@@ -21,9 +21,25 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     /// by that instance; an identified place is a new instance and takes the original's link (<c>EntryStore.Relink</c>).</summary>
     public Place Identify(Place place)
     {
+        var identified = Freeze(place);
+        Test(identified);
+        return identified;
+    }
+
+    private Place Freeze(Place place)
+    {
         int before = _fragments.Count;
         var identified = ItemIdentification.Freeze(place, this);
         return _fragments.Count == before ? place : data.Symbols.Entries.Group.Relink(place, identified);
+    }
+
+    /// <summary>State the tests of <paramref name="place"/>'s bounds as part of the identification (<see cref="IdentifiedFragment.WhenChecked"/>): its subscripts
+    /// against their tables, its reference modification against identifier-1, its occurs-depending bounds. A place whose bounds cannot fail, and every
+    /// place of a compilation group that never enables a condition they set, states none.</summary>
+    public void Test(Place place)
+    {
+        if (data.OperandBoundsChecking && ItemIdentification.BoundsTests(place).Any())
+            _fragments.Add(new IdentifiedFragment(new StatementLocal(StatementLocalRole.IdentifiedOperand, State.NextIdentifiedOperand()), null, null, place, WhenChecked: true));
     }
 
     /// <summary>The place with its run-time fragments identified, and the fragments it identified, in its freeze's order: the locals a rule that
@@ -31,7 +47,7 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
     public (Place Place, IReadOnlyList<IdentifiedFragment> Fragments) IdentifyWithFragments(Place place)
     {
         int before = _fragments.Count;
-        var identified = Identify(place);
+        var identified = Freeze(place);
         return (identified, _fragments.GetRange(before, _fragments.Count - before));
     }
 
@@ -50,8 +66,10 @@ internal sealed class OperandIdentification(DataBinder data) : IIdentificationHo
         if (root.Section is not (null or EntrySection.Linkage) && root.Class is not { IsCellBacked: true } && DataBinder.CellCanCarry(root))
             throw new InvalidOperationException($"'{place.Item.DisplayName}' is passed BY REFERENCE and its storage is no cell: the storage-claim "
                 + "scan does not read this form of an activation (StorageClaimScan, PB8060)");
-        var identified = Identify(place);
-        if (ItemIdentification.TestsBounds(identified))
+        var identified = Freeze(place);
+        bool own = ItemIdentification.TestsBounds(identified);
+        Test(own ? identified.Undecorated : identified);
+        if (own)
             _fragments.Add(new IdentifiedFragment(new StatementLocal(StatementLocalRole.IdentifiedOperand, State.NextIdentifiedOperand()), null, null, identified));
         return identified;
     }

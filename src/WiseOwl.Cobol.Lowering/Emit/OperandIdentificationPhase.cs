@@ -45,14 +45,7 @@ internal sealed class OperandIdentificationPhase(EmitBuilder b, NameAllocator na
     {
         var key = (call, context);
         if (_values.TryGetValue(key, out var held)) return held;
-        var value = render();
-        if (value.WithPrecision is { } pair)
-        {
-            var both = Local(pair);
-            held = value with { Node = NumNodes.Shared.DecWithPrecisionValue(both), WithPrecision = both };
-        }
-        else held = value with { Node = Local(NumValue.Held(b, value)) };
-        return _values[key] = held;
+        return _values[key] = render().Held(b, Local);
     }
 
     private EmitExpr Local(EmitExpr value)

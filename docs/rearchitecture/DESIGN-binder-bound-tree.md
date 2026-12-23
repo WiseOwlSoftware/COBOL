@@ -1091,6 +1091,15 @@ before the data is moved to the respective data item" (§1985:VI.6.19.4 GR2), an
 (§2023:14.9.20.4 GR3; at 85 §1985:VI.6.17.4 GR2, "as if a series of MOVE statements had been written", with §1985:VI.6.19.4 GR2, the
 "otherwise specified" of §1985:IV.4.3.8: docs/conformance/3/D-INIT85.md).
 
+**The tests of an operand's bounds are part of its identification.** The step holds them beside the fragments
+(`OperandIdentification.Test`, `IdentifiedFragment.WhenChecked`): each subscript against its table (§2023:8.4.2.3.4 GR2), the reference
+modification (§2023:8.4.3.3.4 GR5c), the occurs-depending bounds (§2023:13.18.38.4 GR7), so the statement stores nothing before one fails. An
+operand that is identified and not held (a receiving one, an argument that crosses BY REFERENCE) has its tests made where it is written when a
+later operand activates something (`OperandOrder.Sequence.Identified`), so nothing after it is activated either. A function or an expression has
+no place the step could hold: written before an operand whose bounds the step tests, its value is taken before the step, where it is written
+(`OperandOrder.LastEvaluatedBeforeATest`), so its own condition comes first. A test is emitted where the
+statement checks its condition, and a compilation group that enables none of the three states none (`UnitChecking.OperandBoundsChecking`).
+
 **The value of a sending operand is part of its evaluation.** §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose value is passed)
 apart from "item identification is done" (identifier-3, passed by reference), and a function's value "is determined when the function is
 referenced at runtime" (§2023:8.4.3.2.4 GR1). A user-defined function's activation, an inline method invocation and a property's get method

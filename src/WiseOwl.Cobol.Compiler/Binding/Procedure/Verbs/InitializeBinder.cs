@@ -122,7 +122,7 @@ internal sealed class InitializeBinder(BinderContext ctx, StatementBinder host)
         if (replacing is not null)
         {
             var senders = host.Window.Mark;
-            using var apart = ctx.Data.Procedure.OperandEvaluations.Enter(0);   // counted by each implicit statement that runs them
+            using var apart = ctx.Data.Procedure.OperandEvaluations.Enter(default);   // counted by each implicit statement that runs them
             replacements = _replacing.Bind(replacing);
             senderSteps = host.Window.DrainPerEvaluation(senders);
         }
