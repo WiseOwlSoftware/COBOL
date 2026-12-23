@@ -721,7 +721,7 @@ internal sealed class ValueLiteralScreen(EditionContext edition)
                 ScreenTableValueLiterals(item, where);
             });
 
-        var conditionSubject = ValueSubject.ForConditionName(pic, Edition.DialectLevel);
+        var conditionSubject = ValueSubject.ForConditionName(pic, Edition.Edition);
         foreach (var cond in item.Own88s)
         {
             using var _ = Edition.At(cond.DeclaredAt);
