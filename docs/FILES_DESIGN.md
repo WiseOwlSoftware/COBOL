@@ -2942,7 +2942,7 @@ rows; derive 85↔2002 gating from the 2002 standard / the ISO2023_CONFORMANCE_P
 - **READ PREVIOUS is not COBOL-85** (a 2002 introduction — §2002:F.2 item 109): rejected at 85 on
   EVERY organization (the gate is one parse arm, `VisitReadDirection`, in the VersionConformancePass).
   FLAG-14 flags every READ PREVIOUS (row 108).
-  ⚠ **The 2014→2023 after-OPEN change (row 29) reaches INDEXED and RELATIVE; SEQUENTIAL is unchanged.** Annex E.2 item 22
+  ⚠ **After an OPEN, READ PREVIOUS changes at 2023 on INDEXED (VCR row 29: at end) and, the other way, on RELATIVE (row 7.123: a record where 2002 and 2014 can be at end); SEQUENTIAL is unchanged.** Annex E.2 item 22
   ("READ PREVIOUS statement following an OPEN statement. Ensure that an at end condition occurs.") is INFORMATIVE; the
   INDEXED sub-rule d.3 of §2023:14.9.30.4 GR21 carries the at end sentence, "If no such record is found or PREVIOUS is
   specified and the previous operation on the file was an OPEN statement, the at end condition exists." The RELATIVE

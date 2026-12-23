@@ -92,10 +92,9 @@ public static class MoveClassifier
     /// operand is other than a dynamic-length elementary item, literal-1 is treated as if it were the figurative
     /// constant SPACE." GR3: the same sentence for "a boolean zero-length literal" and the figurative constant
     /// ZERO. The EXCLUSION half (the emitter's dynamic-length store) is not enough: the substitution itself
-    /// must be implemented too, and it COINCIDES with a plain empty sender for most receivers — which is why it
-    /// survived a large corpus and diverged exactly where the substituted figurative's own value is not a space:
-    /// <c>MOVE "" TO PIC 9(3)</c> stored 000 where <c>MOVE SPACE</c> stores the space fill, and
-    /// <c>MOVE B"" TO PIC X(3)</c> stored spaces where figurative ZERO stores "000" (§2023:8.3.3.6.4 GR4 —
+    /// must be implemented too. It coincides with a plain empty sender for most receivers and differs exactly where the
+    /// substituted figurative's own value is not a space: <c>MOVE "" TO PIC 9(3)</c> stores the space fill, not 000, and
+    /// <c>MOVE B"" TO PIC X(3)</c> stores "000", not spaces (§2023:8.3.3.6.4 GR4 —
     /// "one or more of the character '0' in the computer's runtime coded character set").
     ///
     /// <para><b>It is per RECEIVER</b>, because GR2/GR3's own exclusion is: <c>MOVE "" TO D-DYN, N-NUM</c>
