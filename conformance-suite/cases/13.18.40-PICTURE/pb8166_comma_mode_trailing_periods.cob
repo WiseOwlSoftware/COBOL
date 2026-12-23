@@ -4,7 +4,7 @@
       *>    2002-SR-13.16.38.2-8, 2014-SR-13.18.40.2-7,
       *>    2014-SR-13.18.40.2-10, 1985-GR-VI.5.9.5-4]
       *> accept: {from: 85}
-      *> files: [pb8166pd.cpy]
+      *> files: [pb8166cy.cpy]
       *> source-format: fixed
       *>---
       *> kb/Work PB8166. Under DECIMAL-POINT IS COMMA the period is the
@@ -37,7 +37,7 @@
        01  E  PIC 9,..
        01  F  USAGE DISPLAY PIC 9(2)...
        01  G  PIC 9,.
-           COPY pb8166pd REPLACING ==JJ== BY ==J==.
+           COPY pb8166cy REPLACING ==JJ== BY ==J==.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 5 TO A B C D E F G J.

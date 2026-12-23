@@ -81,6 +81,7 @@ separator except an opening quotation mark, where the space is part of the liter
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **D-85-OPERATOR-SPACING** (determination): where a left parenthesis stands in for the space beside an operator at COBOL-85
+- **D-RELATIONAL-OPERATOR-SPACING** (determination): a relational operator written as characters needs no space beside it from COBOL-2002
 - **DRV-1985-GR-III.2-p231** (signed derivation): definitional
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:

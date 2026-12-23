@@ -3,6 +3,6 @@
  "rule-digest": "e141546fd43c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#Format; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#TrySimpleInsertion",
- "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-7; conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014; conformance:cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_04",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-GR-13_16_38_4-7; conformance:cases/13.18.40.5-Editing-rules/pb490_simple_insertion_strings_2014; conformance:cases/VI.5.9@1985-PICTURE-CLAUSE/g85_f08_04; conformance:cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings; conformance:cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma",
  "notes": "Arms: Z spaces and * asterisks (4-7); embedded insertion in the string and symbols left of it (pb490 SL, LD0); immediately right of the string (g85 ZZ/99, **/99); stop at first nonzero, first unsuppressed position, decimal point (4-7 A, E); all-suppressed zero Z all spaces, * all asterisks but the point (4-7 B, C)."
 }

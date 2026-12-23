@@ -4,7 +4,7 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> kb/Work PB8168, the determination D-OPERATOR-SPACING
+      *> kb/Work PB8168, the determination D-RELATIONAL-OPERATOR-SPACING
       *> (docs/conformance/3): from COBOL-2002 a relational operator
       *> written as characters, and the '=' of COMPUTE, need no space
       *> beside them. 2002, 2014 and 2023 8.7.5 state no space, where

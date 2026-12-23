@@ -478,8 +478,9 @@ public closed class CobolLexerBase : Lexer
     // before a space ends the string — so it is taken here, at every edition: no other reading of the text is legal,
     // and the editions that forbid the space (§2014:13.18.40.2 SR7 "without an intervening separator space", 1985
     // unclear per F.2) refuse the construct by name in VersionConformancePass, not with a syntax error at the second
-    // period. The '.' is the last of the run here too, inside the match or outside it. A trailing ',' is NOT taken this way: `PIC 99, .` is also the picture 99 and a separator comma, legal at
-    // every edition, so (2) keeps reading the comma as the separator.
+    // period. The '.' is the last of the run here too, inside the match or outside it. A trailing ',' is NOT taken this
+    // way: `PIC 99, .` is also the picture 99 and a separator comma, legal at every edition, so (2) keeps reading the
+    // comma as the separator.
     private protected void OnPictureString()
     {
         var t = Text;
