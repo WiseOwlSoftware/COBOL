@@ -84,12 +84,10 @@ internal sealed partial class NumericRenderer
     /// <para><paramref name="binaryResultants"/>: the sum goes into binary floating-point items alone, so an APPROXIMATION (an engine's
     /// binary64, or an SDIDI value a quotient made one: <see cref="FunctionValueLane.DeliversByNearest"/>) enters as the binary64 that is
     /// nearest to it, as <c>COMPUTE F = FUNCTION SQRT (2)</c> delivers it. Its decimal, truncated into the receiver, sits one binary64
-    /// below. A literal that denotes a binary carrier's extreme is that value.</para></summary>
+    /// below.</para></summary>
     private NumX SumOperand(BoundExpr e, bool binaryResultants)
     {
         if (StandardDecimal) return e.Accept(this);
-        if (binaryResultants && e is BoundNumLiteral { Carrier: { } carrier } literal)
-            return AsSumOperand(CarrierLiteral(literal.Text, carrier), ownsBinary64: false, binaryResultants);
         NumX x = e.Accept(this);
         if (binaryResultants && !x.Real && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext))
             x = new NumX(RealOf(x), 0, Real: true);

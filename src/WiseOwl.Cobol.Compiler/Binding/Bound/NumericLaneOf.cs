@@ -118,7 +118,7 @@ internal static partial class NumericLanes
     private sealed class LaneWalk(LaneContext ctx) : IBoundExprVisitor<NodeLane>, IBoundOperandVisitor<NodeLane>
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, ctx);
+        public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
         public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false, ctx);
         public NodeLane Visit(BoundIndexRef n) => Whole;
         public NodeLane Visit(BoundLinageCounterRef n) => Whole;
@@ -134,7 +134,7 @@ internal static partial class NumericLanes
         public NodeLane Visit(BoundUdfEvaluatedExpr n) => Whole;
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
-        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, floatCarrier: false, ctx);
+        public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, n.Carrier is not null, n.FunctionValue, ctx);
         public NodeLane Visit(BoundFieldOperand n) => PlaceLane(n.Place, tableAllOperand: n.Place is TableAllPlace, ctx);
         public NodeLane Visit(BoundComputedOperand n) => LaneOf(n.Expr, ctx);
         public NodeLane Visit(BoundFigurative n) => Whole;
@@ -154,22 +154,26 @@ internal static partial class NumericLanes
     /// <summary><c>NumericRenderer.Visit(BoundNumLiteral)</c> / <c>LiteralNum</c> / <c>EmitText.UnscaledLit</c>: a numeric literal of either
     /// notation is its exact scaled value, whose digit bound the ONE decomposition and the ONE bound reader the renderer's operand
     /// uses state (<see cref="NumericLiteral.TryUnscaledParts"/>, <see cref="NumericLiteral.UnscaledDigitBound"/>: leading zeros carry no
-    /// magnitude), and a binary64 one under a floating-point receiver where the binder gave it a binary carrier. A floating-point literal whose
+    /// magnitude). One the binder gave a binary carrier (<paramref name="floatCarrier"/>) is that binary64 value, as a floating-point item is, or, as a
+    /// function's value (<paramref name="functionValue"/>) under standard-decimal arithmetic, the SDIDI it is contained in. A floating-point literal whose
     /// exponent places it past the Int128 lane (<see cref="LiteralLeavesScaledLane"/>) is the run-time-scaled exact value, or the SDIDI its
     /// operation converts it into under a decimal engine; the intake lowers it to the SDIDI. The intake reads the literal as written, whatever
     /// the receiver, and never as an approximation.</summary>
-    private static NodeLane LiteralLane(string text, bool floatCarrier, LaneContext ctx)
+    private static NodeLane LiteralLane(string text, bool floatCarrier, bool functionValue, LaneContext ctx)
     {
-        bool binary64 = floatCarrier && ctx.FloatReceiver && !ctx.DecimalEngine;
+        if (floatCarrier)
+        {
+            var held = functionValue && ctx.DecimalEngine && ctx.Arithmetic is not ArithmeticMode.Standard ? NumericLane.Sdidi : NumericLane.Binary64;
+            return NodeLane.Of(held) with { Intake = new IntakeCarrier(held) };
+        }
         bool integral = NumericLiteral.TryGetIntegerValue(text, out _);
         if (!NumericLiteral.TryUnscaledParts(text, out string digits, out int scale))
             return NodeLane.Of(NumericLane.Binary64) with { Intake = IntakeCarrier.Exact(integral) };
         if (LiteralLeavesScaledLane(text, scale))
-            return (binary64 ? NodeLane.Of(NumericLane.Binary64)
-                    : NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact, precision: Math.Max(0, scale)))
+            return NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact, precision: Math.Max(0, scale))
                 with { Intake = new IntakeCarrier(NumericLane.Sdidi) };
         int bound = NumericLiteral.UnscaledDigitBound(digits);
-        return (binary64 ? NodeLane.Of(NumericLane.Binary64) : NodeLane.Of(NumericLane.Scaled, scale, bound))
+        return NodeLane.Of(NumericLane.Scaled, scale, bound)
             with { Intake = IntakeCarrier.Exact(integral, new IntrinsicCarrierRules.AlignedOperand(bound, scale, false)) };
     }
 
