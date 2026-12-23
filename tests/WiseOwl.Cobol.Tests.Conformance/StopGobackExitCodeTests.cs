@@ -162,6 +162,71 @@ public sealed class StopGobackExitCodeTests
         Assert.Equal(OperatingSystem.IsWindows() ? windowsExit : posixExit, exit);
     }
 
+    /// <summary>The status operand is an identifier (§2023:14.9.42.3 SR2, §2023:14.9.18.3 SR6, §2002:14.8.38.2 SR2, §2014:14.9.38.2 SR2), and a
+    /// function-identifier and an inline method invocation are identifiers (§2023:8.4.3.1.2 Formats 1 and 4), written with the word FUNCTION or, where
+    /// the REPOSITORY paragraph names the function, without it: the value of the temporary data item is what GR5 passes.</summary>
+    [Theory]
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS FUNCTION SGFX.", 7)]
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS SGFX.", 7)]
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS FUNCTION INTEGER(9.5).", 9)]
+    [InlineData(2002, "STOP RUN WITH ERROR STATUS SGCC :: \"STCODE\".", 11)]
+    [InlineData(2014, "STOP RUN WITH NORMAL STATUS FUNCTION SGFX.", 7)]
+    [InlineData(2014, "STOP RUN WITH ERROR STATUS SGCC :: \"STCODE\".", 11)]
+    [InlineData(2023, "STOP RUN WITH ERROR STATUS FUNCTION SGFX.", 7)]
+    [InlineData(2023, "STOP RUN WITH ERROR STATUS FUNCTION UPPER-CASE(\"08\").", 8)]
+    [InlineData(2023, "GOBACK WITH ERROR STATUS FUNCTION SGFX.", 7)]
+    [InlineData(2023, "GOBACK WITH ERROR STATUS FUNCTION INTEGER(9.5).", 9)]
+    [InlineData(2023, "GOBACK WITH ERROR STATUS SGCC :: \"STCODE\".", 11)]
+    public void AStatusOperandThatIsAFunctionOrAMethodInvocation_PassesItsValue(int edition, string statement, int expectedExit)
+    {
+        string source = $"""
+            IDENTIFICATION DIVISION.
+            FUNCTION-ID. SGFX.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC X(2).
+            PROCEDURE DIVISION RETURNING R.
+            MAIN-F.
+                MOVE "07" TO R
+                GOBACK.
+            END FUNCTION SGFX.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SGFN.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS SGCC
+                FUNCTION SGFX.
+            PROCEDURE DIVISION.
+            MAIN-P.
+                DISPLAY "ran".
+                {statement}
+            END PROGRAM SGFN.
+            IDENTIFICATION DIVISION.
+            CLASS-ID. SGCC INHERITS FROM BASE.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS BASE.
+            IDENTIFICATION DIVISION.
+            FACTORY.
+            PROCEDURE DIVISION.
+            METHOD-ID. STCODE.
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 R PIC 9(2).
+            PROCEDURE DIVISION RETURNING R.
+            MAIN-M.
+                MOVE 11 TO R.
+            END METHOD STCODE.
+            END FACTORY.
+            END CLASS SGCC.
+            """;
+        var (exit, stdout, detail) = new WiseOwlCobolCompiler(edition).CompileAndRunExit(source);
+        Assert.True(stdout == "ran", detail);
+        Assert.Equal(expectedExit, exit);
+    }
+
     /// <summary>
     /// ⛔ <c>GOBACK RETURNING x</c> WITH NO HEADER RETURNING ITEM IS THE MAIN PROGRAM'S EXIT STATUS, AND A STATUS PHRASE
     /// IS NEVER DROPPED.

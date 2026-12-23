@@ -28,7 +28,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// the operand-list alternative is absent — i.e. exactly the Format-3 parse.</summary>
     public BoundStatement BindAddCorresponding(Core.AddStatementContext add) =>
         add.CORRESPONDING() is not null || add.CORR() is not null
-            ? Bind(CorrVerb.Add, add.dataReference(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
+            ? Bind(CorrVerb.Add, add.sendingIdentifier(), add.receivingIdentifier(), host.Expr.RoundingOf(add.roundedPhrase()),
                 add.roundedPhrase() is not null, host.BindSizeError(add.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "ADD: the statement matches no ADD format (ISO §2023:14.9.2.2)");
 
@@ -36,7 +36,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// (ISO §2023:14.9.44.2 Format 3; SR5 — CORR ≡ CORRESPONDING).</summary>
     public BoundStatement BindSubtractCorresponding(Core.SubtractStatementContext sub) =>
         sub.CORRESPONDING() is not null || sub.CORR() is not null
-            ? Bind(CorrVerb.Subtract, sub.dataReference(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
+            ? Bind(CorrVerb.Subtract, sub.sendingIdentifier(), sub.receivingIdentifier(), host.Expr.RoundingOf(sub.roundedPhrase()),
                 sub.roundedPhrase() is not null, host.BindSizeError(sub.conditionalPhrases()))
             : BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, "SUBTRACT: the statement matches no SUBTRACT format (ISO §2023:14.9.44.2)");
 
@@ -56,7 +56,7 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// SR6/SR12 operand-kind screen is <c>StatementValidation.CheckCorrespondingGroupOperand</c>.</para>
     /// </summary>
     public BoundStatement Bind(
-        CorrVerb verb, Core.DataReferenceContext? sending, Core.ReceivingIdentifierContext? receiving,
+        CorrVerb verb, Core.SendingIdentifierContext? sending, Core.ReceivingIdentifierContext? receiving,
         CobolRounding rounding, bool rounded, SizeErrorPhrase? sizeErr)
     {
         // ⛔ EACH VERB ASKS ITS OWN RULE, NOT A SHARED APPROXIMATION. What stood here was a
@@ -85,8 +85,25 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // identified once, at the start (§2023:14.9.25.4 GR11, §2023:14.7.6).
         bool perPair = verb is CorrVerb.Move && ctx.Edition.DialectLevel < 2002;
         var identificationMark = host.Window.Mark;
-        if (host.Expr.ResolveSending(sending) is var srcR && srcR.Place is not { } src)
-            return srcR.Refusal(ctx.Edition);
+        Place src;
+        if (host.Expr.ComputedIdentifier(sending) is { } computed)
+        {
+            // A function-identifier or an inline method invocation (§2023:8.4.3.1.2 Formats 1 and 4): its temporary item is the group,
+            // evaluated once, at the start of the statement (§2023:14.7.6). An intrinsic function's value is elementary (§2023:8.4.3.2.4 GR1).
+            if (computed is not BoundFieldOperand { Place: var temporary })
+            {
+                if (computed is not BoundOperandError)
+                    ctx.Validation.ReportElementaryCorrespondingOperand(WrittenSource.Of(sending), rule);
+                return BoundRejected.Reported(ctx.Edition);
+            }
+            src = temporary;
+        }
+        else
+        {
+            if (host.Expr.ResolveSending(sending.dataReference()) is var srcR && srcR.Place is not { } resolved)
+                return srcR.Refusal(ctx.Edition);
+            src = resolved;
+        }
         if (host.Expr.ResolveReceiving(receiving) is not { } dst)
             return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
         // ⛔ BOTH OPERANDS SHALL BE GROUP ITEMS, AND THAT IS A SYNTAX RULE, SO IT IS DECIDED AT BIND TIME

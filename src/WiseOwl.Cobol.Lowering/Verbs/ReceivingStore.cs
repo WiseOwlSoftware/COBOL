@@ -36,12 +36,12 @@ internal static class ReceivingStore
         item.OperandPic is not { Usage: Usage.National or Usage.Bit };
 
     /// <summary>⚖ DETERMINATION D-DL2 (docs/CONFORMANCE.md §3) — the SIZE of a dynamic-length
-    /// RECEIVING operand, wherever a statement's rules are written over "the number of character positions in"
-    /// the receiver rather than over a MOVE (STRING §2023:14.9.43.4 GR6/GR8, UNSTRING §2023:14.9.48.4 GR11b, ACCEPT format 1
-    /// §2023:14.9.1.4 GR3/GR4), is its MAXIMUM size (§2023:8.5.1.10.1). §2023:8.5.1.10.4 fixes a dynamic-length item's size only
-    /// as a SENDING operand or a reference-modified one (its current length); as a receiver §2023:8.5.1.10.1 says the
-    /// number of character positions "may vary during program execution", and the current length would make an
-    /// empty item unwritable by STRING — every character an overflow (measured before this fix).</summary>
+    /// RECEIVING operand, wherever a statement's rules bound what it examines or stores by "the number of character positions in"
+    /// the receiver (STRING §2023:14.9.43.4 GR6/GR8, UNSTRING §2023:14.9.48.4 GR11b), is its MAXIMUM size (§2023:8.5.1.10.1).
+    /// §2023:8.5.1.10.4 fixes a dynamic-length item's size only as a SENDING operand or a reference-modified one (its current length); as a
+    /// receiver §2023:8.5.1.10.1 says the number of character positions "may vary during program execution", and the current length would make
+    /// an empty item unwritable by STRING, every character an overflow. ACCEPT format 1 does not ask it: its rules would fill the receiver, and
+    /// a dynamic-length item takes its length from the content (<see cref="AcceptNodes"/>).</summary>
     public static int DynamicReceivingSize(DataItem target) => target.DynMaxSize;
 
 
@@ -233,7 +233,7 @@ internal static class ReceivingStore
     /// <summary>⛔ THE SIZE OF A RECEIVING OPERAND IN CHARACTER POSITIONS AT EXECUTION, an <c>int</c>: the one answer to "how big is the receiver" for every statement whose rules are
     /// written over the receiver's size rather than over a MOVE, ACCEPT format 1 (§2023:14.9.1.4 GR3, GR4: "the same size as the receiving data item") and UNSTRING's examined size
     /// (<see cref="ExaminationSize"/>). It is a value at execution, because an ANY LENGTH receiver's size is its carrier's (§2023:13.18.2.4 GR1b), never the one symbol its PICTURE
-    /// spells (§2023:13.18.2.3 SR1).
+    /// spells (§2023:13.18.2.3 SR1). A dynamic-length receiver of ACCEPT is not asked its size: one transfer is its new content (D-DL2).
     /// <list type="bullet">
     /// <item>a reference-modified receiver: §2023:8.4.3.3.4 GR6's unique data item, the length of the evaluated slice;</item>
     /// <item>an occurs-depending group whose data-name-1 lies outside it: its CURRENT extent in the positions of its own channel (character, national or bit positions,
