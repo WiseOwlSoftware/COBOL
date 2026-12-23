@@ -834,12 +834,13 @@ public sealed record PicInfo(
 
     /// <summary>⛔ DOES THE ITEM HOLD A SIGN? (the ONE answer): a numeric item holds one when its picture has
     /// <c>S</c> (<see cref="Signed"/>); a fixed-point numeric-edited item when its mask carries a sign editing symbol
-    /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5), and a format-2 (LOCALE) item, which has no mask, by the
+    /// (<c>+</c>, <c>-</c>, <c>CR</c>, <c>DB</c>, §2023:13.18.40.5) or an extended editing sign control symbol, a character-1 of a FOR
+    /// phrase (§2023:13.18.40.3 SR12), and a format-2 (LOCALE) item, which has no mask, by the
     /// picture's <c>+</c> (<see cref="Signed"/>, §2023:13.18.40.4 GR18). A floating-point numeric-edited item's sign is its
     /// significand's, which <c>CobolEdit.FloatMask.SigSign</c> reads (its exponent <c>+</c> is not the value's sign).</summary>
     public bool HoldsSign =>
         this is { Category: PicCategory.NumericEdited, EditMask: { } mask, LocaleEdit: null }
-            ? mask.Any(c => c is '+' or '-') || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
+            ? mask.Any(c => c is '+' or '-') || EditingRules?.Any(r => !r.SimpleInsertion) is true || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "CR") || WiseOwl.Cobol.Runtime.CobolNames.Contains(mask, "DB")
             : Signed;
 
     /// <summary>The ONE PicInfo-keyed receiver-scale rule (one home for <c>ElementaryMoveConverter.SenderContext</c>,

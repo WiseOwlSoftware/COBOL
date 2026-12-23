@@ -59,7 +59,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                  { ("the subject of the REDEFINES entry", item), ("data-name-2 of a REDEFINES entry", target) })
             if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(sideItem, binder.Edition.Edition) is { } shape)
                 binder.Edition.Error(DiagnosticCatalog.RedefinesVariableLength,
-                    $"'{sideItem.DisplayNameOrMember}' is {side} but is {shape}: neither "
+                    $"'{sideItem.DisplayName}' is {side} but is {shape}: neither "
                     + "data-name-2 nor the subject of the entry shall be a variable-length group or a "
                     + "dynamic-length elementary item (ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")");
         // §2023:13.18.44.3 SR5 SENTENCE 1 — the OBJECT side, per written entry like its two neighbours above.
@@ -81,7 +81,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // this arm would also match. One rule, four sentences, two disjoint screens.
         if (target.IsTable && target.OccursSpec?.DependingOperand is null)
             binder.Edition.Error(DiagnosticCatalog.RedefinesTargetOccurs,
-                $"'{item.DisplayNameOrMember}' REDEFINES '{target.DisplayNameOrMember}', "
+                $"'{item.DisplayName}' REDEFINES '{target.DisplayName}', "
                 + "whose data description entry contains an OCCURS clause: the data description entry for "
                 + "data-name-2 shall not contain an OCCURS clause ("
                 + binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
@@ -186,7 +186,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 && cls.Members.FirstOrDefault(m => !ReferenceEquals(m, cls.Canonical) && m.IsDynamicTable) is { } dynSubject)
             {
                 using var dynamicSubjectAt = binder.Edition.At(dynSubject);   // the REDEFINES entry as written; this pass runs post-build
-                binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayNameOrMember}' is "
+                binder.Edition.Error(DiagnosticCatalog.RedefinesSubjectIsDynamicTable, $"REDEFINES entry '{dynSubject.DisplayName}' is "
                     + "itself a dynamic-capacity table: its capacity \"may vary during execution\" (ISO "
                     + binder.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")
                     + "), so it has no fixed area for the storage association "
@@ -206,7 +206,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                 if (m.RedefinesKind is RedefinitionKind.Clause && m.RedefinesTarget is { IsTable: true } occTarget)
                 {
                     tier = RedefinesTier.Rejected;
-                    reject = $"REDEFINES over '{occTarget.DisplayNameOrMember}', whose data "
+                    reject = $"REDEFINES over '{occTarget.DisplayName}', whose data "
                         + $"description entry contains an OCCURS clause ({binder.Edition.Edition.CiteRuleByChain("§2023:13.18.44.3 SR5",
                             y2002: "§2002:13.16.42.2 SR6",
                             y2014: "§2014:13.18.44.2 SR5")})";
@@ -238,7 +238,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     if (VariableLengthCompatibility.DynamicLengthOrVariableLengthGroup(m, binder.Edition.Edition) is { } vlShape)
                     {
                         tier = RedefinesTier.Rejected;
-                        reject = $"REDEFINES entry side '{m.DisplayNameOrMember}' is {vlShape} "
+                        reject = $"REDEFINES entry side '{m.DisplayName}' is {vlShape} "
                             + "(ISO " + binder.Edition.Edition.CiteFrom2014("§2014:13.18.44.2 SR17", "§2023:13.18.44.3 SR17") + ")";
                     }
             // ⛔ THE IMPLICIT-AREA ARM. No syntax rule forbids a file's records
@@ -263,7 +263,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                     var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;
                     using var __ = binder.Edition.At(sharedAt);
                     binder.Edition.Error(DiagnosticCatalog.ImplicitRecordAreaShape,
-                        $"the record area of '{cls.Canonical.DisplayNameOrMember}' is shared — {rule} — "
+                        $"the record area of '{cls.Canonical.DisplayName}' is shared — {rule} — "
                         + $"and {reject}: a shared record area of that shape is recognized but not yet implemented");
                     binder.Edition.NoteEntryRefusalReported(sharedAt);
                 }
@@ -357,23 +357,23 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // Class message-tag is COBOL-2023's; the 2002 and 2014 rules name the other two classes.
         string classes = edition.CiteFrom2002("object or pointer", "object, message-tag, or pointer", y2014: "object or pointer");
         if (PointerObjectClass(subject))
-            return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is of "
+            return $"'{subject.DisplayName}' is the subject of a REDEFINES entry but is of "
                 + $"class {classes} ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (StrongTypeModel.IsStrongGroup(subject))
-            return $"'{subject.DisplayNameOrMember}' is the subject of a REDEFINES entry but is a "
+            return $"'{subject.DisplayName}' is the subject of a REDEFINES entry but is a "
                 + $"strongly-typed group item ({edition.CiteRule("§2023:13.18.44.3 SR12", "§2023:13.18.44.3 SR12", y2002: "§2002:13.16.42.2 SR13", y2014: "§2014:13.18.44.2 SR12")})";
         if (PointerObjectClass(target))
-            return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is of class "
+            return $"'{target.DisplayName}' is redefined (data-name-2) but is of class "
                 + $"{classes} ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (!ReferenceEquals(StrongTypeModel.StrongRoot(subject), StrongTypeModel.StrongRoot(target)))
             return null;   // redefined from outside its strong subtree: §2023:13.18.57.3 SR4's (COBOL5991), above
         if (StrongTypeModel.IsStrongGroup(target))
-            return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is a strongly-typed "
+            return $"'{target.DisplayName}' is redefined (data-name-2) but is a strongly-typed "
                 + $"group item ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         if (StrongTypeModel.StrongRoot(target) is { } tRoot)
-            return $"'{target.DisplayNameOrMember}' is redefined (data-name-2) but is subordinate to "
+            return $"'{target.DisplayName}' is redefined (data-name-2) but is subordinate to "
                 + "the strongly-typed group item "
-                + $"'{tRoot.DisplayNameOrMember}' ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
+                + $"'{tRoot.DisplayName}' ({edition.CiteRule("§2023:13.18.44.3 SR14", "§2023:13.18.44.3 SR14", y2002: "§2002:13.16.42.2 SR14", y2014: "§2014:13.18.44.2 SR14")})";
         return null;
     }
 

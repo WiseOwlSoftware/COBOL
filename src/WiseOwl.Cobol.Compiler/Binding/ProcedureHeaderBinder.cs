@@ -47,7 +47,8 @@ internal sealed record ProcedureHeader(IReadOnlyList<HeaderFormal> Formals, Data
 /// <item>the using-phrase modes, BY REFERENCE / BY VALUE transitive across the parameters that follow until the other
 /// phrase appears and BY REFERENCE assumed before the first (ISO §2023:14.2.3 GR4), with OPTIONAL a BY REFERENCE word
 /// (§2023:14.2.1);</item>
-/// <item>each operand a level-01/77 LINKAGE entry of the element (§2023:14.2.2 SR1, COBOL0888 from this one site), screened
+/// <item>each operand a level-01/77 LINKAGE entry of the element (§2023:14.2.2 SR1 for a USING operand, SR5 for the
+/// RETURNING one; COBOL0888 from this one site), screened
 /// by <see cref="ProcedureHeaderScreen"/> (SR1, SR2, SR5, SR6);</item>
 /// <item>which formals are carrier-resident (§2023:14.2.3 GR8; <see cref="LinkageBinder.FormalIsCarrierResident"/>);</item>
 /// <item>the ANY LENGTH placement sweep (§2023:13.18.2.3 SR2-SR4, COBOL1542 and its subject rule from one site each), whose
@@ -118,13 +119,14 @@ internal static class ProcedureHeaderBinder
         if (pd.returningClause()?.dataReference() is { } rref)
         {
             using var returningAt = edition.At(rref);   // the RETURNING item's own position, as each USING parameter's
+            // SR5: "Data-name-2 shall be defined as a level 01 entry or level 77 entry in the linkage section."
             // §2023:14.2.3 GR6: the returning item's storage is allocated IN THE ACTIVATED element; its value transfers out at
             // termination (GR7).
             returning = data.Symbols.IdentifyHeaderOperand(linkageRoots, rref);
             if (returning is null)
                 edition.Error(DiagnosticCatalog.ProcedureHeaderItemNotLinkageRoot,
                     $"{prefix}PROCEDURE DIVISION RETURNING item '{WrittenSource.Of(rref)}' is not a level-01/77 LINKAGE SECTION "
-                    + $"item{owner} ({edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR1", "§2023:14.2.2 SR1", y2014: "§2014:14.2.2 SR1")})");
+                    + $"item{owner} ({edition.Edition.CiteRuleFrom2002("§2002:14.1.2 SR5", "§2023:14.2.2 SR5", y2014: "§2014:14.2.2 SR5")})");
             else
                 header.CheckReturning(rref.GetText(), returning, method);   // SR5 / SR6, §2023:13.18.60.3 SR10
         }

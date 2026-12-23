@@ -2823,7 +2823,7 @@ lowercase with Annex C. Three pieces, each in one place:
   (`NameEntry.Written`, from `DataItem.WrittenName`, `Condition88.WrittenName`, `IndexDeclaration.WrittenName`, `FileModel.WrittenName`,
   `ReportModel.WrittenName`, `CommunicationDescription.WrittenName`, a paragraph's or section's header and a constant's name token):
   the listing's data map and cross-reference print it (`SymbolEntry.Name`) and sort by the comparison spelling (`SymbolEntry.Fold`). A data
-  item's own name inside a diagnostic about it is `DataItem.DisplayName` (`DisplayNameOrMember` where a FILLER is named by its CLR member), a file's is `FileModel.DisplayName`, and a REDEFINES target is
+  item's own name inside a diagnostic about it is `DataItem.DisplayName`, a file's is `FileModel.DisplayName`, and a REDEFINES target is
   `DataItem.RedefinesTargetDisplayName` (from `RedefinesTargetWritten`); a message never interpolates `CobolName`.
   A program-name or user-function-name is `BoundUnit.WrittenName` beside the comparison `BoundUnit.Name`: the program's symbol-table
   entry and every diagnostic that names the unit print it, the end-marker screen (`EndMarkerPass`) quotes its names through

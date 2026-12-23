@@ -130,9 +130,11 @@ blockContainsClause
 // names the edition instead of throwing a token error. BYTES is also in cobolWord (§2023:8.10: a
 // context-sensitive word outside its format "is treated as a user-defined word"), so `01 BYTES PIC X.`
 // stays legal COBOL-85 — the gate is on the CLAUSE, never on the word.
+// The FROM and TO phrases of format 2 are optional and FROM is an optional word, so `RECORD VARYING BYTES` reads BYTES as
+// the phrase and not as integer-2's constant-name where the word belongs to the clause (recordBytesAhead).
 recordClause
     : RECORD CONTAINS? refIntegerOperand1=integerOperand (TO refIntegerOperand2=integerOperand)? (CHARACTERS | BYTES)?
-    | RECORD IS? VARYING IN? SIZE? (FROM? refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
+    | RECORD IS? VARYING IN? SIZE? ((FROM | {!recordBytesAhead()}?) refIntegerOperand3=integerOperand)? (TO refIntegerOperand4=integerOperand)? (CHARACTERS | BYTES)? (DEPENDING ON? refDataReference1=dataReference)?
     ;
 
 // CODE-SET clause (§2023:13.18.13.2 — the 2002 two-class format; kb/Work PB110): IS alphabet-name-1

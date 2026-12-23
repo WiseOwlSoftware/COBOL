@@ -100,7 +100,7 @@ internal sealed class CheckValueLiteralClassesPass : IBindPass
         using var _ = binder.Edition.At(group);
         var pic = CheckGroupValueDeclarationsPass.GroupSubjectPic(group);
         var subject = ValueSubject.ForConditionName(pic, binder.Edition.DialectLevel);
-        string where = $"condition-name '{cond.DisplayName}' (of the alphanumeric group item '{group.DisplayNameOrMember}')";
+        string where = $"condition-name '{cond.DisplayName}' (of the alphanumeric group item '{group.DisplayName}')";
         foreach (var (lo, hi) in cond.Values)
         {
             binder.ValueLiterals.ValidateValueCategory(pic, lo, where, subject);

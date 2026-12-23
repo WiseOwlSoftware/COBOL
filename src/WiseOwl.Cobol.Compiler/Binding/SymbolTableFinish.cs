@@ -243,7 +243,7 @@ internal static class SymbolTableFinish
             RenamesFrom: item.Renames?.From is { } from ? ids(from) : null,
             RenamesThru: item.Renames?.Thru is { } thru ? ids(thru) : null,
             Global: item.HasGlobalClause,
-            External: item.HasExternalClause,
+            External: item.IsDescribedExternal,
             Based: item.IsBased,
             Offset: type || item.IsDynamicTable || item.Parent is { IsDynamicTable: true } ? null : offsets.OffsetInRootWithEveryIndexOne(item),
             Length: ItemLength.Positions(item),
