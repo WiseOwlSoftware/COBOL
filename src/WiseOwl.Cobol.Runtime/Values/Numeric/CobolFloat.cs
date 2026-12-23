@@ -360,7 +360,7 @@ public static class CobolFloat
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         // §2023:14.7.5 case 3 for a float→fixed FINAL TRANSFER no fixed-point receiver can hold because the carrier
         // cannot: the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
-        throw CobolSizeError.BeyondCarrier("a float result");
+        throw CobolSizeError.BeyondCarrier("a float result", mode);
     }
 
     /// <summary>The INTERMEDIATE landing of a binary64 — for a consumer that has no store and so no capacity check of
@@ -394,10 +394,12 @@ public static class CobolFloat
     /// saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity —
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
     /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits — the
-    /// disposition <see cref="ToScaled"/> already gave NaN.</summary>
+    /// disposition <see cref="ToScaled"/> already gave NaN. Under <see cref="CobolRounding.Prohibited"/> it IS <see cref="ToScaled"/>: no fixed-point resultant
+    /// represents an infinity or a value past the carrier exactly, so rule 7 of §2023:14.7.4.3 keeps the resultant instead.</summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
     {
+        if (mode == CobolRounding.Prohibited) return ToScaled(v, scale, mode);
         if (!double.IsFinite(v)) return Int128.Zero;
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }

@@ -16,9 +16,9 @@
       *>   largest, the sign is the value's.
       *> A NaN gives the image of zero, and BLANK WHEN ZERO applies.
       *> An inexact result under ROUNDED MODE IS PROHIBITED leaves the
-      *>   receiver, edited or not (§2014:14.7.3.2 rule 7). A result too
-      *>   far from zero is no matter of rounding and is stored as with
-      *>   any other mode.
+      *>   receiver, edited or not (§2014:14.7.3.2 rule 7), and so does a
+      *>   result too far from zero, which the receiver cannot represent
+      *>   either.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D14A63A7.
        DATA DIVISION.

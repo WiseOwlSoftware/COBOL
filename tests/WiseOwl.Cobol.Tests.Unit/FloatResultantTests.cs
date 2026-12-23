@@ -112,6 +112,9 @@ public sealed class FloatResultantTests
         Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromDec(new CobolDec(1, -1), CobolRounding.Prohibited, Single)).IsProhibitedInexact);
         Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromUnsignedScaled(1, 1, CobolRounding.Prohibited, Binary64)).IsProhibitedInexact);
         Assert.Equal(0.5, FloatResultant.FromScaled(5, 1, CobolRounding.Prohibited, Single));
+        // A value past the format's range is no more represented than one between two of its values; an infinity is one of them.
+        Assert.True(Assert.Throws<CobolSizeError>(() => FloatResultant.FromReal(1e200, CobolRounding.Prohibited, Single)).IsProhibitedInexact);
+        Assert.Equal(double.PositiveInfinity, FloatResultant.FromReal(double.PositiveInfinity, CobolRounding.Prohibited, Single));
         Assert.Equal(0.1, FloatResultant.FromReal(0.1, CobolRounding.Prohibited, Binary64));
         // Checked, every other mode commits an inexact value.
         Assert.True(FloatResultant.TryFromScaled(1, 1, CobolRounding.Truncation, Single, false, out double t));
