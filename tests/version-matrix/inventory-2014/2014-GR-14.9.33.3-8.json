@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-14.9.33.3-8",
  "rule-digest": "954cc8fbf38c",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFilePhraseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat",
- "test-ref": "conformance:cases/14.9.35-REWRITE/pb7263_rewrite_file_runtime_length; conformance:cases/14.9.35-REWRITE/pb7272_rewrite_file_implicit_record_length; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFilePhraseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindFileFormat; src/WiseOwl.Cobol.Lowering/Verbs/ReleasedRecordEmitter.cs#ImplicitRecordMove",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb7263_rewrite_file_runtime_length; conformance:cases/14.9.35-REWRITE/pb7272_rewrite_file_implicit_record_length; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file; conformance:cases/14.9.51-WRITE/pb8185_file_phrase_sending_content",
  "notes": "§2014:14.9.33.3 GR8. Arms: a) function result's length/category: pb7263 UPPER/REVERSE lines; b) identifier description: pb7263 REFMOD, pb7272; c) literal: pb5579 [LIT-REWRIT]."
 }
