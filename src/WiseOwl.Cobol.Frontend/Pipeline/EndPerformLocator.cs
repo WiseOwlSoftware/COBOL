@@ -116,9 +116,12 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
         var areas = new FixedFormLine(line);
         if (line.AsSpan(0, areas.ProgramTextAreaIndex).IsWhiteSpace() && areas.BeyondMarginR.IsWhiteSpace()) return false;
 
-        if (ReadInTheOtherFormat(line, areas, inForce) is not var (closed, at)) return false;
+        if (ReadInTheOtherFormat(line, areas, inForce) is not { } phrase) return false;
+        var (closed, at) = phrase;
         var pop = new PlacedOp(_next, new DirectiveStackOp(r, DirectiveStackKind.Pop, null) { PhysicalLine = physical });
-        if (!IsRead(r, physical) && IsRemark(line, areas, inForce, at) && !IsRefused(r, physical))
+        var phrases = PhrasesOf(line, areas, inForce);
+        bool isText = phrases.Contains(at) ? AreRead(r, physical, phrases.Count) : !IsRemark(line, areas, inForce, at);
+        if (!isText && !IsRefused(r, physical))
         {
             _hasRemark = true;
             if (remarksArePhrases) _remark = [.. _ops, PushOf(closed), pop];
@@ -144,13 +147,13 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
         return null;
     }
 
-    /// <summary>Whether the pass's tokens of resultant line <paramref name="r"/> hold an END-PERFORM from physical line
-    /// <paramref name="physical"/>.</summary>
-    private bool IsRead(int r, int physical)
+    /// <summary>Whether the pass's tokens of resultant line <paramref name="r"/> hold all <paramref name="count"/> END-PERFORMs of physical
+    /// line <paramref name="physical"/>, and a COPY or a REPLACE statement none.</summary>
+    private bool AreRead(int r, int physical, int count)
     {
         for (int i = _next; i < tokens.Count && tokens[i].Line <= r; i++)
-            if (tokens[i].Type == CobolLexer.END_PERFORM && processed.Lines[r - 1].PointAt(tokens[i].Column).Origin.Line == physical) return true;
-        return false;
+            if (tokens[i].Type == CobolLexer.END_PERFORM && processed.Lines[r - 1].PointAt(tokens[i].Column).Origin.Line == physical) count--;
+        return count <= 0;
     }
 
     /// <summary>The tokens of <paramref name="line"/> read alone in the given form, before an inline comment, and the index in the line
@@ -171,10 +174,11 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
         return (read, start);
     }
 
-    private IEnumerable<int> PhrasesOf(string line, FixedFormLine areas, bool fixedForm)
+    /// <summary>Where the END-PERFORMs of <paramref name="line"/> begin, read alone in the given form.</summary>
+    private List<int> PhrasesOf(string line, FixedFormLine areas, bool fixedForm)
     {
         var (read, start) = TokensOf(line, areas, fixedForm);
-        return read.Where(t => t.Type == CobolLexer.END_PERFORM).Select(t => start + t.StartIndex);
+        return [.. read.Where(t => t.Type == CobolLexer.END_PERFORM).Select(t => start + t.StartIndex)];
     }
 
     private static bool IsDirective(string text) =>
@@ -183,9 +187,8 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
     /// <summary>Whether the given form reads the word at <paramref name="at"/> of <paramref name="line"/> as text that is no word of a
     /// statement, in a line that may be right: of a comment or a debugging line, of a continued line, of a directive, of a literal, or
     /// past margin R. A quotation symbol that a free-form line does not match opens no literal that may be right.</summary>
-    private bool IsRemark(string line, FixedFormLine areas, bool fixedForm, int at)
+    private static bool IsRemark(string line, FixedFormLine areas, bool fixedForm, int at)
     {
-        var whole = PhrasesOf(line, areas, fixedForm).ToList();
         if (fixedForm)
         {
             if (at < areas.ProgramTextIndex) return false;
@@ -200,7 +203,7 @@ internal sealed class EndPerformLocator(IList<IToken> tokens, TokenRetypes retyp
             if (at < end) return fixedForm || CobolSourceText.ClosingDelimiterAt(line, i + 1, line[i]) < line.Length;
             i = end - 1;
         }
-        return whole.Contains(at);   // read as the same word: a COPY or a REPLACE statement holds it
+        return false;
     }
 
     /// <summary>Follow the tokens before column <paramref name="column"/> of resultant line <paramref name="r"/>; true when one is a phrase
