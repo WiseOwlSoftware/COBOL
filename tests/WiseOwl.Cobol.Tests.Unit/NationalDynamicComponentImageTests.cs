@@ -107,10 +107,10 @@ public sealed class NationalDynamicComponentImageTests
         // One national dynamic item, window 0 wide, maximum 4 positions = 8 image characters (the slot's unit): the image
         // "6 bytes" decomposes whole (3 positions), and an excess pair beyond the maximum is not taken.
         var cell = new StorageCell { Ref = "" };
-        cell.StoreContiguousAt(0, 0, 0, [0], [8], [CobolDynStructure.PlainCode(2)], [0], default, Nat("abc"));
+        cell.StoreContiguousAt(0, 0, 0, [0], [8], [CobolDynStructure.PlainCode(2)], [CellGroupShape.DynamicLengthItem], default, Nat("abc"));
         Assert.Equal(Nat("abc"), cell.DynAt(0));
-        cell.StoreContiguousAt(0, 0, 0, [0], [8], [CobolDynStructure.PlainCode(2)], [0], default, Nat("abcdef"));
+        cell.StoreContiguousAt(0, 0, 0, [0], [8], [CobolDynStructure.PlainCode(2)], [CellGroupShape.DynamicLengthItem], default, Nat("abcdef"));
         Assert.Equal(Nat("abcd"), cell.DynAt(0));
-        Assert.Equal(Nat("abcd").Length, cell.ContiguousAt(0, 0, 0, [0], [0], default, 0).Length);
+        Assert.Equal(Nat("abcd").Length, cell.ContiguousAt(0, 0, 0, [0], [CellGroupShape.DynamicLengthItem], default, 0).Length);
     }
 }
