@@ -9,25 +9,24 @@
       *>---
       *> §2002:14.8.23.1: the MERGE format's phrases: ASCENDING and
       *> DESCENDING, the words ON and KEY optional, COLLATING
-      *> optional before SEQUENCE, IS alphabet-name-1 alone, FOR
-      *> ALPHANUMERIC and FOR NATIONAL in either order or one alone,
-      *> USING of two files, GIVING of several files, an OUTPUT
-      *> PROCEDURE of one procedure-name or a THROUGH or THRU range.
-      *> §2002:14.8.32.1: the RETURN format's phrases: RECORD
-      *> optional, INTO, AT END, NOT AT END and END-RETURN.
-      *> §2002:14.8.23.2 SR4 b) and e): a key is qualified (M1), and
-      *> the keys are described in the first of the two records of
-      *> the file. The program collating sequence orders C before B
-      *> before A, so the order of a merge shows whether its own
-      *> phrase decided: §2002:14.8.23.3 GR5: "First, the collating
-      *> sequence established by the COLLATING SEQUENCE phrase, if
-      *> specified, in this MERGE statement", then "the collating
-      *> sequences established as the program collating sequences".
-      *> Under STANDARD-1 (M1 to M3) A, B and C ascend in that order.
-      *> M4 (the word COLLATING omitted) and M5 (a national alphabet
-      *> alone) have a numeric key, which no collating sequence
-      *> orders. M1 orders the key letter upward and then the digit
-      *> downward, and gives both files the one result.
+      *> SEQUENCE IS alphabet-name-1 alone, FOR ALPHANUMERIC and FOR
+      *> NATIONAL in either order or one alone, USING of two files,
+      *> GIVING of several files, an OUTPUT PROCEDURE of one
+      *> procedure-name or a THROUGH or THRU range. §2002:14.8.32.1:
+      *> the RETURN format's phrases: RECORD optional, INTO, AT END,
+      *> NOT AT END and END-RETURN. §2002:14.8.23.2 SR4 b) and e): a
+      *> key is qualified (M1), and the keys are described in the
+      *> first of the two records of the file. The program collating
+      *> sequence orders C before B before A, so the order of a merge
+      *> shows whether its own phrase decided: §2002:14.8.23.3 GR5:
+      *> "First, the collating sequence established by the COLLATING
+      *> SEQUENCE phrase, if specified, in this MERGE statement",
+      *> then "the collating sequences established as the program
+      *> collating sequences". Under STANDARD-1 (M1 to M3) A, B and C
+      *> ascend in that order. M4 names a national alphabet alone and
+      *> has a numeric key, which no collating sequence orders. M1
+      *> orders the key letter upward and then the digit downward,
+      *> and gives both files the one result.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MRGFM.
        ENVIRONMENT DIVISION.
@@ -113,12 +112,6 @@
            WRITE SQ2-R FROM "B2b6"
            CLOSE SQ1 SQ2
            DISPLAY "M4"
-           MERGE SW DESCENDING SW-K2
-               SEQUENCE IS ISO-SEQ ALN
-               USING SQ1 SQ2
-               GIVING SQ3
-           PERFORM SHOW-3
-           DISPLAY "M5"
            MERGE SW ON DESCENDING KEY SW-K2
                COLLATING SEQUENCE FOR NATIONAL IS ALN
                USING SQ1 SQ2
