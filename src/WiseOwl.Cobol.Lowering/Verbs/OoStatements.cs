@@ -82,6 +82,7 @@ internal sealed partial class OoEmitter
             call = b.Call(newMethod, b.Call(FactoryInstanceGetter(FactoryClassOf(inv.ClassClrName)), null));
         body.Add(b.Commented(tree.Places.Write(ret, b.Constant(new NullableType(ObjectTypeOf(ret)), null)), "§2023:16.2.1.2 GR2 — NULL unless New creates the object"));
         body.Add(b.Commented(tree.Places.Write(ret, AsObjectOf(b, call, ret)), "INVOKE … \"New\" (ISO §2023:16.2.1.2)"));
+        body.AddRange(U.Call.ElementReturned());
         body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // a NEW OVERRIDE is a user method: it returns like any other
         return body.ToImmutable();
     }
@@ -186,6 +187,7 @@ internal sealed partial class OoEmitter
             // stores — its carrier was a view over it).
             var result = b.NewLocal(NameStems.InvokeResult.At(id), call.Type);
             body.Add(b.Commented(b.LocalDecl(result, call), "INVOKE (§2023:14.9.23.4; null receiver → EC-OO-NULL, GR5)"));
+            body.AddRange(U.Call.ElementReturned());
             if (inv.ReturningVia is { } via)
             {
                 // A returning item that matches identifier-4 by §2023:9.3.6 rule 7 without conforming to it: received unchanged into a temporary of its
@@ -200,7 +202,10 @@ internal sealed partial class OoEmitter
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
         }
         else
+        {
             body.Add(b.Commented(b.Do(call), "INVOKE (§2023:14.9.23; null receiver → EC-OO-NULL, §2023:14.9.23.4 GR5)"));
+            body.AddRange(U.Call.ElementReturned());
+        }
         body.AddRange(U.Call.EmitActivationReturned(inv, out _));   // after GR8: identifier-4 already holds the result
         return body.ToImmutable();
     }
@@ -681,6 +686,7 @@ internal sealed partial class OoEmitter
         }
         var receiver = RequireNonNull(b, tree.Places.Read(u.Receiver), ObjectTypeOf(u.Receiver));
         body.Add(b.Do(b.Call(RuntimeRefs.CobolObject.__CobolInvoke, receiver, selector, written, b.Load(b.LocalAt(boxArray)), b.Load(b.LocalAt(returned)))));
+        body.AddRange(U.Call.ElementReturned());
         if (u.Returning is { } ret)
             body.Add(b.Commented(UniversalWrite(b, tree, ret, b.Call(RuntimeRefs.CobolInvokeArg.get_Value, b.Load(b.LocalAt(returned))), argumentView: false),
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));

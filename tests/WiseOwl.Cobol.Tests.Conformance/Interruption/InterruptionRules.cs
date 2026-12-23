@@ -274,6 +274,18 @@ internal static class Rules
         """§2014:14.9.31.3 GR2a "the implicit CONTINUE statement immediately follows the end of the statement that was executing when control was transferred to the declarative" """,
         """§2023:14.9.33.4 GR2a "the implicit CONTINUE statement immediately follows the end of the statement that was executing when control was transferred to the exception processing procedure" """);
 
+    /// <summary>A RESUME statement is no normal completion of a USE procedure.</summary>
+    public static readonly Rule ResumeIsNotNormal = new(
+        """§2002:14.5.12.1.1 GR1 "RESUME, or STOP statement that is specified in this function, method, or program is executed" """,
+        """§2014:14.6.12.1.1 GR1 "RESUME, or STOP statement that is specified in this function, method, or program is executed" """,
+        """§2023:14.6.13.1.2 GR1 "RESUME, or STOP statement that is specified in this function, method, or program is executed" """);
+
+    /// <summary>A USE procedure that does not complete normally terminates the format 1 SORT that is active. MERGE has no such rule.</summary>
+    public static readonly Rule SortTerminated = new(
+        """§2002:14.8.36.3 GR16 "If a USE procedure invoked while a format 1 SORT statement is active does not complete normally, the SORT statement is terminated" """,
+        """§2014:14.9.36.3 GR17 "If a USE procedure invoked while a format 1 SORT statement is active does not complete normally, the SORT statement is terminated" """,
+        """§2023:14.9.40.4 GR17 "If a USE procedure invoked while a format 1 SORT statement is active does not complete normally, the SORT statement is terminated" """);
+
     /// <summary>RESUME AT procedure-name transfers control.</summary>
     public static readonly Rule ResumeAt = new(
         """§2002:14.8.31.3 GR3 "control is transferred to procedure-name-1 as if a GO TO procedure-name-1 were executed" """,
