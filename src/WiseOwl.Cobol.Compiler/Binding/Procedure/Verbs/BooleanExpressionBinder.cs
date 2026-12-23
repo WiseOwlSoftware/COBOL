@@ -141,7 +141,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>The ONE binding of a boolean operand that is a SOLE identifier — a data reference to a
-    /// category-boolean item, a boolean constant-name, or a function-identifier whose result is class boolean —
+    /// category-boolean item, a boolean constant-name, or an identifier that references a temporary item of category boolean (a
+    /// function-identifier in either spelling, an inline method invocation) —
     /// through the parentheses that enclose the whole of it ("a boolean expression enclosed in parentheses" is a
     /// boolean expression, ISO §2023:8.8.2; <see cref="SoleOperand.Unparenthesized"/>), or null when the expression is
     /// neither (a literal, a figurative and an operator-bearing expression are the caller's). Its two callers are
@@ -155,7 +156,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     internal BoundBoolExpr? BindSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
         if (SoleOperand.Unparenthesized(whole) is not { } expr) return null;
-        if (SoleOperand.DataRef(expr) is { } dref)
+        if (SoleOperand.DataRef(expr) is { } dref && !(host.Expr.LiteralAliasOf(dref) is null && host.SendingId.NamesTemporary(dref)))
         {
             // A constant-name is NOT a data item: "the effect of specifying constant-name-1 … is as if literal-1 … were
             // written where constant-name-1 is written" (§2023:13.10.4 GR1), and it "may be used anywhere that a format
@@ -166,8 +167,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             if (alias?.Constant is { Category: PicCategory.Boolean } boolConstant) return new BoundBoolLiteral(boolConstant.Text);
             if (alias is null)
             {
-                // A function-identifier written without the word FUNCTION (§2023:8.4.3.2.3 SR2).
-                if (host.Intrinsic.KeywordOmittedFunction(dref) is { } keywordOmitted) return BooleanFunctionOperand(keywordOmitted, dref);
                 // The resolver's own answer when it built no place — never the 1511 default below,
                 // which would tell a user whose name was undefined (already COBOL1639) that it was "not a boolean operand".
                 if (host.Expr.ResolveSending(dref) is var r && r.Place is not { } p) return r.BoolError(ctx.Edition);
@@ -182,28 +181,21 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             return BoundFailure.Refused<BoundBoolError>(ctx.Edition, alias is null ? $"non-boolean operand '{WrittenSource.Of(dref)}'"
                 : $"non-boolean literal alias '{WrittenSource.Of(dref)}'");
         }
-        // A sole FUNCTION reference whose result is class boolean — §2023:8.8.2's "an identifier referencing a boolean
-        // data item": a function-identifier IS an identifier (§2023:8.4.3.1.2) referencing a temporary data item
-        // (§2023:8.4.3.2.4 GR1) whose category is the function's type (§2023:15.13.1 BOOLEAN-OF-INTEGER); it
-        // must not fall to the 1511 default below, "not a valid boolean operand", on legal source.
-        if (SoleOperand.FunctionCall(expr) is { } fc) return BooleanFunctionOperand(host.Intrinsic.BindIntrinsic(fc), fc);
-        return null;
-    }
-
-    /// <summary>The boolean operand a bound function-identifier is, whichever way it was written: a function whose result is not class
-    /// boolean is COBOL1511.</summary>
-    private BoundBoolExpr BooleanFunctionOperand(BoundExpr bound, ParserRuleContext written)
-    {
-        if (bound is BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } bic) return new BoundBoolCall(bic);
-        // A USER-DEFINED function is the same identifier: §2023:8.4.3.2.4 GR1 gives its temporary the description,
-        // class and category of the RETURNING item, so a boolean RETURNING item is a boolean data item here
-        // exactly as a declared one is.
-        if (bound is BoundNumRef { Place: var resultTemp } && resultTemp.Item.OperandPic?.Category is PicCategory.Boolean)
-            return new BoundBoolRef(resultTemp);
-        if (bound is BoundExprError err) return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
-        ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(written)}' in a boolean expression is not a "
-            + "boolean function — its result is not class boolean (ISO §2023:8.8.2 — boolean operands only)");
-        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean function operand '{WrittenSource.Of(written)}'");
+        // A sole identifier that references a TEMPORARY item of category boolean — §2023:8.8.2's "an identifier referencing a boolean
+        // data item": the item a function-identifier references has its function's type (§2023:15.13.1 BOOLEAN-OF-INTEGER) or, of a
+        // user-defined function, the category of the RETURNING item (§2023:8.4.3.2.4 GR1), and the item an inline method invocation
+        // references has the category of its method's (§2023:8.4.3.4.4 GR1).
+        if (host.SendingId.Temporary(expr) is not { } temporary) return null;
+        switch (temporary)
+        {
+            case BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } call }: return new BoundBoolCall(call);
+            case BoundFieldOperand { Place: var item } when (item is RefModPlace slice ? slice.Category : item.Item.OperandPic?.Category) is PicCategory.Boolean:
+                return new BoundBoolRef(item);
+            case BoundOperandError err: return BoundFailure.Carry<BoundBoolError>(err.Feature, err.IsUnbuilt);   // already loud
+        }
+        ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, $"operand '{WrittenSource.Of(expr)}' in a boolean expression is not a "
+            + "boolean data item — the function's, method's or object's item is not of category boolean (ISO §2023:8.8.2 — boolean operands only)");
+        return BoundFailure.Refused<BoundBoolError>(ctx.Edition, $"non-boolean operand '{WrittenSource.Of(expr)}'");
     }
 
     /// <summary>True when a <c>comparisonOperand</c> / <c>valueOperand</c> is a BOOLEAN-valued operand — a
@@ -227,8 +219,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     }
 
     /// <summary>The routing predicate of <see cref="BindSoleBooleanOperand"/>, diagnostic-free and over the same
-    /// three arms: a boolean constant-name, a data reference to a category-boolean item, a function-identifier whose
-    /// result is boolean — each through the parentheses that enclose the whole of the expression.</summary>
+    /// arms: a boolean constant-name, a data reference to a category-boolean item, a function-identifier or an inline method invocation
+    /// whose result is boolean — each through the parentheses that enclose the whole of the expression.</summary>
     internal bool IsSoleBooleanOperand(Core.ArithmeticExpressionContext? whole)
     {
         // Through the enclosing parentheses: "a boolean expression enclosed in parentheses" is a boolean expression
@@ -250,9 +242,12 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // `IF G(1:3) = B"110"` would read the three characters of a one-character image), and the slice is a
             // BitImagePlace in boolean positions, so GR6's unique item keeps usage bit / boolean.
             return p.OperandCategory is PicCategory.Boolean;
-        // A sole FUNCTION-keyword reference whose result is boolean, through the enclosing parentheses like the arms
+        // A sole function-identifier or inline method invocation whose result is boolean, through the enclosing parentheses like the arms
         // above (§2023:8.8.2: "a boolean expression enclosed in parentheses").
-        return SoleOperand.FunctionCall(sole)?.functionName() is { } fn && IsBooleanFunction(fn.Start);
+        if (SoleOperand.OoIdentifier(sole) is Core.InlineMethodInvocationContext invocation)
+            return host.Oo.InvokedMethodsOf(invocation) is var methods && methods.Count == invocation.inlineInvocationSegment().Length
+                && invocation.refModPart().Length == 0 && methods[^1].Binding?.Returning?.OperandPic?.Category is PicCategory.Boolean;
+        return SoleOperand.FunctionCall(sole)?.functionName() is { } function && IsBooleanFunction(function.Start);
     }
 
     /// <summary>True when a function-identifier's result is boolean, asked diagnostic-free in the bind path's own

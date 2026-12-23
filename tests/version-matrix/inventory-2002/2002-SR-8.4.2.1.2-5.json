@@ -2,7 +2,7 @@
  "rule-id": "2002-SR-8.4.2.1.2-5",
  "rule-digest": "0eda431f3034",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CommunicationBinder.cs#CommunicationBinder.BindSendIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.OoInlineInvocationOperand",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SendingIdentifierBinder.cs#SendingIdentifierBinder.Bind; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.InlineInvocation.cs#OoBinder.OoInlineInvocationOperand",
  "test-ref": "conformance:cases/8.4.2.1@2002-Identifier/2002-SR-8_4_2_1_2-5; conformance:cases/8.4.2.1@2002-Identifier/pb5603-send-identifier-formats",
  "notes": "§2002:8.4.2.1.2 SR5 (checked): inline-invocation-1 is identifier format 4. 2002-SR-8_4_2_1_2-5 passes at 2002 (MOVE ADDER :: \"ANSWER\" TO W1; COMPUTE ... + 1 gives 42, 43). The read's defect (SEND CDOUT FROM OB :: \"GETX\" refused COBOL0001, q04-send-inline.cob) is fixed on the pinned build: the program compiles and runs at --std 2002 (exit 0, only COBOL0903 obsolescence warnings), and pb5603-send-identifier-formats, which sends FROM OB :: \"GETX\" and uses inline invocations in WITH and ADVANCING, passes at 2002 with its .out, reaching the SEND slot. pb5603 is portable: unverified (MCS state). Code-location corrected after the refuter found the named member did not implement the rule."
 }

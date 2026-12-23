@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Frontend.Parsing;
 namespace WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 
 using Core = CobolParserCore;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Expressions;
 
 /// <summary>⛔ THE SENDING OPERAND OF A <c>SET … TO</c> (ISO §2023:14.9.39.2), AS WHAT IT IS — an identifier — and not as
@@ -98,6 +99,8 @@ internal sealed class SetSenders(StatementBinder host)
         if (SoleOperand.OoIdentifier(amount) is { } ooId)
             return Identified(ooId, host.Oo.OoBindOoIdentifier(ooId));
         if (OoBinder.OoExtractBareReference(amount) is not { } dref) return SetSender.OfExpression(text);
+        // A counter register references a temporary integer item (§2023:8.4.3.14.4 GR1): a number no data reference resolves.
+        if (dref.Register() != SpecialRegister.None) return SetSender.OfExpression(text);
         // §2023:8.4.3.2.3 SR2 — a REPOSITORY function name written without the word FUNCTION parses as a subscripted
         // data reference; the binder's ONE detector tells the two apart (a declared data item wins).
         return host.Intrinsic.KeywordOmittedFunction(dref) is { } kof

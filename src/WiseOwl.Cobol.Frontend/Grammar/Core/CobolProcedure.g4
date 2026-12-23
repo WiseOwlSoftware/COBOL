@@ -353,8 +353,8 @@ messagingSendStatement
     // is a fact about its DECLARATION, which no parse alternative can read — so splitting the rule per format would
     // still leave `SEND TO name FROM x` to the binder. MessagingBinder.ClassifySend assigns the format once;
     // a phrase of each format in one statement is COBOL5488 and a Format 1 without RETURNING is COBOL1850.
-    : SEND TO? (literal | refDataReference1=dataReference) FROM (inlineMethodInvocation | refDataReference2=dataReference | functionCall)
-      (RETURNING refDataReference3=dataReference)?
+    : SEND TO? (literal | refDataReference1=dataReference) FROM sendingIdentifier
+      (RETURNING refDataReference2=dataReference)?
       (RAISING (EXCEPTION nnCobolWord1=cobolWord | LAST EXCEPTION?))?
       conditionalPhrases
       END_SEND?
@@ -452,17 +452,12 @@ receivingArithmeticOperand
 // phrases' own operands are arithmeticPhraseOperand, kb/Work PB2144); MOVE's identifier-1 / literal-1 (§2023:14.9.25.2); the FROM phrases of WRITE, REWRITE and
 // RELEASE, each the implicit MOVE that §2023:14.9.51.4 GR5a, §2023:14.9.35.4 and §2023:14.9.32.4 make it; INITIALIZE's REPLACING
 // item (§2023:14.9.20.3 SR4: "a MOVE statement with identifier-2 or literal-1 as the sending item"); and every INSPECT
-// operand after identifier-1 (§2023:14.9.22.2). A function-identifier is an identifier (§2023:8.4.3.1.2 Format 1), and so is
-// an inline method invocation (Format 4); each is barred only from a RECEIVING operand (§2023:8.4.3.2.3 SR1, §2023:8.4.3.4.3
-// SR1), so both are arms here and in no receiving rule. These positions used to be NINE copies of this rule, kept
-// apart while the deleted legacy compiler read each copy's generated accessors by name; the binders read the one
-// SendingOperandContext (MoveBinder.SendingOperand), and SendingOperandDriftTests keeps a copy from reappearing.
+// operand after identifier-1 (§2023:14.9.22.2). Its identifier is the one sendingIdentifier (CobolExpressions.g4), so a position
+// that writes a literal beside the identifier and one that does not admit the same formats; SendingOperandDriftTests keeps a
+// copy of either rule from appearing. The binders bind both through SendingIdentifierBinder.
 sendingOperand
     : literal
-    | functionCall
-    | inlineMethodInvocation   // ISO 8.4.3.1.2 Format 4 (8.4.3.4); kb/Work PB428
-    | classObjectOrPointerIdentifier   // §2023:8.4.3.1.2 Formats 6 and 9; the statement's class rule decides (kb/Work PB8104)
-    | refDataReference1=dataReference
+    | sendingIdentifier
     ;
 
 // ⛔ THE TO / FROM / BY / INTO OPERAND OF ADD, SUBTRACT, MULTIPLY AND DIVIDE IS ONE RULE (kb/Work PB2114, PB2144).
@@ -633,7 +628,8 @@ callStatement
 // label (DESIGN-listing.md section 6.7.1, "The program-name literal"), the grammar's own statement that the literal is a reference
 // slot the symbol table records an occurrence at, as a `ref` label says it of a name. The same literal is a sendingOperand's too, so
 // the two alternatives are one ambiguity ANTLR settles to the first: a literal is always the `lit` alternative, and every other
-// operand (identifier-1, a function-identifier, an inline method invocation, a program-prototype-name) the second.
+// operand (identifier-1 in any of its formats, a program-prototype-name) the second. `CALL X AS P` reads as CALL's own AS
+// phrase, not as the object-view `X AS P`, because sendingIdentifier lists dataReference before objectView.
 callTarget
     : litProgramName1=literal
     | sendingOperand
@@ -846,10 +842,11 @@ setLocaleStatement
     ;
 
 // Format 11's TO operand: { identifier-10 | locale-name-1 | USER-DEFAULT | SYSTEM-DEFAULT } — two keywords and two
-// names; the names stay ONE dataReference the binder splits (§2023:14.9.39.3 SR26 / SR27).
+// names. A locale-name is one word, so it is the sendingIdentifier's dataReference and the binder splits the two
+// (§2023:14.9.39.3 SR26 / SR27); identifier-10 is a data-pointer in any identifier format, a data-address-identifier included.
 setLocaleSource
     : {wordAhead("USER-DEFAULT", "SYSTEM-DEFAULT")}? formatWord
-    | refDataReference1=dataReference
+    | sendingIdentifier
     ;
 
 // ⛔ SET program-pointer+ TO ENTRY {literal | identifier} IS A VENDOR EXTENSION, NOT AN ISO FORMAT — and this
@@ -1147,9 +1144,10 @@ acceptSource
 // item named by a word the edition reserves) then count one to three more syntax errors on the way to the §2023:8.9
 // funnel's named diagnostic. A unification that changes a parse is not a unification, so the set stays here until
 // that recovery is settled; SendingOperandDriftTests names this rule as its one recorded exemption.
+// Its arms keep sendingIdentifier's order: dataReference before objectView (`P OF U AS C` is the property P of the view).
 displayStatement
-    : DISPLAY (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference1=dataReference | literal | functionCall)
-      ({!screenPositionAhead()}? (inlineMethodInvocation | classObjectOrPointerIdentifier | refDataReference2=dataReference | literal | functionCall))*
+    : DISPLAY (inlineMethodInvocation | addressIdentifier | refDataReference1=dataReference | objectView | selfAndSuper | literal | functionCall)
+      ({!screenPositionAhead()}? (inlineMethodInvocation | addressIdentifier | refDataReference2=dataReference | objectView | selfAndSuper | literal | functionCall))*
       displayUpon? displayNoAdvancing? screenPositionPhrase? conditionalPhrases END_DISPLAY?
     ;
 
