@@ -14,6 +14,18 @@ internal enum DeclarationKind
     ScreenEntry,
     /// <summary>An alphabet-name of the SPECIAL-NAMES paragraph.</summary>
     AlphabetName,
+    /// <summary>A class-name: a CLASS clause of the SPECIAL-NAMES paragraph.</summary>
+    ClassName,
+    /// <summary>A locale-name: a LOCALE clause of the SPECIAL-NAMES paragraph.</summary>
+    LocaleName,
+    /// <summary>An ordering-name: an ORDER TABLE clause of the SPECIAL-NAMES paragraph.</summary>
+    OrderingName,
+    /// <summary>A dynamic-length-structure-name: a DYNAMIC LENGTH STRUCTURE clause of the SPECIAL-NAMES paragraph.</summary>
+    DynamicLengthStructureName,
+    /// <summary>A condition-name that an ON STATUS or OFF STATUS phrase of the SPECIAL-NAMES paragraph associates with a switch.</summary>
+    SwitchConditionName,
+    /// <summary>A mnemonic-name of the SPECIAL-NAMES paragraph.</summary>
+    MnemonicName,
     /// <summary>A constant-name (a CONSTANT entry, §2023:13.10).</summary>
     ConstantName,
     /// <summary>An index-name (an INDEXED BY phrase, §2023:13.18.38).</summary>
@@ -81,7 +93,9 @@ internal readonly record struct DeclarationFact(
     public string DeclaredAs(string written, string name, EditionInfo edition) => Kind switch
     {
         DeclarationKind.ScreenEntry => "is declared as a SCREEN SECTION entry, not as a data item",
-        DeclarationKind.AlphabetName => "is declared as an alphabet-name in the SPECIAL-NAMES paragraph, not as a data item",
+        DeclarationKind.AlphabetName or DeclarationKind.ClassName or DeclarationKind.LocaleName or DeclarationKind.OrderingName
+            or DeclarationKind.DynamicLengthStructureName or DeclarationKind.SwitchConditionName or DeclarationKind.MnemonicName =>
+            $"is declared as {SpecialNamesNoun} in the SPECIAL-NAMES paragraph, not as a data item",
         DeclarationKind.ConstantName or DeclarationKind.IndexName or DeclarationKind.ConditionName
             or DeclarationKind.FileName or DeclarationKind.CdName or DeclarationKind.ReportName or DeclarationKind.RecordKeyName
             or DeclarationKind.ProcedureName or DeclarationKind.ElementName => $"is declared as {ClassPhrase(edition)}, not as a data item",
@@ -100,6 +114,19 @@ internal readonly record struct DeclarationFact(
         _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
     };
 
+    /// <summary>What the SPECIAL-NAMES paragraph declares, as a noun phrase.</summary>
+    private string SpecialNamesNoun => Kind switch
+    {
+        DeclarationKind.AlphabetName => "an alphabet-name",
+        DeclarationKind.ClassName => "a class-name",
+        DeclarationKind.LocaleName => "a locale-name",
+        DeclarationKind.OrderingName => "an ordering-name",
+        DeclarationKind.DynamicLengthStructureName => "a dynamic-length-structure-name",
+        DeclarationKind.SwitchConditionName => "the condition-name of a switch status",
+        DeclarationKind.MnemonicName => "a mnemonic-name",
+        _ => throw new System.Diagnostics.UnreachableException(Kind.ToString()),
+    };
+
     /// <summary>What a declaration of a class of §1985:X.1.3.8.2 GR1's name set is, as a noun phrase: the one wording of
     /// <see cref="DeclaredAs"/> ("is declared as …, not as a data item"), of the condition-only position's refusal of a
     /// condition-name a nearer declaration of the class hides (<c>NameResolution.HiddenConditionText</c>, ISO §2023:8.4.6.2.1 GR3a)
@@ -110,7 +137,13 @@ internal readonly record struct DeclarationFact(
     public string ClassPhrase(EditionInfo edition) => Kind switch
     {
         DeclarationKind.ScreenEntry => "a SCREEN SECTION entry",
-        DeclarationKind.AlphabetName => "an alphabet-name (an ALPHABET clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.MnemonicName => $"{SpecialNamesNoun} (a SPECIAL-NAMES implementor-name entry)",
+        DeclarationKind.AlphabetName => $"{SpecialNamesNoun} (an ALPHABET clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.ClassName => $"{SpecialNamesNoun} (a CLASS clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.LocaleName => $"{SpecialNamesNoun} (a LOCALE clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.OrderingName => $"{SpecialNamesNoun} (an ORDER TABLE clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.DynamicLengthStructureName => $"{SpecialNamesNoun} (a DYNAMIC LENGTH STRUCTURE clause of the SPECIAL-NAMES paragraph)",
+        DeclarationKind.SwitchConditionName => $"{SpecialNamesNoun} (an ON STATUS or OFF STATUS phrase of the SPECIAL-NAMES paragraph)",
         DeclarationKind.ConstantName => edition.Cite("a constant-name (a CONSTANT entry, which COBOL-85 does not define)",
             "a constant-name (a CONSTANT entry, ISO §2023:13.10)", y2002: "a constant-name (a CONSTANT entry, ISO §2002:13.9)",
             y2014: "a constant-name (a CONSTANT entry, ISO §2014:13.10)"),

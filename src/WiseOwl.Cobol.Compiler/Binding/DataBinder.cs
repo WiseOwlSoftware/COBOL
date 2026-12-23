@@ -3662,6 +3662,32 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         : value.validateValidPhrase() is not null ? "the VALID / INVALID phrase"
         : null;
 
+    /// <summary>⛔ A REPORT GROUP DESCRIPTION ENTRY'S VALUE CLAUSE IS FORMAT 4 AND NO OTHER: "Condition-name and content-validation formats
+    /// shall not be specified in the report section" (§2023:13.18.63.3 SR30, §2014:13.18.63.2 SR25, §2002:13.16.61.2 SR22), and the entry's
+    /// format names the report-section format (§2023:13.15.2), which leaves out the table format too. The 1985 clause prints
+    /// <c>VALUE IS literal-1</c> alone (§1985:XIII.3.22.2). One grammar rule reads every format, so the phrase is refused here. A phrase whose own
+    /// edition gate refuses it (WHEN SET TO FALSE, VALID / INVALID and the table format below COBOL-2002) has that report already.
+    /// True when the clause is refused.</summary>
+    internal bool ReportValueFormatRefused(Core.ValueClauseContext value, string where)
+    {
+        string? phrase = ConditionOnlyPhraseOf(value), rule;
+        if (phrase is not null)
+            rule = "\"Condition-name and content-validation formats shall not be specified in the report section\" ("
+                + Edition.Edition.CiteRuleFrom2002("§2002:13.16.61.2 SR22", "§2023:13.18.63.3 SR30", y2014: "§2014:13.18.63.2 SR25") + ")";
+        else if (value.valueClauseTablePhrase() is { Length: > 0 })
+            (phrase, rule) = ("the FROM (subscript) phrase", "the table format is not the format of this entry ("
+                + Edition.Edition.CiteRuleFrom2002("§2002:13.13.1", "§2023:13.15.2", y2014: "§2014:13.15.1") + ")");
+        else return false;
+        string? introduced = value.valueClauseFalsePhrase() is not null ? Constructs.ValueFalsePhrase2002
+            : value.validateValidPhrase() is not null ? Constructs.ValidationClauses2002
+            : value.valueClauseTablePhrase() is { Length: > 0 } ? Constructs.ValueTableFormat2002 : null;
+        if (introduced is not null && Edition.GateRefuses(introduced)) return true;
+        Edition.Error(DiagnosticCatalog.ReportValueFormat, $"{where}: the VALUE clause specifies {phrase}, and a report group description "
+            + "entry's VALUE clause " + Edition.Edition.Choose($"is VALUE IS literal-1 and nothing more (§1985:XIII.3.22.2)",
+                "is { VALUE IS | VALUES ARE } { literal-1 } … and nothing more: " + rule));
+        return true;
+    }
+
     /// <summary>Extract the first VALUE operand's raw source text (literal or figurative constant). THRU ranges /
     /// 88-levels are later. The emitter (<c>FieldEmitter</c>) interprets the text — including figurative constants
     /// such as ZERO/SPACE — against the item's category and width. A numeric literal is normalized to the

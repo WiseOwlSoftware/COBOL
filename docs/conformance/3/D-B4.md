@@ -34,18 +34,17 @@
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move`,
   `conformance:wiseowl/cases/14.9.25-MOVE/pb3613_numeric_function_group_move_comma` and
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3613_numeric_function_group_formal`.
-  **A Format-1 CALL sends the SAME digits** where `--permissive` lets it pass a numeric function or an expression (D-CALLV; §2023:14.9.4.3 SR3
-  refuses both there): the activating element cannot see the formal, and it does not
+  **A CALL whose formal the activating element cannot see sends the SAME digits** (a prototype whose program is
+  compiled apart): it does not
   cut an SDIDI value (a numeric function that returned one, or a STANDARD-DECIMAL expression) to the receiver-less 6 fraction
   digits before any formal could (`0.0001` is not sent as `0000100`, nor the value 2 as `2000000`). GR9 moves the argument "without
   conversion" and fills a numeric formal by a COMPUTE "without the ROUNDED phrase", so only the formal cuts the value: it
   crosses at its own exponent (`CobolArgAdapt.SdidiValue`), witnessed by
   `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3677_format1_sdidi_function_value`.
-  **A numeric function's value reaches a numeric or character formal as its VALUE, in that Format-1 CALL too**: §2023:15.4.1
+  **A numeric function's value reaches a numeric or character formal as its VALUE**: §2023:15.4.1
   leaves "the characteristics and representation of the returned value" to the implementor under native arithmetic, so GR9's
   first regime has no image of it to move "without conversion", and the value is the sender exactly as in the second regime and
   in GR10 ("if the formal parameter is numeric, a COMPUTE statement without the ROUNDED phrase"; otherwise the MOVE of the value).
   `BY CONTENT FUNCTION MAX(W 0)` with W = 1.25 shows `+1.25` in a PIC S9V99 formal, and `FUNCTION INTEGER(W)` shows `1` in a PIC X(5)
   formal as `MOVE FUNCTION INTEGER(W) TO X5` does. Witnessed by
-  `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3969_format1_numeric_function_value` (AS NESTED) and
-  `conformance-test:FormatOneVendorCallPermissiveTests` (Format 1).
+  `conformance:wiseowl/cases/14.2-Procedure-division-structure/pb3969_format1_numeric_function_value`.
