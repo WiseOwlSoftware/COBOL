@@ -4,10 +4,11 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> kb/Work PB8143 - the arguments of a function are evaluated "in
-      *> the order specified, from left to right" (§2023:8.4.3.2.4 GR2),
-      *> so an argument before a user-defined function that changes its
-      *> operand is held, with every digit native arithmetic gives it
+      *> kb/Work PB8143 - the arguments of a function "are evaluated
+      *> individually in the order specified in the list of arguments,
+      *> from left to right" (§2023:8.4.3.2.4 GR2), so an argument
+      *> before a user-defined function that changes its operand is
+      *> held, with every digit native arithmetic gives it
       *> (DOC-A.1-123). PB8143Z sets D to zeros and T to 1 and returns
       *> 7.
       *>   A  SUM (2 ** 128 - 1, 7) modulo 1000000007
