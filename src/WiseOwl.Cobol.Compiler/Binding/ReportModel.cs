@@ -1201,6 +1201,15 @@ public sealed class ReportSumModel : IReportPresence
     /// however many times the SUM keyword appears (SR1).</summary>
     public List<ReportSumTerm> Terms { get; } = [];
 
+    /// <summary>The VARYING counters in scope at the entry (§2023:13.18.64.3 SR2), each at THIS occurrence of the entry
+    /// (§2023:13.18.64.4 GR3): what a subscript of an identifier-1 addend may name. §2023:13.18.54.3 SR5 asks of identifier-1 that
+    /// it specify a numeric item not defined in the report section, and a counter in its subscript is not identifier-1.</summary>
+    public List<ReportVaryingUse> Varyings { get; } = [];
+
+    /// <summary>An addend names one of those counters, so the item it adds is the one of this counter's own occurrence: the
+    /// addition declares the counters before it reads the addend.</summary>
+    public bool VaryingDependent { get; set; }
+
     /// <summary>The RESET ON operand as written (§2023:13.18.54.3 SR8 — data-name-3 "may be qualified and
     /// reference-modified"; it "shall be an operand of the CONTROL clause of the current report description").
     /// Null for RESET ON FINAL and for no RESET phrase.</summary>
