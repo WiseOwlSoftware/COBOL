@@ -231,8 +231,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>True when this segment contains a FUNCTION-IDENTIFIER (ISO §2023:8.4.3.1.2 Format 1) and therefore
     /// belongs to the D18 materialization route rather than the direct position walk: either the explicit
-    /// <c>FUNCTION</c> keyword, or the §2023:8.4.3.2.3 SR2 keyword-omitted form — a REPOSITORY-declared intrinsic or a
-    /// user-function name, immediately followed by its parenthesis, that is NOT shadowed by a declared data item (a declared item always wins, exactly as in
+    /// <c>FUNCTION</c> keyword, or the §2023:8.4.3.2.3 SR2 keyword-omitted form — a function-pointer data item, or a REPOSITORY-declared intrinsic or a
+    /// user-function name, immediately followed by its parenthesis, that is NOT shadowed by a declared data item (any other declared item wins, exactly as in
     /// <c>IntrinsicBinder.KeywordOmittedFunction</c>; the two must not drift apart, which is why both ask the
     /// question the same way).</summary>
     private bool IsFunctionBearing(List<IToken> tokens)
@@ -247,7 +247,8 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
             // token): it is the reference paren REF_LPAREN the lexer gives every '(' after a name.
             // The explicit-keyword form is caught by the FUNCTION test above and never reaches here.
             if (i + 1 >= tokens.Count || tokens[i + 1].Type != Core.REF_LPAREN) continue;
-            if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // a declared item wins
+            if (refs.Names.FunctionPointerNamed(tokens[i], report: false) is not null) return Activation(tokens[i]);
+            if (data.Symbols.DeclaresDataName(w, data.ActiveScope)) continue;   // any other declared item wins
             // The REPOSITORY half is the ONE membership the declaration screen and KeywordOmittedFunction ask
             // (UserWordDeclarations.IsRepositoryIntrinsic — >>COBOL-WORDS and the edition window included).
             // An IDENTIFIER keeps its WRITTEN word (the lexer retypes only keyword-token words), so the directive is
