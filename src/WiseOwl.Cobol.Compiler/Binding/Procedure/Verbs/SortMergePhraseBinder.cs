@@ -207,7 +207,7 @@ internal sealed class SortMergePhraseBinder(BinderContext ctx, StatementBinder h
             // usage is described, so the decode must match the representation exactly — CobolSort's column
             // builder dispatches on the profile's ByteForm (a float key's raw big-endian IEEE bytes would
             // order every negative after every positive, so it takes the algebraic double lane).
-            keys.Add(new BoundSortMergeKey(descending, win.Offset, len, cls,
+            keys.Add(new BoundSortMergeKey(descending, win.Offset, len, item.ImageUnit, cls,
                 cls is CollatingClass.Numeric ? item : null,
                 win.FollowsVariable ? ctx.Refs.Places.ResolveItem(root) : null, kp));
         }

@@ -428,7 +428,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var guard = b.New(RuntimeRefs.RecordGuard.New, b.Constant(Int, g.CountOffset), b.Constant(Int, g.CountLength),
             g.CountPic is { } countPic ? NumProfileTree.Of(countPic, ctx.SignEncoding) : b.Default(RuntimeRefs.Types.NumProfile), b.Constant(Int, g.Min), b.Constant(Int, g.Max),
             b.Constant(Int, g.Occurrence));
-        return b.ObjectInit(construction, b.PropertyInit(RuntimeRefs.RecordStep.Guard, guard));
+        return b.ObjectInit(construction, b.PropertyInit(RuntimeRefs.RecordStep.Guard,
+            g.CountPic is { BytesPerPosition: > 1 and var unit } ? b.ObjectInit(guard, b.PropertyInit(RuntimeRefs.RecordGuard.CountUnit, b.Constant(Int, unit))) : guard));
     }
 
     /// <summary>The §2023:12.3.7.4 GR7 i correspondence of a CODE-SET alphabet as the <c>char[]</c> the connector takes, indexed by medium code unit.</summary>

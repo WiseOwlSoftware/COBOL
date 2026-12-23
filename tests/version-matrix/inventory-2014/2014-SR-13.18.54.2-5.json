@@ -2,7 +2,7 @@
  "rule-id": "2014-SR-13.18.54.2-5",
  "rule-digest": "814bf3db81da",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumAddendRef; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend",
- "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-SR-13_18_54_2-5; conformance:cases/13.18.54-SUM/pb482-sum-addend-not-numeric; conformance:cases/13.18.54-SUM/pb482-sum-addend-ref-modified; conformance:cases/13.18.54-SUM/pb1830-report-sum-addend-index-item; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_cd_identifier_expression-ws",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportGroupClauses; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportOperandBinder.cs#SumAddendRef; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReportWriterBinder.cs#BindReportClauses",
+ "test-ref": "conformance:cases/13.18.54@2014-SUM-clause/2014-SR-13_18_54_2-5; conformance:cases/13.18.54-SUM/pb482-sum-addend-not-numeric; conformance:cases/13.18.54-SUM/pb482-sum-addend-ref-modified; conformance:cases/13.18.54-SUM/pb1830-report-sum-addend-index-item; conformance:cases/13.16.52@2002-SUM-CLAUSE/g2sum04_sum_cd_identifier_expression-ws; conformance:cases/13.18.54-SUM/pb8481_report_sum_subscript_varying",
  "notes": "§2014:13.18.54.2 SR5. identifier-1 numeric and accepted: g2sum04_sum_cd_identifier_expression-ws (2002, to widen) and the placed control. Non-numeric: pb482-sum-addend-not-numeric. Reference modified: pb482-sum-addend-ref-modified. Index item: pb1830. Not defined in the report section: the placed refusal (a VARYING counter named in its own entry, which breaks SR5 only)."
 }
