@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1127-inspect-constant-name-characters-by
-*> rules: [SR-14.9.22.3-7]
+*> rules: [SR-14.9.22.3-7, 2014-SR-14.9.21.2-7]
 *> source-format: free
 *> portable: unverified
 *>---

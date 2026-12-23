@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-8",
+ "rule-digest": "e4b51b7d41d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-8; conformance:cases/8.7.5-Relational-operators/l1_perform_until_condition_forms",
+ "notes": "§2014:14.9.27.2 SR8. Condition-1 and condition-2 admit any conditional expression: l1_perform_until_condition_forms prints a count per form; the draft adds the boolean, switch-status, omitted-argument and pointer-relation forms (a form the UNTIL slot did not admit fails to compile)."
+}

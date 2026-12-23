@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: read-phrase-random-access
-*> rules: [SR-14.9.30.3-6]
+*> rules: [SR-14.9.30.3-6, 2014-SR-14.9.29.2-5]
 *> source-format: free
 *> portable: unverified
 *>---

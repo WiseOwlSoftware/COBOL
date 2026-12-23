@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4722-raise-level2-name-position
-*> rules: [SR-14.9.29.3-4]
+*> rules: [SR-14.9.29.3-4, 2014-SR-14.9.28.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

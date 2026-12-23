@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-23",
+ "rule-digest": "cf0d2effc8a1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/l1c15_inspect_converting_duplicate_first",
+ "notes": "§2014:14.9.21.3 GR23. Arms: the first occurrence wins in literal-4 (L1) and in identifier-6 (L2)."
+}

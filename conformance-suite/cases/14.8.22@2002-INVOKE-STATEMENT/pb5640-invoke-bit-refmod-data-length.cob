@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5640-invoke-bit-refmod-data-length
-*> rules: [2002-SR-14.8.22.2-12]
+*> rules: [2002-SR-14.8.22.2-12, 2014-SR-14.9.22.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

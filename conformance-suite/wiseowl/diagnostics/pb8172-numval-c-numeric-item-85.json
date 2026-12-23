@@ -1,0 +1,1 @@
+{"refuse-at": ["85"], "expect": "COBOL1627: FUNCTION NUMVAL-C argument-1 is of class numeric, and shall be of category alphanumeric (§1989:A.2.30.3"}

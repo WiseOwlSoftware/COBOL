@@ -93,10 +93,13 @@ public static class TurnDirectiveProcessor
 
         // §2023:8.3.2.1 applies to DIRECTIVE-carried words too — the tree-walk funnel never sees them, so this was
         // the hole through which a 44-character exception-name compiled at --std 2002 (CobolWordRule; the R05
-        // fact that found it). One check per operand word, exception-names and file-names alike.
-        void CheckWord(string w)
+        // fact that found it). One check per operand word; a file-name is a user-defined word (§2023:8.3.2.2), so it is asked
+        // that word's rules, the letter it shall contain among them, and an exception-name begins with letters.
+        void CheckWord(string w, bool isFileName)
         {
-            foreach (var (code, violation, flag) in Common.CobolWordRule.DirectiveWordViolations(w, dialectLevel))
+            foreach (var (code, violation, flag) in isFileName
+                ? Common.CobolWordRule.UserDefinedWordViolations(w, "file-name", edition)
+                : Common.CobolWordRule.DirectiveWordViolations(w, dialectLevel))
                 diagnostics.Report(code, DiagnosticSeverity.Error, violation, loc, default, flag);
         }
 
@@ -185,7 +188,7 @@ public static class TurnDirectiveProcessor
             if (CobolNames.StartsWith(w, "EC-"))   // SR1 — an EC- word is an exception-name. // Annex C: an exception-name, as ExceptionCatalog folds it
             {
                 Flush();
-                CheckWord(w);
+                CheckWord(w, isFileName: false);
                 currentEc = w;
                 if (nameAloneIsUnique && !seenNames.Add(w))
                 {
@@ -220,7 +223,7 @@ public static class TurnDirectiveProcessor
                         + "with 'EC-I-O' (ISO §2023:7.3.25.3 SR4)", loc, default);
                 else
                 {
-                    CheckWord(w);
+                    CheckWord(w, isFileName: true);
                     AddPair(currentEc, w);
                     currentEcHasFiles = true;
                 }

@@ -3,6 +3,6 @@
  "rule-digest": "dcb1cdbca63f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StandardArgument",
- "test-ref": "conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-std-arith-function-values",
- "notes": "kb/Work PB5575. §2002:15.17.3 RV1: DATE-OF-INTEGER returns the standard date of its integer argument; the argument 145732 + 1 / K * K is the 32-digit 145732.99999999999999999999999999, rounded to 31 digits by situation 2, so 20000102. retired-witness: src/WiseOwl.Cobol.Backend.CSharp/Emit/IntrinsicRenderer.cs#StandardArgument (the emitters moved from src/WiseOwl.Cobol.Backend.CSharp to src/WiseOwl.Cobol.Lowering (kb/Work PB6839); same symbol, same file name)"
+ "test-ref": "conformance:cases/15.17@2002-DATE-OF-INTEGER-function/2002-AR-15_17_2-1; conformance:cases/15.46.3-Argument-rule/pb5130_integer_date_form_bounded",
+ "notes": "§2002:15.17.3 RV1: the standard date of the integer date: 1 is 16010101, 365 is 16011231, 366 is 16020101 and 3067671 is 99991231. retired-witness: conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/pb5575-std-arith-function-values (it calls the function no more since kb/Work PB5886)"
 }

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-3",
+ "rule-digest": "d9b926c5983a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#IsExternal; src/WiseOwl.Cobol.Compiler/Binding/Passes/GateFileRecordByteSurfacePass.cs#GateFileRecordByteSurfacePass; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallMakeExternal; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Ptr.cs#ForceStringCanonical",
+ "test-ref": "conformance:cases/14.9.27-OPEN/GR-14_9_27_4-5; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared; conformance:cases/14.9.27-OPEN/pb327_national_fd_record",
+ "notes": "Record area usable after OPEN; an external connector has one record area: SUB:ALPHAREC01 would differ with a per-element area (widen GR-14_9_27_4-5)."
+}

@@ -143,17 +143,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // NESTED under another table answer SubscriptArity > 0 — the §2023:8.4.2.3.3 SR3/SR5-vs-§2023:13.18.38.3 SR31 conflict that
             // ReferenceResolver.CapacityRegisterFor reports, instead of the flat name-dictionary's false "not
             // defined". It is NOT added to Parent.Children: the register has no storage and takes no record slot.
-            var reg = new DataItem
-            {
-                Level = 49,
-                ClrName = NamingConvention.CapacityRegisterName(item.ClrName),
-                CobolName = spec.CapacityName,
-                WrittenName = spec.CapacityNameWritten,
-                Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
-                Parent = item.Parent,
-                CapacityOf = item,
-                Uid = binder.TakeUid(),
-            };
+            var reg = RegisterOf(item.Parent, item, spec.CapacityName, spec.CapacityNameWritten, binder.TakeUid());
             spec.CapacityRegister = reg;
 
             if (spec.CapacityName is not { } capName) continue;
@@ -197,6 +187,23 @@ internal sealed class DynamicResolvePass : IBindPass
             if (method is null) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
             else using (binder.Oo.EnterMethodDeclarations(method)) binder.Words.DeclareUserWord(capName, UserWordKind.DataName);
             binder.Symbols.CapacityRegisters.DeclareCapacityRegister(methodScope, capName, item);
+            binder.Demand.RecordRegisterReferences(item);
         }
     }
+
+    /// <summary>The CAPACITY register of <paramref name="table"/> (§2023:13.18.38.4 GR15: "a numeric data item"), an unsigned integer
+    /// implicitly defined beside it, under <paramref name="parent"/> (SR30). The one description of a register: the pass mints it once the
+    /// data division is bound, and a constant entry's length phrase measures it before (<see cref="DescriptionDemand.CapacityRegisterNamed"/>).
+    /// <paramref name="table"/> is null while the table's own entry is still being described.</summary>
+    internal static DataItem RegisterOf(DataItem? parent, DataItem? table, string? name, string? written, int uid) => new()
+    {
+        Level = 49,
+        ClrName = NamingConvention.CapacityRegisterName(table?.ClrName ?? DataItem.WordIdentifier(name!)),
+        CobolName = name,
+        WrittenName = written,
+        Pic = PicInfo.BinaryItem(Usage.BinaryLong, signed: false),
+        Parent = parent,
+        CapacityOf = table,
+        Uid = uid,
+    };
 }

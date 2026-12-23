@@ -233,6 +233,91 @@ public sealed class LogicalLineBuilderTests
         => Assert.Contains(Normalize("000100 01 A PIC\n000200* c\n000300        IS\n000400\n000500     9\n000600-    (3).\n", InitialReferenceFormat.Fixed).Bag.Diagnostics,
             d => d.Code == "COBOL0902" && d.Message.Contains("PICTURE character-string 9(3)", StringComparison.Ordinal));
 
+    [Theory] // The letters are a word's, not a delimiter's: the join spells a word and a literal without its separator, which is
+             // the separator rule's to report. COBOL-85 has no such delimiter, and Z" is one in no edition.
+    [InlineData(2023, "COLUMN", "\"ab\"")]
+    [InlineData(2023, "W-N", "\"ab\"")]
+    [InlineData(2023, "ABX", "\"41\"")]
+    [InlineData(2023, "Z", "\"ab\"")]
+    [InlineData(2023, "5X", "\"41\"")]
+    [InlineData(85, "N", "\"ab\"")]
+    [InlineData(85, "X", "\"41\"")]
+    [InlineData(2023, "N", "+ 1")]
+    public void WordBeforeALiteral_IsNoSplitDelimiter(int std, string head, string next)
+        => Assert.DoesNotContain("COBOL2688", Codes(Normalize($"000100     DISPLAY {head}\n000200-    {next}.\n", InitialReferenceFormat.Fixed, std).Bag));
+
+    [Theory] // §2023:8.7.4: the invocation operator is "immediately preceded and followed by a separator space", and is a 2002 introduction;
+             // two colons with text on both sides are two separators, the tags of a COPY REPLACING operand.
+    [InlineData(2002, "X :", ": M", true)]
+    [InlineData(2023, "X:", ": M", true)]
+    [InlineData(2023, "X :", ":M", true)]
+    [InlineData(2023, "==:A:", ":B:==", false)]
+    [InlineData(85, "==:A:", ":B:==", false)]
+    [InlineData(85, "X :", ": M", false)]
+    public void TwoColons_AreASplitOperator_WhereAnOperatorCanStand(int std, string head, string next, bool diagnosed)
+        => Assert.Equal(diagnosed, Codes(Normalize($"000100     {head}\n000200-    {next}\n", InitialReferenceFormat.Fixed, std).Bag).Contains("COBOL2688"));
+
+    [Theory] // §2023:7.3.3 SR1: "A compiler directive shall be specified on one line"; COBOL-85 has no compiler directive.
+    [InlineData(2002, ">>", "IF 1 = 1", true)]
+    [InlineData(2023, ">>I", "F 1 = 1", true)]
+    [InlineData(2002, ">", "> IF 1 = 1", false)]   // the indicator itself is split: COBOL2496, and no second message
+    [InlineData(85, ">>", "IF 1 = 1", false)]
+    public void Directive_SplitAcrossTheJoin_IsDiagnosedOnce(int std, string head, string next, bool diagnosed)
+    {
+        var (_, bag) = Normalize($"000100 {head}\n000200-    {next}\n", InitialReferenceFormat.Fixed, std);
+        Assert.Equal(diagnosed ? 1 : 0, bag.Diagnostics.Count(d => d.Code == "COBOL2696"));
+        if (diagnosed) Assert.Equal(1, bag.Diagnostics.Count(d => d.IsError));
+    }
+
+    [Theory] // "A blank line is one that contains only space characters between margin C and margin R" (§2023:6.3.6; §1985:IV.7.2.3 "blank from
+             // margin C to margin R, inclusive"): the hyphen makes the line the continuation line of the literal, which has no quotation symbol.
+    [InlineData(85), InlineData(2002), InlineData(2014), InlineData(2023)]
+    public void HyphenOnlyLine_InALiteral_IsAContinuationLineWithoutItsQuotationSymbol(int std)
+    {
+        string open = "000100 DISPLAY \"" + new string('A', 72 - 16);
+        Assert.Equal(72, open.Length);
+        var (m, bag) = Normalize(open + "\n000200-\n000300-    \"CD\".\n", InitialReferenceFormat.Fixed, std);
+        var error = Assert.Single(bag.Diagnostics, d => d.IsError);
+        Assert.Equal(("COBOL2684", 2), (error.Code, error.Location?.Line + 1));
+        Assert.Equal(open[7..] + "CD\".", m.Text.Split('\n')[0]);
+        // the control: a blank line there is passed over
+        Assert.DoesNotContain(Normalize(open + "\n000200\n000300-    \"CD\".\n", InitialReferenceFormat.Fixed, std).Bag.Diagnostics, d => d.IsError);
+    }
+
+    [Theory]
+    [InlineData(2002), InlineData(2014), InlineData(2023)]
+    public void HyphenOnlyLine_AfterAFloatingIndicator_IsAContinuationLineWithoutItsQuotationSymbol(int std)
+    {
+        var (_, bag) = Normalize("000100 DISPLAY \"AB\"-\n000200-\n000300      \"CD\".\n", InitialReferenceFormat.Fixed, std);
+        var error = Assert.Single(bag.Diagnostics, d => d.IsError);
+        Assert.Equal(("COBOL2684", 2), (error.Code, error.Location?.Line + 1));
+        Assert.DoesNotContain(Normalize("000100 DISPLAY \"AB\"-\n000200\n000300      \"CD\".\n", InitialReferenceFormat.Fixed, std).Bag.Diagnostics, d => d.IsError);
+    }
+
+    [Theory] // no literal is open: the line's text, which is none, is appended, and the next continuation line continues the same logical line
+    [InlineData("    DIS", "    PLAY A.", "    DISPLAY A.")]
+    [InlineData("    MOVE 12", "    34 TO N.", "    MOVE 1234 TO N.")]
+    [InlineData("    DISPLAY A", "    .", "    DISPLAY A.")]
+    public void HyphenOnlyLine_OutsideALiteral_AddsNothing(string head, string next, string joined)
+    {
+        foreach (int std in new[] { 85, 2002, 2014 })
+        {
+            var (m, bag) = Normalize($"000100 {head}\n000200-\n000300-{next}\n", InitialReferenceFormat.Fixed, std);
+            Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
+            Assert.Equal(joined, m.Text.Split('\n')[0]);
+        }
+    }
+
+    [Fact] // the continued line ended on its literal's quotation symbol: nothing on the hyphen-only line doubles it, so it closed the literal
+    public void HyphenOnlyLine_AfterALiteralClosedAtMarginR_LeavesItClosed()
+    {
+        string closed = "000100 DISPLAY \"" + new string('A', 72 - 17) + "\"";
+        Assert.Equal(72, closed.Length);
+        var (m, bag) = Normalize(closed + "\n000200-\n000300-    .\n", InitialReferenceFormat.Fixed, 2002);
+        Assert.DoesNotContain(bag.Diagnostics, d => d.IsError);
+        Assert.Equal(closed[7..] + ".", m.Text.Split('\n')[0]);
+    }
+
     [Theory] // The 2002 introduction gate (floating-literal-continuation-2002): fixed form only, once per compilation.
     [InlineData(true, 85, 1)]
     [InlineData(true, 2002, 0)]

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2rsm02-resume-outside-declarative-2002
-      *> rules: [2002-SR-14.8.31.2-1]
+      *> rules: [2002-SR-14.8.31.2-1, 2014-SR-14.9.31.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

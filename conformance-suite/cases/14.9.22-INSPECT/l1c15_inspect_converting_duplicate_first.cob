@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c15_inspect_converting_duplicate_first
-      *> rules: [GR-14.9.22.4-23]
+      *> rules: [GR-14.9.22.4-23, 2014-GR-14.9.21.3-23]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

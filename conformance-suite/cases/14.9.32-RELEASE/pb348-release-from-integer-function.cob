@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb348-release-from-integer-function
-*> rules: [SR-14.9.32.3-2]
+*> rules: [SR-14.9.32.3-2, 2014-SR-14.9.30.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

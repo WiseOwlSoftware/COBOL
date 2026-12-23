@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb437_varying_operand_windows
-*> rules: [GR-14.9.28.4-12]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.28.4-12, 2014-GR-14.9.27.3-9]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> kb/Work PB437 — the §2023:14.9.28.4 GR12 evaluation WINDOW of a varying-phrase operand, proved by

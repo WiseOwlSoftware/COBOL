@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3233-inspect-figurative-literal1-size
-      *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6]
+      *> rules: [SR-14.9.22.3-3, SR-14.9.22.3-6, 2014-SR-14.9.21.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

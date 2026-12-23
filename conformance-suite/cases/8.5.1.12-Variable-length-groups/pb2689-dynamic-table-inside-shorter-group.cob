@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb2689-dynamic-table-inside-shorter-group
-*> rules: [GR-8.5.1.12.1-1, 2014-GR-8.5.1.9.1-p2]
+*> rules: [GR-8.5.1.12.1-1, 2014-GR-8.5.1.9.1-p2, 2014-SR-14.9.24.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

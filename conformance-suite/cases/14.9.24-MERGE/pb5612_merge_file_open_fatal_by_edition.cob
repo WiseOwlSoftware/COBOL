@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5612_merge_file_open_fatal_by_edition
-*> rules: [GR-14.9.24.4-7]
+*> rules: [GR-14.9.24.4-7, 2014-GR-14.9.23.3-7]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

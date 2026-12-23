@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5184_replacing_function_once
-      *> rules: [GR-14.9.22.4-6]
+      *> rules: [GR-14.9.22.4-6, 2014-GR-14.9.21.3-6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

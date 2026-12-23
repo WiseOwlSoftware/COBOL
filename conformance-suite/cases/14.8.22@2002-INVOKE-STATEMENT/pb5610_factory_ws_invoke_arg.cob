@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5610_factory_ws_invoke_arg
-      *> rules: [2002-SR-14.8.22.2-10, 2002-SR-14.8.22.2-14]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.22.2-10, 2002-SR-14.8.22.2-14,
+      *>    2014-SR-14.9.22.2-10, 2014-GR-14.9.22.3-6]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> kb/Work PB5610 - a factory method INVOKEs a factory method with

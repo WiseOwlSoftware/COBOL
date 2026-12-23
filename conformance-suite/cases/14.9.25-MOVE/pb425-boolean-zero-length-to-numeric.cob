@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb425-boolean-zero-length-to-numeric
-*> rules: [GR-14.9.25.4-3]
+*> rules: [GR-14.9.25.4-3, 2014-GR-14.9.24.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

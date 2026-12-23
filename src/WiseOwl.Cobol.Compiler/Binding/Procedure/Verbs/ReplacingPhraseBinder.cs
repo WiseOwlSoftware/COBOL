@@ -56,7 +56,7 @@ internal sealed class ReplacingPhraseBinder(BinderContext ctx, StatementBinder h
             // operand is "an item of the specified category" and not any item identifier-1 happens to
             // contain: the pair is legal or illegal before a single receiver has been walked.
             CheckReplacingMoveValidity(cats, value, senderText);
-            replacements.Add(new InitializeReplacingItem(cats, value));
+            replacements.Add(new InitializeReplacingItem(cats, value, senderText));
         }
         for (int i = 0; i < replacements.Count; i++) replacements[i] = replacements[i] with { Sender = order.Of(replacements[i].Sender) };
         return replacements;

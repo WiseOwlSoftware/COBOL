@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.28.2-1",
+ "rule-digest": "d3d3ad692fc5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#EcNameResolution.TryResolve",
+ "test-ref": "conformance:cases/14.9.28@2014-RAISE-statement/2014-SR-14_9_28_2-1; conformance:cases/14.9.29-RAISE/pb4722-raise-level2-name-position; conformance:cases/14.9.29-RAISE/pb4722-raise-exception-name-position; conformance:cases/A.4@2014-Rules/2014-DOC-A_4_3-1",
+ "notes": "§2014:14.9.28.2 SR1. A name the 2023 list has and the list of §2014:14.6.12.1 lacks is refused (EC-FLOW-COMMIT, draft); level-2 names and non-names refused: pb4722-raise-level2-name-position, pb4722-raise-exception-name-position; names of the 2014 list raised: 2014-DOC-A_4_3-1."
+}

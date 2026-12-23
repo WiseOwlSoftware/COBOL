@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb432-varying-from-nonnumeric-literal
-*> rules: [SR-14.9.28.3-3, FMT-14.9.28.2]
+*> rules: [SR-14.9.28.3-3, FMT-14.9.28.2, 2014-SR-14.9.27.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

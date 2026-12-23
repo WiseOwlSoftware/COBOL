@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-invoke-literal1-numeric
-      *> rules: [2002-SR-14.8.22.2-2]
+      *> rules: [2002-SR-14.8.22.2-2, 2014-SR-14.9.22.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

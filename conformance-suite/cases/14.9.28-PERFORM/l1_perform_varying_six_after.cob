@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_perform_varying_six_after
-      *> rules: [SR-14.9.28.3-9, GR-14.9.28.4-13]
-      *> accept: [2002, 2023]
+      *> rules: [SR-14.9.28.3-9, GR-14.9.28.4-13, 2014-SR-14.9.27.2-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.28.3 SR9 — "At least six AFTER phrases shall be

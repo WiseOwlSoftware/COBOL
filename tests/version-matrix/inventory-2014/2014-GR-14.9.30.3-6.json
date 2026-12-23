@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.30.3-6",
+ "rule-digest": "db70c872f22b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease; src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#TransfersPastRecord; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Release; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitRelease",
+ "test-ref": "conformance:cases/13.18.43-RECORD/pb322_release_short_record_fixed_sd",
+ "notes": "The extra bytes are undefined; the observable part is that such a RELEASE still releases the record (a failure would drop or abort the RETURN lines). §2014:14.9.30.3 GR6."
+}

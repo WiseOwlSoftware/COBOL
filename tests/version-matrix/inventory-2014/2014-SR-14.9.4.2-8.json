@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-8",
+ "rule-digest": "1365cc75ae8d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ScreenBitAlignment",
+ "test-ref": "conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-8; conformance:cases/14.9.4-CALL/pb7983_call_bit_literal_expressions; conformance:cases/14.9.4-CALL/pb132-call-returning-bit-unaligned; conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-8-2; conformance:cases/14.9.4@2014-CALL-statement/2014-SR-14_9_4_2-8-3",
+ "notes": "§2014:14.9.4.2 SR8. a) literal arithmetic accepted for identifier-3: pb7983_call_bit_literal_expressions (RETURNING lines); data-name subscript, data-name reference modification and exponentiation refused: three drafts; b) byte alignment: pb132-call-returning-bit-unaligned."
+}

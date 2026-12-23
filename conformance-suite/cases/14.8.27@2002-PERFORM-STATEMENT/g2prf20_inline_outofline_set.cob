@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2prf20_inline_outofline_set
-      *> rules: [2002-GR-14.8.27.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.27.3-2, 2014-GR-14.9.27.3-2,
+      *>    2014-GR-14.9.27.3-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.27.3 GR2 - "An inline PERFORM statement and an

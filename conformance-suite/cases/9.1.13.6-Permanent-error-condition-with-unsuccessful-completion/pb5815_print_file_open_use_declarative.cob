@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5815_print_file_open_use_declarative
       *> rules: [GR-9.1.13.6-6, GR-14.9.27.4-16, GR-14.9.27.4-4,
-      *>    2014-GR-9.1.12.5-5]
+      *>    2014-GR-9.1.12.5-5, 2014-GR-14.9.26.3-14]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

@@ -54,12 +54,13 @@ public sealed record BoundValidate(Place Written, IReadOnlyList<ValidateStep> St
 /// <summary>The default value of one element of the operand (§2002:13.16.16.3 GR2, GR3), held in a temporary of the element's description
 /// (<see cref="Held"/>): "The data item itself remains unchanged", so a later stage that reads the default reads the temporary. <see cref="FromClause"/>
 /// moves the DEFAULT clause's literal or identifier there, <see cref="Initialize"/> gives it the implicit INITIALIZE value (GR3, and DEFAULT NONE, GR4);
-/// exactly one is present. <see cref="Reads"/> runs first: the identifier's identification (a subscript computed into a temporary), then, where the
-/// identifier is an earlier element of the operand (§2023:14.9.50.4 GR10's exception), the steps that select the value a reference to it reads,
-/// its own default where that is established and its content otherwise (§2023:13.18.17.4 GR1: "any subsequent reference to that data item ...
+/// exactly one is present. <see cref="Reads"/> runs first: the identifier's identification (a subscript computed into a temporary) and, where the
+/// identifier is an earlier element of the operand (§2023:14.9.50.4 GR10's exception) or its identification names one, the steps that select the
+/// value a reference to that element reads, its own default where that is established and its content otherwise (§2023:13.18.17.4 GR1: "any subsequent reference to that data item ...
 /// uses the default value"); empty otherwise. A default whose identifier is or names a VARYING counter is filled at each occurrence of each stage
 /// (<see cref="ValidateLoop.Establishes"/>); every other one does not depend on the occurrence, so one temporary serves every occurrence of a table's
-/// element, filled once, ahead of stage one, where nothing of the statement has run yet: stage one establishes it where GR1's circumstance holds,
+/// element, filled once, ahead of stage one, where nothing of the statement has run yet, or, where the identifier reads such a default of an earlier
+/// element, at its own element's place in stage one (<see cref="ValidateEstablish"/>): stage one establishes it where GR1's circumstance holds,
 /// which each reader asks per occurrence.</summary>
 public sealed record ValidateDefault(Place Held, IReadOnlyList<BoundStatement> Reads, BoundMove? FromClause, BoundInitialize? Initialize);
 
@@ -86,8 +87,8 @@ public closed record ValidateStep
     /// <summary>The table loops of this step (<see cref="ValidateLoop"/>), itself and those below it, in definition order.</summary>
     public abstract IEnumerable<ValidateLoop> Loops();
 
-    /// <summary>The default values stage one establishes at each occurrence (<see cref="ValidateLoop.Establishes"/>,
-    /// <see cref="ValidatePinned.Establishes"/>) in this step and those below it, in definition order.</summary>
+    /// <summary>The default values stage one establishes as it walks (<see cref="ValidateLoop.Establishes"/>,
+    /// <see cref="ValidatePinned.Establishes"/>, <see cref="ValidateEstablish"/>) in this step and those below it, in definition order.</summary>
     public abstract IEnumerable<ValidateDefault> OccurrenceDefaults();
 }
 
@@ -230,6 +231,25 @@ public sealed record ValidatePresent(BoundCondition Present, IReadOnlyList<Valid
     public override IEnumerable<ValidateDefault> OccurrenceDefaults() => Body.SelectMany(s => s.OccurrenceDefaults());
 }
 
+/// <summary>The establishment by stage one, at the element's place in definition order, of a default value held once whose DEFAULT identifier reads an
+/// earlier element's default that depends on the occurrence (<see cref="ValidateLoop.Establishes"/>): <see cref="Default"/> is filled after the stage has
+/// established that one, where the statement's other defaults are filled ahead of stage one (<see cref="BoundValidate.Defaults"/>). No other stage does
+/// anything here.</summary>
+public sealed record ValidateEstablish(ValidateDefault Default) : ValidateStep
+{
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateElement> Elements() => [];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidatePresent> PresentSubjects() => [];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateLoop> Loops() => [];
+
+    /// <inheritdoc/>
+    public override IEnumerable<ValidateDefault> OccurrenceDefaults() => [Default];
+}
+
 /// <summary>An element of the operand that the FOR phrase of a VALIDATE-STATUS clause names (§2023:13.18.62; <see cref="Target"/>), with the steps of
 /// the element and its subordinates (<see cref="Body"/>), at the occurrence <see cref="Occurrence"/> names (one position per table the element lies in,
 /// outermost first). Stage one reaching it is what makes the occurrence processed: an element a false PRESENT WHEN condition or a DEPENDING count
@@ -276,8 +296,10 @@ public sealed record ValidateStatusDimension(MethodLocal Var, int Occurs);
 /// <summary>One VALIDATE-STATUS clause as stage five applies it (§2023:13.18.62.4): <see cref="Error"/> true for the ERROR phrase, false for NO ERROR;
 /// <see cref="On"/> the stages its ON phrase names (<see cref="ValidateStatusStages.None"/> when the phrase is absent, GR2 a, GR3 a); <see cref="For"/>
 /// each identifier-2 that names an element of the operand, at the occurrence that corresponds to the subject's (GR8); <see cref="Move"/> literal-1 or
-/// identifier-1 moved to the subject at that occurrence when the clause takes effect (GR4).</summary>
-public sealed record ValidateStatusClause(bool Error, ValidateStatusStages On, IReadOnlyList<ValidateStatusRead> For, BoundMove Move);
+/// identifier-1 moved to the subject at that occurrence when the clause takes effect (GR4), after <see cref="Reads"/>, the steps that identify
+/// identifier-1 (a subscript computed into a temporary, the value a reference to an element of the operand reads, §2023:13.18.17.4 GR1).</summary>
+public sealed record ValidateStatusClause(bool Error, ValidateStatusStages On, IReadOnlyList<ValidateStatusRead> For, IReadOnlyList<BoundStatement> Reads,
+    BoundMove Move);
 
 /// <summary>The indicator of <see cref="Target"/> one clause reads: at the occurrence <see cref="Occurrence"/> names, the literal subscripts of
 /// identifier-2 (§2023:13.18.62.3 SR7 a) or the subject's own occurrence numbers (SR7 b), outermost first; empty when the item lies in no table.</summary>

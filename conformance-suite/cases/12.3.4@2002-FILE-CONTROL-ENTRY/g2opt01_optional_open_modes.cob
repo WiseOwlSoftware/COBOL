@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2opt01_optional_open_modes
       *> rules: [2002-GR-12.3.4.3-2, 2014-FMT-12.4.4.1,
-      *>    2014-GR-9.1.12.5-4, 2014-GR-12.4.4.3-2]
+      *>    2014-GR-9.1.12.5-4, 2014-GR-12.4.4.3-2, 2014-GR-14.9.26.3-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *> portable: unverified

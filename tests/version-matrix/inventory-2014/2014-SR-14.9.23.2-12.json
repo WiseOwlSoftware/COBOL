@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-12",
+ "rule-digest": "3e3618015781",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#RecordSizeRange; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenTransferRecordSizes",
+ "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-12; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-12-2; conformance:cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-12-3",
+ "notes": "§2014:14.9.23.2 SR12. A fixed GIVING record smaller than the sort record, and a variable GIVING minimum above and maximum below the sort file's, are each refused COBOL1757 (three drafts, control compiles). Draft: drafts/same-055/2014-SR-14.9.23.2-12/fixed-giving-smaller.cob."
+}

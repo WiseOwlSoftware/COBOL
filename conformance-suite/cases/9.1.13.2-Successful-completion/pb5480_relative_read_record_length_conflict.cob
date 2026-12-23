@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5480_relative_read_record_length_conflict
-      *> rules: [GR-9.1.13.2-3, 2014-GR-9.1.12.1-3]
+      *> rules: [GR-9.1.13.2-3, 2014-GR-9.1.12.1-3,
+      *>    2014-GR-14.9.29.3-14]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-3",
+ "rule-digest": "a07e552e4831",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#FileLockBinder.CheckIgnoringLock; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReadPhraseBinder.cs#ReadPhraseBinder",
+ "test-ref": "conformance:cases/14.9.30-READ/pb331-read-ignoring-with-lock; conformance:cases/14.9.30-READ/pb331_read_lock_brackets; conformance:cases/14.9.30-READ/SR-14_9_30_3-3",
+ "notes": "Arms: WITH LOCK with IGNORING LOCK refused (COBOL1818); IGNORING LOCK alone and with WITH NO LOCK accepted (pb331_read_lock_brackets S1, widen). One ReadPhraseBinder serves sequential and keyed READ (a random READ was refused too, probe)."
+}

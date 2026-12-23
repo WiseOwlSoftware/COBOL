@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-1",
+ "rule-digest": "2eaf193034d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInstanceInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindByReceiver; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindNullInvoke; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#objectReference",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/pb1136-invoke-receiver-not-object-reference; conformance:cases/14.9.23-INVOKE/SR-14_9_23_3-1",
+ "notes": "§2014:14.9.22.2 SR1. Arms: a non-object identifier-1 refused (COBOL0824); object references accepted and invoked (SR-14_9_23_3-1 output, header needs widening from 2023)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-4",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#performTarget",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/l1_perform_thru_through_equivalent",
+ "notes": "Arm: the two spellings give equal results over a full range, a short range and a range with UNTIL (SR10-FULL/PART/LOOP=OK); a spelling parsed differently prints BAD or fails to compile."
+}

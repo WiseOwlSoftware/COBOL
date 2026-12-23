@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-13",
+ "rule-digest": "beca4abe5664",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
+ "test-ref": "conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-13; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-13-2",
+ "notes": "§2014:14.9.26.3 GR13. EXTEND positions after the highest currently existing record or key, after the highest was deleted and under a reversed collating sequence (drafts). Suite arm: the last record for all three organizations (l1_open_extend_position). Draft: drafts/same-056/2014-GR-14.9.26.3-13-deleted-highest.cob."
+}

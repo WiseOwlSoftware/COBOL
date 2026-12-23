@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1126_inspect_size_ec
 *> rules: [GR-14.9.22.4-14, GR-14.9.22.4-15, GR-14.9.22.4-22, 2002-GR-14.8.21.3-13,
-*>    2002-GR-14.8.21.3-14, 2002-GR-14.8.21.3-21]
-*> accept: [2002]
+*>    2002-GR-14.8.21.3-14, 2002-GR-14.8.21.3-21, 2014-GR-14.9.21.3-14,
+*>    2014-GR-14.9.21.3-15, 2014-GR-14.9.21.3-22]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB1126 - ISO 14.9.22.4 GR14, GR15 and GR22 SET EC-RANGE-INSPECT-SIZE.

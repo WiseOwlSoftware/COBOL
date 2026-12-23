@@ -1,5 +1,6 @@
 - **D-INS4 — an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 (§2023:14.9.22.4 GR21,
-  Annex A.2 item 21 f)).** `cite.py --check 14.9.22.4 "If identifier-4, identifier-6, or identifier-7 occupies the same
+  §2014:14.9.21.3 GR21,
+  Annex A.2 item 21 f) in both editions).** `cite.py --check 14.9.22.4 "If identifier-4, identifier-6, or identifier-7 occupies the same
   storage area as identifier-1, the result of the execution of this statement is undefined"` → OK 21); `cite.py
   --check A.2 "the CONVERTING identifier, TO identifier, AFTER identifier, or BEFORE identifier occupies the same
   storage area as the INSPECT identifier"` → OK 21) f). **Determination:** as D-INS3 — the sets and the delimiters are

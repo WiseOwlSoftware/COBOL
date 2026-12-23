@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb995-merge-record-size-using-giving
-*> rules: [SR-14.9.24.3-3, SR-14.9.24.3-12]
+*> rules: [SR-14.9.24.3-3, SR-14.9.24.3-12, 2014-SR-14.9.23.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

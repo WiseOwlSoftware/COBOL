@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-11",
+ "rule-digest": "c8805f26442b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-SR-8_4_5-p4-2; conformance:cases/14.9.28-PERFORM/pb390-perform-unknown-procedure-name-1; conformance:cases/14.9.28-PERFORM/pb440_perform_range_composition",
+ "notes": "§2014:14.9.27.2 SR11. Arm procedures of the same source element: 2002-SR-8_4_5-p4-2 PERFORMs a paragraph of the containing program from a contained one (COBOL1639 citing this rule); unknown name: pb390-perform-unknown-procedure-name-1; paragraph and section names accepted: pb440_perform_range_composition."
+}

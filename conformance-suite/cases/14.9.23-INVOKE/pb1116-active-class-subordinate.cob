@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1116-active-class-subordinate
-*> rules: [SR-14.9.23.3-13]
+*> rules: [SR-14.9.23.3-13, 2014-SR-14.9.22.2-13]
 *> source-format: free
 *> portable: unverified
 *>---

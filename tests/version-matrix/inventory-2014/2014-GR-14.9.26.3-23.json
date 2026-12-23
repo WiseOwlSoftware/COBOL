@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-23",
+ "rule-digest": "3340ba345ef8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.OpenShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.RetryLoop; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#SequentialIoEmitter.Retry",
+ "test-ref": "conformance:cases/14.9.10-DELETE/pb142_retry_open_sharing; conformance:cases/14.9.27-OPEN/pb316_open_group_scope; unit:RunUnitProcessBoundaryTests.ARetryForever_AttemptsUntilTheOpenCompletes_AndNoRetryPhraseMakesNoFurtherAttempt; unit:RunUnitProcessBoundaryTests.TheRetryIntervalAndTheMaximumTimeOut_AreTheDocumentedOnes",
+ "notes": "Arms: RETRY controls the behavior (the two RunUnitProcessBoundaryTests theories compile the program at 2014 and 2002: FOREVER completes on the 40th attempt, no phrase makes none; an ignored RETRY fails them); status per §2014:14.7.8.2 (pb142 OPNTIMES/OPNFOREVER/OPNSEC 61, OPN35 legs 35). Open-mode and sharing-mode conflicts share one retry loop."
+}

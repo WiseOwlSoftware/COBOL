@@ -137,12 +137,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             // resolves them, and what that resolution stages is carried with them, for the contained program's statement to evaluate.
             else if (bound is not null && IsBoundForContained(clauses.Item))
             {
-                int brackets = ctx.Data.Procedure.ReceiverIdentifications.Mark();
                 var operands = ResolveOperands(clauses);
-                var receiverBrackets = ctx.Data.Procedure.ReceiverIdentifications.DrainFrom(brackets);
                 var staged = host.Window.DrainPerEvaluation(mark) ?? [];
-                if (operands is not null)
-                    ctx.Data.State.ValidationBindings.Record(clauses.Item, operands with { Staged = staged, ReceiverBrackets = receiverBrackets });
+                if (operands is not null) ctx.Data.State.ValidationBindings.Record(clauses.Item, operands with { Staged = staged });
             }
         }
     }
@@ -324,7 +321,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                     }
                     operand.State.Activates = true;
                 }
-                if (isFrom) from = x; else by = x;
+                // A reference to an element of the operand reads its default where stage one established one (§2023:13.18.17.4 GR1).
+                if (ValidateDefaultReads.SubstituteValue(x, p => ReadOf(p, operand), out var unreached) is not { } read)
+                {
+                    UnbuiltDefault(operand, phrase, unreached);
+                    return null;
+                }
+                if (isFrom) from = read; else by = read;
             }
             bound.Add(new ValidateCounter(counter.Local, counter.Name, from, by));
         }
@@ -431,9 +434,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// (<see cref="ScreenStatusTarget"/>), and the ON phrase's choice indicators (§2023:5.2.6.4: "any single alternative shall be specified only
     /// once"). SR4 asks every VALIDATE statement of the group, so each identifier-2 is recorded for it (<see cref="ScreenStatusOperands"/>). The
     /// senders as bound here.</summary>
-    private List<BoundOperand> ScreenStatus(ValidationClauses clauses, Place subject)
+    private List<ClauseSender> ScreenStatus(ValidationClauses clauses, Place subject)
     {
-        var senders = new List<BoundOperand>(clauses.Status.Count);
+        var senders = new List<ClauseSender>(clauses.Status.Count);
         if (clauses.Status.Count == 0) return senders;
         var item = clauses.Item;
         string name = Subject(item);
@@ -489,7 +492,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             else
             {
                 host.Move.ScreenImplicitMove(sender, [subject], ImplicitMovePhrase.ValidateStatus);
-                senders.Add(sender);
+                senders.Add(new ClauseSender(sender, []));
             }
             var targets = new List<ValidateStatusFor>();
             foreach (var dref in status.dataReference())
@@ -806,8 +809,10 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     /// per statement (<see cref="OperandState.Operands"/>), in the scope of the source element that declares the entry. Each DESTINATION receiver
     /// is identified at its store (<c>ExpressionBinder.ResolveReceivingAtStore</c>; §2023:14.9.25.4 GR1, the rules of the MOVE statement the clause
     /// makes, §2023:13.18.18.4 GR1), so a subscript lowered to a temporary reads the VARYING counter of the occurrence being distributed and every
-    /// store stage two made before it. The DEFAULT identifier's identification is kept for the steps that fill its default
-    /// (<see cref="ClauseOperands.DefaultIdentification"/>), which run at each occurrence where it names a counter. For a container's entry they are the
+    /// store stage two made before it. Each identification is kept with its operand and placed where the statement identifies it, its references to
+    /// elements of the operand reading their defaults (§2023:13.18.17.4 GR1): a DESTINATION receiver's at its store
+    /// (<see cref="ReceiversOf"/>), the DEFAULT identifier's in the steps that fill its default (<see cref="ClauseOperands.DefaultIdentification"/>),
+    /// which run at each occurrence where it names a counter, and a VALIDATE-STATUS identifier's ahead of its move (<see cref="BindStatuses"/>). For a container's entry they are the
     /// operands the container bound in its own scope (<see cref="ValidationClauseBindings"/>): the clause's words
     /// name what the container sees, a local item of the container or one this program re-declares, and are never resolved here. Null when
     /// the operands are refused (reported here) or were reported by their resolution.</summary>
@@ -827,7 +832,6 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             }
             // What the operands' resolution staged is this statement's, as it is a statement's of the container (ResolveOperands).
             ctx.Data.Procedure.PendingPreOps.AddRange(bound.Staged);
-            ctx.Data.Procedure.ReceiverIdentifications.AddRange(bound.ReceiverBrackets);
             operand.State.Operands[item] = bound;
             return bound;
         }
@@ -851,18 +855,20 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             var receivers = new List<ClauseReceiver>();
             foreach (var dref in clauses.Destination?.dataReference() ?? [])
             {
-                if (host.Expr.ResolveReceivingAtStore(dref) is not { } receiver) return null;   // reported by ScreenClauses' resolution
-                receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)));
+                var (receiver, steps) = host.Window.Capture(() => host.Expr.ResolveReceiving(dref));
+                if (receiver is null) return null;   // reported by ScreenClauses' resolution
+                receivers.Add(new ClauseReceiver(receiver, WrittenSource.Of(dref)) { Identification = steps ?? [] });
             }
             BoundOperand? sender = null;
             List<BoundStatement>? identification = null;
             if (clauses.Default is { } d && !IsNone(d) && ((sender, identification) = host.Window.Capture(() => DefaultSender(d))).sender is null)
                 return null;   // reported by ScreenClauses
-            var statusSenders = new List<BoundOperand>(clauses.Status.Count);
+            var statusSenders = new List<ClauseSender>(clauses.Status.Count);
             foreach (var status in clauses.Status)
             {
-                if (StatusSender(status) is not { } statusSender) return null;   // reported by ScreenClauses
-                statusSenders.Add(statusSender);
+                var (statusSender, steps) = host.Window.Capture(() => StatusSender(status));
+                if (statusSender is null) return null;   // reported by ScreenClauses
+                statusSenders.Add(new ClauseSender(statusSender, steps ?? []));
             }
             return new ClauseOperands(sender, receivers, statusSenders) { DefaultIdentification = identification ?? [] };
         });
@@ -893,7 +899,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     {
         var members = new List<BoundStatement>();
         foreach (var dref in v.dataReference())
-            if (BindOperand(dref) is { } node) members.Add(node);
+            if (host.ImplicitStatement(() => BindOperand(dref)) is { } node) members.Add(node);
         return BoundImplicitSeries.Of(members);
     }
 
@@ -1029,8 +1035,16 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
                         : named.Item.SubscriptArity > 0 ? at : [];
                     reads.Add(new ValidateStatusRead(target, occurrence));
                 }
-                var move = host.Move.BindMoveOf(operands.StatusSenders[i], [subject], ImplicitMovePhrase.ValidateStatus with { ValidityAskedByStatement = true });
-                bound.Add(new ValidateStatusClause(facts[i].Error, facts[i].On, reads, move));
+                // GR4 moves "the current content" of identifier-1, so only what identifies it reads a default.
+                var (written, identification) = operands.StatusSenders[i];
+                if (ValidateDefaultReads.SubstituteIdentified(written, identification, readsItem: written is not BoundFieldOperand, p => ReadOf(p, operand),
+                        out var unreached) is not { } sender)
+                {
+                    UnbuiltDefault(operand, $"the VALIDATE-STATUS clause of '{item.DisplayName}'", unreached);
+                    return null;
+                }
+                var move = host.Move.BindMoveOf(sender.Value, [subject], ImplicitMovePhrase.ValidateStatus with { ValidityAskedByStatement = true });
+                bound.Add(new ValidateStatusClause(facts[i].Error, facts[i].On, reads, sender.Steps, move));
             }
             entries.Add(new ValidateStatusEntry(dims, bound, host.Init.BindImplicitDefault(subject)));
         }
@@ -1090,6 +1104,9 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         /// <summary>The elements whose default is held per occurrence and whose stage-one fill is placed (<see cref="EstablishAt"/>).</summary>
         public readonly HashSet<DataItem> Established = new(ReferenceEqualityComparer.Instance);
 
+        /// <summary>The fills stage one makes at their elements' places in its walk (<see cref="EstablishInOrder"/>).</summary>
+        public readonly Dictionary<DataItem, ValidateDefault> InOrder = new(ReferenceEqualityComparer.Instance);
+
         /// <summary>The clause operands of each entry of this element the statement reaches, resolved once (<see cref="OperandsOf"/>): a receiver
         /// identified at its store is one written reference, whose identification the statement places at each of its stores. Null where the
         /// resolution was refused.</summary>
@@ -1145,6 +1162,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
     private bool Expand(PlaceCursor cur, List<ValidateStep> steps, Operand operand, IReadOnlyList<Position>? key, IReadOnlyList<BoundCondition> classes)
     {
         var item = cur.Item;
+        if (!EstablishInOrder(item, steps, operand)) return false;
         var (declared, container) = ClausesOf(item);
         if (declared?.PresentWhen is not { } presentWhen || _refusedClauses.Contains(item)
             || !(item.IsGroup || item.IsElementary && OperandClassScreen.IsIn(cur.ToPlace(), ElementClasses)))
@@ -1331,12 +1349,42 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         // GR6: "moved to the data item referenced by each identifier-1 in the order specified, according to the rules for the MOVE statement" - one
         // move per receiver, so each is identified immediately before its store (§2023:14.9.25.4 GR1) and no sending value is frozen ahead of the
         // statement's loops. With DEFAULT NONE the receivers never take a default (GR4), though stage three may read one.
-        var receivers = operands!.Receivers.Select(r => r.Place).ToList();
+        if (ReceiversOf(name, operands!, operand) is not { } receivers) return false;
         var phrase = ImplicitMovePhrase.ValidateDestination with { ValidityAskedByStatement = true };
         var fromActual = receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(place), [r], phrase)).ToList();
         var fromDefault = held is null || none ? null : receivers.Select(r => host.Move.BindMoveOf(new BoundFieldOperand(held), [r], phrase)).ToList();
         element = new ValidateElement(place, format, DefaultApplies(place, item, format, none, operand), fromActual, fromDefault, contentValid, relation);
         return true;
+    }
+
+    /// <summary>The receivers of the DESTINATION clause of the entry <paramref name="name"/> names, each identified at its store
+    /// (<c>ExpressionBinder.ResolveReceivingAtStore</c>'s rule, §2023:14.9.25.4 GR1) by the steps its resolution staged. What identifies one, a subscript, a
+    /// reference modifier or a function's argument, reads the default of an element of the operand where stage one established one
+    /// (§2023:13.18.17.4 GR1); the receiver itself is stored, never read. Null, reported, when such a default cannot be read.</summary>
+    private List<Place>? ReceiversOf(string name, ClauseOperands operands, Operand operand)
+    {
+        var receivers = new List<Place>(operands.Receivers.Count);
+        foreach (var written in operands.Receivers)
+        {
+            if (ValidateDefaultReads.SubstituteIdentified(written.Place, written.Identification, readsItem: false, p => ReadOf(p, operand), out var unreached)
+                is not { } receiver)
+            {
+                UnbuiltDefault(operand, $"the DESTINATION clause of '{name}'", unreached);
+                return null;
+            }
+            if (receiver.Steps.Count > 0)
+                ctx.Data.Procedure.ReceiverIdentifications.Add(new ReceiverBracket(new WrittenReceiverKey(receiver.Value), receiver.Steps, []));
+            receivers.Add(receiver.Value);
+        }
+        return receivers;
+    }
+
+    /// <summary>Report that <paramref name="phrase"/> reads the default of <paramref name="unreached"/> where its temporary cannot stand in for it;
+    /// nothing when the read itself was refused (null, reported there).</summary>
+    private void UnbuiltDefault(Operand operand, string phrase, Place? unreached)
+    {
+        if (unreached is not null)
+            Unbuilt(operand.Written, $"{phrase} reads the default value of '{unreached.Item.DisplayName}' where its temporary cannot stand in for it");
     }
 
     /// <summary>Where one statement holds an element's default value (§2002:13.16.16.3 GR2, GR3; "The data item itself remains unchanged"):
@@ -1376,7 +1424,8 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         if (DefaultFill(item, operands, operand, tempPlace) is not { } fill) return false;
         held = new HeldDefault(temp, tempPlace);
         operand.State.ByItem[item] = held;
-        operand.State.Fills.Add(fill);
+        if (DefaultReadsHeldCell(item, operand)) operand.State.InOrder[item] = fill;
+        else operand.State.Fills.Add(fill);
         return true;
     }
 
@@ -1406,6 +1455,37 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         return true;
     }
 
+    /// <summary>Hold <paramref name="item"/>'s default and place its fill here, at the element's place in stage one (<see cref="ValidateEstablish"/>), when
+    /// it is one value for every occurrence whose DEFAULT identifier reads an earlier element's default that stage one establishes per occurrence
+    /// (<see cref="DefaultReadsHeldCell"/>): the fill reads a cell no step ahead of stage one has filled. False, reported, when the default cannot be
+    /// held.</summary>
+    private bool EstablishInOrder(DataItem item, List<ValidateStep> steps, Operand operand)
+    {
+        if (DefaultReadsCounter(item) || !DefaultReadsHeldCell(item, operand)) return true;
+        var (declared, container) = ClausesOf(item);
+        if (!TryHoldDefault(item, OperandsOf(declared!, container, operand), operand, out _)) return false;
+        steps.Add(new ValidateEstablish(operand.State.InOrder[item]));
+        return true;
+    }
+
+    /// <summary>Whether the DEFAULT identifier of <paramref name="item"/>'s entry, or a subscript, reference modifier or function argument in it, names an
+    /// earlier element of the operand whose default stage one establishes as it walks: one held per occurrence (<see cref="DefaultReadsCounter"/>), or
+    /// one that itself reads such a default.</summary>
+    private bool DefaultReadsHeldCell(DataItem item, Operand operand)
+    {
+        var (declared, container) = ClausesOf(item);
+        if (declared?.Default is not { } clause || clause.sendingOperand().sendingIdentifier() is null || IsNone(clause) || _refusedClauses.Contains(item)
+            || OperandsOf(declared, container, operand) is not { DefaultSender: { } sender } operands)
+            return false;
+        bool found = false;
+        _ = ValidateDefaultReads.SubstituteIdentified(sender, operands.DefaultIdentification, readsItem: true, p =>
+        {
+            found |= Follows(item, p.Item, operand.Place.Item) && (DefaultReadsCounter(p.Item) || DefaultReadsHeldCell(p.Item, operand));
+            return ReferenceRead.Content;
+        }, out _);
+        return found;
+    }
+
     /// <summary>The steps that fill <paramref name="target"/> with <paramref name="item"/>'s default value: the DEFAULT identifier's identification,
     /// then the move of literal-1 or identifier-1 (§2023:13.18.17.4 GR2), or the implicit INITIALIZE value (GR3, GR4). Null, reported, when the
     /// DEFAULT clause breaks §2002:14.8.46.3 GR10 or names an earlier element whose value this stage cannot read.</summary>
@@ -1415,36 +1495,36 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         string name = item.DisplayName;
         BoundMove? fromClause = null;
         BoundInitialize? initialize = null;
-        IReadOnlyList<BoundStatement> selection = [];
+        IReadOnlyList<BoundStatement> reads = [];
         if (sender is not null)
         {
-            if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place))
+            if (sender is BoundFieldOperand { Place: var from } && StorageExtent.CertainlyOverlap(from, operand.Place)
+                && !Follows(item, from.Item, operand.Place.Item))
             {
-                if (!Follows(item, from.Item, operand.Place.Item))
-                {
-                    ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
-                        $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
-                        + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
-                        + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
-                    return null;
-                }
-                // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
-                // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
-                // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
-                // read a condition makes (ReadOf), whose own default is held first.
-                var read = ReadOf(from, operand);
-                if (read.Refused) return null;
-                if (read.Read is { } selected)
-                {
-                    sender = new BoundFieldOperand(selected);
-                    selection = read.Select!;
-                }
+                ctx.Edition.Error(DiagnosticCatalog.ValidateOperandOverlap,
+                    $"VALIDATE '{operand.Written}': the DEFAULT clause of '{name}' names '{from.Item.DisplayName}', which "
+                    + $"'{operand.Written}' contains or overlaps, and the clause does not follow that item's description within the subordinate "
+                    + $"items of identifier-1 ({Rule("§2002:14.8.46.3 GR10", "§2014:14.9.46.3 GR10", "§2023:14.9.50.4 GR10")})");
+                return null;
             }
+            // GR10's exception: the clause follows the description of the element it names, so the default value is "the value of the data
+            // item referenced by identifier-1" (§2023:13.18.17.4 GR2) as this statement reads it, that element's own default where stage one
+            // establishes it (GR1: "any subsequent reference to that data item ... uses the default value") and its content otherwise: the
+            // read a condition makes (ReadOf), whose own default is held first. So is each element a subscript, a reference modifier or a function
+            // argument of identifier-1 names. An element that does not precede this one has no default yet when this one's is established, so the
+            // reference is no subsequent one and reads the content.
+            if (ValidateDefaultReads.SubstituteIdentified(sender, operands!.DefaultIdentification, readsItem: true,
+                    p => Follows(item, p.Item, operand.Place.Item) ? ReadOf(p, operand) : ReferenceRead.Content, out var unreached) is not { } read)
+            {
+                UnbuiltDefault(operand, $"the DEFAULT clause of '{name}'", unreached);
+                return null;
+            }
+            (sender, reads) = read;
             fromClause = host.Move.BindMoveOf(sender, [target], ImplicitMovePhrase.ValidateDefault with { ValidityAskedByStatement = true });
         }
         else
             initialize = host.Init.BindImplicitDefault(target);
-        return new ValidateDefault(target, [.. operands?.DefaultIdentification ?? [], .. selection], fromClause, initialize);
+        return new ValidateDefault(target, reads, fromClause, initialize);
     }
 
     /// <summary>Whether <paramref name="item"/>'s DEFAULT identifier is or names a VARYING counter of its entry or of an entry above it
@@ -1453,7 +1533,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         ClausesOf(item).Clauses?.Default?.sendingOperand()?.sendingIdentifier() is { } written
         && CountersInScope(item).Any(c => ReportGroupRules.HasWord(written, c.Name));
 
-    /// <summary>How a reference a condition of the statement makes reads its data item (§2002:13.16.16.3 GR1, through
+    /// <summary>How a reference a condition or another clause of the statement makes reads its data item (§2002:13.16.16.3 GR1, through
     /// <see cref="ValidateDefaultReads"/>). A reference to an element of the operand reads the default value stage one established for the occurrence
     /// it names, where GR1's circumstance holds for that occurrence and the default can differ from the content: a DEFAULT clause's value, the
     /// INITIALIZE value of an item invalid on format, or of a national group (GR3). Every other reference reads the content: the default the
@@ -1713,8 +1793,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         BoundCondition asked = taken is null ? bound : new BoundUdfEvaluated(taken, bound);
         if (ValidateDefaultReads.Substitute(asked, p => ReadOf(p, operand), out var unreached) is not { } read)
         {
-            if (unreached is not null)
-                Unbuilt(operand.Written, $"{phrase} reads the default value of '{unreached.Item.DisplayName}' where its temporary cannot stand in for it");
+            UnbuiltDefault(operand, phrase, unreached);
             return null;
         }
         if (taken is null) return read;

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7985-call-content-inline-invocation
-      *> rules: [SR-14.9.4.3-3, 2002-SR-14.8.4.2-3]
+      *> rules: [SR-14.9.4.3-3, 2002-SR-14.8.4.2-3, 2014-SR-14.9.4.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: w67q_pb1405_universal_externalized_name
-*> rules: [GR-8.3.2.2-L4.1, GR-8.3.2.2-L4.2, GR-8.3.2.2-p15,
-*>    2014-GR-8.3.1.1.1-L4.1]
+*> rules: [GR-8.3.2.2-L4.1, GR-8.3.2.2-L4.2, 2014-GR-8.3.1.1.1-L4.1,
+*>    2014-GR-14.9.22.3-2, 2014-GR-14.9.22.3-7, GR-8.3.2.2-p15]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

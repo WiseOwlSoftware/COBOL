@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.24.3-5",
+ "rule-digest": "1a84f06a8cab",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.cs#DeEdit; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolEdit.Float.cs#DeEditFloat; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#FieldNum; src/WiseOwl.Cobol.Lowering/Verbs/ElementaryMoveConverter.cs#Convert",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb646_national_form_numeric_2014; conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking; conformance:cases/_unassigned/move_numeric_edited_source; conformance:cases/8.5.2@2002-Class-and-category-of-data-items/2002-GR-8_5_2_10-1",
+ "notes": "numeric-edited to numeric de-edits (DEEDIT=[042], fixed de-edit line); to numeric-edited de-edits (move_numeric_edited_source 012.34; widen header to 2014); to alphanumeric does not (2002-GR-8_5_2_10-1 line [ 123.45])."
+}

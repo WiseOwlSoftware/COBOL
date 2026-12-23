@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.4.2-20",
+ "rule-digest": "bfd2e28b6b90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.9.4-CALL/pb7984-call-page-counter-without-content; conformance:cases/14.9.4-CALL/pb7984-call-sum-counter-without-content; conformance:cases/14.9.4-CALL/pb7984-call-instance-data-without-content; conformance:cases/14.9.4-CALL/pb7984-call-factory-data-without-content; conformance:cases/14.9.4-CALL/pb7984_call_content_phrase_written; conformance:cases/14.9.4-CALL/pb7984_call_object_data_with_content; conformance:cases/14.9.4-CALL/pb238_call_sr20_object_property; conformance:cases/14.9.4-CALL/pb7981_call_counter_arguments",
+ "notes": "§2014:14.9.4.2 SR20. BY CONTENT omitted on a receiving-permitted identifier-4 refused: PAGE-COUNTER pb7984-call-page-counter-without-content, sum counter pb7984-call-sum-counter-without-content, instance data pb7984-call-instance-data-without-content, factory data pb7984-call-factory-data-without-content; written: pb7984_call_content_phrase_written, pb7984_call_object_data_with_content; the object property exception: pb238_call_sr20_object_property; LINE-COUNTER and LINAGE-COUNTER, which are not receiving operands, stay legal without it: pb7981_call_counter_arguments."
+}

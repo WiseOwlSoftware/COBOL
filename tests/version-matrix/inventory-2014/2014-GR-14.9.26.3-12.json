@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-12",
+ "rule-digest": "11889f8cf457",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ResetPosition",
+ "test-ref": "conformance:cases/14.9.27-OPEN/l1_open_position_input_io; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/file_collating_seq; conformance:cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_12",
+ "notes": "§2014:14.9.26.3 GR12. INPUT and I-O position a sequential file at record 1 and an indexed file at the lowest prime key with the prime key of reference (l1_open_position_input_io for INPUT and I-O, g85_bf24_12 X6=K003 after OPEN I-O of an indexed file, file_collating_seq under a reversed sequence)."
+}

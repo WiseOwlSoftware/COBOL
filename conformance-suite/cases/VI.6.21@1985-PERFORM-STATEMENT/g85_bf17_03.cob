@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf17_03
-      *> rules: [1985-GR-VI.6.21.4-9]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.21.4-9, 2014-GR-14.9.27.3-5]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.4 GR9 - a set of statements reached other

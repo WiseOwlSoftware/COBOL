@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-22",
+ "rule-digest": "14b4d331e670",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.OpenShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry.ImplementorDefaultSharing",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/2002-GR-14_8_26_3-20-2; conformance:cases/14.9.27-OPEN/GR-14_9_27_4-23; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode",
+ "notes": "Arms: the phrase overrides the clause, stricter (20-2 DK-NO=61) and weaker (GR-14_9_27_4-23, a NO OTHER clause overridden by READ ONLY); no phrase, the clause alone decides (pb321 S2, S3); neither, the implementor's default by open mode (pb322 C-IO=61 beside two INPUT openers; 2014-DOC-A.1-70). Widen 20-2 to 2014."
+}

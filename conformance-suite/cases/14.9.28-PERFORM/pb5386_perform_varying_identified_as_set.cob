@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5386_perform_varying_identified_as_set
-      *> rules: [GR-14.9.28.4-12]
+      *> rules: [GR-14.9.28.4-12, 2014-GR-14.9.27.3-9]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

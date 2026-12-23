@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_read_self_lock_ignored
-      *> rules: [GR-14.9.30.4-8]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.30.4-8, 2014-GR-14.9.29.3-8]
+      *> accept: {from: 2014}
       *> requires: [A.4.7]
       *> source-format: fixed
       *>---

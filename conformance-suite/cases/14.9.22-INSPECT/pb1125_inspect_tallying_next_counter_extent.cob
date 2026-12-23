@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1125_inspect_tallying_next_counter_extent
-*> rules: [GR-14.9.22.4-10, FMT-14.9.22.2]
-*> accept: [2002, 2023]
+*> rules: [GR-14.9.22.4-10, FMT-14.9.22.2, 2014-GR-14.9.21.3-10]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> PB1125 - ISO 14.9.22.2 writes the tallying phrase as

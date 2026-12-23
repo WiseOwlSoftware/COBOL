@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1139-merge-same-record-area
-*> rules: [SR-14.9.24.3-11]
+*> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11]
 *> source-format: free
 *> portable: unverified
 *>---

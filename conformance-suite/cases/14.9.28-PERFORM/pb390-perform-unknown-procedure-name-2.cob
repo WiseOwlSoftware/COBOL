@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb390-perform-unknown-procedure-name-2
-*> rules: [SR-14.9.28.3-13]
+*> rules: [SR-14.9.28.3-13, 2014-SR-14.9.27.2-12]
 *> source-format: free
 *> portable: unverified
 *>---

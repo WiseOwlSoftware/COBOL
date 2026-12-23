@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-1",
+ "rule-digest": "bff533cd4871",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#ReadNotOpenForInput",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_not_open_47",
+ "notes": "Arms: never opened, OUTPUT, EXTEND; sequential, relative, indexed; random and NEXT. A READ admitted on such a connector would change its =47 line; I-O and INPUT controls read. §2014:14.9.29.3 GR1. Widen the case to 2014."
+}

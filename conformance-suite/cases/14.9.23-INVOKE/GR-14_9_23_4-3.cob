@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_23_4-3
-      *> rules: [GR-14.9.23.4-3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.23.4-3, 2014-GR-14.9.22.3-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.23.4 GR3 (INVOKE statement). An output test: the

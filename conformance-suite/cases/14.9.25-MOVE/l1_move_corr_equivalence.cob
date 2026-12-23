@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_move_corr_equivalence
-      *> rules: [SR-14.9.25.3-11]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.25.3-11, 2014-SR-14.9.24.2-11,
+      *>    2014-GR-14.9.24.3-11]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.25.3 SR11 MOVE statement (FORMAT 2) — "The words CORR and CORRESPONDING are

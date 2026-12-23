@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb391-move-binary-long-to-alphanumeric-written
-*> rules: [SR-14.9.25.3-13]
+*> rules: [SR-14.9.25.3-13, 2014-SR-14.9.24.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

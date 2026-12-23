@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.27.3-7",
+ "rule-digest": "304bebf8f693",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.Loop",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-GR-14_9_27_3-7; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-7; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/g2prf20_inline_outofline_set",
+ "notes": "§2014:14.9.27.3 GR7. Arm equal to zero: draft (control passes to the end of the PERFORM). Value taken at the start and a negative value: 2002-GR-14_8_27_3-7; integer-1 count: g2prf20_inline_outofline_set."
+}

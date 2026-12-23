@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c19-multiply-alphanumeric-literal-2
-      *> rules: [SR-14.9.26.3-3]
+      *> rules: [SR-14.9.26.3-3, 2014-SR-14.9.25.2-3]
       *> source-format: fixed
       *> portable: unverified
       *>---
