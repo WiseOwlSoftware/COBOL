@@ -858,8 +858,8 @@ differ (COBOL-2002 overrides by name) or it does not check EC-OO-UNIVERSAL alike
 inherited section and C# virtual dispatch (oo_universal_inherit's DERIVED-VOICE). An absent or non-matching name chains base;
 a type with no section ⇒ no override emitted; BOTH type halves get switches (a universal can hold a
 factory object). Box forms are CANONICAL BY DESCRIPTION (each side's storage form is computed independently
-per unit, so "box per your own storage" would desync): a string-carried item → string; a zoned numeric → the display
-IMAGE string (the FormatDisplay/StoreDisplay overload pair bridges native↔image on each side independently); another
+per unit, so "box per your own storage" would desync): a string-carried item → string; a fixed-point numeric of usage DISPLAY or NATIONAL → its
+character IMAGE string (the image is formed from the native value and read back on each side independently); another
 numeric → the native value; an object reference → the reference. Binder:
 `BoundInvokeUniversal`/`BoundUniversalArg` (facts differ in KIND from BoundInvoke — no roster exists);
 SR6/SR7/SR8/SR10 + Tier-C = **0866**. SET Format 5 is live (grammar `dataReference+`; a

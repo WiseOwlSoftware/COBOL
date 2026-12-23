@@ -666,7 +666,7 @@ internal sealed partial class OoEmitter
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
         var returned = b.NewLocal(NameStems.UniversalReturned.At(id), u.Returning is not null ? argType : new NullableType(argType));
         body.Add(b.LocalDecl(returned, u.ReturningDescription is { } rd && u.Returning is not null
-            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.ReceiverDescription(u.Returning, rd))
+            ? NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, U.Call.DescribedItem(u.Returning, rd))
             : b.Constant(new NullableType(argType), null)));
         EmitExpr selector = u.MethodLiteral is { } lit
             ? b.Constant(Str, lit)

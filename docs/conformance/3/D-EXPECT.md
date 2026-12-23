@@ -15,14 +15,17 @@
   admits". **Except for the elements the compile edition prints nowhere at the position** (`EditionPlace`, a grammar rule
   and token with the construct whose edition window prints it): INSPECT's tallying phrase is parsed with FIRST
   and TRAILING so COBOL2269 refuses them by name, and the message names neither at any edition; at COBOL-85 `USAGE 5` does
-  not offer POINTER, CALL ... USING does not offer OMITTED, VALUE or a literal, and OCCURS offers DYNAMIC from COBOL-2014. **Except for the keywords the compile edition does not have:** the parse also takes every
+  not offer POINTER, CALL ... USING does not offer OMITTED, VALUE or a literal, and OCCURS offers DYNAMIC from COBOL-2014; CLOSE ... WITH
+  offers LOCK until COBOL-2014 and STOP a literal at COBOL-85 alone. **After the NOT, ON or AT of a conditional phrase** the words named are
+  those of the phrases that a statement open there prints at the edition (`ConditionalPhraseAssociation.WordsNotPrinted`): `CALL "S" ON FOO`
+  expects EXCEPTION or OVERFLOW, and EXCEPTION alone at COBOL-2023. **Except for the keywords the compile edition does not have:** the parse also takes every
   later edition's words, and §2023:8.3.2.1 1) ("Reserved words shall not be used as user-defined words or system-names")
   makes a word §2023:8.9 has not reserved yet a user-defined word, so a keyword is named unless a table shows a LATER
   edition introduced it: the §2023:8.9 table (`ReservedWords.AdmitsAsKeyword`) or, for a §2023:8.10 context-sensitive word, the
   row's first-listing edition (`ContextSensitiveWordEntry.Introduced`). `COMPUTE W-N = (W-N + 1.` expects B-AND,
   B-OR and B-XOR from COBOL-2002, the shift operators B-SHIFT-L, B-SHIFT-LC, B-SHIFT-R and B-SHIFT-RC from COBOL-2023
   (Annex E.2 3), and none of the seven at COBOL-85; `OPTIONS. ARITHMETIC IS FOO.` expects NATIVE or STANDARD at 2002
-  and also STANDARD-BINARY and STANDARD-DECIMAL from 2014; `ADD 1 TO W ROUNDED MODE IS FOO.` names the eight mode
+  and also STANDARD-BINARY and STANDARD-DECIMAL from 2014, and no STANDARD at 2023 (§2023:11.9.5.1); `ADD 1 TO W ROUNDED MODE IS FOO.` names the eight mode
   names from 2014 and, below it, has no keyword to name (the bare COBOL0001). A word an older edition reserved and
   this one dropped stays named (the migration mode's removed clause; `COBOL`, which a 2023 format
   underlines although its §2023:8.9 does not list it), as does a word a format spells where §2023:8.9 leaves it free
