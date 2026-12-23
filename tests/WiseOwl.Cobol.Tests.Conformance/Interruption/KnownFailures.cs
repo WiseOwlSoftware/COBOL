@@ -18,14 +18,6 @@ internal static class KnownFailures
     /// <summary>Every entry.</summary>
     public static readonly IReadOnlyList<KnownFailure> All =
     [
-        // A nonfatal condition of item identification does not end an arithmetic statement that has the SIZE ERROR phrase.
-        new("PB8201",
-            [
-                "COMPUTE-SIZE-ERROR", "SUBTRACT-SIZE-ERROR", "COMPUTE-ZERO-DIVIDE-SIZE-ERROR", "COMPUTE-ZERO-DIVIDE-ONE-RECEIVER", "DIVIDE-ZERO-DIVIDE-SIZE-ERROR",
-                "COMPUTE-TRUNCATION-SIZE-ERROR",
-            ],
-            static c => c is { Point.Kind: PointKind.Raises, Handler: Handler.UseCompletes, Edition: < 2023 }),
-
         // A subscript out of range is detected where the item is accessed.
         new("PB8290", ["ADD-CORRESPONDING", "INVOKE", "STRING-RECEIVERS"], static c => c.Point is { Kind: PointKind.OutOfRange, Position: 1 }),
         new("PB8290", ["INSPECT-TALLYING", "UNSTRING", "UNSTRING-DELIMITER-COUNT"], static c => c.Point.Kind == PointKind.OutOfRange),
