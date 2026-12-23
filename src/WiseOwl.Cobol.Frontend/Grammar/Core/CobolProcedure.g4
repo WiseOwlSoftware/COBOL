@@ -255,10 +255,9 @@ statement
     | {wordAhead("SEND") && !communicationNameFollows()}? messagingSendStatement
     //    ⛔ THE COMMUNICATION FACILITY'S STATEMENTS ARE THE UNION GRAMMAR TOO (kb/Work PB4677; CobolCommunication.g4), keyword-led
     //    like the arms above, and gated on recognition (communication-facility-removed-2014). RECEIVE parts itself from the 2023
-    //    format by the word after its operand, which communicationReceiveFollows reads so that a malformed RECEIVE of an edition without
-    //    the facility is reported against that edition's one format. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
+    //    format by the word after its operand. `SEND x FROM y` is the shape of both SENDs, so a declared cd-name decides, which
     //    only the predicate above can read; a SEND that writes an indicator fails the 2023 arm and arrives here whatever x is.
-    | {wordAhead("RECEIVE") && communicationReceiveFollows()}? communicationReceiveStatement
+    | {wordAhead("RECEIVE")}?     communicationReceiveStatement
     | {wordAhead("SEND")}?        communicationSendStatement
     | {wordAhead("ENABLE")}?      enableStatement
     | {wordAhead("DISABLE")}?     disableStatement
@@ -321,7 +320,11 @@ embeddedBlockStatement
 // `messageKeyword cobolWord`, so `CONTINUE AFTER MESSAGE FOO` compiled. RECEIVED stays a cobolWord because §2023:8.9 does not reserve it and §2023:8.10 does not list
 // it as context-sensitive. The two statements are named for the facility, not for its message control system, because the communication facility has an MCS too.
 messagingReceiveStatement
-    : RECEIVE FROM? refDataReference1=dataReference GIVING refDataReference2=dataReference refDataReference3=dataReference
+    // §2023:14.9.31.2 prints GIVING without brackets: it is required, and the binder names its omission (COBOL1850). A required
+    // token here left a RECEIVE without it to the communication facility's rule, the one that takes a word after the operand
+    // (its messageKeyword), so the report was that format's (kb/Work PB8014):
+    // audit:required-word GIVING decided-by MessagingBinder.BindReceive
+    : RECEIVE FROM? refDataReference1=dataReference GIVING? refDataReference2=dataReference refDataReference3=dataReference
       (CONTINUE AFTER? (arithmeticExpression SECONDS? | messageKeyword {wordAhead("RECEIVED")}? nnCobolWord1=cobolWord))?
       conditionalPhrases
       END_RECEIVE?

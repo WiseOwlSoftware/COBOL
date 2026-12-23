@@ -530,8 +530,8 @@ public static class DiagnosticCatalog
         + "which permits reversal of the two phrases \"when specified\" and does not make either omissible. "
         + "ISO §2023:14.9.38.2 prints SEND's END-SEND "
         + "without brackets in both formats, and Format 1's RETURNING data-name-1 line too (a literal-1 operand is "
-        + "Format 1's), so each is required the same way.",
-        "ISO §2023:14.9.34.2 · §2023:14.9.38.2 · §2023:5.2.2 · §2023:5.2.6.2",
+        + "Format 1's), so each is required the same way, and so is the GIVING of RECEIVE (§2023:14.9.31.2).",
+        "ISO §2023:14.9.34.2 · §2023:14.9.38.2 · §2023:14.9.31.2 · §2023:5.2.2 · §2023:5.2.6.2",
         Rule1985: "§1985:XI.4.3.2 / §1985:IV.2.1.4 / §1985:XI.4.3.4 GR2");
 
     /// <summary>COBOL5488 — a SEND statement that writes phrases only its two DIFFERENT general formats print.
