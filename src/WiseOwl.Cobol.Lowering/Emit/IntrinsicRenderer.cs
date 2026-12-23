@@ -468,7 +468,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private EmitExpr FloatBody(BoundIntrinsicCall ic, string method)
     {
         // RANDOM (§2023:15.75.3): the no-argument form continues the current sequence; the seeded form restarts it.
-        // ⛔ THE SEED TAKES THE WIDE INTAKE, because the argument is TOTAL (see IntArgWide):
+        // ⛔ THE SEED TAKES ITS EXACT INTEGER, OR THE WIDE INTAKE, because the argument is TOTAL (see IntArgWide):
         // §2023:15.75.3 AR2 constrains the SIGN alone and §2023:15.75.4 RV3 makes the distinct-sequence subset a FLOOR
         // ("from 0 through at least 32767"), not a domain, so §2023:15.3 has no incorrect value to raise on.
         if (method == IntrinsicBody.Random)
@@ -936,9 +936,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// (<c>CobolIntrinsics.IntegerArgUnboundedDec</c>): it holds 34 significant digits at ANY exponent, so its integer
     /// reaches far past <c>Int128</c> — MOD(10 ** 40, 3) and MOD(A ** 3, B) of a 15-digit A
     /// are integers the SDIDI body evaluates, and landing them on <c>Int128</c> would be EC-SIZE-OVERFLOW. A fixed-point operand's integer fits the <c>Int128</c> carrier its
-    /// unscaled value already rides, and a binary64 one takes the ONE type-6 intake at the total width
-    /// (<see cref="IntegerIntake"/>), past ±1.7e38 raising EC-ARGUMENT-FUNCTION as outside what the implementation
-    /// can represent (<c>CobolIntrinsics.IntegerArgWideReal</c>). A bounded body narrows the integer again through
+    /// unscaled value already rides, and a binary64 one is the integer of its exact expansion on the run-time-scaled exact form
+    /// (<c>CobolIntrinsics.IntegerArgExact</c>), however large. A bounded body narrows the integer again through
     /// <see cref="IntArg"/> and keeps its own range raise.</para>
     /// <para>⛔ IT NEVER SATURATES. Clamping a binary64 past the carrier to
     /// <see cref="Int128.MaxValue"/> answers for a DIFFERENT integer, so every function whose value depends on its
@@ -957,8 +956,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// own binary64 operand.</para>
     /// <para>INTAKE(EXACT) — the operand on its OWN carrier at its OWN scale, nothing rescaled, converted or truncated —
     /// EXCEPT at a §2023:15.3 type-6 position, where it is INTEGRAL: an SDIDI operand becomes its integer on the SDIDI, a
-    /// float or a fractional fixed-point operand lands at scale 0 through the type-6 intake (a scale-0 fixed-point
-    /// integer passes as it stands), a float past the Int128 carrier raising rather than changing its value.</para>
+    /// float its integer on the exact form, and a fractional fixed-point operand lands at scale 0 through the type-6 intake (a
+    /// scale-0 fixed-point integer passes as it stands).</para>
     /// <para>⛔ AN ARITHMETIC EXPRESSION PAST THE Int128 CARRIER (a nested product of 39 to 77 digits, <c>NumX.Wide</c>) IS
     /// LOWERED HERE, and only here, for the consumers that have no wide form: <see cref="RawWideArg"/> keeps it exact and this
     /// settles it into the SDIDI by round-to-odd, as <c>NumericRenderer.Settle</c> does for every receiver-less operand.
@@ -988,8 +987,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// SDIDI operand becomes its integer on the SDIDI, a wide one its integer on the wide form
     /// (<c>CobolIntrinsics.IntegerArgWide</c>, so MOD (BIG * BIG * K3, 1000) sees every digit of its dividend and the
     /// integrality test reads the exact fraction), a run-time-scaled exact one (<c>NumX.Exact</c>) its integer on
-    /// its own carrier (<c>CobolIntrinsics.IntegerArgExact</c>), a float or a fractional fixed-point operand lands at scale 0
-    /// through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
+    /// its own carrier (<c>CobolIntrinsics.IntegerArgExact</c>), a binary64 its integer on that same exact form, a fractional
+    /// fixed-point operand lands at scale 0 through the type-6 intake. Under ARITHMETIC IS STANDARD a standard intermediate data item argument of a function with no
     /// equivalent arithmetic expression is first rounded to 31 digits, the rule's own value of the argument (<see cref="StandardArgument"/>,
     /// §2002:8.8.1.3.1.3 situation 2).</para>
     /// <para>⛔ AN EXACT VALUE IT RETURNS IS OWED A SETTLEMENT: its readers are
@@ -1024,9 +1023,17 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
 
     /// <summary>A value as a §2023:15.3 type-6 position takes it, its integer on its own carrier (<see cref="RawWideArg"/>'s rule);
     /// <paramref name="site"/> adds the run-time integrality check where the value is undecided at compile time.</summary>
+    /// <remarks>A binary64 is the integer its content is, every digit of it (<c>CobolExact.FromBinary64</c>), on the exact form: 1.0E+39 is an
+    /// integer (§2023:15.64.3 AR1) past the Int128 carrier, and a function whose value depends on it (MOD, ANNUITY, RANDOM,
+    /// BOOLEAN-OF-INTEGER) has a value for it. An arm that lands an integer of its own takes the operand itself (<see cref="IntegerLanding"/>).</remarks>
     private static NumX AtIntegerPosition(NumX x, (string Function, int Argument)? site)
     {
         if (!(x.Real || x.Dec || x.Exact || x.Scale != 0)) return x;
+        if (x.Real)
+        {
+            NumX tested = site is { } f ? x with { Node = Checked(IntrinsicBody.CheckedIntegerArgumentReal, x.Node, null, f) } : x;
+            return new NumX(Plain(IntrinsicBody.IntegerArgExact, NumericRenderer.ExactOperandNode(tested with { Approximate = false })), 0, Exact: true, Precision: 0);
+        }
         if (x.Wide)
         {
             EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
@@ -1038,7 +1045,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 Exact: true, Precision: 0);
         return x.Dec
             ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
-            : new NumX(IntegerIntake(x, wide: true, site, refused: 0), 0);   // MOD's; a landing of its own takes the operand (IntegerLanding)
+            : new NumX(IntegerIntake(x, wide: true, site), 0);
     }
 
     /// <summary>⛔ THE INTAKE OF A TOTAL INTEGER ARGUMENT WHOSE VALUE THE <c>Int128</c> CARRIER MAY NOT HOLD: <paramref name="x"/>, an integer
@@ -1054,7 +1061,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private readonly Dictionary<IntakeKey, NumX> _floatsAtIntegerPositions = [];
 
     /// <summary>An argument an arm lands as one integer: a binary64 operand lands ONCE, from its own carrier, so that a value no integer holds
-    /// reaches the function as one its rules refuse and not as the 0 that MOD's intake hands on.</summary>
+    /// is refused once and reaches the function as one its rules refuse.</summary>
     private EmitExpr IntegerLanding(BoundIntrinsicCall ic, int i, bool wide)
     {
         NumX taken = RawArg(ic, i);
@@ -1902,7 +1909,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     private EmitExpr BooleanOfInteger(BoundIntrinsicCall ic)
     {
         NumX operand = StandardArgument(ic, num.AsNum(ic.Args[0], ReceiverContext.None, keepWide: true));
-        NumX value = operand.Real ? operand : AtIntegerPosition(operand, site: null);
+        NumX value = AtIntegerPosition(operand, site: null);
         return ExactInteger(value) is { } exact
             ? Body(IntrinsicBody.BooleanOfIntegerExact, exact, ArgInt(ic.Args[1]))
             : Body(IntrinsicBody.BooleanOfInteger, AsIntWide(value), ArgInt(ic.Args[1]));
