@@ -4,7 +4,7 @@
 > *"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."*
 >
 > ⚖ **Legal posture.** No ISO/IEC 14651 text, table or template is embedded, quoted or read anywhere in this
-> subsystem or its generator. Every weight derives from Unicode data (the CLDR root collation and the Unicode
+> subsystem or its generator. Every weight derives from Unicode data (the CLDR root collation, the DUCETs of three UCA versions and the Unicode
 > Character Database, redistributed under the Unicode License — `data/unicode/LICENSE-UNICODE.txt`); ISO/IEC 14651's
 > Common Template Table is kept synchronized by its editors with the same Unicode data, which is why a table
 > derived from CLDR/UCA behaves consistently with it.
@@ -53,15 +53,20 @@ for `ORD`/`CHAR`/`HIGH-VALUE`. `CompareInfo` remains a *cross-check oracle* in t
 | `../Control/CollationRuntime.cs` | Initialization (in the control layer, beside `RunUnit`, its one product caller): `Initialize()` (cheap, every run unit — the cache configuration from the environment), `Warmup(tag)` (eager: tables, CLDR, the default locale), `Status`. |
 | `../Unicode/README.md` | The sibling **normalization** subsystem (`UnicodeNormalizer`): the public NFD/NFC surface — NFD IS this engine's table-driven `Normalizer` (one NFD), NFC wraps the host. `../Unicode/Segmentation/README.md`: grapheme cluster segmentation (UAX #29) — and why keys are per text, not per cluster. |
 | `Tailoring/*.tailor` | The shipped tailorings: `en-US`, `fr-FR` (root order, header-only), `es-ES` and `es` (Spanish ñ — a site override that a drift test keeps in agreement with the CLDR derivation). |
-| `Data/root-collation.bin` | The generated table (deflate; ~228 KB). `Data/root-collation.manifest.json` records the UCA version, the SHA-256 of every input and of the output, statistics, and the Table 16 ranges. |
+| `DefaultOrderingTable.cs` | STANDARD-COMPARE's default ordering table of each edition: its name in that edition's text, its UCA version, its table. |
+| `Data/root-collation.bin` | The generated table of the CLDR root (deflate; ~228 KB), the base of every locale's order. `Data/root-collation.manifest.json` records the UCA version, the SHA-256 of every input and of the output, statistics, and the Table 16 ranges. |
+| `Data/ducet-3.1.1.bin`, `ducet-6.0.0.bin`, `ducet-13.0.0.bin` | The default ordering tables of COBOL 2002, 2014 and 2023 (86, 148 and 192 KB), each the DUCET of the UCA version UTS #10 synchronizes with the ISO/IEC 14651 edition that COBOL edition cites; a manifest beside each. |
 | `../../../scripts/collation/generate-collation-table.py` | The generator. `../../../data/unicode/` holds its pinned inputs and `SOURCES.md` their provenance. |
 
-## 3. The derived table
+## 3. The derived tables
 
 **Source.** The CLDR root collation (`allkeys_CLDR.txt`, CLDR release-48-2 = UCA 17.0.0) — the DUCET as CLDR
 tailors it for its root locale (U+FFFE lowest, U+FFFF highest, and CLDR's grouping of spaces, punctuation,
 symbols, currency signs and digits) — plus the UCD 17.0.0 files the algorithm needs (combining classes, canonical
-decompositions, `Unified_Ideograph`, block boundaries, assigned ranges).
+decompositions, `Unified_Ideograph`, block boundaries, assigned ranges). The three default ordering tables come from `allkeys.txt` and
+the UCD files of their own versions (`data/unicode/ducet/<version>/`) by the same generator, into the same format. What differs by
+version is stated in the generator's `TABLES`: at 3.1.1 the CJK ranges are the named ones of `UnicodeData.txt`, and the Thai and
+Lao prevowels are swapped with the character after them (UTS #10 revision 9, S1.2), which the table holds as contractions.
 
 **Derivation.** Every explicit mapping is taken as-is, with ONE transformation: primaries are shifted left by
 `PrimaryShift` (4 bits), because the root primaries are dense (adjacent letters differ by 1) and a tailoring must
@@ -75,7 +80,7 @@ other Han FB80, everything else FBC0 — the ranges are derived from the UCD by 
 manifest, never hand-maintained). An unpaired surrogate is walked as its own code unit and takes an implicit
 weight, so ill-formed text still orders deterministically; `Collator.IsWellFormed` reports it.
 
-**Format** (`Data/root-collation.bin`, format 4; the reordering groups, each with the last primary the DUCET marks variable, and the decimal-digit runs follow what is listed here): `"CNCT"`, u32 raw length, raw-deflate payload of — u16 format,
+**Format** (every `Data/*.bin`, format 4; the reordering groups, each with the last primary the DUCET marks variable, and the decimal-digit runs follow what is listed here): `"CNCT"`, u32 raw length, raw-deflate payload of — u16 format,
 u8 primary shift, two length-prefixed UTF-8 strings (UCA version, source tag), the element pool (u16 primary, u16
 secondary, u8 tertiary, u8 flags), the single-code-point mappings (u32 cp, u32 pool offset, u8 count; sorted), the
 contractions (u8 n, n × u32 cp, u32 offset, u8 count), the non-starters (u32 cp, u8 ccc), the implicit ranges (u32
@@ -83,7 +88,7 @@ first, u32 last, u16 base, u32 subtract, u8 kind), the canonical decompositions 
 expanded and canonically ordered). Everything little-endian. `CollationTable.Decode` reads it; the manifest's
 `outputSha256` pins it.
 
-**Statistics (17.0.0):** 38,787 single mappings · 974 contractions (2–3 code points) · 41,724 pooled elements ·
+**Statistics (the CLDR root, 17.0.0):** 38,787 single mappings · 974 contractions (2–3 code points) · 41,724 pooled elements ·
 968 non-starters · 23 implicit ranges · 2,081 canonical decompositions · 618 KB raw / 228 KB deflated.
 
 ## 4. The comparison
@@ -107,10 +112,10 @@ expanded and canonically ordered). Everything little-endian. `CollationTable.Dec
 spaces and punctuation, the CLDR `maxVariable=punct` set the source marks with `*` — keep their primaries; under
 `Shifted` (the ISO/IEC 14651 default) they are 0 at levels 1–3 and contribute their primary at level 4, a
 primary-ignorable element that follows one is dropped everywhere, and every other element takes the maximum weight
-at level 4. So `"a-b"` and `"ab"` are equal through level 3 and differ at level 4 under `CollationEngine.Standard`,
+at level 4. So `"a-b"` and `"ab"` are equal through level 3 and differ at level 4 under `CollationEngine.OrderingAtLevel(table, 4)`,
 while `"a-b" < "ab"` at level 1 under `Root`. **`MaxVariable`** widens or narrows the variable set by reordering
 group (`Space`, `Punct` (default), `Symbol`, `Currency`); `Ducet` is the set the DUCET (`allkeys.txt`) marks, which adds the
-symbols other than currency signs, so `"a+b"` and `"ab"` are equal through level 3 under `CollationEngine.Standard` too.
+symbols other than currency signs, so `"a+b"` and `"ab"` are equal through level 3 in a STANDARD-COMPARE ordering too.
 
 **Strength** truncates the levels considered; `Quaternary` under `NonIgnorable` behaves as `Tertiary` on a table
 with no tailored quaternary weight (the root; there is no fourth level to weigh) and compares those weights on a
@@ -206,9 +211,8 @@ file collates by the root order, which IS the CLDR order for English, French, Ge
 exist so those locales resolve to an explicit, versioned answer and as templates for site-specific overrides.
 The "traditional" Spanish variant (ch, ll as letters) is CLDR type `traditional`, not the shipped default.
 
-`ORDER TABLE ordering-name IS literal` names are resolved by `LocaleCollationResolver.TryGetOrderingTable`: the standard's
-default `"ISO 14651_2020_TABLE1"` (case-insensitive, space/underscore interchangeable) → the root table under the
-Standard configuration; a locale tag with a tailoring → that tailored table; a locale tag .NET recognizes → the
+`ORDER TABLE ordering-name IS literal` names are resolved by `LocaleCollationResolver.TryGetOrderingTable`: an edition's
+default table name (`DefaultOrderingTable.All`; case-insensitive, spaces and underscores ignored) → that edition's table; a locale tag with a tailoring → that tailored table; a locale tag .NET recognizes → the
 root table; anything else — a locale whose site collation data cannot be used included, its reason being
 `ResolveLocale(name).Failure` — → not supported (the COBOL layer raises `EC-ORDER-NOT-SUPPORTED`).
 
@@ -232,6 +236,7 @@ latency-sensitive host.
 
 ## 7. Verification
 
+- `DefaultOrderingTableTests` — every entry of the three DUCETs, at levels 1 to 4, against weights the test reads from the file.
 - `CollationTableTests` — the table loads with the manifest's versions/counts; ASCII + Latin-1 are explicit;
   known weights match the source (scaled); expansions, Hangul, Table 16 implicit weights, non-starters; the
   **drift test** that the committed data, table and manifest agree (SHA-256).
@@ -258,7 +263,7 @@ latency-sensitive host.
 ## 8. Regenerating
 
 ```
-python scripts/collation/generate-collation-table.py        # reads data/unicode/, writes Data/root-collation.bin + manifest
+python scripts/collation/generate-collation-table.py        # reads data/unicode/, writes the four Data/*.bin + manifests
 dotnet test tests/WiseOwl.Cobol.Tests.Unit --filter FullyQualifiedName~Collation
 ```
 
@@ -268,9 +273,9 @@ python scripts/unicode/generate-grapheme-table.py           # reads data/unicode
 ```
 
 Bump the pinned inputs by replacing the files under `data/unicode/` (record the new URLs/versions in
-`data/unicode/SOURCES.md`), regenerate all three artifacts, re-run the tests — including the full conformance files
+`data/unicode/SOURCES.md`), regenerate the artifacts of the three generators, re-run the tests — including the full conformance files
 of the SAME CLDR tag and the ICU cross-check — and commit data, tables, pack, manifests and any tailoring whose
-`@version` changes, together. A `.tailor` file's numeric weights are relative to the table version its `@version`
+`@version` changes, together. The files under `data/unicode/ducet/` are never bumped: each is the version its COBOL edition's table has. A `.tailor` file's numeric weights are relative to the table version its `@version`
 names; the version guard refuses a stale one. The table format is 4 (reordering groups with the
 reach of the DUCET's variables, case bits and the decimal-digit runs `numericOrdering` reads); the runtime reads format 4 only.
 
