@@ -276,11 +276,12 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.63-VALUE/l1_value_thru_through_equivalent_85`
 - `conformance-suite/cases/13.18.63-VALUE/pb550_redefines_value_placement`
 - `conformance-suite/cases/13.18.63-VALUE/pb577_odo_value_initial_state`
+- `conformance-suite/cases/13.18.63-VALUE/pb8180_group_value_numeric_items`
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-in-alphabet`
 - `conformance-suite/cases/13.18.63-VALUE/pb8221-report-value-through`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`

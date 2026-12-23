@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-DOC-A.1-172",
+ "rule-digest": "033fc5385025",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.1-172; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi",
+ "test-ref": "conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-172; conformance:cases/8.8.1.3@2002-STANDARD-ARITHMETIC/2002-GR-8_8_1_3_1-2",
+ "notes": "§2014:A.1 item 172, §2014:8.8.1.3.1. Arms: 32 decimal digits (THIRD), truncation (DIGITS), decimal and not binary (TENTH); another width, rounding or radix changes a printed digit."
+}
