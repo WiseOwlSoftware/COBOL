@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.1-Character-sets", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1-Character-sets"}}}
+{"verdict": "FAIL", "bucket": "output: 8.1-Character-sets", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1-Character-sets"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.1-Character-sets"}}}

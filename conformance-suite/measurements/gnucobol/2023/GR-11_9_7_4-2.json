@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 11.9.7-ENTRY-CONVENTION", "cause": "gnucobol-nonconformance", "citation": "§2023:11.9.7.4 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.9.7-ENTRY-CONVENTION"}}}
+{"verdict": "FAIL", "bucket": "output: 11.9.7-ENTRY-CONVENTION", "cause": "gnucobol-nonconformance", "citation": "§2023:11.9.7.4 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.9.7-ENTRY-CONVENTION"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 11.9.7-ENTRY-CONVENTION"}}}

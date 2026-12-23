@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is not an integer", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.2.3.4 GR1b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not an integer"}}}
+{"verdict": "FAIL", "bucket": "compile: 'N' is not an integer", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.2.3.4 GR1b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not an integer"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: 'N' is not an integer"}}}

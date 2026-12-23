@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.12.4 GR4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE"}}}
+{"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.12.4 GR4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.12-DIVIDE"}}}
