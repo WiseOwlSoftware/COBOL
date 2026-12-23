@@ -284,8 +284,6 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // struct with its AsImage/FromImage codec — the CALL boundary's group crossing form.
         var temp = ctx.Data.Temps.Create(fn.Returning, "__FNRES-", "__fnres", name,
             $"FUNCTION {name}" + (argCtxs.Count == 0 ? "" : $"({string.Join(" ", argCtxs.Select(static a => WrittenSource.Of(a)))})"));
-        // A result whose values ride managed slots is delivered into the temporary's AREA.
-        ctx.Data.ClaimTemporarySlotCarriedCell(temp, "FUNCTION result temporary");
         if (ctx.Refs.Places.ResolveItem(temp) is not { } tempPlace)
             return BoundFailure.Unbuilt<BoundExprError>(ctx.Edition, $"FUNCTION {name} result temporary");
 

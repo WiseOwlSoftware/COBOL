@@ -1,0 +1,87 @@
+*>--- conformance-case
+*> id: pb8581_inline_invocation_inside_a_list
+*> rules: [SR-8.3.5-2, 2014-SR-8.3.2-2, 2002-SR-8.3.2-2]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> "The COBOL characters comma and semicolon, immediately followed by a space, are separators that may be used anywhere the separator
+*> space is used" (§2023:8.3.5 SR2, §2014:8.3.2 SR2, §2002:8.3.2 SR2), and between the arguments of an inline method invocation the space
+*> may be used. So the list of an invocation is written with any of the three where the invocation itself stands in a list: a function's
+*> arguments, with and without the word FUNCTION, a subscript, a reference modifier, another invocation's arguments. literal-1 is a
+*> literal, a constant-name or a concatenation. SUBT returns its first argument minus its second.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8581.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+PROCEDURE DIVISION.
+    CALL "PB8581M" STOP RUN.
+END PROGRAM PB8581.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB8581F.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC S99.
+01 B PIC S99.
+01 R PIC S99.
+PROCEDURE DIVISION USING A B RETURNING R.
+    COMPUTE R = A * 2 + B.
+END FUNCTION PB8581F.
+IDENTIFICATION DIVISION.
+CLASS-ID. PB8581C INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. SUBT.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC S99.
+01 B PIC S99.
+01 R PIC S99.
+PROCEDURE DIVISION USING BY VALUE A B RETURNING R.
+    SUBTRACT B FROM A GIVING R.
+END METHOD SUBT.
+END OBJECT.
+END CLASS PB8581C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8581M.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS PB8581C FUNCTION PB8581F FUNCTION ALL INTRINSIC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 K CONSTANT AS "SUBT".
+01 K1 CONSTANT AS "SU".
+01 O USAGE OBJECT REFERENCE PB8581C.
+01 N PIC S99 VALUE 4.
+01 S PIC S99 VALUE 7.
+01 D PIC -99.
+01 G. 05 T PIC 99 OCCURS 5.
+01 X PIC X(5) VALUE "abcde".
+PROCEDURE DIVISION.
+    INVOKE PB8581C "NEW" RETURNING O
+    MOVE "1122334455" TO G
+    MOVE FUNCTION ABS (O :: "SUBT" (N, S)) TO D DISPLAY D
+    MOVE FUNCTION MAX (O :: "SUBT" (N; S), O :: "SUBT" (S, N); 1) TO D DISPLAY D
+    MOVE MAX (O :: "SUBT" (N S) O :: "SUBT" (S; N), 1) TO D DISPLAY D
+    MOVE FUNCTION PB8581F (O :: "SUBT" (S, N), 1) TO D DISPLAY D
+    MOVE PB8581F (1; O :: "SUBT" (S; N)) TO D DISPLAY D
+    MOVE T (O :: "SUBT" (S, 5)) TO D DISPLAY D
+    MOVE FUNCTION SUM (T (O :: "SUBT" (S; N)), T (1)) TO D DISPLAY D
+    DISPLAY X (O :: "SUBT" (S, 5) : O :: "SUBT" (S; N))
+    MOVE FUNCTION ABS (O :: "SUBT" (O :: "SUBT" (N, S), O :: "SUBT" (S, N))) TO D DISPLAY D
+    MOVE FUNCTION ABS (O :: K (N, S)) TO D DISPLAY D
+    MOVE FUNCTION ABS (O :: K1 & "BT" (N, S)) TO D DISPLAY D
+    MOVE FUNCTION ABS (O :: "SUBT" (N -7)) TO D DISPLAY D
+    MOVE FUNCTION ABS (O :: "SUBT" ((N - 7), -1)) TO D DISPLAY D
+    IF FUNCTION ABS (O :: "SUBT" (N, S)) = 3 AND T (O :: "SUBT" (S, 5)) = 22 DISPLAY "Y" END-IF
+    GOBACK.
+END PROGRAM PB8581M.
