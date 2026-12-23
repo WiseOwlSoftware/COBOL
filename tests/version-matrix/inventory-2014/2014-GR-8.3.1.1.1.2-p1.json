@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.1.1.2-p1",
+ "rule-digest": "e86717eb2fb2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#OoClassTableBuilder; src/WiseOwl.Cobol.Compiler/Binding/NameTables/ObjectClassNames.cs#ObjectClassNames.TryDeclareClass",
+ "test-ref": "conformance:cases/8.3.1.1.1@2002-USER-DEFINED-WORDS/2002-GR-8_3_1_1_1_3-p1",
+ "notes": "§2014:8.3.1.1.1.2 p1: The class-name identifies the class: the HELLO lines of that class's methods would be absent otherwise."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.3.1-p1",
+ "rule-digest": "1b96173a8385",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke",
+ "test-ref": "conformance:cases/9.3@2002-Objects/2002-GR-9_3_1-p1; conformance:cases/_unassigned/oo_object_file_two_instances",
+ "notes": "Arms: own data per object (9_3_1-p1 would print 2,2 if shared); own file connector per object (oo_object_file_two_instances: A keeps its read position across B's OPEN, N=BBB); methods shared by the class (both objects run SETV and GETV)."
+}

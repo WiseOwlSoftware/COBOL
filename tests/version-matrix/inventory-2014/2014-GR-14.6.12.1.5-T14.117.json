@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.117",
+ "rule-digest": "05dbe2ed90cb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#UnderLevel2",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_106; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5760-release-resume-ends-sort",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 117. Level-2: the name is accepted (T14_106) and TURN EC-SORT-MERGE enables EC-SORT-MERGE-RELEASE (pb5760: the 'DECL' line would not print if the hierarchy were lost)."
+}

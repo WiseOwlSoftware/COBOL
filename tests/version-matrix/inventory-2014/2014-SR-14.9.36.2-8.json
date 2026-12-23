@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.36.2-8",
+ "rule-digest": "e75720871a44",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortMapIoFiles",
+ "test-ref": "conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-8; conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-8-2; conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-8-3; conformance:cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-8-4",
+ "notes": "§2014:14.9.36.2 SR8. The USING and GIVING files are neither report files nor sort-merge files. Arms: report file as USING and as GIVING, sort-merge file as USING and as GIVING: the four drafted cases, one violation each."
+}

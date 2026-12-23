@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.1.1-p2",
+ "rule-digest": "cd64ef046f9f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#CobolLiteral.Decode",
+ "test-ref": "conformance:cases/8.1@2002-Character-sets/2002-GR-8_1_1-p2-2",
+ "notes": "§2014:8.1.1 p2. Arms: alphanumeric literal with characters outside the repertoire (the W1 and W2 lines); national literal (W3 through DISPLAY-OF)."
+}

@@ -959,23 +959,11 @@ public sealed class ReferenceResolver
         string table = cap.Table.DisplayNameOrMember;
         // The CAPACITY register's rules at the edition in force (OCCURS DYNAMIC is COBOL-2014's).
         var edition = _data.Edition.Edition;
-        string sr30 = edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30");
-        string sr31 = edition.CiteRuleFrom2014("§2014:13.18.38.2 SR31", "§2023:13.18.38.3 SR31");
-        void ReportUnderATable() =>
-            _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
-                $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
-                + $"table, so {sr30} places the register inside that outer table. "
-                + $"{edition.CiteRuleFrom2014("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {sr31} "
-                + "forbids subscripting data-name-3 — no reference form is writable. Name the register only on "
-                + "a dynamic-capacity table that has no table ancestor, or read the capacity with FUNCTION "
-                + "LENGTH over the subscripted inner table instead.");
+        string sr30 = RegisterDefinitionRule;
         switch (cap.Fault)
         {
             case CapacityRefFault.Subscripted:
-                _data.Edition.Error(DiagnosticCatalog.CapacityRegisterSubscripted,
-                    $"'{text}': '{subject}' is the CAPACITY register of the dynamic-capacity table '{table}' and "
-                    + $"{sr31} says \"Data-name-3 shall not be subscripted\". Write the register's "
-                    + "name alone (optionally qualified), and subscript the TABLE's elements instead.");
+                ReportSubscriptedRegister(text, subject, table);
                 return null;
             case CapacityRefFault.RefModified:
                 // §2023:8.4.3.3.3 SR1 lives in ONE place — RefModExclusion — and the register answers it like any item.
@@ -1000,10 +988,10 @@ public sealed class ReferenceResolver
                 if (_data.UniqueOrReportAmbiguous(cap.Reached, "the CAPACITY register reference", text, out _, report)
                     is not { } picked) return null;
                 if (CapacityRegisterPlaceOf(picked) is { } pickedPlace) return pickedPlace;
-                if (report) ReportUnderATable();
+                if (report) ReportRegisterUnderATable(text, subject, table);
                 return null;
             case CapacityRefFault.UnderATable:
-                ReportUnderATable();
+                ReportRegisterUnderATable(text, subject, table);
                 return null;
             default:
                 // CapacityRefFault.None cannot reach here (its Place is returned before the switch), and every other
@@ -1011,6 +999,36 @@ public sealed class ReferenceResolver
                 throw new InvalidOperationException(
                     $"CapacityRefFault.{cap.Fault} carries no diagnostic (kb/Work PB457).");
         }
+    }
+
+    /// <summary>data-name-3's own rules at the edition in force: where it is defined, and that it is not subscripted.</summary>
+    private string RegisterDefinitionRule => _data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR30", "§2023:13.18.38.3 SR30");
+    private string RegisterSubscriptRule => _data.Edition.Edition.CiteRuleFrom2014("§2014:13.18.38.2 SR31", "§2023:13.18.38.3 SR31");
+
+    private void ReportSubscriptedRegister(string text, string subject, string table) =>
+        _data.Edition.Error(DiagnosticCatalog.CapacityRegisterSubscripted,
+            $"'{text}': '{subject}' is the CAPACITY register of the dynamic-capacity table '{table}' and "
+            + $"{RegisterSubscriptRule} says \"Data-name-3 shall not be subscripted\". Write the register's "
+            + "name alone (optionally qualified), and subscript the TABLE's elements instead.");
+
+    private void ReportRegisterUnderATable(string text, string subject, string table) =>
+        _data.Edition.Error(DiagnosticCatalog.CapacityRegisterUnderTable,
+            $"'{text}': '{subject}' is the CAPACITY register of '{table}', which is itself subordinate to a "
+            + $"table, so {RegisterDefinitionRule} places the register inside that outer table. "
+            + $"{_data.Edition.Edition.CiteRuleFrom2014("§2014:8.4.1.2.2 SR3 and SR5", "§2023:8.4.2.3.3 SR3 and SR5")} then require one subscript per enclosing OCCURS clause, and {RegisterSubscriptRule} "
+            + "forbids subscripting data-name-3 — no reference form is writable. Name the register only on "
+            + "a dynamic-capacity table that has no table ancestor, or read the capacity with FUNCTION "
+            + "LENGTH over the subscripted inner table instead.");
+
+    /// <summary>The subscript rules of <paramref name="register"/> for a constant entry's length phrase, which measures it before it is minted
+    /// and builds no place: the two faults a procedure-division reference has (<see cref="CapacityPlaceOf"/>). True having reported.</summary>
+    internal bool RegisterLengthOperandRefused(Core.DataReferenceContext dref, DataItem register, bool subscripted)
+    {
+        string text = WrittenSource.Of(dref), subject = register.DisplayNameOrMember, table = register.CapacityOf?.DisplayNameOrMember ?? "the entry being described";
+        if (subscripted) ReportSubscriptedRegister(text, subject, table);
+        else if (register.SubscriptArity > 0) ReportRegisterUnderATable(text, subject, table);
+        else return false;
+        return true;
     }
 
 }

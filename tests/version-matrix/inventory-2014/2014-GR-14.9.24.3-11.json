@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.24.3-11",
+ "rule-digest": "e96bebdc2582",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#Bind; src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.24@2014-MOVE-statement/2014-GR-14_9_24_3-11; conformance:cases/14.9.25-MOVE/pb5185_move_corresponding_subscript_frozen; conformance:cases/14.8.24@2002-MOVE-STATEMENT/2002-GR-14_8_24_3-6; conformance:cases/14.9.25-MOVE/l1_move_corr_equivalence; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p1",
+ "notes": "§2014:14.9.24.3 GR11. Bit and national groups are processed as groups by MOVE CORRESPONDING (bit-national draft; national half also 2002-GR-14_6_5-p1). Suite arms: identifier-3 subscript frozen (pb5185), identifier-4 subscript frozen (2002-GR-14_8_24_3-6), pairs move as separate MOVEs (l1_move_corr_equivalence). Draft: refute/same-056-drafts/2014-GR-14.9.24.3-11-bit-national-groups.cob."
+}

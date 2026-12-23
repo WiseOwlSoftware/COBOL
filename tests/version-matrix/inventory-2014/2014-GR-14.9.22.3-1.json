@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.22.3-1",
+ "rule-digest": "b50f98249abc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#RequireNonNull; src/WiseOwl.Cobol.Lowering/Verbs/OoEmitter.cs#EmitMethod",
+ "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv08-activating-runtime-element",
+ "notes": "§2014:14.9.22.3 GR1: program, method and function each resume after their own INVOKE (MA-OUT A, F-OUT, P2 would be lost or reordered if another element were taken as the activator)."
+}

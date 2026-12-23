@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-4",
+ "rule-digest": "720db8e17ebc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicResultType.cs#IsIndexOperand",
+ "test-ref": "conformance:cases/15@2014-Intrinsic-functions/2014-AR-15_3-4; conformance:cases/15.2@2002-ARGUMENTS/g2-arg-index-pointer; conformance:cases/15.2-Types-of-functions/pb124_index_function",
+ "notes": "§2014:15.3 AR4. Accepted: an index data item for MAX, MIN, ORD-MAX, ORD-MIN, LENGTH and BYTE-LENGTH (g2-arg-index-pointer, pb124_index_function). Refused: an index-name as the argument (the placed case)."
+}

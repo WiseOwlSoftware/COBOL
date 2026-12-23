@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.14",
+ "rule-digest": "cd0e10fe906c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_11; conformance:cases/7.3.25-TURN/pb7675_turn_level2_ec_data_overflow",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-DATA. Arms: name: T14_11. Covers level-3: pb7675 (EC-DATA catches EC-DATA-INCOMPATIBLE and EC-DATA-OVERFLOW)."
+}

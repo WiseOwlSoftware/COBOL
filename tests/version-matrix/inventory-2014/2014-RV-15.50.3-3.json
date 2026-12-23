@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.50.3-3",
+ "rule-digest": "a6cbe9559a1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Time; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#TimeFromSeconds",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute; conformance:cases/_unassigned/pb2764_locale_text_normalized",
+ "notes": "§2014:15.50.3 RV3. The length follows the locale's format: pb470 SOKLEN=00008 (fr-FR) and pb2764 ES-FRAC (es-US), whose value ends in the day-period letter; a fixed length changes one of them."
+}

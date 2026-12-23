@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-22",
+ "rule-digest": "d634ecf90d30",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetUserDefaultFromLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetUserDefaultFromSaved; src/WiseOwl.Cobol.Lowering/Verbs/SetEmitter.cs#EmitSetLocale",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/14.9.39-SET/pb64t1_save_restore_locale",
+ "notes": "§2014:14.9.35.3 GR22. Locale-name second operand: categories FROMUD=<; identifier second operand: save_restore GR22=<. Not setting the user default changes either line."
+}

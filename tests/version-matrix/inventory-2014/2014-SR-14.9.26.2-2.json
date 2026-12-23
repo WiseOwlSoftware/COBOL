@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.26.2-2",
+ "rule-digest": "547ccec7c52f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen",
+ "test-ref": "conformance:cases/14.9.26@2014-OPEN-statement/2014-SR-14_9_26_2-2; conformance:cases/14.9.27-OPEN/pb318-open-extend-access-linage; conformance:cases/14.9.27-OPEN/pb318_open_extend_sequential_access; conformance:cases/14.9.27-OPEN/SR-14_9_27_3-2; conformance:cases/14.9.26@2014-OPEN-statement/2014-SR-14_9_26_2-2-2; conformance:cases/14.9.26@2014-OPEN-statement/2014-SR-14_9_26_2-2-3; conformance:cases/14.9.26@2014-OPEN-statement/2014-SR-14_9_26_2-2-legal",
+ "notes": "§2014:14.9.26.2 SR2. EXTEND is refused COBOL2372 for RANDOM access, DYNAMIC access and LINAGE, each alone; a sequential-access relative file is extended (drafts). Suite arms: pb318 cases, SR-14_9_27_3-2. Draft: drafts/same-056/2014-SR-14.9.26.2-2-random.cob."
+}

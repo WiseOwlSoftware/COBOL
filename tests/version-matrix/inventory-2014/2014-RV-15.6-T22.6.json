@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.6",
+ "rule-digest": "2719a2797f9a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#BooleanOfInteger",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_6",
+ "notes": "§2014:15.6 Table 22 row 6. Boolean item holding the binary value: (5,4)=0101, (200,8)=11001000."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.28.2-1",
+ "rule-digest": "056a2d1ec998",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#LocationN; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15.28@2014-EXCEPTION-LOCATION-N-function/2014-RV-15_28_2-1",
+ "notes": "§2014:15.28.2 RV1. Without LOCATION the value is one national space: the placed case compares it with N\" \" and its length with 1 (exception_file_n shows only the length)."
+}

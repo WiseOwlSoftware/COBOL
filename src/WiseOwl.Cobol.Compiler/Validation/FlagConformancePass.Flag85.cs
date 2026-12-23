@@ -76,7 +76,7 @@ internal sealed partial class FlagConformancePass
     /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(IntrinsicSig function) =>
         function.MaxArgs >= 2
-        && IntrinsicArgumentRules.FlagsAsArithmetic(function, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(function, 1);
+        && IntrinsicArgumentRules.FlagsAsArithmetic(function, 0, function.MaxArgs) && IntrinsicArgumentRules.FlagsAsArithmetic(function, 1, function.MaxArgs);
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a
@@ -84,7 +84,7 @@ internal sealed partial class FlagConformancePass
     private void FlagCorresponding(int line, params CobolParserCore.DataReferenceContext?[] operands)
     {
         if (!_flag.IsOnAt(line, FlagOption.Flag85Corresponding)) return;
-        if (operands.Any(o => o is not null && HasNonConstantSubscript(o)))
+        if (operands.Any(o => o is not null && _resolved.ItemOf(o) is not null && HasNonConstantSubscript(o)))   // `F (X)` with the word FUNCTION omitted has no subscript
             Flag(FlagOption.Flag85Corresponding, line, "the CORRESPONDING statement with a non-constant subscript on an operand");
     }
 
@@ -114,7 +114,7 @@ internal sealed partial class FlagConformancePass
     public override object? VisitAddStatement(CobolParserCore.AddStatementContext ctx)
     {
         if (ctx.CORRESPONDING() is not null || ctx.CORR() is not null)
-            FlagCorresponding(ctx.Start.Line, ctx.dataReference(), ctx.receivingIdentifier()?.dataReference());
+            FlagCorresponding(ctx.Start.Line, ctx.sendingIdentifier()?.dataReference(), ctx.receivingIdentifier()?.dataReference());
         FlagNativeArithmetic(ctx, ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
@@ -122,7 +122,7 @@ internal sealed partial class FlagConformancePass
     public override object? VisitSubtractStatement(CobolParserCore.SubtractStatementContext ctx)
     {
         if (ctx.CORRESPONDING() is not null || ctx.CORR() is not null)
-            FlagCorresponding(ctx.Start.Line, ctx.dataReference(), ctx.receivingIdentifier()?.dataReference());
+            FlagCorresponding(ctx.Start.Line, ctx.sendingIdentifier()?.dataReference(), ctx.receivingIdentifier()?.dataReference());
         FlagNativeArithmetic(ctx, ctx.Start.Line);
         return base.VisitChildren(ctx);
     }
@@ -172,7 +172,7 @@ internal sealed partial class FlagConformancePass
     {
         int line = ctx.Start.Line;
         if (ctx.CORRESPONDING() is not null || ctx.CORR() is not null)
-            FlagCorresponding(line, ctx.dataReference(), ctx.receivingIdentifier()?.dataReference());
+            FlagCorresponding(line, ctx.sendingIdentifier()?.dataReference(), ctx.receivingIdentifier()?.dataReference());
 
         // Every sending and receiving operand pair the binder moved: a MOVE CORRESPONDING is one MOVE for each pair of corresponding
         // items (§2002:14.8.24.3 GR6, §2014:14.9.24.3 GR11). The operands are read as bound: a reference-modified operand

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-3",
+ "rule-digest": "689a55eff511",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindWrite",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-3; conformance:cases/14.9.51-WRITE/pb909-write-advancing-indexed; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-3; conformance:cases/14.9.51-WRITE/SR-14_9_51_3-3",
+ "notes": "§2014:14.9.47.2 SR3. Arms: ADVANCING refused for indexed (pb909-write-advancing-indexed, g2_write_file_advancing_indexed_neg) and relative (2002-SR-14_8_47_2-3); format 2 accepted (SR-14_9_51_3-3); END-OF-PAGE refused on an indexed file (the placed case)."
+}

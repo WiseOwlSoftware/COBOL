@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.47.2-2",
+ "rule-digest": "467cd96b2a14",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Verified",
+ "test-ref": "conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/2002-AR-15_40_2-2-2; conformance:cases/15.51-LOCALE-COMPARE-function/AR-15_51_3-2; conformance:cases/15.40@2002-LOCALE-COMPARE-FUNCTION/g2lc01-locale-compare",
+ "notes": "§2014:15.47.2 AR2. Arms: alphabetic (AR-15_51_3-2 A line; g2lc01 NAT-ALPHA), alphanumeric and national argument-2 accepted and would be refused if broken; numeric refused, 2002-AR-15_40_2-2-2 (COBOL1627). Widen the 2002 refusal and AR-15_51_3-2."
+}

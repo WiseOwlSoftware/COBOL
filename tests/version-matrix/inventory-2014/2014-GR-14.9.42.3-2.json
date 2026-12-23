@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.42.3-2",
+ "rule-digest": "8b2f5f52e559",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#TerminateCore",
+ "test-ref": "conformance:cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-inactive-and-no-generate; conformance:cases/14.9.46-TERMINATE/GR-14_9_46_4-2; conformance:cases/13.18.57@2014-TYPE-clause/2014-GR-13_18_57_3-6; conformance:cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03",
+ "notes": "§2014:14.9.42.3 GR2. Producing RH or RF would print RH-A/RF-A before T1. Arms: no group processing: T1 LC=0 PC=1 and no declarative lines, COUNT 0; state becomes inactive: T2 raises, re-INITIATE raises nothing. Widen to 2014."
+}

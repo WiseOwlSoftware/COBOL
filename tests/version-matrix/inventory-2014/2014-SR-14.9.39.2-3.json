@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.39.2-3",
+ "rule-digest": "1df3c80f845e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindString; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#IsZeroLengthLiteral",
+ "test-ref": "conformance-test:StringUnstringOperandScreenTests.String_ZeroLengthLiteral2_IsSR3; conformance:cases/14.9.43-STRING/SR-14_9_43_3-3",
+ "notes": "DELIMITED BY \"\" and X\"\" refused citing §2014:14.9.39.2 SR3 (the unit test compiles at 2014); a non-empty delimiter is the control. A probe refused N\"\" too."
+}

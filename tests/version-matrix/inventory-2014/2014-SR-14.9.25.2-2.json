@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.25.2-2",
+ "rule-digest": "1e4e7aeac870",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindMultiply; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
+ "test-ref": "conformance:cases/14.9.26-MULTIPLY/l1c19-multiply-giving-alphanumeric; conformance:cases/14.9.26-MULTIPLY/SR-14_9_26_3-2",
+ "notes": "Alphanumeric identifier-3 refused COBOL1675; numeric and numeric-edited identifier-3 accepted. The case record expects \"category Alphanumeric\" while the pinned build prints \"category alphanumeric\" (refusal itself correct): check the record before widening."
+}

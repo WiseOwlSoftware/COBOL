@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.46.3-9",
+ "rule-digest": "0088797b3c1f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#Characters; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#ExtentBits; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLengthFold",
+ "test-ref": "conformance:cases/15.39@2002-LENGTH-FUNCTION/g2-length-boolean-and-fractional-positions; conformance:cases/13.18.60-USAGE/pb43_usage_bit_occupies_bits",
+ "notes": "§2014:15.46.3 RV9 with §2014:8.5.1.5.3 (the filler takes the level of the next item, so it lies outside the level-05 group). One arm: AG1=1 for a one-bit alphanumeric group would be 0 if truncated. Widen the case."
+}

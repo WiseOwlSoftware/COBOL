@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.6.2-p3",
+ "rule-digest": "1a1e4f72a91d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Resolve",
+ "test-ref": "conformance:cases/8.8.4.1.1.6@2002-Comparison-of-alphanumeric-operands/2002-GR-8_8_4_1_1_6_2-p3; conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj04_collating_locale",
+ "notes": "§2014:8.8.4.1.1.6.2 p3. Arms: LC_COLLATE algorithm (g2obj04 LOC-REL=LOC); the current locale read at each use (pb64t1 INNER and OUTER lines change with SET LOCALE); two zero-length operands equal (6_2-p3 ZERO EQUAL)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-14",
+ "rule-digest": "f93027ebc3fb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ReadRecord; src/WiseOwl.Cobol.Runtime/IO/RecordArea.cs#RecordLengthConflicts",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-13; conformance:cases/9.1.13.2-Successful-completion/io_status_04; conformance:cases/9.1.13.2-Successful-completion/pb5480_relative_read_record_length_conflict; conformance:cases/9.1.13.2-Successful-completion/pb5480_indexed_read_record_length_conflict; conformance:cases/14.9.30-READ/pb5238_read_inside_record_clause_is_no_length_conflict",
+ "notes": "§2014:14.9.29.3 GR14. Longer record truncated with 04: 2002-GR-14_8_29_3-13; shorter record successful with 04: io_status_04, pb5480_relative_read_record_length_conflict, pb5480_indexed_read_record_length_conflict; a record inside the RECORD clause's range but outside a description is no conflict: pb5238_read_inside_record_clause_is_no_length_conflict. Determination D-IO-STATUS-04 (docs/conformance/3/D-IO-STATUS-04.md): the measure is the file's fixed attributes (§2014:9.1.12.1 GR3); the text is listed as ambiguous on when 04 is returned (§2014:G.2 item 1)."
+}

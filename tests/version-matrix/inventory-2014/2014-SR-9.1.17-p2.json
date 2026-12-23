@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-9.1.17-p2",
+ "rule-digest": "f46c455aad0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateReleaseOfMergeFile",
+ "test-ref": "conformance:cases/9.1@2002-Files/2002-GR-9_1_17-p1; conformance:cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-XI_2_3_1-p1; conformance:cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge; conformance:cases/9.1@2002-Files/pb7681-release-of-merge-file-2002; conformance:cases/9.1@2002-Files/pb7681_release_of_file_sorted_and_merged_2002; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-open; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-close-lock; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-read; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-start; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-delete; conformance:cases/13.3.5@2002-SORT-MERGE-FILE-DESCRIPTION-ENTRY/g2-sd-unlock; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-12-2; conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-SR-13_4_5_2-3; conformance:cases/13.4.5@2014-Sort-merge-file-description-entry/2014-SR-13_4_5_2-4; conformance:cases/14.9.49-USE/l1-use-format1-names-sort-file; conformance:cases/14.9.49-USE/l1-use-format3-names-sort-file",
+ "notes": "§2014:9.1.17 p2. Arms: file control entry required (1985-GR-XI_2_3_1-p1, the same SD check); SD required of a MERGE file (l1c18, COBOL1757); RELEASE refused (pb7681, COBOL7681; control sorted_and_merged); the other input-output statements and USE refused by the one SD screen (g2-sd-*, WRITE, REWRITE, l1-use-*); MERGE and RETURN accepted (9_1_17-p1)."
+}

@@ -25,7 +25,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
 
     public BoundStatement BindOpen(Core.OpenStatementContext o)
     {
-        var opens = new List<BoundOpenFile>();
+        var opens = new List<BoundStatement>();
         foreach (var clause in o.openClause())
         {
             BoundOpenMode mode = OpenModeOperand.Of(clause.openMode());
@@ -43,7 +43,16 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
             SharingMode? sharing = clause.sharingPhrase() is { } sp && sp.sharingMode() is { } sm
                 ? FileControlBinder.MapSharing(sm)   // ONE mapper for both writers of the `sharingMode` production
                 : null;
-            RetrySpec? retry = clause.retryPhrase() is { } rp ? host.BindRetry(rp) : null;
+            // What evaluates the RETRY phrase's expression is each separate OPEN's own (GR20), so it is taken off the statement's queues here and
+            // given to every implicit statement of this group (StatementBinder.ImplicitStatement).
+            var retryMark = host.Window.Mark;
+            RetrySpec? retry;
+            List<BoundStatement>? retrySteps;
+            using (ctx.Data.Procedure.OperandEvaluations.Enter(0))
+            {
+                retry = clause.retryPhrase() is { } rp ? host.BindRetry(rp) : null;
+                retrySteps = host.Window.DrainPerEvaluation(retryMark);
+            }
             foreach (var spec in clause.openFileSpec())
             {
                 // The ONE file-name resolution step (§2023:8.4.2.1 through COBOL1639).
@@ -85,7 +94,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
                 // for Table 14's N/A cells — and what keeps REVERSED off the LINE SEQUENTIAL medium that has
                 // no backward walk (§2023:14.9.30.3 SR7).
                 if (!ctx.Validation.CheckOpenTapePhrase(file, mode, tape)) tape = BoundOpenTapePhrase.None;
-                opens.Add(new BoundOpenFile(file, mode, sharing, retry, tape, UnsupportedOrg(file, "OPEN")));
+                opens.Add(host.ImplicitStatement(() => new BoundOpen([new BoundOpenFile(file, mode, sharing, retry, tape, UnsupportedOrg(file, "OPEN"))]), retrySteps)!);
             }
         }
         // ISO §2023:14.9.27.4 GR20 — one implicit OPEN statement per file-name, in source order, each carrying its own
@@ -93,7 +102,7 @@ internal sealed class SequentialIoBinder(BinderContext ctx, StatementBinder host
         // statement, if any". The per-file __IoCheck hook is that landing for an I-O declarative (a -2 action
         // falls into the next file's open); the series is what gives the same boundary to a condition that
         // UNWINDS to the statement's EC guard, which otherwise abandons every remaining file.
-        return BoundImplicitSeries.Of([.. opens.Select(f => (BoundStatement)new BoundOpen([f]))]);
+        return BoundImplicitSeries.Of(opens);
     }
 
     public BoundStatement BindClose(Core.CloseStatementContext c)

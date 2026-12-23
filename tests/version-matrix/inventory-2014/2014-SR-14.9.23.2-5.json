@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-5",
+ "rule-digest": "ce36947e08d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-collating-alnum-is-national; conformance:cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-5",
+ "notes": "§2014:14.9.23.2 SR5: a FOR NATIONAL alphabet as alphabet-name-1 is refused COBOL5989; an alphanumeric alphabet is accepted and applied (C/B/A order)."
+}

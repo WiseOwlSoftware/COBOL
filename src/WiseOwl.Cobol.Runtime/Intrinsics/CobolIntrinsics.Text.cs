@@ -146,8 +146,8 @@ public static partial class CobolIntrinsics
     /// the <see cref="NationalCollation"/> overload below, and the binder never routes a national argument to
     /// the alphanumeric-weights overload (its 256-entry domain would alias national characters).</summary>
     [GeneratedCodeCallable]
-    public static long Ord(string s) => s.Length == 0
-        ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
+    public static long Ord(string s) => OrdArgumentViolation(s) is { } bad
+        ? Exceptions.ExceptionState.ArgumentError(bad)
         : s[0] + 1;
 
     /// <summary>ORD under a NON-identity collating sequence — the ONE <see cref="CobolCollation"/> carrier
@@ -157,9 +157,15 @@ public static partial class CobolIntrinsics
     /// §2023:12.3.7.4 GR7 1.3 (the PB3 arithmetic, living in the ONE <see cref="AlphanumericCollation.Weight"/> reader
     /// beside its exact inverse <see cref="AlphanumericCollation.CharAt"/>).</summary>
     [GeneratedCodeCallable]
-    public static long Ord(string s, CobolCollation collation) => s.Length == 0
-        ? Exceptions.ExceptionState.ArgumentError($"ORD argument is empty ({Exceptions.ExceptionState.EditionRule("§1989:A.2.31.3 AR1", "§2023:15.70.3")} — a one-character argument is required)")
+    public static long Ord(string s, CobolCollation collation) => OrdArgumentViolation(s) is { } bad
+        ? Exceptions.ExceptionState.ArgumentError(bad)
         : collation.Weight(s[0]) + 1L;
+
+    /// <summary>§2023:15.70.3 AR1 (§2002:15.57.2 AR1, §2014:15.65.2 AR1, §1989:A.2.31.3 AR1): "Argument-1 shall be one character
+    /// position in length". Both forms of ORD ask it; an argument that breaks it has the numeric result 0 when checking is off
+    /// (row DOC-A.1-90), which is no ordinal position, never the position of the first of several characters.</summary>
+    private static string? OrdArgumentViolation(string s) =>
+        IntrinsicArguments.LengthViolation("ORD", 1, s, 1, 1, "§1989:A.2.31.3 AR1", "§2023:15.70.3 AR1");
 
     /// <summary>UPPER-CASE (§2023:15.97.4): every lowercase letter replaced by its uppercase correspondent; result
     /// length = argument length (the fixed-width field image in carries the width out). A zero-length argument
@@ -195,7 +201,7 @@ public static partial class CobolIntrinsics
     /// call it too, so every carrier agrees.</summary>
     internal static string CaseArgumentZeroLength(string function, string rule1985, string rule) =>
         Exceptions.ExceptionState.ArgumentErrorZeroLength(
-            $"{function} argument-1 is of zero length ({Exceptions.ExceptionState.EditionRule(rule1985, rule)} — at least one character position)");
+            IntrinsicArguments.LengthViolation(function, 1, "", 1, null, rule1985, rule)!);
 
     /// <summary>LENGTH (§2023:15.50.4) — the RUNTIME residue of the bind-time fold (deep-dive D7): the length in
     /// character positions of a value only the backend rendered (a nested string-function result, whose padded
@@ -343,13 +349,10 @@ public static partial class CobolIntrinsics
         // The bind-time COBOL1514 catches only the zero-length LITERAL (ISO 8.5.4's shape 8);
         // the other runtime zero-length shapes (a DYNAMIC LENGTH item at length 0, a zero-occurrence ODO group,
         // …) are only visible here. EC-ARGUMENT-FUNCTION + the §2023:15.3 default, the Substitute shape.
-        if (arg.Length == 0)
-        {
-            // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
-            // returned length derives from the very argument being rejected and nothing survives to size it.
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                "FUNCTION CONVERT argument-1 is of zero length (§2023:15.19.3 AR1)");
-        }
+        // Row DOC-A.1-90's ZERO-LENGTH class: §2023:15.19.4 builds the returned value out of argument-1, so the
+        // returned length derives from the very argument being rejected and nothing survives to size it.
+        if (IntrinsicArguments.LengthViolation("CONVERT", 1, arg, 1, null, null, "§2023:15.19.3 AR1") is { } empty)
+            return Exceptions.ExceptionState.ArgumentErrorZeroLength(empty);
 
         // Character translation (§2023:15.19.4 RV1/r3): both sides character, no HEX — the ONE item-33 correspondence
         // DISPLAY-OF/NATIONAL-OF share. Under the total identity the r1/r3 substitution sentences are vacuous
@@ -413,18 +416,28 @@ public static partial class CobolIntrinsics
     /// <summary>DISPLAY-OF (§2023:15.26.4): each national character of argument-1 converted to its corresponding
     /// alphanumeric character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Under a total
     /// correspondence no national character lacks a correspondent, so the argument-2 substitution (rule 2) and
-    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> is accepted
-    /// (bind screens still enforce §2023:15.26.3 AR2's class and one-position length) and never consumed. Result
-    /// length = the argument's character count (rule 4 — one display position per national position).</summary>
+    /// the '?'+EC-DATA-CONVERSION arm (rule 3) are vacuous BY DECLARATION — <paramref name="sub"/> never replaces a
+    /// character. It is still an argument, and §2023:15.26.3 AR2 asks it to be "one character position in length" whatever the
+    /// conversion needs (<see cref="Substituted"/>). Result length = the argument's character count (rule 4 — one display position
+    /// per national position).</summary>
     [GeneratedCodeCallable]
-    public static string DisplayOf(string arg, string? sub = null) => Repertoire(arg);
+    public static string DisplayOf(string arg, string? sub = null) => Substituted("DISPLAY-OF", arg, sub, "§2023:15.26.3 AR2");
 
     /// <summary>NATIONAL-OF (§2023:15.66.4): each alphanumeric character of argument-1 converted to its corresponding
     /// national character (rule 1 — the item-33 TOTAL IDENTITY, see <see cref="Repertoire"/>). Every character
-    /// has a correspondent, so the argument-2 substitution character (rules 2/3) is never consumed — accepted
-    /// for §2023:15.66.2 conformance and §2023:15.66.3 AR2 screening, semantically inert BY DECLARATION.</summary>
+    /// has a correspondent, so the argument-2 substitution character (rules 2/3) never replaces one, and
+    /// §2023:15.66.3 AR2's "one character in length" is asked of it all the same (<see cref="Substituted"/>).</summary>
     [GeneratedCodeCallable]
-    public static string NationalOf(string arg, string? sub = null) => Repertoire(arg);
+    public static string NationalOf(string arg, string? sub = null) => Substituted("NATIONAL-OF", arg, sub, "§2023:15.66.3 AR2");
+
+    /// <summary>The conversion DISPLAY-OF and NATIONAL-OF share, behind the one rule their optional argument-2 has at run time: a
+    /// substitution character that is not one position long is an incorrect argument (EC-ARGUMENT-FUNCTION). The returned length
+    /// follows argument-1 (rule 4 of both), which survives the rejection, so with checking off the result is that many spaces (row
+    /// DOC-A.1-90); the alphanumeric and the national space are the same code unit.</summary>
+    private static string Substituted(string function, string arg, string? sub, string rule) =>
+        sub is not null && IntrinsicArguments.LengthViolation(function, 2, sub, 1, 1, null, rule) is { } bad
+            ? Exceptions.ExceptionState.ArgumentErrorSpaces(bad, arg.Length)
+            : Repertoire(arg);
 
     /// <summary>⛔ THE ONE alphanumeric↔national correspondence (Annex A.1 item 33 — CONFORMANCE.md §7 row 33;
     /// CONVERT §2023:15.19.4 RV1/r3, DISPLAY-OF §2023:15.26.4 RV1, NATIONAL-OF §2023:15.66.4 RV1, MOVE §2023:14.9.25.4 GR6,
@@ -706,10 +719,8 @@ public static partial class CobolIntrinsics
             // substituted result is the zero-length value (docs/CONFORMANCE.md DOC-A.1-90's first class:
             // TRIM's returned LENGTH is derived from the rejected argument, since argument-2 alone decides
             // which character positions are removed, so no length survives the rejection).
-            if (c.Length != 1)
-                return Exceptions.ExceptionState.ArgumentErrorZeroLength(
-                    $"FUNCTION TRIM argument-2 is {c.Length} character positions, not the single character "
-                    + "ISO §2023:15.96.3 AR2 requires");
+            if (IntrinsicArguments.LengthViolation("TRIM", 2, c, 1, 1, null, "§2023:15.96.3 AR2") is { } bad)
+                return Exceptions.ExceptionState.ArgumentErrorZeroLength(bad);
             r = TrimOne(r, mode, c[0]);
         }
         return r;
@@ -805,23 +816,49 @@ public static partial class CobolIntrinsics
     /// digit — zero-filled or TRUNCATED ON THE LEFT to exactly <paramref name="length"/> boolean positions.
     /// Left truncation is NORMAL, not an error: the result is <c>value mod 2^length</c> (Annex D.10's
     /// 544→low-6-bits worked example). §2023:15.13.3: argument-2 shall be a positive nonzero integer (r2);
-    /// argument-1 shall be positive (r1) — WiseOwl COBOL accepts 0 (all-zero bits; the r1-vs-r2
-    /// "positive"/"positive nonzero" drafting contrast reads as arg-2-only excluding zero) and rejects a
+    /// argument-1 shall be positive (r1), which WiseOwl COBOL reads as admitting 0, all-zero bits
+    /// (docs/conformance D-BOOLEAN-OF-INTEGER-ZERO states both readings), and rejects a
     /// negative via EC-ARGUMENT-FUNCTION (§2023:15.3). The documented WiseOwl COBOL maximum returned-value length
     /// (§2023:15.4) is <see cref="ReturnedValueMaximum"/>, the carrier ceiling (docs/CONFORMANCE.md row DOC-A.1-93). The
     /// '0'/'1' string is the D-B1 boolean substrate.</summary>
-    /// <remarks>⛔ THE VALUE CARRIER IS Int128, AND THE BIT WALK COVERS IT.
-    /// §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a mathematical bit configuration
-    /// (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer — a <c>long</c> carrier
-    /// would silently zero every bit from 2⁶³ up (the intake bridge would EC the value to the checking-off default 0,
-    /// and the walk itself would stop at bit 62), so <c>BOOLEAN-OF-INTEGER(2⁶³, 70)</c> would return seventy zeros.
-    /// Every legal fixed-point argument value rides the Int128 lane exactly (§2023:13.18.40.3 SR14 caps a PICTURE
-    /// at 31 digits &lt; 2¹²⁷); bit 127 is the sign bit and a negative value never reaches the walk, so
-    /// <c>i &lt; 127</c> covers the whole carrier. This is INTEGER-OF-BOOLEAN's widening (below), mirrored
-    /// onto the argument side.</remarks>
+    /// <remarks>⛔ THE VALUE IS NOT LIMITED BY A CARRIER. §2023:15.13.4 RV1's "binary representation of the value of argument-1" is a
+    /// mathematical bit configuration (its own NOTE says so), and §2023:15.13.3 AR1 admits ANY positive integer. This body takes a value on the
+    /// <see cref="Int128"/> lane; <see cref="BooleanOfIntegerExact"/> takes any other integer.</remarks>
     [GeneratedCodeCallable]
     public static string BooleanOfInteger(Int128 value, long length)
     {
+        if (BooleanLengthRefused(length, out string refused)) return refused;
+        if (value < 0) return NegativeBooleanValue(value.ToString(System.Globalization.CultureInfo.InvariantCulture), length);
+        Span<byte> bytes = stackalloc byte[16];
+        System.Buffers.Binary.BinaryPrimitives.WriteInt128LittleEndian(bytes, value);
+        return BitConfiguration(bytes, length);
+    }
+
+    /// <summary><see cref="BooleanOfInteger"/> for an integer past the <see cref="Int128"/> carrier (an arithmetic expression, a function's
+    /// value, an unsigned 16-byte item): every bit of the value, so BOOLEAN-OF-INTEGER (INTEGER-OF-BOOLEAN (B), n) of an n-position B is B.</summary>
+    [GeneratedCodeCallable]
+    public static string BooleanOfIntegerExact(CobolExact value, long length)
+    {
+        if (BooleanLengthRefused(length, out string refused)) return refused;
+        return value.Sign < 0
+            ? NegativeBooleanValue($"-{value.MagnitudeDigits()}", length)
+            : BitConfiguration(value.IntegerMagnitudeBytes(), length);
+    }
+
+    /// <summary>The low-order <paramref name="length"/> bits of a little-endian magnitude, the rightmost position the low-order digit
+    /// (§2023:15.13.4 RV1).</summary>
+    private static string BitConfiguration(ReadOnlySpan<byte> magnitude, long length)
+    {
+        var chars = new char[length];
+        for (int i = 0; i < length; i++)
+            chars[length - 1 - i] = i >> 3 is var at && at < magnitude.Length && ((magnitude[at] >> (i & 7)) & 1) != 0 ? '1' : '0';
+        return new string(chars);
+    }
+
+    /// <summary>The rejections of argument-2, made before the value is looked at.</summary>
+    private static bool BooleanLengthRefused(long length, out string result)
+    {
+        result = "";
         // ⛔ THREE DIFFERENT RULES, THREE ARMS — never one condition. The three rejections below
         // have different OWNERS and, because §2023:15.13.4 RV1 makes the returned LENGTH argument-2 itself, two
         // different documented substituted results. A single `length < 1 || length > 8191` arm answering "0"
@@ -832,59 +869,71 @@ public static partial class CobolIntrinsics
         // all: docs/CONFORMANCE.md row DOC-A.1-90's zero-length class (§2023:15.3 AR14), the same answer its
         // FORMATTED-DATE / FORMATTED-DATETIME / FORMATTED-TIME / BASECONVERT siblings give.
         if (length < 1)
-            return Exceptions.ExceptionState.ArgumentErrorZeroLength(
+        {
+            result = Exceptions.ExceptionState.ArgumentErrorZeroLength(
                 $"FUNCTION BOOLEAN-OF-INTEGER argument-2 {length} shall be a positive nonzero integer (§2023:15.13.3 AR2)");
+            return true;
+        }
 
         // ── §2023:15.4 — a RETURNED-VALUE-LENGTH rule, NOT an argument rule. Any length past the maximum *is* a
         // positive nonzero integer, so §2023:15.13.3 AR2 is satisfied; what is violated is "the maximum length specified
         // by the implementor for a returned value", docs/CONFORMANCE.md row DOC-A.1-93's ReturnedValueMaximum.
         // Row 93's documented result is likewise a zero-length value, asked through the one §2023:15.4 guard BEFORE
         // the value is allocated.
-        if (ReturnedValueOverMaximum("BOOLEAN-OF-INTEGER", length) is { } over) return over;
+        if (ReturnedValueOverMaximum("BOOLEAN-OF-INTEGER", length) is not { } over) return false;
+        result = over;
+        return true;
+    }
 
+    /// <summary>The answer for a negative argument-1.</summary>
+    private static string NegativeBooleanValue(string value, long length)
+    {
         // ── §2023:15.13.3 AR1 — an ARGUMENT rule about argument-1. ⚠ THE SUBSTITUTE IS DELIBERATELY NOT ZERO
         // LENGTH: argument-2 is valid here, so the returned length is fully determined and row DOC-A.1-90's
         // general clause applies instead of its zero-length class — "the zero value of the type the function
         // returns", which for the §2023:15.13.4 RV1 boolean item of argument-2 positions is that many '0' positions.
         // This arm is the discriminator the two above are measured against; do not merge it with them.
-        if (value < 0)
-        {
-            Exceptions.ExceptionState.ArgumentError(
-                $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
-            return new string('0', (int)length);
-        }
-        var chars = new char[length];
-        for (int i = 0; i < length; i++)   // the rightmost position is the low-order digit (§2023:15.13.4 RV1)
-            chars[length - 1 - i] = i < 127 && ((value >> i) & 1) != 0 ? '1' : '0';
-        return new string(chars);
+        Exceptions.ExceptionState.ArgumentError(
+            $"FUNCTION BOOLEAN-OF-INTEGER argument-1 {value} is negative (§2023:15.13.3 AR1)");
+        return new string('0', (int)length);
     }
 
     /// <summary>INTEGER-OF-BOOLEAN (ISO §2023:15.45.4 RV1): the unsigned binary value of argument-1's bit
-    /// configuration, most-significant bit first, over a temporary boolean item sized to argument-1 (r1a/r1b).
-    /// The value rides the exact Int128 carrier; a configuration whose value exceeds the documented D1
-    /// intermediate takes the size-error escape below — LOUD, never a silent cap (§2023:15.45 itself sets no cap).
-    /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0 —
-    /// the natural reading of an empty configuration (no explicit rule; flagged in the P11 scout notes).</summary>
+    /// configuration, most-significant bit first, over a temporary boolean item sized to argument-1 (r1a/r1b), for an argument of at
+    /// most <see cref="ScaledBooleanPositions"/> positions, whose value the <see cref="Int128"/> carrier always holds. An argument that
+    /// may be longer takes <see cref="IntegerOfBooleanExact"/> (<c>IntrinsicCarrierFacts.ValueMayLeaveCarrier</c>).
+    /// A zero-length argument (a zero-length hex-boolean literal, §2023:8.3.3.4.3) is value 0,
+    /// the natural reading of an empty configuration (no explicit rule).</summary>
     [GeneratedCodeCallable]
     public static Int128 IntegerOfBoolean(string boolean)
     {
-        // ⛔ THE ACCUMULATOR IS THE EXACT Int128 CARRIER: §2023:15.45.4 RV1b is "the unsigned
-        // binary value represented by the same bit configuration" — a mathematical value, and a
-        // signed-long accumulator would inherit a 63-bit maximum from its carrier (a 64-one-bit item would silently
-        // return the EC default under the OFF checking default). 126 bits ride Int128 exactly; past that
-        // the value exceeds the D1 intermediate — the size-error condition at the escape boundary, LOUD,
-        // exactly as the alignment escape behaves.
+        if (!IsBooleanImage(boolean)) return NotOfClassBoolean();
+        if (boolean.Length > ScaledBooleanPositions)
+            throw new ArgumentException($"a boolean value of {boolean.Length} positions has no Int128 form (IntegerOfBooleanExact)", nameof(boolean));
         Int128 v = 0;
-        foreach (char c in boolean)
-        {
-            if (c is not ('0' or '1'))
-                return Exceptions.ExceptionState.ArgumentError(
-                    "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
-            if (v > Int128.MaxValue >> 1)
-                throw CobolSizeError.Overflow("FUNCTION INTEGER-OF-BOOLEAN: the unsigned binary value exceeds "
-                    + "the Int128 intermediate (the D1 escape boundary — EC-SIZE-OVERFLOW)");
-            v = (v << 1) | (uint)(c - '0');
-        }
+        foreach (char c in boolean) v = (v << 1) | (uint)(c - '0');
         return v;
     }
+
+    /// <summary>The positions of the longest boolean value whose unsigned binary value every <see cref="Int128"/> holds: 2^127 - 1.</summary>
+    public const int ScaledBooleanPositions = 127;
+
+    /// <summary>⛔ INTEGER-OF-BOOLEAN OF ANY LENGTH, UNDER NATIVE ARITHMETIC: "the unsigned binary value represented by the same bit
+    /// configuration" (§2023:15.45.4 RV1b) whatever its size, since the rule sets no limit on the positions. The value is exact, as
+    /// every native integer is (docs/conformance DOC-A.1-123), within the published range |value| &lt; 10^6145 (DOC-A.1-179).</summary>
+    [GeneratedCodeCallable]
+    public static CobolExact IntegerOfBooleanExact(string boolean) =>
+        IsBooleanImage(boolean) ? CobolExact.OfBits(boolean) : CobolExact.From(NotOfClassBoolean(), 0);
+
+    /// <summary>INTEGER-OF-BOOLEAN under a standard arithmetic mode: the exact value contained in the mode's intermediate
+    /// (§2023:15.4.1; §2002:15.3.1), so it is rounded once to the intermediate's digits when it has more: 34 under STANDARD-DECIMAL
+    /// (§2023:8.8.1.5.2 GR1), 32 under ARITHMETIC IS STANDARD (§2002:8.8.1.3.1.1).</summary>
+    [GeneratedCodeCallable]
+    public static CobolDec IntegerOfBooleanDec(DecArithmetic ar, string boolean) =>
+        ar.Item(IntegerOfBooleanExact(boolean).ToDecRounded(ar.Mode));
+
+    private static bool IsBooleanImage(string boolean) => boolean.AsSpan().IndexOfAnyExcept('0', '1') < 0;
+
+    private static long NotOfClassBoolean() => Exceptions.ExceptionState.ArgumentError(
+        "FUNCTION INTEGER-OF-BOOLEAN argument-1 is not of class boolean (§2023:15.45.3 AR1)");
 }

@@ -454,7 +454,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2202](cobol2202/) | error | A class condition naming alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN or class-name-1… |
 | [COBOL2210](cobol2210/) | error | An OPEN statement's REVERSED phrase on a file whose organization is not RECORD sequential. |
 | [COBOL2211](cobol2211/) | error | An OPEN statement's REVERSED phrase in an OUTPUT, I-O or EXTEND group. |
-| [COBOL2213](cobol2213/) | error | Two definitions in one compilation group externalize the same name to the operating environment. |
+| [COBOL2213](cobol2213/) | error | One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class… |
 | [COBOL2214](cobol2214/) | error | Two programs contained within one outermost program share a program-name. |
 | [COBOL2215](cobol2215/) | error | A FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET or FLOAT-NOT-A-NUMBER-SIGNALING class condition… |
 | [COBOL2216](cobol2216/) | error | A FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE or NEAREST-TO-ZERO class condition references an operand whose category is… |
@@ -727,7 +727,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL5993](cobol5993/) | error | A READ, REWRITE or WRITE statement specifies a lock phrase for a file whose locking is automatic. |
 | [COBOL5994](cobol5994/) | error | An OPEN statement shares a file with all others although the file has no LOCK MODE clause. |
 | [COBOL5995](cobol5995/) | error | A relation condition over boolean operands is not one the general format defines: a boolean operand compares only with… |
-| [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified although more… |
+| [COBOL5997](cobol5997/) | error | LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause… |
 | [COBOL5998](cobol5998/) | error | A WHEN phrase of an exception-checking PERFORM names a file the program does not define. |
 | [COBOL5999](cobol5999/) | error | The type-name of a TYPE clause is defined by no TYPEDEF entry (§2023:13.18.57, §2023:13.18.58). |
 | [COBOL6000](cobol6000/) | error | A class condition naming ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER or class-name-1 is written over a boolean… |
@@ -838,3 +838,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9510](cobol9510/) | error | The name after FUNCTION is a data item that cannot be function-pointer-name-1. |
 | [COBOL9511](cobol9511/) | error | ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is… |
 | [COBOL9540](cobol9540/) | warning | The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. |
+| [COBOL9590](cobol9590/) | error | An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of… |

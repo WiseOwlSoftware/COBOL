@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-6.3.6-p2",
+ "rule-digest": "9e8d909e9b7f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter",
+ "test-ref": "conformance:cases/6.2@2002-Fixed-form-reference-format/2002-GR-6_2_6-p2",
+ "notes": "§2014:6.3.6 p2. Commented statements have no effect (FIRST, LAST)."
+}

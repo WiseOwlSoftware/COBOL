@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-8",
+ "rule-digest": "da4b1e0548c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#mergeStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortRange",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties; conformance:cases/14.9.24-MERGE/SR-14_9_24_3-8",
+ "notes": "§2014:14.9.23.2 SR8: OUTPUT PROCEDURE ... THRU and ... THROUGH give the same output; a difference in range composition would change the second merge's lines."
+}

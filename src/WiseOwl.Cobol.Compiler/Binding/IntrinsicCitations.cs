@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Collections.Frozen;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using WiseOwl.Cobol.Editions;
@@ -79,6 +80,7 @@ internal static partial class IntrinsicCitations
     {
         if (edition.Year != year) return null;
         if (!Citation2023().IsMatch(clause2023)) throw new ArgumentException($"'{clause2023}' cites no §2023:15.n.2 or §2023:15.n.3 clause", nameof(clause2023));
+        if (year == 2002 && function == TestNumvalC) return OwnRuleOfTestNumvalC(clause2023);
         var counterparts = year == 2002 ? Edition2002 : Edition2014;
         bool lacksAFunction = false;
         string clause = Citation2023().Replace(clause2023, m =>
@@ -93,6 +95,29 @@ internal static partial class IntrinsicCitations
             return rules.Length == 0 ? subclause : $"{subclause} AR{string.Join("/AR", rules)}";
         });
         return lacksAFunction ? NotInEdition(edition, function, clause2023) : clause;
+    }
+
+    private const string TestNumvalC = "TEST-NUMVAL-C";
+
+    /// <summary>The 2023 rules of NUMVAL-C (§2023:15.68.3) that COBOL-2002 states for TEST-NUMVAL-C itself: AR1 the class of argument-1,
+    /// AR2 the class of argument-2, AR5a locale-name-1, which are §2002:15.76.2 AR1, AR2 and AR3.</summary>
+    private static readonly FrozenDictionary<int, int> TestNumvalC2002 = new Dictionary<int, int> { [1] = 1, [2] = 2, [5] = 3 }.ToFrozenDictionary();
+
+    /// <summary>TEST-NUMVAL-C's argument rule at COBOL-2002. §2023:15.94.3 AR1 and §2014:15.87.2 AR1 import NUMVAL-C's argument rules, so
+    /// a 2023 citation names the import and the imported rule; §2002:15.76.2 imports nothing and gives the function rules of its own, so
+    /// the 2002 citation names those alone (<c>§2002:15.76.2 AR1/AR2</c>). A rule of NUMVAL-C it does not restate (the one currency
+    /// string of the compilation unit) reaches the function through §2002:15.76.3 RV1a, "the argument rules for the NUMVAL-C
+    /// function".</summary>
+    private static string OwnRuleOfTestNumvalC(string clause2023)
+    {
+        var imported = Citation2023().Matches(clause2023)
+            .Where(m => IntrinsicCatalog.FunctionAt(2023, int.Parse(m.Groups["clause"].Value, CultureInfo.InvariantCulture)) == "NUMVAL-C" && m.Groups["sub"].Value == "3")
+            .SelectMany(m => RuleOrdinal().Matches(m.Groups["rules"].Value)).Select(o => int.Parse(o.Value, CultureInfo.InvariantCulture)).ToArray();
+        string own = $"§2002:15.{IntrinsicCatalog.Paragraph(2002, TestNumvalC)}";
+        if (imported.Length == 0) return own + ".2";
+        if (imported.All(TestNumvalC2002.ContainsKey)) return $"{own}.2 AR{string.Join("/AR", imported.Select(o => TestNumvalC2002[o]))}";
+        var numvalC = imported.Select(o => Edition2002.TryGetValue(("NUMVAL-C", o), out var other) ? other : o).Where(o => o is not null);
+        return $"{own}.3 RV1a → §2002:15.{IntrinsicCatalog.Paragraph(2002, "NUMVAL-C")}.2 AR{string.Join("/AR", numvalC)}";
     }
 
     /// <summary>The argument rules COBOL-2002 numbers differently from COBOL-2023 or lacks: (function, 2023's rule) to the

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.4.4-p2",
+ "rule-digest": "e220a6229bc9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.FileSection.cs#BindFileSection",
+ "test-ref": "conformance:cases/13.18.27@2014-GLOBAL-clause/2014-SR-13_18_27_2-3; conformance:cases/13.3@2002-FILE-SECTION/2002-GR-13_3_4-p2; conformance:cases/12.4.4@2014-File-control-entry/2014-GR-12_4_4_3-3-2; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_3-p1",
+ "notes": "§2014:13.4.4 p2. Arms: local name (2014-SR-13_18_27_2-3: a contained program's OPEN of a file whose FD has no GLOBAL is refused COBOL1639); global name (2002-GR-13_3_4-p2); external connector (2014-GR-12_4_4_3-3-2); record structure and sizes (l1c23_record_varying_bounds_depending: the lengths and statuses printed); report file and report-name (2002-GR-13_7_3-p1: PC= 1 LC= 5)."
+}

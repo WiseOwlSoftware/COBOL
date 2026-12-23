@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.74",
+ "rule-digest": "ba6cc8f04d1b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_52-2",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 UCS-4 prints ABC); keyword in ALPHABET FOR NATIONAL IS UCS-4 (losing it breaks the compile)."
+}

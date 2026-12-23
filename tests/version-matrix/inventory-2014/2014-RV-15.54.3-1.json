@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.54.3-1",
+ "rule-digest": "71bb5e901068",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindAlgebraicFold; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeFloatEdited",
+ "test-ref": "conformance:cases/15.54@2014-LOWEST-ALGEBRAIC-function/2014-RV-15_54_3-1; conformance:cases/14.6.13.2-Incompatible-data/pb66_float_edited_algebraic_and_checking; conformance:cases/_unassigned/pb194_standard_mode_algebraic_range; conformance:cases/15.43.4-Returned-value-rules/pb66-algebraic-float-edited-range",
+ "notes": "§2014:15.54.3 RV1. Arms: a floating-point edited item whose negative extreme is in range is accepted, pb66_float_edited_algebraic_and_checking and pb194_standard_mode_algebraic_range; one out of range is refused for LOWEST-ALGEBRAIC alone, the placed case (COBOL1660); pb66-algebraic-float-edited-range refuses HIGHEST and LOWEST together."
+}

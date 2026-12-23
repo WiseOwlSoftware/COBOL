@@ -18,7 +18,10 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// an alphanumeric literal" and then COBOL2449 at the next line's first word. Every text-word the statement consumes
 /// passes <see cref="Advance"/> or <see cref="TryTake"/>, so the literal is named there, once, by the code and the
 /// words the lexer's own screen uses (COBOL5563, <c>LiteralScreen.ReportUnterminated</c>), and it is the statement's
-/// first error: nothing else is reported for the text it swallowed.</para></summary>
+/// first error: nothing else is reported for the text it swallowed.</para>
+/// <para>The same place asks the rest of the literal's rules: the statement leaves the text before the lexer reads it, so the
+/// literals of its operands and of its pseudo-text are judged here (<see cref="InitialTextLiterals"/>), the separators beside them
+/// at every edition, for §1985:IV.4.2.1 SR5 names the pseudo-text delimiters among them.</para></summary>
 internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag? diagnostics, string statement,
     string clause, IReadOnlyDictionary<string, ReferenceFormatMap>? formats, EditionInfo edition)
 {
@@ -117,10 +120,11 @@ internal sealed class StatementCursor(MappedText mapped, int pos, DiagnosticBag?
         private void ScreenLiteral(in TextWord word)
         {
             if (HasError || word.Kind != TextWordKind.Literal) return;
-            int start = word.Start;
-            if (!Parsing.LiteralScreen.ReportUnterminated(word.Value, edition,
-                    (descriptor, message) => diagnostics?.ReportError(descriptor.Code, message, mapped.LocateAt(start), default)))
-                HasError = true;
+            foreach (var v in InitialTextLiterals.OfStatement(word, edition))
+            {
+                diagnostics?.ReportError(v.Descriptor.Code, v.Message, mapped.LocateAt(v.At), default);
+                HasError |= v.Descriptor == Editions.Diagnostics.DiagnosticCatalog.LiteralUnterminated;
+            }
         }
 
         /// <summary>Report a syntax error (the statement's first only).</summary>

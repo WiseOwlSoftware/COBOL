@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.4",
+ "rule-digest": "767a58ac669a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_4-2",
+ "notes": "§2014:8.10. Reserving AUTOMATIC everywhere, or not recognizing it in the LOCK MODE clause, would refuse T1_4-2. Arms: keyword in the LOCK MODE clause: T1_4-2; user-defined word elsewhere: T1_4-2."
+}

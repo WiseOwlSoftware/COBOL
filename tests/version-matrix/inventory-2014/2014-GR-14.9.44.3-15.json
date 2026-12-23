@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-15",
+ "rule-digest": "20d77d869df9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring",
+ "test-ref": "conformance:cases/14.8.44@2002-UNSTRING-STATEMENT/g2_unstring_overflow_conditions",
+ "notes": "§2014:14.9.44.3 GR15. a) pointer below 1 (A0) and above the size (A11, A10 control); b) unexamined characters (B), none left (B2, B3)."
+}

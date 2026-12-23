@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.4-p6",
+ "rule-digest": "0016c7a35ef4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith; src/WiseOwl.Cobol.Lowering/Verbs/ConditionalPhrase.cs#Pair",
+ "test-ref": "conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_4-p6; conformance:cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-p2",
+ "notes": "§2014:14.7.4 p6. Arms: no size error ignores SIZE ERROR and runs NOT SIZE ERROR (p6 'NO SIZE ERROR'); explicit transfer (p6 GO TO, L5 GOTO-NOSE); phrase absent goes to the end (L6 'END A= 0'). An expression has no phrase."
+}

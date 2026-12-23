@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-23",
+ "rule-digest": "1e48261714a8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/LinageControl.cs#PositionOnLogicalPage; src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-23; conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_linage_end_of_page; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-22; conformance:cases/14.9.47@2014-WRITE-statement/2014-GR-14_9_47_3-22; conformance:cases/13.18.34-LINAGE/pb686_linage_gr26_boundary; conformance:cases/13.18.34-LINAGE/pb523_linage_margins_on_the_medium_85",
+ "notes": "§2014:14.9.47.3 GR23. a) page overflow: AFTER specified presents the record on the next page (pb523_linage_margins_on_the_medium_85, B@=11), BEFORE presents it first and then repositions (the placed case); AFTER implied and LINAGE-COUNTER reset to 1: the other LINAGE cases. b) the footing area raises end-of-page without repositioning (B2, B3). At LINAGE-COUNTER = page size WiseOwl raises the footing condition, not overflow: the determination docs/conformance/4/LINAGE-PAGE-BOUNDARY.md, which names this 2014 rule."
+}

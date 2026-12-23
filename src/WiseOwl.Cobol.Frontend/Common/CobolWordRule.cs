@@ -121,6 +121,28 @@ public static class CobolWordRule
             ? CobolCharacterRepertoire.Violation(word, dialectLevel)
             : CobolCharacterRepertoire.ViolationAtEveryEdition(word, dialectLevel));
 
+    /// <summary>The COBOL2693 message when <paramref name="word"/>, a user-defined word of the type spelled
+    /// <paramref name="type"/>, holds no letter; null when it holds one. "With the exception of section-names, paragraph-names, and
+    /// level-numbers, each user-defined word shall contain at least one basic letter or extended letter" (§2023:8.3.2.2; §2014:8.3.1.1.1;
+    /// §2002:8.3.1.1.1; §1985:IV.4.2.2.1.1), so the caller asks it of the other types. A letter is a basic letter or an extended letter:
+    /// Annex B.1 makes every character of the repertoire beyond the basic ones an extended letter, a combining mark or another
+    /// script's digit included (<see cref="CobolCharacterRepertoire.IsLetter"/>, not char.IsLetter). The one body for the
+    /// declarations of a source unit and for the words of a compiler directive.</summary>
+    public static string? LetterViolation(string word, string type, EditionInfo edition) =>
+        word.Any(CobolCharacterRepertoire.IsLetter) ? null
+            : $"the {type} '{word}' contains no letter — with the exception of section-names, paragraph-names "
+              + "and level-numbers, each user-defined word shall contain at least one basic letter or extended letter "
+              + $"({edition.CiteRule("§1985:IV.4.2.2.1.1", "§2023:8.3.2.2", y2002: "§2002:8.3.1.1.1", y2014: "§2014:8.3.1.1.1")})";
+
+    /// <summary>Every violation of a directive-carried word that is a USER-DEFINED word of the type spelled <paramref name="type"/>, a
+    /// compilation-variable-name: those of any COBOL word (<see cref="DirectiveWordViolations"/>) and the letter it shall contain
+    /// (<see cref="LetterViolation"/>).</summary>
+    public static IEnumerable<(string Code, string Message, EditionFlag? Flag)> UserDefinedWordViolations(string word, string type, EditionInfo edition)
+    {
+        foreach (var violation in DirectiveWordViolations(word, edition.Year)) yield return violation;
+        if (LetterViolation(word, type, edition) is { } letter) yield return (DiagnosticCatalog.UserWordWithoutLetter.Code, letter, null);
+    }
+
     /// <summary>True when <paramref name="word"/>'s character violation at <paramref name="dialectLevel"/> is one the
     /// COBOL 2002/2014 Annex B did not have — Annex E.2 item 4 deleted U+037A and made U+30FB medial at 2023 — so the
     /// word is the REMOVED construct <c>user-word-character-removed-2023</c> (COBOL0902; a warning that keeps the 2014
@@ -130,7 +152,7 @@ public static class CobolWordRule
         dialectLevel >= 2023 && CharacterViolation(word, 2014) is null;
 
     /// <summary>Every §2023:8.3.2.1 violation of a DIRECTIVE-carried word (a <c>&gt;&gt;DEFINE</c> name, a <c>&gt;&gt;TURN</c>
-    /// operand) — the length and the Annex B characters — as (code, message), for the directive stages to report on
+    /// operand), whatever kind of word it is — the length and the Annex B characters — as (code, message), for the directive stages to report on
     /// their own channels. Every directive is itself a COBOL-2002 introduction, so the below-2002 extended-letter gate
     /// never applies to one. A 2023 removal (<see cref="RemovedAt2023"/>) carries the code and the edition flag of the verdict of
     /// registry row <c>user-word-character-removed-2023</c> (<see cref="ConstructRegistry.VerdictAt"/>), as the word screen's

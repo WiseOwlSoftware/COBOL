@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.66-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog.Build",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_58-p2-2",
+ "notes": "§2014:15.66: ORD-MAX is integer. 58-p2-2 passes ORD-MAX(3 9 2) to FACTORIAL (2), an integer operand position that refuses a numeric function."
+}

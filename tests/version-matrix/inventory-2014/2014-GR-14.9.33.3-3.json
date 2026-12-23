@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-3",
+ "rule-digest": "030909116250",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/2002-GR-14_8_33_3-9; conformance:cases/14.9.35-REWRITE/l1c25_rewrite_length_differs",
+ "notes": "The record read back after CLOSE is the rewritten one (would read OLDDATA if nothing were released)."
+}

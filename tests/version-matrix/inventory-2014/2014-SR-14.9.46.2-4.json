@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.46.2-4",
+ "rule-digest": "a8aa99431cbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenValidateOperand",
+ "test-ref": "conformance:cases/14.9.50-VALIDATE/pb3568-validate-66-level-operand; conformance:cases/14.9.50-VALIDATE/SR-14_9_50_3-4",
+ "notes": "§2014:14.9.46.2 SR4. Accepting a 66-level operand would lose COBOL4779; SR-14_9_50_3-4 is the conforming control."
+}

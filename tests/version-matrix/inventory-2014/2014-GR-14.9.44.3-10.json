@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-10",
+ "rule-digest": "bc53c66e242b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_delimiter_sequence",
+ "notes": "§2014:14.9.44.3 GR10. Order of specification (Q1 against Q2), earliest match (Q3), no character in two delimiters (Q4)."
+}

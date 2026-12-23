@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.33.3-21",
+ "rule-digest": "194a97fb0600",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key",
+ "notes": "Changed prime key under sequential access gives 21 and INVALID KEY, unchanged key 00."
+}

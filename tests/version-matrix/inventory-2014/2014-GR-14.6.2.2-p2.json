@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.2-p2",
+ "rule-digest": "019563c31248",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "test-ref": "conformance:cases/14.6.2@2014-State-of-a-function-method-object/2014-GR-14_6_2_2-p2",
+ "notes": "§2014:14.6.2.2. Arms: the alphanumeric sequence determined before object data is initialized (2002-GR-14_5_2_2-p2-2); the national one for object and factory data (this case)."
+}

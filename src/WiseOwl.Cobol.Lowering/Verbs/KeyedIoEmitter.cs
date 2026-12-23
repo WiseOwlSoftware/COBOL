@@ -426,7 +426,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         body.Add(b.LocalDecl(st, b.Call(write, null, key, wimg, lenArg,
             FileOperands.EnumArg(b, write, 3, FileOperands.Lock(wr.Lock)), FileOperands.EnumArg(b, write, 4, retryKind), retryAmount,
             seqIo.Registration.LinageArg(b, file), b.Omitted(write, 7), extents ?? b.Omitted(write, 8),
-            b.Omitted(write, 9), b.Omitted(write, 10))));
+            b.Omitted(write, 9), b.Omitted(write, 10), ReleasedRecordEmitter.ImplicitRecordArg(b, write, 11, file, wr.Record))));
         body.AddRange(seqIo.Released.EndReleasedRecord(file, wr.Record, released, lenArg));
         // §2023:14.9.51.4 GR29a/GR30 — sequential access (incl. EXTEND): the released RRN is MOVEd into the RELATIVE KEY
         // item during execution of the WRITE.
@@ -476,7 +476,8 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         var extents = seqIo.Released.SentExtents(rw.Record);
         body.Add(b.LocalDecl(st, b.Call(rewrite, null, key, rimg, lenArg,
             FileOperands.EnumArg(b, rewrite, 3, FileOperands.Lock(rw.Lock)), FileOperands.EnumArg(b, rewrite, 4, retryKind), retryAmount,
-            extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen))));
+            extents ?? b.Constant(types[6], null), b.Constant(types[7], false), b.Constant(types[8], RecordFormat.BySelectWhen),
+            ReleasedRecordEmitter.ImplicitRecordArg(b, rewrite, 9, file, rw.Record))));
         body.AddRange(seqIo.Released.EndReleasedRecord(file, rw.Record, released, lenArg));
         if (seqIo.EmitStoreFileStatus(file) is { } statusStore) body.Add(statusStore);
         body.AddRange(seqIo.EmitUseHook(file, "REWRITE", out var hook, invalidKeyHandled: rw.InvalidKey?.Invalid is not null));
@@ -671,7 +672,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
 
     /// <summary>The record-length argument of a keyed WRITE or REWRITE of <paramref name="record"/>: the DEPENDING item's count for a RECORD VARYING … DEPENDING file
     /// (§2023:13.18.43.4 GR13a, <see cref="SequentialIoEmitter.VaryingLength"/>), the 1985 format 3 floor (<see cref="SequentialIoEmitter.FloorLength"/>), else -1, the
-    /// image's own length.</summary>
+    /// image's own length. The FILE phrase's operand has a size of its own beside it (<see cref="ReleasedRecordEmitter.ImplicitRecordArg"/>).</summary>
     private EmitExpr LengthArg(EmitBuilder b, FileModel file, Place record) =>
         seqIo.VaryingLength(b, file)
         ?? SequentialIoEmitter.FloorLength(ctx.Tree!, file, record) ?? b.Constant(Int, -1);

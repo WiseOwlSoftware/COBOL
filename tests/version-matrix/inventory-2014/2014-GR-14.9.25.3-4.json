@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.25.3-4",
+ "rule-digest": "c146543671fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolNum.cs#Divide; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Multiply",
+ "test-ref": "conformance:cases/14.9.26-MULTIPLY/pb1143_native_product_beyond_scaled_int128; conformance:cases/14.6.13.2-Incompatible-data/pb230_incompatible_sending_sweep; conformance:cases/14.9.2-ADD/phrase_order_arithmetic; conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers; conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/g2mul03_rounded_each_format",
+ "notes": "§2014:14.9.25.3 GR4. ROUNDED and SIZE ERROR (pb1143), a ROUNDED product in each format (g2mul03_rounded_each_format), incompatible data (pb230 L4), NOT ON SIZE ERROR ordering (phrase_order_arithmetic), one initial evaluation then receivers left to right (l1c04_arith_multiple_receivers)."
+}

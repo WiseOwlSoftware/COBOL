@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-7",
+ "rule-digest": "406a0691b18f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-7; conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited",
+ "notes": "§2014:14.9.44.2 SR7. Without DELIMITED BY: COUNT IN refused (pb88-unstring-count-without-delimited), DELIMITER IN refused (draft, COBOL1651), each with a conforming form."
+}

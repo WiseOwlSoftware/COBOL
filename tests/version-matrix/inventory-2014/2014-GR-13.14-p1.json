@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.14-p1",
+ "rule-digest": "e418996d362d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_12-p1; conformance:cases/13.7@2002-Report-section/2002-GR-13_7_5-p1",
+ "notes": "§2014:13.14 p1. The report is reached through its RD name (PAGE-COUNTER 1, LINE-COUNTER 0) and the RD's page description shapes the output."
+}

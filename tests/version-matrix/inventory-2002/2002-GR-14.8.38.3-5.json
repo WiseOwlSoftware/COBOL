@@ -3,6 +3,6 @@
  "rule-digest": "e765da523762",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#SetExitStatus; src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#ExitStatusNode; src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#SetExitStatus",
- "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode",
+ "test-ref": "conformance-test:StopGobackExitCodeTests.TheStopStatement_IndicatesTheTerminationToTheOperatingSystem; conformance-test:StopGobackExitCodeTests.TheStatusOperand_IsMappedToTheExitCode; conformance-test:StopGobackExitCodeTests.AStatusItemOfAnyCategory_IsMappedToTheExitCode",
  "notes": "§2002:14.8.38.3 GR5: literal-1 or the contents of identifier-1 \"are passed to the operating system\". At --std 2002 STATUS 42 exits 42, NORMAL STATUS 7 exits 7 and STATUS WS-CODE exits its contents, 13; display and national operands follow the documented mapping (2002-DOC-B.1-156). Code: the operand is rendered by NumericRenderer.ExitStatusNode into RunUnit.SetExitStatus. retired-witness: conformance-test:StopGobackExitCodeTests.TheStatusOperandAt2002_IsMappedToTheExitCode (renamed: the test runs at more than the 2002 edition now) retired-witness: conformance-test:StopGobackExitCodeTests.TheStopStatementAt2002_IndicatesTheTerminationToTheOperatingSystem (renamed: the test runs at more than the 2002 edition now)"
 }

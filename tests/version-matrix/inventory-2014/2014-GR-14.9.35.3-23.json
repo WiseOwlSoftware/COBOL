@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.35.3-23",
+ "rule-digest": "b1d6eb135b58",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromLocale; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromSaved; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromUserDefault; src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#SetFromSystemDefault",
+ "test-ref": "conformance:cases/14.6.6-Locale-identification/pb64t1_set_locale_categories; conformance:cases/14.9.39-SET/pb64t1_save_restore_locale",
+ "notes": "§2014:14.9.35.3 GR23. a) locale-name COLLATE=<, identifier BACK=> and PART=<; b) FROMUD=<; c) SYSTEM-DEFAULT SYSDEF=> and GR25=> (the latter differs from USER-DEFAULT, which is es-ES there); only the named categories: OTHERS=>."
+}

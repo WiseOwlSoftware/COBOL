@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.15",
+ "rule-digest": "dd0ec822b268",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/StorageByte.cs#StorageByte.ImageByte; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/pb547_redefines_national_view_of_wide_character",
+ "notes": "§2014:14.6.12.1.5 Table 14. EC-DATA-CONVERSION. Raised for an incomplete correspondence (EC1 line); NF: execution continues to EURO-W."
+}

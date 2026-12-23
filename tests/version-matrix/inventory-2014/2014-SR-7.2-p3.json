@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.2-p3",
+ "rule-digest": "84bf4612b88e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ReplaceStatementProcessor.ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-SR-7_1-p3-2; conformance:cases/7.2.4-REPLACE/replace-literal-partial-word; conformance:cases/7.2@2014-Text-manipulation/2014-SR-7_2-p3; conformance:cases/7.2@2014-Text-manipulation/2014-SR-7_2-p3-legal",
+ "notes": "§2014:7.2 p3. Arms: a REPLACE valid only after COPY REPLACING is accepted (2002-SR-7_1-p3-2, R-OK); a malformed REPLACE is refused (replace-literal-partial-word, COBOL1641); a REPLACE correct as written and broken by the COPY replacing action is refused (2014-SR-7_2-p3, COBOL2449), and the unbroken control runs."
+}

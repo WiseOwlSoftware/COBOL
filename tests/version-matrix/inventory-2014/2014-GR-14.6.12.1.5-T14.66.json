@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.66",
+ "rule-digest": "21e146944987",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog; src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcEmitter",
+ "test-ref": "conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_55",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 66. Level-2: EC-OVERFLOW selects the STRING overflow; 'EC-OVERFLOW RAISED' would not print."
+}

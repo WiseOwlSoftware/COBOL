@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.6-T22.21",
+ "rule-digest": "7608b57763d7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Location",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_5-T22_20-legal-2; conformance:cases/15.25@2002-EXCEPTION-LOCATION-function/2002-FMT-15_25_1",
+ "notes": "The 2014 Table 22 row has the 2002 columns. Location: T22_20-legal-2 compares the program, paragraph and section parts (a wrong location prints LOCATION BAD). Anum: it also MOVEs the function to an alphanumeric item (a national type would be refused). No argument: FMT-15_25_1 refuses (1) with COBOL1504."
+}

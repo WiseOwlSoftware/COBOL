@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-6",
+ "rule-digest": "7af61d2451db",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#SortBindCollating",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-collating-national-is-alnum; conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg03-merge-collating-precedence",
+ "notes": "§2014:14.9.23.2 SR6: an alphanumeric alphabet as alphabet-name-2 is refused COBOL5989; a national alphabet is accepted and orders national keys (g2mrg03 leg L4)."
+}

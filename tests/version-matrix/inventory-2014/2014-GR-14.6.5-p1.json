@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.5-p1",
+ "rule-digest": "69d87e1886d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#ReturningDelivery; src/WiseOwl.Cobol.Runtime/Control/CallAbi.cs#StoreReturn",
+ "test-ref": "conformance:cases/14.5@2002-Execution/2002-GR-14_5_5-p1; conformance:cases/14.2-Procedure-division-structure/l1c22_returning_three_arms; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-p1; conformance:cases/14.5@2002-Execution/2002-GR-14_5_4-3",
+ "notes": "§2014:14.6.5. The RETURNING item is the result: CALL and prototype CALL, INVOKE, inline invocation (l1c22_returning_three_arms); function-identifier (2002-GR-14_5_4-p1); inline invocation again (2002-GR-14_5_4-3); 2002-GR-14_5_5-p1 (42)."
+}

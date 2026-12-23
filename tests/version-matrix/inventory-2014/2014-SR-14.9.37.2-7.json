@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.37.2-7",
+ "rule-digest": "b2a5609dbf4e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindStart; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#RecordKeyNameOf",
+ "test-ref": "conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-7; conformance:cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-7-other-file; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source; conformance:cases/14.9.41-START/SR-14_9_41_3-7",
+ "notes": "Arms: SOURCE name of RECORD KEY (SR-14_9_41_3-7) and of ALTERNATE RECORD KEY (pb1099 START KEY > IX-AK) accepted; a name declared only by another file refused (other-file case). Widen to 2014: 2002-SR-14_8_37_2-7, 2002-SR-14_8_37_2-7-other-file, SR-14_9_41_3-7."
+}

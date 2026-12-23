@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.79.2-1",
+ "rule-digest": "2bb10003f1b8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindStandardCompare",
+ "test-ref": "conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-argument-classes; conformance:cases/15.85-STANDARD-COMPARE-function/AR-15_85_3-1; conformance:cases/15.69@2002-STANDARD-COMPARE-FUNCTION/g2-stdcmp-numeric-argument-1",
+ "notes": "§2014:15.79.2 AR1: alphabetic, alphanumeric and national argument-1 accepted (A1ALPHA, A1ALNUM, A1NAT lines); a numeric argument-1 alone is refused (g2-stdcmp-numeric-argument-1, COBOL1627 at 2014; widen)."
+}

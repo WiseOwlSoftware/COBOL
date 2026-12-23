@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.2.1.2.1-p4",
+ "rule-digest": "72e4570f2d80",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FigurativeConstants.FillChar",
+ "test-ref": "conformance:cases/14.6.2.1.2@2014-Initial-and-last-used-states-of/2014-GR-14_6_2_1_2_1-p4",
+ "notes": "§2014:14.6.2.1.2.1. Arms: the alphanumeric program collating sequence determined before initialization (2002-GR-14_5_2_1_2_1-p4-2); the national one (this case: PIC N VALUE LOW-VALUE takes the first character of the NATIONAL sequence)."
+}

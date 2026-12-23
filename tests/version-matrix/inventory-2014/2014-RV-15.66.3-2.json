@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.66.3-2",
+ "rule-digest": "f204f5e1eea7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
+ "test-ref": "conformance:cases/15.66@2014-ORD-MAX-function/2014-RV-15_66_3-2; conformance:cases/15.58@2002-ORD-MAX-FUNCTION/g2-ord-max-class-and-position; conformance:cases/A.2.32@1985-ORD-MAX-FUNCTION/w85_pb7024_ord_max_min",
+ "notes": "§2014:15.66.3 RV2. Arms: numeric algebraic comparison, alphanumeric program collating sequence and space extension (w85_pb7024_ord_max_min, PADTIE); national (g2-ord-max-class-and-position NAT=2); national program collating sequence (draft)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.59.3-1",
+ "rule-digest": "5cb54ebe6eac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Selection.cs#ExtremeIndex",
+ "test-ref": "conformance:cases/15.59@2014-MIN-function/2014-RV-15_59_3-1; conformance:cases/15.63-MIN-function/AR-15_63_3-1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_51-T1_5-2",
+ "notes": "§2014:15.59.3 RV1. Arms: least numeric and alphanumeric value (AR-15_63_3-1), least national value (2002-RV-15_51-T1_5-2); the alphanumeric and national program collating sequences reorder the choice (draft AN, AN2, NAT, NAT2)."
+}

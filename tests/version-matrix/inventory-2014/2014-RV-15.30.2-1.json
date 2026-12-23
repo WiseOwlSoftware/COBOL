@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.30.2-1",
+ "rule-digest": "5614952a981d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionEngine; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ObjectSentinel; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#NAME_BODY; src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#Status; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#RenderStringValue",
+ "test-ref": "conformance:cases/15.30@2014-EXCEPTION-STATUS-function/2014-RV-15_30_2-1; conformance:cases/13.18.63-VALUE/ec_range_invalid; conformance:cases/14.6.13.1.5-Exception-objects/oo_ec_raise_object",
+ "notes": "§2014:15.30.2 RV1. Arms: a lowercase user exception-name returns in uppercase (the placed case); 31 characters left-justified, spaces with no exception, and an exception-name (ec_range_invalid); EXCEPTION-OBJECT (oo_ec_raise_object)."
+}

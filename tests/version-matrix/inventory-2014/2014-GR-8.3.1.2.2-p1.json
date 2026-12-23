@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.3.1.2.2-p1",
+ "rule-digest": "8e5811f5cf4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.NumericLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ExpressionBinder.CheckLiteral",
+ "test-ref": "conformance:cases/8.3.1.2@2002-Literals/2002-GR-8_3_1_2_2-p1; conformance:cases/8.3.1.2.2@2002-Numeric-literals/2002-GR-8_3_1_2_2_2-5",
+ "notes": "§2014:8.3.1.2.2 p1. Arms: fixed-point literals as arithmetic operands (15, 157) and floating-point ones (150, 0.25) would be refused were they not of class numeric."
+}

@@ -223,14 +223,24 @@ internal static class UsageCollectionPass
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }
             foreach (var p in n.Steps.SelectMany(s => s.PresentSubjects())) Cond(p.Present);   // each PRESENT WHEN clause's condition-2
-            // The default values into their temporaries: ahead of stage one, or, for one that depends on the occurrence, by stage one at each
-            // occurrence (a counter's FROM and BY are numeric BoundExprs, which carry no group); each after the steps that identify its identifier
+            // The default values into their temporaries: ahead of stage one, or by stage one as it walks, for one that depends on the occurrence
+            // or reads one that does (a counter's FROM and BY are numeric BoundExprs, which carry no group); each after the steps that identify its identifier
             // or select an earlier element's value.
             foreach (var d in n.Steps.SelectMany(s => s.OccurrenceDefaults()).Concat(n.Defaults))
             {
                 foreach (var s in d.Reads) s.Accept(this);
                 if (d.FromClause is { } fromClause) Visit(fromClause);
                 if (d.Initialize is { } init) Visit(init);
+            }
+            // Stage five: each VALIDATE-STATUS clause's move into its subject, after the steps that identify its sender, and the subject's INITIALIZE.
+            foreach (var entry in n.Statuses)
+            {
+                foreach (var clause in entry.Clauses)
+                {
+                    foreach (var s in clause.Reads) s.Accept(this);
+                    Visit(clause.Move);
+                }
+                Visit(entry.Initialize);
             }
             return false;
         }
@@ -390,9 +400,8 @@ internal static class UsageCollectionPass
         public bool Visit(InitializeStore x) { P(x.Target); Op(x.Source); SignStores(x.Move); return false; }
         public bool Visit(InitializeStoreValue x) { P(x.Target); return false; }
         public bool Visit(InitializeSetNull x) { P(x.Target); return false; }
-        // §2023:14.9.20.4 GR4/GR6b's implicit SET: the receiver, and identifier-2 when it is a data reference (an
-        // address-identifier reads no storage).
-        public bool Visit(InitializeSetFrom x) { P(x.Target); Op(x.Source); return false; }
+        // §2023:14.9.20.4 GR4/GR6b's implicit SET: the receiver, and identifier-2's item.
+        public bool Visit(InitializeSetFrom x) { P(x.Target); P(x.Source); return false; }
         // The loop's AllCount bound is deliberately NOT visited: this pass records WHOLE-GROUP image
         // references, and an occurrence count is always an ELEMENTARY read (an OCCURS DEPENDING integer,
         // a dynamic table's capacity register), which P() ignores by construction.

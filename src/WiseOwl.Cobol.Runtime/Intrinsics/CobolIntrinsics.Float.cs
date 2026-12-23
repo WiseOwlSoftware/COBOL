@@ -358,9 +358,9 @@ public static partial class CobolIntrinsics
     // case 5 makes a value outside that range the size error condition when "the implementor defines that the
     // range of values allowed for the intermediate data item is to be checked", which WiseOwl COBOL defines
     // (DOC-A.1-179), and the no-phrase rule 3 names the condition: "farther from zero or nearer to zero than is
-    // allowed for the intermediate data item" — EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. That is the FACTORIAL
-    // precedent on the other native carrier (CobolIntrinsics.Factorial: 34! past the Int128 intermediate), and
-    // the standard modes already answer the same way past decimal128 (§2023:8.8.1.5.2 GR2, CobolDec). EXP(1000) was
+    // allowed for the intermediate data item" — EC-SIZE-OVERFLOW or EC-SIZE-UNDERFLOW. An exact native value past
+    // its published range answers the same way (CobolBig), and
+    // the standard modes do past decimal128 (§2023:8.8.1.5.2 GR2, CobolDec). EXP(1000) was
     // printed "Infinity" and EXP(−1000) stored 0 with NOT ON SIZE ERROR taken. "Nearer to zero than allowed" is a
     // nonzero value that ROUNDS to zero: a subnormal is a binary64 value (IEC 60559 gradual underflow), not an
     // underflow. A NON-FINITE argument is not an arithmetic operation leaving the range — a COMP-2 already holding
@@ -629,5 +629,17 @@ public static partial class CobolIntrinsics
             return 0;
         }
         return RunUnit.Current.Random.Restart((int)(seed & 0x7FFFFFFF));
+    }
+
+    /// <summary>A seed past the <see cref="Int128"/> carrier as <see cref="Random(Int128)"/> takes it: the low-order bits its documented
+    /// reduction keeps (DOC-A.1-145), or a negative number for a negative seed, which §2023:15.75.3 AR2 refuses.</summary>
+    [GeneratedCodeCallable]
+    public static Int128 RandomSeed(CobolExact seed)
+    {
+        if (seed.Sign < 0) return -1;
+        ReadOnlySpan<byte> bytes = seed.IntegerMagnitudeBytes();
+        uint low = 0;
+        for (int i = 0; i < Math.Min(4, bytes.Length); i++) low |= (uint)bytes[i] << (8 * i);
+        return low & 0x7FFFFFFF;
     }
 }

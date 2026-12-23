@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-13",
+ "rule-digest": "f843a28bd019",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/SequentialIoEmitter.cs#EmitUseHook",
+ "test-ref": "conformance:cases/14.9.29@2014-READ-statement/2014-GR-14_9_29_3-13; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-12; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_not_open_47; conformance:cases/14.9.30-READ/pb338_read_conflict_position",
+ "notes": "§2014:14.9.29.3 GR13. a) position not set on a conflict: pb338_read_conflict_position; b)1 and b)2: the same case (USE-B, AFTER-B, AFTER-C); AT END ignored on another exception: g2_read_not_open_47; c) NOT INVALID KEY and NOT AT END: 2002-GR-14_8_29_3-12, g2_read_record_available; c) explicit transfer of control from the imperative statement: draft (GO TO and EXIT PERFORM)."
+}

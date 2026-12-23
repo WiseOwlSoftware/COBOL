@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.36.2-7",
+ "rule-digest": "ca48bb1cd438",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.40.3-Argument-rules/l1_fdt_offset_omitted_is_zero",
+ "notes": "§2014:15.36.2 AR7. UTC and offset formats, basic and extended: omitted equals 0 (the four =SAME lines would become DIFFER)."
+}

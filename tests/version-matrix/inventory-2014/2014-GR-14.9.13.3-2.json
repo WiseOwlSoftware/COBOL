@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.13.3-2",
+ "rule-digest": "79233335d90d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#FlowGlobalExit; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit",
+ "test-ref": "conformance:cases/14.9.13@2014-EXIT-statement/2014-GR-14_9_13_3-2; conformance:cases/14.8.13@2002-EXIT-STATEMENT/pb5715_exit_program_global_declarative_range; conformance:cases/14.8.13@2002-EXIT-STATEMENT/pb5715_exit_program_main_global_declarative_is_continue; conformance:cases/14.8.13@2002-EXIT-STATEMENT/pb8101_exit_method_global_declarative_range",
+ "notes": "§2014:14.9.13.3 GR2. program format: pb5715_exit_program_global_declarative_range (not set in a main program: pb5715_exit_program_main_global_declarative_is_continue); method format: pb8101_exit_method_global_declarative_range; function format: draft."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.20.2-6",
+ "rule-digest": "70cfa0f1728a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#DateToYyyymmddAt; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyyAt",
+ "test-ref": "conformance:cases/15.20@2014-DATE-TO-YYYYMMDD-function/2014-AR-15_20_2-6; conformance:cases/15.23.3-Argument-rules/pb311_date_day_windowing_r6_bounds",
+ "notes": "§2014:15.20.2 AR6. Argument-3 specifies the year at the time of execution (§2014:15.20 p1). Written argument-3: pb311_date_day_windowing_r6_bounds. Omitted, so the current year: sums 9999 and 1700 evaluate, 10000 and 1699 raise (the placed case)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.2-p1",
+ "rule-digest": "2727eb6b13ac",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/DataItem.cs#DataItem.HasExternalAttribute; src/WiseOwl.Cobol.Lowering/ProgramClassEmitter.cs#ProgramClassEmitter",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p1; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p4; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3-2",
+ "notes": "§2014:8.6.2 p1. Arms: external and internal data (p1); external file connector (p3); internal file connector (p3-2 prints status 48, 00 if the connector were shared); external against internal file records (p4)."
+}

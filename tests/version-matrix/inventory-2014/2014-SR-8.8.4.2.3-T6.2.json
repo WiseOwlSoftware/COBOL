@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.3-T6.2",
+ "rule-digest": "b68c148634dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalOrExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#unaryLogicalExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindFlatSequence; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#logicalXorExpression; src/WiseOwl.Cobol.Frontend/Parsing/CobolLexerBase.cs#PreviousTokenCouldBeDataName; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#primaryCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#BindCondition; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs#Visit",
+ "test-ref": "conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_2; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804_condition_pairs_permitted; conformance:cases/VI.6.3.2@1985-Complex-Conditions/pb7804-condition-or-after-and; conformance:cases/14.9.19-IF/pb6207-if-and-no-operand; conformance:cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_4; conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_2-2; conformance:cases/8.8.4.2@2014-Complex-conditions/2014-SR-8_8_4_2_3-T6_2-3",
+ "notes": "§2014:8.8.4.2.3 Table 6, OR and AND. Permitted pairs run (pb7804 permitted); AND OR refused, naming the pair (pb7804-condition-or-after-and); not last (pb6207-if-and-no-operand); after ( refused (1985-SR T1_4); not first (this draft); followed by ) and placed after NOT refused (further drafts)."
+}

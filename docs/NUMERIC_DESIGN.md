@@ -1205,7 +1205,7 @@ the two that are not are the COMP-5 pin and the in-capacity control).
 **A size error that ESCAPES an arithmetic statement is a fatal exception condition, not a crash**
 Every `CobolSizeError` raise site — the SDIDI decimal128 range check (`CobolDec.Clamp`, §2023:8.8.1.5.2
 r2), `CobolDec.Pow`'s bounds, the PROHIBITED-inexact intermediate, `CobolNum.RescaleEscape`'s Int128 escape
-boundary, the zero divisors, `IntegerOfBoolean`'s width — can fire OUTSIDE an arithmetic statement (a
+boundary, the zero divisors — can fire OUTSIDE an arithmetic statement (a
 condition, a DISPLAY / function argument, a subscript, an INVOKE argument, or a no-phrase statement whose checking
 is off), where nothing caught it: `IF 10 ** 100000 > 5` under STANDARD-DECIMAL was an unhandled stack trace, exit
 127. `CobolSizeError` now derives from `CobolFatalException`; the EC design's D9–D12 machinery gives a checked

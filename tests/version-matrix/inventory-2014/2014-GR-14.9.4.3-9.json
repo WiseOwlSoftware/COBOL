@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.4.3-9",
+ "rule-digest": "c5322e838c8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallArgumentModes.cs#CallArgumentModes.KeywordLessIdentifier; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallArgumentModes.cs#CallArgumentModes.KeywordLessValue; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#ParameterConformance.MeetsByReferenceRules",
+ "test-ref": "conformance:cases/14.9.4@2014-CALL-statement/2014-GR-14_9_4_3-9; conformance:cases/14.9.4-CALL/pb131_gr9_formal_mode; conformance:cases/14.9.4-CALL/pb613_gr8_one_reduction; conformance:cases/14.9.4-CALL/pb238_call_sr20_object_property; conformance:cases/14.9.4-CALL/pb7981_call_counter_arguments; conformance:cases/14.9.4-CALL/pb3760_literal_and_expression_arguments",
+ "notes": "§2014:14.9.4.3 GR9. a)1 working-storage: pb131_gr9_formal_mode, pb613_gr8_one_reduction; file, local-storage and linkage items: draft; a)2 literal: pb613; object property: pb238_call_sr20_object_property; LINE-COUNTER and LINAGE-COUNTER: pb7981_call_counter_arguments; b) BY VALUE formal: pb3760_literal_and_expression_arguments and pb7981."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.28.2-2",
+ "rule-digest": "1b9b29b7af77",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RaisingBinder.cs#RaisingBinder.BindRaise",
+ "test-ref": "conformance:cases/14.8.28@2002-RAISE-STATEMENT/g2rai02_raise_null; conformance:cases/14.8.28@2002-RAISE-STATEMENT/g2rai03_raise_super; conformance:cases/14.8.28@2002-RAISE-STATEMENT/g2rai04_raise_numeric; conformance:cases/14.9.29-RAISE/GR-14_9_29_4-2",
+ "notes": "Arms: NULL refused (g2rai02), SUPER refused (g2rai03), a non-reference refused (g2rai04), all COBOL0848 and each the program's only error at 2014; an object reference accepted (GR-14_9_29_4-2). Widen the three g2rai refusals to 2014."
+}

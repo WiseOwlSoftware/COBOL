@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.38.3-6",
+ "rule-digest": "96880ca6de96",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#RunMain; src/WiseOwl.Cobol.Lowering/StatementEmitter.cs#Visit",
+ "test-ref": "conformance:cases/14.9.42-STOP/GR-14_9_42_4-6; conformance:cases/14.9.42-STOP/l1c30_stop_run_from_called_program",
+ "notes": "Control not leaving at STOP would print AFTER STOP IN P1, or MAIN-AFTER-CALL from a called program. §2014:14.9.38.3 GR6."
+}

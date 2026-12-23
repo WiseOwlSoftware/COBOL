@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-11",
+ "rule-digest": "27ee489fd8a9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract; src/WiseOwl.Cobol.Lowering/Verbs/StringEmitter.cs#EmitUnstring; src/WiseOwl.Cobol.Lowering/Verbs/ReceivingStore.cs#ExaminationSize",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-GR-14_9_44_3-11; conformance:cases/14.9.48-UNSTRING/pb979_unstring_receiver_size; conformance:cases/14.9.48-UNSTRING/pb979_unstring_any_length_national; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_or_operands_equal; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-3",
+ "notes": "§2014:14.9.44.3 GR11. a) pointer and leftmost: receiver_size RM2, RM1; b) delimiter, size, separate sign, end of sender: RM1, SEP; c) MOVE by category: GR8A, NAT; d) DELIMITER IN and space fill: or_operands E3, national: SR-14_9_48_3-3; e) count moved by elementary MOVE into signed, binary, packed, national and truncating receivers: this draft; f, g) next position and stop at the last receiver: DLM and GRP lines."
+}

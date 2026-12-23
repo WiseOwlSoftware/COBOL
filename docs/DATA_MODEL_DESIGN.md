@@ -300,6 +300,11 @@ source described later than the demand is bound on demand like a length operand 
 (`DataItem.WrittenTypeName`), never the pending mark an early expansion clears. A NEW completion pass that changes
 an item's size joins `CompleteDescriptionAhead` in the same change, or a constant measures the item without it.
 
+The operand may be a CAPACITY register, a data item (§2023:13.18.38.4 GR15) that `DynamicResolvePass` mints only after the DATA DIVISION
+is bound. The entry of its table declares data-name-3 beside its own data-name, so a register described later is demanded like any
+item, and `DescriptionDemand.CapacityRegisterNamed` answers it from the tables bound so far, with the pass's one description
+(`DynamicResolvePass.RegisterOf`). No clause of an ancestor reaches it, so its description is never completed ahead.
+
 **⛔ EVERY `integer-n` POSITION IS A LITERAL POSITION A CONSTANT-NAME STANDS IN, AND THE GRAMMAR SAYS SO ONCE**
 §2023:5.5 SR1 calls each `integer-n` "a fixed-point integer literal" and §2023:13.10.3 SR2
 lets a constant-name stand "anywhere that a format specifies a literal of the class and category of constant-name-1",

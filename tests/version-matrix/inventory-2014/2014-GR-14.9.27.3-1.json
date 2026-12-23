@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.27.3-1",
+ "rule-digest": "68bb206737e7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.InitVaryingTarget",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-GR-14_9_27_3-1; conformance:cases/14.9.28-PERFORM/ec_range_perform_varying",
+ "notes": "§2014:14.9.27.3 GR1. An index-name set again from an item that has become non-positive raises the condition at that time (draft); zero, negative, positive, the AFTER level and a function-identifier at the first setting: ec_range_perform_varying."
+}

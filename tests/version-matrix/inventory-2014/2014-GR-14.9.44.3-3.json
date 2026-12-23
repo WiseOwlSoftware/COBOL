@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.44.3-3",
+ "rule-digest": "4cca9cd878c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring; src/WiseOwl.Cobol.Runtime/Verbs/CobolStringOps.cs#UnstringExtract",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/da4_function_sending_operand; conformance:cases/14.9.48-UNSTRING/l1c35_unstring_multichar_delimiter",
+ "notes": "§2014:14.9.44.3 GR3. Arms: literal-1 (da4 U1 split on ' '); identifier-2 (multichar M2 splits on W-AB)."
+}

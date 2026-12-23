@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-13",
+ "rule-digest": "0dda0bb0a5da",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/StartKeyLength.cs#TryCompareLength; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb355_start_length_past_operand; conformance:cases/14.9.41-START/pb355_start_length_national_past_operand; conformance:cases/14.9.41-START/pb1099_record_key_source_national; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "Arms: alphanumeric data-name (pb355), national data-name counted in national positions (pb355 national), alphanumeric record-key-name (pb1099 L1/L2), national record-key-name (pb1099 national L1-L4). A byte count would change the national lines. §2014:14.9.37.3 GR13."
+}

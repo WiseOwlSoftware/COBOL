@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.37.3-19",
+ "rule-digest": "d7c446a3f4d8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#StartFirstLast; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitStart",
+ "test-ref": "conformance:cases/14.9.41-START/pb356_start_first_last_indexed",
+ "notes": "Arms: last record by primary key although the alternate was current (L1=04), primary key of reference (next read at end, L2=10), empty file 23 (EL). §2014:14.9.37.3 GR19."
+}

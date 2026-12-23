@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.14-p1",
+ "rule-digest": "f43e35ebcf5b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Text.cs#Char; src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#Weight",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb59_char_representative; conformance:cases/12.3.7-SPECIAL-NAMES/ca26_char_unicode_pcs; conformance:cases/A.2.9@1985-CHAR-FUNCTION/1989-GR-A_2_9_1-p1",
+ "notes": "§2014:15.14 p1. Arms: the character at that ordinal position of the alphanumeric program collating sequence (pb59 CH1=[C] for CHAR(1) under ALPHABET C ALSO A ALSO B; ca26 round-trips ORD under a literal alphabet); one character (1989-GR-A_2_9_1-p1 LENGTH (CHAR (66)) = 1; its CHAR(66)=A rests on the native ordinal determination)."
+}

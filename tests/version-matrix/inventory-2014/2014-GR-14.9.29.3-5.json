@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-5",
+ "rule-digest": "3991087c18d2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "test-ref": "conformance:cases/14.9.30-READ/l1_read_into_unsuccessful",
+ "notes": "Arms: identifier-1 unchanged (KEEP line); identification of identifier-1 not done (no EC-BOUND-SUBSCRIPT on the unsuccessful READ, with the successful-read control). §2014:14.9.29.3 GR5."
+}

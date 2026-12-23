@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.3-p2",
+ "rule-digest": "7e1d09148f55",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetConditionBinder.cs#SetConditionBinder.BindSetCondition; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ConditionBinder.cs#ConditionBinder.ConditionOf",
+ "test-ref": "conformance:cases/8.4@2002-References/2002-GR-8_4_3-p2; conformance:cases/13.18.63-VALUE/pb560_condition_value_float_and_false_2002",
+ "notes": "§2014:8.4.3 p2. Arms: range and value set tests, SET TO TRUE flips the tests; SET TO FALSE places the FALSE value."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.87",
+ "rule-digest": "21d362f8543f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#RangeCheckedFrom",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_87; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_76-2; conformance:cases/14.9.28-PERFORM/ec_range_perform_varying",
+ "notes": "§2014:14.6.12.1.5 Table 14, fatal (§2014:14.6.12.1.2 GR2): the declarative completes normally and the run unit ends, so the line after the statement is not printed. Arms: name and raising (T14_76-2, ec_range_perform_varying); category (this case)."
+}

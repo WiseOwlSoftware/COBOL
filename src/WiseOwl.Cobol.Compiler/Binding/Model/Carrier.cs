@@ -36,6 +36,9 @@ public enum CarrierKind
     FunctionPointer,
     /// <summary>A message tag (§2023:13.18.60.4 GR9).</summary>
     MessageTag,
+    /// <summary>The run-time-scaled exact value (<c>CobolExact</c>) of the intermediate result item a statement holds a numeric value in that no
+    /// scaled integer of 38 digits is known to hold (<see cref="DataItem.HoldsExactValue"/>); no data description entry has it.</summary>
+    ExactValue,
     /// <summary>An item never stored as a scalar: a group (carried as its record struct) or a description with no picture.</summary>
     Unstored,
 }
@@ -102,6 +105,7 @@ public readonly record struct Carrier
     public static Carrier ProgramPointer { get; } = new(CarrierKind.ProgramPointer);
     public static Carrier FunctionPointer { get; } = new(CarrierKind.FunctionPointer);
     public static Carrier MessageTag { get; } = new(CarrierKind.MessageTag);
+    public static Carrier ExactValue { get; } = new(CarrierKind.ExactValue);
     public static Carrier Unstored { get; } = new(CarrierKind.Unstored);
 
     /// <summary>An object reference to <paramref name="cls"/> (nullable: the COBOL initial state is NULL, §2023:13.18.63). A
@@ -130,6 +134,7 @@ public readonly record struct Carrier
         CarrierKind.ProgramPointer => "ProgramPointer",
         CarrierKind.FunctionPointer => "FunctionPointer",
         CarrierKind.MessageTag => "MessageTag",
+        CarrierKind.ExactValue => "CobolExact",
         CarrierKind.Unstored => "object",
         CarrierKind.None => throw new InvalidOperationException(
             "default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),

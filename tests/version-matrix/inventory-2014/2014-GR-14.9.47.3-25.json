@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-25",
+ "rule-digest": "3c3e804d4eff",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/WriteEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/14.9.51-WRITE/l1c37_write_eop_spelling; conformance:cases/14.8.47@2002-WRITE-STATEMENT/2002-GR-14_8_47_3-24; conformance:cases/9.1.13.11-Implementor-defined-condition-with-unsuccessful-completion/pb526_linage_ec_condition",
+ "notes": "§2014:14.9.47.3 GR25. NOT END-OF-PAGE runs after a successful WRITE without end-of-page (l1c37_write_eop_spelling, 2002-GR-14_8_47_3-24). Only on success: pb526_linage_ec_condition has a WRITE with both phrases that fails (B-W1 FS=90) and prints neither B-EOP1 nor B-NOEOP1."
+}

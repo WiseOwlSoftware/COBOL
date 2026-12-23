@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.44.2-1",
+ "rule-digest": "92c9368e4a99",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#BindUnstring",
+ "test-ref": "conformance:cases/14.9.44@2014-UNSTRING-statement/2014-SR-14_9_44_2-1; conformance:cases/14.9.48-UNSTRING/pb1181-unstring-numeric-literal-delimiter; conformance:cases/14.9.48-UNSTRING/SR-14_9_48_3-1",
+ "notes": "§2014:14.9.44.2 SR1. literal-1 numeric (pb1181-unstring-numeric-literal-delimiter); literal-2 of a wrong category (refusal draft, COBOL1651); accepted forms (SR-14_9_48_3-1). Boolean, zero-length and ALL figurative forms: unit StringUnstringOperandScreenTests."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.9.3-1",
+ "rule-digest": "26097429aaf8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Dec.cs#AnnuityDec; src/WiseOwl.Cobol.Runtime/Values/Numeric/DecArithmetic.cs#DecArithmetic",
+ "test-ref": "conformance:cases/15.9-ANNUITY-function/AR-15_9_3-1; conformance:cases/15.4.1-Numeric-and-integer-functions/pb56_dec_carrier_intrinsics",
+ "notes": "Arms: a) zero rate (prints 0.25); b) non-zero rate (ANNUITY(1,1) prints 2.00)."
+}

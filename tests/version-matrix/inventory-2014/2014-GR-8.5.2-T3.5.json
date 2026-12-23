@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.2-T3.5",
+ "rule-digest": "e92b31780df7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfPic; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules.ClassOfCategory",
+ "test-ref": "conformance:cases/15.21@2002-DISPLAY-OF-FUNCTION/g2dof01-argument-class-national",
+ "notes": "DISPLAY-OF requires class national: national, national-edited and national numeric-edited items are accepted; another class is refused."
+}

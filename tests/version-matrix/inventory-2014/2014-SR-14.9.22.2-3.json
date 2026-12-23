@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-3",
+ "rule-digest": "709f27caafce",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindClassInvoke; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvoke",
+ "test-ref": "conformance:cases/14.9.22@2014-INVOKE-statement/2014-SR-14_9_22_2-3; conformance:cases/14.9.23-INVOKE/pb1136-invoke-class-name-identifier-2; conformance:cases/14.9.23-INVOKE/oo_factory",
+ "notes": "§2014:14.9.22.2 SR3. literal-1 naming an instance method through class-name-1 refused COBOL0825 (draft; the factory-method control runs). Suite arms: identifier-2 with class-name-1 refused (pb1136-invoke-class-name-identifier-2), a factory method invoked (oo_factory). Draft: refute/same-054-drafts/2014-SR-14.9.22.2-3-class-instance.cob."
+}

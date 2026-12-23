@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.5-p5",
+ "rule-digest": "c124e22ba41c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#statementBlock; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolProcedure.g4#conditionalPhrases",
+ "test-ref": "conformance:cases/14@2002-Procedure-division/2002-GR-14_4-p5; conformance:cases/14.9.34-RETURN/pb351-return-at-end-conditional",
+ "notes": "§2014:14.5. An undelimited statement with a phrase is conditional and its phrase runs to the period: 2002-GR-14_4-p5 (IN PHRASE would print); refused as an imperative operand: pb351 (COBOL2796)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.8.4-p2",
+ "rule-digest": "7527a1900c17",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportEntryClausePresence; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportGroupEntry",
+ "test-ref": "conformance:cases/13.7@2002-Report-section/2002-SR-13_7_4-p2-legal; conformance:cases/13.7@2002-Report-section/2002-SR-13_7_4-p2; conformance:cases/13.15-Report-group-description/l1m8-report-first-entry-not-level-1",
+ "notes": "§2014:13.8.4 p2. Arms: order not significant and data-name identifies the group (legal case output order, USE BEFORE REPORTING by name); level 1 with TYPE (no TYPE refused COBOL2247; a level 03 first entry refused COBOL2772); further subordinates."
+}

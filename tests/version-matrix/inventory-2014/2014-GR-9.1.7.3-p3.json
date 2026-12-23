@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-9.1.7.3-p3",
+ "rule-digest": "54eacf36f146",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write",
+ "test-ref": "conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p3; conformance:cases/9.1.7@2002-Organization/2002-GR-9_1_7_3-p1; conformance:cases/14.9.51-WRITE/GR-14_9_51_4-42; conformance:cases/9.1.12@2002-I-O-status/2002-GR-9_1_12_4-2-2",
+ "notes": "§2014:9.1.7.3 p3. Arms: retrieval by alternate key (BY ALT BBBBB); duplicates allowed with DUPLICATES (COUNT 2); refused without it (R3 INVALID 22; header accepts from 2023, matches at 2014)."
+}

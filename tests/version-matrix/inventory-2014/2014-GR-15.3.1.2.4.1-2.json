@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-15.3.1.2.4.1-2",
+ "rule-digest": "5e65957b9c35",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct",
+ "notes": "A negative offset renders \"-\" (OFF-MIN=-2359) and a UTC rendering adjusts upward (UTC-M300 shows 17:34:56)."
+}

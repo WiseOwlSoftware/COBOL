@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.46.3-1",
+ "rule-digest": "a72280b3c589",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ExpandMembers; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DefaultApplies; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#BindElement",
+ "test-ref": "conformance:cases/14.9.46@2014-VALIDATE-statement/2014-GR-14_9_46_3-1; conformance:cases/14.8.46@2002-VALIDATE-statement/2002-GR-14_8_46_3-1; conformance:cases/13.18.17@2014-DEFAULT-clause/2014-GR-13_18_17_3-1; conformance:cases/14.9.46@2014-VALIDATE-statement/2014-GR-14_9_46_3-1-2",
+ "notes": "§2014:14.9.46.3 GR1. Arms: format validation per elementary item of a national group ([F][C]); DEFAULT and DESTINATION on an elementary item of a bit group (B=10); DEFAULT, DESTINATION and VALUE written on national and bit group items apply to the group (second placed case); DEFAULT and DESTINATION in national groups also 2002-GR-14_8_46_3-1 and 2014-GR-13_18_17_3-1."
+}

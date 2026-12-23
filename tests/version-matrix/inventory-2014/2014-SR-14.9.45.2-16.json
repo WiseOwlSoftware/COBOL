@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.45.2-16",
+ "rule-digest": "48247b24383f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/UseStatementBinder.cs#DeclBindUse; src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#Resolve",
+ "test-ref": "conformance:cases/14.9.49-USE/pb365_use_eo_interface_two_pass; conformance:cases/14.9.49-USE/pb365-use-eo-not-in-repository",
+ "notes": "§2014:14.9.45.2 SR16. A class in REPOSITORY accepted (CY365); a class of the group absent from it refused COBOL0859."
+}

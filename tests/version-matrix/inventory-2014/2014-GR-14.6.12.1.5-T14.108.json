@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.108",
+ "rule-digest": "dc3c990f4bd4",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-10; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
+ "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-ec-screen-use",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 108. EC-SCREEN-STARTING-COLUMN is part of the optional screen module (§2014:A.4.1 item 10), not claimed (DOC-A.4.1-10). a42-ec-screen-use is refused at 2014 with COBOL1707 naming it, its only error; accepting the name would remove the diagnostic."
+}

@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9590",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "address-identifier-misplaced",
+      "severity": "error",
+      "title": "An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of class pointer is allowed. Each creates a data item of class pointer (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1, §2023:8.4.3.12.4 GR1). An operand of an arithmetic expression is a numeric data item or a numeric literal (§2023:8.8.1.1), and §2023:13.18.60.3 SR9 names the places a data-pointer data item may be referenced: \"only in a CALL statement, an INITIALIZE statement, an INVOKE statement, a SET statement, a relation condition, a procedure division header, the argument list of an inline invocation of a method, as an argument in a function-identifier, in the RETURNING phrase of an ALLOCATE statement, or in a FREE statement\".",
+      "rule": "ISO §2023:8.4.3.11.4 GR1; §2023:8.8.1.1; §2023:13.18.60.3 SR9",
+      "no1985Rule": "Data-pointers, the ADDRESS OF identifier, the BASED clause and the predefined NULL are not in ANSI X3.23-1985, so the 1985 text has no rule of them."
+    }
+  ]
+}

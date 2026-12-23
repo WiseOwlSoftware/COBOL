@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.59",
+ "rule-digest": "64932b4c8950",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_59; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_48",
+ "notes": "§2014:14.6.12.1.5 Table 14, fatal (§2014:14.6.12.1.2 GR2): the declarative completes normally and the run unit ends, so the line after the statement is not printed. Arms: name and raising (T14_48); category (this case)."
+}

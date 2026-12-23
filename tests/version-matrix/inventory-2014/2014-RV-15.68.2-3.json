@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.68.2-3",
+ "rule-digest": "e26d788150e1",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:wiseowl/cases/15.73.3-Returned-value-rules/standard-binary-pi-2014",
+ "notes": "§2014:15.68.2 RV3 applies only under standard-binary arithmetic, a processor-dependent element WiseOwl does not claim (docs/conformance/2/2.md, docs/conformance/13/2014-DOC-A.3-2.md). The ARITHMETIC IS STANDARD-BINARY clause is refused at 2014 with COBOL0806."
+}

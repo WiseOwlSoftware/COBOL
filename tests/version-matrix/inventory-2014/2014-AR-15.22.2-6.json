@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.22.2-6",
+ "rule-digest": "2fd66bdf560a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.YearToYyyyAt",
+ "test-ref": "conformance:cases/15.23.3-Argument-rules/pb311_date_day_windowing_r6_bounds",
+ "notes": "§2014:15.22.2 AR6, run at 2014: DAY sums 1700 and 9999 evaluate; 1699 and 10000 raise and leave the receiver untouched."
+}

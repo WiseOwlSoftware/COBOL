@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-7.1-T1.12",
+ "rule-digest": "42ae08e09bec",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Pipeline/TextStages.cs#TextStages.LeftDirectives; src/WiseOwl.Cobol.Frontend/Preprocessor/LeapSecondDirectiveProcessor.cs#LeapSecondDirectiveProcessor",
+ "test-ref": "conformance:cases/7@2014-Compiler-directing-facility/2014-GR-7_1-T1_12; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_6-2; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7-T2_6-3; conformance:cases/7.3.15@2014-LEAP-SECOND-directive/2014-GR-7_3_15_3-5",
+ "notes": "§2014:7.1 table, LEAP-SECOND at the compilation stage. Arms: the directive is read against the text after REPLACE (draft: COBOL2652; a directive acted on during text manipulation would be accepted); a directive in a false path is not acted on (T2_6-2); the refused side in plain text (T2_6-3); the units that follow are governed (2014-GR-7_3_15_3-5)."
+}

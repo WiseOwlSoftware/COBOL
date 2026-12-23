@@ -1,5 +1,6 @@
 - **D-INS3 — an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 (§2023:14.9.22.4 GR18,
-  Annex A.2 item 21 e)).** `cite.py --check 14.9.22.4 "If identifier-3, identifier-4, or identifier-5 occupies the same
+  §2014:14.9.21.3 GR18,
+  Annex A.2 item 21 e) in both editions).** `cite.py --check 14.9.22.4 "If identifier-3, identifier-4, or identifier-5 occupies the same
   storage area as identifier-1, the result of the execution of this statement is undefined"` → OK 18); `cite.py
   --check A.2 "occupies the same storage area as the INSPECT identifier"` → OK 21) e). **Determination:** every
   operand value and identifier-1's image are read when the REPLACING pass starts (GR6, GR9), the comparison cycle

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-29",
+ "rule-digest": "ef49f2cf00dd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SetRelativeKey; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/g2_write_relative_io_insert; conformance:cases/14.9.51-WRITE/l1c37_relative_io_insert",
+ "notes": "I-O mode with random and with dynamic access inserts at the number in the relative key (read back by number). Widen both."
+}

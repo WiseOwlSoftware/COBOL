@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.47.2-16",
+ "rule-digest": "ec691222c6cd",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindWrite",
+ "test-ref": "conformance:cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-feature-mnemonic-write-85; conformance:cases/12.3.7-SPECIAL-NAMES/pb862-write-advancing-device-mnemonic",
+ "notes": "§2014:14.9.47.2 SR16. Arms: a feature-name mnemonic (C01) accepted, pb7029 (status 00 lines); a device-name mnemonic refused (COBOL2243), pb862."
+}

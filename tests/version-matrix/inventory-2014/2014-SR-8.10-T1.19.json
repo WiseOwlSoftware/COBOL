@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.10-T1.19",
+ "rule-digest": "d8d8f38c39de",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_15; conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
+ "notes": "§2014:8.10. Reserving ERASE everywhere would refuse T1_15; not recognizing it in the screen entry would lose a42-screen-erase's 'COBOL1560: the ERASE clause'. Arms: keyword in the screen description entry: a42-screen-erase (screen handling is not claimed, docs/conformance, so the keyword is recognized and refused); user-defined word elsewhere: T1_15."
+}

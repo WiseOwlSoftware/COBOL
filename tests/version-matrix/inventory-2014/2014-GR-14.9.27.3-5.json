@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.27.3-5",
+ "rule-digest": "6d2361e6cefc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ControlFlowEmitter.cs#ControlFlowEmitter.EmitOutOfLinePerform",
+ "test-ref": "conformance:cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03",
+ "notes": "Arm: a set entered by GO TO after being performed falls through into the next paragraph (A3, B, C); a return left armed would print M1 or M2 again. Widen to 2014."
+}

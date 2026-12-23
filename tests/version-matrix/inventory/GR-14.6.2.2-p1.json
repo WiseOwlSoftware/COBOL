@@ -3,7 +3,7 @@
  "rule-digest": "29f6bef0de26",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
- "test-ref": "conformance:cases/_unassigned/pb168_recursive_record_area; conformance:cases/14.9.4-CALL/pb133_instance_restore; conformance:cases/14.6.2.3-Initial-and-last-used-states-of/element_active_while_any_instance_is; conformance:cases/14.6.2.2-Active-state/element_active_while_any_instance_is",
+ "test-ref": "conformance:cases/_unassigned/pb168_recursive_record_area; conformance:cases/14.9.4-CALL/pb133_instance_restore; conformance:cases/14.6.2.2-Active-state/element_active_while_any_instance_is; conformance:cases/14.6.2.2-Active-state/element_active_while_any_instance_is",
  "editions": "2002,2014,2023",
  "notes": "§2023:14.6.2.2: recursive activation with several instances; the element is active while any instance is (element_active_while_any_instance_is)."
 }

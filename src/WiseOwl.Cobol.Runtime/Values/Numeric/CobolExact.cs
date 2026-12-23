@@ -435,6 +435,13 @@ public readonly struct CobolExact
             : CobolBig.QuotientAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
     }
 
+    /// <summary><see cref="QuotientAtScale"/> into the unsigned 16-byte binary container (<see cref="ToUnscaledMagnitude"/>).</summary>
+    [GeneratedCodeCallable]
+    public static UInt128 QuotientMagnitudeAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer) =>
+        TryBinary64Operands(a, b, out _, out _)
+            ? (UInt128)Int128.Abs(QuotientAtScale(a, b, toScale, mode, checkedTransfer))
+            : CobolBig.QuotientMagnitudeAtScale(a.AsBig(), b.AsBig(), toScale, mode, checkedTransfer);
+
     /// <summary>The final-transfer quotient on the 256-bit form: both operands on it, the dividend's alignment to the receiver's scale
     /// on it, and the truncated quotient and the divisor within 128 bits (so the remainder is, and <see cref="RoundingRule"/>
     /// rounds it once). Anything wider is the third form's, which is exact at any size.</summary>
@@ -502,7 +509,8 @@ public readonly struct CobolExact
         return new(reciprocal, CobolDec.FractionDigits(reciprocal));
     }
 
-    /// <summary>⛔ THE NATIVE POWER WITH A NON-INTEGER EXPONENT OVER AN EXACT OPERAND: the binary64
+    /// <summary>⛔ THE NATIVE POWER OF AN EXACT OPERAND WHOSE EXPONENT THE COMPILER DID NOT PROVE AN INTEGER: the exact power
+    /// (<see cref="Pow"/>) when the exponent is an integer and neither operand is a binary64, else the binary64
     /// approximation of §2023:8.8.1.3, in the kind of its operands. A float ITEM's content owns the operation it takes part in
     /// (<see cref="TryBinary64Operands"/>), so <c>M ** FUNCTION MAX (F M2)</c> is <c>M ** F</c> when MAX selected F, a run-time fact the
     /// compiler cannot see: the result is then a float item's content (<see cref="FromBinary64"/>) and lands by its exact binary value;
@@ -515,6 +523,10 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)
     {
+        // An exponent whose carrier the compiler could not prove an integer (FUNCTION FACTORIAL (N), N * NUMVAL ("1")) is one by value
+        // here, and an integer exponent over an exact base is the exact power (§2023:8.8.1.3's implementor determination, DOC-A.1-123).
+        if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryIntegerExponent(out Int128 n))
+            return Pow(b, n);
         bool floatItem = b._isFloatContent || e._isFloatContent;
         double x = b._isFloatContent ? b._binary64 : b.ToDouble(), y = e._isFloatContent ? e._binary64 : e.ToDouble();
         double r = (negativeBaseRealRoots, taken) switch
@@ -568,6 +580,14 @@ public readonly struct CobolExact
         : _isBig ? _big.ToUnscaled(toScale, mode, checkedTransfer)
         : _sdidi ? CobolWide.From(_dec.Sig).ToUnscaled(-_dec.Exp, toScale, mode, checkedTransfer)
         : _wide.ToUnscaled(_scale, toScale, mode, checkedTransfer);
+
+    /// <summary>⛔ THE FINAL TRANSFER INTO THE UNSIGNED 16-BYTE BINARY CONTAINER, whose values reach 2^128 - 1 (DOC-A.1-208), past
+    /// <see cref="Int128.MaxValue"/>, the ceiling of <see cref="ToUnscaled"/>: the value's magnitude in <c>[0, 2^128)</c>, rounded once in
+    /// the receiver's <paramref name="mode"/>. It is the exact lane's twin of <c>CobolDec.ToUnscaledMagnitude</c>; a magnitude of 2^128 or
+    /// more has the disposition of <see cref="ToUnscaled"/>.</summary>
+    [GeneratedCodeCallable]
+    public UInt128 ToUnscaledMagnitude(int toScale, CobolRounding mode, bool checkedTransfer) =>
+        IsNonFinite(out _) ? (UInt128)Int128.Abs(ToUnscaled(toScale, mode, checkedTransfer)) : AsBig().ToUnscaledMagnitude(toScale, mode, checkedTransfer);
 
     /// <summary>The value on the wide form at a scale of at least 0 (an integer the product of a positive exponent left at a
     /// negative scale written out there), or false for an SDIDI value, an arbitrary-precision one, or one that leaves the form when
@@ -630,6 +650,23 @@ public readonly struct CobolExact
         int order = CobolWide.Compare(wide._wide, wide._scale, w, s);
         return aWide ? order : -order;
     }
+
+    /// <summary>⛔ THE UNSIGNED BINARY VALUE OF A BIT CONFIGURATION, most-significant position first ('0' and '1' only): on the 256-bit
+    /// form up to its 256 positions, else on the arbitrary-precision form.</summary>
+    internal static CobolExact OfBits(string bits)
+    {
+        if (bits.Length > 256) return Of(CobolBig.FromBits(bits), 0);
+        UInt128 hi = 0, lo = 0;
+        foreach (char c in bits)
+        {
+            hi = (hi << 1) | (lo >> 127);
+            lo = (lo << 1) | (uint)(c - '0');
+        }
+        return new(CobolWide.FromParts(false, hi, lo), 0, 0);
+    }
+
+    /// <summary>The magnitude of an integer value as little-endian bytes (<see cref="CobolBig.IntegerMagnitudeBytes"/>).</summary>
+    internal byte[] IntegerMagnitudeBytes() => AsBig().IntegerMagnitudeBytes();
 
     /// <summary>A COMPUTED value (a sum, a difference, a remainder) rounded ONCE to the SDIDI's 34 digits in <paramref name="mode"/>, where
     /// <see cref="Image"/>'s round-to-odd is the lowering of an operand that something else rounds next: an SDIDI as itself.</summary>

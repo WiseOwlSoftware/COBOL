@@ -57,7 +57,7 @@ public sealed class CarrierClosedTests
                  {
                      Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single,
                      Carrier.Decimal, Carrier.String, Carrier.Pointer, Carrier.ProgramPointer, Carrier.FunctionPointer,
-                     Carrier.MessageTag, Carrier.Unstored,
+                     Carrier.MessageTag, Carrier.ExactValue, Carrier.Unstored,
                  })
         {
             Assert.NotEqual(CarrierKind.None, c.Kind);

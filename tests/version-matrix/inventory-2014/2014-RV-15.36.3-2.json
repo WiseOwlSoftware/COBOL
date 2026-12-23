@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.36.3-2",
+ "rule-digest": "6ac407e35299",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#EmitFormatted",
+ "test-ref": "conformance:cases/15.40.4-Returned-value-rules/l1_fdt_utc_adjust_vs_offset_direct; conformance:cases/_unassigned/pb2629_leap_second_utc_offset; conformance:cases/_unassigned/r25_utc_roll_date_range",
+ "notes": "§2014:15.36.3 RV2. UTC lines for +300, -300, +345 and -345 show the adjusted time."
+}

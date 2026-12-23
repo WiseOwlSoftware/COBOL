@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.40.2-4",
+ "rule-digest": "bd1d55785a2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#ScreenResultant",
+ "test-ref": "conformance:cases/14.9.44-SUBTRACT/l1_subtract_giving_resultant_categories; conformance:cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric",
+ "notes": "§2014:14.9.40.2 SR4. Arms: numeric and numeric-edited identifier-3: the two result lines of resultant_categories; any other category refused: giving-alphanumeric (COBOL1675)."
+}

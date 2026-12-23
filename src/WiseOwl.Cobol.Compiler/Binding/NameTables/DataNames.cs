@@ -206,7 +206,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     }
 
     /// <summary>Every data description entry of this unit that declares a data-name (levels 01-49, 66 and 77; never a constant
-    /// entry, a condition-name or FILLER), keyed by that name, each list in the order the entries were declared, BEFORE any of
+    /// entry, a condition-name or FILLER), keyed by that name, and by the data-name-3 its CAPACITY IN phrase defines (§2023:13.18.38.3 SR30), each list in the order the entries were declared, BEFORE any of
     /// them binds: how a constant entry that measures an item described after it finds the entry to bind first (the entry order of
     /// <c>DataBinder.EntryOrder.cs</c>). A table keyed by a COBOL name, so the symbol table's
     /// (docs/rearchitecture/DESIGN-listing.md section 6.7.1); its values are places in the source, never a symbol.</summary>
