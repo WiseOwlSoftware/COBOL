@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-12.3-p1",
+ "rule-digest": "cef20eff9fe3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#configurationSection; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/12@2002-Environment-division/2002-GR-12_2-p1; conformance:cases/12.2@2002-CONFIGURATION-SECTION/2002-GR-12_2_4-p1; conformance:cases/12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH/g2obj01_object_computer_contained; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002_currency_string_and_symbol; conformance:cases/12.3.7-SPECIAL-NAMES/pb490_simple_insertion_comma_mode; conformance:cases/12.3.7-SPECIAL-NAMES/pb4108-symbolic-literal-then-constant-ordinals; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-GR-12_2_6_3-4-2; conformance:cases/11.2@2002-CLASS-ID-PARAGRAPH/g2-classid-as-externalized",
+ "notes": "§2014:12.3 p1. Arms: SOURCE-COMPUTER (12_2_4); OBJECT-COMPUTER (g2obj01 collating output); currency sign; decimal point (pb490); symbolic characters (pb4108); switch mnemonics (12_2_6_3-4-2); alphabet-names (g2obj01); class-names and intrinsic names reserved by REPOSITORY (12_2-p1, HEX and UPPER-CASE); local name for an external resource (CLASS K AS \"G2CLNEXT\")."
+}

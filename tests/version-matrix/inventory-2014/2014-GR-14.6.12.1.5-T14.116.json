@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.6.12.1.5-T14.116",
+ "rule-digest": "bf18b6a300a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#TryResolve",
+ "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_116; conformance:cases/14.5.12@2002-Condition-handling/2002-GR-14_5_12_1-p4",
+ "notes": "§2014:14.6.12.1.5 Table 14 row 116. Arms: the name EC-SIZE-ZERO-DIVIDE is raised under checking (this case prints it from the declarative, as do the cases listed with it); fatal (§2014:14.6.12.1.2): this case never prints AFTER."
+}

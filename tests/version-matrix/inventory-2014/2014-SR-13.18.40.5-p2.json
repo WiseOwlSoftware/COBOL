@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p2",
+ "rule-digest": "ae9c4430ff3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
+ "test-ref": "conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-p2-legal",
+ "notes": "§2014:13.18.40.5 p2. Table10Rows equals the 2014 Table 11 transcription in all 576 cells (script). x permits, not necessarily adjacently (ZZ,ZZ9.99-); blank prohibits (9Z9 refused COBOL1935)."
+}

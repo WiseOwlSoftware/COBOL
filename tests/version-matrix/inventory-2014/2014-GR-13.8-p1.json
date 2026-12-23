@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-13.8-p1",
+ "rule-digest": "7e719e424b49",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolReportWriter.g4#reportDescriptionEntry; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportDescriptionHasGroup",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_7-p1; conformance:cases/13.2-Data-division-structure/pb1226-rd-without-report-group; conformance:cases/IV.6.3.2.2@1985-Data-Division-Structure/pb5924-group-before-rd-85",
+ "notes": "§2014:13.8 p1. Arms: reports written to report files, each an RD followed by one or more report groups (2002-GR-13_7-p1: R1 LINE 5, R2 LINE 7); an RD with no group is refused COBOL2708 (pb1226-rd-without-report-group); a description begins with the RD, so a report group ahead of every RD is refused (pb5924-group-before-rd-85, COBOL0001 at 2014 too)."
+}

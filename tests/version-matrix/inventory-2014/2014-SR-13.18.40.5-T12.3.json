@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-T12.3",
+ "rule-digest": "26706184526d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#AnalyzeLocaleEdited",
+ "test-ref": "conformance:wiseowl/cases/13.18.40@2014-PICTURE-clause/2014-SR-13_18_40_2-31-point-twice; conformance:cases/13.16.38@2002-PICTURE-CLAUSE/2002-SR-13_16_38_5-T12_1-2",
+ "notes": "§2014:13.18.40.5 Table 12, row '.'. The blank cell '.' before '.' is refused (2014-SR-13_18_40_2-31-point-twice, PIC 9.9.9 LOCALE, which by its nature also breaks SR31); the four x cells are accepted (T12_1-2, ROWDOT line)."
+}
