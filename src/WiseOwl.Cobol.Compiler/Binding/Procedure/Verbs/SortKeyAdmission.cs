@@ -138,11 +138,6 @@ internal static class SortKeyAdmission
                 "an occurs-depending group item (ISO §2023:13.18.38.4 GR8)",
                 y2002: "an occurs-depending group item, a variable-length data item (ISO §2002:13.16.36.3 GR8)",
                 y2014: "an occurs-depending group item (ISO §2014:13.18.38.3 GR8)");
-        // COBOL-85's rule is one sentence about that one shape (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the shapes a variable-length
-        // group and a dynamic-length item are COBOL-2014's.
-        if (shape is not null && edition.Year < 2002)
-            return $"{verb} key '{name}' is {shape}: \"The data items identified by key data-names must not be group items that "
-                + $"contain variable occurrence data items\" ({clause} c))";
         if (shape is not null)
         {
             string quoted = "A key data item shall not " + rules switch
@@ -155,10 +150,15 @@ internal static class SortKeyAdmission
                 _ => "be a variable-length group, an occurs-depending-on data item, a dynamic-length elementary item "
                     + "or an item subordinate to a dynamic-capacity table",
             };
-            // COBOL-2002 prints one sentence for the three rules (§2002:14.8.36.2 SR6d, SR14d, and §2002:14.8.23.2 SR4d).
-            return $"{verb} key '{name}' is {shape}: \""
-                + edition.Cite(quoted, quoted, y2002: "The data items identified by key data-names shall not be variable-length data items", y2014: quoted)
-                + $"\" ({clause} d))";
+            quoted = $"\"{quoted}\" ({clause} d))";
+            // COBOL-85 prints one sentence, about an occurs-depending group alone (§1985:XI.4.4.3 SR4c, §1985:XI.4.1.3 SR4c); the shapes a
+            // variable-length group and a dynamic-length item are COBOL-2014's. COBOL-2002 prints one sentence for the three rules
+            // (§2002:14.8.36.2 SR6d, SR14d, and §2002:14.8.23.2 SR4d).
+            return $"{verb} key '{name}' is {shape}: "
+                + edition.Cite("\"The data items identified by key data-names must not be group items that contain variable occurrence data "
+                        + $"items\" ({clause} c))",
+                    quoted,
+                    y2002: $"\"The data items identified by key data-names shall not be variable-length data items\" ({clause} d))", y2014: quoted);
         }
         return null;
     }

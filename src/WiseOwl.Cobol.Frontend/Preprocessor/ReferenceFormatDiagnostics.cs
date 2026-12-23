@@ -125,7 +125,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// so its D line is a comment line and <c>&gt;&gt;D</c> is commentary text, never refused.</summary>
     public void OnFloatingDebuggingOnFixedIndicator(string file, int line, int column)
     {
-        if (dialectLevel < 2002) return;
+        if (!Edition.HasCompilerDirectives) return;
         diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingDebuggingOnFixedIndicator.Code,
             "a floating debugging indicator (>>D) shall not be specified on a line that contains a fixed debugging "
             + "indicator or a fixed continuation indicator (ISO/IEC 1989:2002 clause 6.1.2.1 SR8)", At(file, line, column), default);
@@ -148,7 +148,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     /// comment line: COBOL-2002's logical conversion (§2002:6.4 p1; §2002:6.2.7 p3), and the later editions, which have the conversion and
     /// no debugging line. COBOL-85 has no logical conversion.</summary>
     [EditionDerived]
-    public bool ContinuationPrecedesDebuggingMode => dialectLevel >= 2002;
+    public bool ContinuationPrecedesDebuggingMode => Edition.HasLogicalConversion;
 
     /// <summary>COBOL3473 where <see cref="ContinuationPrecedesDebuggingMode"/>: a debugging line between the parts of a continued literal,
     /// refused whatever its unit's WITH DEBUGGING MODE says, at its indicator.</summary>
@@ -365,7 +365,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     {
         switch (element)
         {
-            case BrokenElement.OpeningDelimiter when dialectLevel >= 2002:
+            case BrokenElement.OpeningDelimiter when Edition.HasLogicalConversion:
                 OnSplitSeparator(file, line, text);
                 break;
             case BrokenElement.CobolWord when !_wordFlagged

@@ -71,7 +71,6 @@ internal sealed class CheckSignClausesPass : IBindPass
     /// clause applies neither to it nor below it.</summary>
     private static void GateGroupSignSubordinates(DataBinder binder, DataItem group)
     {
-        if (binder.Edition.DialectLevel >= 2002) return;
         string where = $"data item '{group.DisplayName}'";
         using var _ = binder.Edition.At(group);
         if (!DataItem.DescendantsOf(group).Any(IsSignedNumericEntry))

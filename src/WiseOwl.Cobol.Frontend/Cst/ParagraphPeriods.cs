@@ -36,7 +36,7 @@ public sealed record ParagraphPeriod(GeneralFormat Format, string Printed, Type?
     /// I-O-CONTROL format prints the <see cref="OwnSentence"/> clause as one (§2023:12.4.6.2). In a format whose clauses have a bracket
     /// of their own inside the bracket that holds the period, a sentence may be written as its period alone.</summary>
     [EditionDerived]
-    public int SentencesIn(EditionInfo edition) => OwnSentence is not null && edition.Year >= 2023 ? 2 : 1;
+    public int SentencesIn(EditionInfo edition) => OwnSentence is not null && edition.IoControlPrintsTwoSentences ? 2 : 1;
 
     /// <summary>The rule that binds the punctuation a format prints, in the edition in force: §2023:5.2.1, and at COBOL-85
     /// §1985:IV.4.2.1 SR3 (the separator period "must be used only to indicate the end of a sentence, or as shown in formats").</summary>

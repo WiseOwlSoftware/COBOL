@@ -239,12 +239,12 @@ internal readonly record struct ArgPredicate(ArgPredicateKind Kind, string Claus
         new(ArgPredicateKind.CharacterCategory, clause, Since: since);
 
     /// <summary>Does the rule of <paramref name="editionYear"/> (85, 2002, 2014, 2023) state this predicate?</summary>
-    public bool AppliesAt(int editionYear) => editionYear >= Since;
+    public bool AppliesAt(int editionYear) => new EditionWindow(Since).IsInForceAt(editionYear);
 
     /// <summary>A message's words where they follow whether the edition states this predicate: <paramref name="stated"/> from
     /// <see cref="Since"/> on, <paramref name="otherwise"/> before it.</summary>
     public string Words(EditionInfo edition, string stated, string otherwise) => edition.Cite(
-        Since <= 85 ? stated : otherwise, stated, Since <= 2002 ? stated : otherwise, Since <= 2014 ? stated : otherwise);
+        AppliesAt(85) ? stated : otherwise, stated, AppliesAt(2002) ? stated : otherwise, AppliesAt(2014) ? stated : otherwise);
 }
 
 /// <summary>A §15.x.3 rule about the argument list AS A WHOLE, which no per-position code can express.</summary>

@@ -44,7 +44,7 @@ internal readonly record struct IntegerSlot(IntegerSlotKind Kind, string Basis, 
 
     /// <summary>This slot at the targeted edition: a zero-permitting rule the edition does not have is the default.</summary>
     internal IntegerSlot At(int dialectLevel) =>
-        Kind == IntegerSlotKind.ZeroPermitted && dialectLevel < Since ? Default : this;
+        Kind == IntegerSlotKind.ZeroPermitted && !new EditionWindow(Since).IsInForceAt(dialectLevel) ? Default : this;
 }
 
 /// <summary>
