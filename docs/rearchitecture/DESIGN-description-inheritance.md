@@ -103,23 +103,23 @@ All counts are of `src/` at the head this branch was cut from, comment lines lef
 
 | Field | Holds at entry bind | Holds later | Rewritten after entry bind at |
 |---|---|---|---|
-| `Pic` | the PICTURE analyzed with the entry's own USAGE; on a group, a profile "synthesized" for a picture-less usage | the effective profile | 20 statements in 9 files (11 in `DescriptionInheritance.cs`) |
+| `Pic` | the PICTURE analyzed with the entry's own USAGE; on a group, a profile "synthesized" for a picture-less usage | the effective profile | 21 statements in 8 files (11 in `DescriptionInheritance.cs`) |
 | `OwnUsage` | the written USAGE | also a copied one (`CopyEntryDescription`) and one taken from another entry's group (`TypeExpansion.cs`, SAME AS GR3) | 2 |
 | `OwnSign` | the written SIGN | also a copied or transferred one, or null after a refusal (`CheckSignClausesPass`) | 3 |
 | `Synchronized` | the written clause | the group's, on each leaf (`InheritSynchronized`), or null after a refusal | 3 |
 | `GroupUsage` | the written clause | also the enclosing group's (`ImplyGroupUsage`), or none after a refusal | 3 |
-| `RawValue`, `TableValues` | the written VALUE | also the type's; null after a refusal | 6 and 8 |
+| `RawValue`, `TableValues` | the written VALUE | also the type's; a screened literal; null after a refusal | 5 and 6 |
 
 Because the field cannot say which it holds, the code keeps the answer elsewhere:
 
 | Device | Count | What it records |
 |---|---|---|
-| `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` (`PicPending`) | 15, 8 and 22 references | whether `Pic` was written, implied by USAGE, implied by VALUE, or is still owed |
+| `PicIsUsageSynthesized`, `PicIsValueImplied`, `Pending` (`PicPending`) | 15, 8 and about 20 references | whether `Pic` was written, implied by USAGE, implied by VALUE, or is still owed |
 | `ClauseFacts.SignClauseWritten`, `ValueClauseWritten`, `SameAsWritten` | 3 side tables keyed by item | that the entry itself wrote the clause |
 | `ValueCopiedFrom`, `ExternalFromType` | 7 and 20 references | that a clause came through a copy |
 | `DescriptionDemand.PictureAsWritten`, `_picAsWrittenAhead`, `_completedAhead` | 1 snapshot type, 2 tables | what `Pic` was before the usage walk, for a subtree that was completed early |
 | `ClonedFrom`, `ReferenceSite`, `IsCopiedUnder`, `EditionContext.Muted` | 27, 30, 9 and 5 uses | whether a fault belongs to the declaration or to the place of the copy, decided at each rule |
-| Five forest walks (`ConformanceForest`, `CompositionForest`, `DeclaredForest`, `ClauseResolutionForest`, `AllItems`) | 37 calls | whether a rule's subject is the written entry or the composed one, decided by the choice of walk |
+| Five forest walks (`ConformanceForest`, `CompositionForest`, `DeclaredForest`, `ClauseResolutionForest`, `AllItems`) | 45 calls | whether a rule's subject is the written entry or the composed one, decided by the choice of walk |
 
 Eight readers ask both fields because neither is the usage of an item: `d.Pic?.Usage ?? d.OwnUsage` and its variants
 in `CheckConditionNameAssociationsPass`, `CheckUsageDeclarationsPass` (twice), `ResolveRedefinesPass`,
@@ -164,8 +164,8 @@ five places: the TYPE subject, the SAME AS subject, `TypeExpansion.CloneItem` (a
 ### 3.5 Order
 
 The description of an item is complete after four passes in a fixed order (`SynthesizeImpliedPicturesPass`,
-`ExpandTypesPass` with `InheritSynchronized` inside it, `UsageInheritancePass`, `InheritSignClausesPass`), separated
-by eight checking passes. `BindPipeline.ValidateDag` checks a phase number per pass. It does not check which fields a
+`ExpandTypesPass` with `InheritSynchronized` inside it, `UsageInheritancePass`, `InheritSignClausesPass`), with
+eleven other passes between them, ten of them checks. `BindPipeline.ValidateDag` checks a phase number per pass. It does not check which fields a
 pass reads.
 
 A constant entry may measure an item before the pipeline runs. `DescriptionDemand.CompleteDescriptionAhead` then runs
@@ -489,7 +489,7 @@ origins `Placement(A)` and `Own(G's USAGE clause)`, so the message names `G` and
 
 **SAME AS of an item inside a type.** A member of a declaration is referenced "only as subordinate items of groups
 defined using the type-name" (§2023:13.18.58.4 GR1), and data-name-1 is "an elementary item or a level 1 group item"
-(§2023:13.18.49.3 SR7), so the source is a placed member: `01 R TYPE T.`, `01 S SAME AS X OF R.` In force at `S`:
+(§2023:13.18.49.3 SR7), so the source is a placed member: with `T` as above, `01 R TYPE T.`, `01 S SAME AS X OF R.` In force at `S`:
 what is in force at `X` of `R`, less the SAME AS exclusions, wrapped in `Composed(Site: S)`; and, by GR3, the USAGE
 of the nearest group above `X` of `R` whose `GroupDescription.Kind` is alphanumeric or strongly typed, with origin
 `Transferred(..., By: GR3)`. That needs `Describe(R)`, asked on demand. `S` is 2 bytes whether `R` is described
