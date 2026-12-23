@@ -634,7 +634,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
         var value = Intrinsics.RenderNum(n);
         // a function of a string class reads its arguments where its characters are formed (IntrinsicRenderer.RenderStringNode)
-        return FunctionValue(Bounded(n.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean ? value : Arguments.Evaluated(value)));
+        return FunctionValue(Bounded(n.ResultCategory is PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean ? value : Arguments.Evaluated(n, value)));
     }
 
     /// <summary>A function's scaled value whose body returns an <c>int</c> or a <c>long</c> (LENGTH, ORD, a position, a date) states that carrier's digit bound, so an
