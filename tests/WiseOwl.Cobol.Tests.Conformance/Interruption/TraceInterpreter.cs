@@ -22,7 +22,7 @@ internal sealed class World
 }
 
 /// <summary>What a cell must show: the texts displayed, in order, and the items after the statement.</summary>
-/// <param name="Trace">The displayed texts.</param>
+/// <param name="Trace">The displayed texts. One that ends with <see cref="TraceInterpreter.Optional"/> may be absent: the standard does not say whether it is displayed.</param>
 /// <param name="Items">The items.</param>
 /// <param name="Rules">The rules that were applied, each in the edition's own text.</param>
 /// <param name="Open">Why the standard leaves the whole cell open; null when it does not.</param>
@@ -41,6 +41,9 @@ internal sealed class TraceInterpreter
         /// <summary>At the next step.</summary>
         GoesOn,
 
+        /// <summary>At the next report item.</summary>
+        ItemLeft,
+
         /// <summary>At the implicit CONTINUE after the statement.</summary>
         Left,
 
@@ -58,6 +61,10 @@ internal sealed class TraceInterpreter
     private readonly List<string> _rules = [];
     private string? _open;
     private bool _handled;
+    private bool _notActivated;
+
+    /// <summary>Marks a text of a trace that may be absent.</summary>
+    public const string Optional = "?";
 
     private TraceInterpreter(Cell cell, bool ending) => (_cell, _ending) = (cell, ending);
 
@@ -77,6 +84,7 @@ internal sealed class TraceInterpreter
     {
         foreach (Step step in steps)
         {
+            if (_notActivated && step is not Step.Identify) return Flow.Left;
             Flow flow = Run(step);
             if (flow != Flow.GoesOn) return flow;
         }
@@ -104,12 +112,14 @@ internal sealed class TraceInterpreter
                 return Operation(meets.Condition);
             case Step.Meets:
                 return Flow.GoesOn;
-            case Step.Choose choose:
-                return Run(choose.Test(_world) ? choose.Then : choose.Else);
+            case Step.Provoked provoked:
+                return Run(_cell.Point.Kind == PointKind.Operation ? provoked.Then : provoked.Else);
             case Step.Until until:
                 return Repeat(until);
             case Step.Separate separate:
                 return RunSeparate(separate);
+            case Step.ReportItem item:
+                return Run(item.Steps) is var flow && flow == Flow.ItemLeft ? Flow.GoesOn : flow;
             default:
                 throw new InvalidOperationException($"no rule executes a {step.GetType().Name}");
         }
@@ -142,7 +152,7 @@ internal sealed class TraceInterpreter
 
     private Flow Identify(Step.Identify identify)
     {
-        _trace.Add($"f{identify.Position}");
+        _trace.Add($"f{identify.Position}{(_notActivated ? Optional : "")}");
         if (_cell.Point.Position != identify.Position) return Flow.GoesOn;
         Apply(identify.Rule);
         if (_cell.Point.Kind == PointKind.Raises) return Nonfatal("EC-USER-A", identifying: true);
@@ -165,7 +175,10 @@ internal sealed class TraceInterpreter
             Apply(condition.EndRule!);
             return Flow.Left;
         }
-        return Nonfatal(condition.Name, identifying: false);
+        Flow flow = Nonfatal(condition.Name, identifying: false);
+        if (flow != Flow.GoesOn) return flow;
+        Apply(condition.EndRule!);     // the statement goes on with what its rules give for the condition: its end
+        return Flow.Left;
     }
 
     /// <summary>A nonfatal condition: the edition's general rule, unless the statement has one of its own.</summary>
@@ -223,20 +236,28 @@ internal sealed class TraceInterpreter
                 Apply(Rules.SizeErrorPhraseCeases);
                 return Flow.Left;
             case StatementRule.Call:
-                Apply(Rules.CallArguments);
-                return Flow.Left;
+                return NotActivated(Rules.CallArguments);
             case StatementRule.Invoke:
-                Apply(Rules.InvokeArguments);
-                return Flow.Left;
+                return NotActivated(Rules.InvokeArguments);
             case StatementRule.Generate:
                 Apply(Rules.GenerateItems);
-                return Flow.Left;     // the item, which is a separate step
+                return Flow.ItemLeft;
             case StatementRule.Terminate:
                 Apply(Rules.TerminateItems);
-                return Flow.Left;
+                return Flow.ItemLeft;
             default:
                 throw new InvalidOperationException($"{own} has no rule");
         }
+    }
+
+    /// <summary>No element is activated. The arguments are evaluated together, and the rule that ends the statement after the condition does not say whether those that follow the
+    /// interrupted one still are; COBOL-2023 leaves the statement when a USE procedure returns.</summary>
+    private Flow NotActivated(Rule rule)
+    {
+        Apply(rule);
+        if (_cell is { Edition: >= 2023, Handler: Handler.UseCompletes }) return Flow.Left;
+        _notActivated = true;
+        return Flow.GoesOn;
     }
 
     /// <summary>A fatal condition: the statement stops where it is; only a RESUME statement continues the run unit.</summary>

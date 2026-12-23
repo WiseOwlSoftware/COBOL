@@ -39,14 +39,27 @@ internal static class InterruptionMatrix
                 if (value != expected.Items[name]) items.Append($"\n      {name}: expected [{expected.Items[name]}], observed [{value}]");
             }
         bool ended = !ending || observed is null || (observed.ExitCode != 0 && observed.Items.Count == 0);
-        if (expectedTrace == observedTrace && items.Length == 0 && ended) return null;
+        if (observed is not null && Shows(expected.Trace, observed.Trace) && items.Length == 0 && ended) return null;
         string unended = ended ? "" : $"\n      the run unit was to end abnormally; it ended with exit code {observed!.ExitCode}";
         string stopped = !ending && observed is { Items.Count: 0 } ? $"\n      the run ended in the cell with exit code {observed.ExitCode}: {observed.Detail}" : "";
         return $"  {cell}\n      statement: {cell.Form.Statement}\n      expected trace: {expectedTrace}\n      observed trace: {observedTrace}{items}{unended}{stopped}\n      by "
             + string.Join("\n      by ", expected.Rules);
     }
 
-    /// <summary>Compares <paramref name="cells"/>, and fails with every cell that differs and is not a known failure, and with every known failure that does not differ.</summary>
+    /// <summary>Whether <paramref name="observed"/> is <paramref name="expected"/>, with or without each text that may be absent.</summary>
+    private static bool Shows(IReadOnlyList<string> expected, IReadOnlyList<string> observed)
+    {
+        int next = 0;
+        foreach (string text in expected)
+        {
+            bool optional = text.EndsWith(TraceInterpreter.Optional, StringComparison.Ordinal);
+            if (next < observed.Count && observed[next] == (optional ? text[..^TraceInterpreter.Optional.Length] : text)) next++;
+            else if (!optional) return false;
+        }
+        return next == observed.Count;
+    }
+
+    /// <summary>Compares the cells of <paramref name="form"/>, and fails with every cell that differs and is not a known failure, and with every known failure that does not differ.</summary>
     public static void Verify(string form, int edition, string backend, bool ending)
     {
         StatementForm declared = StatementForms.All.Single(f => f.Name == form);
@@ -97,6 +110,39 @@ public abstract class StatementInterruptionTestsBase<TSlot>
     [Theory]
     [MemberData(nameof(EndingForms))]
     public void FatalCondition_EndsTheRunUnit(string form, int edition, string backend) => InterruptionMatrix.Verify(form, edition, backend, ending: true);
+}
+
+/// <summary>The tables of the interruption matrix: they need no program.</summary>
+public sealed class StatementInterruptionTableTests
+{
+    /// <summary>Every edition's cells, with whether each ends the run unit.</summary>
+    private static IEnumerable<(Cell Cell, bool Ending)> Cells() => InterruptionMatrix.Editions.SelectMany(e =>
+        InterruptionRun.CellsOf(e).Select(c => (c, false)).Concat(InterruptionRun.EndingOf(e).Select(c => (c, true))));
+
+    /// <summary>Every form of every known failure exists and has a cell that the entry lists, and no cell is listed twice.</summary>
+    [Fact]
+    public void KnownFailures_ListCellsOfTheMatrix()
+    {
+        var cells = Cells().Select(c => c.Cell).ToList();
+        foreach (KnownFailure known in KnownFailures.All)
+            foreach (string form in known.Forms)
+                Assert.True(cells.Any(c => c.Form.Name == form && known.Lists(c)), $"{known.Note} lists no cell of {form}");
+        Assert.DoesNotContain(cells, c => KnownFailures.All.Count(k => k.Lists(c)) > 1);
+    }
+
+    /// <summary>No known failure is a cell whose result the standard leaves open: such a cell cannot fail.</summary>
+    [Fact]
+    public void KnownFailures_AreNotOpen() =>
+        Assert.DoesNotContain(Cells(), c => KnownFailures.Of(c.Cell) is not null && TraceInterpreter.Expect(c.Cell, c.Ending).Open is not null);
+
+    /// <summary>Every form has a cell that the standard decides at every edition, beside its normal execution.</summary>
+    [Fact]
+    public void EveryForm_HasADecidedInterruption()
+    {
+        foreach (int edition in InterruptionMatrix.Editions)
+            foreach (StatementForm form in StatementForms.All)
+                Assert.Contains(form.Cells(edition), c => c.Point.Kind != PointKind.Normal && TraceInterpreter.Expect(c).Open is null);
+    }
 }
 
 /// <summary>COBOL-2002, C#.</summary>

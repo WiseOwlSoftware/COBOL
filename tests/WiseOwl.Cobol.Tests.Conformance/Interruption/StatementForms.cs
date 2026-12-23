@@ -100,8 +100,8 @@ internal static class StatementForms
                 new Meets(ZeroDivide("SE"), static _ => { }), Num("A", 20), Sub(2, Rules.ArithmeticReceiver), Num("B2", 20), new NotPhrase("NSE")) { Provoke = zero, Rule = StatementRule.SizeErrorPhrase },
             // The value 100 fits C3 and no other receiver: each store that fails leaves its receiver, the others are made, and the phrase runs once, after the last.
             new("COMPUTE-TRUNCATION-SIZE-ERROR", $"COMPUTE A C3 B(TR(2)) = V{phrases} END-COMPUTE",
-                new Choose(w => w["OUT"] == "V100",
-                    [Set("OUT", ""), Num("C3", 100), Sub(2, Rules.ArithmeticReceiver), new Meets(new("EC-SIZE-TRUNCATION", Fatal: true, Rules.SizeErrorInStore) { Phrase = "SE", PhraseRule = Rules.SizeErrorPhrase }, static _ => { })],
+                new Provoked(
+                    [Num("C3", 100), Sub(2, Rules.ArithmeticReceiver), new Meets(new("EC-SIZE-TRUNCATION", Fatal: true, Rules.SizeErrorInStore) { Phrase = "SE", PhraseRule = Rules.SizeErrorPhrase }, static _ => { })],
                     [Num("A", 50), Num("C3", 50), Sub(2, Rules.ArithmeticReceiver), Num("B2", 50), new NotPhrase("NSE")]))
             {
                 Provoke = "MOVE 100 TO V", Rule = StatementRule.SizeErrorPhrase,
@@ -327,11 +327,11 @@ internal static class StatementForms
         ];
         return
         [
-            new("GENERATE", "GENERATE DTL", new Separate([Sub(1, Rules.LeftToRight)]), new Separate([Sub(2, Rules.LeftToRight)]))
+            new("GENERATE", "GENERATE DTL", new ReportItem([Sub(1, Rules.LeftToRight)]), new ReportItem([Sub(2, Rules.LeftToRight)]))
             {
                 Rule = StatementRule.Generate, Open = Open("GENERATE"), Arrange = ("OPEN OUTPUT RPF INITIATE RP", static _ => { }), Settle = ("TERMINATE RP CLOSE RPF", static _ => { }),
             },
-            new("TERMINATE", "TERMINATE RQ", new Separate([Sub(1, Rules.LeftToRight)]), new Separate([Sub(2, Rules.LeftToRight)]))
+            new("TERMINATE", "TERMINATE RQ", new ReportItem([Sub(1, Rules.LeftToRight)]), new ReportItem([Sub(2, Rules.LeftToRight)]))
             {
                 Rule = StatementRule.Terminate, Open = Open("TERMINATE"), Arrange = ("OPEN OUTPUT RQF INITIATE RQ GENERATE DTQ", static _ => { }), Settle = ("CLOSE RQF", static _ => { }),
             },

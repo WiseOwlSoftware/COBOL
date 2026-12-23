@@ -34,7 +34,6 @@ internal sealed class InterruptionRun
         _directory = ScratchDirectory.Create("imx");
         _dll = Path.Combine(_directory, "imx.dll");
         string source = CompiledProgramCache.StageSource(Path.Combine(_directory, "imx.cob"), InterruptionProgram.Write(Cells, Ending));
-        if (Environment.GetEnvironmentVariable("IMX_DUMP") is { } dump) File.Copy(source, Path.Combine(dump, $"imx{edition}.cob"), true); // TEMP
         var result = CompiledProgramCache.Compile(new CompilerDriver.Options(source, EditionInfo.Of(edition), _dll, SourceFormat: TestSourceFormat.Inline), backend);
         Assert.True(result.Success, $"the matrix program does not compile at {edition} with {backend}: {string.Join("\n", result.Errors.Take(20))}");
         foreach (var (no, observation) in Execute(0)) _observed[Cells[no - 1]] = observation;
