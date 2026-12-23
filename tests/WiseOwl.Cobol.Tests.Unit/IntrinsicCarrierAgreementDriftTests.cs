@@ -216,6 +216,28 @@ public sealed class IntrinsicCarrierAgreementDriftTests
         Assert.Equal(new CobolDec(-3, 0), CobolIntrinsics.IntegerArgUnboundedDec(new CobolDec(-35, -1)));
     }
 
+    /// <summary>An infinity and a NaN are no integers (§2023:15.3 AR6): every integer intake raises EC-ARGUMENT-FUNCTION for one, and
+    /// unchecked hands on the integer its function refuses, for which the function gives the result of A.1 item 90.</summary>
+    [Theory]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    [InlineData(double.NaN)]
+    public void AValueThatIsNoInteger_IsRefusedByEveryIntake(double value)
+    {
+        CobolDec image = double.IsNaN(value) ? CobolDec.NaN : CobolDec.Infinite(value);
+        Func<Int128>[] intakes =
+        [
+            () => CobolIntrinsics.IntegerArgWideReal(value, -7), () => CobolIntrinsics.IntegerArgWideDec(image, -7),
+            () => CobolIntrinsics.IntegerArgSaturatingReal(value, -7), () => CobolIntrinsics.IntegerArgSaturatingDec(image, -7),
+        ];
+        Assert.All(intakes, intake => Assert.Equal(-7, intake()));
+        UnderChecking(() => Assert.All(intakes, intake => Assert.Contains("EC-ARGUMENT-FUNCTION", Assert.Throws<CobolFatalException>(() => { intake(); }).Message)));
+        // A refused date is out of range (1), never the valid one that 0 would say; a refused argument-3 of FIND-STRING leaves no match.
+        Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingReal(value, -1)));
+        Assert.Equal(0, CobolIntrinsics.FindString("abcabc", "abc", false, CobolIntrinsics.IntegerArgSaturatingReal(value, long.MaxValue), false));
+    }
+
     /// <summary>The behaviour the carrier exists for, asserted end to end on the runtime bodies: the three total
     /// arguments answer their spec verdict past <c>long</c>, from BOTH carriers, and raise nothing even with
     /// EC-ARGUMENT-FUNCTION checking ENABLED — the leg that must not abort the run unit on conforming source.</summary>
@@ -235,8 +257,6 @@ public sealed class IntrinsicCarrierAgreementDriftTests
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(1e19, -1)));
             Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingReal(1e19, -1)));
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(1e40, -1)));
-            Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingReal(double.PositiveInfinity, -1)));
-            Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingReal(double.NegativeInfinity, -1)));
             // The SDIDI twin: 10^40 under STANDARD-DECIMAL was a fatal EC-SIZE-OVERFLOW through the wide landing.
             Assert.Equal(1, CobolDate.TestDateYyyymmdd(CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(1, 40), -1)));
             Assert.Equal(1, CobolDate.TestDayYyyyddd(CobolIntrinsics.IntegerArgSaturatingDec(new CobolDec(-1, 40), -1)));
