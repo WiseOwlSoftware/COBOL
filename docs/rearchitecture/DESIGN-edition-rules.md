@@ -47,7 +47,7 @@ text says so.
 | Mechanism | Where | Size | States | What forces agreement with the others |
 |---|---|---|---|---|
 | Construct row | `tests/version-matrix/constructs/`, generated into `Constructs.g.cs` and `ConstructRegistry.g.cs` | 347 rows; 53 `ConstructRegistry.Check` sites in 29 files; 102 availability questions in 55 files | the window (introduced, removed, obsolete, archaic), a display name, the code, four free-text citation fields | `ConstructRegistryDriftTests` (generated file equals the rows); `VersionMatrixTests` (each row's probe is refused and accepted where the window says). The citation fields are prose (PB787) |
-| `EditionWindow` in other catalogs | `IntrinsicSig.Window`, `EcInfo.IntroducedIn`, `CompilerDirectiveCatalog` | 3 catalogs | the window of a function, an exception-name, a directive | one type, `EditionWindow.VerdictAt` |
+| `EditionWindow` in other catalogs | `IntrinsicSig.Window`, `EcInfo.IntroducedIn` (through `ExceptionNameRule.Window`) | 2 catalogs | the window of a function, of an exception-name | one type, `EditionWindow.VerdictAt` |
 | `DialectBehavior` | `src/WiseOwl.Cobol.Runtime/Control/DialectBehavior.cs` | 99 members; 135 `IsActive` sites in 77 files, 36 of them within six lines of a report | one year at which a rule changed, a title, two citation strings | nothing ties the row's year to the citations written in the two arms of the `if` at the site |
 | Named `EditionInfo` predicate | `EditionInfo.cs` | about 20 `bool` properties | a year comparison with a name | nothing |
 | Raw year comparison | binder, front end, lowering | 48 `DialectLevel` comparisons in 36 files, 59 `Year` comparisons in 22 files (`EditionInfo.cs` among them), 29 `.Has(year)` in 18 files | a condition | `DESIGN-version-conformance-pipeline.md` §2.4.3 forbids it; nothing enforces that |
@@ -293,6 +293,9 @@ Rules of the store:
   same-words comparison that `iso_rule_chains.py` makes today, and from the 1985 lineage. The file holds the result,
   so a reader sees every citation and the product needs no chain.
 - **`form`** is named only when a rule has forms that require different things. The names become an `enum`.
+- **A form may carry data** that the condition reads (a list of classes, a limit). The generator gives that rule a
+  form type of its own, derived from `RuleForm`, with the data as typed properties. The data sits beside the words it
+  restates, in the same form.
 - **`subject`** is the heading the rule stands under (a statement, a clause, a function, a directive), or `general`.
 - A rule may take its forms from another rule (`"forms-of": "COBOL0844/operand-numeric"`), so a rule enforced under
   two codes is written once. A rule may list `see`, citations it mentions and does not enforce, in the same checked
@@ -512,6 +515,11 @@ SR4 adds message-tag. Two forms whose words differ and whose condition is the sa
 entry gives the form a datum, `"excludes": ["boolean", "object", "pointer"]`, generated as a property of the form,
 and the site tests the operand's class against `rule.Form.Excludes`. The message at 2002 cannot say message-tag,
 because its words are the 2002 form's.
+
+```csharp
+if (Rules.EvaluateRangeOperands.Class.At(edition) is { } rule && rule.Form.Excludes.Contains(operandClass))
+    ctx.Refuse(rule, $"EVALUATE {written}: the operand is of class {operandClass}");
+```
 
 **A run-time rule.** EC-DATA-OVERFLOW is in the list of COBOL-2014 (§2014:14.6.12.1.5 Table 14) and not in
 COBOL-2002's. Whether the name may be written is the exception catalog's window (`EcInfo.IntroducedIn`, COBOL0878),
