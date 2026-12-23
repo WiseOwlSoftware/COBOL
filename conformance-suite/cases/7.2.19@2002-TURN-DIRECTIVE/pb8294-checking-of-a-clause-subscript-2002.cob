@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb8294-checking-of-a-clause-subscript-2002
 *> rules: [2002-GR-7.2.19.3-4, 2002-GR-13.16.36.3-7]
-*> accept: {from: 2002, until: 2002}
+*> accept: [2002]
 *> source-format: free
 *>---
 *> kb/Work PB8294. A COBOL-2002 clause may name its operand with a subscript
