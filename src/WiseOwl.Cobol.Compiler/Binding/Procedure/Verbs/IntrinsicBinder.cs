@@ -727,6 +727,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // ⛔ AND THE ONE POINT WHERE A LOCALE-DEPENDENT FUNCTION'S LOCALE IS IDENTIFIED (§2023:14.6.4 step 1), before its arguments (HoldLocale).
         int beforeArguments = ctx.Data.Procedure.PendingPreOps.Mark();
         var result = window.Settle(HoldLocale(BindFunctionResult(word, written, argCtxs), beforeArguments));
+        // ⛔ AND THE ONE POINT WHERE AN INTRINSIC FUNCTION'S ARGUMENTS ARE KNOWN TO BE EVALUATED BEFORE IT IS (§2023:8.4.3.2.4 GR6a). A user-defined function's or a
+        // function-pointer's own activation is registered by now and is no argument of itself, so its binder marks its arguments (UdfBinder.UdfActivate).
+        if (IntrinsicNamedBy(word, written) is not null) host.Window.MarkArgumentSteps(beforeArguments);
         // A folded result's CHARACTER image is the literal form of the value, spelled with the unit's decimal separator
         // (§2023:12.3.7.4 GR14a): HIGHEST-ALGEBRAIC of a PIC 9V99 item displays 9,99 under DECIMAL-POINT IS COMMA.
         if (result is BoundNumLiteral folded)

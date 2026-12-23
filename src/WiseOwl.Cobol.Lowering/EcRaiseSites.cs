@@ -67,7 +67,9 @@ internal sealed partial class EcEmitter
         // A nonfatal condition that was processed: the one rule of where control goes on, and the count the NOT phrase reads (§2023:14.9.49.4 GR13 a); §2023:14.6.13.1.4 3)). With no
         // procedure in the unit it still ends a statement with a rule of its own for a condition of an operand (EcStatementInfo.Identification).
         if ((UnitHasDispatchFunnel || EndsIdentification) && (terminate is null || fatal is not null))
-            selected = b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
+            selected = dispatch.InArgumentEvaluation
+                ? b.Call(RuntimeRefs.ExceptionState.ArgumentOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false), NotActivated())
+                : b.Call(RuntimeRefs.ExceptionState.NonfatalOutcomeOf, null, selected, fatal?.Invoke() ?? b.Constant(BoolT, false));
         body.Add(b.LocalDecl(r, selected));
         // The ONE landing: it unwinds by itself inside an operand-evaluation step.
         body.Add(dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(r))));
@@ -85,9 +87,20 @@ internal sealed partial class EcEmitter
         return body.ToImmutable();
     }
 
-    /// <summary>True while an operand of a statement that a condition of its identification ends (<see cref="IdentificationRule"/>) is evaluated: a condition processed there ends the statement
-    /// (<c>ExceptionState.IdentificationEndsStatement</c>).</summary>
-    public bool EndsIdentification => dispatch.InOperandEvaluation && ecState.Info is { IdentificationEndsStatement: true };
+    /// <summary>True while a step is evaluated whose condition, once processed, ends the statement: an operand of a statement that a condition of its identification ends
+    /// (<see cref="IdentificationRule"/>, <c>ExceptionState.IdentificationEndsStatement</c>), or an argument of a function or a method, which is not activated
+    /// (<see cref="BoundStatement.ArgumentEvaluation"/>).</summary>
+    public bool EndsIdentification => dispatch.InOperandEvaluation && (dispatch.InArgumentEvaluation || ecState.Info is { IdentificationEndsStatement: true });
+
+    /// <summary>Where control goes from an element that is not activated (<see cref="EndsIdentification"/>): after the statement, or, from a report item's operand, to the next item.</summary>
+    private EmitExpr NotActivated() => B.Constant(IntT, ecState.ReportItemStanding ? DispatchResult.NextReportItem : DispatchResult.ResumeNext);
+
+    /// <summary>The outcome of an exception object's selection where <see cref="EndsIdentification"/> holds: an object a declarative took is a processed condition of the operand's
+    /// evaluation, as a named one is (<see cref="Select"/>). Elsewhere the selection stands.</summary>
+    public EmitExpr ObjectOutcome(EmitExpr selected) =>
+        !EndsIdentification ? selected
+        : dispatch.InArgumentEvaluation ? B.Call(RuntimeRefs.ExceptionState.ArgumentObjectOutcomeOf, null, selected, NotActivated())
+        : B.Call(RuntimeRefs.ExceptionState.ObjectOutcomeOf, null, selected);
 
     /// <summary>The statements that stand after the activation of a CALL's or an INVOKE's element: a condition from here on is no condition of the statement's operands, so it does
     /// not end the statement (<see cref="IdentificationRule.NothingActivated"/>). Nothing for any other activation: one in an operand is part of the identification.</summary>
@@ -206,7 +219,8 @@ internal sealed partial class EcEmitter
     /// (GR3); RESUME AT NEXT STATEMENT falls out after the statement (GR2).
     /// <para>Only a unit whose selection machinery can return a RESUME emits the landing, the same zero-scaffolding reasoning as the nonfatal-gate landing in <see cref="EmitGatesOrInner"/>:
     /// one with a Format-3 or Format-4 selector, or a presenting statement whose USE BEFORE REPORTING selector runs a declarative of a unit with a RESUME statement
-    /// (<see cref="PresentsResumableDeclarative"/>).</para></summary>
+    /// (<see cref="PresentsResumableDeclarative"/>). A site that evaluates an argument of a function or a method, in the statement or in a clause, emits it in every unit: a condition
+    /// there ends the statement whether or not a procedure takes it (<see cref="BoundStatement.ArgumentEvaluation"/>).</para></summary>
     public Lowered EmitActivationSite(BoundActivationSite site)
     {
         // What an activation propagates is no name the statement declares, so the statement may have no guard: its own facts for such a condition are set here.
@@ -219,7 +233,8 @@ internal sealed partial class EcEmitter
     /// <summary>The statement of <see cref="EmitActivationSite"/> inside the landing of a RESUME.</summary>
     private Lowered EmitActivationLanding(BoundActivationSite site)
     {
-        if (!ecState.Active || !(UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner)))
+        bool resumes = UnitHasDispatchFunnel || ctx.Element.UnitHasF4 || PresentsResumableDeclarative(site.Inner);
+        if (!ecState.Active || !(resumes || site.EvaluatesArguments || site.EvaluatesClauses))
             return statements.EmitStatement(site.Inner);
         var b = B;
         using var family = b.Family(EmitFamily.ExceptionStatements);
@@ -228,7 +243,9 @@ internal sealed partial class EcEmitter
         var inner = (ecState.StatusStores?.Operation is null ? WithStatusStores(site.Inner, () => statements.EmitStatement(site.Inner)) : statements.EmitStatement(site.Inner)).Statements;
         // A `goto` out of a catch CLAUSE is legal C#, so the landing uses the dispatcher-transfer idiom. Through, conservatively: a RESUME may continue after a statement that
         // otherwise transfers.
-        return Lowered.Through([b.Try(b.Block(inner), [ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")])]);
+        return Lowered.Through([b.Try(b.Block(inner), [resumes
+            ? ResumeCatch(b, NameStems.ActivationResume.At(id), "RESUME after a condition an operand activation propagated: the statement it was specified in (§2023:14.9.33.4 GR2 a) 2./3.; GR3)")
+            : b.Catch(RuntimeRefs.Types.RaiseResumeSignal, null, null, b.Block())])]);   // no RESUME can come: a function of the statement was not activated, and the next statement follows
     }
 
     /// <summary>Does <paramref name="inner"/> — a GENERATE or TERMINATE — hand the report engine a USE BEFORE REPORTING selector

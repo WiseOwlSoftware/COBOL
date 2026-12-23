@@ -260,6 +260,17 @@ internal static class InterruptionProgram
             ADD 1 TO L2
             GOBACK.
         END METHOD M.
+        METHOD-ID. N.
+        DATA DIVISION.
+        LINKAGE SECTION.
+        01 L1 PIC 9.
+        01 L2 PIC 9.
+        PROCEDURE DIVISION USING L1 RETURNING L2.
+        N-P.
+            DISPLAY "in-N" L1
+            MOVE L1 TO L2
+            GOBACK.
+        END METHOD N.
         END FACTORY.
         END CLASS CLS.
 

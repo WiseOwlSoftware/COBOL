@@ -1321,6 +1321,13 @@ public closed record BoundStatement
     /// construction site remembering to.</summary>
     public bool OperandEvaluation { get; init; }
 
+    /// <summary>⛔ TRUE WHEN THIS OPERAND-EVALUATION STEP BELONGS TO AN ARGUMENT OF A FUNCTION-IDENTIFIER OR OF AN INLINE METHOD INVOCATION (or to the object the method is
+    /// invoked on). A condition it raises means that the element is not activated: "If an exception condition exists, no function is activated"
+    /// (ISO §2023:8.4.3.2.4 GR6a; §2014:8.4.2.2.3 GR6a; §2002:8.4.2.2.3 GR5a), "no method is invoked" (§2023:14.9.23.4 GR7a by §2023:8.4.3.4.4 GR1). The identifier then
+    /// references no value, and the statement it is written in ends (determination D-FUNCTION-NOT-ACTIVATED). Set by
+    /// <c>OperandEvaluationWindow.MarkArgumentSteps</c> alone, when the argument list is bound.</summary>
+    public bool ArgumentEvaluation { get; init; }
+
     /// <summary>⛔ WHERE THE STATEMENT IS WRITTEN — ON EVERY STATEMENT NODE, STAMPED BY THE ONE FUNNEL. A rule asked AFTER binding, from the bound tree (every gate of
     /// <c>VersionConformancePass</c>'s bound-tree arm: the SORT/MERGE/COMMIT/ROLLBACK placement rules, the SET and MOVE
     /// edition gates), has no parse tree to read a position off, and a bound node carries no span, so the position is a
@@ -2757,6 +2764,10 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement
     /// <summary>True when executing the statement evaluates activations written in a clause (<c>EcCheckingProfile.OfEvaluatingStatement</c>): the statement then hands them
     /// <see cref="CheckingProfile"/> at run time.</summary>
     public bool EvaluatesClauses { get; init; }
+
+    /// <summary>True when one of the steps evaluates an argument of a function or a method (<see cref="BoundStatement.ArgumentEvaluation"/>), so that a condition can end
+    /// the statement although no procedure of the unit takes it.</summary>
+    public bool EvaluatesArguments { get; init; }
 
     /// <summary>The checking state of the statement (<see cref="IProfiledStatement.CheckingProfile"/>).</summary>
     public WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile CheckingProfile { get; init; } = WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.None;

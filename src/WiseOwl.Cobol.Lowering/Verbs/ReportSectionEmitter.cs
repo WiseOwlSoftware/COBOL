@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using System.Collections.Immutable;
+using WiseOwl.Cobol.Runtime.Exceptions;
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -317,7 +318,7 @@ internal sealed partial class ReportSectionEmitter(
             var single = new List<EmitStmt>();
             var image = FieldImage(r, f, 0, single);
             single.Add(Place(r, locals, I(f.Columns[0].AbsoluteLeftmost(width)), image));
-            return single;
+            return LeavingItem(f, 0, single);
         }
         // The placement's presence — ALL THREE suppressors §2023:13.18.63.4 GR22 names ("a GROUP INDICATE, PRESENT
         // WHEN, or OCCURS clause with the DEPENDING phrase may suppress the appearance of the item"), in one test:
@@ -390,6 +391,7 @@ internal sealed partial class ReportSectionEmitter(
                         placement.Add(Assign(stepHc, Plus(Read(locals.Anchors[spec.AnchorId]), spec.Value + width - 1), "§2023:13.18.14.4 GR9"));
                     break;
             }
+            placement = LeavingItem(f, rep, placement);
             if (slotPerPlacement)
                 occurrence.Add(b.Commented(b.If(IsPresent(presentSlot + rep), b.Block([.. placement])),
                     $"presence at placement {rep + 1} (§2023:13.18.41.4 GR2b)"));
@@ -579,6 +581,27 @@ internal sealed partial class ReportSectionEmitter(
     /// its steps immediately before, through the ONE statement emitter (<see cref="ConditionRenderer.Steps"/>).</summary>
     private ImmutableArray<EmitStmt> Steps(IReadOnlyList<BoundStatement>? steps) => steps is null ? [] : cond.Steps(steps);
 
+    /// <summary>The steps of the SOURCE operand <paramref name="f"/> takes at placement <paramref name="rep"/>, whose conditions leave the item (<see cref="LeavingItem"/>).</summary>
+    private ImmutableArray<EmitStmt> SourceSteps(ReportFieldModel f, int rep)
+    {
+        ecState.ReportItemStanding = true;
+        try { return Steps(f.SourceAt(f.RepetitionOrdinal + rep).Steps); }
+        finally { ecState.ReportItemStanding = false; }
+    }
+
+    /// <summary>⛔ A REPORT ITEM WHOSE SOURCE OPERAND HAS NO VALUE IS NOT PRESENTED. An exception condition in an argument of a function of the operand activates no function
+    /// (§2023:8.4.3.2.4 GR6a), and "execution resumes at the next report item, line, or report group, whichever follows in logical order" (§2023:14.9.16.4 GR8, §2023:14.9.46.4
+    /// GR5): the placement is left (<c>DispatchResult.NextReportItem</c>), as if the item were absent. A placement whose operand evaluates no argument comes back as it is.</summary>
+    private List<EmitStmt> LeavingItem(ReportFieldModel f, int rep, List<EmitStmt> placement)
+    {
+        if (!ecState.Active || f.SourceAt(f.RepetitionOrdinal + rep).Steps is not { } steps || !steps.Any(static s => s.ArgumentEvaluation)) return placement;
+        var b = B;
+        var signal = b.NewLocal(ctx.Names.Next(NameStems.ActivationResume), RuntimeRefs.Types.RaiseResumeSignal);
+        var itemOnly = b.Binary(BinaryOp.Equal, b.Call(RuntimeRefs.RaiseResumeSignal.get_TargetPc, Read(signal)), I(DispatchResult.NextReportItem));
+        return [b.Commented(b.Try(b.Block([.. placement]), [b.Catch(RuntimeRefs.Types.RaiseResumeSignal, signal, itemOnly, b.Block())]),
+            "no function was activated, so the item has no value: the next report item (§2023:14.9.16.4 GR8)")];
+    }
+
     /// <summary>The steps an expression carrier holds (<see cref="Steps"/>), or null.</summary>
     private static IReadOnlyList<BoundStatement>? StepsOf(BoundExpr? e) => (e as BoundUdfEvaluatedExpr)?.Activations;
 
@@ -612,7 +635,7 @@ internal sealed partial class ReportSectionEmitter(
         // The SOURCE operand's own steps (a function activation, a §2023:15.4 subscript store) run here, once
         // per placement, before the value is read: §2023:13.18.53.4 GR1/GR2's implicit MOVE / COMPUTE "is executed implicitly
         // whenever the associated item is printed", and the transfer below is rendered up to three times.
-        before.AddRange(Steps(f.SourceAt(f.RepetitionOrdinal + rep).Steps));
+        before.AddRange(SourceSteps(f, rep));
         var (plain, rounding, compute) = TransferImage(r, f, rep, raiseOnSizeError: false);
         var image = UnderPresentingChecking(plain, () => TransferImage(r, f, rep, raiseOnSizeError: false).Image);
         // The RAISING final transfer exists only for an implicit COMPUTE (a MOVE cannot raise) in a compilation group that
