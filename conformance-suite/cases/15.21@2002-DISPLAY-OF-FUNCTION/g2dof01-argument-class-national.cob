@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2dof01-argument-class-national
-      *> rules: [2002-AR-15.21.2-1]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.21.2-1, 2014-AR-15.23.2-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.21.2 AR1 - "Argument-1 shall be of class national." Each

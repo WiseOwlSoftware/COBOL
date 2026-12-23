@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb59_char_representative
 *> rules: [GR-12.3.7.4-7, AR-15.15.3-2, RV-15.15.4-1, RV-15.15.4-2, DOC-A.1-90, 2002-RV-15.13.3-1,
-*>    2014-DOC-A.1-83]
+*>    2014-DOC-A.1-83, 2014-AR-15.14.2-2, 2014-RV-15.14.3-1,
+*>    2014-RV-15.14.3-2]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

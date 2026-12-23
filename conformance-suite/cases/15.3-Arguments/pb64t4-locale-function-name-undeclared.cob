@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb64t4-locale-function-name-undeclared
-*> rules: [AR-15.3-8, AR-15.51.3-4, AR-15.52.3-3, AR-15.53.3-4]
+*> rules: [AR-15.3-8, AR-15.51.3-4, AR-15.52.3-3, AR-15.53.3-4,
+*>    2014-AR-15.3-7]
 *> source-format: free
 *> portable: unverified
 *>---

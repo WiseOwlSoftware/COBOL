@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-7",
+ "rule-digest": "c5d1e4062b4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#BindLocaleFunction",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/g2-arg-keyword-locale; conformance:cases/14.6.6-Locale-identification/pb64t4_locale_functions; conformance:cases/15.3-Arguments/pb64t4-locale-function-name-undeclared",
+ "notes": "Arms: SPECIAL-NAMES locale-name accepted (LC1, KW3, KW4 lines); undeclared name refused (COBOL1664)."
+}

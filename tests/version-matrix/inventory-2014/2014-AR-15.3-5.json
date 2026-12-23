@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.3-5",
+ "rule-digest": "1bd92724d69d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#ToSidi; src/WiseOwl.Cobol.Lowering/Emit/IntrinsicRenderer.cs#StandardArgument",
+ "test-ref": "conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/15.3-Arguments/pb124_always_integral_zoo; conformance:cases/15.3-Arguments/pb58-char-fraction; conformance:cases/15.3-Arguments/pb5891-not-integer-valued",
+ "notes": "§2014:15.3 AR5 (integer arguments). An always-integral expression and an integer data item are accepted (pb124_always_integral_zoo, pb5575). A non-integer data item is refused (pb58-char-fraction) and so is an arithmetic expression that does not always give an integer (pb5891-not-integer-valued). The value including its sign is used (pb5575 Y1: -1 raises)."
+}

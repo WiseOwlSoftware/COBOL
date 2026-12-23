@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-arg-boolean
-      *> rules: [2002-AR-15.2-3]
-      *> accept: [2002]
+      *> rules: [2002-AR-15.2-3, 2014-AR-15.3-3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.2 AR3 - a boolean argument is "A bit group item, a

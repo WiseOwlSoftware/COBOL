@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: display-of-wrong-category
-*> rules: [AR-15.26.3-1]
+*> rules: [AR-15.26.3-1, 2014-AR-15.3-8, 2014-AR-15.23.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

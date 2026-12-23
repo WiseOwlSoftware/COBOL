@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_21_3-4
-      *> rules: [2002-RV-15.21.3-4]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.21.3-4, 2014-RV-15.23.3-4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.21.3 RV4 (DISPLAY-OF function). An output test: the

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1907_keyed_rewrite_past_record
-      *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13, 2014-GR-14.9.33.3-15]
+      *> rules: [GR-14.9.35.4-15, GR-14.9.51.4-13, 2014-GR-14.9.33.3-15,
+      *>    2014-GR-14.9.47.3-13]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

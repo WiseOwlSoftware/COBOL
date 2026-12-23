@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb124-sqrt-index-function
-*> rules: [GR-15.2-6, AR-15.3-10]
+*> rules: [GR-15.2-6, AR-15.3-10, 2014-GR-15.2-6]
 *> source-format: free
 *> portable: unverified
 *>---

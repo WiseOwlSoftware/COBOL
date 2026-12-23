@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: standard-binary-e-2014
-*> rules: [RV-15.27.3-2]
+*> rules: [RV-15.27.3-2, 2014-RV-15.24.2-3]
 *> source-format: free
 *> portable: unverified
 *>---

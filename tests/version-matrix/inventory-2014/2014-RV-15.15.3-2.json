@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.15.3-2",
+ "rule-digest": "97ca3b779217",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LiteralPhraseCollation.cs#CharAt; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Alphabets.cs#AlphabetLiteralPhrase; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#CharAt",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/l1_char_national_also_positions; conformance:cases/15.16-CHAR-NATIONAL-function/RV-15_16_4-2; conformance:cases/A.1-Implementor-defined-language-element-list/l1_char_national_locale_tie",
+ "notes": "§2014:15.15.3 RV2. Where several characters share a position: the first character defined for it is returned (the ALSO phrase, l1_char_national_also_positions), the same one on each invocation (RV-15_16_4-2). Where the order is undefined (a locale alphabet), one member of the rank is returned on every invocation: l1_char_national_locale_tie (TIE1, TIE2); the determination is docs/conformance 2014-DOC-A.1-22."
+}

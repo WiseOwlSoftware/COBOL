@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-AR-15.22.2-5",
+ "rule-digest": "fe4e90e187a5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#CobolDate.DayToYyyyddd",
+ "test-ref": "conformance:cases/15.23.3-Argument-rules/l1_windowing_omitted_arg3; conformance:cases/15.25-DAY-TO-YYYYDDD/AR-15_25_3-5",
+ "notes": "§2014:15.22.2 AR5, run at 2014: omitted argument-3 equals the explicit current year at offsets 0 and -1 (DAY-R5=OK)."
+}

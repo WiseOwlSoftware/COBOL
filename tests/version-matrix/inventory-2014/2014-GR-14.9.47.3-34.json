@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-34",
+ "rule-digest": "ed017955abdc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitWrite",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/14.9.51-WRITE/l1c38_write_key_any_order",
+ "notes": "The record is stored under the value the program put in the prime key before the WRITE (the key walk shows it). Widen l1c38."
+}

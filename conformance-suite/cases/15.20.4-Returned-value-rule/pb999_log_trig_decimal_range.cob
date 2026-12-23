@@ -2,7 +2,7 @@
 *> id: pb999_log_trig_decimal_range
 *> rules: [RV-15.20.4-1, RV-15.55.4-1, RV-15.56.4-1, RV-15.82.4-1,
 *>    RV-15.84.4-4, RV-15.89.4-1, 2014-RV-15.6-T22.45,
-*>    2014-RV-15.6-T22.46]
+*>    2014-RV-15.6-T22.46, 2014-RV-15.17.3-1]
 *> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified

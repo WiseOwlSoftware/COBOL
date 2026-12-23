@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb68_boolean_function_operand_contexts
-*> rules: [RV-15.13.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.13.4-1, 2014-RV-15.12.3-1]
+*> accept: {from: 2014}
 *> source-format: free
 *> portable: unverified
 *>---

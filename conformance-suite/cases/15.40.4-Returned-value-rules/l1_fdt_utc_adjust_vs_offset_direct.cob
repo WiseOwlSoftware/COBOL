@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: l1_fdt_utc_adjust_vs_offset_direct
-*> rules: [RV-15.40.4-2, RV-15.40.4-3, 2014-RV-15.6-T22.30]
+*> rules: [RV-15.40.4-2, RV-15.40.4-3, 2014-RV-15.6-T22.30,
+*>    2014-GR-15.3.1.2.4.1-1, 2014-GR-15.3.1.2.4.1-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

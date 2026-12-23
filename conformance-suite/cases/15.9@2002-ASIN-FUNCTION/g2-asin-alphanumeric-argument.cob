@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-asin-alphanumeric-argument
-      *> rules: [2002-AR-15.9.2-1]
+      *> rules: [2002-AR-15.9.2-1, 2014-AR-15.10.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

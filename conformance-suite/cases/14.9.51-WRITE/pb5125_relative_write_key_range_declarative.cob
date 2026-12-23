@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5125_relative_write_key_range_declarative
       *> rules: [GR-14.9.51.4-29, GR-14.9.51.4-33, DOC-A.1-105, DOC-A.1-107,
-      *>    2014-GR-9.1.12-5]
+      *>    2014-GR-9.1.12-5, 2014-GR-14.9.47.3-26]
       *> accept: {from: 85}
       *> source-format: fixed
       *> portable: unverified

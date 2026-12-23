@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_date_of_integer_standard_form
-      *> rules: [RV-15.22.4-1, RV-15.22.4-2, 2014-AR-15.19.2-1]
+      *> rules: [RV-15.22.4-1, RV-15.22.4-2, 2014-AR-15.19.2-1,
+      *>    2014-RV-15.19.3-1, 2014-RV-15.19.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

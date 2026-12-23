@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb59-display-of-all-literal
-*> rules: []
+*> rules: [2014-AR-15.23.2-1]
 *> source-format: free
 *> portable: unverified
 *>---

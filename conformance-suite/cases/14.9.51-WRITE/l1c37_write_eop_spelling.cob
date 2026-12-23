@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c37_write_eop_spelling
       *> rules: [SR-14.9.51.3-20, 1985-SR-VII.4.7.3-9,
-      *>    2014-FMT-14.9.47.1]
+      *>    2014-FMT-14.9.47.1, 2014-SR-14.9.47.2-19,
+      *>    2014-GR-14.9.47.3-25]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

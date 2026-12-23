@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.47.3-35",
+ "rule-digest": "ae5934a81473",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Write; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Opened",
+ "test-ref": "conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002; conformance:cases/12.4.5.7-COLLATING-SEQUENCE/SR-12_4_5_7_3-8; conformance:cases/9.1.13.5-Invalid-key-condition-with-unsuccessful-completion/l1_open_extend_position; conformance:cases/14.9.51-WRITE/pb739_shared_extend_write_2002",
+ "notes": "§2014:14.9.47.3 GR35. Sequential access releases in ascending prime key order, otherwise 21. Order: pb5579_indexed_write_rewrite_keys_2002 (W3). Collating sequence of the file: SR-12_4_5_7_3-8 (a reverse alphabet accepts C, B, A). Extend, above the highest key at OPEN and then above the last written: l1_open_extend_position (X1, X3). The limits are this connector's: pb739_shared_extend_write_2002 (XB writes K004 after XA wrote K006 and gets 00)."
+}
