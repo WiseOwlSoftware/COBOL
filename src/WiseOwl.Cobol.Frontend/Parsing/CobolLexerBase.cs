@@ -459,7 +459,8 @@ public closed class CobolLexerBase : Lexer
 
     private protected void OnPictureIs()
     {
-        if (!_pictureIsWritten) { _pictureIsWritten = true; Type = IS; return; }
+        // A group whose SUBSTITUTE or UNDEFINE takes IS away writes the string here (§2023:7.3.10.4 GR3, GR4).
+        if (!_pictureIsWritten && !_cobolWords.Removes(Text)) { _pictureIsWritten = true; Type = IS; return; }
         Type = PIC_STRING;
         PopMode();
     }
@@ -475,7 +476,8 @@ public closed class CobolLexerBase : Lexer
     // extend the match, so LA(1) is '.' and the ',' is a PICTURE SYMBOL to keep). The given-back separator re-lexes in
     // the mode that follows: in DEFAULT mode FNARG_SEPARATOR's action skips it (a PICTURE clause is never inside a list
     // region), and in PICMODE (3) PIC_WS does.
-    // (3) What is left may be the word IS: in `PICTURE IS, X(2)` the match was "IS,", one character
+    // (3) What is left may be the word IS or the group's >>COBOL-WORDS synonym of it (§2023:7.3.10.4 GR2, GR4), which no
+    // rule of this mode spells: in `PICTURE IS, X(2)` the match was "IS,", one character
     // longer than PIC_IS's "IS", so this rule won it; with its separator given back it is the IS PIC_IS would have
     // lexed, and the one decision about an IS in this mode is OnPictureIs's (the IS keyword once, the string after).
     // (4) `PIC ZZ9. .` — a '.' that ends the character-string and is followed, after spaces, by the separator period
@@ -504,10 +506,11 @@ public closed class CobolLexerBase : Lexer
             if (la == ' ' || la == '\n' || la == IntStreamConstants.EOF)
             {
                 CutTokenTo(t.Length - 1);
-                // PIC_IS's own spelling: the grammar's caseInsensitive folds A-Z and a-z only, so this asks no culture
-                if (t.Length == 3 && (t[0] | 0x20) == 'i' && (t[1] | 0x20) == 's') { OnPictureIs(); return; }
+                t = t[..^1];
+                if (CobolKeywords.Same(t, "IS")) { OnPictureIs(); return; }
             }
         }
+        if (!_cobolWords.IsEmpty && _cobolWords.IsSynonym(t, IS)) { OnPictureIs(); return; }
         PopMode();
     }
 
