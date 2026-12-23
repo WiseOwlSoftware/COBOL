@@ -52,9 +52,9 @@ public readonly partial record struct EditionInfo
     public bool NumvalCNeedsOneCurrencyString => Year >= 2002;
 
     /// <summary>Whether HIGHEST-ALGEBRAIC and LOWEST-ALGEBRAIC bar the standard floating-point usages under standard arithmetic: COBOL-2014 alone
-    /// (§2014:15.39.2 AR2; §2014:15.54.2 AR2). COBOL-2002 has neither the functions nor those usages, and COBOL-2023 has no
+    /// (§2014:15.39.2 AR2; §2014:15.54.2 AR2). COBOL-2002 has the functions and not those usages, and COBOL-2023 has no
     /// ARITHMETIC IS STANDARD (§2023:E.2 item 21).</summary>
-    public bool AlgebraicLimitsBarStandardFloats => Year < 2023;
+    public bool AlgebraicLimitsBarStandardFloats => Year == 2014;
 
     /// <summary>Whether the edition has exception conditions, which a statement of another element's SORT can raise in a declarative
     /// (§2002:14.5.12; §2023:14.9.40.4 GR17). COBOL-85 has none.</summary>

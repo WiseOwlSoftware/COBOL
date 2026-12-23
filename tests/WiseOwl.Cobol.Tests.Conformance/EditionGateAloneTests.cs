@@ -96,10 +96,27 @@ public sealed class EditionGateAloneTests
                    STOP RUN.
         """;
 
+    private const string StandardFloatLimit = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB8411G.
+               OPTIONS.
+                   ARITHMETIC IS STANDARD.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 F USAGE FLOAT-BINARY-32.
+               PROCEDURE DIVISION.
+               MAIN.
+                   IF FUNCTION HIGHEST-ALGEBRAIC (F) NOT = 0
+                       DISPLAY "A" END-IF
+                   STOP RUN.
+        """;
+
     /// <summary>A rule one edition alone has is asked at that edition alone: where another edition's gate refuses the construct the rule speaks of, the gate
-    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's (kb/Work PB8410).</summary>
+    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's
+    /// (kb/Work PB8410); the usages barred from HIGHEST-ALGEBRAIC under standard arithmetic are §2014:15.39.2 AR2's (kb/Work PB8411).</summary>
     [Theory]
     [InlineData(85, "COBOL0900", NestedTableSort)]
+    [InlineData(2002, "COBOL0900", StandardFloatLimit)]
     public void ARuleOfOneEdition_IsNotAskedWhereAnotherEditionsGateSpeaks(int edition, string gate, string source)
     {
         var diags = EditionHarness.GetDiagnostics(source, edition);
