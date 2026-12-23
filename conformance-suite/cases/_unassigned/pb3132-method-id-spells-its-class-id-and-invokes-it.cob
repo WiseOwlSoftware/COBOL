@@ -7,8 +7,9 @@
       *> kb/Work PB3132 - ISO 8.3.2.2: "Within a source element, a given
       *>   user-defined word may be used as only one type of user-defined
       *>   word". A method is a source element of its own (10.5), so its
-      *>   METHOD-ID may spell its CLASS-ID (kb/Work PB2921, golden
-      *>   2002/pb2921_class_named_method); but this method's body also
+      *>   METHOD-ID may spell its CLASS-ID when an AS phrase gives it
+      *>   another externalized name (kb/Work PB2921, the case
+      *>   pb2921_class_named_method); but this method's body also
       *>   USES PB3132X as an object-class-name (INVOKE PB3132X), so its
       *>   own source element uses the word as a method-name AND an
       *>   object-class-name. The method's census records the class-name
@@ -32,7 +33,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. PB3132X.
+       METHOD-ID. PB3132X AS "PB3132X-M".
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R USAGE OBJECT REFERENCE.

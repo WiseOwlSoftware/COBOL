@@ -121,19 +121,24 @@ internal sealed class RepositoryScope
     {
         // The source element's OWN specifiers are collected before a containing element's (the ancestor walk runs outward), so
         // TryAdd keeps the innermost declaration — §2023:12.3.4 GR1 spreads a container's entries to contained units, and a
-        // contained unit's own specifier for the same name is the one in force there. The literal is read by the PURE
-        // ExternalizedName.Peek: DataBinder.BindSpecifierExternalizedName reports on it, once, and a rejected literal resolves
-        // by the declared word — its own fallback. A constant-name operand (§2023:13.10.3 SR2) is read off the
-        // parse tree, because no DATA DIVISION is bound yet.
+        // contained unit's own specifier for the same name is the one in force there.
         foreach (var re in SpecifierEntries(env))
         {
-            string? ext = re.externalizedNamePhrase() is { } asPhrase
-                ? ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, variables), dialectLevel)
-                : null;
+            string? ext = ExternalizedLiteralOf(re, variables, dialectLevel);
             if (re.className() is { } cn) classes.TryAdd(NameKeys.Key(cn.GetText()), new Target(ext, re));
             else if (re.interfaceName() is { } inm) interfaces.TryAdd(NameKeys.Key(inm.GetText()), new Target(ext, re));
         }
     }
+
+    /// <summary>The externalized name the AS phrase of a REPOSITORY specifier gives, or null when it writes none. The literal is
+    /// read by the PURE <see cref="ExternalizedName.Peek"/>: <c>DataBinder.BindSpecifierExternalizedName</c> reports on it, once, and a
+    /// rejected literal (null) resolves by the declared word, its own fallback. A constant-name operand (§2023:13.10.3 SR2) is read off
+    /// the parse tree, so the question can be asked before any DATA DIVISION is bound.</summary>
+    internal static string? ExternalizedLiteralOf(Core.RepositoryEntryContext specifier, DirectiveTimeline<CompilationVariableEvent> variables,
+        int dialectLevel) =>
+        specifier.externalizedNamePhrase() is { } asPhrase
+            ? ExternalizedName.Peek(asPhrase, k => PreBindConstants.Identify(k, variables), dialectLevel)
+            : null;
 
     /// <summary>The class-specifiers and interface-specifiers (§2023:12.3.8.2) of the REPOSITORY paragraph directly in
     /// <paramref name="env"/> — with or without an EXPANDS phrase, whose object-class-name-1 / interface-name-2 is DECLARED

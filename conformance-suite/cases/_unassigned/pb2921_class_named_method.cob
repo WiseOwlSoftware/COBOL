@@ -17,9 +17,14 @@
       *>   words by other source elements" -> OK 8.4.6.1; 8.4.6.5:
       *>   "The method-name of a method is declared in the METHOD-ID
       *>   paragraph" -> OK 8.4.6.5.
-      *> So METHOD-ID PB2921C may share the class-name PB2921C, and the
-      *>   condition-name Q of method PB2921C-M may share the data-name
-      *>   Q of method PB2921C. The compiler kept ONE census for a class
+      *> So METHOD-ID PB2921C may share the class-name PB2921C, with an
+      *>   AS phrase: 8.3.1.1.1 externalizes both names, and "all
+      *>   instances of a given name that is externalized to the
+      *>   operating environment shall identify the same kind of entity
+      *>   or item" -> OK 8.3.1.1.1. INVOKE names the method by its
+      *>   externalized name (11.6.3 GR1b). And the condition-name Q
+      *>   of method PB2921C-M may share the data-name Q of method
+      *>   PB2921C. The compiler kept ONE census for a class
       *>   and all its methods and refused both COBOL2692; and it
       *>   rendered the class-named method with an _M suffix, the C#
       *>   identifier of the method-name PB2921C-M (CS0111).
@@ -37,9 +42,9 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE PB2921C "NEW" RETURNING OBJ
-           INVOKE OBJ "PB2921C"
+           INVOKE OBJ "PB2921C-RUN"
            INVOKE OBJ "PB2921C-M"
-           INVOKE OBJ "PB2921C"
+           INVOKE OBJ "PB2921C-RUN"
            STOP RUN.
        END PROGRAM PB2921M.
 
@@ -51,7 +56,7 @@
            CLASS BASE.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. PB2921C.
+       METHOD-ID. PB2921C AS "PB2921C-RUN".
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 Q PIC X VALUE "D".

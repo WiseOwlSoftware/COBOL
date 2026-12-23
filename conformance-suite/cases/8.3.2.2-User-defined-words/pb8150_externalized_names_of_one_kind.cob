@@ -1,0 +1,123 @@
+*>--- conformance-case
+*> id: pb8150_externalized_names_of_one_kind
+*> rules: [GR-8.3.2.2-L2.2, GR-8.3.2.2-L2.1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> kb/Work PB8150. The control of the pb8150-* refusals. §2002:8.3.1.1.1, §2014:8.3.1.1.1 and §2023:8.3.2.2: "Within a run unit, all instances of a given name that is externalized to the
+*> operating environment shall identify the same kind of entity or item."
+*> Every externalized name here identifies one kind of entity:
+*> 1. two classes each have a method M8150Z and a property T8150Z ("Except for method-names and property-names ..." lets two
+*>    methods, and two properties, of one name be two instances);
+*> 2. METHOD-ID Q8150Z AS "RUN-Q8150Z" externalizes the literal, so the program Q8150Z has its name alone;
+*> 3. the program R8150Z is contained in P8150Z, so its program-name is not externalized ("program-names of outermost programs"),
+*>    and the method R8150Z has its name alone;
+*> 4. the EXTERNAL item S8150Z is externalized as "S8150Z-ITEM", apart from the method S8150Z;
+*> 5. the program NEW: the method New is one of the standard class BASE, whose names this program does not write.
+*> EXPECTED: each INVOKE runs the method of its own class; the two properties are "1" and "2"; the three programs called.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. P8150Z.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS C8150Z
+    CLASS D8150Z
+    PROPERTY T8150Z.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 S8150Z PIC X EXTERNAL AS "S8150Z-ITEM".
+01 O USAGE OBJECT REFERENCE C8150Z.
+01 P USAGE OBJECT REFERENCE D8150Z.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE C8150Z "NEW" RETURNING O
+    INVOKE O "M8150Z"
+    INVOKE O "RUN-Q8150Z"
+    INVOKE O "R8150Z"
+    INVOKE O "S8150Z"
+    INVOKE D8150Z "NEW" RETURNING P
+    INVOKE P "M8150Z"
+    DISPLAY T8150Z OF O T8150Z OF P
+    CALL "Q8150Z"
+    CALL "NEW"
+    CALL "R8150Z"
+    STOP RUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. R8150Z.
+PROCEDURE DIVISION.
+    DISPLAY "CONTAINED R"
+    GOBACK.
+END PROGRAM R8150Z.
+END PROGRAM P8150Z.
+IDENTIFICATION DIVISION.
+CLASS-ID. C8150Z INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 T8150Z PIC X VALUE "1" PROPERTY.
+PROCEDURE DIVISION.
+METHOD-ID. M8150Z.
+PROCEDURE DIVISION.
+    DISPLAY "C M"
+    GOBACK.
+END METHOD M8150Z.
+METHOD-ID. Q8150Z AS "RUN-Q8150Z".
+PROCEDURE DIVISION.
+    DISPLAY "C Q"
+    GOBACK.
+END METHOD Q8150Z.
+METHOD-ID. R8150Z.
+PROCEDURE DIVISION.
+    DISPLAY "C R"
+    GOBACK.
+END METHOD R8150Z.
+METHOD-ID. S8150Z.
+PROCEDURE DIVISION.
+    DISPLAY "C S"
+    GOBACK.
+END METHOD S8150Z.
+END OBJECT.
+END CLASS C8150Z.
+IDENTIFICATION DIVISION.
+CLASS-ID. D8150Z INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+METHOD-ID. M8150Z.
+PROCEDURE DIVISION.
+    DISPLAY "D M"
+    GOBACK.
+END METHOD M8150Z.
+METHOD-ID. GET PROPERTY T8150Z.
+DATA DIVISION.
+LINKAGE SECTION.
+01 R PIC X.
+PROCEDURE DIVISION RETURNING R.
+    MOVE "2" TO R
+    GOBACK.
+END METHOD.
+END OBJECT.
+END CLASS D8150Z.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. Q8150Z.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "PROGRAM Q"
+    GOBACK.
+END PROGRAM Q8150Z.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NEW.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY "PROGRAM NEW"
+    GOBACK.
+END PROGRAM NEW.
