@@ -1649,11 +1649,16 @@ code:
     imperative-statement-1, the POP BEFORE the line that holds END-PERFORM — so the restored format governs the
     END-PERFORM line itself ("immediately preceding the END PERFORM phrase"; §2023:7.3.24.3 1: a format governs the text
     following the directive). `Frontend.Parse` re-normalizes each pass and `CopyProcessor` hands each library text its
-    own ops. **Bootstrap:** the unrestored format often makes the text after the handler unparsable (a free-form
-    `END-PERFORM` read as a sequence area), so a pass that did not parse reads its ops off the parser's RECOVERED tree
-    and, where the recovered construct has no END-PERFORM token, `ImplicitOpFixedPoint.LocateEndPerform` finds the phrase in the
-    PHYSICAL text (the first `END-PERFORM` word after imperative-statement-1, library texts included, outside a comment
-    line and outside a nested PERFORM that parsed). That is a guess, verified by the fixed point: speculative re-runs are made while they place
+    own ops. **Bootstrap:** the format is settled before COPY and before any token exists, and only a parse can say which PERFORM a
+    line closes, so a pass that does not know a POP yet reads the END-PERFORM line in the format the handler left in force: a
+    free-form `END-PERFORM` is a sequence area then, and the text from that line on is other text, which may or may not
+    parse, and whose tree says nothing of the program. What stands BEFORE the first line so misread was read rightly. So
+    `EndPerformLocator` asks the parser about that text alone: the lines before a candidate line, the candidate lexed in the other
+    format, and as many END-PERFORM phrases as close the PERFORMs still open. The candidate is the phrase when that text
+    parses and an exception-checking PERFORM that saved the other format is closed on its line, and the ops of the pass are
+    read off that tree; no word is searched for and no recovered tree is asked. A line is a candidate only when a PERFORM that may be
+    open there was in the other format before its WHEN phrase and the line has an END_PERFORM token in that format, so a program whose
+    handlers change no format parses once. Each pass finds one phrase, and the next reads the text after it: re-runs are made while they place
     ops the previous run did not have (each settles at least one more bracket; at most `SpeculationBound` — the
     directives the text holds, plus two), and if none parses the FIRST failure's diagnostics — the source's own — are
     reported. The TURN OFF ALL half is

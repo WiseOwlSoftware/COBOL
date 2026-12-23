@@ -3,7 +3,6 @@
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Frontend.Diagnostics;
-using WiseOwl.Cobol.Frontend.Parsing;
 using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Frontend.Pipeline;
@@ -11,10 +10,10 @@ namespace WiseOwl.Cobol.Frontend.Pipeline;
 /// <summary>
 /// ⛔ THE §2023:14.9.28.4 GR14 IMPLICIT-OP FIXED POINT: the text stages (<see cref="TextStages"/>) and the parse
 /// (<see cref="GroupParse"/>) re-run, each pass with the implicit PUSH ALL / POP ALL the previous parse placed, until the parse places the
-/// program they were run with. The one home of the loop, its speculation bound and the physical-text search for an END-PERFORM the
-/// parse could not read; <see cref="FrontendDriver"/> composes it.
+/// program they were run with. The one home of the loop and its speculation bound (<see cref="EndPerformLocator"/> finds an END-PERFORM the
+/// pass read in the wrong format); <see cref="FrontendDriver"/> composes it.
 /// </summary>
-internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, TextStages textStages, GroupParse groupParse)
+internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages textStages, GroupParse groupParse)
 {
     /// <summary>Run the stages over <paramref name="raw"/> to the fixed point; the diagnostics of the pass that is the compilation's answer
     /// go to <paramref name="diagnostics"/>, and the facts of that pass are the result.</summary>
@@ -66,14 +65,19 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
             var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed)
                 { OmittedCobolWords = encounters.OmittedCobolWords };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
-                || formats.Values.Any(f => f.DirectiveLines.Count > 0);
+                || encounters.InclusionFormats.Values.Any(f => f.DirectiveLines.Count > 0);
             // The ops are read off the parse tree even when the parse reported errors: the state an op restores is what
             // MISREADS the text after it (a handler's >>SOURCE FORMAT left in force turns the lines that follow END-PERFORM
-            // into syntax errors), so the very error that stops the parse is often the symptom of the missing op.
+            // into syntax errors), so the very error that stops the parse is often the symptom of the missing op. The text read
+            // in the wrong format may also parse, as other statements than the ones written, so the first phrase misread is
+            // asked for whether or not it did.
             var ops = !mayMatter ? []
-                : ExceptionPerformDirectiveScope.ImplicitOps(tree, parsed ? null : p => LocateEndPerform(p, processed, formats));
+                : new EndPerformLocator(tree.TokenRetypes, processed, encounters.InclusionFormats, encounters.InclusionAt, directives.CobolWordsMap,
+                        EditionInfo.Of(options.DialectLevel, options.Permissive), sourcePath, passAreas).FirstMisread() is { } misread
+                    ? ExceptionPerformDirectiveScope.ImplicitOps(misread.Tree, misread)
+                    : ExceptionPerformDirectiveScope.ImplicitOps(tree);
             var keyed = encounters.KeyImplicitOps(ops);
-            var placed = ImplicitFormatOps.Place(ops, processed.Lines, formats, encounters.InclusionAt);
+            var placed = ImplicitFormatOps.Place(ops, processed.Lines, encounters.InclusionFormats, encounters.InclusionAt);
             bool settled = keyed.SequenceEqual(implicitOps) && placed.Equals(formatOps);
             if (!parsed)
             {
@@ -84,7 +88,7 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
                 // program), so the speculation is bounded by the directives the text holds; if it ever parses and
                 // settles, that run is the answer, and if it never does, the FIRST failure's diagnostics are reported
                 // (the source's own errors, not the guess's).
-                if (!settled && pass <= SpeculationBound(encounters, formats))
+                if (!settled && pass <= SpeculationBound(encounters))
                 {
                     firstFailure ??= (passDiagnostics, passResult);
                     implicitOps = keyed;
@@ -105,7 +109,7 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
                     Tree = tree, Directives = directives.WithStackOps(ops), OtherDebuggingReadings = otherDebuggingReadings,
                 };
             }
-            if (pass > SpeculationBound(encounters, formats))
+            if (pass > SpeculationBound(encounters))
                 throw new InvalidOperationException(
                     "the §2023:14.9.28.4 GR14 implicit-op fixed point did not converge (kb/Work PB1066) — each pass must "
                     + "settle at least one more directive");
@@ -118,56 +122,6 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
     /// <summary>How many passes the §2023:14.9.28.4 GR14 fixed point may take: each settles at least one more directive — an
     /// encounter of the conditional-compilation driver or a written format directive of the normalizer — plus the final
     /// confirming pass and one for the unrestored first run.</summary>
-    private static int SpeculationBound(ConditionalCompilationResult encounters,
-        IReadOnlyDictionary<string, ReferenceFormatMap> formats) =>
-        encounters.Encounters.Count + formats.Values.Sum(f => f.DirectiveLines.Count) + 2;
-
-    /// <summary>The word that closes an inline PERFORM, as a whole word of a physical line (a hyphen is a word
-    /// character — <c>END-PERFORM-X</c> is another word).</summary>
-    [System.Text.RegularExpressions.GeneratedRegex(@"(?<![\w-])END-PERFORM(?![\w-])",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
-    private static partial System.Text.RegularExpressions.Regex EndPerformWord();
-
-    /// <summary>The RESULTANT line of the END-PERFORM phrase that closes an exception-checking PERFORM the parse could not
-    /// read it of — 0 when it cannot be found. The phrase is unreadable exactly when the reference format
-    /// §2023:14.9.28.4 GR14's implicit POP ALL would restore is still the wrong one for it (the handler's &gt;&gt;SOURCE
-    /// FORMAT left in force reads a free-form <c>END-PERFORM</c> as a sequence area), so only the PHYSICAL text can still
-    /// say where it is: the first line after the one that ends imperative-statement-1, in the order the texts were brought in, that holds the word outside a
-    /// comment line (a fixed-form <c>*</c> or <c>/</c> indicator, or a floating <c>*&gt;</c>), and is not the END-PERFORM
-    /// line of a PERFORM nested in this one that DID parse (those close the inner constructs). The statement that ends
-    /// the handler cannot be the anchor: the misread phrase's remains are often consumed into it as operands. It is a
-    /// GUESS, and the caller's fixed point verifies it: a program the guess does not make parse keeps the diagnostics of
-    /// the run without it.</summary>
-    private static int LocateEndPerform(CobolParserCore.PerformStatementContext p, MappedText processed,
-        IReadOnlyDictionary<string, ReferenceFormatMap> formats)
-    {
-        var origins = processed.Lines;
-        SourceOrigin OriginOf(int resultantLine) => origins[Math.Clamp(resultantLine, 1, origins.Length) - 1].Origin;
-        var at = OriginOf(p.statementBlock().Stop.Line);
-        // The physical lines closed by a nested PERFORM that parsed.
-        var nested = new HashSet<SourceOrigin>();
-        foreach (var inner in Antlr4.Runtime.Tree.Trees.FindAllRuleNodes(p, CobolParserCore.RULE_performStatement))
-            if (inner != p && ((CobolParserCore.PerformStatementContext)inner).END_PERFORM() is { } innerEnd)
-                nested.Add(OriginOf(innerEnd.Symbol.Line));
-        // The last physical line read of each text. A resultant line stands for the physical lines after the one before it in its
-        // text; a library text that begins again is another inclusion of it.
-        var read = new Dictionary<string, int>(StringComparer.Ordinal) { [at.File] = at.Line };
-        for (int r = p.statementBlock().Stop.Line; r < origins.Length; r++)
-        {
-            var o = origins[r].Origin;
-            int last = !read.TryGetValue(o.File, out int before) ? 0 : before <= o.Line ? before : o.File == at.File ? o.Line : 0;
-            read[o.File] = o.Line;
-            // The physical text is the line-entry stage's product, kept by the file's reference-format map — this stage never
-            // splits a file itself (PhysicalLinesDriftTests).
-            if (!formats.TryGetValue(o.File, out var map)) continue;
-            for (int n = last + 1; n <= o.Line && n <= map.PhysicalText.Count; n++)
-            {
-                string line = map.PhysicalText[n - 1];
-                if (!nested.Contains(new SourceOrigin(o.File, n)) && !line.TrimSpacesStart().StartsWith("*>", StringComparison.Ordinal)
-                    && new FixedFormLine(line).Indicator.Value is not ('*' or '/') && EndPerformWord().IsMatch(line))
-                    return r + 1;
-            }
-        }
-        return 0;
-    }
+    private static int SpeculationBound(ConditionalCompilationResult encounters) =>
+        encounters.Encounters.Count + encounters.InclusionFormats.Values.Sum(f => f.DirectiveLines.Count) + 2;
 }

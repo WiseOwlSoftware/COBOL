@@ -52,17 +52,16 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
     /// format directive, those that cross from one text into another.
     /// </summary>
     /// <param name="origins">The source origin of each resultant line (<see cref="MappedText.Lines"/>).</param>
-    /// <param name="formats">Each text's reference-format map, by file — the compilation group's and every library
-    /// text's (<see cref="CopyProcessor.ReferenceFormats"/>).</param>
+    /// <param name="formats">Each text's reference-format map, by inclusion (<see cref="CopyProcessor.InclusionFormats"/>).</param>
     /// <param name="inclusionAt">The inclusion a 1-based resultant line stands in
     /// (<see cref="ConditionalCompilationResult.InclusionAt"/>).</param>
     public static ImplicitFormatOps Place(IReadOnlyList<DirectiveStackOp> ops, IReadOnlyList<LineOrigin> origins,
-        IReadOnlyDictionary<string, ReferenceFormatMap> formats, Func<int, int> inclusionAt)
+        IReadOnlyDictionary<int, ReferenceFormatMap> formats, Func<int, int> inclusionAt)
     {
         if (ops.Count == 0 || origins.Count == 0 || !formats.Values.Any(f => f.DirectiveLines.Count > 0)) return None;
-        var at = new (int Inclusion, SourceOrigin Origin)[ops.Count];
+        var at = new (int Inclusion, int Line)[ops.Count];
         for (int i = 0; i < ops.Count; i++)
-            at[i] = (inclusionAt(ops[i].Line), origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin);
+            at[i] = (inclusionAt(ops[i].Line), ops[i].PhysicalLine ?? origins[Math.Clamp(ops[i].Line, 1, origins.Count) - 1].Origin.Line);
 
         // Keep a pair (ExceptionPerformDirectiveScope.Pairs) of one text only when a written format directive of it lies
         // between them.
@@ -70,8 +69,8 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
         foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
         {
             if (at[push].Inclusion != at[pop].Inclusion
-                || formats.TryGetValue(at[pop].Origin.File, out var map)
-                    && map.DirectiveLines.Any(d => d > at[push].Origin.Line && d < at[pop].Origin.Line))
+                || formats.TryGetValue(at[pop].Inclusion, out var map)
+                    && map.DirectiveLines.Any(d => d > at[push].Line && d < at[pop].Line))
                 keep[push] = keep[pop] = true;
         }
 
@@ -80,7 +79,7 @@ public sealed class ImplicitFormatOps : IEquatable<ImplicitFormatOps>
         {
             if (!keep[i]) continue;
             if (!byInclusion.TryGetValue(at[i].Inclusion, out var list)) byInclusion[at[i].Inclusion] = list = [];
-            list.Add(new DirectiveStackOp(at[i].Origin.Line, ops[i].Kind, ops[i].Row));
+            list.Add(new DirectiveStackOp(at[i].Line, ops[i].Kind, ops[i].Row));
         }
         return byInclusion.Count == 0
             ? None

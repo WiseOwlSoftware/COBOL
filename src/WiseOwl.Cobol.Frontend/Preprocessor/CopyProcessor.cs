@@ -121,13 +121,19 @@ public sealed class CopyProcessor(
     /// <see cref="ReferenceFormatMap"/> for the compilation group — so library text copied from it starts in the format
     /// in effect for its COPY statement (§2023:7.3.24.3 GR3)). A text with no registered map (a caller that normalized
     /// without one) has its library text's initial format detected, as the compilation group's is.</summary>
-    public void RegisterReferenceFormat(string file, ReferenceFormatMap formats) => _referenceFormats[file] = formats;
+    public void RegisterReferenceFormat(string file, ReferenceFormatMap formats) =>
+        _referenceFormats[file] = _inclusionFormats[CommentEntryPins.SourceText] = formats;
 
     /// <summary>The reference format map of EVERY text read so far — the compilation group's and each library text's —
-    /// by file: where each text's written format directives are (<see cref="ReferenceFormatMap.DirectiveLines"/>), which
-    /// decides whether a §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL bracket can change the format at all
-    /// (<see cref="ImplicitFormatOps.Place"/>).</summary>
+    /// by file.</summary>
     public IReadOnlyDictionary<string, ReferenceFormatMap> ReferenceFormats => _referenceFormats;
+
+    private readonly Dictionary<int, ReferenceFormatMap> _inclusionFormats = [];
+
+    /// <summary>The reference format map of the source text and of every inclusion of a library text, by inclusion
+    /// (<see cref="CommentEntryPin.Inclusion"/>): a text that two COPY statements bring in may be read in fixed form the one time and
+    /// in free form the other.</summary>
+    public IReadOnlyDictionary<int, ReferenceFormatMap> InclusionFormats => _inclusionFormats;
 
     private readonly List<CopyNameUse> _copyNames = [];
 
@@ -706,6 +712,9 @@ public sealed class CopyProcessor(
             }
             if (traced) Trace.EndInclusion();
             pos = afterCopy;
+            // Nothing follows the statement in this block (a directive line comes next): the empty rest of its line is the
+            // statement's own line, not the library text's last.
+            if (pos == text.Length) w.AppendSlice(mapped, pos, 0);
         }
         division.Finish(text);
         return w.Finish();
@@ -787,7 +796,7 @@ public sealed class CopyProcessor(
             inclusion: ++_inclusions,   // … in THIS inclusion of it
             recordsDiscarded: Trace.Records,   // the comments and comment-entries it discards, for the listing
             paragraphWordAsReplaced: paragraphWordAsReplaced);
-        _referenceFormats[copybookPath] = formats;
+        _referenceFormats[copybookPath] = _inclusionFormats[_inclusions] = formats;
         return mapped;
     }
 
