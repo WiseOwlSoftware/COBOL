@@ -258,7 +258,7 @@ internal static partial class NumericLanes
     {
         var combined = Combine(left.Lane, right.Lane, floatReceiver: false, decimalEngine: false) switch
         {
-            NumericLane.Sdidi => new IntakeCarrier(NumericLane.Sdidi),
+            NumericLane.Sdidi => new IntakeCarrier(NumericLane.Sdidi, Integral: left.Integral && right.Integral && op != '/'),
             NumericLane.Binary64 or NumericLane.Approximation => new IntakeCarrier(NumericLane.Binary64),
             _ => IntakeCarrier.Exact(left.Integral && right.Integral && op != '/'),
         };
@@ -337,7 +337,8 @@ internal static partial class NumericLanes
     private static NodeLane PowerLane(BoundPower pw, LaneContext ctx)
     {
         IntakeCarrier b = LaneOf(pw.Base, ctx).Intake, e = LaneOf(pw.Exp, ctx).Intake;
-        var power = Power(b.Lane, e.Lane, e.Integral, decimalEngine: false) switch
+        // An exact exponent known to be an integer (FUNCTION FACTORIAL (N)) is the exact power whatever carries it (CobolExact.PowReal).
+        var power = Power(b.Lane, e is { Lane: NumericLane.Sdidi, Integral: true } ? NumericLane.Scaled : e.Lane, e.Integral, decimalEngine: false) switch
         {
             NumericLane.Exact => new IntakeCarrier(NumericLane.Sdidi),
             var lane => new IntakeCarrier(lane),

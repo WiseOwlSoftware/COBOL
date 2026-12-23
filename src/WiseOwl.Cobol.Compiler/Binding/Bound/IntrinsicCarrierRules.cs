@@ -275,14 +275,15 @@ internal static class IntrinsicCarrierRules
 
     /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
     /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
-    /// <c>FunctionValueLaneDriftTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT and
-    /// FACTORIAL have a standard-mode SDIDI body only: a native call to either keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
+    /// <c>FunctionValueLaneDriftTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT
+    /// has a standard-mode SDIDI body only: a native call keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
     /// compared as strings, <see cref="BoundIntrinsicCall.ComparesStrings"/>, has none.)</summary>
     internal static readonly FrozenSet<string> NativeSdidiBodies = new[]
     {
         "NUMVAL", "NUMVAL-C", "NUMVAL-F", "COMBINED-DATETIME", "SIGN", "ABS", "INTEGER", "INTEGER-PART", "FRACTION-PART",
         "MOD", "REM", "MAX", "MIN", "ORD-MAX", "ORD-MIN", "SUM", "RANGE", "MEAN",
         "MEDIAN", "MIDRANGE", "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE",
+        "FACTORIAL", "INTEGER-OF-BOOLEAN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
@@ -311,6 +312,7 @@ internal static class IntrinsicCarrierRules
     {
         "SUM", "RANGE", "MEAN", "MIDRANGE", "MAX", "MIN", "MEDIAN",
         "VARIANCE", "STANDARD-DEVIATION", "ANNUITY", "PRESENT-VALUE", "MOD", "REM",
+        "FACTORIAL", "INTEGER-OF-BOOLEAN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
     /// <summary>The pure selections, which a MIXED list takes onto the SDIDI under native arithmetic so the compared and
@@ -349,7 +351,7 @@ internal static class IntrinsicCarrierRules
     /// </remarks>
     internal static readonly FrozenSet<string> StandardValueFixedByRule = new[]
     {
-        "SQRT", "FACTORIAL",
+        "SQRT", "FACTORIAL", "INTEGER-OF-BOOLEAN",
         "ANNUITY", "PRESENT-VALUE", "VARIANCE", "STANDARD-DEVIATION",
     }.ToFrozenSet(StringComparer.Ordinal);
 
@@ -394,6 +396,12 @@ internal static class IntrinsicCarrierRules
         internal bool Unbounded => Digits == 0;
     }
 
+    /// <summary>⛔ MAY AN ARGUMENT OF A SELECTION (<see cref="SelectionFunctions"/>) BE PAST THE <see cref="Int128"/> CARRIER BY ITS OWN DESCRIPTION, a
+    /// 16-byte item of 39 digits? The value selected is that argument's content (§2023:15.59.4 RV1), so the selection is made on the exact
+    /// values. Asked by <c>IntrinsicRenderer.RenderNum</c> and <c>FunctionValueLane.Of</c> alike, as <see cref="AlignmentMayLeaveCarrier"/> is.</summary>
+    internal static bool SelectionMayLeaveCarrier(IReadOnlyList<AlignedOperand?> operands) =>
+        operands.Any(x => x is { Digits: > PicInfo.ScaledCarrierDigits });
+
     /// <summary>Can aligning a cross-aligning call's arguments to their common scale — and accumulating the aligned values —
     /// leave the <see cref="Int128"/> carrier? True only when EVERY argument is an exact scaled operand
     /// (<paramref name="operands"/>: <c>null</c> for an SDIDI or binary64 operand, which takes another lane and for which nothing is
@@ -410,12 +418,6 @@ internal static class IntrinsicCarrierRules
     /// the scale gap it is shifted by.</para></remarks>
     internal static bool AlignmentMayLeaveCarrier(string functionName, IReadOnlyList<AlignedOperand?> operands)
     {
-        // ⛔ MOD / REM ARE NOT ROUTED. Their value is a DIFFERENCE of nearly equal magnitudes: MOD(9E30, 0.12345678) is
-        // 0.1194939, which needs 39 digits of the dividend, and the SDIDI body keeps 34 — it would answer an
-        // approximation SILENTLY where the native arm refuses LOUDLY (EC-SIZE-OVERFLOW at the carrier). The summing
-        // family's value, in contrast, is as large as its arguments, so every digit a receiver can store (≤ 31) lies
-        // inside the SDIDI's 34. (This family is SUM, RANGE, MEDIAN and MIDRANGE only; MEAN is not in it.)
-        if (functionName is "MOD" or "REM") return false;
         if (operands.Count == 0 || operands.Any(x => x is null)) return false;
         var xs = operands.Select(x => x!.Value).ToList();
         int s = xs.Max(x => x.Scale);
@@ -450,6 +452,7 @@ internal static class IntrinsicCarrierRules
         {
             "SUM" => SumOf(terms),
             "RANGE" => SumOf(terms.Take(2)),
+            "MOD" or "REM" => terms[0],   // the remainder is no larger than an argument; the aligned arguments are what must fit
             "MEDIAN" or "MIDRANGE" => SumOf(terms.Take(2)) is { } two && two <= UInt128.MaxValue / 10 ? two * 10 : null,
             _ => throw new UnreachableException(
                 $"AlignmentMayLeaveCarrier was asked of FUNCTION {functionName}, which is not in CrossAligningFunctions"),

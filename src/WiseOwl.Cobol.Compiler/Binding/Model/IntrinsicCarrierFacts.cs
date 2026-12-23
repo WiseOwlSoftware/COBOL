@@ -13,8 +13,11 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <param name="IntegerResult">Is the call's resolved type Integer (§2023:15.2 GR5)?</param>
 /// <param name="IntegerPositions">For each argument written, is its position a §2023:15.3 type 6 (integer) position?</param>
 /// <param name="ArgumentRunAllNumeric">Are all the positions of the argument run, as written, numeric-only?</param>
+/// <param name="ValueMayLeaveCarrier">Can the function's exact integer value pass the <see cref="Int128"/> carrier, by what the
+/// arguments' descriptions bound (INTEGER-OF-BOOLEAN of more than 127 positions, FACTORIAL of more than 33)? The value is then formed on
+/// the run-time-scaled exact form.</param>
 public sealed record IntrinsicCarrierFacts(string Name, bool Float, bool IntegerResult,
-    IReadOnlyList<bool> IntegerPositions, bool ArgumentRunAllNumeric)
+    IReadOnlyList<bool> IntegerPositions, bool ArgumentRunAllNumeric, bool ValueMayLeaveCarrier)
 {
     /// <summary>Is argument <paramref name="position"/> at a type 6 (integer) position?</summary>
     public bool IsIntegerPosition(int position) => position < IntegerPositions.Count && IntegerPositions[position];
@@ -23,7 +26,8 @@ public sealed record IntrinsicCarrierFacts(string Name, bool Float, bool Integer
     /// and two binds of one call build two lists): <c>IntrinsicArgumentRules.SameTerm</c> compares two calls as records.</summary>
     public bool Equals(IntrinsicCarrierFacts? other) => other is not null && Name == other.Name
         && Float == other.Float && IntegerResult == other.IntegerResult && ArgumentRunAllNumeric == other.ArgumentRunAllNumeric
+        && ValueMayLeaveCarrier == other.ValueMayLeaveCarrier
         && IntegerPositions.SequenceEqual(other.IntegerPositions);
 
-    public override int GetHashCode() => HashCode.Combine(Name, Float, IntegerResult, ArgumentRunAllNumeric, IntegerPositions.Count);
+    public override int GetHashCode() => HashCode.Combine(Name, Float, IntegerResult, ArgumentRunAllNumeric, ValueMayLeaveCarrier, IntegerPositions.Count);
 }

@@ -502,7 +502,8 @@ public readonly struct CobolExact
         return new(reciprocal, CobolDec.FractionDigits(reciprocal));
     }
 
-    /// <summary>⛔ THE NATIVE POWER WITH A NON-INTEGER EXPONENT OVER AN EXACT OPERAND: the binary64
+    /// <summary>⛔ THE NATIVE POWER OF AN EXACT OPERAND WHOSE EXPONENT THE COMPILER DID NOT PROVE AN INTEGER: the exact power
+    /// (<see cref="Pow"/>) when the exponent is an integer and neither operand is a binary64, else the binary64
     /// approximation of §2023:8.8.1.3, in the kind of its operands. A float ITEM's content owns the operation it takes part in
     /// (<see cref="TryBinary64Operands"/>), so <c>M ** FUNCTION MAX (F M2)</c> is <c>M ** F</c> when MAX selected F, a run-time fact the
     /// compiler cannot see: the result is then a float item's content (<see cref="FromBinary64"/>) and lands by its exact binary value;
@@ -515,6 +516,10 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact PowReal(CobolExact b, CobolExact e, SizeChecks taken = SizeChecks.None, bool negativeBaseRealRoots = false)
     {
+        // An exponent whose carrier the compiler could not prove an integer (FUNCTION FACTORIAL (N), N * NUMVAL ("1")) is one by value
+        // here, and an integer exponent over an exact base is the exact power (§2023:8.8.1.3's implementor determination, DOC-A.1-123).
+        if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryIntegerExponent(out Int128 n))
+            return Pow(b, n);
         bool floatItem = b._isFloatContent || e._isFloatContent;
         double x = b._isFloatContent ? b._binary64 : b.ToDouble(), y = e._isFloatContent ? e._binary64 : e.ToDouble();
         double r = (negativeBaseRealRoots, taken) switch
@@ -630,6 +635,23 @@ public readonly struct CobolExact
         int order = CobolWide.Compare(wide._wide, wide._scale, w, s);
         return aWide ? order : -order;
     }
+
+    /// <summary>⛔ THE UNSIGNED BINARY VALUE OF A BIT CONFIGURATION, most-significant position first ('0' and '1' only): on the 256-bit
+    /// form up to its 256 positions, else on the arbitrary-precision form.</summary>
+    internal static CobolExact OfBits(string bits)
+    {
+        if (bits.Length > 256) return Of(CobolBig.FromBits(bits), 0);
+        UInt128 hi = 0, lo = 0;
+        foreach (char c in bits)
+        {
+            hi = (hi << 1) | (lo >> 127);
+            lo = (lo << 1) | (uint)(c - '0');
+        }
+        return new(CobolWide.FromParts(false, hi, lo), 0, 0);
+    }
+
+    /// <summary>The magnitude of an integer value as little-endian bytes (<see cref="CobolBig.IntegerMagnitudeBytes"/>).</summary>
+    internal byte[] IntegerMagnitudeBytes() => AsBig().IntegerMagnitudeBytes();
 
     /// <summary>A COMPUTED value (a sum, a difference, a remainder) rounded ONCE to the SDIDI's 34 digits in <paramref name="mode"/>, where
     /// <see cref="Image"/>'s round-to-odd is the lowering of an operand that something else rounds next: an SDIDI as itself.</summary>

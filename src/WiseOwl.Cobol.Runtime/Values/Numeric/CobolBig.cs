@@ -86,6 +86,26 @@ internal readonly struct CobolBig
         return new(negative ? -magnitude : magnitude, scale);
     }
 
+    /// <summary>The unsigned binary value of a bit configuration, most-significant position first ('0' and '1' only), range-checked
+    /// as every value of the program is.</summary>
+    internal static CobolBig FromBits(string bits) => Of(BigInteger.Parse("0" + bits, System.Globalization.NumberStyles.AllowBinarySpecifier,
+        System.Globalization.CultureInfo.InvariantCulture), 0);
+
+    /// <summary>The magnitude of an INTEGER value as little-endian bytes; digits past the point, which an integer position's intake has
+    /// already removed, are truncated.</summary>
+    internal byte[] IntegerMagnitudeBytes() => BigInteger.Abs(IntegerPart(floor: false, out _).At(0).Value).ToByteArray(isUnsigned: true);
+
+    /// <summary>This value as the exponent of an exact power, when it is an integer. An integer past 100 bits is given as 2^100 with its
+    /// sign and parity, all that a power at so large an exponent depends on (<see cref="CobolExact.Pow"/>).</summary>
+    internal bool TryIntegerExponent(out Int128 exponent)
+    {
+        BigInteger whole = IntegerPart(floor: false, out bool fraction).At(0).Value;
+        exponent = fraction ? 0
+            : whole.GetBitLength() <= 100 ? (Int128)whole
+            : whole.Sign * ((Int128.One << 100) + (whole.IsEven ? 0 : 1));
+        return !fraction;
+    }
+
     /// <summary>An SDIDI value exactly, at its own exponent.</summary>
     internal static CobolBig FromDec(CobolDec value) => new(value.Sig, -value.Exp);
 

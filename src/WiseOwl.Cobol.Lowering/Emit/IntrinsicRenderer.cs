@@ -202,6 +202,12 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             return wideAligned;
         else if (AnyDecRaw(ic) && RenderDec(ic) is { } decNative)
             return decNative;
+        // ⛔ AN INTEGER VALUE THAT OUTGROWS ITS ARGUMENT IS EXACT, WHATEVER ITS SIZE: INTEGER-OF-BOOLEAN of 128 positions or more and
+        // FACTORIAL past 33 are ordinary values of their rules (§2023:15.45.4 RV1, §2023:15.36.4 RV1), which set no limit, so the Int128
+        // carrier is used only where the argument's description proves the value fits it (IntrinsicCarrierFacts.ValueMayLeaveCarrier, the
+        // fact the lane prediction reads too).
+        else if (ic.CarrierFacts.ValueMayLeaveCarrier && RenderDec(ic) is { } pastCarrier)
+            return pastCarrier;
         // ⛔ MEAN'S VALUE IS THE SDIDI QUOTIENT UNDER NATIVE ARITHMETIC TOO. §2023:15.60.4 RV1's equivalent arithmetic
         // expression ends in a division; under a standard mode the value is that expression's SDIDI value (§2023:15.4.1 r1) and
         // under native arithmetic §2023:15.4.1 leaves "an implementor-defined approximation". An approximation chosen from the RECEIVER
@@ -249,6 +255,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         if (sig.Name is "MAX" or "MIN" && SelectionPastReceiverHeadroom(ic)
             && RenderDec(ic) is { } decHeadroom)
             return decHeadroom;
+        // A selection with an argument past the Int128 carrier (an unsigned 16-byte item) compares and returns the exact values.
+        if (SelectionPastCarrier(ic) && RenderDec(ic) is { } wideSelection)
+            return wideSelection;
         // ⛔ AND THE LANE IS A FACT ABOUT THE ARGUMENT RUN, NOT ABOUT ONE ARGUMENT.
         // `AnyRealArgument` answers "is any argument floating"; the question this dispatch has to answer is "does
         // the WHOLE argument run render in binary64", because FloatBody converts EVERY argument through Dbl. For
@@ -270,7 +279,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         switch (sig.Name)
         {
             // Integer functions — scale-0 results (§2023:15.2 type 5).
-            case "FACTORIAL":                                                   // §2023:15.36 (Int128; 34! overflows → EC default 0)
+            case "FACTORIAL":                                                   // §2023:15.36, an argument of at most 33 (past it, the ValueMayLeaveCarrier arm above)
                 return new NumX(Body(IntrinsicBody.Factorial, IntArg(ic, 0)), 0);
             // ⛔ THE FIVE UNARY EXACT ARMS TAKE AN UNSIGNED-WIDE ARGUMENT ON ITS OWN LANE. `Arg` passes a
             // `NumX.U` operand (a 16-byte unsigned COMP-5 item above Int128.MaxValue) through unlanded, and these arms
@@ -508,7 +517,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
                 return new NumX(BodyN(IntrinsicBody.TestNumvalF, [Str(ic.Args[0])],    //   the r1b digit-cap sub-note is MODE-dependent,
                     CommaFlag, DigitCapFlag, ExponentRulesFlags, CapacityExponentFlag), 0);       //   exactly as its two TEST- siblings
 
-            case "INTEGER-OF-BOOLEAN":                                          // §2023:15.45.4 RV1 — the unsigned MSB-first value of the bit configuration
+            case "INTEGER-OF-BOOLEAN":                                          // §2023:15.45.4 RV1 — the unsigned MSB-first value of at most 127 positions (past them, the ValueMayLeaveCarrier arm above)
                 return new NumX(Body(IntrinsicBody.IntegerOfBoolean, Str(ic.Args[0])), 0);
 
             default:
@@ -582,7 +591,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // ⛔ THE SEED TAKES THE WIDE INTAKE, because the argument is TOTAL (see IntArgWide):
         // §2023:15.75.3 AR2 constrains the SIGN alone and §2023:15.75.4 RV3 makes the distinct-sequence subset a FLOOR
         // ("from 0 through at least 32767"), not a domain, so §2023:15.3 has no incorrect value to raise on.
-        if (method == IntrinsicBody.Random) return ic.Args.Count == 0 ? Body(method) : Body(method, IntArgWide(ic, 0));
+        if (method == IntrinsicBody.Random)
+            return ic.Args.Count == 0 ? Body(method)
+                : ExactInteger(RawWideArg(ic, 0)) is { } seed ? Body(method, Body(IntrinsicBody.RandomSeed, seed)) : Body(method, IntArgWide(ic, 0));
         // COMBINED-DATETIME's binary64 carrier takes the compilation group's LEAP-SECOND state, exactly as its
         // two exact-carrier twins do: §2023:15.17.3 AR2's bound is §2023:7.3.17.4 GR4/GR5's, so a screen
         // that could not see the directive would admit 86 400.5 on one carrier and refuse it on another.
@@ -1127,22 +1138,34 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         {
             NumX x = num.AsNum(ic.Args[i], ReceiverFor(ic, i), keepWide: true);
             x = StandardArgument(ic, x);
-            if (!(x.Real || x.Dec || x.Exact || x.Scale != 0) || !IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i)) return x;
-            var site = UndecidedIntegerSite(ic, i);
-            if (x.Wide)
-            {
-                EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
-                return new NumX(Plain(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), 0, Wide: true,
-                    Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
-            }
-            if (x.Exact)
-                return new NumX(Plain(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), 0,
-                    Exact: true, Precision: 0);
-            return x.Dec
-                ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
-                : new NumX(IntegerIntake(x, wide: true, site), 0);
+            return IntrinsicArgumentRules.IsIntegerPosition(ic.Sig.Name, i) ? AtIntegerPosition(x, UndecidedIntegerSite(ic, i)) : x;
         }
     }
+
+    /// <summary>A value as a §2023:15.3 type-6 position takes it, its integer on its own carrier (<see cref="RawWideArg"/>'s rule);
+    /// <paramref name="site"/> adds the run-time integrality check where the value is undecided at compile time.</summary>
+    private static NumX AtIntegerPosition(NumX x, (string Function, int Argument)? site)
+    {
+        if (!(x.Real || x.Dec || x.Exact || x.Scale != 0)) return x;
+        if (x.Wide)
+        {
+            EmitExpr wide = site is { } w ? Checked(IntrinsicBody.CheckedIntegerArgumentWide, x.Node, x.Scale, w) : x.Node;
+            return new NumX(Plain(IntrinsicBody.IntegerArgWide, wide, Int(x.Scale)), 0, Wide: true,
+                Digits: x.Scale > 0 ? Math.Max(1, x.Digits - x.Scale) : x.Digits - x.Scale);
+        }
+        if (x.Exact)
+            return new NumX(Plain(IntrinsicBody.IntegerArgExact, site is { } e ? Checked(IntrinsicBody.CheckedIntegerArgumentExact, x.Node, null, e) : x.Node), 0,
+                Exact: true, Precision: 0);
+        return x.Dec
+            ? x with { Node = Plain(IntrinsicBody.IntegerArgUnboundedDec, site is { } d ? Checked(IntrinsicBody.CheckedIntegerArgumentDec, x.Node, null, d) : x.Node), WithPrecision = null }
+            : new NumX(IntegerIntake(x, wide: true, site), 0);
+    }
+
+    /// <summary>⛔ THE INTAKE OF A TOTAL INTEGER ARGUMENT WHOSE VALUE THE <c>Int128</c> CARRIER MAY NOT HOLD: <paramref name="x"/>, an integer
+    /// already (<see cref="AtIntegerPosition"/>), as its exact value (<c>CobolExact</c>), or null when it is on the Int128 lane, which the
+    /// function's ordinary body takes (<see cref="AsIntWide"/>).</summary>
+    private static EmitExpr? ExactInteger(NumX x) =>
+        x.Wide || x.Exact || x.Dec || x.U ? NumericRenderer.ExactOperandNode(x) : null;
 
     /// <summary>The memo of <see cref="RawWideArg"/>: one intake per argument node, position and context.</summary>
     private readonly Dictionary<IntakeKey, NumX> _intakes = [];
@@ -1393,6 +1416,13 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         ic.Sig.Name is "MAX" or "MIN" && !ic.ComparesStrings && num.Receiver.RoundsAtItsScale && !AnyRealArgument(ic)
         && OperandShapes(ic).Select(x => x.Scale).DefaultIfEmpty(0).Max() is var s && num.Receiver.WorkingScale(s) < s;
 
+    /// <summary>Is this a native numeric selection with an argument the <c>Int128</c> carrier may not hold
+    /// (<see cref="IntrinsicCarrierRules.SelectionMayLeaveCarrier"/>)?</summary>
+    /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question — of the RAW operands' digit bounds.</remarks>
+    private bool SelectionPastCarrier(BoundIntrinsicCall ic) =>
+        !num.StandardDecimal && IntrinsicCarrierRules.SelectionFunctions.Contains(ic.Sig.Name) && !ic.ComparesStrings
+        && IntrinsicCarrierRules.SelectionMayLeaveCarrier(AlignedOperands(ic));
+
     /// <summary>Does any argument arrive on the SDIDI carrier (a native integer power)?</summary>
     /// <remarks>INTAKE(PREDICATE) — renders only to ASK a question; the rendered text is discarded.</remarks>
     private bool AnyDecRaw(BoundIntrinsicCall ic) => OperandShapes(ic).Any(x => x.Dec);
@@ -1451,7 +1481,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
         // ⛔ UNDER ARITHMETIC IS STANDARD EVERY BODY HERE IS THE VALUE: the exact family's documented equivalence with
         // the SDIDI evaluation is a 34-digit one, and the standard intermediate data item truncates each operation to 32 digits
         // (§2002:8.8.1.3.2), so SUM (10 ** 30, .5, .25) is 10 ** 30 + .7 there and 10 ** 30 + .75 exactly.
-        if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionPastReceiverHeadroom(ic))
+        if (!num.StandardIntermediate && !alwaysSdidi && !AnyDecOrRealRaw(ic) && !ArgumentRoundsAtLift(ic) && !SelectionPastReceiverHeadroom(ic)
+            && !SelectionPastCarrier(ic) && !(ic.CarrierFacts.ValueMayLeaveCarrier && !num.StandardDecimal))
             return null;
         // An ORD-MAX or ORD-MIN whose arguments are compared as strings has no SDIDI body: its arm is the string one in RenderNum's
         // switch (the carrier-body table is keyed on the function, so the string form is excluded by its fact, not its key).
@@ -1516,6 +1547,9 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             IntrinsicCarrierBodies.SdidiIntake.Dec => Body(body.Body, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDec => Body(body.Body, arithmetic, DecArg(ic, 0)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticInt => Body(body.Body, arithmetic, IntArg(ic, 0)),
+            IntrinsicCarrierBodies.SdidiIntake.Int => Body(body.Body, IntArg(ic, 0)),
+            IntrinsicCarrierBodies.SdidiIntake.Text => Body(body.Body, Str(ic.Args[0])),
+            IntrinsicCarrierBodies.SdidiIntake.ArithmeticText => Body(body.Body, arithmetic, Str(ic.Args[0])),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecPair => Body(body.Body, arithmetic, DecArg(ic, 0), DecArg(ic, 1)),
             IntrinsicCarrierBodies.SdidiIntake.DecList => Body(body.Body, DecArgList(ic)),
             IntrinsicCarrierBodies.SdidiIntake.ArithmeticDecList => Body(body.Body, [arithmetic, .. DecArgList(ic)]),
@@ -1923,7 +1957,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // Argument-1 crosses the WIDE bridge (Int128 — §2023:15.13.3 AR1 admits any positive integer);
             // argument-2 stays on the long bridge (§2023:15.4 caps the returned length at CobolIntrinsics.ReturnedValueMaximum).
             "BOOLEAN-OF-INTEGER" =>
-                Body(IntrinsicBody.BooleanOfInteger, ArgIntWide(ic.Args[0]), ArgInt(ic.Args[1])),
+                BooleanOfInteger(ic),
             // DISPLAY-OF (§2023:15.26) / NATIONAL-OF (§2023:15.66) — the national↔alphanumeric repertoire pair (2002);
             // the optional argument-2 is the one-character substitution string (§2023:15.26.3 AR2 / §2023:15.66.3 AR2).
             "DISPLAY-OF" or "NATIONAL-OF" =>
@@ -2102,10 +2136,16 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// <remarks>INTAKE(INTEGRAL) — the STRING channel's integer intake — the same scale-0 truncation <see cref="IntArg"/> applies.</remarks>
     private EmitExpr ArgInt(BoundOperand op) => AsInt(ArgNum(op));
 
-    /// <summary>The WIDE integer-argument bridge on the STRING channel — the Int128-carrier twin of
-    /// <see cref="ArgInt"/>. <see cref="AsIntWide"/> carries the rule.</summary>
-    /// <remarks>INTAKE(INTEGRAL) — the STRING channel's WIDE integer intake — scale-0 truncation on the <c>Int128</c> carrier.</remarks>
-    private EmitExpr ArgIntWide(BoundOperand op) => AsIntWide(ArgNum(op));
+    /// <summary>BOOLEAN-OF-INTEGER (§2023:15.13.4 RV1): the bits of argument-1, an integer of any size (§2023:15.13.3 AR1), on the
+    /// Int128 lane where it is on it and as its exact value elsewhere.</summary>
+    /// <remarks>INTAKE(INTEGRAL) — the STRING channel's integer on its own carrier (<see cref="AtIntegerPosition"/>).</remarks>
+    private EmitExpr BooleanOfInteger(BoundIntrinsicCall ic)
+    {
+        NumX value = AtIntegerPosition(StandardArgument(ic, num.AsNum(ic.Args[0], ReceiverContext.None, keepWide: true)), site: null);
+        return ExactInteger(value) is { } exact
+            ? Body(IntrinsicBody.BooleanOfIntegerExact, exact, ArgInt(ic.Args[1]))
+            : Body(IntrinsicBody.BooleanOfInteger, AsIntWide(value), ArgInt(ic.Args[1]));
+    }
 
     /// <summary>
     /// ⛔ THE INTAKE FOR A <b>TOTAL</b> §15 INTEGER ARGUMENT — no narrowing, therefore no raise point.
