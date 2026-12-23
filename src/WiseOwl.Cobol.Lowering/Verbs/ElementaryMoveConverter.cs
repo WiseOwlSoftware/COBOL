@@ -375,14 +375,15 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
-        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
+        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric, keepWide: true);
+        if (!value.Exact) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
         // decimal sender is handed over WHOLE (an SDIDI reaches ±9.999…E+6144 and collapses to ±Infinity in ToDouble). A non-decimal sender cannot exceed binary64
         // (a fixed-point item caps at 31 digits, a float item is already binary64), so it keeps the double-domain single-precision check; a fixed-point sender converts
         // to binary32 in ONE rounding (narrowing its binary64 is a second one, and a value just above a binary32 midpoint lands on the midpoint).
-        EmitExpr stored = value.Dec
-            ? b.Convert(b.Call(RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
+        EmitExpr stored = value.Dec || value.Exact
+            ? b.Convert(b.Call(value.Exact ? RuntimeRefs.CobolFloat.StoreExactChecked : RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
                 pic.IsSingle ? ConversionKind.NumericNarrowUnchecked : ConversionKind.Identity)
             : pic.IsSingle
                 ? value.Real
