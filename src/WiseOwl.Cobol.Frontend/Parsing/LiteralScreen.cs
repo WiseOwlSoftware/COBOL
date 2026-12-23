@@ -207,18 +207,36 @@ public static class LiteralScreen
     };
 
     /// <summary>Whether ONE literal text-word read by text manipulation is syntactically correct — closed
-    /// (<see cref="ReportUnterminated(string, EditionInfo, Action{DiagnosticDescriptor, string})"/>), then the first content rule
-    /// it breaks, in <see cref="CobolLiteral.SyntaxViolation"/>'s one order and under the descriptors the token screen uses.
+    /// (<see cref="ReportUnterminated(string, EditionInfo, Action{DiagnosticDescriptor, string})"/>), then of a format the edition has
+    /// (<see cref="GateFormat"/>, the gate a token is asked: a literal of a later edition is no literal of this one, kb/Work PB8238; not
+    /// at COBOL-85, which has no rule of the initial text), then the first content rule it breaks, in
+    /// <see cref="CobolLiteral.SyntaxViolation"/>'s one order and under the descriptors the token screen uses.
     /// Asked of the literals in the false path of an IF or EVALUATE directive, which the lexer never reads: "alphanumeric,
     /// boolean, and national literals" shall be "syntactically correct in the initial source text and library text"
-    /// (§2002:7.1; §2014:7.2; §2023:7.2.1). <paramref name="report"/> is called at most once; true when the literal is
-    /// correct.</summary>
-    public static bool ReportIncorrect(string literal, EditionInfo edition, Action<DiagnosticDescriptor, string> report)
+    /// (§2002:7.1; §2014:7.2; §2023:7.2.1). <paramref name="report"/> receives the code, its severity, the message and the flag
+    /// of a gate; true when the literal is correct. A literal of pseudo-text (<paramref name="pseudoText"/>) is held to the length of a
+    /// text-word, which its statement checks, and not to a literal's (§2002:7.1.2.2 SR11; §2014:7.2.2.2 SR11; §2023:7.2.3.3 SR9).</summary>
+    public static bool ReportIncorrect(string literal, EditionInfo edition, Action<string, DiagnosticSeverity, string, EditionFlag?> report,
+        bool pseudoText = false)
     {
-        if (!ReportUnterminated(literal, edition, report)) return false;
-        if (CobolLiteral.SyntaxViolation(literal, edition.Year) is not { } v) return true;
-        report(DescriptorOf(v.Rule), $"the literal {CobolLiteral.Abbreviated(literal)} {v.Message}");
+        if (!ReportUnterminated(literal, edition, (descriptor, message) => report(descriptor.Code, descriptor.Severity, message, null))) return false;
+        var gate = new GateReport(report);
+        if ((edition.HasCompilerDirectives && !GateFormat(literal, edition, gate)) || gate.Reported) return false;
+        if (CobolLiteral.SyntaxViolation(literal, edition.Year) is not { } v || (pseudoText && v.Rule == LiteralRule.Length)) return true;
+        report(DescriptorOf(v.Rule).Code, DescriptorOf(v.Rule).Severity, $"the literal {CobolLiteral.Abbreviated(literal)} {v.Message}", null);
         return false;
+    }
+
+    /// <summary>Hands the format gate's report to a caller that places it itself.</summary>
+    private sealed class GateReport(Action<string, DiagnosticSeverity, string, EditionFlag?> report) : IDiagnosticSink
+    {
+        public bool Reported { get; private set; }
+
+        public void Report(in EditionDiagnostic diagnostic)
+        {
+            Reported = true;
+            report(diagnostic.Code, diagnostic.Severity, diagnostic.Message, diagnostic.Flag);
+        }
     }
 
     /// <summary>⛔ THE FLOATING-POINT NUMERIC LITERAL — ISO §2023:8.3.3.3.3 SR1, "formed from two fixed-point numeric literals

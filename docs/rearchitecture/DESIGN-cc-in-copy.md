@@ -135,12 +135,12 @@ line is left alone: without WITH DEBUGGING MODE it is a comment line.
 
 **The literals no token stream holds.** The same sentence covers "the separators required to distinguish them". A literal the lexer
 reads is judged there; text manipulation takes the others away first, and `InitialTextLiterals` judges each where that happens, with the
-lexer screens' own bodies: `LiteralScreen.ReportIncorrect` (COBOL5563 for an open literal, the content rules) and
+lexer screens' own bodies: `LiteralScreen.ReportIncorrect` (COBOL5563 for an open literal, COBOL0900 for a literal of a later edition, the content rules) and
 `SeparatorRule.LiteralViolations` (COBOL2633 and COBOL2631 / COBOL2632, the characters beside the delimiters). Its four callers are
-`FalsePathSyntax` (the false path), `StatementCursor` (closing and separators of every literal of a COPY or REPLACE statement, pseudo-text included, at
-every edition), the directive loop of `Render` (the operand of each directive line, in either path, when the directive drew no error of its
+`FalsePathSyntax` (the false path), `StatementCursor` (every literal of a COPY or REPLACE statement, pseudo-text included, whether or not it matches or lands anywhere, a literal of pseudo-text held to a text-word's length and not a literal's; at COBOL-85 its
+closing and separators alone), the directive loop of `Render` (the operand of each directive line, in either path, when the directive drew no error of its
 own; PAGE has comment-text) and `ReplacingMatcher.ApplyReplacements` (the text before a replacing action: a missing separator the action
-removed is reported, one that is still there is left to the later stage; the content of a matched literal is `ReplacedElementSyntax`'s). COBOL-85 has no such sentence, and there only the literals of the
+removed is reported, one that is still there is left to the later stage; the content of a literal the action takes away is `ReplacedElementSyntax`'s). COBOL-85 has no such sentence, and there only the literals of the
 statements are judged (§1985:XII.3.4 GR9).
 
 ### §3.2a Text-words — the one scanner under COPY and REPLACE
