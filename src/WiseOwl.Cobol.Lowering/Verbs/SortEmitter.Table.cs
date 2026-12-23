@@ -25,8 +25,7 @@ internal sealed partial class SortEmitter
     /// EXTERNAL record has no array, so its element ORDER is sorted and the element images are then placed back
     /// through the class's windows (<see cref="SharedAreaTableSort"/>). Both read their operands through the
     /// rules a relation condition applies (GR19), so SORT and `IF a &gt; b` agree about the same two operands.</para>
-    /// <para>The statement's statements form one scope, closure-converted as C# converts it (<see cref="Closures.Convert"/>): the comparer reads the statement's collation
-    /// carriers, and the slot gather's nested selections read the element number of the selection around them.</para></summary>
+    /// <para>The comparer reads the statement's collation carriers, locals of its scope, and the slot gather's nested selections read the element number of the selection around them.</para></summary>
     public ImmutableArray<EmitStmt> EmitTableSort(BoundTableSort ts)
     {
         var b = B;
@@ -45,7 +44,7 @@ internal sealed partial class SortEmitter
             case TableSortStorage.SharedArea shared: SharedAreaTableSort(ts, shared, id, weights, scope); break;
             default: throw new InvalidOperationException($"unknown table-sort storage {ts.Storage.GetType().Name}");
         }
-        return Closures.Convert(b, [.. scope]);
+        return [.. scope];
     }
 
     /// <summary>The table's own typed element array, sorted in place (GR18, GR24).</summary>
@@ -237,7 +236,7 @@ internal sealed partial class SortEmitter
     }
 
     /// <summary><c>Enumerable.ToArray(Enumerable.Select(source, parameter =&gt; value))</c>: the values <paramref name="value"/> builds for each element number of
-    /// <paramref name="source"/>, read as <paramref name="parameter"/>; a selection nested in it reads that parameter from the lambda's environment (<see cref="Closures.Lambda"/>).</summary>
+    /// <paramref name="source"/>, read as <paramref name="parameter"/>; a selection nested in it reads that parameter too.</summary>
     private EmitExpr Selected(EmitExpr source, Local parameter, Func<EmitExpr> value)
     {
         var b = B;

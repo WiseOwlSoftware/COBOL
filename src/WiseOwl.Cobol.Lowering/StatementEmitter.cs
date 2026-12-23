@@ -92,7 +92,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     /// enclosing statement's EC region must not stay ambient across it. See
     /// <see cref="EcEmitter.NestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
     public Lowered EmitStatementList(IReadOnlyList<BoundStatement> stmts) =>
-        _ecEmit.NestedStatements(() => PlaceIdentification.OutsideFrame(_ctx.Tree, () =>
+        _ecEmit.NestedStatements(() =>
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             bool terminated = false;
@@ -104,7 +104,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
                 terminated = lowered.Transfers;
             }
             return new Lowered(body.ToImmutable(), terminated);
-        }));
+        });
 
     private readonly List<StatementSpan> _mappings = [];   // the statements being lowered that map a span of their own, innermost last
 
@@ -233,16 +233,8 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     {
         // Render children consecutively (D-P2); "terminates" iff the last child does (a GET/SET
         // wrapper never changes the wrapped statement's fall-through shape).
-        Lowered Steps()
-        {
-            var steps = Consecutive(n.Steps);
-            return n.OwnScope ? steps with { Statements = [_ctx.RequiredTree("a sequence with a scope of its own").Builder.Block(steps.Statements)] } : steps;
-        }
-        // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), and a condition
-        // evaluated in a lambda reads a value the sequence holds (BoundHoldValue): the sequence is one capture frame around both.
-        if (!(OoEmitter.CapturesIdentification(n) || n.Steps.Any(static step => step is BoundHoldValue)) || _ctx.Tree is not { } tree) return Steps();
-        using var statements = tree.Builder.Family(Tree.EmitFamily.ObjectOrientedStatements);
-        return PlaceIdentification.InCaptureFrame(_ctx, tree, Steps);
+        var steps = Consecutive(n.Steps);
+        return n.OwnScope ? steps with { Statements = [_ctx.RequiredTree("a sequence with a scope of its own").Builder.Block(steps.Statements)] } : steps;
     }
 
     public Lowered Visit(BoundNextSentence n) => Lowered.Transfer(_controlFlow.EmitNextSentence(n));
@@ -363,14 +355,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundRaiseObject n) => _ecEmit.EmitRaiseObject(n);   // EC-OO (§2023:14.9.29; §2023:14.6.13.1.5)
     public Lowered Visit(BoundEcChecked n) => _ecEmit.EmitChecked(n);         // TURN scope (§2023:7.3.25)
     public Lowered Visit(BoundActivationSite n) => _ecEmit.EmitActivationSite(n);   // §2023:14.9.33.4 GR2a.2
-    // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20). The after-statement fires read the statement's identified operands, so a statement that captures them (a CALL's
-    // accessors) has its frame opened around the fires as well.
-    public Lowered Visit(BoundDebugTriggered n)
-    {
-        if (!(CallEmitter.CapturesIdentification(n.Inner) || OoEmitter.CapturesIdentification(n.Inner)) || _ctx.Tree is not { } tree) return _debug.Emit(n, EmitStatement);
-        using var debugging = tree.Builder.Family(Tree.EmitFamily.Debugging);
-        return PlaceIdentification.InCaptureFrame(_ctx, tree, () => _debug.Emit(n, EmitStatement));
-    }
+    public Lowered Visit(BoundDebugTriggered n) => _debug.Emit(n, EmitStatement);   // X3.23-1985 USE FOR DEBUGGING general rules 5-8 (D20)
     public Lowered Visit(BoundRaise n) => _ecEmit.EmitRaise(n);               // RAISE (§2023:14.9.29)
     public Lowered Visit(BoundResume n) => _ecEmit.EmitResume(n);   // RESUME (§2023:14.9.33) — unwinds, unless GR1 makes it a CONTINUE
     public Lowered Visit(BoundSetLastException n) => Lowered.Through([SetNodes.ClearException(_ctx)]);
