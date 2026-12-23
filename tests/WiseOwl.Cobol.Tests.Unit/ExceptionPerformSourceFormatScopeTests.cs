@@ -332,9 +332,8 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Contains("END-PERFORMDISPLAY\"FREE-AFTER\"", tree.GetText(), StringComparison.Ordinal);
     }
 
-    /// <summary>A program whose OWN syntax error sits after a handler's format directive reports that error — the
-    /// speculative re-run the front end makes for the implicit POP is never the answer when it does no better, so the
-    /// diagnostics are the source's, not the guess's.</summary>
+    /// <summary>A program whose OWN syntax error sits after a handler's format directive reports that error: a misread
+    /// phrase in fixed form is no reason to report another.</summary>
     [Fact]
     public void ARealSyntaxError_AfterTheBracket_KeepsItsOwnDiagnostics()
     {
@@ -354,6 +353,123 @@ public sealed class ExceptionPerformSourceFormatScopeTests
         Assert.Null(tree);
         Assert.NotEmpty(errors);
         Assert.Contains(errors, e => e.Contains("'FOO'", StringComparison.Ordinal));   // the program's own error, named
+    }
+
+    /// <summary>Which PERFORM an END-PERFORM closes: each text stands in imperative-statement-1 and in the handler, and the phrase after
+    /// it is still that of the exception-checking PERFORM. An out-of-line PERFORM and an EXIT PERFORM open none, an EVALUATE and a
+    /// SEARCH have WHEN phrases of their own.</summary>
+    [Theory]
+    [InlineData("PERFORM P1")]
+    [InlineData("PERFORM P1 OF S1")]
+    [InlineData("PERFORM P1 IN S1 3 TIMES")]
+    [InlineData("PERFORM P1 N (1) TIMES")]
+    [InlineData("PERFORM P1 THRU P2 UNTIL A = 1")]
+    [InlineData("PERFORM P1 WITH TEST AFTER VARYING A FROM 1 BY 1 UNTIL A = 2")]
+    [InlineData("PERFORM N (1) TIMES CONTINUE END-PERFORM")]
+    [InlineData("PERFORM N OF G (A + 1) TIMES CONTINUE END-PERFORM")]
+    [InlineData("PERFORM FUNCTION MAX (N (1) 2) TIMES CONTINUE END-PERFORM")]
+    [InlineData("PERFORM UNTIL EXIT EXIT PERFORM END-PERFORM")]
+    [InlineData("PERFORM 2 TIMES EXIT PERFORM CYCLE END-PERFORM")]
+    [InlineData("PERFORM WITH TEST AFTER UNTIL A = 1 CONTINUE END-PERFORM")]
+    [InlineData("PERFORM WITH LOCATION CONTINUE WHEN EC-SIZE CONTINUE FINALLY CONTINUE END-PERFORM")]
+    [InlineData("PERFORM LOCATION CONTINUE WHEN OTHER CONTINUE WHEN COMMON CONTINUE END-PERFORM")]
+    [InlineData("EVALUATE TRUE WHEN A = 1 CONTINUE WHEN OTHER CONTINUE END-EVALUATE")]
+    [InlineData("SEARCH T WHEN A = 1 CONTINUE END-SEARCH")]
+    [InlineData("IF A = 1 PERFORM 2 TIMES CONTINUE END-PERFORM ELSE CONTINUE END-IF")]
+    [InlineData("READ F AT END EVALUATE A WHEN 1 CONTINUE END-EVALUATE NOT AT END CONTINUE END-READ")]
+    [InlineData("ADD 1 TO A ON SIZE ERROR PERFORM P1 END-ADD")]
+    public void ThePhraseCloses_ThePerformThatIsOpen(string statement)
+    {
+        var tree = Parse(InitialReferenceFormat.Free, string.Join('\n',
+            "IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026B.", "PROCEDURE DIVISION.", "S1 SECTION.", "P1.", statement + ".", "P2.",
+            "PERFORM", statement, "WHEN EC-SIZE", ">>SOURCE FORMAT IS FIXED", "           " + statement.Replace(" ", "\n           ", StringComparison.Ordinal), "END-PERFORM",
+            "DISPLAY \"FREE-AFTER\".", "STOP RUN.", ""));
+        Assert.Contains(statement.Replace(" ", "", StringComparison.Ordinal) + "END-PERFORMDISPLAY\"FREE-AFTER\"",
+            tree.GetText(), StringComparison.Ordinal);
+    }
+
+    /// <summary>What the implicit ops cost: a source is read once when no exception-checking PERFORM of it changes the format, and once
+    /// more when a phrase was misread, whatever else the handler holds. The search for the phrase parses nothing, and reads again
+    /// only the lines that begin in the areas fixed form keeps from the program text.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(200)]
+    public void TheCostOfAMisreadPhrase_DoesNotGrowWithTheHandler(int nested)
+    {
+        string[] head = ["IDENTIFICATION DIVISION.", "PROGRAM-ID. PB8026C.", "PROCEDURE DIVISION.", "S1 SECTION.", "P1."];
+        var inHandler = Enumerable.Repeat("           PERFORM 2 TIMES\n             CONTINUE\n           END-PERFORM", nested);
+        Assert.Equal((2, 1), Cost([.. head, "PERFORM", "CONTINUE", "WHEN EC-SIZE", ">>SOURCE FORMAT IS FIXED", .. inHandler, "END-PERFORM",
+            "DISPLAY \"T\".", "STOP RUN."]));
+        // No exception-checking PERFORM, and one whose handler keeps the format, in a source that changes its format.
+        Assert.Equal((1, 0), Cost([.. head, "PERFORM P1 OF S1.", "EVALUATE 1 WHEN 1 CONTINUE END-EVALUATE.", ">>SOURCE FORMAT IS FIXED", .. inHandler,
+            "           STOP RUN."]));
+        Assert.Equal((1, 0), Cost([.. head, "CONTINUE", ">>SOURCE FORMAT IS FIXED", "           PERFORM", "             CONTINUE", "           WHEN EC-SIZE",
+            .. inHandler, "           END-PERFORM", "           STOP RUN."]));
+    }
+
+    /// <summary>How often the front end read <paramref name="lines"/>, free form first, and how many lines it read again to find a phrase.</summary>
+    private static (int Passes, int LinesReadAgain) Cost(IReadOnlyList<string> lines)
+    {
+        var options = new FrontendOptions { InitialFormat = InitialReferenceFormat.Free, DialectLevel = 2023 };
+        var fixedPoint = new ImplicitOpFixedPoint(options, new TextStages(options), new GroupParse(options));
+        var diagnostics = new DiagnosticBag();
+        Assert.NotNull(fixedPoint.Run(string.Join('\n', lines) + "\n", "pb8026c.cob", diagnostics).Tree);
+        return (fixedPoint.Passes, fixedPoint.LinesReadAgain);
+    }
+
+    /// <summary>A program whose own syntax error stands before, in or after a handler that changes the format reports that error and no
+    /// other: the lines from END-PERFORM on are read in the format the POP restores, whether or not the text parses.</summary>
+    [Theory]
+    [InlineData("MOVE TO TO", "CONTINUE", "CONTINUE")]
+    [InlineData("CONTINUE", "MOVE TO TO", "CONTINUE")]
+    [InlineData("CONTINUE", "CONTINUE", "MOVE TO TO")]
+    public void ARealSyntaxError_IsTheOneReported(string before, string inHandler, string after)
+    {
+        var (tree, errors) = TryParse(InitialReferenceFormat.Free, $"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. PB1066E.
+            PROCEDURE DIVISION.
+            {before}
+            PERFORM
+            DISPLAY "IMP1"
+            WHEN EC-SIZE
+            >>SOURCE FORMAT IS FIXED
+                       DISPLAY "HANDLER"
+                       {inHandler}
+            END-PERFORM
+            {after}
+            STOP RUN.
+            """);
+        Assert.Null(tree);
+        Assert.Contains("near 'TO'", Assert.Single(errors), StringComparison.Ordinal);
+    }
+
+    /// <summary>The line of a COPY statement stands in the handler, in fixed form, and is a COPY statement in free form alone, which only
+    /// the phrase its library text holds would restore: the text has no reading, and it is refused for the line as written.</summary>
+    [Fact]
+    public void ACopyStatementThatOnlyItsOwnLibraryTextWouldMakeOne_IsRefused()
+    {
+        string dir = ScratchDirectory.Create("pb8026t_");
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "L1.cpy"), "ENDPERF\n");
+            var (tree, errors) = TryParse(InitialReferenceFormat.Free, """
+                IDENTIFICATION DIVISION.
+                PROGRAM-ID. PB8026K.
+                PROCEDURE DIVISION.
+                PERFORM
+                DISPLAY "P"
+                WHEN EC-SIZE
+                >>SOURCE FORMAT IS FIXED
+                           DISPLAY "H"
+                COPY L1 REPLACING ==ENDPERF== BY ==END-PERFORM==.
+                DISPLAY "T"
+                STOP RUN.
+                """, dir);
+            Assert.Null(tree);
+            Assert.Contains(errors, e => e.Contains("§2023:6.2.2", StringComparison.Ordinal));
+        }
+        finally { ScratchDirectory.Remove(dir); }
     }
 
     // ── the normalizer's boundary rule, directly ───────────────────────────────────────────────────────────────
