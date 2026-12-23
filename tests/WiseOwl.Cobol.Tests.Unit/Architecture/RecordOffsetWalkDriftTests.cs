@@ -2,6 +2,7 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Compiler.Binding.Passes;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Unit.Architecture;
@@ -42,6 +43,65 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Equal(4, offsets[table]);
         Assert.Equal(6, offsets[t2]);
         Assert.Equal(4 + 3 * 7, offsets[c]);
+    }
+
+    /// <summary>Behaviour: bit items of one level share bytes (§2023:8.5.1.6.3), so what follows them sits after their bits and not after a
+    /// byte for each: <c>PIC 1(4)</c> twice is one byte, <c>PIC 1 OCCURS 8</c> another, and the four 4-bit occurrences that redefine
+    /// two characters are the two characters (§2023:13.18.44.4 GR1).</summary>
+    [Fact]
+    public void AnItemAfterBitItems_SitsAfterTheirBits()
+    {
+        var record = new DataItem { Level = 1, CobolName = "R", ClrName = "R" };
+        var b1 = Bits("B1", 4);
+        var b2 = Bits("B2", 4);
+        var table = Bits("BT", 1, occurs: 8);
+        var key = Leaf("K", "X(2)");
+        var view = Bits("V", 4, occurs: 4);
+        view.RedefinesTargetName = "K";
+        view.SetRedefinition(key, RedefinitionKind.Clause);
+        var last = Leaf("Z", "X(1)");
+        Adopt(record, b1, b2, table, key, view, last);
+
+        var offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record);
+        Assert.Equal(0, offsets[b2]);
+        Assert.Equal(1, offsets[table]);
+        Assert.Equal(2, offsets[key]);
+        Assert.Equal(2, offsets[view]);
+        Assert.Equal(4, offsets[last]);
+        Assert.Equal(16, RecordLayout.OccupiedBits(view));
+        Assert.Equal(2, RecordLayout.OccupiedBytes(view));
+        Assert.Equal(5, RecordLayout.PhysicalWidth(record));
+    }
+
+    private static DataItem Bits(string name, int length, int? occurs = null) => new()
+    {
+        Level = 5, CobolName = name, ClrName = name, Occurs = occurs,
+        Pic = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: length, Digits: 0, Scale: 0, Signed: false),
+    };
+
+    /// <summary>Behaviour: a RENAMES area is tiled in bits. <c>PIC 1(4)</c>, <c>PIC 1(8) OCCURS 3</c> across the byte boundaries and a character
+    /// item are 28 bits, 4 bits of filler that no part describes (§2023:8.5.1.6.3), and 8 bits: 5 whole bytes. A record with no bit item
+    /// has no such filler, and a character item cut by the area's end is a part of itself.</summary>
+    [Fact]
+    public void ARenamesArea_IsTiledInBits()
+    {
+        var record = new DataItem { Level = 1, CobolName = "R", ClrName = "R" };
+        var a = Bits("A", 4);
+        var b = Bits("B", 8, occurs: 3);
+        var d = Leaf("D", "X(2)");
+        Adopt(record, a, b, d);
+        var tiler = new RenamesWindowTiler(record);
+        Assert.Equal((0L, 3L), tiler.ExtentOf(a));
+        Assert.Equal((4L, 27L), tiler.ExtentOf(b));
+        Assert.Equal((32L, 47L), tiler.ExtentOf(d));
+
+        var span = new List<RenamesSpanPart>();
+        Assert.True(tiler.Tile(0, 39, span));
+        Assert.Equal([a, b, d], span.Select(p => p.Leaf));
+        Assert.Equal([0L, 4L, 32L], span.Select(p => p.At));
+        Assert.Equal([4L, 24L, 8L], span.Select(p => p.LengthBits));
+        Assert.Equal([true, true, false], span.Select(p => p.IsWhole));
+        Assert.Equal((1, 1, true), (span[2].StartByte, span[2].LengthBytes, span[2].IsPartial));
     }
 
     /// <summary>Behaviour: the per-record memo a many-item caller reads gives the one-item answer for every item

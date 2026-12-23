@@ -162,11 +162,12 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb2518_redefines_only_redefinitions_between`
+- `conformance-suite/cases/13.18.44-REDEFINES/pb8319_table_of_one_redefines`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/1985-SR-VI_5_10_3-4`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_bf09_03`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/g85_f09_01`

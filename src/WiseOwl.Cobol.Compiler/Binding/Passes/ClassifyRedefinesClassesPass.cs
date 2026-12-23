@@ -488,10 +488,13 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
         // byte are units here) and, sharing a non-byte unit, on the POSITION COUNT. Everything else drops to
         // Tier B, whose windows carry the unit explicitly. The extent test is ByteWidth for the same reason the
         // class width is.
+        // ⛔ AND NO TABLE AMONG THEM, one of a single occurrence included. OCCURS 1 leaves the entry the canonical's bytes, but a
+        // reference to it carries a subscript, and the canonical's field has no occurrence to select (§2023:13.18.44.3 SR5: data-name-2
+        // has no OCCURS clause). Its occurrence is a window of the one backing, as an occurrence of any other table is.
         DataItem canon = cls.Canonical;
         static bool IsNatLeaf(DataItem d) => NationalWindow.PositionsOf(d) is not null;
         bool allAlias = canon.IsElementary && cls.Members.All(m =>
-            m.IsElementary && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
+            m.IsElementary && !m.IsTable && m.Carrier == canon.Carrier && m.ByteWidth == canon.ByteWidth
             && BitLayout.IsBitLeaf(m) == BitLayout.IsBitLeaf(canon)
             && (!BitLayout.IsBitLeaf(m) || m.Pic!.Length == canon.Pic!.Length)
             && IsNatLeaf(m) == IsNatLeaf(canon)

@@ -764,8 +764,13 @@ public sealed class ReferenceResolver
         occursLevels.Reverse();
         if (occursLevels.Count != exprs.Count) return null;   // wrong subscript count → loud
         // The ONE displacement term of a fixed level (WindowScope.FixedLevelTerm), the one the Tier-B view window takes, with the
-        // subscript checks a reference's term carries (PlaceBuilder.BoundOf).
-        var disp = occursLevels.Select((lv, k) => WindowScope.FixedLevelTerm(lv, exprs[k], PlaceBuilder.BoundOf(lv, Places.OdoReferenceCheckFor))).ToList();
+        // subscript checks a reference's term carries (PlaceBuilder.BoundOf); in bits for a bit item, whose occurrences share bytes.
+        bool bits = BitLayout.IsBitItem(item);
+        var disp = occursLevels.Select((lv, k) =>
+        {
+            var bound = PlaceBuilder.BoundOf(lv, Places.OdoReferenceCheckFor);
+            return bits ? WindowScope.FixedLevelBitTerm(lv, exprs[k], bound) : WindowScope.FixedLevelTerm(lv, exprs[k], bound);
+        }).ToList();
         return new AddressOfOperand(item, disp, refMod, bitPlace, extent, operandPlace);
     }
 
@@ -776,7 +781,8 @@ public sealed class ReferenceResolver
     /// modifier (§2023:8.4.3.3.4 GR5) — "a position outside the area of identifier-1", the area being the group's current
     /// size under §2023:13.18.38.4 GR8); null for every operand whose size is a compile-time fact.</param>
     /// <param name="Item">The data item the reference names (the table ELEMENT's item for a subscripted one).</param>
-    /// <param name="OccursDisplacement">The <c>(idx − 1) × width</c> byte terms within the item's storage class, or null
+    /// <param name="OccursDisplacement">The <c>(idx − 1) × width</c> terms within the item's storage class, in bytes and for a bit item in
+    /// bits (<see cref="WindowScope.FixedLevelBitTerm"/>), or null
     /// for an unsubscripted reference — and for an item at or under a dynamic-capacity table, which §2023:8.4.3.11.3 SR6
     /// refuses before any address is formed (no occurrence of one has a fixed stride).</param>
     /// <param name="RefMod">The screened reference modifier, or null when none is written. §2023:8.4.3.11.4 GR1's
