@@ -6,7 +6,7 @@
       *> portable: unverified
       *>---
       *> kb/Work PB4609: accept is 2023, not 2014 (PB4577 had it at 2014). `SEARCH ALL T (2)` writes an enclosing table's subscript on SEARCH
-      *> identifier-1, which the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 (14.9.34.2 ALL FORMATS rule 1) refuse ("Identifier-1 shall
+      *> identifier-1, which the 2002 and 2014 texts (§2002:14.8.34.2 SR1, §2014:14.9.34.2 SR1) refuse ("Identifier-1 shall
       *> not be subscripted or reference modified") and only COBOL-2023 permits (14.9.37.3 SR2, SR3): construct
       *> search-identifier-1-enclosing-subscript-2023. The legal spelling of the same search at every edition is the bare one
       *> (conformance:cases/14.9.37-SEARCH/pb4577_search_bare_nested_table_85).

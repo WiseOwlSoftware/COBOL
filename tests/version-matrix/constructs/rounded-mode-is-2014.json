@@ -7,6 +7,6 @@
  "citation": "ISO §2023:14.7.4; §2023:14.7.4.3 GR1",
  "introducedIn": 2014,
  "removedIn": null,
- "vcr": "2014 introduction (§2023:14.7.4 rounded-phrase modes)",
+ "vcr": "2014 introduction (§2023:14.7.4 rounded-phrase modes); 2014 edge: §2014:E.3 item 27 b; processor-dependent at 2014, §2014:A.3 item 8",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. RM.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9(3).\nPROCEDURE DIVISION.\nMAIN.\n    COMPUTE W ROUNDED MODE IS NEAREST-EVEN = 5 / 2.\n    DISPLAY W.\n    STOP RUN.\n"
 }

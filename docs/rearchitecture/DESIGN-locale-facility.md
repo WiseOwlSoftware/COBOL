@@ -976,10 +976,9 @@ The whole facility is **COBOL-2002+**. Evidence, and its limits, stated honestly
   LC_ words carry an underscore, not an '85 word character) and `SET p TO LOCALE …` are recognized everywhere;
   only `SET LOCALE USER-DEFAULT TO x` — a legal '85 Format-1 SET of two receivers — keeps its edition gate.
 - The catalog currently windows `LOCALE-COMPARE`/`-DATE`/`-TIME` at 2002 and `LOCALE-TIME-FROM-SECONDS` at
-  2014 (the latter per `kb/Work R28`, from WG4 CD 1.2 Annex D.2). ⚠ Those windows are **provisional** under
-  ratified decision #1 (no further standards acquisition): the 2023 text proves only presence-in-2014 (Annex E
-  lists no locale addition) and says nothing about 2002. The design does not re-litigate them; it inherits
-  them and marks them provisional in `constructs/`, as the neighbouring rows already do.
+  2014. Each window is its edition's own new-function list: §2002:F.2 item 78 names LOCALE-COMPARE, LOCALE-DATE and
+  LOCALE-TIME, and §2014:E.2 item 13 names LOCALE-TIME-FROM-SECONDS (`tests/version-matrix/intrinsic-introductions.json`,
+  held by `IntrinsicIntroductionDriftTests`).
 
 New `constructs/` rows (ids follow the existing `<feature>-<edition>` convention):
 

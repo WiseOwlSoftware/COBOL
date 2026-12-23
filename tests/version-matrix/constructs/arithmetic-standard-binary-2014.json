@@ -8,6 +8,6 @@
  "introducedIn": 2014,
  "removedIn": null,
  "obsoleteIn": 2023,
- "vcr": "2014 introduction; obsolete-in-2023 (VCR row 93 / Annex F.2 item 3)",
+ "vcr": "2014 introduction; obsolete-in-2023 (VCR row 93 / Annex F.2 item 3); 2014 edge: §2014:11.9.4.1 prints STANDARD-BINARY (the 2002 format, §2002:11.8.4.1, has NATIVE and STANDARD alone); §2014:E.3 item 32; processor-dependent at 2014, §2014:A.3 item 2",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. SBPROG.\nOPTIONS.\n    ARITHMETIC IS STANDARD-BINARY.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC 9V9(5).\nPROCEDURE DIVISION.\nMAIN.\n    COMPUTE W = 1 / 8.\n    DISPLAY W.\n    STOP RUN.\n"
 }

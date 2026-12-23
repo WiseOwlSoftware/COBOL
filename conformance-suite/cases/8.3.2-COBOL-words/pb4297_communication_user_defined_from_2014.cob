@@ -7,8 +7,9 @@
       *> kb/Work PB4297 - 8.3.2.1 1): "Reserved words shall not be
       *>   used as user-defined words or system-names." COMMUNICATION is
       *>   on the 2002 8.9 list (the communication facility is obsolete
-      *>   there) and on neither the 2009 draft's 8.9 nor the 2023 8.9:
-      *>   the facility is removed from the 2014 standard, and its other
+      *>   there) and on neither the 2014 8.9 (§2014:8.9) nor the 2023 8.9:
+      *>   the facility is removed from the 2014 standard (§2014:E.2 item
+      *>   19), and its other
       *>   words (CD, DISABLE, ENABLE, ...) already leave the list at
       *>   2014. So from 2014 on it is a user-defined word. Expected
       *>   output: "COMM". It fails if the word is still refused at 2014
