@@ -558,6 +558,34 @@ public sealed class ScreenFacilityConstructDriftTests
         Assert.False(Has(errors, "COBOL1707"));
     }
 
+    /// <summary>§2023:8.10: BELL and FULL begin clauses of the screen description entry, whose format makes the entry-name optional
+    /// (§2023:13.17.2), so <c>05 BELL LINE 1</c> is an unnamed item with the BELL clause and draws the facility's refusal of that clause.
+    /// In a data description entry, whose format prints no such clause, the word is the item's name.</summary>
+    [Theory, InlineData(2002), InlineData(2014), InlineData(2023)]
+    public void AContextWordThatBeginsAScreenClause_IsTheClause_AndADataName_InADataEntry(int edition)
+    {
+        var (_, errors) = Compile("""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. SCRBELL.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 BELL PIC X VALUE "B".
+            01 FULL.
+               05 HIGHLIGHT PIC X VALUE "H".
+            SCREEN SECTION.
+            01 S-1.
+               05 BELL LINE 1 COLUMN 1 VALUE "A".
+               05 FULL PIC X USING BELL.
+            PROCEDURE DIVISION.
+            MAIN.
+                DISPLAY BELL HIGHLIGHT.
+                STOP RUN.
+            """, edition);
+        Assert.All(errors, e => Assert.Contains("COBOL1560", e));
+        Assert.Contains(errors, e => e.Contains("the BELL clause"));
+        Assert.Contains(errors, e => e.Contains("the FULL clause"));
+    }
+
     /// <summary>The COBOL-85 complement of the CRT/CURSOR reservation gate: below 2002 those words are not
     /// reserved, so <c>SPECIAL-NAMES. CURSOR IS WS-C.</c> is an ordinary implementor-switch entry and must NOT
     /// be read as the screen module's CURSOR clause. At 2002+ the same text IS the clause and is refused.</summary>

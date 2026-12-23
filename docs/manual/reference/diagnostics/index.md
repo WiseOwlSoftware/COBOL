@@ -838,3 +838,4 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9510](cobol9510/) | error | The name after FUNCTION is a data item that cannot be function-pointer-name-1. |
 | [COBOL9511](cobol9511/) | error | ISO §2023:14.9.4.3 syntax rule 20 (the program-prototype CALL): "BY CONTENT shall not be omitted when identifier-4 is… |
 | [COBOL9540](cobol9540/) | warning | The interval of CONTINUE AFTER is a numeric literal with a nonzero digit after the third decimal place. |
+| [COBOL9600](cobol9600/) | error | A context-sensitive word is used as a user-defined word where the general format permits the word as a keyword. |
