@@ -63,9 +63,7 @@ public sealed class ConstantFoldDifferentialTests : WiseOwlCobolTestBase
     };
 
     private static IEnumerable<IntrinsicSig> Catalog() =>
-        ((System.Collections.IDictionary)typeof(IntrinsicCatalog)
-            .GetField("Table", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!)
-            .Values.Cast<IntrinsicSig>().OrderBy(s => s.Name, StringComparer.Ordinal);
+        IntrinsicCatalog.All.OrderBy(s => s.Name, StringComparer.Ordinal);
 
     [Fact]
     public void EveryCataloguedFunction_HasACallInTheCorpus_OrIsExempt()

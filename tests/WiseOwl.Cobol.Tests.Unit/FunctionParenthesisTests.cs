@@ -30,8 +30,8 @@ public sealed class FunctionParenthesisTests
     public void AfterAFunctionThatPermitsNoArguments_TheParenthesisIsTheNextArgument(int year, string[] functions)
     {
         var edition = EditionInfo.Of(year);
-        Assert.Equal(functions, IntrinsicFunctionNames.All.Where(n => IntrinsicCatalog.TryGet(n, out var sig) && sig.IsDefinedAt(year)
-            && !sig.PermitsArgumentsAt(edition)).Order(StringComparer.Ordinal));
+        Assert.Equal(functions, IntrinsicCatalog.All.Where(sig => sig.IsDefinedAt(year)
+            && !sig.PermitsArgumentsAt(edition)).Select(sig => sig.Name).Order(StringComparer.Ordinal));
 
         foreach (string name in functions)
         {

@@ -1,0 +1,156 @@
+*>--- conformance-case
+*> id: pb8480_sort_merge_national_numeric_key
+*> rules: [GR-14.9.40.4-8, GR-14.9.24.4-3, 2014-GR-14.9.36.3-8,
+*>    2014-GR-14.9.23.3-3, 2002-GR-14.8.36.3-7, 2002-GR-14.8.23.3-3]
+*> accept: {from: 2002}
+*> requires: [A.4.11, A.4.12]
+*> source-format: free
+*> portable: unverified
+*>---
+*> A file SORT and a MERGE on a numeric key of USAGE NATIONAL, in every form
+*> of its sign.
+*>
+*> The key data items "are compared according to the rules for comparison of
+*> operands in a relation condition" (2002 14.8.36.3 GR7, 2014 14.9.36.3
+*> GR8, 2023 14.9.40.4 GR8), a merged sequence is "according to the rules for
+*> comparison of operands in a relation condition" (2002 14.8.23.3 GR3a,
+*> 2014 14.9.23.3 GR3a, 2023 14.9.24.4 GR3a), and "For operands whose class is numeric, a
+*> comparison is made with respect to the algebraic value of the operands
+*> regardless of the manner in which their usage is described" (2002
+*> 8.8.4.1.1.3, 2014 8.8.4.1.1.3, 2023 8.8.4.2.4).
+*>
+*> The records 1 to 5 hold the values -4, 3, -2, 1, 0 in every signed key,
+*> so each ascending order is 1 3 5 4 2 and each descending one 2 4 5 3 1,
+*> whatever the sign clause, the scale and the size. An order by absolute
+*> value would be 5 4 3 2 1, and the order of release is 1 2 3 4 5.
+*>   LS, TS: a separate sign, leading and trailing.  LF: a leading sign.
+*>   KU: no sign, the values 5, 4, 3, 2, 1, so ascending is 5 4 3 2 1.
+*>   KV: PIC S9V9.  KP: PIC S9P.  KL: 20 digits.
+*>   USING: the same key of records read from a file and given to one.
+*>   MERGE: the file of -9 (6) and 5 (7) with the file of -3 (8) and 7 (9)
+*>       ascending is 6 8 7 9; 5 (7) and -9 (6) with 7 (9) and -3 (8)
+*>       descending is 9 7 8 6.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8480A.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT S ASSIGN TO "PB8480A.TMP".
+    SELECT M ASSIGN TO "PB8480AM.TMP".
+    SELECT IN-1 ASSIGN TO "PB8480A1.DAT".
+    SELECT IN-2 ASSIGN TO "PB8480A2.DAT".
+    SELECT OUT-1 ASSIGN TO "PB8480A3.DAT".
+DATA DIVISION.
+FILE SECTION.
+SD S.
+01 SR.
+   05 ID1 PIC 9.
+   05 LS PIC S99 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 TS PIC S99 USAGE NATIONAL SIGN IS TRAILING SEPARATE.
+   05 LF PIC S99 USAGE NATIONAL SIGN IS LEADING.
+   05 KU PIC 99 USAGE NATIONAL.
+   05 KV PIC S9V9 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 KP PIC S9P USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 KL PIC S9(20) USAGE NATIONAL SIGN IS LEADING SEPARATE.
+SD M.
+01 MR.
+   05 MK PIC S99 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 MID PIC 9.
+FD IN-1.
+01 R1.
+   05 K1 PIC S99 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 ID-1 PIC 9.
+FD IN-2.
+01 R2.
+   05 K2 PIC S99 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 ID-2 PIC 9.
+FD OUT-1.
+01 R3.
+   05 K3 PIC S99 USAGE NATIONAL SIGN IS LEADING SEPARATE.
+   05 ID-3 PIC 9.
+WORKING-STORAGE SECTION.
+01 E PIC X.
+01 I PIC 9.
+01 T PIC 99.
+01 TV.
+   05 V PIC S99 OCCURS 5.
+01 ORD.
+   05 O PIC X OCCURS 5.
+PROCEDURE DIVISION.
+MAIN SECTION.
+MAIN-P.
+    MOVE -4 TO V (1) MOVE 3 TO V (2) MOVE -2 TO V (3) MOVE 1 TO V (4) MOVE 0 TO V (5)
+    SORT S ASCENDING KEY LS INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "LS ASCENDING  " ORD
+    SORT S DESCENDING KEY LS INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "LS DESCENDING " ORD
+    SORT S ASCENDING KEY TS INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "TS ASCENDING  " ORD
+    SORT S ASCENDING KEY LF INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "LF ASCENDING  " ORD
+    SORT S ASCENDING KEY KU INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "KU ASCENDING  " ORD
+    SORT S ASCENDING KEY KV INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "KV ASCENDING  " ORD
+    SORT S ASCENDING KEY KP INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "KP ASCENDING  " ORD
+    SORT S DESCENDING KEY KL INPUT PROCEDURE IP OUTPUT PROCEDURE OP
+    DISPLAY "KL DESCENDING " ORD
+    OPEN OUTPUT IN-1
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+       MOVE V (I) TO K1 MOVE I TO ID-1 WRITE R1
+    END-PERFORM
+    CLOSE IN-1
+    SORT M ASCENDING KEY MK USING IN-1 GIVING OUT-1
+    MOVE SPACES TO ORD MOVE 0 TO T MOVE "N" TO E
+    OPEN INPUT OUT-1
+    PERFORM UNTIL E = "Y"
+       READ OUT-1 AT END MOVE "Y" TO E
+          NOT AT END ADD 1 TO T MOVE ID-3 TO O (T)
+       END-READ
+    END-PERFORM
+    CLOSE OUT-1
+    DISPLAY "USING GIVING  " ORD
+    OPEN OUTPUT IN-1 IN-2
+    MOVE -9 TO K1 MOVE 6 TO ID-1 WRITE R1
+    MOVE 5 TO K1 MOVE 7 TO ID-1 WRITE R1
+    MOVE -3 TO K2 MOVE 8 TO ID-2 WRITE R2
+    MOVE 7 TO K2 MOVE 9 TO ID-2 WRITE R2
+    CLOSE IN-1 IN-2
+    MERGE M ASCENDING KEY MK USING IN-1 IN-2 OUTPUT PROCEDURE MP
+    DISPLAY "MERGE ASC     " ORD
+    OPEN OUTPUT IN-1 IN-2
+    MOVE 5 TO K1 MOVE 7 TO ID-1 WRITE R1
+    MOVE -9 TO K1 MOVE 6 TO ID-1 WRITE R1
+    MOVE 7 TO K2 MOVE 9 TO ID-2 WRITE R2
+    MOVE -3 TO K2 MOVE 8 TO ID-2 WRITE R2
+    CLOSE IN-1 IN-2
+    MERGE M DESCENDING KEY MK USING IN-1 IN-2 OUTPUT PROCEDURE MP
+    DISPLAY "MERGE DESC    " ORD
+    STOP RUN.
+IP SECTION.
+IP-P.
+    PERFORM VARYING I FROM 1 BY 1 UNTIL I > 5
+       MOVE I TO ID1
+       MOVE V (I) TO LS TS LF KL
+       COMPUTE KU = 6 - I
+       COMPUTE KV = V (I) / 10
+       COMPUTE KP = V (I) * 10
+       RELEASE SR
+    END-PERFORM.
+OP SECTION.
+OP-P.
+    MOVE SPACES TO ORD MOVE 0 TO T MOVE "N" TO E
+    PERFORM UNTIL E = "Y"
+       RETURN S AT END MOVE "Y" TO E
+          NOT AT END ADD 1 TO T MOVE ID1 TO O (T)
+       END-RETURN
+    END-PERFORM.
+MP SECTION.
+MP-P.
+    MOVE SPACES TO ORD MOVE 0 TO T MOVE "N" TO E
+    PERFORM UNTIL E = "Y"
+       RETURN M AT END MOVE "Y" TO E
+          NOT AT END ADD 1 TO T MOVE MID TO O (T)
+       END-RETURN
+    END-PERFORM.

@@ -204,7 +204,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >     `ExactMul` over the one `SizeEscape` — rather than for MEDIAN's halving, which is what made them look
 >     inapplicable to their siblings.
 >   MEAN's one inexact division evaluates in SDIDI form in EVERY mode (IntrinsicRenderer; native arithmetic too,
-  `IntrinsicCarrierRules.SdidiQuotientFunctions`, so the quotient is never cut at a receiver's scale), making the spec's
+  `ValueShape.Mean`, so the quotient is never cut at a receiver's scale), making the spec's
 >   §2023:15.4.1 RV1 relation (its NOTE 2) `FUNCTION MEAN(a b c) = (a+b+c)/3` TRUE. The prose-approximation family (SQRT/trig/
 >   log/E/PI) has no EAE, so its VALUE is implementor-defined in every mode (§2023:15.4.1 last ¶) — but never its
 >   CONTAINER: under a standard mode the returned value **is itself contained in an SDIDI** (§2023:15.4.1: "the
@@ -241,8 +241,8 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   `CobolDec.FromParsed` — the ONE §2023:8.8.1.5.2 GR2 range check every SDIDI result gets (`1E+9999` ⇒
 >   EC-SIZE-OVERFLOW). ⛔ **The NATIVE-mode value is the same SDIDI** (for NUMVAL / NUMVAL-C;
 >   for NUMVAL-F, whose §2023:15.69.4 RV2 approximation the implementor resolves to r3's exact value so that no
->   receiver shape, channel or mode changes it; `IntrinsicCarrierRules.ReturnsExactParse` is the ONE predicate, asked by
->   `RenderNum`'s first arm and by `FunctionValueLane`). There is no scaled-`Int128` projection of the family left.
+>   receiver shape, channel or mode changes it; `ValueShape.Parse` is the ONE fact, asked by
+>   `FunctionCarrierLaw.DecidedByFunction`). There is no scaled-`Int128` projection of the family left.
 >   Covered by `pb60_numval_standard_decimal`, `pb3839_numval_f_one_value` + the NUMVAL tests in
 >   `CobolIntrinsicsDecTests` (incl. the one-projection theory on the shared fixed-point domain).
 > - **The RW SUM clause (§2023:8.8.1.5.1 names it):** documented-equivalence consumption at the ReportWriterEmitter
@@ -1491,7 +1491,7 @@ only a magnitude past 2^128 is the §2023:14.7.5 case 3 size error (the signed t
 **The same question decides which function bodies a fixed-point-only call may use.** Whether a lift rounds
 is `NumericRenderer.LiftRounds`, the one predicate `DecOperand` acts on. Under STANDARD-DECIMAL a function whose returned
 value has an EQUIVALENT ARITHMETIC EXPRESSION — ABS (§2023:15.7.4 RV1), SIGN (§2023:15.81.4 RV1), INTEGER-PART (§2023:15.49.4 RV1),
-FRACTION-PART (§2023:15.42.4 RV1), `IntrinsicCarrierRules.EquivalentExpressionUnaryArms` — equals that expression evaluated in the
+FRACTION-PART (§2023:15.42.4 RV1), one of the shapes of `ValueShapes.ConvertsTheArgument` — equals that expression evaluated in the
 SDIDI (§2023:15.4.1 r1), so its argument is an operand the expression lifts, and D3's "the exact Int128 body is digit-identical to
 the SDIDI evaluation" holds only while the lift is exact. `FunctionCarrierLaw` therefore sends such a call to the SDIDI body when
 `LiftRounds` is true for its argument (a 16-byte container, an unknown bound) and leaves it on the Int128 body otherwise:
