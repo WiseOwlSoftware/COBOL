@@ -52,6 +52,40 @@ public sealed class EditionCitationTests
         Assert.DoesNotContain(never, error, StringComparison.Ordinal);
     }
 
+    /// <summary>The MOVE validity a clause of the VALIDATE facility asks is refused with that clause's rule in the text in force: a numeric
+    /// operand and an alphabetic item (§2023:14.9.25.3 SR10, Table 16). DEFAULT §2023:13.18.17.3 SR2 and VALIDATE-STATUS §2023:13.18.62.3 SR1
+    /// "shall be valid as a sending operand for a MOVE statement"; DESTINATION §2023:13.18.18.3 SR1 "a syntactically correct MOVE statement
+    /// results".</summary>
+    [Theory]
+    [InlineData(2002, "05 B PIC AA DEFAULT IS 12.", "ISO §2002:13.16.16.2 SR2")]
+    [InlineData(2014, "05 B PIC AA DEFAULT IS 12.", "ISO §2014:13.18.17.2 SR2")]
+    [InlineData(2023, "05 B PIC AA DEFAULT IS 12.", "ISO §2023:13.18.17.3 SR2")]
+    [InlineData(2002, "05 B PIC 99 DESTINATION IS D.", "ISO §2002:13.16.17.2 SR1")]
+    [InlineData(2014, "05 B PIC 99 DESTINATION IS D.", "ISO §2014:13.18.18.2 SR1")]
+    [InlineData(2023, "05 B PIC 99 DESTINATION IS D.", "ISO §2023:13.18.18.3 SR1")]
+    [InlineData(2002, "05 B PIC AA VALIDATE-STATUS IS 12 WHEN ERROR FOR A.", "ISO §2002:13.16.60.2 SR1")]
+    [InlineData(2014, "05 B PIC AA VALIDATE-STATUS IS 12 WHEN ERROR FOR A.", "ISO §2014:13.18.62.2 SR1")]
+    [InlineData(2023, "05 B PIC AA VALIDATE-STATUS IS 12 WHEN ERROR FOR A.", "ISO §2023:13.18.62.3 SR1")]
+    public void ImplicitMoveOfAValidateClause_CitesTheRuleOfTheEditionInForce(int edition, string entry, string cites)
+    {
+        string source = Program("",
+            $"""
+                   WORKING-STORAGE SECTION.
+                   01  D PIC AA.
+                   01  G.
+                       05 A PIC XX.
+                       {entry}
+            """,
+            """
+                       VALIDATE G.
+            """);
+        var (ok, errors) = EditionHarness.Compile(source, edition);
+        Assert.False(ok);
+        string error = Assert.Single(errors);
+        Assert.Contains("COBOL0819", error, StringComparison.Ordinal);
+        Assert.Contains($"({cites})", error, StringComparison.Ordinal);
+    }
+
     /// <summary>A function-identifier in SEND WITH at 85 is one fault (COBOL-85 has no function-identifier
     /// outside an arithmetic expression, §1985:IV.4.3.8.3.3 SR4), so the operand draws the placement refusal alone and not
     /// also SR2's "one-character integer" (§1985:XIV.3.6.3 SR2).</summary>

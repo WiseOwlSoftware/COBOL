@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7923-sum-alphanumeric-property
-      *> rules: [SR-13.18.54.3-5, 2002-SR-13.16.52.2-5]
+      *> rules: [SR-13.18.54.3-5, 2002-SR-13.16.52.2-4]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
