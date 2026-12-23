@@ -1,0 +1,53 @@
+      *> The second compilation group of
+      *> pb8491_exit_program_raising_of_another_group: programs that
+      *> raise, with none of the classes they name.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P8491PC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ERR AS "P8491X-Error"
+           CLASS SPEC AS "P8491X-Special"
+           INTERFACE TRBL AS "P8491X-Trouble"
+           INTERFACE SEV AS "P8491X-Severe".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X OBJECT REFERENCE SPEC.
+       PROCEDURE DIVISION RAISING ERR.
+           INVOKE SPEC "New" RETURNING X
+           EXIT PROGRAM RAISING X.
+       END PROGRAM P8491PC.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P8491PF.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ERR AS "P8491X-Error"
+           CLASS SPEC AS "P8491X-Special"
+           INTERFACE TRBL AS "P8491X-Trouble"
+           INTERFACE SEV AS "P8491X-Severe".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X OBJECT REFERENCE FACTORY OF ERR.
+       PROCEDURE DIVISION RAISING FACTORY OF ERR.
+           SET X TO ERR
+           EXIT PROGRAM RAISING X.
+       END PROGRAM P8491PF.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P8491PI.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ERR AS "P8491X-Error"
+           CLASS SPEC AS "P8491X-Special"
+           INTERFACE TRBL AS "P8491X-Trouble"
+           INTERFACE SEV AS "P8491X-Severe".
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X OBJECT REFERENCE SEV.
+       PROCEDURE DIVISION RAISING TRBL.
+           INVOKE ERR "New" RETURNING X
+           EXIT PROGRAM RAISING X.
+       END PROGRAM P8491PI.

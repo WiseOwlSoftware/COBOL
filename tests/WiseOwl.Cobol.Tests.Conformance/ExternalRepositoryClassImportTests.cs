@@ -1458,4 +1458,120 @@ public sealed class ExternalRepositoryClassImportTests
             Assert.Contains(r.Errors, e => e.Contains("COBOL5976", StringComparison.Ordinal) && e.Contains("Cobol.P2104SAME", StringComparison.Ordinal));
         });
     }
+
+    /// <summary>Exception classes, and a class whose method states one in its RAISING phrase (kb/Work PB8491).</summary>
+    private const string RaisingLibrary = """
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P8491ER AS "P8491-Er" INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        OBJECT.
+        PROCEDURE DIVISION.
+        END OBJECT.
+        END CLASS P8491ER.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P8491SP AS "P8491-Sp" INHERITS P8491ER.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS P8491ER AS "P8491-Er".
+        OBJECT.
+        PROCEDURE DIVISION.
+        END OBJECT.
+        END CLASS P8491SP.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P8491NN AS "P8491-Nn" INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        OBJECT.
+        PROCEDURE DIVISION.
+        END OBJECT.
+        END CLASS P8491NN.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P8491UP AS "P8491-Up" INHERITS BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS P8491ER AS "P8491-Er".
+        OBJECT.
+        PROCEDURE DIVISION.
+        METHOD-ID. M.
+        PROCEDURE DIVISION RAISING P8491ER.
+            CONTINUE.
+        END METHOD M.
+        END OBJECT.
+        END CLASS P8491UP.
+        """;
+
+    [Theory]
+    // §2023:14.9.18.3 SR4a: the class of identifier-1 or a superclass of it is in the phrase, with the same FACTORY presence.
+    [InlineData("EA", null, 2002)]
+    [InlineData("EA", null, 2023)]
+    [InlineData("NA", "COBOL4211", 2002)]
+    [InlineData("NA", "COBOL4211", 2023)]
+    [InlineData("SA", "COBOL4211", 2023)]
+    [InlineData("FACTORY OF EA", "COBOL4211", 2023)]
+    public void ARaisedReferenceOfAnImportedClass_IsMeasuredAgainstImportedClasses(string phrase, string? refusal, int edition) =>
+        AssertRaising($"""
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P8491C.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS EA AS "P8491-Er"
+                CLASS SA AS "P8491-Sp"
+                CLASS NA AS "P8491-Nn".
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 X OBJECT REFERENCE EA.
+            PROCEDURE DIVISION RAISING {phrase}.
+                GOBACK RAISING X.
+            END PROGRAM P8491C.
+            """, refusal, edition);
+
+    [Theory]
+    // §2023:9.3.8.2.3 GR9 b): each class an overriding method raises is, or inherits, one the imported method raises.
+    [InlineData("EA", null, 2002)]
+    [InlineData("SA", null, 2023)]
+    [InlineData("NA", "COBOL0829", 2002)]
+    [InlineData("NA", "COBOL0829", 2023)]
+    [InlineData("FACTORY OF EA", "COBOL0829", 2023)]
+    public void AnOverrideOfAnImportedMethod_RaisesNoMoreThanItDoes(string phrase, string? refusal, int edition) =>
+        AssertRaising($"""
+            IDENTIFICATION DIVISION.
+            CLASS-ID. P8491C INHERITS UA.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                CLASS UA AS "P8491-Up"
+                CLASS EA AS "P8491-Er"
+                CLASS SA AS "P8491-Sp"
+                CLASS NA AS "P8491-Nn".
+            OBJECT.
+            PROCEDURE DIVISION.
+            METHOD-ID. M OVERRIDE.
+            PROCEDURE DIVISION RAISING {phrase}.
+                CONTINUE.
+            END METHOD M.
+            END OBJECT.
+            END CLASS P8491C.
+            """, refusal, edition);
+
+    private static void AssertRaising(string client, string? refusal, int edition) => WithDirectory("class-raising", dir =>
+    {
+        var lib = Compile(dir, "P8491LIB", RaisingLibrary, edition: edition);
+        Assert.True(lib.Success, Codes(lib));
+        var r = Compile(dir, "P8491C", client, edition: edition);
+        if (refusal is null) Assert.True(r.Success, Codes(r));
+        else
+        {
+            Assert.False(r.Success);
+            Assert.True(r.Errors.Any(e => e.Contains(refusal, StringComparison.Ordinal)), Codes(r));
+        }
+    });
 }

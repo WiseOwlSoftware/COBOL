@@ -358,10 +358,10 @@ public static class OoConformance
             };
             yield return m2.Raising.Count == 0
                 ? $"RAISING {t.Spelled}: {counterpart} specifies no RAISING phrase, and it shall specify {need} "
-                    + $"({ConformanceRule(edition, "9" + arm)}))"
+                    + $"({ConformanceRule(edition, "9" + arm)})"
                 : $"RAISING {t.Spelled}: the RAISING phrase of {counterpart} "
                     + $"({string.Join(", ", m2.Raising.Select(u => u.Spelled))}) does not specify {need} "
-                    + $"({ConformanceRule(edition, "9" + arm)}))";
+                    + $"({ConformanceRule(edition, "9" + arm)})";
         }
     }
 

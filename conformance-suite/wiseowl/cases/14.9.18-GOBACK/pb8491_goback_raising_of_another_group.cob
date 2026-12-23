@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8491_goback_raising_of_another_group
       *> rules: [SR-14.9.18.3-4, SR-14.2.2-8, SR-14.2.2-9,
-      *>    GR-14.6.13.1.5-2, SR-12.3.8.3-6, SR-12.3.8.3-9]
+      *>    GR-14.6.13.1.5-L2.2, SR-12.3.8.3-6, SR-12.3.8.3-9]
       *> accept: {from: 2002}
       *> files: [pb8491_exception_classes_lib.cbl,
       *>    pb8491_goback_raisers_lib.cbl]

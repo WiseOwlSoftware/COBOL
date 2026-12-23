@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8490_methods_of_another_group
-      *> rules: [SR-11.8.3-2, GR-9.3.8.2.3-2, GR-14.2.3-8, SR-12.3.8.3-6,
-      *>    SR-12.3.8.3-9]
+      *> rules: [SR-11.8.3-2, GR-9.3.8.2.3-3, GR-14.2.3-8,
+      *>    SR-12.3.8.3-6, SR-12.3.8.3-9]
       *> accept: {from: 2002}
       *> files: [pb8490_method_forms_lib.cbl,
       *>    pb8490_method_classes_lib.cbl]
