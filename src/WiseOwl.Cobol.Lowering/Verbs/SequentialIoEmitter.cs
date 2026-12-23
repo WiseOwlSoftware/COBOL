@@ -222,7 +222,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
 
     /// <summary>The transfer a declarative's RESUME asks for, read from the selection's <paramref name="result"/> (§2023:14.9.33.4 GR3): the dispatch frame's landing
     /// (<see cref="DispatchState.ResumeLandingNode"/>).</summary>
-    private EmitStmt ResumeLanding(EmitBuilder b, Local result) => dispatch.ResumeLandingNode(b.Load(b.LocalAt(result)));
+    private EmitStmt ResumeLanding(EmitBuilder b, Local result) => dispatch.ResumeLandingNode(b, b.Load(b.LocalAt(result)));
 
     /// <summary>The call of the generated <c>__IoCheck(file, atEnd, invalidKey)</c>: a member of the program class, or the local function of an object's method
     /// (<see cref="DispatchState.UseMachineryCall"/>).</summary>

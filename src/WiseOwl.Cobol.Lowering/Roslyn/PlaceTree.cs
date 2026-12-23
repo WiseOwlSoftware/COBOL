@@ -468,10 +468,23 @@ internal sealed partial class PlaceTree
                 : _b.Call(Position32, null, _b.Convert(_b.Call(SpecifiedRefModLength, null, ToOccurrence(PositionOf(length))), Wide,
                     ConversionKind.UserDefined, false, WideOfOccurrence));
         }
-        var inner = r.StaticInnerPositions is { } size ? LongConstant(size) : _b.Convert(_b.Call(StringLength, SliceBase(r)), Long, ConversionKind.NumericWiden);
+        var inner = r.StaticInnerPositions is { } size ? LongConstant(size) : _b.Convert(SlicedPositions(r), Long, ConversionKind.NumericWiden);
         var rest = _b.Binary(BinaryOp.Add, _b.Binary(BinaryOp.Subtract, inner, ToLong(PositionOf(r.Start))), LongConstant(1));
         return _b.Convert(_b.Call(MaxLong, null, _b.Constant(Long, 0L), rest), Int, ConversionKind.NumericNarrowUnchecked);
     }
+
+    /// <summary>The test of <paramref name="p"/>'s own bounds with no read of its content, an <c>int</c> nothing uses
+    /// (<see cref="Bound.IdentifiedFragment.Bounds"/>): a slice's <c>CobolString.RefModStartOffset</c> against identifier-1's positions (§2023:8.4.3.3.4 GR5c), an
+    /// occurs-depending group's current extent, whose computation tests data-name-1 (§2023:13.18.38.4 GR7).</summary>
+    public EmitExpr BoundsTest(Place p) => p switch
+    {
+        RefModPlace r => RefModStartOffset(new RefModSpec(r.Start, r.Length, r.AllowZeroLength), SlicedPositions(r)),
+        OdoGroupPlace o => CurrentPositions(o),
+        _ => throw new InvalidOperationException($"the bounds of a {p.GetType().Name}, which tests none of its own (ItemIdentification.TestsBounds)"),
+    };
+
+    /// <summary>Identifier-1's positions under a slice, an <c>int</c>: its static count or, for an item whose length is a run-time value, the length of its read.</summary>
+    private EmitExpr SlicedPositions(RefModPlace r) => r.StaticInnerPositions is { } size ? _b.Constant(Int, size) : _b.Call(StringLength, SliceBase(r));
 
     /// <summary>The 1-based leftmost character of a view's window, its 0-based offset plus one narrowed to the runtime's <c>int</c>.
     /// An offset of <c>int</c> terms alone (a leaf walk's own loop counter, <see cref="CSharpLocal"/>) adds as an <c>int</c> (<see cref="Arithmetic"/>) and needs no narrowing.</summary>

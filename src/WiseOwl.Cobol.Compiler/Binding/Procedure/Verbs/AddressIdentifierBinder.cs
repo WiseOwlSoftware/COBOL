@@ -226,7 +226,7 @@ internal sealed class AddressIdentifierBinder(BinderContext ctx, StatementBinder
         // ── ARM 2: literal-1 (§2023:8.4.3.13.3 SR2 / §2023:8.4.3.13.4 GR1b) — as written, or spelled by a constant-name, which
         //    "may be used anywhere that a format specifies a literal" (§2023:13.10.3 SR2). The alias is asked
         //    before ARM 3, so a word the element declares as a constant is never an inherited prototype's name. ──
-        ProgramNameOperand? literal1 = pai.nonNumericLiteral() is { } nn ? ProgramNameLiteral.Of(host.Expr, nn, WrittenSource.Of(nn))
+        ProgramNameOperand? literal1 = pai.literal() is { } written ? ProgramNameLiteral.Of(host.Expr, written)
             : pai.sendingIdentifier()?.dataReference() is { } aliasRef ? ProgramNameLiteral.Of(host.Expr, aliasRef)
             : null;
         if (literal1 is { } lit)

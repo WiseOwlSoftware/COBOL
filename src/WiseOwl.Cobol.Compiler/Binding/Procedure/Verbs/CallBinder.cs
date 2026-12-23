@@ -942,7 +942,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// point of the statement (<see cref="BoundCallProgram.Identify"/>), shared with INSPECT, STRING, UNSTRING and a user-defined function's activation. The value
     /// operands (BY CONTENT / BY VALUE snapshots) are read once when the arguments array is built.</summary>
     internal static (List<BoundCallArg> Args, Place? Returning) IdentifyAliasing(OperandIdentification identification, IReadOnlyList<BoundCallArg> args, Place? returning) =>
-        ([.. args.Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = identification.Identify(p) } : a)],
+        ([.. args.Select(a => a.Mode == CobolPassMode.Reference && a.Place is { } p ? a with { Place = identification.IdentifyShared(p) } : a)],
          identification.IdentifyOptional(returning));
 
     /// <summary>⛔ ONE ARGUMENT, DESCRIBED FOR §2023:14.9.4.4 GR3d's RUN-TIME CHECK: <paramref name="arg"/>
@@ -1229,7 +1229,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
     /// FIRST, as every procedure operand asks it (<see cref="ExpressionBinder.FieldOperand"/>), so a word the element
     /// declares as a constant-name is never read as an inherited program-prototype-name of the same spelling.</summary>
     private ProgramNameOperand? Literal1Of(Core.LiteralContext? lit, Core.DataReferenceContext? dref) =>
-        lit is not null ? ProgramNameLiteral.Of(host.Expr, lit.nonNumericLiteral(), ConcatFolder.Spelling(lit))
+        lit is not null ? ProgramNameLiteral.Of(host.Expr, lit)
         : dref is not null ? ProgramNameLiteral.Of(host.Expr, dref)
         : null;
 

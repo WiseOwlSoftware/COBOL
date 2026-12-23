@@ -3,6 +3,6 @@
  "rule-digest": "def1f8d663c6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ValidateEmitter.cs#RelationCheck",
- "test-ref": "conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-3",
+ "test-ref": "conformance:cases/13.16.29@2002-INVALID-clause/2002-GR-13_16_29_3-3; conformance:cases/13.18.31-INVALID/pb8069_invalid_condition_function_reads_default",
  "notes": "§2002:13.16.29.3 GR3 'If condition-1 is true, the item's associated internal indicator is set to invalid on relation.'; b) false: no effect. The case (WS-A INVALID WHEN WS-A > WS-B) prints T1[E] for 20>10 (WHEN ERROR ON RELATION takes effect) and T2[ ] for 5>10 false (status initialized, §2002:13.16.60.3 GR6). MATCH at --std 2002; both arms change output if the rule broke. The read's defect no longer reproduces."
 }
