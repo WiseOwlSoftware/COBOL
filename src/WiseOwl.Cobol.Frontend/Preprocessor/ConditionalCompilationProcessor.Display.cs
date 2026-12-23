@@ -31,7 +31,10 @@ public static partial class ConditionalCompilationProcessor
         CompilationInputs inputs, DiagnosticBag? bag, TextStageTrace trace, Common.SourceOrigin at)
     {
         if (rest.Length == 0) return;   // §2023:7.3.12.2 writes at least one operand: that PRESENCE is the central check's (COBOL1911)
-        if (ParseDisplayFragment(rest, diag, ">>DISPLAY", compiled: true) is not { } fragment) return;
+        // An omitted directive comes here with the evaluator that reads no names: it is asked the rules a compiled one is, reads no
+        // environment and transfers nothing.
+        bool compiled = !evaluator.ReadsNoNames;
+        if (ParseDisplayFragment(rest, diag, ">>DISPLAY", compiled) is not { } fragment || !(compiled || diag.JudgesOmittedText)) return;
 
         var images = new List<string>();
         bool valid = true, available = true;
@@ -39,19 +42,20 @@ public static partial class ConditionalCompilationProcessor
         {
             if (operand.compileTimeOperand() is { } compileTime)
             {
-                diag.FlagArithmetic(compileTime);          // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b), as every evaluated operand
-                if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY") is { } value) images.Add(DisplayImage(value));
-                else valid = false;                        // already reported by the shared evaluator
+                if (compiled) diag.FlagArithmetic(compileTime);   // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b), as every evaluated operand
+                if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY") is not { } value) valid = false;   // already reported by the shared evaluator
+                else if (value.HasValue) images.Add(DisplayImage(value));
                 continue;
             }
             // PARAMETER compilation-variable-name-1 — §2023:7.3.12.4 GR3: the value comes from the operating environment by the
             // implementor-defined method of DOC-A.1-55 (the DEFINE PARAMETER lookup, one rule); "If no value is made
             // available from the operating environment no transfer shall take place".
+            if (!compiled) continue;
             if (ParameterText(operand.cobolWord(1).GetText(), inputs) is { } text) images.Add(text);
             else available = false;
         }
         var destinations = DisplayDestinations(fragment.displayUponPhrase(), diag);
-        if (!valid || !available || destinations is null || bag is null) return;
+        if (!compiled || !valid || !available || destinations is null || bag is null) return;
 
         // GR1 / GR4: the operands, in the order written, as one line; DOC-A.1-53 joins the images with one space.
         string line = string.Join(' ', images);
