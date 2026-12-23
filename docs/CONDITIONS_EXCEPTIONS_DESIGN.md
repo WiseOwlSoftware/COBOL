@@ -742,9 +742,12 @@ exception" (§2023:14.9.49.4 GR13 a); §2023:14.9.28.4 GR20 for a WHEN phrase), 
 AT NEXT STATEMENT leaves it; at COBOL-2002 and 2014 execution goes on "as specified in the statement for normal execution" and the statement
 finishes (`DialectBehavior.NonfatalProcedureLeavesTheStatement`). Two things make a 2023 statement go on: a rule of the condition
 (`AfterProcedure`: the range is empty, the length is 0 or clamped) and a rule of the statement (`NonfatalGoesOnChecking`: GENERATE, TERMINATE,
-VALIDATE). One thing ends it in every edition that has the phrase's rule, with a procedure or without one: a condition raised while an
+VALIDATE). One thing ends it in every edition that has the rule, with a procedure or without one: a condition raised while an
 arithmetic statement with a SIZE ERROR phrase identifies its operands (`IdentificationEndsStatement`; "execution of the arithmetic
-statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION). In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
+statement ceases", §2023:14.7.5 p2; D-SIZE-ERROR-IN-IDENTIFICATION), or while an argument is evaluated: of a CALL or INVOKE statement (the same
+flag; §2023:14.9.4.4 GR3a), or of a function or a method in line in any statement ("no function is activated", §2023:8.4.3.2.4 GR6a;
+D-FUNCTION-NOT-ACTIVATED). The last is known where the pickup is emitted, because the binder marks the steps of an argument
+(`BoundStatement.ArgumentEvaluation`), so it needs no run-time flag: the pickup asks `ArgumentOutcomeOf`. In every edition the interrupted statement's NOT phrase is not executed: `NonfatalOutcome` counts each handled condition in
 `ActivationContext.HandledNonfatals`, and a statement with a NOT phrase compares the count before and after (`ConditionalPhrase.Gated`). The
 determination, with each rule quoted, is D-NONFATAL-PROCEDURE-COMPLETION (`docs/conformance/3/`). A RESUME is different — it is
 an explicit transfer — and it unwinds through `RaiseResumeSignal`, a type DISTINCT from `ResumeSignal` because the

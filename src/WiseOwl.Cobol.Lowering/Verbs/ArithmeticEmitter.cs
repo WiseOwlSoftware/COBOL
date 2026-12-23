@@ -264,7 +264,7 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
                 run.Add(Snapshot(num.Render(c.Rhs, rcv, keepWide: true), out var v));
                 foreach (var r in c.Targets)
                     run.AddRange(scope.GuardedStore(ise, r.Place, r.Rounding, at =>
-                        store.StoreNodes(at, num.Settle(v, RcvFor(r, ise), outermost: true), r.Rounding)));
+                        store.StoreNodes(at, num.SettleOfSet(v, c.Rhs, rcv, RcvFor(r, ise)), r.Rounding)));
                 return run.ToImmutable();
             }
             foreach (var r in c.Targets)
