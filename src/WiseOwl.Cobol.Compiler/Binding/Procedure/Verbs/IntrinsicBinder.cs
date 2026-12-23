@@ -791,7 +791,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
 
         // ANNUITY / PRESENT-VALUE / VARIANCE / STANDARD-DEVIATION evaluate their §2023:15.4.1 r1 equivalent
         // arithmetic expressions on the SDIDI carrier (CobolIntrinsics.Dec.cs, dispatched by
-        // IntrinsicRenderer.RenderSdidi), so a standard-arithmetic program gets the standard-decimal values the
+        // IntrinsicRenderer.RenderDec), so a standard-arithmetic program gets the standard-decimal values the
         // rule requires.
 
         // A.4.9 LOCALE MODULE — fully implemented (owner decision Q1; DESIGN-locale-facility §12):

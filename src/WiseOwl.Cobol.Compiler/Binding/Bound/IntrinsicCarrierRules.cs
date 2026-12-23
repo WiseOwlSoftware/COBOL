@@ -198,7 +198,7 @@ internal static class IntrinsicCarrierRules
     /// STRING, or a selected argument's own content, shapes no fraction-digit working scale can damage. E (§2023:15.27.3) and
     /// PI (§2023:15.73.3) return, under native arithmetic, "an implementor-defined approximation of the arithmetic expression" and SQRT (§2023:15.84.4) the absolute value of an approximation, all of values with no finite decimal
     /// spelling, which is why they keep the float lane; NUMVAL-F is the one approximating function whose exact value is
-    /// a decimal its argument already spells. <c>IntrinsicRenderer.RenderSdidi</c> renders the SDIDI bodies (the carrier-body
+    /// a decimal its argument already spells. <c>IntrinsicRenderer.RenderDec</c> renders the SDIDI bodies (the carrier-body
     /// table's), so this predicate only decides WHEN that lane is taken, never what it does.</para>
     /// </remarks>
     internal static bool ReturnsExactParse(string functionName) => ExactParseFunctions.Contains(functionName);
@@ -272,7 +272,7 @@ internal static class IntrinsicCarrierRules
     /// the catalog can hold each key (<c>IntrinsicCarrierRuleKeyDriftTests</c>).</summary>
     internal static readonly FrozenSet<string> ExactParseFunctions = new[] { "NUMVAL", "NUMVAL-C", "NUMVAL-F" }.ToFrozenSet(StringComparer.Ordinal);
 
-    /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderSdidi</c> has a body for under NATIVE
+    /// <summary>The functions (their catalog names) <c>IntrinsicRenderer.RenderDec</c> has a body for under NATIVE
     /// arithmetic — the functions that, handed an SDIDI-carried argument, compute on the SDIDI instead of in binary64.
     /// <c>FunctionCarrierLawTests</c> holds the set to the rows of the backend's carrier-body table (<c>IntrinsicCarrierBodies</c>) whose native SDIDI column is filled, so a body added there without a line here fails the gate. (SQRT
     /// has a standard-mode SDIDI body only: a native call keeps its lane. A MAX, MIN, ORD-MAX or ORD-MIN whose arguments are
@@ -301,7 +301,7 @@ internal static class IntrinsicCarrierRules
     /// (§2023:15.27.3 RV3), PI (§2023:15.73.3 RV3), EXP (§2023:15.34.4 RV1) and EXP10 (§2023:15.35.4 RV1).</summary>
     internal static readonly FrozenSet<string> StandardExpressionFunctions = new[] { "E", "PI", "EXP", "EXP10" }.ToFrozenSet(StringComparer.Ordinal);
 
-    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderSdidi</c> returns as an EXACT scale-0 value
+    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as an EXACT scale-0 value
     /// rather than on the SDIDI: SIGN reads an SDIDI argument and returns +1, 0 or -1 (§2023:15.81.1), and ORD-MAX / ORD-MIN
     /// compare on the SDIDI and return "the ordinal number that corresponds to the position of the argument-1 having the
     /// greatest [least] value" (§2023:15.71.4 RV1 / §2023:15.72.4 RV1). That value is an ordinary scaled integer, so a function above
@@ -312,7 +312,7 @@ internal static class IntrinsicCarrierRules
         "SIGN", "ORD-MAX", "ORD-MIN",
     }.ToFrozenSet(StringComparer.Ordinal);
 
-    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderSdidi</c> returns as a run-time-scaled EXACT value
+    /// <summary>The native SDIDI bodies whose value <c>IntrinsicRenderer.RenderDec</c> returns as a run-time-scaled EXACT value
     /// (<c>NumX.Exact</c>) that its consumer reads as the SDIDI image it lowers to (<c>NumericRenderer.LowerWide</c>): SUM, RANGE, MEAN and
     /// MIDRANGE, which return an exact value so that a binary64 argument a nested selection handed them can make the value a binary64's
     /// content (<c>CobolIntrinsics.TryBinary64Body</c>), VARIANCE, STANDARD-DEVIATION, ANNUITY and PRESENT-VALUE, which do the same

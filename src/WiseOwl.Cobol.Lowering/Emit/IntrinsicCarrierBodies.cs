@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// </summary>
 /// <remarks>
 /// <para>The columns are the carriers on which a function's value is formed from EXACT arguments: the SDIDI under native and under a
-/// standard arithmetic mode (<see cref="Row.SdidiFor"/>, <c>IntrinsicRenderer.RenderSdidi</c>), the run-time-scaled exact value
+/// standard arithmetic mode (<see cref="Row.SdidiFor"/>, <c>IntrinsicRenderer.RenderDec</c>), the run-time-scaled exact value
 /// (<see cref="Row.Exact"/>, <c>RenderExactUnary</c>), the exact wide intermediate (<see cref="Row.Wide"/>, <c>RenderWide</c>) and
 /// the native common-scale list's whole value (<see cref="Row.WholeAligned"/>, <c>RenderWholeAligned</c>). Two columns are not
 /// here, each for its own reason: the binary64 column is <see cref="IntrinsicRenderer.Binary64Bodies"/>, a function-keyed table
@@ -166,7 +166,7 @@ internal static class IntrinsicCarrierBodies
     }
 
     /// <summary>⛔ THE ROWS. The SDIDI column's reasons are stated on the bodies' renderer
-    /// (<c>IntrinsicRenderer.RenderSdidi</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
+    /// (<c>IntrinsicRenderer.RenderDec</c>) and on each runtime body; a row says only which body serves which carrier.</summary>
     /// <remarks>
     /// <para>SQRT has a STANDARD-mode SDIDI body only (§2023:15.84.4 RV2): a native body would
     /// flip native float SQRT onto the SDIDI lane, a behavior change §2023:15.4.1's approximation licence does not ask for.</para>
