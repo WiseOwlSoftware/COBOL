@@ -46,10 +46,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  LEN-R       PIC 9.
+       01  LEN-R-E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "EQ=" FUNCTION STANDARD-COMPARE("abc" "abc" OT1).
            MOVE FUNCTION LENGTH(FUNCTION STANDARD-COMPARE("a" "b" OT1))
              TO LEN-R.
-           DISPLAY "LEN=" LEN-R.
+           MOVE LEN-R TO LEN-R-E
+           DISPLAY "LEN=" LEN-R-E.
            STOP RUN.

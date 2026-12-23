@@ -32,6 +32,7 @@
        01  WT.
            05 WE PIC X OCCURS 3.
        01  L   PIC 9.
+       01  L-E PIC X.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            TEXT LENGTH IS TL
@@ -44,6 +45,7 @@
            MOVE "ABC" TO X
            MOVE "-" TO Z
            MOVE FUNCTION LENGTH(X) TO L
-           DISPLAY "[" WE OF X (1) WE OF X (3) "] " L
+           MOVE L TO L-E
+           DISPLAY "[" WE OF X (1) WE OF X (3) "] " L-E
            DISPLAY "[" CR "]"
            STOP RUN.

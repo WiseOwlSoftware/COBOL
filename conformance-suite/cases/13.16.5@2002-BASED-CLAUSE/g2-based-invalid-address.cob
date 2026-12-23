@@ -42,6 +42,7 @@
        01  N PIC 9 VALUE 0.
        01  EXN PIC X(16).
        01  B PIC X(4) BASED.
+       01  N-E PIC X.
        COMMUNICATION SECTION.
        CD  OUT-CD FOR OUTPUT
            DESTINATION COUNT IS OUT-COUNT
@@ -55,7 +56,8 @@
        D-BP-P.
            ADD 1 TO N
            MOVE FUNCTION EXCEPTION-STATUS TO EXN
-           DISPLAY "H" N "=[" EXN "]"
+           MOVE N TO N-E
+           DISPLAY "H" N-E "=[" EXN "]"
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
@@ -70,7 +72,8 @@
            SEND OUT-CD FROM B WITH EMI
            SET ADDRESS OF B TO ADDRESS OF OWN
            MOVE B TO W4
-           DISPLAY "N=" N " OWN=[" W4 "]"
+           MOVE N TO N-E
+           DISPLAY "N=" N-E " OWN=[" W4 "]"
            STOP RUN.
        END PROGRAM G2BAS02.
 

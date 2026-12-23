@@ -23,6 +23,7 @@
        01 R  PIC 9      VALUE 7.
        01 RE PIC 9.
        >>TURN EC-SIZE CHECKING ON
+       01  RE-E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        SEC1 SECTION.
@@ -36,27 +37,35 @@
       *> 10**-999 is in range: back to 1
            COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T
                * ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U
-           MOVE R TO RE DISPLAY "LOW-OK R=" RE
+           MOVE R TO RE
+           MOVE RE TO RE-E
+           DISPLAY "LOW-OK R=" RE-E
            MOVE 7 TO R
       *> 10**-1026 is below the range: underflow, not zero
            COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T * T
                ON SIZE ERROR DISPLAY "LOW SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "LOW NO SIZE ERROR"
            END-COMPUTE
-           MOVE R TO RE DISPLAY "LOW R=" RE
+           MOVE R TO RE
+           MOVE RE TO RE-E
+           DISPLAY "LOW R=" RE-E
            COMPUTE R = ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T * T
       *> 10**999 is in range: back to 1
            MOVE 7 TO R
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U
                * ((((T ** 4) ** 4) ** 2) * (T ** 4)) * T
-           MOVE R TO RE DISPLAY "HIGH-OK R=" RE
+           MOVE R TO RE
+           MOVE RE TO RE-E
+           DISPLAY "HIGH-OK R=" RE-E
            MOVE 7 TO R
       *> 10**1000 exceeds 10**1000 - 10**968: overflow
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
                ON SIZE ERROR DISPLAY "HIGH SIZE ERROR"
                NOT ON SIZE ERROR DISPLAY "HIGH NO SIZE ERROR"
            END-COMPUTE
-           MOVE R TO RE DISPLAY "HIGH R=" RE
+           MOVE R TO RE
+           MOVE RE TO RE-E
+           DISPLAY "HIGH R=" RE-E
            COMPUTE R = ((((U ** 4) ** 4) ** 2) * (U ** 4)) * U * 10
            DISPLAY "END"
            STOP RUN.

@@ -38,6 +38,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 99.
+       01  N-E PIC Z9.
+       01  DC-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -63,11 +65,14 @@
            DISPLAY "C1=" C1
            DISPLAY "C1S=" C1S
            MOVE FUNCTION LENGTH(C1) TO N
-           DISPLAY "LEN-C1=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-C1=" N-E
            MOVE FUNCTION LENGTH(C1S) TO N
-           DISPLAY "LEN-C1S=" N
+           MOVE N TO N-E
+           DISPLAY "LEN-C1S=" N-E
            DISPLAY "CDREC2=" CDREC2
-           DISPLAY "DC=" DC
+           MOVE DC TO DC-E
+           DISPLAY "DC=" DC-E
            MOVE "XY" TO C1S
            DISPLAY "C1=" C1
            IF C3-CD

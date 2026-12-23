@@ -39,6 +39,7 @@
        WORKING-STORAGE SECTION.
        01  N   PIC 99.
        01  MSG PIC X(10) VALUE "HELLO".
+       01  N-E PIC Z9.
        COMMUNICATION SECTION.
        CD  OUT-CD FOR OUTPUT
            DESTINATION COUNT IS OUT-COUNT
@@ -48,7 +49,8 @@
        MAIN-PARA.
            OPEN OUTPUT LPF.
            MOVE LINAGE-COUNTER TO N.
-           DISPLAY "LC1 " N.
+           MOVE N TO N-E
+           DISPLAY "LC1 " N-E.
            MOVE "L1" TO LREC.
            WRITE LREC.
            IF LINAGE-COUNTER = 2
@@ -57,11 +59,13 @@
                DISPLAY "LC2 NOT-2"
            END-IF.
            COMPUTE N = LINAGE-COUNTER OF LPF * 10.
-           DISPLAY "LC3 " N.
+           MOVE N TO N-E
+           DISPLAY "LC3 " N-E.
            MOVE "L2" TO LREC.
            WRITE LREC AFTER ADVANCING 3 LINES.
            MOVE LINAGE-COUNTER OF LPF TO N.
-           DISPLAY "LC4 " N.
+           MOVE N TO N-E
+           DISPLAY "LC4 " N-E.
            SEND OUT-CD FROM MSG WITH EMI
                AFTER ADVANCING LINAGE-COUNTER LINES.
            DISPLAY "SENT".

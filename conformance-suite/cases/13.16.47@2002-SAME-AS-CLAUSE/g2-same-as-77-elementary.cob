@@ -19,8 +19,10 @@
        77  E1 PIC X(3) VALUE "ABC".
        77  E2 SAME AS E1.
        77  N1 PIC 9.
+       01  N1-E PIC X.
        PROCEDURE DIVISION.
            MOVE E1 TO E2
            MOVE FUNCTION LENGTH(E2) TO N1
-           DISPLAY "[" E2 "] " N1.
+           MOVE N1 TO N1-E
+           DISPLAY "[" E2 "] " N1-E.
            STOP RUN.

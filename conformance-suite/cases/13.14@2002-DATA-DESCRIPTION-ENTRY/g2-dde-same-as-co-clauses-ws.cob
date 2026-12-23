@@ -32,12 +32,14 @@
        01  CDREC.
            05 B1 SAME AS WT.
            05 B2 SAME AS WT OCCURS 2.
+       01  L-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE "ABCD" TO B1
            MOVE "EF" TO B2(1)
            MOVE "GHIJ" TO B2(2)
            MOVE FUNCTION LENGTH(CDREC) TO L
-           DISPLAY "CDREC=[" CDREC "] LEN=" L
+           MOVE L TO L-E
+           DISPLAY "CDREC=[" CDREC "] LEN=" L-E
            MOVE "KL" TO WG
            MOVE "MN" TO WX
            DISPLAY "WG=[" WG "] WX=[" WX "]"

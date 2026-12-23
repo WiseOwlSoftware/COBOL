@@ -21,14 +21,18 @@
        01 A TYPE AMT-T.
        01 R TYPE REC-T.
        01 B PIC X(3).
+       01  A-E PIC ZZ9.
+       01  Y-E1 PIC Z9.
        PROCEDURE DIVISION.
            MOVE 42 TO A
            MOVE A TO B
            DISPLAY B
            ADD 1 TO A
-           DISPLAY A
+           MOVE A TO A-E
+           DISPLAY A-E
            MOVE "AB12" TO R
            DISPLAY X OF R
            ADD 1 TO Y OF R
-           DISPLAY Y OF R
+           MOVE Y OF R TO Y-E1
+           DISPLAY Y-E1
            STOP RUN.

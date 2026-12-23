@@ -59,6 +59,7 @@
            05 L1 PIC ZZ9 LOCALE IS FR SIZE IS 6.
            05 L2 PIC +$Z9.99 LOCALE IS FR SIZE IS 12.
            05 L3 PIC Z9.99 LOCALE IS FR SIZE IS 8 BLANK WHEN ZERO.
+       01  WLEN-E PIC Z9.
        PROCEDURE DIVISION.
            MOVE 1.5 TO F1
            MOVE F1 TO WSHOW
@@ -75,7 +76,8 @@
            DISPLAY "F6=[" F6 "]"
            MOVE "ABC" TO F7
            MOVE FUNCTION LENGTH(F7) TO WLEN
-           DISPLAY "F7LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "F7LEN=" WLEN-E
            IF F7 = N"ABC" DISPLAY "F7=ABC" ELSE DISPLAY "F7=BAD"
            END-IF
            MOVE 7 TO L1
@@ -83,13 +85,15 @@
            MOVE WBACK TO WSHOW
            DISPLAY "L1BACK=" WSHOW
            MOVE FUNCTION LENGTH(L1) TO WLEN
-           DISPLAY "L1LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "L1LEN=" WLEN-E
            MOVE -12.5 TO L2
            MOVE L2 TO WBACK
            MOVE WBACK TO WSHOW
            DISPLAY "L2BACK=" WSHOW
            MOVE FUNCTION LENGTH(L2) TO WLEN
-           DISPLAY "L2LEN=" WLEN
+           MOVE WLEN TO WLEN-E
+           DISPLAY "L2LEN=" WLEN-E
            MOVE 0 TO L3
            DISPLAY "L3=[" L3 "]"
            STOP RUN.

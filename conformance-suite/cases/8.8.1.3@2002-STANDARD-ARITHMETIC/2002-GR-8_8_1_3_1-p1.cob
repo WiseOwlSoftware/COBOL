@@ -22,16 +22,21 @@
        01 Z    PIC S9 VALUE 0.
        01 R    PIC S9V9 SIGN LEADING SEPARATE.
        01 RE   PIC -9.9.
+       01  R-E PIC +9.9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            COMPUTE R = M5 * 0
-           DISPLAY "MULZ=" R
+           MOVE R TO R-E
+           DISPLAY "MULZ=" R-E
            COMPUTE R = Z / M5
-           DISPLAY "DIVZ=" R
+           MOVE R TO R-E
+           DISPLAY "DIVZ=" R-E
            COMPUTE R = - Z
-           DISPLAY "NEGZ=" R
+           MOVE R TO R-E
+           DISPLAY "NEGZ=" R-E
            COMPUTE R = M5 + 5
-           DISPLAY "ADDZ=" R
+           MOVE R TO R-E
+           DISPLAY "ADDZ=" R-E
            COMPUTE R = - Z * 3
            MOVE R TO RE
            DISPLAY "EDZ=" RE

@@ -86,6 +86,10 @@
        01 WD   PIC 99V99.
        01 WE   PIC 99.99.
        01 WNAT PIC N(3).
+       01  W1-E PIC ZZZ9.
+       01  W2-E PIC ZZZ9.
+       01  W3-E PIC ZZZ9.
+       01  W31-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -114,16 +118,25 @@
            MOVE KA TO W1
            MOVE KNL TO W2
            MOVE KGL TO W3
-           DISPLAY "KA=" W1 " KNL=" W2 " KGL=" W3
+           MOVE W1 TO W1-E
+           MOVE W2 TO W2-E
+           MOVE W3 TO W3-E
+           DISPLAY "KA=" W1-E " KNL=" W2-E " KGL=" W3-E
            MOVE KB TO W1
            MOVE KGB TO W2
-           DISPLAY "KB=" W1 " KGB=" W2
+           MOVE W1 TO W1-E
+           MOVE W2 TO W2-E
+           DISPLAY "KB=" W1-E " KGB=" W2-E
            MOVE KC TO W1
            MOVE KT TO W2
            MOVE KD TO W3
-           DISPLAY "KC=" W1 " KT=" W2 " KD=" W3
+           MOVE W1 TO W1-E
+           MOVE W2 TO W2-E
+           MOVE W3 TO W3-E
+           DISPLAY "KC=" W1-E " KT=" W2-E " KD=" W3-E
            MOVE K32 TO W31
-           DISPLAY "K32=" W31
+           MOVE W31 TO W31-E
+           DISPLAY "K32=" W31-E
            MOVE KS TO WS
            DISPLAY "KS=[" WS "]"
            IF WS = KS
@@ -143,7 +156,8 @@
            END-IF
            MOVE 0 TO W1
            ADD KCV TO W1
-           DISPLAY "KCV=" W1
+           MOVE W1 TO W1-E
+           DISPLAY "KCV=" W1-E
            MOVE KS TO B1
            MOVE KC TO B2
            DISPLAY "CDREC=[" CDREC "]"

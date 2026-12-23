@@ -166,12 +166,37 @@ _COMMENT_ENTRY_PARAGRAPH = re.compile(r"\s*(?:AUTHOR|INSTALLATION|DATE-WRITTEN|D
 SOURCE_FORMAT = re.compile(r"^>>\s*SOURCE(?:\s+FORMAT)?(?:\s+IS)?\s+(FIXED|FREE)\b", re.IGNORECASE)
 
 
+#: A PUSH or POP directive that saves or restores the reference format (§2023:7.3.22, §2023:7.3.20).
+_FORMAT_STACK = re.compile(r"^>>\s*(PUSH|POP)\s+(?:SOURCE(?:\s+FORMAT)?|ALL)\b", re.IGNORECASE)
+
+
+class ReferenceFormat:
+    """The reference format as a text's lines go by, which begins in `name` ("fixed" or "free"). `directive` reads one line
+    and says whether it is a SOURCE FORMAT directive, or a PUSH or POP directive that keeps or gives back the format."""
+
+    def __init__(self, name: str) -> None:
+        self.name = name
+        self._kept: list[str] = []
+
+    def directive(self, raw: str) -> bool:
+        text = (raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if self.name == "fixed" else raw).strip()
+        if found := SOURCE_FORMAT.match(text):
+            self.name = found.group(1).lower()
+        elif found := _FORMAT_STACK.match(text):
+            if found.group(1).upper() == "PUSH":
+                self._kept.append(self.name)
+            elif self._kept:
+                self.name = self._kept.pop()
+        return found is not None
+
+
 def read_lines(text: str, source_format: str) -> list[SourceLine]:
     """Every physical line of `text`, starting in `source_format` ("fixed" or "free"), classified, with its program
     text. A SOURCE FORMAT directive switches the form of the lines after it: "the source text or library text following
     the directive ... shall be treated as fixed form if FIXED is specified, or as free form if FREE is specified" (ISO
     7.3.24.3 GR 1)."""
     lines: list[SourceLine] = []
+    form = ReferenceFormat(source_format)
     quote: str | None = None
     floating: str | None = None     # the quotation symbol of a literal a floating continuation indicator left open
     #: inside the Identification Division, and inside a comment-entry there (fixed form: the 85 edition's, the only one
@@ -181,11 +206,9 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
         entry_here = 0
-        directive = SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if source_format == "fixed"
-                                          else raw).strip())
-        if directive:
+        if form.directive(raw):
             lines.append(SourceLine(number, raw, "comment", ""))
-            source_format = directive.group(1).lower()
+            source_format = form.name
             quote = None
             continue
         if source_format == "fixed":
@@ -258,18 +281,24 @@ def read_lines(text: str, source_format: str) -> list[SourceLine]:
     return lines
 
 
+def format_at(text: str, source_format: str, line: int) -> str:
+    """The reference format in effect at `line` of `text`, which begins in `source_format`: the last SOURCE FORMAT directive
+    before it. A COPY statement there gives it to its library text, whose own directives end with it (§2002:7.2.18.2 GR3, GR5)."""
+    form = ReferenceFormat(source_format)
+    for raw in text.split("\n")[:line - 1]:
+        form.directive(raw)
+    return form.name
+
+
 def program_text_past_margin(text: str) -> list[int]:
     """The physical fixed-form lines of `text`, which begins in fixed form, holding program text past column FIXED_TEXT_END
     (§6.3.1). A comment line is no program text: wherever margin R lies, the rest of it is comment or outside the
     program-text area; and the lines a SOURCE FORMAT directive puts in free form have no margin R."""
     found = []
-    fixed = True
+    form = ReferenceFormat("fixed")
     for number, raw in enumerate(text.split("\n"), start=1):
         raw = raw.rstrip("\r")
-        if directive := SOURCE_FORMAT.match((raw[SEQUENCE_AREA + 1:FIXED_TEXT_END] if fixed else raw).strip()):
-            fixed = directive.group(1).upper() == "FIXED"
-            continue
-        if not fixed:
+        if form.directive(raw) or form.name == "free":
             continue
         if len(raw) > SEQUENCE_AREA and raw[SEQUENCE_AREA] in "*/":
             continue

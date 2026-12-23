@@ -48,6 +48,7 @@
            05 WGN PIC N(2) VALUE N"XY".
            05 WGB PIC 1(2) VALUE B"01".
            05 WGZ PIC Z9.
+       01  L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CO FOR OUTPUT.
        01  CR.
@@ -67,26 +68,34 @@
            MOVE 7 TO WZ
            MOVE 6 TO WGZ
            MOVE FUNCTION LENGTH(WB) TO L
-           DISPLAY "WS B " WB " " L
+           MOVE L TO L-E
+           DISPLAY "WS B " WB " " L-E
            MOVE FUNCTION LENGTH(WN) TO L
-           DISPLAY "WS N " WN " " L
+           MOVE L TO L-E
+           DISPLAY "WS N " WN " " L-E
            MOVE FUNCTION LENGTH(WE) TO L
-           DISPLAY "WS E " WE " " L
+           MOVE L TO L-E
+           DISPLAY "WS E " WE " " L-E
            MOVE FUNCTION LENGTH(W9) TO L
-           DISPLAY "WS 9 " W9 " " L
+           MOVE L TO L-E
+           DISPLAY "WS 9 " W9 " " L-E
            DISPLAY "WS Z " WZ
            DISPLAY "WS G " WGA " " WGN " " WGB " " WGZ
            MOVE N"PQR" TO CE
            MOVE 7 TO CZ
            MOVE 6 TO CGZ
            MOVE FUNCTION LENGTH(CB) TO L
-           DISPLAY "CD B " CB " " L
+           MOVE L TO L-E
+           DISPLAY "CD B " CB " " L-E
            MOVE FUNCTION LENGTH(CN) TO L
-           DISPLAY "CD N " CN " " L
+           MOVE L TO L-E
+           DISPLAY "CD N " CN " " L-E
            MOVE FUNCTION LENGTH(CE) TO L
-           DISPLAY "CD E " CE " " L
+           MOVE L TO L-E
+           DISPLAY "CD E " CE " " L-E
            MOVE FUNCTION LENGTH(C9) TO L
-           DISPLAY "CD 9 " C9 " " L
+           MOVE L TO L-E
+           DISPLAY "CD 9 " C9 " " L-E
            DISPLAY "CD Z " CZ
            DISPLAY "CD G " CGA " " CGN " " CGB " " CGZ
            STOP RUN.

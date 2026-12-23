@@ -38,6 +38,7 @@
        01  W  PIC X(4).
        01  W6 PIC X(6).
        01  N  PIC 9(4).
+       01  N-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -56,7 +57,8 @@
            MOVE O :: "ECHO" (CA) TO W.
            DISPLAY "ECHO=" W.
            COMPUTE N = O :: "DBL" (CN).
-           DISPLAY "DBL=" N.
+           MOVE N TO N-E
+           DISPLAY "DBL=" N-E.
            MOVE G2IMI02C :: "TAG" (CA) TO W6.
            DISPLAY "TAG=" W6.
            STOP RUN.

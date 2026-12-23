@@ -51,6 +51,8 @@
        01 LNT.
           05 LN PIC 99 OCCURS 2.
        01 EOF-SW PIC X VALUE "N".
+       01  LN-E1 PIC Z9.
+       01  LN-E2 PIC Z9.
        PROCEDURE DIVISION.
        MAIN-S SECTION.
        MAIN-P.
@@ -74,6 +76,8 @@
                RETURN SW
                    AT END MOVE "Y" TO EOF-SW
                    NOT AT END
-                       DISPLAY LN (2) " " LN (1) " " SW-REC (1:LN (2))
+                       MOVE LN (2) TO LN-E1
+                       MOVE LN (1) TO LN-E2
+                       DISPLAY LN-E1 " " LN-E2 " " SW-REC (1:LN (2))
                END-RETURN
            END-PERFORM.

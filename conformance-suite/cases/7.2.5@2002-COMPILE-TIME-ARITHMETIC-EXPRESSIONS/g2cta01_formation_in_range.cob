@@ -183,14 +183,19 @@
        01 C3 CONSTANT AS 7.5 * 2 + 0.25 * 4.
        01 C4 CONSTANT AS 100 / 7 * 7.
        01 N PIC 9(3).
+       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE C1 TO N
-           DISPLAY "C1=" N
+           MOVE N TO N-E
+           DISPLAY "C1=" N-E
            MOVE C2 TO N
-           DISPLAY "C2=" N
+           MOVE N TO N-E
+           DISPLAY "C2=" N-E
            MOVE C3 TO N
-           DISPLAY "C3=" N
+           MOVE N TO N-E
+           DISPLAY "C3=" N-E
            MOVE C4 TO N
-           DISPLAY "C4=" N
+           MOVE N TO N-E
+           DISPLAY "C4=" N-E
            STOP RUN.

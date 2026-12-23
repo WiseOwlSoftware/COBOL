@@ -77,6 +77,8 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
+       01  WS-T1-E PIC Z9.
+       01  WS-T2-E PIC Z9.
        REPORT SECTION.
        RD  R PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 2
            LAST DETAIL 15 FOOTING 18.
@@ -97,7 +99,9 @@
        U-RF-1.
            MOVE T1 OF RF-G TO WS-T1.
            MOVE T2 OF RF-G TO WS-T2.
-           DISPLAY "RF " WS-T1 " " WS-T2.
+           MOVE WS-T1 TO WS-T1-E
+           MOVE WS-T2 TO WS-T2-E
+           DISPLAY "RF " WS-T1-E " " WS-T2-E.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-PARA.

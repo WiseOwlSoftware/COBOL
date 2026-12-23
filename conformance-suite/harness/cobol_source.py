@@ -466,11 +466,13 @@ class _Entry:
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
     usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
+    value_class: str | None = None  # the class of the literal its VALUE clause names, which decides one with no PICTURE clause
     described_by: tuple[str, ...] = ()  # the name a SAME AS or TYPE clause takes the description from, then its qualifiers
 
 
-def _entries(tokens: list[Token]) -> list[_Entry]:
-    """The data description entries of one data division's tokens (COPY already expanded, the header excluded)."""
+def _entries(tokens: list[Token], described: bool = True) -> list[_Entry]:
+    """The data description entries of one data division's tokens (COPY already expanded, the header excluded), each SAME AS
+    and TYPE clause carried out (`_with_descriptions`) unless `described` is false."""
     entries: list[_Entry] = []
     section = ""
     record_area: str | None = None
@@ -498,7 +500,7 @@ def _entries(tokens: list[Token]) -> list[_Entry]:
                 e.described_by = ()
             entries.append(e)
         sentence = []
-    return _with_descriptions(entries)
+    return _with_descriptions(entries) if described else entries
 
 
 #: The class of a constant entry whose value is another constant-name, until `_entries` finds that one.
@@ -530,13 +532,14 @@ def _with_descriptions(entries: list[_Entry]) -> list[_Entry]:
             if taken.sign is None:
                 taken.sign, taken.sign_position = entries[j].sign, entries[j].sign_position
             taken.synchronized |= entries[j].synchronized
-        out = [taken, *(replace(k, level=e.level + 1 + k.level) for k in inner[1:])]
+        out = [taken, *(replace(k, level=k.level if k.level == 88 else e.level + k.level - inner[0].level) for k in inner[1:])]
         base = entries[source].level
         for j in range(source + 1, len(entries)):
             if entries[j].level != 88 and not base < entries[j].level <= 49:
                 break
             out += [replace(k, level=k.level if k.level == 88 else e.level + k.level - base, usage_words=())
                     for k in described(j, active | {i})]
+        taken.value |= any(k.value for k in out)
         return out
 
     return [k for i in range(len(entries)) for k in described(i, frozenset())]
@@ -616,6 +619,8 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
     e.sum_counter = "SUM" in clause_words
     e.is_global = "GLOBAL" in clause_words
     e.value = level != 88 and bool({"VALUE", "VALUES"} & set(clause_words))
+    if e.value and (at := next((i for i, w in enumerate(words) if w == "VALUE" and i not in operands), None)) is not None:
+        e.value_class = _constant_class([t for t in rest[at + 1:at + 3] if t.upper != "IS"][:1])
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
     group_usage_operand = {i + 2 if words[i + 1:i + 2] == ["IS"] else i + 1 for i, w in enumerate(words) if w == "GROUP-USAGE"}
@@ -844,7 +849,11 @@ class _Tree:
             return e.constant
         usage = self.usage[i]
         if e.picture is None:
-            return usage if usage not in (None, _USAGE_DISPLAY) else UNKNOWN_CLASS
+            if usage not in (None, _USAGE_DISPLAY):
+                return usage
+            # "An elementary data item described with a VALUE clause containing an alphanumeric literal, and without a
+            # PICTURE clause" is alphanumeric (§2002:8.5.2.2 GR2)
+            return ALPHANUMERIC_CLASS if e.value_class == ALPHANUMERIC_CLASS else UNKNOWN_CLASS
         pic = picture_class(e.picture, self.currency)
         if usage == NATIONAL_CLASS or pic == NATIONAL_CLASS:
             return NATIONAL_CLASS
@@ -1042,11 +1051,11 @@ def data_classes(tokens: list[Token], shared_record_areas: Iterable[Iterable[str
 
 
 def data_class_entries(tokens: list[Token], shared_record_areas: Iterable[Iterable[str]] = (),
-                       currency: frozenset[str] = frozenset()) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
+                       currency: frozenset[str] = frozenset(), described: bool = True) -> dict[str, list[tuple[frozenset[str], set[str]]]]:
     """`{data-name -> (the groups that hold it, what a DISPLAY of it shows) of each entry declaring it}`: `data_classes`
     by entry, so a qualified reference (`NI OF G2`) is judged by the entry it names (§1985:IV.4.2) and not by every
-    entry of that name."""
-    tree = _Tree(_entries(tokens), shared_record_areas, currency)
+    entry of that name. Without `described` an item a SAME AS or TYPE clause describes is unclassifiable (`_entries`)."""
+    tree = _Tree(_entries(tokens, described), shared_record_areas, currency)
     entries: dict[str, list[tuple[frozenset[str], set[str]]]] = {}
     for i, e in enumerate(tree.entries):
         for idx in e.indexes:
@@ -1628,11 +1637,12 @@ def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     portability lint refuses because what it observes is not the standard's (§3.3): a reference reading an item whose
     value may be another description's bytes (`_StorageFlow`), however the program shows the value (a DISPLAY through an
     edited item, a comparison, a subscript, ORD), and a MOVE whose operands share storage. The receiver of a copy is
-    written, not read, there. A name a unit does not declare is judged by every unit's entries of it (a GLOBAL item of a
+    written, not read, there. The bytes of an item a SAME AS or TYPE clause describes are not followed. A name a unit does
+    not declare is judged by every unit's entries of it (a GLOBAL item of a
     container)."""
     units = source_units(tokens)
     procedures = [u.procedure for u in units]
-    flows = [_StorageFlow(_Tree(_entries(u.data), same_record_areas(u.environment),
+    flows = [_StorageFlow(_Tree(_entries(u.data, described=False), same_record_areas(u.environment),
                                 currency_symbols(configuration_environment(units, k))), procedures)
              for k, u in enumerate(units)]
     _settle([t for f in flows for t in f.transfers] + _call_transfers(units, flows))
@@ -1728,11 +1738,15 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     return issues
 
 
-def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _unit_lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     """For each unit, a lookup of a data-name's classes (with the qualifiers written after it) and the configuration
     environment that applies to it (`configuration_environment`): the unit's own entries of the name, those its
     qualifiers settle first, then every unit's (a GLOBAL or EXTERNAL item of another), a symbolic-character, a special
-    register. The lookups of the last program asked are kept, as `source_units` keeps its units."""
+    register. The lookups of the last program asked are kept, as `source_units` keeps its units. Without `described` an item
+    whose description a SAME AS or TYPE clause gives has no known class: the order of two strongly-typed groups is the order
+    of their elementary items, which the class of a group does not tell."""
+    if not described:
+        return _lookups(units, described=False)
     global _last_lookups
     if _last_lookups is None or len(_last_lookups[0]) != len(units) or any(
             a is not b for a, b in zip(_last_lookups[0], units)):
@@ -1744,9 +1758,9 @@ def _unit_lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] 
 _last_lookups: tuple[list[SourceUnit], list[tuple[Callable[..., set[str] | None], list[Token]]]] | None = None
 
 
-def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
+def _lookups(units: list[SourceUnit], described: bool = True) -> list[tuple[Callable[..., set[str] | None], list[Token]]]:
     configuration = [configuration_environment(units, k) for k in range(len(units))]
-    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]))
+    entries = [data_class_entries(u.data, same_record_areas(u.environment), currency_symbols(configuration[k]), described)
                for k, u in enumerate(units)]
     own = [{name: set().union(*(found for _, found in held)) for name, held in by_name.items()} for by_name in entries]
     every: dict[str, set[str]] = {}
@@ -1756,16 +1770,18 @@ def _lookups(units: list[SourceUnit]) -> list[tuple[Callable[..., set[str] | Non
     found: list[tuple[Callable[..., set[str] | None], list[Token]]] = []
     for unit, classes, by_name, environment in zip(units, own, entries, configuration):
         symbolic = symbolic_characters(environment)
+        fixed = _symbolic_names(environment) - symbolic  # each stands for a character its alphabet names
         holding = _symbolic_holders(unit.procedure, symbolic)
 
         def lookup(name: str, qualifiers: tuple[str, ...] = (), c=classes, y=symbolic, held=by_name,
-                   h=holding) -> set[str] | None:
+                   h=holding, f=fixed) -> set[str] | None:
             if name in h:
                 return {SYMBOLIC_CLASS}
             settled = [found for groups, found in held.get(name, ()) if set(qualifiers) <= groups] if qualifiers else []
             if settled:
                 return set().union(*settled)
-            return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else SPECIAL_REGISTERS.get(name))
+            return c.get(name) or every.get(name) or ({SYMBOLIC_CLASS} if name in y else {ALPHANUMERIC_CLASS} if name in f
+                                                      else SPECIAL_REGISTERS.get(name))
 
         found.append((lookup, environment))
     return found
@@ -1816,6 +1832,8 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         for i, w in enumerate(unit.data[:-2]):
             if w.kind == WORD and w.upper == "DEPENDING":  # the object of an OCCURS or RECORD ... DEPENDING ON is set by I/O
                 redefined.add(unit.data[i + 2].upper if unit.data[i + 1].upper == "ON" else unit.data[i + 1].upper)
+        # A VALUE clause taken along with a SAME AS or TYPE clause's description (§2002:13.16.47.3 GR1, §2002:13.16.55.3 GR1).
+        described_with_value = {e.name for e in _entries(unit.data) if e.described_by and e.value}
         section = ""
         stack: list[tuple[int, str | None, bool]] = []  # level, name, whether it or its ancestors is described otherwise
         sentences = _sentences(unit.data)
@@ -1825,14 +1843,15 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 section, stack = words[0], []
                 continue
             level = _level(sentence)
-            if level is None or section != "WORKING-STORAGE" or level in (66, 88):
+            if level is None or section != "WORKING-STORAGE" or level in (66, 88) or "CONSTANT" in words:
                 continue
             while stack and stack[-1][0] >= level:
                 stack.pop()
             name = words[1] if len(sentence) > 1 and sentence[1].kind == WORD and words[1] != "FILLER" else None
             other = (bool({"VALUE", "REDEFINES", "EXTERNAL", "OCCURS", "GLOBAL"} & set(words))
+                     or (name is not None and name in described_with_value)
                      or (name is not None and name in redefined) or any(o for _, _, o in stack))
-            stack.append((level, name, other))
+            stack.append((level, name, other or "TYPEDEF" in words))  # a type's items are no storage of the program's
             following = next((x for x in sentences[n + 1:] if _level(x) is not None), None)
             if name is None or other or (following is not None and _level(following) not in (66, 88)
                                          and _level(following) > level):
@@ -1907,6 +1926,8 @@ def _symbolic_holders(proc: list[Token], symbolic: set[str]) -> set[str]:
 _ORDINAL_FUNCTIONS = frozenset({"ORD", "CHAR"})
 _COMPARING_ARGUMENT_FUNCTIONS = frozenset({"ORD-MAX", "ORD-MIN", "MAX", "MIN"})
 _NUMERIC_ARGUMENTS = frozenset({NUMERIC_DISPLAY_CLASS, NUMERIC_SIGNED_CLASS, NUMERIC_COMPUTATIONAL_CLASS})
+#: ... and an index, compared by the occurrence number it stands for.
+_UNSEQUENCED_ARGUMENTS = _NUMERIC_ARGUMENTS | {INDEX_CLASS}
 #: ORD and CHAR are inverses where the sequence fixes the places they name: ORD (CHAR (n)) is n for an integer n "greater
 #: than zero and less than or equal to the number of positions in the collating sequence" (§1989:A.2.9.3 AR2), and CHAR
 #: (ORD (c)) is c where no two characters share a position and the sequence is not the native one, whose CHAR value "the
@@ -1986,7 +2007,7 @@ def collating_issues(tokens: list[Token]) -> list[PortabilityIssue]:
                 continue
             if name in _COMPARING_ARGUMENT_FUNCTIONS:
                 classes = _argument_classes(args, lookup)
-                if classes and classes <= _NUMERIC_ARGUMENTS:
+                if classes and classes <= _UNSEQUENCED_ARGUMENTS:
                     continue
                 if _single_argument(args) or _equal_values(args, constants):
                     continue
@@ -2944,7 +2965,7 @@ def ordering_issues(tokens: list[Token]) -> list[PortabilityIssue]:
            "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
     issues: list[PortabilityIssue] = []
     units = source_units(tokens)
-    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units))):
+    for k, (unit, (lookup, environment)) in enumerate(zip(units, _unit_lookups(units, described=False))):
         places = program_places(environment)
         values = _literal_values(units, k)
         proc = reachable_procedure(unit.procedure)

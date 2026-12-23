@@ -76,6 +76,10 @@
        01  N2 PIC 9.
        01  N3 PIC 9.
        01  N4 PIC 9.
+       01  N1-E PIC X.
+       01  N2-E PIC X.
+       01  N3-E PIC X.
+       01  N4-E PIC X.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -119,7 +123,11 @@
            MOVE FUNCTION LENGTH(C2) TO N2
            MOVE FUNCTION LENGTH(P2) TO N3
            MOVE FUNCTION LENGTH(X3) TO N4
-           DISPLAY "LEN " N1 " " N2 " " N3 " " N4
+           MOVE N1 TO N1-E
+           MOVE N2 TO N2-E
+           MOVE N3 TO N3-E
+           MOVE N4 TO N4-E
+           DISPLAY "LEN " N1-E " " N2-E " " N3-E " " N4-E
            DISPLAY "IMG [" WS-REC(1:4) "][" CDREC(1:4) "]"
            IF X3N = N"012-"
               DISPLAY "X3-TRAILING Y"

@@ -50,6 +50,14 @@
        SPECIAL-NAMES.
            LOCALE US IS "en-US".
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  FN-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-BYTE-LENGTH-E1 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-BYTE-LENGTH-E2 PIC ZZZZZZZZ9.
+       01  FN-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  FN-BYTE-LENGTH-E3 PIC ZZZZZZZZ9.
+       01  NU-E PIC ZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -96,18 +104,24 @@
            MOVE 12 TO NU
            MOVE 0 TO BZ
            MOVE 1.5 TO E1
-           DISPLAY "GR1 LEN NA=" FUNCTION LENGTH(NA)
-                   " BYTES NA=" FUNCTION BYTE-LENGTH(NA)
-                   " LEN XA=" FUNCTION LENGTH(XA)
-                   " BYTES XA=" FUNCTION BYTE-LENGTH(XA)
+           MOVE FUNCTION LENGTH (NA) TO FN-LENGTH-E1
+           MOVE FUNCTION BYTE-LENGTH (NA) TO FN-BYTE-LENGTH-E1
+           MOVE FUNCTION LENGTH (XA) TO FN-LENGTH-E2
+           MOVE FUNCTION BYTE-LENGTH (XA) TO FN-BYTE-LENGTH-E2
+           DISPLAY "GR1 LEN NA=" FN-LENGTH-E1
+                   " BYTES NA=" FN-BYTE-LENGTH-E1
+                   " LEN XA=" FN-LENGTH-E2
+                   " BYTES XA=" FN-BYTE-LENGTH-E2
            IF NA(2:2) = N"BC"
                DISPLAY "GR1 NA(2:2)=BC"
            ELSE
                DISPLAY "GR1 NA(2:2) WRONG"
            END-IF
            DISPLAY "GR1 NA=[" NA "] XA=[" XA "]"
-           DISPLAY "GR2 NE=[" NE "] LEN NE=" FUNCTION LENGTH(NE)
-                   " BYTES NE=" FUNCTION BYTE-LENGTH(NE)
+           MOVE FUNCTION LENGTH (NE) TO FN-LENGTH-E3
+           MOVE FUNCTION BYTE-LENGTH (NE) TO FN-BYTE-LENGTH-E3
+           DISPLAY "GR2 NE=[" NE "] LEN NE=" FN-LENGTH-E3
+                   " BYTES NE=" FN-BYTE-LENGTH-E3
                    " XE=[" XE "]"
            IF NE(2:1) = N" "
                DISPLAY "GR2 NE INSERT IS NATIONAL SPACE"
@@ -119,7 +133,8 @@
            ELSE
                DISPLAY "GR2 XE INSERT WRONG"
            END-IF
-           DISPLAY "GR3 AL=[" AL "] BO=[" BO "] NU=[" NU "] BZ=[" BZ
+           MOVE NU TO NU-E
+           DISPLAY "GR3 AL=[" AL "] BO=[" BO "] NU=[" NU-E "] BZ=[" BZ
                    "] E1=[" E1 "]"
            INITIALIZE AL REPLACING ALPHABETIC DATA BY "QQQ"
            INITIALIZE XA REPLACING ALPHABETIC DATA BY "QQQ"

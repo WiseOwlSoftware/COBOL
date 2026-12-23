@@ -18,9 +18,11 @@
        01 NUM-C CONSTANT AS 42.
        01 WS-TEXT PIC X(5) VALUE GREETING.
        01 WS-NUM PIC 999.
+       01  WS-NUM-E PIC ZZ9.
        PROCEDURE DIVISION.
            DISPLAY GREETING.
            DISPLAY WS-TEXT.
            COMPUTE WS-NUM = NUM-C + 1.
-           DISPLAY WS-NUM.
+           MOVE WS-NUM TO WS-NUM-E
+           DISPLAY WS-NUM-E.
            STOP RUN.

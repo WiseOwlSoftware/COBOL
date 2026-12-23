@@ -36,6 +36,14 @@
        01 W     PIC 9.
        01 WSUM  PIC 99.
        01 WX    PIC X(5).
+       01  W-E PIC X.
+       01  MK1-E1 PIC X.
+       01  MK2-E1 PIC X.
+       01  MK1-E2 PIC X.
+       01  MK2-E2 PIC X.
+       01  MK1-E3 PIC X.
+       01  MK2-E3 PIC X.
+       01  WSUM-E PIC Z9.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
        01 CDREC.
@@ -65,7 +73,8 @@
                AT END DISPLAY "A1 NONE"
                WHEN TS(XS) = 5
                    SET W TO XS
-                   DISPLAY "A1 " W
+                   MOVE W TO W-E
+                   DISPLAY "A1 " W-E
            END-SEARCH
            SEARCH ALL TS
                AT END DISPLAY "A2 NONE"
@@ -93,30 +102,40 @@
            MOVE 1 TO MK1(2) MOVE 9 TO MK2(2)
            MOVE 2 TO MK1(3) MOVE 0 TO MK2(3)
            SORT TM
-           DISPLAY "C1 " MK1(1) MK2(1) " " MK1(2) MK2(2) " "
-                   MK1(3) MK2(3)
+           MOVE MK1 (1) TO MK1-E1
+           MOVE MK2 (1) TO MK2-E1
+           MOVE MK1 (2) TO MK1-E2
+           MOVE MK2 (2) TO MK2-E2
+           MOVE MK1 (3) TO MK1-E3
+           MOVE MK2 (3) TO MK2-E3
+           DISPLAY "C1 " MK1-E1 MK2-E1 " " MK1-E2 MK2-E2 " "
+                   MK1-E3 MK2-E3
            SEARCH ALL TM
                AT END DISPLAY "C2 NONE"
                WHEN MK1(XM) = 2 AND MK2(XM) = 1
                    SET W TO XM
-                   DISPLAY "C2 " W
+                   MOVE W TO W-E
+                   DISPLAY "C2 " W-E
            END-SEARCH
            MOVE 0 TO WSUM
            PERFORM VARYING XS FROM 1 BY 1 UNTIL XS > 4
                ADD TS(XS) TO WSUM
            END-PERFORM
-           DISPLAY "D1 " WSUM
+           MOVE WSUM TO WSUM-E
+           DISPLAY "D1 " WSUM-E
            SET XS2 TO 1
            SEARCH TS VARYING XS2
                AT END DISPLAY "D2 NONE"
                WHEN TS(XS2) = 7
                    SET W TO XS2
-                   DISPLAY "D2 " W
+                   MOVE W TO W-E
+                   DISPLAY "D2 " W-E
            END-SEARCH
            SET XS TO 2
            SET XS UP BY 1
            SET W TO XS
-           DISPLAY "D3 " W
+           MOVE W TO W-E
+           DISPLAY "D3 " W-E
            IF XS = 3
                DISPLAY "D4 EQ"
            ELSE
@@ -132,7 +151,8 @@
            DISPLAY "E1 " L7(2 1 2 1 2 1 2) "[" L7(1 2 1 2 1 2 1) "]"
            MOVE 0 TO WSUM
            INSPECT L1(1) TALLYING WSUM FOR ALL "Z"
-           DISPLAY "E2 " WSUM
+           MOVE WSUM TO WSUM-E
+           DISPLAY "E2 " WSUM-E
            DISPLAY "E3 " L1(2)(22:1)
            MOVE 5 TO CNT
            MOVE "ABCDE" TO TVG
@@ -144,5 +164,6 @@
            DISPLAY "F2 [" WX "]"
            MOVE 3 TO CNT
            MOVE FUNCTION LENGTH(TVG) TO W
-           DISPLAY "F3 " W
+           MOVE W TO W-E
+           DISPLAY "F3 " W-E
            STOP RUN.

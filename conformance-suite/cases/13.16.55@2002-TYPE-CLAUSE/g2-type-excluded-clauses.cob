@@ -61,18 +61,23 @@
            05  R-E TYPE E.
        01  V TYPE T.
        01  WS-LEN PIC 99.
+       01  R-E-E PIC ZZ9.
+       01  WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
            DISPLAY "REC=" REC.
+           MOVE R-E TO R-E-E
            DISPLAY "TAG=" T-TAG OF R-SUB " VAL=" T-VAL OF R-SUB
-                   " E=" R-E.
+                   " E=" R-E-E.
            MOVE FUNCTION LENGTH(REC) TO WS-LEN.
-           DISPLAY "LEN=" WS-LEN.
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "LEN=" WS-LEN-E.
            MOVE "BXYZ" TO V.
            DISPLAY "V=" V.
            IF IS-A OF V DISPLAY "V IS-A" ELSE DISPLAY "V NOT IS-A".
            MOVE "QBCDE007" TO REC.
+           MOVE R-E TO R-E-E
            DISPLAY "TAG=" T-TAG OF R-SUB " VAL=" T-VAL OF R-SUB
-                   " E=" R-E.
+                   " E=" R-E-E.
            CALL "G2TYX01I".
            STOP RUN.
        IDENTIFICATION DIVISION.

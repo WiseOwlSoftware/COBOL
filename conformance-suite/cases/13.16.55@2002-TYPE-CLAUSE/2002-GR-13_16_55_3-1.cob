@@ -20,9 +20,11 @@
           05 P-B PIC 9(2).
        01 AMT TYPE AMT-T.
        01 PR TYPE PAIR-T.
+       01  AMT-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE 7 TO AMT
-           DISPLAY AMT
+           MOVE AMT TO AMT-E
+           DISPLAY AMT-E
            MOVE "AB" TO P-A OF PR
            MOVE 5 TO P-B OF PR
            DISPLAY PR

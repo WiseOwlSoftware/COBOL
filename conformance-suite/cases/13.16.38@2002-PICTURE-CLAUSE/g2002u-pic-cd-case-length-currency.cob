@@ -32,6 +32,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  L PIC 9(2).
+       01  L-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -50,16 +51,21 @@
        MAIN-PARA.
            MOVE 5.5 TO Z1
            MOVE FUNCTION LENGTH(Z1) TO L
-           DISPLAY "Z1[" Z1 "] LEN " L
+           MOVE L TO L-E
+           DISPLAY "Z1[" Z1 "] LEN " L-E
            MOVE "ABCD" TO X1
            MOVE FUNCTION LENGTH(X1) TO L
-           DISPLAY "X1[" X1 "] LEN " L
+           MOVE L TO L-E
+           DISPLAY "X1[" X1 "] LEN " L-E
            MOVE 12 TO C1
            MOVE FUNCTION LENGTH(C1) TO L
-           DISPLAY "C1[" C1 "] LEN " L
+           MOVE L TO L-E
+           DISPLAY "C1[" C1 "] LEN " L-E
            MOVE 12 TO C2
            MOVE FUNCTION LENGTH(C2) TO L
-           DISPLAY "C2[" C2 "] LEN " L
+           MOVE L TO L-E
+           DISPLAY "C2[" C2 "] LEN " L-E
            MOVE FUNCTION LENGTH(P50) TO L
-           DISPLAY "P50 LEN " L
+           MOVE L TO L-E
+           DISPLAY "P50 LEN " L-E
            STOP RUN.

@@ -18,9 +18,11 @@
        01 B SAME AS A.
        01 N PIC 9(3).
        01 M SAME AS N.
+       01  M-E PIC ZZ9.
        PROCEDURE DIVISION.
            MOVE "HELLO WORLD" TO B
            DISPLAY B
            MOVE 12345 TO M
-           DISPLAY M
+           MOVE M TO M-E
+           DISPLAY M-E
            STOP RUN.

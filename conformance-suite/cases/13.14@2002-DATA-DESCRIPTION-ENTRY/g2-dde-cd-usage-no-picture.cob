@@ -26,6 +26,8 @@
        WORKING-STORAGE SECTION.
        01  W2 PIC 99.
        01  W3 PIC 99.
+       01  W2-E PIC Z9.
+       01  W3-E PIC Z9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -45,7 +47,9 @@
            MOVE 12 TO S
            MOVE M TO W2
            MOVE S TO W3
-           DISPLAY "M=" W2 " S=" W3
+           MOVE W2 TO W2-E
+           MOVE W3 TO W3-E
+           DISPLAY "M=" W2-E " S=" W3-E
            SET PX TO NULL
            IF PX = NULL DISPLAY "PX=NULL"
            ELSE DISPLAY "PX NOT NULL" END-IF
