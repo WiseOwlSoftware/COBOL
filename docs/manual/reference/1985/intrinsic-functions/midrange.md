@@ -95,8 +95,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-3 conformance-suite test(s) name a rule of this entry in their header:
+4 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.62-MIDRANGE-function/AR-15_62_3-1`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/1989-GR-A_2_26_1-p1`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_bf05_07`
 - `conformance-suite/cases/A.2.26@1985-MIDRANGE-FUNCTION/g85_f37_04`
