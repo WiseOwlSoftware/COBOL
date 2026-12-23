@@ -236,17 +236,9 @@ internal sealed partial class PlaceTree
 
     /// <summary>The statement that stores <paramref name="rhs"/> into <paramref name="p"/>. A member stores through the sending
     /// accessor, a dynamic-table element through the receiving one (§2023:8.5.1.9.3); a byte-window view splices into its backing
-    /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.
-    /// <para>⛔ THE VALUE IS EVALUATED BEFORE A DYNAMIC-CAPACITY TABLE CREATES THE ELEMENT IT GOES TO. An assignment evaluates the address on its left first, and the receiving
-    /// accessor raises the capacity as it is evaluated, so a value that reads the table would find an element that did not exist when the statement read it: a sending reference
-    /// past the current capacity is EC-BOUND-SUBSCRIPT (§2023:8.5.1.9.2, §2023:8.4.2.3.4 GR2) whether or not the same operand is also received into (<c>ADD 1 TO N (3)</c>).</para></summary>
+    /// (<see cref="WindowWrite"/>). A bit or national group receiving as an elementary item takes its value through <see cref="WriteGroupValue"/>.</summary>
     public EmitStmt Write(Place p, EmitExpr rhs)
     {
-        if (rhs is not (Constant or DefaultValue or Load { Place: LocalPlace or ParamPlace }) && PlaceFacts.DynamicElement(p) is not null)
-        {
-            var value = _b.NewLocal(StoredValueLocal, rhs.Type);
-            return _b.Block(_b.LocalDecl(value, rhs), Write(p, _b.Load(_b.LocalAt(value))));
-        }
         if (p is RefModPlace slice) return SliceWrite(slice, rhs, repeat: false);
         // the spliced image or positions of a group a reference modification formed its unique data item over, distributed back; an
         // occurs-depending group's image takes WriteGroupImage's §2023:13.18.38.4 GR8 direction split, its bit or national positions refuse
@@ -260,21 +252,32 @@ internal sealed partial class PlaceTree
         return p switch
         {
             MemberPlace m => Store(Walk(m.Path, AccessDir.Sending), rhs),
-            DynTablePlace d => Store(Walk(d.Path, AccessDir.Receiving), rhs),
+            DynTablePlace d => AfterValue(d, rhs, value => Store(Walk(d.Path, AccessDir.Receiving), value)),
             RedefViewPlace v => WriteView(v, rhs),
             OdoGroupPlace o => Write(o.Inner, rhs),
             _ => WriteRegister(p, rhs),
         };
     }
 
-    /// <summary>The block-scoped local <see cref="Write"/> evaluates a value into before the element that receives it is created. A store nests no other, so one name serves every
-    /// statement.</summary>
-    private const string StoredValueLocal = "__stored";
+    /// <summary>⛔ A STORE INTO AN ELEMENT OF A DYNAMIC-CAPACITY TABLE, THE VALUE EVALUATED FIRST. An assignment evaluates the address on its left, and a call its receiver, before
+    /// the value, and the receiving accessor creates the element as it is evaluated: a value that reads the table would find an element that did not exist when the statement read
+    /// it. A sending reference past the current capacity is EC-BOUND-SUBSCRIPT (§2023:8.5.1.9.2, §2023:8.4.2.3.4 GR2), whether or not the same operand is also received into
+    /// (<c>ADD 1 TO N (3)</c>). <paramref name="store"/> builds the store from the evaluated value, which a local named <paramref name="name"/> holds unless it is one already. A
+    /// store into any other place is built from <paramref name="value"/> itself.</summary>
+    private EmitStmt AfterValue(Place receiver, EmitExpr value, Func<EmitExpr, EmitStmt> store, string name = "__stored")
+    {
+        if (value is Constant or DefaultValue or Load { Place: LocalPlace or ParamPlace } || PlaceFacts.DynamicElement(receiver) is null) return store(value);
+        var held = _b.NewLocal(name, value.Type);
+        return _b.Block(_b.LocalDecl(held, value), store(_b.Load(_b.LocalAt(held))));
+    }
 
     /// <summary>The store of <paramref name="rhs"/> through the window of the REDEFINES view <paramref name="v"/>: the byte window
     /// (<see cref="WindowWrite"/>) or the window's own coding (<see cref="CodedWindowWrite"/>), which is the value alphabet a bit or national group view is written in too
     /// (§2023:13.18.29.4 GR1b, GR2b).</summary>
-    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs, bool recordReceipt = true) => v.Coding switch
+    private EmitStmt WriteView(RedefViewPlace v, EmitExpr rhs, bool recordReceipt = true) => AfterValue(v, rhs, value => WriteWindow(v, value, recordReceipt));
+
+    /// <summary><see cref="WriteView"/>'s store of an evaluated value, by the window's coding.</summary>
+    private EmitStmt WriteWindow(RedefViewPlace v, EmitExpr rhs, bool recordReceipt) => v.Coding switch
     {
         null => WindowWrite(v, rhs, recordReceipt),
         BitWindow or NationalWindow or DynSlotWindow or SlotWindow => CodedWindowWrite(v, rhs, recordReceipt),
@@ -410,9 +413,11 @@ internal sealed partial class PlaceTree
     {
         bool boolean = !repeat && r.Inner.Item.OperandPic is { Category: PicCategory.Boolean };
         var value = boolean ? _b.Call(BoolFromCharacters, null, characters) : characters;
-        var spliced = _b.Call(SpliceInto, null, SpliceBase(r), SliceStart(r), SliceLength(r), value, _b.Constant(Char, boolean ? '0' : ' '),
-            _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat));
-        return Write(r.Inner, spliced);
+        EmitStmt Splice(EmitExpr taken) => Write(r.Inner, _b.Call(SpliceInto, null, SpliceBase(r), SliceStart(r), SliceLength(r), taken, _b.Constant(Char, boolean ? '0' : ' '),
+            _b.Constant(Bool, r.AllowZeroLength), _b.Constant(Bool, repeat)));
+        // the slice is received into, not the positions beside it that the splice keeps: its element is created before they are read (§2023:8.5.1.9.3)
+        return PlaceFacts.DynamicElement(r.Inner) is null ? Splice(value)
+            : AfterValue(r.Inner, value, taken => _b.Block([.. ReferenceElements([r.Inner], AccessDir.Receiving), Splice(taken)]), "__taken");
     }
 
     /// <summary>The characters a receiving slice is spliced into: a group's image as a RECEIVING operand presents it (§2023:13.18.38.4 GR8), a
@@ -846,7 +851,7 @@ internal sealed partial class PlaceTree
             _b.Constant(Int, 1), CurrentPositions(o), value, _b.Constant(Char, o.Item.GroupUsage is GroupUsage.Bit ? '0' : ' ')), AccessDir.Receiving),
         OdoGroupPlace o => ElementaryWrite(o.Inner, value, AccessDir.Receiving),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, StoreMember(group.Item), value)),
-        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), value)),
+        DynTablePlace d => AfterValue(d, value, held => _b.Do(StructCall(d.Path, AccessDir.Receiving, StoreMember(group.Item), held))),
         _ => throw new InvalidOperationException($"a store of the value of a bit or national {group.GetType().Name}, which no bit or national group is"),
     };
 
@@ -866,7 +871,7 @@ internal sealed partial class PlaceTree
     /// statement that fails loud naming the item and <paramref name="context"/>.</summary>
     public EmitStmt WriteGroupImage(Place group, EmitExpr image, string context = "whole-group image of") => group switch
     {
-        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => WindowWrite(v, image),
+        RedefViewPlace { Coding: NationalWindow, ViewItem.IsGroup: true } v => AfterValue(v, image, value => WindowWrite(v, value)),
         RedefViewPlace { Coding: BitWindow bits, ViewItem.IsGroup: true } v => Write(v, _b.Call(RuntimeRefs.CobolBits.Unpack, null, image, _b.Constant(Int, bits.Bits))),
         // a level-66 alias is an alphanumeric group over the storage it spans (§2023:13.18.45.4 GR2): its group image is its value, distributed into its leaves
         RenamesPlace n => WriteRenames(n, image),
@@ -875,7 +880,7 @@ internal sealed partial class PlaceTree
         OdoGroupPlace o when PlaceFacts.UsesCurrentExtent(o, AccessDir.Receiving) => ReceiveInto(o, image),
         OdoGroupPlace o => WriteGroupImage(o.Inner, image, context),
         MemberPlace m => _b.Do(StructCall(m.Path, AccessDir.Sending, RecordStructMembers.FromImage, image)),
-        DynTablePlace d => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, image)),
+        DynTablePlace d => AfterValue(d, image, value => _b.Do(StructCall(d.Path, AccessDir.Receiving, RecordStructMembers.FromImage, value))),
         _ => throw new InvalidOperationException($"PlaceTree.WriteGroupImage has no arm for a {group.GetType().Name}"),
     };
 
