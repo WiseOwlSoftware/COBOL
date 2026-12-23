@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-4",
+ "rule-digest": "f4252edf5429",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/FileLockBinder.cs#FileLockBinder.CheckRecordLockPhrase",
+ "test-ref": "conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-4; conformance:cases/14.9.30-READ/read-auto-with-lock; conformance:cases/14.9.30-READ/SR-14_9_30_3-4; conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-4-2",
+ "notes": "§2014:14.9.29.2 SR4 (automatic locking). IGNORING LOCK and WITH NO LOCK refused (drafts); WITH LOCK refused: read-auto-with-lock; a READ with none of them accepted: SR-14_9_30_3-4 and each control."
+}

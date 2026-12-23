@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-5",
+ "rule-digest": "38865d45293e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead",
+ "test-ref": "conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-5; conformance:cases/14.9.30-READ/read-phrase-random-access; conformance:cases/14.9.30-READ/SR-14_9_30_3-6; conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-5-2; conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-5-3; conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-5-4; conformance:cases/14.9.29@2014-READ-statement/2014-SR-14_9_29_2-5-5",
+ "notes": "§2014:14.9.29.2 SR5. Each of NEXT, PREVIOUS, AT END, NOT AT END and ADVANCING is refused alone (five drafts, COBOL1720), each with a control; NEXT and AT END together: read-phrase-random-access; the phrases accepted under sequential or dynamic access: SR-14_9_30_3-6."
+}

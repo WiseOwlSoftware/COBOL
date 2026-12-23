@@ -74,7 +74,6 @@ public static class SeparatorRule
     /// judged against <paramref name="text"/>, the exact character sequence the tokens were lexed from.</summary>
     public static IEnumerable<ScreenViolation> Violations(string text, IList<IToken> tokens, EditionInfo edition)
     {
-        int reportedCloseStop = -2;   // a literal's closing-delimiter violation already covers the boundary after it
         for (int i = 0; i < tokens.Count; i++)
         {
             var t = tokens[i];
@@ -85,39 +84,83 @@ public static class SeparatorRule
                     if (OperatorSpacingMessage(text, t) is { } message)
                         yield return new(t, DiagnosticCatalog.SeparatorOperatorSpacing, message);
                     break;
-                case CobolLexer.COMMA or CobolLexer.SEMICOLON:
-                    if (!IsSeparatorSpace(CharAt(text, t.StopIndex + 1)) && !IsDecimalComma(text, t))
-                        yield return new(t, DiagnosticCatalog.SeparatorCommaWithoutSpace,
-                            $"the {Name(t)} is not immediately followed by a space, so it is not a separator — "
-                            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 item 2"))} makes a comma or semicolon a separator only when a space follows it; write a space "
-                            + "after it");
-                    break;
-                case CobolLexer.DOT:
-                    if (!IsSeparatorSpace(CharAt(text, t.StopIndex + 1)))
-                        yield return new(t, DiagnosticCatalog.SeparatorPeriodWithoutSpace,
-                            $"the period is not followed by a space, so it is not a separator period — "
-                            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 item 3"))} makes a period a separator only when a space follows it; write a space after it");
+                case CobolLexer.COMMA or CobolLexer.SEMICOLON or CobolLexer.DOT:
+                    if (UnspacedSeparatorCharacter(text, t.StartIndex, edition) is { } unspaced)
+                        yield return new(t, unspaced.Descriptor, unspaced.Message);
                     break;
                 default:
                     if (!LiteralTokens.Types.Contains(t.Type)) break;
-                    if (!OpeningDelimiterSeparated(text, t.StartIndex) && t.StartIndex - 1 != reportedCloseStop
-                        && !IsOperatorTouching(tokens, i - 1, t.StartIndex - 1))
-                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
-                            $"the literal {Abbreviated(t.Text)} begins immediately after '{(char)CharAt(text, t.StartIndex - 1)}' — "
-                            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires an opening delimiter to be immediately preceded by a space, a "
-                            + "left parenthesis or an opening pseudo-text delimiter");
-                    if (!ClosingDelimiterSeparated(text, t.StopIndex) && !IsOperatorTouching(tokens, i + 1, t.StopIndex + 1))
-                    {
-                        reportedCloseStop = t.StopIndex;
-                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter,
-                            $"the literal {Abbreviated(t.Text)} is immediately followed by '{(char)CharAt(text, t.StopIndex + 1)}' — "
-                            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires a closing delimiter to be immediately followed by a space, "
-                            + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter");
-                    }
+                    if (!IsOperatorTouching(tokens, i - 1, t.StartIndex - 1)
+                        && OpeningDelimiterMessage(text, t.StartIndex, t.Text, edition) is { } opening)
+                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter, opening);
+                    if (!IsOperatorTouching(tokens, i + 1, t.StopIndex + 1)
+                        && ClosingDelimiterMessage(text, t.StopIndex, t.Text, edition) is { } closing)
+                        yield return new(t, DiagnosticCatalog.SeparatorLiteralDelimiter, closing);
                     break;
             }
         }
     }
+
+    /// <summary>The separators ONE literal breaks in a text no lexer has read: characters <paramref name="start"/> through
+    /// <paramref name="stop"/> of <paramref name="text"/>, a closed literal the text-word scanner delimited. "Alphanumeric, boolean,
+    /// and national literals" are among the elements that, with "the separators required to distinguish them", "shall be
+    /// syntactically correct in the initial source text and library text" (§2002:7.1; §2014:7.2; §2023:7.2.1), so text
+    /// manipulation asks this rule of the literals no token stream holds (<see cref="Preprocessor.InitialTextLiterals"/>), in the
+    /// words <see cref="Violations"/> uses. This reading judges the literal alone, so two answers differ from the stream's: a
+    /// period, comma or semicolon directly after the literal that is no separator is the literal's missing separator here (the
+    /// stream has a token of its own for it), and an operator touching the literal does not stand in for its separator, because no
+    /// report of the operator exists.</summary>
+    internal static IEnumerable<(DiagnosticDescriptor Descriptor, string Message, int At)> LiteralViolations(string text, int start, int stop,
+        EditionInfo edition)
+    {
+        string literal = text[start..(stop + 1)];
+        if (OpeningDelimiterMessage(text, start, literal, edition) is { } opening)
+            yield return (DiagnosticCatalog.SeparatorLiteralDelimiter, opening, start);
+        if (ClosingDelimiterMessage(text, stop, literal, edition) is { } closing)
+            yield return (DiagnosticCatalog.SeparatorLiteralDelimiter, closing, start);
+        else if (UnspacedSeparatorCharacter(text, stop + 1, edition) is { } unspaced)
+            yield return (unspaced.Descriptor, unspaced.Message, stop + 1);
+    }
+
+    /// <summary>Rules 2 and 3 for the character at <paramref name="at"/>: the violation when it is a comma, semicolon or period no
+    /// space follows (a comma that is a numeric literal's decimal point apart), else null. A closing pseudo-text delimiter after it
+    /// is as good as the space: §2023:8.3.5 SR8 makes the separator space before that separator optional, the reading
+    /// <c>TextWordScanner</c> takes of <c>==STOP RUN.==</c>.</summary>
+    private static (DiagnosticDescriptor Descriptor, string Message)? UnspacedSeparatorCharacter(string text, int at, EditionInfo edition)
+    {
+        int c = CharAt(text, at), next = CharAt(text, at + 1);
+        if (c is not (',' or ';' or '.') || IsSeparatorSpace(next) || (next == '=' && CharAt(text, at + 2) == '=')) return null;
+        if (c == '.')
+            return (DiagnosticCatalog.SeparatorPeriodWithoutSpace,
+                $"the period is not followed by a space, so it is not a separator period — "
+                + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR3", "§2023:8.3.5 rule 3", y2002: "§2002:8.3.2 SR3", y2014: "§2014:8.3.2 item 3"))} makes a period a separator only when a space follows it; write a space after it");
+        if (c == ',' && IsDecimalComma(text, at)) return null;
+        return (DiagnosticCatalog.SeparatorCommaWithoutSpace,
+            $"the {(c == ',' ? "comma" : "semicolon")} is not immediately followed by a space, so it is not a separator — "
+            + $"{EditionInfo.Designated(edition.Cite("§1985:IV.4.2.1 SR2", "§2023:8.3.5 rule 2", y2002: "§2002:8.3.2 SR2", y2014: "§2014:8.3.2 item 2"))} makes a comma or semicolon a separator only when a space follows it; write a space "
+            + "after it");
+    }
+
+    /// <summary>Rule 5 for the opening delimiter at <paramref name="start"/> of <paramref name="literal"/>: the message when no
+    /// separator it admits precedes it, else null. A quotation symbol directly before an opening delimiter closed the literal before
+    /// it, and that closing delimiter's report covers the boundary.</summary>
+    private static string? OpeningDelimiterMessage(string text, int start, string literal, EditionInfo edition)
+    {
+        if (OpeningDelimiterSeparated(text, start)) return null;
+        char before = (char)CharAt(text, start - 1);
+        if (CobolSourceText.IsQuotationSymbol(before)) return null;
+        return $"the literal {Abbreviated(literal)} begins immediately after '{before}' — "
+            + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires an opening delimiter to be immediately preceded by a space, a "
+            + "left parenthesis or an opening pseudo-text delimiter";
+    }
+
+    /// <summary>Rule 5 for the closing delimiter at <paramref name="stop"/> of <paramref name="literal"/>: the message when no
+    /// separator it admits follows it, else null.</summary>
+    private static string? ClosingDelimiterMessage(string text, int stop, string literal, EditionInfo edition) =>
+        ClosingDelimiterSeparated(text, stop) ? null
+            : $"the literal {Abbreviated(literal)} is immediately followed by '{(char)CharAt(text, stop + 1)}' — "
+              + $"{edition.CiteRuleByChain("§2023:8.3.5 SR5", y2002: "§2002:8.3.2 SR5", y2014: "§2014:8.3.2 item 5")} requires a closing delimiter to be immediately followed by a space, "
+              + "comma, semicolon, period, right parenthesis or closing pseudo-text delimiter";
 
     /// <summary>Whether <paramref name="u"/> heads a LITERAL-ONLY slot rather than an arithmetic expression: the VALUE
     /// clauses' <c>valueClauseOperand : unaryExpression | …</c> parses its signs as unary operators (a superset parse), but
@@ -323,8 +366,8 @@ public static class SeparatorRule
     }
 
     /// <summary>§2023:8.3.5 SR5: space, comma, semicolon, period, right parenthesis, or the closing pseudo-text delimiter
-    /// <c>==</c>. (A comma, semicolon or period with no space after it is rule 2's or 3's violation, reported on its
-    /// own token.)</summary>
+    /// <c>==</c>. (A comma, semicolon or period with no space after it is rule 2's or 3's violation,
+    /// <see cref="UnspacedSeparatorCharacter"/>.)</summary>
     private static bool ClosingDelimiterSeparated(string text, int stop)
     {
         int after = CharAt(text, stop + 1);
@@ -339,16 +382,13 @@ public static class SeparatorRule
     /// the OPERATOR's violation (§2023:8.7.1, <see cref="ArithmeticOperatorViolations"/>), and calling the comma a missing
     /// separator advises a space that changes the program's meaning: <c>1 *,1</c> is 1 times 0,1, and <c>1 *, 1</c> —
     /// conforming, clean — is 1 times 1.</summary>
-    private static bool IsDecimalComma(string text, IToken t)
+    private static bool IsDecimalComma(string text, int at)
     {
-        if (t.Type != CobolLexer.COMMA) return false;
-        if (!char.IsAsciiDigit((char)Math.Max(0, CharAt(text, t.StopIndex + 1)))) return false;
-        int before = CharAt(text, t.StartIndex - 1);
+        if (!char.IsAsciiDigit((char)Math.Max(0, CharAt(text, at + 1)))) return false;
+        int before = CharAt(text, at - 1);
         return IsSeparatorSpace(before) || before is '+' or '-' or '*' or '/' or '=' or '<' or '>' or '('
             || char.IsAsciiDigit((char)Math.Max(0, before));
     }
-
-    private static string Name(IToken t) => t.Type == CobolLexer.COMMA ? "comma" : "semicolon";
 
     private static string Abbreviated(string raw) => CobolLiteral.Abbreviated(raw);
 }

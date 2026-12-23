@@ -2,7 +2,7 @@
  "rule-id": "2002-GR-14.8.47.3-14",
  "rule-digest": "2ed0d2829339",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord",
- "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/format_write_longer_than_record_clause_allows",
- "notes": "kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:14.8.47.3 GR14: the length after FORMAT is bounded by the RECORD clause, status 44 outside (SequentialConnector.WriteRecord after ExternalRecord)."
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToExternal; src/WiseOwl.Cobol.Runtime/IO/RecordFormat.cs#ToInternal; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#ExternalRecord; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#InternalRecord; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange",
+ "test-ref": "conformance:cases/14.8.47@2002-WRITE-STATEMENT/format_write_longer_than_record_clause_allows; conformance:cases/14.9.51-WRITE/pb8135_write_file_operand_size_depending",
+ "notes": "kb/Work PB5578: the FORMAT and SELECT WHEN clauses (Annex A.4.8) are provided (docs/conformance/5/A.4.8.md). §2002:14.8.47.3 GR14: the length after FORMAT is bounded by the RECORD clause, status 44 outside (SequentialConnector.WriteRecord after ExternalRecord). kb/Work PB8135: with DEPENDING ON the FILE phrase's operand is measured beside the item's value (13.16.41.3 GR13 a)): either one refused is 44."
 }

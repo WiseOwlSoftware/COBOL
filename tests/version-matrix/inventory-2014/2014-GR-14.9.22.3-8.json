@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.22.3-8",
+ "rule-digest": "177eb428a766",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#EmitInstanceInvoke",
+ "test-ref": "conformance:cases/14.9.23-INVOKE/GR-14_9_23_4-8; conformance:cases/14.9.23-INVOKE/oo_method_args; conformance:cases/14.9.39-SET/oo_universal",
+ "notes": "§2014:14.9.22.3 GR8: the method result lands in identifier-4, typed and universal receivers (the R= lines would keep the old value)."
+}

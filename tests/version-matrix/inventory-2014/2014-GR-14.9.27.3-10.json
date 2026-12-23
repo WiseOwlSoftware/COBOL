@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.27.3-10",
+ "rule-digest": "82d63fdb42ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#ControlFlowBinder",
+ "test-ref": "conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-GR-14_8_27_3-10; conformance:cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2; conformance:cases/14.5.2.1@2002-State-of-a-function-method-or/2002-GR-14_5_2_1_1-p5; conformance:cases/14.9.28-PERFORM/ec_range_perform_varying; conformance:cases/14.9.28-PERFORM/pb440_perform_range_composition",
+ "notes": "§2014:14.9.27.3 GR10. Return of control from a range: EXIT FUNCTION and EXIT METHOD: 2002-GR-14_8_27_3-10; EXIT PROGRAM: 1985-GR-X_5_4_4-2 (the next call falls through the end, PAST S-P1); GOBACK: 2002-GR-14_5_2_1_1-p5; declaratives executed from the range: ec_range_perform_varying; statements need not be consecutive: pb440_perform_range_composition."
+}

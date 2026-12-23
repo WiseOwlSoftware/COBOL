@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-2",
+ "rule-digest": "95fc49cce84a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Cell; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedOpenAttempt; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#SharedClose; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#OpenCore; src/WiseOwl.Cobol.Runtime/IO/Sharing/OpenTable19.cs#Conflicts; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#OpenCore",
+ "test-ref": "conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2; conformance:cases/12.3.4@2002-FILE-CONTROL-ENTRY/g2opt01_optional_open_modes; conformance:cases/12.4.5.15-SHARING/pb321_table19_open_arbitration; conformance:cases/14.9.27-OPEN/pb322_default_sharing_by_open_mode; conformance:cases/14.9.40-SORT/pb714_sort_using_sharing_read_only; conformance:cases/14.9.24-MERGE/pb714_merge_using_sharing_read_only; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_seq_relative; conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2002_open_table21_indexed; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-2; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-3; conformance:cases/14.9.26@2014-OPEN-statement/2014-GR-14_9_26_3-2-4",
+ "notes": "§2014:14.9.26.3 GR2. All cells of Table 20 for sequential, relative and indexed files, and a file opened implicitly by MERGE (drafts). Suite arms: Table 19 (g2opt01, pb321), Table 21 modes, default sharing (pb322), SORT and MERGE implicit opens (pb714). Draft: drafts/same-056/2014-GR-14.9.26.3-2-table20.cob."
+}

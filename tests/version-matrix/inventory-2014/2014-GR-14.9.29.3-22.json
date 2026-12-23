@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-22",
+ "rule-digest": "974c5c06afbf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/RelativeConnector.cs#ReadSequential; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential; src/WiseOwl.Cobol.Lowering/EcEmitter.cs#EmitIoCheckEc; src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitUseMachinery; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/IoStatusClass.cs#IoStatusClass; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_at_end_transfer; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-21; conformance:cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_02",
+ "notes": "§2014:14.9.29.3 GR22. a) status 10, b) AT END runs and USE does not, c) USE runs, d) end of READ with NOT AT END ignored: g2_read_at_end_transfer and 2002-GR-14_8_29_3-21; b) imperative-statement-1 transferring control (AT END GO TO): g85_f18_02."
+}

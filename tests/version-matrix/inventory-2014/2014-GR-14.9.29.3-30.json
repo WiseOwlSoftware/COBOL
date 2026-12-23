@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-30",
+ "rule-digest": "24c4717766f4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Rewrite; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#Ordinal",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_rewrite_alt_key_order; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "Arms: the first released of a duplicate set is found (l1_rewrite_alt_key_order); no equal value gives invalid key 23 (pb1099 R3). §2014:14.9.29.3 GR30."
+}

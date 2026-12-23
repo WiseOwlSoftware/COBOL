@@ -416,7 +416,8 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
             // is BuildComputeBoolean's own.
             // Null is REPORTED by the chokepoint (an undefined name, a non-receivable identifier form, a constant): a
             // second "is unresolvable" here contradicted the rule it had just named.
-            if (host.Expr.ResolveReceiving(store.receivingIdentifier()) is not { } p) continue;
+            // Each is identified as it is stored (§2023:14.7.7 GR4b, a rule of every arithmetic statement, the boolean COMPUTE among them).
+            if (host.Expr.ResolveReceivingAtStore(store.receivingIdentifier()) is not { } p) continue;
             // OperandPic — THE ONE category reader (D20): a GROUP-USAGE BIT receiver IS
             // an elementary boolean for SR2 (§2023:13.18.29.4 GR1b's as-if PICTURE 1(m)); raw Pic would reject it
             // while the SENDING side of the same statement accepts it.
@@ -431,6 +432,7 @@ internal sealed class ArithmeticBinder(BinderContext ctx, StatementBinder host)
                     + ", Format 2)");
             targets.Add(p);
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);
         return new BoundComputeBoolean(rhs, targets);
     }
 }

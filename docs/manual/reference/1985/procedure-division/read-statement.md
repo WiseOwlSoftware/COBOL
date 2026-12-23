@@ -222,7 +222,7 @@ END-READ ends the scope of the statement ([§1985:VII.4.4.4 GR14](../../../../st
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
-- **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3))
+- **D-IO-STATUS-04** (determination): I-O status '04' (record-length mismatch, [§2023:14.9.30.4 GR14](../../../../standard/2023/clause-14-9-30/#14-9-30-4-gr14) / [§2023:9.1.13.2 GR3](../../../../standard/2023/clause-9/#9-1-13-2-gr3), [§2014:14.9.29.3 GR14](../../../../standard/2014/clause-14-9-29/#14-9-29-3-gr14) / [§2014:9.1.12.1 GR3](../../../../standard/2014/clause-9/#9-1-12-1-gr3))
 - **D-MEDIUM-85** (determination): the storage medium of a file at COBOL-85
 - **D-ODO2** (determination): a READ of a record made variable by OCCURS DEPENDING ON is judged AFTER the record lands, against the file's maximum record size
 - **DOC-A.1-150** (Annex A.1, implementor-defined): RECORD DELIMITER clause — feature-name-1 and the method associated with it

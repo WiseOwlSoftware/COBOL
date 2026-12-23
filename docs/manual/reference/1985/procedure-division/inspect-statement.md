@@ -223,10 +223,10 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-FNUSE** (determination): a numeric, integer, index or boolean function-identifier is not "described … as usage display or national", so it is no STRING character operand, no INSPECT identifier-n and no numeric integer…
 - **D-INIT85** (determination): when INITIALIZE identifies identifier-1's subscripts and reference modifier
-- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), Annex A.2 item 21 d))
-- **D-INS2** (Annex A.2, undefined): a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13) with GR19)
-- **D-INS3** (Annex A.2, undefined): an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR18](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr18), Annex A.2 item 21 e))
-- **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), Annex A.2 item 21 f))
+- **D-INS1** (Annex A.2, undefined): an INSPECT TALLYING counter in the storage of identifier-1, a pattern or a delimiter ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13), [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13), Annex A.2 item 21 d) in both editions)
+- **D-INS2** (Annex A.2, undefined): a FORMAT 3 INSPECT whose counter is in the storage of identifier-1 or of a REPLACING operand ([§2023:14.9.22.4 GR13](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr13) with GR19, [§2014:14.9.21.3 GR13](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr13) with GR19)
+- **D-INS3** (Annex A.2, undefined): an INSPECT REPLACING pattern, replacement or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR18](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr18), [§2014:14.9.21.3 GR18](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr18), Annex A.2 item 21 e) in both editions)
+- **D-INS4** (Annex A.2, undefined): an INSPECT CONVERTING from-set, to-set or delimiter in the storage of identifier-1 ([§2023:14.9.22.4 GR21](../../../../standard/2023/clause-14-9-22/#14-9-22-4-gr21), [§2014:14.9.21.3 GR21](../../../../standard/2014/clause-14-9-21/#14-9-21-3-gr21), Annex A.2 item 21 f) in both editions)
 - **D-STR1** (Annex A.2, undefined): STRING runs in place: a SENDING operand is read when its transfer begins (row GR-14.9.43.4-10)
 - **D-STR4** (Annex A.2, undefined): STRING: a FUNCTION operand is evaluated ONCE, when the statement's identifiers are identified (row GR-14.9.43.4-10)
 <!-- /generated:specifics -->

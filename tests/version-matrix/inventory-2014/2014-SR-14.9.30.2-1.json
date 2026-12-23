@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.30.2-1",
+ "rule-digest": "6fdacb013faf",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveRecordName; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckReleaseRecord; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindRelease",
+ "test-ref": "conformance:cases/14.9.32-RELEASE/pb347_record_name_identity; conformance:cases/14.9.32-RELEASE/pb236-release-record-not-sd; conformance:cases/14.9.32-RELEASE/pb347-release-subordinate-item; conformance:cases/14.9.32-RELEASE/pb347-release-refmod-record; conformance:cases/14.9.32-RELEASE/pb7684-release-global-fd-record-contained",
+ "notes": "Arms: a record of an SD, qualified (RELEASE SRT-REC OF SRTF accepted); a record of a non-SD file, a subordinate item, a reference-modified record and an FD GLOBAL record each refused. §2014:14.9.30.2 SR1."
+}

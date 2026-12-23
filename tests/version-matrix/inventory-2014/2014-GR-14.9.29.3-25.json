@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-25",
+ "rule-digest": "d0f4b9ff46ae",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadSequential",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/14.8.29@2002-READ-STATEMENT/2002-GR-14_8_29_3-24; conformance:cases/14.8.33@2002-REWRITE-STATEMENT/pb5579_indexed_write_rewrite_keys_2002",
+ "notes": "Arms: a) 02 on NEXT with a following duplicate (A1, A2); b) 02 on PREVIOUS with a preceding one (B2, B3); 00 at the ends of the set. §2014:14.9.29.3 GR25."
+}

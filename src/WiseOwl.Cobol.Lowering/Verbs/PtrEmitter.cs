@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <c>FunctionPointer</c> carrier; every runtime rule lives in <c>CobolPtr</c> (UpBy, Allocate, Free) and <c>ProgramRegistry</c> (EntryOf, FunctionAddressOf): the nodes only wire
 /// places to those members. A place reads and stores through <see cref="PlaceTree"/>.
 /// </summary>
-internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec)
+internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, EcState ecState, EcEmitter ec, ReceiverBracketEmitter brackets)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Int = new(Primitive.Int32);
@@ -134,7 +134,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// sender is ONE operand outside the printed repetition, so it is evaluated once (§2023:14.9.39.4 GR12: "the address identified by identifier-6 is stored in each data item
     /// referenced by identifier-5 in the order specified"; GR13 says the same of the based data-name-1 spelling, which may be mixed with it, and GR14 and GR16 of function and
     /// program pointers): with several receivers into a local ahead of every store. A receiver's "Item identification of the data item referenced by identifier-5 is done
-    /// immediately before" its value is changed (GR12), so with ONE receiver that identifies at run time beside a sender that does, the sender is evaluated first
+    /// immediately before" its value is changed (GR12), after the stores before it (<see cref="Stored"/>), so with ONE receiver that identifies at run time beside a sender that does, the sender is evaluated first
     /// (<see cref="PlaceIdentification.SenderFirst(EmitBuilder, bool, BoundOperand, Place, EmitExpr, EmitType, Func{EmitExpr, EmitStmt?})"/>). A TO NULL sender (<paramref name="sender"/>
     /// null) is the runtime's NULL constant. The message tag's general rules have no identification clause: a message tag is a plain value, stored in place.</summary>
     public ImmutableArray<EmitStmt> EmitHandleCopy(HandleKind kind, IReadOnlyList<HandleReceiver> receivers, BoundOperand? sender)
@@ -156,21 +156,28 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             BoundFieldOperand field => tree.Places.Read(field.Place),
             _ => throw new InvalidOperationException($"internal: a pointer SET has no sender of the form {sender.GetType().Name}"),
         };
-        EmitStmt Store(HandleReceiver r, EmitExpr v) => r.Based is { } based ? SetAddressOfBased(based, v) : tree.Places.Write(r.Item!, v);
+        ImmutableArray<EmitStmt> Store(HandleReceiver r, EmitExpr v) => r.Based is { } based ? [SetAddressOfBased(based, v)] : Stored(r.Item!, () => v);
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        if (sender is not null && kind != HandleKind.MessageTag && receivers.Count > 1)
+        if (sender is not null && kind != HandleKind.MessageTag && (receivers.Count > 1 || receivers is [{ Item: { } sole }] && brackets.HasBrackets(sole)))
         {
             var stem = kind switch { HandleKind.DataPointer => NameStems.SetPointerOnce, HandleKind.ProgramPointer => NameStems.SetProgramPointerOnce, _ => NameStems.SetFunctionPointerOnce };
             var once = b.NewLocal(ctx.Names.Next(stem), value.Type);
             body.Add(b.LocalDecl(once, value));
-            foreach (var r in receivers) body.Add(Store(r, b.Load(b.LocalAt(once))));
+            foreach (var r in receivers) body.AddRange(Store(r, b.Load(b.LocalAt(once))));
             return body.ToImmutable();
         }
         if (sender is not null && kind != HandleKind.MessageTag && receivers is [{ Item: { } only }])
             return [PlaceIdentification.SenderFirst(b, true, sender, only, value, value.Type, v => tree.Places.Write(only, v))!];
-        foreach (var r in receivers) body.Add(Store(r, value));
+        foreach (var r in receivers) body.AddRange(Store(r, value));
         return body.ToImmutable();
     }
+
+    /// <summary>One receiver of a pointer-format SET stored: "Item identification of the data item referenced by identifier-5 is done immediately before the value of that data
+    /// item is changed" (§2023:14.9.39.4 GR12; GR14, GR16 and GR20 say it of the other formats), so what identifies the receiver, a subscript lowered to a temporary, a
+    /// function activation in one or an object property's accessors, runs at its own store (<see cref="ReceiverBracketEmitter"/>) and reads what the stores before it left.
+    /// <paramref name="value"/> is built inside that bracket: UP BY and DOWN BY read the receiver itself.</summary>
+    private ImmutableArray<EmitStmt> Stored(Place receiver, Func<EmitExpr> value) =>
+        brackets.Receive(receiver, null, () => [Tree.Places.Write(receiver, value())]);
 
     /// <summary>ONE <c>ADDRESS OF data-name-1</c> receiver of a SET Format 7 (§2023:14.9.39.4 GR13): the based item's implicit data-address pointer (§2023:8.6.5) takes the address
     /// VALUE, a snapshot, never live tracking. A NULL sender is SR19's TO NULL, which disassociates the item (§2023:13.18.5.4 GR2's initial state).</summary>
@@ -205,13 +212,15 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         body.Add(b.LocalDecl(by, amount));
         foreach (var t in s.Targets)
         {
-            var current = tree.Places.Read(t);
-            var amountBy = b.Load(b.LocalAt(by));
-            var down = b.Constant(Bool, s.Down);
-            var moved = x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
-                : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
-                : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
-            body.Add(tree.Places.Write(t, moved));
+            body.AddRange(Stored(t, () =>
+            {
+                var current = tree.Places.Read(t);
+                var amountBy = b.Load(b.LocalAt(by));
+                var down = b.Constant(Bool, s.Down);
+                return x.Dec ? b.Call(RuntimeRefs.CobolPtr.UpByAmountDec, null, current, amountBy, down)
+                    : x.Real ? b.Call(RuntimeRefs.CobolPtr.UpByAmountReal, null, current, amountBy, down)
+                    : b.Call(RuntimeRefs.CobolPtr.UpByAmount, null, current, amountBy, b.Constant(Int, x.Scale), down);
+            }));
         }
         return body.ToImmutable();
     }
@@ -329,7 +338,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.EntryOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "SET … TO ENTRY (ISO §2023:8.4.3.13.4 GR1/GR4)"));
         foreach (var t in s.Targets)
-            body.Add(tree.Places.Write(t, b.Load(b.LocalAt(located))));
+            body.AddRange(Stored(t, () => b.Load(b.LocalAt(located))));
         if (Checking("EC-PROGRAM-NOT-FOUND"))
             body.Add(b.If(b.Load(b.LocalAt(notFound)), b.Block(Raise("EC-PROGRAM-NOT-FOUND", "§2023:8.4.3.13.4 GR4 — set to exist",
                 () => b.Call(RuntimeRefs.ProgramRegistry.AddressNotLocated, null, b.Load(b.LocalAt(name)), b.Constant(Bool, false))))));
@@ -366,7 +375,7 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         body.Add(b.LocalDecl(notFound));
         body.Add(b.Commented(b.LocalDecl(located, b.Call(RuntimeRefs.ProgramRegistry.FunctionAddressOf, null, b.Load(b.LocalAt(name)), b.AddressOf(b.LocalAt(notFound), EmitRefKind.Out))),
             "ADDRESS OF FUNCTION (ISO §2023:8.4.3.12.4 GR1/GR2)"));
-        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.Select(t => tree.Places.Write(t, b.Load(b.LocalAt(located))))];
+        ImmutableArray<EmitStmt> Stores() => [.. s.Targets.SelectMany(t => Stored(t, () => b.Load(b.LocalAt(located))))];
         if (s.ExpectedFormals >= 0)
         {
             var bad = b.NewLocal(NameStems.FunctionPointerBad.At(id), Bool);

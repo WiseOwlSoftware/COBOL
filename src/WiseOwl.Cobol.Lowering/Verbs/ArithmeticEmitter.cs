@@ -19,7 +19,7 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// returns into a statement (a receiver's object-property accessors, the EC-SIZE handling, the imperative statements of a phrase) are lowered outside the two-phase shape
 /// being built (<see cref="SizeErrorScope.Isolated"/>) and placed where they stand.
 /// </summary>
-internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter store, SizeErrorScope scope)
+internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, NumericStoreEmitter store, SizeErrorScope scope, ReceiverBracketEmitter brackets)
 {
     private static readonly PrimitiveType Bool = new(Primitive.Boolean);
     private static readonly PrimitiveType Text = new(Primitive.String);
@@ -197,8 +197,9 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
     {
         var run = ImmutableArray.CreateBuilder<EmitStmt>();
         EmitExpr value = BooleanRenderer.NodeAtItemWidth(cb.Rhs, num);
-        // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases).
-        if (cb.Targets.Count > 1)
+        // One evaluation for multiple receivers (a boolean expr can read an item a prior receiver aliases), ahead of what identifies any receiver
+        // (§2023:14.7.7 GR4a before GR4b).
+        if (cb.Targets.Count > 1 || cb.Targets.Any(brackets.HasBrackets))
         {
             var once = NewLocal(ctx.Names.Next(NameStems.BothOperandsImage), Text);
             run.Add(B.LocalDecl(once, value));
@@ -218,13 +219,13 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             // through the one figurative slice fill MOVE also uses.
             if (replicate && cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
             {
-                run.AddRange(FillSlice(slice, fill.Bits));
+                run.AddRange(brackets.Receive(t, null, () => FillSlice(slice, fill.Bits)));
                 continue;
             }
             EmitExpr store = replicate && cb.Rhs is BoundBoolAll all && width > 0 ? Str(ReplicateBits(all.Bits, width))
                 : width < 0 ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
                 : B.Call(RuntimeRefs.CobolBool.Store, null, value, Int(width), Flag(t.Item.Justified));
-            run.Add(ctx.RequiredTree("ArithmeticEmitter").Places.Write(t, store));
+            run.AddRange(brackets.Receive(t, null, () => [ctx.RequiredTree("ArithmeticEmitter").Places.Write(t, store)]));   // GR4b: identified as it is accessed
         }
         return run.ToImmutable();
     });

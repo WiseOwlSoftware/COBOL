@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-29",
+ "rule-digest": "0b0c13c39e0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#ReadRandom",
+ "test-ref": "conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/l1_read_key_of_reference",
+ "notes": "After the alternate is established a READ without KEY restores the prime key: the following READ NEXT gives 02/CC, not at end. §2014:14.9.29.3 GR29."
+}

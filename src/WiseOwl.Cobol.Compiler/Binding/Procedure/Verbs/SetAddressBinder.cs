@@ -35,7 +35,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         foreach (var dref in drefs)
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(dref) is not { } tp) return BoundRejected.Reported(ctx.Edition);   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.FunctionPointer)
             {
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.PointerOperandShape,
@@ -45,6 +45,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(tp);
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR14: each identified immediately before its store
         // ⛔ SR20 IS ASKED OF EVERY RECEIVER, NEVER OF A REPRESENTATIVE ONE — see the program twin.
         // SR20 applies to the receivers among themselves too — identifier-13 is ONE sender, so two receivers
         // restricted to differently-signed prototypes cannot both conform to it.
@@ -179,7 +180,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
         var targets = new List<Place>(drefs.Length);
         for (int i = 0; i < drefs.Length; i++)
         {
-            if (host.Expr.ResolveReceiving(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
+            if (host.Expr.ResolveReceivingAtStore(drefs[i]) is not { } tp) return null;   // reported by the receiving chokepoint
             if (tp.Item.Pic?.Category is not PicCategory.ProgramPointer)
             {
                 ctx.Edition.Error(DiagnosticCatalog.PointerOperandShape,
@@ -190,6 +191,7 @@ internal sealed class SetAddressBinder(BinderContext ctx, StatementBinder host)
             }
             targets.Add(tp);
         }
+        ctx.Data.Procedure.ClaimInterleavedReceiver(targets);   // GR16: each identified immediately before its store
         return targets;
     }
 

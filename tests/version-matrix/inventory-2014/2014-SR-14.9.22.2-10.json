@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-10",
+ "rule-digest": "924c3eb76f9b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindUniversalInvoke; src/WiseOwl.Cobol.Compiler/Binding/OoDataBinder.cs#IsClassUnit",
+ "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv04-sr10-instance-ws-by-reference; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv05-sr10-factory-ws-by-reference; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv06-sr10-instance-file-section-by-reference; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/g2inv07-sr10-instance-ws-universal-receiver; conformance:cases/14.8.22@2002-INVOKE-STATEMENT/pb5610_factory_ws_invoke_arg",
+ "notes": "§2014:14.9.22.2 SR10. Arms: instance working-storage, factory working-storage, instance file section refused COBOL4269, also through a universal receiver; a bare factory item crosses BY CONTENT (pb5610). Factory file section: probe only. All five headers need 2014."
+}

@@ -47,8 +47,13 @@ internal sealed class SetContentBinder(BinderContext ctx, StatementBinder host)
         var stores = new List<SetContentStore>();
         foreach (var dref in SetFormatSelection.Receivers(sc.setReceivingIdentifier()))
         {
-            if (host.Expr.ResolveReceiving(dref) is not { } place)
+            if (host.Expr.ResolveReceiving(dref) is not { } written)
                 return BoundRejected.Reported(ctx.Edition);   // the receiving chokepoint reported it — not a deferral
+            // Format 15 states no identification of its own, so every identifier-14 is identified "in left to right order as the first operation
+            // of the execution of that statement" (§2023:14.6.4), before the first store: SET CONTENT OF I T (I) sets the T the statement found.
+            var identification = new OperandIdentification(ctx.Data);
+            var place = identification.Identify(written);
+            identification.Queue();
             string name = place.Item.CobolName ?? WrittenSource.Of(dref);
             var pic = place.Item.Pic;
 

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-9",
+ "rule-digest": "04a0f73ee607",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SequentialIoBinder.cs#BindOpen; src/WiseOwl.Cobol.Compiler/Binding/Bound/BoundTree.cs#BoundOpenFile; src/WiseOwl.Cobol.Runtime/IO/CobolFile.cs#OpenTape; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#NoRewindPhraseEffect; src/WiseOwl.Cobol.Lowering/Verbs/OpenCloseEmitter.cs#EmitOpen",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/pb317_open_no_rewind",
+ "notes": "NO REWIND on disk is ignored, the OPEN succeeds and the status is 07."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.28.3-2",
+ "rule-digest": "c1d023700f41",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/EcRaiseSites.cs#EcRaiseSites.EmitRaiseObject; src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#ExceptionState.SetObject",
+ "test-ref": "conformance:cases/14.9.29-RAISE/GR-14_9_29_4-2; conformance:cases/14.9.29-RAISE/SR-14_9_29_3-3",
+ "notes": "Arms: EXCEPTION-OBJECT references identifier-1 (SAME; SAME OBJECT in the declarative); with no applicable declarative execution continues (AFTER). A RAISE that set nothing or ended the run changes these lines."
+}

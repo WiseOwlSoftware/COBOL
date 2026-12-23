@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-21",
+ "rule-digest": "3e1e41c51473",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "test-ref": "conformance:cases/14.9.22@2014-INVOKE-statement/2014-SR-14_9_22_2-21; conformance:cases/8.4.3.4-Inline-method-invocation/pb1051_method_by_value; conformance:cases/14.9.22@2014-INVOKE-statement/2014-SR-14_9_22_2-21-2",
+ "notes": "§2014:14.9.22.2 SR21. CONSTANT RECORD items pass as identifiers inside arithmetic and boolean expressions and BY CONTENT, which receiving treatment would refuse (two drafts). Suite arm: identifier-5 BY VALUE (pb1051_method_by_value). Draft: drafts/same-055/2014-SR-14.9.22.2-21/invoke-sending-constant-record.cob."
+}

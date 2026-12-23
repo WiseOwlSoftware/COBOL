@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.26.3-1",
+ "rule-digest": "0caffb8d51d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#Open; src/WiseOwl.Cobol.Runtime/IO/FileStatusCode.cs#FileAlreadyOpen",
+ "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/format_file_open_statement_rules; conformance:cases/14.9.27-OPEN/l1_open_status_updated; conformance:wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file",
+ "notes": "A second OPEN of an open connector gives 41 (line A-AGAIN=41); success status would show if broken."
+}

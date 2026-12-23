@@ -77,7 +77,7 @@ internal static class ConstantEntryFromPhrase
         int operand = entry.Operand;
         if (operand >= words.Count)
             return textMayGoOn ? null : ("FROM is not followed by compilation-variable-name-1", operand - 1);
-        if (words[operand].Kind != TextWordKind.CharacterString || !CobolCharacterRepertoire.IsWordShape(words[operand].Value))
+        if (words[operand].Kind != TextWordKind.CharacterString || !CobolCharacterRepertoire.IsLetteredWordShape(words[operand].Value))
         {
             int end = operand + 1;
             while (IsColon(words[operand]) && end < words.Count && Adjoins(words, end)) end++;

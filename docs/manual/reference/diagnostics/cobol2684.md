@@ -1,6 +1,6 @@
 ---
 title: "COBOL2684"
-description: "The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's opening delimiter."
+description: "The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's opening delimiter, or the line has none: a…"
 sidebar:
   order: 559
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6) / [§2023:6.3.5](../../../standard/2023/clause-6/#6-3-5) 2) / [§2023:6.4.2](../../../standard/2023/clause-6/#6-4-2)
 - **At `--std 85`:** [§1985:IV.7.2.2](../../../standard/1985/section-iv/#iv-7-2-2)
 
-The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's opening delimiter. ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6): "the first nonblank character of each continuation line shall be the quotation symbol used in the opening delimiter of the literal". Begin the continuation line with the same quotation symbol (a quotation mark for a literal opened with one, an apostrophe for one opened with an apostrophe).
+The first nonblank character of a continuation line of a literal is not the quotation symbol used in the literal's opening delimiter, or the line has none: a hyphen in column 7 with nothing after it is a continuation line, not a blank line. ISO [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-sr6): "the first nonblank character of each continuation line shall be the quotation symbol used in the opening delimiter of the literal". Begin the continuation line with the same quotation symbol (a quotation mark for a literal opened with one, an apostrophe for one opened with an apostrophe).
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -32,6 +32,10 @@ quotation mark." [§2023:6.2.3.2 SR6](../../../standard/2023/clause-6/#6-2-3-2-s
 delimiter: "the first nonblank character of each continuation line shall be the quotation symbol used in the opening
 delimiter of the literal". A literal opened with a quotation mark continues with a quotation mark, and one opened with
 an apostrophe continues with an apostrophe.
+
+A line that holds the hyphen in column 7 and nothing after it is a continuation line too. A blank line is blank from
+margin C to margin R ([§1985:IV.7.2.3](../../../standard/1985/section-iv/#iv-7-2-3)), and column 7 lies between them. Such a
+line between the parts of a literal has no quotation symbol, so it is reported. Delete the hyphen, or the line.
 
 To fix it, start the continuation line with the literal's own quotation symbol. Remember that the continued line's
 literal runs to column 72, spaces included.

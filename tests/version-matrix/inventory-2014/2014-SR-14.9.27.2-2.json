@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-2",
+ "rule-digest": "641e31ca6f07",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#PerformVaryingBinder.BindVaryingLevel; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformBinder.cs#PerformBinder.CountOperand",
+ "test-ref": "conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-2; conformance:cases/14.9.28-PERFORM/pb212-perform-varying-alphanumeric; conformance:cases/5.5-Integer-operands/pb86-perform-times-non-integer-item; conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-2-2; conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-2-3; conformance:cases/14.9.27@2014-PERFORM-statement/2014-SR-14_9_27_2-2-4",
+ "notes": "§2014:14.9.27.2 SR2, arm elementary: a group item as the TIMES count, the varied item, FROM and BY is refused (four drafts, each with a control). Arm numeric data item: pb212-perform-varying-alphanumeric; arm identifier-1 integer: pb86-perform-times-non-integer-item."
+}

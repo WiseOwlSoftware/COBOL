@@ -75,9 +75,37 @@ public sealed class TextManipulationTextWordTests : IDisposable
     [Fact] // §2023:7.2.3.4 GR9c.2: each concatenation operand and operator is a separate text-word — a prefixed operand too.
     public void ConcatenationOperands_AreSeparateTextWords()
     {
-        var (text, bag) = Run("REPLACE ==\"CD\"== BY ==\"ZZ\"== ==X\"42\"== BY ==X\"43\"==.\n    DISPLAY \"AB\"&\"CD\" \"A\"&X\"42\".\n");
+        var (text, bag) = Run("REPLACE ==\"CD\"== BY ==\"ZZ\"== ==X\"42\"== BY ==X\"43\"==.\n    DISPLAY \"AB\" & \"CD\" \"A\" & X\"42\".\n");
         Clean(bag);
-        Assert.Contains("\"AB\"&\"ZZ\" \"A\"&X\"43\".", text);
+        Assert.Contains("\"AB\" & \"ZZ\" \"A\" & X\"43\".", text);
+    }
+
+    [Theory] // §2023:7.2.1 (§2002:7.1, §2014:7.2): the literals of the initial text and their separators, before a replacing action; one
+             // fault is reported once. At 85 only the statement's own literals are judged (§1985:XII.3.4 GR9).
+    [InlineData("REPLACE ==TAG== BY ====.\n    DISPLAY TAG\"A\".\n", 1, 0)]
+    [InlineData("REPLACE ==\"A\"== BY ==\"B\"==.\n    DISPLAY \"A\"C.\n", 1, 0)]
+    [InlineData("REPLACE ==TAG== BY ====.\n    DISPLAY TAG \"A\".\n", 0, 0)]
+    [InlineData("REPLACE ==TAG== BY ====.\n    DISPLAY TAG Q\"A\".\n", 0, 0)]   // still there after the action: the lexer's screen reports it
+    [InlineData("REPLACE ==\"A\"C== BY ==B==.\n    DISPLAY K.\n", 1, 1)]
+    [InlineData("COPY\"LIT\".\n", 1, 1)]
+    [InlineData("COPY TAGGED REPLACING ==TAG== BY ====.\n", 1, 0)]
+    public void LiteralSeparators_AreJudgedInTheTextBeforeReplacing(string source, int errors, int errorsAt85)
+    {
+        Copybook("TAGGED.cpy", "    DISPLAY TAG\"A\".\n");
+        foreach (int edition in new[] { 85, 2002, 2014, 2023 })
+            Assert.Equal(edition == 85 ? errorsAt85 : errors, Run(source, edition).Diags.Diagnostics.Count(d => d.Code == "COBOL2633"));
+    }
+
+    [Theory] // "The length of a text-word within pseudo-text and within library text shall be from 1 through 322 character positions"
+             // (§2002:7.1.2.2 SR11; 65,535 at §2014:7.2.2.2 SR11 and §2023:7.2.3.3 SR9): a literal of pseudo-text is held to that length, not to a literal's.
+    [InlineData(2002, 320)]
+    [InlineData(2014, 65533)]
+    [InlineData(2023, 65533)]
+    public void LiteralOfPseudoText_HasATextWordsLength(int edition, int characters)
+    {
+        var (text, bag) = Run($"REPLACE ==\"{new string('A', characters)}\"== BY ==\"B\"==.\n    DISPLAY K.\n", edition);
+        Clean(bag);
+        Assert.Contains("DISPLAY K.", text);
     }
 
     [Fact] // §2023:7.2.3.4 GR9c.6: a comment is a space — whatever its text, including a programmer's "*> DEBUG: …".
