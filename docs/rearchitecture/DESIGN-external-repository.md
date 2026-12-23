@@ -1736,9 +1736,10 @@ is transitive and recursive-safe. The module namespace is the registrar type's (
 type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so `ClrName` is
 `global::Cobol.<S>.<TYPE>` (`NamingConvention.ImportedTypeName`, the namespace spelled by `CsNames.CSharpNamespace`, which
 `ProgramEmitter` uses for the declaration). Formals are classified as the publishing compilation classified them
-(`StorageFormPass.ClassifyImportedMethod`: an elementary method formal is a character channel and a group formal is a
-whole-group operand, so a numeric DISPLAY formal crosses as `ManagedPointer<string>`, a fact of the CLR signature, not of the
-importer). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
+(`StorageFormPass.ClassifyImportedMethod`: an elementary method formal is a character channel, a group formal is a
+whole-group operand, and the form of the RETURNING item and of each formal is read from the CLR signature the publisher
+emitted, `MethodCrossing`: a `string` return or a `ManagedPointer<string>` formal is a character image, whatever made the
+publisher choose it). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
 an interface specifier's twin is step 2's, with the interface import); REPO-6 is COBOL5976, two imports whose module
 namespaces coincide or one equal to the compilation's own output's. Interfaces an imported class implements are REPO-11
 until step 2 imports them.

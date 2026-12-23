@@ -198,7 +198,7 @@ public sealed class NumericMoveTests
                WORKING-STORAGE SECTION.
                01 FE PIC +9,99E+99 VALUE "+1,25E+02".
                01 FZ PIC +9,99E+99 BLANK WHEN ZERO.
-               01 A PIC S9(4)V99.
+               01 A PIC 9(4)V99.
                01 W PIC S9(22)V9(4).
                01 E PIC ZZZ9,99-.
                01 F2 COMP-2.
@@ -291,7 +291,7 @@ public sealed class NumericMoveTests
                01 UW PIC 9(25) COMP-5 VALUE 77.
                01 F2 COMP-2 VALUE 2.5.
                01 X3 PIC X(3) VALUE "123".
-               01 R PIC S9(5)V99.
+               01 R PIC 9(5)V99.
                01 PE PIC L999.99F EDITING L FOR NEGATIVE IS "("
                                   EDITING F FOR NEGATIVE IS ")".
                01 PG PIC 9G9G9 EDITING G IS ":".
@@ -465,7 +465,7 @@ public sealed class NumericMoveTests
                01 G.
                   05 N1 PIC 9(4).
                   05 NU PIC 9(25) COMP-5.
-                  05 NW PIC S9(20).
+                  05 NW PIC 9(20).
                01 H PIC X(40).
                01 A PIC S9(6)V99 VALUE -1234.5.
                01 U PIC 9(25) COMP-5 VALUE 77.
