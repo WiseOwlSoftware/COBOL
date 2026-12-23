@@ -24,15 +24,18 @@ public sealed class TextStages(FrontendOptions options)
     /// is program text: reading it changes only the text after it, so it and every candidate before it are settled, and the
     /// candidates after it are decided again by the run that reads it. A run that names none ends the iteration, which is every
     /// run of a program without a candidate; each other run settles one more candidate of a text that only grows past it, so
-    /// it ends. Each run reports into a bag and a reference-format diagnostics of its own, as each §2023:14.9.28.4 GR14 pass does:
-    /// only the last run's are the pass's.</summary>
+    /// it ends. The reference formats saved across COPY statements settle the same way and first, because a candidate is decided on
+    /// text read in the right format: a run whose COPY statements saved or restored other formats than it was run with
+    /// (<see cref="SavedFormatFlow"/>) is run again with what it found. Each run reports into a bag and a reference-format
+    /// diagnostics of its own, as each §2023:14.9.28.4 GR14 pass does: only the last run's are the pass's.</summary>
     internal (DiagnosticBag Diagnostics, ReferenceFormatDiagnostics Gates, MappedText Text, DirectiveResults Directives,
         ConditionalCompilationResult Encounters, IReadOnlyDictionary<string, ReferenceFormatMap> Formats,
         IReadOnlyList<CopyNameUse> CopyNames, TextStageTrace Trace) Run(
         string raw, string sourcePath, IReadOnlyList<KeyedDirectiveOp> implicitOps, ImplicitFormatOps formatOps)
     {
         var pins = CommentEntryPins.None;
-        while (true)
+        var savedFormats = SavedFormatFlow.None;
+        for (int run = 1; ; run++)
         {
             var passDiagnostics = new DiagnosticBag();
             // The run's trace for the source listing, beside its bag (DESIGN-listing.md section 4.4); none without a listing.
@@ -40,11 +43,20 @@ public sealed class TextStages(FrontendOptions options)
             // ONE reference-format diagnostics per run: the main source and every copybook report through it, so a
             // once-per-compilation gate (the obsolete column-7 hyphen) fires once however many files use it.
             var referenceFormatGates = new ReferenceFormatDiagnostics(options.DialectLevel, options.Permissive, passDiagnostics);
-            var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins);
-            var (processed, directives, encounters, formats, programText, copyNames) =
-                Preprocess(normalized, referenceFormats, sourcePath, passDiagnostics, referenceFormatGates, implicitOps, formatOps, pins, trace);
+            var (normalized, referenceFormats) = Normalize(raw, sourcePath, referenceFormatGates, formatOps, pins, savedFormats);
+            var (processed, directives, encounters, formats, programText, copyNames, foundFormats) =
+                Preprocess(normalized, referenceFormats, sourcePath, passDiagnostics, referenceFormatGates, implicitOps, formatOps, pins, savedFormats, trace);
+            if (!foundFormats.Equals(savedFormats))
+            {
+                // Each run settles the start or the end of one more inclusion.
+                if (run > 2 * foundFormats.Inclusions + 2)
+                    throw new InvalidOperationException("the reference formats saved across COPY statements did not settle");
+                savedFormats = foundFormats;
+                continue;
+            }
             if (programText is not { } pin) return (passDiagnostics, referenceFormatGates, processed, directives, encounters, formats, copyNames, trace);
             pins = pins.With(pin);
+            run = 0;   // the text after the pinned candidate is new
         }
     }
 
@@ -56,7 +68,7 @@ public sealed class TextStages(FrontendOptions options)
     /// <returns>The logical free-form text and the reference format each physical line was read in — which the COPY
     /// statements of the text need (§2023:7.3.24.3 GR3).</returns>
     private (MappedText Text, ReferenceFormatMap Formats) Normalize(string raw, string sourcePath,
-        ReferenceFormatDiagnostics referenceFormatGates, ImplicitFormatOps implicitOps, CommentEntryPins pins)
+        ReferenceFormatDiagnostics referenceFormatGates, ImplicitFormatOps implicitOps, CommentEntryPins pins, SavedFormatFlow savedFormats)
     {
         // The normalizer's line-entry stage (PhysicalLines) reads the raw text: terminators, tabs and —
         // under --nist only — the line-count-preserving archive-marker strip all happen there.
@@ -64,7 +76,8 @@ public sealed class TextStages(FrontendOptions options)
         // column-aware pass can see the col-7 indicator, so the per-edition obligations emit HERE. Mapped: a fixed-form continuation JOINS physical lines, and the map records which line each output came from.
         var text = LogicalLineConverter.NormalizeToFreeFormMapped(raw, referenceFormatGates, sourcePath,
             options.InitialFormat.InitialFixed(), out var formats, ccvsIndicators: options.NistTestName is not null,
-            implicitOps: implicitOps.For(sourcePath),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source
+            savedFormats: savedFormats,   // the reference formats its COPY statements saved and restored, as the previous run found them
+            implicitOps: implicitOps.In(CommentEntryPins.SourceText),   // §2023:14.9.28.4 GR14's implicit PUSH/POP ALL written in the source
             pins: pins,   // the comment-entry candidates a previous run proved to be program text
             recordsDiscarded: options.RecordsListing,   // the comments and comment-entries it discards, for the listing
             inclusion: CommentEntryPins.SourceText);   // … in the source text, the run's first text
@@ -77,10 +90,10 @@ public sealed class TextStages(FrontendOptions options)
     /// caller replays once the program has converged), and the driver's state encounters.</summary>
     private (MappedText Text, DirectiveResults Directives, ConditionalCompilationResult Encounters,
         IReadOnlyDictionary<string, ReferenceFormatMap> Formats, CommentEntryPin? ProgramText,
-        IReadOnlyList<CopyNameUse> CopyNames) Preprocess(
+        IReadOnlyList<CopyNameUse> CopyNames, SavedFormatFlow FoundFormats) Preprocess(
         MappedText normalized, ReferenceFormatMap referenceFormats, string sourcePath, DiagnosticBag diagnostics,
         ReferenceFormatDiagnostics referenceFormatGates, IReadOnlyList<KeyedDirectiveOp> implicitOps, ImplicitFormatOps formatOps,
-        CommentEntryPins pins, TextStageTrace trace)
+        CommentEntryPins pins, SavedFormatFlow savedFormats, TextStageTrace trace)
     {
         // The MERGED text-manipulation driver (ISO §2023:7.2.1) — conditional compilation INTERLEAVED with COPY, so a
         // >>DEFINE/>>IF/>>EVALUATE INSIDE a copybook is processed (the CC-before-COPY split could not see them), while
@@ -91,6 +104,7 @@ public sealed class TextStages(FrontendOptions options)
             dialectLevel: options.DialectLevel, permissive: options.Permissive, inputs: options.Inputs, ccvsIndicators: options.NistTestName is not null,
             implicitFormatOps: formatOps,   // library text's share of GR14's implicit PUSH/POP ALL
             referenceFormatGates: referenceFormatGates,   // library text reports through the compilation's reference-format gates
+            savedFormats: savedFormats,
             commentEntryPins: pins,   // library text reads the candidates a previous run proved to be program text as such
             trace: trace);   // the source listing's record of each COPY statement (DESIGN-listing.md section 4.4)
         copy.RegisterReferenceFormat(sourcePath, referenceFormats);
@@ -178,7 +192,7 @@ public sealed class TextStages(FrontendOptions options)
         return (new MappedText(finalLines.Text, lineOrigins),   // the constructor re-asserts the line-count invariant
             new DirectiveResults(turnEvents, refModZeroLengthEvents, flagEvents, propagateEvents, cobolWordsMap, leapSecondEvents,
                 compilationVariables, directiveSites),
-            manipulated, copy.ReferenceFormats, resolved.ProgramText, copy.CopyNames);
+            manipulated, copy.ReferenceFormats, resolved.ProgramText, copy.CopyNames, copy.FoundSavedFormats);
     }
 
     /// <summary>The ISO §2023:7.3 directive keywords the merged text-manipulation driver LEAVES in the text for the

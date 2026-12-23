@@ -3,8 +3,8 @@
  "rule-digest": "b734fc041f3d",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveSiteProcessor.cs#Process; src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply",
- "test-ref": "unit:DirectiveStateStackTests.ANamedPopWithNothingStored_Warns_AndPopAllDoesNot; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
+ "test-ref": "unit:DirectiveStateStackTests.ANamedPopWithNothingStored_Warns_AndPopAllDoesNot; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state; conformance:cases/7.3.20-POP/pb8026-pop-in-library-text-exhausts-the-stack",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only).",
+ "notes": "kb/Work PB941 (landed): an unsuccessful named POP (nothing saved, or already restored) is the COBOL2297 warning, issued once by DirectiveSiteProcessor over the final text; it restores nothing (golden L4). POP ALL with nothing stored draws no warning (GR2 speaks of directive-name only). || kb/Work PB8026 (landed): the stack is one across COPY statements for the SOURCE FORMAT directive too, whose texts are read one at a time (SavedFormatFlow).",
  "facility": "construct:pop-directive-2023"
 }

@@ -2,9 +2,9 @@
  "rule-id": "GR-7.3.20.4-3",
  "rule-digest": "8d19f46972ee",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply",
- "test-ref": "unit:DirectiveStateStackTests.PopRestoresTheMostRecentSave_Nested; unit:DirectiveStateStackTests.ANamedPush_SavesOnlyThatDirective; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/DirectiveStateStack.cs#Apply; src/WiseOwl.Cobol.Frontend/Preprocessor/SavedFormats.cs#SavedFormatFlow",
+ "test-ref": "unit:DirectiveStateStackTests.PopRestoresTheMostRecentSave_Nested; unit:DirectiveStateStackTests.ANamedPush_SavesOnlyThatDirective; conformance:cases/7.3-Compiler-directives/pb941_push_pop_directive_state; conformance:cases/7.3.20-POP/pb8026_directives_pushed_and_popped_across_copy",
  "editions": "2023",
- "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting).",
+ "notes": "kb/Work PB941 (landed): POP ALL pops every directive with a stored save (one level each); a directive whose state a named PUSH did not store is untouched. Golden L1/L2 (both directions) and L3 (nesting). || kb/Work PB8026 (landed): the stack is one across COPY statements for the SOURCE FORMAT directive too, whose texts are read one at a time (SavedFormatFlow).",
  "facility": "construct:pop-directive-2023"
 }

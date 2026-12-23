@@ -97,7 +97,7 @@ public static class LogicalLineConverter
     /// alternates, any other letter a primary-configuration line) — the <c>--nist</c> dialect only;
     /// otherwise a character that is not a fixed indicator (§2023:6.2.2) is diagnosed.</param>
     /// <param name="implicitOps">The §2023:14.9.28.4 GR14 implicit PUSH ALL / POP ALL written in THIS text, at its physical
-    /// lines (<see cref="ImplicitFormatOps.For"/>) — the format state they save and restore is this walker's.
+    /// lines (<see cref="ImplicitFormatOps.In"/>) — the format state they save and restore is this walker's.
     /// Null or empty for every text without an exception-checking PERFORM that holds a format
     /// directive in a handler.</param>
     /// <param name="startsInIdentificationDivision">Whether the text starts in an IDENTIFICATION DIVISION — the only
@@ -108,13 +108,15 @@ public static class LogicalLineConverter
     /// reads as the program text they are, not as candidates (<see cref="CommentEntryPins"/>); null for none.</param>
     /// <param name="inclusion">Which text of the run this is (<see cref="CommentEntryPin.Inclusion"/>): the pins it reads
     /// and the candidates it carries are this inclusion's.</param>
+    /// <param name="savedFormats">The formats PUSH directives saved before this inclusion, and what each COPY statement it writes
+    /// did to them, as the run before found them (<see cref="SavedFormatFlow"/>); null for none.</param>
     /// <param name="paragraphWordAsReplaced">For library text a REPLACING phrase will change: the spelling the phrase gives a
     /// word (<see cref="IsCommentEntryParagraph"/>); null for source text and for library text copied unchanged.</param>
     public static MappedText NormalizeToFreeFormMapped(string sourceText, ReferenceFormatDiagnostics gates, string sourcePath,
         bool? initialFixed, out ReferenceFormatMap formats, bool ccvsIndicators = false,
         IReadOnlyList<DirectiveStackOp>? implicitOps = null, bool? startsInIdentificationDivision = true,
         CommentEntryPins? pins = null, int inclusion = CommentEntryPins.SourceText, Func<string, string>? paragraphWordAsReplaced = null,
-        bool recordsDiscarded = false)
+        bool recordsDiscarded = false, SavedFormatFlow? savedFormats = null)
     {
         // THE line-entry stage: every line below is read from here — terminators, tabs and (under
         // --nist) archive markers are settled, so no consumer splits, trims or expands anything itself.
@@ -124,7 +126,8 @@ public static class LogicalLineConverter
         // COPY statement (3)), or — only under the documented Auto extension — the one IsFixedForm detects in the text
         // before the first line that could be a >>SOURCE directive in either reading.
         bool firstFixed = initialFixed ?? IsFixedForm(lines[..FirstSourceDirectiveCandidate(lines)]);
-        var (segments, directiveLines) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? []);
+        var (segments, directiveLines, saved) = FormatSegments(lines, firstFixed, gates, sourcePath, implicitOps ?? [],
+            savedFormats ?? SavedFormatFlow.None, inclusion);
         // What each physical line is, recorded where the conversion decides it (DESIGN-listing.md section 4.4.1).
         // Where it discards a line's text as a comment or a comment-entry, for a source listing only (section 7.2).
         var kinds = new PhysicalLineRecord(lines.Length, recordsDiscarded);
@@ -135,7 +138,7 @@ public static class LogicalLineConverter
             bool? inIdentificationDivision = startsInIdentificationDivision;
             var (wl, wo) = ConvertSegment(lines, firstFixed, gates, sourcePath, ccvsIndicators, pins, inclusion, gatesLineLength: true, paragraphWordAsReplaced, kinds, ref inIdentificationDivision);
             formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null, [], directiveLines, lines, kinds.Kinds,
-                kinds.Discarded);
+                kinds.Discarded, saved);
             return Mapped(wl, wo, sourcePath);
         }
 
@@ -175,7 +178,7 @@ public static class LogicalLineConverter
             }
         }
         formats = ReferenceFormatMap.Create(firstFixed, detected: initialFixed is null,
-            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, lines, kinds.Kinds, kinds.Discarded);
+            segments.Select(s => (s.Index + 2, s.Fixed)), directiveLines, lines, kinds.Kinds, kinds.Discarded, saved);
         return Mapped(outLines, outOrigins, sourcePath);
     }
 
@@ -185,7 +188,8 @@ public static class LogicalLineConverter
     /// obtained): a &gt;&gt;SOURCE line (discarded — §2023:6.5 GR1) resolved to the format it leaves in force (a malformed
     /// operand selects none and carries the current one on), and every &gt;&gt;POP that RESTORES a
     /// different format than the one in force (it keeps its line; §2023:7.3.20 / §2023:7.3.22). The format is
-    /// carried by the ONE <see cref="DirectiveStateStack"/> — this stage's share of the directive state, as the
+    /// carried by the ONE <see cref="DirectiveStateStack"/> (<see cref="SavedFormatWalk"/>, which begins with what the texts before
+    /// this one saved) — this stage's share of the directive state, as the
     /// conditional-compilation driver holds the compilation variables.
     /// <para>⛔ A line is a directive line only in the program-text area OF THE FORMAT IN EFFECT
     /// (<see cref="DirectiveText"/>): character positions 8–72 of a source line in fixed form — the
@@ -205,13 +209,15 @@ public static class LogicalLineConverter
     /// failed to match a legal <c>&gt;&gt;SOURCE FORMAT FIXED *&gt; switch</c>, so the line stayed in the text and the
     /// following segment was read in the WRONG reference format.</para>
     /// </summary>
-    private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines) FormatSegments(
+    private static (List<(int Index, bool Fixed, bool KeepsLine)> Segments, List<int> DirectiveLines, SavedFormatWalk Saved) FormatSegments(
         ReadOnlySpan<PhysicalLine> lines, bool initialFixed, ReferenceFormatDiagnostics gates, string file,
-        IReadOnlyList<DirectiveStackOp> implicitOps)
+        IReadOnlyList<DirectiveStackOp> implicitOps, SavedFormatFlow savedFormats, int inclusion)
     {
         bool current = initialFixed;
-        var state = new DirectiveStateStack().Carry(Constructs.SourceFormatDirective2002,
-            new DirectiveValueCarrier<bool>(() => current, saved => current = saved));
+        var state = new SavedFormatWalk(new DirectiveValueCarrier<bool>(() => current, saved => current = saved),
+            savedFormats.Before(inclusion));
+        var copies = savedFormats.CopiesIn(inclusion);
+        int nextCopy = 0;
         var segments = new List<(int Index, bool Fixed, bool KeepsLine)>();
         var directiveLines = new List<int>();   // every written SOURCE FORMAT / PUSH / POP line (ReferenceFormatMap.DirectiveLines)
         // §2023:14.9.28.4 GR14's implicit ops, as boundaries BETWEEN physical lines (see ImplicitBoundaries).
@@ -219,6 +225,9 @@ public static class LogicalLineConverter
         int nextBoundary = 0;
         for (int i = 0; i < lines.Length; i++)
         {
+            // A COPY statement that ends before this line: what its library text saved and restored.
+            for (; nextCopy < copies.Count && copies[nextCopy].FromLine <= i + 1; nextCopy++)
+                state.Apply(copies[nextCopy].Change, i + 1);
             // The implicit PUSH ALL / POP ALL boundaries that fall before this line apply BEFORE it is read — through the
             // SAME stack the written >>PUSH / >>POP use, so they nest with them and restore whatever format is in force.
             // A POP that restores a DIFFERENT format closes the previous line's segment: the restored format governs this
@@ -227,7 +236,7 @@ public static class LogicalLineConverter
             while (nextBoundary < boundaries.Count && boundaries[nextBoundary].BeforeLine <= i + 1)
             {
                 bool before = current;
-                state.Apply(new DirectiveStackOp(i + 1, boundaries[nextBoundary++].Kind, null));
+                state.Apply(new DirectiveStackOp(i + 1, boundaries[nextBoundary++].Kind, null), i + 1);
                 if (current != before) segments.Add((i - 1, current, true));
             }
             CompilerDirectiveLine d = default;
@@ -250,7 +259,7 @@ public static class LogicalLineConverter
             {
                 directiveLines.Add(i + 1);
                 bool before = current;
-                state.Apply(op);
+                state.Apply(op, i + 2);
                 if (current != before) segments.Add((i, current, true));
             }
             else if (d.Word == SourceFormatWord)
@@ -262,7 +271,9 @@ public static class LogicalLineConverter
                 segments.Add((i, current, false));
             }
         }
-        return (segments, directiveLines);
+        // A COPY statement on the last line.
+        for (; nextCopy < copies.Count; nextCopy++) state.Apply(copies[nextCopy].Change, copies[nextCopy].FromLine);
+        return (segments, directiveLines, state);
     }
 
     /// <summary>⛔ ISO §2023:14.9.28.4 GR14's implicit PUSH ALL / POP ALL as BOUNDARIES between physical lines,
@@ -276,25 +287,15 @@ public static class LogicalLineConverter
     /// so the restored format governs END-PERFORM's own line (§2023:7.3.24.3 1: the format governs "the source text … following"
     /// the directive, and the phrase follows the POP).</item>
     /// </list>
-    /// A pair whose POP boundary is not past its PUSH boundary (<c>L &lt;= P</c>: END-PERFORM on the line imperative-
-    /// statement-1 ends on) brackets no line, so no directive can lie between — it is dropped whole, which keeps the
-    /// remaining boundaries nested. Ties keep token order, so an inner PERFORM's POP precedes an outer one's. The pairs are
-    /// <see cref="ExceptionPerformDirectiveScope.Pairs"/>'s: <see cref="ImplicitFormatOps.Place"/> hands each file
-    /// only whole pairs of its own, so an op without its partner here is a broken invariant and throws.</summary>
+    /// Ties keep token order, so an inner PERFORM's POP precedes an outer one's. <see cref="ImplicitFormatOps.Place"/> hands a
+    /// text no pair that brackets none of its lines, and one op of a pair whose other op stands in another text: what is saved
+    /// passes between the two through <see cref="SavedFormatFlow"/>.</summary>
     private static List<(int BeforeLine, DirectiveStackKind Kind)> ImplicitBoundaries(IReadOnlyList<DirectiveStackOp> ops)
     {
-        var boundaries = new List<(int BeforeLine, DirectiveStackKind Kind)>();
-        if (ops.Count == 0) return boundaries;
-        var kept = new List<(int Order, int BeforeLine, DirectiveStackKind Kind)>();
-        foreach (var (push, pop) in ExceptionPerformDirectiveScope.Pairs(ops))
-        {
-            int pushBefore = ops[push].Line + 1, popBefore = ops[pop].Line;
-            if (popBefore <= pushBefore - 1) continue;   // END-PERFORM on or before the line that ends imperative-statement-1
-            kept.Add((push, pushBefore, DirectiveStackKind.Push));
-            kept.Add((pop, popBefore, DirectiveStackKind.Pop));
-        }
-        foreach (var k in kept.OrderBy(k => k.BeforeLine).ThenBy(k => k.Order)) boundaries.Add((k.BeforeLine, k.Kind));
-        return boundaries;
+        if (ops.Count == 0) return [];
+        // OrderBy is stable, so ties keep token order.
+        return [.. ops.Select(op => (BeforeLine: op.Kind == DirectiveStackKind.Push ? op.Line + 1 : op.Line, op.Kind))
+            .OrderBy(b => b.BeforeLine)];
     }
 
     /// <summary>The program-text area in which a compiler directive line is recognized, in the reference format in
