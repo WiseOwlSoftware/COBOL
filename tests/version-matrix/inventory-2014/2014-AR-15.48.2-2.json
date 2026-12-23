@@ -3,6 +3,6 @@
  "rule-digest": "4512e4fa5467",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolLocale.cs#Date",
- "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/2002-AR-15_41_2-2-2; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/pb7656_locale_date_year_floor_2002; conformance:cases/15.52-LOCALE-DATE-function/AR-15_52_3-2; conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute",
- "notes": "§2014:15.48.2 AR2. Arms: valid date accepted (GOOD-OK); invalid month raises, ARG-ERROR would disappear; year below 1601 raises, pb7656 B leg; content not in the YYYYMMDD digit form, probe only (ARG-ERROR). Widen the two 2002 cases."
+ "test-ref": "conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/2002-AR-15_41_2-2-2; conformance:cases/15.41@2002-LOCALE-DATE-FUNCTION/pb7656_locale_date_year_floor_2002; conformance:cases/15.52-LOCALE-DATE-function/AR-15_52_3-2; conformance:cases/A.1-Implementor-defined-language-element-list/pb470_locale_argument_substitute; conformance:cases/15.52.3-Argument-rules/suite14_locale_date_not_eight_digits",
+ "notes": "§2014:15.48.2 AR2. Arms: valid date accepted (GOOD-OK); invalid month raises, ARG-ERROR would disappear; year below 1601 raises, pb7656 B leg; content not in the YYYYMMDD digit form, suite14_locale_date_not_eight_digits. Widen the two 2002 cases."
 }
