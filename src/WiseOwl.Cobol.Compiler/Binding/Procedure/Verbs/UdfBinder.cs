@@ -188,8 +188,9 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         // missing trailing slot as the omitted carrier (§2023:8.4.3.2.4 GR7), exactly as they do for CALL.
         if (host.Params.CountViolated(fn.Formals, operands.Count, f => f.Optional))
         {
-            ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule,
-                $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
+            ctx.Edition.Error(DiagnosticCatalog.UserFunctionArgumentRule, pointer is null && fn.Formals.Count == 0
+                ? $"FUNCTION {name.ToUpperInvariant()}: {host.Intrinsic.ParenthesisNotOfTheFunction}"
+                : $"FUNCTION {name.ToUpperInvariant()} takes {fn.Formals.Count} argument(s); {operands.Count} "
                 + "given — arguments correspond positionally to the function's PROCEDURE DIVISION USING "
                 + "formals, and only trailing OPTIONAL formals may be omitted ("
                 + EditionInfo.Designated(ConformanceChapter.Of(ctx.Edition.Edition).ArgumentCount) + ")");

@@ -32,9 +32,11 @@ internal static class ParseErrorDiagnoses
     /// descriptor's own, composed once by <see cref="Diagnostics.DiagnosticDescriptor.Format"/>; no site types it again (a
     /// copy of the template kept equal to it only by hand). A twin whose template is <c>{0}</c> passes the
     /// sentence it composed.</para>
+    /// <para><paramref name="StandsAlone"/>: the sentence is the whole report. The generic sentence would say that the subject
+    /// is unexpected, and it is not: what is missing is written nowhere.</para>
     /// </summary>
     internal readonly record struct DiagnosticHint(Diagnostics.DiagnosticDescriptor Descriptor, HintRank Rank, object?[]? Args = null,
-        IToken? Subject = null, bool LeavesNoTail = false)
+        IToken? Subject = null, bool LeavesNoTail = false, bool StandsAlone = false)
     {
         public string Code => Descriptor.Code;
 
@@ -83,7 +85,7 @@ internal static class ParseErrorDiagnoses
 
         string code = filtered[0].Code;
         string hintText = string.Join(" ", filtered.Select(h => h.Message));
-        return new ParseError(code, $"{baseMsg}. {hintText}");
+        return new ParseError(code, filtered[0].StandsAlone ? hintText : $"{baseMsg}. {hintText}");
     }
 
     // ── COBOL-specific heuristics ──
@@ -126,6 +128,9 @@ internal static class ParseErrorDiagnoses
     private static readonly HintArm[] Arms =
     [
         new("0", false, ExtensionReservedWord),
+        new("0j", false, DeclarativesDelimiters),
+        new("0k", false, SentenceWithoutStatement),
+        new("0l", false, PhraseAfterTheSentence),
         new("0a", false, EmptyImperativeBlock),
         new("0b", false, WhenOtherPhrase),
         new("0c", false, GoToShape),
@@ -204,6 +209,87 @@ internal static class ParseErrorDiagnoses
                 [ExtensionReservationSentence(recognizer, token, extensionWord) + "."]));
     }
 
+    // 0j. THE DECLARATIVES ARE GROUPED BETWEEN DECLARATIVES AND END DECLARATIVES (§2023:14.3), with one or more sections between them.
+    // The parse of a declarative portion without its end reads the rest of the source element as declarative sections and meets the end of
+    // the text, an end marker or a contained program's IDENTIFICATION DIVISION, so the report stands at the DECLARATIVES whose end is
+    // missing. The other two forms fail at END.
+    private static void DeclarativesDelimiters(Fault fault, List<DiagnosticHint> hints)
+    {
+        var token = fault.Token;
+        bool afterEnd = PreviousDefault(fault) is { Type: CobolLexer.END };
+        var open = OpenDeclaratives(fault.Recognizer.Context);
+        if (open is null)
+        {
+            if (afterEnd && token.Type == CobolLexer.DECLARATIVES)
+                Report("END DECLARATIVES ends no declaratives: the keyword DECLARATIVES does not begin this procedure division");
+            return;
+        }
+        if (open.declarativeSection().Length == 0)
+        {
+            if (token.Type == CobolLexer.END && TokenSpan.NextDefault(fault.Stream, token.TokenIndex) is { Type: CobolLexer.DECLARATIVES })
+                Report("the declaratives hold no section: one or more sections, each with its USE statement, stand between DECLARATIVES and END DECLARATIVES");
+            return;
+        }
+        if (token.Type is TokenConstants.EOF or CobolLexer.IDENTIFICATION || afterEnd && token.Type != CobolLexer.DECLARATIVES)
+            Report("the declaratives that begin here are not ended: the keywords END DECLARATIVES and a separator period are missing after the "
+                + "last declarative section", open.Start);
+
+        void Report(string sentence, IToken? subject = null) =>
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL9640, HintRank.Overriding,
+                [$"{(subject is null ? char.ToUpperInvariant(sentence[0]) : sentence[0])}{sentence[1..]}. The declarative sections are grouped at the beginning of the procedure division, "
+                + $"preceded by DECLARATIVES and followed by END DECLARATIVES ({CiteRuleAt(fault.Recognizer, "§1985:IV.6.4.1.1", "§2023:14.3", "§2002:14.2", "§2014:14.3")})."],
+                subject, LeavesNoTail: true, StandsAlone: subject is not null));
+    }
+
+    /// <summary>The declarative portion that the parse at <paramref name="context"/> stands in, outside every statement, or null.</summary>
+    private static CobolParserCore.DeclarativePartContext? OpenDeclaratives(RuleContext? context)
+    {
+        for (var c = context; c is not null and not CobolParserCore.StatementContext; c = c.Parent)
+            if (c is CobolParserCore.DeclarativePartContext open) return open;
+        return null;
+    }
+
+    // 0k. "A sentence is a sequence of one or more procedural statements, the last of which is terminated by a separator period"
+    // (§2023:14.5.1): a separator period after a separator period, in the procedure division, ends no statement.
+    private static void SentenceWithoutStatement(Fault fault, List<DiagnosticHint> hints)
+    {
+        if (fault.Token.Type == CobolLexer.DOT && FollowsAPeriodInTheProcedureDivision(fault, fault.Token))
+            hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL9641, HintRank.Overriding,
+                ["This separator period ends no statement: a sentence is one or more statements, the last of which is ended by a separator period "
+                + $"({CiteRuleAt(fault.Recognizer, "§1985:IV.6.4.1.2", "§2023:14.5.1", "§2002:14.4", "§2014:14.5")})."]));
+    }
+
+    // 0l. A CONDITIONAL PHRASE AFTER THE PERIOD THAT ENDED ITS STATEMENT. A separator period ends every statement of the sentence
+    // (§2023:14.5.3.3), so the phrase belongs to none, and it begins none. `END` alone begins AT END too, where the parse read it as the
+    // first word of an end marker and failed at the statement after it.
+    private static void PhraseAfterTheSentence(Fault fault, List<DiagnosticHint> hints)
+    {
+        var phrase = fault.Token;
+        if (ParserGrammarFacts.StatementOpeners.Contains(phrase.Type) && PreviousDefault(fault) is { Type: CobolLexer.END } end) phrase = end;
+        if (!FollowsAPeriodInTheProcedureDivision(fault, phrase)
+            || ConditionalPhraseAssociation.PhraseAt(fault.Stream, phrase.TokenIndex) is not { } words) return;
+        string ended = ConditionalPhraseAssociation.EndedStatementPrinting(fault.Recognizer.Context, phrase, words) is { } statement
+            ? $" ended the {statement} statement" : " leaves it no statement to belong to";
+        hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL9642, HintRank.Overriding,
+            [$"{words} is a phrase of a statement and begins none, and the separator period before it{ended}: a separator period ends "
+            + $"every statement of its sentence ({CiteRuleAt(fault.Recognizer, "§1985:IV.4.4.4", "§2023:14.5.3.3", "§2002:14.4.2.2", "§2014:14.5.2.2")})."],
+            phrase == fault.Token ? null : phrase));
+    }
+
+    /// <summary>The last token of the default channel before the fault.</summary>
+    private static IToken? PreviousDefault(Fault fault) => TokenSpan.PreviousDefault(fault.Stream, fault.Token.TokenIndex);
+
+    /// <summary>Does <paramref name="token"/> stand after a separator period, in a procedure division?</summary>
+    private static bool FollowsAPeriodInTheProcedureDivision(Fault fault, IToken token)
+    {
+        if (TokenSpan.PreviousDefault(fault.Stream, token.TokenIndex) is not { Type: CobolLexer.DOT }) return false;
+        // the parse may have ended the division because the token fits nothing in it
+        for (var c = fault.Recognizer.Context; c is not null; c = c.Parent as ParserRuleContext)
+            for (var d = c; d is not null; d = ParseTreeTail.LastRuleChildBefore(d, token))
+                if (d is CobolParserCore.ProcedureDivisionContext) return true;
+        return false;
+    }
+
     // ⛔ 0a. THE REQUIRED IMPERATIVE-STATEMENT ARM — ONE ARM FOR EVERY GENERAL FORMAT.
     // Nine phrase rules carry an imperative-statement operand that the printed general format leaves
     // UNBRACKETED or stacks inside BRACES (IF's THEN and ELSE arms, EVALUATE's WHEN clause and its WHEN
@@ -242,7 +328,7 @@ internal static class ParseErrorDiagnoses
             : token.Type == CobolLexer.WHEN && GetToken(stream, token.TokenIndex + 1)?.Type == CobolLexer.OTHER
                 ? token.TokenIndex + 1
                 : -1;
-        if (otherIndex >= 0)
+        if (otherIndex >= 0 && !FollowsAPeriodInTheProcedureDivision(fault, token))   // after a period, 0l's
         {
             // PERFORM Format 3 prints `WHEN OTHER EXCEPTION imperative-statement-3` with EXCEPTION NOT
             // underlined — an optional word (§2023:8.3.2.4.3), so it is never the body.
@@ -396,6 +482,7 @@ internal static class ParseErrorDiagnoses
         var recognizer = fault.Recognizer;
         var token = fault.Token;
         var stream = fault.Stream;
+        if (FollowsAPeriodInTheProcedureDivision(fault, token)) return;   // 0l's
         if (ConditionalPhraseAssociation.UnownedPhraseMessage(recognizer.Context, stream, token, EditionOf(recognizer),
                 (y1985, later, y2002, y2014) => CiteAt(recognizer, y1985, later, y2002, y2014)) is { } phraseMsg)
             hints.Add(new(Diagnostics.DiagnosticDescriptors.COBOL2269, HintRank.Structural, [phraseMsg]));
