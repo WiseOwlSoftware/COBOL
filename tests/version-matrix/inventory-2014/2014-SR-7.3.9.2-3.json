@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-7.3.9.2-3",
+ "rule-digest": "177f478d8389",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeExpressionEvaluator.cs#EvaluateOperand; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#EvaluateOperandText; src/WiseOwl.Cobol.Frontend/Expressions/CompileTimeArithmetic.cs#StandardDecimalMode",
+ "test-ref": "conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def01_arith_operand_value; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def02_exponentiation_refused; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def03_division_by_zero_refused; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/g2def04_floating_literal_refused; conformance:cases/7.2.9@2002-DEFINE-DIRECTIVE/pb7782-define-above-range-refused; conformance:cases/7.2.10@2002-EVALUATE-DIRECTIVE/pb7782_directives_in_range",
+ "notes": "§2014:7.3.9.2 SR3: >>DEFINE evaluates a legal arithmetic-expression-1 to its value and refuses exponentiation, a floating-point literal, a division by zero and a value above the range of §2014:7.3.5. Would fail if the directive took the expression without the screen of compile-time arithmetic."
+}
