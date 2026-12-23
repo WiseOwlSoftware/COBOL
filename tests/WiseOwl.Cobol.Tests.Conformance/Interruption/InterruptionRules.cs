@@ -170,6 +170,19 @@ internal static class Rules
         """§2014:14.9.22.3 GR7a "at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked" """,
         """§2023:14.9.23.4 GR7a "at the beginning of the execution of the INVOKE statement. If an exception condition exists, no method is invoked" """);
 
+    /// <summary>The arguments of a function are evaluated first; a condition there means that no function is activated.</summary>
+    public static readonly Rule FunctionArguments = new(
+        """§2002:8.4.2.2.3 GR5a "is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is activated" """,
+        """§2014:8.4.2.2.3 GR6a "is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is activated" """,
+        """§2023:8.4.3.2.4 GR6a "is evaluated at the beginning of the evaluation of the function-identifier. If an exception condition exists, no function is activated" """);
+
+    /// <summary>A function-identifier references the value the function returned, so one that is not activated references none (determination D-FUNCTION-NOT-ACTIVATED: the statement
+    /// ends).</summary>
+    public static readonly Rule FunctionValue = new(
+        """§2002:8.4.2.2.3 GR1 "whose value is determined when the function is referenced at runtime" """,
+        """§2014:8.4.2.2.3 GR1 "whose value is determined when the function is referenced at runtime" """,
+        """§2023:8.4.3.2.4 GR1 "whose value is determined when the function is referenced at runtime" """);
+
     /// <summary>The INTO item of a READ is identified after the record is read.</summary>
     public static readonly Rule IntoItem = new(
         """§2002:14.8.29.3 GR4 "is done after the record has been read and immediately before it is moved to the data item" """,

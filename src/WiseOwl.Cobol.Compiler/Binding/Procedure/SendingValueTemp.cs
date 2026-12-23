@@ -140,7 +140,8 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// statement local of the type of the carrier the value is computed on holds every digit of it (<see cref="BoundHeldValue"/>). <c>EVALUATE A / B</c> compares the
     /// quotient the arithmetic in force gives (ISO §2023:14.9.13.4 GR3c, GR4a.6), whatever its size.
     /// <para>A parenthesized data item is the item (<see cref="BoundComputedOperand.EnclosedOperand"/>) and is held as it is; a parenthesized literal needs no hold.</para></summary>
-    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null)
+    /// <param name="forFloatReceiver">A floating-point receiver takes the value (<see cref="BoundHeldValue.KeepsSignificance"/>).</param>
+    internal BoundOperand? Hold(BoundOperand op, string tag, int? at = null, bool forFloatReceiver = false)
     {
         switch (op)
         {
@@ -152,7 +153,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
                 when !AlgebraicRanges.IsCounterRegister(computed.Expr):
                 var state = ctx.Data.Procedure;
                 var held = new BoundHeldValue(computed.Expr, state.NextHeldValue(), state.ShowsValues.Over(false))
-                    { NativeArithmeticOperation = computed.Expr.NativeArithmeticOperation };
+                    { NativeArithmeticOperation = computed.Expr.NativeArithmeticOperation, KeepsSignificance = forFloatReceiver };
                 state.PendingPreOps.InsertAt(at ?? state.PendingPreOps.Mark(), new BoundHoldValue(held));
                 return computed with { Expr = held };
             default:

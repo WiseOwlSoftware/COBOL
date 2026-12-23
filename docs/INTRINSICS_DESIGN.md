@@ -834,7 +834,12 @@ T = 3E24 to 3.333333E-25 and `1 / C / C` over an 18-digit C to 0. An argument at
 quotient the type 6 classifier proved exact. The function's value then lands by the ordinary rules: an exact value in a binary64
 receiver by its mode, truncation without ROUNDED (`COMPUTE F2 = R`), and an SDIDI approximation (one into which a quotient that kept
 significance or an SDIDI quotient that may not terminate went) by round-to-nearest-even, as a binary64 operation's result, so `ABS (A / 3)`
-stores 2.3333333333333335 and `SUM (A / 3, A / 3, A / 3)` 7 (`FunctionValueLane.DeliversByNearest`). ⛔ A
+stores 2.3333333333333335 and `SUM (A / 3, A / 3, A / 3)` 7 (`FunctionValueLane.DeliversByNearest`). ⛔ The rule is the
+receiver's, whichever statement hands the value over: a MOVE's sending function (`ReceiverContext.SendingTo`; INITIALIZE and the implicit
+moves are MOVEs), a value held for the several receivers of a MOVE (`BoundHeldValue.KeepsSignificance`) and a function in an expression
+evaluated once for a set of resultants with a floating-point one in it (`ReceiverContext.FloatInSet`) keep the significance of their
+arguments too. A MOVE differs from the COMPUTE only in the one rounding of an exact value: to the nearest, where a COMPUTE without
+ROUNDED truncates. ⛔ A
 function discontinuous at the exact value now takes, under a floating-point receiver, the value a fixed-point receiver's arithmetic gives
 the same argument (the coordinator's ruling): COBOL truncates a non-terminating quotient in decimal, so `A / 3 * 3` is
 6.99999 under main's own fixed receivers, `REM (A / 3 * 3, 7)` 6.99999, `INTEGER (A / 3 * 3)` 6 and `FRACTION-PART (A / 3 * 3)` .99999
