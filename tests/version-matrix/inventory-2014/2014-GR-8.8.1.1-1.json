@@ -3,6 +3,6 @@
  "rule-digest": "3b017783a323",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#additiveExpression; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#powerExpression; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindChain; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#BindExprCore",
- "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules",
+ "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/g85_bf14_01; conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb167_sdidi_exponentiation; conformance:cases/15.2@2002-ARGUMENTS/pb5575-std-arith-argument-rules; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/gr_8_8_1_2_precedence",
  "notes": "§2014:8.8.1.1 rule 1, any mode. Arms: parentheses first (pb158 R5=20 against R6=14); result one operand, nested innermost first (g85_bf14_01 ((A+B)*(C-A))-B=7, (A+(B*(C+1)))*2=34); standard-decimal (pb167 nested DLT) and standard (pb5575) modes. Widen g85_bf14_01 to 2014."
 }

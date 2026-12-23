@@ -156,35 +156,17 @@ internal static class GroupMove
             value => ReceivingStore.StorageArea(b, places, target, AlphanumericMove.Fit(b, value, item.ByteWidth, item.Justified), booleanPositions: true))!;
     }
 
-    /// <summary>The local a MOVE, ADD or SUBTRACT CORRESPONDING anchors a group operand in at the start of the statement (§2023:14.7.6 GR6: the group operands' identification is
-    /// done once, before the first pair), declared to <see cref="PlaceTree"/> so every pair place rooted at it builds: a group reached by a path, a <c>ref</c> local to its storage;
-    /// a REDEFINES view group, a <c>long</c> local of its window's offset.</summary>
+    /// <summary>The <c>ref</c> local a MOVE, ADD or SUBTRACT CORRESPONDING anchors a group reached by a member path in at the start of the statement (§2023:14.7.6: the group
+    /// operands' identification is done once, before the first pair), declared to <see cref="PlaceTree"/> so every pair place rooted at it builds.</summary>
     public static EmitStmt Anchor(EmitContext ctx, CorrespondingHoist hoist)
     {
         var tree = ctx.RequiredTree("GroupMove");
         var b = tree.Builder;
         using var family = b.Family(EmitFamily.Move);
-        string name = LocalNames.Of(hoist.Local);
-        switch (hoist)
-        {
-            case { RefGroup: MemberPlace or DynTablePlace }:
-            {
-                var path = hoist.RefGroup is MemberPlace m ? m.Path : ((DynTablePlace)hoist.RefGroup).Path;
-                var place = tree.Places.PathPlace(path, AccessDir.Sending);
-                var local = b.NewLocal(name, new ByRefType(place.Type, EmitRefKind.Ref));
-                tree.Places.Declare(hoist.Local, local);
-                return b.LocalDecl(local, b.AddressOf(place));
-            }
-            case { ViewOffset: { } offset }:
-            {
-                var local = b.NewLocal(name, new PrimitiveType(Primitive.Int64));
-                var value = tree.Places.LongOf(tree.Places.PositionOf(offset));
-                tree.Places.Declare(hoist.Local, local);
-                return b.LocalDecl(local, value);
-            }
-            default:
-                throw new InvalidOperationException($"CorrespondingHoist '{name}' anchors a {hoist.RefGroup?.GetType().Name ?? "nothing"}: a hoist is a group reached by a path or a view's offset by construction");
-        }
+        var place = tree.Places.PathPlace(hoist.Group.Path, AccessDir.Sending);
+        var local = b.NewLocal(LocalNames.Of(hoist.Local), new ByRefType(place.Type, EmitRefKind.Ref));
+        tree.Places.Declare(hoist.Local, local);
+        return b.LocalDecl(local, b.AddressOf(place));
     }
 
     // ── the arms ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

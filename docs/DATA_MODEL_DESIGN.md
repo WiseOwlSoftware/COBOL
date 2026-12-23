@@ -1326,7 +1326,11 @@ the CAPACITY bridge, the SEARCH bound, and every capacity EC.
 **Growth (decided; §2023:8.5.1.9.3/.9.4).** TWO paths, direction carried by `Place` (no new sender/receiver plumbing):
 `Read()`→sending, `Write(rhs)`→receiving. (1) IMPLICIT — a *receiving* subscript > current capacity grows to it (+
 seeds skipped intermediates), no CAPACITY phrase needed; a *sending* OOB subscript is EC-BOUND-SUBSCRIPT (fatal,
-§2023:8.4.2.3). (2) EXPLICIT — SET Format 14 (`SET dn {TO|UP BY|DOWN BY} n`, syntactically the existing SET — the binder
+§2023:8.4.2.3). The value is taken before the element is created (`PlaceTree.AfterValue`), so an operand that is both sending
+and receiving is read, and refused, as a sending one. A receiving operand whose store the statement does not write itself — a
+BY REFERENCE argument, a RETURNING identifier, STRING INTO, a CORRESPONDING group — is referenced as receiving in the
+statement (`PlaceTree.ReferenceElements`), under its checking; a function's argument is sending
+(docs/conformance/3/D-DYNREF.md). (2) EXPLICIT — SET Format 14 (`SET dn {TO|UP BY|DOWN BY} n`, syntactically the existing SET — the binder
 re-routes) only if CAPACITY present; may raise/lower. New occurrences seed with the one-occurrence element
 initializer (reuse `FieldInitializer.ComposedInit`/`ValueInitializer.InitializerFor`; EVERY occurrence — including skipped intermediates — must be seeded) —
 satisfies INITIALIZED exactly, and is crash-safe for the "undefined" (INITIALIZED-absent) case.

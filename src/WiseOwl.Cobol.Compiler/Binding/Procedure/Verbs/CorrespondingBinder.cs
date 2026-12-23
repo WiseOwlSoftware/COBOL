@@ -124,12 +124,22 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
         // temporary): they are taken off the statement's queue, so they do not run once before the first pair,
         // and run again before EACH pair (BoundCorresponding.PairIdentification).
         IReadOnlyList<BoundStatement> pairIdentification = (perPair ? host.Window.TakeOperandSteps(identificationMark) : null) ?? [];
+        // From 2002, and for ADD and SUBTRACT at 85, "all item identification for the data items participating" is done once, before the first
+        // pair (§2023:14.7.6). A member group is anchored by CorrOperand's alias of its storage; a group in a dynamic-capacity table or in a
+        // redefined area has no storage to alias, so its subscripts are evaluated here and every pair names the same occurrence.
+        if (!perPair)
+        {
+            var identification = new OperandIdentification(ctx.Data);
+            if (src.Undecorated is DynTablePlace or RedefViewPlace) src = identification.Identify(src);
+            if (dst.Undecorated is DynTablePlace or RedefViewPlace) dst = identification.Identify(dst);
+            identification.Queue();
+        }
         int id = _corrCounter++;
         var hoists = new List<CorrespondingHoist>();
         if (CorrOperand.Create(src, new StatementLocal(StatementLocalRole.CorrespondingSendingAnchor, id), hoists, ctx.Refs, perPair) is not { } srcAcc
             || CorrOperand.Create(dst, new StatementLocal(StatementLocalRole.CorrespondingReceivingAnchor, id), hoists, ctx.Refs, perPair) is not { } dstAcc)
             return new BoundUnsupported($"{verbName} CORRESPONDING group operand storage shape "
-                + $"('{src.Item.DisplayName}' / '{dst.Item.DisplayName}' is neither a member path nor a REDEFINES view)");
+                + $"('{src.Item.DisplayName}' / '{dst.Item.DisplayName}' is not a storage form a pair item can be reached in)");
 
         var pairs = new List<CorrespondingPair>();
         if (CorrMatch(verb, verbName, src.Item, dst.Item, srcAcc, dstAcc, [], [], pairs, rounding, rounded) is { } fail)
@@ -421,9 +431,10 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
     /// own is WHEN the group is identified: at 1985 a MOVE has no anchor (<c>perPair</c>: each pair's place carries the
     /// group's own subscripts, as a separate MOVE does, §1985:VI.6.19.4 GR1); elsewhere §2023:14.7.6 requires all item
     /// identification (including the group's subscripts) at statement START, so the group is anchored exactly once — a
-    /// member-path group by a <c>ref var</c> local, a Tier-B REDEFINES view group by a <c>long</c> local pinning its window
-    /// offset, each hoisted lazily on first use so no unused local is emitted. WHERE a pair item lives is not its own:
-    /// the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local — and
+    /// member-path group by a <c>ref var</c> local, hoisted lazily on first use so no unused local is emitted, and a REDEFINES view
+    /// group or a group in a dynamic-capacity table by the statement's identification step, which leaves its place with no subscript
+    /// left to evaluate. WHERE a pair item lives is not its own:
+    /// the anchor is a <see cref="PlaceCursor"/> over the group — re-anchored on the hoisted local of a member group — and
     /// a pair item is that cursor walked down the relative chain, the ONE walk INITIALIZE, VALIDATE, the group MOVE and the
     /// strong-group comparison take, so a member path, a view's class-offset delta and its cell scope and component
     /// ordinal are read from one layout law. The chain never crosses an OCCURS level (rules 4/5 exclude
@@ -463,14 +474,14 @@ internal sealed class CorrespondingBinder(BinderContext ctx, StatementBinder hos
                     ? new CorrOperand(m, PlaceCursor.Over(m), hoist: null, hoists, refs)
                     // The anchor is the group's `ref var` local: a pair's path is the member path off it.
                     : new CorrOperand(m, PlaceCursor.Over(new MemberPlace(new AccessPath([LocalRootSegment.ForElement(local, m.MemberItem)]), m.MemberItem)),
-                        new CorrespondingHoist(local, RefGroup: m, ViewOffset: null), hoists, refs),
-                // The cursor's Base is the entry window's offset, so re-basing it on the hoisted `long` local anchors every
-                // pair's window there — the group's subscript and BASED displacement inside the hoisted value apply to each
-                // pair identically (ISO §2023:13.18.44 — a redefined table lays its occurrences end-to-end in the one backing).
-                RedefViewPlace v => perPair
-                    ? new CorrOperand(v, ViewCursor.Over(v), hoist: null, hoists, refs)
-                    : new CorrOperand(v, ViewCursor.Over(v) with { Base = new PositionLocal(local) },
-                        new CorrespondingHoist(local, RefGroup: null, ViewOffset: v.Offset), hoists, refs),
+                        new CorrespondingHoist(local, m), hoists, refs),
+                // The group's window: every pair's window is a displacement from its offset (ISO §2023:13.18.44 — a redefined table lays its
+                // occurrences end-to-end in the one backing).
+                RedefViewPlace v => new CorrOperand(v, ViewCursor.Over(v), hoist: null, hoists, refs),
+                // An element of a dynamic-capacity table, or a group inside one: every pair goes through the table's own accessors, a sending one within the
+                // current capacity (§2023:8.5.1.9.2) and a receiving one creating the element (§2023:8.5.1.9.3), as the pair's separate statement would. An
+                // alias of the element would be neither, and a pair that raises the capacity may move the elements' storage.
+                DynTablePlace d => new CorrOperand(d, PlaceCursor.Over(d), hoist: null, hoists, refs),
                 // A level-66 THROUGH alias: its members are the elementary items §2023:13.18.45.4 GR2
                 // says it includes, none subject to an OCCURS clause (§2023:13.18.45.3 SR3 keeps both endpoints out of
                 // one, and CorrMembers excludes an item under an OCCURS inside the window), so each is identified

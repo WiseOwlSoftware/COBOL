@@ -22,22 +22,32 @@ internal static class PlaceFacts
     /// null when the place is no part of a formal parameter that the compilation group can check. Asked of the finished
     /// place's own access paths, so a subitem, a subscripted element and a redefinition view of a formal answer as the
     /// formal does (§2023:14.9.4.4 GR12 raises at any reference "to" the parameter).</summary>
-    /// <para>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a
-    /// compile error here, never a dropped guard.</para>
-    internal static OmittedFormalGuard? RootGuard(Place place) => place switch
+    internal static OmittedFormalGuard? RootGuard(Place place) => StoragePath(place)?.Segments is [RootSegment root, ..] ? root.Guard : null;
+
+    /// <summary>The access path of the storage <paramref name="place"/> lies in: the item's own path, or its view's backing. Null for a special register or a report counter,
+    /// which no path of a record reaches.</summary>
+    /// <remarks>⛔ ONE ARM PER Place KIND, NO DISCARD (DESIGN-architecture-review §8.5 wave 2): a new kind is a compile error here.</remarks>
+    private static AccessPath? StoragePath(Place place) => place switch
     {
         TableAllPlace or NumericImagePlace or NationalBytesPlace or GroupImagePlace or BitImagePlace or NatImagePlace
-            or RefModPlace or OdoGroupPlace => RootGuard(((PlaceDecorator)place).Inner),
-        MemberPlace m => RootGuardOf(m.Path),
-        DynTablePlace t => RootGuardOf(t.Path),
-        RedefViewPlace v => RootGuardOf(v.Backing),
-        // A level-66 alias reaches the formal through its leaves, all items of one record, so the first guarded leaf answers.
-        RenamesPlace n => n.Leaves.Select(RootGuard).FirstOrDefault(g => g is not null),
-        // The special registers and the report counters are no part of a formal parameter.
+            or RefModPlace or OdoGroupPlace => StoragePath(((PlaceDecorator)place).Inner),
+        MemberPlace m => m.Path,
+        DynTablePlace t => t.Path,
+        RedefViewPlace v => v.Backing,
+        // The leaves of a level-66 alias are items of one record, none subject to an OCCURS clause (§2023:13.18.45.3 SR3), so any of them states the record's root.
+        RenamesPlace n => n.Leaves.Select(StoragePath).FirstOrDefault(p => p is not null),
         CapacityRegisterPlace or ReportSumCounterPlace or ReportPageCounterPlace or DebugRegisterPlace or ExceptionObjectPlace => null,
     };
 
-    private static OmittedFormalGuard? RootGuardOf(AccessPath path) => path.Segments is [RootSegment root, ..] ? root.Guard : null;
+    /// <summary>The path of the innermost dynamic-capacity table element <paramref name="place"/> is or lies in, ending at that element's <see cref="DynTableSegment"/>, or null
+    /// when it is part of no dynamic-capacity table.</summary>
+    internal static AccessPath? DynamicElement(Place place)
+    {
+        if (StoragePath(place) is not { } path) return null;
+        for (int i = path.Segments.Count - 1; i >= 0; i--)
+            if (path.Segments[i] is DynTableSegment) return new AccessPath([.. path.Segments.Take(i + 1)]);
+        return null;
+    }
 
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the

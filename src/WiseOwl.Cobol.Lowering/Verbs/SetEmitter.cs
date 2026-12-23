@@ -113,10 +113,10 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <summary>SET [SIZE OF] data-name TO n (ISO §2023:14.9.39 Format 16, COBOL-2023): evaluate the amount ONCE, then
     /// resize the dynamic-length item's native string in place — <c>CobolDynString.SetSize</c> space-fills grown
     /// positions (GR39), drops trailing ones on shrink, clamps above the LIMIT and floors a negative to 0
-    /// (GR37/GR38), and raises the nonfatal EC-STORAGE-NOT-AVAIL on the clamp/negative legs through the engine's
-    /// ambient (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair — the gate this statement's EC wrapper set —
+    /// (GR37/GR38); the item takes the result, and then the nonfatal EC-STORAGE-NOT-AVAIL of those legs is raised through
+    /// the engine's ambient (EC-STORAGE-NOT-AVAIL → StorageNotAvailChecking) pair — the gate this statement's EC wrapper set —
     /// so the raise also runs the §2023:14.6.13.1.4 #3 declarative selection (kb/Work PB367b).</summary>
-    public ImmutableArray<EmitStmt> EmitSetSize(BoundSetSize s) => [SetNodes.Size(ctx, num, s)];
+    public ImmutableArray<EmitStmt> EmitSetSize(BoundSetSize s) => SetNodes.Size(ctx, num, s);
 
     /// <summary>SET CONTENT OF identifier-14 … TO … (ISO §2023:14.9.39.2 Format 15, numeric-content) —
     /// one store per receiver, each with the content the binder computed for THAT receiver's data description.

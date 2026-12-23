@@ -59,6 +59,8 @@ internal sealed partial class CallEmitter(EmitContext ctx, NumericRenderer num, 
         // before either EXCEPTION phrase reads it.
         var receivers = BoundCallProgram.Receivers(c.Args, c.Returning).ToList();
         stmts.AddRange(brackets.Identify(receivers));
+        // §2023:14.9.4.3 SR5, SR9: receiving operands; the argument of a function is a sending one (docs/conformance D-DYNREF)
+        stmts.AddRange(Tree.Places.ReferenceElements(receivers, c.IsFunction ? AccessDir.Sending : AccessDir.Receiving));
         // §2023:14.9.4.4 GR3d's ACTIVATING half: this statement's TURN state.
         var invocation = b.Do(Invocation(c, argMismatchChecking: EnabledProgramNames().Contains("EC-PROGRAM-ARG-MISMATCH")));
         var ecProg = EnabledProgramNames();
