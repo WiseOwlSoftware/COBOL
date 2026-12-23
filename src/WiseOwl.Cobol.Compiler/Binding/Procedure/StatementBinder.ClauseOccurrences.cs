@@ -40,13 +40,15 @@ public sealed partial class StatementBinder
             // the operand names what the element that writes the clause sees (§2023:11.7.4 GR5), whichever unit's phase reads it
             using var scope = data.EnterScopeOf(pending.Table ?? pending.Item);
             using var evaluations = data.Procedure.OperandEvaluations.Enter(default);
+            var temporaries = new List<DataItem>();
+            using var owner = data.Procedure.TemporaryOwner.Enter(temporaries);
             var mark = Window.Mark;
             var failure = Ctx.Refs.Subscripts.ReadSubscripts(pending.Written, pending.Item, SubscriptBinder.SubscriptGroupOf(pending.Written),
                 out var positions);
             var steps = Window.DrainPerEvaluation(mark);
             if (failure is null)
             {
-                var evaluated = Evaluated(positions, steps);
+                var evaluated = Evaluated(positions, steps, temporaries);
                 pending.Occurrence.Rebind(pending.Occurrence.ReadByProcedurePhase && global.Contains(pending.Occurrence) ? ByMember(evaluated) : evaluated);
             }
             else if (failure.Outcome == RefOutcome.Deferred) data.ReportClauseSubscriptNeedsTemporary(pending.Face, pending.Written);
@@ -63,7 +65,7 @@ public sealed partial class StatementBinder
     /// into a temporary one of <paramref name="positions"/> reads, and each run belongs to that position: a clause that reads its positions
     /// in any order still runs every position's steps exactly when it reads it. A step after the last such store has no position, which
     /// no subscript produces, and is a compiler defect.</summary>
-    private static IReadOnlyList<Position> Evaluated(IReadOnlyList<Position> positions, List<BoundStatement>? steps)
+    private static IReadOnlyList<Position> Evaluated(IReadOnlyList<Position> positions, List<BoundStatement>? steps, IReadOnlyList<DataItem> temporaries)
     {
         if (steps is null) return positions;
         var result = positions.ToArray();
@@ -74,7 +76,7 @@ public sealed partial class StatementBinder
             if (step is not BoundPositionValue { Temp.Item: var temp }) continue;
             int reader = Array.FindIndex(result, p => ReadOf(p) is PositionItemRead read && ReferenceEquals(read.Item, temp));
             if (reader < 0) continue;   // an inner temporary: an argument of the position's own expression
-            result[reader] = new PositionEvaluated(run, ReadOf(result[reader]));
+            result[reader] = new PositionEvaluated(run, ReadOf(result[reader]), temporaries);
             run = [];
         }
         if (run.Count > 0)
@@ -88,7 +90,7 @@ public sealed partial class StatementBinder
     /// is evaluated by a member of this program's class, one with no steps too, because the storage it reads (an item of a record held in
     /// a storage cell) is this program's.</summary>
     private static IReadOnlyList<Position> ByMember(IReadOnlyList<Position> positions) =>
-        [.. positions.Select(p => p is PositionEvaluated || p.Int32Literal is not null ? p : new PositionEvaluated([], p))];
+        [.. positions.Select(p => p is PositionEvaluated || p.Int32Literal is not null ? p : new PositionEvaluated([], p, []))];
 
     /// <summary>The occurs-depending <paramref name="table"/>, its ancestors and its descendants (<see cref="DataBinder.EvaluatedOdoItems"/>).</summary>
     private void MarkEvaluatedOdo(DataItem table)

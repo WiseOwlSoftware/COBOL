@@ -104,6 +104,13 @@ internal sealed class ProcedureBindState
     /// (<c>PtrBindBasedAndAddressablesPass.ResolveStorageClaimHead</c>) enters it for the one method whose names it resolves.</summary>
     public Cursor<OoMethodDataScope?> ActiveMethodScope { get; } = new(null);
 
+    /// <summary>⛔ WHOSE ACTIVATION HOLDS THE COMPILER TEMPORARIES NOW BEING MADE (<c>CompilerTemps.Create</c>): the list of the method whose
+    /// statements are being bound (<see cref="OoMethodBinding.Temporaries"/>), or of the clause operand whose evaluation the steps being bound
+    /// are (<see cref="PositionEvaluated.Temporaries"/>), each a local of the code that runs them; null for a program or a function, whose
+    /// class instance is its activation, so a field of it already belongs to one activation. It is not <see cref="ActiveMethodScope"/>:
+    /// a clause of an object's item that a method's statement evaluates (VALIDATE) sees the object's names and runs in the method.</summary>
+    public Cursor<List<DataItem>?> TemporaryOwner { get; } = new(null);
+
     /// <summary>The subject of the data description entry whose clause is CURRENTLY being bound (<see cref="DataBinder.EnterEntryClauseOf"/>); null
     /// while a statement binds. A data-name lookup made while it is entered takes the names of the groups above the subject as implicit
     /// qualifiers (§2023:8.4.2.2.1 SR5; <c>SymbolTable.IdentifyDataName</c>).</summary>
