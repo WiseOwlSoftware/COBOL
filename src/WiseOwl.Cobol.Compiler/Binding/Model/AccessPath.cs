@@ -223,10 +223,14 @@ public sealed record FixedTableSegment : AccessSegment
     /// <summary>The OCCURS DEPENDING bound the reference itself tests, when attached.</summary>
     public OdoReferenceCheck? Odo { get; init; }
 
+    /// <summary>The table's highest permissible occurrence number (§2023:8.4.2.3.4 GR2), which a test of the subscript with no access of the element compares with.</summary>
+    public int Highest { get; init; }
+
     private FixedTableSegment(Position oneBasedIndex, TypeSource type, OdoReferenceCheck? odo) : base(type) => (OneBasedIndex, Odo) = (oneBasedIndex, odo);
 
     /// <summary>One occurrence of the table <paramref name="item"/>, typed as its element: the ONE way a producer that has the item builds this step.</summary>
-    public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, new TypeSource.ElementOf(item), odo) { }
+    public FixedTableSegment(Position oneBasedIndex, DataItem item, OdoReferenceCheck? odo = null) : this(oneBasedIndex, new TypeSource.ElementOf(item), odo) =>
+        Highest = item.Occurs ?? throw new InvalidOperationException($"'{item.DisplayName}' is no fixed table");
 }
 
 /// <summary>⛔ §2023:13.18.38.4 GR7 AT AN ELEMENT REFERENCE: "At the time the subject of entry is

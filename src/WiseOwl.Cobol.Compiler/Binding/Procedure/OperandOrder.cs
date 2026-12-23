@@ -70,6 +70,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
 {
     private readonly OperandEvaluationWindow _window = window;
     private readonly Stack<Window> _open = new();
+    private readonly DataBinder _data = ctx.Data;
 
     private DrainQueue<BoundStatement> Pending => ctx.Data.Procedure.PendingPreOps;
 
@@ -131,12 +132,15 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         /// (an intrinsic function's argument: <c>FunctionValueField</c>) and false when only its value is (a
         /// user-defined function's BY CONTENT / BY VALUE argument). Then a nested function whose returned value copies one of its
         /// arguments' items (<see cref="NeedsItsArguments"/>) is NOT frozen as a value, which keeps the value and loses the
-        /// item copied: its own arguments are frozen where they are and the call is read after them.</para></summary>
-        internal Dictionary<BoundOperand, BoundOperand> Freeze(IEnumerable<BoundOperand> candidates, bool describedValue = false)
+        /// item copied: its own arguments are frozen where they are and the call is read after them.</para>
+        /// <para><paramref name="identified"/> are the arguments that cross BY REFERENCE: they are not frozen, and the tests of their bounds are made where
+        /// they are written when a later argument activates something (<see cref="Holder.Test"/>).</para></summary>
+        internal Dictionary<BoundOperand, BoundOperand> Freeze(IEnumerable<BoundOperand> candidates, bool describedValue = false, IEnumerable<BoundOperand>? identified = null)
         {
             var frozen = new Dictionary<BoundOperand, BoundOperand>(ReferenceEqualityComparer.Instance);
             var wanted = new HashSet<BoundOperand>(candidates, ReferenceEqualityComparer.Instance);
-            if (wanted.Count == 0) return frozen;
+            var tested = new HashSet<BoundOperand>(identified ?? [], ReferenceEqualityComparer.Instance);
+            if (wanted.Count == 0 && tested.Count == 0) return frozen;
             // needs[i]: some LATER argument registered pre-ops, so entry i would be read after them.
             var needs = new bool[Entries.Count];
             bool later = false;
@@ -149,6 +153,13 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             for (int i = 0; i < Entries.Count; i++)
             {
                 var operand = Entries[i].Operand;
+                if (needs[i] && operand is BoundFieldOperand { Place: var place } && tested.Contains(operand))
+                {
+                    var holder = new Holder(owner, Entries[i].After + shift);
+                    holder.Test(place);
+                    shift += holder.Added;
+                    continue;
+                }
                 if (!needs[i] || !wanted.Contains(operand) || IsStable(operand)) continue;
                 if (owner.Hold(operand, Entries[i].After + shift, describedValue, out int added) is not { } replacement) continue;
                 shift += added;
@@ -205,24 +216,34 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         /// <summary>Bind the next operand, a data item whose content is sent (null: refused).</summary>
         internal Place? Item(Func<Place?> bind) => Take(bind, static (h, p) => p is null ? null : h.Item(p));
 
-        /// <summary>Bind the next operand, a receiving one: it is not held, and an activation its identification makes is a later operand's
-        /// to the operands before it. The statement's own wrap serves its property.</summary>
-        internal T Receiving<T>(Func<T> bind)
+        /// <summary>Bind the next operand, a receiving one (null: refused): it is identified and not held, and an activation its identification makes is a
+        /// later operand's to the operands before it. The statement's own wrap serves its property.</summary>
+        internal Place? Receiving(Func<Place?> bind)
         {
             var before = owner._window.Mark;
             var bound = bind();
-            Bound(before, null);
+            Identified(before, bound);
             return bound;
         }
 
-        /// <summary>State that the next operand is bound, <paramref name="before"/> being the mark from before it: <paramref name="hold"/> holds
-        /// it, and null says that it is a receiving operand or one no later operand can change. A property GET of a held operand takes the
-        /// operand's own place among the pre-ops (§2023:8.4.3.9.4 GR1), except the first operand's, which runs ahead of every pre-op
-        /// already.</summary>
-        internal void Bound(OperandEvaluationWindow.PendingMark before, Action<Holder>? hold)
+        /// <summary>State that the next operand is bound and only identified, <paramref name="before"/> being the mark from before it: a receiving
+        /// operand, or an argument that crosses BY REFERENCE. Its subscripts are evaluated where it is written, and the tests of its bounds, which are
+        /// part of the identification (§2023:14.6.4), are made there when a later operand activates something. <paramref name="place"/> is null for an
+        /// operand that names no place.</summary>
+        internal void Identified(OperandEvaluationWindow.PendingMark before, Place? place)
         {
             if (_settled) throw new InvalidOperationException("OperandOrder: an operand is bound after the sequence is settled");
-            if (hold is not null && _operands.Count > 0) owner._window.PlacePropertyGetsAtArgument(before);
+            _operands.Add((place is null ? null : h => h.Test(place), before.PreOps, owner.Pending.Mark()));
+        }
+
+        /// <summary>State that the next operand is bound, <paramref name="before"/> being the mark from before it: <paramref name="hold"/> holds
+        /// it. A property GET of a held operand takes the
+        /// operand's own place among the pre-ops (§2023:8.4.3.9.4 GR1), except the first operand's, which runs ahead of every pre-op
+        /// already.</summary>
+        internal void Bound(OperandEvaluationWindow.PendingMark before, Action<Holder> hold)
+        {
+            if (_settled) throw new InvalidOperationException("OperandOrder: an operand is bound after the sequence is settled");
+            if (_operands.Count > 0) owner._window.PlacePropertyGetsAtArgument(before);
             _operands.Add((hold, before.PreOps, owner.Pending.Mark()));
         }
 
@@ -287,6 +308,17 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
                 (BoundFieldOperand field, BoundFieldOperand { Place: var place }) => field with { Place = place },
                 _ => held with { ExpressionAsWritten = operand.ExpressionAsWritten },
             };
+        }
+
+        /// <summary>The tests of the bounds of <paramref name="place"/>, an operand that is identified and not held, made here
+        /// (<see cref="OperandIdentification.Test"/>).</summary>
+        internal void Test(Place place)
+        {
+            var identification = new OperandIdentification(owner._data);
+            identification.Test(place);
+            if (identification.Step() is not { } step) return;
+            owner.Pending.InsertAt(at + Added, step);
+            Added++;
         }
 
         /// <summary>The data item <paramref name="place"/> names, held.</summary>

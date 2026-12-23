@@ -294,7 +294,8 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
             if (args.Count > stated)
             {
                 int at = stated++;
-                order.Bound(beforeArg, args[at].Mode is CobolPassMode.Reference ? null : h =>
+                if (args[at].Mode is CobolPassMode.Reference) order.Identified(beforeArg, args[at].Place);
+                else order.Bound(beforeArg, h =>
                 {
                     var written = args[at];
                     args[at] = written.Value is { } value
