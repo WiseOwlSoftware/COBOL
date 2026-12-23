@@ -257,9 +257,9 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
     }
 
     /// <summary>The empty value of the field <paramref name="f"/> where its default is none: a fixed table has its number of empty
-    /// occurrences, a dynamic-capacity table none, a group that has such a field its empty record, a national or a boolean item no
-    /// character (its image is formed from the string itself), and the characters a redefined item is held as are none (its views read them). Null where the default serves: a number is zero, and a null character
-    /// item adds nothing to an image.</summary>
+    /// occurrences, a dynamic-capacity table none, a group that has such a field its empty record, and every field held as characters no
+    /// character: a character item, a number held as its image, the characters of a redefined item. Null where the default serves, a
+    /// number held as its value.</summary>
     private EmitExpr? EmptyOf(StructScope scope, PhysicalModel.Physical f, Subscripts occurrence)
     {
         var b = scope.B;
@@ -272,7 +272,7 @@ internal sealed partial class RecordStructEmitter(EmitContext ctx, PhysicalModel
         if (child.IsGroup)
             return phys.PhysicalChildrenOf(child).Any(c => EmptyOf(scope, c, occurrence) is not null)
                 ? b.Call(new MethodInstance(RuntimeRefs.CobolTable.Empty, [StructScope.Declared(f.Type)]), null) : null;
-        return NationalWindow.PositionsOf(child) is not null || BitLayout.IsBitLeaf(child) ? scope.S("") : null;
+        return f.Type is PrimitiveType { Kind: Primitive.String } ? scope.S("") : null;
     }
 
     /// <summary>How many OCCURS clauses an occurrence of <paramref name="item"/> is subject to, its own included.</summary>
