@@ -93,8 +93,15 @@ public readonly record struct CobolArg(CobolPassMode Mode, ManagedPointer Carrie
     [property: GeneratedCodeCallable] int Length = CobolArg.Unstated, [property: GeneratedCodeCallable] ActivationDescription? Description = null, CellPointer? Area = null,
     [property: GeneratedCodeCallable] MoveSending? Sending = null)
 {
-    /// <summary><see cref="Length"/> of an item with no fixed character length.</summary>
+    /// <summary><see cref="Length"/> of an item with no fixed character length, and <see cref="Occurrences"/> of one that states none.</summary>
     public const int Unstated = -1;
+
+    /// <summary>⛔ THE OCCURRENCES IN USE OF AN OCCURS DEPENDING GROUP PASSED BY CONTENT: the value of the DEPENDING operand, by which "the length of
+    /// the argument is determined" (§2023:14.8.2.2) and which is the capacity of its table opposite a dynamic-capacity one (§2023:8.5.1.12.3). Stated when
+    /// the occurrences share bytes (<see cref="GroupAtom.Packed"/>), because the length of the image on <see cref="Carrier"/> then does not tell it;
+    /// <see cref="Unstated"/> for every other argument.</summary>
+    [GeneratedCodeCallable]
+    public int Occurrences { get; init; } = Unstated;
 
     /// <summary>The description facts of this item that a dynamic CALL can compare with the activated unit's own
     /// (<see cref="BoundaryItem"/>).</summary>
@@ -1280,7 +1287,7 @@ public static class CobolArgAdapt
             ManagedPointer<CobolVarGroup> vp => vp,
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
                 ManagedPointer<CobolVarGroup>.OverField(
-                    () => VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms),
+                    () => VarGroupConversion.Reshape(FixedCarrier(args[i], sp), fixedShape, formalAtoms),
                     v => sp.Value = VarGroupConversion.OverlaidImage(sp.Value ?? "", fixedShape, v, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a variable-length group formal"),
         };
@@ -1334,7 +1341,7 @@ public static class CobolArgAdapt
                     : Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal of an incompatible shape"),
             ManagedPointer<CobolVarGroup> vp => ManagedPointer<CobolVarGroup>.Cell(vp.Value ?? CobolVarGroup.Empty),
             ManagedPointer<string> sp when FixedToVariableShape(args[i], sp, formalAtoms) is { } fixedShape =>
-                ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.FromImage(sp.Value ?? "", fixedShape, formalAtoms)),
+                ManagedPointer<CobolVarGroup>.Cell(VarGroupConversion.Reshape(FixedCarrier(args[i], sp), fixedShape, formalAtoms)),
             _ => Unreadable<CobolVarGroup>(args, i, "a BY VALUE variable-length group formal"),
         };
     }
@@ -1637,6 +1644,11 @@ public static class CobolArgAdapt
     /// null otherwise — the pair does not conform (§2023:14.8.2.2 via §2023:14.9.4.4 GR3d) and the caller takes the loud arm.</summary>
     private static GroupAtom[]? FixedToVariableShape(in CobolArg a, ManagedPointer<string> sp, GroupAtom[] formalAtoms) =>
         FixedShapeOf(a, sp) is var shape && GroupCompatibility.Walk(shape, formalAtoms) is null ? shape : null;
+
+    /// <summary>A fixed-length group argument as a carrier in its own shape: its image, with the occurrences in use when it states them
+    /// (<see cref="CobolArg.Occurrences"/>).</summary>
+    private static CobolVarGroup FixedCarrier(in CobolArg a, ManagedPointer<string> sp) =>
+        CobolVarGroup.OfImage(sp.Value ?? "") is var image && a.Occurrences == CobolArg.Unstated ? image : image.WithOccurrences(a.Occurrences);
 
     /// <summary>The ARGUMENT's atoms when <paramref name="a"/> is a variable-length group whose shape is not
     /// <paramref name="formalAtoms"/>' — the pair <see cref="VarGroupConversion.Reshape"/> and

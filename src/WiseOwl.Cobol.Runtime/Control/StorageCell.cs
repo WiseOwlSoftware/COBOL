@@ -82,6 +82,15 @@ public sealed class StorageCell
     [GeneratedCodeCallable]
     public void Received(long at, int width) => _received?.Mark([], at, width);
 
+    /// <summary><see cref="Received(long, int)"/> of a bit item: the <paramref name="bits"/> bits from bit <paramref name="at"/> of the area, for the
+    /// items of its byte that the store did not reach were not referenced (§2023:8.5.1.6.3).</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(long at, int bits) => _received?.MarkBits([], at, bits);
+
+    /// <summary><see cref="ReceivedBits(long, int)"/> in the element cell <paramref name="path"/> reaches.</summary>
+    [GeneratedCodeCallable]
+    public void ReceivedBits(ReadOnlySpan<long> path, long at, int bits) => _received?.MarkBits(path, at, bits);
+
     /// <summary>⛔ A STORE THROUGH A VIEW OF AN OCCURRENCE OF ONE OF THIS CELL'S DYNAMIC-CAPACITY TABLES:
     /// <see cref="Received(long, int)"/> in the element cell <paramref name="path"/> reaches (pairs of component ordinal and
     /// one-based occurrence number, outermost first, each ordinal in its own scope: an element cell numbers its components

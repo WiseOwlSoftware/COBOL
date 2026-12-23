@@ -660,6 +660,15 @@ WiseOwl.Cobol.Runtime.Globalization.LocaleTag.IsWellFormed.get -> bool
 WiseOwl.Cobol.Runtime.Globalization.LocaleTag.Language.get -> string!
 WiseOwl.Cobol.Runtime.Globalization.MonetaryFacts.GroupSizes.get -> System.Collections.Immutable.ImmutableArray<int>
 WiseOwl.Cobol.Runtime.GroupAtom.HoldsVariableElements.get -> bool
+static WiseOwl.Cobol.Runtime.GroupCompatibility.CarriedAlike(WiseOwl.Cobol.Runtime.GroupAtom![]! from, WiseOwl.Cobol.Runtime.GroupAtom![]! to) -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.get -> int
+WiseOwl.Cobol.Runtime.GroupAtom.ElementBits.init -> void
+WiseOwl.Cobol.Runtime.GroupAtom.Packed.get -> bool
+WiseOwl.Cobol.Runtime.CobolVarGroup.WithOccurrences(int occurrences) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.get -> int
+WiseOwl.Cobol.Runtime.CobolArg.Occurrences.init -> void
+WiseOwl.Cobol.Runtime.GroupAtom.National.get -> bool
+WiseOwl.Cobol.Runtime.GroupAtom.National.init -> void
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.get -> int
 WiseOwl.Cobol.Runtime.GroupAtom.Occurs.init -> void
 WiseOwl.Cobol.Runtime.GroupMismatch.Atom.get -> WiseOwl.Cobol.Runtime.GroupAtom?
@@ -1453,6 +1462,8 @@ WiseOwl.Cobol.Runtime.StandardDataPart
 WiseOwl.Cobol.Runtime.StandardDataPart.StandardDataPart(int offset, int width, WiseOwl.Cobol.Runtime.NumProfile? profile = null, int count = 1, WiseOwl.Cobol.Runtime.StandardDataPart![]? members = null) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(System.ReadOnlySpan<long> path, long at, int width) -> void
 WiseOwl.Cobol.Runtime.StorageCell.Received(long at, int width) -> void
+WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(System.ReadOnlySpan<long> path, long at, int bits) -> void
+WiseOwl.Cobol.Runtime.StorageCell.ReceivedBits(long at, int bits) -> void
 WiseOwl.Cobol.Runtime.StorageCell.VarGroupAt(int fixedAt, int width, int dynBase, System.ReadOnlySpan<int> dynFixedAt, System.ReadOnlySpan<int> dynTable, WiseOwl.Cobol.Runtime.OdoTail tail, int count, WiseOwl.Cobol.Runtime.CellGroupShape?[]? elems = null, bool byReference = false) -> WiseOwl.Cobol.Runtime.CobolVarGroup!
 WiseOwl.Cobol.Runtime.TypeIdentityText
 WiseOwl.Cobol.Runtime.VarComponent
@@ -2246,3 +2257,8 @@ static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
 static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NextReportItem = -6 -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
+static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected, int left) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentOutcomeOf(int selected, bool fatal, int left) -> int
+WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.ArgumentObjectOutcomeOf(int selected, int left) -> int

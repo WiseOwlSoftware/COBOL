@@ -150,8 +150,8 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// exact than the classifier's (<c>NumericLaneDriftTests.AnArgumentsLane_AtAReceiverScale_IsNeverLessExactThanAtScaleZero</c>).</summary>
     internal ReceiverContext ArgumentReceiver(bool integerPosition) => _rcv with
     {
-        Real = false, FloatEdited = false, Single = false, FloatSignificandDigits = 0,
-        KeepsSignificance = NumericLanes.ArgumentKeepsSignificance(_rcv.IsFloatingPoint || _rcv.KeepsSignificance, integerPosition),
+        Real = false, FloatEdited = false, Single = false, FloatSignificandDigits = 0, FloatInSet = false,
+        KeepsSignificance = NumericLanes.ArgumentKeepsSignificance(_rcv.ArgumentsKeepSignificance, integerPosition),
     };
 
     /// <summary>Whether the value now being rendered IS the value transferred to a single resultant identifier —
@@ -178,12 +178,26 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         try
         {
             NumX x = e.Accept(this);
-            if (outermost && rcv.LandsAsBinary64 && !x.Real
-                && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext))
-                x = new NumX(RealOf(x), 0, Real: true);
+            if (outermost) x = Delivered(x, e, rcv);
             return keepWide ? x : Settle(x, rcv, outermost);
         }
         finally { _rcv = saved; _sending = savedEx; _outermost = savedOut; }
+    }
+
+    /// <summary>⛔ THE VALUE OF <paramref name="e"/>, rendered in the context in force, as the binary64 or binary32 resultant <paramref name="resultant"/> takes it: a value that is an
+    /// approximation of an exact one by round-to-nearest (<see cref="FunctionValueLane.DeliversByNearest"/>), every other as it is, for the resultant's own rounding.</summary>
+    private NumX Delivered(NumX x, BoundExpr e, in ReceiverContext resultant) =>
+        resultant.LandsAsBinary64 && !x.Real && FunctionValueLane.DeliversByNearest(e, CurrentLaneContext) ? new NumX(RealOf(x), 0, Real: true) : x;
+
+    /// <summary>One initial evaluation's value <paramref name="x"/> of <paramref name="e"/>, rendered for the SET <paramref name="set"/> of resultants, as the final transfer to
+    /// <paramref name="resultant"/>: what <see cref="Render"/> delivers where that resultant is the only one.</summary>
+    public NumX SettleOfSet(NumX x, BoundExpr e, in ReceiverContext set, in ReceiverContext resultant)
+    {
+        using var arithmetic = ctx.InOperationArithmetic(e);
+        var saved = _rcv;
+        _rcv = set;
+        try { return Settle(Delivered(x, e, resultant), resultant, outermost: true); }
+        finally { _rcv = saved; }
     }
 
     /// <summary>⛔ SETTLE AN EXACT INTERMEDIATE (<see cref="NumX.Wide"/>, and the run-time-scaled
@@ -1049,7 +1063,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// <summary>The receiver facts the lane of an expression rendered now depends on (<see cref="LaneContext"/>).</summary>
     internal LaneContext CurrentLaneContext =>
         new(ctx.CurrentOptions.Arithmetic, _rcv.Real, _rcv.Scale, _rcv.FloatEdited, _rcv.KeepsSignificance,
-            ChecksIntermediateRange);
+            ChecksIntermediateRange, _rcv.FloatInSet);
 
     /// <summary>⛔ THE RENDERED CARRIER AGREES WITH THE NODE'S LANE, OR THE COMPILATION STOPS: the lane of
     /// every numeric node is <see cref="NumericLanes.LaneOf"/>, the one function the type 6 classifier also reads, and a node the
