@@ -710,7 +710,8 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitPlaceVisitor<EmitType>.Visit(CapturedPlace n)
     {
         if (!_environments.TryGetValue(n.EnvironmentId, out var environment)) Report(n, $"closure environment {n.EnvironmentId} is not in scope");
-        else if (!environment.Any(f => f.Id == n.Variable.Id)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
+        // by its name too: a local of another builder can have the id of the variable held, and would then read that variable
+        else if (!environment.Any(f => f.Id == n.Variable.Id && f.Name == n.Variable.Name)) Report(n, $"closure environment {n.EnvironmentId} does not hold variable '{n.Variable.Name}'");
         return n.Type;
     }
 
