@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.11-File-position-indicator", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.4 GR3b"}
+{"verdict": "FAIL", "bucket": "output: 9.1.11-File-position-indicator", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.4 GR3b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.11-File-position-indicator"}}}

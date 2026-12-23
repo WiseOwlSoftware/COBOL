@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.44@2002-LOG10-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.2 p3"}
+{"verdict": "FAIL", "bucket": "output: 15.44@2002-LOG10-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.2 p3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.44@2002-LOG10-FUNCTION"}}}

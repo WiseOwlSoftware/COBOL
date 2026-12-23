@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.5.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.5.3 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.2.5@2002-OBJECT-COMPUTER-PARAGRAPH"}}}

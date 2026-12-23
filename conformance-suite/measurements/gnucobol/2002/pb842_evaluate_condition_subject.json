@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: condition expression found where decimal expression was expected", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.12.2 SR7b"}
+{"verdict": "FAIL", "bucket": "compile: condition expression found where decimal expression was expected", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.12.2 SR7b", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: condition expression found where decimal expression was expected"}}}

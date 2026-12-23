@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O", "cause": "gnucobol-nonconformance", "citation": "§1985:IX.1.3.4 GRL2.1"}
+{"verdict": "FAIL", "bucket": "output: IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O", "cause": "gnucobol-nonconformance", "citation": "§1985:IX.1.3.4 GRL2.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O"}}}

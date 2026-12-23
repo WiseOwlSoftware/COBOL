@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid RETURNING field", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.2.2 SRL3.4"}
+{"verdict": "FAIL", "bucket": "compile: invalid RETURNING field", "cause": "gnucobol-nonconformance", "citation": "§2002:14.7.2.2 SRL3.4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid RETURNING field"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.18.64-VARYING", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.64.4 GR5"}
+{"verdict": "FAIL", "bucket": "output: 13.18.64-VARYING", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.64.4 GR5", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.18.64-VARYING"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: IV.4.2.2.2.3@1985-Figurative-Constant-Values", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.5.2 SR3"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: IV.4.2.2.2.3@1985-Figurative-Constant-Values", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.1.2.5.2 SR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: IV.4.2.2.2.3@1985-Figurative-Constant-Values"}}}

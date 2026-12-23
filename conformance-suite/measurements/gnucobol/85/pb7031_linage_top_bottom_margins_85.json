@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.3.7@1985-LINAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.4.7.4 GR16"}
+{"verdict": "FAIL", "bucket": "output: VII.3.7@1985-LINAGE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.4.7.4 GR16", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.3.7@1985-LINAGE-CLAUSE"}}}

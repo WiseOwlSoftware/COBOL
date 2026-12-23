@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.6@1985-ADD-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.6.4 GR3"}
+{"verdict": "FAIL", "bucket": "output: VI.6.6@1985-ADD-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.6.4 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.6@1985-ADD-STATEMENT"}}}

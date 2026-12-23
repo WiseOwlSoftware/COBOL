@@ -1,1 +1,1 @@
-{"verdict": "NOT APPLICABLE"}
+{"verdict": "FAIL", "bucket": "compile: ADVANCING ON LOCK is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR19", "defects": ["PB8565"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: ADVANCING ON LOCK is not implemented [-Wpending]"}}}

@@ -1,1 +1,1 @@
-{"verdict": "PASS"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.5.12@1985-SIGN-CLAUSE"}}, "judged": {"output: VI.5.12@1985-SIGN-CLAUSE": {"cause": "unclassified"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR14"}
+{"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR14", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.3.8@1985-RECORD-CLAUSE"}}}

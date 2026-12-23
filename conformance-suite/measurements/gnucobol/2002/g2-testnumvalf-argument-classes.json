@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.77@2002-TEST-NUMVAL-F-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.77.2 AR1"}
+{"verdict": "FAIL", "bucket": "output: 15.77@2002-TEST-NUMVAL-F-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§2002:15.77.2 AR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.77@2002-TEST-NUMVAL-F-FUNCTION"}}}

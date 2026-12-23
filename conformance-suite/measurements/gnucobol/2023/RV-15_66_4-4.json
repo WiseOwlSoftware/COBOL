@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION NATIONAL-OF", "cause": "gnucobol-nonconformance", "citation": "§2023:15.66.4 RV4"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION NATIONAL-OF", "cause": "gnucobol-nonconformance", "citation": "§2023:15.66.4 RV4", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION NATIONAL-OF"}}}

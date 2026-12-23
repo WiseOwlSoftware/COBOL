@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.2.2 SR12"}
+{"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.2.2 SR12", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.8.4.4-Simple-class-condition", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.4.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: 8.8.4.4-Simple-class-condition", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.4.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.8.4.4-Simple-class-condition"}}}

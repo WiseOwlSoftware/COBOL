@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: III@1985-section-preamble", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.20.4 GR3"}
+{"verdict": "FAIL", "bucket": "output: III@1985-section-preamble", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.20.4 GR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: III@1985-section-preamble"}}}

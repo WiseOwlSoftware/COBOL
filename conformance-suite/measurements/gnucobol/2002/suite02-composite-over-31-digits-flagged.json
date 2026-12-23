@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.6.6@2002-ARITHMETIC-STATEMENTS", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.6 SR2a"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.6.6@2002-ARITHMETIC-STATEMENTS", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.6.6@2002-ARITHMETIC-STATEMENTS"}}}

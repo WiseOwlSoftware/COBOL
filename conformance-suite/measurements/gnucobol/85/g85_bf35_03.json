@@ -1,1 +1,1 @@
-{"verdict": "NO VERDICT", "bucket": "runaway: the program wrote past the harness's output limit", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.7.4 GR1"}
+{"verdict": "NO VERDICT", "bucket": "runaway: the program wrote past the harness's output limit", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.7.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "runaway: the program wrote past the harness's output limit"}}}

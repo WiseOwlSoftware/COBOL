@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IV.4.2@1985-LANGUAGE-STRUCTURE", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.2.1 SR2"}
+{"verdict": "FAIL", "bucket": "output: IV.4.2@1985-LANGUAGE-STRUCTURE", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.2.1 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IV.4.2@1985-LANGUAGE-STRUCTURE"}}}

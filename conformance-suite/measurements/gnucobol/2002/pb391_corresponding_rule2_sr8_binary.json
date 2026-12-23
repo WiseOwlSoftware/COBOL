@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.5 GR2"}
+{"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.5 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.25-MOVE"}}}

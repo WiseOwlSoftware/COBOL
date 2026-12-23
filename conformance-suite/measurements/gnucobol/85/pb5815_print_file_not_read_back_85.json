@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.2.6.3"}
+{"verdict": "FAIL", "bucket": "output: VII.4.3@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VII.2.6.3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.4.3@1985-OPEN-STATEMENT"}}}

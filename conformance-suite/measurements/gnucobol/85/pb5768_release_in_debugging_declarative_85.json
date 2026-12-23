@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XI.4.2@1985-RELEASE-STATEMENT", "cause": "non-portable-test"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}

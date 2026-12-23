@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VII.4.5@1985-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VIII.4.6.4 GR7"}
+{"verdict": "FAIL", "bucket": "output: VII.4.5@1985-REWRITE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VIII.4.6.4 GR7", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VII.4.5@1985-REWRITE-STATEMENT"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.38.3 SR27"}
+{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.38.3 SR27", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: initializer element is not constant"}}, "judged": {"compile: initializer element is not constant": {"cause": "unclassified"}}}

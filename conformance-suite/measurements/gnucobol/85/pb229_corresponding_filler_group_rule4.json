@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.6-CORRESPONDING", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 14.7.6-CORRESPONDING", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.3 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.6-CORRESPONDING"}}}

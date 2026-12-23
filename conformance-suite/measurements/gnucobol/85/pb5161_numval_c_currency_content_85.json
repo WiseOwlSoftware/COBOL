@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: A.2.30@1985-NUMVAL-C-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§1989:A.2.30.3 AR1"}
+{"verdict": "FAIL", "bucket": "output: A.2.30@1985-NUMVAL-C-FUNCTION", "cause": "gnucobol-nonconformance", "citation": "§1989:A.2.30.3 AR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: A.2.30@1985-NUMVAL-C-FUNCTION"}}}

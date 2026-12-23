@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.13.2-Successful-completion", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR24a"}
+{"verdict": "FAIL", "bucket": "output: 9.1.13.2-Successful-completion", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.29.3 GR24a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 9.1.13.2-Successful-completion"}}}

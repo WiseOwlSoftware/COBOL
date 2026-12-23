@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: IV.4.3.8.3@1985-Function-Identifier", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.3.8.3.4 GR2"}
+{"verdict": "FAIL", "bucket": "output: IV.4.3.8.3@1985-Function-Identifier", "cause": "gnucobol-nonconformance", "citation": "§1985:IV.4.3.8.3.4 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: IV.4.3.8.3@1985-Function-Identifier"}}}

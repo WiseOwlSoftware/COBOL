@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.12@2002-I-O-status", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.6 GR4b"}
+{"verdict": "FAIL", "bucket": "output: 9.1.12@2002-I-O-status", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.6 GR4b", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}

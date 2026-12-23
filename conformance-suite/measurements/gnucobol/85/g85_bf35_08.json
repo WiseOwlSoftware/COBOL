@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.4.6@1985-SUPPRESS-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.6.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: XIII.4.6@1985-SUPPRESS-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.6.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.4.6@1985-SUPPRESS-STATEMENT"}}}

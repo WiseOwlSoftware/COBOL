@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.3 p2"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.3 p2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: object-oriented COBOL is not supported"}}, "judged": {"compile: object-oriented COBOL is not supported": {"cause": "unclassified"}}}

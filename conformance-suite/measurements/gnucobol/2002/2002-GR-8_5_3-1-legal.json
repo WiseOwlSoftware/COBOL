@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.5@2002-Data-description-and-representation", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 8.5@2002-Data-description-and-representation", "cause": "gnucobol-nonconformance", "citation": "§2002:8.5.3 GR1", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}, "judged": {"abend: the compiler crashed": {"cause": "unclassified"}}}

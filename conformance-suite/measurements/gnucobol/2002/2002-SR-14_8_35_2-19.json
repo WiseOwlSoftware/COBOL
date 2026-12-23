@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: POINTER TO type-name is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.35.2 SR19"}
+{"verdict": "FAIL", "bucket": "compile: POINTER TO type-name is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.35.2 SR19", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: POINTER TO type-name is not implemented [-Wpending]"}}}

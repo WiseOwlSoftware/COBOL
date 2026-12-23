@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.3.13@1985-GROUP-INDICATE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.6.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: XIII.3.13@1985-GROUP-INDICATE-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.4.6.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.13@1985-GROUP-INDICATE-CLAUSE"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.7-Linkage-section", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.61.3 GR12"}
+{"verdict": "FAIL", "bucket": "output: 13.7-Linkage-section", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.61.3 GR12", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.7-Linkage-section"}}}

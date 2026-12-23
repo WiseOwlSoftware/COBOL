@@ -4,7 +4,11 @@
       *> accept: [85]
       *> requires: [A.3-28]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the implementor chooses which forms of the
+      *> RERUN clause exist (§1985:VII.2.12.4 GR2: "The implementor
+      *> must provide at least one of the specified forms").
       *> §1985:VII.2.12.4 GR2 (THE RERUN CLAUSE). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

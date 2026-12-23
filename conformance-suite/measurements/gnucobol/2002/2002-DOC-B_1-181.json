@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: B@2002-Rules", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45.3 GR3e"}
+{"verdict": "FAIL", "bucket": "output: B@2002-Rules", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45.3 GR3e", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: B@2002-Rules"}}}

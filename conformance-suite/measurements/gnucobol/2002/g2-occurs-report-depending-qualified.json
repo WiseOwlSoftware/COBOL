@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: <command-line>: warning: 'N' redefined", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: initializer element is not constant"}}, "judged": {"compile: initializer element is not constant": {"cause": "unclassified"}}}

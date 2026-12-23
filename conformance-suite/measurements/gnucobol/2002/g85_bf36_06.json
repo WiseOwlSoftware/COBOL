@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.35.3 GR4c"}
+{"verdict": "FAIL", "bucket": "output: XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.35.3 GR4c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY"}}}

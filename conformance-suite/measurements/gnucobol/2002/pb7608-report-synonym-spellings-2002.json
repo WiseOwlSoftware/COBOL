@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected NUMBER, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.33.2 SR2"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected NUMBER, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.33.2 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected NUMBER, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#"}}}

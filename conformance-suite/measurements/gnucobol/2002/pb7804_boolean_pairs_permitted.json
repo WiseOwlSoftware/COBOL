@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: B# should be COMP-X/COMP-# for logical operator", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: B# should be COMP-X/COMP-# for logical operator", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: B# should be COMP-X/COMP-# for logical operator"}}}

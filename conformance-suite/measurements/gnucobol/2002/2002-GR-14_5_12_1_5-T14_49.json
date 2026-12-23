@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: OBJECTS is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.22.3 GR5"}
+{"verdict": "FAIL", "bucket": "compile: OBJECTS is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.22.3 GR5", "versions": {"3.3-dev r5825": {"verdict": "NO VERDICT", "bucket": "abend: the compiler crashed"}}, "judged": {"abend: the compiler crashed": {"cause": "unclassified"}}}

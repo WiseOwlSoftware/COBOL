@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.1.2@1985-LANGUAGE-CONCEPTS", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.5 GR5"}
+{"verdict": "FAIL", "bucket": "output: XIII.1.2@1985-LANGUAGE-CONCEPTS", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.5.5 GR5", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.1.2@1985-LANGUAGE-CONCEPTS"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "compile: line not terminated by a newline [-Wmissing-newline]", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: note: try \"iconv -f UTF-#LE -t UTF-# 'N' -o 'N'"}}, "judged": {"compile: note: try \"iconv -f UTF-#LE -t UTF-# 'N' -o 'N'": {"cause": "unclassified"}}}

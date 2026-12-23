@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:15.13.3 RV2"}
+{"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:15.13.3 RV2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 12.3.7-SPECIAL-NAMES"}}}

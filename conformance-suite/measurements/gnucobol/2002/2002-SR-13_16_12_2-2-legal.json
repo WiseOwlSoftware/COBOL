@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.12.2 SR2"}
+{"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause", "cause": "gnucobol-nonconformance", "citation": "§2002:13.16.12.2 SR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.16.12@2002-CODE-clause"}}}

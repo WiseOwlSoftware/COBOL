@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected intrinsic function name", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected intrinsic function name", "cause": "unclassified", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: object-oriented COBOL is not supported"}}, "judged": {"compile: object-oriented COBOL is not supported": {"cause": "unclassified"}}}

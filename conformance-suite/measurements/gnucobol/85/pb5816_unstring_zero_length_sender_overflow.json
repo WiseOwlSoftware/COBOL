@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.27@1985-UNSTRING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.27.4 GR13"}
+{"verdict": "FAIL", "bucket": "output: VI.6.27@1985-UNSTRING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.27.4 GR13", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VI.6.27@1985-UNSTRING-STATEMENT"}}}

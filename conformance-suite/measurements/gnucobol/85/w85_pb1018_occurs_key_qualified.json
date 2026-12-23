@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: a subscripted data-item cannot be used here", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.8.3 SR3"}
+{"verdict": "FAIL", "bucket": "compile: a subscripted data-item cannot be used here", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.5.8.3 SR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: a subscripted data-item cannot be used here"}}}

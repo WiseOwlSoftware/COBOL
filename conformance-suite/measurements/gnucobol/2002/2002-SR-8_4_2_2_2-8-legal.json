@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.2.2@2002-FUNCTION-IDENTIFIER", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR8"}
+{"verdict": "FAIL", "bucket": "output: 8.4.2.2@2002-FUNCTION-IDENTIFIER", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR8", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.2@2002-FUNCTION-IDENTIFIER"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: A.1-Implementor-defined-language-element-list", "cause": "non-portable-test"}
+{"verdict": "FAIL", "bucket": "output: A.1-Implementor-defined-language-element-list", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: numeric field exceeds # digits"}}, "judged": {"compile: numeric field exceeds # digits": {"cause": "unclassified"}}}

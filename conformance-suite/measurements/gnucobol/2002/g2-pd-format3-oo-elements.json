@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: 'N' is a reserved word, but isn't supported", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.2 SR12", "defects": ["PB8533"]}
+{"verdict": "FAIL", "bucket": "compile: 'N' is a reserved word, but isn't supported", "cause": "gnucobol-nonconformance", "citation": "§2002:14.1.2 SR12", "defects": ["PB8533"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: invalid source for MOVE"}}, "judged": {"compile: invalid source for MOVE": {"cause": "unclassified"}}}

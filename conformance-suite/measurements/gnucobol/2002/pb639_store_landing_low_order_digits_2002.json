@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.7.5-SIZE-ERROR-phrase-and-size-error", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.5 Table 14 row 103"}
+{"verdict": "FAIL", "bucket": "output: 14.7.5-SIZE-ERROR-phrase-and-size-error", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.5 Table 14 row 103", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.5-SIZE-ERROR-phrase-and-size-error"}}}

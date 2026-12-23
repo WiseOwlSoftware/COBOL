@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.8.4.1.1@2002-RELATION-CONDITIONS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.1.1 p5"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}

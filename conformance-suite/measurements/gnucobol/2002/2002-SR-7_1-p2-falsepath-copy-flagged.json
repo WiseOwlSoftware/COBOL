@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.1@2002-Text-manipulation", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.1@2002-Text-manipulation", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 7.1@2002-Text-manipulation"}}}

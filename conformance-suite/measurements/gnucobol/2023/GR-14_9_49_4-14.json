@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.49.4 GR14"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CLASS", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.49.4 GR14", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected OBJECT"}}, "judged": {"compile: syntax error, unexpected OBJECT": {"cause": "unclassified"}}}

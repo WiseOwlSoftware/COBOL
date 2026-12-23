@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CONSTANT, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2023:13.10.3 SR11"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CONSTANT, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#", "cause": "gnucobol-nonconformance", "citation": "§2023:13.10.3 SR11", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected CONSTANT, expecting DISPLAY or DISPLAY-# or NATIONAL or UTF-#"}}}

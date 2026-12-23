@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.2.2-Qualification", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.35.4 GR5c"}
+{"verdict": "FAIL", "bucket": "output: 8.4.2.2-Qualification", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.35.4 GR5c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.2.2-Qualification"}}}

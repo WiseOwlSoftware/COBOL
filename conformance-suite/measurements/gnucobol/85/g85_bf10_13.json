@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: X.5.5@1985-USE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:X.5.5.4 GR1"}
+{"verdict": "FAIL", "bucket": "output: X.5.5@1985-USE-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:X.5.5.4 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: X.5.5@1985-USE-STATEMENT"}}}

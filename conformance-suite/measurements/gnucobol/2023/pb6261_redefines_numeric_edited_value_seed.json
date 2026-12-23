@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: numeric literal in VALUE clause of numeric-edited item used", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.63.3 SR6"}
+{"verdict": "FAIL", "bucket": "output: 13.18.63-VALUE", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:13.18.63.3 SR6", "defects": ["PB8560"]}

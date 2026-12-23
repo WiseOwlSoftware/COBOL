@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "gnucobol-nonconformance", "citation": "§2023:13.15.3 SR10"}
+{"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description", "cause": "gnucobol-nonconformance", "citation": "§2023:13.15.3 SR10", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 13.15-Report-group-description"}}}

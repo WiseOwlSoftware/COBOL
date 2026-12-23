@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.10@2002-EVALUATE-DIRECTIVE", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.10.2 SR3"}
+{"verdict": "FAIL", "bucket": "output: 7.2.10@2002-EVALUATE-DIRECTIVE", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.10.2 SR3", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.10@2002-EVALUATE-DIRECTIVE"}}}

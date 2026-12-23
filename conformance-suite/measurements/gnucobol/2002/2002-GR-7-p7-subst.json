@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7@2002-Compiler-directing-facility", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR1"}
+{"verdict": "FAIL", "bucket": "output: 7@2002-Compiler-directing-facility", "cause": "gnucobol-nonconformance", "citation": "§2002:13.9.3 GR1", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7@2002-Compiler-directing-facility"}}}

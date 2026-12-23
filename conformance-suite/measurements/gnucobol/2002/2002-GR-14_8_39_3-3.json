@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.8.39@2002-STRING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.39.3 GR3c"}
+{"verdict": "FAIL", "bucket": "output: 14.8.39@2002-STRING-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.39.3 GR3c", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.8.39@2002-STRING-STATEMENT"}}}

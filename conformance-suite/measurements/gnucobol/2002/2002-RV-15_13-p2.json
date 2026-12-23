@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' cannot have reference modification", "cause": "gnucobol-nonconformance", "citation": "§2002:15.13 p2"}
+{"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' cannot have reference modification", "cause": "gnucobol-nonconformance", "citation": "§2002:15.13 p2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: FUNCTION 'N' cannot have reference modification"}}}

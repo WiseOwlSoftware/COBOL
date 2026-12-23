@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VIII.4.4@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR25a"}
+{"verdict": "FAIL", "bucket": "output: VIII.4.4@1985-OPEN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.47.3 GR25a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: VIII.4.4@1985-OPEN-STATEMENT"}}}

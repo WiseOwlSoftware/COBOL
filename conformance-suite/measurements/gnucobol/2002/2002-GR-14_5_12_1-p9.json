@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 14.5.12@2002-Condition-handling", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.2 GR4"}
+{"verdict": "FAIL", "bucket": "output: 14.5.12@2002-Condition-handling", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1.2 GR4", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: XIII.3.10@1985-PRESENTATION-RULES-TABLES", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.10.8 GR2"}
+{"verdict": "FAIL", "bucket": "output: XIII.3.10@1985-PRESENTATION-RULES-TABLES", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.10.8 GR2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XIII.3.10@1985-PRESENTATION-RULES-TABLES"}}}

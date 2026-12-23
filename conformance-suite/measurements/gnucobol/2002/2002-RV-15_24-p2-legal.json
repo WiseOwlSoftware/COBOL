@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION DISPLAY-OF", "cause": "gnucobol-nonconformance", "citation": "§2002:15.24 p2"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION DISPLAY-OF", "cause": "gnucobol-nonconformance", "citation": "§2002:15.24 p2", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected FUNCTION DISPLAY-OF"}}}

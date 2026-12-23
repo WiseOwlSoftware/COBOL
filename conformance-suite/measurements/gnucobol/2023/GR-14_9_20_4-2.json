@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: numeric literal in VALUE clause of numeric-edited item used", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.20.4 GR2"}
+{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}}}

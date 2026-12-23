@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected RAISING, expecting end of file or . or Identifier (Area A)", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.13.3 GR3a"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected RAISING, expecting end of file or . or Identifier (Area A)", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.13.3 GR3a", "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: syntax error, unexpected RAISING, expecting end of file or . or Identifier (Area A)"}}}
