@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.5.1.5.3-p3",
+ "rule-digest": "68d07d0f5a06",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.SharesByteWith; src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "test-ref": "conformance:wiseowl/cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_3-p3; conformance:cases/8.5.1.5@2002-Alignment-of-data-items-in-storage/2002-GR-8_5_1_5_3-p3-2",
+ "notes": "§2014:8.5.1.5.3 p3. The first bit item of a record, a bit group and a level-77 bit item each start at the first bit of a byte: GR-8_5_1_6_3-p3 prints FIRST BIT for ITEM, GROUP and 77; 2002-GR-8_5_1_5_3-p3-2 shows it too."
+}

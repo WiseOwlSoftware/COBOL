@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.3.1.1.1-p5",
+ "rule-digest": "67451c65d427",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.LetterViolation; src/WiseOwl.Cobol.Frontend/Common/CobolWordRule.cs#CobolWordRule.UserDefinedWordViolations; src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#CompilationVariableName",
+ "test-ref": "conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5-legal; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_digits_only; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_no_letter; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_with_a_letter; conformance:cases/7.2.7.3@2002-DEFINED-CONDITION/pb8147-defined-condition-name-without-letter; conformance:cases/7.3.11-DEFINE/pb8147_names_with_a_letter; conformance:cases/8.1.3-COBOL-character-repertoire/pb1402_extended_letters",
+ "notes": "§2014:8.3.1.1.1 p5. A user-defined word without a letter: 2002-SR-8_3_1_1_1-p5 is refused; as a compilation-variable-name the pb7950 digits_only and no_letter cases, in a defined condition pb8147-defined-condition-name-without-letter. The exceptions: 2002-SR-8_3_1_1_1-p5-legal uses digits-only procedure-names and repeats level-numbers. A letter of the extended set is a letter: pb1402_extended_letters."
+}

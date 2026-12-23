@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-12.4.5.1",
+ "rule-digest": "d3e132436d83",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#ioControlParagraph",
+ "test-ref": "conformance:cases/12.4.6-I-O-CONTROL/pb7770_io_control_lone_period; conformance:cases/12.4.6-I-O-CONTROL/pb7770-io-control-period-beyond-the-format; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-missing; conformance:cases/12.4.6-I-O-CONTROL/pb2727-io-control-period-per-clause; conformance:cases/12.4.6-I-O-CONTROL/pb829-io-control-unrecognized-clause; conformance:cases/12.4.6.4-SAME/pb1087_same_clauses_legal; conformance:cases/12.4.6.4-SAME/suite02-rerun-control; conformance:cases/12.4-Input-output-section/l1c16_io_section_paragraphs",
+ "notes": "§2014:12.4.5.1. The header alone: l1c16_io_section_paragraphs. A lone period after the header: pb7770_io_control_lone_period. Clauses and one closing period: pb1087_same_clauses_legal and suite02-rerun-control. The period missing (COBOL3408), one too many or one after each clause (COBOL3407), and an unknown clause (COBOL1970): the four refusals."
+}

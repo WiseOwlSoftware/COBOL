@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.4.5.1.2-p1",
+ "rule-digest": "faa70e3797e2",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameResolution.cs#NameResolution.ResolveIndexName; src/WiseOwl.Cobol.Compiler/Binding/InheritStep.cs#InheritStep",
+ "test-ref": "conformance:cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index; conformance:cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index-control; conformance:cases/8.4.5.1@2002-Local-and-global-names/2002-GR-8_4_5_1_2-p1",
+ "notes": "§2014:8.4.5.1.2 p1. The index-name of a table in a global record is global: the control and 2002-GR-8_4_5_1_2-p1 use it in the contained program. That of a local record is local: GR-8_4_6_2_3-p1-index is refused."
+}
