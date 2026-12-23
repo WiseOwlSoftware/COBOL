@@ -132,7 +132,8 @@ internal sealed class ImplicitOpFixedPoint(FrontendOptions options, TextStages t
             var failure = settled ? (passDiagnostics, passResult) : firstFailure ?? (passDiagnostics, passResult);
             if (hasRemark && remarksFailure is null)
             {
-                (remarksFailure, firstFailure, implicitOps, formatOps, pass) = (failure, null, [], ImplicitFormatOps.None, 0);
+                // It goes on from the ops the first reading ended with, so a line it refuses is one no other phrase explains.
+                (remarksFailure, firstFailure, pass) = (failure, null, 0);
                 ran = [(implicitOps, formatOps)];
                 continue;
             }
