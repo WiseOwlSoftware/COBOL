@@ -457,7 +457,7 @@ public static class CompilerDriver
                     RepositoryReferences: [.. bound.Imported.Assemblies, .. bound.Expansions.ReferencedAssemblies],
                     DocumentRoot: SourceDocuments.RootOf(options.SourcePath)));
             if (!artifact.Success)
-                return new Result(artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
+                return new Result(artifact.BeyondLimit ? Outcome.BindError : artifact.Refused ? Outcome.BackendRefused : Outcome.BackendError, outputDll, artifact.GeneratedSourcePath,
                     artifact.Diagnostics.Where(d => d.IsError).Select(d => d.ToString()).ToList(), warnings)
                     {
                         Inputs = inputs, CompileOutput = diagnostics.CompileOutput, OutputFiles = [.. expansion.Files, .. artifact.OutputFiles],

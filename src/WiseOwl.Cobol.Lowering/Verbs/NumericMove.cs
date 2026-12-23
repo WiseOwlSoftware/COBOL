@@ -73,7 +73,7 @@ internal static class NumericMove
         {
             BoundFigurative { Kind: 'S' or 'Q' or 'H' or 'L' } f =>
                 b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, PicCategory.Alphanumeric)), b.Constant(Int, width)),
-            BoundAllLiteral { IsDigitOnly: false } all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, width)),
+            BoundAllLiteral { IsDigitOnly: false } all => LongText.Repeated(b, all.Literal, width),
             _ => throw new InvalidOperationException($"MoveKind.FigurativeToNumericImage with a non-fill source ({sender.GetType().Name}): MoveClassifier and this store have drifted"),
         };
         if (PlaceFacts.HoldsNumericImage(target)) return tree.Places.Write(target, image);
@@ -275,7 +275,7 @@ internal static class NumericMove
         return sender switch
         {
             BoundFigurative { Kind: not 'Z' } f => b.New(StringOfFill, b.Constant(Char, MoveClassifier.FillFor(f, target)), b.Constant(Int, length)),
-            BoundAllLiteral all => b.Constant(Text, EmitText.RepeatToWidth(all.Literal, length)),
+            BoundAllLiteral all => LongText.Repeated(b, all.Literal, length),
             _ => null,
         };
     }
