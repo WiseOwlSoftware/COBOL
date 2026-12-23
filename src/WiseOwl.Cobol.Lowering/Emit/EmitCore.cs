@@ -47,6 +47,10 @@ internal sealed class EmitContext(DataBindResult data, NameAllocator names, Grou
     /// output — and its recorded inputs — depend on when it ran.</summary>
     public string WhenCompiledStamp => whenCompiledStamp.Value;
 
+    /// <summary>Each held value by its ordinal (<c>NumericRenderer.Hold</c>): the local its last step declared, the facts of the value, and whether the local pairs it with its
+    /// run-time precision.</summary>
+    public Dictionary<int, (Local Local, NumShape Shape, bool WithPrecision)> HeldValues { get; } = [];
+
     /// <summary>The bound DATA DIVISION model.</summary>
     public DataBindResult Data { get; } = data;
 

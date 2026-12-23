@@ -308,8 +308,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
                 || targets.Any(t => ReceiverOpensAtRunTime(ctx.Data.Procedure, t, BoundStores.WholeReceiverStore(t))))
             && Bound.ItemIdentification.IdentifiesAtRunTime(source);
         if ((targets.Count > 1 || MoveClassifier.NeedsLengthFreeze(source, targets) || receiverEvaluationOvertakesSender)
-            && host.SendingValue.Materialize(source, "move", senderPreOpsEnd, SendingValueTemp.ValueUse.MovedTo(targets)) is { } frozen)
-            source = new BoundFieldOperand(frozen);
+            && host.SendingValue.Hold(source, "move", senderPreOpsEnd) is { } held)
+            source = held;
         // ⛔ §2023:14.6.9.2's element moves are bound HERE, beside the group move they follow, so every
         // GR9 move — the written MOVE and each implicit phrase move alike — carries them, and each is a MOVE this
         // method screened and storage-marked rather than one the emitter synthesizes.

@@ -117,4 +117,14 @@ internal static class PlaceIdentification
         // element (LocalNames.Of), so no name declared after the statement reuses one of its variables, and no block of its own is needed (Closures.NeedsBlock)
         return inner with { Statements = Closures.Convert(b, inner.Statements) };
     }
+
+    /// <summary>The statements of a nested list (<c>StatementEmitter.EmitStatementList</c>), lowered with no capture frame around them: each is a statement of its own in a block of its
+    /// own, whose locals the frame of the statement enclosing the list does not see, so a capturing one opens its own frame.</summary>
+    public static Lowered OutsideFrame(TreeEmission? tree, Func<Lowered> body)
+    {
+        if (tree is not { Places.CaptureFrameOpen: true }) return body();
+        tree.Places.CaptureFrameOpen = false;
+        try { return body(); }
+        finally { tree.Places.CaptureFrameOpen = true; }
+    }
 }

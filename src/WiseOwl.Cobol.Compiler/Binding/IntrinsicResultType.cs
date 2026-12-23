@@ -430,6 +430,7 @@ internal static class IntrinsicResultType
         // The run-time LENGTH / BYTE-LENGTH of a variable-length group is the binder's BoundBinary sum marked
         // FunctionValue: an INTEGER function's value (§2023:15.50.4 RV1 and §2023:15.14.4: the returned value is an integer).
         BoundComputedOperand { FunctionValue: true, Expr: BoundBinary } => true,
+        BoundComputedOperand { Expr: BoundHeldValue held } computed => IsIntegerOperand(computed with { Expr = held.Source }),
         // A COUNTER REGISTER is "a temporary unsigned integer data item" (§2023:8.4.3.14.4 GR1 / §2023:8.4.3.15.4 GR1) that
         // the binder carries as a computed operand, and §2023:8.4.3.15.3 SR1 admits PAGE-COUNTER / LINE-COUNTER "in any
         // context where an integer data item may appear" — `PERFORM PAGE-COUNTER TIMES` among them, which this
@@ -455,6 +456,7 @@ internal static class IntrinsicResultType
         BoundNumRef r => IsIntegerOperand(r.AsOperand()),
         BoundIntrinsicCall c => IsIntegerOperand(new BoundComputedOperand(c)),
         BoundNegate n => IsIntegerOperand(n.Operand),
+        BoundHeldValue h => IsIntegerOperand(h.Source),
         _ when AlgebraicRanges.IsCounterRegister(e) => IsIntegerOperand(new BoundComputedOperand(e)),
         _ => false,
     };

@@ -99,6 +99,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         public bool Visit(BoundPower n) => true;
         public bool Visit(BoundIntrinsicCall n) => n.Args.Any(a => a.Accept(this));
         public bool Visit(BoundUdfEvaluatedExpr n) => false;   // a value an earlier activation produced (no 1985 form)
+        public bool Visit(BoundHeldValue n) => false;   // a value an earlier step computed
         public bool Visit(BoundNumLiteral n) => false;
         public bool Visit(BoundNumRef n) => false;
         public bool Visit(BoundIndexRef n) => false;
@@ -189,8 +190,9 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // read the subject per end first.
         EmitExpr read = ComparisonText(n.Left, deSign: true);
         var lo = new MembershipRenderer.MembershipOperand(loFig ? FigSeed(n.Lo, subjectCat) : ComparisonText(n.Lo, deSign: true), loFig);
+        ImmutableArray<EmitStmt>? highSteps = n.HighSteps is { } beforeHigh ? Steps(beforeHigh) : null;   // lowered before the high end, which reads the values they hold
         var hi = new MembershipRenderer.MembershipOperand(hiFig ? FigSeed(n.Hi, subjectCat) : ComparisonText(n.Hi, deSign: true), hiFig);
-        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate, n.HighSteps is { } steps ? test => Window(steps, test) : null);
+        return MembershipRenderer.StringRange(read, lo, hi, n.CheckInvalid, collate, highSteps is { } steps ? test => Window(steps, test) : null);
     }
 
     // A user-defined class (§2023:8.8.4.4 / §2023:12.3.7): operand consists entirely of the class's member characters.
@@ -228,14 +230,14 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     // A per-evaluation user-function window (ISO §2023:8.4.3.2.4 GR1/GR6a; §2023:8.8.4.13 GR2): the activations run each
     // time THIS condition evaluates — a lambda called at once, so a while-header re-runs them per iteration and a
     // short-circuited &&/|| operand position skips them exactly when COBOL's rule 1 skips the operand.
-    public EmitExpr Visit(BoundUdfEvaluated n) => Window(n.Activations, Node(n.Inner));
+    public EmitExpr Visit(BoundUdfEvaluated n) => Window(Steps(n.Activations), Node(n.Inner));   // the steps are lowered first: the condition reads the values they hold
 
-    /// <summary><paramref name="test"/> evaluated after <paramref name="activations"/>, both each time the condition is reached.</summary>
-    private EmitExpr Window(IReadOnlyList<BoundStatement> activations, EmitExpr test)
+    /// <summary><paramref name="test"/> evaluated after <paramref name="steps"/>, both each time the condition is reached. A value a step holds
+    /// (<see cref="BoundHoldValue"/>) is in a local of this window, captured where a lambda of the test reads it.</summary>
+    private EmitExpr Window(ImmutableArray<EmitStmt> steps, EmitExpr test)
     {
         var b = K.B;
-        var steps = activations.SelectMany(s => PreOps(s)).ToList();
-        return K.Evaluated(b.Block([.. steps, b.Return(test)]));
+        return K.Evaluated(b.Block(Closures.Convert(b, [.. steps, b.Return(test)])));
     }
 
     /// <summary>One pending PRE-op as statements for EXPRESSION position (inside the window above), through the ONE
@@ -824,6 +826,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         BoundNumericLiteral nl => NumericLiteral.TryUnscaledParts(nl.Text, out _, out int scale) ? Math.Max(scale, 0) : 0,
         BoundFieldOperand f => f.Place.Item.OperandPic?.Scale ?? 0,
+        // The scale the held value's own quotients were evaluated for, so a quotient written opposite is the same value.
+        BoundComputedOperand { Expr: BoundHeldValue held } => held.WorkingScale,
         _ => 0,
     };
 }
