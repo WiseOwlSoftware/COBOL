@@ -29,6 +29,9 @@ public sealed class IntrinsicCarrierRuleKeyDriftTests
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult), IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult),
         (nameof(IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult), IntrinsicCarrierRules.NativeSdidiBodiesWithWholeResult),
         (nameof(IntrinsicCarrierRules.SelectionFunctions), IntrinsicCarrierRules.SelectionFunctions),
+        (nameof(IntrinsicCarrierRules.StandardOnlySdidiBodies), IntrinsicCarrierRules.StandardOnlySdidiBodies),
+        (nameof(IntrinsicCarrierRules.ExactUnaryBodies), IntrinsicCarrierRules.ExactUnaryBodies),
+        (nameof(IntrinsicCarrierRules.StandardExpressionFunctions), IntrinsicCarrierRules.StandardExpressionFunctions),
         (nameof(IntrinsicCarrierRules.StandardValueFixedByRule), IntrinsicCarrierRules.StandardValueFixedByRule),
         (nameof(IntrinsicCarrierRules.EquivalentExpressionUnaryArms), IntrinsicCarrierRules.EquivalentExpressionUnaryArms),
     ];

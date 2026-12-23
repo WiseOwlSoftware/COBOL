@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Runtime;
 
@@ -207,9 +208,15 @@ internal readonly record struct ReceiverContext(
     public int WorkingScale(int floor)
     {
         int want = Math.Max(Scale, floor);
-        int headroom = PicInfo.ScaledCarrierDigits - Math.Clamp(IntegerDigits, 0, PicInfo.ScaledCarrierDigits);
-        return Math.Max(0, Math.Min(want, headroom));
+        return Math.Max(0, Math.Min(want, Headroom));
     }
+
+    /// <summary>The fraction digits the receiver's integer digits leave on the Int128 carrier.</summary>
+    private int Headroom => PicInfo.ScaledCarrierDigits - Math.Clamp(IntegerDigits, 0, PicInfo.ScaledCarrierDigits);
+
+    /// <summary>The receiver as <see cref="FunctionCarrierLaw"/> reads it: the headroom that caps <see cref="WorkingScale"/>, for a receiver
+    /// that takes a value at its own scale.</summary>
+    public ReceiverFacts CarrierFacts => new(RoundsAtItsScale ? Headroom : null);
 
     /// <summary>
     /// ⛔ THE ONE PLACE a NATIVE-arithmetic float value's LANDING is decided — WHETHER it is quantized into the
