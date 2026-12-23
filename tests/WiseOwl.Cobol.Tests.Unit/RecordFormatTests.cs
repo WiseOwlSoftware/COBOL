@@ -488,19 +488,60 @@ public sealed class RecordFormatTests
     public void ABinaryTextOutsideTheItem_IsNotRepresentable(string text) =>
         Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(RecordStepKind.Numeric, 2, Of(NumericByteForm.Binary, 4, 2, true)).ToInternal(text, out _));
 
-    [Fact]
-    public void ANegativeFloatingPointZero_IsRestored_AndANonFiniteValueHasNoText()
+    private static NumProfile Floating(NumericByteForm form, bool littleEndian) =>
+        Float64() with { ByteForm = form, StorageLength = form is NumericByteForm.Ieee32 ? 4 : 8, FloatLittleEndian = littleEndian };
+
+    /// <summary>The bits of a binary64 or binary32 number, and the text DOC-A.1-84 (c) gives it.</summary>
+    public static TheoryData<NumericByteForm, ulong, string> FloatContents() => new()
     {
-        var item = Float64();
-        var format = OneItem(RecordStepKind.Float, 8, item);
-        string zero = CobolNum.FormatImageFloat(-0.0, item);
-        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(zero, out string external));
-        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
-        Assert.Equal(zero, restored);
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToExternal(CobolNum.FormatImageFloat(double.NaN, item), out _));
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToExternal(CobolNum.FormatImageFloat(double.NegativeInfinity, item), out _));
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("+1.0000000000000000E+999", out _));
+        { NumericByteForm.Ieee64, 0x7FF0_0000_0000_0000, "+Infinity               " },
+        { NumericByteForm.Ieee64, 0xFFF0_0000_0000_0000, "-Infinity               " },
+        { NumericByteForm.Ieee64, 0x7FF8_0000_0000_0000, "+NaN(8000000000000)     " },
+        { NumericByteForm.Ieee64, 0xFFF8_0000_0000_0001, "-NaN(8000000000001)     " },
+        { NumericByteForm.Ieee64, 0x7FF0_0000_0000_0001, "+NaN(0000000000001)     " },   // signaling
+        { NumericByteForm.Ieee64, 0xFFFF_FFFF_FFFF_FFFF, "-NaN(FFFFFFFFFFFFF)     " },
+        { NumericByteForm.Ieee64, 0x8000_0000_0000_0000, "-0.0000000000000000E+000" },
+        { NumericByteForm.Ieee64, 0x7FEF_FFFF_FFFF_FFFF, "+1.7976931348623157E+308" },
+        { NumericByteForm.Ieee32, 0x7F80_0000, "+Infinity       " },
+        { NumericByteForm.Ieee32, 0xFF80_0000, "-Infinity       " },
+        { NumericByteForm.Ieee32, 0x7FC0_0000, "+NaN(400000)    " },
+        { NumericByteForm.Ieee32, 0x7F80_0001, "+NaN(000001)    " },   // signaling
+        { NumericByteForm.Ieee32, 0xFFFF_FFFF, "-NaN(7FFFFF)    " },
+        { NumericByteForm.Ieee32, 0x8000_0000, "-0.00000000E+000" },
+    };
+
+    [Theory]
+    [MemberData(nameof(FloatContents))]
+    public void EveryContentOfAFloatingPointItem_HasAText_AndIsRestored(NumericByteForm form, ulong bits, string text)
+    {
+        int length = form is NumericByteForm.Ieee32 ? 4 : 8;
+        foreach (bool littleEndian in new[] { false, true })
+        {
+            var format = OneItem(RecordStepKind.Float, length, Floating(form, littleEndian));
+            string image = Bytes([.. Enumerable.Range(0, length).Select(i => (byte)(bits >> (8 * (littleEndian ? i : length - 1 - i))))]);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+            Assert.Equal(text, external);
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+            Assert.Equal(image, restored);
+            // A line sequential record loses the spaces at its end.
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external.TrimEnd(' '), out string trimmed));
+            Assert.Equal(image, trimmed);
+        }
     }
+
+    [Theory]
+    [InlineData("+1.0000000000000000E+999")] // beyond binary64
+    [InlineData("+NaN(0000000000000)")]      // a zero fraction is an infinity's
+    [InlineData("+NaN(800000000000)")]       // twelve digits
+    [InlineData("+NaN")]
+    [InlineData("+Infinite")]
+    [InlineData(" Infinity")]                // no sign
+    public void AFloatingPointTextNoContentHas_IsNotRepresentable(string text) =>
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(RecordStepKind.Float, 8, Float64()).ToInternal(text.PadRight(24), out _));
+
+    [Fact]
+    public void ABinary32NaNText_HoldsTwentyThreeBits() =>
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(RecordStepKind.Float, 4, Floating(NumericByteForm.Ieee32, false)).ToInternal("+NaN(800000)    ", out _));
 
     /// <summary>A count in the record, then a table of 1 TO 3 occurrences of one two-digit item, each occurrence guarded by the count.</summary>
     private static RecordPlan TableDependingOnItsCount(int min = 1)
