@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1.8.2-p1",
+ "rule-digest": "3896ac33a436",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#TrimForLocale",
+ "test-ref": "conformance:cases/8.8.4.1.1.8@2002-Comparison-of-national-operands/2002-GR-8_8_4_1_1_8_2-p1",
+ "notes": "§2014:8.8.4.1.1.8.2 p1: trailing spaces truncated in a locale comparison: N(2) \"AB\" = N(5) \"AB\" prints EQUAL (untruncated gives UNEQUAL). The exception (all spaces becomes a single space, not empty) is probe only for national: drafts/same-082/2014-GR-8.8.4.1.1.8.2-p1 prints EMPTY NOT EQUAL SPACES, EMPTY LESS."
+}

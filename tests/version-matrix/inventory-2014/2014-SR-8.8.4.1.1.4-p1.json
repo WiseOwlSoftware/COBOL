@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.1.1.4-p1",
+ "rule-digest": "8c8446520f34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RelationComparability.cs#Breach; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckGeneralRelationComparability",
+ "test-ref": "conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_4-p1; conformance:cases/8.8.4.1.1@2002-RELATION-CONDITIONS/2002-SR-8_8_4_1_1_4-p1-legal; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1468-relation-numeric-not-integer; conformance:cases/8.8.4.2-Simple-relation-conditions/pb3691_relation_national_function_controls; conformance:cases/VI.6.3.1.1@1985-Relation-Condition/1985-SR-VI_6_3_1_1_2-3; conformance:cases/8.8.4.1.1@2014-Relation-conditions/2014-SR-8_8_4_1_1_4-p1-legal",
+ "notes": "§2014:8.8.4.1.1.4 p1. Arms: integer literal and usage display item against alphanumeric (2002-SR-8_8_4_1_1_4-p1-legal); national integer item against national (pb3691 02 EQ, 03 NE); usage binary and COMP refused COBOL2532 (2002-SR-8_8_4_1_1_4-p1, pb1468); non-integer item refused (1985-SR-VI_6_3_1_1_2-3); non-integer literal refused (this draft); integer literal against a national item and national integer item against alphanumeric (further draft)."
+}

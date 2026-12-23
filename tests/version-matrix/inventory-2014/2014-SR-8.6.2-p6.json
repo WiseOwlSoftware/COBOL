@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.6.2-p6",
+ "rule-digest": "b618503ed223",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder.CallBindExternalAndGlobal",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-SR-8_6_2-p6; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p7; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3-2; conformance:cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_4-p4; conformance:cases/13.18.27-GLOBAL/pb4454_contained_io_on_global_file_assign_using",
+ "notes": "§2014:8.6.2 p6. Arms: external global data and file (X_1_3_4-p4, OUT-XG and OUT-XGREC lines would change); internal global data (p6 case CHGED line) and file (pb4454, contained I-O on a global file); internal local data (p6 LOCAL line) and file (p3-2 ST=48); external local data (p7) and file (8_6_2-p3)."
+}

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.8.4.1.1-p4",
+ "rule-digest": "6c049c1e40f5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/CollatingModel.cs#ForComparison; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands",
+ "test-ref": "conformance:cases/8.8.4.1@2002-Simple-conditions/2002-GR-8_8_4_1_1-p4; conformance:cases/8.8.4.2-Simple-relation-conditions/l1c32_relation_alphabetic_alphanumeric; conformance:cases/A.1-Implementor-defined-language-element-list/pb728_level88_group_usage_collating",
+ "notes": "§2014:8.8.4.1.1 p4. Arms: alphanumeric group (l1c32 R3-5 T, R3-6 F: compared as characters, not numerically); alphabetic as alphanumeric (l1c32 R7-1..R7-4); bit group (2002-GR p4 BITGRP EQUAL); national group (pb728 V01=Y: weighed by the national sequence; under the reversed alphanumeric sequence the range would be empty, and the conditional-variable comparison follows the relation rules, §2014:8.8.4.1.4.2 item 2)."
+}

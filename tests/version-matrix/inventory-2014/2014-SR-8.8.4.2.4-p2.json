@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-8.8.4.2.4-p2",
+ "rule-digest": "dd3e67cead13",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#abbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindAbbreviatedRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbreviatedConditionBinder.cs#BindObjectOfRelation; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AbbrevCarry.cs#AbbrevCarry",
+ "test-ref": "conformance:cases/8.8.4.2@2002-Complex-conditions/2002-SR-8_8_4_2_4-p2",
+ "notes": "§2014:8.8.4.2.4 p2: both omissions in one sequence: A = 1 OR 2 OR > 8 is true for 2 and 9 and false for 5; either omission form mis-carried changes a line. Passes at 2014."
+}

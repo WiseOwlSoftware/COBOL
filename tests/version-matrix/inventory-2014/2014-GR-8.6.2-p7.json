@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-8.6.2-p7",
+ "rule-digest": "e3c7cf0faaf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#LinkageBinder.CallBindExternalAndGlobal; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#ExternalStore.Cell",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p7; conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_2-p3; conformance:cases/8.8.4.13-Order-of-evaluation-of-conditions/udf_per_eval; conformance:cases/14.2@2014-Procedure-division-structure/2014-GR-14_2_3-8; conformance:cases/9.1.5-Sharing-file-connectors/oo_external_file_shared; conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged",
+ "notes": "§2014:8.6.2 p7. Separate descriptions reference one item (p7: BBBBB would not come back); file connector (p3); by a function (udf_per_eval) and a method (2014-GR-14_2_3-8, oo_external_file_shared); storage belongs to the run unit, not the program (l1_cancel_external_unchanged: AFTCANC would not stay OMEGA)."
+}
