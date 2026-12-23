@@ -82,7 +82,7 @@ public readonly partial record struct EditionInfo
     /// <summary>Whether the subject of a table SORT writes ALL as its rightmost subscript where the table is subject to more than one OCCURS
     /// clause: COBOL-2002 alone (§2002:14.8.36.2 SR13). COBOL-2014 and COBOL-2023 refer the subscripts to the rules of subscripting
     /// (§2014:14.9.36.2 SR13; §2023:14.9.40.3 SR13), which let the subject omit its own level's. COBOL-85 has no table SORT.</summary>
-    public bool TableSortSubjectWritesRightmostAll => Year < 2014;
+    public bool TableSortSubjectWritesRightmostAll => Year == 2002;
 
     /// <summary>Whether the range of an input or output procedure and of a USE BEFORE REPORTING procedure is a syntax rule: at COBOL-85 a RELEASE
     /// and a RETURN stand within it (§1985:XI.4.4.4 GR7; §1985:XI.4.4.4 GR10). From COBOL-2002 the run time raises EC-FLOW-RELEASE,

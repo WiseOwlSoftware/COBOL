@@ -82,6 +82,31 @@ public sealed class EditionGateAloneTests
         Assert.All(diags, d => Assert.Contains("COBOL0900", d));
     }
 
+    private const string NestedTableSort = """
+               IDENTIFICATION DIVISION.
+               PROGRAM-ID. PB8410G.
+               DATA DIVISION.
+               WORKING-STORAGE SECTION.
+               01 T.
+                  05 A OCCURS 2.
+                     10 B OCCURS 3 PIC 9.
+               PROCEDURE DIVISION.
+               MAIN.
+                   SORT B (1) ASCENDING.
+                   STOP RUN.
+        """;
+
+    /// <summary>A rule one edition alone has is asked at that edition alone: where another edition's gate refuses the construct the rule speaks of, the gate
+    /// is the one report. The rightmost ALL of a nested table's SORT subject is §2002:14.8.36.2 SR13's (kb/Work PB8410).</summary>
+    [Theory]
+    [InlineData(85, "COBOL0900", NestedTableSort)]
+    public void ARuleOfOneEdition_IsNotAskedWhereAnotherEditionsGateSpeaks(int edition, string gate, string source)
+    {
+        var diags = EditionHarness.GetDiagnostics(source, edition);
+        Assert.NotEmpty(diags);
+        Assert.All(diags, d => Assert.Contains(gate, d));
+    }
+
     /// <summary>A constant entry at COBOL-85 is its gate's alone; the 25-digit literal it names is a second construct the
     /// edition lacks, refused by its own capacity rule (COBOL0802), and the constant entry's operand rule (§2023:13.10.3,
     /// COBOL1547) does not report the same literal again.</summary>
