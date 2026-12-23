@@ -745,8 +745,10 @@ Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
 every other child after the `ExactPhysicalAdvance` of the children before it, and the children of a group that holds a bit item
 where the bit walk `BitLayout.ChildStarts` places them, since bit items of one level share bytes, §2023:8.5.1.6.3): `OffsetInRootWithEveryIndexOne(item)` asks it
-for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
-RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`), and
+for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once,
+`BitOffsetsInRootWithEveryIndexOne(record)` the same in bits, which is what the level-66
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`: every offset, width and stride is in bits, and
+the implicit filler of §2023:8.5.1.6.3 is in the window and in no part), and
 `OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
 the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`). No other source sums an item's
 earlier siblings into an offset, nor advances a running offset by `OccupiedBytes`.

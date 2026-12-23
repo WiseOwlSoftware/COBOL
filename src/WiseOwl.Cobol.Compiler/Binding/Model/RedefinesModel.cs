@@ -6,35 +6,46 @@ namespace WiseOwl.Cobol.Compiler.Binding.Model;
 /// <summary>One storage part of a RENAMES THRU span: a leaf of the record (a REDEFINES view is as
 /// good a reader of the storage it overlays as the entry it redefines — NC252A's RDF8-5 THRU RDF8-6 lives inside a
 /// double redefinition of an OCCURS 36 table), <paramref name="Occurrence"/> = null for the WHOLE leaf (every
-/// occurrence of a table leaf, in order) or the 1-based occurrence the part lies in, and <paramref name="StartByte"/>
-/// (1-based) / <paramref name="LengthBytes"/> the range of that occurrence's STORAGE BYTES the alias covers — the
-/// whole cell (the ordinary case) or a partial slice when a span boundary lands inside it.
-/// <para>⛔ A PART IS KEPT IN STORAGE BYTES, NEVER IN ITS LEAF'S CHARACTER POSITIONS.
+/// occurrence of a table leaf, in order) or the 1-based occurrence the part lies in, <paramref name="At"/> the bit of the window the
+/// part begins at, and <paramref name="StartBit"/> (0-based) / <paramref name="LengthBits"/> the range of that occurrence's STORAGE BITS the
+/// alias covers — the whole cell (the ordinary case) or a partial slice when a span boundary lands inside it.
+/// <para>⛔ A PART IS KEPT IN STORAGE BITS, NEVER IN ITS LEAF'S CHARACTER POSITIONS, NOR IN BYTES IT MAY NOT FILL.
 /// §2023:13.18.45.4 GR2 makes data-name-1 "an alphanumeric group item" over the record's storage, so the window is tiled
-/// in bytes, and a REDEFINES view of a different layout can put a part boundary — or leave an interior byte no other
-/// leaf covers — on the odd byte of a national character (D-N1: two bytes per national position). That byte is no
-/// range of the national item's positions, but it IS a range of its storage, which is what the alias renames: the
+/// in the storage's unit. Two bit items of one level share a byte (§2023:8.5.1.6.3): <c>PIC 1(4)</c> beside <c>PIC 1(8)</c> gives parts
+/// of 4 and 8 bits, the second across a byte boundary, and no count of bytes places either. In a record without a bit item every
+/// part is whole bytes (<see cref="StartByte"/>, <see cref="LengthBytes"/>), and a REDEFINES view of a different layout can put a part
+/// boundary — or leave an interior byte no other leaf covers — on the odd byte of a national character (D-N1: two bytes per national
+/// position). That byte is no range of the national item's positions, but it IS a range of its storage, which is what the alias renames: the
 /// resolver addresses every part as a byte slice of its cell's storage image (<c>PlaceBuilder.PlaceForRenames</c>,
-/// <see cref="NationalBytesPlace"/>), so every part the tiling can choose is addressable. Keeping the part in
-/// positions made a half-character part unrepresentable, and legal source drew COBOL1655 "do not tile".</para>
+/// <see cref="NationalBytesPlace"/>), so every part the tiling can choose is addressable.</para>
 /// <para><paramref name="Outer"/> is the 1-based occurrence of each OCCURS GROUP the leaf sits under, outermost first:
 /// §2023:13.18.45.3 SR3 bars an OCCURS only on the three NAMED operands, so a table may lie INSIDE the
 /// range, and a leaf of such a table lives once per occurrence of its group — S4 of <c>ST OCCURS 2</c> is
 /// <c>S4 OF ST(1)</c> and <c>S4 OF ST(2)</c>, two parts, not one. Empty for a leaf under no table.</para></summary>
-public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, int StartByte, int LengthBytes, IReadOnlyList<int> Outer)
+public sealed record RenamesSpanPart(DataItem Leaf, int? Occurrence, long At, long StartBit, long LengthBits, IReadOnlyList<int> Outer)
 {
+    /// <summary>The 1-based first byte of the occurrence's storage the part covers, where parts are whole bytes.</summary>
+    public int StartByte => RecordLayout.ItemSize(StartBit / BitLayout.BitsPerCharacter + 1);
+
+    /// <summary>The bytes the part fills, the last of them perhaps only in part.</summary>
+    public int LengthBytes => RecordLayout.ItemSize(BitLayout.Characters(LengthBits));
+
     /// <summary>The subscript of each OCCURS level on the leaf's path, outermost first — the table groups' occurrences
     /// (<see cref="Outer"/>) and then <paramref name="own"/> for the leaf's own OCCURS when it has one: the index list
     /// <c>PlaceBuilder.PlaceForItem</c> takes for one cell of the leaf.</summary>
     public IReadOnlyList<Position> SubscriptsFor(Position? own) =>
         [.. Outer.Select(o => new PositionConstant(o)), .. own is { } k ? new Position[] { k } : []];
 
-    /// <summary>The whole leaf — every occurrence, every byte (the composed accessor's fast path).</summary>
+    /// <summary>The whole leaf — every occurrence, every bit (the composed accessor's fast path).</summary>
     public bool IsWhole => Occurrence is null;
 
-    /// <summary>A part that covers only some bytes of its occurrence (renders as a byte slice of the cell's storage
+    /// <summary>The storage bits one occurrence of <paramref name="leaf"/> fills.</summary>
+    public static long CellBits(DataItem leaf) =>
+        BitLayout.IsBitItem(leaf) ? BitLayout.WidthBits(leaf) : RecordLayout.Product(leaf.ByteWidth, BitLayout.BitsPerCharacter);
+
+    /// <summary>A part that covers only some bits of its occurrence (renders as a byte slice of the cell's storage
     /// image).</summary>
-    public bool IsPartial => Occurrence is not null && (StartByte != 1 || LengthBytes != Leaf.ByteWidth);
+    public bool IsPartial => Occurrence is not null && (StartBit != 0 || LengthBits != CellBits(Leaf));
 
     /// <summary>The part's extent in its leaf's CHARACTER positions when it covers whole positions — the carrier
     /// geometry a <c>GroupAtom</c> records beside the bytes (a national position is two bytes, D-N1) — and its bytes
@@ -77,9 +88,10 @@ public sealed class RenamesInfo
 
     /// <summary>The STORAGE parts the THRU span covers, in record storage order: each part is one
     /// leaf of the record — a REDEFINES view's leaf as readily as the redefined entry's, since either reads the
-    /// storage — and the 1-based range of its STORAGE BYTES inside the window (a whole leaf is (1, its byte width); a
+    /// storage — and the range of its STORAGE BITS inside the window (a whole leaf is (0, all its bits); a
     /// boundary that falls inside a leaf — a FROM / THRU that is a partial redefinition of it — makes a partial
-    /// part). The tiling advances by what each part covers, so no byte is covered twice.</summary>
+    /// part). The tiling advances by what each part covers, so no bit is covered twice, and the bits between two parts are the implicit
+    /// filler of §2023:8.5.1.6.3, which no leaf describes.</summary>
     public List<RenamesSpanPart> Span { get; } = [];
 
     /// <summary>The leaves the rename spans (the parts' leaves) — the strong-type check's view.</summary>

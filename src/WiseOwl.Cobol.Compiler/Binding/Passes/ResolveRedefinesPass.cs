@@ -190,23 +190,19 @@ internal sealed class ResolveRedefinesPass : IBindPass
         // The alias is the record's STORAGE WINDOW from data-name-2's first byte to data-name-3's last
         // (§2023:13.18.45.4 GR2 — a re-grouping of the record's storage; the alias reads/writes as one elementary
         // ALPHANUMERIC item of the window's width), measured and tiled on the record's ONE offset walk
-        // (RenamesWindowTiler over RecordLayout.OffsetsInRootWithEveryIndexOne).
+        // (RenamesWindowTiler over RecordLayout.BitOffsetsInRootWithEveryIndexOne).
         tiler ??= new RenamesWindowTiler(root);
-        int startOff = tiler.WindowStart(info.From);
-        int endOff = tiler.WindowEnd(info.Thru);
+        long areaStart = tiler.ExtentOf(info.From).Start, areaEnd = tiler.ExtentOf(info.Thru).End;
+        long areaBits = areaEnd - areaStart + 1;
         // §2023:13.18.45.3 SR11 — data-name-3 neither begins before data-name-2 nor ends at or before its end.
         if (!ScreenRenamesWindowOrder(binder, ren, info, tiler.ExtentOf)) return;
         // §2023:13.18.45.3 SR10 — "The area described by data-name-2 THROUGH data-name-3 shall define an integral
         // number of bytes". Only a USAGE BIT item can make it fractional: §2023:8.5.1.6.3 packs
         // same-level bit items into shared bytes, so `A PIC 1(3) USAGE BIT` THRU `B PIC 1(2) USAGE BIT` is a
-        // 5-bit area the character offsets above cannot even see. Measured on THE ONE bit layout
-        // (BitLayout), and only for a record that holds a bit leaf — without one every extent is whole
-        // characters by construction. ⛔ An area that BEGINS inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`
+        // 5-bit area. Without a bit leaf every extent is whole bytes by construction. ⛔ An area that BEGINS inside a byte defines no byte whole either, however many bits it spans: `B PIC 1(4)`
         // (bits 4-7) THRU a following 8-bit and 4-bit item is 16 bits over parts of three bytes, and data-name-1, "an alphanumeric group item"
         // over the area (GR2), would have no first byte.
-        var bitArea = BitLayout.RenamesArea(root, info.From, info.Thru);
-        if (bitArea is { StartBit: var areaStart, Bits: var areaBits }
-            && (areaBits % BitLayout.BitsPerCharacter != 0 || areaStart % BitLayout.BitsPerCharacter != 0))
+        if (areaBits % BitLayout.BitsPerCharacter != 0 || areaStart % BitLayout.BitsPerCharacter != 0)
         {
             using var __b = binder.Edition.At(ren);
             binder.Edition.Error(DiagnosticCatalog.RenamesAreaNotWholeBytes,
@@ -222,7 +218,7 @@ internal sealed class ResolveRedefinesPass : IBindPass
             return;
         }
         // The record's leaves tile the window (RenamesWindowTiler.Tile: REDEFINES views and table cells included).
-        if (!tiler.Tile(startOff, endOff, info.Span))
+        if (!tiler.Tile(areaStart, areaEnd, info.Span))
         {
             using var __u = binder.Edition.At(ren);
             binder.Edition.Error(DiagnosticCatalog.RenamesOperandUnresolved,
@@ -231,10 +227,9 @@ internal sealed class ResolveRedefinesPass : IBindPass
             info.Span.Clear();
             return;
         }
-        // The alias's length is the area's: in a record that holds a bit item, the bytes its bits fill (SR10 makes them whole), which the character
-        // walk above, giving each bit item a byte of its own, overstates (§2023:8.5.1.6.3).
+        // The alias's length is the area's: the bytes its bits fill, which SR10 makes whole (§2023:8.5.1.6.3).
         ren.Pic = new PicInfo(PicCategory.Alphanumeric, Usage.Display,
-            Length: bitArea is { Bits: var bits } ? bits / BitLayout.BitsPerCharacter : endOff - startOff + 1, Digits: 0, Scale: 0, Signed: false);
+            Length: RecordLayout.ItemSize(areaBits / BitLayout.BitsPerCharacter), Digits: 0, Scale: 0, Signed: false);
     }
 
     /// <summary>The first §2023:13.18.45.3 SR8 violation among the items WITHIN a RENAMES range, as the clause of the
@@ -476,8 +471,8 @@ internal sealed class ResolveRedefinesPass : IBindPass
     /// beginning of the storage area described by data-name-2. The end of the storage area described by data-name-3
     /// shall follow the end of the storage area described by data-name-2. NOTE Data-name-3, therefore, cannot be
     /// subordinate to data-name-2." Both ends are asked (testing only that data-name-3 does not END before
-    /// data-name-2 BEGINS is a strict subset). Extents are in BITS for a record that holds a bit item (§2023:8.5.1.6.3
-    /// packs same-level bit items into shared bytes), else in bytes — the measure the tiler below uses.</summary>
+    /// data-name-2 BEGINS is a strict subset). Extents are in BITS (§2023:8.5.1.6.3
+    /// packs same-level bit items into shared bytes), the measure the tiler uses.</summary>
     private static bool ScreenRenamesWindowOrder(DataBinder binder, DataItem ren, RenamesInfo info, Func<DataItem, (long Start, long End)> extentOf)
     {
         var (start2, end2) = extentOf(info.From!);
