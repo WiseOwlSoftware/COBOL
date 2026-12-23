@@ -389,13 +389,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     /// <summary>The uid the next item takes (<see cref="TakeUid"/> advances it): the compiler temporaries spell it into their names.</summary>
     internal int NextUid => _uidCounter;
 
-    /// <summary>Copy <paramref name="model"/>'s whole data description onto the compiler temporary <paramref name="temp"/>: the
-    /// ONE copy (<see cref="CopyEntryDescription"/>) in its <see cref="DescriptionCopyScope.CompilerTemp"/> scope, the only
-    /// scope <see cref="CompilerTemps"/> copies in (ISO §2023:8.4.3.2.4 GR1: the temporary has "the description, class, and category"
-    /// of the RETURNING item).</summary>
-    internal static void CopyDescriptionToTemp(DataItem model, DataItem temp) =>
-        CopyEntryDescription(model, temp, DescriptionCopyScope.CompilerTemp);
-
     /// <summary>Take the next uid of this binder's band (StructName / ProfileName ride on it): the ONE advancing counter for every item this binder creates, a report's page counter and a sum counter's register included.</summary>
     internal int TakeUid() => _uidCounter++;
 
@@ -1797,124 +1790,6 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var root = item.Root;
         return root.IsTypedef;
-    }
-
-    /// <summary>⛔ THE ONE DATA-DESCRIPTION COPY — every clause one entry's description hands to another, for
-    /// all five carriers: <see cref="TypeExpansion.ExpandType"/> (ISO §2023:13.18.58.4 GR3 / §2023:13.18.57.4 GR1),
-    /// <see cref="TypeExpansion.ExpandSameAs"/> (§2023:13.18.49.4 GR1), <c>TypeExpansion.CloneItem</c> (§2023:13.18.58.4 GR1 /
-    /// §2023:13.18.49.4 GR2a — a reproduced SUBORDINATE), and the compiler temporary's root and subtree
-    /// (<see cref="CompilerTemps.Create"/> / <see cref="CompilerTemps.CloneNode"/> — §2023:8.4.3.2.4 GR1's "the description,
-    /// class, and category of the temporary data item is that specified by the description in the linkage
-    /// section of the item specified in the RETURNING phrase", and its §2023:8.4.3.4.4 / §2023:14.9.25.4 twins; a hand list of
-    /// five clauses would bind a function result typed as a
-    /// GROUP-USAGE NATIONAL group as an alphanumeric group and FUNCTION LENGTH would count it in the wrong
-    /// unit). The receiver's OWN clause always wins (<c>??=</c> /
-    /// <c>is None</c> — §2023:13.18.57.4 GR3 for VALUE; a SAME AS / TYPE subject can own almost none of these, since
-    /// §2023:13.16.3 SR12 and SR14 list the few clauses admissible in the same entry and no clause copied here is
-    /// among them).
-    ///
-    /// <para>⛔ WHICH FIELDS TRAVEL IS NOT WRITTEN HERE. Both GR-1s state an EXCLUSION list, so the default is
-    /// "carried", and a field-by-field hand list in an object initializer inverts that default silently: a
-    /// clause absent from the list is simply lost, with no diagnostic and no place the loss is visible. That is
-    /// how <see cref="DataItem.GroupUsage"/> — the one field that makes an item a bit or national group — went
-    /// missing from BOTH copiers, so <c>01 R TYPE T</c> over a <c>GROUP-USAGE NATIONAL</c> template bound as an
-    /// ordinary alphanumeric group with the wrong class, category and LENGTH, and how
-    /// SYNCHRONIZED, ALIGNED, ANY LENGTH and DYNAMIC LENGTH were lost with it. Every stored
-    /// <see cref="DataItem"/> property therefore carries a <see cref="DescriptionCopyAttribute"/> saying what it
-    /// is to this copy and why: adding a field to <see cref="DataItem"/> is a CHOICE, not an omission. A clause the entry walk recorded in a
-    /// side table instead would be lost by every copy, so none is (<see cref="DataItem.Validation"/> is the validation-clauses group).</para></summary>
-    /// <param name="scope">Which copy this is — the one axis on which the rules make the copies differ
-    /// (<see cref="DescriptionCopyScope"/>). The ALIGNMENT clauses — SYNCHRONIZED (§2023:13.18.55) and ALIGNED
-    /// (§2023:13.18.1) — stay behind for a TYPE SUBJECT alone: §2023:13.18.57.4 GR1 is the only GR-1 that excludes
-    /// "alignment" (its GR2d re-aligns that subject "as though it were a level 1 item"); §2023:13.18.49.4 GR1 has no
-    /// alignment exclusion, and a reproduced subordinate carries its own entry's clauses whole. The
-    /// <see cref="DescriptionCopyKind.EntryOnly"/> clauses (VALUE, ANY LENGTH) stay behind for a COMPILER
-    /// TEMPORARY alone — the enum member says why.</param>
-    /// <param name="picAsWritten">The PICTURE side of <paramref name="from"/> as it stood before the usage walk rewrote it,
-    /// when a constant's length phrase completed <paramref name="from"/> ahead of the pipeline
-    /// (<see cref="CopyClauseDescription"/>); null reads the entry as it is.</param>
-    private static void CopyEntryDescription(DataItem from, DataItem to, DescriptionCopyScope scope,
-        DescriptionDemand.PictureAsWritten? picAsWritten = null)
-    {
-        bool entryCopy = scope is not DescriptionCopyScope.CompilerTemp;
-        var pictureSide = picAsWritten ?? new DescriptionDemand.PictureAsWritten(from.Pic, from.PicIsUsageSynthesized, from.Pending);
-        bool takesPicture = to.Pic is null && pictureSide.Pic is not null;
-        pictureSide.GiveTo(to);
-        if (takesPicture) to.PicIsValueImplied = from.PicIsValueImplied;   // … written or SR9-implied (§2023:13.18.57.4 GR3)
-        // ⛔ The WRITTEN character-string travels on its OWN condition, not on Pic's. §2023:13.16.3 SR8's recovery
-        // clears the analyzed profile while keeping the spelling the later screens have to name, so an entry can
-        // carry PictureText with a NULL Pic; guarding this on `from.Pic is not null` would drop the spelling from
-        // every clone of such an entry and change a downstream diagnostic under an already-failed compile. A
-        // receiver never owns one here anyway — §2023:13.16.3 SR12/SR14 forbid a PICTURE clause in the same entry as
-        // SAME AS or TYPE — so the ??= is the subject-wins discipline, not a second condition.
-        to.PictureText ??= from.PictureText;
-        // ⛔ GROUP-USAGE (§2023:13.18.29) — the clause that makes the item a BIT or NATIONAL group, i.e. its class,
-        // its category and the unit its LENGTH counts in (§2023:8.5.2.5 GR3 / §2023:8.5.2.10 GR3; §2023:15.50.4 RV1/r2).
-        // It is in NEITHER GR-1 exclusion list, and §2023:13.18.49.4 GR4 propagating a GROUP-USAGE from data-name-1's
-        // SUPERORDINATE shows the clause is plainly meant to travel. Losing it did not merely mis-measure the
-        // subject: §2023:13.16.4 GR1/GR2 imply the clause for every SUBORDINATE group, so a false antecedent here
-        // silently re-categorized a whole subtree.
-        if (to.GroupUsage is GroupUsage.None) to.GroupUsage = from.GroupUsage;
-        // The provenance of the VALUE travels with it (DataItem.ValueCopiedFrom): the §2023:13.18.63.3 SR13/SR14
-        // screen's subject is the entry that WROTE the VALUE clause, so a copied one must not re-report the
-        // template's / target's already-screened entry once per reference site.
-        // ⛔ BOTH VALUE CARRIERS, not just the Format-1 one. RawValue and
-        // TableValues are the two spellings of ONE clause (§2023:13.18.63.2 formats 1 and 2, mutually exclusive on the
-        // entry), and copying only the first would silently DROP a table VALUE across every TYPE / SAME AS reference:
-        // `01 TT TYPEDEF. 05 X PIC X(2) OCCURS 3 VALUE "AB" FROM (1). 01 R TYPE TT.` would compose a clone whose
-        // occurrences would all be VALUE-less. §2023:13.18.57.4 GR1 / §2023:13.18.49.4 GR1 copy the DESCRIPTION, and the VALUE
-        // clause is in neither GR's exclusion list, in either of its formats.
-        if (entryCopy)
-        {
-            if (to.RawValue is null && to.TableValues is null && (from.RawValue is not null || from.TableValues is not null))
-                to.ValueCopiedFrom = from;
-            if (to.RawValue is null && to.TableValues is null) to.TableValues = from.TableValues;
-            to.RawValue ??= from.RawValue;
-        }
-        to.Justified |= from.Justified;                             // JUSTIFIED (§2023:13.18.32)
-        to.BlankWhenZero |= from.BlankWhenZero;                     // BLANK WHEN ZERO (§2023:13.18.8)
-        // ⛔ BOTH ALIGNMENT CLAUSES, not just SYNCHRONIZED: §2023:13.18.57.4 GR1 excludes "alignment", and ALIGNED
-        // (§2023:13.18.1) is the other clause that word names — §2023:13.18.1.3 SR1 admits it on a bit group item or an
-        // elementary bit data item, i.e. exactly on a TYPEDEF member, where dropping it moved every following
-        // bit item (§2023:13.18.1.4 GR1's "first bit of the first available byte boundary", §2023:8.5.1.6.3).
-        if (scope is not DescriptionCopyScope.TypeSubject)
-        {
-            to.Synchronized ??= from.Synchronized;                  // SYNCHRONIZED (§2023:13.18.55), its phrase included
-            to.IsAligned |= from.IsAligned;                         // ALIGNED (§2023:13.18.1)
-            to.AlignedAsLevelOne |= from.AlignedAsLevelOne;         // a TYPE clause's GR2 d) (§2023:13.18.57.4)
-        }
-        to.OwnUsage ??= from.OwnUsage;
-        // The WITH NO SIGN phrase is PART OF the USAGE clause (§2023:13.18.60.2 prints it inside the PACKED-DECIMAL
-        // alternative), so it travels wherever that clause does. Its EFFECT rides on Pic.PackedNoSign, which
-        // UsageInheritancePass has not yet applied when this copy runs (ExpandTypes is the first pass) — copying
-        // the clause fact is what makes `01 TT TYPEDEF USAGE PACKED-DECIMAL WITH NO SIGN. 05 X PIC 9(4).` give
-        // its subject the same 2-byte leaf the template describes.
-        to.OwnNoSign |= from.OwnNoSign;
-        to.OwnSign ??= from.OwnSign;
-        // ANY LENGTH (§2023:13.18.2) and DYNAMIC LENGTH (§2023:13.18.19) are in neither GR-1 exclusion list either, and
-        // both decide the item's LENGTH: a SAME AS of a DYNAMIC LENGTH item that dropped the clause became a
-        // FIXED one-character item. §2023:13.18.2.3 SR2/SR3/SR4 and the DYNAMIC LENGTH shape rules are re-screened at
-        // the copy's own site by the placement sweeps, which CLEAR the flag where the new site fails them.
-        if (entryCopy) to.IsAnyLength |= from.IsAnyLength;   // EntryOnly: §2023:13.18.2.3 SR2's linkage parameter shape
-        if (entryCopy) to.Property ??= from.Property;          // EntryOnly: a temporary is never object data (§2023:13.18.42.3 SR1)
-        // BASED (§2023:13.18.5) is in neither GR-1 exclusion list, so the subject of `01 X TYPE T` over
-        // `01 T TYPEDEF BASED …` IS a based item (§2023:13.18.58.4 GR3). §2023:13.18.57.4 GR4 — "that BASED
-        // clause applies and any BASED clause specified in the description of type-name-1 is ignored for this
-        // entry" — decides only WHOSE clause it is when the subject writes one too, and both clauses mean the
-        // same thing, so the |= is the whole of GR4. The composed entry's placement is screened at the
-        // copy's site (ScreenComposedBased), where the subject's level and section are known.
-        if (entryCopy) to.IsBased |= from.IsBased;           // EntryOnly: a temporary is never a template
-        // The validation-clauses (§2023:13.16.2), which neither GR-1 excludes. EntryOnly: a temporary is no VALIDATE operand.
-        if (entryCopy && from.Validation is { } validation) to.Validation = ValidationClauses.Compose(to, to.Validation, validation);
-        if (!to.IsDynamicLength && from.IsDynamicLength)
-        {
-            to.IsDynamicLength = true;
-            to.DynMaxSize = from.DynMaxSize;    // §2023:8.5.1.10.1's maximum size rides the clause
-            to.DynStructure = from.DynStructure;   // … and so does its dynamic-length-structure-name
-        }
-        to.TypeName ??= from.TypeName;     // a data-name-1 declared with TYPE carries its type identity (§2023:8.5.3)
-        to.TypeDeclaration ??= from.TypeDeclaration;   // … and the declaration that identity names
-        to.StrongType |= from.StrongType;
     }
 
     /// <summary>Copy an <see cref="OccursSpec"/>'s DECLARED fields for a TYPEDEF clone (D17), leaving the post-build
