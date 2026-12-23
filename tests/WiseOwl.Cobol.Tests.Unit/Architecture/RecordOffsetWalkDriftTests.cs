@@ -44,6 +44,40 @@ public sealed class RecordOffsetWalkDriftTests
         Assert.Equal(4 + 3 * 7, offsets[c]);
     }
 
+    /// <summary>Behaviour: bit items of one level share bytes (§2023:8.5.1.6.3), so what follows them sits after their bits and not after a
+    /// byte for each: <c>PIC 1(4)</c> twice is one byte, <c>PIC 1 OCCURS 8</c> another, and the four 4-bit occurrences that redefine
+    /// two characters are the two characters (§2023:13.18.44.4 GR1).</summary>
+    [Fact]
+    public void AnItemAfterBitItems_SitsAfterTheirBits()
+    {
+        var record = new DataItem { Level = 1, CobolName = "R", ClrName = "R" };
+        var b1 = Bits("B1", 4);
+        var b2 = Bits("B2", 4);
+        var table = Bits("BT", 1, occurs: 8);
+        var key = Leaf("K", "X(2)");
+        var view = Bits("V", 4, occurs: 4);
+        view.RedefinesTargetName = "K";
+        view.SetRedefinition(key, RedefinitionKind.Clause);
+        var last = Leaf("Z", "X(1)");
+        Adopt(record, b1, b2, table, key, view, last);
+
+        var offsets = RecordLayout.OffsetsInRootWithEveryIndexOne(record);
+        Assert.Equal(0, offsets[b2]);
+        Assert.Equal(1, offsets[table]);
+        Assert.Equal(2, offsets[key]);
+        Assert.Equal(2, offsets[view]);
+        Assert.Equal(4, offsets[last]);
+        Assert.Equal(16, RecordLayout.OccupiedBits(view));
+        Assert.Equal(2, RecordLayout.OccupiedBytes(view));
+        Assert.Equal(5, RecordLayout.PhysicalWidth(record));
+
+        static DataItem Bits(string name, int length, int? occurs = null) => new()
+        {
+            Level = 5, CobolName = name, ClrName = name, Occurs = occurs,
+            Pic = new PicInfo(PicCategory.Boolean, Usage.Bit, Length: length, Digits: 0, Scale: 0, Signed: false),
+        };
+    }
+
     /// <summary>Behaviour: the per-record memo a many-item caller reads gives the one-item answer for every item
     /// of two records, a level-66 alias (placed at data-name-2, §2023:13.18.45.4 GR1) and an alias whose data-name-2 is unresolved
     /// (no place) included, walking each record once.</summary>

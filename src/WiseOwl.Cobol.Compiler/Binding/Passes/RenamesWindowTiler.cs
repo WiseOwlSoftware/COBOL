@@ -127,7 +127,9 @@ internal sealed class RenamesWindowTiler
             {
                 int off = Offset(leaf) + delta, total = Width(leaf);
                 if (off + total - 1 >= startOff && off <= endOff)
-                    leaves.Add((leaf, off, leaf.ByteWidth, RecordLayout.Occurrences(leaf), [.. outer]));
+                    // Occurrences of a bit item that share bytes (§2023:8.5.1.6.3) are no run of byte cells: the table is one cell.
+                    leaves.Add(BitLayout.OccurrencesShareBytes(leaf) ? (leaf, off, total, 1, [.. outer])
+                        : (leaf, off, leaf.ByteWidth, RecordLayout.Occurrences(leaf), [.. outer]));
                 return;
             }
             var table = tables[level];

@@ -41,9 +41,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     /// displaced by its class offset (<c>CobolPtr.UpBy</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
     /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalStore</c> cell, a contained program's bridge to its container's cell) a window
     /// <c>ManagedPointer.At</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A SUBSCRIPTED operand addresses the occurrence: the class
-    /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image. A REFERENCE-MODIFIED operand's address is its leftmost position's
-    /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a bit position is a bit, so a
-    /// bit item's byte displacement divides by eight; its SR4 b) alignment proof makes that exact), from the bit of the first byte at which identifier-1 starts. The bind pass
+    /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image; a bit item's offset and displacement are in bits
+    /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A REFERENCE-MODIFIED operand's address is its leftmost position's
+    /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a
+    /// bit position is a bit). The bind pass
     /// guaranteed cell backing, so the fall-through is a loud guard.</summary>
     public EmitExpr AddressOf(BoundAddressOf a)
     {
@@ -55,12 +56,14 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
         if (root.Class is not { } cls) return LoudPointer($"ADDRESS OF '{item.CobolName}' without cell storage");
         EmitExpr Offset()
         {
-            var offset = places.LongPositionOf(new PositionOffset(new PositionConstant(item.ClassOffset), a.OccursDisplacement ?? []));
-            if (a.RefMod is not { } rm) return offset;
+            bool bits = BitLayout.IsBitItem(item) && (a.OccursDisplacement is not null || a.RefMod is not null);
+            var offset = places.LongPositionOf(new PositionOffset(new PositionConstant(bits ? item.ClassBitOffset : item.ClassOffset), a.OccursDisplacement ?? []));
+            if (a.RefMod is not { } rm) return bits ? b.Binary(BinaryOp.Divide, offset, WidenedInt(BitLayout.BitsPerCharacter)) : offset;
             var size = rm.CurrentExtent is { } odo ? places.CurrentPositions(odo) : b.Constant(Int, rm.Positions ?? int.MaxValue);
             var position = b.Convert(places.RefModStartOffset(rm.Spec, size), Long, ConversionKind.NumericWiden);
-            return b.Binary(BinaryOp.Add, offset, rm is { UnitBits: 8, LeadBits: 0 } ? position
-                : b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, b.Constant(Long, (long)rm.LeadBits), b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits))), WidenedInt(8)));
+            if (bits) return b.Binary(BinaryOp.Divide, b.Binary(BinaryOp.Add, offset, position), WidenedInt(BitLayout.BitsPerCharacter));
+            return b.Binary(BinaryOp.Add, offset, rm.UnitBits == BitLayout.BitsPerCharacter ? position
+                : b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits / BitLayout.BitsPerCharacter)));
         }
         // UpBy's Int128 displacement: a constant class offset crosses as the int it is (Int128's int conversion), a computed one as its long
         EmitExpr Displacement() => a.OccursDisplacement is null or [] && a.RefMod is null
