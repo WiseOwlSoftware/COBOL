@@ -459,12 +459,12 @@ internal sealed class ConditionBinder(BinderContext ctx, StatementBinder host)
         // operand, so the splice does too, through the same screen. The subject is the
         // written operand itself on the single-use path, or the operand an intermediate stands for (RelationConditionBinder.Written) when
         // §2023:14.9.13.4 GR3 materialized one (two or more uses, or one use in a later arm).
-        var writtenValue = value is BoundFieldOperand fv ? Relation.Written(fv) : value;
+        var writtenValue = Relation.Written(value);
         if (writtenValue is BoundComputedOperand { Expr: BoundIndexRef ix } && SoleOperand.DataRef(node?.arithmeticExpression()) is { } ixRef)
         {
             using var __ = ctx.Edition.At(node);
             var screenedIx = host.Expr.ScreenIndexNameSignOperand(ix, ixRef);
-            return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : screenedIx;
+            return value is BoundFieldOperand ixField ? new BoundNumRef(ixField.Place) : ReferenceEquals(value, writtenValue) ? screenedIx : SignOperandOfComputed(value);
         }
         if (value is not BoundFieldOperand field) return SignOperandOfComputed(value);
         if (Relation.Written(field) is not BoundFieldOperand written)
