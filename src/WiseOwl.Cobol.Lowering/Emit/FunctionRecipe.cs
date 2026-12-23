@@ -157,7 +157,7 @@ internal sealed record Binary64Body(string Body, Binary64Intake Intake = Binary6
 ///         a scaled operand is inside it, where the body's bounded condition number keeps binary64's RELATIVE
 ///         error the ordinary approximation. <c>Sqrt</c> (the native arm; the standard modes are
 ///         <c>SqrtDec</c>'s) — §2023:15.84.4 RV4: the root of 10^−400 is the representable 10^−200.</item>
-///   <item><see cref="ExactLead"/>, <see cref="WideLead"/> — the body is ILL-CONDITIONED somewhere in its domain (its
+///   <item><see cref="WideLead"/> — the body is ILL-CONDITIONED somewhere in its domain (its
 ///         condition number |x·f′(x)/f(x)| is unbounded, or reaches hundreds), so even the RELATIVE error of a
 ///         scaled operand's binary64 is amplified into the result, and every exact operand, scaled or SDIDI, is
 ///         taken exactly. <c>Sin</c> / <c>Cos</c> / <c>Tan</c> (§2023:15.82.4 RV1 / §2023:15.20.4 RV1 /
@@ -199,15 +199,13 @@ internal enum Binary64Intake
     CombinedDatetime,
     /// <summary>Argument-1 exact when it is on the SDIDI: the narrowing is wrong only past binary64's range.</summary>
     SdidiLead,
-    /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>): the body is ill-conditioned
-    /// somewhere, so the narrowing's relative error is amplified into the result.</summary>
-    ExactLead,
-    /// <summary><see cref="ExactLead"/>, and the exact WIDE intermediate too (<c>NumX.Wide</c>, an argument expression of 39 to 77 digits),
-    /// through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
+    /// <summary>Argument-1 exact when it is on the SDIDI or scaled (lifted exactly by <c>CobolDec.From</c>), for the body is ill-conditioned
+    /// somewhere, so the narrowing's relative error is amplified into the result; and the exact WIDE intermediate too (<c>NumX.Wide</c>, an
+    /// argument expression of 39 to 77 digits), through <see cref="Binary64Body.WideBody"/>: the body is ill-conditioned at a place the SDIDI's 34-digit round-to-odd image cannot
     /// name — every multiple of π/2 for the periodic trio (a 39-digit angle's image is hundreds of radians away), 1 and ±1 for
-    /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> stay
-    /// <see cref="ExactLead"/>: their condition number |x| is at most 709 on the range binary64 holds, so the image's 10^−34 relative error never
-    /// reaches the result's last bit; <c>Sqrt</c>'s is ½.</summary>
+    /// LOG, LOG10, ACOS and ASIN (a value 10^−25 from 1 has an image that is the whole answer). <c>Exp</c> / <c>Exp10</c> are here because
+    /// a value that is a binary64 has an image that is none, and one argument value has one result (<c>CobolIntrinsics.FloatExact.cs</c>);
+    /// <c>Sqrt</c>'s condition number is ½.</summary>
     WideLead,
     /// <summary>A list with no floating argument as its exact values: the runtime overload <c>(CobolRounding mode, …CobolExact…)</c> forms the
     /// function's equivalent arithmetic expression exactly, divides once and narrows only the result.</summary>
