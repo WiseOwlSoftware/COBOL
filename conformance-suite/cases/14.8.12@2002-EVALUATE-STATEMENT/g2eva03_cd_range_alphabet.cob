@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2eva03_cd_range_alphabet
       *> rules: [2002-SR-14.8.12.2-3]
-      *> accept: [2002, 2014]
+      *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

@@ -249,6 +249,28 @@ def case_14_a_token_no_program_matches_is_dead(expect):
            [("REPLACE X", "X")]) != [], "")
 
 
+def case_15_each_edge_names_its_own_seed_lists_and_directive(expect):
+    source = T.source_pattern(["E.2", "E.3"], "FLAG-02")
+    for form, held in (("E.2-14", True), ("E.3-17-a", True), ("VCR-7.134", True), ("FLAG-02-MOVE", True), ("RULE-2002-GR-1.1-1", True),
+                       ("F.1-1", False), ("FLAG-85-MOVE", False)):
+        expect.equal(f"{form} is {'a' if held else 'no'} source of the edge", bool(source.match(form)), held)
+    expect.equal("the register's key for the options follows the older edition", [T.variants.flag_key(e) for e in ("85|2002", "2002|2014")],
+                 ["flag-85", "flag-02"])
+
+
+def case_16_a_later_edge_judges_the_table_7_rows_the_earlier_register_leaves_to_it(expect):
+    from types import SimpleNamespace as NS
+    register = NS(items=(NS(klass="later-edge", sources=("VCR-7.2", "F.2-9")), NS(klass="same-rule", sources=("VCR-7.3",))))
+    expect.equal("its later-edge Table 7 rows, and no other source", T.later_edge_rows(register), frozenset({"7.2"}))
+
+
+def case_17_the_options_of_a_flag_directive_end_at_the_next_clause(expect):
+    text = ("#### 7.3.12 FLAG-02 directive\n   a) ALL: every option\n## Page 80\n   b) MOVE: a move\n"
+            "#### 7.3.13 FLAG-85 directive\n   a) ZERO-LENGTH: another directive's\n")
+    expect.equal("a page heading does not end the list and the next clause does", T.flag_options(text, "7.3.12 FLAG-02"),
+                 frozenset({"ALL", "MOVE"}))
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
