@@ -12,7 +12,7 @@
       *>
       *> ISO 15.59.4 r1: "The returned value is the content of the argument-1 having the greatest value." So MAX (I W) is the
       *> infinity of I wherever it stands: a sign condition is decided by its sign, and a function of it has the ISO/IEC 60559
-      *> value (D-FATAL-UNCHECKED, the function row). The integer part of an infinity is the infinity, its fraction part and
+      *> value (A.1 item 123). The integer part of an infinity is the infinity, its fraction part and
       *> its remainder are NaN, a finite dividend is its own remainder, the exponential of minus infinity is 0 and the
       *> arctangent of an infinity is half of pi. An infinity is no integer, so MOD of one has the value 0 of an argument in
       *> error (A.1 item 90). A fixed-point receiver of an infinity or of a NaN holds 0 (A.1 item 70).
