@@ -66,6 +66,38 @@ public sealed class SavedFormatFlowTests
         Assert.Equal(["COBOL2297"], Parse(new() { ["T1.cpy"] = "       >>PUSH SOURCE\n" }, source));
     }
 
+    /// <summary>A PUSH or POP of SOURCE in a false path saves or restores the format (ISO §2023:7.2.1 step 1: "SOURCE FORMAT directives in
+    /// the false path shall be processed to correctly interpret input lines"), and the warning of an unsuccessful POP (§2023:7.3.20.4 GR2) says
+    /// what the format did; another directive's PUSH or POP there is not processed.</summary>
+    [Theory]
+    [InlineData("PUSH SOURCE", "POP SOURCE", 0)]
+    [InlineData("PUSH ALL", "POP SOURCE", 0)]
+    [InlineData("PUSH TURN", "POP SOURCE", 1)]
+    [InlineData("POP SOURCE", "PUSH SOURCE", 1)]
+    [InlineData("POP ALL", "PUSH SOURCE", 0)]
+    [InlineData("PUSH TURN", "POP TURN", 1)]
+    [InlineData("PUSH ALL", "POP TURN", 1)]
+    [InlineData("POP TURN", "PUSH TURN", 0)]
+    public void APushOrPopOfSourceInAFalsePath_HasOneAnswer(string inFalsePath, string after, int unsuccessful)
+    {
+        string program = $"""
+                   >>IF 1 = 2
+                   >>{inFalsePath}
+                   >>END-IF
+                   >>{after}
+            000100 IDENTIFICATION DIVISION.
+            000200 PROGRAM-ID. PB8340U.
+            000300 PROCEDURE DIVISION.
+            000400     STOP RUN.
+            """;
+        var expected = Enumerable.Repeat("COBOL2297", unsuccessful);
+        Assert.Equal(expected, Parse([], program));
+        // The same lines as library text.
+        string[] lines = program.Split('\n');
+        Assert.Equal(expected, Parse(new() { ["T1.cpy"] = string.Join('\n', lines[..4]) + "\n" },
+            "       COPY T1.\n" + string.Join('\n', lines[4..])));
+    }
+
     /// <summary>The codes the front end reports of <paramref name="source"/>, which shall parse.</summary>
     private static IReadOnlyList<string> Parse(Dictionary<string, string> libraryTexts, string source)
     {

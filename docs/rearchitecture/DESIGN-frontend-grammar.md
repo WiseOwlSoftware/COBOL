@@ -1245,6 +1245,10 @@ reference formats, and the only place source comments are recognized. Its model:
   (`SavedFormatFlow`), and `TextStages.Run` runs the stages again with that until a run finds what it was run with. The first
   run is the last unless a POP asks for a format saved in another text or a library text leaves one saved. It settles before
   a comment-entry candidate is pinned, because a candidate is decided on text read in the right format.
+- **A PUSH or POP of SOURCE acts in a false path** (§2023:7.2.1 step 1: "SOURCE FORMAT directives in the false path shall be
+  processed to correctly interpret input lines"; kb/Work PB8340). The conversion does not ask which path a line is in, so the
+  format's saved states are decided there alone, the SOURCE part of a PUSH ALL or POP ALL included, and the warning of an
+  unsuccessful POP SOURCE is issued there. Every other directive in a false path stays unprocessed.
 
 - **ONE `LogicalLineBuilder` both formats feed**: the resultant compilation group is a
   list of lines with a parallel origin list — one resultant line per physical line, except a continuation

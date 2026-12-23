@@ -163,7 +163,7 @@ public static partial class ConditionalCompilationProcessor
         // restores — the compilation-variable table (every instance at once, §2023:7.3.22.4 GR3) and the running FLAG
         // options — carried by the ONE DirectiveStateStack mechanism, fed in encounter order so a copybook's
         // PUSH/POP act where they are met. The unsuccessful-POP warning is not issued here: the post-COPY
-        // DirectiveSiteProcessor sees every PUSH/POP of the final text and issues it once.
+        // DirectiveSiteProcessor sees every PUSH/POP of the final text and issues it once, and the format stage a POP SOURCE's.
         private readonly DirectiveStateStack _directiveState = new();
         private readonly DirectiveDiag _diag;
         private readonly CompileTimeExpressionEvaluator _evaluator;
