@@ -439,6 +439,7 @@ internal static class UsageCollectionPass
                 case BoundRelational x: Op(x.Left); Op(x.Right); break;
                 case BoundLogical x: foreach (var o in x.Operands) Cond(o); break;
                 case BoundNot x: Cond(x.Operand); break;
+                case BoundTableComparison x: foreach (var o in x.Conditions()) Cond(o); break;
                 case BoundCondition88 x: P(x.Parent); break;
                 case BoundClassCondition x: Op(x.Operand); break;
                 case BoundUserClassCondition x: Op(x.Operand); break;

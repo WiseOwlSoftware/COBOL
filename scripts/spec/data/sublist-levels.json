@@ -206,18 +206,6 @@
      "level": 0
     }
    ]
-  },
-  {
-   "key": "15.4.1|the returned value shall equal the value of the equivalent arithmetic expression note 2 as a result ",
-   "row-at-measure": "RV-15.4.1-L2.1",
-   "level": 0,
-   "printed": [
-    {
-     "pdf_page": 835,
-     "x0": 80.04,
-     "level": 0
-    }
-   ]
   }
  ]
 }

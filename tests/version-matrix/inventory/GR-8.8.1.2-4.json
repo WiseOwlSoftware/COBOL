@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.8.1.2-4",
- "rule-digest": "a970872409e8",
+ "rule-digest": "5caa6ef5b79b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Expressions/ArithmeticFormationRules.cs#StackedUnarySign; src/WiseOwl.Cobol.Compiler/Validation/ExpressionFormationPass.cs",
  "test-ref": "conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-literal; conformance:cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine; unit:CompileTimeExpressionEvaluatorTests.Rejects_StackedUnarySigns_PinnedToSpec; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-operator-after-operator; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804-arithmetic-right-parenthesis-after-operator; conformance:cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804_arithmetic_pairs_permitted",

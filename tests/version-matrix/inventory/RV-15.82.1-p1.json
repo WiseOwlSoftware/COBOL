@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.82.1-p1",
+ "rule-digest": "cf631f88119b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Sin",
+ "test-ref": "conformance:cases/15.82.3-Argument-rule/l1_sin_format_value",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.82.1. QUARTER=+1.000000 and SIXTH=+0.500000 fail for a wrong function or an argument read in degrees.",
+ "facility": "function:SIN"
+}

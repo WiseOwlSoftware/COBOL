@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.13-p4",
+ "rule-digest": "28687e713832",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/RepositoryCheck.cs#RepositoryCheck",
+ "test-ref": "conformance-test:ExternalRepositoryCheckTests.AUnitOfAnotherKindThanTheEntryOfItsName_IsFlagged; conformance-test:ExternalRepositoryResolutionTests.ARebuildThatChangesTheSignature_IsRepo9_UnlessCheckingIsOff; conformance-test:ExternalRepositoryCheckTests.APrototypeThatDiffersFromAPublishedDefinition_IsFlagged; conformance-test:ExternalRepositoryCheckTests.AClassOrInterfaceDefinitionThatDiffers_IsFlagged",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.13 p4: --repository-check on|off compares every prototype and definition of the group with the entries of its name. kb/Work PB7947: the information includes \"the type of the source unit - program, function, class, or interface\", so an entry of the unit's name and another kind draws COBOL5969, from a repository directory, a referenced assembly and the previous build."
+}

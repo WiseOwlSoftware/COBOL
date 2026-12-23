@@ -229,11 +229,8 @@ statement
     | terminateStatement
     | suppressStatement   // §2023:14.9.45 — SUPPRESS PRINTING; SR1/GR1 (USE-BEFORE-REPORTING context) enforced at bind
     | invokeStatement   // introduction-gated in the VersionConformancePass parse arm (VisitInvokeStatement → Check(Invoke2002))
-    // ── Wave H: RECOGNIZE-AND-NAME the facilities WiseOwl COBOL does not implement. TWO LICENCES, one posture
-    //    (kb/Work PB709): RECEIVE / SEND (Annex A.3 item 4) and COMMIT / ROLLBACK (A.3 items 6-7) are
-    //    PROCESSOR-DEPENDENT, and ISO §2023:4.2.6 ¶3 makes the compile-time WARNING MECHANISM mandatory for them, so
-    //    a GENERIC parse error there is a live non-conformance. VALIDATE (Annex A.4.14) shares the arms' posture of
-    //    a keyword-led statement and is implemented (kb/Work PB5577).
+    // ── RECEIVE and SEND (Annex A.3 item 4), COMMIT and ROLLBACK (A.3 items 6 and 7) and VALIDATE (Annex A.4.14): the
+    //    statements of the facilities an implementation may leave out, every one provided.
     //    Each arm is KEYWORD-TOKEN-LED (an IDENTIFIER-led arm would poison the ALL(*) DFA, DEVLOG 903).
     //    ⛔ RECEIVE AND SEND ARE THE UNION GRAMMAR, GATED ON INTRODUCTION, NOT ON RESERVATION (kb/Work PB374).
     //    Both words are NON-MONOTONIC in §2023:8.9: reserved at COBOL-85 and 2002 (the communication facility's verbs), user

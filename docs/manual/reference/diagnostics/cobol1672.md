@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:13.18.13.3](../../../standard/2023/clause-13-18-13/#13-18-13-3); Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3)
 - **At `--std 85`:** [§1985:VII.3.4.3 SR1](../../../standard/1985/section-vii/#vii-3-4-3-sr1) / [§1985:VII.3.4.3 SR2](../../../standard/1985/section-vii/#vii-3-4-3-sr2) / [§1985:C.3](../../../standard/1985/appendix-c/#c-3)
 
-An FD CODE-SET clause violates one of ISO [§2023:13.18.13.3](../../../standard/2023/clause-13-18-13/#13-18-13-3)'s syntax rules (the message names which): SR1/SR2 — alphabet-name-1 / alphabet-name-2 shall reference an alphabet defining an alphanumeric / national coded character set (a LOCALE alphabet is COBOL1669; a class mismatch or an undeclared name is named here); each class at most once ([§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4)) — or names a coded character set whose on-medium representation differs from the native encoding, which this processor does not provide (Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3) — the CODE-SET clause is dependent upon a device capable of supporting the specified code; documented non-support, the conformance statement, section 2 row 27: NATIVE and the identity-correspondence sets STANDARD-1 / STANDARD-2 / UTF-16 are supported).
+An FD CODE-SET clause violates one of ISO [§2023:13.18.13.3](../../../standard/2023/clause-13-18-13/#13-18-13-3)'s syntax rules (the message names which): SR1/SR2 — alphabet-name-1 / alphabet-name-2 shall reference an alphabet defining an alphanumeric / national coded character set (a LOCALE alphabet is COBOL1669; a class mismatch or an undeclared name is named here); each class at most once ([§2023:5.2.6.4](../../../standard/2023/clause-5/#5-2-6-4)) — or names a coded character set that WiseOwl COBOL provides no representation of on a medium (Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3) — the CODE-SET clause is dependent upon a device capable of supporting the specified code; the conformance statement, DOC-A.3-27). The code sets provided are NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the ASCII and EBCDIC code-names.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -34,9 +34,9 @@ USAGE DISPLAY and that signed numeric items carry SIGN IS SEPARATE
 
 From COBOL-2002 the rules are those of [§2023:13.18.13.3](../../../standard/2023/clause-13-18-13/#13-18-13-3):
 alphabet-name-1 shall reference an alphabet that defines an alphanumeric coded character set, alphabet-name-2 one that
-defines a national coded character set, and each may be written once. WiseOwl COBOL writes files in the native encoding,
-so it accepts a code set only when its representation on the medium is the native one: NATIVE, STANDARD-1, STANDARD-2
-and UTF-16. Any other code set draws this code, because the clause depends on a device that supports the code
+defines a national coded character set, and each may be written once. WiseOwl COBOL provides these
+code sets on a medium: NATIVE, STANDARD-1, STANDARD-2, UTF-16 and the code-names ASCII and EBCDIC. Any other alphabet, such as
+one built from literals, draws this code, because the clause depends on a device that supports the code
 (Annex A [§2023:A.3 item 27](../../../standard/2023/annex-a/#a-3)). A LOCALE alphabet is reported as
 [COBOL1669](../cobol1669/).
 

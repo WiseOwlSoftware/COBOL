@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-7.1-T2.14",
+ "rule-digest": "56592e3c1223",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/PropagateDirectiveProcessor.cs#PropagateDirectiveProcessor",
+ "test-ref": "conformance:cases/7.1-General/GR-7_1-T2_14",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.1 table. PROPAGATE in a false path has no effect (GR-7_1-T2_14)."
+}

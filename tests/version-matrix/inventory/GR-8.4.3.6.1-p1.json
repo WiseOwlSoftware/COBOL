@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.4.3.6.1-p1",
+ "rule-digest": "084e0fd382c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ImplicitRegisters.cs#ImplicitRegisters.ExceptionObjectRegister; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ReferenceResolver.IsExceptionObjectRegister",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-1; conformance:cases/14.9.49-USE/GR-14_9_49_4-15",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.3.6.1 p1. In a USE AFTER EXCEPTION OBJECT declarative EXCEPTION-OBJECT equals the raised object (line SAME OBJECT). The receiving ban and the null value are 8.4.3.6.3/.4 rows. add 2023 to 2002-GR-8_4_2_6-p1 (run at 2023: passes)."
+}

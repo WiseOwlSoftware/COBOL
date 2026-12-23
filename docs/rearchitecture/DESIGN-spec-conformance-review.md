@@ -262,7 +262,7 @@ was found on the PDF (`measure_sublist_levels._visual_lines`, the page's own mar
 at level 0 (one is a group label, so 121 paragraphs), 279 at the rule's indent or deeper (true continuations), 16 at
 more than one level and 85 not found. The method was calibrated on the 180 lead-ins, which print at the margin by
 definition: 164 measure level 0, 14 are not found, 2 are ambiguous, none measures deeper. The 57 rows that hold the
-121 are 55 CONFORMS with a `test-ref`, 1 CONFORMS closed on a derivation (`RV-15.4.1-4`, section 1.1 of this
+121 are 55 CONFORMS with a `test-ref`, 1 CONFORMS closed on a derivation (section 1.1 of this
 document) and 1 DOCUMENTED-NON-SUPPORT. The 1985 transcription keeps no indentation, so its glued margin text is
 unmeasured; `cite.py` reads an unlabelled 1985 paragraph as the rule's above it.
 
@@ -535,12 +535,12 @@ they close nothing.
      witnessed by nothing. It closes only by its own adjudication (a reader judges the paragraph against the code and
      against the parent's test and says whether that test witnesses THIS paragraph; a refuter attacks the closing
      verdict, as for any row) and its own `test-ref` (the parent's test only where the adjudication shows it exercises
-     the paragraph). A derivation is never copied: a carved row of `RV-15.4.1-4` needs its own argument and its own
-     signature under kb/Work PB5373.
+     the paragraph). A derivation is never copied: a carved row of a parent closed on one needs its own argument and its
+     own signature under kb/Work PB5373.
    - **The parent keeps its record only through a recheck.** Its remaining text is part of what the record was
      decided against, but its test may have witnessed only the carved text. The split re-stamps the parent's
      `rule-digest` only when the recheck (the three questions of section 10.3 of this document, asked of the remaining
-     text) and its refuter uphold the verdict and the `test-ref`, or for `RV-15.4.1-4` the derivation's argument; a
+     text) and its refuter uphold the verdict and the `test-ref`, or for a parent closed on a derivation its argument; a
      parent that fails opens and goes to adjudication with the carved rows.
    - **The chains and citations follow the text.** The split re-stamps `next.digests` of the 1985 change records naming
      a parent (67 records name 23 of the 57; none of 2002) unless the record's `reason` quotes the carved words, which
@@ -616,8 +616,8 @@ near-identical line does not make a paragraph ambiguous.
 each numbered rule's lines (`extract`'s `rule_bodies`), and every edition's reader hands them to the same three functions
 of `text_units` (`paragraphs_after`, `lead_paragraphs`, `numbered_on`, with `BlockParagraph`), so 1985's reader and the
 ISO reader read a rule block's paragraphs one way. `IsoEdition.margins_measured` says whether an edition's paragraphs
-after a rule are measured: for 2002 they are, `extract_rule_catalog.margin_levels_of` reads
-`scripts/spec/data/margin-levels-2002.json`, a level-0 paragraph is a pending unit numbered on after its clause's own
+after a rule are measured: for 2002, 2014 and 2023 they are, `extract_rule_catalog.margin_levels_of` reads
+`scripts/spec/data/margin-levels-<year>.json`, a level-0 paragraph is a pending unit numbered on after its clause's own
 (still in its rule's text, point 4), and a paragraph the data does not hold fails `--check`. `iso_reading` is the ISO
 reader's one extraction that `units_by_locator` (so cite.py and catalog_prose_holes.py) and `measure_margin_levels.py`
 read. The 2002 PDF's typeset text layer gives each line's position, and its block margin is read from its LAYOUT (the
@@ -627,8 +627,14 @@ paragraphs, page 339) and on a page with a table's legend lies left of the margi
 transcription indents a continuation three spaces, so of its rules only 40 hold a paragraph after the rule at column 0:
 5 measure at level 0 (§2002:8.8.1.3.1.3 p2, §2002:15.2 p3 to p6), 34 deeper, and 1 ambiguous, read on page 221 as
 continuing its rule (`margin-readings-2002.json`).
-2023's reader holds 445 paragraphs after a rule that are not yet measured: what 2023 still
-owes is the 2023 PDF's measurement, its readings and `margins_measured`.
+The 2023 transcription keeps no pages, so a 2023 paragraph's page is found from its text
+(`measure_margin_levels.found_in_text`): in its clause's printed extent, from its heading to the next
+(`clause_page.index`), the line its opening words start on, in the text's order; its margin is 63.5 pt on an even page and
+80 pt on an odd one. Of 2023's 448 paragraphs after a rule 125 print at level 0, 305 deeper, and 18 are read on the
+rendered page as continuing their rule (`margin-readings-2023.json`): 9 no printed line opens with (5 of them the
+transcription's own table and figure notes, which the page does not print), 8 dash items of §2023:14.9.39.4 GR2 whose
+words print at two levels, and the last cell of §2023:14.9.13.3's Table 15, which starts 0.3 pt from the margin and which
+the measurement alone would call a margin paragraph.
 
 **The carve, every edition's.** A DECIDED margin paragraph (a level-0 unit whose disposition is not
 `pending`: a row of its own, or `restates`, or `not-a-rule`) leaves the text of the rule it follows, so its words are

@@ -575,14 +575,11 @@ public sealed class SizeErrorDispositionTests
         Assert.Contains("abnormal run-unit termination: EC-BOUND-REF-MOD (fatal)", stderr);
     }
 
-    /// <summary>The native carrier's receiverless-lane raise (§2023:8.8.1 alignment past the Int128 escape boundary —
-    /// <c>CobolNum.RescaleEscape</c>, which stays loud) is the same condition and takes the same
-    /// disposition: a subscript expression whose alignment overflows terminates loudly, not with a stack trace.
-    /// The statement that reaches the lane is a numeric CONDITION: DISPLAY of a selecting function does not align its
-    /// arguments - it shows the selected argument's own item, so <c>DISPLAY FUNCTION MAX(BIG F)</c> prints
-    /// BIG whole, not terminating for a value that is perfectly representable.</summary>
+    /// <summary>A selecting function whose arguments have no common scale within the native carrier returns the content of the
+    /// selected argument (§2023:15.59.4 r1): the largest 31-digit integer beside an item with nine decimal places is compared as it
+    /// is, with no size error, because the value the condition needs is representable (kb/Work PB7930).</summary>
     [Fact]
-    public void NativeReceiverlessOverflow_TerminatesLoudly()
+    public void NativeSelectionWithNoCommonScale_IsCompared()
     {
         string src = """
                    IDENTIFICATION DIVISION.
@@ -601,9 +598,8 @@ public sealed class SizeErrorDispositionTests
                        STOP RUN.
             """;
         var (exit, stdout, stderr) = Run(src);
-        Assert.Equal(1, exit);
-        Assert.Contains("BEFORE", stdout);
-        Assert.Contains("abnormal run-unit termination: EC-SIZE-OVERFLOW (fatal)", stderr);
-        Assert.DoesNotContain("Unhandled exception", stderr);
+        Assert.Equal(0, exit);
+        Assert.Equal(["BEFORE", "POSITIVE", "AFTER"], stdout.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        Assert.Equal("", stderr);
     }
 }

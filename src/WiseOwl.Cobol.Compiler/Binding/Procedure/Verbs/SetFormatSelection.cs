@@ -79,7 +79,7 @@ internal enum SetFormat
     /// <summary>Format 16 — dynamic-length-elementary-data-item.</summary>
     F16,
     /// <summary>Format 17 — message-tag. The DATA half of the Annex A.3 item-4 asynchronous messaging facility,
-    /// which this implementation provides (docs/CONFORMANCE.md §2 row 4).</summary>
+    /// which this implementation provides (docs/CONFORMANCE.md DOC-A.3-4).</summary>
     F17,
 }
 

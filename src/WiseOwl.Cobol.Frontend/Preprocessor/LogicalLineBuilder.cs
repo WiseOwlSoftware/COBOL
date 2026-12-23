@@ -428,12 +428,11 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         if (!state.InLiteral)
         {
             // §2023:6.5 GR6b: "the content of the program-text area, beginning with the first non-space character, is
-            // appended immediately to the right of the last character in the latest logical line". The WORD-
-            // continuation shape (removed 2023, VCR row 2) is a splice joining two COBOL word characters;
-            // literal continuation and non-word splices (after a period or parenthesis) are not word continuation.
+            // appended immediately to the right of the last character in the latest logical line". Which element the break
+            // divides is ContinuedCharacterString's answer, and what the edition says of breaking it is the gates'.
             if (LastNonSpace(head) is { } prev)
             {
-                if (IsCobolWordChar(prev) && IsCobolWordChar(firstChar)) gates.OnWordContinuation(file, site.Line);
+                ReportBrokenElement(head, area[first..], site);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 SR2: "All characters composing any multiple-character separator or
                 // multiple-character indicator shall be specified on the same line" — the join would SPELL a
                 // token nobody wrote on one line.
@@ -476,6 +475,24 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         }
         int contentAt = AfterOpeningQuote(area, first, state.Quote, site);
         Join(head, area[contentAt..], 0, state, site.At(contentAt), onFixedLiteralContinuation: true);
+    }
+
+    /// <summary>Report the element the break between <paramref name="head"/> (the latest logical line) and
+    /// <paramref name="tail"/> (what the hyphen's line appends to it) divides. The logical lines before it are read back to two
+    /// words, which say whether a PICTURE character-string begins the latest one.</summary>
+    private void ReportBrokenElement(string head, string tail, TextSite site)
+    {
+        string before = "";
+        for (int i = _latest - 1, words = 0; i >= 0 && words < 2; i--)
+        {
+            if (TextCarrier.At(_lines[i], 0) is { BodyIsProgramText: false } || IsDirectiveLine(_lines[i])) continue;
+            string line = TextCarrier.DebugLine.Strip(_lines[i]);
+            words += line.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+            before = line + " " + before;
+        }
+        before += TextCarrier.DebugLine.Strip(head).TrimSpacesEnd();
+        var (element, text) = ContinuedCharacterString.At(before + tail, before.Length);
+        gates.OnBrokenElement(file, site.Line, element, text);
     }
 
     /// <summary>The index in <paramref name="text"/> of the first character of a literal's continuation: the one after
@@ -731,11 +748,6 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             if (s[i] != ' ') return i;
         return -1;
     }
-
-    /// <summary>A COBOL word-forming character (§2023:8.3.2.1 — basic letters, digits, hyphen, the underscore joined at
-    /// 2002, and the extended letters): the ONE lexical word class the lexer's NAME_BODY shares (this
-    /// read char.IsLetterOrDigit, which a combining mark of a word is not).</summary>
-    private static bool IsCobolWordChar(char c) => Editions.CobolCharacterRepertoire.IsWordCharacter(c);
 
     /// <summary>The last non-space character of a logical line (the splice's LEFT side), or null when it has none.</summary>
     private static char? LastNonSpace(string line)

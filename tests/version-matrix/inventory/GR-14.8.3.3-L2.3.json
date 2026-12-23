@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.8.3.3-L2.3",
- "rule-digest": "6549f234b372",
+ "rule-digest": "37b79cbed312",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#Of; src/WiseOwl.Cobol.Compiler/Binding/Model/PictureClauseIdentity.cs#Key; src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#ElementaryClauses; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
  "test-ref": "conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity; conformance:cases/9.3.6-Method-invocation/w61b-pb1166-invoke-currency-dpc; unit:PictureClauseIdentityDriftTests.PeriodAndCommaSymbols_MatchOnlyUnderTheSameDecimalPointSetting; conformance:cases/14.8.3-Returning-items/GR-14_8_3_3-L2_3",

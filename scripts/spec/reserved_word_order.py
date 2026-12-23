@@ -103,9 +103,8 @@ _ITEM_2023 = re.compile(r"^- (.+)$")
 
 
 def _columns_2023(lines: list[str]) -> list[Column]:
-    """The list items of 8.9, as one column. A word the page breaks after a hyphen is two items, the stem and an
-    indented code span (`FLOAT-NOT-A-NUMBER-` then `&nbsp;&nbsp;QUIET`), and is one entry here. The blank lines of
-    this list also stand around its correction notes, so they are not the printed letter gaps and are not entries."""
+    """The list items of 8.9, as one column: one item is one entry, whatever the page wraps. The blank lines of this
+    list also stand around its correction notes, so they are not the printed letter gaps and are not entries."""
     start = next((i for i, line in enumerate(lines) if _HEAD_2023.match(line)), None)
     if start is None:
         raise LookupError("the heading of 8.9 Reserved words is missing")
@@ -116,11 +115,7 @@ def _columns_2023(lines: list[str]) -> list[Column]:
     for line in lines[start + 1:end]:
         if not (item := _ITEM_2023.match(line)):
             continue
-        entry = item.group(1).strip().strip("`")
-        if entry.startswith("&nbsp;") and column and column[-1].endswith("-"):
-            column[-1] += entry.replace("&nbsp;", "").strip()
-        else:
-            column.append(entry)
+        column.append(item.group(1).strip().strip("`"))
     return [column]
 
 
@@ -289,17 +284,15 @@ def self_test() -> int:
                           '<a id="section-8-10"></a>', "- NOT-IN-THE-LIST"]) + "\n"
 
     kept_2023 = ["B-AND", "B-SHIFT-L", "B-SHIFT-R", "B-SHIFT-LC", "B-SHIFT-RC", "B-XOR", "BY", "FLOAT-BINARY-32",
-                 "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-NOT-A-NUMBER", "FLOAT-NOT-A-NUMBER-",
-                 "`&nbsp;&nbsp;QUIET`", "FLOAT-NOT-A-NUMBER-", "`&nbsp;&nbsp;SIGNALING`", "FLOAT-SHORT", "ZEROS",
-                 "`+`", "`>>`"]
+                 "FLOAT-BINARY-64", "FLOAT-BINARY-128", "FLOAT-NOT-A-NUMBER", "FLOAT-NOT-A-NUMBER-QUIET",
+                 "FLOAT-NOT-A-NUMBER-SIGNALING", "FLOAT-SHORT", "ZEROS", "`+`", "`>>`"]
     expect("a clean check claims the letter groups only for a row that checks them (kb/Work PB5137)",
            "letter groups" in verified(1985) and "not checked" not in verified(1985)
            and "are not checked" in verified(2023))
-    expect("a 2023 list passes: its two kept pairs, a word wrapped after its hyphen joined, no letter gaps read",
+    expect("a 2023 list passes: its two kept pairs, no letter gaps read",
            check(text_2023(*kept_2023), 2023) == [])
-    expect("the 2023 reader joins a wrapped word and reads nothing past the anchor of 8.10",
-           "FLOAT-NOT-A-NUMBER-SIGNALING" in LISTS[2023].read(text_2023(*kept_2023).splitlines())[0]
-           and "NOT-IN-THE-LIST" not in LISTS[2023].read(text_2023(*kept_2023).splitlines())[0])
+    expect("the 2023 reader reads each item as one entry and nothing past the anchor of 8.10",
+           LISTS[2023].read(text_2023(*kept_2023).splitlines()) == [[w.strip("`") for w in kept_2023]])
     expect("a 2023 slip is refused beside the kept pairs (END-RECEIVE before END-READ, the 2023 Addendum's C16)",
            len(check(text_2023(*kept_2023[:7], "END-RECEIVE", "END-READ", *kept_2023[7:]), 2023)) == 1)
     expect("a kept pair that is no longer adjacent is refused, each once",

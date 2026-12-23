@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.10-T2.20",
+ "rule-digest": "9e702f8b5742",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
+ "test-ref": "conformance:cases/8.10-Context-sensitive-words/SR-8_10-all-words; conformance:cases/_unassigned/pb64t1-set-locale-duplicate-category",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.10. SET: SET LOCALE LC_NUMERIC LC_TIME in pb64t1 (add 2023 to pb64t1, passes). User-defined word outside the context (§2023:8.3.2.1 SR3): probe only. The other arm, \"otherwise it is treated as a user-defined word\": the word declared as a data item and read back (SR-8_10-all-words).",
+ "restricts": "no",
+ "identified-as": "other"
+}

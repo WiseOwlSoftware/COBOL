@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.9-p1",
+ "rule-digest": "c8a9043b69f8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OverrideResolver.cs#OverrideResolver.ResolveOverrides; src/WiseOwl.Cobol.Compiler/Oo/OoClassTable.cs#OoClassTable",
+ "test-ref": "conformance:cases/9.3-Objects/GR-9_3_6-L2_4; conformance:cases/11.3-CLASS-ID/oo-inherits-diamond",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.9. Inherited methods run on a subclass object (ANIMAL SPEAKS); methods and data of a grandparent reached through two levels and a diamond (B SEES X1, C SEES X1)."
+}

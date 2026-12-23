@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.2-20",
+ "rule-digest": "05fb24bd2dca",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection",
+ "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section; conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
+ "editions": "2014,2023",
+ "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. Group entry (format 1): the section refusal on 01 SG. Elementary entry (format 2): its clauses are refused by name (FULL; PICTURE and TO).",
+ "enumerates": "none"
+}

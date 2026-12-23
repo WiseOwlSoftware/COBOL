@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.13-1",
+ "rule-digest": "3ecb8b81eec5",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.13; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/MoveBinder.cs#BindFilePhraseRecord",
+ "test-ref": "conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file; conformance:cases/14.9.35-REWRITE/pb5579_rewrite_file_exceptions; conformance:cases/14.9.35-REWRITE/pb7272_rewrite_file_runtime_length_2023",
+ "editions": "2014,2023",
+ "notes": "docs/CONFORMANCE.md A.4.13 claims the FILE phrase (§2023:14.9.35.2); rewritten record and INVALID KEY lines change if it breaks. A probe at 2023 also runs RETRY, WITH NO LOCK and INVALID KEY.",
+ "enumerates": "none"
+}

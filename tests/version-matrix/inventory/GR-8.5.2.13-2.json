@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.5.2.13-2",
- "rule-digest": "d498b7d69cc3",
+ "rule-digest": "583ec57b436c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#Analyze; src/WiseOwl.Cobol.Compiler/Binding/Passes/CheckClauseSubjectsPass.cs#CheckClauseSubjectsPass",
  "test-ref": "conformance:cases/8.5.2.13-Numeric-edited-category/pb509_blank_when_zero_relation",

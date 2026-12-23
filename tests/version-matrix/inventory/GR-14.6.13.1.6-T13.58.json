@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.58",
+ "rule-digest": "2e2392a78679",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#L3",
+ "test-ref": "unit:LineSequentialRefusalConditionTests.TheRefusal_WithNoUseProcedure_IsFatal_NamingTheEditionsCondition",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: fatal, I-O status 7x. At 2023 an unhandled status 71 ends the run unit naming EC-I-O-RECORD-CONTENT (fatal); 71 is the 7x status exercised."
+}

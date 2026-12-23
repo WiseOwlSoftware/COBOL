@@ -1,14 +1,16 @@
 ---
 heading: "## 4. Documented non-support facilities (§2023:4.2.6 / §2023:4.2.7 / §2023:4.2.13)"
 ---
-The following facilities are **not implemented** (commit and rollback only for the sequential organizations, item 2),
-and every element of each is **recognized and refused or
-warned BY NAME** — never a generic parse error, and never silently accepted. Which of the two it is follows from
-WHICH annex licenses the decline, and the distinction is normative, not stylistic:
+Items 1 to 4 below are the facilities ISO/IEC 1989:2023 lets an implementation leave out whole. Asynchronous messaging (item
+1), commit and rollback (item 2) and VALIDATE (item 3) are **provided**, and keep their numbers because the statement and the
+diagnostics cite them by number; screen handling (item 4) is **not implemented**. Every element of an unsupported facility is
+**recognized and refused or warned BY NAME**, never a generic parse error and never silently accepted. Which of the two it is
+follows from WHICH annex licenses the decline:
 
 * A **processor-dependent** element (Annex A.3, §2023:4.2.6) may be accepted, and §2023:4.2.6 ¶3 makes the compile-time
   **warning mechanism** mandatory — so the STANDARD-1 *phrase* of the RECORD DELIMITER
-  clause is accepted-inert with a named **Warning** (COBOL1778) and the program still runs.
+  clause is accepted-inert with a named **Warning** (COBOL1778) and the program still runs. Where an inert reading would
+  change the answer the element is refused with an **Error** instead (COBOL0806, COBOL1564, COBOL1672; §1).
 * An **optional** element (Annex A.4, §2023:4.2.7) is different: A.4.1 says an implementation "shall accept the syntax
   and provide the functionality for an optional element **only when support for that language element is claimed
   by the implementor**". For a module, or the part of one, that §5 does not claim, accepting the syntax is itself the

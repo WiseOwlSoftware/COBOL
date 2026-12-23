@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.3.2.2-L4.2",
- "rule-digest": "624f0155f28d",
+ "rule-digest": "f6faedf733f4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CheckWords; src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames; src/WiseOwl.Cobol.Compiler/Binding/Model/OoMethodSymbol.cs#DispatchKey; src/WiseOwl.Cobol.Lowering/Verbs/OoUniversalDispatch.cs#CobolInvokeMembers",
  "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb303_as_module_name_and_invoke; conformance:cases/8.3.2.2-User-defined-words/w67q_pb1405_universal_externalized_name; conformance:cases/7.3.9-CALL-CONVENTION/pb1383-call-convention-undefined-name; conformance:cases/8.3.2.2-User-defined-words/w1095g_pb661_entry_convention_invoke_mapping; conformance:cases/8.3.2.2-User-defined-words/l1c06_entry_convention_oo",

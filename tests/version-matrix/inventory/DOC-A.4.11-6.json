@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-6",
+ "rule-digest": "cf37ca8beb1e",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportDescriptionBinder.cs#BindCodeClause; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine",
+ "test-ref": "conformance:cases/13.18.12-CODE/pb1129_rd_code_identifier",
+ "editions": "2014,2023",
+ "notes": "Claimed; the first character of each line read back is the code.",
+ "enumerates": "none"
+}

@@ -286,6 +286,10 @@ internal sealed class DivisionCursor(bool? startsInIdentificationDivision, bool 
         _respelled |= libraryText._respelled;
     }
 
+    /// <summary>Whether the words read from here on may be spelled another way than written, so that this cursor reads no more of
+    /// them and no reading of the replaced text would be more certain.</summary>
+    public bool IsRespelled => _respelled;
+
     private void Begin(string text)
     {
         if (ReferenceEquals(_text, text)) return;

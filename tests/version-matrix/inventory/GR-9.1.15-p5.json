@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.15-p5",
+ "rule-digest": "cb11f1f12435",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#FileRegistry",
+ "test-ref": "conformance:cases/9.1.15-Sharing-mode/pb321_default_sharing_arbitration; unit:OpenTable19Tests.NineOneFifteenRules_ReproduceTheWholeTable",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.1.15 p5: every OPEN is arbitrated against all current connectors by Table 19 (61 when not allowed, including connectors that wrote no SHARING)."
+}

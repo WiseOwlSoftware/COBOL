@@ -80,7 +80,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
    wait forever or give a time limit by adding this", then `CONTINUE AFTER 23 SECONDS *> or MESSAGE RECEIVED`), and (b)
    makes the phrase a second spelling of its own absence. Under (a) a waiting message is received; otherwise identifier-1
    is spaces and the statement is successful. `arithmetic-expression-1 SECONDS` waits at most that long, evaluated once
-   by the CONTINUE statement's rule (`CobolTiming`: whole seconds, at most `CobolTiming.MaxSeconds`). A negative value is
+   by the CONTINUE statement's rule (`CobolTiming`: whole milliseconds, at most `CobolTiming.MaxSeconds`). A negative value is
    zero, a poll, and EC-CONTINUE-LESS-THAN-ZERO is set to exist when its checking is enabled, as §2023:14.9.9.4 GR1b does for
    the CONTINUE statement ("If checking for FC-CONTINUE-LESS-THAN-ZERO is enabled, the EC-CONTINUE-LESS-THAN-ZERO
    exception condition is set to exist"); it is nonfatal and leaves the RECEIVE successful. The alternative sets no
@@ -249,7 +249,7 @@ recommends fatal). Every Table 13 description is placed:
 | Transport between run units | §2023:3.118: "implementor-defined system that sends and receives messages exchanged between run units" | none | unknown | peer AF_UNIX stream sockets between the run units of one user on one machine (§5) | new D-MCS-TRANSPORT |
 | Tag contents and equality | §2023:3.120, §2023:8.8.4.2.14 | none | unknown | §4.2; §5.4.1 step 8 | inside D-MCS-SERVER |
 | Message length limits | §2023:14.9.38.4 GR1 ("larger than the message server allows") | none | unknown | `maxLength` of a server definition; none otherwise | new D-MCS-LENGTH, with Q7 |
-| CONTINUE AFTER | §2023:14.9.31.4 GR2; §2023:14.9.9.4 GR1 ("the implementor shall specify the maximum meaningful value") | none | unknown | Q5; whole seconds, `CobolTiming.MaxSeconds`, a negative value | new D-MCS-WAIT; A.3 row 8 names RECEIVE too |
+| CONTINUE AFTER | §2023:14.9.31.4 GR2; §2023:14.9.9.4 GR1 ("the implementor shall specify the maximum meaningful value") | none | unknown | Q5; whole milliseconds, `CobolTiming.MaxSeconds`, a negative value | new D-MCS-WAIT; A.3 row 8 names RECEIVE too |
 | Forwarded exceptions | §2023:14.9.38.4 GR8 | none | unknown | Q6, levels 1 and 2 included | new D-MCS-RAISE |
 | Outcome with checking off; what EC-MCS-IMP covers | §2023:14.6.13.1.1 NOTE 3; Table 13 | none | unknown | Q8 | new D-MCS-CHECK |
 | SET Format 17 direction | §2023:14.9.39.4 GR40, GR41 | none | unknown | Q1 | new D-SET17 |

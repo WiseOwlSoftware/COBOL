@@ -157,13 +157,11 @@ public abstract class KeyedConnector : FileConnector
     /// before this body ran. Called by <see cref="OpenCore"/> on every arm that has a physical file to hold, and by
     /// that arm ONLY: an arm with no file (an absent OPTIONAL one on INPUT) locks nothing.
     /// <para><paramref name="taking"/> is what the ONE presence probe decided (<see cref="FileTaking"/>), and the handle's host mode is
-    /// its alone: a creation decided on an ABSENT probe — an OPEN's (OUTPUT of an absent file, I-O or EXTEND of an absent OPTIONAL
-    /// one) and <see cref="CreateTheFileAgain"/>'s — takes <see cref="FileMode.CreateNew"/>, refused when the path names a file, so a
+    /// its alone: a creation decided on an ABSENT probe (OUTPUT of an absent file, I-O or EXTEND of an absent OPTIONAL one) takes <see cref="FileMode.CreateNew"/>, refused when the path names a file, so a
     /// file another run unit made between that probe and this handle (an OPEN OUTPUT takes no entry mutex) is never adopted or
     /// replaced by the empty store; a file the probe found PRESENT takes <see cref="FileMode.Open"/>, refused when
     /// the path names none, so a file another run unit removed between the probe and the handle is never created empty and adopted.
-    /// Either refusal makes the OPEN again over the path as it now stands (<see cref="FileConnector.Open"/>); the
-    /// WRITE of <see cref="CreateTheFileAgain"/> answers '30'. Only an OUTPUT whose presence the host could not tell (an unlistable
+    /// Either refusal makes the OPEN again over the path as it now stands (<see cref="FileConnector.Open"/>). Only an OUTPUT whose presence the host could not tell (an unlistable
     /// directory) takes <see cref="FileMode.OpenOrCreate"/>: the file may be there and OUTPUT replaces it. The store's own truncation
     /// is <see cref="PagedFile.Create"/>'s, so a replacing OUTPUT differs from an existing arm by the kept handle alone.
     /// <paramref name="access"/> is <see cref="Lock"/>'s.</para></summary>
@@ -262,7 +260,7 @@ public abstract class KeyedConnector : FileConnector
     protected sealed override string OpenCore(FileOpenMode mode, FilePresence presence)
     {
         ResetPosition();
-        (_begunByOpen, _openChangedFile, FileRemovedByRollback, _unpublishedBySettle) = (null, false, false, null);
+        (_begunByOpen, _openChangedFile, _fileRemovedByRollback, _unpublishedBySettle) = (null, false, false, null);
         // Table 18's availability axis; GR3 has already turned an Unauthorized probe into '37' upstream, so
         // a refusal can never be read here as "unavailable".
         bool exists = presence is FilePresence.Present;
@@ -339,16 +337,15 @@ public abstract class KeyedConnector : FileConnector
         return null;
     }
 
-    /// <summary>The ROLLBACK is about to remove the file this OPEN connector stands on (<c>TransactionCoordinator.KeyedJournalData</c>), its run
-    /// unit's transaction in it rolled back already: the store is left and the handle given back (a Windows handle not opened
-    /// for deletion refuses the removal), the removal noted and the Table 19 column suspended
-    /// (<see cref="FileConnector.NoteFileRemovedByRollback"/>), and the connector, still open, holds the absent file's placeholder store
-    /// (OpenCore's absent OPTIONAL INPUT arm): a READ or START reads it as an absent OPTIONAL file (<see cref="FileConnector.OptionalAbsent"/>:
-    /// '10' at end, '23' for a key), a REWRITE or DELETE finds no record, and its next WRITE creates the file again
-    /// (<see cref="WriteCreatingTheFileAgain"/>).</summary>
+    /// <summary>⛔ A KEYED CONNECTOR NO APPLY COMMIT CLAUSE NAMES, OPEN ON A FILE THE ROLLBACK REMOVES (<c>TransactionCoordinator.KeyedJournalData</c>): its
+    /// open mode is its own, for §2023:14.9.36.4 GR3 restores the files of active clauses, so it stays open on no file. The store
+    /// is left and the handle given back (a Windows handle not opened for deletion refuses the removal), its Table 19 column with it
+    /// (<see cref="FileConnector.SuspendRunUnitFileLock"/>), and it holds the absent file's placeholder store (OpenCore's absent OPTIONAL INPUT
+    /// arm): a READ or START reads it as an absent OPTIONAL file (<see cref="FileConnector.OptionalAbsent"/>: '10' at end, '23' for a
+    /// key), a REWRITE or DELETE finds no record, and a WRITE is '30' (<see cref="RemovedFileRefusal"/>).</summary>
     internal void LeaveTheRemovedFile()
     {
-        if (!Modes.IsOpen || FileRemovedByRollback) return;
+        if (!Modes.IsOpen || _fileRemovedByRollback) return;
         try
         {
             try { _ = Detach(); }
@@ -356,71 +353,20 @@ public abstract class KeyedConnector : FileConnector
         }
         finally
         {
-            NoteFileRemovedByRollback();
-            OptionalAbsent = true;   // the file position indicator stays as it was (§2023:14.9.36.4 GR3 leaves the open mode)
+            _fileRemovedByRollback = true;
+            SuspendRunUnitFileLock();
+            OptionalAbsent = true;
             AttachStore(create: false);   // no file, no records
             _attached = true;
         }
     }
 
-    /// <summary>⛔ A WRITE THROUGH A CONNECTOR WHOSE FILE THE ROLLBACK REMOVED (<see cref="FileConnector.FileRemovedByRollback"/>) CREATES IT AGAIN, AS ITS OPEN
-    /// DID (§2023:14.9.27.4 GR17, GR18; the sequential twin is <c>SequentialConnector.CreateTheFileAgain</c>), then runs
-    /// <paramref name="write"/> against the file it created, inside the statement of its store (2.2.1.7: a connector with no file
-    /// entered none). Each organization's WRITE calls it at its last check before the record is released, so a WRITE the
-    /// absent file refuses (its record rules, its keys, its locks) creates nothing.</summary>
-    private protected string WriteCreatingTheFileAgain(Func<string> write)
-    {
-        if (CreateTheFileAgain() is { } refused) return Status = refused;
-        using (BeginStatement()) return write();
-    }
+    /// <summary>Whether a ROLLBACK removed the file under this connector while it was open (<see cref="LeaveTheRemovedFile"/>).</summary>
+    private bool _fileRemovedByRollback;
 
-    /// <summary>The creation of <see cref="WriteCreatingTheFileAgain"/>, under the entry mutex: the journal begun with no file at its
-    /// start (START <c>A</c>, <see cref="JournalCreation"/>), the creating handle taken and the empty store created
-    /// (<see cref="LockCreating"/>, <see cref="Attach"/>), and the Table 19 column published again. A file another run unit made at
-    /// the path meanwhile is not this WRITE's to replace: '30' (§2023:9.1.13.6) from the presence probe, or from the creating handle
-    /// (<see cref="FileMode.CreateNew"/>) for one made after it, as for any refusal. A host that refuses the creation for a full
-    /// medium answers '30' too, the status a full medium gives every keyed WRITE: a relative or indexed file's boundary ('24',
-    /// §2023:9.1.13.5 GR4) is the host's largest file size and the format's page count (Annex A.1 item 107,
-    /// <see cref="HostFile.IsFileSizeLimit"/>), not the medium's capacity, which is the SEQUENTIAL file's boundary ('34',
-    /// §2023:9.1.13.6 GR3, item 108) and why <c>SequentialConnector.CreateTheFileAgain</c> answers '34' there. An
-    /// unsuccessful creation leaves the connector on no file, the journal withdrawn when the file was not created and otherwise
-    /// left to item 8's ROLLBACK, which removes it. Returns the failing I-O status, or null.</summary>
-    private string? CreateTheFileAgain()
-    {
-        string? refused;
-        RegionLocks? entry = null;
-        try
-        {
-            if (CommitControlled) entry = Transactions.HoldEntryMutex(HostPath);
-            _ = Detach();   // the placeholder
-            (_begunByOpen, _openChangedFile) = (null, false);
-            refused = HostFile.Probe(HostPath) is FilePresence.Absent
-                ? JournalCreation() ?? LockCreating(FileTaking.Creating) ?? Attach(create: true)
-                : FileStatusCode.PermanentError;
-            if (refused is null && !ResumeRunUnitFileLock()) refused = FileStatusCode.PermanentError;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { refused = FileStatusCode.PermanentError; }
-        try
-        {
-            if (refused is null)
-            {
-                (FileRemovedByRollback, OptionalAbsent) = (false, false);
-                return null;
-            }
-            WithdrawWhatTheOpenBegan();
-            try { _ = Detach(); }
-            catch (IOException) { }
-            finally { ReleaseFileLock(); }
-            AttachStore(create: false);
-            _attached = true;
-            return refused;
-        }
-        finally
-        {
-            (_begunByOpen, _openChangedFile) = (null, false);
-            entry?.Dispose();
-        }
-    }
+    /// <summary>The status of a WRITE through a connector whose physical file is gone (<see cref="LeaveTheRemovedFile"/>): '30'
+    /// (§2023:9.1.13.6 GR1), asked at the WRITE's last check before the record is released; null when the file is there.</summary>
+    private protected string? RemovedFileRefusal => _fileRemovedByRollback ? FileStatusCode.PermanentError : null;
 
     /// <summary>The creating arms' file lock (<see cref="Lock"/>): a handle taken with the creating mode creates the file, which
     /// this OPEN has then changed (<see cref="_openChangedFile"/>).</summary>
@@ -860,7 +806,7 @@ public abstract class KeyedConnector : FileConnector
         // '30' by FileConnector.Close like a refused promotion. The connector is closed either way.
         if (detached != StoreStatus.Ok)
             throw new IOException($"the medium refused the reader's re-adoption of '{HostPath}' at the CLOSE");
-        FileRemovedByRollback = false;
+        _fileRemovedByRollback = false;
         return FileStatusCode.Success;
     }
 

@@ -12,7 +12,9 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// and lets it use identical words of its own ("each source element may use identical user-defined words to name items
 /// independent of the use of these user-defined words by other source elements"). So a contained program that
 /// declares a paragraph PBK is legal, and the same program that ALSO uses PBK as the inherited type uses one word as
-/// two types in its own source element: refused COBOL2692, exactly as the flat program that declares both is.
+/// two types in its own source element: refused COBOL2692, exactly as the flat program that declares both is. Where the
+/// position admits an identifier too (the symbolic-character's), §2023:8.4.6.1 decides first: the reference "is to the item
+/// which that source element describes", the paragraph, which is no data item (COBOL1639, kb/Work PB7945).
 /// </summary>
 /// <remarks>
 /// One row per type §2023:8.4.6.1 lists as declared in a configuration section, each at the first edition that has it.
@@ -65,7 +67,8 @@ public sealed class InheritedConfigurationNameUseTests
         """;
 
     /// <summary>The contained program USES the inherited name and declares a paragraph spelled like it: two types of
-    /// user-defined word in its own source element (§2023:8.3.2.2), refused COBOL2692 naming both.</summary>
+    /// user-defined word in its own source element (§2023:8.3.2.2), refused COBOL2692 naming both; an operand that may be an
+    /// identifier is a reference to the paragraph (§2023:8.4.6.1), refused COBOL1639.</summary>
     [Theory]
     [MemberData(nameof(Kinds))]
     public void AUseOfTheInheritedName_BesideAParagraphOfTheSameSpelling_IsRefused(string kind, string entry,
@@ -73,8 +76,9 @@ public sealed class InheritedConfigurationNameUseTests
     {
         var (ok, diags) = EditionHarness.Compile(Program(entry, data, use), edition);
         Assert.False(ok, $"PBK used as a {kind} and declared as a paragraph-name in one source element must be refused");
-        EditionHarness.AssertHasDiagnostic(diags, "COBOL2692");
-        EditionHarness.AssertHasDiagnostic(diags, kind);
+        bool operand = kind == "symbolic-character";
+        EditionHarness.AssertHasDiagnostic(diags, operand ? "COBOL1639" : "COBOL2692");
+        EditionHarness.AssertHasDiagnostic(diags, operand ? "'PBK' is declared as a procedure-name" : kind);
     }
 
     /// <summary>The same contained program WITHOUT the use declares only the paragraph: legal (§2023:8.4.6.1, "each source

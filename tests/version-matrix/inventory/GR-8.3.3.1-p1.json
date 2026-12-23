@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.3.1-p1",
+ "rule-digest": "0db1ef0e0180",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#literal",
+ "test-ref": "conformance:cases/8.3.3.3-Numeric-literals/SR-8_3_3_3_2-1; conformance:cases/8.3.3.2-Alphanumeric-literals/r03_hexadecimal_national_and_boolean_literals; conformance:cases/8.3.3.2-Alphanumeric-literals/da3_hex_literal_operand",
+ "editions": "85,2002,2014,2023",
+ "notes": "Each kind of literal is carried by its own rule: §2023:8.3.3.2.4 (alphanumeric), 8.3.3.3.1 (numeric), 8.3.3.4.4 (boolean), 8.3.3.5.4 (national)."
+}

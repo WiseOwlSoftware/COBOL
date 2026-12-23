@@ -92,11 +92,16 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>The element instance <paramref name="owner"/> has been canceled or, an INITIAL program, has returned
     /// (§2023:14.9.7.4 GR3, §2023:14.9.36.4 GR4-GR6): its data items stop being restored, and the next COMMIT or ROLLBACK
     /// deactivates its clause. Its files stay under commit control until then (a CLOSE under commit control keeps the
-    /// transaction).</summary>
+    /// transaction), but no ROLLBACK opens one again: its internal file connectors ended with the instance
+    /// (<see cref="FileRegistry.EndWithItsElement"/>).</summary>
     public void Retire(object owner)
     {
         foreach (var p in _participants)
-            if (ReferenceEquals(p.Owner, owner)) p.Retired = true;
+            if (ReferenceEquals(p.Owner, owner))
+            {
+                p.Retired = true;
+                foreach (var name in p.Files) files.EndWithItsElement(name);
+            }
     }
 
     /// <summary>⛔ THE COMMIT STATEMENT (§2023:14.9.7.4). Returns the connector name of the file whose COMMIT the medium
@@ -123,15 +128,16 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>⛔ THE ROLLBACK STATEMENT (§2023:14.9.36.4). The files first (the registry's half, GR3: every change of the run
     /// unit since the last COMMIT reversed, its record locks released), then the data items of every clause that is not
     /// retired (GR3's second sentence; GR4/GR5 exclude the canceled and exited ones), then the retired clauses are
-    /// deactivated (GR6). Returns the refused file's connector name as <see cref="Commit"/> does, or null; a ROLLBACK
+    /// deactivated (GR6). A file it cannot restore is one whose changes the medium will not roll back ('30') or one it cannot open again
+    /// (that OPEN's I-O status); its connector name is returned as <see cref="Commit"/> does, or null. A ROLLBACK
     /// §2023:9.1.18.7 forbids raises EC-FLOW-ROLLBACK (GR2) or, with checking off, does nothing. The data items are restored
     /// even when a file's ROLLBACK is refused: every other file was rolled back, and the program is told of the one that
-    /// was not by its '30'.</summary>
+    /// was not by its I-O status.</summary>
     public string? Rollback() => Execute() is { } refused ? Refused(refused) : null;
 
     /// <summary>The ROLLBACK statement's general rules (§2023:14.9.36.4 GR1-GR6), shared by the program's ROLLBACK
     /// (<see cref="Rollback"/>) and §2023:14.6.13.1.3 GR8's (<see cref="RollbackOnFatal"/>): returns the connector name of
-    /// the file whose ROLLBACK the medium refused, not yet told to the program, or null.</summary>
+    /// the first file that was not restored, not yet told to the program, or null.</summary>
     private string? Execute()
     {
         if (!AnyActive) return null;   // GR1 — CONTINUE, before GR2 is asked
@@ -163,10 +169,13 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// items are restored alike. Its own refusal is not told to the program (the connector's I-O status keeps the '30',
     /// the FILE STATUS item the restored value): it is left to the run unit's termination and the dead-owner step, never
     /// to a second exception processing, which would repeat this one without end.</summary>
-    public void RollbackOnFatal() => _ = Execute();
+    public void RollbackOnFatal()
+    {
+        if (Execute() is { } refused) files.EndModeScope(refused);   // no exception processing follows, so nothing selects by its mode
+    }
 
     /// <summary>The refused file of a COMMIT or ROLLBACK, told to the program (DESIGN-runtime-library.md 2.2.1.10, "What the
-    /// program is told"; docs/CONFORMANCE.md §5, A.4.3): the registry has set '30', and the element that describes the
+    /// program is told"; docs/CONFORMANCE.md §5, A.4.3): the registry has set its I-O status, and the element that describes the
     /// file stores it into its FILE STATUS item. Returns the name for the statement's exception processing.</summary>
     private string Refused(string name)
     {

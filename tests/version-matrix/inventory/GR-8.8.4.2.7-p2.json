@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.7-p2",
+ "rule-digest": "a4b059277593",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#UsesStandardComparison; src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#Compare",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb64t1_locale_scope_and_return; conformance:cases/12.3.6-OBJECT-COMPUTER/GR-12_3_6_4-12",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.8.4.2.7. Locale and standard sequences."
+}

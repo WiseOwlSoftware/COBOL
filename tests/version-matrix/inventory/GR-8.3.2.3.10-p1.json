@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.10-p1",
+ "rule-digest": "836464dfda90",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.cs#SpecialNamesBinder",
+ "test-ref": "conformance:cases/12.3.7-SPECIAL-NAMES/pb829_dynamic_length_structure",
+ "editions": "2014,2023",
+ "notes": "Defines physical-structure-name; the names supported are carried by §2023:12.3.7.3 SR32. WiseOwl COBOL supports none (D-DL3): a named one is refused with COBOL2257 (probed; no suite case pins COBOL2257, which belongs to the SR32 row). (§2023:12.3.7.3 SR32 \"The implementor shall specify the names supported for physical-structure-name-1\")"
+}

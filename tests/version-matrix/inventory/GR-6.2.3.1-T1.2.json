@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.2.3.1-T1.2",
+ "rule-digest": "7276d95c0971",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveLine.cs#TryParse; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#IsDirectiveLine",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/GR-6_2_3_1-T1_2",
+ "editions": "2002,2014,2023",
+ "notes": "With and without the space (>>DEFINE, >> IF, >> END-IF): case run at 2023, MATCH; the DIRECTIVE IGNORED branch prints if a spaced form is not read. Probes: >> FROB and a bare >> are refused COBOL9509. retired-witness: conformance:cases/6.1@2002-Indicators/2002-GR-6_1_2-T1_2 (the case is a 2002 test whose rule ids have no 2023 band: not widened)"
+}

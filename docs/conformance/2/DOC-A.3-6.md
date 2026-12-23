@@ -1,0 +1,3 @@
+---
+cells: ["DOC-A.3-6", "Commit and rollback facility", "9.1.18 / 12.4.6.3 / 14.9.7 / 14.9.36", "**Claimed**", "The APPLY COMMIT clause, the COMMIT and ROLLBACK statements and the EC-FLOW-APPLY-COMMIT, EC-FLOW-COMMIT and EC-FLOW-ROLLBACK conditions are provided for every file §2023:9.1.18.2 admits: SEQUENTIAL, LINE SEQUENTIAL, RELATIVE and INDEXED files, a print file included. A ROLLBACK restores the records of such a file as at the last COMMIT; a file that an OPEN OUTPUT replaced, a DELETE FILE removed or an OPEN created since that COMMIT is restored too (the NOTE under §2023:14.9.10.4 GR15). The determinations of the facility are §5, A.4.3; the devices are item 7"]
+---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.3.1-p1",
+ "rule-digest": "ffedd2c98ac6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "test-ref": "conformance:cases/15.41.3-Argument-rules/l1_formatted_time_national_format; conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.3.1. NAT-BAS=[123456], T-B=010000."
+}

@@ -58,7 +58,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 - **D-COUNTER-REGISTERS** (determination): The counter registers' declared description — LINAGE-COUNTER, PAGE-COUNTER, LINE-COUNTER
 - **SUM-CATEGORY** (documented non-support): a SUM entry's category is judged against the INTEGER numeric row of Table 16 ([§2023:13.18.54.3 SR2](../../../../standard/2023/clause-13-18-54/#13-18-54-3-sr2))
-- **A.4.11** (Annex A.4, optional module): Claimed
+- **A.4.11** (Annex A.4, optional module): Report Writer
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

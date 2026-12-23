@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.1-p3",
+ "rule-digest": "0453e9bc725f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#Read",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_1-p3",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.1 p3: each WRITE and READ transfers one logical record (01ALPHA, 02BRAVO, then AT END). The case is headed accept 2002 and passes at 2023."
+}

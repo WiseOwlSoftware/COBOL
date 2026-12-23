@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.4.2.1-p3",
+ "rule-digest": "8312d9613d0c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ExternalRecordNameRules.cs#Check; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.NameUniqueness.cs#ScreenGlobalNameUniqueness",
+ "test-ref": "conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-files-one-record-name; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-file-and-storage-record; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-one-external-file-two-records; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7730-external-files-in-nested-programs; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5427-external-record-name-reused-nested; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5427-external-record-name-reused-sibling; conformance:cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb5427-external-record-name-shared-legal; conformance:cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.2.1. A name used for an external record and for any other external data item of the run unit is refused (COBOL7282), level-01 records included; two descriptions of one record stay legal. A duplicated global data-name is refused (COBOL6862).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
+}

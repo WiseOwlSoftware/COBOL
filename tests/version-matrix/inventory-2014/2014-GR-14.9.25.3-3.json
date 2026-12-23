@@ -4,5 +4,5 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ArithmeticBinder.cs#BindMultiply",
  "test-ref": "conformance:cases/14.9.26-MULTIPLY/l1c19_multiply_standard_decimal; conformance:cases/14.9.26-MULTIPLY/GR-14_9_26_4-3",
- "notes": "§2014:14.9.25.3 GR3. l1c19 P1/P2 (formats 1 and 2) change if the product were not the standard-arithmetic expression value; obsolete STANDARD gives the same lines at 2014 (run); STANDARD-BINARY is refused COBOL0806, documented not claimed (docs/conformance/2/2.md)."
+ "notes": "§2014:14.9.25.3 GR3. l1c19 P1/P2 (formats 1 and 2) change if the product were not the standard-arithmetic expression value; obsolete STANDARD gives the same lines at 2014 (run); STANDARD-BINARY is refused COBOL0806, documented not claimed (docs/conformance/2/DOC-A.3-2.md)."
 }

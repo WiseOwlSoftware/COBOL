@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p9",
+ "rule-digest": "d24ec90f98e1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#Set",
+ "test-ref": "unit:ExceptionConditionConformanceTests.Raise_CheckingOff_Nonfatal_ActsAsContinue; unit:ExceptionConditionConformanceTests.Turn_Level2_CoversItsChildren",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.1: checking is off by default and an unenabled condition is not raised; TURN enables it. WHEN arm is carried by the §2023:14.9.28 rows; probe accepts level-2, -IMP and user names in WHEN."
+}

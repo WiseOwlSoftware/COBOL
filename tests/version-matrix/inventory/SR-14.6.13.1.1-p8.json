@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-14.6.13.1.1-p8",
+ "rule-digest": "7baede0427d0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "unit:ExceptionConditionConformanceTests.Raise_Enabled_DeclarativeHandles_ResumeNextStatement_StatusPersists; unit:ExceptionConditionConformanceTests.Raise_CheckingOff_Nonfatal_ActsAsContinue",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.1: user names are defined by use, nonfatal, and off unless TURN or WHEN enables them. Refusal of a trailing hyphen or underscore at 2023: probe only (2002-SR-14_5_12_1-p7 pins the hyphen at 2002 and refuses at 2023 by hand, COBOL2773).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
+}

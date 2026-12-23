@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.7.5-p1",
+ "rule-digest": "65ec8af41b8b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Common/RelationalOperator.cs#RelationalOperator; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#RelationConditionBinder.BindComparison",
+ "test-ref": "conformance:cases/8.7.5-Relational-operators/FMT-8_7_5_1; conformance:cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.7.5. Each relational operator, true and false."
+}

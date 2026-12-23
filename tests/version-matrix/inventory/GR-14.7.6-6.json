@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.7.6-6",
- "rule-digest": "e0387b57bc28",
+ "rule-digest": "95c409320a33",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#CorrMatch; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CorrespondingBinder.cs#NamesakeCounts",
  "test-ref": "conformance:cases/14.7.6-CORRESPONDING/pb1111_corresponding_unique_name_counts_ineligible_namesakes",

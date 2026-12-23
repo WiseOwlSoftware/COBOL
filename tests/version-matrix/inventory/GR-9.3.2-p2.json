@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.2-p2",
+ "rule-digest": "5a3c2e04d598",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBinder.OoBindInvoke; src/WiseOwl.Cobol.Lowering/Verbs/OoStatements.cs#OoEmitter.EmitInvoke",
+ "test-ref": "conformance:cases/14.6.13.1-Exception-conditions/GR-14_6_13_1_5-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:9.3.2: two NEW objects have different references (OTHER-DIFF) and one object's reference compares equal (SAME)."
+}

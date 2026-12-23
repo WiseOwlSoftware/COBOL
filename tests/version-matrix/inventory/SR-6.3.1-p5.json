@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.1-p5",
+ "rule-digest": "fdcab3562714",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.MarginRIndex; src/WiseOwl.Cobol.Frontend/Common/MarginRCut.cs#MarginRCut",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p5. l1_margin_r: text from position 73 is not read (no PAST-R), a statement ending at 72 runs (AT-COL-72). Position 72 is documented (docs/conformance/7/DOC-A.1-158.md).",
+ "restricts": "no",
+ "identified-as": "other"
+}

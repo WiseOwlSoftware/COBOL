@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-13.18.40.5-p2",
+ "rule-digest": "ae9c4430ff3d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#MarkFloating; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point",
+ "notes": "§2014:13.18.40.5 p2, Table 11, whose cells are the 2023 table's. V before a floating symbol right of the point: $$V$, $V$ and --V- compile and edit (kb/Work PB7860)."
+}

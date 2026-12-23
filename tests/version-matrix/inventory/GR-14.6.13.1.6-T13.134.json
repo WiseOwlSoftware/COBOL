@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.134",
+ "rule-digest": "e6931b73b2a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/13.18.53-SOURCE/pb4031_report_source_size_checking",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-SIZE: the EC-SIZE TURN or USE covers the raised EC-SIZE-TRUNCATION, named in the case's output."
+}

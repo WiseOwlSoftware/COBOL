@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.8.2.2-p4",
+ "rule-digest": "316007643044",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/CallBinder.cs#BindCall",
+ "test-ref": "conformance:cases/14.8.2.2-Group-items/pb965_odo_group_argument_length",
+ "editions": "2002,2014,2023",
+ "notes": "pb965 sets the current length of an occurs-depending argument to 4 of 7: by reference R=[abcdefg] and M=[abcdefg] (maximum length), by content C=[abcd   ] (current length, §2023:14.8.2.2). Add 2023; it matches at 2023."
+}

@@ -603,6 +603,14 @@ and only for a program that references ORD/CHAR (or HIGH-/LOW-VALUE at run time)
   conflict '39', and a mid-file `SET LOCALE LC_COLLATE` does not re-order an open file (golden
   `pb3331_locale_key_sequence_fixed_at_open`). The keyed store engine's tree
   takes its key order from the same frozen sequence.
+  **The locale conditions are the input-output statement's own**, never an exception that leaves the connector: §2023:9.1.13.1 sets
+  the I-O status before any exception processing procedure. `FileConnector.RequireOpenSequences` resolves every frozen
+  sequence before the attribute comparison, so EC-LOCALE-MISSING is the OPEN's ('30') and no later statement's; the frozen
+  sequence is `CobolCollation.KeyOrderSnapshot`, whose comparisons set no condition, because a search meets stored keys the
+  statement does not name; and `IndexedConnector.KeyUnordered` asks EC-LOCALE-INCOMPATIBLE of the statement's own key once,
+  before the search ('9A'). Each is reported by `SetIoCondition` with its name, and the statement's after-verb hook raises it
+  (`StatementRaiseDeclarations.KeySequenceRaise`, `ExceptionCatalog.KeySequenceMaskNames`). The outcomes are the determination
+  D-KEY-LOCALE (`docs/conformance/3/D-KEY-LOCALE.md`).
 
 ### 4.5 Character classification (A.4.9 items 6, 7, 13)
 
@@ -914,10 +922,10 @@ individually). This design supplies the **raise sites**, which is what turns the
 
 | Condition | Raised from | Clause |
 |---|---|---|
-| `EC-LOCALE-MISSING` | locale resolution fails, at every consumer | §2023:8.2.1; §2023:14.9.39.4 GR24; §2023:15.51.4 RV3; §2023:15.52.4 RV1; §2023:15.53.4 RV1; §2023:15.54.4 RV1; §2023:15.68.3 AR5a |
+| `EC-LOCALE-MISSING` | locale resolution fails, at every consumer; for an indexed file's key sequence, at the OPEN | §2023:8.2.1; §2023:14.9.39.4 GR24; §2023:15.51.4 RV3; §2023:15.52.4 RV1; §2023:15.53.4 RV1; §2023:15.54.4 RV1; §2023:15.68.3 AR5a |
 | `EC-LOCALE-INVALID` | resolved culture lacks the category data the operation needs | §2023:8.2.1 |
 | `EC-LOCALE-INVALID-PTR` | `SET LOCALE cats TO p` where p is not a live saved-locale handle | §2023:14.9.39.4 GR21 |
-| `EC-LOCALE-INCOMPATIBLE` | locale comparison over an operand the collation does not order (DETERMINATION L6) | §2023:8.8.4.2.11 |
+| `EC-LOCALE-INCOMPATIBLE` | locale comparison over an operand the collation does not order (DETERMINATION L6); for a record key, the statement that names it | §2023:8.8.4.2.11 |
 | `EC-LOCALE-SIZE` | format-2 editing truncates a significant character | §2023:13.18.40.5 GR14b |
 | `EC-LOCALE-IMP` | reserved; no WiseOwl COBOL use — documented as such | §2023:14.6.13.1.6 |
 

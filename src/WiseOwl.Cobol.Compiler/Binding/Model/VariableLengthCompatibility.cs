@@ -87,13 +87,10 @@ internal static class VariableLengthCompatibility
     private static string GroupRule(EditionInfo edition) => edition.CiteRuleFrom2014("§2014:8.5.1.9", "§2023:8.5.1.12.1");
 
     /// <summary>A group's §2023:8.5.1.12 atoms (<see cref="GroupAtom"/>, the runtime's model, which the ONE walk
-    /// <see cref="GroupCompatibility.Walk"/> reads) with the declaring item of each — a diagnostic names it, and a
-    /// table atom's item is the subject of §2023:8.5.1.12.3 sentence 2's element recursion.
-    /// <c>Parts</c> is the span part of each atom of a THROUGH alias — the record's storage window the atom
-    /// lies in, which is what locates a table leaf (the leaf item alone does not: one leaf under an OCCURS group is a part
-    /// per occurrence of the group) — and null for every atom of an ordinary group, whose tables are located by the path
-    /// from the group's own item.</summary>
-    private readonly record struct Laid(GroupAtom[] Atoms, DataItem[] Items, RenamesSpanPart?[] Parts);
+    /// <see cref="GroupCompatibility.Walk"/> reads) and where each comes from, the atoms of its tables' elements at every
+    /// level included. <c>Sites</c> is keyed by the atom itself, because the pair may take a fixed table of variable-length
+    /// elements as its occurrences' atoms (<see cref="GroupPair"/>), so an atom's index is not a fact of the group.</summary>
+    private readonly record struct Laid(GroupAtom[] Atoms, Dictionary<GroupAtom, TableSite> Sites);
 
     /// <summary>A table atom of <paramref name="c"/>: one occurrence's byte and character lengths, and — when the
     /// element is a group — the element's own atoms, which §2023:8.5.1.12.3's "their elements are compatible" recurses
@@ -103,31 +100,34 @@ internal static class VariableLengthCompatibility
             c.ByteWidth, c.ImageWidth,
             c.IsGroup ? sink.Element(c) : null);
 
-    /// <summary>The accumulator of one <see cref="AtomsOf"/> walk: the atoms and their items.</summary>
-    private sealed class Sink
+    /// <summary>The accumulator of one <see cref="AtomsOf"/> walk: the atoms of one level, and the sites of every level's.</summary>
+    private sealed class Sink(Dictionary<GroupAtom, TableSite> sites)
     {
         public readonly List<GroupAtom> Atoms = [];
-        public readonly List<DataItem> Items = [];
-        public readonly List<RenamesSpanPart?> Parts = [];
 
         public void Add(GroupAtom atom, DataItem item, RenamesSpanPart? part = null)
         {
             Atoms.Add(atom);
-            Items.Add(item);
-            Parts.Add(part);
+            sites.Add(atom, new TableSite(item, part));
         }
 
         /// <summary>A table element's own atoms.</summary>
-        public GroupAtom[] Element(DataItem element) => AtomsOf(element).Atoms;
+        public GroupAtom[] Element(DataItem element)
+        {
+            var inner = new Sink(sites);
+            VariableLengthCompatibility.Atoms(element, inner);
+            return [.. inner.Atoms];
+        }
 
-        public Laid ToLaid() => new([.. Atoms], [.. Items], [.. Parts]);
+        public Laid ToLaid() => new([.. Atoms], sites);
     }
 
     /// <summary>The group's byte layout as a FLAT left-to-right atom sequence: REDEFINES subtrees dropped
     /// (§2023:8.5.1.12.1), scalar subordinate groups flattened (relative byte position is nesting-blind), a table
     /// kept WHOLE (its element description is the recursion subject of §2023:8.5.1.12.3 sentence 2, not something to
-    /// flatten through) — except a FIXED-OCCURS table whose element is itself a variable-length group, which is
-    /// unrolled occurrence by occurrence (each occurrence's dynamic-length items are items of the group).
+    /// flatten through). A table with a fixed number of occurrences whose element is itself a variable-length group is a
+    /// table too: whether its occurrences' dynamic-length items are taken as items of the group is decided for the PAIR
+    /// (<see cref="GroupAtom.HoldsVariableElements"/>).
     /// <para>THE BYTE ACCOUNTING IS NOT RE-DERIVED HERE — it is <see cref="DataItem.ByteWidth"/>, which already
     /// satisfies §2023:8.5.1.12.3's two collapse conventions BY CONSTRUCTION: a dynamic-length elementary item's
     /// <c>ElementaryImageWidth</c> is 0, and a dynamic-capacity table carries no <c>Occurs</c>, so its atom is ONE
@@ -160,21 +160,14 @@ internal static class VariableLengthCompatibility
             }
             if (c.IsDynamicTable)
                 sink.Add(TableAtom(c, GroupAtomKind.DynamicTable, 1, sink), c);
-            else if (c.Occurs is { } times && c.IsGroup && DataItem.HasVariableLengthSubordinate(c))
-                // A FIXED-OCCURS or OCCURS DEPENDING table whose element is a variable-length group: every occurrence
-                // holds its own dynamic-length items "at the same relative byte positions"
-                // (§2023:8.5.1.12.2), so the table is not an atom — it is `times` flattened copies of its element
-                // (an OCCURS DEPENDING table at its MAXIMUM, as the plain one below is: §2023:14.8.2.2 and §2023:8.5.1.12.3
-                // sentence 3 resolved statically), exactly as the emitted carrier flattens them (GroupImageCodec
-                // VarPartKind.NestedTable / OdoTable).
-                for (int i = 0; i < times; i++) Atoms(c, sink);
             else if (c.Occurs is { } n)
             {
                 // A fixed-OCCURS or OCCURS DEPENDING table takes its MAXIMUM length — §2023:14.8.2.2's own sentence
                 // for an occurs-depending group passed by reference, and §2023:8.5.1.12.3 sentence 3's "its fixed
                 // number of occurrences or the value of the DEPENDING operand, as applicable" resolved
                 // statically (the DEPENDING operand's run-time value is not a compile-time quantity).
-                sink.Add(TableAtom(c, c.OccursSpec?.DependingOperand is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, n, sink), c);
+                var table = TableAtom(c, c.OccursSpec?.DependingOperand is null ? GroupAtomKind.Table : GroupAtomKind.OdoTable, n, sink);
+                sink.Add(table.HoldsVariableElements ? table with { Occurs = n } : table, c);
             }
             else if (c.IsDynamicLength)
                 sink.Add(new GroupAtom(GroupAtomKind.DynamicLength, 0, 0), c);
@@ -209,7 +202,7 @@ internal static class VariableLengthCompatibility
 
     private static Laid AtomsOf(DataItem g)
     {
-        var sink = new Sink();
+        var sink = new Sink(new Dictionary<GroupAtom, TableSite>(ReferenceEqualityComparer.Instance));
         if (g.Renames is { IsAlias: false } ren) AliasAtoms(ren, sink);
         else Atoms(g, sink);
         return sink.ToLaid();
@@ -288,13 +281,12 @@ internal static class VariableLengthCompatibility
     {
         if (!ItemCategory.IsGroupItem(one) || !ItemCategory.IsGroupItem(other)) return [];
         Laid a = AtomsOf(one), b = AtomsOf(other);
-        var pairs = new List<(int First, int Second)>();
-        if (GroupCompatibility.Walk(a.Atoms, b.Atoms, pairs) is not null) return [];
-        return [.. pairs.Where(p => a.Atoms[p.First].IsTable)
-            .Select(p => (new TableSite(a.Items[p.First], a.Parts[p.First]), new TableSite(b.Items[p.Second], b.Parts[p.Second])))];
+        if (GroupCompatibility.Pair(a.Atoms, b.Atoms, out _) is not { } pair) return [];
+        return [.. pair.Pairs.Where(p => pair.First[p.First].IsTable)
+            .Select(p => (a.Sites[pair.First[p.First]], b.Sites[pair.Second[p.Second]]))];
     }
 
-    /// <summary>WHERE a corresponding table lies in its group: <paramref name="Table"/> is the table's
+    /// <summary>WHERE an atom lies in its group, a corresponding table's above all: <paramref name="Table"/> is the declaring
     /// item, and <paramref name="Part"/> is null for a table inside the group's own subtree — reached by the path from
     /// the group's item — and the <see cref="RenamesSpanPart"/> of a table leaf in the span of a level-66 THROUGH alias
     /// (§2023:13.18.45.4 GR2), which owns no subordinates: the table is the record's, at the outer occurrences the part names.</summary>
@@ -321,8 +313,8 @@ internal static class VariableLengthCompatibility
             : null;
     }
 
-    /// <summary>A §2023:8.5.1.12 reason (<see cref="GroupMismatch"/>) worded for a diagnostic, naming the items its atom
-    /// indices denote in <paramref name="a"/> / <paramref name="b"/> (the groups <paramref name="ga"/> /
+    /// <summary>A §2023:8.5.1.12 reason (<see cref="GroupMismatch"/>) worded for a diagnostic, naming the items its
+    /// atoms come from in <paramref name="a"/> / <paramref name="b"/> (the groups <paramref name="ga"/> /
     /// <paramref name="gb"/>).</summary>
     private static string Reason(GroupMismatch m, Laid a, Laid b, DataItem ga, DataItem gb, EditionInfo edition)
     {
@@ -332,7 +324,7 @@ internal static class VariableLengthCompatibility
             edition.CiteRuleFrom2014($"§2014:8.5.1.9 item {item}", $"§2023:8.5.1.12.1 rule {rule}") + " / "
             + edition.CiteFrom2014("§2014:8.5.1.9.1", "§2023:8.5.1.12.2");
         string matching = edition.CiteRuleFrom2014("§2014:8.5.1.9.2", "§2023:8.5.1.12.3");
-        string? Item(bool first, int i) => (first ? a : b).Items[i].CobolName;
+        string? Item(bool first, GroupAtom? atom) => (first ? a : b).Sites[atom!].Table.CobolName;
         string? Host(bool first) => (first ? ga : gb).CobolName;
         switch (m.Kind)
         {
@@ -353,7 +345,7 @@ internal static class VariableLengthCompatibility
                     + $"byte position {m.Position} and the other group has no corresponding table there "
                     + $"({Positional("1", "1")})";
         }
-        DataItem x = a.Items[m.Atom], y = b.Items[m.OtherAtom];
+        DataItem x = a.Sites[m.Atom!].Table, y = b.Sites[m.OtherAtom!].Table;
         if (m.Kind is GroupMismatchKind.ElementBytesDiffer)
             return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
                 + $"their elements are {m.FirstLength} and {m.SecondLength} bytes "
@@ -363,7 +355,7 @@ internal static class VariableLengthCompatibility
         var inner = m.Inner!;
         string innerText = inner.Kind is GroupMismatchKind.ElementShapeDiffers
             ? $"'{(inner.OnFirst ? x : y).DisplayName}' is elementary and '{(inner.OnFirst ? y : x).DisplayName}' is a group"
-            : Reason(inner, AtomsOf(x), AtomsOf(y), x, y, edition);
+            : Reason(inner, a, b, x, y, edition);
         return $"corresponding tables '{x.DisplayName}' and '{y.DisplayName}' do not match: "
             + $"their elements are not compatible — {innerText} ({matching})";
     }

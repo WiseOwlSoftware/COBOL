@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.11.1-p2",
+ "rule-digest": "0ad04916273d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs",
+ "test-ref": "conformance:cases/13.18.52-SIGN/GR-13_18_52_4-2",
+ "editions": "85,2002,2014,2023",
+ "notes": "Points to §2023:8.5.1.3 and 13.16 for record structure; the obligation on level-1 entries is paragraph 1 of §2023:13.11.1 and the level rules."
+}

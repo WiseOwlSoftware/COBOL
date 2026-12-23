@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.10-p1",
+ "rule-digest": "9a8cebd7c491",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames",
+ "test-ref": "conformance:cases/10.6-COBOL-compilation-group/SR-10_6_2-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2.10. A function-prototype-name: the definition follows the call, so without the prototype the program is refused."
+}

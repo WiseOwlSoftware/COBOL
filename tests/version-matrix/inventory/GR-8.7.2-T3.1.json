@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.7.2-T3.1",
+ "rule-digest": "1576425ba211",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/BooleanRenderer.cs#BoolShiftKind; src/WiseOwl.Cobol.Runtime/Values/Text/CobolBool.cs#Shift",
+ "test-ref": "conformance:cases/8.8.2-Boolean-expressions/boolean_shift",
+ "editions": "2023",
+ "notes": "B-SHIFT-L: line SL1=1000 of the case changes if the operation is wrong."
+}

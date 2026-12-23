@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.2-p1",
+ "rule-digest": "2be5a27f32ad",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionState.cs#DataIncompatibleError",
+ "test-ref": "conformance:cases/14.6.13.2-Incompatible-data/GR-14_6_13_2-p1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.2: invalid content outside the listed cases raises nothing with checking on; the listed cases are rows GR-14.6.13.2-1 to -6."
+}

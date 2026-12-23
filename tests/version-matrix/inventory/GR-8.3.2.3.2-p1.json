@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.3.2-p1",
+ "rule-digest": "c43d67e33f65",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#CompilerDirectiveCatalog.CheckOperand",
+ "derivation": "docs/CONFORMANCE.md#DRV-GR-8.3.2.3.2-p1",
+ "editions": "2002,2014,2023",
+ "notes": "CONFORMS on the unpopulatable-antecedent derivation DRV-GR-8.3.2.3.2-p1 (docs/CONFORMANCE.md section 8); the code location is where the compiler meets the rule's subject. The row says what a call-convention-name identifies, and no program can hold one here: the implementor's set of them is empty (DOC-A.1-68) and the directive with any other word is refused, as case pb1383-call-convention-undefined-name shows. The effect of a named convention on externalized names is carried by the CALL-CONVENTION directive rules (§2023:8.3.2.3.2 p1)."
+}

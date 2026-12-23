@@ -207,6 +207,7 @@ internal static class NameStems
     public static readonly NameStem InitializeOccurrence = new("__ini", NameSequence.Bound);
     public static readonly NameStem ValidateOccurrence = new("__val", NameSequence.Bound);
     public static readonly NameStem ElementMoveOccurrence = new("__vlm", NameSequence.Bound);
+    public static readonly NameStem TableComparisonOccurrence = new("__tcmp", NameSequence.Bound);
     public static readonly NameStem CorrespondingSendingAnchor = new("__corr", NameSequence.Bound, Suffix: "s");
     public static readonly NameStem CorrespondingReceivingAnchor = new("__corr", NameSequence.Bound, Suffix: "t");
     public static readonly NameStem TableAllIndices = new("__all", NameSequence.Bound);

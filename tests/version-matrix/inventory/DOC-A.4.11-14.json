@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-14",
+ "rule-digest": "a44e43466b02",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLines; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Place",
+ "test-ref": "conformance:cases/13.18.41-PRESENT-WHEN/GR-13_18_41_4-3; conformance:cases/13.18.14-COLUMN/rw_present_when",
+ "editions": "2014,2023",
+ "notes": "Claimed; the absent line and item are not printed and the sum counter of an absent item is not reset.",
+ "enumerates": "none"
+}

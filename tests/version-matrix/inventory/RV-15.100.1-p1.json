@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.100.1-p1",
+ "rule-digest": "e0f02a55bf56",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#YearToYyyy",
+ "test-ref": "conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-1; conformance:cases/15.100-YEAR-TO-YYYY-function/RV-15_100_4-2; conformance:cases/15.100-YEAR-TO-YYYY-function/AR-15_100_3-3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.100.1 p1: conversion to four digits and argument-2's window end with explicit argument-3 (RV-15_100_4-1, -2); argument-3 as the execution year (AR-15_100_3-3: D1=50, D2=49).",
+ "facility": "function:YEAR-TO-YYYY"
+}

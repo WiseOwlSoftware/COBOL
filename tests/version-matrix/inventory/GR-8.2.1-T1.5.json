@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-T1.5",
+ "rule-digest": "43bf06d4a7b7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Globalization/LocaleCategory.cs#LocaleCategory",
+ "test-ref": "conformance:cases/8.2.1-General/GR-8_2_1-p13",
+ "editions": "2002,2014,2023",
+ "notes": "The row names what category LC_NUMERIC covers; COBOL does not use it, and GR-8.2.1-p13 (set and query) carries the obligation. (§2023:8.2.1 \"The locale categories LC_MESSAGES and LC_NUMERIC are not used directly by COBOL\")"
+}

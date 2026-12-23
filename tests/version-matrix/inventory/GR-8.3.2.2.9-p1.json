@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.9-p1",
+ "rule-digest": "6e20de58cbd7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/FileNames.cs#DeclareFileDescriptions",
+ "test-ref": "conformance:cases/12.4.5.7-COLLATING-SEQUENCE/GR-12_4_5_7_4-4",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.9 p1. GR-12_4_5_7_4-4."
+}

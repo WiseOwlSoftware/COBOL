@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-13.11.1-p1",
+ "rule-digest": "4a319f557cdb",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#BindEntries",
+ "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.18.33-Level-number/pb1246-fd-first-entry-not-level-1; conformance:cases/13.18.58-TYPEDEF/l1-typedef-name-no-storage",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:13.11.1. Arms: a level-1 entry with its subordinates is one record (constant_record prints REC=COBL23--KONST); first entry shall be level 1 (pb1246, COBOL2771); a level-1 TYPEDEF is not a record (l1-typedef-name-no-storage, COBOL1639)."
+}

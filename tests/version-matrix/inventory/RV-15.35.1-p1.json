@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.35.1-p1",
+ "rule-digest": "0deace8c2a93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics.Exp10",
+ "test-ref": "conformance:cases/15.35-EXP10-function/AR-15_35_3-1; conformance:cases/15.34-EXP/l1_exp_signed_float_literal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.35.1 p1: 1000, 100 and the windows for 10**-1.5 and 10**2.",
+ "facility": "function:EXP10"
+}

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-7.2.2.4-p1",
+ "rule-digest": "f07cd327b605",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair; src/WiseOwl.Cobol.Frontend/Preprocessor/ReplaceStatementProcessor.cs#ApplyReplaceStatements",
+ "test-ref": "conformance:cases/7.2.3-COPY/pb6963-pseudo-text-2-separator-space-2002; conformance:cases/7.2.3-COPY/SR-7_2_3_3-7; conformance:cases/7.2.3-COPY/SR-7_2_3_3-12; conformance:cases/7.2.2.4-Pseudo-text/SR-7_2_2_4-p1-comments",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:7.2.2.4 p1. Empty and all-space pseudo-text in COPY and REPLACE; a comment inside pseudo-text (p1-comments).",
+ "restricts": "no",
+ "identified-as": "other"
+}

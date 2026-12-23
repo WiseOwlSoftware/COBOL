@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-6.3.5-p3",
+ "rule-digest": "33ae8e655b4d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.ContinueFixed",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_5-2; conformance:cases/6-Reference-format/pb1491_continued_literal_logical_line",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.5 p3. SR-6_3_5-2 prints [ABC   DEF] (spaces to margin R are content); pb1491 covers physical lines ending before margin R. pb1491 matches at 2023; add 2023."
+}

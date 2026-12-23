@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.7.4-p3",
+ "rule-digest": "54eacf36f146",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/IndexedConnector.cs#IndexedConnector.Write",
+ "test-ref": "conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/14.9.35-REWRITE/l1m8_rewrite_unsuccessful_no_update",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.7.4: an ALTERNATE RECORD KEY gives alternate retrieval; WITH DUPLICATES allows equal values (A1=02, A2=02); without it a duplicate is 22 (l1m8 L6)."
+}

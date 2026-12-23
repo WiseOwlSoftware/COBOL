@@ -98,6 +98,12 @@ internal static class ValidateDefaultReads
                 return l with { Operands = operands };
             case BoundNot n:
                 return n with { Operand = Rewrite(n.Operand, ref state) };
+            case BoundTableComparison t:
+                // Each step's references name the occurrence being compared, so their selections run where the step is asked, not ahead of the loop.
+                var steps = state;
+                var compared = t.Rewritten(condition => Rewrite(condition, ref steps));
+                state = steps;
+                return compared;
             case BoundUdfEvaluated u:
                 // The functions a later operand of AND or OR activates run ahead of it, so their arguments' selections are filled ahead of them.
                 var activations = SelectedAhead(u.Activations, ref state);

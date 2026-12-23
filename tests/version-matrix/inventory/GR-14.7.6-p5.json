@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.6-p5",
+ "rule-digest": "40e215a6a7fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Emit",
+ "test-ref": "conformance:cases/14.9.2-ADD/pb229_corresponding_size_error_per_pair",
+ "editions": "2002,2014,2023",
+ "notes": "pb229 without the phrase: one declarative run after all pairs, naming the last erring pair (TRUNCATION for order A B C, OVERFLOW for C B A). Add 2023 to pb229; it matches at 2023."
+}

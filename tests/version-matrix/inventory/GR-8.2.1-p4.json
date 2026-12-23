@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-p4",
+ "rule-digest": "1af6c60d4696",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/LocaleState.cs#LocaleState",
+ "test-ref": "unit:DefaultLocaleDeterminationTests.TheUserAndSystemDefaults_AreDefinedByTheirEnvironmentVariables",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.2.1: the two defaults are separate; with no environment locale data both are the root locale (DOC-A.1-118). The unit test has 2023 rows for the variables and for invariant globalization."
+}
