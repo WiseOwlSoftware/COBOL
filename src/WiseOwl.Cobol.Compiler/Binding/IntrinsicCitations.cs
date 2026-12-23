@@ -48,6 +48,15 @@ internal static partial class IntrinsicCitations
         return edition.CiteRule(rule1985, rule2023, OfEdition(edition, 2002, sig.Name, rule2023), OfEdition(edition, 2014, sig.Name, rule2023));
     }
 
+    /// <summary>The clause that prints <paramref name="function"/>'s general format in the edition in force: §2023:15.n.2, §2002:15.m.1, §2014:15.m.1, and at
+    /// COBOL-85 the "Format" subclause of the function's paragraph in the 1989 module (<c>§1989:A.2.n.2</c>).</summary>
+    public static string GeneralFormat(EditionInfo edition, string function)
+    {
+        string format2023 = $"§2023:15.{IntrinsicCatalog.Paragraph(2023, function)}.2";
+        string format1989 = IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.2" : NotInEdition(edition, function, format2023);
+        return edition.Cite(format1989, format2023, OfEdition(edition, 2002, function, format2023), OfEdition(edition, 2014, function, format2023));
+    }
+
     private static string Clause1985(EditionInfo edition, string function, string clause2023) =>
         IntrinsicCatalog.Paragraph1989(function) is { } paragraph ? $"§1989:A.2.{paragraph}.3" : NotInEdition(edition, function, clause2023);
 

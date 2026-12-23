@@ -18,12 +18,8 @@ using WiseOwl.Cobol.Runtime;
 /// whose syntax rules are about the written text (§2023:14.9.37.3 SR8/SR9's index-name subscript, §2023:13.10.3 SR3's
 /// literal subscripts). <paramref name="Operand"/> is the node the position binds from: the subscript item's or
 /// the modifier's <c>functionArgument</c>; null for <c>ALL</c> and for a piece of a written item the tree cannot
-/// give a subscript reading (<see cref="WrittenListReader.SegmentsOf"/>), which the binder refuses by name.
-/// <paramref name="FromCutList"/> marks the subscript a list the declarations gave to the NEXT subscript begins
-/// (<see cref="WrittenListReader.GiveAwayClosingList"/>) — the list's single item, written in its own
-/// parentheses.</summary>
-internal sealed record PositionSegment(
-    List<IToken> Tokens, Core.FunctionArgumentContext? Operand, bool FromCutList = false);
+/// give a subscript reading (<see cref="WrittenListReader.SegmentsOf"/>), which the binder refuses by name.</summary>
+internal sealed record PositionSegment(List<IToken> Tokens, Core.FunctionArgumentContext? Operand);
 
 /// <summary>Which ORDINAL-POSITION rule a rendered segment is subject to. The two positions share one token
 /// renderer and one integrality rule, and differ only in the Table 13 condition a non-integer value sets:
@@ -77,8 +73,7 @@ internal sealed class PositionBinder(ReferenceResolver refs, DataBinder data)
     internal Position? BindPosition(PositionSegment seg, SegmentPosition position, List<IndexUse>? indexNames = null)
     {
         var tokens = seg.Tokens;
-        // A cut list's position is written in its OWN parentheses, the reference's: it is never a direct term.
-        if (seg.FromCutList || seg.Operand?.arithmeticExpression() is not { } expr)
+        if (seg.Operand?.arithmeticExpression() is not { } expr)
             return MaterializePosition(seg, position);
         // A QUOTIENT-bearing position routes to D18 UNCONDITIONALLY — the direct form would be C#
         // integer division over long reads, truncating where §2023:8.4.2.3.4 GR1b evaluates the exact result of the whole

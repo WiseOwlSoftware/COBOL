@@ -858,8 +858,8 @@ internal static partial class IntrinsicArgumentRules
     /// characters and qualifies, a COMP item's storage is not characters at all and does not; r7's exclusion
     /// list is six usages. §2023:15.12.3 AR1 (BASECONVERT argument-1, display-or-national) rides the same axis. A literal
     /// answers the usage its category implies (§2023:8.3.3.5 / §2023:8.3.3.2 — an N"…" literal is national characters, any other
-    /// string literal display characters), as does a nested intrinsic's STRING result; null = no statically
-    /// fixed representation (a group, a figurative, an ALL literal, a numeric value) — every caller reads null
+    /// string literal display characters), as does an ALL literal of a national literal and a nested intrinsic's STRING result; null = no statically
+    /// fixed representation (a group, a figurative, an ALL literal of another class, a numeric value) — every caller reads null
     /// as "leave it to the runtime value screen".</summary>
     public static Usage? StaticUsageOf(BoundOperand op) => op switch
     {
@@ -882,9 +882,10 @@ internal static partial class IntrinsicArgumentRules
         // parentheses"), NOT THE FIELD OPERAND (IntrinsicBinder.OperandOfWritten), yet it holds the
         // item's own bits or characters: it answers the item's usage, so the usage screens (CONCAT §2023:15.18.3 AR2, BASECONVERT
         // §2023:15.12.3 AR1, CONVERT §2023:15.19.3 AR5/r6) refuse `(BT)` as they refuse `BT`. A compound boolean
-        // expression (`BB B-AND BC`) states no representation and answers null below.
+        // expression (`BB B-AND BC`) is usage display, as a boolean literal is (docs/CONFORMANCE.md D-B3).
         BoundBoolOperand { Expr: BoundBoolRef { Place.Item.OperandPic: { } pic } } => pic.Usage,
-        BoundStringLiteral { Category: PicCategory.National } => Usage.National,
+        BoundBoolOperand => Usage.Display,
+        BoundStringLiteral { Category: PicCategory.National } or BoundAllLiteral { Category: PicCategory.National } => Usage.National,
         BoundStringLiteral => Usage.Display,
         // An ADDRESS-IDENTIFIER "creates a unique data item of class pointer" of category data-pointer
         // (§2023:8.4.3.11.4 GR1) or program-pointer (§2023:8.4.3.13.4 GR1) — the items USAGE POINTER / PROGRAM-POINTER

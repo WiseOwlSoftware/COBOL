@@ -167,6 +167,15 @@ internal sealed class OffendingPosition
         }
     }
 
+    /// <summary>The run (<see cref="ResidueRun"/>) that is a LOCALE clause of the SPECIAL-NAMES paragraph (§2023:12.3.7.2) with no word as its
+    /// locale-name: the clause's keyword is a word the parser reads by its text, so <c>LOCALE DE IS "de-DE"</c> opens the error
+    /// production at LOCALE and dies at the reserved word DE. Null for every other run.</summary>
+    public ParserRuleContext? LocaleClauseRun
+        => ResidueRun is { Parent: CobolParserCore.SpecialNameEntryContext } run && _recognizer is CobolParserCoreBase parser
+           && parser.WritesALocaleClause(run.Start)
+            ? run
+            : null;
+
     /// <summary>Does the token end a foreign word run that a period would let the next sentence follow
     /// (<see cref="ResidueRun"/>, <see cref="APeriodLetsTheSentenceFollow"/>): the run's period is forgotten and the token
     /// is the next entry's?</summary>

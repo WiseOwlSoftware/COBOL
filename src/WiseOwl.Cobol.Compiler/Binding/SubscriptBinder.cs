@@ -398,8 +398,14 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
 
     /// <summary>The <see cref="SubscriptSegments"/> split over an ALREADY-READ subscript group (the caller has
     /// the <see cref="WrittenReference"/> in hand and need not walk the suffix tail a second time).</summary>
+    [return: System.Diagnostics.CodeAnalysis.NotNullIfNotNull(nameof(group))]
     internal List<PositionSegment>? SubscriptSegmentsOf(Core.SubscriptPartContext? group) =>
-        group is null ? null : WrittenListReader.SegmentsOf(group, CannotBeSubscripted);
+        group is null ? null : WrittenListReader.SegmentsOf(group, ReadList(group.subscriptList));
+
+    /// <summary><see cref="WrittenListReader.ReadByDeclarations"/> of a list of this unit: every '(' in it given to its owner, or the first
+    /// one that has none.</summary>
+    internal Core.SubscriptPartContext? ReadList(Func<Antlr4.Runtime.ParserRuleContext?> list) =>
+        WrittenListReader.ReadByDeclarations(list, CannotBeSubscripted, data.Edition.Edition, data.CobolWords);
 
     /// <summary>⛔ THE ONE DECLARATION-INFORMED <c>'('</c> PREDICATE — the
     /// segmenter's question "does this name own the <c>'('</c> that follows it, or does that paren open a new
@@ -437,11 +443,10 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// position binder: the direct walk and the D18 route both admit an index-name as any operand of the
     /// expression, so the one question "is the index-name the whole subscript, or the left operand of one + or - and an
     /// integer" is asked here, of the written position; then the position is bound by <see cref="PositionBinder.BindPosition"/>.
-    /// A list the declarations gave to the next subscript (<see cref="PositionSegment.FromCutList"/>) and a position that is
-    /// no arithmetic expression have no such shape and go straight to the position binder.</summary>
+    /// A position that is no arithmetic expression has no such shape and goes straight to the position binder.</summary>
     private Position? BindSubscript(PositionSegment segment, List<IndexUse>? indexNames)
     {
-        if (!segment.FromCutList && segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
+        if (segment.Operand?.arithmeticExpression() is { } expr) ScreenIndexNameSubscriptShape(expr);
         return refs.Positions.BindPosition(segment, SegmentPosition.Subscript, indexNames);
     }
 
@@ -465,7 +470,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         // §2023:8.4.2.3.3 SR2's FIRST half would split off the '(' of a name SUBORDINATE
         // to an OCCURS — legally subscripted, and a legal arithmetic-expression-1 subscript under §2023:8.4.2.3.2 +
         // §2023:8.8.1.1 + §2023:8.4.3.1.2 Format 2 — as an EXTRA subscript.
-        var segments = WrittenListReader.SegmentsOf(ctx, CannotBeSubscripted);
+        var segments = SubscriptSegmentsOf(ctx);
         if (admitRightmostAll && segments.Count > 0 && IsAllSegment(segments[^1]))
         {
             segments.RemoveAt(segments.Count - 1);

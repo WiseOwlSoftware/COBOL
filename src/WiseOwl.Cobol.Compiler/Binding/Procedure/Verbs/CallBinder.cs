@@ -65,6 +65,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // program-prototype-name is Format 2), so the judgement stays in the argument loop below. The two answers must
         // agree, so spelling (b) below asks the same ProgramPrototypeNamesExist: a disagreement would make a bare
         // self-name at 85 a CALL both judged up front AND Format 2.
+        ctx.Refs.Subscripts.ReadList(call.callUsingPhrase);   // a '(' no table owns begins the next argument
         var refusedUpFront = new HashSet<Core.CallArgumentContext>();
         bool judgedUpFront = call.callAsPhrase() is null && !ProgramPrototypeNamesExist;
         if (judgedUpFront)

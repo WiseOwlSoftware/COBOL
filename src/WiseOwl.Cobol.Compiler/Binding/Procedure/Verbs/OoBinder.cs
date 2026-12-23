@@ -260,6 +260,7 @@ internal sealed partial class OoBinder(BinderContext ctx, StatementBinder host)
         // The INVOKE statement's own reading of the ONE invocation site (see OoBinder.InlineInvocation.cs):
         // its USING arguments and its written RETURNING identifier. §2023:8.4.3.4.4 GR1 defines the inline form
         // as the equivalent INVOKE, so both syntaxes reach this same resolution and the same §2023:14.8 checks.
+        ctx.Refs.Subscripts.ReadList(inv.invokeUsing);   // a '(' no table owns begins the next argument
         var site = InvocationSite.OfInvokeStatement(inv);
         // §2023:14.9.23.3 SR9 — "Identifier-3 shall be an address-identifier or shall reference a data item defined in the
         // file, working-storage, local-storage, or linkage section": BY REFERENCE NULL is neither, refused by THAT rule

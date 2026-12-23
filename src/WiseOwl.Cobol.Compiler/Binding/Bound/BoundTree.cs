@@ -2375,17 +2375,26 @@ public sealed record BoundSearchWhen(BoundCondition Condition, IReadOnlyList<Bou
 /// of each superordinate table to search is specified by the user in the WHEN phrases"); empty when identifier-1 wrote its own. They are
 /// written in a WHEN phrase, so they are that phrase's references and never the statement's: a data item written only there is not
 /// referenced by an execution that evaluates no WHEN phrase (X3.23-1985 USE FOR DEBUGGING general rules 5 and 6: "If identifier-1 is
-/// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed").</para></summary>
+/// specified in a phrase that is not executed or evaluated, the associated debugging section is not executed").</para>
+/// <para><paramref name="Reference"/> is the reference the statement makes to the table: its first occurrence under the enclosing
+/// subscripts identifier-1 wrote, located once before the scan (<c>SearchBinder.ReferenceOf</c>).</para></summary>
 public sealed record BoundSearch(
-    string IndexField, long Count, TableAllPlace Table, BoundSetTarget? AlsoVaried,
+    string IndexField, TableAllPlace Table, BoundSetTarget? AlsoVaried,
     IReadOnlyList<BoundStatement>? AtEnd, IReadOnlyList<BoundSearchWhen> Whens, IReadOnlyList<Position> WhenSubscripts,
-    bool IsAll = false, Place? DependItem = null, AccessPath? DynTable = null,
+    Place? Reference, bool IsAll = false, AccessPath? DynTable = null,
     bool CheckSearchIndex = false, bool CheckSearchNoMatch = false, bool IndexBelowTableIsUnsuccessful = true,
     SetIndexTarget? VaryingIndex = null) : BoundStatement, IBoundEvaluatedPhrases, IBoundImplicitOperands
 {
     /// <summary>The OCCURS DEPENDING ON item the scan's bound reads is the table's, not an operand the program wrote (X3.23-1985 USE FOR
     /// DEBUGGING general rule 5: "explicitly references"); the subscripts borrowed from the WHEN phrases are the phrases' own operands.</summary>
-    public IEnumerable<object> ImplicitOperands => DependItem is null ? WhenSubscripts : [DependItem, .. WhenSubscripts];
+    public IEnumerable<object> ImplicitOperands =>
+        [.. new[] { DependItem, Reference }.OfType<Place>(), .. WhenSubscripts];
+
+    /// <summary>The number of occurrences the scan is bounded by: the count of the table's own level (<see cref="Table"/>).</summary>
+    public AllCount Occurrences => Table.Counts[^1];
+
+    /// <summary>The OCCURS DEPENDING ON item whose value is <see cref="Occurrences"/>, or null for a table of another format.</summary>
+    public Place? DependItem => (Occurrences as AllCount.Odo)?.Depending;
 
     /// <summary>Each WHEN condition is evaluated only when the scan reaches it and every earlier one was false.</summary>
     public IReadOnlyList<object> PhraseOperands => [.. Whens.Select(w => (object)w.Condition)];
