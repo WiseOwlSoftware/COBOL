@@ -773,14 +773,9 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // D8 edition window: a function is rejected, BY NAME AND EDITION, outside [IntroducedIn, RemovedIn).
         // The 42-function 1989 Intrinsic Function Module rows carry IntroducedIn 85 — the amendment is part of
         // the CCVS-85 corpus, so --std 85 accepts them.
-        // ⛔ A DOCUMENTED-NON-SUPPORT FUNCTION DOES NOT ASSERT AN INTRODUCTION EDITION.
-        // COBOL1502 states a FACT about the standard — "was introduced by ISO/IEC 1989:{year}" — and for the
-        // §2023:A.4.9 locale family that year is HAND-ASSIGNED AND UNVERIFIABLE: the 2023 standard carries no
-        // introduction record (§2023:8.11 lists the intrinsic NAMES with no edition data; Annex E covers only
-        // 2014→2023), the repo holds no 2002 or 2014 text, the reserved-word tables do not carry intrinsic
-        // names, and GnuCOBOL's testsuite pins no `-std=` on these functions. Every source was checked.
-        // ⚠ IT SELF-LIFTS: the suppression keys on Bind, so implementing the locale module restores the gate —
-        // at which point IntroducedIn would have to be verified anyway, which is the right forcing function.
+        // COBOL1502 states a FACT about the standard — "was introduced by ISO/IEC 1989:{year}" — and the year is
+        // each edition's own new-function list: §2002:F.2 item 78, §2014:E.2 item 13 and §2023:E.2 item 13
+        // (tests/version-matrix/intrinsic-introductions.json, held by IntrinsicIntroductionDriftTests).
         // ⚙ STANDARD-COMPARE binds Runtime, so its 2002 window is enforced (`standard-compare-2002` in the construct catalogue asserts the
         // 1502 at 85). The year is quoted from the edition texts: §2002:15.69 and §2002:F.2 item 78
         // introduce the function and §2002:12.2.6.1 the ORDER TABLE clause it depends on, while the 1985 function table
