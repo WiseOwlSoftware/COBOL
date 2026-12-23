@@ -1,0 +1,60 @@
+*>--- conformance-case
+*> id: object_procedure_statement_finishes
+*> rules: [GR-14.6.13.1.5-L2.2, 2014-GR-14.6.12.1.4-L2.2, 2002-GR-14.5.12.1.4-L2.2]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> An exception object that GOBACK raised in the activating program: "If execution of the declarative completes normally,
+*> execution continues as specified in the activating statement for normal execution." So the STRING transfers 1Z and its
+*> NOT phrase runs, and the MOVE stores 1, in every edition. The rules that leave the statement and skip the NOT phrase are
+*> those of "a nonfatal exception condition other than an exception object" (§2023:14.6.13.1.4).
+IDENTIFICATION DIVISION.
+CLASS-ID. FINERR INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS FINERR.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. FINFUN.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS FINERR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 E USAGE OBJECT REFERENCE FINERR.
+LINKAGE SECTION.
+01 R PIC X.
+PROCEDURE DIVISION RETURNING R RAISING FINERR.
+P.
+    MOVE "1" TO R
+    INVOKE FINERR "NEW" RETURNING E
+    GOBACK RAISING E.
+END FUNCTION FINFUN.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. FINOBJ.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS FINERR
+    FUNCTION FINFUN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 S PIC X(2) VALUE "--".
+01 M PIC X VALUE "-".
+PROCEDURE DIVISION.
+DECLARATIVES.
+D-S SECTION.
+    USE AFTER EXCEPTION OBJECT FINERR.
+D-P.
+    DISPLAY "D".
+END DECLARATIVES.
+MAIN-S SECTION.
+MAIN-P.
+    STRING FINFUN "Z" DELIMITED BY SIZE INTO S NOT ON OVERFLOW DISPLAY "NOT PHRASE" END-STRING
+    DISPLAY S
+    MOVE FINFUN TO M
+    DISPLAY M
+    STOP RUN.
+END PROGRAM FINOBJ.
