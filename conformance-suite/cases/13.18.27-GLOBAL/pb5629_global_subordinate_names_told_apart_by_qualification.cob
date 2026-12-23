@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5629_global_subordinate_names_told_apart_by_qualification
-      *> rules: [GR-13.18.27.4-1]
+      *> rules: [GR-13.18.27.4-1, GR-13.16.1-p1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

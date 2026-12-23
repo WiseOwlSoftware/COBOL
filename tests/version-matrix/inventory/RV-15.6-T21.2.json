@@ -1,0 +1,9 @@
+{
+ "rule-id": "RV-15.6-T21.2",
+ "rule-digest": "1bf7f60c6321",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#CobolIntrinsics",
+ "test-ref": "conformance:cases/15.8-ACOS/AR-15_8_3-1; conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_7-p2-2; conformance:cases/15.7@2002-ACOS-FUNCTION/g2-acos-alphanumeric-argument",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.6 Table 21. Arms: value - ACOS0 OK, ACOSM1 OK; alphanumeric argument refused - probe only; type numeric - probe only."
+}

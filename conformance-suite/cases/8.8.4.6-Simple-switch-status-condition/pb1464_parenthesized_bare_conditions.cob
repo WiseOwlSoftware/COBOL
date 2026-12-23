@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1464_parenthesized_bare_conditions
-      *> rules: [FMT-8.8.4.6.2]
-      *> accept: [85, 2002]
+      *> rules: [FMT-8.8.4.6.2, SR-8.8.4.6.1-p1, GR-8.8.4.2.1-p2]
+      *> accept: [85, 2002, 2023]
       *> source-format: fixed
       *> portable: unverified
       *>---

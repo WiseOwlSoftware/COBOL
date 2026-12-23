@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb154_cancel_scope
 *> rules: [GR-14.9.5.4-2, GR-14.9.5.4-7, GR-14.9.5.4-10, GR-14.9.5.4-12,
-*>    2014-GR-14.9.5.3-12, 2014-GR-14.9.5.3-2]
+*>    SR-8.4.6.3-p1, 2014-GR-14.9.5.3-12, 2014-GR-14.9.5.3-2]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

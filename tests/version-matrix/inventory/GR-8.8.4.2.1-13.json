@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-8.8.4.2.1-13",
- "rule-digest": "abe0d23fde2b",
+ "rule-digest": "f18f1ad84d9f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationHasNonLiteralOperand; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckRelationalOperands; src/WiseOwl.Cobol.Compiler/Binding/Model/VariableLengthCompatibility.cs#PairRefusal; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#NonNumericLiteralOperand; src/WiseOwl.Cobol.Lowering/Emit/ConditionRenderer.cs; src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#Compare; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/RelationConditionBinder.cs#WrittenRelational",
  "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/8.8.4.2-Simple-relation-conditions/pb1467-variable-length-group-incompatible-relation; conformance:wiseowl/cases/8.8.4.2-Simple-relation-conditions/pb1470_relation_of_two_literals_runs; conformance-test:RelationLiteralOperandTests.EveryPair_WarnsExactlyWhenBothOperandsAreLiterals; conformance-test:RelationLiteralOperandTests.EveryWrittenRelationSurface_AsksTheRule; conformance-test:RelationLiteralOperandTests.IsAWarningAtEveryEdition; conformance:wiseowl/cases/VI.6.22@1985-SEARCH-STATEMENT/pb5826_condition_without_variable_runs; conformance:cases/8.8.4.2-Simple-relation-conditions/GR-8_8_4_2_1-13",

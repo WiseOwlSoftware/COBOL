@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb907-through-alias-vlg-incompatible
-*> rules: [GR-13.18.45.4-2, GR-14.9.25.4-9, 2014-GR-8.5.1.9-p1]
+*> rules: [GR-13.18.45.4-2, GR-14.9.25.4-9, GR-8.5.1.12.1-p1,
+*>    2014-GR-8.5.1.9-p1]
 *> source-format: free
 *> portable: unverified
 *>---

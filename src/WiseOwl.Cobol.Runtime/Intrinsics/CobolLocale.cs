@@ -84,12 +84,14 @@ public static class CobolLocale
         // Every character counts: §2023:15.52.3 AR1 requires exactly 8 character positions, so a run-time-length argument
         // with trailing spaces breaks it (the compile-time ExactWidth screen sees only a static width).
         string s = argument ?? "";
-        if (s.Length != 8 || !IsDigits(s)
+        if (IntrinsicArguments.LengthViolation("LOCALE-DATE", 1, s, 8, 8, null, "§2023:15.52.3 AR1") is { } length)
+            return ExceptionState.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
+        if (!IsDigits(s)
             || !TryDate(int.Parse(s.AsSpan(0, 4), CultureInfo.InvariantCulture), int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture),
                 int.Parse(s.AsSpan(6, 2), CultureInfo.InvariantCulture), out var date))
         {
             return ExceptionState.ArgumentErrorSpaces(
-                $"LOCALE-DATE argument-1 '{argument}' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD (ISO §2023:15.52.3 AR1/r2)",
+                $"LOCALE-DATE argument-1 '{argument}' is not a valid date in CURRENT-DATE positions 1-8 form, YYYYMMDD (ISO §2023:15.52.3 AR2)",
                 LocaleSubstitutePositions);
         }
         var facts = Facts(localeTag, LocaleCategory.Time, "LOCALE-DATE");
@@ -106,10 +108,12 @@ public static class CobolLocale
     {
         // Every character counts: §2023:15.53.3 AR1 requires exactly 6 character positions (see Date).
         string s = argument ?? "";
-        if (s.Length != 6 || !IsDigits(s))
+        if (IntrinsicArguments.LengthViolation("LOCALE-TIME", 1, s, 6, 6, null, "§2023:15.53.3 AR1") is { } length)
+            return ExceptionState.ArgumentErrorSpaces(length, LocaleSubstitutePositions);
+        if (!IsDigits(s))
         {
             return ExceptionState.ArgumentErrorSpaces(
-                $"LOCALE-TIME argument-1 '{argument}' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS (ISO §2023:15.53.3 AR1/r2)",
+                $"LOCALE-TIME argument-1 '{argument}' is not a time in CURRENT-DATE positions 9-14 form, HHMMSS (ISO §2023:15.53.3 AR2)",
                 LocaleSubstitutePositions);
         }
         int hh = int.Parse(s.AsSpan(0, 2), CultureInfo.InvariantCulture), mm = int.Parse(s.AsSpan(2, 2), CultureInfo.InvariantCulture), ss = int.Parse(s.AsSpan(4, 2), CultureInfo.InvariantCulture);

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.114",
+ "rule-digest": "fbb1b93f1bc6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.9-CONTINUE/ec_range_search; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-RANGE-SEARCH-INDEX NF: table13-nonfatal prints 'RANGE EC-RANGE-SEARCH-INDEX' with 'AFTER' under it, so execution continues."
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.12.2-p1",
+ "rule-digest": "6bc47159eac5",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/GroupCompatibility.cs#GroupCompatibility.Walk",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation; conformance:cases/8.5.1.12-Variable-length-groups/pb204_vlg_boundary; conformance:wiseowl/cases/8.5.1.12-Variable-length-groups/GR-8_5_1_12_2-p1",
+ "editions": "2014,2023",
+ "notes": "§2023:8.5.1.12.2. Positions correspond; neighbouring dynamic-length items pair in order (D-DYNAMIC-LENGTH-PAIRING)."
+}

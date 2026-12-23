@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.14-8",
+ "rule-digest": "ca91da9085ab",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.14; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#DeclareCounters",
+ "test-ref": "conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
+ "editions": "2014,2023",
+ "notes": "VARYING validation leg: the per-occurrence lines change if the counters are not stepped. docs/CONFORMANCE.md A.4.14 claims every element of the module (§2023:4.2.7).",
+ "enumerates": "none"
+}

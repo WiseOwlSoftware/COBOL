@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb9_reserved_intrinsic_names
-*> rules: [RV-15.81.4-1, FMT-15.81.2]
+*> rules: [RV-15.81.4-1, FMT-15.81.2, RV-15.6-T21.75]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

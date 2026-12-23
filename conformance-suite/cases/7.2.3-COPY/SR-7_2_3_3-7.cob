@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-7_2_3_3-7
-      *> rules: [SR-7.2.3.3-7, 2014-SR-7.2.2.2-7]
+      *> rules: [SR-7.2.3.3-7, SR-7.2.2.4-p1, 2014-SR-7.2.2.2-7]
       *> accept: {from: 2014}
       *> files: [CPY7T.cpy]
       *> source-format: fixed

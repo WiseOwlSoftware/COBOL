@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-37",
+ "rule-digest": "f2490ff2cf30",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-37; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.WriteAdvancing",
+ "test-ref": "conformance:cases/14.9.51-WRITE/write_before_and_after",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 37. Claimed. BEFORE and AFTER are each observable in the print file bytes and LINAGE-COUNTER lines.",
+ "enumerates": "none"
+}

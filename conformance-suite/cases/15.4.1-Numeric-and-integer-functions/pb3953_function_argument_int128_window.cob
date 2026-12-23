@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3953_function_argument_int128_window
-*> rules: [RV-15.4.1-1, DOC-A.1-123]
+*> rules: [RV-15.4.1-p5, DOC-A.1-123]
 *> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified

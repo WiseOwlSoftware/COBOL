@@ -37,7 +37,7 @@ internal sealed class ProgramNode
     public int FormalCount = -1;        // §2023:14.8.2.1: declared formals; -1 = not registered
     public int RequiredCount;           // formals minus the TRAILING OPTIONAL run (the omissible tail)
     public bool ArgMismatchChecking;    // the ACTIVATED half of GR3d's enabled-in-both gate (TURN at PD entry)
-    public BoundaryItem? Returning;     // §2023:14.8.3.3: the RETURNING item's registered description; null = none
+    public BoundaryItem? Returning;     // §2023:14.8.3.1: the RETURNING item's registered description (one that states nothing included); null = the header has none
     public BoundaryItem[]? Formals;     // §2023:14.8.2: each formal's registered description, in order; null = none stated
     public List<ProgramNode> Children = [];    // contained programs, source order (GR4 cancels in REVERSE)
 }

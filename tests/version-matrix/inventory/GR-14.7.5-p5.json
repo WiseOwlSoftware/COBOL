@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.7.5-p5",
+ "rule-digest": "d8e5e2c8d69a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/SizeErrorScope.cs#EmitArith",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb91_native_overflow_outside_arithmetic; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb639_store_landing_low_order_digits_2023",
+ "editions": "2002,2014,2023",
+ "notes": "Lead-in only ('If the size error condition exists and a SIZE ERROR phrase is not specified:'). Rows GR-14.7.5-L3.1..L3.5 under §2023:14.7.5 carry its effect. (§2023:14.7.5 'If the size error condition exists and a SIZE ERROR phrase is not specified')"
+}

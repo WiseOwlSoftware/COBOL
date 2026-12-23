@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.78",
+ "rule-digest": "7d3944c45155",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsRequestorFailed; src/WiseOwl.Cobol.Runtime/Messaging/MessagingProtocol.cs#McsRequestorFailed",
+ "test-ref": "conformance:cases/_unassigned/pb3149_ec_mcs_no_requester_table13",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: nonfatal. DONE prints after the WHEN phrase, which fails if the name is fatal; the RECEIVE raise site is in MessagingProtocol."
+}

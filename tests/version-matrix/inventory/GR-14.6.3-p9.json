@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.3-p9",
+ "rule-digest": "fec246314a2c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/DispatchEmitter.cs#EmitDispatchMethod",
+ "test-ref": "conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1_transfer_of_control_implicit; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_go_to_out_of_perform; conformance:cases/14.6.3-Explicit-and-implicit-transfers-of-control/pb3511_implicit_goback_called_program",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:14.6.3: implicit GOBACK after the last statement (pb3511 cases) and for a program with no procedure division statements (L1TOCSE, 'M5'). Function and method with no statements: probe only."
+}

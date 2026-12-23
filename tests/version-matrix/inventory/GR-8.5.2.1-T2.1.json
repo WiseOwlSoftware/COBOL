@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-T2.1",
+ "rule-digest": "af80a2c9a140",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/MoveTable16.cs#Table16Operand.Of; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ReplacingPhraseBinder.cs#ReplacingPhraseBinder",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/l1_picture_alphabetic_only_a",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.2.1. Table 2: alphabetic."
+}

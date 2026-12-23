@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb814-raising-interface-not-conforming
-*> rules: [SR-14.9.14.3-5, SR-14.9.18.3-4, 2014-SR-14.9.17.2-4]
+*> rules: [SR-14.9.14.3-5, SR-14.9.18.3-4, GR-9.3.8.2.3-p2,
+*>    2014-SR-14.9.17.2-4]
 *> source-format: free
 *> portable: unverified
 *>---

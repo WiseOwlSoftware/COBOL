@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb204-nested-returning-incompatible
-*> rules: [GR-8.5.1.12.1-3, SR-13.7.3-3, SR-14.9.4.3-25,
+*> rules: [GR-8.5.1.12.1-3, SR-13.7.3-3, SR-14.9.4.3-25, SR-14.8.3.2-p3,
 *>    2014-SR-14.8.2.1-p3, 2014-SR-14.9.4.2-25]
 *> source-format: free
 *> portable: unverified

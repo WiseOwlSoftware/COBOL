@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2-p9",
+ "rule-digest": "7527feb91f21",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ExternalizedNames.cs#ExternalizedNames",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/GR-8_3_2_2-L2_1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2: the mapping without AS is the word, compared without case (DOC-A.1-68); three spellings reach one program. Add 2023 to g2002_entry_convention_default_names."
+}

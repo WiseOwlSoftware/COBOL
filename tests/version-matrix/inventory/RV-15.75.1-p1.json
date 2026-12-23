@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.75.1-p1",
+ "rule-digest": "e1a7b01ea748",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Float.cs#Random",
+ "test-ref": "conformance:cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference; conformance:cases/15.75-RANDOM-function/rv_random_rectangular_distribution",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:15.75.1. The line R4-SEQ=ADVANCES fails for a constant result; rv_random_rectangular_distribution fills ten equal intervals evenly over 20000 draws, which a skewed generator does not.",
+ "facility": "function:RANDOM"
+}

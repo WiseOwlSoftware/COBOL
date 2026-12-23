@@ -23,12 +23,12 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// dynamic table's growth), riding every statement of a checking-on region: a guard that never fires is harmless.</item>
 /// </list>
 /// <see cref="DeclaredRaisableNames"/> is the union and the ONE enumeration <c>EcNameSetBinder.EcWrap</c> filters by
-/// <c>TurnState.Enabled</c>; nothing else computes a statement's names. <c>EcRaiseSiteRegistryDriftTests</c> ties every
-/// catalogued level-3 name to a declaration here and a raise site in the runtime or the emitters.
+/// <c>TurnState.Enabled</c>; nothing else computes a statement's names. A catalogued level-3 name no table
+/// declares is a condition no program can have detected: those names are <c>tests/doc-facts/declined-raise-sites.json</c>, which
+/// <c>UndetectedExceptionConditionTests</c> holds equal to the catalog less <see cref="AllDeclaredNames"/>.
 /// <para>⛔ IT IS A RULE TABLE, NOT A BINDER: every member is static and reads only bound nodes, the file
 /// model and the dialect behaviors, and it is asked from outside the binder too (<c>EcNameSetBinder.EcWrap</c>, the checking fold's
-/// <see cref="CheckingFold"/> EC-EXTERNAL mask, the emitter's <c>EcEmitter.ActivatingHalfGates</c> and the registry drift
-/// tests), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
+/// <see cref="CheckingFold"/> EC-EXTERNAL mask and the emitter's <c>EcEmitter.ActivatingHalfGates</c>), so it is a static type of its own in compiler.binding beside <see cref="EcNameResolution"/>, never a partial of the
 /// statement binder that every asker would have to name.</para>
 /// </summary>
 internal static class StatementRaiseDeclarations
@@ -162,8 +162,7 @@ internal static class StatementRaiseDeclarations
     /// procedures are executed" (§2023:14.9.40.4 GR12 / GR15, §2023:14.9.24.4 GR7 / GR12), each rendering
     /// <c>SequentialIoEmitter.EmitUseHook</c>, whose EC-I-O raise reads THIS statement's per-file mask — with no entry
     /// here the mask is always 0 and `&gt;&gt;TURN EC-I-O CHECKING ON` over a SORT USING a missing file runs no declarative.
-    /// <c>EcRaiseSiteRegistryDriftTests</c> reads every bound statement carrying a FileModel and asks
-    /// that this function names it.</summary>
+    /// A bound statement that carries a FileModel belongs here.</summary>
     internal static IEnumerable<FileModel> IoFilesOf(BoundStatement s) => s switch
     {
         BoundOpen o => o.Files.Select(f => f.File),
@@ -189,6 +188,16 @@ internal static class StatementRaiseDeclarations
 
     /// <summary>The EC-I-O family, once per file <see cref="IoFilesOf"/> names.</summary>
     internal static readonly FileRaise IoRaise = new(IoFilesOf, IoNames);
+
+    /// <summary>⛔ THE LOCALE CONDITIONS AN INPUT-OUTPUT STATEMENT ON A FILE WITH A LOCALE-BASED KEY SEQUENCE SETS ITSELF
+    /// (<see cref="ExceptionCatalog.KeySequenceMaskNames"/>): the connector answers each with an unsuccessful I-O status, which
+    /// §2023:9.1.13.1 places "prior to the execution of any applicable exception processing statements", so the condition is
+    /// raised by the statement's after-verb hook with the EC-I-O family and not by the statement's ambient guard, which
+    /// would run the procedure with the status item not yet stored. Paired with the file, whose per-statement mask
+    /// (<c>EcEmitter.IoMaskFor</c>) then carries the names; TURN names no file for them (§2023:7.3.25.3), so
+    /// their checking is that of the directive that names none.</summary>
+    internal static readonly FileRaise KeySequenceRaise =
+        new(s => IoFilesOf(s).Where(f => f.OrdersKeysByLocale), ExceptionCatalog.KeySequenceMaskNames);
 
     /// <summary>The statement-shape declarations — one row per node kind that raises through its own shape. A row is the
     /// PRECISE form (the raise site is a precondition of the engine call the node emits, so the guard binds exactly
@@ -484,6 +493,9 @@ internal static class StatementRaiseDeclarations
         foreach (var file in IoRaise.FilesOf(node))
             foreach (string n in IoRaise.Names)
                 yield return (n, file);
+        foreach (var file in KeySequenceRaise.FilesOf(node))
+            foreach (string n in KeySequenceRaise.Names)
+                yield return (n, file);
         foreach (string n in OperandRaisableNames(node))
             yield return (n, null);
         foreach (string n in SizeNames)
@@ -493,8 +505,8 @@ internal static class StatementRaiseDeclarations
                 yield return (a.Name, null);
     }
 
-    /// <summary>Every exception-name any of the tables declares — the set <c>EcRaiseSiteRegistryDriftTests</c> compares to
-    /// the catalog and to the raise sites. Derived from the tables, never maintained.</summary>
+    /// <summary>Every exception-name any of the tables declares — the set <c>UndetectedExceptionConditionTests</c> compares to
+    /// the catalog. Derived from the tables, never maintained.</summary>
     internal static IReadOnlySet<string> AllDeclaredNames { get; } = new HashSet<string>(
         NodeKindRaises.SelectMany(r => r.Names)
             .Concat(IoRaise.Names)

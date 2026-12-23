@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.10-p1",
+ "rule-digest": "fb9c996b9f8c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Bound/MoveOverlap.cs#Classify; src/WiseOwl.Cobol.Compiler/Binding/Model/StorageExtent.cs#Of; src/WiseOwl.Cobol.Runtime/Values/Numeric/OverlappingMove.cs#DisplayToPacked; src/WiseOwl.Cobol.Lowering/Verbs/MoveEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/ArithmeticEmitter.cs",
+ "test-ref": "conformance:cases/14.6.10-Overlapping-operands/GR-14_6_10-p1",
+ "editions": "2014,2023",
+ "notes": "Lead-in of rules 1 and 2 (§2023:14.6.10 p1 \"sharing either a part of or all of their storage areas\"); GR-14.6.10-1 and GR-14.6.10-2 carry the effect."
+}

@@ -17,7 +17,7 @@
       *> that pertain to specific hardware components for which support
       *> is not claimed need not be implemented" (§1985:I.1.5.2.5.1).
       *> This test pins WiseOwl's own choice (docs/CONFORMANCE.md
-      *> DOC-A.1-150 and section 2 row 26).
+      *> DOC-A.1-150 and DOC-A.3-26).
       *>   SR1: the clause on variable-length files, "The RECORD
       *>   DELIMITER clause may be specified only for variable length
       *>   records." (§1985:VII.2.8.3 SR1), with each implementor-name

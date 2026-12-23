@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.3.2.2-p5",
+ "rule-digest": "67451c65d427",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire.IsLetteredWordShape; src/WiseOwl.Cobol.Compiler/Binding/UserWordDeclarations.cs#UserWordDeclarations.CheckLetter",
+ "test-ref": "conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_no_letter; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_digits_only; conformance:cases/8.3.2.2-User-defined-words/pb7950_compilation_variable_name_with_a_letter; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5; conformance:cases/8.3.1.1@2002-COBOL-words/2002-SR-8_3_1_1_1-p5-legal",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.3.2.2 p5: every user-defined word but a section-name, a paragraph-name and a level-number holds a letter (COBOL2693 in the program). kb/Work PB7950: a compilation-variable-name holds a letter as every other user-defined word does: >>DEFINE 1-2 and >>DEFINE 77 are COBOL2651, 1-A is defined.",
+ "restricts": "yes",
+ "restricts-by": "shall",
+ "identified-as": "syntax-rule"
+}

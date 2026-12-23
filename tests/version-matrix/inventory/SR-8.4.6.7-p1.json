@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.4.6.7-p1",
+ "rule-digest": "5e82ffa17820",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.FunctionPrototypesResolved; src/WiseOwl.Cobol.Compiler/Binding/NameTables/PrototypeNames.cs#PrototypeNames.FunctionPrototypeNamed",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-11; conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository; conformance:cases/12.3.8-REPOSITORY/pb989-function-definition-follows-the-specifier",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.4.6.7 p1. A later element names the function in REPOSITORY; a separately compiled unit reaches it through the external repository (two-step build run at 2023: W=0101). REPOSITORY before the definition is refused COBOL5962 (draft). add 2023 to 2002-SR-8_4_5_6-p1 (run at 2023: passes).",
+ "restricts": "no",
+ "identified-as": "other"
+}

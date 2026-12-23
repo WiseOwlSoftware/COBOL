@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.3.8.2.3-p2",
+ "rule-digest": "24dd30d43f3f",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#InterfaceConformsTo",
+ "test-ref": "conformance:cases/14.9.14-EXIT/pb814-raising-interface-not-conforming; conformance:cases/9.3.8.2-Conformance-for-object-orientation/GR-9_3_8_2_3-p2",
+ "editions": "2002,2014,2023",
+ "notes": "A missing method is refused (COBOL4211, runs at 2023). Accept arm for unrelated interfaces with matching methods: probe only, passes at 2023. The entry-convention arm has one admissible value (COBOL)."
+}

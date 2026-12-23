@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.2.1-p6",
+ "rule-digest": "b49f3e1ed0af",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/ItemCategory.cs#ItemCategory",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/l1_picture_alphabetic_only_a",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.5.2.1. Introduces Table 2, whose rows carry the effect."
+}

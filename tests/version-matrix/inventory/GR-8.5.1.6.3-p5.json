@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.5.1.6.3-p5",
+ "rule-digest": "32ac53e57ec6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/BitLayout.cs#BitLayout.KeepsPosition",
+ "test-ref": "conformance:wiseowl/cases/8.5.1.6-Alignment-of-data-items-in-storage/GR-8_5_1_6_3-p5",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.5.1.6.3. Alignment of bit items."
+}

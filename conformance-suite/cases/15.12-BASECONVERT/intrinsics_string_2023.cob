@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: intrinsics_string_2023
-*> rules: [FMT-15.12.2]
+*> rules: [FMT-15.12.2, RV-15.6-T21.6, RV-15.6-T21.12, RV-15.12.1-T1.1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

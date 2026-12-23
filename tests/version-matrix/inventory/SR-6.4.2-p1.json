@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.4.2-p1",
+ "rule-digest": "0b4530f70009",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#FreeFormConverter.Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add",
+ "test-ref": "conformance:cases/6.2.3-Floating-indicators/pb1493_floating_comment_free",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:6.4.2 p1. pb1493 free form breaks an entry after PIC: without the implied space it reads PICX(4).",
+ "restricts": "no",
+ "identified-as": "other"
+}

@@ -35,7 +35,8 @@ internal sealed class OpenModeMachine
     /// when the statement began (<see cref="BeginClose"/>). It is a property of the STATEMENT'S EXECUTION, held apart from the
     /// file's open mode: set before the statement does anything (so an OPEN refused for '41' or '38', and a CLOSE that answers '30',
     /// have it too), kept through the statement's own USE procedure and cleared when the statement ends
-    /// (<see cref="EndModeScope"/>), so no later statement finds a mode a failed OPEN or CLOSE left behind.</summary>
+    /// (<see cref="EndModeScope"/>), so no later statement finds a mode a failed OPEN or CLOSE left behind. A ROLLBACK that closes and
+    /// opens files (§2023:14.9.36.4 GR3) sets it for each the same way.</summary>
     private FileOpenMode? _statementMode;
 
     /// <summary>The OPEN statement begins: the mode it attempts is the file's statement mode until <see cref="EndModeScope"/>.</summary>

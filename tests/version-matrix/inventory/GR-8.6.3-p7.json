@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.3-p7",
+ "rule-digest": "e3c7cf0faaf7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/LinkageBinder.cs#CallBindExternalAndGlobal; src/WiseOwl.Cobol.Runtime/Control/ExternalStore.cs#Cell",
+ "test-ref": "conformance:cases/13.18.22-EXTERNAL/GR-13_18_22_4-5; conformance:cases/13.18.22-EXTERNAL/l1_cancel_external_unchanged; conformance:cases/9.1-Files/files_9_1_3-p3; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_3-p7",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.6.3 p7: separate descriptions in programs, a function, a method and an INITIAL program reach one external item (GR-8_6_3-p7) and one file connector (files_9_1_3-p3)."
+}

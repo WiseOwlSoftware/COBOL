@@ -734,13 +734,14 @@ public sealed record BoundIntrinsicCall(
     /// <summary>SUBSTITUTE (§2023:15.87.2): one mode flag per (argument-2, argument-3) pair — bit 0 = FIRST (rule 3.a),
     /// bit 1 = LAST (rule 3.b), bit 2 = ANYCASE (rule 5); 0 = replace ALL occurrences. <see cref="Args"/> holds
     /// [argument-1, from₁, to₁, from₂, to₂, …]; this list has one entry per pair. Null for every other function.
-    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument among the pairs, §2023:15.3),
-    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [argument-1, part₁, part₂, …] where a part is a written
-    /// operand or a table(ALL) enumeration, and this list has one flag PER PART — the keywords preceding it, which
-    /// attach to the pair the part's FIRST element starts (a written operand is its own first element).</para></summary>
+    /// <para>When <see cref="SubstituteFlat"/> is set (a table(ALL) argument, §2023:15.3),
+    /// the pairing is a RUN-TIME fact: <see cref="Args"/> holds [part₀, part₁, …] where a part is a written
+    /// operand or a table(ALL) enumeration and the first element of all is argument-1, and this list has one flag PER
+    /// PART — the keywords preceding it, which attach to the pair the part's FIRST element starts (a written operand is
+    /// its own first element; no keyword precedes argument-1, so part₀'s flag is 0).</para></summary>
     public IReadOnlyList<int>? SubstituteModes { get; init; }
 
-    /// <summary>SUBSTITUTE with a table(ALL) argument: the argument-2 / argument-3 pairs are formed at run
+    /// <summary>SUBSTITUTE with a table(ALL) argument in any position: argument-1 and the argument-2 / argument-3 pairs are formed at run
     /// time from the enumerated elements (<c>CobolIntrinsics.SubstituteFlat</c>); see <see cref="SubstituteModes"/>.</summary>
     public bool SubstituteFlat { get; init; }
 
@@ -1195,9 +1196,12 @@ public sealed record BoundCondition88(Place Parent, Condition88 Condition, bool 
 /// <para>⛔ A RANGE WITH AN <c>IN</c> PHRASE ALWAYS BINDS TO THIS NODE, checked or not, because the alternative
 /// lowering — a pair of <c>BoundRelational</c>s — has nowhere to put a per-range collating sequence: a relation's
 /// sequence is derived from its operands' categories, which is exactly the rule the IN phrase overrides. The
-/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para></summary>
+/// unchecked rendering of this node is the same inclusive <c>Compare</c> pair that lowering produced.</para>
+/// <para><paramref name="HighSteps"/> are what evaluating <c>Hi</c> activates, run when the pair's second relation is reached
+/// (§2023:14.9.13.4 GR4a.5's AND, §2023:8.8.4.13 GR1 and GR2); null when it activates nothing, and under
+/// <paramref name="CheckInvalid"/>, whose question is asked of both ends.</para></summary>
 public sealed record BoundRangeMembership(BoundOperand Left, BoundOperand Lo, BoundOperand Hi, bool CheckInvalid,
-    RangeCollationId? Collation = null) : BoundCondition;
+    RangeCollationId? Collation = null, IReadOnlyList<BoundStatement>? HighSteps = null) : BoundCondition;
 
 /// <summary>A sign condition: <paramref name="Expr"/> IS [NOT] {POSITIVE | NEGATIVE | ZERO}. <paramref
 /// name="Format2Float"/> marks the ISO §2023:8.8.4.7 Format 2 form — a bare (unparenthesized) standard
@@ -2039,8 +2043,8 @@ public sealed record BoundImplicitSeries(IReadOnlyList<BoundStatement> Members) 
     public static BoundStatement Of(IReadOnlyList<BoundStatement> members) =>
         members.Count == 1 ? members[0] : new BoundImplicitSeries(members);
 
-    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) to a
-    /// statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
+    /// <summary>Apply a bind-time desugar wrap (the UDF activation hoist, the OO property pre-op triple) of an operand no implicit statement owns
+    /// (one that owns its operands is bound through <c>StatementBinder.ImplicitStatement</c>) to a statement that may be a series, keeping the SERIES OUTERMOST so <c>EcWrap</c> still sees it. The wrap lands
     /// on the FIRST implicit statement, which is where the hoisted operands are evaluated and therefore which
     /// implicit statement they belong to; wrapping the series itself would put the boundary back inside a single
     /// site and silently skip the later operands for exactly the statements that carry a function-identifier or
@@ -2710,7 +2714,7 @@ public sealed record BoundActivationSite(BoundStatement Inner) : BoundStatement;
 ///   <item>a data item whose IDENTIFICATION evaluates something — a subscript or reference modifier lowered to a §2023:15.4
 ///     temporary, a function activation in one: Open is that evaluation, and there is no Close
 ///     (<c>ExpressionBinder.ResolveReceivingAtStore</c>). The statements that identify a receiver as it is stored —
-///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), the INTO phrase of READ and RETURN
+///     §2023:14.9.25.4 GR1 (MOVE), §2023:14.7.7 GR4b (the arithmetic statements), §2023:14.9.39.4 GR2, GR8, GR12, GR14, GR16 and GR20 (SET), the INTO phrase of READ and RETURN
 ///     (§2023:14.9.30.4 GR4b, §2023:14.9.34.4 GR5b, §1985:XI.4.3.4 GR6b) — would otherwise identify it before the statement
 ///     ran, at the hoist every other operand's evaluation rides.</item>
 /// </list></summary>

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.2.3.1-p1",
+ "rule-digest": "6ee465239a37",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolEnvironment.g4#computerName",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1c32_system_name_formation; conformance:cases/A.1-Implementor-defined-language-element-list/l1c32-system-name-all-digits",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.3.1: \"The implementor may define rules for the formation of a system-name that add restrictions to the rules for formation of a COBOL word\". The one added restriction (not digits only) is documented in DOC-A.1-198: 1-2 and 123ABC are accepted and 12345 is refused, COBOL7654. A probe shows the COBOL-word rules also hold (trailing hyphen COBOL2773, 64 characters COBOL1567). The first sentence describes the use of a system-name.",
+ "restricts": "no",
+ "identified-as": "other"
+}

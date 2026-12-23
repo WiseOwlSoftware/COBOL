@@ -2,7 +2,7 @@
       *> id: pb7810_search_returning_item
       *> rules: [2014-GR-9.3.6-L2.2, GR-9.3.6-L2.2,
       *>    2014-GR-9.3.6-L2.4, GR-9.3.6-L2.4, 2014-GR-9.3.6-L3.6,
-      *>    GR-9.3.6-L3.6, 2014-GR-9.3.6-p9]
+      *>    GR-9.3.6-L3.6, 2014-GR-9.3.6-p9, GR-9.3.6-p9]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

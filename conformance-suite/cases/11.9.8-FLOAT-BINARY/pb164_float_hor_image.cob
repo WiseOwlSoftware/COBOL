@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb164_float_hor_image
       *> rules: [SR-11.9.8.3-3, FMT-11.9.8.2, 2014-DOC-A.3-6,
-      *>    2014-DOC-A.3-12, 2014-FMT-11.9.7.1, 2014-SR-11.9.7.2-3]
+      *>    2014-DOC-A.3-12, 2014-FMT-11.9.7.1, 2014-SR-11.9.7.2-3,
+      *>    DOC-A.3-12, DOC-A.3-18]
       *> accept: {from: 2014}
       *> requires: [A.3-12, A.3-17]
       *> source-format: fixed

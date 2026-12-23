@@ -29,6 +29,14 @@ public readonly record struct VarComponent(string Content, CobolVarGroup[]? Elem
     /// <summary>A component carried EMPTY: a zero-length item, or a table at capacity zero.</summary>
     internal static readonly VarComponent EmptyContent = new("");
 
+    /// <summary>A component the sending side did NOT carry, where one it did carry follows (<see cref="CobolVarGroup.HasDyn"/>
+    /// is false for it): a missing occurrence of a fixed table of variable-length elements, whose dynamic-capacity table
+    /// §2023:14.6.9.4 space-fills at an unaffected capacity.</summary>
+    internal static readonly VarComponent NotCarried = new("") { Absent = true };
+
+    /// <summary>True for <see cref="NotCarried"/>.</summary>
+    internal bool Absent { get; init; }
+
     /// <summary>A plain component — a dynamic-length item or a table of fixed-length elements — is its content.</summary>
     [GeneratedCodeCallable]
     public static implicit operator VarComponent(string content) => new(content);

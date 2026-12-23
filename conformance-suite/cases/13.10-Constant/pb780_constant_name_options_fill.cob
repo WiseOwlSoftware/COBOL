@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb780_constant_name_options_fill
-      *> rules: [SR-13.10.3-2]
+      *> rules: [SR-13.10.3-2, SR-8.4.6.9-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *> portable: unverified

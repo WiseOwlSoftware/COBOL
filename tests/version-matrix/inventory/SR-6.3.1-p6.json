@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.1-p6",
+ "rule-digest": "4b6b41526730",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.SequenceArea",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p6. SR-6_3_4-1: with five or seven sequence positions a sequence digit or a text character would become the indicator.",
+ "restricts": "no",
+ "identified-as": "other"
+}

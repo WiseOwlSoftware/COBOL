@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.25",
+ "rule-digest": "0ad00639dc43",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/doc_a1_17_call_other_effects",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: level-2 EC-EXTERNAL in TURN and USE selects its level-3 conditions."
+}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7270_base_named_by_a_program
-      *> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, 2014-FMT-13.18.60.1,
+      *> rules: [GR-16.2.1.2-1, GR-16.2.2.2-1, GR-16.1-p1,
+      *>    GR-16.2.1.1-p1, GR-16.2.2.1-p1, 2014-FMT-13.18.60.1,
       *>    2014-GR-16.2.1-p1]
       *> accept: {from: 2002}
       *> source-format: fixed

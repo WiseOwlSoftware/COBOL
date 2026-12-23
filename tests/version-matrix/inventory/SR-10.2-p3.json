@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-10.2-p3",
+ "rule-digest": "14cb6d119849",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#programUnit; src/WiseOwl.Cobol.Frontend/Grammar/CobolParserCore.g4#nestedProgram",
+ "test-ref": "conformance:cases/11.10-PROGRAM-ID/SR-11_10_3-3; conformance:cases/10.7-End-markers/GR-10_7_4-1",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:10.2. One program unit holding one and several source units (IN INNERA, IN INNERC, IN INNERB).",
+ "restricts": "no",
+ "identified-as": "other"
+}

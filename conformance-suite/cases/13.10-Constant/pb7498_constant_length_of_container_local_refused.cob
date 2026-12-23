@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7498_constant_length_of_container_local_refused
-      *> rules: [GR-13.10.4-6]
+      *> rules: [GR-13.10.4-6, SR-8.4.6.2.1-p1, GR-8.4.6.2.2-p2]
       *> source-format: fixed
       *> portable: unverified
       *>---

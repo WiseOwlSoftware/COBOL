@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.3.2.2.11-p1",
+ "rule-digest": "36fb670bd322",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexNames.IndexCandidates; src/WiseOwl.Cobol.Compiler/Binding/NameTables/IndexNames.cs#IndexNames.DeclareIndex",
+ "test-ref": "conformance:cases/8.4.2.2-Qualification/pb5073_index_name_twice_qualified; conformance:cases/8.4.2.3-Subscripts/pb459-index-name-not-in-table",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.2.11. One index-name in two tables, each with its own index; a name of no table refused."
+}

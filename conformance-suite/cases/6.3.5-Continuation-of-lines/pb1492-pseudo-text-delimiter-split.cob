@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1492-pseudo-text-delimiter-split
-      *> rules: [SR-6.3.5-2]
+      *> rules: [SR-6.3.5-2, SR-6.3.5-p6]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.1.5.1-p1",
+ "rule-digest": "797f9771996d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#ArithmeticOf",
+ "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb4569_standard_decimal_power_is_34_digits; conformance:cases/15.84-SQRT-function/RV-15_84_4-1; conformance:cases/15.61.4-Returned-value-rules/pb4827_median_under_a_standard_mode_is_the_sdidi_mean; conformance:cases/_unassigned/pb3017_sdidi_divide_remainder_beyond_the_int128_carrier; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb1606_float_item_intermediate_prohibited; conformance:cases/8.8.1.5-Standard-decimal-arithmetic/GR-8_8_1_5_1-p1",
+ "editions": "2014,2023",
+ "notes": "§2023:8.8.1.5.1: standard-decimal governs arithmetic expressions (pb4569), intrinsic functions (RV-15_84_4-1, pb4827), arithmetic statements (pb3017 DIVIDE, pb1606 ADD) and the SUM clause (GR-8_8_1_5_1-p1); each case prints otherwise under native arithmetic."
+}

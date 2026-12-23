@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.1.2-p10",
+ "rule-digest": "5f8c6dd1771d",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.1-32; src/WiseOwl.Cobol.Compiler/Binding/FigurativeConstants.cs#FillChar",
+ "test-ref": "conformance:cases/8.1-Character-sets/GR-8_1_2-p10; conformance:cases/8.1-Character-sets/GR-8_1_2-p13-3",
+ "editions": "2014,2023",
+ "notes": "DOC-A.1-32; ORD of SPACE, QUOTE, ZERO, fill, every editing character and $ (run at 2023: MATCH); alphanumeric E in the national case. retired-witness: conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values (it accepts 85 and 2002, which the rule does not have: a 2023 copy witnesses it; it accepts 2002, which the rule does not have: a 2023 copy witnesses it) retired-witness: conformance:cases/A.1-Implementor-defined-language-element-list/l1c05_coded_character_values_national (it accepts 85 and 2002, which the rule does not have: a 2023 copy witnesses it; it accepts 2002, which the rule does not have: a 2023 copy witnesses it)"
+}

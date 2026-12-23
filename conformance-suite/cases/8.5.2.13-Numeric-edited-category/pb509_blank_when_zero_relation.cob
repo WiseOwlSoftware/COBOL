@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb509_blank_when_zero_relation
-      *> rules: [GR-8.5.2.13-2, GR-13.18.8.4-3, 2014-GR-8.5.2.11-2]
+      *> rules: [GR-8.5.2.13-2, GR-13.18.8.4-3, 2014-GR-8.5.2.11-2,
+      *>    GR-8.5.2.13-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

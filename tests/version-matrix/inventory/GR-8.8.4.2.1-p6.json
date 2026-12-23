@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.8.4.2.1-p6",
+ "rule-digest": "0b0a4d8679d3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/VarGroupComparison.cs#Compare",
+ "test-ref": "conformance:cases/8.8.4.2-Simple-relation-conditions/pb1467-variable-length-group-incompatible-relation; conformance:cases/8.8.4.2-Simple-relation-conditions/variable_length_group_relation",
+ "editions": "2014,2023",
+ "notes": "A forward reference: the comparison is carried by §2023:8.8.4.2.17 (cite checked: 'A comparison of two compatible groups'), rows GR-8.8.4.2.17-p1 and -p2. Add 2023 to variable_length_group_relation (passes at 2023) for the accept side."
+}

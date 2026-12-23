@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_indexed_reverse
-      *> rules: [GR-14.9.41.4-17]
-      *> accept: [2002]
+      *> rules: [GR-14.9.41.4-17, DOC-A.3-39]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.41.4 GR17 (INDEXED FILES). START behaves as if:

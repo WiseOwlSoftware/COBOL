@@ -332,8 +332,8 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-FRA** (determination): the record area of a file whose record is a dynamic-length item, a variable-length group or a pointer, and the record image such a record sends and receives
-- **A.4.11** (Annex A.4, optional module): Claimed
-- **A.4.13** (Annex A.4, optional module): Claimed
+- **A.4.11** (Annex A.4, optional module): Report Writer
+- **A.4.13** (Annex A.4, optional module): REWRITE FILE and WRITE FILE
 - **DOC-A.1-146** (Annex A.1, implementor-defined): RECORD clause — the calculations to derive the size of records on the storage medium
 <!-- /generated:specifics -->
 

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-13.18.40.6-p3",
+ "rule-digest": "fc197e128b79",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Precedence; src/WiseOwl.Cobol.Compiler/Binding/PictureComposition.cs#Table10Rows",
+ "test-ref": "conformance:cases/13.18.40-PICTURE/pb5175-trailing-currency; conformance:cases/13.18.40-PICTURE/picture_currency_second_symbol",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:13.18.40.6: fixed cs as first ($999 -> [$012]), last (999$) and penultimate (999$CR) position, each refused or misrendered if the two-role reading is lost. The second position is picture_currency_second_symbol.",
+ "restricts": "no",
+ "identified-as": "other"
+}

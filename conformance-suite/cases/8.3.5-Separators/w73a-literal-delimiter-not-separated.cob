@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w73a-literal-delimiter-not-separated
-      *> rules: [SR-8.3.5-5, 2014-SR-8.3.2-5]
+      *> rules: [SR-8.3.5-5, GR-6.2.3.1-T1.3, 2014-SR-8.3.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

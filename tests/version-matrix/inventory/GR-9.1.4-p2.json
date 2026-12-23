@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.4-p2",
+ "rule-digest": "54a74290fb4b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAll; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#CloseAndDrop; src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject",
+ "test-ref": "conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_file_connector_persists; conformance:cases/14.9.14-EXIT/pb5847_initial_exit_implicit_close_status; conformance:cases/14.9.5-CANCEL/pb5847_cancel_implicit_close_status; unit:InstanceFileFinalizerTests.AnUnreachableObjectsFile_IsClosedInItsOwnRunUnit_BeforeTheNextOpen; conformance-test:HostRunUnitEndingTests.AnAmbientRunUnit_IsEndedByTheHostProcessExit_ItsOpenFilesClosed; conformance:cases/9.1-Files/GR-9_1_4-p2",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.4 p2. Arms: run-unit termination (host-exit test; a STOP RUN probe flushes the record), INITIAL program at GOBACK/EXIT PROGRAM (pb5847_initial_exit, p2-2), CANCEL (pb5847_cancel; p2-2 shows 41 then 00), a program contained in the cancelled one (probe only), object deletion (finalizer test). OPEN and CLOSE set and end the open mode (p2-2)."
+}

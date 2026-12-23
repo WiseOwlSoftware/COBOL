@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_exit_format1_common_endpoint
-      *> rules: [GR-14.9.14.4-1, 2014-GR-14.9.13.3-1]
+      *> rules: [GR-14.9.14.4-1, GR-14.9.14.1-p1, 2014-GR-14.9.13.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

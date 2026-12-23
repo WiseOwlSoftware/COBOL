@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7240_length_national_items
-*> rules: [RV-15.50.4-2, RV-15.50.4-6, RV-15.14.4-1, RV-15.14.4-5]
+*> rules: [RV-15.50.4-2, RV-15.50.4-6, RV-15.14.4-1, RV-15.14.4-5,
+*>    DOC-A.4.5-1]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

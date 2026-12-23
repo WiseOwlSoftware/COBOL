@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb740_clauseless_share_2023
-*> rules: [GR-9.1.15-1, GR-9.1.15-3, GR-14.9.27.4-4]
+*> rules: [GR-9.1.15-1, GR-9.1.15-3, GR-14.9.27.4-4, GR-9.1.15-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.4.7]
 *> source-format: free

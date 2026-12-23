@@ -2,7 +2,7 @@
  "rule-id": "2014-GR-13.18.43.3-14",
  "rule-digest": "d956a629e464",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OutsideVaryingBounds; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.ReleaseStatement",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#CobolSort.ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#RecordOutsideRange",
  "test-ref": "conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-14; conformance:cases/13.18.43-RECORD/l1c23_record_varying_bounds_depending; conformance:cases/14.8.36@2002-SORT-STATEMENT/pb5760-release-resume-ends-sort; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_110; conformance:cases/13.18.43@2014-RECORD-clause/2014-GR-13_18_43_3-14-2",
- "notes": "§2014:13.18.43.3 GR14. Arms: a) WRITE and REWRITE out of range unsuccessful (l1c23_record_varying_bounds_depending), with EC-I-O-LOGIC-ERROR and REWRITE below integer-2 (the first placed program); b) RELEASE above raises EC-SORT-MERGE-RELEASE (pb5760-release-resume-ends-sort) and RELEASE below (2002-GR-14_5_12_1_5-T14_110 and the second placed program). With checking off the outcome of continuing is the implementor's (§2014:14.6.12.1.2 GR5)."
+ "notes": "§2014:13.18.43.3 GR14. Arms: a) WRITE and REWRITE out of range unsuccessful (l1c23_record_varying_bounds_depending), with EC-I-O-LOGIC-ERROR and REWRITE below integer-2 (the first placed program); b) RELEASE above raises EC-SORT-MERGE-RELEASE (pb5760-release-resume-ends-sort) and RELEASE below (2002-GR-14_5_12_1_5-T14_110 and the second placed program). With checking off the outcome of continuing is the implementor's (§2014:14.6.12.1.2 GR5). retired-witness: src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.OutsideVaryingBounds (the range test is FileConnector.RecordOutsideRange, one member for every organization (kb/Work PB8135))"
 }

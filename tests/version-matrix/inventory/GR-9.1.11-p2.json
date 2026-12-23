@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.11-p2",
+ "rule-digest": "443f988002e4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/FileConnector.cs#FileConnector; src/WiseOwl.Cobol.Runtime/IO/KeyedConnector.cs#KeyedConnector",
+ "test-ref": "conformance:cases/9.1-Files/files_9_1_11-p2; conformance:cases/9.1.13.2-Successful-completion/l1_read_alt_dup_walk; conformance:cases/9.1.11-File-position-indicator/pb336_optional_absent_read_46; conformance:cases/9.1-Files/files_9_1_11-1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.11 p2. Relative and sequential: the position is the current record number (random READ 2 then NEXT gives 3). Indexed: key of reference plus prime key (alternate duplicate walk; a probe deletes and rewrites the current record and the walk continues correctly). Conditions: no valid position (46), absent optional file, no next record (10 then 46). Cases headed 2002 pass at 2023."
+}

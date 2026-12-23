@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.4.11-21",
+ "rule-digest": "142479e01ee0",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.11; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Generate",
+ "test-ref": "conformance:cases/14.9.16-GENERATE/GR-14_9_16_4-3; conformance:cases/14.9.16-GENERATE/FMT-14_9_16_2",
+ "editions": "2014,2023",
+ "notes": "Claimed; the FOOTING lines appear at each control break a GENERATE detects.",
+ "enumerates": "none"
+}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1404_external_same_kind_is_one_instance
-*> rules: [GR-8.3.2.2-L2.2]
-*> accept: [2002]
+*> rules: [GR-8.3.2.2-L2.2, GR-8.3.2.2-p10]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> kb/Work PB1404 - 8.3.2.2: "Except for method-names and property-names, when two or more source elements

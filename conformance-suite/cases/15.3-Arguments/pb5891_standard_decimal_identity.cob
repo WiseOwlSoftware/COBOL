@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5891_standard_decimal_identity
-      *> rules: [AR-15.3-6]
+      *> rules: [AR-15.3-6, RV-15.4.1-p3]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed

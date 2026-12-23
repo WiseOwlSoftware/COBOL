@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.6-p1",
+ "rule-digest": "8b568891708b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#LogicalLineBuilder.Add; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine",
+ "test-ref": "conformance:cases/6.3-Fixed-form-reference-format/SR-6_3_4-3; conformance:cases/6.3.4-Program-text-area/l1c11_program_text_all_spaces",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.6 p1. Blank lines inside entries and statements: SR-6_3_4-3; blank lines with sequence area and text past margin R: l1c11 (matches at 2023; add 2023).",
+ "restricts": "no",
+ "identified-as": "other"
+}

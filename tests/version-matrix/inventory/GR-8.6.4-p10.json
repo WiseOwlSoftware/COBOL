@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.4-p10",
+ "rule-digest": "5128363688f7",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/ActivatedFormalEmitter.cs#AutomaticData",
+ "test-ref": "conformance:cases/14.9.4-CALL/call_by_reference_formal_passed_on; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_4-p10",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.4 p10: a formal parameter shows and changes its argument, per activation (call_by_reference_formal_passed_on; GR-8_6_4-p10 with BY CONTENT under recursion)."
+}

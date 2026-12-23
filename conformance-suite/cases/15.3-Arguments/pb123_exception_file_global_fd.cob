@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb123_exception_file_global_fd
-*> rules: [AR-15.3-4]
+*> rules: [AR-15.3-4, RV-15.28.1-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.11]
 *> source-format: free

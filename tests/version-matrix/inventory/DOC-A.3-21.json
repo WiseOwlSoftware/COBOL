@@ -1,0 +1,10 @@
+{
+ "rule-id": "DOC-A.3-21",
+ "rule-digest": "f4e7df67f474",
+ "verdict": "DOCUMENTED-NON-SUPPORT",
+ "code-location": "docs/CONFORMANCE.md#DOC-A.3-21; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#PictureAnalyzer.ParseUsage; src/WiseOwl.Cobol.Compiler/Binding/OptionsBinder.cs#DeclineFloatDecimal",
+ "test-ref": "conformance:cases/13.18.60-USAGE/pb174-float-decimal-encoding-nonsupport; conformance-test:DocumentedNonSupportWitnessTests.FloatDecimalClause_EveryPhraseOrder_ReachesTheWarning_NotAParseError; conformance:cases/13.18.60-USAGE/float-decimal-endianness-nonsupport",
+ "editions": "2014,2023",
+ "notes": "§2023:4.2.6; §2023:A.3 item 21. Not claimed. The endianness-phrase in the FLOAT-DECIMAL clause draws COBOL2424; the usage with an endianness-phrase is refused (COBOL1564).",
+ "enumerates": "none"
+}

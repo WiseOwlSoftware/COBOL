@@ -154,6 +154,7 @@ public sealed class HoldingsKeyOrderTests
         {
             Seed(host);
             var a = Open(host, commit: true);
+            Assert.Null(a.Transactions.Commit());   // open at the COMMIT, so the ROLLBACK leaves it open
             var b = Open(host, commit: false);
             Assert.Equal("00", Delete(a, "ABCD"));
             AssertHoldingsAreTheUndoKeys(a);
@@ -216,6 +217,7 @@ public sealed class HoldingsKeyOrderTests
         {
             Seed(host);
             var a = Open(host, commit: true);
+            Assert.Null(a.Transactions.Commit());   // open at the COMMIT, so the ROLLBACK leaves it open
             var b = Open(host, commit: false);
             Assert.Equal("00", Rewrite(a, "abcdqqqq"));
             AssertHoldingsAreTheUndoKeys(a);
@@ -248,6 +250,7 @@ public sealed class HoldingsKeyOrderTests
         {
             Seed(host);
             var a = Open(host, commit: true);
+            Assert.Null(a.Transactions.Commit());   // open at the COMMIT, so the ROLLBACK leaves it open
             Assert.Equal("00", Rewrite(a, "ABCD1111"));
             Assert.Equal("00", Rewrite(a, "abcd2222"));
             Assert.Equal("00", Delete(a, "aBCd"));

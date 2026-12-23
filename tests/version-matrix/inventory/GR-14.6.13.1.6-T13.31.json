@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.31",
+ "rule-digest": "5369a9645f4a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/12.4.6-I-O-CONTROL/pb3338_ec_flow_apply_commit_under_recursive_element; conformance:cases/12.4.6-I-O-CONTROL/pb3338_ec_flow_apply_commit_under_sort; conformance:cases/12.4.6-I-O-CONTROL/pb3540_ec_flow_apply_commit_under_method; unit:TransactionControlTests.An_activation_under_an_active_sort_raises_ec_flow_apply_commit_or_stays_inactive",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13: invocation where commit and rollback is not permitted; the address-change arm is pb3338_apply_commit_gr6_set_address (processor dependent)."
+}

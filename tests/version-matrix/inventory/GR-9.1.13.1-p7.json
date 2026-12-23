@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-9.1.13.1-p7",
+ "rule-digest": "0beabb0aeb7c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/14.9.27-OPEN/pb370_open_unsuccessful_order",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:9.1.13.1 p7 refers the values to 9.1.13.2 through 9.1.13.11 and gives the choice among several to the implementor (documented, DOC-A.1-104); it is carried by those rows and obliges nothing by itself. (§2023:9.1.13.1 p7 \"the implementor determines which of the applicable values\")"
+}

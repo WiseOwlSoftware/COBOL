@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb344_read_previous_indexed_2023
-*> rules: [GR-14.9.30.4-21]
+*> rules: [GR-14.9.30.4-21, DOC-A.3-39]
 *> accept: {from: 2023}
 *> requires: [A.3-39]
 *> source-format: free

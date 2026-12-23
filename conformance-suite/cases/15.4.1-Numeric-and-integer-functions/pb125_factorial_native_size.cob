@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb125_factorial_native_size
-*> rules: [RV-15.36.4-1, RV-15.4.1-1, DOC-A.1-123, DOC-A.1-179]
+*> rules: [RV-15.36.4-1, RV-15.4.1-p5, DOC-A.1-123, DOC-A.1-179]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

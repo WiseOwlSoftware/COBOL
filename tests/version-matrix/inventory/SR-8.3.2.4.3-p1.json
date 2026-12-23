@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.3.2.4.3-p1",
+ "rule-digest": "30c052254b9c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolKeywordTokens.cs#CobolKeywordTokens",
+ "test-ref": "conformance:cases/8.3.2.4-Reserved-words/SR-8_3_2_4_2-1; conformance:cases/14.9.2-ADD/optional_on_size_error; conformance:cases/14.7-Common-phrases-and-features-for-statements/GR-14_7_5-L2_2; conformance:cases/8.3.2.4-Reserved-words/SR-8_3_2_4_3-p1",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.4.3. Optional words written or left out give one result.",
+ "restricts": "no",
+ "identified-as": "other"
+}

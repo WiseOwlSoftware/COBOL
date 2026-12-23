@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-B.3-1",
+ "rule-digest": "1dd90b82a350",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.Table.cs#B3Anywhere; src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#PositionOf; src/WiseOwl.Cobol.Frontend/Parsing/WordCharacterScreen.cs#RunOnTree",
+ "test-ref": "conformance:cases/B.3-Characters-permitted-in-user-defined-words/b3_item_1_characters; conformance:cases/8.1.3-COBOL-character-repertoire/pb1402-not-an-annex-b-character; unit:AnnexBCDriftTests.AnnexBList_EqualsTheSpec",
+ "editions": "2023",
+ "notes": "§2023:B.3 item 1 permits the characters anywhere in a word: the program writes them as the first and as the last character of its data-names; the program is refused if one is not accepted there. A row of more than 400 characters is written with the ends and middle of each range; AnnexBList_EqualsTheSpec compares every code point of the item with the table. A character of no list is refused (pb1402-not-an-annex-b-character).",
+ "restricts": "yes",
+ "restricts-by": "are permitted",
+ "identified-as": "syntax-rule"
+}

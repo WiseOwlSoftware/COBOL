@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c18-method-prototype-final
-      *> rules: [SR-11.7.3-8, 2014-SR-11.7.2-8]
+      *> rules: [SR-11.7.3-8, GR-11.7.1-p1, 2014-SR-11.7.2-8]
       *> source-format: fixed
       *> portable: unverified
       *>---

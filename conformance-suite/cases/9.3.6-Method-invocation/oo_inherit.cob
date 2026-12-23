@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: oo_inherit
-*> rules: [GR-9.3.6-L2.1, GR-11.3.4-2, GR-13.18.60.4-22]
-*> accept: [2002]
+*> rules: [GR-9.3.6-L2.1, GR-11.3.4-2, GR-13.18.60.4-22, GR-9.3.5.2-p1,
+*>    GR-9.3.6-p1]
+*> accept: [2002, 2023]
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:11.3/§2023:11.7 (OO COBOL) — INHERITS FROM + polymorphism. DOG INHERITS FROM ANIMAL and

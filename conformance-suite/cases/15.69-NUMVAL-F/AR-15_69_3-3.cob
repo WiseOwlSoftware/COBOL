@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: AR-15_69_3-3
-      *> rules: [AR-15.69.3-3]
+      *> rules: [AR-15.69.3-3, RV-15.69.1-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

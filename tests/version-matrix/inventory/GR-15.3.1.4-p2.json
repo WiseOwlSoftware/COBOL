@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-15.3.1.4-p2",
+ "rule-digest": "5a52b58e8618",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar; src/WiseOwl.Cobol.Runtime/Intrinsics/CobolDate.cs#Tokenize",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.48-INTEGER-OF-FORMATTED-DATE/AR-15_48_3-1",
+ "editions": "2014,2023",
+ "notes": "§2023:15.3.1.4. ORD-E=1874-289 carries the hyphen; AR-15_48_3-1 reads 1601-032 as 32."
+}

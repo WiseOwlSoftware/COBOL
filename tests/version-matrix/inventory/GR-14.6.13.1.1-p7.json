@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.1-p7",
+ "rule-digest": "5da7ca7f1144",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#ExceptionCatalog",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_dns_a1_99_ec_imp_level2_valid; unit:EcImplementorNamesDocumentationDriftTests.Item100_NamesExactlyTheCatalogsImplementorDefinedLevel2Names; unit:EcImplementorNamesDocumentationDriftTests.Item99_NoEcImpSuffixNameExists; conformance:cases/14.6.13.1.1-Exception-conditions/GR-14_6_13_1_1-p7",
+ "editions": "2002,2014,2023",
+ "notes": "Implementor-defined level-3 names: every provided -IMP name is accepted, and the drift tests pin the documented list."
+}

@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-8.4.6.2.1-p2",
+ "rule-digest": "e4e7697aefe1",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/NameTables/NameSet.cs#NameSet.NearestInNameSet; src/WiseOwl.Cobol.Compiler/Binding/NameTables/SymbolTable.cs#SymbolTable.NearestDeclaringData",
+ "test-ref": "conformance:cases/13.18.27-GLOBAL/pb4302-address-of-global-from-grandcontained; conformance:cases/13.18.27-GLOBAL/GR-13_18_27_4-3; conformance:cases/8.4.6.2-Local-and-global-names/pb1047_global_constant_nearer_data_name",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.4.6.2.1 p2. A GLOBAL name read in the declaring, directly and indirectly contained programs. add 2023 to 2002-SR-8_4_5_1-p2, 2002-GR-8_4_5_1-1 (run at 2023: passes).",
+ "restricts": "no",
+ "identified-as": "other"
+}

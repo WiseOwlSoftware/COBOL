@@ -125,14 +125,16 @@ def second_compiler_run(suites: pathlib.Path, edition: str, tests: set[str], out
     run_args = ["python3", "conformance-suite/harness/run.py", "--compiler", SECOND, "--editions", edition, "--population",
                 "--suites", at(suites), "--jobs", str(jobs)] + [a for t in sorted(tests) for a in ("--test", t)]
     script = (f"set -e; cd {shlex.quote(at(REPO))}; work=$(mktemp -d); "
-              f"{shlex.join(run_args)} --out \"$work\" >&2 || true; "
+              f"{shlex.join(run_args)} --out \"$work\" >&2 < /dev/null || true; "
               f"cp \"$work/results.json\" {shlex.quote(at(results))}; cobc --version | head -1")
-    cmd = (["wsl", "-e", "bash", "-c", script] if windows else ["bash", "-c", script])
+    # The script goes in on standard input: a run names each test, and Windows ends a command line at 32,767 characters.
+    cmd = (["wsl", "-e", "bash", "-s"] if windows else ["bash", "-s"])
     env = {**os.environ, "MSYS_NO_PATHCONV": "1"}
-    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", env=env)
+    r = subprocess.run(cmd, input=script.encode("utf-8"), capture_output=True, env=env)
     if r.returncode != 0 or not results.is_file():
-        raise SystemExit(f"{TOOL}: the {SECOND} run at {edition} wrote no results ({r.returncode}): {r.stderr.strip()[-2000:]}")
-    return results, r.stdout.strip().splitlines()[-1]
+        raise SystemExit(f"{TOOL}: the {SECOND} run at {edition} wrote no results ({r.returncode}): "
+                         f"{r.stderr.decode('utf-8', 'replace').strip()[-2000:]}")
+    return results, r.stdout.decode("utf-8", "replace").strip().splitlines()[-1]
 
 
 def side_by_side(editions: list[str], jobs: int, run: Callable[[str, int], Any]) -> dict[str, Any]:

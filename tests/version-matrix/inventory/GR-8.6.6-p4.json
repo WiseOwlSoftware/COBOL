@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.6.6-p4",
+ "rule-digest": "4a9c6fe48b34",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable",
+ "test-ref": "conformance:cases/8.4.6.3-Scope-of-program-names/pb133_recursive_containee; conformance:cases/8.6-Scope-and-life-cycle-of-data/scope_8_6_5-p4",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.6.6. Indirect recursion through a contained program whose data is kept: pb133_recursive_containee (R C1 R C2); direct recursion under the RECURSIVE clause: 2002-GR-8_6_5-p4 (run at 2023; 3,2,1)."
+}

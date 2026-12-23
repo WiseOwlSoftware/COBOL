@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.71",
+ "rule-digest": "d7c9ef2d6799",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#McsAbnormalTermination",
+ "test-ref": "unit:MessagingProcessTests.AServerKilledWithAnActiveMessage_IsEcMcsAbnormalTerminationAtTheRequestor; conformance:cases/14.6.13.1.6-Exception-names/table13-nonfatal",
+ "editions": "2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-MCS-ABNORMAL-TERMINATION NF: table13-nonfatal prints 'MCS EC-MCS-ABNORMAL-TERMINATION' and 'AFTER', so execution continues; the MessagingProcessTests test sets the condition."
+}

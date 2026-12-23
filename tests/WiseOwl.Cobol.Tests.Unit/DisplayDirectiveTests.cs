@@ -163,6 +163,10 @@ public sealed class DisplayDirectiveTests
     public void SeveralDirectives_TransferInTheOrderMet()
         => Assert.Equal(["one", "two 2"], Std(" >>DISPLAY \"one\"\n >>DEFINE N AS 2\n >>DISPLAY \"two\" N\n"));
 
+    [Fact] // §2023:7.2.1 "processed in the order encountered": a DISPLAY between two definitions of one variable shows the value in effect at its place
+    public void ADisplayBetweenTwoDefines_SeesTheValueInEffectThere()
+        => Assert.Equal(["1", "2"], Std(" >>DEFINE V AS 1\n >>DISPLAY V\n >>DEFINE V AS 2 OVERRIDE\n >>DISPLAY V\n"));
+
     [Theory] // §2023:7.3.12.3 SR2 / SR3 and §2023:7.3.3 SR10: the operand is not an arithmetic expression, a boolean expression, a
              // literal or a PARAMETER phrase, or is a literal form a directive bars — one diagnostic, nothing transferred
     [InlineData(")( 3 +", "COBOL1619")]            // four alternatives, none matched

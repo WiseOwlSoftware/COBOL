@@ -71,7 +71,7 @@ of a file, a report or a communication description (cd-name) that contains the i
 <!-- generated:specifics -->
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
-- **40** (Annex A.3, processor-dependent): Claimed (2002 and later)
+- **DOC-A.3-40** (Annex A.3, processor-dependent): SOURCE phrase of RECORD KEY / ALTERNATE RECORD KEY
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

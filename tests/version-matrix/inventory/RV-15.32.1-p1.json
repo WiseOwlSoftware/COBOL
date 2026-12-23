@@ -1,0 +1,10 @@
+{
+ "rule-id": "RV-15.32.1-p1",
+ "rule-digest": "b29abacf8597",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/EcFunctions.cs#EcFunctions.Statement; src/WiseOwl.Cobol.Compiler/Binding/Table12StatementNames.cs#Table12StatementNames",
+ "test-ref": "conformance:cases/15.32.3-Returned-value-rules/l1_exception_statement_table12",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:15.32.1 p1: RAISE, MOVE and GO TO are named. Probe: a condition raised in an IF or EVALUATE subject, in an ADD nested in IF, in DISPLAY and in PERFORM TIMES names that statement.",
+ "facility": "function:EXCEPTION-STATEMENT"
+}

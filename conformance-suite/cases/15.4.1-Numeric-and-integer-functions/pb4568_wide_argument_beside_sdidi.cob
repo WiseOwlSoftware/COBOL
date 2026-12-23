@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb4568_wide_argument_beside_sdidi
-      *> rules: [RV-15.4.1-1, RV-15.71.4-2, RV-15.72.4-2, RV-15.64.4-1,
-      *>     RV-15.77.4-1, RV-15.88.4-1, RV-15.76.4-1, DOC-A.1-123]
+      *> rules: [RV-15.4.1-p5, RV-15.71.4-2, RV-15.72.4-2, RV-15.64.4-1,
+      *>    RV-15.77.4-1, RV-15.88.4-1, RV-15.76.4-1, DOC-A.1-123,
+      *>    RV-15.6-T21.58, RV-15.6-T21.70]
       *> accept: {from: 2002}
       *> requires: [A.3-22]
       *> source-format: fixed

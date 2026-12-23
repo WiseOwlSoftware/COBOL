@@ -1,0 +1,11 @@
+{
+ "rule-id": "SR-6.3.1-p8",
+ "rule-digest": "adc081d215b0",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.ProgramTextStart; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormLine.cs#FixedFormLine.MarginRIndex",
+ "test-ref": "conformance:cases/A.1-Implementor-defined-language-element-list/l1_margin_r_program_text_area",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:6.3.1 p8. Program text runs from position 8 to position 72: l1_margin_r output.",
+ "restricts": "no",
+ "identified-as": "other"
+}

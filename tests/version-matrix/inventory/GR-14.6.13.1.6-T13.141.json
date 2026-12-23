@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.13.1.6-T13.141",
+ "rule-digest": "bf18b6a300a4",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs#Build",
+ "test-ref": "conformance:cases/14.9.17-GO-TO/SR-14_9_17_3-3",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:14.6.13.1.6 Table 13 EC-SIZE-ZERO-DIVIDE Fatal: the program names it, the run ends abnormally with stderr naming it, and the output lacks 'NOT REACHED', which a nonfatal category would reach."
+}

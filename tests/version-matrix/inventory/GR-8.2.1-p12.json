@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-8.2.1-p12",
+ "rule-digest": "9e6376bc1121",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Text/LocaleCollation.cs#LocaleCollation; src/WiseOwl.Cobol.Runtime/Collation/Locale/LocaleCollationResolver.cs#LocaleCollationResolver",
+ "test-ref": "conformance:wiseowl/cases/8.2.1-General/GR-8_2_1-p12",
+ "editions": "2002,2014,2023",
+ "notes": "§2023:8.2.1 p12. An alphanumeric operand is converted for a national locale comparison."
+}

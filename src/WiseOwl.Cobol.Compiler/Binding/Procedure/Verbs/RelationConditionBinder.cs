@@ -82,10 +82,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // A fully-stated relation establishes the subject + operator for any following abbreviated relation in the
             // sequence (ISO §2023:8.8.4.12.4 GR1 — "the last preceding stated subject … and the last stated operator").
             var order = host.OperandOrder.Operands();   // §2023:14.6.4 GR7: the relation's operands are evaluated left to right
+            var beforeSubject = host.Window.Mark;
             BoundOperand subject = order.Operand(() => ComparisonOperand(operands[0]));
             RelationalOperator op = RelationalOperators.Of(opCtx);
-            carry.Subject = subject;
-            carry.SubjectNode = operands[0].valueOperand();
+            carry.StateSubject(subject, operands[0].valueOperand(),
+                host.Window.Mark != beforeSubject && subject is not BoundOperandError ? () => ComparisonOperand(operands[0]) : null);
             carry.Op = op;
             BoundOperand right = order.Operand(() => ComparisonOperand(operands[1]));
             // §2023:8.8.4.12.3 SR1 is decided HERE, on the relation's operand class, where the carry is seeded.
@@ -159,10 +160,13 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             && left is BoundFieldOperand { Place: var lp } && right is BoundFieldOperand { Place: var rp })
         {
             if (_strongGroups.Lower(lp, rp, op, out string? unbuilt) is { } elementOrder) return elementOrder;
-            ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
-                + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
-                + "implementation cannot yet compare element by element "
-                + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
+            // A member the walk does not reach is one the data division's rules already refused (a REDEFINES in a strong type, §2023:13.18.44.3 SR14):
+            // that is the program's one mistake, and the relation adds none.
+            if (!ctx.Edition.HasErrors)
+                ctx.Edition.Error(DiagnosticCatalog.StrongGroupComparisonMember, $"the comparison of the strongly-typed "
+                    + $"groups '{lp.Item.DisplayName}' and '{rp.Item.DisplayName}' reaches {unbuilt}, which this "
+                    + "implementation cannot yet compare element by element "
+                    + $"({ctx.Edition.Edition.CiteRuleFrom2002("§2002:8.8.4.1.1.9", "§2023:8.8.4.2.12", y2014: "§2014:8.8.4.1.1.9")})");
             return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"strongly-typed group comparison over {unbuilt}");
         }
         return new BoundRelational(left, op, right);
@@ -186,11 +190,11 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     /// checkpoint: `EVALUATE NB WHEN "0001" THRU "0020" IN AL` (NB COMP) and `EVALUATE I1 WHEN "1" THRU "5" IN AL`
     /// (I1 an index-name) compiled clean while the identical ranges without the phrase were refused.</summary>
     public BoundCondition CheckedRangeMembership(BoundOperand subject, BoundOperand lo, BoundOperand hi, bool checkInvalid,
-        RangeCollationId? collation)
+        RangeCollationId? collation, IReadOnlyList<BoundStatement>? highSteps = null)
     {
         ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.GreaterOrEqual, lo);
         ctx.Validation.CheckRelationalOperands(Written(subject), RelationalOperator.LessOrEqual, hi);
-        return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation);
+        return new BoundRangeMembership(subject, lo, hi, CheckInvalid: checkInvalid, Collation: collation, HighSteps: highSteps);
     }
 
     /// <summary>The operand each implementor's intermediate result item stands for (§2023:14.9.13.4 GR3's EVALUATE subject

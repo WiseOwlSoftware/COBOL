@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb133-arg-conformance
-*> rules: [SR-13.7.3-3, GR-14.8.2.3.2-L2.2, SR-14.9.4.3-25]
+*> rules: [SR-13.7.3-3, GR-14.8.2.3.2-L2.2, SR-14.9.4.3-25,
+*>    GR-14.8.1-p1]
 *> source-format: free
 *> portable: unverified
 *>---

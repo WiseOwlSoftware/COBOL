@@ -1,6 +1,6 @@
 {
  "rule-id": "GR-14.8.3.3-2",
- "rule-digest": "a7f044b91587",
+ "rule-digest": "1ae4e5e7e222",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ReturningSender; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindResolvedInvoke; src/WiseOwl.Cobol.Compiler/Oo/OoConformance.cs#ObjectRefAssignmentMismatch; src/WiseOwl.Cobol.Compiler/Oo/ActivationDescriptions.cs#Of; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#CallReturningViolation; src/WiseOwl.Cobol.Runtime/Control/ReturningConformance.cs#PairViolation",
  "test-ref": "conformance:cases/9.3.6-Method-invocation/w61b-pb1166-invoke-currency-dpc; unit:PictureClauseIdentityDriftTests.AlphabeticAndAlphanumeric_AreDifferentPictureClauses_AndRepetitionIsNot; conformance:cases/9.3.6-Method-invocation/pb1165_active_class_returning_subclass; conformance:cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb1112_active_class_invocation; conformance:cases/14.8.3.3-Elementary-items/pb4107-invoke-returning-same-signature; conformance:cases/14.8.3.3-Elementary-items/pb4107-invoke-returning-funcptr-same-signature; conformance:cases/14.8.2-Formal-parameters-and-arguments/pb3686_returning_external_prototype_pointer; conformance:cases/14.8.3-Returning-items/GR-14_8_3_3-2",

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1629-type-dynamic-table-in-file-section
-*> rules: [SR-8.5.1.9.1-3, 2014-SR-8.5.1.6.3-3, 2014-GR-8.5.1.6.3-p1]
+*> rules: [SR-8.5.1.9.1-3, GR-8.5.1.9.1-p1, 2014-SR-8.5.1.6.3-3,
+*>    2014-GR-8.5.1.6.3-p1]
 *> source-format: free
 *> portable: unverified
 *>---

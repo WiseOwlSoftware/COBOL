@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4219_own_data_item_hides_container_global_condition_name
-*> rules: [GR-8.4.6.2.1-3]
+*> rules: [GR-8.4.6.2.1-3, GR-8.4.5-p5, GR-8.4.5-p2]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1,0 +1,12 @@
+{
+ "rule-id": "SR-8.3.2.4.1-p1",
+ "rule-digest": "0d78202e61c8",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Editions/ReservedWords.cs#ReservedWordSet; src/WiseOwl.Cobol.Compiler/Validation/VersionConformancePass.cs#VisitCobolWord",
+ "test-ref": "conformance:cases/8.3.2-COBOL-words/pb301-column-reserved-at-every-edition; conformance:cases/8.3.2-COBOL-words/pb4229-procedure-name-reserved-at-every-edition; conformance:cases/8.3.2-COBOL-words/pb764-reserved-word-as-system-name",
+ "editions": "85,2002,2014,2023",
+ "notes": "§2023:8.3.2.4.1: a reserved word is refused as data-name (pb301), procedure-name (pb4229) and system-name (pb764), COBOL0901. All 410 words of §2023:8.9 probed as data-name, program-name, mnemonic-name, paragraph-name and index-name: none accepted as the name (the 8 accepted data entries read BASED, DISPLAY, DYNAMIC, FILLER, JUST, JUSTIFIED, SYNC, SYNCHRONIZED as clauses).",
+ "restricts": "yes",
+ "restricts-by": "shall not",
+ "identified-as": "syntax-rule"
+}

@@ -1,0 +1,9 @@
+{
+ "rule-id": "GR-14.6.12-p2",
+ "rule-digest": "1939bd30e72d",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Control/RunUnit.cs#Terminate",
+ "test-ref": "unit:SequentialCommitControlTests.Normal_termination_commits_and_abnormal_termination_rolls_back; unit:CommitRollbackRuntimeTests.A_program_boundary_commits_a_normal_ending_and_rolls_back_an_abnormal_one; unit:CommitRollbackRuntimeTests.A_run_unit_boundary_commits_a_normal_ending_and_rolls_back_an_abnormal_one",
+ "editions": "2023",
+ "notes": "§2023:14.6.12: an abnormal end rolls back files. Compiled probe: the committed record stays, the uncommitted one is gone, a file outside APPLY COMMIT keeps its record. Data items staying unrestored has no observer after the run unit ends."
+}

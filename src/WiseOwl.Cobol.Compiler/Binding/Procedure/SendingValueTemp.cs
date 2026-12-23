@@ -567,7 +567,7 @@ internal sealed class SendingValueTemp(BinderContext ctx)
     /// <para>User-defined-function activations inside the condition stay on the pending list AHEAD of this
     /// store (they registered while the condition bound), so the statement hoist runs each of them once, before
     /// the truth value is computed from their temps — the exact §2023:8.4.3.2.4 GR1 cardinality for a window evaluated
-    /// once per statement. A non-first AND/OR operand's activations were already attached per evaluation by
+    /// once per statement. A non-first AND, OR or XOR operand's activations were already attached per evaluation by
     /// <c>ConditionBinder.BindFlatSequence</c> and travel INSIDE the stored condition (§2023:8.8.4.13 GR2).</para>
     /// <para>An already-diagnosed <see cref="BoundConditionError"/> is returned as it stands.</para>
     /// </summary>

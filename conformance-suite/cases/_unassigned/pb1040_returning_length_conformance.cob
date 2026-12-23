@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1040_returning_length_conformance
-*> rules: [2014-SR-14.8.2.1-p1]
-*> accept: [2002, 2014]
+*> rules: [2014-SR-14.8.2.1-p1, SR-14.8.3.2-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
