@@ -24,7 +24,8 @@ namespace WiseOwl.Cobol.Frontend.Preprocessor;
 /// (§2002:13.9.1; §2014:13.10.1; §2023:13.10.2; <see cref="ConstantEntryFromPhrase"/>).</item>
 /// </list>
 /// The other two elements are judged where they already are, on every path: a compiler directive by the driver itself, which
-/// parses the operands of a directive in an omitted branch without evaluating them, and the indicators by logical conversion,
+/// refuses a <c>&gt;&gt;</c> line that heads no directive of the edition and parses the operands of a directive in an omitted
+/// branch without evaluating them, and the indicators by logical conversion,
 /// which reads every line before conditional compilation begins. A debugging line is left alone: without WITH DEBUGGING
 /// MODE it is a comment line, which the true path's screen does not read either.
 /// </summary>
