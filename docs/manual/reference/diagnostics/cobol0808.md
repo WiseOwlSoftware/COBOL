@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `picture-string-invalid`
 - **Rule:** ISO [§2023:13.18.40.3 SR2](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr2); [§2023:13.18.40.4 GR6](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr6)-GR11
-- **At `--std 85`:** [§1985:VI.5.9.3 SR2](../../../standard/1985/section-vi-5/#vi-5-9-3-sr2)
+- **At `--std 85`:** [§1985:VI.5.9.3 SR2](../../../standard/1985/section-vi-5/#vi-5-9-3-sr2) / [§1985:VI.5.9.4 GR3](../../../standard/1985/section-vi-5/#vi-5-9-4-gr3) / [§1985:VI.5.9.4 GR4](../../../standard/1985/section-vi-5/#vi-5-9-4-gr4) / [§1985:VI.5.9.4 GR5](../../../standard/1985/section-vi-5/#vi-5-9-4-gr5)
 
 A PICTURE character-string is not one the standard defines. [§2023:13.18.40.4 GR8](../../../standard/2023/clause-13-18-40/#13-18-40-4-gr8): "To define an item as boolean, character-string-1 shall contain only one or more occurrences of the symbol '1'."; GR9: "To define an item as national, character-string-1 shall contain only one or more occurrences of the symbol 'N'."; GR11 requires at least one symbol '9' of a fixed-point numeric string; GR6 and GR7 define the alphanumeric and alphanumeric-edited strings, and [§2023:13.18.40.3 SR2](../../../standard/2023/clause-13-18-40/#13-18-40-3-sr2) limits the string to the allowable picture symbols.
 <!-- /generated:summary -->
