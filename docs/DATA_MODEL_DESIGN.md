@@ -1411,8 +1411,10 @@ An atom states two lengths of an item: `Bytes`, by which the walk decides corres
 the operand's carrier (`RecordLayout.StorageCharacters`: a national position is two). An atom
 that holds a national table or dynamic-length item says so (`GroupAtom.National`), so an element the other table lacks is filled, and
 compared, with the national space.
-A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): a run that is not
-byte-granular is ONE fixed atom of `BitLayout.RunCharacters` bytes, the slice the carrier gives it, so a group holding
+A USAGE BIT member takes its place in both shapes by the §2023:8.5.1.6.3 bit runs (`BitLayout.RunsOf`): the items of a run, those of
+its bit groups included, are placed by their bits, items that share a byte are ONE fixed atom, and an item that shares none has an atom of
+its own (`VariableLengthCompatibility.AddByByte`, which places the parts of a RENAMES window too). A fixed table whose occurrences each begin on
+a byte is therefore a table atom whatever stands beside it, and one whose occurrences share bytes is fixed material; so a group holding
 bit items is reshaped and compared by the same walk; a dynamic-capacity table of bit items is no run
 member: it is out-of-line storage that starts a byte of its own, one element of ceil(n / 8) bytes long for
 the comparison, so it keeps the relative byte position §2023:8.5.1.12.2 pairs tables by, and the item after it starts on the next byte boundary. The relation is screened at bind by §2023:8.5.1.12.1 through the MOVE's own reader
