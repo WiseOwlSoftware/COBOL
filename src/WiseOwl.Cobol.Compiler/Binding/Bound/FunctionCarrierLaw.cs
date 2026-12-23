@@ -76,7 +76,7 @@ internal readonly record struct CarrierProfile(IntrinsicCarrierFacts Facts, bool
 /// <param name="Lane">The lane the BOUND TREE proves: a value on <see cref="NumericLane.Scaled"/> here is an exact value, whatever exact
 /// form the renderer gives it, and one that is on the SDIDI only because a floating-point receiver's argument keeps significance is
 /// exact too (DOC-A.1-92b: a binary64 beside it decides the call). The binder and the renderer hold the same answer, so the question it
-/// decides, whether the call is a binary64, has one answer in both.</param>
+/// decides, whether the call is a binary64, has one answer in both. A binary64 value is one here and in <paramref name="Held"/>.</param>
 /// <param name="Held">The lane the value is held on as far as the asker knows: the renderer's is that of the operand it rendered, before the
 /// lowering of a wide or run-time-scaled value to its SDIDI image; the binder's is the intake carrier.</param>
 /// <param name="Stated">The scale and digit bound of a value on an exact lane, null where the asker knows none (at bind time, a nested
@@ -189,7 +189,8 @@ internal static class FunctionCarrierLaw
 
     private static CarrierChoice Native(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver)
     {
-        if (IsBinary64(function, arguments)) return Binary64(function, arguments);
+        if (IsBinary64(function, arguments))
+            return new OnBinary64(IntrinsicCarrierRules.Binary64ResultIsApproximation(function.Facts.Float, arguments.Any(a => a.Lane == NumericLane.Binary64)));
         bool sdidiBody = function.Has(CarrierColumns.NativeSdidi);
 
         // An exact argument past the Int128 carrier stays exact, on the wide form or the run-time-scaled one: its SDIDI image has 34 digits.
@@ -204,21 +205,17 @@ internal static class FunctionCarrierLaw
         // A list whose common-scale image may leave the Int128 carrier is evaluated whole, and rounded once by the receiver
         // (§2023:14.7.4.3). Ahead of the SDIDI arm: a run-time-scaled argument is exact, and the SDIDI's 34 digits would round it.
         if (function.Has(CarrierColumns.WholeAligned) && AlignmentMayLeaveCarrier(function, arguments)) return new OnWholeAligned();
+        if (!sdidiBody) return new OnScaled();
         // An argument on the SDIDI, or an exact one no body above takes, enters the native SDIDI body as its exact value.
-        if (sdidiBody && arguments.Any(a => a.Held is NumericLane.Sdidi or NumericLane.Wide or NumericLane.Exact)) return new OnSdidi(Standard: false);
-        // INTEGER-OF-BOOLEAN and FACTORIAL outgrow their arguments (§2023:15.45.4 RV1, §2023:15.36.4 RV1).
-        if (sdidiBody && function.Facts.ValueMayLeaveCarrier) return new OnSdidi(Standard: false);
-        bool anyBinary64 = arguments.Any(a => NumericLanes.IsBinary64(a.Held));
-        // MEAN's quotient is the standard-mode value in every mode, so that no receiver can change it.
-        if (sdidiBody && IntrinsicCarrierRules.ReturnsSdidiQuotient(function.Name) && !anyBinary64) return new OnSdidi(Standard: false);
-        if (function.Facts.Float) return Binary64(function, arguments);
+        if (arguments.Any(a => a.Lane == NumericLane.Sdidi || a.Held is NumericLane.Sdidi or NumericLane.Wide or NumericLane.Exact)) return new OnSdidi(Standard: false);
+        // INTEGER-OF-BOOLEAN and FACTORIAL outgrow their arguments (§2023:15.45.4 RV1, §2023:15.36.4 RV1), and MEAN's quotient is the
+        // standard-mode value in every mode, so that no receiver can change it.
+        if (function.Facts.ValueMayLeaveCarrier || IntrinsicCarrierRules.ReturnsSdidiQuotient(function.Name)) return new OnSdidi(Standard: false);
         // A selection returns "the content of the argument-1" selected (§2023:15.59.4 RV1), so it is made on the exact values where no one
         // carrier delivers every argument's: a list of mixed kinds, a 39-digit item, a common scale the receiver's headroom would cut.
-        if (sdidiBody && function.Selects
-            && (SelectionNeedsExactLane(function, arguments, a => a.Held) || LandingLosesTheSelection(function, arguments, receiver)
-                || IntrinsicCarrierRules.SelectionMayLeaveCarrier([.. arguments.Select(a => a.Aligned)])))
+        if (function.Selects && (SelectionNeedsExactLane(function, arguments) || LandingLosesTheSelection(function, arguments, receiver)
+            || IntrinsicCarrierRules.SelectionMayLeaveCarrier([.. arguments.Select(a => a.Aligned)])))
             return new OnSdidi(Standard: false);
-        if (anyBinary64 && function.Facts.ArgumentRunAllNumeric) return Binary64(function, arguments);
         return new OnScaled();
     }
 
@@ -231,18 +228,13 @@ internal static class FunctionCarrierLaw
         bool sdidiBody = function.Has(CarrierColumns.NativeSdidi);
         if (function.Facts.ValueMayLeaveCarrier) return false;
         if (sdidiBody && arguments.Any(a => a.Lane == NumericLane.Sdidi)) return false;
-        if (sdidiBody && function.Selects && SelectionNeedsExactLane(function, arguments, a => a.Lane)) return false;
+        if (sdidiBody && function.Selects && SelectionNeedsExactLane(function, arguments)) return false;
         return function.Facts.Float || (function.Facts.ArgumentRunAllNumeric && arguments.Any(a => NumericLanes.IsBinary64(a.Lane)));
     }
 
-    private static OnBinary64 Binary64(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
-        new(IntrinsicCarrierRules.Binary64ResultIsApproximation(function.Facts.Float, arguments.Any(a => a.Held == NumericLane.Binary64)));
-
-    private static bool SelectionNeedsExactLane(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments,
-        Func<ArgumentCarrier, NumericLane> lane) =>
-        IntrinsicCarrierRules.SelectionNeedsExactLane(arguments.Any(a => NumericLanes.IsBinary64(lane(a))),
-            arguments.All(a => NumericLanes.IsBinary64(lane(a))), arguments.Any(a => lane(a) == NumericLane.Binary64),
-            arguments.Any(a => lane(a) == NumericLane.Approximation), function.MeanOfMiddlePair);
+    private static bool SelectionNeedsExactLane(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
+        IntrinsicCarrierRules.SelectionNeedsExactLane(arguments.Any(a => NumericLanes.IsBinary64(a.Lane)), arguments.All(a => NumericLanes.IsBinary64(a.Lane)),
+            arguments.Any(a => a.Lane == NumericLane.Binary64), arguments.Any(a => a.Lane == NumericLane.Approximation), function.MeanOfMiddlePair);
 
     private static bool AlignmentMayLeaveCarrier(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments) =>
         IntrinsicCarrierRules.AlignmentMayLeaveCarrier(function.Name, [.. arguments.Select(a => a.Aligned)]);
@@ -251,7 +243,7 @@ internal static class FunctionCarrierLaw
     /// past the carrier or past the fraction digits the receiver's integer digits leave, cutting it before the receiver's one
     /// rounding.</summary>
     private static bool LandingLosesTheSelection(CarrierProfile function, IReadOnlyList<ArgumentCarrier> arguments, ReceiverFacts receiver) =>
-        function.LandsTheSelection && !arguments.Any(a => NumericLanes.IsBinary64(a.Held))
+        function.LandsTheSelection
         && (AlignmentMayLeaveCarrier(function, arguments) || receiver.Cuts(arguments.Max(a => a.Stated?.Scale ?? 0)));
 
     private static IntrinsicCarrierRules.WideArgument Wide(ArgumentCarrier argument)
