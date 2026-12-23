@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using Antlr4.Runtime;
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
@@ -282,7 +283,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// r1 "a boolean item of length argument-2") when it is a numeric literal; null when the length is a runtime
     /// value (the §2023:8.8.4.3.3 SR1 length-1 test and the §2023:14.9.13.3 SR6 test then fail OPEN — no false rejection).</summary>
     private static int? StaticBoolCallWidth(BoundBoolCall c) =>
-        c.Call.Sig.Name == "BOOLEAN-OF-INTEGER" && c.Call.Args.Count == 2
+        c.Call.Sig.Id == IntrinsicFunction.BooleanOfInteger && c.Call.Args.Count == 2
         && c.Call.Args[1] is BoundNumericLiteral { Text: { } t }
         // THE ONE integer-literal reader: an int.TryParse read an 11-digit length as "runtime" and
         // the length-1 tests failed open; saturated, it is a static width that is not 1.

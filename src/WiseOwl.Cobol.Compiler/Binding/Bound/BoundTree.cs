@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Frontend.Common;
@@ -364,11 +365,11 @@ public sealed record BoundNumLiteral(string Text, BinaryFloatCarrier? Carrier = 
     /// is required "even though a particular reference … might yield an integer value".</summary>
     public IntrinsicType? FunctionType { get; init; }
 
-    /// <summary>The name of the folded function (<c>LENGTH</c>, <c>HIGHEST-ALGEBRAIC</c> …), set where the fold is made
+    /// <summary>The folded function (LENGTH, HIGHEST-ALGEBRAIC …), set where the fold is made
     /// (<c>IntrinsicBinder.Folded</c>); null for a literal the source wrote. DISPLAY's device form asks it: a fold GnuCOBOL
     /// makes too (<see cref="FunctionDeviceForm.Literal"/>) shows as the literal it is, and any other folded value shows as the
     /// returned value of the call it replaced.</summary>
-    public string? FoldedFunction { get; init; }
+    public IntrinsicFunction? FoldedFunction { get; init; }
 
     /// <summary>The decimal separator the source wrote the literal with — see
     /// <see cref="BoundNumericLiteral.DecimalSeparator"/>, to which <c>IntrinsicBinder.OperandOf</c> carries it.</summary>
@@ -708,13 +709,37 @@ public sealed record BoundIntrinsicCall(
     /// at the activation of the runtime element (§2023:14.6.6 GR2), as the ANYCASE keyword's folding does. The functions of the program collating
     /// sequence (MAX, MIN, ORD-MAX, ORD-MIN, ORD, CHAR, CHAR-NATIONAL) compare by "the locale current at the time the collating sequence is used
     /// at runtime" (§2023:12.3.6.4 GR12), a time of its own, as the editing of a LOCALE picture is (§2023:14.6.6 GR6).</para></summary>
-    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Name switch
+#pragma warning disable CS8524 // every member has an arm, and Sig.Id holds no other value
+    public LocaleCategory? CurrentLocaleCategory => Locale.Named is not null ? null : Sig.Id switch
     {
-        "LOCALE-COMPARE" => LocaleCategory.Collate,
-        "LOCALE-DATE" or "LOCALE-TIME" or "LOCALE-TIME-FROM-SECONDS" => LocaleCategory.Time,
-        "NUMVAL-C" or "TEST-NUMVAL-C" when LocaleWritten => LocaleCategory.Monetary,
-        _ => null,
+        IntrinsicFunction.LocaleCompare => LocaleCategory.Collate,
+        IntrinsicFunction.LocaleDate or IntrinsicFunction.LocaleTime or IntrinsicFunction.LocaleTimeFromSeconds => LocaleCategory.Time,
+        IntrinsicFunction.NumvalC or IntrinsicFunction.TestNumvalC => LocaleWritten ? LocaleCategory.Monetary : null,
+        IntrinsicFunction.Abs or IntrinsicFunction.Acos or IntrinsicFunction.Annuity or IntrinsicFunction.Asin or IntrinsicFunction.Atan
+            or IntrinsicFunction.Baseconvert or IntrinsicFunction.BooleanOfInteger or IntrinsicFunction.ByteLength or IntrinsicFunction.Char
+            or IntrinsicFunction.CharNational or IntrinsicFunction.CombinedDatetime or IntrinsicFunction.Concat or IntrinsicFunction.Convert
+            or IntrinsicFunction.Cos or IntrinsicFunction.CurrentDate or IntrinsicFunction.DateOfInteger or IntrinsicFunction.DateToYyyymmdd
+            or IntrinsicFunction.DayOfInteger or IntrinsicFunction.DayToYyyyddd or IntrinsicFunction.DisplayOf or IntrinsicFunction.E
+            or IntrinsicFunction.ExceptionFile or IntrinsicFunction.ExceptionFileN or IntrinsicFunction.ExceptionLocation
+            or IntrinsicFunction.ExceptionLocationN or IntrinsicFunction.ExceptionStatement or IntrinsicFunction.ExceptionStatus
+            or IntrinsicFunction.Exp or IntrinsicFunction.Exp10 or IntrinsicFunction.Factorial or IntrinsicFunction.FindString
+            or IntrinsicFunction.FormattedCurrentDate or IntrinsicFunction.FormattedDate or IntrinsicFunction.FormattedDatetime
+            or IntrinsicFunction.FormattedTime or IntrinsicFunction.FractionPart or IntrinsicFunction.HighestAlgebraic or IntrinsicFunction.Integer
+            or IntrinsicFunction.IntegerOfBoolean or IntrinsicFunction.IntegerOfDate or IntrinsicFunction.IntegerOfDay
+            or IntrinsicFunction.IntegerOfFormattedDate or IntrinsicFunction.IntegerPart or IntrinsicFunction.Length or IntrinsicFunction.Log
+            or IntrinsicFunction.Log10 or IntrinsicFunction.LowerCase or IntrinsicFunction.LowestAlgebraic or IntrinsicFunction.Max
+            or IntrinsicFunction.Mean or IntrinsicFunction.Median or IntrinsicFunction.Midrange or IntrinsicFunction.Min or IntrinsicFunction.Mod
+            or IntrinsicFunction.ModuleName or IntrinsicFunction.NationalOf or IntrinsicFunction.Numval or IntrinsicFunction.NumvalF
+            or IntrinsicFunction.Ord or IntrinsicFunction.OrdMax or IntrinsicFunction.OrdMin or IntrinsicFunction.Pi
+            or IntrinsicFunction.PresentValue or IntrinsicFunction.Random or IntrinsicFunction.Range or IntrinsicFunction.Rem
+            or IntrinsicFunction.Reverse or IntrinsicFunction.SecondsFromFormattedTime or IntrinsicFunction.SecondsPastMidnight
+            or IntrinsicFunction.Sign or IntrinsicFunction.Sin or IntrinsicFunction.SmallestAlgebraic or IntrinsicFunction.Sqrt
+            or IntrinsicFunction.StandardCompare or IntrinsicFunction.StandardDeviation or IntrinsicFunction.Substitute or IntrinsicFunction.Sum
+            or IntrinsicFunction.Tan or IntrinsicFunction.TestDateYyyymmdd or IntrinsicFunction.TestDayYyyyddd
+            or IntrinsicFunction.TestFormattedDatetime or IntrinsicFunction.TestNumval or IntrinsicFunction.TestNumvalF or IntrinsicFunction.Trim
+            or IntrinsicFunction.UpperCase or IntrinsicFunction.Variance or IntrinsicFunction.WhenCompiled or IntrinsicFunction.YearToYyyy => null,
     };
+#pragma warning restore CS8524
 
     /// <summary>A call that reads the current locale (<see cref="CurrentLocaleCategory"/>) and whose arguments activate a function: the data-pointer
     /// temporary into which the statement saved the locale before those arguments were evaluated (a <see cref="BoundSaveLocale"/> registered ahead
@@ -848,8 +873,8 @@ public sealed record BoundNumericLiteral(string Text) : BoundOperand
     /// <summary>The folded function's §2023:15.2 type — see <see cref="BoundNumLiteral.FunctionType"/>.</summary>
     public IntrinsicType? FunctionType { get; init; }
 
-    /// <summary>The folded function's name - see <see cref="BoundNumLiteral.FoldedFunction"/>.</summary>
-    public string? FoldedFunction { get; init; }
+    /// <summary>The folded function: see <see cref="BoundNumLiteral.FoldedFunction"/>.</summary>
+    public IntrinsicFunction? FoldedFunction { get; init; }
 
     /// <summary>The decimal separator the SOURCE wrote this literal with: the comma under DECIMAL-POINT IS COMMA
     /// (ISO §2023:12.3.7.4 GR14a): "The character written in numeric literals to represent the decimal separator shall

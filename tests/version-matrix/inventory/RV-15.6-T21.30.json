@@ -2,7 +2,7 @@
  "rule-id": "RV-15.6-T21.30",
  "rule-digest": "d5768f0fe017",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Add",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Intrinsics/CobolIntrinsics.Exact.cs#Factorial; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build",
  "test-ref": "conformance:cases/15.36.4-Returned-value-rule/l1_factorial_eae_branches; conformance:cases/_unassigned/pb58-factorial-fraction",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:15.6 Table 21. Arms: value - C-FIVE=120, C-TWENTY; integer argument - pb58-factorial-fraction; type integer - 2002-RV-15_31-p2-2."

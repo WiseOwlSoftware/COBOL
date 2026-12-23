@@ -27,10 +27,6 @@ namespace WiseOwl.Cobol.Tests.Unit;
 [Trait("Sweep", "tree")]
 public sealed class IntrinsicRepeatedArgumentDriftTests
 {
-    private static readonly Regex Row = new(
-        "Add\\(new\\(\"(?<n>[A-Z0-9-]+)\",\\s*IntrinsicType\\.\\w+,\\s*IntrinsicArity\\.\\w+,\\s*(?<min>[-\\w]+),\\s*(?<max>[-\\w]+),",
-        RegexOptions.Compiled);
-
     private static Dictionary<string, bool> SpecFormatRepeats()
     {
         string spec = File.ReadAllText(TestRepo.Specs("ISO_COBOL_2023.md"));
@@ -50,17 +46,14 @@ public sealed class IntrinsicRepeatedArgumentDriftTests
     [Fact]
     public void RepeatsAnArgument_IsExactly_TheFormatsEllipsis()
     {
-        string src = File.ReadAllText(TestRepo.Src("WiseOwl.Cobol.Compiler", "Binding", "IntrinsicCatalog.cs"));
-        var rows = Row.Matches(src).Select(m => (Name: m.Groups["n"].Value, Max: m.Groups["max"].Value)).ToList();
-        Assert.True(rows.Count >= 79, $"only {rows.Count} catalog rows parsed — the Add(new(...)) shape changed; fix the regex.");
         var spec = SpecFormatRepeats();
         var mismatches = new List<string>();
-        foreach (var (name, max) in rows)
+        foreach (var sig in IntrinsicCatalog.All)
         {
-            Assert.True(IntrinsicCatalog.TryGet(name, out var sig), $"catalog row {name} not resolvable");
+            string name = sig.Name;
             Assert.True(spec.TryGetValue(name, out bool repeats), $"no §15.x.2 general format found in the spec for {name}");
             if (sig.RepeatsAnArgument != repeats)
-                mismatches.Add($"{name}: catalog MaxArgs {max} says RepeatsAnArgument={sig.RepeatsAnArgument}, the §15 general format {(repeats ? "carries" : "carries no")} ellipsis");
+                mismatches.Add($"{name}: catalog MaxArgs {sig.MaxArgs} says RepeatsAnArgument={sig.RepeatsAnArgument}, the §15 general format {(repeats ? "carries" : "carries no")} ellipsis");
         }
         Assert.True(mismatches.Count == 0,
             "IntrinsicSig.RepeatsAnArgument (MaxArgs unbounded) disagrees with the standard's general formats — fix the row's arity bounds:\n  "

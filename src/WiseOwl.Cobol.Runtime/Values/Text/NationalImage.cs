@@ -71,6 +71,18 @@ public static class NationalImage
         return new string(chars);
     }
 
+    /// <summary>⛔ THE CHARACTER POSITIONS A FIXED WINDOW OF A RECORD IMAGE HOLDS: the read a caller that knows an item only as
+    /// bytes at a place (a SORT or MERGE key, the data item an OCCURS DEPENDING ON table of a translated record depends on)
+    /// takes before the item's own profile or comparison sees it. <paramref name="unit"/> is the bytes one character position
+    /// of the item's usage occupies: <see cref="BytesPerNational"/> decodes the UTF-16BE pairs through
+    /// <see cref="ReadWindow"/>, and 1 is the bytes themselves. A window past the end of the image is completed with spaces.</summary>
+    internal static string Characters(string image, int startByte, int byteLength, int unit)
+    {
+        if (unit == BytesPerNational) return ReadWindow(image, startByte, byteLength / unit);
+        int needed = startByte + byteLength;
+        return (image.Length < needed ? image.PadRight(needed) : image).Substring(startByte, byteLength);
+    }
+
     /// <summary>The receiving twin of <see cref="ReadWindow"/>: splice <paramref name="value"/>, fitted to
     /// exactly <paramref name="positions"/> national positions, into <paramref name="image"/> as UTF-16BE byte
     /// pairs starting at <paramref name="startByte"/>, leaving every other byte of the image untouched (ISO

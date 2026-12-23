@@ -2256,6 +2256,10 @@ static WiseOwl.Cobol.Runtime.CobolTable.RequirePositiveSubscript(WiseOwl.Cobol.R
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.get -> string!
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ClauseChecking.set -> void
 static readonly WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile.OfEvaluatingStatement -> WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile!
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Unit.get -> int
+WiseOwl.Cobol.Runtime.IO.CobolSort.Key.Unit.init -> void
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountUnit.get -> int
+WiseOwl.Cobol.Runtime.IO.RecordGuard.CountUnit.init -> void
 const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoValue = -6 -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentOutcomeOf(int selected, bool fatal) -> int
 static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentObjectOutcomeOf(int selected) -> int
