@@ -1706,7 +1706,7 @@ internal sealed class CallBinder(BinderContext ctx, StatementBinder host)
         // USING phrase and admits no address-identifier (the 1985 CALL has no 2002+ Format 2, so formatTwo is
         // false and every operand was always screened): the '85
         // DEBUG-ITEM register is refused under that rule, not under a 2023 rule about a register that edition lacks.
-        if (ctx.Edition.Edition.Year < 2002)
+        if (ctx.Edition.Edition.CallUsingHasOneSectionRule)
             host.Params.ScreenSection(p, written, DiagnosticCatalog.CallOperandSection, $"CALL {role}",
                 StorageSectionRule.CallUsing(ctx.Edition.Edition), addressAdmitted: false);
         else if (isReturning || !formatTwo || mode is CobolPassMode.Reference)

@@ -37,7 +37,7 @@ public static class PictureSeparatorPeriodRule
                 || t.Text is not { Length: > 0 } text) continue;   // an absent debugging line is a comment
             if (text[^1] is not (',' or '.')) continue;
             if (SeparatorRule.CharAt(source, t.StopIndex + 1) == '.') continue;
-            if (edition.Year == 2002 && text[^1] == '.' && SpacesThenPeriod(source, t.StopIndex + 1)) continue;
+            if (edition.SpacesMayPrecedePicturePeriod && text[^1] == '.' && SpacesThenPeriod(source, t.StopIndex + 1)) continue;
             yield return new(t, DiagnosticCatalog.PictureTrailingSymbolNotLast, Message(t, edition));
         }
     }

@@ -132,9 +132,9 @@ internal readonly record struct ValueSubject(ValueSubjectKind Kind, int? SizePos
     /// introductions, so at 85 their source is refused by the category gate, and a size diagnostic beside it would be a
     /// second report of one entry.</para></summary>
     /// <param name="conditionalVariable">The conditional variable's operand picture — the size source at COBOL-85 only.</param>
-    /// <param name="dialectLevel">The targeted edition (<see cref="EditionContext.DialectLevel"/>).</param>
-    public static ValueSubject ForConditionName(PicInfo conditionalVariable, int dialectLevel) =>
+    /// <param name="edition">The targeted edition.</param>
+    public static ValueSubject ForConditionName(PicInfo conditionalVariable, EditionInfo edition) =>
         new(ValueSubjectKind.ConditionName,
-            dialectLevel < 2002 && conditionalVariable.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
+            edition.ConditionNameLiteralIsSizedByItsVariable && conditionalVariable.Category is PicCategory.Alphanumeric or PicCategory.NumericEdited
                 ? conditionalVariable.Length : null);
 }

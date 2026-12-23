@@ -107,7 +107,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
             // the page limit (§1985:XIII.3.10.9 GR4a); a relative one is bounded for a report heading and a page footing
             // (GR4b of each), and for a body group by nothing: its final LINE-COUNTER setting stops at the FOOTING integer
             // (§1985:XIII.3.10.8 GR6b), and a report with no PAGE clause has no vertical subdivisions (§1985:XIII.3.10.2).
-            if (Edition.Edition.Has(2002) && ng.Value > model.VerticalLimit)
+            if (DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && ng.Value > model.VerticalLimit)
                 Violation($"{(absolute ? "integer-1" : "integer-2")} {WrittenSource.Of(ngc.integerOperand())} exceeds {model.VerticalLimitWords}"
                     + "; integer-1 and integer-2 shall not exceed the page limit, or 9999 if the report is not "
                     + $"divided into pages ({Edition.Edition.CiteRuleFrom2002("§2002:13.16.35.2 SR1", "§2023:13.18.37.3 SR1", y2014: "§2014:13.18.37.2 SR1")})");
@@ -138,7 +138,7 @@ internal sealed class ReportNextGroupBinder(DataBinder host, ReportScope scope) 
                     Violation($"integer-1 {ng.Value} shall lie between the FIRST DETAIL integer {model.FirstDetail} and "
                         + $"the FOOTING integer {model.Footing}, inclusive ({EditionInfo.Designated(NextGroupRule("SR6b", "§1985:XIII.3.10.8 GR5"))})");
                     break;
-                case (ReportGroupKindModel.PageFooting, true) when !Edition.Edition.Has(2002) && ng.Value > model.PageLimit:
+                case (ReportGroupKindModel.PageFooting, true) when !DialectBehaviors.IsActive(DialectBehavior.ReportVerticalIntegerLimit, Edition.DialectLevel) && ng.Value > model.PageLimit:
                     // §1985:XIII.3.10.9 GR4a's second half, which SR1 states for every group type from 2002.
                     Violation($"integer-1 {ng.Value} is greater than the page limit {model.PageLimit}; the NEXT GROUP integer must "
                         + "not be greater than the line number specified by integer-1 of the PAGE clause (§1985:XIII.3.10.9 GR4a)");

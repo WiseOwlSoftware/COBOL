@@ -229,7 +229,7 @@ internal sealed class ProgramClassEmitter
             }
             // The element's edition, which the activation boundary installs for the activation: a run-time answer that differs by
             // edition is this element's, and a run-time message cites its rules. The interface's default is COBOL-2023.
-            if (unit.Data.DialectLevel < 2023)
+            if (!Editions.EditionInfo.Of(unit.Data.DialectLevel).IsLatest)
             {
                 var year = new PrimitiveType(Primitive.Int32);
                 members.Add(b.Stamp(new PropertyDecl("Edition", year, Nullability.Oblivious, false, Visibility.Private,

@@ -66,7 +66,7 @@ internal static class FileDescriptionIdentity
         [
             new(FdClause.Block, "the BLOCK CONTAINS clause", Item("a"), BlocksAgree, AbsentCite: Item("a")),
             new(FdClause.CodeSet, "the CODE-SET clause", Item("b"), string.Equals, AbsentCite: Item("b")),
-            new(FdClause.Linage, "the LINAGE clause", Item("c"), edition.Year >= 2023 ? LiteralOperandsAgree : OperandsAgree, AbsentCite: Item("c")),
+            new(FdClause.Linage, "the LINAGE clause", Item("c"), edition.ExternalFileItemsShallBeExternal ? LiteralOperandsAgree : OperandsAgree, AbsentCite: Item("c")),
             new(FdClause.Report, "the REPORT clause", Item("e"), static (_, _) => true, AbsentCite: Item("e")),
         ];
     }

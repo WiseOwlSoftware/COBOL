@@ -52,10 +52,13 @@ public closed class CobolParserCoreBase : Parser
         => written is null ? null
          : CobolWords.Resolve(written);   // the keyword spelling, directive or none: Resolve spells it
 
-    [EditionDerived] protected bool is85()   => Edition.Has(85);
-    [EditionDerived] protected bool is2002() => Edition.Has(2002);
-    [EditionDerived] protected bool is2014() => Edition.Has(2014);
-    [EditionDerived] protected bool is2023() => Edition.Has(2023);
+    /// <summary>Whether the targeted edition has the RETRY phrase, so an ambiguous <c>RETRY name</c> of an OPEN statement is the phrase
+    /// and not two file names (<see cref="retryPhraseAhead"/>).</summary>
+    [EditionDerived] protected bool editionHasRetryPhrase() => ConstructRegistry.IsAvailable(Edition, Constructs.RetryPhrase2002);
+
+    /// <summary>Whether the targeted edition has the exception-checking PERFORM, so a bare <c>PERFORM LOCATION</c> is its LOCATION phrase
+    /// and not a PERFORM of a procedure of that name.</summary>
+    [EditionDerived] protected bool editionHasExceptionCheckingPerform() => ConstructRegistry.IsAvailable(Edition, Constructs.PerformExceptionChecking2023);
 
     /// <summary>The OBJECT-COMPUTER CHARACTER CLASSIFICATION clause is ahead (ISO §2023:12.3.6.2).
     /// CLASSIFICATION is not a lexer token (a plain word at COBOL-85), so the clause is recognized by the text of
@@ -340,7 +343,7 @@ public closed class CobolParserCoreBase : Parser
         // receivers named LOCALE and USER-DEFAULT), so that shape keeps its '85 reading below 2002.
         // Keys on the WRITTEN spelling deliberately: the escape is about LEXICAL shape (an underscore is not an
         // '85 word character), so a >>COBOL-WORDS synonym spelled without one correctly falls to the edition test.
-        return CobolKeywords.StartsWith(cat.Text, "LC_") || Edition.Has(2002);
+        return CobolKeywords.StartsWith(cat.Text, "LC_") || ConstructRegistry.IsAvailable(Edition, Constructs.SetLocale2002);
     }
 
     /// <summary>SET identifier-11 TO LOCALE {LC_ALL | USER-DEFAULT} (ISO §2023:14.9.39 Format 12) — a
@@ -1807,7 +1810,7 @@ public closed class CobolParserCoreBase : Parser
     /// (<c>n TIMES</c> | <c>FOR? n SECONDS</c>): an integer can never be a file name, so RETRY must be the phrase
     /// keyword, AND at least one further file-name token remains before the sentence terminator (<c>openFileSpec+</c>
     /// stays satisfiable). <c>RETRY FOREVER</c> (FOREVER is a §2023:8.10 user-legal word) and a bare <c>RETRY name</c> are
-    /// genuinely ambiguous below 2002, so they return false and DEFER to <c>is2002()</c> — below 2002 they parse as
+    /// genuinely ambiguous below 2002, so they return false and DEFER to <see cref="editionHasRetryPhrase"/> — below 2002 they parse as
     /// file names (INV-1 continuity), never a wrong edition claim (fail-safe: a missed gate degrades to a neutral
     /// parse error). The other five RETRY sites name their file BEFORE the phrase, so they carry no ambiguity and
     /// are bind-gated directly (no forward detect needed). Read-only over the token stream — safe for ANTLR's
@@ -1837,7 +1840,7 @@ public closed class CobolParserCoreBase : Parser
                     if (!sawNumber) return false;
                     int next = TokenStream.LA(i + 1);
                     return next != CobolLexer.DOT && next != TokenConstants.EOF;
-                // FOREVER is user-legal (ambiguous); a boundary means no numeric tail was found. Defer to is2002().
+                // FOREVER is user-legal (ambiguous); a boundary means no numeric tail was found. Defer to editionHasRetryPhrase().
                 case CobolLexer.FOREVER:
                 case CobolLexer.DOT:
                 case TokenConstants.EOF:
