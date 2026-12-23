@@ -5227,6 +5227,7 @@
   "D-PERFORM-RESUME-NEXT-WHEN",
   "D-PERFORM-WHEN-OTHER",
   "D-PRINT-CLOSE-ENDS-THE-LINE",
+  "D-PROGRAM-TEXT",
   "D-PROP",
   "D-PROP1",
   "D-PROPAGATED-NOT-ON-EXCEPTION",
@@ -7901,6 +7902,20 @@
    "names": "describes the standard's definition of an occurs-depending table: \"physical capacity is fixed at compile time\"",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.6.3-p2",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
+  },
+  {
+   "key": "DRV-2014-GR-8.5.1.7.2-p1",
+   "arm": "unfalsifiable-under-determination",
+   "names": "DOC-A.1-220",
+   "signature": "claude: 2026-12-22",
+   "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-left-b.jsonl"
   },
   {
    "key": "DRV-2014-GR-8.5.1.8-p1",

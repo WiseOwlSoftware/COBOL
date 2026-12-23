@@ -318,8 +318,8 @@ internal sealed partial class CallEmitter
         int? width = FigurativeFillWidth(formal);
         return fill switch
         {
-            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule EmitText.RepeatToWidth folds.
-            BoundAllLiteral all => b.Constant(Text, width is { } w ? EmitText.RepeatToWidth(all.Literal, w) : all.Literal),
+            // §2023:8.3.3.6.4 GR2's repetition is the ONE runtime rule LongText.Repeated states.
+            BoundAllLiteral all => width is { } w ? LongText.Repeated(b, all.Literal, w) : b.Constant(Text, all.Literal),
             BoundFigurative fig => b.New(RuntimeRefs.String.New_Char_Int32,
                 b.Constant(new PrimitiveType(Primitive.Char), formal is null ? MoveClassifier.FillFor(fig, PicCategory.Alphanumeric) : MoveClassifier.FillFor(fig, formal)),
                 b.Constant(Int, width ?? 1)),

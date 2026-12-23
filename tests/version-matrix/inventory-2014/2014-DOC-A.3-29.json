@@ -2,7 +2,7 @@
  "rule-id": "2014-DOC-A.3-29",
  "rule-digest": "c2cc759b6a09",
  "verdict": "CONFORMS",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-29",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.3-29; src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#SequentialConnector.Rewrite",
  "test-ref": "conformance:cases/14.8.26@2002-OPEN-STATEMENT/g2opn-format-io-extend-sharing",
  "notes": "§2014:A.3 item 29. REWRITE: the O4 REWRITE 00 line of g2opn."
 }
