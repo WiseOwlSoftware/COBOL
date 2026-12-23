@@ -38,13 +38,13 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
     // ── The address-identifiers ─────────────────────────────────────────────────────────────────
 
     /// <summary>The value of <c>ADDRESS OF identifier</c> (§2023:8.4.3.11.4 GR1): a BASED item's value IS its implicit data-address pointer (§2023:8.6.5), a subordinate's the base
-    /// displaced by its class offset (<c>CobolPtr.UpBy</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
+    /// displaced by its class offset (<c>CobolPtr.Within</c>, whose GR18 null trap answers the address of a child of an unallocated based record); every other cell-backed class (an
     /// ADDRESS-OF-forced record, an EXTERNAL record over the run unit's <c>ExternalStore</c> cell, a contained program's bridge to its container's cell) a window
-    /// <c>ManagedPointer.At</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A SUBSCRIPTED operand addresses the occurrence: the class
+    /// <c>CobolPtr.Within</c> the cell its class names (<c>RedefinesClass.BackingCellClrName</c>) at the item's offset. A SUBSCRIPTED operand addresses the occurrence: the class
     /// offset plus the binder's occurrence displacement, the occurrences lying end to end in the one cell image; a bit item's offset and displacement are in bits
     /// (§2023:8.5.1.6.3: its occurrences share bytes) and their sum divides by eight, exactly, by its SR4 b) alignment proof. A REFERENCE-MODIFIED operand's address is its leftmost position's
     /// (over §2023:8.4.3.3.4 GR5): the checked zero-based position, tested against identifier-1's CURRENT size, times the storage width of a position (a
-    /// bit position is a bit). The bind pass
+    /// bit position is a bit). An occurrence out of range, checking off, has no storage and its address is NULL (D-FATAL-UNCHECKED). The bind pass
     /// guaranteed cell backing, so the fall-through is a loud guard.</summary>
     public EmitExpr AddressOf(BoundAddressOf a)
     {
@@ -65,10 +65,6 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             return b.Binary(BinaryOp.Add, offset, rm.UnitBits == BitLayout.BitsPerCharacter ? position
                 : b.Binary(BinaryOp.Multiply, position, WidenedInt(rm.UnitBits / BitLayout.BitsPerCharacter)));
         }
-        // UpBy's Int128 displacement: a constant class offset crosses as the int it is (Int128's int conversion), a computed one as its long
-        EmitExpr Displacement() => a.OccursDisplacement is null or [] && a.RefMod is null
-            ? b.Convert(b.Constant(Int, item.ClassOffset), new PrimitiveType(Primitive.Int128), ConversionKind.UserDefined, false, RuntimeRefs.Int128.op_Implicit_Int32)
-            : NumValue.Widened(b, Offset())!;
         // ⛔ ADDRESS OF a formal parameter is a REFERENCE to it, wherever the address-identifier stands: what the class is reached through, its data-address pointer or its cell, is
         // read through the parameter's omitted-argument guard (§2023:14.9.4.4 GR12, §2023:8.4.3.2.4 GR8, §2023:14.9.23.4 GR10; docs/conformance D-OMITTED-ADDRESS).
         if (cls.BasedPointerField is { } addr)
@@ -77,10 +73,10 @@ internal sealed partial class PtrEmitter(EmitContext ctx, NumericRenderer num, E
             if (OmittedFormalGuard.Of(root) is { } formal) based = places.OmittedChecked(based, formal);
             return item.ClassOffset == 0 && ReferenceEquals(item, root) && a.OccursDisplacement is null && a.RefMod is null
                 ? based
-                : b.Call(RuntimeRefs.CobolPtr.UpBy, null, based, Displacement(), b.Constant(Bool, false));
+                : b.Call(RuntimeRefs.CobolPtr.Within_ManagedPointer_Int64, null, based, Offset());
         }
         if (cls.IsCellBacked && PlaceBuilder.BuildCellPath(cls) is { } path)
-            return b.Call(RuntimeRefs.ManagedPointer.At, null, places.PathValue(path, AccessDir.Sending), Offset());
+            return b.Call(RuntimeRefs.CobolPtr.Within_StorageCell_Int64, null, places.PathValue(path, AccessDir.Sending), Offset());
         return LoudPointer($"ADDRESS OF '{item.CobolName}' — unrecognized cell backing");
     }
 

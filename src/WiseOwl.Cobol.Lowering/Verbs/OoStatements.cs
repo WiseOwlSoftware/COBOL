@@ -474,7 +474,9 @@ internal sealed partial class OoEmitter
     {
         var (written, received) = ViewParameters(b, crossing);
         var store = InvokeArgumentStore(b, tree, a, src, written, received, out bool overStorage);
-        return CarrierView(b, crossing, value, store, overStorage);
+        // an argument or a formal that is a group crosses at the formal's width (InvokeArgumentStore's prefix splice), every other one at the argument's
+        return U.Call.Selected(src, crossing, CarrierView(b, crossing, value, store, overStorage), !a.Formal.IsGroup && !src.Item.IsGroup || src is RefModPlace ? null
+            : a.Formal.IsGroup ? CallEmitter.BoundaryImageWidth(a.Formal) : CallEmitter.ElementaryFormalWindow(a.Formal));
     }
 
     /// <summary>The value a <see cref="CarrierView"/> of <paramref name="crossing"/> stores (its setter's <c>__v</c>) and the receiving references the method made through it (its

@@ -4,12 +4,12 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> D-FATAL-UNCHECKED (docs/conformance section 3): in a record
-      *> not held as its characters, an item of an occurrence out of
-      *> range has no content, so a number is zero, and a store is
-      *> lost. A group move to the record makes the compiler hold
-      *> the numbers as their characters; execution goes on all the
-      *> same (kb/Work PB8256).
+      *> D-FATAL-UNCHECKED (docs/conformance section 3): an item of
+      *> an occurrence out of range has no content, so a number is
+      *> zero wherever it is used, and a store is lost. A group move
+      *> to the record makes the compiler hold the numbers as their
+      *> characters, and the outcome is the same (kb/Work PB8251,
+      *> PB8256).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A63NUM.
        DATA DIVISION.
