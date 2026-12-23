@@ -96,8 +96,8 @@ parsed, but it applies nothing.
 general format only from COBOL-2023 (§2023:7.3.11.2); §2002:7.2.9.1 and §2014:7.3.9.1 print arithmetic-expression-1, literal-1,
 PARAMETER and OFF, though a compile-time boolean expression stays admitted in an EVALUATE directive and a constant
 conditional expression (§2002:7.2.6). The gate is the construct row `define-boolean-expression-2023`, asked at the DEFINE operand
-alone by `DirectiveDiag.GateDefineBooleanExpression` (a compiled branch, as every operand gate); a refused operand is a
-refused DEFINE. A boolean LITERAL is literal-1 in every edition. (2) "Shall not be the same as a compiler-directive word"
+alone by `DirectiveDiag.GateDefineBooleanExpression` (in every branch; in an omitted one of the operand's written form, because
+what a name in parentheses stands for is known only in a compiled one); a refused operand is a refused DEFINE. A boolean LITERAL is literal-1 in every edition. (2) "Shall not be the same as a compiler-directive word"
 asks the targeted edition's own clause-8.12 table (`CompilerDirectiveWords.IsReserved(word, edition)`): §2002:8.12, §2014:8.12 and
 §2023:8.12 are three lists, each word carrying the window of editions that print it.
 
@@ -125,8 +125,11 @@ in it sound. A directive operand is lexed apart from the unit, so the unit-tree 
 literals; the funnel hands the fragment to `LiteralScreen`, the body the unit walk uses, so a directive literal draws the
 codes the same literal draws in the program text — COBOL0814 (length), COBOL1635 (hexadecimal grouping),
 COBOL2630 (repertoire) — in a compiled branch and an omitted one alike (§2023:7.2.1). The edition gates of a literal's
-FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) are asked in a compiled branch only,
-as `BooleanOperatorGate`, `LogicalOperatorGate` and `RelationalOperatorGate` are (open: kb/Work PB8236). A fragment holding an unsound literal is never evaluated, so
+FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) and of the operators
+(`BooleanOperatorGate`, `LogicalOperatorGate`, `RelationalOperatorGate`) are asked in the same place, `DirectiveDiag.ScreenFragment`,
+in both kinds of branch: an element the edition lacks is no part of its directive's syntax. At COBOL-85, which has no compiler
+directives, an omitted branch is not judged. What needs values (an undefined name, a category, a division), the FLAG-14 flag and the
+digit capacity, a limit of this compiler, belong to a compiled branch. A fragment holding an unsound literal is never evaluated, so
 the evaluator's decoders (which answer "" for such a literal) can never supply an operand's value. Words whose operand a downstream stage parses (`TURN`, `FLAG-02`, `FLAG-14`,
 `COBOL-WORDS`) go another way: their stage runs on the FINAL text and never sees an omitted line, so the driver asks the
 stage's check-only entry there (`StageOperandChecks`).

@@ -40,7 +40,6 @@ public static partial class ConditionalCompilationProcessor
             if (operand.compileTimeOperand() is { } compileTime)
             {
                 diag.FlagArithmetic(compileTime);          // b COMPILE-TIME-ARITHMETIC-EXPRESSIONS (§2023:7.3.15.4 GR4b), as every evaluated operand
-                diag.GateBooleanOperators(compileTime);
                 if (evaluator.EvaluateOperand(compileTime, ">>DISPLAY") is { } value) images.Add(DisplayImage(value));
                 else valid = false;                        // already reported by the shared evaluator
                 continue;
