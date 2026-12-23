@@ -3,6 +3,7 @@
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.IO;
 using WiseOwl.Cobol.Frontend.Parsing;
@@ -453,7 +454,7 @@ internal sealed class LinkageBinder(DataBinder data)
 
     /// <summary>
     /// Collect the roots whose EXTERNAL / GLOBAL clause the clause-placement screen ADMITTED
-    /// (<see cref="DataItem.HasExternalClause"/> / <see cref="DataItem.HasGlobalClause"/> — ISO §2023:13.18.22.3 SR1,
+    /// (<see cref="DataItem.Written"/> — ISO §2023:13.18.22.3 SR1,
     /// §2023:13.18.27.3 SR1b, §2023:13.16.3 SR5–SR7) and re-base each EXTERNAL record onto a run-unit <c>ExternalStore</c>
     /// cell. Runs at the END of <c>Bind</c>
     /// (after REDEFINES classification) so an EXTERNAL record that is also a redefines anchor folds its whole
@@ -472,7 +473,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // screen (DataBinder.ClausePlacement.cs) has already ADMITTED or REFUSED every EXTERNAL / GLOBAL clause at
         // its entry — level 1 (§2023:13.16.3 SR6, §2023:13.18.22.3 SR1, §2023:13.18.27.3 SR1b), the data-name format (SR7), the
         // section (EXTERNAL: working-storage only), and EXTERNAL×REDEFINES/BASED (SR5) — and only an admitted
-        // clause sets HasExternalClause / HasGlobalClause. The parse-tree scan this replaces re-derived the rule
+        // clause is in the written entry. The parse-tree scan this replaces re-derived the rule
         // as `continue` filters, so a misplaced clause was accepted and silently annulled; it never read the FILE
         // SECTION, so a GLOBAL record there (legal per SR1b) was UNDEFINED in every containee; and it re-based
         // an EXTERNAL REDEFINES entry, folding the redefines ANCHOR onto the external cell and discarding its VALUE.
@@ -485,7 +486,7 @@ internal sealed class LinkageBinder(DataBinder data)
             // containment bridges (GR2: container storage, contained visibility). The file-NAME half of the rule is the contained
             // unit's file lookup (FileNames.InheritFiles).
             if (item.IsGlobalName && !_globalRoots.Contains(item)) _globalRoots.Add(item);
-            if (!item.HasExternalClause) continue;
+            if (!item.Writes(DataClauseKind.External)) continue;
             // §2023:13.16.3 SR5 makes this unreachable (the screen refuses EXTERNAL beside REDEFINES), and it must STAY
             // unreachable: re-basing a redefinER re-homes its whole class — the anchor included — onto the cell.
             if (item.RedefinesTargetName is not null)
@@ -505,7 +506,7 @@ internal sealed class LinkageBinder(DataBinder data)
         // (`FD F IS EXTERNAL. 01 R TYPE TG.` with `TG IS TYPEDEF STRONG EXTERNAL`) must not take a second cell and backing
         // under its own name: both declared `_scell_R` / `_redef_R` (CS0102).
         foreach (var item in data.State.Forest.Roots)
-            if (item is { ExternalFromType: true, HasExternalClause: false, CobolName: not null } && item.RecordOfFile is not { IsExternal: true })
+            if (item is { ExternalFromType: true, CobolName: not null } && !item.Writes(DataClauseKind.External) && item.RecordOfFile is not { IsExternal: true })
                 CallMakeExternal(item);
 
         // EXTERNAL FDs: the record area is run-unit storage keyed by the externalized FILE name (§2023:13.18.22.4
