@@ -342,8 +342,9 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             if (!fixedContinuation)
             {
                 Classify(site, PhysicalLineKind.Blank);
-                Discard(site);   // a blank line (§2023:6.3.6): discarded; a blank continuation has no text to append
+                Discard(site);   // a blank line (§2023:6.3.6): discarded
             }
+            else ContinueWithoutText(site);
             return;
         }
         if (CommentAt(text, first))
@@ -363,6 +364,28 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
         else if (_latest >= 0 && _literal.AwaitsFloating) ContinueFloating(text, first, site, fixedContinuation);
         else if (_latest >= 0 && fixedContinuation) ContinueFixed(text, first, site);
         else NewLine(text, site);
+    }
+
+    /// <summary>A line whose indicator area holds the hyphen and whose program-text area is all spaces. "A blank line is one that
+    /// contains only space characters between margin C and margin R" (§2023:6.3.6; §2014:6.3.5; §2002:6.2.5; §1985:IV.7.2.3 "blank from
+    /// margin C to margin R, inclusive"), and the indicator area lies between those margins, so this is no blank line to pass over: it
+    /// is the continuation line.
+    /// <list type="bullet">
+    /// <item>A literal is being continued: the line's first nonblank character shall be the literal's quotation symbol, and it has
+    /// none, whichever indicator says the literal goes on (COBOL2684). The literal stays open, so the line after it is read as the
+    /// continuation the author meant and the one fault is reported once.</item>
+    /// <item>The continued line ended on its literal's quotation symbol: nothing doubles it here, so it closed the literal, and a
+    /// later continuation line follows a closed literal.</item>
+    /// <item>Anything else is being continued (a word, a number, the text between complete words): the program-text area "may
+    /// contain" all spaces under any indicator (§2023:6.3.4; §2014:6.3.3; §2002:6.2.3), and its content from the first nonblank
+    /// character on, which is none, is appended (§2023:6.5 GR6b). The line is legal and adds nothing; the next continuation line
+    /// still continues the latest logical line.</item>
+    /// </list></summary>
+    private void ContinueWithoutText(TextSite site)
+    {
+        if (_latest < 0 || _latestIsDirective || !_literal.InLiteral) return;
+        if (_literal.PendingClose && !_literal.AwaitsFloating) _literal = LiteralState.Outside;
+        else gates.OnContinuationWithoutQuote(file, site.Line, _literal.Quote);
     }
 
     /// <summary>§2023:7.3.3 SR1: a line that would continue a compiler directive line — a fixed-form hyphen in column 7, or
@@ -431,20 +454,29 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
             // appended immediately to the right of the last character in the latest logical line". The WORD-
             // continuation shape (removed 2023, VCR row 2) is a splice joining two COBOL word characters;
             // literal continuation and non-word splices (after a period or parenthesis) are not word continuation.
+            head = head.TrimSpacesEnd();
+            bool completesDirective = false;
             if (LastNonSpace(head) is { } prev)
             {
-                if (IsCobolWordChar(prev) && IsCobolWordChar(firstChar)) gates.OnWordContinuation(file, site.Line);
                 // §2023:6.2.3.2 SR3 / §2023:6.3.5 SR2: "All characters composing any multiple-character separator or
                 // multiple-character indicator shall be specified on the same line" — the join would SPELL a
-                // token nobody wrote on one line.
-                foreach (var indicator in MultipleCharacterFloatingIndicators)
-                    if (prev == indicator[0] && area.AsSpan(first).StartsWith(indicator.AsSpan(1), StringComparison.Ordinal))
-                        gates.OnSplitFloatingIndicator(file, site.Line, indicator);
-                foreach (var token in MultipleCharacterSeparators)
-                    if (prev == token[0] && area.AsSpan(first).StartsWith(token.AsSpan(1), StringComparison.Ordinal))
-                        gates.OnSplitSeparator(file, site.Line, token);
+                // token nobody wrote on one line. One join is one fault: a split token is no continued word beside it.
+                if (Array.Find(MultipleCharacterFloatingIndicators, i => prev == i[0]
+                        && area.AsSpan(first).StartsWith(i.AsSpan(1), StringComparison.Ordinal)) is { } indicator)
+                    gates.OnSplitFloatingIndicator(file, site.Line, indicator);
+                else if (SplitSeparator(head, area.AsSpan(first)) is { } separator)
+                    gates.OnSplitSeparator(file, site.Line, separator);
+                // §2023:7.3.3 SR1: the directive indicator on one line and its directive word, or the word's end, on the next is a
+                // compiler directive that is not "specified on one line". The join is kept, so the directive the author meant is read.
+                else if (gates.HasCompilerDirectives && IsDirectiveLine(head + area[first..]))
+                {
+                    completesDirective = true;
+                    gates.OnDirectiveContinued(file, site.Line, site.Col(first));
+                }
+                else if (IsCobolWordChar(prev) && IsCobolWordChar(firstChar)) gates.OnWordContinuation(file, site.Line);
             }
-            Join(head.TrimSpacesEnd(), area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
+            Join(head, area[first..], 0, LiteralState.Outside, site.At(first), onFixedLiteralContinuation: false);
+            _latestIsDirective |= completesDirective;
             return;
         }
 
@@ -592,9 +624,35 @@ internal sealed class LogicalLineBuilder(string file, ReferenceFormatDiagnostics
     private static readonly string[] MultipleCharacterFloatingIndicators =
         [CobolSourceText.CommentIndicator, CompilerDirectiveLine.Indicator];
 
-    /// <summary>The multiple-character separator and the invocation operator (§2023:8.3.5 SR6) the pseudo-text delimiter, §2023:8.3.5
-    /// 7) the invocation operator <c>::</c>) that §2023:6.3.5 SR2 requires on one line.</summary>
-    private static readonly string[] MultipleCharacterSeparators = ["==", "::"];
+    /// <summary>The multiple-character separator, or invocation operator, that the join of <paramref name="head"/> (the latest logical
+    /// line, outside any literal, without its trailing spaces) and <paramref name="next"/> (the continuation line from its first
+    /// nonblank character) would spell across the two lines, as it was written; null when there is none:
+    /// <list type="bullet">
+    /// <item>the pseudo-text delimiter <c>==</c> (§2023:8.3.5 SR6);</item>
+    /// <item>the opening delimiter of a literal that has a prefix, "the two contiguous characters B", B', N", N', X", and X'" and "the
+    /// three contiguous characters BX", BX', NX", and NX'" (§2023:8.3.5 SR5). Whether the letters are a delimiter's is
+    /// <see cref="CobolSourceText.TryOpeningDelimiterAt"/>'s answer: a letter that ends a longer word (<c>COLUMN</c>) is that
+    /// word's, and what follows it is a literal without the separator before it, which <c>SeparatorRule</c> reports. COBOL-85 has
+    /// no such delimiter, and there the letters are a word;</item>
+    /// <item>the invocation operator <c>::</c>, "which shall be immediately preceded and followed by a separator space"
+    /// (§2023:8.7.4), at an edition that has it. Two colons with text on both sides (<c>:A:</c> continued by <c>:B:</c>, the tags
+    /// of a COPY REPLACING operand) are no operator but two separators, each on one line.</item>
+    /// </list></summary>
+    private string? SplitSeparator(string head, ReadOnlySpan<char> next)
+    {
+        if (head[^1] == '=' && next[0] == '=') return "==";
+        if (head[^1] == ':' && next[0] == ':')
+            return gates.HasInvocationOperator && (head.Length == 1 || head[^2] == ' ' || next.Length == 1 || next[1] == ' ') ? "::" : null;
+        if (!gates.HasPrefixedLiterals) return null;
+        const int LongestDelimiter = 3;   // BX", NX"
+        int from = Math.Max(0, head.Length - LongestDelimiter);   // one character more than a prefix has: the one before it decides whether it is a prefix
+        string joined = string.Concat(head.AsSpan(from), next[..Math.Min(next.Length, LongestDelimiter)]);
+        int seam = head.Length - from;
+        for (int at = Math.Max(0, seam - LongestDelimiter + 1); at < seam; at++)
+            if (CobolSourceText.TryOpeningDelimiterAt(joined, at, out var opening) && at + opening.PrefixLength >= seam)
+                return joined[at..(at + opening.PrefixLength + 1)];
+        return null;
+    }
 
     /// <summary>The form of continuation a literal has been continued with so far (§2023:6.2.3.2 SR4: "A given literal shall
     /// not be continued with more than one form of continuation").</summary>

@@ -340,7 +340,9 @@ internal static class ReplacingMatcher
             if (!matched) w++;
         }
         sb.AppendSlice(mapped, copiedUpTo, text.Length - copiedUpTo);
-        return sb.Finish();
+        var result = sb.Finish();
+        if (diagnostics is not null) InitialTextLiterals.ReportReplaced(mapped, result, edition, diagnostics);
+        return result;
     }
 
     /// <summary>The offset into the program-text area (position 8 is offset 0) of the character written at <paramref name="at"/>,
