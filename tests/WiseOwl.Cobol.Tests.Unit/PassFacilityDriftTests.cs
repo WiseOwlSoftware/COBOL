@@ -145,7 +145,7 @@ public sealed class PassFacilityDriftTests
             INTERFACE-ID. SHAPE.
             PROCEDURE DIVISION.
             IDENTIFICATION DIVISION.
-            METHOD-ID. SHAPE.
+            METHOD-ID. SHAPE AS "SHAPE-M".
             PROCEDURE DIVISION.
             END METHOD SHAPE.
             END INTERFACE SHAPE.

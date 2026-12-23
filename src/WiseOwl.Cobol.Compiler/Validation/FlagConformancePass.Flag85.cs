@@ -76,7 +76,7 @@ internal sealed partial class FlagConformancePass
     /// category-polymorphic MAX/MIN family).</summary>
     private static bool AllowsMultipleArithmeticArguments(IntrinsicSig function) =>
         function.MaxArgs >= 2
-        && IntrinsicArgumentRules.FlagsAsArithmetic(function, 0) && IntrinsicArgumentRules.FlagsAsArithmetic(function, 1);
+        && IntrinsicArgumentRules.FlagsAsArithmetic(function, 0, function.MaxArgs) && IntrinsicArgumentRules.FlagsAsArithmetic(function, 1, function.MaxArgs);
 
     // ── FLAG-85 b CORRESPONDING (§2002:7.2.11.3 GR4b): an ADD, MOVE or SUBTRACT with the CORRESPONDING phrase, when
     //    "subscripting with other than a constant is specified on any of the operands". A constant is a numeric literal or a

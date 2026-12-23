@@ -157,7 +157,7 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
         if (at.FollowsAHyphenEdgeWord) ((CobolParserCoreBase)recognizer).CountUnreportedParseError();
         else if (!repeatedProcedureWord && (subject is null || NoteRunRefused(subject)))
             Notify(recognizer, subject ?? named,
-                violation is not null ? new ParseError(EditionCodes.ReservedWord, violation)
+                violation is not null ? RefusalOfTheWord(recognizer, named, at, violation)
                     // ⛔ ONE FAULT, ONE WORDING: which decision met the word after a dangling level-number is the
                     // grammar's shape (a data entry's optional name, a section's entry loop) and tells the user nothing.
                     : ParseErrorDiagnoses.BuildMessage(subject ?? at.Token, at.EntrySlotYields ? ErrorKind.InputMismatch : kind, hints), e);
@@ -174,6 +174,15 @@ public sealed class CobolErrorStrategy : DefaultErrorStrategy
             _fault.ReparsedFromItsStart = true;       // from the decision's first token (Recover)
         }
     }
+
+    /// <summary>What the report says of the reserved word <paramref name="named"/>: that it is no name (<paramref name="violation"/>), except
+    /// where the word is the ADDRESS of an address-identifier, which is well formed and misplaced (<see cref="MisplacedAddressIdentifier"/>).
+    /// The recovery is one: read as a name, <c>ADDRESS OF X</c> is a qualified reference that lets the source go on.</summary>
+    private static ParseError RefusalOfTheWord(Parser recognizer, IToken named, OffendingPosition at, string violation)
+        => MisplacedAddressIdentifier.Message((ITokenStream)recognizer.InputStream, named, at.OpenRules(),
+                ((CobolParserCoreBase)recognizer).EditionInForce) is { } misplaced
+            ? new ParseError(Diagnostics.DiagnosticDescriptors.COBOL9590.Code, misplaced)
+            : new ParseError(EditionCodes.ReservedWord, violation);
 
     /// <summary>⛔ AN EMBEDDED PRECOMPILER BLOCK STANDS FOR WHAT ITS PRECOMPILER WRITES IN ITS PLACE.
     /// Before the parse, <see cref="EmbeddedBlockReading"/> made each <c>EXEC … END-EXEC</c> block one

@@ -728,7 +728,7 @@ internal sealed class BinderDriver
         // BEFORE the repository is read: a compilation group that DEFINES one name twice
         // is nonconforming source, and the search silently keeps the first definition and drops the
         // second — the shape §2023:8.3.2.2 exists to forbid.
-        CheckDefinitionNameUniqueness(units, classes, session.OoClasses, session.Sources, session.Edition, session.Binders);
+        CheckDefinitionNameUniqueness(units, classes, session);
         // The group tier's function units by word (§2023:8.4.6.7), the symbol table's (docs/rearchitecture/DESIGN-listing.md
         // section 6.7.1, "Step 6b, remainder slice 5"): the same-word screen and the repository's word search both ask it.
         var unitNames = new FunctionUnitNames(units);
@@ -908,14 +908,9 @@ internal sealed class BinderDriver
     /// <summary>⛔ THE ONE UNIQUENESS CHECK OVER A COMPILATION GROUP'S DEFINITION NAMES, in
     /// the two scopes the standard gives them.
     /// <list type="number">
-    /// <item><b>The EXTERNALIZED scope — the whole group</b> (§2023:8.3.2.2, COBOL2213). Its list item 1
-    /// externalizes "program-names of OUTERMOST programs … and user-function-names", and the clause then states
-    /// the rule twice over that one population: a CROSS-KIND pair is refused by <i>"all instances of a given
-    /// name that is externalized to the operating environment shall identify the same kind of entity or
-    /// item"</i>, and a SAME-KIND pair by <i>"when two or more source elements identify something with the same
-    /// externalized name, they refer to the same instance"</i> — two distinct definitions cannot be ONE
-    /// instance. Programs and functions are therefore ONE namespace here, not two, which is why
-    /// <see cref="CheckFunctionUnits"/> carries no duplicate report of its own.</item>
+    /// <item><b>The EXTERNALIZED scope — the whole group</b> (§2023:8.3.2.2, COBOL2213): <see cref="ExternalizedNamespace"/>.
+    /// Programs and functions are ONE namespace there, not two, which is why <see cref="CheckFunctionUnits"/> carries no
+    /// duplicate report of its own.</item>
     /// <item><b>The CONTAINED scope — one outermost program</b> (§2023:8.4.6.3, COBOL2214): <i>"The names
     /// assigned to programs that are contained directly or indirectly within the same outermost program shall
     /// be unique within that outermost program."</i> A containee's name is not externalized at all, so its
@@ -925,65 +920,12 @@ internal sealed class BinderDriver
     /// NEITHER half was. Two outermost <c>PROGRAM-ID. P3DND.</c> definitions compiled and ran the SECOND; the
     /// same pair under one <c>AS "P3DUPX"</c> ran the FIRST; two same-named CONTAINED programs ran the first;
     /// and a program and a function sharing one name both registered and both ran. The registrar emitted
-    /// <c>ProgramRegistry.Register("P3DND", …)</c> twice under one path — order-dependent, and silent.</para>
-    /// <para>PROTOTYPES ARE EXCLUDED BY THE RULE, NOT FOR CONVENIENCE. §2023:10.6.2 says so twice, once per kind:
-    /// SR2 — <i>"If a compilation group contains both a program definition and a program prototype definition
-    /// with the same externalized name, the signatures of these two compilation units shall be the same"</i> —
-    /// and SR3, the function twin. A prototype sharing a definition's externalized name is the shape the
-    /// standard legislates FOR, and §2023:12.3.8.4 GR10a is what consumes it.</para></summary>
-    private static void CheckDefinitionNameUniqueness(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes,
-                                                      OoClassTable oo, SourceMap sources, EditionContext edition, ElementBinders binders)
+    /// <c>ProgramRegistry.Register("P3DND", …)</c> twice under one path — order-dependent, and silent.</para></summary>
+    private static void CheckDefinitionNameUniqueness(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, BindSession session)
     {
-        // (1) The group-wide EXTERNALIZED namespace. Its population is §2023:8.3.2.2's list items 1 AND 2 as far as
-        //     this compiler models them: outermost program definitions, function definitions, object-class
-        //     definitions and interface definitions (item 1), and the EXTERNAL data items, records and file
-        //     connectors of every source element (item 2). A FUNCTION-ID unit is never
-        //     contained, so one containment test covers both unit kinds; a class/interface definition is never a
-        //     unit at all, which is why it arrives from the OO table.
-        var externalized =
-            new Dictionary<string, (string Kind, string Spelling)>(WiseOwl.Cobol.Runtime.ExternalizedNames.Comparer);
-        foreach (var (kind, spelling, name, at, shared) in ExternalizedDefinitions(units, classes, oo, sources, binders))
-        {
-            if (externalized.TryGetValue(name, out var first))
-            {
-                // §2023:8.4.6.4 states its OWN compilation-group uniqueness for object-class-names and
-                // interface-names, and the group tier enforces it on the declared WORD where it declares the second
-                // (COBOL0820, OoDefinitionNameNotUnique) and admits only the first: oo.Classes and oo.Interfaces hold one
-                // definition per word, so no pair this check sees was reported there. Two class definitions whose words
-                // DIFFER and whose AS literals coincide are §2023:8.3.2.2's business alone (kb/Work PB5932, listing step
-                // 6b-r5 review round 1: the skip of a same-word pair that stood here could not be reached).
-                // Two EXTERNAL items of ONE kind under one name are the SAME INSTANCE — that sharing is what the
-                // EXTERNAL clause is for ("they refer to the same instance"), and whether their descriptions agree is
-                // §2023:13.18.22.4 / EC-EXTERNAL-*'s question. Only a pair of DIFFERENT kinds conflicts.
-                if (shared && first.Kind == kind) continue;
-                using var _ = edition.At(at);
-                string why = first.Kind == kind
-                    ? $"two {kind} definitions cannot be one instance ("
-                      + edition.Edition.Cite("§1985:X.1.3.8.1: \"when two programs in a run unit are identically named, at least one of "
-                          + "those two programs must be directly or indirectly contained within another separately compiled program "
-                          + "which does not contain the other\"",
-                          "§2023:8.3.2.2: \"when two or more source elements identify something with the same externalized name, "
-                          + "they refer to the same instance\"",
-                          y2002: "§2002:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                          + "they refer to the same instance\"",
-                          y2014: "§2014:8.3.1.1.1: \"when two or more source elements identify something with the same externalized name, "
-                          + "they refer to the same instance\"") + ")"
-                    : $"{Noun(kind)} and {Noun(first.Kind)} are not the same kind of entity or item ("
-                      + edition.Edition.Cite("§1985:IV.4.2.2.1.1: \"All user-defined words, except segment-numbers and level-numbers, "
-                          + "can belong to one and only one of these disjoint sets\"",
-                          "§2023:8.3.2.2: \"all instances of a given name that is externalized to the operating "
-                          + "environment shall identify the same kind of entity or item\"",
-                          y2002: "§2002:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
-                          + "environment shall identify the same kind of entity or item\"",
-                          y2014: "§2014:8.3.1.1.1: \"all instances of a given name that is externalized to the operating "
-                          + "environment shall identify the same kind of entity or item\"") + ")";
-                edition.Error(DiagnosticCatalog.DuplicateExternalizedDefinition,
-                    $"{spelling} and {first.Spelling} both externalize the name "
-                    + $"'{name}' in this compilation group — {why}");
-                continue;   // the FIRST stays the survivor, so one duplicated name reports exactly once
-            }
-            externalized[name] = (kind, spelling);
-        }
+        var (sources, edition) = (session.Sources, session.Edition);
+        // (1) The group-wide EXTERNALIZED namespace.
+        new ExternalizedNamespace(session).Check(units, classes);
 
         // (2) The per-OUTERMOST-PROGRAM contained namespace (§2023:8.4.6.3). "Directly or indirectly", so the
         //     walk is each outermost program's whole containment subtree, flattened onto ONE set per root.
@@ -1019,56 +961,6 @@ internal sealed class BinderDriver
                 foreach (var g in Containees(child)) yield return g;
             }
         }
-
-        // §2023:8.3.2.2's list item 1, as this compiler models it — ONE sequence, so a definition kind cannot be
-        // policed by its own namespace and by nothing else. Each element carries the KIND (for the two
-        // messages), the SPELLING shown to the user, the EXTERNALIZED name that is the key, and where to
-        // report. The list's remaining members are not definitions in a compilation group: method-names and
-        // property-names are the two §2023:8.3.2.2 EXEMPTS from the same-instance sentence by name, and a
-        // function-prototype-name / program-prototype-name names a definition elsewhere (§2023:12.3.8.4 GR10).
-        static IEnumerable<(string Kind, string Spelling, string Name, DiagnosticCursor At, bool Shared)>
-            ExternalizedDefinitions(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, OoClassTable oo, SourceMap sources,
-                ElementBinders binders)
-        {
-            foreach (var u in units)
-            {
-                if (u.IsPrototype || u.Parent is not null) continue;
-                string kind = u.IsFunction ? "FUNCTION-ID" : "PROGRAM-ID";
-                yield return (kind, Spell(kind, u.WrittenName, u.Name, u.ExternalizedName), u.ExternalizedName,
-                              CursorOf(sources.NameOf(u)), false);
-            }
-            foreach (var c in oo.Classes)
-                yield return ("CLASS-ID", Spell("CLASS-ID", c.DisplayName, c.Name, c.ExternalizedName),
-                              c.ExternalizedName, CursorOf(sources.NameOf(c)), false);
-            foreach (var i in oo.Interfaces)
-                yield return ("INTERFACE-ID", Spell("INTERFACE-ID", i.DisplayName, i.Name, i.ExternalizedName),
-                              i.ExternalizedName, CursorOf(sources.NameOf(i)), false);
-            // §2023:8.3.2.2 list item 2 — the EXTERNAL data items, records and files of EVERY source element: a
-            // contained program's and a class's (object and factory halves) included, since the clause names the
-            // item, not the unit that holds it. ONE producer per source element
-            // (LinkageBinder.ExternalizedSubjects), the same one its own §2023:13.18.22.3 SR2 screen reads.
-            foreach (var data in units.Where(u => !u.IsPrototype).Select(u => binders.Of(u).Data)
-                         .Concat(classes.SelectMany(cu => new[] { binders.ObjectOf(cu).Data, binders.FactoryOf(cu).Data })))
-                foreach (var s in data.Linkage.ExternalizedSubjects())
-                    yield return (s.Kind == ExternalizedSubjectKind.File ? "EXTERNAL file" : "EXTERNAL data item",
-                                  $"EXTERNAL {s.Spelling}", s.Name, s.At, true);
-        }
-
-        // A parse node's first token as a diagnostic position (an unset cursor leaves the current one standing).
-        static DiagnosticCursor CursorOf(ParserRuleContext? ctx) => ExpansionToken.CursorOf(ctx?.Start);
-
-        // How a KIND reads in the cross-kind sentence: a definition of the unit kinds, or the EXTERNAL item itself.
-        static string Noun(string kind) => kind.StartsWith("EXTERNAL", StringComparison.Ordinal) ? $"an {kind}" : $"a {kind} definition";
-
-        // How a definition is named back to the user: the DECLARED word, plus the AS literal whenever one gave
-        // the externalized name a different spelling (§2023:11.10.4 GR1 / §2023:11.5.4 GR1 / §2023:11.3.4 GR1 /
-        // §2023:11.6.4 GR1) — without it a clash between two different words reads as a message about one word
-        // written twice. The word prints as written (<paramref name="written"/>); whether the AS literal differs is asked of its
-        // edition spelling (<paramref name="name"/>), which an externalized name without the phrase is.
-        static string Spell(string kind, string written, string name, string externalized) =>
-            string.Equals(name, externalized, StringComparison.Ordinal)
-                ? $"{kind} '{written}'"
-                : $"{kind} '{written}' AS \"{externalized}\"";
     }
 
     /// <summary>§2023:10.6.2 SR2 and SR3 — the SAME sentence written once per kind: "If a compilation group contains

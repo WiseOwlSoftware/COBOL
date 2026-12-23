@@ -7170,13 +7170,17 @@ public static class DiagnosticCatalog
     // COBOL2205 ("mcs-message-tag-set-unsupported") is RETIRED, NEVER REALLOCATE IT: SET Format 17 (message-tag)
     // binds (SetPointerBinder.BindMessageTagSet).
 
-    /// <summary>Two definitions in one compilation group externalize the SAME name to the operating
-    /// environment. ISO §2023:8.3.2.2 states the rule as two sentences over one list, so this is one
+    /// <summary>One name of a compilation group is externalized to the operating environment for two kinds of entity or
+    /// item, or by two definitions. ISO §2023:8.3.2.2 states the rule as two sentences over one list, so this is one
     /// diagnostic and not two: <i>"Within a run unit, all instances of a given name that is externalized to the
     /// operating environment shall identify the same kind of entity or item"</i> refuses the CROSS-KIND pair (an
-    /// outermost program and a function under one name), and <i>"Except for method-names and property-names,
+    /// outermost program and a function under one name, a method and the class that defines it), and <i>"Except for method-names and property-names,
     /// when two or more source elements identify something with the same externalized name, they refer to the
     /// same instance"</i> refuses the SAME-KIND pair — two distinct definitions cannot be one instance.
+    /// The population and the two sentences are <c>ExternalizedNamespace</c>'s.
+    /// <para>A pair in which a method-name or property-name takes part is an error strict and a warning under
+    /// <c>--permissive</c>: nothing finds a method or a property by a name alone, so the program has one meaning. Every other
+    /// pair is an error under either.</para>
     /// <para>⛔ THE CONTAINED HALF IS A DIFFERENT CLAUSE AND A DIFFERENT CODE (COBOL2214, §2023:8.4.6.3): a
     /// contained program's name is not externalized at all (§2023:8.3.2.2's list item 1 says "program-names of
     /// OUTERMOST programs"), so its uniqueness is scoped to its outermost program, not to the group.</para>
@@ -7184,12 +7188,13 @@ public static class DiagnosticCatalog
     /// check exists to keep honest. §2023:8.3.2.2 leaves that to the implementor ("The implementor defines the
     /// formation and mapping rules of these names"), and a check that compared more strictly than the resolver
     /// would pass source the run unit then resolves to the wrong definition.</para>
-    /// <para>PROTOTYPE units are excluded by construction, not by omission: §2023:10.6.2 SR2 and SR3 each describe
+    /// <para>A prototype beside the definition it names is one instance: §2023:10.6.2 SR2 and SR3 each describe
     /// a compilation group containing "both a {program|function} definition and a {program|function} prototype
     /// definition with the same externalized name", so that pair is the INTENDED shape.</para></summary>
     public static readonly DiagnosticDescriptor DuplicateExternalizedDefinition = new(
         "COBOL2213", "duplicate-externalized-definition", DiagnosticSeverity.Error,
-        "Two definitions in one compilation group externalize the same name to the operating environment. "
+        "One name is externalized to the operating environment for two kinds of entity or item (a program, a function, a class, an "
+        + "interface, a method, a property, an EXTERNAL data item or an EXTERNAL file), or by two definitions of one compilation group. "
         + "ISO §2023:8.3.2.2: \"Within a run unit, all instances of a given name that is externalized to the operating "
         + "environment shall identify the same kind of entity or item. Except for method-names and "
         + "property-names, when two or more source elements identify something with the same externalized name, "
@@ -8933,6 +8938,20 @@ public static class DiagnosticCatalog
         "ISO §2023:8.4.3.11.3 SR5; §2023:8.4.3.12.3 SR3; §2023:8.4.3.13.3 SR4",
         No1985Rule: No1985Pointer);
 
+    /// <summary>COBOL9590 — a data-, program- or function-address-identifier written as an operand of an arithmetic expression, or in a
+    /// statement whose operand is of no pointer class (GO TO … DEPENDING ON, SEND … FROM, PERFORM VARYING … FROM, RAISE): the identifier is
+    /// well formed and the position takes no item of class pointer.</summary>
+    public static readonly DiagnosticDescriptor AddressIdentifierMisplaced = new(
+        "COBOL9590", "address-identifier-misplaced", DiagnosticSeverity.Error,
+        "An address-identifier (ADDRESS OF identifier, ADDRESS OF PROGRAM, ADDRESS OF FUNCTION) is written where no operand of class pointer "
+        + "is allowed. Each creates a data item of class pointer (§2023:8.4.3.11.4 GR1, §2023:8.4.3.13.4 GR1, §2023:8.4.3.12.4 GR1). An operand "
+        + "of an arithmetic expression is a numeric data item or a numeric literal (§2023:8.8.1.1), and §2023:13.18.60.3 SR9 names the places a "
+        + "data-pointer data item may be referenced: \"only in a CALL statement, an INITIALIZE statement, an INVOKE statement, a SET statement, "
+        + "a relation condition, a procedure division header, the argument list of an inline invocation of a method, as an argument in a "
+        + "function-identifier, in the RETURNING phrase of an ALLOCATE statement, or in a FREE statement\".",
+        "ISO §2023:8.4.3.11.4 GR1; §2023:8.8.1.1; §2023:13.18.60.3 SR9",
+        No1985Rule: No1985Pointer);
+
     /// <summary>COBOL2872 — an object-view's AS phrase names an interface with FACTORY OF or ONLY.
     /// </summary>
     public static readonly DiagnosticDescriptor ObjectViewInterfacePhrase = new(
@@ -9974,7 +9993,8 @@ public static class DiagnosticCatalog
     /// <summary>COBOL5997 — linage counter without linage.</summary>
     public static readonly DiagnosticDescriptor LinageCounterWithoutLinage = new(
         "COBOL5997", "linage-counter-without-linage", DiagnosticSeverity.Error,
-        "LINAGE-COUNTER is referenced although no file description entry contains a LINAGE clause, or unqualified "
+        "LINAGE-COUNTER is referenced although no file description entry that the program can reference contains a LINAGE clause "
+        + "(a file of a containing program counts only when it is GLOBAL), or unqualified "
         + "although more than one does. §2023:8.4.3.14.1: \"The LINAGE-COUNTER identifier is generated by the presence of a LINAGE clause in a file "
         + "description entry.\"",
         "ISO §2023:8.4.3.14.1; §2023:8.4.3.14.4 GR1",

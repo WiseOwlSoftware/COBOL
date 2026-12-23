@@ -2144,7 +2144,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 if (at + 1 < argCtxs.Count && KeywordWordOf(argCtxs[at + 1]) is { } lname && lname != "ANYCASE")
                 {
                     var sym = ctx.Data.SpecialNames.ResolveLocaleName(KeywordWordContext(argCtxs[at + 1])!, lname, $"FUNCTION {sig.Name}'s LOCALE {lname}",
-                        IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR5a") + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph");
+                        NumvalCRule("AR5a") + " — locale-name-1 shall be associated with a locale in the SPECIAL-NAMES paragraph");
                     if (sym is null) return BoundFailure.Refused<BoundExprError>(ctx.Edition, $"FUNCTION {sig.Name}");
                     locale = new LocaleRef(sym);
                     at++;
@@ -2191,6 +2191,12 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         return PhraseCall(sig, operands, CurrencyRules)
             with { Anycase = anycase, Locale = locale, LocaleWritten = localeWritten, CurrencyContentUnrestricted = !contentRules };
 
+        // An argument rule of NUMVAL-C (§2023:15.68.3) as the function written has it: TEST-NUMVAL-C's import of it (§2023:15.94.3 AR1), or
+        // COBOL-2002's own rule for TEST-NUMVAL-C (§2002:15.76.2).
+        string NumvalCRule(string rule) => isNumvalC
+            ? IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 " + rule)
+            : EditionInfo.Designated(IntrinsicCitations.Clause(ctx.Edition.Edition, sig.Name, "§2023:15.94.3 AR1 → §2023:15.68.3 " + rule));
+
         // The §2023:15.68.3 AR2/AR3 currency rules, run on the screened operands: the injected currency string is no
         // written argument, so the class screen never sees it.
         void CurrencyRules()
@@ -2199,7 +2205,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                 && CobolIntrinsics.CurrencyStringViolatesContentRules(curLit.Value))
                 ctx.Edition.Error(DiagnosticCatalog.IntrinsicArgumentClass, $"FUNCTION {sig.Name} argument-2 shall contain at least one "
                     + "non-space character and none of the digits 0-9, the characters '*' '+' '-' ',' '.', or "
-                    + "the letter pair CR/DB in any case (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR2") + ")");
+                    + "the letter pair CR/DB in any case (" + NumvalCRule("AR2") + ")");
             if (operands.Count == 1 && !localeWritten)
             {
                 // §2023:15.68.3 AR3: "If NEITHER argument-2 NOR THE LOCALE KEYWORD is specified, there shall be only one
@@ -2218,7 +2224,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
                     ctx.Edition.Error(DiagnosticCatalog.NumvalCAmbiguousCurrency, $"FUNCTION {sig.Name} without "
                         + $"argument-2: the compilation unit specifies {ctx.Data.State.Configuration.ExplicitCurrencyStringCount} distinct "
                         + "currency strings in its SPECIAL-NAMES paragraph; when neither argument-2 nor LOCALE is "
-                        + "specified there shall be only one currency string for the compilation unit (" + IntrinsicCitations.Rule(ctx.Edition.Edition, "§2023:15.68.3 AR3")
+                        + "specified there shall be only one currency string for the compilation unit (" + NumvalCRule("AR3")
                         + ") — name the currency string as argument-2");
             }
         }
