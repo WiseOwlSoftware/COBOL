@@ -43,13 +43,13 @@ internal sealed class ReleasedRecordEmitter(EmitContext ctx, PlaceTable places, 
     /// MOVE still REFERENCES the content of its sending operand, which is checked (§2023:14.6.13.2 rules 1 and 2) as the record-name form's MOVE checks it: the checked
     /// read of an elementary numeric or boolean item that can hold content no typed field can, evaluated for its condition alone. Rule 3 exempts a MOVE between items of
     /// one standard floating-point usage. A group's MOVE references no numeric or boolean item. Empty where the record is one of the file's own (the statement then names a
-    /// record, and moves nothing) and where the statement does not check the condition.</summary>
+    /// record, and moves nothing) and where the statement does not check the condition. The WRITE or REWRITE begins after it (<see cref="SequentialIoEmitter.FromMove"/>).</summary>
     internal ImmutableArray<EmitStmt> ImplicitRecordMove(FileModel file, Place record)
     {
         if (!IsImplicitRecord(file, record) || record.Item.IsGroup || !ec.EnabledHere("EC-DATA-INCOMPATIBLE")) return [];
         if (record.Item.Pic?.Category is not PicCategory.Boolean && !(record.Item.Pic?.Category is PicCategory.Numeric && PlaceFacts.HoldsNumericImage(record))) return [];
         var b = Tree.Builder;
-        return [b.Do(new FieldCharacters(Tree).Of(record, deSign: false, SendingRef.SameUsageMove, deviceComma: null))];
+        return io.FromMove(b, file, [b.Do(new FieldCharacters(Tree).Of(record, deSign: false, SendingRef.SameUsageMove, deviceComma: null))]);
     }
 
     /// <summary>The <c>implicitRecord</c> argument, parameter <paramref name="position"/> of <paramref name="statement"/>: that the image sent

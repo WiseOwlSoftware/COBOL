@@ -548,7 +548,7 @@ internal sealed class SequentialIoEmitter(EmitContext ctx, NumericRenderer num, 
     internal static Local StatusBefore(EmitContext ctx, EmitBuilder b) => b.NewLocal(ctx.Names.Next(NameStems.StatusBefore), new PrimitiveType(Primitive.Int32));
 
     /// <summary>The statements of the MOVE a FROM phrase stands for, then the point where the WRITE or REWRITE itself begins. §2023:14.9.51.4 GR5 and
-    /// §2023:14.9.35.4 GR7 make the statement equivalent to that MOVE followed by "the same" statement without the phrase, so a condition the MOVE
+    /// §2023:14.9.35.4 GR7 (GR8 and GR9 for the FILE phrase) make the statement equivalent to that MOVE followed by "the same" statement without the phrase, so a condition the MOVE
     /// sets leaves the I-O status as it was, and one that anything after it sets does not (<see cref="FileConnector.EndAtCondition"/>).
     /// The guard's count is read between the two, when the statement has a guard.</summary>
     public ImmutableArray<EmitStmt> FromMove(EmitBuilder b, FileModel file, ImmutableArray<EmitStmt> move)
