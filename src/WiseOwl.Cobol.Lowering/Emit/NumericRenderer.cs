@@ -213,8 +213,10 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     public NumX Settle(NumX x, in ReceiverContext rcv, bool outermost)
     {
         using var scope = Numeric();
+        if (outermost && rcv.LowOrderBits > 0 && x.Real && !StandardDecimal)
+            return new NumX(K.FloatToScaledBits(x.Node, x.Approximate, rcv.Scale, rcv.Rounding, rcv.LowOrderBits), rcv.Scale);
         return !x.Wide && !x.Exact ? SidiAtTransfer(x, rcv, outermost)
-            : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv), rcv.UnsignedWide)
+            : outermost && rcv.RoundsAtItsScale ? TransferWide(x, rcv.Scale, rcv.Rounding, LandingTaken(rcv), rcv.UnsignedWide, rcv.LowOrderBits)
             : outermost && rcv.LandsAsBinary64
                 ? rcv.UnderflowIsSizeError is { } underflow
                     ? new NumX(K.ExactToBinary64(ExactOperandNode(x), rcv.Rounding, rcv.Single, LandingTaken(rcv), underflow), 0, Real: true)
@@ -264,9 +266,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// store can use, as a MOVE keeps them). The final transfer of <see cref="Settle"/> and a MOVE's store of a function
     /// whose value is wide (<c>MoveEmitter</c>) are the same transfer; every other value passes through. An unsigned 16-byte binary receiver
     /// (<paramref name="unsignedWide"/>, <see cref="ReceiverContext.UnsignedWide"/>) takes the value's magnitude on the unsigned carrier.</summary>
-    internal static NumX TransferWide(NumX x, int toScale, CobolRounding mode, bool checkedTransfer, bool unsignedWide)
+    internal static NumX TransferWide(NumX x, int toScale, CobolRounding mode, bool checkedTransfer, bool unsignedWide, int lowOrderBits)
     {
         using var scope = Numeric();
+        // A native binary receiver of an unchecked transfer keeps the low-order bits of its container (ReceiverContext.LowOrderBits).
+        if ((x.Wide || x.Exact) && !unsignedWide && lowOrderBits > 0)
+            return new NumX(K.ExactToUnscaledBits(ExactOperandNode(x), toScale, mode, lowOrderBits), toScale);
         return unsignedWide && (x.Wide || x.Exact) ? new NumX(K.ExactToUnscaledMagnitude(ExactOperandNode(x), toScale, mode, checkedTransfer), toScale, U: true)
             : x.Wide ? new NumX(K.WideToUnscaled(x.Node, x.Scale, toScale, mode, checkedTransfer), toScale)
             : x.Exact ? new NumX(K.ExactToUnscaled(x.Node, toScale, mode, checkedTransfer), toScale)
@@ -436,14 +441,14 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundIndexRef n)
     {
         using var scope = Numeric();
-        return new(K.B.Load(ctx.RequiredTree("an index read").Places.IndexCellPlace(n.IndexField)), 0);   // an index IS its 1-based occurrence number (§2023:3.5)
+        return new(K.B.Load(ctx.RequiredTree("an index read").Places.IndexCellPlace(n.IndexField)), 0, Digits: PicInfo.LongDigitBound);   // an index IS its 1-based occurrence number (§2023:3.5)
     }
     // The LINAGE-COUNTER register (ISO §2023:8.4.3.14.4 GR1): an unsigned INTEGER read from the file connector —
     // runtime-sourced (only the I-O control system modifies it, §2023:13.18.34.4 GR7b), scale 0.
         public NumX Visit(BoundLinageCounterRef n)
     {
         using var scope = Numeric();
-        return new(K.LinageCounter(UseTierEmitter.FileKey(K.B, n.File, ctx.RequiredTree("a LINAGE-COUNTER read").Self)), 0);
+        return new(K.LinageCounter(UseTierEmitter.FileKey(K.B, n.File, ctx.RequiredTree("a LINAGE-COUNTER read").Self)), 0, Digits: PicInfo.LongDigitBound);
     }
     // LINE-COUNTER / PAGE-COUNTER (ISO §2023:8.4.3.15.4 GR1): unsigned integers read from the report's engine instance,
     // scale 0. This ONE case serves both the relation-condition and MOVE-source paths (both route through the
@@ -453,7 +458,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     {
         using var scope = Numeric();
         var tree = ctx.RequiredTree("a LINE-COUNTER or PAGE-COUNTER read");
-        return new(K.B.Call(n.IsPage ? RuntimeRefs.CobolReport.get_PageCounter : RuntimeRefs.CobolReport.get_LineCounter, tree.Places.ReportEngine(n.Report.CsIndex, n.Depth)), 0);
+        return new(K.B.Call(n.IsPage ? RuntimeRefs.CobolReport.get_PageCounter : RuntimeRefs.CobolReport.get_LineCounter, tree.Places.ReportEngine(n.Report.CsIndex, n.Depth)), 0, Digits: PicInfo.LongDigitBound);
     }
 
     // A SUM counter read (ISO §2023:13.18.54.4 GR4 — the counter is its printable entry's source item): an unscaled
@@ -466,7 +471,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         var tree = ctx.RequiredTree("a report VARYING counter read");
         if (!tree.Places.TryLocal(n.Counter, out var local))
             throw new InvalidOperationException($"the report VARYING counter {LocalNames.Of(n.Counter)} is read where no occurrence of its entry declared it (§2023:13.18.64.3 SR2)");
-        return new(K.B.Load(K.B.LocalAt(local)), 0);
+        return new(K.B.Load(K.B.LocalAt(local)), 0, Digits: PicInfo.LongDigitBound);
     }
     // An OCCURS DEPENDING table's current extent (ISO §2023:13.18.38.4 GR8; the §2023:15.50.4 RV4b / §2023:15.14.4 RV2b channel):
     // CobolTable.OdoExtent over data-name-1's current count — scale 0, EC-BOUND-ODO inside.
@@ -474,7 +479,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         public NumX Visit(BoundPositionRead n)
     {
         using var scope = Numeric();
-        return new(ctx.RequiredTree("a position read").Places.LongPositionOf(n.Value), 0);
+        return new(ctx.RequiredTree("a position read").Places.LongPositionOf(n.Value), 0, Digits: PicInfo.LongDigitBound);
     }
     public NumX Visit(BoundOdoExtent n)
     {
@@ -492,7 +497,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         long maximum = (RecordLayout.Plus(n.FixedWidth, RecordLayout.Product(n.MaxOccurs, n.ElemWidth)) - n.TrailingWidth + n.PositionsPerCharacter - 1) / n.PositionsPerCharacter;
         return new(n.BasedAddress is { } addr
             ? K.B.Conditional(OnPlaces(tree, places => places.PointerIsNull(addr)), K.L(maximum), K.B.Convert(extent, NumNodes.Long, ConversionKind.NumericWiden))
-            : extent, 0);
+            : extent, 0, Digits: PicInfo.LongDigitBound);
     }
     public NumX Visit(BoundBinary n)
     {
@@ -527,7 +532,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         _outermost = outer;
         // Under a standard mode an unsigned-wide operand is an SDIDI operand like any other (§2023:8.8.1.5.2 GR1):
         // lifted by DecOperand's rounding twin, not narrowed through the native Widen funnel Negate applies.
-        return AssertLane(n, Negate(StandardDecimal && v.U ? new NumX(DecOperandNode(v), 0, Dec: true) : v), outer);
+        // So is any value whose bound is the carrier's own, which the conversion may round and the carrier cannot negate (-2^127).
+        return AssertLane(n, Negate(StandardDecimal && LaneOf(v) == NumericLane.Scaled && (v.U || NumericLanes.Negation(Facts(v)).Lane == NumericLane.Wide)
+            ? new NumX(DecOperandNode(v), 0, Dec: true) : v), outer);
     }
     public NumX Visit(BoundPower n)
     {
@@ -597,8 +604,15 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     private NumX ValueOf(BoundIntrinsicCall n)
     {
         using var arithmetic = ctx.InOperationArithmetic(n);   // the returned value's SIDI is its own operation's (§2002:15.3.1)
-        return FunctionValue(Intrinsics.RenderNum(n));
+        return FunctionValue(Bounded(Intrinsics.RenderNum(n)));
     }
+
+    /// <summary>A function's scaled value whose body returns an <c>int</c> or a <c>long</c> (LENGTH, ORD, a position, a date) states that carrier's digit bound, so an
+    /// operation over it is decided on it (<see cref="NumericLanes.DigitBound"/>).</summary>
+    private static NumX Bounded(NumX x) =>
+        x is { Digits: 0, Real: false, Dec: false, Wide: false, Exact: false, U: false }
+        && (x.Node.Type is PrimitiveType { Kind: Primitive.Int64 or Primitive.Int32 })
+            ? x with { Digits = PicInfo.LongDigitBound } : x;
 
     /// <summary>A numeric or integer function's returned value as its consumer reads it: under ARITHMETIC IS STANDARD "the
     /// returned value for numeric and integer functions is contained in a temporary standard intermediate data item"
@@ -981,8 +995,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (op is "+" or "-" or "*") return ExactBinary(op, a, b);
             if (op == "/") return NestedQuotient ? ExactQuotient(a, b) : ExactFinalQuotient(a, b, ctx.CurrentOptions.IntermediateRounding);
         }
-        if (a.Exact) a = LowerWide(a);
-        if (b.Exact) b = LowerWide(b);
+        // A binary64 operation reads an exact value as binary64 itself (RealOf), an infinity included (MAX (I W) + 1).
+        if (a.Exact && lane != NumericLane.Binary64) a = LowerWide(a);
+        if (b.Exact && lane != NumericLane.Binary64) b = LowerWide(b);
         if (lane != NumericLane.Binary64 && (a.Dec || b.Dec))
             return op == "/" && NestedQuotient
                 ? Divide(a, b)
@@ -1127,7 +1142,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// arm is <see cref="CombineNative"/>, and it owes the SAME size-error rules (the
     /// two-arm shape). Where checking is enabled (<see cref="Checked"/>) each operation is the checked runtime twin
     /// of the scaled carrier's: a zero divisor is EC-SIZE-ZERO-DIVIDE (§2023:14.7.5 case 2, as <c>CobolNum.Divide</c>), and
-    /// a result outside binary64 is EC-SIZE-OVERFLOW / -UNDERFLOW (case 5, as <c>AddChecked</c>/<c>SubChecked</c>).
+    /// a result outside binary64 is EC-SIZE-OVERFLOW / -UNDERFLOW (case 5, as <see cref="InCheckedRange"/>).
     /// Unchecked, the sum, difference and product are the bare IEEE operators, exactly as the scaled lane's unchecked
     /// operators wrap; the QUOTIENT is <c>CobolFloat.Div</c>, because a zero divisor is case 2 whether or not checking
     /// is enabled — the same rule <c>CobolNum.Divide</c> and <c>CobolDec.Div</c> keep (the bare
@@ -1356,8 +1371,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             // The final transfer to ONE fixed-point resultant: exact, rounded once at ITS scale with ITS mode. A
             // receiver-less or floating-point context has no such transfer (the bound alone cannot tell the value's
             // magnitude), and a nested product is not it either.
-            // An unsigned 16-byte resultant takes the exact product below: its own landing is Settle's (ReceiverContext.UnsignedWide).
-            if (_outermost && _rcv.RoundsAtItsScale && !_rcv.UnsignedWide && !a.Wide && !b.Wide)
+            // An unsigned 16-byte resultant takes the exact product below, and so does a native binary one that keeps low-order bits: their
+            // own landings are Settle's (ReceiverContext.UnsignedWide, LowOrderBits).
+            if (_outermost && _rcv.RoundsAtItsScale && !_rcv.UnsignedWide && _rcv.LowOrderBits == 0 && !a.Wide && !b.Wide)
                 return new NumX(K.DecMulAtScale(a.Node, a.Scale, b.Node, b.Scale, _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale);
             // ⛔ A NESTED PRODUCT KEEPS EVERY DIGIT: the exact wide form, whenever the operands' digit
             // bounds prove the exact product fits it. Rounding it to 34 digits here — as the SDIDI below does — left
@@ -1511,6 +1527,7 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         if (_outermost && _rcv.RoundsAtItsScale && intermediate != CobolRounding.Prohibited)
             return _rcv.UnsignedWide
                 ? new NumX(K.ExactQuotientMagnitudeAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale, U: true)
+                : _rcv.LowOrderBits > 0 ? new NumX(K.ExactQuotientBitsAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, _rcv.LowOrderBits), _rcv.Scale)
                 : new NumX(K.ExactQuotientAtScale(ExactOperandNode(a), ExactOperandNode(b), _rcv.Scale, _rcv.Rounding, CheckedLanding), _rcv.Scale);
         return new(K.ExactDivToOdd(ExactOperandNode(a), ExactOperandNode(b), K.Mode(intermediate), FinalTransferSignificandDigits), 0, Dec: true);
     }
@@ -1566,25 +1583,26 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // when the value does (CobolExact.Add): the bare operator would ALIGN a value past the lane and end the run unit with
         // EC-SIZE-OVERFLOW (CobolNum.Rescale) for a sum the declared pictures hold and GnuCOBOL's cob_decimal_add (exact, CLAUDE.md rule 1
         // for §2023:8.8.1.3) gives: COMPUTE R = D + F of 1000000000000000001 and 1.01 is 1000000000000000002, and COMPUTE R = FUNCTION
-        // INTEGER (D) + F the same. A sum with NO shift whose operand is itself a container leaves the lane at its top, and that size
-        // error is the documented one (DOC-A.1-179 (1), golden pb91_native_overflow_outside_arithmetic: HIGHEST-ALGEBRAIC + 1).
+        // INTEGER (D) + F the same. A sum with NO shift whose operand is itself a container leaves the lane at its top: it is formed on
+        // the wide form, and is the size error condition where its checking is enabled (InCheckedRange).
         var sum = NumericLanes.Additive(Facts(a), Facts(b));
         int s = sum.Scale;
         if (sum.Lane == NumericLane.Wide)
-            return new NumX(K.WideAdditive(WideAlignedNode(a, s), op == "-", WideAlignedNode(b, s)), s, Digits: sum.Digits, Wide: true,
-                Precision: sum.Precision);
+            return new NumX(InCheckedRange(K.WideAdditive(WideAlignedNode(a, s), op == "-", WideAlignedNode(b, s)), a.Wide || b.Wide), s, Digits: sum.Digits,
+                Wide: true, Precision: sum.Precision);
         if (sum.Lane == NumericLane.Exact) return ExactBinary(op, a, b);
-        int digits = sum.Digits;
-        int? precision = sum.Precision;
-        // Under an ON SIZE ERROR phrase the sum/difference is overflow-checked at the Int128 ENGINE boundary
-        // (AddChecked/SubChecked → OverflowException → the size error condition, §2023:14.7.5 case 5). Reachable: HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5 is Int128.MaxValue itself
-        // (kb/Work R10), where an unchecked `+ 1` wraps to the container's far end and stores with no error.
-        // Without the phrase it stays the bare unchecked operator, like every other engine op.
-        if (RangeChecksOf(SizeChecks.Overflow) is { } taken)
-            return new NumX(K.AddOrSubChecked(op[0], AlignNode(a, s), AlignNode(b, s), taken), s, Digits: digits,
-                Precision: precision);
-        return new NumX(op == "+" ? K.Add(AlignNode(a, s), AlignNode(b, s)) : K.Sub(AlignNode(a, s), AlignNode(b, s)), s, Digits: digits, Precision: precision);
+        return new NumX(op == "+" ? K.Add(AlignNode(a, s), AlignNode(b, s)) : K.Sub(AlignNode(a, s), AlignNode(b, s)), s, Digits: sum.Digits, Precision: sum.Precision);
     }
+
+    /// <summary>⛔ THE RANGE OF THE NATIVE INTERMEDIATE, WHERE EC-SIZE-OVERFLOW IS CHECKED (§2023:14.7.5 case 5; DOC-A.1-179): a sum, a difference or a
+    /// negation of values the <see cref="Int128"/> carrier holds, formed on the wide form because its bound does not prove that the carrier holds the
+    /// result (HIGHEST-ALGEBRAIC of <c>PIC S9(19) COMP-5</c> plus 1), raises the size error condition where the result leaves the carrier. Unchecked it is the
+    /// exact value. An operand that is wide itself (<paramref name="fromWide"/>: a nested product) has no such range: a product is exact either way.</summary>
+    private EmitExpr InCheckedRange(EmitExpr wide, bool fromWide) =>
+        !fromWide && RangeChecksOf(SizeChecks.Overflow) is { } taken ? K.WideInIntermediateRange(wide, taken) : wide;
+
+    /// <summary>Whether the operation being rendered checks the range of its native intermediate (<see cref="InCheckedRange"/>).</summary>
+    internal bool ChecksIntermediateRange => RangeChecksOf(SizeChecks.Overflow) is not null;
 
     /// <summary>Rescale a value's unscaled long up to <paramref name="toScale"/> (widening only here → exact).
     /// <para>⛔ TOTAL OVER THE CARRIER KINDS, and it has to be: a <c>Real</c> (binary64) operand reaches the
@@ -1907,15 +1925,16 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
     /// question <see cref="Power"/>'s exact arms and the type 6 classifier ask.</summary>
     private static bool IsIntegerByValue(NumX x) => NumericLanes.IsIntegerByValue(LaneOf(x), x.Scale);
 
-    private static NumX Negate(NumX x)
+    private NumX Negate(NumX x)
     {
         using var scope = Numeric();
+        if (x.U) x = DeU(x);   // negation is arithmetic — the Widen funnel applies
+        if (x is { Real: false, Dec: false, Exact: false } && NumericLanes.Negation(Facts(x)) is { Lane: NumericLane.Wide } wide)
+            return new NumX(InCheckedRange(K.WideNegate(WideOperand(x)), x.Wide), x.Scale, Digits: wide.Digits, Wide: true, Precision: x.Precision);
         return x.Real ? new NumX(K.FloatNegate(RealOf(x)), 0, Real: true, Approximate: x.Approximate)
             : x.Dec ? new NumX(K.DecNegate(x.Node), 0, Dec: true, Precision: x.Precision,
                 WithPrecision: x.WithPrecision is null ? null : K.DecWithPrecisionNegate(x.WithPrecision))
-            : x.Wide ? new NumX(K.WideNegate(x.Node), x.Scale, Digits: x.Digits, Wide: true, Precision: x.Precision)
             : x.Exact ? new NumX(K.ExactNegate(x.Node), 0, Exact: true, Precision: x.Precision)
-            : x.U ? new NumX(K.NegScaled(DeU(x).Node), x.Scale, Digits: x.Digits)   // negation is arithmetic — the Widen funnel applies
             : new NumX(K.NegScaled(x.Node), x.Scale, Digits: x.Digits, Precision: x.Precision);
     }
 

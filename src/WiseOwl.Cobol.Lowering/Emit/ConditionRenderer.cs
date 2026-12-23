@@ -492,8 +492,6 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
              rr = num.AsNum(r.Right, ReceiverContext.None with { Scale = Math.Max(held, StaticScaleOf(r.Left)) }, keepWide: true);
         if (num.CompareWideNode(l, rr) is { } wideCompare)
             return nodes.Against0(r.Op, wideCompare);
-        l = NumericRenderer.LowerWide(l);
-        rr = NumericRenderer.LowerWide(rr);
         // A float operand under NATIVE arithmetic (D16): compare the algebraic values natively in IEEE double
         // (§2023:8.8.4.2.4 — "When native arithmetic is in effect, comparison proceeds by the rules of native
         // arithmetic."). IEEE NaN-unordered (every relation but != is false) and +0.0 == -0.0 fall out of C# —
@@ -505,6 +503,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // a float item to its exact value, an engine-produced approximation to its shortest round-trip decimal (NumericRenderer.DecOperand).
         if ((l.Real || rr.Real) && !num.StandardDecimal && DialectBehaviors.IsActive(DialectBehavior.NativeArithmeticComparison, ctx.Data.DialectLevel))
             return nodes.CompareValues(r.Op, NumericRenderer.RealOf(l), NumericRenderer.RealOf(rr));
+        l = NumericRenderer.LowerWide(l);
+        rr = NumericRenderer.LowerWide(rr);
         // Under standard-decimal, §2023:8.8.4.2.4 requires EACH operand converted to standard-decimal intermediate form
         // and compared decimally — a float lifts via the §2023:8.8.1.5.1 float→SDIDI conversion (DecOperand →
         // CobolDec.FromBinary64: its exact value, so a COMP-2 holding 0.1 is NOT equal to the literal 0.1) and a fixed operand lifts EXACTLY (CobolDec.From), preserving decimal precision that a

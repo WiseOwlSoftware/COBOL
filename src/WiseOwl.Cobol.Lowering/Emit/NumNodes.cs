@@ -94,10 +94,6 @@ internal readonly struct NumNodes(EmitBuilder b)
 
     private static string Pow10(int digits) => "1" + new string('0', digits);
 
-    /// <summary><c>CobolNum.AddChecked</c> / <c>SubChecked</c>: the sum or difference of two scaled values that raises EC-SIZE-OVERFLOW where <paramref name="taken"/> enables it.</summary>
-    public EmitExpr AddOrSubChecked(char op, EmitExpr left, EmitExpr right, EmitExpr taken) =>
-        b.Call(op == '+' ? RuntimeRefs.CobolNum.AddChecked : RuntimeRefs.CobolNum.SubChecked, null, W(left), W(right), taken);
-
     /// <summary><c>CobolNum.Divide</c>: the quotient of two scaled values at <paramref name="resultScale"/>, rounded by <paramref name="mode"/>.</summary>
     public EmitExpr Divide(EmitExpr a, int aScale, EmitExpr c, int cScale, int resultScale, CobolRounding mode) =>
         b.Call(RuntimeRefs.CobolNum.Divide, null, W(a), I(aScale), W(c), I(cScale), I(resultScale), Mode(mode));
@@ -214,6 +210,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     public EmitExpr WideUp(EmitExpr wide, int digits) => digits == 0 ? wide : b.Call(RuntimeRefs.CobolWide.Up, null, wide, I(digits));
     /// <summary><c>CobolWide.Add</c> or <c>Sub</c>.</summary>
     public EmitExpr WideAdditive(EmitExpr left, bool subtract, EmitExpr right) => b.Call(subtract ? RuntimeRefs.CobolWide.Sub : RuntimeRefs.CobolWide.Add, null, left, right);
+    /// <summary><c>CobolWide.InIntermediateRange(value, taken)</c>.</summary>
+    public EmitExpr WideInIntermediateRange(EmitExpr wide, EmitExpr taken) => b.Call(RuntimeRefs.CobolWide.InIntermediateRange, null, wide, taken);
     /// <summary><c>CobolWide.Mul</c>.</summary>
     public EmitExpr WideMul(EmitExpr left, EmitExpr right) => b.Call(RuntimeRefs.CobolWide.Mul, null, left, right);
     /// <summary><c>CobolWide.Negate</c>.</summary>
@@ -325,6 +323,15 @@ internal readonly struct NumNodes(EmitBuilder b)
         b.Call(RuntimeRefs.CobolExact.ToUnscaledMagnitude, exact, I(toScale), Mode(mode), Flag(checkedTransfer));
     /// <summary><c>(exact).Image</c>.</summary>
     public EmitExpr ExactImage(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_Image, exact);
+    /// <summary><c>(exact).ToUnscaledBits(toScale, mode, bits)</c>.</summary>
+    public EmitExpr ExactToUnscaledBits(EmitExpr exact, int toScale, CobolRounding mode, int bits) =>
+        b.Call(RuntimeRefs.CobolExact.ToUnscaledBits, exact, I(toScale), Mode(mode), I(bits));
+    /// <summary><c>CobolExact.QuotientBitsAtScale</c>.</summary>
+    public EmitExpr ExactQuotientBitsAtScale(EmitExpr left, EmitExpr right, int toScale, CobolRounding mode, int bits) =>
+        b.Call(RuntimeRefs.CobolExact.QuotientBitsAtScale, null, left, right, I(toScale), Mode(mode), I(bits));
+    /// <summary><c>CobolFloat.ToScaledBits</c> or its approximation twin.</summary>
+    public EmitExpr FloatToScaledBits(EmitExpr real, bool approximate, int toScale, CobolRounding mode, int bits) =>
+        b.Call(approximate ? RuntimeRefs.CobolFloat.ToScaledApproximationBits : RuntimeRefs.CobolFloat.ToScaledBits, null, real, I(toScale), Mode(mode), I(bits));
     /// <summary><c>(exact).ImageWithPrecision</c>.</summary>
     public EmitExpr ExactImageWithPrecision(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.get_ImageWithPrecision, exact);
     /// <summary><c>(exact).ToDouble()</c>.</summary>

@@ -1622,7 +1622,8 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     /// implementor's, and §2023:15.4.1 the returned value's characteristics; for that latitude CLAUDE.md rule 1 makes GnuCOBOL the
     /// answer, and its argument temporary is arbitrary-precision. The argument does not reach the function as its 34-digit
     /// round-to-odd image: that would make <c>ABS (BIG * BIG * K3)</c> show <c>…100000</c> for <c>…000999</c>, and MOD of it by 1000 0 for 999.</para>
-    /// <para>WHEN. Some argument is wide and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
+    /// <para>WHEN. Some argument is wide, or the value may pass the carrier of arguments that are not
+    /// (<see cref="IntrinsicCarrierRules.ValueMayPassTheLane"/>), and none is an SDIDI, a binary64 or a run-time-scaled exact value (<c>NumX.Exact</c>, an
     /// expression in which a wide value met an SDIDI operand, whose scale no aligned body can know; a call with one
     /// returns its value on the SDIDI, and
     /// takes the wide argument there EXACTLY: <see cref="RenderDec"/>'s native arms over <see cref="ExactValueArgList"/>,
@@ -1645,10 +1646,17 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
     {
         // Only a computed operand (an arithmetic expression, a nested call) can be wide; a call over data items and literals is
         // answered here without rendering its arguments a further time.
-        if (num.StandardDecimal || !ic.Args.Any(a => a is BoundComputedOperand)) return null;
+        bool grows = IntrinsicCarrierRules.GrowsPastArguments(ic.Sig.Name) && !num.ChecksIntermediateRange;
+        if (num.StandardDecimal || !grows && !ic.Args.Any(a => a is BoundComputedOperand)) return null;
         var xs = Enumerable.Range(0, ic.Args.Count).Select(i => ArgShape(ic, i, lowered: false)).ToList();
         if (xs.Count == 1 && xs[0].Exact) return RenderExactUnary(ic.Sig.Name, RawWideArg(ic, 0));
-        if (!xs.Any(x => x.Wide) || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
+        if (xs.Count == 0 || xs.Any(x => x.Dec || x.Real || x.Exact)) return null;
+        // ⛔ OR NO ARGUMENT IS WIDE AND THE VALUE MAY BE: the sum of two 16-byte binary items, the magnitude of the least of them. The Int128 bodies
+        // raise the size error condition there, which is right where its checking is enabled (DOC-A.1-179) and ends the run unit where it is not.
+        // An argument on the unsigned carrier keeps those bodies: ABS of it is the argument itself, and a sum narrows it first (DeU).
+        // So does a list whose ALIGNMENT leaves the lane, whose own arm follows.
+        if (!xs.Any(x => x.Wide) && !(grows && !xs.Any(x => x.U) && IntrinsicCarrierRules.ValueMayPassTheLane(ic.Sig.Name, WideArguments(ic, xs))
+            && !(IntrinsicCarrierRules.ValueStandsAtTheCommonScale(ic.Sig.Name) && AlignmentMayLeaveCarrier(ic)))) return null;
 
         int s = xs.Max(x => x.Scale);
         int one = xs[0].Scale;

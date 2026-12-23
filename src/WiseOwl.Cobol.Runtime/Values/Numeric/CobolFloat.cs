@@ -255,6 +255,12 @@ public static class CobolFloat
         return r;
     }
 
+    /// <summary><see cref="StoreChecked"/> of an exact value. A selected float item's NaN or infinity (<c>MOVE FUNCTION MAX (I W)</c>) is
+    /// stored as the item's own MOVE stores it.</summary>
+    [GeneratedCodeCallable]
+    public static double StoreExactChecked(CobolExact src, bool single) =>
+        !src.IsNonFinite(out double content) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
+
     // ── THE ONE binary64 → scaled-integer landing ────────────────────────────────────────────
 
     /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
@@ -360,7 +366,7 @@ public static class CobolFloat
         if (TryExactScaled(v, scale, mode, out Int128 landed)) return landed;
         // §2023:14.7.5 case 3 for a float→fixed FINAL TRANSFER no fixed-point receiver can hold because the carrier
         // cannot: the SDIDI lane's CobolDec.ToUnscaledChecked raises the same condition for the same fact.
-        throw CobolSizeError.BeyondCarrier("a float result");
+        throw CobolSizeError.BeyondCarrier("a float result", mode);
     }
 
     /// <summary>The INTERMEDIATE landing of a binary64 — for a consumer that has no store and so no capacity check of
@@ -394,13 +400,26 @@ public static class CobolFloat
     /// saturation sentinel, which has no capacity check downstream to expose it. A non-finite value (NaN, ±Infinity —
     /// EC-DATA-NOT-FINITE at the sending read under checking, §2023:14.6.13.2 GR3; with checking off the receiving
     /// operand's disposition is the implementor's, §2023:14.6.13.1.3 GR8) lands as ZERO: not a number, no digits — the
-    /// disposition <see cref="ToScaled"/> already gave NaN.</summary>
+    /// disposition <see cref="ToScaled"/> already gave NaN. Under <see cref="CobolRounding.Prohibited"/> it IS <see cref="ToScaled"/>: no fixed-point resultant
+    /// represents an infinity or a value past the carrier exactly, so rule 7 of §2023:14.7.4.3 keeps the resultant instead.</summary>
     [GeneratedCodeCallable]
     public static Int128 ToScaledUnchecked(double v, int scale, CobolRounding mode)
     {
+        if (mode == CobolRounding.Prohibited) return ToScaled(v, scale, mode);
         if (!double.IsFinite(v)) return Int128.Zero;
         return TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderDigitsOfBinary64(v, scale, mode);
     }
+
+    /// <summary><see cref="ToScaledUnchecked"/> into a native binary container of <paramref name="bits"/> bits, which keeps the low-order bits of a value past the
+    /// carrier (<see cref="CobolExact.ToUnscaledBits"/>).</summary>
+    [GeneratedCodeCallable]
+    public static Int128 ToScaledBits(double v, int scale, CobolRounding mode, int bits) =>
+        !double.IsFinite(v) ? Int128.Zero : TryExactScaled(v, scale, mode, out Int128 landed) ? landed : CobolBig.LowOrderBitsOfBinary64(v, scale, mode, bits);
+
+    /// <summary><see cref="ToScaledBits"/> of an approximation, by its shortest round-trip decimal.</summary>
+    [GeneratedCodeCallable]
+    public static Int128 ToScaledApproximationBits(double v, int scale, CobolRounding mode, int bits) =>
+        !double.IsFinite(v) ? Int128.Zero : CobolDec.FromApproximation(v).ToUnscaledBits(scale, mode, bits);
 
     // ── THE APPROXIMATION'S THREE LANDINGS ────────────────────────────────────────────────
     // An engine-produced APPROXIMATION (a §2023:15.4.1 function's returned value, a non-integer native power) is not a
@@ -470,7 +489,7 @@ public static class CobolFloat
     }
 
     /// <summary>The CHECKED native binary64 sum — emitted where a range condition's checking is enabled (an ON SIZE
-    /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <c>CobolNum.AddChecked</c> on the scaled carrier. A sum of
+    /// ERROR phrase, EC-SIZE-OVERFLOW checking), the twin of <see cref="CobolWide.InIntermediateRange"/> on the scaled carrier. A sum of
     /// finite binary64 values that is nonzero is never rounded to zero (every such sum is a multiple of the smallest
     /// subnormal), so only the overflow half applies. <paramref name="taken"/>: see <see cref="InBinary64Range"/>.</summary>
     [GeneratedCodeCallable]

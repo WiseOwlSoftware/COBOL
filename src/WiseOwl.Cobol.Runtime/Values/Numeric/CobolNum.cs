@@ -96,7 +96,7 @@ public static partial class CobolNum
     public static Int128 RescaleChecked(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (!WideningFits(value, toScale - fromScale))
-            throw CobolSizeError.AlignmentTruncation(toScale);
+            throw CobolSizeError.AlignmentTruncation(toScale, mode);
         return Rescale(value, fromScale, toScale, mode);
     }
 
@@ -127,6 +127,7 @@ public static partial class CobolNum
     public static Int128 Store(Int128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, valueScale, receiver, mode, out Int128 exact), exact);
         // Native two's-complement width (COMP-5 / BINARY-CHAR family): 2^bits divides the carrier's own 2^128 wrap, so
         // the plain alignment's residue is exact without a decimal cap.
         Int128 aligned = receiver.Truncation == NumericTruncation.BinaryCapacity
@@ -134,6 +135,12 @@ public static partial class CobolNum
             : RescaleStoreCap(value, valueScale, receiver.FractionScale, mode);
         return Commit(aligned, receiver);
     }
+
+    /// <summary>⛔ THE UNCHECKED STORE UNDER ROUNDED MODE IS PROHIBITED: the checked store's answer, or the raise of §2023:14.7.4.3 GR7. "Cannot be represented
+    /// exactly in the resultant identifier" is asked of the whole value, so one with more integer digits than the receiver (12345 into PIC 9(3)) is refused as one with
+    /// more fraction digits is, and no digit of it is stored whether or not checking is enabled (docs/conformance DOC-A.1-70). The statement's keep
+    /// (<c>SizeErrorScope.KeepsOnProhibitedInexact</c>) takes the raise, and the resultant is unchanged.</summary>
+    private static Int128 ExactOnly(bool represented, Int128 stored) => represented ? stored : throw CobolSizeError.ProhibitedInexact();
 
     /// <summary>
     /// Store an arithmetic result with SIZE ERROR checking (ISO §2023:14.7.5 phase-b): rescale to the receiver scale
@@ -170,10 +177,12 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 Store(CobolDec value, in NumProfile receiver, CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStore(value, receiver, mode, out Int128 exact), exact);
         // The UNSIGNED 16-BYTE container: its magnitude range [0, 2^128) is past the Int128 landing.
         if (HoldsPastInt128(receiver))
             return unchecked((Int128)value.ToUnscaledMagnitude(receiver.FractionScale, mode, checkedTransfer: false));
-        return Commit(value.ToUnscaled(receiver.FractionScale, mode), receiver);
+        return Commit(receiver.Truncation == NumericTruncation.BinaryCapacity
+            ? value.ToUnscaledBits(receiver.FractionScale, mode, 8 * receiver.StorageLength) : value.ToUnscaled(receiver.FractionScale, mode), receiver);
     }
 
     /// <summary>Does this receiver's container hold a value past <see cref="Int128.MaxValue"/> — an UNSIGNED 16-byte
@@ -396,6 +405,7 @@ public static partial class CobolNum
     public static Int128 StoreU(UInt128 value, int valueScale, in NumProfile receiver,
         CobolRounding mode = CobolRounding.Truncation)
     {
+        if (mode == CobolRounding.Prohibited) return ExactOnly(TryStoreU(value, valueScale, receiver, mode, out Int128 exact), exact);
         UInt128 capacity = receiver.Truncation == NumericTruncation.BinaryCapacity
             ? BinaryModulusU(8 * receiver.StorageLength) : Pow10U(receiver.Digits);
         return CommitU(RescaleU(value, valueScale, receiver.FractionScale, mode, capacity), receiver);
@@ -481,6 +491,7 @@ public static partial class CobolNum
     public static Int128 RescaleStoreCap(Int128 value, int fromScale, int toScale, CobolRounding mode)
     {
         if (toScale <= fromScale) return Rescale(value, fromScale, toScale, mode);
+        if (mode == CobolRounding.Prohibited) return RescaleChecked(value, fromScale, toScale, mode);   // no low-order digits of a value rule 7 refuses
         int shift = toScale - fromScale;
         if (value == 0) return 0;
         bool neg = value < 0;
@@ -513,6 +524,7 @@ public static partial class CobolNum
     [GeneratedCodeCallable]
     public static Int128 RescaleStoreCapU(UInt128 value, int fromScale, int toScale, CobolRounding mode)
     {
+        if (mode == CobolRounding.Prohibited) return RescaleCheckedU(value, fromScale, toScale, mode);   // no low-order digits of a value rule 7 refuses
         UInt128 cap = Pow10U(38);
         return toScale < fromScale
             ? (Int128)(Narrowed(value, fromScale - toScale, mode) % cap)
@@ -535,7 +547,7 @@ public static partial class CobolNum
             : up < 0 ? Narrowed(value, -up, mode)
             : value;
         if (v > (UInt128)Int128.MaxValue)
-            throw CobolSizeError.AlignmentTruncation(toScale);
+            throw CobolSizeError.AlignmentTruncation(toScale, mode);
         return (Int128)v;
     }
 
@@ -833,37 +845,6 @@ public static partial class CobolNum
     /// <summary><see cref="HasFraction(Int128, int)"/> for an UNSIGNED-WIDE value.</summary>
     internal static bool HasFraction(UInt128 unscaled, int scale) =>
         scale > 0 && unscaled % Pow10U(scale) != 0;
-
-    /// <summary>The checked sum and difference of the scaled Int128 lane (§2023:14.7.5 case 5, kb/Work R10): a
-    /// sum/difference at the very top of a 16-byte BinaryCapacity container can exceed the Int128
-    /// engine itself (HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5 is exactly <see cref="Int128.MaxValue"/>, so
-    /// <c>ADD 1</c> overflows the CARRIER, not merely the receiver), and an unchecked <c>+</c> would wrap to
-    /// the far end of the container and store "in range" with NO size error. Emitted inside a statement that
-    /// carries an ON SIZE ERROR phrase and in the receiver-less renders of an EC-SIZE-checked
-    /// statement — elsewhere an add stays a bare unchecked <c>+</c>. (A product has no checked twin: the renderer forms
-    /// one whose digit bound may leave the carrier exactly, on the 256-bit lane or the SDIDI.) Raises
-    /// <see cref="CobolSizeError"/> (the size error condition), never a bare OverflowException.
-    /// <para><paramref name="taken"/>: the raise is EC-SIZE-OVERFLOW, so it stands only where that
-    /// condition's checking is enabled; without <see cref="SizeChecks.Overflow"/> the not-enabled disposition is the bare
-    /// operator's wrap (DOC-A.1-70), exactly as in a statement that checks nothing. A statement chooses this kernel at
-    /// compile time only when it takes the condition; the report compose, compiled once for every presenting statement,
-    /// passes the presenting statement's enablement at run time.</para></summary>
-    [GeneratedCodeCallable]
-    public static Int128 AddChecked(Int128 a, Int128 b, SizeChecks taken)
-    {
-        if ((taken & SizeChecks.Overflow) == 0) return unchecked(a + b);
-        try { return checked(a + b); }
-        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate sum exceeds the Int128 carrier"); }
-    }
-
-    /// <inheritdoc cref="AddChecked"/>
-    [GeneratedCodeCallable]
-    public static Int128 SubChecked(Int128 a, Int128 b, SizeChecks taken)
-    {
-        if ((taken & SizeChecks.Overflow) == 0) return unchecked(a - b);
-        try { return checked(a - b); }
-        catch (OverflowException) { throw CobolSizeError.Overflow("intermediate difference exceeds the Int128 carrier"); }
-    }
 
     /// <summary>
     /// The COBOL DISPLAY image of a fixed-point value: its unscaled digits, zero-padded on the left to the

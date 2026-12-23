@@ -14,11 +14,11 @@
       *> USE declarative runs and RESUME AT NEXT STATEMENT continues after the offending statement (#5); an enclosing
       *> exception-checking PERFORM's WHEN handler runs (#4); an arithmetic statement's own ON SIZE ERROR still takes
       *> precedence (#1). Before PB91 the checked kernels were selected only by the arithmetic statement's phrase, so
-      *> `IF A * A > 5` wrapped silently (item 179 (1) documents the wrap for the checking-OFF case only) and a
+      *> `IF A * A > 5` wrapped silently and a
       *> zero divisor in a condition returned 0.
       *> WHAT STILL LEAVES THE NATIVE INTERMEDIATE: a SUM at the top of the Int128 carrier. S holds
       *> HIGHEST-ALGEBRAIC of PIC S9(19) COMP-5, 2^127 - 1 (15.43.4 r2, DOC-A.1-208), so S + 1 is a value no
-      *> Int128 intermediate holds, and every overflowing leg below adds to it (the checked AddChecked kernel).
+      *> Int128 intermediate holds, and every overflowing leg below adds to it (the checked range of a sum).
       *> A PRODUCT never leaves it (kb/Work PB1143, PB3538): A = 10^20 - 1, A * A is about 10^40 and is formed
       *> exactly (the 256-bit lane, the SDIDI past 77 digits), and so is the product of two FUNCTION ABS(A)
       *> values - an operand with no digit bound of its own is bounded by its Int128 carrier - so R7 and R8 are

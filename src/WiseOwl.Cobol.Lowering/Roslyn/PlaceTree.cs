@@ -67,6 +67,7 @@ internal sealed partial class PlaceTree
     private readonly ImmutableArray<ModuleType> _containers;
     private readonly IReadOnlyDictionary<string, bool> _pointerFields;
     private readonly Dictionary<MethodLocal, Local> _locals = [];
+    private readonly Dictionary<MethodLocal, int> _identified = [];
 
     /// <summary>The renderer of a <see cref="PositionEvaluated"/> (<c>ClauseSubscriptMembers.Call</c>), wired by the unit's emitters.</summary>
     internal Func<PositionEvaluated, EmitExpr>? EvaluatedPosition { get; set; }
@@ -177,6 +178,14 @@ internal sealed partial class PlaceTree
     {
         if (!_textLocals.TryGetValue(identity, out var adopted)) _textLocals[identity] = adopted = _b.NewLocal(LocalNames.Of(identity), type);
         return adopted;
+    }
+
+    /// <summary>How many times an identification point declared <paramref name="identity"/> before this one (<see cref="PlaceIdentification.Declare"/>), which counts it.</summary>
+    public int TimesIdentified(MethodLocal identity)
+    {
+        int before = _identified.GetValueOrDefault(identity);
+        _identified[identity] = before + 1;
+        return before;
     }
 
     /// <summary>The local a family declared for <paramref name="identity"/> (<see cref="Declare"/>), or false when no family declared it.</summary>

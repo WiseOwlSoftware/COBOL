@@ -93,7 +93,11 @@ internal static class PlaceIdentification
                 body.Add(b.Do(b.Store(b.LocalAt(declared), value)));
                 continue;
             }
-            var local = b.NewLocal(LocalNames.Of(fragment.Local), value.Type);
+            // A step the statement runs at several points (an operand of every implicit INITIALIZE or OPEN statement, a PERFORM's AFTER … FROM set at the
+            // start and again in the loop around it) declares its locals at each, in one C# scope or in one inside the other, so each declaration has a name of its own.
+            string name = LocalNames.Of(fragment.Local);
+            int before = tree.Places.TimesIdentified(fragment.Local);
+            var local = b.NewLocal(before == 0 ? name : $"{name}_{before}", value.Type);
             body.Add(b.LocalDecl(local, value));
             tree.Places.Declare(fragment.Local, local);
         }

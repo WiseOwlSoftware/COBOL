@@ -371,9 +371,7 @@ internal sealed class StringEmitter(EmitContext ctx, NumericRenderer num, Numeri
         // acted upon; without an overlap that is "its value at the beginning plus the count". Stored BEFORE the pointer
         // so that, when both name one item, the pointer is the last value stored (D-UNS3; libcob cob_unstring_finish).
         if (s.Tallying is { } t)
-            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreArith(t,
-                new NumX(nodes.Add(NumericRenderer.AlignNode(num.AsNum(new BoundFieldOperand(t), ReceiverContext.None), 0), Load(tly)), 0),
-                CobolRounding.Truncation)));
+            body.AddRange(brackets.Receive(t, null, () => numericStore.StoreSum(t, "+", new NumX(Load(tly), 0))));
         // GR13 — stored only when the pointer moved (as in STRING), so a pointer that
         // was out of range before any examination keeps its exact value.
         if (s.Pointer is { } p)
