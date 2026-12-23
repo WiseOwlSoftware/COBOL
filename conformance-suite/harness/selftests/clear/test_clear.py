@@ -39,6 +39,8 @@ def case_00_the_candidates_are_the_marked_tests_accepted_at_the_edition(expect):
     expect.equal("at 2002 the same rule: a wiseowl/ test, an unassigned test and a portable test are no candidates",
                  [c.test_id for c in T.candidates(cases, "2002")], ["a", "c", "e", "f", "i"])
     expect.equal("named folders narrow the candidates", [c.test_id for c in T.candidates(cases, "2002", ["G"])], ["i"])
+    expect.equal("so does a named test of a folder", [c.test_id for c in T.candidates(cases, "2002", ["G", "F/c.cob"])],
+                 ["c", "i"])
     expect.equal("the mark's removal takes its one line and nothing else",
                  T.strip_mark(HEAD.format(id="a", accept="[85]") + "body\n"),
                  HEAD.format(id="a", accept="[85]").replace("*> portable: unverified\n", "") + "body\n")

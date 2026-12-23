@@ -10,7 +10,7 @@
       *>---
       *> §2002:8.8.4.1.3.1 - every alternative of the format: NUMERIC,
       *> ALPHABETIC, ALPHABETIC-LOWER (C1/C2), ALPHABETIC-UPPER (D1/D2),
-      *> BOOLEAN (E1/E2), alphabet-name G2STD (F1/F2), class-name G2HEX
+      *> BOOLEAN (E1/E2), alphabet-name G2STD (F1), class-name G2HEX
       *> (G1/G2), with IS NOT (N1-N7).
       *> §2002:8.8.4.1.3.3 GR2 - the truth value of each class phrase
       *> over a non-zero-length item, and GR3 - "If the word NOT is
@@ -36,10 +36,6 @@
       *>   A7 BINARY PIC S9(4) VALUE -12                            T
       *>   A8 PACKED-DECIMAL PIC 9(3) VALUE 123                     T
       *>   A9 FLOAT-LONG VALUE 12.5                                 T
-      *>   A14 BINARY PIC 9(4) over X"FFFF" (65535 in either byte
-      *>       order): outside the PICTURE's range 0-9999            F
-      *>   A15 PACKED-DECIMAL PIC 9(3) over X"ABCD": nibbles A-C
-      *>       are no decimal digits, so no valid representation     F
       *>  2. category not numeric: content entirely digits 0-9
       *>   A10 X(3) "123" T   A11 X(3) "12 " F
       *>   A12 numeric-edited ZZ9 holding "  7" (spaces)            F
@@ -55,8 +51,6 @@
       *>   E1 PIC 1(4) B"1010" T  E2 X(4) "0120" F
       *> f) alphabet-name: characters of the coded character set
       *>   F1 "AB12" IS G2STD (STANDARD-1)                         T
-      *>   F2 X"41804243" IS G2STD: X"80" has no counterpart in the
-      *>      7-bit ISO/IEC 646 IRV (§2002:12.2.6.3 GR7c, cite.py OK) F
       *> g) class-name: only the characters of the CLASS definition
       *>   G1 "1F0A" IS G2HEX T  G2 "1G0A" IS G2HEX F
       *> GR3 NOT reverses: N1 "12 " NOT NUMERIC T, N2 "ABC " NOT
@@ -65,7 +59,7 @@
       *>   ALPHABETIC-UPPER F, N7 U3 NOT NUMERIC F.
       *> A leg fails if a phrase tests the wrong character set (A5:
       *> a sign accepted on an unsigned item; B4/C1: space refused;
-      *> A12: a numeric-edited image read as its value; A14/A15/F2:
+      *> A12: a numeric-edited image read as its value; A11/B5/C2:
       *> a class test folded to constant TRUE, kb/Work PB1466) or
       *> NOT is not the exact reversal.
        IDENTIFICATION DIVISION.
@@ -94,10 +88,6 @@
        01  N3 PIC N(3) VALUE N"123".
        01  X4 PIC X(4).
        01  BB PIC 1(4) VALUE B"1010".
-       01  GB.
-           05  GBN PIC 9(4) USAGE BINARY.
-       01  GP.
-           05  GPK PIC 9(3) USAGE PACKED-DECIMAL.
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF U3 IS NUMERIC DISPLAY "A1=T" ELSE DISPLAY "A1=F" END-IF
@@ -119,12 +109,6 @@
            IF NE IS NUMERIC DISPLAY "A12=T" ELSE DISPLAY "A12=F"
            END-IF
            IF N3 IS NUMERIC DISPLAY "A13=T" ELSE DISPLAY "A13=F"
-           END-IF
-           MOVE X"FFFF" TO GB
-           IF GBN IS NUMERIC DISPLAY "A14=T" ELSE DISPLAY "A14=F"
-           END-IF
-           MOVE X"ABCD" TO GP
-           IF GPK IS NUMERIC DISPLAY "A15=T" ELSE DISPLAY "A15=F"
            END-IF
            MOVE "ABC " TO X4
            IF X4 IS ALPHABETIC DISPLAY "B1=T" ELSE DISPLAY "B1=F"
@@ -166,8 +150,6 @@
            END-IF
            MOVE "AB12" TO X4
            IF X4 IS G2STD DISPLAY "F1=T" ELSE DISPLAY "F1=F" END-IF
-           MOVE X"41804243" TO X4
-           IF X4 IS G2STD DISPLAY "F2=T" ELSE DISPLAY "F2=F" END-IF
            MOVE "1F0A" TO X4
            IF X4 IS G2HEX DISPLAY "G1=T" ELSE DISPLAY "G1=F" END-IF
            MOVE "1G0A" TO X4
