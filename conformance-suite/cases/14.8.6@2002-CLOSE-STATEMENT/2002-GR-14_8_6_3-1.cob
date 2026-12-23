@@ -5,11 +5,13 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2002:14.8.6.3 GR1 (CLOSE statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.6.3 GR1: "If the file connector is not open, the
+      *> CLOSE statement is unsuccessful and the I-O status indicator
+      *> for the file connector is set to '42'." F1 is opened,
+      *> written and closed, status 00; the second CLOSE finds the
+      *> file connector not open. The USE procedure shows the status
+      *> and ends the run unit, because what follows a critical
+      *> status is the implementor's.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLOSE42.
        ENVIRONMENT DIVISION.
@@ -23,16 +25,22 @@
        FD  F1.
        01  F1-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01  WS-STAT PIC XX VALUE "00".
+       01  WS-STAT PIC XX VALUE SPACES.
        PROCEDURE DIVISION.
        DECLARATIVES.
        F1-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F1.
        F1-ERR-PARA.
-           DISPLAY "DECL " WS-STAT.
+           DISPLAY "NOT OPEN " WS-STAT
+           STOP RUN.
        END DECLARATIVES.
-       MAIN SECTION.
+       MAIN-S SECTION.
        MAIN-PARA.
+           OPEN OUTPUT F1
+           MOVE "RECORD" TO F1-REC
+           WRITE F1-REC
            CLOSE F1
-           DISPLAY "STATUS " WS-STAT
+           DISPLAY "OPEN " WS-STAT
+           CLOSE F1
+           DISPLAY "NO DECLARATIVE " WS-STAT
            STOP RUN.
