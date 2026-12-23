@@ -987,8 +987,9 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
             if (op is "+" or "-" or "*") return ExactBinary(op, a, b);
             if (op == "/") return NestedQuotient ? ExactQuotient(a, b) : ExactFinalQuotient(a, b, ctx.CurrentOptions.IntermediateRounding);
         }
-        if (a.Exact) a = LowerWide(a);
-        if (b.Exact) b = LowerWide(b);
+        // A binary64 operation reads an exact value as binary64 itself (RealOf), an infinity included (MAX (I W) + 1).
+        if (a.Exact && lane != NumericLane.Binary64) a = LowerWide(a);
+        if (b.Exact && lane != NumericLane.Binary64) b = LowerWide(b);
         if (lane != NumericLane.Binary64 && (a.Dec || b.Dec))
             return op == "/" && NestedQuotient
                 ? Divide(a, b)

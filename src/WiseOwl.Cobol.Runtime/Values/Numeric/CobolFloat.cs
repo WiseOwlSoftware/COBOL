@@ -255,6 +255,12 @@ public static class CobolFloat
         return r;
     }
 
+    /// <summary><see cref="StoreChecked"/> of an exact value. A selected float item's NaN or infinity (<c>MOVE FUNCTION MAX (I W)</c>) is
+    /// stored as the item's own MOVE stores it.</summary>
+    [GeneratedCodeCallable]
+    public static double StoreExactChecked(CobolExact src, bool single) =>
+        !src.IsNonFinite(out double content) ? StoreChecked(src.Image, single) : single ? StoreSingleChecked(content) : content;
+
     // ── THE ONE binary64 → scaled-integer landing ────────────────────────────────────────────
 
     /// <summary>The EXACT value of a finite binary64 at <paramref name="scale"/> fraction digits, rounded per
