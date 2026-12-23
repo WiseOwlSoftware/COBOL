@@ -130,7 +130,7 @@ directive line or the end of the text, hands it to `FalsePathSyntax`: COPY state
 false-path COPY of a missing text is still no error), each literal text-word outside them by `InitialTextLiterals.Of` (below; the
 text of an embedded EXEC block is another language and is skipped), and each constant entry with a FROM
 phrase by its general format (COBOL0001, the parse error the same entry draws on a compiled path). Compiler directives in an
-omitted branch are judged by this driver, which refuses a `>>` line that heads no directive of the edition (kb/Work PB8235) and parses the operands, and indicators by logical conversion, which reads every line. A debugging
+omitted branch are judged by this driver, which refuses a `>>` line that heads no directive of the edition (kb/Work PB8235) and asks the operands the rules of their written form (DESIGN-compile-time-expressions.md, kb/Work PB8237), and indicators by logical conversion, which reads every line. A debugging
 line is left alone: without WITH DEBUGGING MODE it is a comment line.
 
 **The literals no token stream holds.** The same sentence covers "the separators required to distinguish them". A literal the lexer

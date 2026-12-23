@@ -599,11 +599,71 @@ public sealed class CompilerDirectiveCatalogDriftTests
         Assert.All(lines, l => Assert.Equal("COBOL0900", Assert.Single(DiagnoseOmitted(l.Text, 85)).Code));
     }
 
-    private static IReadOnlyList<Diagnostic> DiagnoseIn(string condition, string line, int edition, bool permissive)
+    /// <summary>A directive whose operand breaks a rule of the directive's own clause is refused in an omitted branch by the codes a
+    /// compiled branch gives it (kb/Work PB8237; §2023:7.2.1, §2014:7.2, §2002:7.1): the rules of literals (§2023:7.3.3 SR10), of compile-time
+    /// arithmetic and boolean expressions (§2023:7.3.6.2, §2023:7.3.7.2), of constant conditional expressions (§2023:7.3.8.2), of EVALUATE
+    /// (§2023:7.3.13.3 SR11, SR12) and of DISPLAY (§2023:7.3.12). ZN is a numeric compilation variable of the text around, whose value an
+    /// omitted branch does not read.</summary>
+    [Fact]
+    public void OperandThatBreaksARuleOfItsDirective_IsRefusedInAnOmittedBranchAsInACompiledOne()
+    {
+        string[] conditions =
+        [
+            "1.5E1 + 1 = 1", "SPACE = \"A\"", "\"A\" & \"B\" = \"AB\"", "ZERO + 1 = 1", "2 ** 2 = 4", "ZN + 2 ** 2 = 5", "1 / 0 = 1", "ZN / 0 = 1",
+            "1 / (1 - 1) = 1", "ZN + 1 / 0 = 1", "- - 1 = 1", "1,5 = 1", "ZN OF ZM = 1", "ZN(1) = 1", "1 < B\"1\"", "N\"A\" = \"A\"", "ZN + 1 = \"A\"",
+            "ZN > \"A\"", "\"A\" > \"B\"", "B\"1\" > B\"0\"", "1 = 2 OR 3", "ZN + 1", "1", "\"A\"", "B\"10\"", "B\"1\" B-AND \"A\" = B\"1\"",
+            "B\"1\" B-AND ZERO = B\"1\"", "B\"1\" B-AND ZN = \"A\"", "BN B-AND B\"10\"", "BN B-OR B\"1\" = 1",
+        ];
+        (string Text, int Since)[] others =
+        [
+            (">>IF B\"01\" B-SHIFT-L -1 = B\"1\"\n>>END-IF", 2023), (">>IF BN B-SHIFT-L 1.5 = B\"1\"\n>>END-IF", 2023), (">>IF BN B-SHIFT-L ZN = 1\n>>END-IF", 2023),
+            (">>EVALUATE 1\n>>WHEN \"A\"\n>>END-EVALUATE", 2002), (">>EVALUATE ZN + 1\n>>WHEN \"A\"\n>>END-EVALUATE", 2002),
+            (">>EVALUATE ZN\n>>WHEN 1\n>>WHEN \"A\"\n>>END-EVALUATE", 2002), (">>EVALUATE ZN\n>>WHEN \"A\" THRU \"B\"\n>>END-EVALUATE", 2002),
+            (">>EVALUATE 1\n>>WHEN 1 THRU \"A\"\n>>END-EVALUATE", 2002), (">>EVALUATE SPACE\n>>WHEN 1\n>>END-EVALUATE", 2002),
+            (">>EVALUATE TRUE\n>>WHEN 1\n>>END-EVALUATE", 2002), (">>EVALUATE ZN\n>>WHEN ZN THRU ZN\n>>WHEN \"A\"\n>>END-EVALUATE", 2002),
+            (">>DEFINE VV AS SPACE", 2002), (">>DEFINE VV AS 1 / 0", 2002), (">>DEFINE VV AS ZN ** 2", 2002), (">>DEFINE VV AS \"A\" & \"B\"", 2002),
+            (">>DISPLAY SPACE", 2023), (">>DISPLAY \"A\" (1 / 0)", 2023), (">>DISPLAY ZN + 2 ** 2", 2023), (">>DISPLAY \"A\" UPON WIBBLE", 2023),
+            (">>DISPLAY \"A\" UPON LISTING LISTING", 2023),
+            (">>COBOL-WORDS UNDEFINE \"\"", 2023), (">>COBOL-WORDS RESERVE \"A B\"", 2023),
+        ];
+        const string Definitions = ">>DEFINE ZN AS 1\n>>DEFINE BN AS B\"1\"\n";
+        var bad = new List<string>();
+        IEnumerable<(string Text, int Since)> broken = conditions.SelectMany(c =>
+            ((string, int)[])[($">>IF {c}\n>>END-IF", 2002), ($">>EVALUATE TRUE\n>>WHEN {c}\n>>END-EVALUATE", 2002)]).Concat(others);
+        foreach (var (line, since) in broken)
+            foreach (int edition in ((int[])[2002, 2014, 2023]).Where(e => e >= since))
+            {
+                bool stage = line.StartsWith(">>COBOL-WORDS", StringComparison.Ordinal);   // a later stage reads a compiled one
+                string[] compiled = [.. DiagnoseIn("1 = 1", line, edition, permissive: false, Definitions).Select(d => d.Code)];
+                string[] omitted = [.. DiagnoseIn("1 = 2", line, edition, permissive: false, Definitions).Select(d => d.Code)];
+                if (omitted.Length == 0 || (!stage && !compiled.SequenceEqual(omitted)))
+                    bad.Add($"{line.ReplaceLineEndings(" / ")} at {edition}: compiled [{string.Join(' ', compiled)}], omitted [{string.Join(' ', omitted)}]");
+            }
+
+        // What a name decides, and what no rule refuses, is refused in no omitted branch. UU is defined nowhere.
+        string[] legal =
+        [
+            "UU = 1", "UU = \"A\"", "UU", "UU + 1 = 2", "1 / UU = 1", "1 / (UU - 1) = 1", "(UU) = B\"1\"", "UU B-AND B\"1\"", "NOT UU AND 1 = 1", "UU IS DEFINED",
+            "UU > 1", "B-NOT UU = B\"10\"", "\"A\" = \"AB\"", "1 = 1.5", "12345678901234567890123456789012345678901234567890 = 1",
+            "1 + 12345678901234567890123456789012345678901234567890 = 1",
+        ];
+        IEnumerable<string> legalLines = legal.Select(c => $">>IF {c}\n>>END-IF").Concat(
+        [
+            ">>EVALUATE UU\n>>WHEN 1\n>>WHEN 2 THRU UU\n>>WHEN OTHER\n>>END-EVALUATE", ">>EVALUATE UU\n>>WHEN \"A\"\n>>WHEN \"B\"\n>>END-EVALUATE",
+            ">>DEFINE VV AS UU", ">>DEFINE VV AS UU + 1", ">>DEFINE VV AS (UU)", ">>DEFINE VV AS PARAMETER",
+        ]);
+        foreach (string line in legalLines)
+            foreach (int edition in (int[])[2002, 2014, 2023])
+                if (DiagnoseIn("1 = 2", line, edition, permissive: false) is { Count: > 0 } reported)
+                    bad.Add($"{line.ReplaceLineEndings(" / ")} at {edition} is legal: [{string.Join(' ', reported)}]");
+        Assert.True(bad.Count == 0, string.Join('\n', bad));
+    }
+
+    private static IReadOnlyList<Diagnostic> DiagnoseIn(string condition, string line, int edition, bool permissive, string before = "")
     {
         var bag = new DiagnosticBag();
         ConditionalCompilationProcessor.Process(
-            $">>IF {condition}\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
+            $"{before}>>IF {condition}\n{line}\n>>END-IF\nIDENTIFICATION DIVISION.\n", WiseOwl.Cobol.Frontend.Pipeline.TextStages.LeftDirectives, bag, "t.cob",
             dialectLevel: edition, permissive: permissive);
         return bag.Diagnostics;
     }
