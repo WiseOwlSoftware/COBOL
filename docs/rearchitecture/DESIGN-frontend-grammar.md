@@ -2265,7 +2265,10 @@ join the table the same way, which is the table doing its job: a tenth format is
   places, each a grammar rule and token with the construct whose window prints it, and `ResimulationWalk.TakenOnlyAt`
   gives the tokens that every configuration taking them takes at such a place: `USAGE 5` names POINTER from 2002, `OCCURS TIMES`
   names DYNAMIC from 2014, and a missing CALL argument names OMITTED and VALUE from 2002. A construct that adds a word to an
-  existing position, where an older edition reserves that word for another place, adds its row. **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
+  existing position, where an older edition reserves that word for another place, adds its row, and so does a construct an edition removed
+  (`CLOSE … WITH LOCK`, 2023; `STOP literal`, 2002). One rule, `conditionalPhrases`, spells the phrases of every statement, so the words after a phrase's
+  NOT, ON or AT are no place of a grammar rule: `ConditionalPhraseAssociation.WordsNotPrinted` leaves out those that no statement open at the
+  error prints at the edition, by the same table of formats that associates a phrase with its statement (kb/Work PB7959). **The keywords are the compile edition's own:** the parse holds a later edition's words at every edition, so `AdmittedKinds.Refusal` takes a
   `theEditionPrints` test, `CobolParserCoreBase.PrintsKeyword`, and names a keyword unless a table shows a LATER
   edition introduced it (`ReservedWords.AdmitsAsKeyword`: the §2023:8.9 flags, or a §2023:8.10 row's `Introduced` edition; §2023:8.3.2.1
   1: a word not yet reserved or listed is a user-defined word) — `(1 + 2.` expects B-AND, B-OR and B-XOR from 2002 and

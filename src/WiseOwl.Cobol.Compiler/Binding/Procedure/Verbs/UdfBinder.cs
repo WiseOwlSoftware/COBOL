@@ -328,7 +328,8 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
     /// overwrite the structured constant. A boolean expression rides the same BY CONTENT
     /// boolean value channel as CALL's boolean-expression-1 (<see cref="BoundCallArg.ContentBool"/>); a figurative
     /// constant or ALL literal is a literal wherever 'literal' appears in a rule (§2023:8.3.3.6.3 SR1), and its crossing
-    /// fills the formal (<c>CallEmitter.ArgText</c>, §2023:8.3.3.6.4 GR2).</item>
+    /// fills the formal (<c>CallArgumentNodes.FigurativeArgument</c>, §2023:8.3.3.6.4 GR2), except that ZERO into a numeric
+    /// formal is the numeric literal 0 (<see cref="ParameterConformance.ArgumentForFormal"/>).</item>
     /// </list>
     /// Null = an operand shape no arm has learned (the caller announces it as unbuilt; a refused operand never reaches here).</summary>
     /// <remarks>Every arm records <see cref="BoundCallArg.Formal"/>: §2023:14.2.3 GR9's second branch names "a
@@ -344,9 +345,6 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
                 : CobolPassMode.Content, f.Place, null),
             // A class-boolean value has no BY VALUE crossing (SR10 refused it above).
             BoundBoolOperand b => new BoundCallArg(CobolPassMode.Content, null, null) { ContentBool = b.Expr },
-            // ZERO into a BY VALUE formal is the numeric value 0 (§2023:8.3.3.6.4 GR4) — the value channel's form.
-            BoundFigurative { Kind: 'Z' } when formal.ByValue
-                => new BoundCallArg(CobolPassMode.Value, null, new BoundNumericLiteral("0")),
             BoundNumericLiteral or BoundStringLiteral or BoundFigurative or BoundAllLiteral or BoundComputedOperand
                 => new BoundCallArg(formal.ByValue ? CobolPassMode.Value : CobolPassMode.Content, null, op),
             // §2023:8.4.3.10.3 SR1a: the predefined NULL "as an argument in … a function-prototype format function
@@ -361,7 +359,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
             { DataAddress = ao.Data, ProgramAddress = ao.Program },
             _ => null,
         };
-        return arg is null ? null : arg with { Formal = formal.Item };
+        return arg is null ? null : arg with { Formal = formal.Item, Value = ParameterConformance.ArgumentForFormal(arg.Value, formal.Item) };
     }
 
     /// <summary>§2023:8.4.3.2.4 GR5a's test — is argument <paramref name="a"/>, bound to <paramref name="place"/>, "an

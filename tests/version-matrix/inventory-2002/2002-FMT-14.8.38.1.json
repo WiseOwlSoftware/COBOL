@@ -3,6 +3,6 @@
  "rule-digest": "2d6df9657436",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolControlFlow.g4#stopStatement; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ControlFlowBinder.cs#BindStop; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/TerminationStatusBinder.cs#BindTerminationStatus; src/WiseOwl.Cobol.Lowering/Verbs/TerminationNodes.cs#StopRun",
- "test-ref": "conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-FMT-14_8_38_1; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-2; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-5",
+ "test-ref": "conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-FMT-14_8_38_1; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-2; conformance:cases/14.8.38@2002-STOP-STATEMENT/2002-GR-14_8_38_3-5; conformance:cases/14.9.42-STOP/pb7959-stop-alone",
  "notes": "§2002:14.8.38.1 format STOP RUN [WITH {ERROR|NORMAL} [STATUS] [identifier-1|literal-1]]. Cases MATCH at --std 2002: WITH NORMAL STATUS 0 (FMT case), WITH ERROR (GR-2 case), WITH NORMAL STATUS WS-CODE (GR-5 case). Draft drafts/w2s02/2002-FMT-14.8.38.1-forms.cob translates every other form (bare, ERROR/NORMAL alone, STATUS omitted, alphanumeric literal, WITH omitted) and MATCHes, exiting 4 from WITH ERROR STATUS WS-CODE. The grammar's shared status phrase is the printed format."
 }

@@ -449,20 +449,20 @@ internal sealed partial class CallEmitter
             : null;
 
     /// <summary>⛔ THE ACTIVATING ELEMENT'S STATEMENT OF ONE ARGUMENT for §2023:14.9.4.4 GR3d's run-time comparison — wrapped around EVERY argument shape, so no arm can be left
-    /// undescribed: the argument's storage LENGTH (<see cref="ArgumentLength(Place)"/>) and its DESCRIPTION (<see cref="BoundCallArg.Description"/>). A reference-modified argument's
-    /// length is its EVALUATED length (§2023:8.4.3.3.4 GR5c), so its description takes the positions of the slice the carrier holds. Emitted only at a site that describes its
-    /// arguments (<paramref name="describe"/>).</summary>
+    /// undescribed: the argument's storage LENGTH and its DESCRIPTION (<see cref="BoundCallArg.Description"/>). A whole item's length is its description's
+    /// (<see cref="ArgumentLength(Place)"/>). A reference-modified argument is an item of its own (§2023:8.4.3.3.4 GR5) whose length is the EVALUATED one (GR5c), which both facts
+    /// state (<see cref="PlaceTree.SlicePositions"/>): rule 1 of §2023:14.8.2.3.2 and §2023:14.8.2.3.3 compares it with an elementary formal's length and §2023:14.8.2.2 rule 1 with
+    /// a group formal's. Emitted only at a site that describes its arguments (<paramref name="describe"/>).</summary>
     private EmitExpr Described(BoundCallArg a, EmitExpr built, bool describe)
     {
         if (!describe) return built;
-        var b = B;
-        int length = a.Place is { } p ? ArgumentLength(p) : CobolArg.Unstated;
-        EmitExpr? description = a.Description is not { } d ? null
-            : a.Place is RefModPlace slice
-                ? b.CloneWith(ActivationDescriptionTree.Of(d), b.PropertyInit(RuntimeRefs.ActivationDescription.Positions,
-                    b.Call(RuntimeRefs.String.get_Length, new OperandCharacters(num).FieldImage(slice))))
-                : ActivationDescriptionTree.Of(d);
-        return Described(b, built, length, description);
+        EmitExpr? length = a.Place switch
+        {
+            null => null,
+            RefModPlace slice => Tree.Places.SlicePositions(slice),
+            var item => StatedLength(B, ArgumentLength(item)),
+        };
+        return Described(B, built, length, a.Description is { } d ? DescribedItem(a.Place, d) : null);
     }
 
     /// <summary>⛔ THE ACTIVATING ELEMENT'S §2023:14.2.3 GR9/GR10 COMPUTE — wrapped around EVERY argument carrier shape, which is why it is a wrapper and not a branch. Only BY
@@ -536,7 +536,7 @@ internal sealed partial class CallEmitter
         };
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
-        NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
+        NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
         return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
             : x.Dec ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
