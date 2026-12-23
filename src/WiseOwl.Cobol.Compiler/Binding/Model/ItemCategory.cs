@@ -328,7 +328,7 @@ public static class ItemCategory
     public static string CategoryName(PicInfo pic) => pic.Usage switch
     {
         Usage.Index => ActivationCategory.Index,
-        Usage.MessageTag => "message-tag",
+        Usage.MessageTag => ActivationCategory.MessageTag,
         _ => CategoryName(Table16Operand.Of(pic)),
     };
 
@@ -374,7 +374,7 @@ public static class ItemCategory
         PicCategory.Pointer => ActivationCategory.DataPointer,
         PicCategory.ProgramPointer => ActivationCategory.ProgramPointer,
         PicCategory.FunctionPointer => ActivationCategory.FunctionPointer,
-        PicCategory.MessageTag => "message-tag",
+        PicCategory.MessageTag => ActivationCategory.MessageTag,
         _ => throw new InvalidOperationException($"no ISO §2023:8.5.2.1 Table 2 category for {operand.Category}"),
     };
 
