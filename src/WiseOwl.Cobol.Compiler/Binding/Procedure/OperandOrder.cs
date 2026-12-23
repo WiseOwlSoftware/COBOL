@@ -144,9 +144,11 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             // needs[i]: some LATER argument registered pre-ops, so entry i would be read after them.
             var needs = new bool[Entries.Count];
             bool later = false;
+            // The bounds of an argument that crosses BY REFERENCE are tested in the activation's identification step, before an argument's value is taken.
+            int evaluated = tested.Count == 0 ? -1 : owner.LastEvaluatedBeforeATest([.. Entries.Select(e => wanted.Contains(e.Operand) || tested.Contains(e.Operand) ? e.Operand : null)]);
             for (int i = Entries.Count - 1; i >= 0; i--)
             {
-                needs[i] = later;
+                needs[i] = later || i <= evaluated;
                 later |= Entries[i].After > Entries[i].Before;
             }
             int shift = 0;
@@ -185,7 +187,36 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
     }
 
     /// <summary>Open the sequence of the sending operands of one statement, expression or relation.</summary>
-    internal Sequence Operands() => new(this);
+    /// <param name="identificationStep">The statement identifies its operands in one step (<see cref="OperandIdentification"/>), which runs after the
+    /// pre-ops and before the statement reads a value.</param>
+    internal Sequence Operands(bool identificationStep = false) => new(this, identificationStep);
+
+    /// <summary>Is a bound of <paramref name="operand"/> tested in the identification step of the statement it is written in?</summary>
+    private bool IsTestedInTheStep(object? operand) =>
+        _data.OperandBoundsChecking && (operand as Place ?? (operand as BoundFieldOperand)?.Place) is { } place && ItemIdentification.BoundsTests(place).Any();
+
+    /// <summary>Is <paramref name="operand"/> a function or an expression, which no identification step holds: its evaluation, and a condition in it, come
+    /// where its value is taken?</summary>
+    private static bool IsEvaluatedForItsValue(object? operand) => operand switch
+    {
+        BoundComputedOperand { Expr: var expr } => IsEvaluatedForItsValue(expr),
+        BoundBoolOperand { Expr: var expr } => IsEvaluatedForItsValue(expr),
+        BoundNumLiteral or BoundExprError or BoundHeldValue or BoundBoolLiteral or BoundBoolAll or BoundBoolError => false,
+        BoundExpr or BoundBoolExpr => true,
+        _ => false,
+    };
+
+    /// <summary>The index of the last of <paramref name="operands"/> that is evaluated for its value and written before one whose bounds the
+    /// identification step tests, or -1. Its value is taken before the step, and what is written before it is held or tested before it, so the first
+    /// exception condition of the statement is that of the operand written first (§2023:14.6.4 GR7).</summary>
+    private int LastEvaluatedBeforeATest(IReadOnlyList<object?> operands)
+    {
+        int tested = operands.Count - 1;
+        while (tested >= 0 && !IsTestedInTheStep(operands[tested])) tested--;
+        int evaluated = tested - 1;
+        while (evaluated >= 0 && !IsEvaluatedForItsValue(operands[evaluated])) evaluated--;
+        return Math.Max(evaluated, -1);
+    }
 
     /// <summary>⛔ THE SENDING OPERANDS OF ONE STATEMENT, EXPRESSION OR RELATION, IN THE ORDER THEY ARE WRITTEN (ISO §2023:14.6.4 GR7).
     /// <para>The binder binds each operand, in source order, through the sequence (<see cref="Operand"/>, <see cref="Expr"/>,
@@ -198,9 +229,9 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
     /// <para>The evaluation of an identifier includes the taking of its value: §2023:14.9.4.4 GR3a sets "evaluated" (identifier-2, whose
     /// value the program is given) apart from "item identification is done" (identifier-3, passed by reference). So a data item before an
     /// activation is held as a function before it is. A receiving operand is identified and not held.</para></summary>
-    internal sealed class Sequence(OperandOrder owner)
+    internal sealed class Sequence(OperandOrder owner, bool identificationStep)
     {
-        private readonly List<(Action<Holder>? Hold, int Before, int After)> _operands = [];
+        private readonly List<(Action<Holder>? Hold, int Before, int After, object? Bound)> _operands = [];
         private readonly Dictionary<object, object> _held = new(ReferenceEqualityComparer.Instance);
         private bool _settled;
 
@@ -233,18 +264,18 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         internal void Identified(OperandEvaluationWindow.PendingMark before, Place? place)
         {
             if (_settled) throw new InvalidOperationException("OperandOrder: an operand is bound after the sequence is settled");
-            _operands.Add((place is null ? null : h => h.Test(place), before.PreOps, owner.Pending.Mark()));
+            _operands.Add((place is null ? null : h => h.Test(place), before.PreOps, owner.Pending.Mark(), place));
         }
 
         /// <summary>State that the next operand is bound, <paramref name="before"/> being the mark from before it: <paramref name="hold"/> holds
         /// it. A property GET of a held operand takes the
         /// operand's own place among the pre-ops (§2023:8.4.3.9.4 GR1), except the first operand's, which runs ahead of every pre-op
-        /// already.</summary>
-        internal void Bound(OperandEvaluationWindow.PendingMark before, Action<Holder> hold)
+        /// already. <paramref name="bound"/> is the operand as bound: a place, an operand or an expression.</summary>
+        internal void Bound(OperandEvaluationWindow.PendingMark before, object? bound, Action<Holder> hold)
         {
             if (_settled) throw new InvalidOperationException("OperandOrder: an operand is bound after the sequence is settled");
             if (_operands.Count > 0) owner._window.PlacePropertyGetsAtArgument(before);
-            _operands.Add((hold, before.PreOps, owner.Pending.Mark()));
+            _operands.Add((hold, before.PreOps, owner.Pending.Mark(), bound));
         }
 
         /// <summary><paramref name="written"/>, an operand this sequence bound, as the statement reads it: held, or as written when no later
@@ -260,7 +291,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         {
             var before = owner._window.Mark;
             var bound = bind();
-            Bound(before, h => { if (bound is not null) _held[bound] = hold(h, bound)!; });
+            Bound(before, bound, h => { if (bound is not null) _held[bound] = hold(h, bound)!; });
             return bound;
         }
 
@@ -270,6 +301,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
             if (_settled) return;
             _settled = true;
             int last = _operands.FindLastIndex(o => o.After > o.Before);   // every operand before this one is overtaken
+            if (identificationStep) last = Math.Max(last, owner.LastEvaluatedBeforeATest([.. _operands.Select(o => o.Bound)]) + 1);
             int shift = 0;
             for (int i = 0; i < last; i++)
             {
