@@ -572,7 +572,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2685](cobol2685/) | error | A national literal is continued with the fixed continuation indicator (a hyphen in column 7). |
 | [COBOL2686](cobol2686/) | error | A line whose fixed continuation indicator (a hyphen in column 7) continues a literal ends in a floating literal… |
 | [COBOL2687](cobol2687/) | error | A literal is continued with more than one form of continuation (the fixed indicator, a hyphen in column 7, and the… |
-| [COBOL2688](cobol2688/) | error | A continuation line completes a multiple-character separator or operator (== or ::) begun at the end of the line it… |
+| [COBOL2688](cobol2688/) | error | A continuation line completes a multiple-character separator or operator (==, the opening delimiter of a literal such… |
 | [COBOL2689](cobol2689/) | error | A line that contains a floating literal continuation indicator also holds an inline comment. |
 | [COBOL2690](cobol2690/) | error | The continued line or a continuation line of a literal holds no literal content. |
 | [COBOL2691](cobol2691/) | error | A compiler directive is written after program text on its line. |
