@@ -200,21 +200,36 @@ public sealed class TurnState
     public bool WithLocation(string level3, FileModel? file, int statementLine) =>
         Fold(level3, file, statementLine) is { On: true, WithLocation: true };
 
+    /// <summary>The last event that governs <paramref name="level3"/> for <paramref name="file"/> at the statement starting on
+    /// <paramref name="statementLine"/>. Events are in line order; GR5: a directive governs SUCCEEDING statements only. A synthetic
+    /// Inclusive event (the GR14 implicit enable / handler floor) also governs a statement starting ON its own line (see the Ev remark,
+    /// kb/Work R14). A POP-revoked event is skipped, and a file-scoped one applies only to that file (GR6/GR8).
+    /// <para>Every exception-name every statement can raise is asked here, so the events that name it are selected once
+    /// (<see cref="EventsNaming"/>) and read from the statement's line back to the first that governs.</para></summary>
     private Ev? Fold(string level3, FileModel? file, int statementLine)
     {
-        Ev? last = null;
-        foreach (var e in _events)
+        var events = EventsNaming(level3);
+        int low = 0, high = events.Length;   // the first event written after the statement
+        while (low < high)
         {
-            // Events are in line order; GR5 — a directive governs SUCCEEDING statements only. A synthetic
-            // Inclusive event (the GR14 implicit enable / handler floor) also governs a statement starting
-            // ON its own line — see the Ev remark (kb/Work R14). A POP-revoked event is skipped.
-            if (e.After(statementLine)) break;
-            if (e.RevokedFor(statementLine) || !NameMatches(e.Ec, level3)) continue;
-            if (!e.AppliesTo(file)) continue;   // a file-scoped event applies only to that file (GR6/GR8)
-            last = e;
+            int middle = (low + high) / 2;
+            if (events[middle].After(statementLine)) high = middle; else low = middle + 1;
         }
-        return last;
+        for (int k = low - 1; k >= 0; k--)
+            if (!events[k].RevokedFor(statementLine) && events[k].AppliesTo(file)) return events[k];
+        return null;
     }
+
+    /// <summary>The events whose name covers <paramref name="level3"/>, in line order. The events of a state do not change once it is
+    /// built, so the selection is kept.</summary>
+    private Ev[] EventsNaming(string level3)
+    {
+        if (!_eventsNaming.TryGetValue(level3, out var events))
+            _eventsNaming[level3] = events = [.. _events.Where(e => NameMatches(e.Ec, level3))];
+        return events;
+    }
+
+    private readonly Dictionary<string, Ev[]> _eventsNaming = new(StringComparer.Ordinal);
 
     /// <summary>Does directive name <paramref name="evName"/> cover level-3 <paramref name="level3"/> in the group's edition?
     /// The §2023:7.3.25.4 GR2/GR3/GR4 expansion, owned by <see cref="ExceptionCatalog.DirectiveCovers"/> — the
