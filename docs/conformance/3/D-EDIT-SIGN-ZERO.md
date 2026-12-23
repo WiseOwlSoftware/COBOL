@@ -10,14 +10,22 @@
   (`CobolLocaleEdit.Format`, GR18 `+`) reads the same stored value. GnuCOBOL 3.2 agrees for the edited receiver
   (`cob_move_display_to_edited` guards every `-`, CR and DB with `neg && !is_zero`, `is_zero` taken from the digits that
   land in the picture). The editing sign follows the stored value at every edition: the 1985 PICTURE clause's editing sign
-  table heads the same first column `DATA ITEM POSITIVE OR ZERO`, and a negative zero's value is zero. A signed NUMERIC receiver is the adjacent case. From
-  COBOL-2014 it agrees with the same choice: §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a represent "the sign
-  of the numeric value", so `MOVE -100 TO PIC S9(2)` stores `+00` (GnuCOBOL stores a negative-signed zero there and
-  DISPLAYs `+00`, the representation difference documented with the sign-encoding determinations at Annex A.1 items
-  177 and 178). At COBOL-85 and COBOL-2002 it does not: §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the
-  sign of the sending operand", so the same MOVE stores a NEGATIVE zero (`-00`; the edition arm of VCR row 7.85, DESIGN-data-model §2.1.1) in a signed USAGE DISPLAY (or NATIONAL) receiver, whose sign is a character apart
-  from its digits. A signed BINARY or PACKED-DECIMAL receiver stores the value's sign at every edition: this
-  implementation represents the algebraic sign of those usages as the value's sign (§1985:VI.5.14.4 GR9 leaves "the
-  representation of any algebraic sign" to the implementor), so it has no negative zero.
+  table heads the same first column `DATA ITEM POSITIVE OR ZERO`, and a negative zero's value is zero. A signed NUMERIC receiver is the adjacent case,
+  and its sign is the SENDER's at every edition: §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 place "the sign of the
+  sending operand", and §2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a represent "the sign of the numeric value", the
+  value that enters "Alignment of the numeric value by decimal point, any necessary zero filling, any truncation of digits"
+  and not its result. So `MOVE -100 TO PIC S9(2)` stores a NEGATIVE zero (`-00`; DESIGN-data-model §2.1.1) in a signed USAGE
+  DISPLAY (or NATIONAL) receiver, whose sign is a character apart from its digits, as GnuCOBOL does. **Implementor's choices:** a
+  signed BINARY, PACKED-DECIMAL or floating-point receiver stores the value's sign: this implementation represents the
+  algebraic sign of those usages as the value's sign (§1985:VI.5.14.4 GR9 and §2023:13.18.60.4 GR11 leave "the representation
+  of any algebraic sign" to the implementor), so a zero moved into one is positive, and so is that zero moved on. A numeric
+  literal written `-0` is a positive zero: a literal's value is "the algebraic quantity represented by the characters"
+  (§2023:8.3.3.3.2 GR4), and no edition says whether a minus written before a zero is a sign to carry. An
+  arithmetic statement stores a value, and no edition gives a zero result a sign: it is stored positive. Pinned by
+  `conformance:wiseowl/cases/14.9.25-MOVE/pb8560_sign_of_zero_choices` (from 85).
   Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb3664_edited_sign_stored_value`, `CobolEditStoredSignTests`,
-  `conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb5852_move_sign_of_sending_operand` (1985) and `conformance:cases/14.9.25-MOVE/pb5852_move_sign_of_numeric_value_2023` (2023).
+  `conformance:cases/VI.6.19@1985-MOVE-STATEMENT/pb5852_move_sign_of_sending_operand` (1985),
+  `conformance:cases/14.8.24@2002-MOVE-STATEMENT/pb8560_move_sign_of_the_sender_2002` (2002),
+  `conformance:cases/14.9.24@2014-MOVE-statement/pb8560_move_sign_of_the_sender_2014` (2014), and
+  `conformance:cases/14.9.25-MOVE/pb5852_move_sign_of_numeric_value_2023` and
+  `conformance:cases/14.9.25-MOVE/pb8560_move_sign_across_activations` (2023).

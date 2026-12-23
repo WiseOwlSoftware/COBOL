@@ -5,47 +5,40 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> kb/Work PB5852 - the sign of a MOVE whose result truncates to
-      *> zero. §1985:VI.6.19.4 GR4b.1 (cite.py: OK): "When a signed
-      *> numeric item is the receiving item, the sign of the sending
-      *> operand is placed in the receiving item", so at 85 a negative
-      *> sender whose digits all truncate away stores a NEGATIVE zero.
-      *> §2023:14.9.25.4 GR6d.2.a (cite.py: OK): "the sign of the
-      *> numeric value shall be represented in the receiving operand",
-      *> the value after truncation, zero: at 2023 the zero is positive.
-      *> The 85 twin is VI.6.19@1985-MOVE-STATEMENT/
-      *> pb5852_move_sign_of_sending_operand. DERIVATION, line by line
-      *> (2023's result in parentheses, which this test expects):
-      *>  LIT->L, S3->L: -100 into S99 SIGN LEADING SEPARATE keeps the
-      *>   digits 00 and, at 85, the sender's minus: -00 (2023: +00).
-      *>  S3->T: the trailing separate sign: 00- (2023: 00+).
+      *> kb/Work PB5852, PB8560 - the sign of a MOVE whose result
+      *> truncates to zero. §2023:14.9.25.4 GR6d.2.a (cite.py: OK):
+      *> "the sign of the numeric value shall be represented in the
+      *> receiving operand. If the sending operand is unsigned, the
+      *> sign shall be positive." The numeric value is the SENDER's:
+      *> it is what enters "Alignment of the numeric value by decimal
+      *> point, any necessary zero filling, any truncation of digits"
+      *> (GR6d, cite.py: OK), not their result. So a negative sender
+      *> whose digits all truncate away stores a NEGATIVE zero, as at
+      *> 85 (VI.6.19@1985-MOVE-STATEMENT/
+      *> pb5852_move_sign_of_sending_operand). DERIVATION:
+      *>  The lines edited by PIC +99 or 99+ show the value alone: '+'
+      *>   is the symbol of a "Positive or zero value" (§2023:
+      *>   13.18.40.5 Table 8), so a zero of either sign shows +00 or
+      *>   00+. They hold the digits, not the sign: LIT->L, S3->L,
+      *>   S3->T, L->L4, LOW->L3, INIT, FILE->L5, and POS->L5.
       *>  S3->P: a plain S99's sign representation is the implementor's
       *>   (13.18.52.4 GR4), so X is compared with XZ, the bytes of a
-      *>   positive zero: [-0] at 85 (2023: [+0]).
-      *>  S1->L: -1 is not truncated: -01 at both editions.
-      *>  L->L4: L holds -00; moved on, the SENDING OPERAND is negative,
-      *>   so L4 is -00 at 85 (the value is zero: +00 at 2023).
-      *>  LOW->L3: -0.4 truncates on the right (GR4b alignment): -00 at
-      *>   85, +00 at 2023.
+      *>   positive zero; the sender -100 is negative: [-0].
+      *>  S1->L: -1 is not truncated: -01.
       *>  S3->U: an unsigned receiver takes "the absolute value of the
-      *>   sending operand" and no sign (GR4b2): 00 at both.
-      *>  POS->L5: a positive sender truncated to zero: +00 at both.
-      *>  LIT-0: a literal is its value, "the algebraic quantity
-      *>   represented by the characters" (§1985:IV.4.2.2.2.2 GR4,
-      *>   cite.py: OK), and zero has no sign to place: +00 at both.
-      *>  INIT: INITIALIZE REPLACING moves -100 by "an implicit MOVE
-      *>   statement" (§1985:VI.6.17.4 GR2b, cite.py: OK): -00 at 85.
+      *>   sending value" and no sign (GR6d.2.b): 00.
+      *>  LIT-0: +00, the value of a zero of either sign; whether -0 is
+      *>   a sign to carry is not decided (WiseOwl's choice, positive).
+      *>  INIT: INITIALIZE REPLACING stores -100 by an implicit MOVE.
       *>  FILE: a group holding -00 and 00- is written and read back as
-      *>   characters (a group move, GR5): -0000- at 85, +0000+ at 2023;
-      *>   FILE->L5 moves the read field on: -00 at 85.
+      *>   characters (a group move, GR4), and SIGN SEPARATE fixes the
+      *>   characters + and - (§2023:13.18.52.4 GR6b): -0000-.
       *>  A negative zero's VALUE is zero: "Zero is considered a unique
-      *>   value regardless of the sign" (§1985:VI.6.3.1.1.1, cite.py:
-      *>   OK), so L = 0 holds; the sign condition calls an operand
-      *>   "negative if its value is less than zero" (§1985:VI.6.3.1.5,
-      *>   cite.py: OK), so L is ZERO and neither NEGATIVE nor POSITIVE.
-      *>  COMPUTE C = L stores "the value of the arithmetic expression"
-      *>   (§1985:VI.6.8.4 GR2, cite.py: OK), zero, whose sign is
-      *>   positive: +00; ADD 1 TO L adds 1 to zero: +01. Both editions.
+      *>   value regardless of the sign" (§2023:8.8.4.2.4, cite.py:
+      *>   OK), so L = 0 holds and L is ZERO, neither NEGATIVE nor
+      *>   POSITIVE.
+      *>  COMPUTE C = L stores the value of the expression, zero: +00;
+      *>   ADD 1 TO L adds 1 to zero: +01.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5852M3.
        ENVIRONMENT DIVISION.
