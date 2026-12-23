@@ -23,7 +23,7 @@ public sealed class DispatchResultProtocolDriftTests
     [InlineData(DispatchResult.NoHandler, false, false, false, false)]
     [InlineData(DispatchResult.HandledNonfatal, false, false, false, false)]
     [InlineData(DispatchResult.NotNormal, false, false, true, true)]
-    [InlineData(DispatchResult.NextReportItem, false, true, false, false)]
+    [InlineData(DispatchResult.NoValue, false, true, false, false)]
     [InlineData(0, true, true, false, true)]
     [InlineData(57, true, true, false, true)]
     public void Predicates_AnswerPerTheProtocol(int result, bool transfer, bool suppressesFatal, bool terminatesSortMerge,

@@ -1,0 +1,127 @@
+*>--- conformance-case
+*> id: pb8352_report_clause_of_a_function_not_activated
+*> rules: [GR-8.4.3.2.4-6, GR-14.9.16.4-8, GR-14.9.46.4-5, GR-13.18.41.4-2,
+*>    GR-13.18.54.4-9, GR-13.18.64.4-3]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> kb/Work PB8352, determination D-FUNCTION-NOT-ACTIVATED. "If a nonfatal
+*> exception condition is raised during the execution of a GENERATE statement,
+*> execution resumes at the next report item, line, or report group, whichever
+*> follows in logical order" (2023:14.9.16.4 GR8; TERMINATE 2023:14.9.46.4
+*> GR5), whichever clause asked for the function that was not activated:
+*>   PRESENT WHEN  the item (P, Q, F), line (L) or group (G) whose condition
+*>                 has no value is not presented, the next one is.
+*>   VARYING, SOURCE  the item is not presented and moves no column, as an
+*>                 absent item (2023:13.18.41.4 GR2b): E and N stand two
+*>                 columns after the last item that is.
+*>   SUM           the addend adds nothing, the other one is added: 1 + 2 + 5
+*>                 and, for K = 5 alone, 5 more.
+*> K = 1 propagates a condition whose USE procedure completes normally, K = 2
+*> one that no USE statement names; B is a character with no byte (DOC-A.1-31,
+*> EC-DATA-CONVERSION) for both. K = 5 and B = 5 raise nothing.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. FA.
+DATA DIVISION.
+LINKAGE SECTION.
+01 K PIC 9.
+01 R PIC 9.
+PROCEDURE DIVISION USING K RETURNING R RAISING EC-USER-A EC-USER-B.
+P1.
+    MOVE K TO R
+    IF K = 1 GOBACK RAISING EXCEPTION EC-USER-A END-IF
+    IF K = 2 GOBACK RAISING EXCEPTION EC-USER-B END-IF
+    GOBACK.
+END FUNCTION FA.
+IDENTIFICATION DIVISION.
+FUNCTION-ID. FB.
+DATA DIVISION.
+LINKAGE SECTION.
+01 N PIC 9.
+01 R PIC 9.
+PROCEDURE DIVISION USING N RETURNING R.
+P1.
+    IF N NOT = 5 AND N NOT = 3 DISPLAY "  ACTIVATED WITH " N END-IF
+    MOVE N TO R
+    GOBACK.
+END FUNCTION FB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8352R.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. FUNCTION FA FUNCTION FB.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT RPF ASSIGN TO "pb8352r.txt".
+    SELECT CHF ASSIGN TO "pb8352r.txt".
+DATA DIVISION.
+FILE SECTION.
+FD RPF REPORT RP.
+FD CHF.
+01 CHR PIC X.
+WORKING-STORAGE SECTION.
+01 K PIC 9.
+01 EOF PIC 9 VALUE 0.
+01 I PIC 99 VALUE 0.
+01 LN PIC X(12) VALUE SPACES.
+01 G.
+   05 GA PIC X.
+01 V1 REDEFINES G.
+   05 B BINARY-CHAR UNSIGNED.
+01 RAN PIC 99 VALUE 0.
+REPORT SECTION.
+RD RP CONTROL FINAL.
+01 DTL TYPE DETAIL.
+   05 LINE PLUS 1.
+      10 COLUMN 1 PIC X VALUE "P" PRESENT WHEN FB(FA(K)) = 5.
+      10 COLUMN 3 PIC 9 SOURCE K.
+      10 COLUMN 5 PIC X VALUE "Q" PRESENT WHEN FUNCTION ABS(B) = 5.
+      10 COLUMNS 7 9 PIC 9 VARYING VC FROM FB(FA(K)) BY 1 SOURCE VC.
+      10 COLUMN PLUS 2 PIC X VALUE "E".
+   05 LINE PLUS 1 PRESENT WHEN FB(FA(K)) NOT = 0.
+      10 COLUMN 1 PIC X VALUE "L".
+   05 LINE PLUS 1.
+      10 COLUMN 1 PIC X VALUE "M".
+      10 COLUMN PLUS 2 PIC 9 SOURCE FB(FA(K)).
+      10 COLUMN PLUS 2 PIC X VALUE "N".
+01 DT2 TYPE DETAIL LINE PLUS 1 PRESENT WHEN FUNCTION ABS(B) > 0.
+   05 COLUMN 1 PIC X VALUE "G".
+01 TYPE CONTROL FOOTING FINAL LINE PLUS 1.
+   05 COLUMN 1 PIC 99 SUM FB(FA(K)) K UPON DTL.
+   05 COLUMN 4 PIC 99 SUM K FUNCTION ABS(B) UPON DTL.
+   05 COLUMN 7 PIC X VALUE "F" PRESENT WHEN FB(FA(K)) NOT = 0.
+   05 COLUMN 9 PIC X VALUE "T".
+PROCEDURE DIVISION.
+DECLARATIVES.
+S1 SECTION.
+    USE AFTER EXCEPTION CONDITION EC-USER-A EC-DATA-CONVERSION.
+P1.
+    ADD 1 TO RAN.
+END DECLARATIVES.
+MS SECTION.
+MP.
+    >>TURN EC-USER EC-DATA-CONVERSION CHECKING ON
+    OPEN OUTPUT RPF
+    INITIATE RP
+    MOVE "€" TO GA
+    MOVE 1 TO K GENERATE DTL GENERATE DT2
+    MOVE 2 TO K GENERATE DTL GENERATE DT2
+    MOVE 5 TO K MOVE X"05" TO GA GENERATE DTL GENERATE DT2
+    MOVE 2 TO K
+    TERMINATE RP
+    CLOSE RPF
+    IF RAN > 0 DISPLAY "THE PROCEDURE RAN" END-IF
+    OPEN INPUT CHF
+    PERFORM UNTIL EOF = 1
+      READ CHF AT END MOVE 1 TO EOF NOT AT END PERFORM ONE-CHARACTER END-READ
+    END-PERFORM
+    CLOSE CHF
+    STOP RUN.
+ONE-CHARACTER.
+    IF CHR = X"0A"
+      IF LN NOT = SPACES DISPLAY "[" LN "]" END-IF
+      MOVE SPACES TO LN MOVE 0 TO I
+    ELSE
+      IF CHR NOT = X"0D" ADD 1 TO I MOVE CHR TO LN(I:1) END-IF
+    END-IF.
+END PROGRAM PB8352R.
