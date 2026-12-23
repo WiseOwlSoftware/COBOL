@@ -630,4 +630,16 @@ public static partial class CobolIntrinsics
         }
         return RunUnit.Current.Random.Restart((int)(seed & 0x7FFFFFFF));
     }
+
+    /// <summary>A seed past the <see cref="Int128"/> carrier as <see cref="Random(Int128)"/> takes it: the low-order bits its documented
+    /// reduction keeps (DOC-A.1-145), or a negative number for a negative seed, which §2023:15.75.3 AR2 refuses.</summary>
+    [GeneratedCodeCallable]
+    public static Int128 RandomSeed(CobolExact seed)
+    {
+        if (seed.Sign < 0) return -1;
+        ReadOnlySpan<byte> bytes = seed.IntegerMagnitudeBytes();
+        uint low = 0;
+        for (int i = 0; i < Math.Min(4, bytes.Length); i++) low |= (uint)bytes[i] << (8 * i);
+        return low & 0x7FFFFFFF;
+    }
 }

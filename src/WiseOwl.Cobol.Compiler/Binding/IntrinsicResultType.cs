@@ -2,6 +2,8 @@
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
+using WiseOwl.Cobol.Frontend.Common;
+using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
 
@@ -160,8 +162,26 @@ internal static class IntrinsicResultType
         string name = sig.Name;
         return new IntrinsicCarrierFacts(name, sig.Float, type is IntrinsicType.Integer,
             [.. Enumerable.Range(0, args.Count).Select(i => IntrinsicArgumentRules.IsIntegerPosition(name, i))],
-            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(name, args.Count));
+            IntrinsicArgumentRules.ArgumentRunIsAllNumeric(name, args.Count),
+            ValueMayLeaveCarrier(name, args));
     }
+
+    /// <summary>⛔ CAN THE EXACT VALUE OF A FUNCTION WHOSE ARGUMENT'S SIZE IS NOT ITS VALUE'S PASS THE <see cref="Int128"/> CARRIER? The value of
+    /// INTEGER-OF-BOOLEAN is as many bits as argument-1 has positions (§2023:15.45.4 RV1), and n! outgrows every numeric item from 34 on
+    /// (§2023:15.36.4 RV1), so the bound the argument's description gives decides the carrier (<c>FunctionValueLane</c>,
+    /// <c>IntrinsicRenderer.RenderNum</c>); an argument with no bound may pass it. Every other numeric function's value is bounded by the
+    /// values of its arguments, which <see cref="IntrinsicCarrierRules"/> reads.</summary>
+    private static bool ValueMayLeaveCarrier(string function, IReadOnlyList<BoundOperand> args) => (function, args) switch
+    {
+        ("INTEGER-OF-BOOLEAN", [{ } boolean, ..]) =>
+            Procedure.Verbs.BooleanExpressionBinder.GreatestPositions(boolean) is not { } positions || positions > CobolIntrinsics.ScaledBooleanPositions,
+        ("FACTORIAL", [BoundNumericLiteral literal, ..]) =>
+            !NumericLiteral.TryGetIntegerValue(literal.Text, out Int128 n) || n > CobolIntrinsics.ScaledFactorialArgument,
+        // A one-digit integer item is at most 9; two digits reach 99.
+        ("FACTORIAL", [BoundFieldOperand { Place: { DenotedItem.Pic: { Category: PicCategory.Numeric, IsFloat: false, Scale: 0, UnscaledDigitBound: 1 } } }, ..]) => false,
+        ("FACTORIAL", _) => true,
+        _ => false,
+    };
 
     /// <summary>
     /// The §2023:15.2 type of this call: the row's declared <see cref="IntrinsicSig.Type"/> for a

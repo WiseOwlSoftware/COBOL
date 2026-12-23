@@ -10,8 +10,7 @@ namespace WiseOwl.Cobol.Runtime;
 /// <remarks>
 /// <para>⛔ EVERY BODY THAT EVALUATES AN EXPRESSION TAKES ITS ARITHMETIC AS A <see cref="DecArithmetic"/>: the SDIDI's
 /// 34 digits under STANDARD-DECIMAL, or the 32-digit standard intermediate data item of ARITHMETIC IS STANDARD, each operation's
-/// result truncated (§2002:8.8.1.3.2), so one body is each function's value in both models. MOD and REM take the exact integer
-/// remainder only on the SDIDI: the 2002 expression's 32-digit quotient is the value there.</para>
+/// result truncated (§2002:8.8.1.3.2), so one body is each function's value in both models.</para>
 /// <para>⛔ WHY THIS PARTIAL EXISTS: under a standard arithmetic mode, a Dec or float
 /// operand must not LAND to unscaled Int128 at ws = max(receiver scale, 6) with truncation BEFORE the exact
 /// body sees it, since <c>FUNCTION SIGN(A − 0)</c> of a 1e-9 operand would return 0 where §2023:15.81.4 RV1a and
@@ -72,53 +71,23 @@ public static partial class CobolIntrinsics
     public static CobolDec ModDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(ModZeroDivisor(), 0);
-        // Two EXACT integers within the Int128 carrier take the exact remainder: a native integer
-        // power of up to 38 digits arrives here as an exact SDIDI (CobolDec.From keeps the significand), and the
-        // SDIDI equivalent-arithmetic-expression rounds its 34-digit products — the exact remainder IS the value
-        // §2023:15.64.1 defines ("argument-1 modulo argument-2"), and for every operand pair a program can write it is
-        // the §2023:15.64.4 EAE's value as well.
-        // Not under ARITHMETIC IS STANDARD: there the expression's 32-digit quotient is the value (§2002:15.52.3 RV1), and
-        // MOD (-99999999999999999999999999999997, 3) is -1 where the exact remainder is 2.
-        if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib)) return CobolDec.From(ModScaled(ia, ib), 0);
+        // ⛔ THE EXPRESSION IS THE VALUE, EVEN FOR TWO EXACT INTEGERS: "the returned value shall equal the value of the equivalent
+        // arithmetic expression" (§2023:15.4.1 1), §2014:15.4.1 1)), whose quotient and product are each rounded to the intermediate's
+        // digits. MOD (10 ** 34, 7) is 0 under STANDARD-DECIMAL, where the exact remainder is 4. The exact remainder is the native
+        // value (ModWhole), a body of its own.
         // The expression's FUNCTION INTEGER rounds its argument to 31 digits at 2014 (DecArithmetic.Integer).
         return ar.Sub(a, ar.Mul(b, ar.Integer(ar.Div(a, b))));
     }
 
-    /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2).
+    /// <summary>§2023:15.77 REM — argument-1 − argument-2 × INTEGER-PART(argument-1 / argument-2), each step on the intermediate as
+    /// <see cref="ModDec"/>'s; the native value is <see cref="RemWhole"/>'s.
     /// A zero divisor violates §2023:15.77.3 AR2 — REM's OWN rule, identically worded to MOD's §2023:15.64.3 AR2 — → the one
     /// REM raise site shared with the exact and binary64 carriers (this body called MOD's).</summary>
     [GeneratedCodeCallable]
     public static CobolDec RemDec(DecArithmetic ar, CobolDec a, CobolDec b)
     {
         if (b.IsZero) return CobolDec.From(RemZeroDivisor(), 0);
-        if (!ar.StandardIntermediate && ExactIntegers(a, b, out Int128 ia, out Int128 ib))
-            return CobolDec.From(RemScaled(ia, ib), 0);   // not the 32-digit model's value, as MOD's
         return ar.Sub(a, ar.Mul(b, TruncDec(ar, ar.Div(a, b))));
-    }
-
-    /// <summary>Both SDIDIs are integers whose values fit the Int128 carrier — the exact-remainder precondition.</summary>
-    private static bool ExactIntegers(CobolDec a, CobolDec b, out Int128 ia, out Int128 ib)
-    {
-        ia = ib = 0;
-        return TryExactInteger(a, out ia) && TryExactInteger(b, out ib);
-    }
-
-    private static bool TryExactInteger(CobolDec d, out Int128 v)
-    {
-        v = 0;
-        if (d.IsNaN) return false;
-        if (d.Exp < 0)
-        {
-            // A negative exponent may still be an integer value (…000 significand): reduce it.
-            var (sig, exp) = DecUnscaled.StripTrailingZeros(d.Sig, d.Exp, 0);
-            if (exp < 0) return false;
-            d = new CobolDec(sig, exp);
-        }
-        if (d.Exp > 38) return false;
-        Int128 pow = Pow10.AsWide(d.Exp);
-        if (d.Sig != 0 && Int128.Abs(d.Sig) > Int128.MaxValue / pow) return false;
-        v = d.Sig * pow;
-        return true;
     }
 
     /// <summary>§2023:15.59 MAX — the leftmost argument with the greatest value (§2023:15.59.4 RV1/r2).</summary>
@@ -218,8 +187,7 @@ public static partial class CobolIntrinsics
     /// <summary>FACTORIAL under a STANDARD arithmetic mode (§2023:15.36.4 RV1c): the equivalent
     /// arithmetic expression n × (n−1) × … × 1 evaluated literally on the SDIDI carrier — each
     /// multiplication rounds per §2023:8.8.1.5.3, so FACTORIAL(34) is the exact 34! (every intermediate
-    /// product's dropped digits are its trailing zeros) where the Int128 native lane's 33 cap returned
-    /// the §2023:15.3 default 0 on a conforming argument. A result past decimal128's range raises
+    /// product's dropped digits are its trailing zeros). The native value is <see cref="FactorialExact"/>'s, every digit. A result past decimal128's range raises
     /// EC-SIZE-OVERFLOW inside <see cref="CobolDec.Mul"/> (§2023:8.8.1.5.2 GR2) — the loop terminates by
     /// overflow near n ≈ 1755, never by iteration count. §2023:15.36.3 AR1's negative screen is the runtime's
     /// (values are runtime data): EC-ARGUMENT-FUNCTION with the §2023:15.3 default 0.</summary>
