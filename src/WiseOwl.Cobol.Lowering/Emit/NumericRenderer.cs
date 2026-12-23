@@ -704,6 +704,12 @@ internal sealed partial class NumericRenderer(EmitContext ctx, EcState ecState) 
         // §2023:14.9.25.4 GR4); strict conformance rejects a group arithmetic operand (§2023:8.8.1.1, COBOL0844), so the reach is --permissive.
         if (pic is null) return new(new(0), () => AlnumNum(OnPlaces(CurrentTree(), places => PlaceFacts.IsVarGroupOperand(p)
             ? places.CurrentImage(p, transfer: true, NumericGroupUse) : places.SendingGroupValue(p, NumericGroupUse, transfer: true)), sending).Node);
+        // The intermediate that holds a value with every digit (DataItem.HoldsExactValue) reads as that exact value; a decimal engine takes it as an
+        // operand of its own intermediate form, as it takes a floating-point literal past the Int128 lane (LiteralNum).
+        if (p.Item.HoldsExactValue)
+            return StandardDecimal
+                ? new(new(0, Dec: true), () => StandardIntermediate ? K.DecToSidi(K.ExactImage(PlaceValue(p)), IntermediateModeNode) : K.ExactImage(PlaceValue(p)))
+                : new(new(0, Exact: true), () => PlaceValue(p));
         // ⛔ EVERY WINDOWED (StoreAsImage) numeric leaf decodes through THE ONE windowed reader, WindowedNode — float, unsigned-wide and the signed
         // Int128 lane alike. It precedes the native float arm: with the order reversed, a Tier-B float view rendered the float read of a string window.
         // An operand of standard-decimal arithmetic is read from its own carrier: which NaN it is decides an exception (CobolFloat.SignalInvalid).

@@ -119,7 +119,7 @@ internal static partial class NumericLanes
     {
         // ── Expressions ─────────────────────────────────────────────────────────────────────────────────────
         public NodeLane Visit(BoundNumLiteral n) => LiteralLane(n.Text, n.Carrier is not null, ctx);
-        public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false);
+        public NodeLane Visit(BoundNumRef n) => PlaceLane(n.Place, tableAllOperand: false, ctx);
         public NodeLane Visit(BoundIndexRef n) => Whole;
         public NodeLane Visit(BoundLinageCounterRef n) => Whole;
         public NodeLane Visit(BoundReportCounterRef n) => Whole;
@@ -135,7 +135,7 @@ internal static partial class NumericLanes
 
         // ── Operands (an intrinsic function's arguments) ────────────────────────────────────────────────────
         public NodeLane Visit(BoundNumericLiteral n) => LiteralLane(n.Text, floatCarrier: false, ctx);
-        public NodeLane Visit(BoundFieldOperand n) => PlaceLane(n.Place, tableAllOperand: n.Place is TableAllPlace);
+        public NodeLane Visit(BoundFieldOperand n) => PlaceLane(n.Place, tableAllOperand: n.Place is TableAllPlace, ctx);
         public NodeLane Visit(BoundComputedOperand n) => LaneOf(n.Expr, ctx);
         public NodeLane Visit(BoundFigurative n) => Whole;
         public NodeLane Visit(BoundStringLiteral n) => Whole;   // an unsigned integer (Table 16)
@@ -178,14 +178,19 @@ internal static partial class NumericLanes
     /// or the Int128 lane, and every other numeric item is an exact scaled value (a reference-modified result and a group decode as an
     /// unsigned integer). <paramref name="tableAllOperand"/> is the <c>table(ALL)</c> argument of a cross-aligning call, whose element count
     /// is unknown.</summary>
-    private static NodeLane PlaceLane(Place p, bool tableAllOperand)
+    private static NodeLane PlaceLane(Place p, bool tableAllOperand, LaneContext ctx)
     {
         // ⛔ THE LANES READ NO STORAGE DECISION (StoreAsImage is laid out after binding): a numeric item's read states its description's
         // scale and digit bound whether storage holds it as a field or an image (NumericRenderer.WindowedNode states them too); an edited
         // item is de-edited onto the SDIDI or the Int128 lane by how it is stored, so both are allowed. The intake reads the decision
         // (ItemIntake).
-        if (p is TableAllPlace all) return PlaceLane(all.Element, tableAllOperand);
+        if (p is TableAllPlace all) return PlaceLane(all.Element, tableAllOperand, ctx);
         if (p is RefModPlace) return Whole;
+        // the intermediate that holds a value with every digit is the run-time-scaled exact value, which a decimal engine and the argument
+        // intake lower to its SDIDI image, as they lower a floating-point literal past the Int128 lane (LiteralLane)
+        if (p.Item.HoldsExactValue)
+            return NodeLane.Of(ctx.DecimalEngine ? NumericLane.Sdidi : NumericLane.Exact)
+                with { Intake = new IntakeCarrier(NumericLane.Sdidi, Integral: p.Item.Pic is { Scale: <= 0 }) };
         var lane = p.Item.Pic switch
         {
             null => NodeLane.Of(NumericLane.Scaled),

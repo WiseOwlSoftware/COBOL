@@ -29,6 +29,7 @@ internal static class CarrierTypes
         CarrierKind.ProgramPointer => RuntimeRefs.Types.ProgramPointer,
         CarrierKind.FunctionPointer => RuntimeRefs.Types.FunctionPointer,
         CarrierKind.MessageTag => RuntimeRefs.Types.MessageTag,
+        CarrierKind.ExactValue => RuntimeRefs.Types.CobolExact,
         CarrierKind.Unstored => new PrimitiveType(Primitive.Object),
         // None is no carrier: it was read before the binder decided the item's storage type. A kind cast in from outside the enum has no type either.
         CarrierKind.None => throw new InvalidOperationException("default(Carrier) is not a carrier: it was read before the binder decided the item's storage type"),
