@@ -743,12 +743,20 @@ Delete the four independent copies: `DataItem.ImageWidth` recursion (`:283`),
 `OdoModel.PhysicalWidth` (`:155`), `Sort` geometry (`Sort.cs:483-540`), `KeyedIo` geometry (`KeyedIo.cs:335-375`).
 `FieldEmitter` and the codec consume `RecordLayout`.
 An item's offset in its record is walked ONCE, by `RecordLayout`'s private `WalkEveryIndexOne` (a redefiner at its target,
-every other child after the `ExactPhysicalAdvance` of the children before it): `OffsetInRootWithEveryIndexOne(item)` asks it
-for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once, which is what the level-66
-RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`), and
+every other child after the `ExactPhysicalAdvance` of the children before it, and the children of a group that holds a bit item
+where the bit walk `BitLayout.ChildStarts` places them, since bit items of one level share bytes, §2023:8.5.1.6.3): `OffsetInRootWithEveryIndexOne(item)` asks it
+for one item, `OffsetsInRootWithEveryIndexOne(record)` for every item of a record at once,
+`BitOffsetsInRootWithEveryIndexOne(record)` the same in bits, which is what the level-66
+RENAMES THROUGH window and its tiling read (`Binding/Passes/RenamesWindowTiler.cs`: every offset, width and stride is in bits, and
+the implicit filler of §2023:8.5.1.6.3 is in the window and in no part), and
 `OffsetsInGroupWithEveryIndexOne(group)` for every item of a group measured from the group's own first byte, which is what
 the 1985 standard-data-format layout reads (`ItemLength.StandardLayout`). No other source sums an item's
 earlier siblings into an offset, nor advances a running offset by `OccupiedBytes`.
+The storage an item takes with all its occurrences is `RecordLayout.OccupiedBits`, in bits (§2023:13.18.44.4 GR1): a bit item's
+`BitLayout.RunBits`, any other item's bytes times its occurrences times eight. A REDEFINES class's width, the screen of
+§2023:13.18.44.3 SR8 and a RENAMES window read it, or `OccupiedBytes`, its ceiling in bytes. The displacement of an occurrence is
+`WindowScope.FixedLevelTerm` in bytes and `FixedLevelBitTerm` in bits; a bit item's window and its address (§2023:8.4.3.11) take the
+second.
 Which of a group's subordinates occupy storage of their own is `DataItem.StorageChildren` (its `Children` without a REDEFINES
 entry, decided on the written clause, §2023:13.18.44.4 GR1): every walk over a group's storage reads it, `RecordLayout`'s group
 sum `OverStorageChildren` among them, and none re-filters `Children` by the clause.

@@ -332,8 +332,8 @@ public sealed class FloatIntegerArgumentPermissiveTests
     /// A float whose integer lies PAST the <c>Int128</c> carrier (±1.7e38) at a §2023:15.3 type-6
     /// position. The position intake does not CLAMP it to the carrier's extreme, which answers for a different integer:
     /// <c>MOD(1.0E39, 7)</c> would answer 1, the remainder of 2¹²⁷ − 1, with no exception condition. A function whose
-    /// value depends on the integer keeps it or says it cannot — EC-ARGUMENT-FUNCTION, here handled by a declarative
-    /// that resumes, so the receiver keeps its 9999 — while the two TOTAL functions whose answer is the same for every
+    /// value depends on the integer keeps it, on the exact form, and answers 5 with checking ON and no condition (the declarative
+    /// would name one), while the functions whose answer is the same for every
     /// integer past a bound (TEST-DATE-YYYYMMDD / TEST-DAY-YYYYDDD argument-1, FIND-STRING argument-3) still answer,
     /// with checking ON, and raise nothing. <c>M30</c> is the inside-the-carrier control: the
     /// binary64 nearest 1.0E30 is the integer 1000000000000000019884624838656, whose remainder by 7 is 5.
@@ -372,12 +372,12 @@ public sealed class FloatIntegerArgumentPermissiveTests
            STOP RUN.
        """;
 
-    /// <summary>§2023:15.64.4: MOD(1000000000000000019884624838656, 7) = 5. §2023:15.3: a value the implementation cannot represent
-    /// at an integer argument of a function that depends on it is EC-ARGUMENT-FUNCTION (docs/CONFORMANCE.md
+    /// <summary>§2023:15.64.4: MOD(1000000000000000019884624838656, 7) = 5, and MOD(999999999999999939709166371603178586112, 7) = 5: the
+    /// binary64 nearest to 10^39 is an integer past the 128-bit carrier, and no argument rule refuses it (docs/CONFORMANCE.md
     /// DOC-A.1-124). §2023:15.90.4 RV1a / §2023:15.91.4 RV1a: 01 for every integer outside the window. §2023:15.37.4 RV2/r3: 0 once every
     /// match is ignored.</summary>
     [Fact]
-    public void Pb651FloatPastTheCarrier_KeepsItsValueOrRaises_AndOnlyAConstantAnswerClamps()
+    public void Pb651FloatPastTheCarrier_KeepsItsValue_AndOnlyAConstantAnswerClamps()
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(Pb651PastTheCarrierProgram, 2023, permissive: true);
         Assert.True(ok, $"--permissive must accept the coercion: {string.Join("\n", errors)}");
@@ -385,7 +385,7 @@ public sealed class FloatIntegerArgumentPermissiveTests
 
         var (ranOk, stdout, detail) = EditionHarness.CompileAndRun(Pb651PastTheCarrierProgram, 2023, permissive: true);
         Assert.True(ranOk, detail);
-        Assert.Equal(new[] { "M30=0005", "EC=EC-ARGUMENT-FUNCTION", "M39=9999", "TD=01", "TY=01", "FS=0000" },
+        Assert.Equal(new[] { "M30=0005", "M39=0005", "TD=01", "TY=01", "FS=0000" },
             stdout.Replace("\r\n", "\n").TrimEnd('\n').Split('\n'));
     }
 

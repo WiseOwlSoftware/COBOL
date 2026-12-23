@@ -297,8 +297,8 @@ public static partial class CobolIntrinsics
     /// </summary>
     /// <remarks>
     /// ⛔ A CLAMP ANSWERS FOR A DIFFERENT INTEGER, so it is wrong for every function whose value depends on its argument's
-    /// value — MOD(1.0E39, 7) answered 1 through it, where the operand's integer answers 5. Such an argument, and every
-    /// other §2023:15.3 type-6 operand, takes <see cref="IntegerArgWideReal"/>, which keeps the value or raises.
+    /// value — MOD(1.0E39, 7) answered 1 through it, where the operand's integer answers 5. Such an argument
+    /// takes <see cref="IntegerArgExact"/>, which keeps the value.
     /// The integrality test is the one every carrier shares (<see cref="RequireIntegralReal"/>): with
     /// EC-ARGUMENT-FUNCTION checking off a fraction truncates toward zero (docs/CONFORMANCE.md DOC-A.1-124). A finite
     /// magnitude inside the carrier converts exactly; a larger one SATURATES to the extreme of its sign —
