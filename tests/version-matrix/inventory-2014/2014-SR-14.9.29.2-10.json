@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.29.2-10",
+ "rule-digest": "68275fab65f9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#readKey; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#BindRead; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/KeyedIoBinder.cs#ScreenKeyOperandShape",
+ "test-ref": "conformance:cases/14.9.30-READ/SR-14_9_30_3-12; conformance:cases/12.4.5.6-ALTERNATE-RECORD-KEY/pb1099_record_key_source",
+ "notes": "Arms: qualified data-name-1 (SR-14_9_30_3-12, a wrong resolution prints INVALID); qualified record-key-name-1 (pb1099 R2, READ KEY IS IX-PK IN IXF). §2014:14.9.29.2 SR10."
+}

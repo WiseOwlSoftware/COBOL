@@ -462,20 +462,25 @@ public static class CobolFile
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends
     /// (§2023:14.9.51.4 GR21 / GR22: record-name-1 "implicitly or explicitly as national"), which only a LINE SEQUENTIAL
     /// file's rules key on. <paramref name="namedEntry"/> is the record description entry record-name-1 names, for a file
-    /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).</summary>
+    /// whose records are translated by entry (<see cref="RecordFormat.BySelectWhen"/>: the statement selects the entry by its SELECT WHEN clauses).
+    /// <paramref name="implicitRecord"/> says that <paramref name="image"/> is the FILE phrase's implicit-record-1, identifier-1 or literal-1
+    /// itself, whose own size §2023:14.9.51.4 GR14 bounds beside the <paramref name="length"/> of the record written
+    /// (<see cref="FileConnector.ImplicitRecord"/>).</summary>
     [GeneratedCodeCallable]
     public static string WriteShared(string name, string image, int length, FileRecordLock phrase,
         FileRetryKind retryKind, long retryAmount, Func<LinagePage>? page, WriteAdvance advance = default,
-        RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
-        => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry);
+        RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen, bool implicitRecord = false)
+        => _reg.WriteShared(name, image, length, phrase, retryKind, retryAmount, page, advance, areaExtents, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed REWRITE for a sharing-active connector, any organization (§2023:14.9.35.4 GR11/GR12).
     /// <paramref name="nationalRecord"/> is the category of the record the statement sends, as for
-    /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill).</summary>
+    /// <see cref="WriteShared"/> (§2023:14.9.35.4 GR17c's space fill), and <paramref name="implicitRecord"/> its FILE phrase's
+    /// (§2023:14.9.35.4 GR16, GR17 b) and GR20 measure identifier-1 or literal-1).</summary>
     [GeneratedCodeCallable]
     public static string RewriteShared(string name, string image, int length, FileRecordLock phrase,
-        FileRetryKind retryKind, long retryAmount, RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen)
-        => _reg.RewriteShared(name, image, length, phrase, retryKind, retryAmount, areaExtents, nationalRecord, namedEntry);
+        FileRetryKind retryKind, long retryAmount, RecordExtents? areaExtents = null, bool nationalRecord = false, int namedEntry = RecordFormat.BySelectWhen,
+        bool implicitRecord = false)
+        => _reg.RewriteShared(name, image, length, phrase, retryKind, retryAmount, areaExtents, nationalRecord, namedEntry, implicitRecord);
 
     /// <summary>Governed DELETE RECORD for a sharing-active connector (§2023:14.9.10.4 GR6/GR7).</summary>
     [GeneratedCodeCallable]

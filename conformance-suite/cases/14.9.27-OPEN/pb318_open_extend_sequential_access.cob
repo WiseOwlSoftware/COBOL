@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb318_open_extend_sequential_access
-*> rules: [SR-14.9.27.3-2]
-*> accept: [2002]
+*> rules: [SR-14.9.27.3-2, 2014-SR-14.9.26.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> OPEN EXTEND KEYS ON THE ACCESS MODE, NOT THE ORGANIZATION (kb/Work PB318).

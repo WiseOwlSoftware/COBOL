@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_release_from_sender_available
-      *> rules: [SR-14.9.32.3-1, GR-14.9.32.4-5]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.32.3-1, GR-14.9.32.4-5, 2014-GR-14.9.30.3-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.32.4 GR5 — RELEASE … FROM identifier-1: "After the execution of the RELEASE

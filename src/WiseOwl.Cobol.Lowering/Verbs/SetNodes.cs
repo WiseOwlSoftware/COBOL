@@ -50,8 +50,10 @@ internal static class SetNodes
     /// literal <see cref="SetEmitter.ConditionLiteral"/> chooses (GR6 the first VALUE literal, GR7 the FALSE literal), "placed in the conditional variable according to the rules for
     /// the VALUE clause": the one §2023:13.18.63 VALUE recipe's node (<see cref="DataEmitter.ValueOf"/>), stored into an ordinary group through its image
     /// (<see cref="PlaceTree.WriteGroupImage"/>, §2023:14.9.25.4 GR4) and into any other variable through <see cref="PlaceTree.Write"/> (a bit or national group by its
-    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).</summary>
-    public static ImmutableArray<EmitStmt> Conditions(EmitContext ctx, DataEmitter data, BoundSetConditions set)
+    /// value, §2023:13.18.29.4 GR1b and GR2b; a variable stored as its image takes the recipe's image, which its access path types as the string it is, kb/Work PB6890).
+    /// GR8 makes each pair a separate SET statement, so its conditional variable is identified after the ones before it are stored
+    /// (<see cref="ReceiverBracketEmitter"/>), and a debugging section that describes it reads that identification.</summary>
+    public static ImmutableArray<EmitStmt> Conditions(EmitContext ctx, DataEmitter data, ReceiverBracketEmitter brackets, DebugTriggerEmitter debug, BoundSetConditions set)
     {
         var tree = ctx.RequiredTree("SET condition-name");
         using var family = tree.Builder.Family(EmitFamily.Set);
@@ -59,7 +61,9 @@ internal static class SetNodes
         foreach (var (variable, condition, toTrue) in set.Sets)
         {
             var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
-            stores.Add(SetEmitter.TakesGroupImage(variable.Item) ? tree.Places.WriteGroupImage(variable, value) : tree.Places.Write(variable, value));
+            var identified = debug.IdentifiedAtStore(variable);
+            stores.AddRange(brackets.Receive(variable, null, () =>
+                [SetEmitter.TakesGroupImage(variable.Item) ? tree.Places.WriteGroupImage(identified, value) : tree.Places.Write(identified, value)]));
         }
         return stores.ToImmutable();
     }

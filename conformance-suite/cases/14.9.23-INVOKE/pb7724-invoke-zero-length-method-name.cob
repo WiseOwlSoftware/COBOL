@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb7724-invoke-zero-length-method-name
-*> rules: [SR-14.9.23.3-2]
+*> rules: [SR-14.9.23.3-2, 2014-SR-14.9.22.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

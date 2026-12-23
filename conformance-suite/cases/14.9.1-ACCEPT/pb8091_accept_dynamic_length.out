@@ -1,0 +1,7 @@
+D1 00080 [HELLO THERE]
+D2 00160 [BCDEF ]
+L1 00080 [second  ]
+L2 00100 [VWXYZ]
+N  00160 [nat ]
+X  [after   ]
+D3 00000

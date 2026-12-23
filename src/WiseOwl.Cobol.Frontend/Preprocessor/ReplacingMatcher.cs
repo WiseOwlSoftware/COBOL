@@ -351,7 +351,9 @@ internal static class ReplacingMatcher
             if (!matched) w++;
         }
         sb.AppendSlice(mapped, copiedUpTo, text.Length - copiedUpTo);
-        return sb.Finish();
+        var result = sb.Finish();
+        if (diagnostics is not null) InitialTextLiterals.ReportReplaced(mapped, result, edition, diagnostics);
+        return result;
     }
 
     /// <summary>Where each line of <paramref name="text"/> lands in the text <paramref name="replacing"/> makes of it:

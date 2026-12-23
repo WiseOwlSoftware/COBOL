@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.23.2-2",
+ "rule-digest": "a216fbc0b549",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortBinder.cs#BindMerge",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge; conformance:cases/14.9.24-MERGE/SR-14_9_24_3-2",
+ "notes": "§2014:14.9.23.2 SR2: an FD file as file-name-1 is refused COBOL1757 (it would compile); the SD operand runs in SR-14_9_24_3-2."
+}

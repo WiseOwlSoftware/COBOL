@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-4",
+ "rule-digest": "6a34895503fa",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Merge; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#NextInput; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#NextStream; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#WriteStreamChunks; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SequenceMerge; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor",
+ "test-ref": "conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrgt4-merge-ties-format; conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties",
+ "notes": "§2014:14.9.23.3 GR4 a) b): equal keys come back in USING order, one file's ties before the next file's; two USING orders print different sequences."
+}

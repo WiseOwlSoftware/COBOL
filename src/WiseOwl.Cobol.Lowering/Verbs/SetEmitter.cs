@@ -211,7 +211,7 @@ internal sealed class SetEmitter(EmitContext ctx, NumericRenderer num, NumericSt
     /// <summary><c>SET condition-name… TO {TRUE | FALSE}</c> (§2023:14.9.39 Format 4): GR6 does not describe a store of its own; it says the literal "is placed in the conditional
     /// variable according to the rules for the VALUE clause", so the one §2023:13.18.63 VALUE recipe (<see cref="DataEmitter.ValueOf"/>, the method that renders the variable's own
     /// VALUE clause) is the value, stored by <see cref="SetNodes.Conditions"/>.</summary>
-    public ImmutableArray<EmitStmt> EmitSet(BoundSetConditions set) => SetNodes.Conditions(ctx, Data, set);
+    public ImmutableArray<EmitStmt> EmitSet(BoundSetConditions set) => SetNodes.Conditions(ctx, Data, brackets, debug, set);
 
     // ── File I/O (ISO §2023:14.9; DESIGN §8) ─────────────────────────────────────────────────────────────
 

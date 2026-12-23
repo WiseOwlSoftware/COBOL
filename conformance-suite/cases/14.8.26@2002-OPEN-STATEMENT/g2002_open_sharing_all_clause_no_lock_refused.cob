@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2002_open_sharing_all_clause_no_lock_refused
-      *> rules: [2002-SR-14.8.26.2-6]
+      *> rules: [2002-SR-14.8.26.2-6, 2014-SR-14.9.26.2-6]
       *> source-format: fixed
       *> portable: unverified
       *>---

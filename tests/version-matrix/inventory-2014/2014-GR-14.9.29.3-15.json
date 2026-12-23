@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29.3-15",
+ "rule-digest": "92f78616c72e",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/SequentialConnector.cs#Read; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead",
+ "test-ref": "conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available; conformance:cases/14.9.30-READ/GR-14_9_30_4-17",
+ "notes": "A record made available after the imperative ran would change the lines displayed inside NOT AT END and NOT INVALID KEY. §2014:14.9.29.3 GR15. Widen both."
+}

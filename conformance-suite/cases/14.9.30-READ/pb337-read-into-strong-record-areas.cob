@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb337-read-into-strong-record-areas
-*> rules: [SR-14.9.30.3-2]
+*> rules: [SR-14.9.30.3-2, 2014-SR-14.9.29.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

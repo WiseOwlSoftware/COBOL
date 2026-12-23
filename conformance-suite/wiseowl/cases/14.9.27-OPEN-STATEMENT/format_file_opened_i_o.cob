@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: format_file_opened_i_o
-*> rules: [SR-14.9.27.3-9, 2002-SR-14.8.26.2-7]
+*> rules: [SR-14.9.27.3-9, 2002-SR-14.8.26.2-7, 2014-SR-14.9.26.2-7]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

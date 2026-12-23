@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-14_9_25_3-6
-      *> rules: [SR-14.9.25.3-6]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.25.3-6, 2014-SR-14.9.24.2-6]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:14.9.25.3 SR6 (MOVE statement). An output test: the

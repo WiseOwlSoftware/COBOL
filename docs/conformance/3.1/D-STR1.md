@@ -1,5 +1,5 @@
 - **D-STR1 — STRING runs in place: a SENDING operand is read when its transfer begins (kb/Work PB1908, row
-  `GR-14.9.43.4-10`).** §2023:14.9.43.4 GR10 — *"If identifier-1, or identifier-2, occupies the same storage area as
+  `GR-14.9.43.4-10`).** §2023:14.9.43.4 GR10, and §2014:14.9.39.3 GR10 in the same words — *"If identifier-1, or identifier-2, occupies the same storage area as
   identifier-3, or identifier-4, or if identifier-3 and identifier-4 occupy the same storage area, the result of the
   execution of this statement is undefined, even if they are defined by the same data description entry"* (`cite.py
   --check 14.9.43.4 "or if identifier-3 and identifier-4 occupy the same storage area, the result of the execution of

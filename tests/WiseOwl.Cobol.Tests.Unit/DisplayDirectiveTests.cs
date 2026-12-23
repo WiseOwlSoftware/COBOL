@@ -49,6 +49,16 @@ public sealed class DisplayDirectiveTests
     public void AnOperandBesideABooleanExpression_IsAnOperandOfItsOwn(string operands, string line)
         => Assert.Equal([line], Std($" >>DISPLAY {operands}\n"));
 
+    [Theory] // §2023:8.7.1: a binary operator is preceded and followed by a space, so between two operands a sign that touches its
+             // digits begins a literal (§2023:7.3.12.2 repeats the operands); a comma and a semicolon separate them as a space does
+    [InlineData("1 -1", "1 -1")]
+    [InlineData("\"a\", 5; -3 +4", "a 5 -3 4")]
+    [InlineData("1 - 1", "0")]
+    [InlineData("(1 - 2) 7", "-1 7")]
+    [InlineData("2 -1 + 1", "2 0")]
+    public void ASignThatTouchesItsDigits_BeginsTheNextOperand(string operands, string line)
+        => Assert.Equal([line], Std($" >>DISPLAY {operands}\n"));
+
     [Fact] // GR6: "If the UPON phrase is not specified, the default is as if UPON LISTING were specified" — the listing's
            // device, which DOC-A.1-53/54 route to the standard output when no listing is produced (this run records none)
     public void NoUponPhrase_IsAsIfUponListing()

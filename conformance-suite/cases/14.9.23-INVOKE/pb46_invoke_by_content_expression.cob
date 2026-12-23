@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb46_invoke_by_content_expression
-*> rules: [GR-14.9.23.4-4]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.23.4-4, 2014-GR-14.9.22.3-4]
+*> accept: {from: 2014}
 *> source-format: free
 *>---
       *> ISO 14.9.23.2 — the INVOKE general format's BY CONTENT branch admits

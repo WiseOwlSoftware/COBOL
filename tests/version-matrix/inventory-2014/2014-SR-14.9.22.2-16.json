@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.22.2-16",
+ "rule-digest": "6dc1bd6ab1b9",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg",
+ "test-ref": "conformance:cases/14.9.22@2014-INVOKE-statement/2014-SR-14_9_22_2-16; conformance:cases/14.9.23-INVOKE/pb1051-by-value-literal-alphanumeric",
+ "notes": "§2014:14.9.22.2 SR16. A keyword-less alphanumeric literal onto a BY VALUE formal refused COBOL4268 (draft; numeric control runs). Suite arm: the BY VALUE phrase written (pb1051-by-value-literal-alphanumeric). Draft: refute/same-054-drafts/2014-SR-14.9.22.2-16-keywordless.cob."
+}

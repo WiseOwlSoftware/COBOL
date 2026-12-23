@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7982-call-all-boolean-literal
-      *> rules: [SR-14.9.4.3-2]
+      *> rules: [SR-14.9.4.3-2, 2014-SR-14.9.4.2-2]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-21",
+ "rule-digest": "2317ef783492",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Verbs/CobolInspect.cs#Convert; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#Emit; src/WiseOwl.Cobol.Lowering/Verbs/InspectEmitter.cs#EmitBody",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap",
+ "notes": "§2014:14.9.21.3 GR21. The result is undefined for identifier-4, -6 or -7 sharing storage with identifier-1; WiseOwl's choice is documented (D-INS4) and pinned by pb1907_inspect_converting_overlap, which pass at 2014; a change of the overlap handling changes their output."
+}

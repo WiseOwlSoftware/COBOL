@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_rewrite_alt_key_order
       *> rules: [GR-9.1.13.2-2, GR-14.9.30.4-26, GR-14.9.30.4-32,
-      *>    GR-14.9.35.4-24, 2014-GR-9.1.12.1-2]
+      *>    GR-14.9.35.4-24, 2014-GR-9.1.12.1-2, 2014-GR-14.9.29.3-24,
+      *>    2014-GR-14.9.29.3-30]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

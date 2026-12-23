@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-SR-14.9.27.2-3",
+ "rule-digest": "86829678e1d6",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PerformVaryingBinder.cs#PerformVaryingBinder.BindVaryingOperand",
+ "test-ref": "conformance:cases/14.9.28-PERFORM/pb432-varying-from-nonnumeric-literal; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-3; conformance:cases/14.8.27@2002-PERFORM-STATEMENT/2002-SR-14_8_27_2-3-legal",
+ "notes": "Arms: FROM literal (pb432 FROM SPACE refused COBOL0844), BY literal (2002-SR-3 BY \"1\" refused COBOL0844; its -legal control runs); TIMES integer-1 is integer-only in the grammar; AFTER literals: probe only (same BindVaryingOperand; draft). Widen the two 2002 cases to 2014."
+}

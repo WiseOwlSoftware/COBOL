@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7991_table_value_above_expected_capacity
       *> rules: [GR-13.18.63.4-16, GR-13.18.63.4-13, GR-13.18.63.4-12,
-      *>     SR-13.18.63.3-20, SR-13.18.63.3-21]
+      *>     SR-13.18.63.3-20, SR-13.18.63.3-21, 2014-GR-13.18.63.3-16]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

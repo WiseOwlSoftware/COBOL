@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5715_exit_program_main_global_declarative_is_continue
-      *> rules: [2002-GR-14.8.13.3-2]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.13.3-2, 2014-GR-14.9.13.3-2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.13.3 GR5 - in a program not under the control of a

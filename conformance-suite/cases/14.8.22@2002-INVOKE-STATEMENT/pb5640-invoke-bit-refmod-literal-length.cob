@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb5640-invoke-bit-refmod-literal-length
-*> rules: [2002-SR-14.8.22.2-12]
-*> accept: [2002]
+*> rules: [2002-SR-14.8.22.2-12, 2014-SR-14.9.22.2-12]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> kb/Work PB5640. §2002:14.8.22.2 SR12: "If identifier-3 or identifier-4 references a bit data item, it shall be described such that:

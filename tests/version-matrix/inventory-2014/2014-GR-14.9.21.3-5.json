@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.21.3-5",
+ "rule-digest": "7244603d9a3a",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/InspectBinder.cs#InspectCharOperandOf; src/WiseOwl.Cobol.Lowering/Emit/OperandCharacters.cs#AsItemCharacters",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb856_inspect_national_identifier_operands; conformance:cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-4",
+ "notes": "§2014:14.9.21.3 GR5. Arms: identifier-3 (ALL NA), identifier-4 (BEFORE INITIAL NB), identifier-5 (BY NB), identifier-6 and identifier-7 (CONVERTING NA TO NZ); using anything but the item's content changes pb856's four lines. Headers need 2014."
+}

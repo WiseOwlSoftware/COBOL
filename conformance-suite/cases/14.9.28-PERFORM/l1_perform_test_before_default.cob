@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_perform_test_before_default
-      *> rules: [SR-14.9.28.3-1]
-      *> accept: [85, 2002, 2023]
+      *> rules: [SR-14.9.28.3-1, 2014-SR-14.9.27.2-1,
+      *>    2014-GR-14.9.27.3-8]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.28.3 SR1 — "If neither the TEST BEFORE nor the TEST

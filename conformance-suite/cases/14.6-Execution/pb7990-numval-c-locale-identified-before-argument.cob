@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7990-numval-c-locale-identified-before-argument
-      *> rules: [GR-14.6.4-1, AR-15.68.3-5]
+      *> rules: [GR-14.6.4-1, AR-15.68.3-5, 2014-GR-14.6.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

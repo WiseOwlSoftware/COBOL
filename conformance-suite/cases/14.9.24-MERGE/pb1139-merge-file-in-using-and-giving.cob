@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1139-merge-file-in-using-and-giving
-      *> rules: [SR-14.9.24.3-7]
+      *> rules: [SR-14.9.24.3-7, 2014-SR-14.9.23.2-7]
       *> source-format: fixed
       *> portable: unverified
       *>---

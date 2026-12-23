@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-8",
+ "rule-digest": "89428c1df43c",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#ReleaseStatement; src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Init; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Compiler/Validation/ProcedureRangeRules.cs#GateSortMergeProcedures",
+ "test-ref": "conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8; conformance:cases/14.8.23@2002-MERGE-STATEMENT/pb5612_merge_in_output_procedure_fatal_2002; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8-2; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8-3; conformance:cases/14.9.23@2014-MERGE-statement/2014-GR-14_9_23_3-8-4",
+ "notes": "§2014:14.9.23.3 GR8. RELEASE and a file SORT or MERGE executed in the range of a MERGE output procedure, including through a USE procedure and PERFORM, raise EC-SORT-MERGE-ACTIVE (four drafts). Suite arm: a MERGE written in the output procedure (pb5612_merge_in_output_procedure_fatal_2002). Draft: drafts/same-055/2014-GR-14.9.23.3-8/release-and-sort-in-range.cob."
+}

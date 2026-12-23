@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1306-varying-counter-referenced-outside-its-entry
-*> rules: [SR-13.18.64.3-2]
+*> rules: [SR-13.18.64.3-2, 2014-SR-13.18.64.2-2]
 *> source-format: free
 *> portable: unverified
 *>---

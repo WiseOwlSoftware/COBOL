@@ -1,0 +1,1 @@
+{"refuse-at": ["2002", "2014", "2023"], "expect": "COBOL0867: INITIALIZE REPLACING OBJECT-REFERENCE DATA BY 'Q AS BASE' — the implicit SET 'O' TO 'Q AS BASE'"}

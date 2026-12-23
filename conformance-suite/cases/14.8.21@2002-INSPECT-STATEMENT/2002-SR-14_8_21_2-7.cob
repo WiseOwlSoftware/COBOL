@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_21_2-7
-      *> rules: [2002-SR-14.8.21.2-7]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.21.2-7, 2014-SR-14.9.21.2-7]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.21.2 SR7 (INSPECT statement). An output test: the

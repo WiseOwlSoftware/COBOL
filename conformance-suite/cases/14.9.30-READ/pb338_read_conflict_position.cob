@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb338_read_conflict_position
-      *> rules: [GR-14.9.30.4-10, GR-14.9.30.4-13]
-      *> accept: [2002, 2023]
+      *> rules: [GR-14.9.30.4-10, GR-14.9.30.4-13, 2014-GR-14.9.29.3-10,
+      *>    2014-GR-14.9.29.3-13]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-39, A.4.7]
       *> source-format: fixed
       *> portable: unverified

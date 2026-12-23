@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5859-sr5-inspect-tallying-refmod-counter
-      *> rules: [SR-14.9.22.3-5]
+      *> rules: [SR-14.9.22.3-5, 2014-SR-14.9.21.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

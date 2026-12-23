@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb349_sort_merge_flow_ec
 *> rules: [GR-14.9.32.4-1, GR-14.9.34.4-1, GR-14.9.34.4-3, 2002-GR-14.8.30.3-1, 2002-GR-14.8.32.3-1,
-*>    2002-GR-14.8.32.3-3]
-*> accept: [2002]
+*>    2002-GR-14.8.32.3-3, 2014-GR-14.9.30.3-1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

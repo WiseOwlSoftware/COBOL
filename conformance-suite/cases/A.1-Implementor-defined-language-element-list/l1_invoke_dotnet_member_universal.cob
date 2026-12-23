@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_invoke_dotnet_member_universal
-      *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92]
+      *> rules: [DOC-A.1-101, GR-14.9.23.4-2, 2014-DOC-A.1-92,
+      *>    2014-GR-14.9.22.3-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

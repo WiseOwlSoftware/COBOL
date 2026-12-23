@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.25.3-1",
+ "rule-digest": "c23478290ae3",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Emit/NumericRenderer.cs#Multiply",
+ "test-ref": "conformance:cases/14.8.25@2002-MULTIPLY-STATEMENT/2002-GR-14_8_25_3-1; conformance:cases/14.9.26-MULTIPLY/pb1143_native_product_beyond_scaled_int128; conformance:cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers",
+ "notes": "§2014:14.9.25.3 GR1. Identifier and literal multipliers, product stored in identifier-2, identifier-1 unchanged (2002-GR-14_8_25_3-1, pb1143); the multiplier is determined once for several identifier-2 even when it is itself a receiver (l1c04_arith_multiple_receivers line 3, MULTIPLY X BY X Y gives 25 and 10)."
+}

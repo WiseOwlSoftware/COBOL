@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5481_literal_subject_literal_object_2002
-      *> rules: [SR-14.9.13.3-10]
+      *> rules: [SR-14.9.13.3-10, 2014-SR-14.9.12.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.23.3-1",
+ "rule-digest": "7ba7fc5468dc",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/IO/CobolSort.cs#Merge; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SequenceMerge; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#WriteStreamChunks; src/WiseOwl.Cobol.Runtime/IO/SortWork.cs#SortMergeCursor; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitMerge; src/WiseOwl.Cobol.Lowering/Verbs/SortEmitter.cs#EmitInputFile",
+ "test-ref": "conformance:cases/14.9.24-MERGE/l1c18_merge_key_order_ties; conformance:cases/14.9.24-MERGE/GR-14_9_24_4-4",
+ "notes": "§2014:14.9.23.3 GR1: every record of every USING file appears in the printed merged sequence; a dropped record removes a line."
+}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2inv07-sr10-instance-ws-universal-receiver
-      *> rules: [2002-SR-14.8.22.2-10]
+      *> rules: [2002-SR-14.8.22.2-10, 2014-SR-14.9.22.2-10]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3665_inspect_omitted_keyword_function_controls
-*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2]
+*> rules: [SR-14.9.22.3-1, SR-14.9.22.3-2, 2014-SR-14.9.21.2-1,
+*>    2014-SR-14.9.21.2-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

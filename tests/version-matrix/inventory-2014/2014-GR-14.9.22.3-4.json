@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.22.3-4",
+ "rule-digest": "e6ceecb2575b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/OoBinder.cs#OoBindInvocationArg; src/WiseOwl.Cobol.Frontend/Expressions/ActivationArguments.cs#Reduce",
+ "test-ref": "conformance:cases/14.8.22@2002-INVOKE-STATEMENT/2002-GR-14_8_22_3-4; conformance:cases/14.9.23-INVOKE/pb1135_invoke_keywordless_expression_argument; conformance:cases/14.9.23-INVOKE/pb46_invoke_by_content_expression",
+ "notes": "§2014:14.9.22.3 GR4: a lone identifier stays an identifier and goes BY REFERENCE (42; N=+0099 in pb1135; an expression reading would leave the old values); a lone alphanumeric literal stays a literal (pb46 A=[XY  ], which no expression can express)."
+}

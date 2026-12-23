@@ -215,14 +215,24 @@ internal static class UsageCollectionPass
                 foreach (var m in e.FromDefault ?? []) Visit(m);
             }
             foreach (var p in n.Steps.SelectMany(s => s.PresentSubjects())) Cond(p.Present);   // each PRESENT WHEN clause's condition-2
-            // The default values into their temporaries: ahead of stage one, or, for one that depends on the occurrence, by stage one at each
-            // occurrence (a counter's FROM and BY are numeric BoundExprs, which carry no group); each after the steps that identify its identifier
+            // The default values into their temporaries: ahead of stage one, or by stage one as it walks, for one that depends on the occurrence
+            // or reads one that does (a counter's FROM and BY are numeric BoundExprs, which carry no group); each after the steps that identify its identifier
             // or select an earlier element's value.
             foreach (var d in n.Steps.SelectMany(s => s.OccurrenceDefaults()).Concat(n.Defaults))
             {
                 foreach (var s in d.Reads) s.Accept(this);
                 if (d.FromClause is { } fromClause) Visit(fromClause);
                 if (d.Initialize is { } init) Visit(init);
+            }
+            // Stage five: each VALIDATE-STATUS clause's move into its subject, after the steps that identify its sender, and the subject's INITIALIZE.
+            foreach (var entry in n.Statuses)
+            {
+                foreach (var clause in entry.Clauses)
+                {
+                    foreach (var s in clause.Reads) s.Accept(this);
+                    Visit(clause.Move);
+                }
+                Visit(entry.Initialize);
             }
             return false;
         }

@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-7.2.18.1",
  "rule-digest": "4c46cb3a28b1",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments",
- "test-ref": "conformance:cases/7.2.18@2002-SOURCE-FORMAT-DIRECTIVE/2002-FMT-7_2_18_1; conformance:cases/7.3-Compiler-directives/pb794-source-format-unknown",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#FormatSegments; src/WiseOwl.Cobol.Editions/CompilerDirectiveCatalog.cs#SignificantWords",
+ "test-ref": "conformance:cases/7.2.18@2002-SOURCE-FORMAT-DIRECTIVE/2002-FMT-7_2_18_1; conformance:cases/7.3-Compiler-directives/pb794-source-format-unknown; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-words-out-of-order; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-word-after-the-choice; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-word-repeated; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-is-repeated; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-no-operand-bare; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019-source-format-no-operand-after-the-optional-words; conformance:cases/7.3.24-SOURCE-FORMAT/pb8019_source_format_optional_words_left_out",
  "notes": "§2002:7.2.18.1 >>SOURCE [FORMAT] [IS] {FIXED|FREE}. 2002-FMT-7_2_18_1 passes at 2002: a free-form column-1 line runs after >>SOURCE FORMAT IS FREE and fixed form returns after FIXED, so the directive and its operands are what make the output right. pb794-source-format-unknown (sidecar refuse-at includes 2002) is refused COBOL1911 at 2002 (verified, exit 65). Optional FORMAT/IS spellings verified by draft 2002-FMT-7.2.18.1_optional_words.cob (MATCH)."
 }

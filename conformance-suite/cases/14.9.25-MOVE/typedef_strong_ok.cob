@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: typedef_strong_ok
-*> rules: [SR-14.9.25.3-2]
-*> accept: [2002]
+*> rules: [SR-14.9.25.3-2, 2014-SR-14.9.24.2-2]
+*> accept: [2002, 2014]
 *> source-format: free
 *>---
       *> STRONG TYPEDEF (data-model D17; ISO 13.18.58.2 / 8.5.3.3, COBOL-2002). Two records of the SAME strong type

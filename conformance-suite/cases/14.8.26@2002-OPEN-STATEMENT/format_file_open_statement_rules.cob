@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: format_file_open_statement_rules
-*> rules: [2002-GR-14.8.26.3-1, 2002-GR-14.8.26.3-19]
-*> accept: [2002]
+*> rules: [2002-GR-14.8.26.3-1, 2002-GR-14.8.26.3-19,
+*>    2014-SR-14.9.26.2-7, 2014-GR-14.9.26.3-1]
+*> accept: [2002, 2014]
 *> constructs: [format-clause-2002]
 *> source-format: free
 *> portable: unverified

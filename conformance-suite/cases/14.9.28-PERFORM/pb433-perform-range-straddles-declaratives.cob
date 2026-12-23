@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb433-perform-range-straddles-declaratives
-*> rules: [SR-14.9.28.3-11]
+*> rules: [SR-14.9.28.3-11, 2014-SR-14.9.27.2-9]
 *> source-format: free
 *> portable: unverified
 *>---

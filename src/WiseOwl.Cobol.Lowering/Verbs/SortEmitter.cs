@@ -363,7 +363,9 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // against the number of bytes in the record that is read (CobolFile.RecordReadLength), which the READ's own
             // truncation to the USING file's maximum (§2023:14.9.30.4 GR14) does not lower: SR5 / MERGE SR3 keep that maximum
             // within the SD's, so the truncated size could never fail the test (D-SMA). A fixed SD passes min 0. Fixed SD: the
-            // short record space-fills right to the fixed length — with the national space when the USING file's
+            // short record (the CURRENT RECORD, not the image of the record area, which the READ has already filled by the area's own category,
+            // §2023:14.9.30.4 GR15) space-fills right to the fixed length "beginning with the first character position after the last character in the
+            // record" — with the national space when the USING file's
             // own record description says so (§2023:14.9.40.4 GR7a / §2023:14.9.24.4 GR2a), else the alphanumeric one
             // (GR7 c) / GR2 c)); FileModel.ShortRecordFillNational is the one test; varying SD:
             // each record releases at the size it was READ (GR12b; Read pads the area). The varying arm releases
@@ -373,7 +375,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             // (D-FRA (v)), so a variable-length record crosses the sort exactly as it crossed the file.
             var (min, max) = RecordRange(varying, sdWidth);
             var release = RuntimeRefs.CobolSort.Release;
-            EmitExpr Filled() => FillTo(b.Load(b.LocalAt(tmp)), sdWidth, ShortRecordFillNational(input, b.Load(b.LocalAt(tmp))), null);
+            EmitExpr Filled() => FillTo(b.Call(RuntimeRefs.CobolFile.CurrentRecord, null, Key(input)), sdWidth, ShortRecordFillNational(input, b.Load(b.LocalAt(tmp))), null);
             // ⛔ A SD RECORD THAT HOLDS POINTER OR MESSAGE-TAG LEAVES: the file record carried each leaf as its
             // 8-position token, so the transfer decodes the record into the SD record area (undefined during a USING transfer,
             // the SD record being the sort's own) and releases the managed slots beside the image, as RELEASE does.
@@ -504,7 +506,7 @@ internal sealed partial class SortEmitter(EmitContext ctx, PlaceTable places, Di
             record.Add(b.Commented(b.LocalDecl(ws, b.Call(write, null, Key(output), b.Load(b.LocalAt(tmp)), b.Constant(types[2], -1),
                     FileOperands.EnumArg(b, write, 3, FileRecordLock.None), FileOperands.EnumArg(b, write, 4, FileRetryKind.None), b.Constant(types[5], 0L),
                     seqIo.Registration.LinageArg(b, output), b.Omitted(write, 7), Extents(),
-                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10))),
+                    output.RecordAreaIsNational ? b.Constant(types[9], true) : b.Omitted(write, 9), b.Omitted(write, 10), b.Omitted(write, 11))),
                 "implicit WRITE without optional phrases (GR15b); no record-name-1 exists, so the GIVING area's own category (§2023:14.9.30.4 GR15; kb/Work PB1191)"));
             // ⛔ EACH as-if WRITE owes its OWN status store and its OWN hook (the GIVING twin of the
             // USING retrieval): GR15's closing paragraph performs the implicit functions "such that any

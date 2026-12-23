@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_perform_thru_through_equivalent
-      *> rules: [SR-14.9.28.3-10]
+      *> rules: [SR-14.9.28.3-10, 2014-SR-14.9.27.2-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

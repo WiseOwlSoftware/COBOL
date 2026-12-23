@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb3665-inspect-identifier1-length-function
-      *> rules: [SR-14.9.22.3-1]
+      *> rules: [SR-14.9.22.3-1, 2014-SR-14.9.21.2-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

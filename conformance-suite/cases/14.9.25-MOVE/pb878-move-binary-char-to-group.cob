@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb878-move-binary-char-to-group
-*> rules: [SR-14.9.25.3-8]
+*> rules: [SR-14.9.25.3-8, 2014-SR-14.9.24.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

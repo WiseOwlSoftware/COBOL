@@ -388,6 +388,56 @@ public sealed class ConditionalCompilationDefineTests
         Assert.DoesNotContain(errors, m => m.Contains("FOOOFX"));
     }
 
+    [Theory] // §2023:8.3.2.2 (§2002:8.3.1.1.1, §2014:8.3.1.1.1): "each user-defined word shall contain at least one basic letter or extended
+             // letter", and a compilation-variable-name is one; a number or an arithmetic expression is no word.
+    [InlineData(">>IF 1-2 IS DEFINED\n>>END-IF\n", 1)]
+    [InlineData(">>IF 1 = 1 AND 1-2 IS NOT DEFINED\n>>END-IF\n", 1)]
+    [InlineData(">>IF 1 = 2\n>>IF 1-2 = 1\n>>END-IF\n>>END-IF\n", 1)]
+    [InlineData(">>DEFINE 1-2A AS 1\n>>IF 1-2A IS DEFINED\n>>END-IF\n", 0)]
+    [InlineData(">>IF X-1 IS NOT DEFINED\n>>END-IF\n", 0)]
+    [InlineData(">>IF 1 - 2 = -1\n>>END-IF\n>>IF 12 = 12\n>>END-IF\n", 0)]
+    public void CompilationVariableName_ShallContainALetter(string source, int errors)
+    {
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+        {
+            var (_, diags) = Run(source, edition);
+            Assert.Equal(errors, diags.Diagnostics.Count(d => d.IsError));
+            Assert.Equal(errors, diags.Diagnostics.Count(d => d.Code == "COBOL2693"));
+        }
+    }
+
+    [Theory] // §2023:8.3.2.1 and §2014:8.3.1.1 p1: the length and the characters of a COBOL word, asked of a name no DEFINE defines
+    [InlineData(2002, 31, null)]
+    [InlineData(2002, 32, "COBOL1567")]
+    [InlineData(2014, 31, null)]
+    [InlineData(2014, 32, "COBOL1567")]
+    [InlineData(2023, 63, null)]
+    [InlineData(2023, 64, "COBOL1567")]
+    public void DefinedConditionName_IsJudgedAsAWord(int edition, int length, string? code)
+    {
+        foreach (string source in new[] { ">>IF {0} IS DEFINED\n>>END-IF\n", ">>IF {0} IS NOT DEFINED AND 1 = 1\n>>END-IF\n",
+            ">>EVALUATE TRUE\n>>WHEN {0} IS DEFINED\n>>END-EVALUATE\n", ">>IF 1 = 2\n>>IF {0} IS DEFINED\n>>END-IF\n>>END-IF\n" })
+        {
+            var (_, diags) = Run(source.Replace("{0}", new string('A', length)), edition);
+            Assert.Equal(code is null ? [] : [code], diags.Diagnostics.Where(d => d.IsError).Select(d => d.Code));
+        }
+    }
+
+    [Theory] // §2023:7.2.1: compiler directives, literals "and the separators required to distinguish them shall be syntactically correct"
+             // (§2023:8.3.5 SR5), in a compiled branch.
+    [InlineData(">>IF \"A\"= \"A\"\n>>END-IF\n", 1)]
+    [InlineData(">>IF \"A\" =\"A\"\n>>END-IF\n", 1)]
+    [InlineData(">>IF\"A\" = \"A\"\n>>END-IF\n", 1)]
+    [InlineData(">>EVALUATE\"A\"\n>>WHEN \"A\"\n>>END-EVALUATE\n", 1)]
+    [InlineData(">>EVALUATE \"A\"\n>>WHEN\"A\"\n>>END-EVALUATE\n", 1)]
+    [InlineData(">>IF (\"A\" = \"A\")\n>>END-IF\n>>PAGE\"X\"\n", 0)]
+    public void DirectiveOperandLiteral_NeedsItsSeparators(string source, int errors)
+    {
+        var (_, diags) = Run(source, 2023);
+        Assert.Equal(errors, diags.Diagnostics.Count(d => d.IsError));
+        Assert.Equal(errors, diags.Diagnostics.Count(d => d.Code == "COBOL2633"));
+    }
+
     [Theory] // every standard §2023:7.3 directive is RECOGNIZED (consumed with its operand), never a stray token.
     [InlineData(">>DISPLAY \"hi\"")]
     [InlineData(">>FLAG-02 ON")]

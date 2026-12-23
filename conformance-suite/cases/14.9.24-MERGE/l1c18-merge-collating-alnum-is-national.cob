@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c18-merge-collating-alnum-is-national
-      *> rules: [SR-14.9.24.3-5]
+      *> rules: [SR-14.9.24.3-5, 2014-SR-14.9.23.2-5]
       *> source-format: fixed
       *> portable: unverified
       *>---

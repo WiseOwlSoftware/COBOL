@@ -2,7 +2,7 @@
  "rule-id": "2002-FMT-8.4.1.2.1",
  "rule-digest": "ee158539281e",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptBinder",
- "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-FMT-8_4_1_2_1; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-cd-table-element",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#SubscriptBinder; src/WiseOwl.Cobol.Compiler/Binding/SubscriptBinder.cs#ScreenIntegerAfterIndexName",
+ "test-ref": "conformance:cases/8.4.1.2@2002-Subscripts/2002-FMT-8_4_1_2_1; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-all-function-and-sort; conformance:cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-7; conformance:cases/8.4.1.2@2002-Subscripts/g2-subscript-cd-table-element; conformance:cases/8.4.2.3-Subscripts/pb8021_index_subscript_constant_integer; conformance:cases/8.4.2.3-Subscripts/pb8021-index-subscript-zero-literal; conformance:cases/8.4.2.3-Subscripts/pb8021-index-subscript-zero-constant; conformance:cases/8.4.2.3-Subscripts/pb8021-index-subscript-zero-of-a-condition-name; conformance:cases/8.4.2.3-Subscripts/pb8021_data_item_subscript_plus_zero",
  "notes": "§2002:8.4.1.2.1 formats 1 and 2 and the subscript (ALL, arithmetic-expression, index-name with +/- integer). 2002-FMT-8_4_1_2_1 passes at 2002 (ELT (N + 1), ELT (IX + 2), ELT (IX - 1) print C, D, A). g2-subscript-all-function-and-sort passes (ALL). 2002-SR-8_4_1_2_2-7 passes (a subscripted condition-name, format 2). g2-subscript-cd-table-element passes (the CD reach the refuter found). All accept 2002."
 }

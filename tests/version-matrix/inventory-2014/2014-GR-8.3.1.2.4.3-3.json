@@ -3,6 +3,6 @@
  "rule-digest": "fe219a63c366",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#Decode; src/WiseOwl.Cobol.Frontend/Common/CobolLiteral.cs#IsZeroLength; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#QuotedLiteralOperand",
- "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/8.3.3.5-National-literals/GR-8_3_3_5_4-3",
+ "test-ref": "conformance:cases/13.18.29-GROUP-USAGE/pb61_length_byte_length_rule_branches; conformance:cases/8.3.3.5-National-literals/l1c19_national_literal_quotes_class; conformance:cases/15.2-Types-of-functions/national_intrinsics; conformance:cases/8.3.3.5-National-literals/GR-8_3_3_5_4-3; conformance:cases/8.3.3.5-National-literals/national_literal_every_form",
  "notes": "Arms: zero length, pb61 LENGTH(N\"\") = 0; value is the occurrences of character-1, l1c19 and GR-8_3_3_5_4-3; runtime conversion of a non-Latin character, national_intrinsics N\"A世B\" (needs 2014 added, as does GR-8_3_3_5_4-3; both match at 2014). Control functions that switch encodings cannot occur in UTF-8 source, so that sentence has nothing to observe."
 }

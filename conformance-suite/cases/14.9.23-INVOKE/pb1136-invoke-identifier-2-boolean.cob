@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1136-invoke-identifier-2-boolean
-*> rules: [SR-14.9.23.3-8]
+*> rules: [SR-14.9.23.3-8, 2014-SR-14.9.22.2-8]
 *> source-format: free
 *> portable: unverified
 *>---

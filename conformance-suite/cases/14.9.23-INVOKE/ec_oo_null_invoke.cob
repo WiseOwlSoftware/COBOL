@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: ec_oo_null_invoke
-*> rules: [GR-14.9.23.4-5]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.23.4-5, 2014-GR-14.9.22.3-5]
+*> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

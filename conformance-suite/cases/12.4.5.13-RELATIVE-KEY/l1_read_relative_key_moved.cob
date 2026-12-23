@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_read_relative_key_moved
       *> rules: [GR-12.4.5.13.4-2, GR-14.9.30.4-25,
-      *>    2014-GR-12.4.4.12.3-2]
+      *>    2014-GR-12.4.4.12.3-2, 2014-GR-14.9.29.3-23,
+      *>    2014-GR-14.9.29.3-27]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
