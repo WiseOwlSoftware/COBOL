@@ -279,7 +279,7 @@ public static class OoConformance
     {
         if (ReturningCircularity(table, m1, interface1, m2, interface2) is { } cerr)
             yield return $"RETURNING: {cerr} vs {counterpart}";
-        foreach (var rerr in RaisingMismatches(table, edition, m1, m2, counterpart))
+        foreach (var rerr in RaisingMismatches(edition, m1, m2, counterpart))
             yield return rerr;
         if (m1.Binding!.Formals.Count != m2.Binding!.Formals.Count)
         {
@@ -332,10 +332,10 @@ public static class OoConformance
     ///     interface" (the INHERITS closure, §2023:9.3.10).</item>
     /// </list>
     /// The direction matters: an interface-2 RAISING phrase with nothing in interface-1 conforms (interface-1 may
-    /// raise LESS). Every name here was scope-checked where it was written (<c>RaisingPhrase.Partition</c>, the
-    /// §2023:8.4.6.4 funnel), so the table lookups below are symbol lookups on validated names.
+    /// raise LESS). Every element holds the class or interface it was resolved to where it was written
+    /// (<see cref="RaisingTarget"/>), so the phrases of two source elements, or of one and an imported method, compare by it.
     /// </summary>
-    internal static IEnumerable<string> RaisingMismatches(OoClassTable table, EditionInfo edition, OoMethodSymbol m1, OoMethodSymbol m2,
+    internal static IEnumerable<string> RaisingMismatches(EditionInfo edition, OoMethodSymbol m1, OoMethodSymbol m2,
         string counterpart)
     {
         foreach (var t in m1.Raising)
@@ -344,8 +344,8 @@ public static class OoConformance
             {
                 RaisingTargetKind.ExceptionName => m2.Raising.Any(u => u.Kind is RaisingTargetKind.ExceptionName
                     && CobolNames.Same(u.Name, t.Name)) ? null : "a",
-                RaisingTargetKind.ObjectClass => ClassRaisingCovered(table, t, m2.Raising) ? null : "b",
-                _ => InterfaceRaisingCovered(table, t, m2.Raising) ? null : "c",
+                RaisingTargetKind.ObjectClass => ClassRaisingCovered(t, m2.Raising) ? null : "b",
+                _ => InterfaceRaisingCovered(t, m2.Raising) ? null : "c",
             };
             if (arm is null) continue;
             string need = arm switch
@@ -366,28 +366,19 @@ public static class OoConformance
     }
 
     /// <summary>Rule 9 b) for one object-class-name element <paramref name="t"/> of interface-1's phrase.</summary>
-    private static bool ClassRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
+    private static bool ClassRaisingCovered(RaisingTarget t, IReadOnlyList<RaisingTarget> other)
     {
-        var cls = table.Names.ClassOf(t);
-        foreach (var c in cls?.Lineage() ?? [])
-            if (other.Any(u => u.Kind is RaisingTargetKind.ObjectClass && u.Factory == t.Factory
-                    && CobolNames.Same(u.Name, c.Name)))
+        var cls = t.Class!;
+        foreach (var c in cls.Lineage())
+            if (other.Any(u => ReferenceEquals(u.Class, c) && u.Factory == t.Factory))
                 return true;
-        if (cls is null) return false;
         var implemented = ObjectReferenceFacts.ImplementsClosure(cls, factory: t.Factory);
-        return other.Any(u => u.Kind is RaisingTargetKind.Interface
-            && implemented.Any(i => CobolNames.Same(i.Name, u.Name)));
+        return other.Any(u => u.Interface is { } listed && implemented.Any(i => ReferenceEquals(i, listed)));
     }
 
     /// <summary>Rule 9 c) for one interface-name element <paramref name="t"/> of interface-1's phrase.</summary>
-    private static bool InterfaceRaisingCovered(OoClassTable table, RaisingTarget t, IReadOnlyList<RaisingTarget> other)
-    {
-        var listed = other.Where(u => u.Kind is RaisingTargetKind.Interface).ToList();
-        if (listed.Count == 0) return false;
-        if (listed.Any(u => CobolNames.Same(u.Name, t.Name))) return true;
-        return table.Names.InterfaceOf(t) is { } iface
-            && iface.InheritedClosure(includeSelf: false).Any(b => listed.Any(u => CobolNames.Same(u.Name, b.Name)));
-    }
+    private static bool InterfaceRaisingCovered(RaisingTarget t, IReadOnlyList<RaisingTarget> other) =>
+        t.Interface!.InheritedClosure(includeSelf: true).Any(b => other.Any(u => ReferenceEquals(u.Interface, b)));
 
     /// <summary>
     /// ⛔ ISO §2023:9.3.8.2.3's CLOSING SENTENCE: "If the description of the returning item of a method in

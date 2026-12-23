@@ -275,10 +275,14 @@ internal sealed partial class OoEmitter
 
     /// <summary>⛔ THE VALUE OF ONE ARGUMENT IN ITS FORMAL'S CROSSING FORM (<paramref name="crossing"/>, the type the C# signature takes), stated once: what a BY CONTENT cell
     /// holds and what a BY REFERENCE view reads. <paramref name="profile"/> is the formal's profile in its owner (<see cref="OwnerProfile"/>).</summary>
-    private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile)
+    private EmitExpr ArgumentValue(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile) =>
+        NumericAs(a.Formal, FormedArgument(b, tree, a, crossing, profile), crossing, () => Required(profile, a));
+
+    /// <summary><see cref="ArgumentValue"/> before a numeric value formed on the formal's native carrier takes the form the formal crosses in.</summary>
+    private EmitExpr FormedArgument(EmitBuilder b, TreeEmission tree, BoundInvokeArg a, EmitType crossing, EmitExpr? profile)
     {
         var places = tree.Places;
-        bool stringCarried = ActivationCrossing.StringCarried(a.Formal);
+        bool stringCarried = ActivationCrossing.MethodCrossesAsCharacters(a.Formal);
         // BY CONTENT boolean-expression-1 / boolean literal-2 (§2023:14.9.23.2) — its OWN value channel (D-B1: a '0'/'1' bit string), rendered by the BOOLEAN renderer at the
         // width §2023:8.8.2 GR10 states (the largest boolean item referenced). FIRST in the chain because a boolean and an alphanumeric formal are both string-carried, and the
         // string arm below reads a Source or a literal this argument does not have.
@@ -309,8 +313,7 @@ internal sealed partial class OoEmitter
                 AtomsNode(b, vsArg), AtomsNode(b, vsFormal), b.Constant(Int, a.Formal.ImageWidth));
         // ⛔ A BY CONTENT VALUE INTO A FLOATING-POINT FORMAL OF ANOTHER DESCRIPTION. §2023:14.8.2.3.3 2) a) — "the same as for a COMPUTE statement" — and §2023:14.2.3 GR9's "a
         // COMPUTE statement without the ROUNDED phrase" have no floating-point exemption, so a fixed-point or other-usage float sender, a literal-2 or an arithmetic-expression-1
-        // lands through FloatResultant, THE one transfer of an arithmetic value into a float resultant identifier (implied TRUNCATION). FIRST before the image-carried arms,
-        // because an image-carried float formal takes the landed value in its STORAGE image.
+        // lands through FloatResultant, THE one transfer of an arithmetic value into a float resultant identifier (implied TRUNCATION).
         if (IsFloatLanding(a))
         {
             var fpF = a.Formal.Pic!;
@@ -320,8 +323,7 @@ internal sealed partial class OoEmitter
             var landed = new NumNodes(b).FloatResultantStore(fv, CobolRounding.Truncation, fpF.IsSingle, ecState.SizeTruncationChecking,
                 FloatUnderflow.IsSizeError(Ctx, fpF, phrase: false));
             var carrierType = CarrierTypes.Of(fpF.Carrier);
-            var algebraic = b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
-            return stringCarried ? NumValue.ImageOfCarrier(b, algebraic, a.Formal, Required(profile, a)) : algebraic;
+            return b.Convert(landed, carrierType, EmitTypeText.Is(carrierType, Primitive.Double) ? ConversionKind.Identity : ConversionKind.NumericNarrowUnchecked);
         }
         // ⛔ A NUMERIC VALUE INTO AN IMAGE-CARRIED FIXED-POINT FORMAL: a method formal is a character channel (§2023:14.2.3 GR8), so a numeric-DISPLAY formal is carried as its
         // image — and a literal-2 or an arithmetic-expression-1 has no image, only a VALUE. GR9 fills the formal's record by "a COMPUTE statement without the ROUNDED phrase", so
@@ -428,9 +430,6 @@ internal sealed partial class OoEmitter
         if (fp.IsClassNumericFixedPoint && sp.DescribedItem is { Pic.IsClassNumeric: true })
             return NumValue.ImageOfNarrowed(b, NumericRenderer.StoreNode(Num.AsNum(new BoundFieldOperand(sp), ReceiverContext.None), fp.Scale, Required(profile, a),
                 raiseOnSizeError: ecState.SizeTruncationChecking), Required(profile, a));
-        // a floating-point formal carried as its image, from an item of its own usage (IsFloatLanding took every other sender)
-        if (fp.IsFloat && sp.DescribedItem is { Pic.IsFloat: true })
-            return NumValue.ImageOfCarrier(b, FloatContent(b, tree, sp, SendingRef.Normal), a.Formal, Required(profile, a));
         return fp.Category is PicCategory.Alphanumeric && sp.Item.Pic?.Category == PicCategory.Alphanumeric && fp.EditMask is null
             ? U.Converter.CharacterStore(a.Formal, read, () => b.Constant(Int, Math.Max(1, fp.Length)))
             : U.Converter.Convert(new BoundFieldOperand(sp), a.Formal, receiverProfile: profile);
@@ -548,7 +547,7 @@ internal sealed partial class OoEmitter
         // The universal crossing narrows back into the argument: §2023:14.8.2.3.2 rule 4 / §2023:14.8.2.3.3 proved the argument is of the active class, so the cast cannot fail.
         if (OoIsActiveClassFormal(a.Formal)) return tree.Places.Write(src, b.Convert(value, src.Item.ElementTreeType(), ConversionKind.Reference));
         if (src is RefModPlace) return tree.Places.Write(src, value);   // the slice is spliced back (§2023:8.4.3.3.4 GR6)
-        if (ActivationCrossing.StringCarried(a.Formal))
+        if (ActivationCrossing.MethodCrossesAsCharacters(a.Formal))
             return tree.Places.Write(ActivationCrossing.StringCarried(src.Item) ? src : new NumericImagePlace(src), value);
         return tree.Places.Write(src, PlaceFacts.HoldsNumericImage(src) ? NumValue.ImageOfCarrier(b, value, src.Item, tree.Places.Profile(src.Item)) : value);
     }
@@ -583,7 +582,7 @@ internal sealed partial class OoEmitter
         if (rs.IsGroup || recv.Item.IsGroup) return U.Call.BoundaryStore(recv, result);
         if (recv is RefModPlace) return tree.Places.Write(recv, result);
         if (recv.Item.Pic is { Category: PicCategory.ObjectReference }) return tree.Places.Write(recv, AsObjectOf(b, result, recv));
-        bool retString = ActivationCrossing.StringCarried(rs);
+        bool retString = ActivationCrossing.MethodCrossesAsCharacters(rs);
         if (retString == ActivationCrossing.StringCarried(recv.Item))
             return tree.Places.Write(recv,
                 recv.Item.IsAnyLength ? StringStore(b, result, b.Call(RuntimeRefs.String.get_Length, tree.Places.Read(recv)))
@@ -717,7 +716,7 @@ internal sealed partial class OoEmitter
         : ActivationCrossing.LeafCarried(p.Item) ? tree.Places.GroupLeaves(p)
         : p.Item.IsGroup ? U.Call.BoundaryImage(p)
         : OoUnivImageBridged(p.Item) ? tree.Places.Read(new NumericImagePlace(p))
-        : OoUnivNativeBoxOverImage(p.Item) ? NumValue.CarrierOfImage(b, tree.Places.Read(p), p.Item, tree.Places.Profile(p.Item))
+        : OoUnivNativeBoxOverImage(p.Item, ActivationCrossing.StringCarried(p.Item)) ? NumValue.CarrierOfImage(b, tree.Places.Read(p), p.Item, tree.Places.Profile(p.Item))
         : tree.Places.Read(p);
 
     /// <summary>The caller's copy-out or RETURNING delivery of a universal box — the twin of <see cref="UniversalRead"/>, arm for arm. The box comes back in the argument's own form
@@ -732,7 +731,7 @@ internal sealed partial class OoEmitter
         if (ActivationCrossing.Of(p) is CallCrossing.VarGroup) return tree.Places.WriteVarGroupImage(p, FromObject(b, box, RuntimeRefs.Types.CobolVarGroup), "INVOKE copy-out into");
         if (ActivationCrossing.LeafCarried(p.Item)) return tree.Places.WriteGroupLeaves(p, FromObject(b, box, new ArrayType(NullableObject)));
         if (p.Item.IsGroup) return argumentView ? U.Call.BoundaryCopy(p, FromObject(b, box, Str)) : U.Call.BoundaryStore(p, FromObject(b, box, Str));
-        if (OoUnivNativeBoxOverImage(p.Item))
+        if (OoUnivNativeBoxOverImage(p.Item, ActivationCrossing.StringCarried(p.Item)))
             return tree.Places.Write(p, NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(p.Item.Pic!.Carrier)), p.Item, tree.Places.Profile(p.Item)));
         if (ActivationCrossing.StringCarried(p.Item)) return tree.Places.Write(p, FromObject(b, box, Str));
         if (OoUnivImageBridged(p.Item)) return tree.Places.Write(new NumericImagePlace(p), FromObject(b, box, Str));

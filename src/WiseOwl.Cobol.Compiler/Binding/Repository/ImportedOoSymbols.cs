@@ -211,14 +211,14 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
             switch (kind)
             {
                 case RaisingTargetKind.ExceptionName:
-                    m.Raising.Add(new RaisingTarget(RaisingTargetKind.ExceptionName, raised.Identity, Factory: false));
+                    m.Raising.Add(RaisingTarget.OfException(raised.Identity));
                     break;
                 case RaisingTargetKind.ObjectClass:
-                    if (_cache.Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(new RaisingTarget(RaisingTargetKind.ObjectClass, cls.Name, raised.Factory));
+                    if (_cache.Table.Names.ImportClass(raised.Identity) is { } cls) m.Raising.Add(RaisingTarget.Of(cls, raised.Factory));
                     else _cache.Unanswered($"{what} RAISING", isInterface: false, raised.Identity);
                     break;
                 case RaisingTargetKind.Interface:
-                    if (_cache.Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(new RaisingTarget(RaisingTargetKind.Interface, iface.Name, Factory: false));
+                    if (_cache.Table.Names.ImportInterface(raised.Identity) is { } iface) m.Raising.Add(RaisingTarget.Of(iface));
                     else _cache.Unanswered($"{what} RAISING", isInterface: true, raised.Identity);
                     break;
                 default:

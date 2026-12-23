@@ -12,8 +12,8 @@ namespace WiseOwl.Cobol.Lowering.Verbs;
 /// <summary>
 /// ⛔ THE ACTIVATED HALF OF THE UNIVERSAL INVOKE (D10/D-U2/D-U4; the object-oriented units family): a class half's <c>__CobolInvoke</c> override and the method descriptions it asks
 /// the run-time relations of, as nodes. Its activating twin is <see cref="EmitUniversalInvoke"/>, which boxes each argument in its own canonical form; this half unboxes each box
-/// into the formal's crossing form and re-boxes what the method stores, by the same descriptor-decided box forms (<see cref="OoUnivImageBridged"/>,
-/// <see cref="OoUnivNativeBoxOverImage"/>, <see cref="OoUnivGroupCarried"/>).
+/// into the formal's crossing form and re-boxes what the method stores, by the same descriptor-decided box forms (<see cref="OoUnivNativeBoxOverImage"/>,
+/// <see cref="OoUnivGroupCarried"/>).
 /// </summary>
 internal sealed partial class OoEmitter
 {
@@ -338,34 +338,18 @@ internal sealed partial class OoEmitter
         // A strong group's leaf vector: the relations admit only an argument of the same type, which the caller boxes as the same vector (UniversalRead).
         if (ActivationCrossing.LeafCarried(item)) return FromObject(b, box, new ArrayType(NullableObject));
         var profile = Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places;
-        if (OoUnivNativeBoxOverImage(item)) return NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(item.Pic!.Carrier)), item, profile.Profile(item));
-        if (ActivationCrossing.StringCarried(item)) return FromObject(b, box, Str);
-        if (OoUnivImageBridged(item))
-        {
-            var native = item.ElementTreeType();
-            // the current value's type selects the conversion of the storage form (a 64-bit carrier's zero is a constant, a 128-bit one's its default)
-            EmitExpr current = native is PrimitiveType { Kind: Primitive.Int64 } ? b.Constant(native, 0L)
-                : native is PrimitiveType { Kind: Primitive.UInt64 } ? b.Constant(native, 0UL)
-                : b.Default(native);
-            return NumValue.CarrierOfDisplay(b, FromObject(b, box, Str), profile.Profile(item), current);
-        }
+        bool characters = ActivationCrossing.MethodCrossesAsCharacters(item);
+        if (OoUnivNativeBoxOverImage(item, characters)) return NumValue.ImageOfCarrier(b, FromObject(b, box, CarrierTypes.Of(item.Pic!.Carrier)), item, profile.Profile(item));
+        if (characters) return FromObject(b, box, Str);
         // An ACTIVE-CLASS formal crosses as the universal type (OoSignatureNodes.FormalCrossingType); an object reference as its own type.
         if (OoIsActiveClassFormal(item)) return FromObject(b, box, new NullableType(RuntimeRefs.Types.CobolObject));
-        return FromObject(b, box, item.ElementTreeType());
+        return FromObject(b, box, OoSignatureNodes.CrossingType(item));
     }
 
     /// <summary>The callee-side re-box: <paramref name="value"/>, in the item's crossing form, as the canonical box form.</summary>
     private EmitExpr UniversalRebox(EmitBuilder b, DataItem item, EmitExpr value)
     {
-        if (OoUnivImageBridged(item))
-        {
-            var profile = Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places.Profile(item);
-            if (value.Type is PrimitiveType { Kind: Primitive.UInt128 }) return ToObject(b, b.Call(RuntimeRefs.CobolNum.FormatDisplayU, null, value, profile));
-            var unscaled = NumValue.Widened(b, value)
-                ?? throw new InvalidOperationException($"OoEmitter: the zoned universal item '{item.CobolName}' is carried as {EmitTypeText.Format(value.Type)}, which no CobolNum.FormatDisplay overload takes");
-            return ToObject(b, b.Call(RuntimeRefs.CobolNum.FormatDisplay_Int128_RefNumProfile, null, unscaled, profile));
-        }
-        if (OoUnivNativeBoxOverImage(item))
+        if (OoUnivNativeBoxOverImage(item, ActivationCrossing.MethodCrossesAsCharacters(item)))
             return ToObject(b, NumValue.CarrierOfImage(b, value, item, Ctx.RequiredTree("OoEmitter: a universal dispatch case").Places.Profile(item)));
         return ToObject(b, value);
     }
