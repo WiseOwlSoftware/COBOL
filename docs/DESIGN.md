@@ -624,7 +624,7 @@ kb/Work R51/R52, FILES_DESIGN D29) — a CROSS-SUBSYSTEM constant shared with wh
 
 ### 5.1 The dispatcher shape (authoritative; pipeline's `goto case` shape is the loser — §14.6)
 
-One C# method per program unit:
+One C# method per program unit (statements of a body too large for one method move to further methods, `docs/CONTROL_FLOW_DESIGN.md` D21):
 
 ```csharp
 private const int N = /* paragraph count */;
