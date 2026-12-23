@@ -153,7 +153,7 @@ internal sealed partial class CallEmitter
             ? ReadOnlyTextView(ContentImage(p))
             : ActivationCrossing.Of(p) switch
             {
-                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupBoundaryImage(p, "CALL argument")),
+                CallCrossing.VarGroup => Cell(VarGroup, Tree.Places.VarGroupContentImage(p, "CALL argument")),
                 CallCrossing.Text => Cell(Text, ContentImage(p)),
                 // Native and Managed both snapshot the storage's own value into a detached cell of its own carrier — GR9/GR10's allocated record, whose filling is "a COMPUTE
                 // statement without the ROUNDED phrase" for a numeric formal and "a SET statement" for one of class object or pointer.
