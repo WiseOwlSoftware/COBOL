@@ -31,8 +31,8 @@ internal readonly struct NumNodes(EmitBuilder b)
     [ThreadStatic] private static EmitBuilder? s_shared;
 
     /// <summary>The kernels over the builder the numeric, condition and intrinsic renderers share, one per thread: a value they build is stamped with the family each opens, and
-    /// it stands wherever its consumer places it in the unit's tree.</summary>
-    public static NumNodes Shared => new(s_shared ??= new EmitBuilder());
+    /// it stands wherever its consumer places it in the unit's tree. It allocates no identity (<see cref="EmitBuilder.WithoutIdentities"/>).</summary>
+    public static NumNodes Shared => new(s_shared ??= EmitBuilder.WithoutIdentities());
 
     // ── constants ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 

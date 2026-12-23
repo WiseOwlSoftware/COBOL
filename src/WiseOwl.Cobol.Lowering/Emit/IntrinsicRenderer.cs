@@ -2302,7 +2302,7 @@ internal sealed partial class IntrinsicRenderer(EmitContext ctx, NumericRenderer
             // time with NotImplementedCobolFeatureException on legal-shaped, warned source (the wrong-stage family). A parenthesized
             // item or literal is the enclosed operand's own image (above); the positions that read characters keep the error
             // (IntrinsicArgumentRules.IsCoercible), so this arm never serves them.
-            : n.Expr is BoundBinary or BoundNegate or BoundPower
+            : n.Expr is BoundBinary or BoundNegate or BoundPower or BoundHeldValue
                 ? new OperandCharacters(owner.Num).AsString(n)
                 : Loud(n);
         public EmitExpr Visit(BoundOperandError n) => K.Loud(NumNodes.Str, n.Feature);

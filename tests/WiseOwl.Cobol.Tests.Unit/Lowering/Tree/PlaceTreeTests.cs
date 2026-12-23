@@ -66,7 +66,7 @@ public sealed class PlaceTreeTests
         var carriers = new[]
         {
             Carrier.Int64, Carrier.Int128, Carrier.UInt64, Carrier.UInt128, Carrier.Double, Carrier.Single, Carrier.Decimal, Carrier.String, Carrier.Pointer,
-            Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.ExactValue, Carrier.Unstored, Carrier.ObjectReference(new ClassRef("Account")),
+            Carrier.ProgramPointer, Carrier.FunctionPointer, Carrier.MessageTag, Carrier.Unstored, Carrier.ObjectReference(new ClassRef("Account")),
         };
         Assert.Equal(Enum.GetValues<CarrierKind>().Length - 1, carriers.Select(c => c.Kind).Distinct().Count());   // every kind but None
         foreach (var carrier in carriers)

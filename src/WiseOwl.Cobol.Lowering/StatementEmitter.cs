@@ -92,7 +92,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     /// enclosing statement's EC region must not stay ambient across it. See
     /// <see cref="EcEmitter.NestedStatements"/> for what leaving it ambient cost §2023:14.9.28.4 GR14.</para></summary>
     public Lowered EmitStatementList(IReadOnlyList<BoundStatement> stmts) =>
-        _ecEmit.NestedStatements(() =>
+        _ecEmit.NestedStatements(() => PlaceIdentification.OutsideFrame(_ctx.Tree, () =>
         {
             var body = ImmutableArray.CreateBuilder<EmitStmt>();
             bool terminated = false;
@@ -104,7 +104,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
                 terminated = lowered.Transfers;
             }
             return new Lowered(body.ToImmutable(), terminated);
-        });
+        }));
 
     private readonly List<StatementSpan> _mappings = [];   // the statements being lowered that map a span of their own, innermost last
 
@@ -234,9 +234,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
             var steps = Consecutive(n.Steps);
             return n.OwnScope ? steps with { Statements = [_ctx.RequiredTree("a sequence with a scope of its own").Builder.Block(steps.Statements)] } : steps;
         }
-        // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8): the sequence is
-        // one capture frame around both.
-        if (!OoEmitter.CapturesIdentification(n) || _ctx.Tree is not { } tree) return Steps();
+        // An INVOKE's BY REFERENCE views read the identification its sequence declared from inside their lambdas (§2023:14.9.23.4 GR7a, §2023:14.2.3 GR8), and a condition
+        // evaluated in a lambda reads a value the sequence holds (BoundHoldValue): the sequence is one capture frame around both.
+        if (!(OoEmitter.CapturesIdentification(n) || n.Steps.Any(static step => step is BoundHoldValue)) || _ctx.Tree is not { } tree) return Steps();
         using var statements = tree.Builder.Family(Tree.EmitFamily.ObjectOrientedStatements);
         return PlaceIdentification.InCaptureFrame(_ctx, tree, Steps);
     }
@@ -267,6 +267,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundCompute n) => Lowered.Through(_arith.EmitCompute(n));
     public Lowered Visit(BoundComputeBoolean n) => Lowered.Through(_arith.EmitComputeBoolean(n));
     public Lowered Visit(BoundPositionValue n) => Lowered.Through(_arith.EmitPositionValue(n));
+    public Lowered Visit(BoundHoldValue n) => Lowered.Through([_num.Hold(n.Held)]);
     public Lowered Visit(BoundIdentify n) => Lowered.Through(PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n));
 
     // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────
