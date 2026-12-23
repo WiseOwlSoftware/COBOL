@@ -49,7 +49,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 2 | The portable suite judges a violation at the ISO minimum: a compiler that flags it at the marked line passes whether it warns or refuses. WiseOwl's exact codes and refusals are recorded in a separate WiseOwl layer | §3.2 |
 | 3 | NIST-85 subsumption is a measured feature map: every NIST-85 test mapped to the ISO rules it exercises, each with an 85 suite test, and a report showing 100% of NIST's tested behavior covered, plus what NIST missed. NIST programs are not copied | §6.3 |
 | 4 | The COBOL-85 suite comes first, until it measurably subsumes NIST-85; then 2002, 2014, 2023, each reusing the tests that stay valid | §8 |
-| 5 | A 2014 placement resting on inference carries a marker naming its evidence (FCD, Annex E, 2002 and 2023 agreeing); the report lists those tests separately | §3.5, §4.1 |
+| 5 | A 2014 placement rests on the 2014 text (`specs/ISO_COBOL_2014.md`): the rule is a row of the 2014 catalog, cited `§2014:` and checked by `cite.py`. No 2014 placement rests on inference, so none carries a marker and the report lists none apart | §3.5, §4.1 |
 | 6 | A test depending on an Annex A.1 choice reads the expected value from each compiler's profile (WiseOwl's from `docs/CONFORMANCE.md`); an undocumented choice is reported, not failed | §3.3, §5 |
 | 7 | A row is suite-witnessed at an edition only when EVERY applicable coverage point inside it is (format alternatives, table cells, lettered sub-items); otherwise it is partial, and points witnessed is a second axis | §3.4, §4.1 |
 | 8 | The coverage measure may read WiseOwl's parse tree to credit format points; cases stay compiler-neutral and no verdict depends on it | §3.4 |
@@ -58,7 +58,7 @@ version." And: "Fuzz generation is random and we want a comprehensive ISO spec t
 | 11 | NIST-85's 17 FIPS subset-flagging programs (177 "NON-CONFORMING STANDARD" flags; FIPS PUB 21-1, a US federal layer with no ISO text) are outside the suite: the NIST map lists them as excluded with that reason, and "subsumes NIST-85" means all of NIST's ISO-language tests | §6.3 |
 | 12 | WiseOwl implements the Communication facility at 85 and 2002 (NIST's CM module), so the suites can witness it; its current refusal gets a kb/Work note | §3.5, §6.3 |
 | 13 | Intake programs (fuzz, vetting and report repros) are committed as source material holding provenance only; their target rows and status live in their kb/Work notes | §6.2 |
-| 14 | The portable 2014 suite withholds the four unproven 2014 edges (picture-63, the float format phrase, OPTIONS FLOAT-BINARY, OPTIONS FLOAT-DECIMAL) and the rows resting on them, listed as unplaced at 2014 with their evidence | §3.5 |
+| 14 | The portable 2014 suite places the four 2014 edges the 2014 text decides: the PICTURE character-string of 63 characters (§2014:13.18.40.2 SR4; §2014:E.3 item 19), the endianness-phrase and encoding-phrase of the USAGE clause (§2014:13.18.60.1), the FLOAT-BINARY clause (§2014:11.9.7) and the FLOAT-DECIMAL clause (§2014:11.9.8) of the OPTIONS paragraph. The last three are processor-dependent at 2014 (§2014:A.3 items 6, 7, 12, 14 and 15), so a test of one names its element in `requires` | §3.5 |
 | 15 | The pilot (S3) runs after S5-S8 and before the coverage-point catalog, and sets its scope. **Superseded by revision 4** (kb/Work PB6046): the pilot runs after Stage 0's measurements, which include the 1985 point catalog | §8 |
 | 16 | The tool slices (generator, point extractor, NIST crosswalk) may start now as pilot work; the GAP rise they cause is reported as newly measured scope, not regression | §4.1, §8 |
 | 17 | Fewer files: "We should reduce the number of files in the test suites by colocating closely related COBOL features in the same source file." The unit of the tree is a case file holding the tests of closely related features | §3-§6, §9, §13 |
@@ -100,8 +100,8 @@ dialect", not a conformance mode.
   tests, at 85 mostly writing them. Of 60 random accepted tests citing only rules in band at 85, 5 compile at `--std
   85`; the rest use post-85 constructs in passing (`review-feasibility/probe85/results.json`).
 - **Editions.** Rows recording no evidence for their start: 169 of 295 at 2014, 183 of 329 at 2023, 1,183 of 1,573 at
-  2002, 1,535 of 2,017 at 85 (`review-feasibility/edges_85_2002.py`). Of 94 2014 edges checked against the FCD, 87 are
-  confirmed, 3 moved, 4 undecidable. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
+  2002, 1,535 of 2,017 at 85 (`review-feasibility/edges_85_2002.py`). A 2014 edge is read from the 2014 text, whose
+  catalog holds 5,450 rules. Nothing checks a band against the construct registry: the 7 ENTRY-CONVENTION rows
   are dated 2014 though the 2002 working document holds the clause.
 - **NIST CCVS85.** 459 programs (364 with goldens); 6,929 paragraph-name test units.
   31 flagging programs annotate 217 expected flags, none asserted: 40 OBSOLETE in 14 programs and 177 NON-CONFORMING
@@ -150,7 +150,7 @@ eight or more holding 4,134 tests (`rev3d/group_files.py`). A file is named for 
 
 **One run per file** (17c, 17e). For each edition and profile the generator writes the file's grouped program (§4): a
 generated driver, then every test that applies there, meaning accepted at that edition, cleared for a portable suite,
-not withheld on an `unproven` edge (§3.5), its `requires` claimed and none of its `words` reserved by the profile
+its `requires` claimed and none of its `words` reserved by the profile
 (§5), and not run alone. For each test the driver DISPLAYs `*TEST <id>` and CALLs its first program definition that is
 not a prototype (132 accepted assigned tests open with a prototype, function, class or interface,
 `check17/first_unit.py`); it ends by DISPLAYing `*DONE`. "The compilation units in a compilation group may be all or
@@ -243,8 +243,8 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 | `conformance` | §2023:4.2.2's suboption for 14.8.2, 14.8.3, 9.3.8.2.3 | those subclauses' rows, general rules included | the adapter's `conformance` command |
 | `directive` | FLAG-02 (7.3.14.4), FLAG-14 (7.3.15.4); at 2002 and 2014 FLAG-85, FLAG-NATIVE-ARITHMETIC; POP (7.3.20.4 GR 2) | the directive's rows | the FLAG directives: the ordinary compile, accepted, with a diagnostic at the site, since "the warning mechanism is enabled for that option" (FLAG-NATIVE-ARITHMETIC: "flagging is enabled", `t2002.txt:3667`). POP: either compile; its warning that "the POP directive was unsuccessful" enables nothing |
 
-**The mechanisms differ by edition**, held as data (S6). The FCD's 3.2 and the 2002 working document's 3.1 subclauses
-match 2023's (`t2014.txt:1125-1259`, `t2002.txt:1013-1157`; the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2;
+**The mechanisms differ by edition**, held as data (S6). The 2014 text's 3.2 (§2014:3.2.1 to 3.2.16) and the 2002 working document's 3.1 subclauses
+match 2023's (`t2002.txt:1013-1157`; the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2;
 archaic elements in F.1 and G.1). The directives are FLAG-02 and FLAG-14 at 2023, FLAG-02 and the obsolete FLAG-85 and
 FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 85 the generator refuses
 `conformance`, `archaic` and `directive`; every other 85 mechanism is `inferred` (decision 10), the obsolete one from
@@ -264,7 +264,7 @@ item 1 calls "classified as obsolete in the previous COBOL standard" (`t2002.txt
 **The site.** A mark is a label on a line: in free form the floating comment `*> <<a` ends the line; in fixed form the
 sequence number area holds `<<a`, because 85 has no floating comment and margin R "is a fixed position defined by the
 implementor" (§2023:6.3.1), while the sequence number area "may consist of any character in the computer's coded character
-set" (§2023:6.3.2; held for 2002 and 2014, `t2002.txt:2262`, `t2014.txt:2377`; inferred for 85). A label has at most four
+set" (§2023:6.3.2; §2014:6.3.1 likewise; held for 2002, `t2002.txt:2262`; inferred for 85). A label has at most four
 characters, so `<<` and it fit the six columns, and is unique in its case file. The lines carrying one label form one
 site: the whole statement or entry, both places for a rule that relates two, the entry a required clause is missing
 from. Every flagged test has one site holding one violation. An obsolete or archaic flagged program holds its element
@@ -573,7 +573,7 @@ transcription of PERFORM Format 3 put imperative-statement-1 inside the repeated
   unless a governing `constructs/` row says otherwise. 35 of the 176 FMT rows banded from 85 print words first
   reserved later (`review-feasibility/point_windows.py`).
 - **Each edition's figures**: CALL ... ON OVERFLOW is archaic in the 2002 text (G.1 item 4) and 2023 §2023:14.9.4 prints no
-  OVERFLOW, so the catalog also holds the points of the 2002 and FCD figures, matched to 2023 points by their words and
+  OVERFLOW, so the catalog also holds the points of the 2002 and 2014 figures, matched to 2023 points by their words and
   carrying their text's evidence class; a 2002-figure point also belongs to 85, `inferred`. An 85 alternative 2002
   removed is reached only through NIST's units (§6.3).
 
@@ -689,24 +689,23 @@ A test's editions are checked against the inventory's bands (does the rule exist
 functions and reserved words (does the facility exist at V?). An edge is the edition where a band or window starts or
 ends.
 
-**Every edge records evidence that can prove it.** **Bands are a view of the rule lineage** (owner decision, kb/Work PB4991; DESIGN-spec-conformance-review.md §10.2): one rule list per edition and a change record between each adjacent pair, so a band is a KEPT chain's span and an 85 edge's evidence is the 1985 text (`iso-1985`, `cite.py --check`ed), as decision 10 states. A newest-edition rule is at 85 exactly when a KEPT record of 1985 carries into it (a bridged one through 2002 and 2014 as well; a CHANGED record proves no band); The band rule has one definition, `lineage.chain_bands`, and S5's band reader takes the positions below 2023 from it. Until the stored `85` token agrees with it the token stays stored, since it is the only 85 position the rules no KEPT chain reaches yet have, and the view measures the distance (`lineage.band_drift`, `inventory_view.py --band-drift`, DESIGN-spec-conformance-review.md §10.2); the lineage's fleet adjudication and the refutation of the upheld records close it, and the token then leaves the bands. The facilities' windows are held to the same lineage by the EDITION GATES audit (`edition_gates.py`): a window's edge rests on a rule its citation names that changes between the editions (NEW, CHANGED or REMOVED), and a citation proves it only when every rule it names changes. The classes below grade the evidence of the 2002 and 2014 edges. Held, untracked, in
-`E:/COBOL-coord/specs-drafts/`: the 2002 working document (`t2002.txt`) and the 2014 FCD (`t2014.txt`),
-with their PDFs. Each edge carries `evidence: {class, source, locator}`, and the validator refuses a locator offered for
+**Every edge records evidence that can prove it.** **Bands are a view of the rule lineage** (owner decision, kb/Work PB4991; DESIGN-spec-conformance-review.md §10.2): one rule list per edition and a change record between each adjacent pair, so a band is a KEPT chain's span and an 85 edge's evidence is the 1985 text (`iso-1985`, `cite.py --check`ed), as decision 10 states. A newest-edition rule is at 85 exactly when a KEPT record of 1985 carries into it (a bridged one through 2002 and 2014 as well; a CHANGED record proves no band); The band rule has one definition, `lineage.chain_bands`, and S5's band reader takes the positions below 2023 from it. Until the stored `85` token agrees with it the token stays stored, since it is the only 85 position the rules no KEPT chain reaches yet have, and the view measures the distance (`lineage.band_drift`, `inventory_view.py --band-drift`, DESIGN-spec-conformance-review.md §10.2); the lineage's fleet adjudication and the refutation of the upheld records close it, and the token then leaves the bands. The facilities' windows are held to the same lineage by the EDITION GATES audit (`edition_gates.py`): a window's edge rests on a rule its citation names that changes between the editions (NEW, CHANGED or REMOVED), and a citation proves it only when every rule it names changes. A 2014 edge rests on the 2014 text alone (`specs/ISO_COBOL_2014.md`, the class `iso-2014`): the rule in its clause and the text's own change lists, §2014:E.2 (29 items) and §2014:E.3 (39 items). The other classes below grade the evidence of the 2002 edges. Held, untracked, in
+`E:/COBOL-coord/specs-drafts/`: the 2002 working document (`t2002.txt`),
+with its PDF. Each edge carries `evidence: {class, source, locator}`, and the validator refuses a locator offered for
 an edge its source does not speak about:
 
 | Class (strongest first) | What it is | Edges it can prove |
 |---|---|---|
-| `iso-2023` | the 2023 text, `cite.py --check`ed | E.1-E.3 and FLAG-14's options: 2014\|2023. FLAG-02's options: 2002\|2014 ("incompatible between ISO 1989:2002 and ISO/IEC 1989:2014", 7.3.14.1). No 85\|2002 edge |
-| `draft-stated` | a held draft's change list or flag directive names the change | the FCD's E.2 (16 items): 2002\|2014. The 2002 Annex F and FLAG-85's options: the 2002 side of 85\|2002 |
-| `two-texts` | the rule's sentence in two held texts on one side of the edge | the 2002 text and the FCD: the 2014 side of 2014\|2023; the FCD and 2023 where 2002 lacks it: the 2014 side of 2002\|2014 |
-| `one-text` | one held draft alone | the edge on that draft's side |
-| `inferred` | a change list's silence; a committee draft; the compiler's record (`constructs/`, `IntrinsicCatalog`, `reserved-words.json`, a decided sibling row); NIST-85; a vendor document | any edge, marked. Every 85 fact is `inferred`, its source naming what it rests on |
-| `unproven` | a check against the held text of that edition found the edge undecidable | none: the placement is withheld from that edition's portable suite (decision 14) |
+| `iso-2023` | the 2023 text, `cite.py --check`ed | E.1-E.3 and FLAG-14's options: the 2023 side of 2014\|2023. No 85\|2002 edge |
+| `iso-2014` | the 2014 text, `cite.py --check`ed (`§2014:`) | every 2014 edge: the 2014 side of 2014\|2023 and of 2002\|2014, from the rule in its clause, §2014:E.2, §2014:E.3 and FLAG-02's options (§2014:7.3.11.3 GR4) |
+| `draft-stated` | the held 2002 draft's change list or flag directive names the change | the 2002 Annex F and FLAG-85's options: the 2002 side of 85\|2002 |
+| `one-text` | the held 2002 draft alone | the edge on that draft's side |
+| `inferred` | a change list's silence; the compiler's record (`constructs/`, `IntrinsicCatalog`, `reserved-words.json`, a decided sibling row); NIST-85; a vendor document | any edge, marked. Every 85 fact is `inferred`, its source naming what it rests on |
 
-A locator into an untracked text is committed as digest and line; `cite.py --text 2002|2014`, a mode S11 adds, checks
-the quoted words where the texts are held. For example, 2023 E.2 item 22 ("The prior standard had a note that
-conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `two-texts`, from the rule
-printed in both drafts (`t2002.txt:26766-26767`, `t2014.txt:32274-32275`).
+A locator into an untracked text is committed as digest and line; `cite.py --text 2002`, a mode S11 adds, checks
+the quoted words where the text is held. For example, 2023 E.2 item 22 ("The prior standard had a note that
+conflicted with a rule") proves only READ PREVIOUS's 2014|2023 change; its 2014 side is `iso-2014`, from the READ statement's rules
+in the 2014 text (§2014:14.9.29.3).
 
 **A test is written once and placed at every edition where it holds unchanged** (owner decision, kb/Work PB7194), through the
 mechanisms above, never copied: its `accept` names the editions that accept it (`{from: <edition>}` for a facility an edition
@@ -758,12 +757,10 @@ the new one beside it as `<id>-<n>`. A witness of another arm of a rule, or of t
 beside: the held case is still a test of what it shows (often the accepted control of a refusal), and a cleared test
 replaced leaves the suite until the new case clears.
 
-**A placement carries the weakest evidence it rests on** (decisions 5, 10, 14). The generator derives, per test and
+**A placement carries the weakest evidence it rests on** (decisions 5, 10). The generator derives, per test and
 edition, the weakest class among the edges the placement relies on (its rules' bands and its facilities' windows) and
 writes it into the manifest, the results and the report, which lists every placement weaker than `iso-2023` apart, at
-85 grouped by source. A placement on an `unproven` edge is withheld from that edition's portable suite and listed as
-unplaced there with its evidence; WiseOwl's own manifest still runs it. The `unproven` edges are decision 14's four
-2014 ones, on which 8 S0b rows rest. A later check that proves or moves one re-places its tests with no hand edit.
+85 grouped by source. No edge is withheld: decision 14's four 2014 edges are placed from the 2014 text.
 
 **The evidence lives on the facility's window.** A row's `facility` is `construct:<id>` (`constructs/`),
 `function:<NAME>` (`intrinsic-introductions.json`) or `word:<WORD>` (`reserved-words.json`), resolved by one script,
@@ -796,10 +793,10 @@ GR-11.9.10.4-3): the band or the window is wrong, and the stored 85 token the li
 (the lineage's band drift).
 
 **Default evidence is derived from the change items.** Each of the 2002 working document's 189 Annex F items and the
-FCD's E.2 items is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
+2014 text's E.2 and E.3 items (§2014:E.2, §2014:E.3) is mapped once, with a refuter, to the facilities and rows it touches. A script then classes the rows:
 an 85 start no 2002 item touches is `inferred` from the text's silence; an 85 start an F.2 item names as new is refused
 for adjudication; one an F.1 item names is an 85|2002 variant; a 2002 start whose facility an F.2 item names is
-`draft-stated`, one no item names is refused for adjudication; the 2014 starts likewise against E.2.
+`draft-stated`, one no item names is refused for adjudication; a 2014 start is `iso-2014` when an item of §2014:E.2 or §2014:E.3 or the rule's own clause names its facility, and is refused for adjudication otherwise.
 
 **A rule whose content changed says so.** A band models existence only. A row whose content changed (SEARCH's
 identifier-1 subscripted by an enclosing table from 2023; READ PREVIOUS after OPEN) carries `variants`: the
@@ -808,7 +805,7 @@ or a flag on one side. The seeds are every change list the held texts print:
 - 85|2002: the 2002 F.1, 40 "Substantive changes potentially affecting existing programs" (`t2002.txt:43045-43820`);
   the F.2 items that change a rule (item 18, COBOL words from 30 to 31 characters); FLAG-85's 10 options
   (`t2002.txt:3549`);
-- 2002|2014: the FCD's E.2 (16 items, `t2014.txt:48699`) and FLAG-02's 5 options;
+- 2002|2014: the 2014 text's E.2 (29 items, §2014:E.2) and FLAG-02's 5 options (§2014:7.3.11.3 GR4);
 - 2014|2023: 2023 E.2's 37 VCR rows and FLAG-14's 12 options;
 - `docs/VERSION_CHANGE_REFERENCE.md` Table 7's pre-2023 rows, re-cited.
 
@@ -864,12 +861,12 @@ and line locators:
   filed in `cases/<clause>@<edition>-<Name>/`, so CD 1.3's JSON PARSE (`GR-14.9.25.4-1@2027`) is never 2023's MOVE. An
   `@2023` id or an unresolved locator is refused.
 - **The Communication facility**, from the 2002 working document's Annex A (`t2002.txt:33530-34708`; 7 general formats,
-  32 syntax rules, 78 general rules, `rev3b/annexA_rules.py`), band 85 to 2002, removed by the FCD's E.2 item 1; at
+  32 syntax rules, 78 general rules, `rev3b/annexA_rules.py`), band 85 to 2002, removed by §2014:E.2 item 19; at
   2002 "it is an obsolete element" and optional (`t2002.txt:33463`). WiseOwl implements it at 85 and 2002 (decision
   12).
 - **Debugging lines, WITH DEBUGGING MODE and PADDING CHARACTER**, from the 2002 text, band 85 to 2002 (obsolete in 2002:
-  t2002.txt:2374, :11177, :12874; removed by the FCD's E.2 item 1).
-- **FLAG-85 and FLAG-NATIVE-ARITHMETIC**, from the FCD (7.3.12, 7.3.13; `@2014` ids), band 2002 to 2014, removed by 2023
+  t2002.txt:2374, :11177, :12874; removed by §2014:E.2 item 19).
+- **FLAG-85 and FLAG-NATIVE-ARITHMETIC**, from the 2014 text (§2014:7.3.12, §2014:7.3.13; rows of the 2014 catalog, `2014-GR-7.3.12.3-1`), band 2002 to 2014, removed by 2023
   E.2 item 21 as "classified as obsolete in the previous COBOL standard"; the other whole rules 2023 removed likewise.
   An alternative 2023 removed from a format it keeps is a point of the older figure (§3.4).
 - **A facility no held text describes** (Segmentation, USE FOR DEBUGGING, and the other elements of the 2002 F.1 item 1,
@@ -1078,8 +1075,8 @@ measured on the 2023 rows banded at 85 and are the 2023 suite's cut, not the 85 
 - **Coverage points** (decision 7): PARTIAL rows, and points witnessed of points applicable per row, format and edition.
 - **Removed facilities**: by their `@<edition>` rows, and by NIST-85 units where no text describes them, the second as
   unit-level coverage, never rule coverage.
-- **Placement evidence** (decisions 5, 10, 14): per edition below 2023, placements by class, those weaker than
-  `iso-2023` listed, and the tests withheld on an `unproven` edge, with its evidence (§3.5).
+- **Placement evidence** (decisions 5, 10): per edition below 2014, placements by class, those weaker than
+  the edition's own text listed (§3.5).
 - **NIST-85** (§6.3), at 85: the dispositions, the percentage of ISO-language units subsumed (rule-level and unit-level
   apart), the excluded units with reasons, and the 85 rows no unit exercises: what NIST missed.
 - **Newly measured scope** (decision 16): the GAP that rows and points added by a measuring slice (S13, S14, S19, S20)
@@ -2134,13 +2131,13 @@ other cross-edition slice, is built.
 - **S10 — facility links (§3.5).** `facility.py`, `facility` on the rows, `band ⊆ window`, `constructs` derived
   through rules, in `placement.py`. LANDED (§3.5 "As built (S10)"): the resolver, the row field and its seed, the audit
   and `placement.py`; the 1,362 rows no register holds a facility for are S11's own edge or S13's construct rows.
-- **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows, decision 14's four edges `unproven`;
-  the change items mapped with a refuter; the per-edition citation check; derived markers; `unproven` withholding.
+- **S11 — edge evidence (§3.5), sized from S3 and S10.** The classes on the windows;
+  the change items mapped with a refuter; the per-edition citation check; derived markers.
 - **S12 — content variants (§3.5).** `variants`, seeded from the change lists and FLAG directives' options. Blocks the
   85 passes.
 - **S13 — removed facilities' rows (§3.5).** The extractor on the held drafts for the facilities and whole rules 2023
   removed; the `ruleText: none` constructs.
-- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (the 1985 catalog landed at Stage 0) The script over the 2023, FCD and 2002 figures; word ids;
+- **S14 — the coverage-point catalog (§3.4), scoped by S3.** (the 1985 catalog landed at Stage 0) The script over the 2023, 2014 and 2002 figures; word ids;
   derived windows; must-diagnose points; the 25 unpaired delimiters; table cells and sub-items; the CI digest check.
 - **S15 — crediting points from the parse (§3.4), sized by S14.** (the credit at 85 landed at Stage 0) Keyword points from
   node tokens; the operand-kind map; `wiseowl/points/`; `coverage.py`.

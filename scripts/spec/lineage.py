@@ -876,7 +876,7 @@ def candidates_document(year: int) -> dict[str, Any]:
     found = candidates(ed.rules(), edition(ed.next_held).rules())
     return {"_comment": [
         f"THE CANDIDATE PAIRING of each {year} rule with the {ed.next_held} rules of the same construct, kind and words",
-        "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (cite.norm: words only). No judgment and no",
+        "(lineage.candidates, kb/Work PB5256): `exact` text, or `normalized` (lineage.pairing_text: typography erased). No judgment and no",
         "verdict: a rule whose words changed is unpaired, two matches are both listed, and nothing here is a change record.",
         f"The adjudication of the {year} change records (record_verdicts.py --edition {year}) starts from it.",
         f"Regenerate: python scripts/spec/lineage.py --candidates {year}; --check fails when it is stale."],

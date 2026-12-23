@@ -21,6 +21,6 @@
  "removedIn": null,
  "obsoleteIn": 2023,
  "expectDiagnostic": "COBOL0900",
- "vcr": "VCR rows 91/96/115 (FLAG-02 directive — 2014 introduction, obsolete 2023)",
+ "vcr": "VCR rows 91/96/115 (FLAG-02 directive — 2014 introduction, obsolete 2023); 2014 edge: §2014:7.3.11; §2014:E.3 item 10",
  "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. FLG02.\n       PROCEDURE DIVISION.\n       MAIN.\n           DISPLAY \"X\".\n       >>FLAG-02 I-O-STATUS-07 ON\n           DISPLAY \"Y\".\n           STOP RUN.\n"
 }

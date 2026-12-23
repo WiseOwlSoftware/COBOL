@@ -7,6 +7,6 @@
  "citation": "ISO §2023:13.18.60.4 GR18 (decimal128); Annex A.3 item 19 (processor-dependent)",
  "introducedIn": 2014,
  "removedIn": null,
- "vcr": "2014 introduction (§2023:13.18.60.4 GR18 FLOAT-DECIMAL-34 = IEEE decimal128); Annex A.3 item 19 processor-dependent",
+ "vcr": "2014 introduction (§2023:13.18.60.4 GR18 FLOAT-DECIMAL-34 = IEEE decimal128); Annex A.3 item 19 processor-dependent; 2014 edge: §2014:E.3 item 33 (the standard floating-point usages added); §2014:E.2 item 24 lists the word among the reserved words added; processor-dependent at 2014, §2014:A.3 item 13",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. FD34.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 F USAGE FLOAT-DECIMAL-34.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
 }

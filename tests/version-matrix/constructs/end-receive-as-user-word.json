@@ -7,6 +7,6 @@
  "introducedIn": 2014,
  "removedIn": 2023,
  "expectDiagnostic": "COBOL0901",
- "vcr": "VCR row 32; reserved-words.json row END-RECEIVE",
+ "vcr": "VCR row 32; reserved-words.json row END-RECEIVE; 2014 edge: §2014:E.2 item 19 removes the communication facility, and §2014:8.9 no longer reserves the word",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. UWE.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 END-RECEIVE PIC 9 VALUE 4.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY END-RECEIVE.\n    STOP RUN.\n"
 }

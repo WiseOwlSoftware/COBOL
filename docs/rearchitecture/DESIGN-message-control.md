@@ -117,7 +117,7 @@ carries a recommendation; §3 records each answer as a `docs/CONFORMANCE.md` det
 
 The facility exists at COBOL 2023 only. Annex E.3.2, the 2023 standard's list of new features against 2014, opens with it
 ("Asynchronous messaging. A method of allowing communication between run units via messages is provided"), the 2014
-FCD (`specs-drafts/t2014.txt`) has no SEND, RECEIVE, MESSAGE-TAG or EC-MCS text at all, and the repository already
+text (`specs/ISO_COBOL_2014.md`) has no SEND, RECEIVE, MESSAGE-TAG or EC-MCS text at all, and the repository already
 records it as a 2023 introduction (`constructs/` `async-messaging-2023` and `usage-message-tag-2023`,
 `VERSION_CHANGE_REFERENCE.md` rows 32, 38 and 40).
 
