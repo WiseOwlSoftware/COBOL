@@ -139,9 +139,9 @@ internal static class SeedNodes
     public static EmitExpr ParseImageFloat(EmitContext ctx, EmitBuilder b, EmitExpr image, DataItem item, bool single) =>
         b.Call(single ? RuntimeRefs.CobolNum.ParseImageSingle : RuntimeRefs.CobolNum.ParseImageFloat, null, image, ctx.RequiredTree("a seed's profile").Places.Profile(item, b.Current));
 
-    /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store.</summary>
-    public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width) =>
-        b.Call(RuntimeRefs.CobolString.Store, null, value, Int(b, width), b.Constant(BoolType, false), b.Constant(CharType, ' '));
+    /// <summary><c>CobolString.Store(value, width)</c>: the alphanumeric MOVE-rules store, padded with <paramref name="pad"/>.</summary>
+    public static EmitExpr StrStore(EmitBuilder b, EmitExpr value, int width, char pad = ' ') =>
+        b.Call(RuntimeRefs.CobolString.Store, null, value, Int(b, width), b.Constant(BoolType, false), b.Constant(CharType, pad));
 
     /// <summary><c>CobolBool.Store(value, width, false)</c>: the boolean positions, zero-padded on the right (§2023:14.6.8.6).</summary>
     public static EmitExpr BoolStore(EmitBuilder b, EmitExpr value, int width) =>

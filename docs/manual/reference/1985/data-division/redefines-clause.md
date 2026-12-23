@@ -66,6 +66,7 @@ referenced by the data-name of any of them ([§1985:VI.5.10.4 GR2](../../../../s
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-ITEM-SIZE** (determination): The size of one data item ([§2023:4.5](../../../../standard/2023/clause-4/#4-5), [§1985:I.1.7](../../../../standard/1985/section-i/#i-1-7) — the limits of an implementation)
+- **OPTIONS-INITIALIZE-NUMERIC** (documented non-support): the OPTIONS INITIALIZE background reaches NUMERIC storage too ([§2023:11.9.10](../../../../standard/2023/clause-11/#11-9-10) / [§2023:14.6.2.3.2](../../../../standard/2023/clause-14-6/#14-6-2-3-2) &gt; action 1)
 - **DOC-A.1-207** (Annex A.1, implementor-defined): USAGE BINARY-SHORT/-LONG/-DOUBLE and FLOAT-SHORT/-LONG/-EXTENDED — representation and length
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 - **DOC-A.1-211** (Annex A.1, implementor-defined): USAGE INDEX clause — alignment and representation of data

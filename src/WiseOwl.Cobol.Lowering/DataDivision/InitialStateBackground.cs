@@ -105,6 +105,19 @@ internal sealed class InitialStateBackground(EmitContext ctx)
         return init.Governs(root, _wsRoots.Contains(root), _lsRoots!.Contains(root)) ? fill : null;
     }
 
+    /// <summary>The background of the storage of <paramref name="root"/>'s area that <paramref name="root"/> does not describe: a level 1 entry may
+    /// redefine a shorter one (§2023:13.18.44.3 SR8), the area is as long as its longest description, and action 1 sets "the storage
+    /// allocated" for the section, not the items. <paramref name="image"/> is the root's own image; the result is that image extended by
+    /// the fill (a space when no clause governs the root), as a store of <paramref name="width"/> positions. A national root's further
+    /// positions are national ones, each the fill character, as its own are.</summary>
+    public EmitExpr ExtendedToArea(EmitBuilder b, DataItem root, EmitExpr image, int width)
+    {
+        char fill = FillFor(root) ?? ' ';
+        if (root.ImageUnit > 1 && width > root.ByteWidth)
+            image = SeedNodes.Concat(b, [image, SeedNodes.NatBytes(b, SeedNodes.FillRun(b, fill, (width - root.ByteWidth + 1) / 2))]);
+        return SeedNodes.StrStore(b, image, width, fill);
+    }
+
     /// <summary>The background seed for a VALUE-less elementary item, or null to fall back to the caller's own
     /// no-clause baseline — <see cref="PicInfo.DefaultInitializer"/> on the native-field axis, the category
     /// zero/space expression on the Tier-B image axis. Both baselines stay exactly what they were.

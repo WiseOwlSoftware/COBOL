@@ -8,9 +8,8 @@ namespace WiseOwl.Cobol.Runtime;
 /// A DYNAMIC-capacity table (ISO/IEC 1989:2023 §2023:13.18.38 Format 4 / §2023:8.5.1.9; data-model design D9). Out-of-line
 /// growable storage for a COBOL <c>OCCURS DYNAMIC</c> table: a backing array plus a current-capacity counter (=
 /// the table's <b>current capacity</b> — the number of occurrences allocated now, §2023:8.5.1.9.1). The CAPACITY register
-/// is a view over <see cref="Capacity"/>. The occurrences the table opens with are seeded with the element's
-/// initial state; new/intermediate occurrences a statement creates are seeded with the INITIALIZED phrase's
-/// INITIALIZE recipe when it is written (§2023:8.5.1.9.5). Element access returns <c>ref T</c> so a subscripted write goes through the
+/// is a view over <see cref="Capacity"/>. One seed makes every occurrence, those the table opens with and those a statement
+/// creates (<see cref="GrowTo"/>). Element access returns <c>ref T</c> so a subscripted write goes through the
 /// single ref every <c>Place.Write</c> relies on; <c>T</c> is the element value type (a record struct) or string.
 /// </summary>
 [GeneratedCodeCallable]
@@ -21,7 +20,6 @@ public sealed class CobolDynTable<T>
     private int _searching;             // >0 while a SEARCH of THIS table is in progress (EC-FLOW-SEARCH guard)
     private T _scratch = default!;      // the benign out-of-range slot (COBOL-85 / checking-off policy)
     private readonly Func<int, T> _seedAt;   // occurrence-indexed seed (1-based); a Format 2 (table) VALUE varies by occurrence
-    private readonly Func<int, T> _createdAt;   // the seed of an occurrence a STATEMENT creates (§2023:8.5.1.9.5 INITIALIZED)
     private readonly bool _initialized;         // INITIALIZED is written: §2023:8.5.1.9.5 defines a created element (CreatedAs)
     private readonly int _min;
     private readonly int? _expected;    // TO integer-5 — the expected capacity (nonfatal to exceed)
@@ -30,39 +28,32 @@ public sealed class CobolDynTable<T>
     /// raises EC-BOUND-TABLE-LIMIT (fatal) with the current capacity left unchanged.</summary>
     public const int MaxOccurrences = 0x3FFF_FFFF;   // ~Array.MaxLength headroom
 
-    /// <param name="seed">Produces one occurrence as the initial state has it (§2023:14.6.2.3.2 — the element's VALUE
-    /// clauses over the background): the occurrences the table OPENS with.</param>
+    /// <param name="seed">Produces one occurrence, whether the table opens with it or a statement creates it (§2023:8.5.1.9.3): with
+    /// the INITIALIZED phrase the element as INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT leaves it (§2023:8.5.1.9.5,
+    /// §2023:14.6.2.3.2 GRL2.6), without it the element's initial state.</param>
     /// <param name="min">FROM integer-4 — the minimum / initial current capacity (§2023:13.18.38.4 GR16); the table opens
     /// at this capacity, seeded.</param>
     /// <param name="expected">TO integer-5 — the expected capacity (§2023:13.18.38.4 GR17), or null if unbounded.</param>
-    /// <param name="initializedSeed">The INITIALIZED phrase's seed (§2023:8.5.1.9.5 — the element "as though … the
-    /// subject of a statement of the form INITIALIZE … WITH FILLER ALL TO VALUE THEN TO DEFAULT") for every
-    /// occurrence a STATEMENT creates later, or null exactly when INITIALIZED is absent: those contents are then
-    /// undefined and <paramref name="seed"/> creates them. It is passed even when it composes the
-    /// same element as <paramref name="seed"/>, because it also says the phrase is written (<see cref="CreatedAs(Func{T, CobolVarGroup})"/>).</param>
+    /// <param name="initialized">Whether the INITIALIZED phrase is written: the content of an occurrence a statement creates is defined
+    /// only then (<see cref="CreatedAs(Func{T, CobolVarGroup})"/>).</param>
     [GeneratedCodeCallable]
-    public CobolDynTable(Func<T> seed, int min, int? expected, Func<T>? initializedSeed)
-        : this((Func<int, T>)(_ => seed()), min, expected,
-               initializedSeed is null ? null : (Func<int, T>)(_ => initializedSeed()), min) { }
+    public CobolDynTable(Func<T> seed, int min, int? expected, bool initialized)
+        : this((Func<int, T>)(_ => seed()), min, expected, initialized, min) { }
 
     /// <summary>The Format 2 (table) VALUE overload (ISO §2023:13.18.63.2/GR12–GR16): a PER-OCCURRENCE seed (1-based)
     /// and an explicit initial current capacity (<paramref name="initialCapacity"/> — the GR16 value, ≥ the FROM
-    /// minimum). Occurrences 1..initialCapacity take their keyed VALUE literal; growth beyond re-seeds through
-    /// <paramref name="initializedSeedAt"/> when INITIALIZED is written, else through the same
-    /// <paramref name="seedAt"/> (occurrences outside the VALUE range yield the element default);
-    /// <paramref name="initializedSeedAt"/> is null exactly when INITIALIZED is absent, as for the other overload.</summary>
+    /// minimum). Every occurrence takes its keyed VALUE literal; one outside the VALUE's range yields the element default.</summary>
     [GeneratedCodeCallable]
-    public CobolDynTable(Func<int, T> seedAt, int min, int? expected, Func<int, T>? initializedSeedAt, int initialCapacity)
+    public CobolDynTable(Func<int, T> seedAt, int min, int? expected, bool initialized, int initialCapacity)
     {
         _seedAt = seedAt;
-        _createdAt = initializedSeedAt ?? seedAt;
-        _initialized = initializedSeedAt is not null;
+        _initialized = initialized;
         _min = min < 0 ? 0 : min;
         _expected = expected;
         int open = Math.Max(_min, initialCapacity < 0 ? 0 : initialCapacity);
         _store = new T[Math.Max(open, 4)];
         _count = 0;
-        GrowTo(open, _seedAt);   // initial current capacity = FROM (§2023:8.5.1.9.1) raised to the VALUE's §2023:13.18.63.4 GR16 capacity
+        GrowTo(open);   // initial current capacity = FROM (§2023:8.5.1.9.1) raised to the VALUE's §2023:13.18.63.4 GR16 capacity
     }
 
     /// <summary>The current capacity — the number of occurrences allocated now (§2023:8.5.1.9.1). The source-level
@@ -130,7 +121,7 @@ public sealed class CobolDynTable<T>
             // `occ`, not `(int)occ` — the SAME narrowing the explicit path carried. A receiving
             // reference to occurrence 5 000 000 000 wrapped to 705 032 704 and silently grew the table to it
             // instead of raising GR30's EC-BOUND-TABLE-LIMIT; the `long` widens to GrowTo's Int128 parameter.
-            GrowTo(occ, _createdAt, shown);
+            GrowTo(occ, shown);
             // ⛔ GrowTo may now DECLINE (GR30 leaves the capacity unchanged when checking is off), so the
             // occurrence it was asked for can still not exist. Falling through to `_store[occ-1]` here would be
             // an IndexOutOfRangeException — a raw .NET failure on user source, from the one path where a benign
@@ -173,7 +164,7 @@ public sealed class CobolDynTable<T>
     /// the implementor-maximum test is written ONCE, here, and it has to see the request BEFORE any narrowing.
     /// The explicit-SET path must not hand this an <c>(int)</c> cast of a <c>long</c>: a capacity request of
     /// 5 000 000 000 would WRAP to 705 032 704 — a small VALID capacity, silently allocated — instead of raising.</remarks>
-    private void GrowTo(Int128 newCount, Func<int, T> seedAt, string? shown = null)
+    private void GrowTo(Int128 newCount, string? shown = null)
     {
         if (newCount <= _count) return;
         if (newCount > MaxOccurrences) { TableLimit(shown ?? newCount.ToString(), $"the implementor maximum ({MaxOccurrences})"); return; }
@@ -182,7 +173,7 @@ public sealed class CobolDynTable<T>
         try
         {
             if (target > _store.Length) _store = Enlarged(_store, target);
-            for (int i = _count; i < target; i++) _store[i] = seedAt(i + 1);
+            for (int i = _count; i < target; i++) _store[i] = _seedAt(i + 1);
         }
         catch (OutOfMemoryException)
         {
@@ -262,7 +253,7 @@ public sealed class CobolDynTable<T>
         if (n <= MaxOccurrences && _expected is { } exp && n > exp)
             ExceptionState.BoundSetError(
                 $"SET of an OCCURS DYNAMIC capacity to {n} exceeds the expected capacity {exp} (ISO §2023:14.9.39.4 GR30)");
-        if (n > _count) { GrowTo(n, _createdAt); return; }               // grow: n > _count ≥ _min, so no clamp can apply
+        if (n > _count) { GrowTo(n); return; }               // grow: n > _count ≥ _min, so no clamp can apply
         // GR30's minimum clamp — "If the new capacity of the table is less than the minimum capacity defined in
         // the corresponding OCCURS clause, the new capacity of the table shall be the minimum capacity" — over a
         // shrink, where n < _count ≤ MaxOccurrences makes the narrowing exact.
@@ -358,18 +349,18 @@ public sealed class CobolDynTable<T>
     /// could not tell from no store at all (<c>VarGroupConversion.OverlaidTable</c>'s determination). A table whose elements are variable-length groups maps each to its own carrier.</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, CobolVarGroup> carrierOf) =>
-        _initialized ? occurrence => carrierOf(_createdAt(occurrence)) : null;
+        _initialized ? occurrence => carrierOf(_seedAt(occurrence)) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> with the state the carrier needs handed to it (a static lambda that captures nothing).</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs<TState>(TState state, Func<T, TState, CobolVarGroup> carrierOf) =>
-        _initialized ? occurrence => carrierOf(_createdAt(occurrence), state) : null;
+        _initialized ? occurrence => carrierOf(_seedAt(occurrence), state) : null;
 
     /// <summary><see cref="CreatedAs(Func{T, CobolVarGroup})"/> for a table of fixed-length elements, each rendered by
     /// <paramref name="imageOf"/> (the lambda <see cref="CurrentImage"/> concatenates) and carried as its image.</summary>
     [GeneratedCodeCallable]
     public Func<int, CobolVarGroup>? CreatedAs(Func<T, string> imageOf) =>
-        _initialized ? occurrence => CobolVarGroup.OfImage(imageOf(_createdAt(occurrence))) : null;
+        _initialized ? occurrence => CobolVarGroup.OfImage(imageOf(_seedAt(occurrence))) : null;
 
     /// <summary>The write half of <see cref="CurrentImage"/> — distribute a carried current-extent image back
     /// into the table. The capacity BECOMES the number of whole
