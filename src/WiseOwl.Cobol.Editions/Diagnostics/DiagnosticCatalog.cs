@@ -1911,7 +1911,8 @@ public static class DiagnosticCatalog
         No1985Rule: No1985Directive);
     /// <summary>COBOL9509 — the word after the compiler directive indicator names no compiler directive: a misspelled one, or IMP,
     /// which §2023:7.3.3 SR9 reserves for the implementor and WiseOwl COBOL defines no directive for (Annex A.1 item 30).
-    /// <c>ConditionalCompilationProcessor</c> is its only reporter, on a line of a compiled branch at an edition that has directives, and consumes the line.</summary>
+    /// <c>ConditionalCompilationProcessor</c> is its only reporter, at an edition that has directives, and consumes the line: in every branch for a misspelled word or none
+    /// (§2023:7.2.1), in a compiled branch for IMP.</summary>
     public static readonly DiagnosticDescriptor UnknownCompilerDirective = new(
         "COBOL9509", "unknown-compiler-directive", DiagnosticSeverity.Error,
         "The word after the compiler directive indicator >> is not the word of a compiler directive. A directive is \"composed of "
