@@ -100,7 +100,7 @@ internal static class BindPipeline
                 FactSetKind.NumericStores),
         },
         // Classify every elementary item's StorageForm from the collected image facts (promoted union → classify →
-        // negative-zero promotion → OO crossing harmonize); StoreAsImage is its projection.
+        // negative-zero promotion); StoreAsImage is its projection.
         new("StorageFormPass", PassPhase.UsageCollected, PassPhase.StorageComputed, PassFacility.Always, StorageFormPass.Run)
         {
             Views = PassViews.Of(appends: [], readsEarly: [],

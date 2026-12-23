@@ -661,8 +661,7 @@ public sealed class DataItem
     /// of zoned digits) rather than a native <see cref="long"/> — a numeric-DISPLAY leaf under a group used as a
     /// whole operand (ISO/IEC 1989:2023 §2023:14.9.25.4 MOVE GR4 fills such a group "without consideration for the individual
     /// elementary items", so the leaf may receive non-numeric characters a native <c>long</c> cannot represent), a
-    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, a FILE-record or report print face, or
-    /// an OO crossing-form flip. Numeric <i>use</i> then goes through <c>CobolNum.ParseDisplay</c> (read) /
+    /// Tier-B REDEFINES window, a figurative-fill / ref-mod-store receiver, or a FILE-record or report print face. Numeric <i>use</i> then goes through <c>CobolNum.ParseDisplay</c> (read) /
     /// <c>CobolNum.FormatDisplay</c> (write); the common case stays a native <c>long</c> (locked invariant #2).
     /// <para>P5.7: a READ-ONLY projection of <see cref="Storage"/> — the mutable flag and its 9 cross-layer write
     /// sites are deleted; <c>StorageFormPass</c> computes the decision ONCE from the collected facts. NULL-Storage
@@ -1081,7 +1080,7 @@ public sealed class DataItem
     /// <summary>The canonical storage representation of this ELEMENTARY item (null for a group — a group emits as a
     /// record struct and answers its image facts recursively over children). Computed ONCE by
     /// <see cref="Passes.StorageFormPass"/> after all facts are known (rearchitecture PHASE 05; DESIGN-data-model
-    /// §2.1); the pass (classification + the crossing-form harmonize) is the SOLE writer — the internal setter
+    /// §2.1); the pass is the SOLE writer — the internal setter
     /// documents the single-writer discipline. (The design's init-only shape is not expressible with the
     /// pass-assignment pattern; recorded as a P5.10 deviation. Reading before the group tail answers null — the
     /// <see cref="StoreAsImage"/> projection then answers false, the flag's early value.)</summary>

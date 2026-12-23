@@ -1735,10 +1735,11 @@ symbol before `Complete` decodes it (a method that takes its own class names the
 is transitive and recursive-safe. The module namespace is the registrar type's (`Cobol.<S>.__CobolModule`, §4.5), the class's
 type name `ClassRecord.ClrName` (the TypeDef's metadata name, like `MethodRecord.ClrName`), so `ClrName` is
 `global::Cobol.<S>.<TYPE>` (`NamingConvention.ImportedTypeName`, the namespace spelled by `CsNames.CSharpNamespace`, which
-`ProgramEmitter` uses for the declaration). Formals are classified as the publishing compilation classified them
-(`StorageFormPass.ClassifyImportedMethod`: an elementary method formal is a character channel and a group formal is a
-whole-group operand, so a numeric DISPLAY formal crosses as `ManagedPointer<string>`, a fact of the CLR signature, not of the
-importer). A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
+`ProgramEmitter` uses for the declaration). The CLR signature of an imported method is computed from the decoded descriptions by the rule its
+publisher used (`ActivationCrossing.MethodCrossesAsCharacters`, OO_DESIGN D6 item 4), which reads the description alone: the record
+holds no storage form, and none is needed. A class or interface a RAISING phrase of a record names is its symbol
+(`RaisingTarget.Class`/`Interface`), resolved by the recorded identity, so a rule never looks up the word another source element
+wrote. A class specifier no entry answers is REPO-1 at the specifier (§2023:12.3.8.3 SR6, `RepositorySpecifierAnswers.UnansweredClassSpecifier`;
 an interface specifier's twin is step 2's, with the interface import); REPO-6 is COBOL5976, two imports whose module
 namespaces coincide or one equal to the compilation's own output's. Interfaces an imported class implements are REPO-11
 until step 2 imports them.

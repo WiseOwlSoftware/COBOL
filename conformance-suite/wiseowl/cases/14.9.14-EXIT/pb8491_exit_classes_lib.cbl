@@ -1,0 +1,41 @@
+      *> The first compilation group of the tests pb8491_raising_*: the
+      *> classes and the interfaces of the exception objects.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. P8491X-Trouble.
+       PROCEDURE DIVISION.
+       END INTERFACE P8491X-Trouble.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. P8491X-Severe INHERITS P8491X-Trouble.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE P8491X-Trouble.
+       PROCEDURE DIVISION.
+       END INTERFACE P8491X-Severe.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. P8491X-Error INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE P8491X-Severe.
+       FACTORY. IMPLEMENTS P8491X-Severe.
+       PROCEDURE DIVISION.
+       END FACTORY.
+       OBJECT. IMPLEMENTS P8491X-Severe.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS P8491X-Error.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. P8491X-Special INHERITS FROM P8491X-Error.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS P8491X-Error.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS P8491X-Special.
