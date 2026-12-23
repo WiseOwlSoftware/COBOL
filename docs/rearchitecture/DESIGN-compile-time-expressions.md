@@ -82,7 +82,9 @@ The conditional-compilation stage (§2023:7.2 text-manipulation) has two differe
 **Syntax is a property of the directive line; only EVALUATION and EMISSION depend on the branch** (§2023:7.2.1: "compiler
 directives" shall be "syntactically correct in the initial source text and library text", and the false path of an IF or
 EVALUATE is part of that text). So the driver keeps three questions apart:
-*structure* (the `Frame` stack: kind, phase, the library text it opened in — COBOL2649, judged in every branch),
+*structure* (the `Frame` stack: kind, phase, the library text it opened in — COBOL2649, judged in every branch; and the word
+that heads the line: a `>>` line with no word or a word that heads no directive is COBOL9509 in every branch, and a directive
+the targeted edition does not have draws the edition gate's code there too, kb/Work PB8235; `>>IMP` alone is accepted in an omitted branch, DOC-A.1-30),
 *operand syntax* (every directive line is asked of `CompilerDirectiveCatalog.CheckOperand` in every branch, and the
 conditional-compilation arms fragment-parse their operands in an omitted branch with `CheckOperandSyntax` /
 `CheckCceSyntax`, which report a malformed operand as COBOL1619 and never need a value) and *evaluation* (names,
@@ -124,7 +126,7 @@ literals; the funnel hands the fragment to `LiteralScreen`, the body the unit wa
 codes the same literal draws in the program text — COBOL0814 (length), COBOL1635 (hexadecimal grouping),
 COBOL2630 (repertoire) — in a compiled branch and an omitted one alike (§2023:7.2.1). The edition gates of a literal's
 FORMAT (the hexadecimal alphanumeric literal, 2002; the zero-length literal, 2014) are asked in a compiled branch only,
-as the directive's own gate and `BooleanOperatorGate` are. A fragment holding an unsound literal is never evaluated, so
+as `BooleanOperatorGate`, `LogicalOperatorGate` and `RelationalOperatorGate` are (open: kb/Work PB8236). A fragment holding an unsound literal is never evaluated, so
 the evaluator's decoders (which answer "" for such a literal) can never supply an operand's value. Words whose operand a downstream stage parses (`TURN`, `FLAG-02`, `FLAG-14`,
 `COBOL-WORDS`) are the exception: their stage runs on the FINAL text and never sees an omitted line, so their operand
 syntax is not yet checked in an omitted branch.
