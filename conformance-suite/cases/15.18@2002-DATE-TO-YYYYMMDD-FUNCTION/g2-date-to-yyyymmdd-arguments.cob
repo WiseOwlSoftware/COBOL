@@ -71,6 +71,7 @@
        01  W-D1    PIC 9(6) VALUE 761231.
        01  W-A2    PIC S9(4) VALUE 25.
        01  W-A3    PIC 9(4) COMP VALUE 2002.
+       01  R-E PIC ZZZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            MESSAGE DATE IS IN-MDATE
@@ -78,28 +79,39 @@
        PROCEDURE DIVISION.
        P-MAIN.
            MOVE FUNCTION DATE-TO-YYYYMMDD(851003, 10, 2002) TO R
-           DISPLAY "A1LIT=" R
+           MOVE R TO R-E
+           DISPLAY "A1LIT=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(999999, 0, 9999) TO R
-           DISPLAY "A1MAX=" R
+           MOVE R TO R-E
+           DISPLAY "A1MAX=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(1, 99, 1601) TO R
-           DISPLAY "A1MIN=" R
+           MOVE R TO R-E
+           DISPLAY "A1MIN=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(W-D1, 0, 2050) TO R
-           DISPLAY "A1ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "A1ITEM=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(W-D1 + 1, 0, 2050) TO R
-           DISPLAY "A1EXPR=" R
+           MOVE R TO R-E
+           DISPLAY "A1EXPR=" R-E
            MOVE 250615 TO IN-MDATE
            MOVE FUNCTION DATE-TO-YYYYMMDD(IN-MDATE, 30, 2000) TO R
-           DISPLAY "A1CD=" R
+           MOVE R TO R-E
+           DISPLAY "A1CD=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(981002, -10, 1994) TO R
-           DISPLAY "A2NEG=" R
+           MOVE R TO R-E
+           DISPLAY "A2NEG=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(500101, 0, 2050) TO R
-           DISPLAY "A2ZERO=" R
+           MOVE R TO R-E
+           DISPLAY "A2ZERO=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(250615, W-A2, 2000) TO R
-           DISPLAY "A2ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "A2ITEM=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(260615, W-A2, 2000) TO R
-           DISPLAY "A2ITM2=" R
+           MOVE R TO R-E
+           DISPLAY "A2ITM2=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(260615, W-A2 + 1, 2000) TO R
-           DISPLAY "A2EXPR=" R
+           MOVE R TO R-E
+           DISPLAY "A2EXPR=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(600101) TO R
            MOVE FUNCTION DATE-TO-YYYYMMDD(600101, 50) TO R2
            IF R = R2 DISPLAY "OMIT2A=SAME" ELSE DISPLAY "OMIT2A=DIFF"
@@ -113,15 +125,20 @@
            IF R = R2 DISPLAY "OMIT2C=SAME" ELSE DISPLAY "OMIT2C=DIFF"
            END-IF
            MOVE FUNCTION DATE-TO-YYYYMMDD(991231, 99, 1601) TO R
-           DISPLAY "A3LOW=" R
+           MOVE R TO R-E
+           DISPLAY "A3LOW=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(101, 0, 9999) TO R
-           DISPLAY "A3HIGH=" R
+           MOVE R TO R-E
+           DISPLAY "A3HIGH=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(851003, 10, W-A3) TO R
-           DISPLAY "A3ITEM=" R
+           MOVE R TO R-E
+           DISPLAY "A3ITEM=" R-E
            MOVE FUNCTION DATE-TO-YYYYMMDD(500101, 0, W-A3 * 2 - 1954)
              TO R
-           DISPLAY "A3EXPR=" R
+           MOVE R TO R-E
+           DISPLAY "A3EXPR=" R-E
            MOVE 1994 TO IN-LEN
            MOVE FUNCTION DATE-TO-YYYYMMDD(981002, -10, IN-LEN) TO R
-           DISPLAY "A3CD=" R
+           MOVE R TO R-E
+           DISPLAY "A3CD=" R-E
            STOP RUN.

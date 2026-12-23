@@ -24,6 +24,10 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MUL01.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  TL-E PIC ZZZ9.
+       01  OC-E PIC ZZZ9.
+       01  MC-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -38,11 +42,14 @@
        PROCEDURE DIVISION.
        MAIN.
            MULTIPLY 6 BY 7 GIVING TL.
-           DISPLAY "1 TL=" TL.
+           MOVE TL TO TL-E
+           DISPLAY "1 TL=" TL-E.
            MULTIPLY 12 BY 3 GIVING OD.
            DISPLAY "2 OD=[" OD "]".
            MULTIPLY 5 BY 5 GIVING OC OD.
-           DISPLAY "3 OC=" OC " OD=[" OD "]".
+           MOVE OC TO OC-E
+           DISPLAY "3 OC=" OC-E " OD=[" OD "]".
            MULTIPLY TL BY 2 GIVING MC.
-           DISPLAY "4 MC=" MC.
+           MOVE MC TO MC-E
+           DISPLAY "4 MC=" MC-E.
            STOP RUN.

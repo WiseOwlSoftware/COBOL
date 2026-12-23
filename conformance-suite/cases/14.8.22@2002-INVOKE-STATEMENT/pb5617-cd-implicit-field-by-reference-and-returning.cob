@@ -23,6 +23,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O  USAGE OBJECT REFERENCE PB5617C.
+       01  OTL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDOUT FOR OUTPUT
            TEXT LENGTH IS OTL
@@ -31,12 +32,15 @@
        MAIN.
            INVOKE PB5617C "NEW" RETURNING O.
            INVOKE O "GET42" RETURNING OTL.
-           DISPLAY "TL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E.
            INVOKE O "BUMP" USING OTL.
-           DISPLAY "TL=" OTL.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E.
            MOVE "OK" TO OST.
            CALL "PB5617S" USING BY REFERENCE OTL OST.
-           DISPLAY "TL=" OTL " ST=" OST.
+           MOVE OTL TO OTL-E
+           DISPLAY "TL=" OTL-E " ST=" OST.
            STOP RUN.
        END PROGRAM PB5617A.
 

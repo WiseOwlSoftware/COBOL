@@ -19,8 +19,16 @@
           05 RES-B PIC N(3).
        PROCEDURE DIVISION.
            CALL "SUBP" RETURNING RES
-           DISPLAY RES-A
-           DISPLAY RES-B
+           IF RES-A = N"AB"
+               DISPLAY "A AB"
+           ELSE
+               DISPLAY "A WRONG"
+           END-IF
+           IF RES-B = N"CDE"
+               DISPLAY "B CDE"
+           ELSE
+               DISPLAY "B WRONG"
+           END-IF
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBP.

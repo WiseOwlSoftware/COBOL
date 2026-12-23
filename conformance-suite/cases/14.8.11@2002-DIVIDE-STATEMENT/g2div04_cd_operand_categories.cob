@@ -38,6 +38,10 @@
        01 R  PIC 9(4) VALUE 0.
        01 E  PIC ZZZ9.
        01 RE PIC ZZ9.
+       01  TL-E PIC ZZZ9.
+       01  Q-E PIC ZZZ9.
+       01  R-E PIC ZZZ9.
+       01  DC-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDOUT FOR OUTPUT
            DESTINATION COUNT IS DC
@@ -53,15 +57,21 @@
        MAIN.
            MOVE 17 TO TL. MOVE 2 TO DC.
            DIVIDE DC INTO TL.
-           DISPLAY "D1 TL=" TL.
+           MOVE TL TO TL-E
+           DISPLAY "D1 TL=" TL-E.
            DIVIDE DC INTO 17 GIVING Q REMAINDER R.
-           DISPLAY "D2 Q=" Q " R=" R.
+           MOVE Q TO Q-E
+           MOVE R TO R-E
+           DISPLAY "D2 Q=" Q-E " R=" R-E.
            DIVIDE TL BY DC GIVING E.
            DISPLAY "D3 E=" E.
            MOVE 0 TO Q.
            DIVIDE 17 BY DC GIVING Q REMAINDER RE.
-           DISPLAY "D4 Q=" Q " RE=" RE.
+           MOVE Q TO Q-E
+           DISPLAY "D4 Q=" Q-E " RE=" RE.
            DIVIDE 7 INTO 30 GIVING TL REMAINDER DC.
-           DISPLAY "D5 TL=" TL " DC=" DC.
+           MOVE TL TO TL-E
+           MOVE DC TO DC-E
+           DISPLAY "D5 TL=" TL-E " DC=" DC-E.
            STOP RUN.
        END PROGRAM G2DIV04.

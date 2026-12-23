@@ -56,6 +56,9 @@
        01 A   PIC X(4) VALUE "AAAA".
        01 B   PIC X(4) VALUE "BBBB".
        01 RV  PIC 9(4) VALUE 0.
+       01  RV-E PIC ZZZ9.
+       01  OTL-E PIC ZZZ9.
+       01  ODC-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDOUT FOR OUTPUT
            DESTINATION COUNT IS ODC
@@ -67,25 +70,30 @@
                RETURNING RV
                ON OVERFLOW DISPLAY "1 OVERFLOW"
            END-CALL
-           DISPLAY "1 " A " " B " " RV
+           MOVE RV TO RV-E
+           DISPLAY "1 " A " " B " " RV-E
            MOVE "AAAA" TO A MOVE "BBBB" TO B MOVE 0 TO RV
            CALL PNN USING A BY CONTENT B RETURNING RV
                ON OVERFLOW DISPLAY "2 OVERFLOW"
            END-CALL
-           DISPLAY "2 " A " " B " " RV
+           MOVE RV TO RV-E
+           DISPLAY "2 " A " " B " " RV-E
            MOVE "AAAA" TO A MOVE "BBBB" TO B MOVE 0 TO RV
            SET PP TO ADDRESS OF PROGRAM "G2CAL01S"
            CALL PP USING A B RETURNING RV
                ON OVERFLOW DISPLAY "3 OVERFLOW"
            END-CALL
-           DISPLAY "3 " A " " B " " RV
+           MOVE RV TO RV-E
+           DISPLAY "3 " A " " B " " RV-E
            CALL PX USING A ON OVERFLOW DISPLAY "4 OVERFLOW" END-CALL
            MOVE 5 TO OTL MOVE "OK" TO OST MOVE 0 TO ODC
            CALL "G2CAL01T" USING BY CONTENT OTL BY REFERENCE OST
                RETURNING ODC
                ON OVERFLOW DISPLAY "5 OVERFLOW"
            END-CALL
-           DISPLAY "5 " OTL " " OST " " ODC
+           MOVE OTL TO OTL-E
+           MOVE ODC TO ODC-E
+           DISPLAY "5 " OTL-E " " OST " " ODC-E
            MOVE "AAAA" TO A
            CALL "G2CAL01U" USING BY CONTENT ADDRESS OF A
                ON OVERFLOW DISPLAY "6 OVERFLOW"

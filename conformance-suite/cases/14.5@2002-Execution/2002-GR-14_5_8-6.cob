@@ -16,9 +16,13 @@
        WORKING-STORAGE SECTION.
        01 B5 PIC 1(5) USAGE DISPLAY.
        01 B3 PIC 1(3) USAGE DISPLAY.
+       01 SHOW-5 PIC X(5).
+       01 SHOW-3 PIC X(3).
        PROCEDURE DIVISION.
            MOVE B"101" TO B5
-           DISPLAY B5
+           MOVE B5 TO SHOW-5
+           DISPLAY SHOW-5
            MOVE B"110011" TO B3
-           DISPLAY B3
+           MOVE B3 TO SHOW-3
+           DISPLAY SHOW-3
            STOP RUN.

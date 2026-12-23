@@ -32,6 +32,11 @@
        01 N1 PIC 9(3).
        01 E1 PIC ZZ9.99.
        01 E2 PIC Z9.9.
+       01  N1-E PIC ZZ9.
+       01  TL-E PIC ZZZ9.
+       01  MC-E PIC ZZZZZ9.
+       01  DC-E PIC ZZZ9.
+       01  OTL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CIN FOR INPUT
            SYMBOLIC QUEUE IS QN
@@ -48,6 +53,11 @@
            COMPUTE TL MC = 12 * 3
            COMPUTE DC = 2
            COMPUTE OTL = TL + 1
-           DISPLAY "WS=" N1 " " E1 " " E2
-           DISPLAY "CD=" TL " " MC " " DC " " OTL
+           MOVE N1 TO N1-E
+           DISPLAY "WS=" N1-E " " E1 " " E2
+           MOVE TL TO TL-E
+           MOVE MC TO MC-E
+           MOVE DC TO DC-E
+           MOVE OTL TO OTL-E
+           DISPLAY "CD=" TL-E " " MC-E " " DC-E " " OTL-E
            STOP RUN.

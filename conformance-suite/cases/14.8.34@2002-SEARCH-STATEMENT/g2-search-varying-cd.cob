@@ -32,6 +32,8 @@
           05 WE OCCURS 3 TIMES INDEXED BY WI.
              10 WV PIC X.
        01 N PIC 9.
+       01  CN-E PIC Z9.
+       01  N-E PIC X.
        COMMUNICATION SECTION.
        CD COUT FOR OUTPUT.
        01 CREC.
@@ -47,13 +49,17 @@
            MOVE 1 TO CN
            SEARCH CTAB VARYING CN
              AT END DISPLAY "C-NOT FOUND"
-             WHEN CV(CI) = "B" DISPLAY "C-FOUND " CV(CI) " CN=" CN
+             WHEN CV(CI) = "B"
+             MOVE CN TO CN-E
+             DISPLAY "C-FOUND " CV(CI) " CN=" CN-E
            END-SEARCH
            SET WI TO 1
            MOVE 1 TO CN
            SEARCH WE VARYING CN
              AT END DISPLAY "W-NOT FOUND"
-             WHEN WV(WI) = "Z" DISPLAY "W-FOUND " WV(WI) " CN=" CN
+             WHEN WV(WI) = "Z"
+             MOVE CN TO CN-E
+             DISPLAY "W-FOUND " WV(WI) " CN=" CN-E
            END-SEARCH
            SET CI TO 1
            SET CX TO CI
@@ -62,6 +68,7 @@
              WHEN CV(CI) = "C"
                SET CI TO CX
                SET N TO CI
-               DISPLAY "X-FOUND " CV(CI) " CX=" N
+               MOVE N TO N-E
+               DISPLAY "X-FOUND " CV(CI) " CX=" N-E
            END-SEARCH
            STOP RUN.

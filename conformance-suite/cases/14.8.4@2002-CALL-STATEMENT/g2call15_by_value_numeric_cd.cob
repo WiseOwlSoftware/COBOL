@@ -22,6 +22,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CAL15.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  IN-LEN-E PIC ZZZ9.
+       01  IN-COUNT-E PIC ZZZZZ9.
        COMMUNICATION SECTION.
        CD  CDIN FOR INPUT
            SYMBOLIC QUEUE IS IN-QUEUE
@@ -35,17 +38,24 @@
            MOVE 42 TO IN-LEN
            MOVE 7 TO IN-COUNT
            CALL "G2C15S" AS NESTED USING BY VALUE IN-LEN IN-COUNT
-           DISPLAY "AFTER " IN-LEN " " IN-COUNT
+           MOVE IN-LEN TO IN-LEN-E
+           MOVE IN-COUNT TO IN-COUNT-E
+           DISPLAY "AFTER " IN-LEN-E " " IN-COUNT-E
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2C15S.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L-A-E PIC ZZZ9.
+       01  L-B-E PIC ZZZZZ9.
        LINKAGE SECTION.
        01 L-A PIC 9(4).
        01 L-B PIC 9(6).
        PROCEDURE DIVISION USING BY VALUE L-A L-B.
        S-P.
-           DISPLAY "S " L-A " " L-B
+           MOVE L-A TO L-A-E
+           MOVE L-B TO L-B-E
+           DISPLAY "S " L-A-E " " L-B-E
            MOVE 99 TO L-A
            GOBACK.
        END PROGRAM G2C15S.

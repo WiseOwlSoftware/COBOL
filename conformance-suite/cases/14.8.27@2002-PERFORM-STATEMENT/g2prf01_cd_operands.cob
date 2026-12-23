@@ -40,6 +40,9 @@
        01 W-X  PIC 9(4).
        01 T.
           05 TE PIC X OCCURS 9 INDEXED BY TX.
+       01  W-N-E PIC ZZZ9.
+       01  IN4-E PIC ZZZ9.
+       01  W-X-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -57,28 +60,36 @@
            PERFORM MC TIMES
                ADD 1 TO W-N
            END-PERFORM.
-           DISPLAY "N=" W-N.
+           MOVE W-N TO W-N-E
+           DISPLAY "N=" W-N-E.
            MOVE 2 TO TL.
            PERFORM VARYING IN4 FROM 1 BY TL UNTIL IN4 > 7
-               DISPLAY "V=" IN4
+               MOVE IN4 TO IN4-E
+               DISPLAY "V=" IN4-E
            END-PERFORM.
            MOVE 1 TO TL1.
            PERFORM VARYING TX FROM TL1 BY TL UNTIL TX > 5
                SET W-X TO TX
-               DISPLAY "X=" W-X
+               MOVE W-X TO W-X-E
+               DISPLAY "X=" W-X-E
            END-PERFORM.
            PERFORM VARYING W-N FROM 1 BY 1 UNTIL W-N > 2
                    AFTER TX FROM TL1 BY TL UNTIL TX > 3
                SET W-X TO TX
-               DISPLAY "A=" W-N "/" W-X
+               MOVE W-N TO W-N-E
+               MOVE W-X TO W-X-E
+               DISPLAY "A=" W-N-E "/" W-X-E
            END-PERFORM.
            MOVE 1 TO TL2.
            SET TX TO 2.
            PERFORM VARYING IN4 FROM TX BY TL2 UNTIL IN4 > 3
-               DISPLAY "Y=" IN4
+               MOVE IN4 TO IN4-E
+               DISPLAY "Y=" IN4-E
            END-PERFORM.
            PERFORM VARYING W-N FROM 1 BY 1 UNTIL W-N > 1
                    AFTER IN4 FROM TX BY TL2 UNTIL IN4 > 3
-               DISPLAY "Z=" W-N "/" IN4
+               MOVE W-N TO W-N-E
+               MOVE IN4 TO IN4-E
+               DISPLAY "Z=" W-N-E "/" IN4-E
            END-PERFORM.
            STOP RUN.

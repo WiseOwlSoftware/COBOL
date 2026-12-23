@@ -39,6 +39,9 @@
        01 WS5  PIC S9(3)V99 SIGN LEADING SEPARATE.
        01 WS5X REDEFINES WS5 PIC X(6).
        01 WX7  PIC X(7).
+       01  W5-E PIC ZZZZ9.
+       01  CN-E PIC ZZZZ9.
+       01  TL-E PIC ZZZ9.
        COMMUNICATION SECTION.
        CD CDIN FOR INPUT
            SYMBOLIC QUEUE IS SQ
@@ -55,15 +58,18 @@
        MAIN.
            MOVE 123 TO CE1.
            MOVE CE1 TO W5.
-           DISPLAY "D1 CE1=[" CE1 "] W5=" W5.
+           MOVE W5 TO W5-E
+           DISPLAY "D1 CE1=[" CE1 "] W5=" W5-E.
            MOVE 1234 TO CE1.
            MOVE CE1 TO CE2.
            DISPLAY "D2 CE2=[" CE2 "]".
            MOVE CE1 TO CN.
-           DISPLAY "D3 CN=" CN.
+           MOVE CN TO CN-E
+           DISPLAY "D3 CN=" CN-E.
            MOVE 567 TO WE.
            MOVE WE TO TL.
-           DISPLAY "D4 TL=" TL.
+           MOVE TL TO TL-E
+           DISPLAY "D4 TL=" TL-E.
            MOVE CE1 TO CX.
            DISPLAY "D5 CX=[" CX "]".
            MOVE -12.5 TO CS.
