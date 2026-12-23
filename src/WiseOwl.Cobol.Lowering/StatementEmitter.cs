@@ -264,6 +264,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundComputeBoolean n) => Lowered.Through(_arith.EmitComputeBoolean(n));
     public Lowered Visit(BoundPositionValue n) => Lowered.Through(_arith.EmitPositionValue(n));
     public Lowered Visit(BoundHoldValue n) => Lowered.Through([_num.Hold(n.Held)]);
+    public Lowered Visit(BoundHoldContent n) => Lowered.Through([_ctx.RequiredTree("a held content").Places.CopyContent(n.Source, n.Held)]);
     public Lowered Visit(BoundIdentify n) => Lowered.Through(PlaceIdentification.Declare(_ctx, Tree.EmitFamily.PlaceAccess, n, _u.EcState));
 
     // ── Conditionals / loops / SEARCH / EVALUATE ─────────────────────────────────────────────────────────────

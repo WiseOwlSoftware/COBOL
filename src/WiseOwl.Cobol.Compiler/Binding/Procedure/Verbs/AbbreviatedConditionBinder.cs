@@ -52,9 +52,9 @@ internal sealed class AbbreviatedConditionBinder(BinderContext ctx, StatementBin
     /// value selects.
     /// <para><paramref name="Value"/> is the subject's assigned value (its intermediate result item when the
     /// statement reads it more than once) and serves the relation and sign shapes. <paramref name="Content"/>
-    /// serves the CLASS shape, which tests CHARACTER CONTENT (§2023:8.8.4.4): a data item is read in place, because
-    /// its numeric intermediate would normalize the very content <c>IS NUMERIC</c> exists to find invalid; a
-    /// computed subject is read from its one materialization. <paramref name="Node"/> remains only for the
+    /// serves the CLASS shape, which tests CHARACTER CONTENT (§2023:8.8.4.4): a data item is read from the temporary that
+    /// holds its content, or in place where its value is held under another description; a computed subject is read from
+    /// its one materialization. <paramref name="Node"/> remains only for the
     /// syntactic facts a bound operand does not carry (§2023:8.8.4.7 Format 2's "bare standard floating-point
     /// data-name") and for the SR1 diagnostic path of a sign test on a non-numeric subject.</para></summary>
     public readonly record struct PartialSubjectOperand(Core.ValueOperandContext? Node, BoundOperand Value, BoundOperand Content);

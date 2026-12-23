@@ -266,6 +266,13 @@ internal sealed partial class PlaceTree
         };
     }
 
+    /// <summary>The store of <paramref name="source"/>'s content into <paramref name="held"/>, an item of the same description (<see cref="BoundHoldContent"/>): what the source
+    /// place holds, neither decoded nor checked. Two numeric places of different storage, a native carrier and an image, exchange the storage bytes.</summary>
+    public EmitStmt CopyContent(Place source, Place held) =>
+        source.Item.Pic is { Category: PicCategory.Numeric } && PlaceFacts.HoldsNumericImage(source) != PlaceFacts.HoldsNumericImage(held)
+            ? Write(new NumericImagePlace(held), Read(new NumericImagePlace(source)))
+            : Write(held, Read(source));
+
     /// <summary>⛔ A STORE INTO AN ELEMENT OF A DYNAMIC-CAPACITY TABLE, THE VALUE EVALUATED FIRST. An assignment evaluates the address on its left, and a call its receiver, before
     /// the value, and the receiving accessor creates the element as it is evaluated: a value that reads the table would find an element that did not exist when the statement read
     /// it. A sending reference past the current capacity is EC-BOUND-SUBSCRIPT (§2023:8.5.1.9.2, §2023:8.4.2.3.4 GR2), whether or not the same operand is also received into

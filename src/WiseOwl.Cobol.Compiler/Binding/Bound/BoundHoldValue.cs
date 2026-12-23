@@ -35,3 +35,10 @@ public sealed record BoundHeldValue(BoundExpr Source, int Ordinal, bool AsText) 
 /// <summary>The step that evaluates a held value (<see cref="BoundHeldValue"/>) into a local of the statement. The binder registers it as a pre-op of the
 /// statement at the place the operand's evaluation owns (<c>SendingValueTemp.Hold</c>).</summary>
 public sealed record BoundHoldValue(BoundHeldValue Held) : BoundStatement;
+
+/// <summary>⛔ THE COPY OF AN ITEM'S CONTENT, WITHOUT A READ OF ITS VALUE: <paramref name="Held"/>, a compiler temporary of <paramref name="Source"/>'s own
+/// description, takes the characters or the native value <paramref name="Source"/> holds, whatever they are. A MOVE is not that copy: between two numeric items it
+/// reads the value, which normalizes content that is no number and is the reference ISO §2023:14.6.13.2 GR1 and GR2 set EC-DATA-INCOMPATIBLE for, and between two
+/// numeric-edited items it de-edits (§2023:14.9.25.4 GR5). Whatever reads the held item then refers to its content under that read's own rule: a class condition
+/// tests it (§2023:14.6.13.2 GR2's exception), a comparison refers to its value.</summary>
+public sealed record BoundHoldContent(Place Source, Place Held) : BoundStatement;
