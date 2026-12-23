@@ -258,7 +258,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     private readonly HashSet<DataItem> _completedAhead = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>The PICTURE profile each entry of a subtree completed ahead had before its ancestors' USAGE and SIGN
-    /// reached it — what a clause copy of that entry reads (<see cref="DataBinder.CopyEntryDescription"/>).</summary>
+    /// reached it — what a clause copy of that entry reads (<see cref="DescriptionCopier.Copy"/>).</summary>
     private readonly Dictionary<DataItem, PictureAsWritten> _picAsWrittenAhead = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>What the usage walk rewrites on an entry's PICTURE side: the profile, whether entry bind synthesized it for
@@ -270,7 +270,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
     {
         /// <summary>Hand this PICTURE side to <paramref name="receiver"/>: the profile, with its provenance, when the
         /// receiver holds none; the deferred mark when it holds none. THE ONE hand-over — the description copy
-        /// (<see cref="DataBinder.CopyEntryDescription"/>) and the §2023:13.18.49.4 GR3 transfer of a group's picture-less usage onto a
+        /// (<see cref="DescriptionCopier.Copy"/>) and the §2023:13.18.49.4 GR3 transfer of a group's picture-less usage onto a
         /// SAME AS subject both end here, so neither spells the fields beside the other.</summary>
         public void GiveTo(DataItem receiver)
         {
@@ -306,7 +306,7 @@ internal sealed class DescriptionDemand(DataBinder owner)
             if (_completedAhead.Contains(d)) return;
         ComposeAhead(item);
         // The inheriting passes below replace each entry's PICTURE profile with the effective one; a later TYPE or SAME AS
-        // clause that names an entry of this subtree copies the profile as written (CopyEntryDescription).
+        // clause that names an entry of this subtree copies the profile as written (CopyClauseDescription).
         foreach (var d in DataItem.SelfAndDescendantsOf(item)) _picAsWrittenAhead.TryAdd(d, new PictureAsWritten(d.Pic, d.PicIsUsageSynthesized, d.Pending));
         foreach (var pass in BindPipeline.DescriptionCompletion)
             if (pass.Stage is DescriptionStage.Inheritance) pass.CompleteAhead(owner, item);
