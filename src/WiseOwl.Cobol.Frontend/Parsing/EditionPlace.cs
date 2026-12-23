@@ -54,6 +54,12 @@ internal readonly record struct EditionPlace(int Rule, int Token, string? Constr
         new(CobolParserCore.RULE_writeStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
         new(CobolParserCore.RULE_rewriteStatement, CobolLexer.FILE, Constructs.WriteRewriteFilePhrase2002),
         new(CobolParserCore.RULE_deleteFileStatement, CobolLexer.FILE, Constructs.DeleteFile2023),
+        // CLOSE prints WITH NO REWIND and no LOCK phrase from 2023 (§2023:14.9.6.2).
+        new(CobolParserCore.RULE_closeOption, CobolLexer.LOCK, Constructs.CloseWithLockRemoved2023),
+        // STOP is followed by RUN alone from 2002 (§2002:14.8.38.1), and by a literal as well in 1985 (§1985:VI.6.24.2).
+        new(CobolParserCore.RULE_literal, AnyToken, Constructs.StopLiteralRemoved2002, CobolParserCore.RULE_stopStatement),
+        new(CobolParserCore.RULE_cobolWord, AnyToken, Constructs.StopLiteralRemoved2002, CobolParserCore.RULE_stopStatement),
+        new(CobolParserCore.RULE_arithmeticMethod, CobolLexer.STANDARD, Constructs.ArithmeticStandard2002),
         new(CobolParserCore.RULE_useStatement, CobolLexer.FOR, Constructs.UseForDebuggingRemoved2002),
         new(CobolParserCore.RULE_useStatement, CobolLexer.DEBUGGING, Constructs.UseForDebuggingRemoved2002),
         // No edition's INSPECT tallies FIRST or TRAILING or replaces TRAILING; the binder refuses each by name (COBOL2269).
