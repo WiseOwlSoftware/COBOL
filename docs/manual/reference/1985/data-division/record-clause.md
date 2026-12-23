@@ -114,7 +114,7 @@ The conformance statement records these entries for this entry's COBOL-85 rules:
 
 - **DOC-A.3-43** (Annex A.3, processor-dependent): Zero-length record for relative/sequential files
 - **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
-- **D-FIXED-REWRITE-SIZE** (determination): the size of the record a sequential REWRITE releases through a record description shorter than a Format 1 file's integer-1, per edition
+- **D-FIXED-REWRITE-SIZE** (determination): a sequential REWRITE through a record description shorter than the file's fixed record size is unsuccessful, status '44', at every edition
 - **D-SORT-RELEASE-SIZE-85** (determination): a RELEASE of a record outside the SD's RECORD IS VARYING range at COBOL-85
 - **DOC-A.1-148** (Annex A.1, implementor-defined): RECORD clause — whether format 3 (RECORD CONTAINS integer-4 TO integer-5) produces fixed-length or variable-length records
 
@@ -247,6 +247,7 @@ AFTER END: 13
 <!-- generated:proven-by -->
 35 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-FMT-VII_3_8_2`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-1`
@@ -276,7 +277,6 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-own-lengths-differ`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5387-external-record-varying-agree`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb5801_record_depending_level66_85`
-- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7031_record_varying_sizes_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7375-record-contains-inverted-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/w85_l1c23_record_format3_variable`
