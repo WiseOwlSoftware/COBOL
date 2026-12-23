@@ -1,0 +1,66 @@
+*>--- conformance-case
+*> id: pb8060_by_reference_same_storage_2002
+*> rules: [GR-14.2.3-8, 2014-GR-14.2.3-8, 2002-GR-14.1.3-8, GR-8.4.3.4.4-1, 2014-GR-8.4.2.4.3-1,
+*>     2002-GR-8.4.2.4.3-1]
+*> accept: {from: 2002}
+*> source-format: free
+*> portable: unverified
+*>---
+*> "If the argument is passed by reference, the activated runtime element operates as if the formal parameter
+*> occupies the same storage area as the argument" (§2023:14.2.3 GR8, §2014:14.2.3 GR8, §2002:14.1.3 GR8),
+*> however the element is activated: a function with and without the word FUNCTION, and a method by an inline
+*> invocation, which §2023:8.4.3.4.4 GR1 defines by the INVOKE statement. UPD's two arguments overlap, so what
+*> it stores through one is what it reads through the other (kb/Work PB8060).
+IDENTIFICATION DIVISION.
+FUNCTION-ID. PB8060T-RP.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A PIC X(3).
+01 R USAGE POINTER.
+PROCEDURE DIVISION USING A RETURNING R.
+   SET R TO ADDRESS OF A GOBACK.
+END FUNCTION PB8060T-RP.
+IDENTIFICATION DIVISION.
+CLASS-ID. PB8060T-MC INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS BASE.
+FACTORY.
+PROCEDURE DIVISION.
+METHOD-ID. UPD.
+DATA DIVISION.
+LINKAGE SECTION.
+01 A.
+  02 A1 PIC X(2).
+  02 A2 PIC X(2).
+01 B PIC X(2).
+01 R PIC X(4).
+PROCEDURE DIVISION USING A B RETURNING R.
+   MOVE "ZZ" TO A1 MOVE B TO R MOVE "YY" TO B MOVE A1 TO R(3:2) GOBACK.
+END METHOD UPD.
+END FACTORY.
+END CLASS PB8060T-MC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. PB8060T-RC05B.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY. CLASS PB8060T-MC FUNCTION PB8060T-RP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X1 PIC X(3) VALUE "xyz".
+01 X2 PIC X(3) VALUE "xyz".
+01 X3 PIC X(3) VALUE "xyz".
+01 B PIC X(3) BASED.
+01 G.
+  02 G1 PIC X(2) VALUE "ab".
+  02 G2 PIC X(2) VALUE "cd".
+01 H.
+  02 H1 PIC X(2) VALUE "ab".
+  02 H2 PIC X(2) VALUE "cd".
+01 W PIC X(4).
+PROCEDURE DIVISION.
+   SET ADDRESS OF B TO FUNCTION PB8060T-RP(X1) MOVE "new" TO B DISPLAY "WRITTEN " X1
+   SET ADDRESS OF B TO PB8060T-RP(X2) MOVE "new" TO B DISPLAY "OMITTED " X2
+   INVOKE PB8060T-MC "UPD" USING G G1 RETURNING W DISPLAY "INVOKE " W " " G
+   MOVE PB8060T-MC :: "UPD" (H H1) TO W DISPLAY "INLINE " W " " H
+   STOP RUN.
