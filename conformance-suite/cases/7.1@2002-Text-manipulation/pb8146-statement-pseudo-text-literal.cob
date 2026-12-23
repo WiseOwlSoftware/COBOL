@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8146-statement-pseudo-text-literal
-      *> rules: [1985-SR-IV.4.2.1-5, SR-8.3.5-5, 2002-SR-7.1-p2]
+      *> rules: [1985-SR-IV.4.2.1-5, SR-8.3.5-5, 2002-SR-7.1-p2,
+      *>    2014-SR-7.2-p2]
       *> source-format: fixed
       *>---
       *> A literal in the pseudo-text of a REPLACE statement is a

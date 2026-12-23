@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8235_unselected_imp_directive
-      *> rules: [DOC-A.1-30, 2014-DOC-A.1-28, 2002-DOC-B.1-28]
+      *> rules: [DOC-A.1-30, 2014-DOC-A.1-28, 2002-DOC-B.1-28,
+      *>    2014-SR-7.2-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

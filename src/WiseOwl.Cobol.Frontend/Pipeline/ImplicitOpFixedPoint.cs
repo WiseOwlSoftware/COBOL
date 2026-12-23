@@ -63,7 +63,8 @@ internal sealed partial class ImplicitOpFixedPoint(FrontendOptions options, Text
             // of it is comment.
             referenceFormatGates.ReportSurvivingFloatingComments(commentLines, diagnosticsBeforeLexing);
             // What this pass says of the source, whichever exit takes it (the tree joins it only at the converged exit).
-            var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed);
+            var passResult = new FrontendResult(null, passLineMap, directives, passAreas, copyNames, listed)
+                { OmittedCobolWords = encounters.OmittedCobolWords };
             bool mayMatter = directives.HasLineScopedEvents() || encounters.Encounters.Any(e => e.ChangesState)
                 || formats.Values.Any(f => f.DirectiveLines.Count > 0);
             // The ops are read off the parse tree even when the parse reported errors: the state an op restores is what

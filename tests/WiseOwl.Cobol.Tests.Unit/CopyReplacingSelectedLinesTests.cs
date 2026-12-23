@@ -151,9 +151,31 @@ public sealed class CopyReplacingSelectedLinesTests : WiseOwlCobolTestBase
         (":L: C CONSTANT FROM V.", "==:L:== BY ==01==", "COBOL0001"),
         ("05 C CONSTANT FROM V.", "==05== BY ==01==", "COBOL0001"),
         ("01 CONSTANT FROM V.", "==01== BY ==01 C==", "COBOL0001"),
-        ("01 C CONSTANT :G: FROM V.", "==:G:== BY ==GLOBAL==", "COBOL0001"),
-        ("DISPLAY X\"ZZ\".", "==X\"ZZ\"== BY ==X\"41\"==", "COBOL2630"),
-        ("DISPLAY B\"12\".", "==B\"12\"== BY ==B\"11\"==", "COBOL2630"));
+        ("01 C CONSTANT :G: FROM V.", "==:G:== BY ==GLOBAL==", "COBOL0001"));
+
+    [Theory, MemberData(nameof(IncorrectLiteralsOfAReplacingPhrase))]
+    public void AnIncorrectLiteralOfAReplacingPhrase_IsRefusedWhereItIsWritten(int edition, string literal, string phrase, string code)
+    {
+        // The statement is initial source text itself, so its literals are held to the same sentence whether they match the library
+        // text or not, and in the false path of an IF directive too, where nothing is replaced. A literal of the library text that
+        // matches is a second one.
+        foreach (string text in new[] { "DISPLAY " + literal + ".", "DISPLAY 1." })
+            foreach (string condition in new[] { "V = 1", "V = 2" })
+            {
+                var (_, diagnostics, _) = Manipulate(text + "\n", $">>DEFINE V AS 1\n>>IF {condition}\nCOPY SEL REPLACING {phrase}.\n>>END-IF\n", edition);
+                var errors = diagnostics.Diagnostics.Where(d => d.IsError).ToList();
+                bool replaced = condition == "V = 1" && text != "DISPLAY 1." && !phrase.Contains("X\"41\"== BY");
+                Assert.Equal(replaced ? 2 : 1, errors.Count);
+                Assert.Contains("(3,", errors[0].ToString(), StringComparison.Ordinal);
+                Assert.All(errors, error => Assert.Equal(code, error.Code));
+                Assert.All(errors, error => Assert.Contains("shall be syntactically correct in the initial source text and library text", error.Message));
+            }
+    }
+
+    public static readonly TheoryData<int, string, string, string> IncorrectLiteralsOfAReplacingPhrase = Cross(
+        ("X\"ZZ\"", "==X\"ZZ\"== BY ==X\"41\"==", "COBOL2630"),
+        ("B\"12\"", "==B\"12\"== BY ==B\"11\"==", "COBOL2630"),
+        ("X\"41\"", "==X\"41\"== BY ==X\"4\"==", "COBOL1635"));
 
     [Theory, MemberData(nameof(TextTheRuleDoesNotReach))]
     public void TextTheRuleDoesNotReach_IsReplaced(int edition, string text, string phrase, string expected)

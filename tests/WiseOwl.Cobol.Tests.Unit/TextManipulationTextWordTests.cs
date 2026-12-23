@@ -106,6 +106,8 @@ public sealed class TextManipulationTextWordTests : IDisposable
         var (text, bag) = Run($"REPLACE ==\"{new string('A', characters)}\"== BY ==\"B\"==.\n    DISPLAY K.\n", edition);
         Clean(bag);
         Assert.Contains("DISPLAY K.", text);
+        var (_, omitted) = Run($">>IF 1 = 2\nREPLACE ==\"{new string('A', characters)}\"== BY ==\"B\"==.\n>>END-IF\n    DISPLAY K.\n", edition);
+        Clean(omitted);
     }
 
     [Fact] // §2023:7.2.3.4 GR9c.6: a comment is a space — whatever its text, including a programmer's "*> DEBUG: …".
