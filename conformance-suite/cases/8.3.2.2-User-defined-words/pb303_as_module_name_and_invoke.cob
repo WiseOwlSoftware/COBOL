@@ -26,8 +26,8 @@
        *> 3. CLASS-ID PB303CL AS "PB303CLX" carries the phrase too (ISO 11.3.2), while the
        *>    object-class-name stays the word every reference uses (8.4.6.4), as the
        *>    OBJECT REFERENCE clause below does.  The REPOSITORY entry gives the
-       *>    externalized name beside it: without AS it would ask for a class externalized
-       *>    as PB303CL (§2023:12.3.8.3 SR6b), and there is none.
+       *>    externalized name beside it (§2023:12.3.8.3 SR6a), so which class it names does
+       *>    not rest on the implementor's rule for the word alone (§2023:12.3.8.4 GR6).
 
        IDENTIFICATION DIVISION.
        CLASS-ID. PB303CL AS "PB303CLX" INHERITS FROM BASE.
