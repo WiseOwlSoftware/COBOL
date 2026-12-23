@@ -72,7 +72,7 @@ public sealed partial class SendingIdentifierPositionTests
         SET-PRG         | SET PR TO ?                                                    | §2023:14.9.39.3 SR21                   | AN=0869 INT=0869 BOOL=0869 PTR=0869 PRG=ok OBJ=0869 NULL=ok
         SET-OBJ         | SET O2 TO ?                                                    | §2023:14.9.39.3 SR9                    | AN=0867 INT=0867 BOOL=0867 PTR=0867{0869: ADDRESS OF XD} PRG=0867{0869: ADDRESS OF PROGRAM "AB"} OBJ=ok NULL=ok
         SET-IX          | SET IX TO ?                                                    | §2023:14.9.39.3 SR2                    | AN=0844{2326: XD, T1X OF T1 OF G1 (2), XL (3:2), PX OF OB, PX OF UFO(), PXL OF OB (3:2)} INT=ok BOOL=0844{2326: BD, BL (2:1), PB OF OB} PTR=0869{1637: ADDRESS OF XD} PRG=0869{1637: ADDRESS OF PROGRAM "AB"} OBJ=0867 NULL=0867
-        SET-IX-UP       | SET IX UP BY ?                                                 | §2023:8.8.1.1                          | AN=0844 INT=ok BOOL=0844 PTR=0844{0901: ADDRESS OF XD} PRG=0844{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=5506
+        SET-IX-UP       | SET IX UP BY ?                                                 | §2023:8.8.1.1                          | AN=0844 INT=ok BOOL=0844 PTR=0844{9590: ADDRESS OF XD} PRG=0844{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=5506
         CALL-CONTENT    | CALL TK USING BY CONTENT ?                                     | §2023:14.8.2.3.3 rule 2                | AN=ok INT=ok BOOL=ok PTR=1688 PRG=1688 OBJ=1688 NULL=1688
         INVOKE-CONTENT  | INVOKE OB "TAKEX" USING BY CONTENT ? RETURNING R2              | §2023:14.8.2.3.3 rule 2                | AN=ok INT=ok BOOL=ok PTR=0828 PRG=0828 OBJ=0828 NULL=0828
         INVOKE-PTR      | INVOKE OB "TAKEP" USING BY CONTENT ? RETURNING R2              | §2023:14.8.2.3.3 rule 2                | AN=0828 INT=0828 BOOL=0828 PTR=ok PRG=0828 OBJ=0828 NULL=ok
@@ -80,12 +80,12 @@ public sealed partial class SendingIdentifierPositionTests
         INLINE-ARG      | MOVE OB :: "TAKEX" (?) TO R                                    | §2023:14.8.2.3.2 and §2023:14.8.2.3.3  | AN=ok{0828: XL (3:2)} INT=ok{0828: ND} BOOL=ok{0828: BD, BL (2:1)} PTR=0828 PRG=0828 OBJ=0828 NULL=0828
         FUNC-ARG        | MOVE FUNCTION LOWER-CASE(?) TO R                               | §2023:15.57.3                          | AN=ok INT=1627 BOOL=1627 PTR=1627 PRG=1627 OBJ=1627 NULL=2576
         UFUNC-ARG       | MOVE UFT(?) TO R                                               | §2023:14.8.2.3.2 and §2023:14.8.2.3.3  | AN=ok{2470: XL (3:2)} INT=ok{2470: ND} BOOL=ok{2470: BD, BL (2:1)} PTR=2470 PRG=2470 OBJ=2470 NULL=2470
-        COMPUTE         | COMPUTE N = ? + 1                                              | §2023:8.8.1.1                          | AN=0844 INT=ok BOOL=0844 PTR=0844{0901: ADDRESS OF XD} PRG=0844{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=2269
+        COMPUTE         | COMPUTE N = ? + 1                                              | §2023:8.8.1.1                          | AN=0844 INT=ok BOOL=0844 PTR=0844{9590: ADDRESS OF XD} PRG=0844{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=2269
         ADD             | ADD ? TO N                                                     | §2023:14.9.2.3 SR2                     | AN=0844 INT=ok BOOL=0844 PTR=0844 PRG=0844 OBJ=0844 NULL=2576
         MOVE-CORR       | MOVE CORRESPONDING ? TO G1                                     | §2023:14.9.25.3 SR12                   | AN=1757 INT=1757 BOOL=1757 PTR=1757 PRG=1757 OBJ=1757 NULL=5506
         ADD-CORR        | ADD CORRESPONDING ? TO G1                                      | §2023:14.9.2.3 SR6                     | AN=1757 INT=1757 BOOL=1757 PTR=1757 PRG=1757 OBJ=1757 NULL=5506
         SUBTRACT-CORR   | SUBTRACT CORRESPONDING ? FROM G1                               | §2023:14.9.44.3 SR6                    | AN=1757 INT=1757 BOOL=1757 PTR=1757 PRG=1757 OBJ=1757 NULL=5506
-        B-COMPUTE       | COMPUTE BR = B-NOT ?                                           | §2023:8.8.2                            | AN=1511 INT=1511 BOOL=ok PTR=1511{0901: ADDRESS OF XD} PRG=1511{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=1511 NULL=2576
+        B-COMPUTE       | COMPUTE BR = B-NOT ?                                           | §2023:8.8.2                            | AN=1511 INT=1511 BOOL=ok PTR=1511{9590: ADDRESS OF XD} PRG=1511{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=1511 NULL=2576
         B-CONDITION     | IF ? CONTINUE END-IF                                           | §2023:8.8.4.3                          | AN=2318 INT=2318 BOOL=ok PTR=2318 PRG=2318 OBJ=2318 NULL=2318
         B-EVALUATE      | EVALUATE TRUE WHEN ? CONTINUE END-EVALUATE                     | §2023:14.9.13.3                        | AN=1634 INT=1634 BOOL=ok PTR=1634 PRG=1634 OBJ=1634 NULL=1634
         RELATION        | IF ? = "AB" CONTINUE END-IF                                    | §2023:8.8.4.2                          | AN=ok INT=ok{2532: FUNCTION ABS(NS), ABS(NS)} BOOL=5995 PTR=0869 PRG=0869 OBJ=0868 NULL=0869
@@ -94,14 +94,14 @@ public sealed partial class SendingIdentifierPositionTests
         REFMOD          | MOVE XL (? :1) TO R                                            | §2023:8.4.3.3.3 SR4                    | AN=0844 INT=ok BOOL=0844 PTR=0844{2363: ADDRESS OF XD} PRG=0844{2363: ADDRESS OF PROGRAM "AB"} OBJ=0844 NULL=2363
         DEFAULT         | 01 V# PIC AA DEFAULT IS ?                                      | §2023:13.18.17.3 SR2                   | AN=ok INT=0819 BOOL=0819 PTR=0809 PRG=0809 OBJ=0809 NULL=2576
         VAL-STATUS      | 01 V# PIC XX VALIDATE-STATUS IS ? WHEN ERROR FOR VT            | §2023:13.18.62.3 SR1                   | AN=ok INT=ok BOOL=ok PTR=0809 PRG=0809 OBJ=0809 NULL=2576
-        SOURCE          | 02 COL PLUS 1 PIC X(4) SOURCE IS ?                             | §2023:13.18.53.3 SR2                   | AN=ok INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=ok PTR=2770{0901: ADDRESS OF XD} PRG=2770{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=2770 NULL=5506
-        SUM             | 02 COL PLUS 1 PIC 99 SUM ?                                     | §2023:13.18.54.3 SR5                   | AN=0844{2045: XD, T1X OF T1 OF G1 (2), XL (3:2), PXL OF OB (3:2)} INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=0844{2045: BD, BL (2:1)} PTR=0844{2045: PT; 0901: ADDRESS OF XD} PRG=0844{2045: PQ; 0001 0901: ADDRESS OF PROGRAM "AB"} OBJ=0844{2045: OB} NULL=5506
+        SOURCE          | 02 COL PLUS 1 PIC X(4) SOURCE IS ?                             | §2023:13.18.53.3 SR2                   | AN=ok INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=ok PTR=2770{9590: ADDRESS OF XD} PRG=2770{0901 5506: ADDRESS OF PROGRAM "AB"} OBJ=2770 NULL=5506
+        SUM             | 02 COL PLUS 1 PIC 99 SUM ?                                     | §2023:13.18.54.3 SR5                   | AN=0844{2045: XD, T1X OF T1 OF G1 (2), XL (3:2), PXL OF OB (3:2)} INT=ok{2904: LINAGE-COUNTER OF LFIL} BOOL=0844{2045: BD, BL (2:1)} PTR=0844{2045: PT; 9590: ADDRESS OF XD} PRG=0844{2045: PQ; 0001 0901: ADDRESS OF PROGRAM "AB"} OBJ=0844{2045: OB} NULL=5506
         """;
 
     /// <summary>The diagnostics by which the grammar refuses a cell: its position has no such alternative (NULL is no identifier of a
     /// computed operand; an address-identifier is no operand of an expression, §2023:8.8.1.1). A syntax error ends the
     /// compilation before the program is bound, so such a cell is compiled in a program of its own.</summary>
-    private static readonly HashSet<string> SyntaxErrors = ["0001", "0901", "2269", "5506"];
+    private static readonly HashSet<string> SyntaxErrors = ["0001", "0901", "2269", "5506", "9590"];
 
     private sealed record Cell(string Position, string Form, string Rule, string Line, string Expected)
     {
@@ -279,11 +279,11 @@ public sealed partial class SendingIdentifierPositionTests
         PROCEDURE DIVISION RETURNING R.
             MOVE "AB" TO R.
         END METHOD GETX.
-        METHOD-ID. AB.
+        METHOD-ID. ABM.
         DATA DIVISION.
         PROCEDURE DIVISION.
             DISPLAY "INVOKED".
-        END METHOD AB.
+        END METHOD ABM.
         METHOD-ID. GETXL.
         DATA DIVISION.
         LINKAGE SECTION.
