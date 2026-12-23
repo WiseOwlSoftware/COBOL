@@ -356,7 +356,7 @@ internal static class RecordLayout
             found = off;
             return false;
         });
-        return found is { } at ? ItemSize(at) : null;
+        return found is { } at ? ItemSize(at / BitLayout.BitsPerCharacter) : null;
     }
 
     /// <summary>The item whose place <see cref="OffsetInRootWithEveryIndexOne"/> answers for <paramref name="item"/>: the item
@@ -370,7 +370,7 @@ internal static class RecordLayout
 
     /// <summary>The offset in <paramref name="record"/> of EVERY item of its tree at the item's occurrence whose every subscript
     /// is 1: <see cref="OffsetInRootWithEveryIndexOne"/>'s answer for each item, from one walk, for a caller that places many
-    /// items of one record (the RENAMES window tiler, <c>RenamesWindowTiler</c>). A level-66 alias rides
+    /// items of one record. A level-66 alias rides
     /// <see cref="DataItem.Renames66"/>, not the children, and has no entry. <paramref name="record"/> has no parent.</summary>
     internal static IReadOnlyDictionary<DataItem, int> OffsetsInRootWithEveryIndexOne(DataItem record)
     {
@@ -391,21 +391,37 @@ internal static class RecordLayout
         var offsets = new Dictionary<DataItem, int>(ReferenceEqualityComparer.Instance);
         WalkEveryIndexOne(group, (node, off) =>
         {
-            offsets[node] = ItemSize(off);
+            offsets[node] = ItemSize(off / BitLayout.BitsPerCharacter);
+            return true;
+        });
+        return offsets;
+    }
+
+    /// <summary><see cref="OffsetsInRootWithEveryIndexOne"/> in BITS, the unit a RENAMES area is tiled in: a bit item may begin inside a byte
+    /// (§2023:8.5.1.6.3), which a byte offset does not tell.</summary>
+    internal static IReadOnlyDictionary<DataItem, long> BitOffsetsInRootWithEveryIndexOne(DataItem record)
+    {
+        if (record.Parent is not null)
+            throw new InvalidOperationException($"'{record.DisplayName}' is subordinate to '{record.Parent.DisplayName}': "
+                + "the offsets of a record's items are measured from the record");
+        var offsets = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
+        WalkEveryIndexOne(record, (node, bits) =>
+        {
+            offsets[node] = bits;
             return true;
         });
         return offsets;
     }
 
     /// <summary>⛔ THE ONE OFFSET WALK of a record or group: visits <paramref name="origin"/> (at 0) and every item
-    /// beneath it in declaration order with the offset of its every-subscript-1 occurrence, until <paramref name="visit"/>
+    /// beneath it in declaration order with the offset, in BITS, of its every-subscript-1 occurrence, until <paramref name="visit"/>
     /// answers false. A REDEFINING child starts where its target does (§2023:13.18.44.4 GR1); the running position advances by
     /// each child's <see cref="ExactPhysicalAdvance"/>, so the offsets and <see cref="PhysicalWidth"/> agree by construction.
     /// <para>⛔ THE CHILDREN OF A GROUP THAT HOLDS A BIT ITEM ARE PLACED BY THE BIT WALK (<see cref="BitLayout.ChildStarts"/>), as
     /// <see cref="PhysicalWidth"/> measures such a group: bit items of one level share bytes (§2023:8.5.1.6.3), so a sum of each
     /// child's own bytes puts every item after them too far on (a record key after <c>PIC 1 USAGE BIT OCCURS 8</c> at byte 8 of
-    /// a record that holds it at byte 1). The walk carries bits, and an item that begins inside a byte is at that byte, as
-    /// <see cref="DataItem.ClassOffset"/> is.</para></summary>
+    /// a record that holds it at byte 1). In a byte offset taken from the walk an item that begins inside a byte is at
+    /// that byte, as <see cref="DataItem.ClassOffset"/> is.</para></summary>
     private static void WalkEveryIndexOne(DataItem origin, Func<DataItem, long, bool> visit)
     {
         var bits = new Dictionary<DataItem, long>(ReferenceEqualityComparer.Instance);
@@ -414,7 +430,7 @@ internal static class RecordLayout
         bool Walk(DataItem node, long at)
         {
             bits[node] = at;
-            if (!visit(node, at / BitLayout.BitsPerCharacter)) return false;
+            if (!visit(node, at)) return false;
             var starts = node.IsGroup && node.HasBitDescendant ? BitLayout.ChildStarts(node) : null;
             long running = at;
             for (int i = 0; i < node.Children.Count; i++)

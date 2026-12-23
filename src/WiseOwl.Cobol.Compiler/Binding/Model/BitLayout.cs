@@ -406,11 +406,6 @@ internal static class BitLayout
         return true;
     }
 
-    /// <summary>True for a table of bit items whose occurrences are not each a whole number of bytes, so two of them share a byte
-    /// (§2023:8.5.1.6.3) and no byte offset and byte width name one of them.</summary>
-    public static bool OccurrencesShareBytes(DataItem item) =>
-        item.Occurs is > 1 && IsBitItem(item) && StrideBits(item) % BitsPerCharacter != 0;
-
     /// <summary>The bit extent of one item PER OCCURRENCE — a bit leaf's declared boolean-position count, else the
     /// item's byte extent expressed in bits. A group defers to <see cref="ExtentBits"/> so a nested bit run is laid
     /// out by the same rules (§2023:8.5.1.6.3 applies "within that group" at every level).
