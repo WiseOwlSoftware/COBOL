@@ -72,8 +72,16 @@ public sealed class FormatOneVendorCallPermissiveTests
     {
         var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition, permissive: true);
         Assert.False(ok);
-        Assert.Equal(strictErrors, errors);
-        Assert.Equal(strictWarnings, warnings);
+        Assert.Equal(strictErrors.Select(WithoutDirectory), errors.Select(WithoutDirectory));
+        Assert.Equal(strictWarnings.Select(WithoutDirectory), warnings.Select(WithoutDirectory));
+    }
+
+    /// <summary>The diagnostic from its source file's name on: two compiles stage the source in two directories.</summary>
+    private static string WithoutDirectory(string diagnostic)
+    {
+        int name = diagnostic.IndexOf("prog.cob", StringComparison.Ordinal);
+        Assert.True(name >= 0, diagnostic);
+        return diagnostic[name..];
     }
 
     /// <summary>At 85 every argument is judged before anything resolves, so a CALL whose bind fails
