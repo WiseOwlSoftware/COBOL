@@ -1,0 +1,10 @@
+locked 51
+start 00 51
+start 23 51
+read 23 00
+write 00 00
+rewrite 00 00
+delete 00 00
+delete 23 00
+write 22 00
+unlock 00 00

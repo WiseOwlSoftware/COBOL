@@ -1445,9 +1445,10 @@ format SPECIFIES it (`ORGANIZATION IS INDEXED`, RECORD KEY, ALTERNATE RECORD KEY
 print is not in Format 4 whichever it was meant for (ACCESS MODE, FILE STATUS, LOCK MODE, RESERVE, SHARING).
 **Every clause beyond Format 4 on an SD is therefore reported by exactly one row** — SR8, SR9 or SR11 when the
 clause names a format, SR13's own row when it names none — and a clause a later edition adds is one `EntryClauses`
-row. `ORGANIZATION IS RECORD SEQUENTIAL` and the bare `SEQUENTIAL` are one
-phrase (RECORD is an optional word, §2023:12.4.5.10.2), which Format 3 and Format 4 both print, so an SD may write
-either. **SR11 is two rows, one per sentence, SR13 one row** — Format 4 is a SUBSET of Format 3, so an entry with
+row. `ORGANIZATION IS RECORD SEQUENTIAL` and the bare `SEQUENTIAL` give one
+organization (RECORD is an optional word, §2023:12.4.5.10.2), but Format 4 prints `[ [ ORGANIZATION IS ] SEQUENTIAL ]` with no RECORD,
+so a written RECORD is a row of its own that Format 3 alone carries (`FileModel.RecordSequentialPhraseWritten`): an SD may write the bare
+SEQUENTIAL and not RECORD SEQUENTIAL. **SR11 is two rows, one per sentence, SR13 one row** — Format 4 is a SUBSET of Format 3, so an entry with
 only SELECT, ASSIGN and SEQUENTIAL is a legal Format 3 entry for an FD and no entry can break either SR13 sentence
 from the FD side; the obligation SR13 states is the SD's (its entry shall be Format 4). SR11's first sentence is the one row on the
 `Entry` role that is NOT about an SD: it is screened over the indexed and relative kinds (a report file is exempt:

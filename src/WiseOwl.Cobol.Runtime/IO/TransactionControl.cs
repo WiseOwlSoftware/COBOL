@@ -9,9 +9,9 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// — the one place the COMMIT and ROLLBACK statements, the activation of an APPLY COMMIT clause and §2023:14.6.13.1.3
 /// item 8's unconditional ROLLBACK meet. The FILES' half is the keyed store engine's, reached through
 /// <see cref="TransactionCoordinator.Commit"/> and <see cref="TransactionCoordinator.Rollback"/>; the DATA ITEMS' half is
-/// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>save</c> and <c>restore</c>
-/// copy the clause's data items (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items)
-/// to and from an image the runtime element keeps.
+/// here: every activated APPLY COMMIT clause is a <see cref="Participant"/> whose emitted <c>__CommitItems</c> says where the
+/// clause's data items are (its identifier-1 operands and §2023:12.4.6.3.3 SR9's file status, LINAGE and RECORD items), and
+/// <see cref="SavedDataItems{TClause}"/> keeps their one saved state.
 /// <para><b>Active, and deactivated.</b> A clause becomes active when its runtime element is activated (§2023:12.4.6.3.4
 /// GR5) and is a participant from then on. A CANCEL of the element, or the return of an INITIAL program (whose
 /// implicit CANCEL ends the instance), RETIRES it (<see cref="Retire"/>): its data items stop being restored
@@ -23,19 +23,20 @@ namespace WiseOwl.Cobol.Runtime.IO;
 internal sealed class TransactionControl(FileRegistry files, ModuleStack modules, SortFileTable sorts, ExceptionEngine exceptions)
 {
     /// <summary>One activated APPLY COMMIT clause: the element instance that activated it, the file connectors it put
-    /// under commit control, the emitted image copies, and the FILE STATUS store of the element's own files
+    /// under commit control, where its data items are, and the FILE STATUS store of the element's own files
     /// (<see cref="StoreStatus"/>).</summary>
-    private sealed class Participant(object owner, string[] files, Action save, Action restore, Func<string, bool> storeStatus)
+    private sealed class Participant(object owner, string[] files, Func<CommitItem[]> items, Func<string, bool> storeStatus)
     {
         public object Owner { get; } = owner;
         public string[] Files { get; } = files;
-        public Action Save { get; } = save;
-        public Action Restore { get; } = restore;
+        public Func<CommitItem[]> Items { get; } = items;
         public Func<string, bool> StoreStatus { get; } = storeStatus;
         public bool Retired { get; set; }
     }
 
     private readonly List<Participant> _participants = [];
+
+    private readonly SavedDataItems<Participant> _saved = new(static p => p.Retired);
 
     /// <summary>Per refused file, whether its last refusal reached a FILE STATUS item (<see cref="HasStatusItem"/>).</summary>
     private readonly Dictionary<string, bool> _toldByStatusItem = [];
@@ -47,11 +48,12 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     /// <summary>§2023:9.1.18.7's "under the control of a recursive runtime element, or … the MERGE or SORT file statements".
     /// A recursive runtime element (§2023:8.6.6) is a RECURSIVE program, a function or a method, and the run unit's module
     /// stack holds the frame of each kind while it runs (<see cref="ModuleStack.AnyRecursive"/>: a method
-    /// is no <see cref="ProgramTable"/> node, so asking the table missed it).</summary>
+    /// is no <see cref="ProgramTable"/> node, so asking the table missed it). A file SORT or MERGE controls everything executed while it is "active",
+    /// not its input and output procedures alone: the USE procedure its implicit transfer of a USING or GIVING file invokes, and what that calls, too.</summary>
     private bool FlowForbidden(out string why)
     {
         if (modules.AnyRecursive) { why = "under the control of a recursive runtime element"; return true; }
-        if (sorts.AnyInPhase([ProcedurePhase.Input, ProcedurePhase.Output]))
+        if (sorts.AnyActive)
         {
             why = "under the control of a file SORT or MERGE statement";
             return true;
@@ -61,17 +63,17 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
     }
 
     /// <summary>⛔ ACTIVATE an APPLY COMMIT clause (§2023:12.4.6.3.4 GR5) — emitted at the activation of a runtime element that
-    /// contains one, once per element instance. <paramref name="fileNames"/> are the file connectors the clause names (every
-    /// organization §2023:9.1.18.2 admits: the keyed ones and, the sequential ones),
-    /// put under commit control here (<see cref="FileRegistry.RegisterCommitControl"/>); <paramref name="save"/> runs at
-    /// once, because a ROLLBACK before the first COMMIT restores the state "at the start of the run unit" (§2023:14.9.36.4 GR3),
-    /// which for an element activated later is its state at activation. Returns false — and activates nothing — when
-    /// the activation is one §2023:12.4.6.3.4 GR3/GR4 forbids: EC-FLOW-APPLY-COMMIT is raised when checking is enabled
+    /// contains one, at every activation. <paramref name="fileNames"/> are the file connectors the clause names (every
+    /// organization §2023:9.1.18.2 admits: the keyed ones and the sequential ones),
+    /// put under commit control (<see cref="FileRegistry.RegisterCommitControl"/>) at the first one. The data items' state is
+    /// saved at once, because a ROLLBACK before the first COMMIT restores the state "at the start of the run unit" (§2023:14.9.36.4 GR3),
+    /// which for an element activated later is its state at activation. A later activation of the same instance adds what it binds anew,
+    /// its local-storage and the arguments its linkage items stand for (<see cref="SavedDataItems{TClause}"/>). An activation
+    /// §2023:12.4.6.3.4 GR3/GR4 forbids does none of it: EC-FLOW-APPLY-COMMIT is raised when checking is enabled
     /// (Table 13's row for "Invocation of a runtime element with an APPLY COMMIT clause in effect by a runtime element for
     /// which commit and rollback is not permitted") — the ACTIVATING element's checking, which the activation boundary
-    /// latched (<see cref="ExceptionEngine.ActivatorFlowApplyCommit"/>) — and with checking off the clause stays
-    /// inactive.</summary>
-    public bool Activate(object owner, string[] fileNames, Action save, Action restore, Func<string, bool> storeStatus)
+    /// latched (<see cref="ExceptionEngine.ActivatorFlowApplyCommit"/>) — and with checking off the clause stays as it was.</summary>
+    public void Activate(object owner, string[] fileNames, Func<CommitItem[]> items, Func<string, bool> storeStatus)
     {
         if (FlowForbidden(out string why))
         {
@@ -81,12 +83,15 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             exceptions.FlowApplyCommitChecking = exceptions.ActivatorFlowApplyCommit;
             try { exceptions.FlowApplyCommitError($"an APPLY COMMIT clause activated {why} (ISO §2023:12.4.6.3.4 GR3/GR4)"); }
             finally { exceptions.FlowApplyCommitChecking = scoped; }
-            return false;
+            return;
         }
-        foreach (var name in fileNames) files.RegisterCommitControl(name);
-        save();
-        _participants.Add(new Participant(owner, fileNames, save, restore, storeStatus));
-        return true;
+        var participant = _participants.Find(p => ReferenceEquals(p.Owner, owner) && !p.Retired);
+        if (participant is null)
+        {
+            foreach (var name in fileNames) files.RegisterCommitControl(name);
+            _participants.Add(participant = new Participant(owner, fileNames, items, storeStatus));
+        }
+        _saved.Save(participant, participant.Items());
     }
 
     /// <summary>The element instance <paramref name="owner"/> has been canceled or, an INITIAL program, has returned
@@ -101,6 +106,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             {
                 p.Retired = true;
                 foreach (var name in p.Files) files.EndWithItsElement(name);
+                _saved.Ended(p);
             }
     }
 
@@ -120,8 +126,7 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
             return null;
         }
         if (files.Transactions.Commit() is { } refused) return Refused(refused);
-        DeactivateRetired();
-        foreach (var p in _participants) p.Save();
+        SaveData();
         return null;
     }
 
@@ -194,9 +199,17 @@ internal sealed class TransactionControl(FileRegistry files, ModuleStack modules
 
     private void RestoreData()
     {
-        foreach (var p in _participants)
-            if (!p.Retired) p.Restore();
+        _saved.Restore();
+        SaveData();
+    }
+
+    /// <summary>The retired clauses are deactivated and the remaining ones' items saved as they are now (§2023:14.9.7.4 GR3, GR5). A ROLLBACK does it
+    /// too: the items it restored are again as at the last COMMIT, and each linkage item stands for its last argument alone.</summary>
+    private void SaveData()
+    {
         DeactivateRetired();
+        _saved.Clear();
+        foreach (var p in _participants) _saved.Save(p, p.Items());
     }
 
     /// <summary>⛔ DEACTIVATE the retired clauses — §2023:14.9.7.4 GR3, <i>"The COMMIT statement also deactivates any APPLY COMMIT

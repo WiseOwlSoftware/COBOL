@@ -162,6 +162,20 @@ internal sealed class PtrBindBasedAndAddressablesPass(Core.ProgramUnitContext pr
             if (binder.ForceStringCanonical(root, "BY REFERENCE operand") is { } cls) binder.State.StorageTier.ClaimAddressableCell(cls);
         }
 
+        // ⛔ AN ITEM SUBJECT TO AN APPLY COMMIT CLAUSE LIVES IN A CELL (§2023:12.4.6.3): COMMIT saves and ROLLBACK restores a storage area whatever is
+        // in it (CommitItem, SavedDataItems), and a cell is the one storage that holds every category §2023:12.4.6.3.3 SR7 and SR10 admit. Claimed for this
+        // element's own items, each clause's operands and SR9's file status, LINAGE and RECORD items, and for the GLOBAL ones a contained program's
+        // clause makes subject. A formal parameter is its argument's storage already.
+        var commitItems = (binder.FileControl.ApplyCommit?.Items ?? []).Select(i => i.Item)
+            .Concat(containedPrograms.SelectMany(binder.ClaimScans.CommitOperands)
+                .Select(written => ResolveStorageClaimHead(binder, written, null, contained: true, firstOfSeveral: false)).OfType<DataItem>());
+        foreach (var root in commitItems.Select(i => i.Root).Distinct())
+        {
+            if (binder.State.Forest.DeclaringDepth(root) != 0 || binder.AlreadyInACell(root)
+                || binder.Linkage.Formals.Any(f => f.CarrierResident && ReferenceEquals(f.Item, root))) continue;
+            if (binder.ForceStringCanonical(root, "APPLY COMMIT item") is { } cls) binder.State.StorageTier.ClaimAddressableCell(cls);
+        }
+
         // ⛔ THE ACTIVATED HALF FOR A RETURNING ITEM WHOSE VALUES RIDE MANAGED SLOTS: a strongly-typed
         // group with an object-reference or pointer leaf is delivered as its AREA (§2023:14.6.5 — "the content of the data item
         // referenced by that RETURNING phrase"; CobolArgAdapt.StoreReturnArea), its characters and its references into the

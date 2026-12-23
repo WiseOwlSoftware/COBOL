@@ -94,7 +94,7 @@ public sealed class CommitRollbackRefusalWitnessTests : WiseOwlCobolTestBase
             File.Copy(host, copy);
             var unit = new RunUnit();
             FileHarness.Register(unit.Files, "F", copy, org, sharing: null);
-            Assert.True(unit.Transactions.Activate(this, ["F"], () => { }, () => { }, _ => false));
+            unit.Transactions.Activate(this, ["F"], () => [], _ => false);
             int writes = 0;
             PageMediumObserver.Value = RefusingTheNthWrite(refuse, () => writes++);
             try
