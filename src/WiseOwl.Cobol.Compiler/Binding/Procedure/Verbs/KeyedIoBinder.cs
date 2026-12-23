@@ -465,7 +465,7 @@ internal sealed class KeyedIoBinder(BinderContext ctx, StatementBinder host, Fil
                         : ctx.Refs.Places.ResolveOccurrence(file.RelativeKeyItem!, file.RelativeKeyOccurrence) is { } clausePlace
                             && PlaceIdentity.Same(operand.Undecorated, clausePlace.Undecorated))))
                 ctx.Edition.Error(DiagnosticCatalog.IoStatementOperandRule, $"START on '{name}': data-name-1 shall be the RELATIVE KEY "
-                    + $"item '{file.RelativeKeyItem?.CobolName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
+                    + $"item '{file.RelativeKeyItem?.DisplayName ?? "(none)"}' ({EditionInfo.Designated(StartRule(file, "SR5", "SR4"))})");
             bool operandImplied = operand is null;
             operand ??= file.RelativeKeyItem is { } rk ? ctx.Refs.Places.ResolveOccurrence(rk, file.RelativeKeyOccurrence) : null;
             // ⛔ GR8's SUBSTITUTION HAS NO OPERAND, SO THE STATEMENT HAS NO MEANING (row

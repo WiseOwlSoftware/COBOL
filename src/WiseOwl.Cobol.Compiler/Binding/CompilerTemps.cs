@@ -17,9 +17,10 @@ internal sealed class CompilerTemps(DataBinder data)
     /// <summary>Synthesize the GR1/GR2/GR3 compiler temp for one property reference: a level-1 elementary
     /// item CLONED from the accessor's crossing description (<paramref name="model"/> = the GET RETURNING
     /// item or the SET formal — identical by the §2023:13.18.42 clone rule / the 0842 §2023:11.7.3 SR7 single-USING accessor
-    /// check). One temp per REFERENCE (GR1 temp-1 / GR2 temp-2; GR3 reuses one — the caller decides).</summary>
-    internal DataItem ForProperty(DataItem model, string prop) =>
-        Create(model, "__PROP-TEMP-", "__prop", prop);
+    /// check). One temp per REFERENCE (GR1 temp-1 / GR2 temp-2; GR3 reuses one — the caller decides). <paramref name="written"/> is
+    /// the property as the source writes it, which a diagnostic about the temp names (<see cref="Create"/>).</summary>
+    internal DataItem ForProperty(DataItem model, string prop, string written) =>
+        Create(model, "__PROP-TEMP-", "__prop", prop, written);
 
     /// <summary>Synthesize the §2023:8.4.3.4.4 GR1 b)/c) temporary of one INLINE METHOD INVOCATION:
     /// "temp-identifier has the same description, class, and category as the RETURNING parameter in
@@ -29,20 +30,20 @@ internal sealed class CompilerTemps(DataBinder data)
     /// which is why the §2023:14.8.3.3 conformance check the written-RETURNING form runs has nothing to say here.
     /// The SAME <see cref="Create"/> the property and user-function temps use: one temp
     /// constructor, three clients.</summary>
-    internal DataItem ForInvocation(DataItem model, string method) =>
-        Create(model, "__INV-TEMP-", "__inv", method);
+    internal DataItem ForInvocation(DataItem model, string method, string written) =>
+        Create(model, "__INV-TEMP-", "__inv", method, written);
 
     /// <summary>The §2002:8.4.2.4.3 GR1 temporary of an inline invocation of the standard class BASE's New or FactoryObject
     /// below the 2014 ACTIVE-CLASS ban: described <paramref name="result"/>, the class view the method's
     /// ACTIVE-CLASS returning item stands for, since that item has no description of its own to clone.</summary>
-    internal DataItem ForInvocationObject(ObjectRefDescriptor result) =>
-        ForObjectReference(result, "__INV-TEMP-", "__inv");
+    internal DataItem ForInvocationObject(ObjectRefDescriptor result, string written) =>
+        ForObjectReference(result, "__INV-TEMP-", "__inv", written);
 
     /// <summary>Synthesize the temporary an OBJECT-VIEW references (§2023:8.4.3.5.4 GR1): "This reference
     /// of identifier-1 is treated at compile-time as though it had the description specified by the AS phrase", so the
     /// temporary is a USAGE OBJECT REFERENCE item described <paramref name="view"/>.</summary>
-    internal DataItem ForObjectView(ObjectRefDescriptor view) =>
-        ForObjectReference(view, "__VIEW-TEMP-", "__view");
+    internal DataItem ForObjectView(ObjectRefDescriptor view, string written) =>
+        ForObjectReference(view, "__VIEW-TEMP-", "__view", written);
 
     /// <summary>Synthesize the temporary SELF references when it is written as an operand: §2023:8.4.3.8.3
     /// SR7 makes SELF class object and category object reference, not universal, and §2023:8.4.3.8.4 GR1 the object the
@@ -50,14 +51,14 @@ internal sealed class CompilerTemps(DataBinder data)
     /// method.</summary>
     internal DataItem ForSelf(OoClassSymbol containingClass, bool factory) =>
         ForObjectReference(containingClass.ActiveClass(factory),
-            "__SELF-TEMP-", "__self");
+            "__SELF-TEMP-", "__self", "SELF");
 
     /// <summary>Synthesize the "unique data item of class pointer" an address-identifier creates (§2023:8.4.3.11.4 GR1,
     /// §2023:8.4.3.13.4 GR1), described as the pointer the identifier is: a data-pointer restricted to
     /// the type of identifier-1 when that is a strongly-typed group or a restricted data-pointer (§2023:8.4.3.11.4 GR2), a
     /// program-pointer restricted to the program-prototype it names (§2023:8.4.3.13.4 GR3). A strongly-typed group that is a
     /// SUBORDINATE of its type declaration is restricted to its own description, so that item stands as the declaration.</summary>
-    internal DataItem ForAddress(BoundAddressOperand address)
+    internal DataItem ForAddress(BoundAddressOperand address, string written)
     {
         PicInfo pic;
         if (address.Data is { } data)
@@ -67,27 +68,27 @@ internal sealed class CompilerTemps(DataBinder data)
         }
         else pic = PicInfo.ProgramPointerItem(address.Program?.Prototype);
         var model = new DataItem { Level = 1, CobolName = "__ADDR", ClrName = "__addr", Pic = pic };
-        return Create(model, "__ADDR-TEMP-", "__addr", address.Data is null ? "PROGRAM" : "DATA");
+        return Create(model, "__ADDR-TEMP-", "__addr", address.Data is null ? "PROGRAM" : "DATA", written);
     }
 
     /// <summary>Synthesize the temporary that holds the object a RECEIVING object-property reference identified:
     /// identifier-3 is evaluated into it once, when the statement identifies the receiver, and the property's GET
     /// and SET both reach that object (§2023:8.4.3.9.4 GR3 — one temporary, one property of one object), however the
     /// statement changes identifier-3's subscripts in between. Described as identifier-3 is.</summary>
-    internal DataItem ForIdentifiedObject(ObjectRefDescriptor description) =>
-        ForObjectReference(description, "__OBJ-TEMP-", "__obj");
+    internal DataItem ForIdentifiedObject(ObjectRefDescriptor description, string written) =>
+        ForObjectReference(description, "__OBJ-TEMP-", "__obj", written);
 
     /// <summary>The ONE object-reference temporary: a USAGE OBJECT REFERENCE item described
     /// <paramref name="description"/>, the description every object-reference rule then asks of it. The same
     /// <see cref="Create"/> as the other temporaries; each client names its own fixed family.</summary>
-    private DataItem ForObjectReference(ObjectRefDescriptor description, string cobolPrefix, string csPrefix)
+    private DataItem ForObjectReference(ObjectRefDescriptor description, string cobolPrefix, string csPrefix, string written)
     {
         var model = new DataItem
         {
             Level = 1, CobolName = "__OREF", ClrName = "__oref",
             Pic = PicInfo.ObjectReferenceItem(description),
         };
-        return Create(model, cobolPrefix, csPrefix, description.Name ?? "UNIVERSAL");
+        return Create(model, cobolPrefix, csPrefix, description.Name ?? "UNIVERSAL", written);
     }
 
     /// <summary>Synthesize the item a BY CONTENT argument is converted to for a method whose parameter is of the other kind than <paramref name="formal"/>
@@ -129,13 +130,17 @@ internal sealed class CompilerTemps(DataBinder data)
     /// would lose GROUP-USAGE, so a <c>GROUP-USAGE NATIONAL</c> result would measure 8 where
     /// the byte-identical working-storage item measures 4). Every clause goes through
     /// <see cref="DataBinder.CopyDescriptionToTemp"/> in its <see cref="DescriptionCopyScope.CompilerTemp"/> scope, and
-    /// <c>DescriptionCopyCompletenessDriftTests</c> fails if a hand copy reappears.</para></summary>
-    internal DataItem Create(DataItem model, string cobolPrefix, string csPrefix, string tag)
+    /// <c>DescriptionCopyCompletenessDriftTests</c> fails if a hand copy reappears.</para>
+    /// <para><paramref name="written"/> is the identifier the temporary stands for, as the source writes it: a diagnostic that names the
+    /// temporary (<see cref="DataItem.DisplayName"/>) names that, for the source spells no other name of it. Null for a temporary that
+    /// holds a value already screened under its own operand's name.</para></summary>
+    internal DataItem Create(DataItem model, string cobolPrefix, string csPrefix, string tag, string? written = null)
     {
         var t = new DataItem
         {
             Level = 1,
             CobolName = cobolPrefix + data.NextUid,
+            WrittenName = written,
             ClrName = csPrefix + data.NextUid + "_" + DataItem.WordIdentifier(tag),
             IsCompilerTemp = true,   // kb/Work R26 — the positive is-a-declared-item discrimination
             IsImported = model.IsImported,   // an imported model has no entry, so no edition gate, in THIS compilation

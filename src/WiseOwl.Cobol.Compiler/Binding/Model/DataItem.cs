@@ -33,7 +33,8 @@ public sealed class DataItem
 
     /// <summary><see cref="CobolName"/> AS THE DECLARING TOKEN WROTE IT, which a listing prints (<see cref="CobolName"/> is the lexer's
     /// edition spelling, <c>CobolNames.EditionSpelling</c>, the one comparer's key); null when the word is written as it is spelled, and for
-    /// an item no token declares.</summary>
+    /// an item no token declares. A compiler temporary carries the identifier it stands for, as the source writes it
+    /// (<c>CompilerTemps.Create</c>).</summary>
     [DescriptionCopy(DescriptionCopyKind.MemberOnly,
         "the name travels with the clone exactly as CobolName does: both GR-1 exclusion lists exclude the NAME of a subject, a cloned SUBORDINATE keeps its own")]
     public string? WrittenName { get; init; }
