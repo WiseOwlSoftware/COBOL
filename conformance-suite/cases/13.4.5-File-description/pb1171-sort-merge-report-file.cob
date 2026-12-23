@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1171-sort-merge-report-file
-*> rules: [SR-13.4.5.3-9, SR-14.9.24.3-9, SR-14.9.40.3-8]
+*> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9, SR-14.9.24.3-9, SR-14.9.40.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

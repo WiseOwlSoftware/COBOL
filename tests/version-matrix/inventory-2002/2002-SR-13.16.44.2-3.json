@@ -3,6 +3,6 @@
  "rule-digest": "317fe6707a67",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ScreenReportFileReference; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#ResolveFile; src/WiseOwl.Cobol.Compiler/Binding/Validation/StatementValidation.cs#CheckOpenModeForFile",
- "test-ref": "conformance:cases/13.16.44@2002-REPORT-CLAUSE/g2-report-clause-file-references; conformance:cases/13.4.5-File-description/pb1171-report-file-io-reference; conformance:cases/13.16.44@2002-REPORT-clause/2002-SR-13_16_44_2-3",
+ "test-ref": "conformance:cases/13.16.44@2002-REPORT-CLAUSE/g2-report-clause-file-references; conformance:cases/13.4.5-File-description/pb1171-report-file-io-reference; conformance:cases/13.16.44@2002-REPORT-clause/2002-SR-13_16_44_2-3; conformance:cases/13.18.46-REPORT/report-file-open-input; conformance:cases/13.18.46-REPORT/report-file-open-i-o; conformance:cases/13.18.46-REPORT/report_file_use_open_extend_close",
  "notes": "§2002:13.16.44.2 SR3: a report file may be referenced only by USE, CLOSE and OPEN OUTPUT/EXTEND. g2-report-clause-file-references writes all four permitted references and runs at --std 2002 with the derived output (the pinned build dc1f2dcce8); pb1171-report-file-io-reference shows the other statements refused at 2002 (COBOL2577)."
 }

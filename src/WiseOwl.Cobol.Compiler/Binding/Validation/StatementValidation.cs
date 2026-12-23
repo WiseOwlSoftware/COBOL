@@ -1607,7 +1607,7 @@ internal sealed class StatementValidation(DataBinder data)
     private static bool AdmitsIntoRecord(DataItem item, EditionInfo edition) => ItemCategory.IsAlphanumericOrNational(item, edition);
 
     /// <summary>How identifier-1 names itself in these two diagnostics.</summary>
-    private static string ReceiverFace(Place p) => p.Item.DisplayNameOrMember;
+    private static string ReceiverFace(Place p) => p.Item.DisplayName;
 
     /// <summary>How the description entry names itself in these two diagnostics. A method rather than a local,
     /// so the string is built on the DIAGNOSTIC path only — <see cref="CheckIntoReceiver"/> runs on every INTO
@@ -1627,6 +1627,7 @@ internal sealed class StatementValidation(DataBinder data)
     {
         if (data.Procedure.InForce(data.State.Configuration.Options).Arithmetic != ArithmeticMode.Native) return true;   // §2023:14.7.7 SR2 applies only where native arithmetic is in force for the statement (§2002:8.8.1.3)
         int maxInt = 0, maxFrac = 0;
+        bool leftOut = false;   // rule 2 b)'s premise: an operand of a kind it leaves out of the composite is written
         void Shape(int digits, int scale)
         {
             maxInt = Math.Max(maxInt, digits - scale);   // a negative (P-scaled) scale ADDS integer positions
@@ -1648,14 +1649,17 @@ internal sealed class StatementValidation(DataBinder data)
         static bool InComposite(PicInfo p) =>
             p is { Category: PicCategory.Numeric or PicCategory.NumericEdited, IsFloat: false, IsFloatEdited: false }
             && !UsageFamilies.IsFixedWidthBinary(p.Usage);
+        static bool LeftOutByUsage(PicInfo p) => p.IsFloat || UsageFamilies.IsFixedWidthBinary(p.Usage);
         void OfExpr(BoundExpr e)
         {
             switch (e)
             {
+                case BoundIntrinsicCall: leftOut = true; break;
                 case BoundNumRef { Place.Item.Pic: { } p } when InComposite(p):
                     var (d, s) = ValueLiteralScreen.StoredShapeOf(p);   // the ONE fixed-point geometry (edited: mask-derived)
                     Shape(d, s);
                     break;
+                case BoundNumRef { Place.Item.Pic: { } p } when LeftOutByUsage(p): leftOut = true; break;
                 // §2023:14.7.7 rule 2a/2b: a FLOATING-POINT literal is excluded from the composite — counting the
                 // E-form's characters here rejected legal `ADD 1.5E+3 TO <PIC 9(28)>`. The exclusion is
                 // COBOL-2014's (§2014:14.7.6 rule 2, a floating-point literal among the operands rule 2b leaves out; the
@@ -1675,13 +1679,16 @@ internal sealed class StatementValidation(DataBinder data)
                     if (parts.IsFloating && !parts.TryExponent(out exponent)) break;   // a literal its own form rule refused
                     Shape(parts.Digits.Length, parts.Scale - exponent);
                     break;
+                case BoundNumLiteral: leftOut = true; break;   // a floating-point literal, from COBOL-2014
             }
         }
         bool receiversOnly = members is CompositeMembers.ReceivingItems85 && data.Edition.Edition.Year < 2002;
         if (!receiversOnly) foreach (var e in operands) OfExpr(e);
         foreach (var r in receivers)
-            if (r.Place.Item.Pic is { } rp && InComposite(rp))
+            if (r.Place.Item.Pic is { } rp)
             {
+                if (LeftOutByUsage(rp)) leftOut = true;
+                if (!InComposite(rp)) continue;
                 var (rd, rs) = ValueLiteralScreen.StoredShapeOf(rp);
                 Shape(rd, rs);
             }
@@ -1695,11 +1702,20 @@ internal sealed class StatementValidation(DataBinder data)
         if (composite <= cap) return true;
         data.Edition.Error(DiagnosticCatalog.ArithmeticCompositeTooWide,
             $"{verb}: the composite of operands spans {composite} digits ({maxInt} integer + {maxFrac} fraction); "
-            + data.Edition.Edition.Cite(
-                "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
-                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))",
-                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 SR2a)",
-                "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 item 2)"));
+            + (leftOut
+                ? data.Edition.Edition.Cite(
+                    "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
+                    "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point "
+                    + "usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2023:14.7.7 rule 2 b))",
+                    "where an operand is an intrinsic function or an item of a binary or floating-point usage, ISO/IEC 1989 caps "
+                    + "the composite of the other operands at 31 digits (§2002:14.6.6 rule 2 b))",
+                    "where an operand is an intrinsic function, a floating-point literal or an item of a binary or floating-point "
+                    + "usage, ISO/IEC 1989 caps the composite of all other operands at 31 digits (§2014:14.7.6 rule 2 b))")
+                : data.Edition.Edition.Cite(
+                    "ISO/IEC 1989:1985 caps the composite of operands at 18 digits (§1985:VI.6.4.4 SR2)",
+                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2023:14.7.7 rule 2 a))",
+                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2002:14.6.6 rule 2 a))",
+                    "ISO/IEC 1989 caps the composite of operands at 31 digits (§2014:14.7.6 rule 2 a))")));
         return false;
     }
 

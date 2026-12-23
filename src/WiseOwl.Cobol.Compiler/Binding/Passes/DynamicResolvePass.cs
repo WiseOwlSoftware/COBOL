@@ -48,7 +48,7 @@ internal sealed class DynamicResolvePass : IBindPass
             // rules (§2014:13.18.38.2 SR28, SR30; §2014:8.5.1.6.3 item 3) are the later edition's, so the refusal alone speaks.
             bool rulesApply = ConstructRegistry.IsAvailable(binder.Edition.Edition, Constructs.OccursDynamic2014);
             using var _ = binder.Edition.At(item);
-            string subject = item.DisplayNameOrMember;
+            string subject = item.DisplayName;
 
             // §2023:8.5.1.9.1 SR3 (:8195) — a dynamic-capacity table "may be defined in any place, OTHER THAN the file
             // section" (its out-of-line CobolDynTable has no place in a record image). Reject a dynamic table whose

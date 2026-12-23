@@ -88,6 +88,10 @@ public static class PictureAnalyzer
     /// "the rules for the symbol period apply to the symbol comma, and the rules for the symbol comma apply to the
     /// symbol period" decides which of the two is the DECIMAL separator that SR12b / SR17 / SR20 and Table 10 speak
     /// of — without it `PIC 9.999.999,99` under DECIMAL-POINT IS COMMA (NIST NC107A) is rejected as legal source.
+    /// <para><paramref name="groupUsage"/> is the usage the entry's group hands down to it (§2023:13.18.60.4 GR1), null when no group
+    /// it is subordinate to specifies or implies one. The item is analyzed under its own or its implied usage, and
+    /// <c>DescriptionInheritance.ApplyEffectiveUsage</c> gives it the group's once the forest is complete; only the rules that ask the
+    /// item's usage of what is read here alone, the EDITING phrase's literals (§2023:13.18.40.3 SR9), take it now.</para>
     /// <para>Every analyzed (non-recovery) profile carries <see cref="PicInfo.Clause"/> — the PICTURE clause's
     /// identity, attached HERE for every category arm at once because this is the one place the character-string,
     /// the unit's CURRENCY SIGN set and its DECIMAL-POINT IS COMMA state are all in hand.</para>
@@ -95,10 +99,10 @@ public static class PictureAnalyzer
     public static PicInfo Analyze(string picture, Usage usage, EditionContext edition, string where,
         SignSpec? sign = null, char currency = '$', bool blankWhenZero = false, bool explicitUsage = false,
         IReadOnlyList<EditingPhraseSpec>? editing = null, IReadOnlyDictionary<char, CurrencyDefinition>? currencies = null,
-        LocaleEditSpec? localeFormat2 = null, bool decimalPointIsComma = false)
+        LocaleEditSpec? localeFormat2 = null, bool decimalPointIsComma = false, Usage? groupUsage = null)
     {
         var pic = AnalyzeCharacterString(picture, usage, edition, where, sign, currency, blankWhenZero, explicitUsage,
-            editing, currencies, localeFormat2, decimalPointIsComma, out var clause);
+            explicitUsage ? null : groupUsage, editing, currencies, localeFormat2, decimalPointIsComma, out var clause);
         // The entry's own SIGN clause on a COBOL-85 BLANK WHEN ZERO promotion of a signed picture, read once the PICTURE is
         // recorded (PicInfo.BlankWhenZeroSigned; a no-op on every other profile).
         if (pic.IsRecovery) return pic;
@@ -112,7 +116,7 @@ public static class PictureAnalyzer
     /// once the character-string is expanded and its currency symbol known, and completed with the EDITING
     /// phrase rules once those are resolved.</summary>
     private static PicInfo AnalyzeCharacterString(string picture, Usage usage, EditionContext edition, string where,
-        SignSpec? sign, char currency, bool blankWhenZero, bool explicitUsage,
+        SignSpec? sign, char currency, bool blankWhenZero, bool explicitUsage, Usage? acquiredUsage,
         IReadOnlyList<EditingPhraseSpec>? editing, IReadOnlyDictionary<char, CurrencyDefinition>? currencies,
         LocaleEditSpec? localeFormat2, bool decimalPointIsComma, out PictureClauseIdentity? clause)
     {
@@ -219,7 +223,7 @@ public static class PictureAnalyzer
         // VersionConformancePass.ParseArm.VisitPictureClause.
         // An extended character-1's EditRule.Floating is rule 6's adjacency test, which needs the whole string and the
         // full character-1 sets: it is read from the composition's PictureShape below (ResolveFloating), never here.
-        var editRules = ValidateEditing(editing, expanded, usage, edition, where, cs, decimalPointIsComma,
+        var editRules = ValidateEditing(editing, expanded, acquiredUsage ?? usage, edition, where, cs, decimalPointIsComma,
             out var char1Set, out var char1Extended, out var char1Declared);
 
         // ── The §2023:13.18.40.3 SR2 symbol whitelist (the W2 loud guard). The legal ISO 2023 Format-1 symbols are
@@ -455,7 +459,9 @@ public static class PictureAnalyzer
         // alphabetic/alphanumeric (anyAlpha), numeric-edited (anyEdit) and pure numeric.
         if (ScreenUsageAgainstPicture(
                 anyAlpha ? PicCategory.Alphanumeric : anyEdit ? PicCategory.NumericEdited : PicCategory.Numeric,
-                usage, explicitUsage, picture, edition, where, currencyClass) is not { } screenedUsage)
+                usage, explicitUsage, picture, edition, where,
+                // SR28 of an item that takes its group's usage is asked of that usage, when it is applied (ApplyEffectiveUsage).
+                acquiredUsage is null ? currencyClass : null) is not { } screenedUsage)
             return PicInfo.Recovery(expanded.Length);
         usage = screenedUsage;
 
@@ -1497,7 +1503,7 @@ public static class PictureAnalyzer
                 case var g when g == grouping: break;   // simple insertion (rule 3): the comma, or the period under DECIMAL-POINT IS COMMA
                 case var c1 when IsChar1(c1): break;   // an IS-form character-1: simple insertion (§2023:13.18.40.5 GR3)
                 case '+': case '-':
-                    Bad("a second sign symbol in the significand — the significand admits one leading + or − (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11 row E; SR21", "§2023:13.18.40.6 Table 10 row E; SR25", y2014: "§2014:13.18.40.5 Table 11 row E; SR22") + " applies per string)");
+                    Bad($"the symbol '{c}' at symbol position {i + 1} is not the leftmost symbol of the significand — the significand admits one leading + or − (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.5 Table 11 row E; SR21", "§2023:13.18.40.6 Table 10 row E; SR25", y2014: "§2014:13.18.40.5 Table 11 row E; SR22") + " applies per string)");
                     return PicInfo.Recovery(expanded.Length);
                 case 'Z': case '*':
                     Bad($"the symbol '{c}' — zero suppression with replacement shall not be specified for the significand (ISO " + edition.Edition.CiteFrom2002("§2002:13.16.38.3 GR12 b", "§2023:13.18.40.4 GR13 b", y2014: "§2014:13.18.40.3 GR12 b") + $")");

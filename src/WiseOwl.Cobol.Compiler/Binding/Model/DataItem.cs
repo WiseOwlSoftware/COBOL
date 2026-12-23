@@ -42,9 +42,6 @@ public sealed class DataItem
     /// The one reader of an item's own name for message text; <see cref="CobolName"/> is the comparison spelling and, at 2002, may be a stand-in.</summary>
     public string DisplayName => WrittenName ?? CobolName ?? "FILLER";
 
-    /// <summary><see cref="DisplayName"/> for a diagnostic that names a FILLER by its CLR member instead.</summary>
-    public string DisplayNameOrMember => WrittenName ?? CobolName ?? ClrName;
-
     /// <summary>The CLR name of this item's member or field — the same for every backend (DESIGN-backend-abstraction §1.2): <see cref="CsNames.Allocate"/>d at bind time in the item's scope (its group's
     /// record struct, or the program class for a root), so it is unique there and never a C# keyword.
     /// <para>⛔ It is a NAME, never an access expression, for every item: a carrier-resident formal
@@ -378,15 +375,16 @@ public sealed class DataItem
             ? $" — part of the description '{site.DisplayName}' copies in through its TYPE or SAME AS clause"
             : "";
 
-    /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause (ISO §2023:13.18.22.3 SR1 — a level-1
+    /// <summary>True when this TYPEDEF entry also carries the EXTERNAL clause, written or brought in by its own TYPE clause, which
+    /// codes the referenced declaration "in place" (§2023:13.18.57.4 GR1) (ISO §2023:13.18.22.3 SR1 — a level-1
     /// type declaration may be external; §2023:13.18.58.3 SR3). The type declaration itself has no storage
     /// (§2023:13.18.58.4 GR2); the effect is on its REFERENCES: any record description containing that type is itself
     /// EXTERNAL (§2023:13.18.22.4 GR3) and must be level-1 (GR2) — <c>ExpandType</c> marks the subject
     /// <see cref="ExternalFromType"/>, and <c>CallBindExternalAndGlobal</c> re-bases it onto the run-unit
     /// <c>ExternalStore</c> cell like any explicitly-EXTERNAL record.</summary>
     [DescriptionCopy(DescriptionCopyKind.None,
-        "a fact of the type DECLARATION's own entry; its effect on a referencing subject is ExternalFromType (ISO §2023:13.18.22.4 GR3)")]
-    public bool IsExternalTypedef { get; init; }
+        "a fact of the type DECLARATION's own entry; TypeExpansion writes its effect on a referencing subject (ISO §2023:13.18.22.4 GR3): ExternalFromType on a record, this flag on a type declaration")]
+    public bool IsExternalTypedef { get; internal set; }
 
     /// <summary>True when THIS entry carries an EXTERNAL clause (ISO §2023:13.18.22) that the clause-placement screen
     /// ADMITTED (<c>DataBinder.ScreenClausePlacement</c> — §2023:13.16.3 SR5/SR7, §2023:13.18.22.3 SR1). ⛔ It is the ONE
@@ -429,6 +427,12 @@ public sealed class DataItem
         "ExpandType / ExpandSameAs write it under ISO §2023:13.18.22.4 GR3 with the GR2 level-1 check — a derived effect, never a verbatim copy")]
     public bool ExternalFromType { get; set; }
 
+    /// <summary>Whether this entry is described with an EXTERNAL clause, its own or the one its type declaration brings
+    /// (§2023:13.18.22.4 GR3: such records "are also external and subject to the same rules"): the reading of every rule that speaks
+    /// of an entry's EXTERNAL clause. The record of an EXTERNAL file has the attribute and no clause
+    /// (<see cref="HasExternalAttribute"/>).</summary>
+    public bool IsDescribedExternal => HasExternalClause || ExternalFromType;
+
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
     /// record joins a file, so the record answers the FD half of the external and global attributes itself
@@ -452,7 +456,7 @@ public sealed class DataItem
     /// though they write no clause (§2023:13.18.22.4 GR4b: "the data contained in all record description entries" is
     /// external). Every item subordinate to an external record attains the attribute too.</summary>
     public bool HasExternalAttribute =>
-        Root is var root && (root.HasExternalClause || root.ExternalFromType || root.RecordOfFile is { IsExternal: true });
+        Root is var root && (root.IsDescribedExternal || root.RecordOfFile is { IsExternal: true });
 
     /// <summary>⛔ THE ONE TEST OF A GLOBAL NAME: whether the record this item belongs to, and so this item, is a
     /// global name. ISO §2023:8.4.6.2.2: "A constant-name, file-name, record-name, report-name, screen-name, or type-name
