@@ -529,7 +529,7 @@ internal sealed partial class CallEmitter
         };
         if (!numeric) return NewSending(chars, image, nationalGroup: MoveClassifier.IsNationalGroupSender(op));
         bool computed = op is BoundNumericLiteral { FunctionValue: true };
-        NumX x = num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric);
+        NumX x = NumericRenderer.DeU(num.AsNum(op, ReceiverContext.None, SendingRef.MoveToNumeric));
         return x.Real ? NewSending(chars, image, real: ToReal(x.Node), computed: computed)
             : x.Dec ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
