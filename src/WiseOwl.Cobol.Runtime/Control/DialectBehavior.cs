@@ -327,14 +327,12 @@ public enum DialectBehavior
     /// successful OPEN put the file in an open mode. So at <c>--std 85</c> the OPEN is refused, the file is not open, and a WRITE answers
     /// '48', a CLOSE '42' (VCR row 7.84). Both editions are QUOTED. The consumer is <c>FileRegistry.SharedOpenAttempt</c>.</summary>
     LinageViolatingOpenLeavesFileOpen = 28,
-    /// <summary>§2014:14.9.24.3 GR6d.2.a and §2023:14.9.25.4 GR6d.2.a — "When a signed numeric item is the receiving item, the sign of
-    /// the numeric value shall be represented in the receiving operand": the value after alignment and truncation, so a sender
-    /// whose digits all truncate away stores a positive zero. §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1 say instead that "the
-    /// sign of the sending operand is placed in the receiving item", so at <c>--std 85</c> and <c>--std 2002</c> <c>MOVE -100 TO
-    /// S99</c> stores a NEGATIVE zero (VCR row 7.85; DESIGN-data-model §2.1.1). Both editions are QUOTED. The
-    /// consumers are <c>SendersSignStore.Applies</c>, which <c>StorageFormPass</c>'s promotion of the receivers that can be handed a
-    /// negative zero and <c>ElementaryMoveConverter.Convert</c>'s numeric store both ask.</summary>
-    MoveSignIsTheValuesSign = 29,
+    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
+    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
+    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
+    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
+    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
+    SizeErrorPhraseExcludesItemIdentification = 29,
     /// <summary>§2002:9.1.12 and every later edition's I-O status clause list values the 1985 text does not have (§2002:9.1.12.7 —
     /// "I-O status = 51. The input-output statement is unsuccessful due to an attempt to access a record that is currently locked by
     /// another file connector"), and 2023 adds more ('06', '09', '71'). §1985:VII.1.3.5, §1985:VIII.1.3.4 and §1985:IX.1.3.4 give
@@ -889,12 +887,6 @@ public enum DialectBehavior
     /// that is not an input-output one, so there the statement finishes (kb/Work PB8012; VCR row 7.153; D-NONFATAL-PROCEDURE-COMPLETION). The
     /// consumer is <c>ExceptionEngine.NonfatalOutcome</c>.</summary>
     NonfatalProcedureLeavesTheStatement = 97,
-    /// <summary>§2002:14.6.4 p2 (§2014:14.7.4 p2, §2023:14.7.5 p2): an exception condition "that is raised during item identification for the operands" of an arithmetic
-    /// statement "is processed as defined for that exception condition and execution of the arithmetic statement ceases"; the SIZE ERROR phrase takes a size error "other
-    /// than during item identification". COBOL-85 has no such paragraph: its phrase takes the size error of "the arithmetic operations specified by an arithmetic
-    /// statement" (§1985:VI.6.4.2 p2), a function argument's among them (kb/Work PB8201; VCR row 7.154). The consumers are <c>SizeErrorScope.EmitArith</c>, for the
-    /// statement's functions and its receivers' identification, and <c>EcNameSetBinder.EcWrap</c>, for a nonfatal condition.</summary>
-    SizeErrorPhraseExcludesItemIdentification = 98,
 }
 
 /// <summary>
@@ -1052,11 +1044,10 @@ public static class DialectBehaviors
             "an OPEN OUTPUT whose LINAGE values violate the value rules answers '90' and leaves the file open, its LINAGE-COUNTER "
             + "at 0 until the CLOSE, only from COBOL-2002; at COBOL-85 the '90' is an unsuccessful statement, the file is not "
             + "open afterwards, and a WRITE answers '48' and a CLOSE '42'"),
-        new(DialectBehavior.MoveSignIsTheValuesSign, "move-sign-is-the-values-sign", 2014,
-            "7.85", "§2014:14.9.24.3 GR6d.2.a", "§2002:14.8.24.3 GR4b.1",
-            "a signed numeric receiving item of a MOVE takes the sign of the value it stores, so a sender truncated to zero stores a "
-            + "positive zero, only from COBOL-2014; COBOL-85 and COBOL-2002 place the sign of the sending operand, so MOVE -100 TO S99 "
-            + "stores a negative zero"),
+        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
+            "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
+            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
+            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
         new(DialectBehavior.IoStatusValuesOutside1985Lists, "io-status-values-outside-1985-lists", 2002,
             "7.86", "§2002:9.1.12", "§1985:VII.1.3.5",
             "the program's I-O status takes values the 1985 module lists do not have (the record operation and file sharing "
@@ -1362,10 +1353,6 @@ public static class DialectBehaviors
             "7.153", "§2023:14.9.49.4 GR13 a)", "§2014:14.6.12.1.3 2)",
             "after the USE procedure of a nonfatal exception condition completes normally the interrupted statement is left where it was "
             + "from COBOL-2023; at COBOL-2002 and COBOL-2014 it finishes"),
-        new(DialectBehavior.SizeErrorPhraseExcludesItemIdentification, "size-error-phrase-excludes-item-identification", 2002,
-            "7.154", "§2023:14.7.5 p2", "§1985:VI.6.4.2 p2",
-            "a size error raised while an arithmetic statement identifies its operands, a function's evaluation included, is processed as its "
-            + "own exception condition and runs neither SIZE ERROR phrase only from COBOL-2002; at COBOL-85 it runs the ON SIZE ERROR phrase"),
     ];
 
     static DialectBehaviors()
