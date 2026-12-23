@@ -236,10 +236,8 @@ public sealed class ZeroLengthLiteralMoveTests
     /// returns a zero-length value", and §2023:15.4 puts a numeric returned value in "a temporary elementary data
     /// item" whose characteristics §2023:15.4.1 leaves to the implementor — a number, with at least one digit
     /// position, never length zero.
-    /// <para><b>Freezing on the SHAPE alone was a wrong answer, not a wasted temp.</b> The sender was hoisted
-    /// into the implementor's numeric intermediate (<c>SendingValueTemp.FunctionValuePic</c>, 21 integer + 9
-    /// fraction digits), which is NARROWER than a standard-decimal or floating-point result, so the hoist
-    /// re-rounded a value that can never be zero-length: this move stored 0.123456789000000.</para></summary>
+    /// <para>An intermediate of any described width would be NARROWER than some standard-decimal or floating-point result, so
+    /// every digit of the value has to reach the receiver.</para></summary>
     [Fact]
     public void Gr1_NumericFunctionSender_IsNotAZeroLengthItem_AndIsNeverReDescribed()
     {

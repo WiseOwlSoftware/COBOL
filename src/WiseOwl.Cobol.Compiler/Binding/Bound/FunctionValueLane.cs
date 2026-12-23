@@ -5,15 +5,12 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 namespace WiseOwl.Cobol.Compiler.Binding.Bound;
 
 /// <summary>
-/// ⛔ <b>WHICH CARRIER A NUMERIC FUNCTION'S RETURNED VALUE ARRIVES ON, ASKED AT BIND TIME</b> — the
-/// question the intermediate result item of ISO §2023:14.9.25.4 GR1 has to answer before the code generator has rendered
-/// anything: is the value a <b>binary64</b> (a COMP-2 intermediate keeps it whole and each receiver's own float
-/// landing quantizes it once, at its own scale), or an exact value (a fixed-point intermediate described by the
-/// receivers)? §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned
+/// ⛔ <b>WHICH CARRIER A NUMERIC FUNCTION'S RETURNED VALUE ARRIVES ON, ASKED BEFORE IT IS RENDERED</b>: is
+/// the value a <b>binary64</b>, or an exact value or an SDIDI? §2023:15.4.1: "When native arithmetic is in effect, the characteristics and representation of the returned
 /// value are defined by the implementor", and the implementor's determination is made by
 /// <c>IntrinsicRenderer.RenderNum</c>'s dispatch — three carriers (the exact scaled <c>Int128</c>, the SDIDI, binary64)
 /// chosen from the function and from the carriers of its ARGUMENTS.
-/// <para><b>The function-level rule is restated here once</b> (<see cref="ReturnsBinary64"/>), in the renderer's own
+/// <para><b>The function-level rule is restated here once</b> (<see cref="IsBinary64"/>), in the renderer's own
 /// order: a function with a native SDIDI body (<see cref="IntrinsicCarrierRules.NativeSdidiBodies"/>) takes an SDIDI-carried argument — a
 /// floating-point literal (owner decision D-B), a floating-point numeric-edited sender, an integer power — onto the
 /// SDIDI lane, ahead of the float lane; a mixed selection list (MAX / MIN / ORD-MAX / ORD-MIN / MEDIAN over a float

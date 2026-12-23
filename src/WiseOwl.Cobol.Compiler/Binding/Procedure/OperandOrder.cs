@@ -268,7 +268,7 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         /// <summary>An operand held with its description (<see cref="OperandOrder.Hold"/>): a DISPLAY or a STRING reads the characters of the
         /// item a function references, and a relation asks its class. An expression is held item by item (<see cref="Expr"/>,
         /// <see cref="Boolean"/>): its identifiers are evaluated in order and its operations follow them. An operand no intermediate item
-        /// describes (a variable-length group, an address) is answered as it is.</summary>
+        /// describes (an address) is answered as it is.</summary>
         internal BoundOperand Operand(BoundOperand operand)
         {
             switch (operand)
@@ -342,12 +342,12 @@ internal sealed class OperandOrder(BinderContext ctx, SendingValueTemp temps, Op
         operand is BoundFieldOperand { Place: var place } && place.Item.Root.IsCompilerTemp || operand is BoundComputedOperand { Expr: BoundHeldValue };
 
     /// <summary>⛔ DOES THIS CALL'S RETURNED VALUE DEPEND ON THE DESCRIPTIONS OF ITS ARGUMENTS, NOT ONLY ON THEIR VALUES? ABS, MAX, MIN, MEDIAN and MEAN return a COPY of an argument's item (<see cref="FunctionDeviceForm.Argument"/>): what a
-    /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which a numeric
-    /// intermediate result item holding the value alone does not keep. Every other numeric function's temporary is described by
-    /// its value (<see cref="FunctionDeviceForm.Value"/>), and the intermediate that holds the value holds all of it;
+    /// function that reads the result sees (its value, <c>FUNCTION LENGTH</c>, DISPLAY) is that item, which the value held
+    /// alone (<see cref="BoundHeldValue"/>) does not keep. Every other numeric function's temporary is described by
+    /// its value (<see cref="FunctionDeviceForm.Value"/>), and the held value is all of it;
     /// DATE-OF-INTEGER / DAY-OF-INTEGER (<see cref="FunctionDeviceForm.FixedDigits"/>) is an item of fixed digits that no argument
     /// decides, so it is held AS A VALUE - evaluated at its place, where its own argument-function exception belongs to GR2's
-    /// order - and the held temporary carries the digits (<c>DataItem.FunctionDeviceDigits</c>); a call GnuCOBOL
+    /// order - and what reads its text takes the digits from the call it was computed from (<c>FunctionDeviceText.HeldText</c>); a call GnuCOBOL
     /// folds to a literal (<see cref="FunctionDeviceForm.Literal"/>) is no call to hold. <see cref="ReadsArgumentDescriptions"/> names
     /// every form, so the next form says which kind it is.</summary>
     private static bool NeedsItsArguments(BoundOperand operand, out BoundComputedOperand computed, out BoundIntrinsicCall call)

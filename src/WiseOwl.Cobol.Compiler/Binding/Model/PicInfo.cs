@@ -862,11 +862,9 @@ public sealed record PicInfo(
 
     /// <summary>⛔ THE ONE FOLD OF "WHAT A SET OF RESULTANTS CAN HOLD": the widest
     /// <see cref="ReceiverScale"/> and the widest INTEGER digit-position count (<see cref="DigitPositions"/> less the
-    /// scale — over-counting is safe, under-counting is not) over <paramref name="pics"/>, so one value rendered or
-    /// frozen for the set loses no digit any receiver can hold. A null PICTURE (an index, an object) contributes
-    /// nothing. <c>ReceiverContext.OfSet</c> builds an arithmetic statement's context from it, and
-    /// <c>SendingValueTemp.ShapedPic</c> sizes the fixed-point intermediate a MOVE freezes a numeric function's value into
-    /// from it (over the fixed-point receivers only — a floating-point one has no scale to fold).</summary>
+    /// scale — over-counting is safe, under-counting is not) over <paramref name="pics"/>, so one value rendered
+    /// for the set loses no digit any receiver can hold. A null PICTURE (an index, an object) contributes
+    /// nothing. <c>ReceiverContext.OfSet</c> builds an arithmetic statement's context from it.</summary>
     public static (int Scale, int IntegerDigits) WidestReceiving(IEnumerable<PicInfo?> pics)
     {
         int scale = 0, integerDigits = 0;

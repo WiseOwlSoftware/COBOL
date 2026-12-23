@@ -626,56 +626,24 @@ verbs' general rules:
 The materializer creates that intermediate result item through `CompilerTemps.Create` (the ONE
 synthesized-temp constructor) with the **operand's own description**, so the store into it is an identity move
 and the equivalence is exact: a data item clones its description (§2023:8.4.3.3.4 GR6's "unique data item" when
-reference-modified, carried by a run-time-length item per §2023:8.5.1.10.4), and a function-identifier takes §2023:15.4's
-"temporary elementary data item" as the item `SendingValueTemp.IntermediatePic` describes FOR THE VALUE AND ITS USE:
-for an INTEGER function (§2023:15.2 GR5) read as text in a character formal, the returned-value item's
-30-digit `IntegerFunctionValuePic`; for any numeric or integer function a `double` when the value is a binary64, and
-an item of the receivers' own binary format when every receiver is floating-point of ONE format (`SharedFloatFormatPic`:
-a `float` for an all-binary32 set, since a binary64 narrowed into a binary32 rounds an exact value twice, ISO
-§2023:14.6.8.3 GR2; a `double` for an all-binary64 set: an INTEGER of a FLOAT-LONG
-holding 1.5E50 is a 51-digit integer no fixed item holds); any other set of numeric receivers with a floating-point one
-among them (a binary32 beside a binary64, a floating-point item beside a fixed-point one) takes the 36-digit decimal
-floating-point item below, an INTEGER function's value included (`FloatingPointNumericSet`: a
-fixed-point window would cut a FLOAT-LONG beside a `PIC S9(3)V99` to 12 integer digits and store 1.234E-21
-as 0 in a FLOAT-SHORT and a FLOAT-LONG); otherwise, for an INTEGER function, the whole 38-digit carrier at scale 0 (`IntegerIntermediatePic`: a 31-digit
-integer reaches every receiver whole). The `double` is chosen for a value the
-renderer returns as a binary64 (`FunctionValueLane.ReturnsBinary64`: the §2023:15.4.1 float family and any numeric-argument
-function given a binary64 argument, under native arithmetic, unless an SDIDI-carried argument (a NUMVAL value) takes a function
-with an SDIDI body onto the SDIDI; the argument carriers are read by a visitor over the same generated visitor
-interfaces `NumericRenderer` implements; the rules it shares with the renderer — the cross-aligned arms, the
-value-fixed-by-definition pair, the carrier-escape bound, the native SDIDI bodies and the selection set — are `IntrinsicCarrierRules` in `compiler.bound`, and a
-literal's digit bound is `NumericLiteral.TryUnscaledParts` / `UnscaledDigitBound` in `frontend.common`, so neither layer
-reaches the other, DESIGN-architecture-review.md §8.1; and a NESTED call is classified by the carrier the renderer's arm returns it on,
-an INTEGER function included: INTEGER(1.5E0) is FloorDec's SDIDI value, and only SIGN / ORD-MAX / ORD-MIN, whose SDIDI
-bodies return an exact integer, are exact, `IntrinsicCarrierRules.NativeSdidiBodiesWithExactResult`; MAX / MIN / MEDIAN and
-SUM / RANGE / MEAN / MIDRANGE return a run-time-scaled exact value that the function above reads as the SDIDI,
-`NativeSdidiBodiesWithWholeResult`) — each receiver's own
-float landing then quantizes once, at its own scale —
-the 36-digit decimal `+9.9(35)E+9999` (`WidestFloatEditedPic`) for a value whose every receiver is
-numeric with a floating-point one among them that no one binary format serves, or whose every receiver is fixed-point with more
-digits between them than the 38-digit carrier holds; the WIDEST receiver's fixed-point description for a MOVE's other
-values (`ValueUse.MovedTo`, `ShapedPic` over `PicInfo.WidestReceiving`: the GR1 `MOVE a TO temp` with temp described
-as the largest receiver), 21 integer + 17 fraction digits for a function value read as
-an operand (an EVALUATE subject, a frozen argument), and the returned-value item's S9(21)V9(9) only for a value read as
-text in a character formal. **An ARITHMETIC EXPRESSION read as an operand is held at the width of its own value**
-(`SendingValueTemp.ValueOperandPicOf`; §2023:14.9.13.4 GR3c assigns the subject "a numeric value according to
-the rules for evaluating an arithmetic expression" and GR4 a) 6. compares that value): `ExpressionExtent`, a visitor over the
-generated expression interface, states the integer digits and the scale of an expression of `+`, `-`, `*` and unary minus over
-fixed-point items and literals (a sum below 10^i and 10^j is below 10^(max(i, j)+1), a product below 10^(i+j) with the scales
-added; a mathematical bound, so it restates none of the renderer's carrier rules), and the intermediate is the fixed-point
-item of exactly those digits. The bound is an UPPER bound, never the value, so an extent past the 38-digit scaled carrier is
-still held: the expression is frozen because a later part of the statement may change an operand (GR3 "at the
-beginning of the execution", §2023:8.4.3.2.4 GR2), and leaving it un-hoisted would read the changed operand. Where the bound's integer and fraction digits
-together pass the carrier the item is a superset of the S9(21)V9(17) hold on both axes: the integer
-digits keep priority up to the bound (the order `ShapedPic` keeps) but never below that hold's 17 fraction digits, and the
-fraction takes what the integer part leaves (`PIC 9V9(19)` times `PIC 9V9(19)`, bound 2 + 38, is S9(2)V9(36) and holds 12 whole); a
-value of more digits than the carrier is cut, as every fixed-point intermediate is (a residual: a wide
-intermediate item). An expression holding a quotient, a power or a function keeps the 21 + 17
-item (a width no bound states). It is not the fixed S9(21)V9(9) (`FunctionValuePic`), the nominal returned-value item IN-ARITHMETIC-RANGE reads: that description would cut `MOVE FUNCTION PI TO Q1 Q2` (PIC 9V9(15)) to 3.141592653000000 where `MOVE
-FUNCTION PI TO Q3` stores 3.141592653589793. A NUMERIC function's temporary is flagged
-`DataItem.FunctionValueSeparator` (the decimal separator its literal form is written with: the materializing unit's), and `OperandText`'s field image renders a flagged item in DOC-A.1-92's literal
-form — so `MOVE temp TO b` stores in a CHARACTER receiver what `MOVE a TO b` stores (the
-unflagged 30-digit description moved as zero-padded digits, `MOVE FUNCTION INTEGER(N) TO A B` storing `0000`).
+reference-modified, carried by a run-time-length item per §2023:8.5.1.10.4), and an ANY LENGTH item, a
+dynamic-length item and a function-identifier of a character category take a run-time-length item, because their length is a run-time value
+(§2023:13.18.2.4 GR1 b, §2023:8.5.1.10.4, §2023:15.4). A character function's text has no limit but the carrier's
+(`CobolDynString.MaxLength`), so every character of it reaches each receiver.
+
+**A NUMERIC value has no description, so it is held in no item.** The value of an arithmetic expression or of a numeric or integer function has as
+many digits, and its point where, the computation gives it: a quotient, a power, NUMVAL's parse, a binary64, an SDIDI, an exact product of any
+size. An item described at compile time is narrower than some value it would be given. `SendingValueTemp.Hold` therefore registers a
+`BoundHoldValue` pre-op that evaluates the expression once into a statement local OF THE TYPE OF THE CARRIER IT WAS COMPUTED ON
+(`NumericRenderer.Hold`), and puts a `BoundHeldValue` in the operand's stead, which reads that local with the carrier's own facts (scale, digit bound,
+precision, whether it is an approximation). `MOVE FUNCTION PI TO Q1 Q2` stores in each what the one-receiver MOVE stores, and
+§2023:14.9.13.4 GR3 c's subject is "assigned a numeric value according to the rules for evaluating an arithmetic expression", all of it. A question
+about the operand as written (its type, whether it is an integer, the arithmetic that evaluates it, the text DISPLAY shows and LENGTH measures) is
+asked of `BoundHeldValue.Source`. A native quotient that does not terminate is cut at guard digits past its receiver's scale (DOC-A.1-123), and a
+held one is evaluated before what reads it is known, so it is evaluated for the largest scale a fixed-point receiver has
+(`BoundHeldValue.WorkingScale`), and a condition evaluates the quotients beside a held value for the same scale (`ConditionRenderer.HeldScaleOf`):
+`EVALUATE A / B WHEN A / B` compares one value with itself. The one numeric value that is moved into an item is an INVOKE's function argument, whose
+item is the formal parameter's (`SendingValueTemp.MaterializeFor`; §2023:14.2.3 GR9).
 A literal or figurative constant is NOT materialized: §2023:8.3.3.6.4 GR2 sizes it from the RECEIVER, so it has no
 description of its own. **The identity store is the copy the operand's CLASS has** (`SendingValueTemp.IdentityStore`):
 a MOVE for every item MOVE can store, and the SET that names the copy for the classes it cannot — an index data item
@@ -684,8 +652,9 @@ and an object reference (Format 5). A MOVE into a pointer clone stores nothing, 
 arms comparing a null intermediate. An address-identifier is never materialized: it is a
 unique item CREATED at the reference (§2023:8.4.3.11.4 GR1), with no storage an earlier store could change.
 
-**A group whose length is decided at run time freezes its EXTENT as well as its value.** A cloned DESCRIPTION has
-a compile-time length, so an intermediate cloned from an `OCCURS DEPENDING` group would hold the group's MAXIMUM
+**A group whose length is decided at run time freezes its EXTENT as well as its value.** A variable-length group (§2023:8.5.1.12) is cloned with its dynamic-length items and
+dynamic-capacity tables, and the group move that fills the clone gives each its current length or capacity (§2023:14.9.25.4 GR9, §2023:14.6.9.2). An
+`OCCURS DEPENDING` table has no length of its own to be given: a cloned DESCRIPTION has its maximum, so an intermediate cloned from an `OCCURS DEPENDING` group would hold the group's MAXIMUM
 extent rather than its current one, and that is observable: with a 3-of-5 occurs-depending group into a
 `PIC X(5) JUSTIFIED` receiver, §2023:13.18.38.4 GR8a's current extent right-aligns to `"  125"` while a
 maximum-extent intermediate gives `"125  "`. `SendingValueTemp.FreezeOdoExtent` therefore creates a SECOND temp
@@ -729,13 +698,8 @@ The bracket's steps and that question read the same `OoPendingPropertyOp` member
 (`SendingValueTemp.Positioned`, the one placement `OperandOrder` uses for a function argument too - a scalar argument through
 `Materialize`, a table(ALL) argument as a compiler-temporary TABLE of its elements through `MaterializeTableAll`, whose
 `BoundHoldTableAll` pre-op copies them in §2023:15.3's order), so it also
-precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier's temporary is described for the MOVE's receivers by the ONE description of the
-intermediate, `SendingValueTemp.IntermediatePic` (above): a fixed 30-digit, scale-9 description would store `MOVE FUNCTION PI TO S1 S2` into `PIC 9V9(12)` as
-3.141592653000 where the single-receiver MOVE stores 3.141592653589. Two of its shapes are a set of
-floating-point receivers holding a floating-point numeric-edited one, and an all-fixed-point set whose digits pass the
-38-digit carrier (a `PIC 9(31)` beside a `PIC V9(28)`), both held on the widest floating-point edited item
-`+9.9(35)E+9999` (§2023:13.18.40.3 SR15, §2023:13.18.40.4 GR13b, a 36-digit decimal every receiver truncates (§2023:14.6.8.4 2,
-§2023:14.6.8.2 GR4; golden `2002/pb370_move_function_value_digits` checks every shape against its single-receiver twin.
+precedes a receiver's pre-ops at N > 1. A NUMERIC function-identifier is held there as a value (above); golden
+`pb370_move_function_value_digits` checks every receiver set against its single-receiver twin.
 
 **The intermediate's CAPACITY is counted in §2023:8.4.3.3.4 GR5 positions, not in characters.** GR5 a) fixes the unit —
 "If the usage of identifier-1 is bit, positions used in evaluation are bit positions; otherwise, positions used
