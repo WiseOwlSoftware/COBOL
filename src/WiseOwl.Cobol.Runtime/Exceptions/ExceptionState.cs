@@ -567,7 +567,7 @@ public sealed class ExceptionEngine
     /// does. The statement goes on instead where a rule says so: the condition's own (<paramref name="goesOn"/>) or the statement's
     /// (<see cref="NonfatalGoesOnChecking"/>).</item>
     /// <item>COBOL-2002, COBOL-2014: "execution continues as specified in the statement for normal execution"
-    /// (§2002:14.5.12.1.3 3); §2014:14.6.12.1.3 3)), and their USE statements have no rule like GR13 a). The result stands: the statement
+    /// (§2002:14.5.12.1.3 2); §2014:14.6.12.1.3 2)), and their USE statements have no rule like GR13 a). The result stands: the statement
     /// goes on.</item>
     /// </list>
     /// Either way the statement's NOT phrase is not executed (the same rules' last sentence), which the count of
@@ -576,7 +576,8 @@ public sealed class ExceptionEngine
     {
         if (selected is not (DispatchResult.Normal or DispatchResult.NotNormal)) return selected;
         NoteHandledNonfatal();
-        return Edition >= 2023 && !goesOn && !NonfatalGoesOnChecking ? DispatchResult.ResumeNext : selected;
+        return DialectBehaviors.IsActive(DialectBehavior.NonfatalProcedureLeavesTheStatement, Edition) && !goesOn && !NonfatalGoesOnChecking
+            ? DispatchResult.ResumeNext : selected;
     }
 
     /// <summary><see cref="NonfatalOutcome(int, bool)"/> for an emitted raise site. <paramref name="fatal"/>: the condition a returning

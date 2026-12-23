@@ -315,6 +315,11 @@
       "changedIn": 2002
     },
     {
+      "id": "nonfatal-procedure-leaves-the-statement",
+      "vcrRow": "7.153",
+      "changedIn": 2023
+    },
+    {
       "id": "numval-c-currency-content-rules",
       "vcrRow": "7.62",
       "changedIn": 2002

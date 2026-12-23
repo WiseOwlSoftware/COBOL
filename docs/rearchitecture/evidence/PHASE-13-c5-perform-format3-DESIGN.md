@@ -320,7 +320,7 @@ The F3 PERFORM is a **per-statement exception interceptor scoped to imp-1**, not
 Handler *bodies* are pc-ranges (not lambda bodies), so RESUME reuses `ResumeSignal`→`__RunUse`→`-2` verbatim and the
 matcher closure contains nothing C# forbids in a lambda. The one friction (an appended handler region is on the
 top-level fall-through chain) is walled off by ONE gated dispatcher-bound change. The one new control primitive is
-`ExitPerformSignal` — a sanctioned sibling of `ResumeSignal`/`StopRun`/`ProgramReturn` (NOT a second dispatch
+`HandlerExitSignal` — a sanctioned sibling of `ResumeSignal`/`StopRun`/`ProgramReturn` (NOT a second dispatch
 mechanism), required because EXIT-PERFORM-from-a-handler crosses the nested-`__Dispatch` C# call boundary a goto/pc
 cannot.
 
@@ -379,7 +379,7 @@ current line 69; `InF3When` at 74) is preserved verbatim; only the DESTINATION c
 if (ctx.CurrentMethodScope is not null)
     return F3StagedInMethodStub(p, imp1, withLocation);   // imp-1 + FINALLY inline as today
 
-int performId = ctx.EcState.NextF3PerformId();            // per-unit counter (labels + ExitPerformSignal id)
+int performId = ctx.EcState.NextF3PerformId();            // per-unit counter (labels + HandlerExitSignal id)
 int line = p.Start.Line;
 bool savedInWhen = ctx.EcState.InF3When;
 ctx.EcState.InF3When = true;
@@ -470,13 +470,13 @@ public int RunTopFrame(string ec, string? file)
 ```
 **Static facade** (`ExceptionState`): `PushPerformFrame` / `PopPerformFrame` / `RunTopFrame` delegators.
 
-**`ExitPerformSignal`** (`Control/Signals/ExitPerformSignal.cs`):
+**`HandlerExitSignal`** (`Control/Signals/HandlerExitSignal.cs`):
 ```csharp
-/// EXIT PERFORM raised inside a Format-3 handler pc-range (imp-2/3/4) — unwinds the nested __Dispatch/__RunUse/
+/// EXIT PERFORM, EXIT PARAGRAPH or EXIT SECTION executed inside a Format-3 handler pc-range (imp-2/3/4) — unwinds the nested __Dispatch/__RunUse/
 /// matcher frames back to the owning PERFORM boundary, where `catch … when (Id==n)` lands control before FINALLY
 /// (ISO §14.9.14.4 GR4 / §14.9.28.4 GR16). Id disambiguates nested F3 PERFORMs. EXIT PERFORM inside imp-1 or imp-5
 /// is a plain goto, never this signal.
-public sealed class ExitPerformSignal(int id) : Exception { public int Id { get; } = id; }
+public sealed class HandlerExitSignal(int id, HandlerExit exit) : Exception { public int Id { get; } = id; public HandlerExit Exit { get; } = exit; }
 ```
 
 **Activation boundary** (kb/Work PB442, superseding the depth snapshot and the method floor first built here; the
@@ -568,7 +568,7 @@ public void EmitExceptionPerform(BoundExceptionPerform p)
             dispatch.RestoreF3Region(s);
         }
         if (p.HandlerHasExit)
-            w.Line($"catch (ExitPerformSignal __eps{n}) when (__eps{n}.Id == {n}) {{ }}   // handler EXIT PERFORM → §14.9.14.4 GR4");
+            w.Line($"catch (HandlerExitSignal __eps{n}) when (__eps{n}.Id == {n} && __eps{n}.Exit == HandlerExit.Perform) {{ }}   // handler EXIT PERFORM → §14.9.14.4 GR4");
     }
     w.Line($"finally {{ ExceptionState.PopPerformFrame(); }}");
     w.Line($"__f3fin{n}: ;   // implicit CONTINUE preceding FINALLY (GR4/GR16)");
@@ -586,7 +586,7 @@ FINALLY runs once on every non-fatal path (GR4/GR16). The frame pops in `finally
 "as if in a Format-2 PERFORM" (GR21). The nested `try` is needed so the handler `catch` sits inside the `finally`
 that pops the frame. `goto __f3fin{n}`/`__f3end{n}` out of the `try`s is C#-legal (labels are outside the try; a goto
 out of a try runs its finally). **FINALLY is skipped on the fatal path** — a `CobolFatalException` is not caught by
-`catch (ExitPerformSignal)`, so it unwinds PAST the inline block (§9.6 Q5 default).
+`catch (HandlerExitSignal)`, so it unwinds PAST the inline block (§9.6 Q5 default).
 
 **§9.3.4 `BoundExitPerform` emit** (`StatementEmitter.cs:112`):
 ```csharp
@@ -595,7 +595,7 @@ public bool Visit(BoundExitPerform n)
     switch (_dispatch.F3Cur.Region)
     {
         case F3Region.Imp1:    _ctx.Writer.Line($"goto __f3fin{_dispatch.F3Cur.Id};"); return true;   // GR4
-        case F3Region.Handler: _ctx.Writer.Line($"throw new ExitPerformSignal({_dispatch.F3Cur.Id});"); return true;
+        case F3Region.Handler: _ctx.Writer.Line($"throw new HandlerExitSignal({_dispatch.F3Cur.Id}, HandlerExit.Perform);"); return true;
         case F3Region.Finally: _ctx.Writer.Line($"goto __f3end{_dispatch.F3Cur.Id};"); return true;   // GR16
         default:               _ctx.Writer.Line(n.Cycle ? "continue;" : "break;"); return false;      // UNCHANGED
     }
@@ -670,7 +670,7 @@ the frame block is not emitted ⇒ byte-identical to today.
 | `EcDispatchExpr` → `__EcPerform` (else current `__EcDispatch`/`-3`) | `UnitHasF3Perform` |
 | `__EcPerform`, `__RunF3` methods | `UnitHasF3Perform` |
 | `__IoCheckEc` frame-first blocks (§9.5.1) | `UnitHasF3Perform` |
-| `EmitExceptionPerform` frame install / try-catch(ExitPerformSignal) / finally-pop / labels / matcher | reached only for a `BoundExceptionPerform` node |
+| `EmitExceptionPerform` frame install / try-catch(HandlerExitSignal) / finally-pop / labels / matcher | reached only for a `BoundExceptionPerform` node |
 | Synthetic handler pcs + `case`s; the wall (§9.5.3); `F3Region.Handler` context | `F3HandlerBasePc is not null` |
 | `BoundExitPerform` goto/throw | non-`None` `F3Cur` (`Loop` default unchanged) |
 | **Outer** `EmitUseMachinery` CALL gate (`DispatchEmitter.cs:79`) | add `\|\| bound.Ec is { HasF3Perform: true }` |
@@ -705,7 +705,7 @@ walled; every bounded `__RunUse`/PERFORM passes its own `__exitPc`, so PERFORM o
   stay `Handling` for the whole resolution (an EC in a selected outer handler is not re-caught by a suspended inner
   frame), and an inner frame that selects nothing (NoHandler) falls to the outer frame (GR17 for the outer PERFORM).
 - **Q5 — FINALLY: inline, normal/EXIT paths only, NOT on fatal abnormal-termination (STANDARD DEFECT, record D12).**
-  A fatal, unresumed EC throws `CobolFatalException` from the raise site; the host `catch` is `catch(ExitPerformSignal)`
+  A fatal, unresumed EC throws `CobolFatalException` from the raise site; the host `catch` is `catch(HandlerExitSignal)`
   only, so it unwinds PAST the inline FINALLY. §14.9.28.4 **NOTE 8** ("the end of the PERFORM statement includes the
   statements in a FINALLY phrase") vs **GR20**'s fatal branch ("execution continues as specified in 14.6.13.1.3",
   abnormal termination — never re-entering "the end of the PERFORM") cannot both hold; chosen default = normal/EXIT
@@ -748,7 +748,7 @@ sibling raise sites through the frame as well.
    the F3 machinery that reach the dispatcher must themselves be method-local.**
 
 **The singular resolution — the SAME pc-range mechanism, re-scoped per context** (NOT a second mechanism; NOT
-local-function-per-handler which would fork the EXIT-PERFORM/`ExitPerformSignal` + RESUME/`ResumeSignal` handling the
+local-function-per-handler which would fork the EXIT-PERFORM/`HandlerExitSignal` + RESUME/`ResumeSignal` handling the
 pc-range path already gives us). Exactly which generated artifact lives at which scope follows the "reaches
 `__MDispatch`?" test:
 
@@ -817,7 +817,7 @@ chain up to the method body's `catch (MethodReturn)` (`OoEmitter.cs:482`) — th
 **Edge cases / invariants:**
 - **Multiple F3 PERFORMs / nested F3 in one method** — all handlers land in the method's contiguous sub-range; all use
   the method-local `__RunUse`/`__RunF3`. `PerformId` (`NextF3PerformId`, per-class-unit) stays unique within the class;
-  the `__f3fin{n}`/`__f3end{n}` labels and `ExitPerformSignal.Id == n` guard are method-body-scoped, so even id reuse
+  the `__f3fin{n}`/`__f3end{n}` labels and `HandlerExitSignal.Id == n` guard are method-body-scoped, so even id reuse
   across methods could not cross-talk (distinct local scopes) — uniqueness is belt-and-suspenders.
 - **F3 method that also has EC-I-O checking** — `__IoCheckEc` (class member) frame-first path (`:372-378`) works via
   `RunTopFrame` + `__EcPerform` (both class-callable), BUT ONLY if its frame-first branch is actually emitted — which
