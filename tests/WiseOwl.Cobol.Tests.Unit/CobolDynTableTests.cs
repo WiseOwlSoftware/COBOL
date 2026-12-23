@@ -22,8 +22,7 @@ public sealed class CobolDynTableTests
     [InlineArray(2048)]
     private struct Chunk { private long _e; }
 
-    private static CobolDynTable<string> Strings(int min, Func<string>? created = null) =>
-        new(() => "SEED", min, null, created);
+    private static CobolDynTable<string> Strings(int min) => new(() => "SEED", min, null, initialized: false);
 
     /// <summary>§2023:8.5.1.9.6 GR2: "The fatal EC-BOUND-TABLE-LIMIT exception condition shall exist when an operation
     /// attempts to increase the capacity of a dynamic-capacity table to a value higher than the maximum capacity of
@@ -32,7 +31,7 @@ public sealed class CobolDynTableTests
     [Fact]
     public void SetCapacity_BeyondRuntimeResources_LeavesTheCapacityUnchanged()
     {
-        var t = new CobolDynTable<Chunk>(() => default, 0, null, null);
+        var t = new CobolDynTable<Chunk>(() => default, 0, null, initialized: false);
         t.SetCapacity(CobolDynTable<Chunk>.MaxOccurrences);
         Assert.Equal(0, t.Capacity);
     }
@@ -42,7 +41,7 @@ public sealed class CobolDynTableTests
     [Fact]
     public void RefReceiving_BeyondRuntimeResources_LeavesTheCapacityUnchanged()
     {
-        var t = new CobolDynTable<Chunk>(() => default, 0, null, null);
+        var t = new CobolDynTable<Chunk>(() => default, 0, null, initialized: false);
         t.RefReceiving(CobolDynTable<Chunk>.MaxOccurrences)[0] = 7;
         Assert.Equal(0, t.Capacity);
     }
@@ -73,25 +72,18 @@ public sealed class CobolDynTableTests
         Assert.Equal("DDD", t.RefSending(1));
     }
 
-    /// <summary>§2023:8.5.1.9.5: the occurrences the table OPENS with take the initial-state seed; an
-    /// occurrence a statement CREATES — a receiving reference or a SET — takes the INITIALIZED seed.</summary>
-    [Fact]
-    public void CreatedOccurrences_TakeTheInitializedSeed_OpeningOccurrencesTheInitialState()
+    /// <summary>One seed makes every occurrence: the ones the table opens with (§2023:14.6.2.3.2 GRL2.6, "all the occurrences, if any, of
+    /// the table are then initialized") and the ones a receiving reference or a SET creates (§2023:8.5.1.9.5), each at its own
+    /// occurrence number (§2023:14.9.20.4 GR6 a) 3).</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EveryOccurrence_TakesTheSeedAtItsOwnNumber(bool initialized)
     {
-        var t = Strings(min: 1, created: () => "INIT");
-        Assert.Equal("SEED", t.RefSending(1));
-        t.RefReceiving(3) = "X";
-        Assert.Equal(["INIT", "X"], [t.RefSending(2), t.RefSending(3)]);
+        var t = new CobolDynTable<string>(n => "S" + n, 1, null, initialized, 2);
+        Assert.Equal(["S1", "S2"], t.CurrentOccurrences.ToArray());
+        t.RefReceiving(4) = "X";
         t.CapacityUpBy(1);
-        Assert.Equal("INIT", t.RefSending(4));
-    }
-
-    /// <summary>Without INITIALIZED (a null created seed) every occurrence takes the one seed.</summary>
-    [Fact]
-    public void WithoutInitialized_CreatedOccurrencesTakeTheOneSeed()
-    {
-        var t = Strings(min: 0);
-        t.RefReceiving(2) = "X";
-        Assert.Equal("SEED", t.RefSending(1));
+        Assert.Equal(["S1", "S2", "S3", "X", "S5"], t.CurrentOccurrences.ToArray());
     }
 }
