@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.14.1",
+ "rule-digest": "5a7034895e39",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/PtrBinder.cs#BindFree; src/WiseOwl.Cobol.Lowering/Verbs/PtrEmitter.cs#EmitFree",
+ "test-ref": "conformance:cases/14.8.14@2002-FREE-STATEMENT/2002-FMT-14_8_14_1; conformance:cases/8.3.2.1-General/pb4283-bare-gated-verb-sentence-is-an-incomplete-statement",
+ "notes": "§2014:14.9.14.1. Same format in 2002 and 2023. Arms: { data-name-1 } ... two operands: 2002-FMT-14_8_14_1 (P1 NULL and P2 NULL); FREE with no operand refused: pb4283-bare-gated-verb-sentence-is-an-incomplete-statement."
+}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb412_go_to_general_formats
       *> rules: [FMT-14.9.17.2, 1985-GR-VI.6.15.1-p1,
-      *>    2014-FMT-13.18.38.1]
+      *>    2014-FMT-13.18.38.1, 2014-FMT-14.9.16.1]
       *> accept: [85, 2014]
       *> source-format: fixed
       *>---

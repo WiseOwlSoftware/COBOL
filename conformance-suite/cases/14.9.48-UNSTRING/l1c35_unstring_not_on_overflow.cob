@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c35_unstring_not_on_overflow
-      *> rules: [GR-14.9.48.4-17, 2014-GR-14.9.44.3-17]
+      *> rules: [GR-14.9.48.4-17, 2014-GR-14.9.44.3-17,
+      *>    2014-FMT-14.9.44.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

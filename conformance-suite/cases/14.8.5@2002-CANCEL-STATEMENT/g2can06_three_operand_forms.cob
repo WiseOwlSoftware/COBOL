@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2can06_three_operand_forms
-      *> rules: [2002-FMT-14.8.5.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.5.1, 2014-FMT-14.9.5.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.5.1 - CANCEL takes identifier-1, literal-1 or

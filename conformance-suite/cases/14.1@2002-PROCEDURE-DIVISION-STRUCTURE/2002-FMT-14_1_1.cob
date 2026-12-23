@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_1_1
-      *> rules: [2002-FMT-14.1.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.1.1, 2014-FMT-14.2.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.1.1 (Procedure division structure). An output test:

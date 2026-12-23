@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_16_1
-      *> rules: [2002-FMT-14.8.16.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.16.1, 2014-FMT-14.9.16.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.16.1 (GO TO statement). An output test: the program

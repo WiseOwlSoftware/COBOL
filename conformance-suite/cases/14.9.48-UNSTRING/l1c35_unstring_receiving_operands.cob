@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c35_unstring_receiving_operands
       *> rules: [SR-14.9.48.3-9, FMT-14.9.48.2, 1985-GR-VI.6.27.4-3,
-      *>    1985-GR-VI.6.27.4-19, 2014-SR-14.9.44.2-9]
+      *>    1985-GR-VI.6.27.4-19, 2014-SR-14.9.44.2-9,
+      *>    2014-FMT-14.9.44.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

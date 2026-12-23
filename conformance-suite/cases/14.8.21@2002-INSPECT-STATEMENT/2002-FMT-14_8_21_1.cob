@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_21_1
-      *> rules: [2002-FMT-14.8.21.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.21.1, 2014-FMT-14.9.21.1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.21.1 (INSPECT statement). An output test: the

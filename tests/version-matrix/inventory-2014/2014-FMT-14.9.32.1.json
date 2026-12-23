@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-14.9.32.1",
+ "rule-digest": "e898e7182449",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConditionalStatements.cs#IsConditional; src/WiseOwl.Cobol.Compiler/Validation/ProcedureFormatPass.cs#OnStatementBlock",
+ "test-ref": "conformance:cases/14.8.23@2002-MERGE-STATEMENT/g2mrg-format-arms; conformance:cases/14.8.32@2002-RETURN-STATEMENT/2002-FMT-14_8_32_1; conformance:cases/14.9.34-RETURN/pb350-return-without-at-end; conformance:cases/XI.4.3@1985-RETURN-STATEMENT/pb7033_release_return_paths_85",
+ "notes": "§2014:14.9.32.1. Same format as 2002 by reading; SR4 (2014) lets AT END and NOT AT END be reversed. Arms: INTO, RECORD written/omitted, NOT AT END, END-RETURN: g2mrg-format-arms and 2002-FMT-14_8_32_1; RETURN without AT END refused: pb350-return-without-at-end."
+}

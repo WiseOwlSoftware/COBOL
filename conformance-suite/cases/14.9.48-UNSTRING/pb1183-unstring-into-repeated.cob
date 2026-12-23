@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1183-unstring-into-repeated
-*> rules: [FMT-14.9.48.2]
+*> rules: [FMT-14.9.48.2, 2014-FMT-14.9.44.1]
 *> source-format: free
 *> portable: unverified
 *>---

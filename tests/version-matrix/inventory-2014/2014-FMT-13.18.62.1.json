@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-FMT-13.18.62.1",
+ "rule-digest": "ddb4befb5854",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolValidation.g4#validateStatusClause; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ScreenStatus",
+ "test-ref": "conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-FMT-13_18_62_1; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-FMT-13_16_60_1; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stages; conformance:cases/13.18.62-VALIDATE-STATUS/pb5577-validate-status-stage-twice; conformance:cases/13.16.60@2002-VALIDATE-STATUS-clause/2002-GR-13_16_60_3-4; conformance:cases/13.18.62@2014-VALIDATE-STATUS-clause/2014-GR-13_18_62_3-2; conformance:cases/_unassigned/pb695-validate-status-no-when",
+ "notes": "§2014:13.18.62.1. VALIDATE-STATUS and VAL-STATUS, identifier-1 and literal-1, IS and WHEN written and omitted (pb695), ERROR and NO ERROR, the ON stages singly and together (pb5577-validate-status-stages): the listed cases; a repeated stage refused (COBOL9097): pb5577-validate-status-stage-twice; FOR with two items: the draft."
+}

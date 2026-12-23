@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2exi03_exit_method_returning
       *> rules: [2002-GR-14.8.13.3-7, 2002-FMT-14.8.13.1,
-      *>    2014-GR-14.9.13.3-7]
+      *>    2014-GR-14.9.13.3-7, 2014-FMT-14.9.13.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

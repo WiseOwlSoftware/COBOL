@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-goback-raise-resume-formats
       *> rules: [2002-FMT-14.8.17.1, 2002-FMT-14.8.28.1,
-      *>    2002-FMT-14.8.31.1, 2014-SR-14.9.17.2-5]
+      *>    2002-FMT-14.8.31.1, 2014-SR-14.9.17.2-5, 2014-FMT-14.9.17.1,
+      *>    2014-FMT-14.9.28.1, 2014-FMT-14.9.31.1, 2014-FMT-14.2.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

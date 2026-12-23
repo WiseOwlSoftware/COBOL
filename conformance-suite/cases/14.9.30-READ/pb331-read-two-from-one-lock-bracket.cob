@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb331-read-two-from-one-lock-bracket
-*> rules: [FMT-14.9.30.2]
+*> rules: [FMT-14.9.30.2, 2014-FMT-14.9.29.1]
 *> source-format: free
 *> portable: unverified
 *>---

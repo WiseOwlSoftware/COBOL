@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1125-inspect-tallying-first-operand-without-adjective
-*> rules: [FMT-14.9.22.2]
+*> rules: [FMT-14.9.22.2, 2014-FMT-14.9.21.1]
 *> source-format: free
 *> portable: unverified
 *>---

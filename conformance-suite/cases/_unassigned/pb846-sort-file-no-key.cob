@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb846-sort-file-no-key
-*> rules: []
+*> rules: [2014-FMT-14.9.36.1]
 *> source-format: free
 *> portable: unverified
 *>---

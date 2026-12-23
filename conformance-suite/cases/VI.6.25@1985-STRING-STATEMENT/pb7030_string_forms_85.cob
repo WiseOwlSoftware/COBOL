@@ -5,8 +5,8 @@
       *>     1985-SR-VI.6.25.3-4, 1985-SR-VI.6.25.3-5,
       *>     1985-SR-VI.6.25.3-6, 1985-GR-VI.6.25.4-1,
       *>     1985-GR-VI.6.25.4-6, 1985-GR-VI.6.25.4-7,
-      *>     1985-FMT-VI.6.25.2]
-      *> accept: [85]
+      *>     1985-FMT-VI.6.25.2, 2014-FMT-14.9.39.1]
+      *> accept: [85, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.25.3 SR1 - literal sending items are not ALL

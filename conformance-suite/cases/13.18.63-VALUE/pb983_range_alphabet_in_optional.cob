@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb983_range_alphabet_in_optional
-*> rules: [FMT-13.18.63.2, FMT-14.9.13.2]
-*> accept: [2002]
+*> rules: [FMT-13.18.63.2, FMT-14.9.13.2, 2014-FMT-14.9.12.1]
+*> accept: [2002, 2014]
 *> source-format: free
 *> portable: unverified
 *>---

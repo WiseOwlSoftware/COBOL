@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_use_error_exception_synonym
-*> rules: [SR-14.9.49.3-6, 2014-SR-14.9.45.2-6]
+*> rules: [SR-14.9.49.3-6, 2014-SR-14.9.45.2-6, 2014-FMT-14.9.45.1]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

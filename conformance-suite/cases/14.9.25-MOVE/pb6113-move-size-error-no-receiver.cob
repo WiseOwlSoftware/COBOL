@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6113-move-size-error-no-receiver
-*> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2]
+*> rules: [FMT-14.9.25.2, 1985-FMT-VI.6.19.2, 2014-FMT-14.9.24.1]
 *> source-format: free
 *> portable: unverified
 *>---

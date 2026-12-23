@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb332_use_optional_words
-      *> rules: [FMT-14.9.49.2]
+      *> rules: [FMT-14.9.49.2, 2014-FMT-14.9.45.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
