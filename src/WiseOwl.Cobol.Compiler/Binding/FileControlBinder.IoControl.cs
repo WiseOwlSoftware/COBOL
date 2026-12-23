@@ -4,6 +4,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
 using WiseOwl.Cobol.Editions;
 using WiseOwl.Cobol.Editions.Diagnostics;
+using WiseOwl.Cobol.Frontend.Cst;
 using WiseOwl.Cobol.Frontend.Parsing; // IntegerLiteralParts.Digits
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -839,7 +840,7 @@ public sealed partial class FileControlBinder
             foreach (var f in site.Clause.Members)
             {
                 string? where = f.IsGlobal ? "file description entry"
-                    : f.Records.Any(r => r.HasGlobalClause) ? "record description entry" : null;
+                    : f.Records.Any(r => r.Writes(DataClauseKind.Global)) ? "record description entry" : null;
                 if (where is null) continue;
                 using var _ = Edition.At(site.Ctx);
                 Edition.Error(DiagnosticCatalog.SameClauseRule,
