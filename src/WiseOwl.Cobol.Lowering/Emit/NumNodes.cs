@@ -339,6 +339,9 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>(exact).ToDouble()</c>.</summary>
     public EmitExpr ExactToDouble(EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.ToDouble, exact);
     /// <summary><c>CobolExact.Compare</c>.</summary>
+    public EmitExpr OrderBinary64(EmitExpr binary64, EmitExpr exact) => b.Call(RuntimeRefs.CobolExact.OrderBinary64, null, binary64, exact);
+    public EmitExpr OrderWithBinary64(EmitExpr exact, EmitExpr binary64) => b.Call(RuntimeRefs.CobolExact.OrderWithBinary64, null, exact, binary64);
+
     public EmitExpr ExactCompare(EmitExpr left, EmitExpr right) => b.Call(RuntimeRefs.CobolExact.Compare, null, left, right);
 
     // ── binary64 ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

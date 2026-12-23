@@ -236,7 +236,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static CobolDec AnnuityDec(DecArithmetic ar, CobolDec rate, CobolDec periods)
     {
-        if (rate.Sig < 0 || periods.Sig <= 0)
+        if (rate.Sig < 0 || periods.Sig <= 0 || periods.IsNonFinite)
             return CobolDec.From(AnnuityDomain(rate.ToDouble(), periods.ToDouble()), 0);
         CobolDec one = CobolDec.From(1, 0);
         if (rate.IsZero) return ar.Div(one, periods);
