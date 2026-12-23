@@ -11262,6 +11262,19 @@ public static class DiagnosticCatalog
         "ISO §2023:8.10",
         No1985Rule: "ANSI X3.23-1985 has no context-sensitive words: a word is reserved everywhere or is a user-defined word (§1985:IV.4.2.2.1.3).");
 
+    /// <summary>COBOL9700 — a report group description entry whose VALUE clause is written in a format other than the report-section one.
+    /// The grammar admits every VALUE format through one rule: the THROUGH phrase left the printable item without a value, so it printed
+    /// spaces, and the IN, FALSE, VALID and INVALID phrases were read and ignored.</summary>
+    public static readonly DiagnosticDescriptor ReportValueFormat = new(
+        "COBOL9700", "report-value-format", DiagnosticSeverity.Error,
+        "The VALUE clause of a report group description entry is written in a format of another entry. The report-section format is "
+        + "{ VALUE IS | VALUES ARE } { literal-1 } …, one literal or a list of them. The THROUGH phrase, IN alphabet-name, WHEN SET TO FALSE, "
+        + "VALID and INVALID belong to the condition-name and content-validation formats, which \"shall not be specified in the report "
+        + "section\" (§2023:13.18.63.3 SR30), and FROM (subscript) to the table format, which the general format of the entry does not name "
+        + "(§2023:13.15.2). To give each repetition of an entry its own value, write one literal for each.",
+        "ISO §2023:13.18.63.3 SR30 / §2023:13.18.63.2 Format 4 / §2023:13.15.2",
+        Rule1985: "§1985:XIII.3.22.2");
+
     /// <summary>Every descriptor declared above (reflected, so a new field is picked up automatically by the
     /// <c>docs/DIAGNOSTICS.md</c> generator and the drift test — no hand-maintained list to forget).</summary>
     public static IReadOnlyList<DiagnosticDescriptor> All { get; } = typeof(DiagnosticCatalog)
