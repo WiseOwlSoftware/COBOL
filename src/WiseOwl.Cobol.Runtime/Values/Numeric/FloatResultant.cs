@@ -182,10 +182,10 @@ public static class FloatResultant
 
     /// <summary>The unchecked (no-phrase) landing's disposition: the landed value, an overflow included (ISO/IEC 60559's
     /// overflow result for the mode, CONFORMANCE.md DOC-A.1-70), EXCEPT a PROHIBITED value the format cannot represent
-    /// exactly, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
+    /// exactly, one past its range included, which raises <see cref="CobolSizeError.ProhibitedInexact"/> — §2023:14.7.4.3 GR7 leaves the resultant
     /// identifier unchanged whether or not checking is enabled.</summary>
     private static double Unchecked(double landed, Outcome o, CobolRounding mode) =>
-        o is Outcome.Rounded or Outcome.Underflow && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
+        o != Outcome.Exact && mode == CobolRounding.Prohibited ? throw CobolSizeError.ProhibitedInexact() : landed;
 
 
     /// <summary>A binary64 intermediate. Into a binary64 resultant it IS representable — every mode stores it

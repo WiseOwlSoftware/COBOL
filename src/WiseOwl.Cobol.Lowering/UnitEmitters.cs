@@ -109,7 +109,7 @@ internal sealed class UnitEmitters
         Initialize = new InitializeEmitter(Ctx, Move, Debug, dispatchState);
         Corresponding = new CorrespondingEmitter(Ctx, Num, Move, Arith, SizeErrorScope, Ec, Statements);
         Characters = new OperandCharacters(Num);
-        Inspect = new InspectEmitter(Ctx, Num, NumericStore, Characters);
+        Inspect = new InspectEmitter(Ctx, NumericStore, Characters);
         Strings = new StringEmitter(Ctx, Num, NumericStore, Ec, Move, Brackets, Statements, Characters);
         Set = new SetEmitter(Ctx, Num, NumericStore, Ptr, Move, Brackets, Debug);
         TableHold = new TableHoldEmitter(Ctx, NumericStore, Statements);   // the held form of a table(ALL) function argument

@@ -152,8 +152,8 @@ public static partial class CobolEdit
         var m = FloatMask.Parse(picture, commaMode, edits);
         string image = FormatFloatCore(NormalizeFloat(sig, exp10, m, mode), m, blankWhenZero, out var outcome);
         // §2023:14.7.4.3 GR7 holds whether or not checking is enabled: a PROHIBITED value the significand cannot hold
-        // exactly is never stored (a truncated landing would be wrong).
-        if (outcome == FloatStoreOutcome.Inexact) throw CobolSizeError.ProhibitedInexact();
+        // exactly is never stored (a truncated landing would be wrong), one farther from zero than the picture permits included.
+        if (outcome == FloatStoreOutcome.Inexact || (outcome == FloatStoreOutcome.Overflow && mode == CobolRounding.Prohibited)) throw CobolSizeError.ProhibitedInexact();
         if (outcome == FloatStoreOutcome.Overflow)
             ExceptionState.FloatOverflowError($"the value {sig}E{exp10} is farther from zero than the picture {picture} permits");
         return commaMode ? SwapSeparators(image) : image;

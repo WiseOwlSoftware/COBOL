@@ -487,27 +487,26 @@ public sealed class CarrierLandingFormTests
     /// arithmetic value cannot be represented exactly in the resultant identifier, the EC-SIZE-TRUNCATION exception
     /// condition is set to exist … and the content of the resultant identifier is unchanged"). A binary64 product test
     /// could not: <c>0.1 * 10.0</c> is exactly 1.0 in binary64, so it called a value with 55 fraction digits
-    /// representable in ONE. The UNCHECKED landing answers every row (past the carrier it keeps the low-order digits
-    /// of the same exact expansion), and it raises <see cref="CobolSizeError.ProhibitedInexact"/> where it
-    /// would otherwise land the value truncated; an exact value lands exactly as TRUNCATION lands it.
+    /// representable in ONE. The UNCHECKED landing answers every row: it raises <see cref="CobolSizeError.ProhibitedInexact"/> where it
+    /// would otherwise land the value truncated on either end, and an exact value inside the carrier lands exactly as TRUNCATION lands it.
     /// <para>The exact expansions decide every row: 0.1 has 55 fraction digits, 8.2 has 48, 0.3 has 54, 1.5 has
-    /// one, and 1.0E+25 and 2.0 are integers.</para></summary>
+    /// one, and 1.0E+25 and 2.0 are integers. At 55, 48 and 54 digits the first three are past the carrier, so no fixed-point resultant holds them.</para></summary>
     [Theory]
     [InlineData(0.1, 1, true)]
     [InlineData(0.1, 54, true)]
-    [InlineData(0.1, 55, false)]
+    [InlineData(0.1, 55, true)]
     [InlineData(8.2, 1, true)]
     [InlineData(8.2, 47, true)]
-    [InlineData(8.2, 48, false)]
-    [InlineData(0.3, 54, false)]
+    [InlineData(8.2, 48, true)]
+    [InlineData(0.3, 54, true)]
     [InlineData(1.5, 1, false)]
     [InlineData(1.5, 0, true)]
     [InlineData(2.0, 0, false)]
     [InlineData(1.0e25, 0, false)]
     [InlineData(0.0, 0, false)]
-    public void ProhibitedLanding_AsksTheExactValue_NotABinary64Product(double v, int scale, bool inexact)
+    public void ProhibitedLanding_AsksTheExactValue_NotABinary64Product(double v, int scale, bool refused)
     {
-        if (inexact)
+        if (refused)
             Assert.True(Assert.Throws<CobolSizeError>(
                 () => CobolFloat.ToScaledUnchecked(v, scale, CobolRounding.Prohibited)).IsProhibitedInexact);
         else

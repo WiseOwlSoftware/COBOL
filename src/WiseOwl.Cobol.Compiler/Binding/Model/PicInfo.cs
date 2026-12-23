@@ -683,6 +683,9 @@ public sealed record PicInfo(
     /// operation on such an operand is decided on a bound like every other.</summary>
     public const int CarrierDigitBound = 39;
 
+    /// <summary>The most decimal digits the value of a <see cref="long"/> holds: 2^63 is about 9.2x10^18, a 19-digit number.</summary>
+    public const int LongDigitBound = 19;
+
     /// <summary>
     /// ⛔ THE ONE "is this the description of an INTEGER DATA ITEM?" primitive (ISO §2023:5.5 2)b)2.).
     /// The standard's own definition of the term is a CONJUNCTION of three conditions, and every screen in this
@@ -797,6 +800,10 @@ public sealed record PicInfo(
     /// (every <c>ulong</c> value fits), cast at the read site.</summary>
     public bool IsUnsignedLongBinary => Category is PicCategory.Numeric && !Signed
         && Truncation == NumericTruncation.BinaryCapacity && StorageWidth == 8;
+
+    /// <summary>The bits of a native binary item's container (COMP-5, BINARY-CHAR … -DOUBLE), whose unchecked store keeps the low-order BITS of a value past
+    /// it (DOC-A.1-70), or 0 for an item whose store keeps low-order digits.</summary>
+    public int NativeBinaryBits => Category is PicCategory.Numeric && !IsFloat && Truncation == NumericTruncation.BinaryCapacity ? 8 * StorageWidth : 0;
 
     /// <summary>⛔ AN UPPER BOUND ON THE DECIMAL DIGITS OF THIS ITEM'S UNSCALED VALUE — the fact the native renderer's
     /// carrier decisions are made on (<c>NumX.Digits</c>). A DISPLAY / PACKED / plain

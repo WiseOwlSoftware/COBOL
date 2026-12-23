@@ -394,6 +394,19 @@ internal static class NumericMove
             DefaultCurrency(b, RuntimeRefs.CobolEdit.TryFormat), b.Constant(Bool, pic.DecimalPointIsComma), EditRules(b, pic), b.Constant(Text, pic.CurrencyString));
     }
 
+    /// <summary>⛔ THE EDIT OF A FIXED-POINT VALUE UNDER ROUNDED MODE IS PROHIBITED WITH CHECKING OFF: the image of a value the picture holds whole, and for any other the
+    /// raise of §2023:14.7.4.3 GR7, <c>(TryFormat(…, out var image, …) ? image : throw CobolSizeError.ProhibitedInexact())</c>, which the caller's keep takes. The plain
+    /// <see cref="Edited"/> drops the high-order digits a MOVE drops, and rule 7 stores no part of a value it refuses.</summary>
+    internal static EmitExpr EditedOrProhibited(EmitBuilder b, NameAllocator names, NumValue value, DataItem target) =>
+        ImageOrThrow(b, names, image => TryEdited(b, value, target, image), b.Call(RuntimeRefs.CobolSizeError.ProhibitedInexact, null));
+
+    /// <summary>A Try format's image as an expression: <paramref name="tryFormat"/> into a fresh image local, whose false answer throws <paramref name="error"/>.</summary>
+    internal static EmitExpr ImageOrThrow(EmitBuilder b, NameAllocator names, Func<EmitExpr, EmitExpr> tryFormat, EmitExpr error)
+    {
+        var image = b.NewLocal(names.Next(NameStems.StoredValue), Text);
+        return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)), b.ThrowExpr(error, Text));
+    }
+
     /// <summary>⛔ THE EDIT OF A VALUE INTO A FLOATING-POINT NUMERIC-EDITED RECEIVER (D21): <c>CobolEdit.FormatFloatStore</c> over the value's exact form
     /// (<see cref="FloatEditEntry"/>), its significand's dropped digits rounded by <paramref name="mode"/>: truncation for a MOVE (§2023:14.6.8.4 GR2), the receiver's
     /// §2023:14.7.4.3 mode for an arithmetic store and the report's rounded implicit COMPUTE, where an inexact PROHIBITED raises <c>CobolSizeError.ProhibitedInexact</c>

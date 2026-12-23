@@ -23,7 +23,7 @@
   the last digit renormalizes and the exponent is tested after it (`9.996` into `+9.99E+99` is `+1.00E+01`,
   §2023:14.7.5 item 3 "after … any applicable rounding specifications"), and ROUNDED MODE IS PROHIBITED with a
   significand that cannot be held exactly is the size error condition with the receiver unchanged (§2023:14.7.4.3
-  rule 7), whether or not checking is enabled and with or without a SIZE ERROR phrase, like every other resultant (A.1 item 70, §7); a value too far from zero is the range test's and not the rounding's, and has the disposition above. Pinned by
+  rule 7), whether or not checking is enabled and with or without a SIZE ERROR phrase, like every other resultant (A.1 item 70, §7); a value too far from zero is one the item cannot represent either, so under PROHIBITED it keeps the receiver too, an infinity included (`14.7.4-ROUNDED/pb8252_prohibited_past_the_receiver`). Pinned by
   `2023/pb2638_float_edited_rounded_store`. A de-editing MOVE from content that is not a possible
   result of editing into the picture (§2023:14.6.13.2 GR4 — the result "is undefined") raises EC-DATA-INCOMPATIBLE
   (fatal) under checking with the receiver unchanged; with checking off the image is read digit-for-digit

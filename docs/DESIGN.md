@@ -782,7 +782,8 @@ keep long-only — silently wrong; `decimal`/`BigInteger` intermediates — owne
   = 0..65535, an unsigned 8-byte needs `ulong`); COMP-1/COMP-2 → IEEE, bypass the scaled engine.
 - The 8 ROUNDED modes are the existing `CobolRounding` enum. **`Store` is hardened to `TryStore`** (returns `bool`;
   receiver UNCHANGED on overflow; ROUNDED MODE PROHIBITED → SIZE ERROR on an inexact result). The current `Store`
-  (`%= Pow10(Digits)` silent truncate) is only the no-ON-SIZE-ERROR branch. *(See §14.7: `TryStore` and the
+  (`%= Pow10(Digits)` silent truncate) is only the no-ON-SIZE-ERROR branch, and under PROHIBITED it stores what
+  `TryStore` stores or raises rule 7's condition, never low-order digits. *(See §14.7: `TryStore` and the
   conditions design's `StoreChecked` are the SAME method — settle on `TryStore`.)*
 
 ### 6.4 Signed-DISPLAY overpunch (`NumProfile.SignKind` = the POSITION, `NumProfile.SignEncoding` = the CHARACTERS)

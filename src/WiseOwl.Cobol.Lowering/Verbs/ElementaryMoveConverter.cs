@@ -338,11 +338,12 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
                 : NumericMove.EditedFloat(b, wide, target, rounding);
         }
         int ems = pic.ReceiverScale();
-        e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false);
+        e = NumericRenderer.TransferWide(e, ems, rounding, checkedTransfer: raiseOnSizeError, unsignedWide: false, lowOrderBits: 0);
         bool nativeScaled = e.Carrier == NumXCarrier.Scaled && (rounding == CobolRounding.Truncation || e.Scale <= ems);
         var value = nativeScaled ? new NumValue(e.Node, e.Scale) : new NumValue(NumericRenderer.EditedLandingNode(e, ems, rounding, checkedLanding: raiseOnSizeError), ems);
         return raiseOnSizeError
             ? RaisingImage(target, image => NumericMove.TryEdited(b, value, target, image))
+            : rounding == CobolRounding.Prohibited ? NumericMove.EditedOrProhibited(b, ctx.Names, value, target)
             : NumericMove.Edited(b, value, target);
     }
 
@@ -352,11 +353,9 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
     private EmitExpr RaisingImage(DataItem target, Func<EmitExpr, EmitExpr> tryFormat)
     {
         var b = B;
-        var image = b.NewLocal(ctx.Names.Next(NameStems.StoredValue), StringType);
         string detail = $"the value cannot be stored in the numeric-edited item {target.CobolName ?? "FILLER"}: it is further from zero "
             + "than its picture permits, or ROUNDED MODE IS PROHIBITED and it is inexact (ISO §2023:14.7.5 — EC-SIZE-TRUNCATION)";
-        return b.Conditional(tryFormat(b.OutDeclaration(image)), b.Load(b.LocalAt(image)),
-            b.ThrowExpr(b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Text, detail)), StringType));
+        return NumericMove.ImageOrThrow(b, ctx.Names, tryFormat, b.Call(RuntimeRefs.CobolSizeError.Truncation, null, b.Constant(Text, detail)));
     }
 
     /// <summary>⛔ A FLOAT RECEIVER (COMP-1/2/FLOAT-*, D16) holds the algebraic value in a native float/double — no PICTURE, no scaled-integer store, no SIZE ERROR (an
@@ -376,14 +375,15 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         // (NumericRenderer.FloatCarrier) and re-encodes only the receiver's endianness, which is the one change GR6 c) permits.
         if (source is BoundFieldOperand { Place: var sendingPlace } && sendingPlace.Item.Pic is { IsFloat: true } sp && sp.Usage == pic.Usage)
             return StorageForm(NumericRenderer.FloatCarrier(Tree.Places, sendingPlace, SendingRef.SameUsageMove), target, receiverProfile);
-        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric);
+        NumX value = AllLiteralNumber(source, target) ?? num.AsNum(source, ReceiverContext.None, SendingRef.MoveToNumeric, keepWide: true);
+        if (!value.Exact) value = NumericRenderer.LowerWide(value);
         // §2023:14.9.25.4 GR6d.4a: "If the algebraic value of the sending operand is farther from zero than is permitted by the usage specifications of the receiving
         // data item, the EC-DATA-OVERFLOW exception condition is set to exist" — a FATAL condition (Table 13), MOVE-only. THE TEST IS ON THE ALGEBRAIC VALUE, so a
         // decimal sender is handed over WHOLE (an SDIDI reaches ±9.999…E+6144 and collapses to ±Infinity in ToDouble). A non-decimal sender cannot exceed binary64
         // (a fixed-point item caps at 31 digits, a float item is already binary64), so it keeps the double-domain single-precision check; a fixed-point sender converts
         // to binary32 in ONE rounding (narrowing its binary64 is a second one, and a value just above a binary32 midpoint lands on the midpoint).
-        EmitExpr stored = value.Dec
-            ? b.Convert(b.Call(RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
+        EmitExpr stored = value.Dec || value.Exact
+            ? b.Convert(b.Call(value.Exact ? RuntimeRefs.CobolFloat.StoreExactChecked : RuntimeRefs.CobolFloat.StoreChecked, null, value.Node, b.Constant(Bool, pic.IsSingle)), carrier,
                 pic.IsSingle ? ConversionKind.NumericNarrowUnchecked : ConversionKind.Identity)
             : pic.IsSingle
                 ? value.Real
@@ -409,7 +409,8 @@ internal sealed class ElementaryMoveConverter(EmitContext ctx, NumericRenderer n
         if (unroundedCompute) n = num.SidiMovedUnrounded(n);
         SendersSignCapture? signed = SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, source, target) ? SendersSign(source, ref n) : null;
         int scale = target.OperandPic!.ReceiverScale();   // the ONE receiver-scale rule
-        n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary);
+        n = NumericRenderer.TransferWide(n, scale, rounding, checkedTransfer: raiseOnSizeError, target.OperandPic!.IsUnsignedWideBinary,
+            raiseOnSizeError || rounding == CobolRounding.Prohibited ? 0 : target.OperandPic!.NativeBinaryBits);
         var profile = receiverProfile ?? Tree.Places.Profile(target);
         var stored = NumValue.Narrowed(b, NumericRenderer.StoreNode(n, scale, profile, rounding, raiseOnSizeError), NumValue.NarrowedCarrier(target.Pic!));
         if (signed is { } s)

@@ -925,7 +925,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     /// transfer's pair. <paramref name="checkedTransfer"/> — the statement is under ON SIZE ERROR / EC-SIZE checking —
     /// raises on a product the Int128 carrier cannot hold, which no fixed-point receiver can hold either (§2023:14.7.5 case 3,
     /// EC-SIZE-TRUNCATION); unchecked, such a product keeps the low-order digits a ≤38-digit store can use, which the
-    /// store's own capacity rules then apply to. ROUNDED MODE IS PROHIBITED on an inexact product raises
+    /// store's own capacity rules then apply to. ROUNDED MODE IS PROHIBITED on an inexact product, or on one the carrier cannot hold, raises
     /// <see cref="CobolSizeError.ProhibitedInexact"/> in BOTH forms (§2023:14.7.4.3 GR7), as
     /// <see cref="CobolNum.Divide"/> does for a quotient.</para></summary>
     [GeneratedCodeCallable]
@@ -948,7 +948,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
                                         bool checkedTransfer)
     {
         // Appending -shift zero digits is exact, never rounded: the carrier landing's own (Int128Landing.LandAppended).
-        if (shift < 0) return Int128Landing.LandAppended(negative, hi, lo, -shift, checkedTransfer, "the product");
+        if (shift < 0) return Int128Landing.LandAppended(negative, hi, lo, -shift, mode, checkedTransfer, "the product");
         if (shift > 0)
         {
             bool sticky = false;
@@ -959,7 +959,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
             if ((roundDigit != 0 || sticky) && RoundingRule.BumpsOnDigit(mode, negative, (lo & 1) != 0, roundDigit, sticky))
                 if (++lo == 0) hi++;                                               // the magnitude grows by one unit
         }
-        return Int128Landing.Land(negative, hi, lo, checkedTransfer, "the product");
+        return Int128Landing.Land(negative, hi, lo, mode, checkedTransfer, "the product");
     }
 
     /// <summary>Drop the digits of <paramref name="hi"/>:<paramref name="lo"/> beyond 34 (<see cref="DropDigits"/>), raising
@@ -1244,6 +1244,11 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
     [GeneratedCodeCallable]
     public Int128 ToUnscaled(int scale, CobolRounding mode) => ToUnscaledCore(scale, mode, checkedTransfer: false);
 
+    /// <summary><see cref="ToUnscaled"/> into a native binary container of <paramref name="bits"/> bits (<see cref="CobolExact.ToUnscaledBits"/>): the same value while
+    /// the <see cref="Int128"/> carrier provably holds it, else its low-order bits.</summary>
+    internal Int128 ToUnscaledBits(int scale, CobolRounding mode, int bits) =>
+        IsNaN || (long)DecUnscaled.DigitCount(UAbs(Sig)) + Exp + scale <= 38 ? ToUnscaled(scale, mode) : CobolExact.FromDec(this).ToUnscaledBits(scale, mode, bits);
+
     /// <summary>The SIZE-ERROR-CHECKED §2023:14.7 final transfer: identical to <see cref="ToUnscaled"/>
     /// except that a magnitude the Int128 carrier cannot hold — which no fixed-point receiver can hold either —
     /// raises <see cref="CobolSizeError"/> EC-SIZE-TRUNCATION (§2023:14.7.5 case 3: "the result of an arithmetic
@@ -1303,7 +1308,7 @@ public readonly record struct CobolDec([property: GeneratedCodeCallable] Int128 
                     throw CobolSizeError.IntermediateOverflow("an intermediate value exceeds the native Int128 carrier at this scale");
                 // Past the carrier: the one landing (checked: EC-SIZE-TRUNCATION; unchecked: the low-order digits a
                 // ≤38-digit store could ever use, to which the store's own capacity rules apply).
-                return Int128Landing.LandAppended(sig < 0, 0, UAbs(sig), shift, checkedTransfer, "standard-decimal result");
+                return Int128Landing.LandAppended(sig < 0, 0, UAbs(sig), shift, mode, checkedTransfer, "standard-decimal result");
             }
             return sig * Pow10.AsWide(shift);
         }
