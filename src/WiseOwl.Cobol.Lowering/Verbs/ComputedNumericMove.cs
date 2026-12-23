@@ -29,6 +29,15 @@ internal static class ComputedNumericMove
     {
         statement = null;
         if (ctx.Tree is not { } tree || sender is not BoundComputedOperand) return false;
+        if (target.Item.HoldsExactValue)
+        {
+            // the store into the intermediate that holds a value with every digit (SendingValueTemp): the value itself, no alignment and no cut. A quotient that does not
+            // terminate is carried at the working scale a relation with the intermediate gives the other operand's quotient (the description's scale and the guard digits)
+            using var move = tree.Builder.Family(EmitFamily.Move);
+            var exact = NumericRenderer.ExactOperandNode(num.AsNum(sender, ReceiverContext.None with { Scale = target.Item.Pic!.Scale }, SendingRef.MoveToNumeric, keepWide: true));
+            statement = tree.Places.TryWrite(target, exact, out var held) ? held : null;
+            return statement is not null;
+        }
         if (NumericMove.StoreCarrier(target, out _) is not { } carrier || !tree.Places.TryProfile(target.Item, out var profile)) return false;
         if (SendersSignStore.KeepsSendersSign(ctx.Data.DialectLevel, sender, target.Item)) return false;
         var b = tree.Builder;

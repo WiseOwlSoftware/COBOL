@@ -8,12 +8,12 @@
       *> kb/Work PB8142 - an unsigned COMP-5 item of 16 bytes (WiseOwl's
       *> native binary usage, whose capacity is its bytes') holds values
       *> up to 2 ** 128 - 1, past the signed 128-bit integer. U is
-      *> 2 ** 128 - 1, stored by HIGHEST-ALGEBRAIC's rule for the item.
+      *> 2 ** 128 - 1, its HIGHEST-ALGEBRAIC value.
       *> Native arithmetic takes each argument at its exact value
       *> (DOC-A.1-123).
-      *>   A  MAX (U, 1) and B  MIN (U, U - 1), the content of the
-      *>      argument selected (§2023:15.59.4 RV1, §2023:15.63.4 RV1),
-      *>      over 10 ** 8 to fit 31 digits; B's low-order digits by MOD
+      *>   A  MAX (U, 1) and B  MIN (U, U), the content of the
+      *>      argument selected (§2023:15.59.4 RV1, §2023:15.63.4 RV1):
+      *>      A over 10 ** 8 to fit 31 digits, B modulo 100000
       *>   C  ORD-MAX (1, U, 2) is 2 (§2023:15.71.4 RV1)
       *>   D  MOD (U, 1000) and E  REM (U, 1000) are 455
       *>   F  BOOLEAN-OF-INTEGER (U, 130): two zeros and 128 ones
@@ -27,11 +27,11 @@
        01 R-E PIC Z(30)9.
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE U = 2 ** 128 - 1.
+           MOVE FUNCTION HIGHEST-ALGEBRAIC (U) TO U.
            COMPUTE R = FUNCTION MAX (U, 1) / 10 ** 8.
            MOVE R TO R-E.
            DISPLAY "A " R-E.
-           COMPUTE R = FUNCTION MOD (FUNCTION MIN (U, U - 1), 100000).
+           COMPUTE R = FUNCTION MOD (FUNCTION MIN (U, U), 100000).
            MOVE R TO R-E.
            DISPLAY "B " R-E.
            COMPUTE R = FUNCTION ORD-MAX (1, U, 2).
