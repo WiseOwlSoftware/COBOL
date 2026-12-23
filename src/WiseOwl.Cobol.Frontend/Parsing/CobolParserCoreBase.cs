@@ -259,6 +259,17 @@ public closed class CobolParserCoreBase : Parser
     /// with the explanatory introduction diagnostic instead of a raw ANTLR error at SIZE.</para></summary>
     protected bool pictureLocaleAhead() => Word(TokenStream.LT(1), "LOCALE");
 
+    /// <summary>Does the source write a LOCALE clause of the SPECIAL-NAMES paragraph at <paramref name="opening"/>, a token already read
+    /// (<see cref="localeClauseAhead"/> asked there)? Diagnosis only: the clause's keyword is a word read by its text, so a clause
+    /// whose locale-name is no word opens the error production's run instead, and that run is no foreign clause.</summary>
+    internal bool WritesALocaleClause(IToken opening)
+    {
+        int here = TokenStream.Index;
+        TokenStream.Seek(opening.TokenIndex);
+        try { return localeClauseAhead(); }
+        finally { TokenStream.Seek(here); }
+    }
+
     /// <summary>The §2023:12.3.8.2 class-specifier / interface-specifier EXPANDS phrase is ahead.
     /// EXPANDS is a §2023:8.10 context-sensitive word ("class-specifier and interface-specifier of the REPOSITORY
     /// paragraph"), never reserved, so it is read as TEXT — the LOCALE / STEP discipline. Not edition-gated: the
@@ -1653,6 +1664,17 @@ public closed class CobolParserCoreBase : Parser
             && TokenStream.LA(i + width) is CobolLexer.PLUS or CobolLexer.MINUS or CobolLexer.STAR
                 or CobolLexer.SLASH or CobolLexer.POWER;
     }
+
+    /// <summary>Whether the ALL at the head of a list item begins a figurative constant whose next word says so: a literal of
+    /// class alphanumeric, boolean or national (§2023:8.3.3.6.2 Format 6), or a figurative-constant word (Formats 1 to 5). ZERO beside an
+    /// arithmetic operator (<c>ZERO_ARITH</c>) is an operand of an expression, which leaves ALL the subscript it was. A left-edge
+    /// predicate, so it steers prediction. Read-only over the token stream.</summary>
+    protected bool allFigurativeAhead() =>
+        TokenStream.LA(1) == CobolLexer.ALL
+        && TokenStream.LA(2) is CobolLexer.STRINGLIT or CobolLexer.HEXLIT or CobolLexer.BOOLLIT or CobolLexer.NATLIT
+            or CobolLexer.ZERO or CobolLexer.ZEROS or CobolLexer.ZEROES or CobolLexer.SPACE or CobolLexer.SPACES
+            or CobolLexer.HIGH_VALUE or CobolLexer.HIGH_VALUES or CobolLexer.LOW_VALUE or CobolLexer.LOW_VALUES
+            or CobolLexer.QUOTE_ or CobolLexer.QUOTES;
 
     /// <summary>
     /// COBOL-2002 RETRY-phrase forward detector (ISO §2023:14.7.9) for the OPEN clause, where the phrase sits inside the

@@ -1,0 +1,8 @@
+write f5 00
+g reads 5 51
+after commit 00
+write g6 00
+write g7 00
+h reads 6 51
+h reads 7 00
+after unlock 00

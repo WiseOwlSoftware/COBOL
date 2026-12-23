@@ -3,7 +3,7 @@
  "rule-digest": "cff6bfeb65dc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/IntrinsicBinder.cs#FunctionPointerNamed",
- "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-4; conformance:cases/8.4.3.2-Function-identifier/pb7805-data-item-is-no-function-pointer; conformance:cases/8.4.3.2-Function-identifier/pb7805_function_pointer_name",
+ "test-ref": "conformance:cases/8.4.3.2-Function-identifier/pb847_function_pointer_call; conformance:cases/8.4.3.2-Function-identifier/SR-8_4_3_2_3-4; conformance:cases/8.4.3.2-Function-identifier/pb7805-data-item-is-no-function-pointer; conformance:cases/8.4.3.2-Function-identifier/pb7805_function_pointer_name; conformance:cases/8.4.3.2-Function-identifier/pb7996_all_literal_argument_function_pointer",
  "editions": "2014,2023",
  "notes": "kb/Work PB847: function-pointer-name-1 is recognized exactly when the name resolves to ONE data item of category function-pointer (IntrinsicBinder.FunctionPointerNamed, asked by the FUNCTION-keyword and keyword-omitted forms alike); any other name takes the prototype / intrinsic paths and their diagnostics.",
  "restricts": "yes",

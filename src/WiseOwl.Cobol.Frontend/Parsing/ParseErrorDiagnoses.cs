@@ -782,6 +782,7 @@ internal static class ParseErrorDiagnoses
         // ⛔ A FOREIGN RUN IS REFUSED WHATEVER ENDED IT: `01 B PIC 9 VALEU 5.` may be a missing period
         // before a level-number, but VALEU is no clause in that reading either, and ClosedFormatPass (which a unit with a
         // parse error never reaches) would name it. The missing period is then the report's second reading, the recovery's.
+        if (at.LocaleClauseRun is not null) return null;   // a clause the paragraph prints, whose locale-name is the fault
         if (at.ResidueRun is { } run && ClosedFormats.Of(run.Parent?.GetType()) is { } runFormat && !at.RunIsTheHeadersName(run))
             return new Residue(runFormat, run.RuleIndex);
         // ⛔ AN ENTRY UNDER A FOREIGN PARAGRAPH HEADER IS THE HEADER'S FAULT: `SPECIAL-NAME.` then `DECIMAL-POINT IS COMMA.` — the

@@ -3,6 +3,6 @@
  "rule-digest": "3dc743551643",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SearchBinder.cs#BindSearchAll; src/WiseOwl.Cobol.Lowering/Verbs/SearchEmitter.cs#AllScan",
- "test-ref": "conformance:cases/14.9.37-SEARCH/pb447_search_all_index_stays_in_table; conformance:cases/14.9.9-CONTINUE/ec_range_search; conformance:cases/14.9.37-SEARCH/l1_search_all_index_and_others",
+ "test-ref": "conformance:cases/14.9.37-SEARCH/pb447_search_all_index_stays_in_table; conformance:cases/14.9.9-CONTINUE/ec_range_search; conformance:cases/14.9.37-SEARCH/l1_search_all_index_and_others; conformance:cases/13.18.38-OCCURS/pb7998_search_odo_bound",
  "notes": "§2014:14.9.34.3 GR9: the initial setting is ignored, the index stays inside the table, and an unsuccessful SEARCH ALL raises EC-RANGE-SEARCH-NO-MATCH. A break changes the printed result, exception status or index-bound behaviour."
 }

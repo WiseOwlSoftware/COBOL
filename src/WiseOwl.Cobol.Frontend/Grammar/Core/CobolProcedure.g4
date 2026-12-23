@@ -668,7 +668,8 @@ callUsingPhrase
 // the two arguments N and +1, but a sign separated from its digits is no literal (§2023:8.3.3.3.2 SR2) and an operator is
 // "preceded by a space and followed by a space" (§2023:8.7.1): the `+` is the BINARY operator. (The two-argument list is
 // still writable: a literal that opens an argument list or follows a BY phrase is a literal, `USING +1 N` and
-// `USING N BY CONTENT +1` — `N (+ 1)` is N subscripted, never a list.)
+// `USING N BY CONTENT +1` — `N (+ 1)` is N subscripted where N is a table element, and where it is
+// none the parenthesis begins the next argument, WrittenListReader.ReadByDeclarations.)
 // ⚠ HOW THE GRAMMAR SAYS IT. There is NO bare `dataReference` arm: `arithmeticExpression` subsumes the identifier, so a
 // lone identifier arrives inside an expression node and the binder recovers it (§2023:14.9.4.4 GR8, `ActivationArguments.Reduce`
 // over `SoleOperand.DataRef` — the reduction the BY CONTENT / BY VALUE arms already ran), and with no

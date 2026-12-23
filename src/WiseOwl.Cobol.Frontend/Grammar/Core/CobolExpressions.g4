@@ -1177,9 +1177,13 @@ subscriptList
     ;
 
 // ALL is §2023:8.4.2.3.3 SR6's subscript (an intrinsic argument's `table (ALL)`, a SORT table's rightmost subscript); the
-// binder screens it where SR6 does not admit it.
+// binder screens it where SR6 does not admit it. Before a literal or a figurative-constant word it is the ALL of the
+// figurative constant that word completes (§2023:8.3.3.6.2 Formats 1 to 6), an argument of the keyword-omitted function
+// (§2023:8.4.3.2.3 SR8): no subscript is a literal of those kinds. Before any other word it is a subscript here, and
+// `ALL constant-name` and `ALL symbolic-character` (Formats 6 and 7) are read by the binder, which knows the reference is a
+// function's (WrittenListReader.ArgumentItems).
 subscriptItem
-    : ALL
+    : {!allFigurativeAhead()}? ALL
     | functionArgument
     ;
 

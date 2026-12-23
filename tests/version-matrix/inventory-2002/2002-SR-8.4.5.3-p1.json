@@ -3,6 +3,6 @@
  "rule-digest": "ca0b8880426b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoNameResolution.cs#OoNameResolution.Resolve",
- "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1-2",
+ "test-ref": "conformance:cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_3-p1-2; conformance:cases/14.9.49-USE/use_exception_object_own_class",
  "notes": "§2002:8.4.5.3 p1. The existing refusal case 2002-SR-8_4_5_3-p1 names BAR, a class defined nowhere, so it is refused whether or not the REPOSITORY rule is applied; this case defines the class and omits only the REPOSITORY entry. The COBOL0813 text names the REPOSITORY rule."
 }

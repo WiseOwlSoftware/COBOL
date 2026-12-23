@@ -49,6 +49,19 @@ internal static class PlaceFacts
         return null;
     }
 
+    /// <summary>Whether locating <paramref name="occurrence"/>, one occurrence of a table (<c>PlaceTree.Located</c>), can set an exception
+    /// condition: a based item whose address may be NULL (§2023:13.18.5.4 GR3), an omitted formal parameter, or a subscript that may be out of
+    /// range (§2023:8.4.2.3.4 GR2), which every one but the constant 1 may be.</summary>
+    internal static bool LocatingCanRaise(Place occurrence) =>
+        occurrence.Item.Root.IsBased || RootGuard(occurrence) is not null || occurrence switch
+        {
+            MemberPlace m => m.Path.Segments.Any(MayBeOutOfRange),
+            RedefViewPlace v => v.Offset.Int32Literal is null || v.Backing.Segments.Any(MayBeOutOfRange),
+            _ => true,
+        };
+
+    private static bool MayBeOutOfRange(AccessSegment step) => step is DynTableSegment or FixedTableSegment { OneBasedIndex.Int32Literal: not 1 };
+
     /// <summary>⛔ THE ONE SPELLING OF A ROOT MEMBER'S STORAGE, unguarded: the member's name (a containing program's member
     /// is the contained class's own by its bridge, ISO §2023:13.18.27.4 GR2). The path renderer's root and the
     /// statement-local hoist of a cell root (<c>ItemIdentification.Freeze</c>) both read it, so the two cannot reach

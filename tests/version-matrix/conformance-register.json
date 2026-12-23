@@ -5298,6 +5298,7 @@
   "D-USAGE-BIT",
   "D-USAGE-NATIONAL-CLASS-2002",
   "D-USE-OPEN-MODE-BOTH",
+  "D-USE-OWN-CLASS",
   "D-UTC-OFFSET",
   "D-VALIDATE-CLASS-NON-CHARACTER",
   "D-VALIDATE-EDITED-ZERO",
@@ -9170,13 +9171,6 @@
    "key": "DRV-GR-14.9.40.4-4",
    "arm": "undefined-A.2",
    "names": "A.2 item 52",
-   "signature": "owner: 2026-10-08",
-   "refuter": "—"
-  },
-  {
-   "key": "DRV-GR-14.9.51.4-16",
-   "arm": "unpopulatable-antecedent",
-   "names": "the set of resources a WRITE needs that another run unit can hold locked is empty: the record being written does not yet exist, so no connector holds its lock (the invalid key condition for an existing key is decided regardless of locks, §2023:14.9.51.4 GR33 and GR42); file-level contention is decided at OPEN by Table 19; and the implementor defines no other locked-record circumstance (§7's A.1 item 152, condition absent)",
    "signature": "owner: 2026-10-08",
    "refuter": "—"
   },

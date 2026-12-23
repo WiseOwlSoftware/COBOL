@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5721-test-numval-c-category-rules-2014
-      *> rules: [AR-15.68.3-1, AR-15.68.3-2, 2014-RV-15.6-T22.81]
+      *> rules: [AR-15.68.3-1, AR-15.68.3-2, 2014-RV-15.6-T22.81, AR-15.94.3-1]
       *> source-format: fixed
       *> portable: unverified
       *>---

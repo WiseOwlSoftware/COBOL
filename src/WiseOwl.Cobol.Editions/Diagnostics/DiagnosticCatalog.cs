@@ -2967,12 +2967,12 @@ public static class DiagnosticCatalog
     // never per function.
     public static readonly DiagnosticDescriptor IntrinsicArgumentNotAValue = new(
         "COBOL1638", "intrinsic-argument-not-a-value", DiagnosticSeverity.Error,
-        "An intrinsic-function argument position holds a reserved phrase word (LEADING, TRAILING, LAST, "
-        + "FIRST, ANY, START, AFTER, ALPHANUMERIC, NATIONAL) or a literal form the position does not admit. "
-        + "The phrase words belong to the few functions whose §15.x.2 general format names them (FIND-STRING, "
-        + "SUBSTITUTE, CONVERT, TRIM, MODULE-NAME); every other function's format admits only its arguments — "
-        + "§2023:15.3's argument types are identifiers, literals, and expressions, never a bare reserved word.",
-        "ISO §2023:15.3 / §2023:4.2.2 ¶3 (the per-function §15.x.2 general format decides)",
+        "A function's argument position holds a reserved word (LEADING, TRAILING, LAST, FIRST, ANY, START, AFTER, "
+        + "ALPHANUMERIC, NATIONAL) that no phrase of the function's general format takes there. An argument is an identifier, a "
+        + "literal, a boolean expression or an arithmetic expression, and a reserved word is none of them. Five functions have "
+        + "phrases made of these words: CONVERT, FIND-STRING, MODULE-NAME, SUBSTITUTE and TRIM. The message names the clause that prints "
+        + "the function's general format.",
+        "ISO §2023:8.4.3.2.3 SR8 / §2023:4.2.2 ¶3",
         Rule1985: "§1985:IV.4.3.8.3.3 SR1");
     // kb/Work R30. Found while probing R22's name-collision control: MOVE NO-SUCH-NAME TO X and DISPLAY
     // NO-SUCH-NAME compiled with zero diagnostics, exit 0, and threw NotImplementedCobolFeatureException at
@@ -4153,7 +4153,7 @@ public static class DiagnosticCatalog
         + "user-defined-word position: §2023:8.8.4.4.2 offers exactly two there — alphabet-name-1 "
         + "and class-name-1 — so a word that declares neither identifies no resource.",
         "ISO §2023:8.4.2.1 / §2023:8.4.2.2",
-        Rule1985: "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3");
+        Rule1985: "§1985:IV.4.2.2.1.1 / §1985:IV.4.3.8 / §1985:IV.4.3.8.1 SR3 / §1985:IV.4.3.8.1 SRL2.1 / §1985:VI.6.3.1.4 / §1985:VI.6.18.3 SR3 / §1985:VII.2.12.4 GR2 / §1985:X.1.3.8.2 GR3a / §1985:XIII.3.3.3 SR3");
     // ⛔ THE TWO PROCEDURE-NAME UNIQUENESS RULES. COBOL1639 above is "identifies NO
     // resource"; these two are "identifies MORE THAN ONE", and they are separate codes because the two rules
     // have different repairs: rule-1 ambiguity is cured by writing the qualifier the standard asks for, and an
@@ -4465,7 +4465,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor ScreenFacilityUnsupported = new(
         "COBOL1560", "screen-facility-unsupported", DiagnosticSeverity.Error,
         "A SCREEN SECTION construct (the section header §2023:13.9, a screen description entry §2023:13.17, one of its "
-        + "clauses §2023:13.18.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2023:12.3.7) is part of the OPTIONAL "
+        + "clauses in §2023:13.18, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2023:12.3.7) is part of the OPTIONAL "
         + "screen handling module (§2023:4.2.7; Annex A.4.2), for which WiseOwl COBOL claims no support — A.4.1 admits "
         + "an optional element's syntax only when support is claimed, so it is refused by name rather than "
         + "silently accepted and dropped. The facility exists from COBOL-2002. WiseOwl COBOL's conformance statement "
@@ -4476,11 +4476,11 @@ public static class DiagnosticCatalog
             + "clause (§1985:VI.4.5.2), so there is no 1985 rule to cite; the message names the edition where the facility begins "
             + "(COBOL-2002).",
         Title2002: "A SCREEN SECTION construct (the section header §2002:13.8, a screen description entry §2002:13.15, one of its "
-            + "clauses §2002:13.16.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2002:12.2.6) is screen handling, a "
+            + "clauses in §2002:13.16, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2002:12.2.6) is screen handling, a "
             + ScreenProcessorDependentIn2002 + ", so it is refused by name rather than silently accepted and dropped. "
             + "WiseOwl COBOL's conformance statement records the facility as not claimed (section 5).",
         Title2014: "A SCREEN SECTION construct (the section header §2014:13.9, a screen description entry §2014:13.17, one of its "
-            + "clauses §2014:13.18.x, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2014:12.3.6) is part of the OPTIONAL "
+            + "clauses in §2014:13.18, or the SPECIAL-NAMES CURSOR / CRT STATUS clause §2014:12.3.6) is part of the OPTIONAL "
             + "screen handling module (§2014:3.2.6; Annex A.4.1), for which WiseOwl COBOL claims no support — Annex A.4 admits "
             + "an optional element's syntax only when support is claimed, so it is refused by name rather than "
             + "silently accepted and dropped. The facility exists from COBOL-2002. WiseOwl COBOL's conformance statement "
@@ -5141,7 +5141,7 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.39.3 syntax rule 31: \"If FARTHEST-FROM-ZERO or NEAREST-TO-ZERO is specified, identifier-14 "
         + "shall reference a numeric data item.\" A NUMERIC-EDITED item is NOT one — §2023:8.5.2.13 gives it its own "
         + "category — which is where this rule is narrower than the equivalent §2023:15.43 HIGHEST-ALGEBRAIC / §2023:15.58 "
-        + "LOWEST-ALGEBRAIC intrinsics Annex D.32 offers as alternatives: their §15.x.3 rule 1 admits \"category "
+        + "LOWEST-ALGEBRAIC intrinsics Annex D.32 offers as alternatives: their argument rules (§2023:15.43.3 AR1, §2023:15.58.3 AR1) admit \"category "
         + "numeric or numeric-edited\" and this one does not. An index item, a group, an alphanumeric item and a "
         + "reference-modified item are refused here for the same reason: none of them is a numeric data item "
         + "under §2023:8.5.2.12.",

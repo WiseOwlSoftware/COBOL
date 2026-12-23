@@ -3,6 +3,8 @@
 using Antlr4.Runtime;
 using Antlr4.Runtime.Tree;
 using WiseOwl.Cobol.Compiler.Binding.NameTables;
+using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Expressions;
 using WiseOwl.Cobol.Frontend.Parsing;
 
 namespace WiseOwl.Cobol.Compiler.Binding;
@@ -11,10 +13,10 @@ using Core = CobolParserCore;
 
 /// <summary>
 /// ⛔ <b>THE READER OF A WRITTEN LIST, AS THE PARSE GIVES IT</b> (DESIGN-architecture-review §8.3 (4)). A
-/// subscript list and the argument list of either function-identifier form separate their items by a space alike
-/// (§2023:8.3.5 SR1), so one reader serves both: the leaf-token walk of a parse node, the name-token test, the segmenter of
-/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed cut (<see cref="GiveAwayClosingList"/>) that decides whether the '(' after a name is that name's or begins the next item. It is a parse
-/// utility that holds no binding state: the subscript binder, the reference-modification binder, the intrinsic argument
+/// subscript list and every argument list separate their items by a space alike
+/// (§2023:8.3.5 SR1), so one reader serves them all: the leaf-token walk of a parse node, the name-token test, the segmenter of
+/// a subscript list (<see cref="SegmentsOf"/>) and the one declaration-informed reading (<see cref="ReadByDeclarations"/>) that
+/// decides whether the '(' after a name is that name's or begins the next item. It is a parse utility that holds no binding state: the subscript binder, the reference-modification binder, the intrinsic argument
 /// lists, the CONSTANT entries, the report writer and the SEARCH ALL rules call it by this name.
 /// </summary>
 internal static class WrittenListReader
@@ -38,104 +40,97 @@ internal static class WrittenListReader
     /// context-sensitive word that can be user-defined). Whether it names one HERE is the resolver's question.</summary>
     internal static bool IsNameToken(IToken t) => CobolLexer.SubscriptTriggerTokens.Contains(t.Type);
 
-    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE.
-    /// The grammar already split the list — each <c>subscriptItem</c> is one operand, separated by §2023:8.3.5's space or
-    /// comma/semicolon-plus-space — so a segment is an item. The one decision the grammar cannot make is
-    /// <see cref="GiveAwayClosingList"/>'s, the declarations': Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c>
-    /// is two subscripts, <c>DOG (BAKER (I) 3)</c> two with BAKER(I) the first. A list given away makes the item two
-    /// segments: the item itself, whose reference is read without the list (<see cref="ReferenceResolver.ReadWritten"/>),
-    /// and the list's single item, written in its own parentheses.
-    /// <para>⚠ A list hung on a name that cannot own it, with no reading the tree can give (<see cref="ListCut.Unreadable"/>:
-    /// <c>T (A + X (- Y) + 1)</c>, where the tree joins <c>+ 1</c> to <c>X (- Y)</c>, or a second such list in one item),
-    /// splits the item at the list into pieces that carry no operand, and the binder refuses them by name (COBOL2363)
-    /// rather than re-cut the expression out of its tokens (DESIGN-binder-bound-tree.md §3.9.2).</para></summary>
-    internal static List<PositionSegment> SegmentsOf(Core.SubscriptPartContext group,
-        Func<WrittenQualifiedName, bool>? parenSplitsAfterName)
+    /// <summary>⛔ THE WRITTEN SUBSCRIPT LIST AS SEGMENTS, ONE PER SUBSCRIPT, read off the PARSE. The grammar split the list, each
+    /// <c>subscriptItem</c> one operand, separated by §2023:8.3.5's space or comma/semicolon-plus-space, and
+    /// <see cref="ReadByDeclarations"/> has given every '(' to the name or the item that owns it, so a segment is an item.
+    /// <para>Where a '(' has no reading (<paramref name="unreadable"/>), its item splits there into two pieces that carry no operand,
+    /// and the binder refuses them by name (COBOL2363).</para></summary>
+    internal static List<PositionSegment> SegmentsOf(Core.SubscriptPartContext group, Core.SubscriptPartContext? unreadable)
     {
         var segments = new List<PositionSegment>();
-        if (group.subscriptList() is not { } list) return segments;
-        foreach (var item in list.subscriptItem())
+        foreach (var item in group.subscriptList()?.subscriptItem() ?? [])
         {
             var tokens = LeafTokens(item);
-            switch (GiveAwayClosingList(item, parenSplitsAfterName, out var cutList))
+            int at = unreadable is null ? -1 : tokens.IndexOf(unreadable.Start);
+            if (at < 0)
             {
-                case ListCut.None:
-                    segments.Add(new PositionSegment(tokens, item.functionArgument()));
-                    break;
-                case ListCut.Unreadable:
-                    int at = tokens.IndexOf(cutList!.Start);
-                    segments.Add(new PositionSegment(tokens.GetRange(0, at), null));
-                    segments.Add(new PositionSegment(tokens.GetRange(at, tokens.Count - at), null));
-                    break;
-                case ListCut.GivenAway:
-                    int cut = tokens.IndexOf(cutList!.Start);
-                    segments.Add(new PositionSegment(tokens.GetRange(0, cut), item.functionArgument()));
-                    segments.Add(new PositionSegment(tokens.GetRange(cut, tokens.Count - cut), GivenAwayOperand(cutList),
-                        FromCutList: true));
-                    break;
+                segments.Add(new PositionSegment(tokens, item.functionArgument()));
+                continue;
             }
+            segments.Add(new PositionSegment(tokens.GetRange(0, at), null));
+            segments.Add(new PositionSegment(tokens.GetRange(at, tokens.Count - at), null));
         }
         return segments;
     }
 
-    /// <summary>What <see cref="GiveAwayClosingList"/> found in one list item.</summary>
-    internal enum ListCut
+    /// <summary>⛔ THE ITEMS OF A KEYWORD-OMITTED FUNCTION'S ARGUMENT LIST (§2023:8.4.3.2.3 SR2), read from the list the grammar shares
+    /// with a table's subscripts. The parse reads <c>ALL W</c> as the subscript ALL and a second item, which it is after a table's name;
+    /// after a function's name ALL is no argument of its own (SR8), so an ALL directly before a bare word is the figurative
+    /// constant <c>ALL W</c>, W a constant-name (§2023:8.3.3.6.2 Format 6) or a symbolic-character (Format 7), as the FUNCTION-keyword
+    /// form's grammar reads it. An item is null where ALL stands alone, which the caller refuses. The nodes are new and adopt the
+    /// parse's own children, as every re-read reference does.</summary>
+    internal static IReadOnlyList<Core.FunctionArgumentContext?> ArgumentItems(Core.SubscriptListContext list)
     {
-        /// <summary>No parenthesis in the item hangs on a name that cannot own it: the item is one operand as parsed.</summary>
-        None,
-        /// <summary>The item ends with such a list, which the declarations gave to the NEXT item (the list is marked
-        /// <c>SubscriptPartOwnership.GiveToNextItem</c>): the item is two operands, the second the list's content
-        /// (<see cref="GivenAwayOperand"/>).</summary>
-        GivenAway,
-        /// <summary>Such a list stands where the tree gives it no reading — followed by more of the item, or a second one
-        /// in the item — and nothing is given away.</summary>
-        Unreadable,
+        var items = new List<Core.FunctionArgumentContext?>();
+        for (int i = 0; i < list.ChildCount; i++)
+        {
+            if (list.GetChild(i) is not Core.SubscriptItemContext item) continue;   // a separator
+            if (item.ALL() is { } all && i + 1 < list.ChildCount && list.GetChild(i + 1) is Core.SubscriptItemContext next
+                && SoleOperand.DataRef(next.functionArgument()?.arithmeticExpression()) is { } reference
+                && reference.cobolWord() is { } word && reference.ChildCount == 1)
+            {
+                items.Add(AllOfWord(list, all, word));
+                i++;
+            }
+            else items.Add(item.functionArgument());
+        }
+        return items;
+
+        static Core.FunctionArgumentContext AllOfWord(ParserRuleContext parent, ITerminalNode all, Core.CobolWordContext word)
+        {
+            var argument = new Core.FunctionArgumentContext(parent, parent.invokingState);
+            var literal = new Core.NonNumericLiteralContext(argument, 0);
+            var figurative = new Core.FigurativeConstantContext(literal, 0) { refCobolWord1 = word };
+            figurative.AddChild(all);
+            figurative.AddChild(word);
+            literal.AddChild(figurative);
+            argument.AddChild(literal);
+            argument.Start = literal.Start = figurative.Start = all.Symbol;
+            argument.Stop = literal.Stop = figurative.Stop = word.Stop;
+            return argument;
+        }
     }
 
-    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST ITEM: does the '(' after a name, at
-    /// the item's own level, belong to that name, or does it begin the NEXT item of the list? Every list whose items a
-    /// space may separate (§2023:8.3.5 SR1) asks it — a subscript list (<see cref="SegmentsOf"/>), and an argument list of
-    /// either function-identifier form (<c>IntrinsicBinder.ArgumentsOf</c>) — because the lexer typed the paren after
-    /// a data-name-capable word as that reference's, and only the description says whether the name may carry it:
-    /// §2023:8.4.2.3.3 SR2 lets a subscript be written only on a table element, so a paren after a name that is none can
-    /// only begin a parenthesized expression, the next item. §1985:VI.6.2.3 SR4 is the same reading from the expression's
-    /// side: a unary-led expression that "immediately follows an identifier" stands in its own parentheses, so
-    /// <c>FUNCTION MIN (A (- B))</c> has two arguments.
-    /// <para>A list is given away only when the tree has that reading: the list CLOSES the item and it is the only such
-    /// list in the item. It is then marked <c>SubscriptPartOwnership.GiveToNextItem</c>, which every reader of the written reference honours,
-    /// and returned in <paramref name="list"/> — also for <see cref="ListCut.Unreadable"/>, whose list is where the item
-    /// splits. What the list holds is the next item's own question (<see cref="GivenAwayOperand"/>). The marking is
-    /// idempotent: the same item and the same declarations give the same answer to every reader.</para></summary>
-    internal static ListCut GiveAwayClosingList(Antlr4.Runtime.ParserRuleContext item,
-        Func<WrittenQualifiedName, bool>? cannotBeSubscripted, out Core.SubscriptPartContext? list)
+    /// <summary>⛔ THE ONE DECLARATION-INFORMED READING OF A LIST: does the '(' after a name, at the level of the list's own items, belong
+    /// to that name, or does it begin the NEXT item? Every list whose items a space may separate (§2023:8.3.5 SR1) asks it, a
+    /// subscript list (<see cref="SubscriptBinder.SubscriptSegmentsOf"/>), an argument list of either function-identifier form
+    /// (<c>IntrinsicBinder.ReadArguments</c>) and the operand list of a CALL, an INVOKE or an inline invocation, because the lexer types
+    /// the paren after a word that can name a data item as that reference's, and only the description says whether the name may
+    /// carry it: §2023:8.4.2.3.3 SR2 lets a subscript be written only on a table element, so a paren after a name that is none can
+    /// only begin a parenthesized expression. Annex D.3.5.3's <c>DOG (XCOUNTER (- YCOUNTER))</c> is two subscripts,
+    /// <c>FUNCTION SUM (A (B - 1) * 2)</c> has the arguments A and (B - 1) * 2, and §1985:VI.6.2.3 SR4 is the same reading from the
+    /// expression's side: a unary-led expression that "immediately follows an identifier" stands in its own parentheses.
+    /// <para>The expression the paren begins may go on past its ')', so the list is parsed again with the paren as a plain one
+    /// (<see cref="ListReading"/>), and the new list takes the old one's place in the tree: every later reader, the edition gates
+    /// included, sees the items the descriptions make. A list already read has nothing left to give.</para></summary>
+    /// <param name="list">The list as it stands in the tree, asked again after each reading.</param>
+    /// <param name="cannotBeSubscripted">Whether a name is a data item's on which no subscript may be written.</param>
+    /// <param name="edition">The edition the source is read at.</param>
+    /// <param name="words">The words map in force.</param>
+    /// <returns>Null, or the first such paren that begins no expression (<c>A (B C)</c>, <c>A ("X")</c>), for the caller to refuse by name.</returns>
+    internal static Core.SubscriptPartContext? ReadByDeclarations(Func<ParserRuleContext?> list,
+        Func<WrittenQualifiedName, bool> cannotBeSubscripted, EditionInfo edition, CobolWordsMap words)
     {
-        list = null;
-        if (cannotBeSubscripted is null) return ListCut.None;
-        List<Core.SubscriptPartContext>? cuts = null;
-        CollectCuts(item, cannotBeSubscripted, ref cuts);
-        if (cuts is null) return ListCut.None;
-        list = cuts[0];
-        if (cuts.Count != 1 || !ReferenceEquals(item.Stop, list.Stop)) return ListCut.Unreadable;
-        list.GiveToNextItem();
-        return ListCut.GivenAway;
+        while (list() is { } read && FirstNotOfItsName(read, cannotBeSubscripted) is (var reference, var paren))
+            if (!ListReading.TryReadAsNextItem(reference, paren.Start, paren.Stop, edition, words)) return paren;
+        return null;
     }
 
-    /// <summary>The operand a list given to the next item begins (<see cref="ListCut.GivenAway"/>): the parenthesized
-    /// expression it is, written as the list's single item — or null when it holds anything else (none, several, ALL, a
-    /// literal that is no expression), which no parenthesized expression is, and the caller refuses by name.</summary>
-    internal static Core.FunctionArgumentContext? GivenAwayOperand(Core.SubscriptPartContext list) =>
-        list.subscriptList()?.subscriptItem() is [{ } single]
-        && single.functionArgument() is { } operand
-        && (operand.arithmeticExpression() is not null || operand.booleanExpression() is not null)
-            ? operand
-            : null;
-
-    /// <summary>The cut points of one list item (see <see cref="GiveAwayClosingList"/>): every subscript list hung on a
-    /// name that cannot be subscripted, at the item's OWN level — inside a nested paren (another reference's
-    /// subscripts or reference modifier, a function's arguments, a parenthesized expression) the split question
-    /// belongs to that paren's owner, so the walk does not descend there.</summary>
-    private static void CollectCuts(IParseTree node, Func<WrittenQualifiedName, bool> cannotBeSubscripted,
-        ref List<Core.SubscriptPartContext>? cuts)
+    /// <summary>The first subscript list under <paramref name="node"/> hung on a name that cannot be subscripted, with the reference it
+    /// hangs on, at the items' OWN level: inside a nested paren (another reference's subscripts or reference modifier, a function's
+    /// arguments, a parenthesized expression) the question belongs to that paren's owner, so the walk does not descend there.</summary>
+    private static (Core.DataReferenceContext Reference, Core.SubscriptPartContext Paren)? FirstNotOfItsName(ParserRuleContext node,
+        Func<WrittenQualifiedName, bool> cannotBeSubscripted)
     {
         switch (node)
         {
@@ -143,29 +138,29 @@ internal static class WrittenListReader
                 // A counter register's word is its qualifier (WrittenQualifiedName.Of), and a register owns no list.
                 if (dref.LINAGE_COUNTER() is not null || dref.LINE_COUNTER() is not null || dref.PAGE_COUNTER() is not null
                     || dref.cobolWord() is not { } word)
-                    return;
-                var head = word.Start;
+                    return null;
                 List<IToken>? qualifiers = null;
                 foreach (var suffix in dref.dataReferenceSuffix())
                 {
-                    Core.SubscriptPartContext? sp = suffix.subscriptPart();
+                    Core.SubscriptPartContext? paren = suffix.subscriptPart();
                     if (suffix.qualification() is { } q)
                     {
                         (qualifiers ??= []).Add(q.cobolWord().Start);
-                        if (q.subscriptPart() is [var qsp, ..]) sp = qsp;
+                        if (q.subscriptPart() is [var own, ..]) paren = own;
                     }
-                    if (sp is null) continue;
-                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers
-                    // written before it
-                    if (cannotBeSubscripted(new WrittenQualifiedName(head, qualifiers ?? (IReadOnlyList<IToken>)[]))) (cuts ??= []).Add(sp);
-                    return;   // the first list decides; what follows it is that list's own reading
+                    if (paren is null) continue;
+                    // §2023:8.4.2.3.2 hangs the list off the whole qualified name: the qualifiers written before it. The first list
+                    // decides; what follows it is that list's own reading.
+                    return cannotBeSubscripted(new WrittenQualifiedName(word.Start, qualifiers ?? (IReadOnlyList<IToken>)[])) ? (dref, paren) : null;
                 }
-                return;
+                return null;
             case Core.SubscriptPartContext or Core.RefModPartContext or Core.FunctionCallContext:
-                return;
+                return null;
             case Core.PrimaryExpressionContext p when p.LPAREN() is not null:
-                return;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / REF_ parens belong to functionCall / subscriptPart, handled above)
+                return null;   // GROUPING-PAREN-ONLY: a parenthesized expression's inside is its own level (FNARG_ / REF_ parens belong to functionCall / subscriptPart, handled above)
         }
-        for (int i = 0; i < node.ChildCount; i++) CollectCuts(node.GetChild(i), cannotBeSubscripted, ref cuts);
+        for (int i = 0; i < node.ChildCount; i++)
+            if (node.GetChild(i) is ParserRuleContext child && FirstNotOfItsName(child, cannotBeSubscripted) is { } found) return found;
+        return null;
     }
 }
