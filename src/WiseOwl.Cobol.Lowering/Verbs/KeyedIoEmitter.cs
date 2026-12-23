@@ -390,8 +390,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = wr.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (wr.FromMove is { } fromMove) body.AddRange(seqIo.FromMove(b, file, move.Emit(fromMove)));   // §2023:14.9.51.4 GR5a — the BOUND implicit MOVE
-        else body.AddRange(seqIo.Released.ImplicitRecordMove(file, wr.Record));   // §2023:14.9.51.4 GR8 a — the FILE phrase's
+        body.AddRange(seqIo.Released.FromPhrase(b, file, wr.Record, wr.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var wimg));   // §2023:14.9.51.4 GR5, GR8
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
@@ -406,7 +405,6 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
-        var wimg = seqIo.Released.SentRecordImage(file, wr.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.51.4 GR10-GR11 (P10 Step 8): EVERY keyed WRITE routes through the governed entry — single
         // locking releases the connector's prior lock, WITH LOCK locks the record written. Unconditional:
         // only the runtime can see an OPEN's own SHARING phrase (§2023:9.1.15), and it governs
@@ -448,8 +446,7 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         using var family = b.Family(EmitFamily.FileInputOutput);
         FileModel file = rw.File;
         var key = FileOperands.Key(ctx, b, file);
-        if (rw.FromMove is { } fromMove) body.AddRange(seqIo.FromMove(b, file, move.Emit(fromMove)));   // §2023:14.9.35.4 GR7a — the BOUND implicit MOVE
-        else body.AddRange(seqIo.Released.ImplicitRecordMove(file, rw.Record));   // §2023:14.9.35.4 GR9 — the FILE phrase's
+        body.AddRange(seqIo.Released.FromPhrase(b, file, rw.Record, rw.FromMove is { } fromMove ? move.Emit(fromMove) : null, out var rimg));   // §2023:14.9.35.4 GR7, GR9
         body.AddRange(debug.LandBeforeIo());   // X3.23-1985 USE FOR DEBUGGING general rule 5 a / 6 a: after the FROM move, before the I-O (docs/CONTROL_FLOW_DESIGN.md D20)
         if (file.Organization == FileOrganization.Relative && file.AccessMode != FileAccessMode.Sequential)
         {
@@ -463,7 +460,6 @@ internal sealed class KeyedIoEmitter(EmitContext ctx, NumericRenderer num, Place
         }
         int id = ctx.Names.Ordinal(NameSequence.Keyed);
         var st = b.NewLocal(NameStems.KeyedStatus.At(id), Str);
-        var rimg = seqIo.Released.SentRecordImage(file, rw.Record);   // THE ONE record-area channel (D-WRT1, PB1907)
         // §2023:9.1.16/§2023:14.9.35.4 GR11-GR12 (P10 Step 8): EVERY keyed REWRITE routes through the governed entry —
         // another connector's lock on the target blocks it (RETRY re-checks, else 51; the record is unrewritten).
         // Unconditional: the OPEN's own SHARING phrase (§2023:9.1.15) is invisible here, and the
