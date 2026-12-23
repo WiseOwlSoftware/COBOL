@@ -25,7 +25,7 @@
   row's first-listing edition (`ContextSensitiveWordEntry.Introduced`). `COMPUTE W-N = (W-N + 1.` expects B-AND,
   B-OR and B-XOR from COBOL-2002, the shift operators B-SHIFT-L, B-SHIFT-LC, B-SHIFT-R and B-SHIFT-RC from COBOL-2023
   (Annex E.2 3), and none of the seven at COBOL-85; `OPTIONS. ARITHMETIC IS FOO.` expects NATIVE or STANDARD at 2002
-  and also STANDARD-BINARY and STANDARD-DECIMAL from 2014; `ADD 1 TO W ROUNDED MODE IS FOO.` names the eight mode
+  and also STANDARD-BINARY and STANDARD-DECIMAL from 2014, and no STANDARD at 2023 (§2023:11.9.5.1); `ADD 1 TO W ROUNDED MODE IS FOO.` names the eight mode
   names from 2014 and, below it, has no keyword to name (the bare COBOL0001). A word an older edition reserved and
   this one dropped stays named (the migration mode's removed clause; `COBOL`, which a 2023 format
   underlines although its §2023:8.9 does not list it), as does a word a format spells where §2023:8.9 leaves it free
