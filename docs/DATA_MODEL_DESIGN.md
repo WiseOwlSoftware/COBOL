@@ -1752,7 +1752,10 @@ cross-program type registry: `DataItem.IsExternalTypedef` on the template; `Expa
 description containing an external type shall be level-1) and SR5 (an external record of a STRONG type requires the
 type external too) → **1558**. An external type begins in COBOL-2023 (COBOL0900 before it); at 2002 and 2014 the EXTERNAL clause
 is forbidden for a strongly-typed group item outright (§2002:13.16.20.2 SR4, §2014:13.18.22.2 SR4), which is 1558 with that rule, and the record of
-an external FILE may be strongly typed, since no rule of those editions reaches it. `ExpandType` also marks GR3 records `ExternalFromType`; `CallBindExternalAndGlobal` re-bases those
+an external FILE may be strongly typed, since no rule of those editions reaches it. A TYPE (or SAME AS) subject acquires the EXTERNAL clause
+(`TypeExpansion.AcquireExternalFromType`, §2023:13.18.57.4 GR1): a type declaration becomes an external one (`IsExternalTypedef`), a record
+is marked `ExternalFromType` (GR3), and both are asked the EXTERNAL rows of `ClausePlacementRules` (section, data-name, REDEFINES and BASED: **2404**)
+and the CONSTANT RECORD rule (§2023:13.16.3 SR13: **1549**), as an entry that writes the clause is. `DataItem.IsDescribedExternal` is the one question "is this record external"; `CallBindExternalAndGlobal` re-bases those
 roots onto the run-unit `ExternalStore` cell exactly like explicitly-EXTERNAL records (GR6 matching by externalized
 name rides the existing mechanism). Cross-source-unit §2023:8.5.3.1 same-type equivalence is LIVE: `SameType` decides it
 from the two DECLARATIONS, so two source elements declaring the same type-name are equivalent only when their

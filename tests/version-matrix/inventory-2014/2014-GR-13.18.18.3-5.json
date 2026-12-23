@@ -3,6 +3,6 @@
  "rule-digest": "ae4be35cfbb8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindCounters; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ValidateBinder.cs#ValidateBinder.BindElement",
- "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-5; conformance:cases/13.18.64-VARYING/pb5577-validate-varying",
+ "test-ref": "conformance:cases/13.16.17@2002-DESTINATION-clause/2002-GR-13_16_17_3-5; conformance:cases/13.18.64-VARYING/pb5577-validate-varying; conformance:cases/13.18.18-DESTINATION/destination_two_level_varying",
  "notes": "§2014:13.18.18.3 GR5. Arms: the entry's own VARYING counter as the destination subscript (2002-GR-13_16_17_3-5: 123 and 31); a containing entry's counter (pb5577-validate-varying, OUT-T(J), last line 121430). An unchanged subscript would put every value in one occurrence."
 }

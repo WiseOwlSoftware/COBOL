@@ -29,8 +29,9 @@ it is declared in the Working-Storage Section, or it is subordinate to a group. 
 through which the program receives the caller's arguments, and only a Linkage Section record or level 77 item can
 stand for an argument, because the program does not allocate it.
 [§1985:X.5.1](../../../standard/1985/section-x/#x-5-1): "Data-name-1 must be defined as a level 01 entry or a level 77
-entry in the Linkage Section." COBOL-2023 keeps the rule for USING and RETURNING items as
-[§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1).
+entry in the Linkage Section." COBOL-2023 keeps the rule for USING items as
+[§2023:14.2.2 SR1](../../../standard/2023/clause-14-2/#14-2-2-sr1) and states it for the RETURNING item as
+[§2023:14.2.2 SR5](../../../standard/2023/clause-14-2/#14-2-2-sr5).
 
 To fix it, declare the parameter as a level 01 or level 77 entry in the Linkage Section. If the caller passes a group,
 name the group's level 01 record in the USING phrase and reference its subordinate items in the procedure division.

@@ -3,6 +3,6 @@
  "rule-digest": "d31850886c4f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/CurrencyDefinition.cs; src/WiseOwl.Cobol.Compiler/Binding/PictureAnalyzer.cs#ScreenUsageAgainstPicture; src/WiseOwl.Cobol.Compiler/Binding/SpecialNamesBinder.Currency.cs#SwitchBindCurrency",
- "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-SR-12_3_6_2-28; conformance:cases/12.3.7-SPECIAL-NAMES/pb1089-currency-symbol-literal7-class-usage; conformance:cases/12.3.7-SPECIAL-NAMES/pb1089_currency_literal7_class_pairings; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002-alphanumeric-currency-string-national-refused",
+ "test-ref": "conformance:cases/12.3.6@2014-SPECIAL-NAMES-paragraph/2014-SR-12_3_6_2-28; conformance:cases/12.3.7-SPECIAL-NAMES/pb1089-currency-symbol-literal7-class-usage; conformance:cases/12.3.7-SPECIAL-NAMES/pb1089_currency_literal7_class_pairings; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/g2002-alphanumeric-currency-string-national-refused; conformance:cases/12.3.7-SPECIAL-NAMES/currency_symbol_inherited_national; conformance:cases/12.3.7-SPECIAL-NAMES/currency-symbol-alphanumeric-under-national-group",
  "notes": "§2014:12.3.6.2 SR28. National string with a display item: this refusal (COBOL2883). Alphanumeric string with a national item: g2002-alphanumeric-currency-string-national-refused. Matched pairs edit: the pb1089 cases."
 }

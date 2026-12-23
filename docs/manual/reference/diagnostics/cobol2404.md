@@ -34,12 +34,17 @@ An EXTERNAL, GLOBAL or OCCURS clause is written on an entry whose level the clau
   entries whose level-number is 01 in the File Section or the Working-Storage Section, file description entries, or report
   description entries.";
 - an EXTERNAL clause below level 01, outside working-storage, or in the same entry as REDEFINES (or, from COBOL-2002,
-  BASED).
+  BASED);
+- at COBOL-2023, a TYPE clause that names an external type declaration, on an entry where the EXTERNAL clause itself is not
+  allowed: a linkage or local-storage record, a record of a file that is not external, a BASED entry, or an entry without
+  a data-name. A record described with an external type is external under
+  [§2023:13.18.22.4 GR3](../../../standard/2023/clause-13-18-22/#13-18-22-4-gr3).
 
 COBOL-2023 states the same placements in §2023:13.16.3 SR5 to SR7 and in the rules of each clause.
 
 To fix it, put a table under a level 01 group and give the OCCURS clause to a subordinate entry. Write GLOBAL and
-EXTERNAL on the level 01 record that holds the item.
+EXTERNAL on the level 01 record that holds the item. For a parameter or a local item, use a type declaration without the
+EXTERNAL clause.
 <!-- /hand:cause -->
 
 ## Example
