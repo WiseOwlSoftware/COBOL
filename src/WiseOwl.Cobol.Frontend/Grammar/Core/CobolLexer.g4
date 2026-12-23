@@ -1050,8 +1050,9 @@ PIC_COMMENT : '*>' ~[\n]* { OnCommentStart(); } -> skip ;
 PIC_STRING  : ( ~[ \n.] | '.' ~[ \n] )+ { OnPictureString(); } ;
     // Matches: any non-whitespace-non-period char,
     //      OR: a period followed by a non-whitespace char (embedded decimal)
-    // Post-action (OnPictureString): a trailing separator period or ','/';' clause separator (§2023:8.3.5 SR2) the greedy
-    //   match took is given back; a match that was the IS keyword and its separator (`PICTURE IS, X(2)`) is the IS.
+    // Post-action (OnPictureString): a separator period (the last '.' of a run, when the run's length put it inside the
+    //   match) or ','/';' clause separator (§2023:8.3.5 SR2) the greedy match took is given back; a match that was the
+    //   IS keyword and its separator (`PICTURE IS, X(2)`) is the IS.
 // ⛔ THE MODE IS TOTAL: A SEPARATOR PERIOD WHERE THE CHARACTER-STRING SHOULD BE ENDS IT (kb/Work PB4233). A '.' followed
 // by a space, a line end or the end of the text is the separator period (§2023:8.3.5 SR3), which PIC_STRING cannot start, so
 // `01 X PIC.` matched no rule here: ANTLR reported it on the console, outside the diagnostics, dropped the period and

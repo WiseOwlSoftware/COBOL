@@ -3,7 +3,7 @@
  "rule-digest": "a9fbf394fc76",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolLexer.g4#IDENTIFIER",
- "test-ref": "conformance:cases/8.3.1-General/GR-8_3_1-p2",
+ "test-ref": "conformance:cases/8.3.1-General/GR-8_3_1-p2; conformance:wiseowl/cases/8.3.1-General/pb8168_relational_operator_without_spaces",
  "editions": "85,2002,2014,2023",
  "notes": "§2023:8.3.1 p2. A-B is one word, A - B three character-strings."
 }

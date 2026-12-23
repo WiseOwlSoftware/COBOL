@@ -121,6 +121,12 @@ public sealed class KeywordSpellingDriftTests
     [InlineData("01 W PIC 999,; VALUE ZERO.", "COBOL2419")]
     [InlineData("01 W PIC 999., VALUE ZERO.", "COBOL2419")]
     [InlineData("01 W PIC 999.; VALUE ZERO.", "COBOL2419")]
+    // Of a run of periods the last is the separator period: 99.. and 99... are strings with two and three symbols '.'.
+    [InlineData("01 W PIC 99...", "the symbol '.' appears 2 times")]
+    [InlineData("01 W PIC 99....", "the symbol '.' appears 3 times")]
+    // A ';' no space follows is no separator but a character of the string, and no picture symbol.
+    [InlineData("01 W PIC 99; VALUE ZERO.", "")]
+    [InlineData("01 W PIC 99;.", "COBOL0808")]
     public void PictureTrailingSymbol_IsFollowedByTheSeparatorPeriod(string entry, string expected)
     {
         var (ok, errors) = Compile($"""
