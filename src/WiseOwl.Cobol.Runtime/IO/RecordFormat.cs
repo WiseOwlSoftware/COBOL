@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using System.Globalization;
 using System.Text;
 
 namespace WiseOwl.Cobol.Runtime.IO;
@@ -42,13 +41,13 @@ public enum RecordStepKind : byte
     /// already (selected by CHARACTER, nothing to format), converted by an alphanumeric CODE-SET alphabet (§2023:13.18.13.4 GR4).</summary>
     Display = 1,
 
-    /// <summary>Class numeric, usage display (CHARACTER): formatted as a leading separate sign and the digits (GR8).</summary>
+    /// <summary>Class numeric, usage display (CHARACTER): formatted as a leading separate sign and the digits (GR8, <see cref="ExternalNumber"/>).</summary>
     Zoned = 2,
 
     /// <summary>Class numeric, usage national (CHARACTER): the same text as <see cref="Zoned"/>, in national positions.</summary>
     NationalNumeric = 3,
 
-    /// <summary>Class numeric, binary or packed decimal (NUMERIC): the same text as <see cref="Zoned"/>, over the digits the
+    /// <summary>Class numeric, binary or packed decimal (NUMERIC): a leading separate sign and the digits the
     /// representation can hold.</summary>
     Numeric = 4,
 
@@ -145,13 +144,12 @@ public sealed class RecordPlan
 /// docs/conformance/7/DOC-A.1-84.md): a selected item becomes TEXT, and the text of every item is as wide as its item
 /// needs for any value it can hold, so a record's external length is fixed by its record description entry and the
 /// plan alone. A numeric item (CHARACTER for display and national, NUMERIC for binary, packed decimal and floating-point)
-/// is its sign, <c>+</c> or <c>-</c> and always present for a signed item (GR8: "Signs are presented as SIGN IS LEADING
-/// SEPARATE"), then its UNSCALED digits, zero-filled to the digit count; the decimal point stays implied. A floating-point
-/// item is the sign and an <c>E</c> exponent form of 17 (binary64) or 9 (binary32) significant digits, which restores the
-/// value exactly. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic, alphanumeric or national item is itself. An item
+/// is the text <see cref="ExternalNumber"/> states: its sign, <c>+</c> or <c>-</c> (GR8: "Signs are presented as SIGN IS LEADING
+/// SEPARATE"), then its UNSCALED digits, the decimal point staying implied, and content that is no such number in a form that
+/// keeps it. A BIT item is one <c>0</c> or <c>1</c> for each bit. An alphabetic, alphanumeric or national item is itself. An item
 /// no kind selects, and the bytes between items, cross the medium as they are (GR7). Reading restores each selected item
-/// to the same internal representation (GR11); the exclusions, Annex A.1 item 85: the filler bits that complete a byte of
-/// BIT items are restored as zero, and a signed zero is restored as positive.</para>
+/// to the same internal representation (GR11), whatever its content; the exclusions are Annex A.1 item 85's: the filler bits that
+/// complete a byte of BIT items are restored as zero, and a CODE-SET alphabet's highest code unit reads back as HIGH-VALUE.</para>
 /// <para><b>CODE-SET with SELECT WHEN</b> (§2023:13.18.13.4 GR4): the alphabet converts, for the selected entry only, each
 /// item described with usage display; and after FORMAT on output, before it on input (GR5), so the text an item is formatted
 /// to is converted too.</para>
@@ -306,7 +304,7 @@ public sealed class RecordFormat
         /// <summary>An alphanumeric character the CODE-SET alphabet does not represent (§2023:13.18.13.4 GR6b).</summary>
         CharacterWithoutImage,
 
-        /// <summary>The external text of an item is not the representation of a value of the item (a record this
+        /// <summary>The external text of an item is not the representation of any content of the item (a record this
         /// implementation did not write).</summary>
         NotRepresentable,
     }
@@ -462,14 +460,14 @@ public sealed class RecordFormat
             case RecordStepKind.Display:
                 return Converted(window, out piece);
             case RecordStepKind.Zoned:
-                return Converted(Formats(step.Kind) ? ExternalNumber(window, step.Profile) : window, out piece);
+                return Converted(Formats(step.Kind) ? ExternalNumber.TextOf(window, step.Profile) : window, out piece);
             case RecordStepKind.NationalNumeric:
-                piece = Formats(step.Kind) ? NationalText(ExternalNumber(NationalDigits(window), step.Profile)) : window;
+                piece = Formats(step.Kind) ? NationalText(ExternalNumber.TextOf(NationalCharacters(window), step.Profile)) : window;
                 return true;
             case RecordStepKind.Numeric:
             case RecordStepKind.Float:
                 if (!Formats(step.Kind)) { piece = window; return true; }
-                return Converted(step.Kind is RecordStepKind.Float ? ExternalFloat(window, step.Profile) : ExternalNumber(window, step.Profile), out piece);
+                return Converted(step.Kind is RecordStepKind.Float ? ExternalNumber.FloatTextOf(window, step.Profile) : ExternalNumber.TextOf(window, step.Profile), out piece);
             case RecordStepKind.BitRun:
                 if (!Formats(step.Kind)) { piece = window; return true; }
                 var bits = new StringBuilder();
@@ -581,13 +579,13 @@ public sealed class RecordFormat
             case RecordStepKind.Display:
                 return Restored(text);
             case RecordStepKind.Zoned:
-                return Formats(step.Kind) ? InternalNumber(Restored(text), step.Profile) : Restored(text);
+                return Formats(step.Kind) ? ExternalNumber.ImageOf(Restored(text), step.Profile) : Restored(text);
             case RecordStepKind.NationalNumeric:
-                return Formats(step.Kind) ? NationalText(InternalNumber(NationalDigits(text), step.Profile)) : text;
+                return Formats(step.Kind) ? NationalText(ExternalNumber.ImageOf(NationalCharacters(text), step.Profile)) : text;
             case RecordStepKind.Numeric:
-                return Formats(step.Kind) ? InternalNumber(Restored(text), step.Profile) : text;
+                return Formats(step.Kind) ? ExternalNumber.ImageOf(Restored(text), step.Profile) : text;
             case RecordStepKind.Float:
-                return Formats(step.Kind) ? InternalFloat(Restored(text), step.Profile) : text;
+                return Formats(step.Kind) ? ExternalNumber.FloatImageOf(Restored(text), step.Profile) : text;
             case RecordStepKind.BitRun:
                 if (!Formats(step.Kind)) return text;
                 var run = new char[step.Length];
@@ -615,9 +613,9 @@ public sealed class RecordFormat
         if (!Formats(step.Kind)) return step.Length;
         return step.Kind switch
         {
-            RecordStepKind.Zoned or RecordStepKind.Numeric => NumberWidth(step.Profile),
-            RecordStepKind.NationalNumeric => NumberWidth(step.Profile) * NationalImage.BytesPerNational,
-            RecordStepKind.Float => FloatWidth(step.Profile),
+            RecordStepKind.Zoned or RecordStepKind.Numeric => ExternalNumber.Width(step.Profile, step.Length),
+            RecordStepKind.NationalNumeric => ExternalNumber.Width(step.Profile, step.Length / NationalImage.BytesPerNational) * NationalImage.BytesPerNational,
+            RecordStepKind.Float => ExternalNumber.FloatWidth(step.Profile),
             RecordStepKind.BitRun => BitCount(step),
             _ => step.Length,
         };
@@ -630,100 +628,8 @@ public sealed class RecordFormat
         return bits;
     }
 
-    // ── The text of a number ─────────────────────────────────────────────────────────────────────────────────────────
-
-    /// <summary>The digits an item's external text holds: enough for any value its representation can hold, never fewer than its
-    /// PICTURE's digits (a binary item without truncation holds more than its picture says).</summary>
-    private static int DigitsOf(in NumProfile profile)
-    {
-        int capacity = profile.ByteForm switch
-        {
-            NumericByteForm.Binary => DecimalDigits(profile.StorageLength * 8, profile.Signed),
-            NumericByteForm.Packed => profile.StorageLength * 2 - 1,
-            NumericByteForm.PackedNoSign => profile.StorageLength * 2,
-            _ => 0,
-        };
-        return Math.Max(profile.Digits, capacity);
-    }
-
-    /// <summary>The decimal digits of the largest magnitude a two's-complement or unsigned integer of <paramref name="bits"/> bits holds.</summary>
-    private static int DecimalDigits(int bits, bool signed)
-    {
-        var max = signed ? (UInt128)1 << (bits - 1 > 127 ? 127 : bits - 1) : bits >= 128 ? UInt128.MaxValue : ((UInt128)1 << bits) - 1;
-        if (signed && bits > 128) max = UInt128.MaxValue;
-        return max.ToString(CultureInfo.InvariantCulture).Length;
-    }
-
-    private static int NumberWidth(in NumProfile profile) => (profile.Signed ? 1 : 0) + DigitsOf(profile);
-
-    private static int FloatWidth(in NumProfile profile) => profile.ByteForm is NumericByteForm.Ieee32 ? 16 : 24;
-
-    /// <summary>A numeric item's external text: its sign (when it is signed) and its unscaled digits.</summary>
-    private static string ExternalNumber(string imageWindow, in NumProfile profile)
-    {
-        UInt128 magnitude;
-        bool negative;
-        if (profile.ImageExceedsInt128)
-        {
-            magnitude = CobolNum.ParseImageU128(imageWindow, profile);
-            negative = false;
-        }
-        else
-        {
-            var value = CobolNum.ParseImage(imageWindow, profile);
-            negative = value < 0;
-            magnitude = negative ? (UInt128)(-(value + 1)) + 1 : (UInt128)value;
-        }
-        string digits = magnitude.ToString(CultureInfo.InvariantCulture).PadLeft(DigitsOf(profile), '0');
-        if (digits.Length > DigitsOf(profile)) throw new FormatException("the value does not fit the item's external digits");
-        return profile.Signed ? (negative ? "-" : "+") + digits : digits;
-    }
-
-    /// <summary>The internal image of a numeric item whose external text is <paramref name="text"/>.</summary>
-    private static string InternalNumber(string text, in NumProfile profile)
-    {
-        bool negative = false;
-        int from = 0;
-        if (profile.Signed)
-        {
-            if (text.Length == 0 || text[0] is not ('+' or '-')) throw new FormatException("a signed item's external text opens with its sign");
-            negative = text[0] == '-';
-            from = 1;
-        }
-        if (text.Length - from != DigitsOf(profile)) throw new FormatException("the external text is not as wide as the item's digits");
-        UInt128 magnitude = 0;
-        for (int i = from; i < text.Length; i++)
-        {
-            if (text[i] is < '0' or > '9') throw new FormatException("an external digit is not 0 - 9");
-            magnitude = magnitude * 10 + (UInt128)(text[i] - '0');
-        }
-        if (profile.ImageExceedsInt128) return CobolNum.FormatImage(magnitude, profile);
-        if (magnitude > (UInt128)Int128.MaxValue) throw new FormatException("the external digits exceed the item");
-        var value = (Int128)magnitude;
-        return CobolNum.FormatImage(negative ? -value : value, profile);
-    }
-
-    private static string ExternalFloat(string imageWindow, in NumProfile profile)
-    {
-        double value = CobolNum.ParseImageFloat(imageWindow, profile);
-        if (!double.IsFinite(value)) throw new FormatException("a floating-point item holding a non-finite value has no external text");
-        string body = profile.ByteForm is NumericByteForm.Ieee32
-            ? Math.Abs((float)value).ToString("E8", CultureInfo.InvariantCulture)
-            : Math.Abs(value).ToString("E16", CultureInfo.InvariantCulture);
-        return (double.IsNegative(value) ? "-" : "+") + body;
-    }
-
-    private static string InternalFloat(string text, in NumProfile profile)
-    {
-        if (text.Length == 0 || text[0] is not ('+' or '-')) throw new FormatException("a floating-point item's external text opens with its sign");
-        double value = double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture);
-        return profile.ByteForm is NumericByteForm.Ieee32
-            ? CobolNum.FormatImageSingle((float)value, profile)
-            : CobolNum.FormatImageFloat(value, profile);
-    }
-
-    /// <summary>The narrow characters of a national window's UTF-16BE byte pairs (a digit or a sign).</summary>
-    private static string NationalDigits(string window) => NationalImage.ReadWindow(window, 0, window.Length / NationalImage.BytesPerNational);
+    /// <summary>The characters of a national window's UTF-16BE byte pairs.</summary>
+    private static string NationalCharacters(string window) => NationalImage.ReadWindow(window, 0, window.Length / NationalImage.BytesPerNational);
 
     /// <summary>The UTF-16BE byte pairs of a run of national positions.</summary>
     private static string NationalText(string text) => NationalImage.Bytes(text);

@@ -330,14 +330,176 @@ public sealed class RecordFormatTests
         Assert.False(format.SelectedIsNational("?..."));   // none selected: the statement that writes it is refused with 45
     }
 
-    [Fact]
-    public void AnExternalNumberThatIsNoValue_IsNotRepresentable()
+    /// <summary>The image that holds <paramref name="bytes"/>.</summary>
+    private static string Bytes(params byte[] bytes) => string.Concat(bytes.Select(StorageByte.ToChar));
+
+    private static RecordFormat OneItem(RecordStepKind kind, int length, NumProfile p) =>
+        new(RecordFormatKinds.Character | RecordFormatKinds.Numeric, [new RecordPlan(length, new RecordStep(kind, 0, length, p))], -1);
+
+    private static NumProfile Of(NumericByteForm form, int digits, int bytes, bool signed) => new()
     {
-        var p = Zoned(3, signed: true);
-        var plan = new RecordPlan(3, new RecordStep(RecordStepKind.Zoned, 0, 3, p));
-        var format = new RecordFormat(RecordFormatKinds.Character, [plan], -1);
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("+1X3", out _));
-        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("1234", out _));   // no sign
+        Digits = digits, FractionDigits = 0, Signed = signed, ByteForm = form, StorageLength = bytes,
+        Truncation = form is NumericByteForm.Binary ? NumericTruncation.BinaryCapacity : NumericTruncation.PackedDecimal,
+    };
+
+    /// <summary>The two-byte numeric items: each kind of sign, each byte form, each sign convention.</summary>
+    public static TheoryData<string, RecordStepKind, NumProfile, int> TwoByteItems()
+    {
+        var items = new TheoryData<string, RecordStepKind, NumProfile, int>
+        {
+            // The width of the text: the item's characters, a sign position where the item has none of its own; two half-bytes a byte; the digits of the largest magnitude.
+            { "PIC 99", RecordStepKind.Zoned, Zoned(2), 2 },
+            { "PIC S9 SIGN LEADING SEPARATE", RecordStepKind.Zoned, Zoned(1, true, NumericSign.LeadingSeparate), 2 },
+            { "PIC S9 SIGN TRAILING SEPARATE", RecordStepKind.Zoned, Zoned(1, true, NumericSign.TrailingSeparate), 2 },
+            { "PIC S9(3) PACKED-DECIMAL", RecordStepKind.Numeric, Of(NumericByteForm.Packed, 3, 2, true), 4 },
+            { "PIC 9(3) PACKED-DECIMAL", RecordStepKind.Numeric, Of(NumericByteForm.Packed, 3, 2, false), 4 },
+            { "PIC 9(3) PACKED-DECIMAL WITH NO SIGN", RecordStepKind.Numeric, Of(NumericByteForm.PackedNoSign, 3, 2, false), 4 },
+            { "PIC S9(4) BINARY", RecordStepKind.Numeric, Of(NumericByteForm.Binary, 4, 2, true), 6 },
+            { "PIC 9(4) BINARY", RecordStepKind.Numeric, Of(NumericByteForm.Binary, 4, 2, false), 5 },
+        };
+        foreach (var encoding in Enum.GetValues<SignEncoding>())
+            foreach (var sign in new[] { NumericSign.TrailingOverpunch, NumericSign.LeadingOverpunch })
+                items.Add($"PIC S99 {sign} {encoding}", RecordStepKind.Zoned, Zoned(2, true, sign) with { SignEncoding = encoding }, 3);
+        return items;
+    }
+
+    [Theory]
+    [MemberData(nameof(TwoByteItems))]
+    public void EveryContentOfANumericItem_IsRestored(string name, RecordStepKind kind, NumProfile item, int width)
+    {
+        // §2023:13.18.24.4 GR11: "restored to the same internal representation". It excepts no content, so all 65,536 are asked.
+        var format = OneItem(kind, 2, item);
+        for (int content = 0; content <= ushort.MaxValue; content++)
+        {
+            string image = Bytes((byte)(content >> 8), (byte)content);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+            Assert.True(external.Length == width, $"{name} {content:X4}: [{external}]");
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+            Assert.True(image == restored, $"{name} {content:X4}: [{external}]");
+        }
+    }
+
+    [Theory]
+    [InlineData(NumericByteForm.Zoned)]
+    [InlineData(NumericByteForm.Packed)]
+    public void EveryContentOfANumericItem_IsRestoredThroughACodeSet(NumericByteForm form)
+    {
+        // §2023:13.18.13.4 GR5: formatting then conversion on output, conversion then formatting on input. EBCDIC has a code for each of the 256 characters.
+        Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+        char[] ebcdic = Encoding.GetEncoding(37).GetChars([.. Enumerable.Range(0, 256).Select(b => (byte)b)]);
+        bool zoned = form is NumericByteForm.Zoned;
+        var step = new RecordStep(zoned ? RecordStepKind.Zoned : RecordStepKind.Numeric, 0, 2, zoned ? Zoned(2, true) : Of(form, 3, 2, true));
+        var format = new RecordFormat(RecordFormatKinds.Character | RecordFormatKinds.Numeric, [new RecordPlan(2, step)], -1, ebcdic);
+        for (int content = 0; content <= ushort.MaxValue; content++)
+        {
+            string image = Bytes((byte)(content >> 8), (byte)content);
+            Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+            Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+            // DOC-A.1-85 (b): U+009F is the character of the alphabet's highest code unit, which reads back as HIGH-VALUE. A packed item's text never holds it.
+            string expected = zoned ? image.Replace('\u009F', NativeCollatingSequence.HighValue) : image;
+            Assert.True(expected == restored, $"{form} {content:X4}");
+        }
+    }
+
+    [Fact]
+    public void EveryContentOfANationalNumericItem_IsRestored()
+    {
+        // The same text in national positions; a character no digit is, in either position, is kept.
+        foreach (var sign in new[] { NumericSign.LeadingSeparate, NumericSign.TrailingSeparate, NumericSign.TrailingOverpunch })
+        {
+            var format = OneItem(RecordStepKind.NationalNumeric, 4, Zoned(sign is NumericSign.TrailingOverpunch ? 2 : 1, true, sign));
+            foreach (string content in new[] { "+1", "1-", "-0", "  ", "\0\0", "\u4E2D1", "1}", "12", "\uD83D\uDE00" })
+            {
+                string image = NationalImage.Bytes(content);
+                Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+                Assert.Equal(sign is NumericSign.TrailingOverpunch ? 6 : 4, external.Length);
+                Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+                Assert.Equal(image, restored);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(16, true)]
+    [InlineData(16, false)]
+    [InlineData(8, true)]
+    [InlineData(8, false)]
+    public void TheLimitsOfABinaryItem_AreRestored(int bytes, bool signed)
+    {
+        var format = OneItem(RecordStepKind.Numeric, bytes, Of(NumericByteForm.Binary, bytes == 16 ? 31 : 18, bytes, signed));
+        foreach (byte first in new byte[] { 0x00, 0x7F, 0x80, 0xFF })
+            foreach (byte rest in new byte[] { 0x00, 0x01, 0xFF })
+            {
+                string image = Bytes([first, .. Enumerable.Repeat(rest, bytes - 1)]);
+                Assert.Equal(RecordFormat.Failure.None, format.ToExternal(image, out string external));
+                Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+                Assert.Equal(image, restored);
+            }
+    }
+
+    public static TheoryData<RecordStepKind, NumProfile, string, string> Texts()
+    {
+        var zoned = Zoned(2, true);
+        var packed = Of(NumericByteForm.Packed, 3, 2, true);
+        var unsigned = Of(NumericByteForm.Packed, 3, 2, false);
+        return new()
+        {
+            // docs/conformance/7/DOC-A.1-84.md (b): what each sign position says.
+            { RecordStepKind.Zoned, zoned, "1B", "+12" },
+            { RecordStepKind.Zoned, zoned, "1K", "-12" },
+            { RecordStepKind.Zoned, zoned, "0}", "-00" },
+            { RecordStepKind.Zoned, zoned, "12", " 12" },
+            { RecordStepKind.Zoned, zoned, "  ", "   " },
+            { RecordStepKind.Zoned, Zoned(1, true, NumericSign.TrailingSeparate), "1-", "-1" },
+            { RecordStepKind.Numeric, packed, Bytes(0x12, 0x3C), "+123" },
+            { RecordStepKind.Numeric, packed, Bytes(0x00, 0x0D), "-000" },
+            { RecordStepKind.Numeric, packed, Bytes(0x12, 0x3F), " 123" },
+            { RecordStepKind.Numeric, packed, Bytes(0x20, 0x20), "0202" },
+            { RecordStepKind.Numeric, packed, Bytes(0xAB, 0xCE), "EABC" },
+            { RecordStepKind.Numeric, unsigned, Bytes(0x12, 0x3F), " 123" },
+            { RecordStepKind.Numeric, unsigned, Bytes(0x12, 0x3C), "+123" },
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(Texts))]
+    public void TheSignPosition_SaysWhichRepresentationTheItemHolds(RecordStepKind kind, NumProfile item, string image, string text)
+    {
+        Assert.Equal(RecordFormat.Failure.None, OneItem(kind, 2, item).ToExternal(image, out string external));
+        Assert.Equal(text, external);
+    }
+
+    [Theory]
+    [InlineData(RecordStepKind.Zoned, "+1X")]    // a sign is followed by digits
+    [InlineData(RecordStepKind.Zoned, "123")]    // no sign position
+    [InlineData(RecordStepKind.Numeric, "C123")] // C is written +
+    [InlineData(RecordStepKind.Numeric, "+12G")] // no half-byte
+    public void AnExternalNumberNoContentHas_IsNotRepresentable(RecordStepKind kind, string text)
+    {
+        var item = kind is RecordStepKind.Zoned ? Zoned(2, signed: true) : Of(NumericByteForm.Packed, 3, 2, true);
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(kind, 2, item).ToInternal(text, out _));
+    }
+
+    [Theory]
+    [InlineData("+32768")] // the item holds -32768 to +32767
+    [InlineData("-32769")]
+    [InlineData("-00000")] // two's complement has one zero
+    [InlineData(" 00001")]
+    public void ABinaryTextOutsideTheItem_IsNotRepresentable(string text) =>
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, OneItem(RecordStepKind.Numeric, 2, Of(NumericByteForm.Binary, 4, 2, true)).ToInternal(text, out _));
+
+    [Fact]
+    public void ANegativeFloatingPointZero_IsRestored_AndANonFiniteValueHasNoText()
+    {
+        var item = Float64();
+        var format = OneItem(RecordStepKind.Float, 8, item);
+        string zero = CobolNum.FormatImageFloat(-0.0, item);
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal(zero, out string external));
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(external, out string restored));
+        Assert.Equal(zero, restored);
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToExternal(CobolNum.FormatImageFloat(double.NaN, item), out _));
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToExternal(CobolNum.FormatImageFloat(double.NegativeInfinity, item), out _));
+        Assert.Equal(RecordFormat.Failure.NotRepresentable, format.ToInternal("+1.0000000000000000E+999", out _));
     }
 
     /// <summary>A count in the record, then a table of 1 TO 3 occurrences of one two-digit item, each occurrence guarded by the count.</summary>
