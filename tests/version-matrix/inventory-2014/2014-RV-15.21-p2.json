@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.21-p2",
+ "rule-digest": "3a070140af31",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#Build; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#Uniform",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_19-p2",
+ "notes": "Integer: 15_19-p2 passes DAY-OF-INTEGER to MOD, INTEGER-OF-DAY and FACTORIAL (a numeric function is refused at an integer position, §2014:8.4.2.2.2 SR11)."
+}

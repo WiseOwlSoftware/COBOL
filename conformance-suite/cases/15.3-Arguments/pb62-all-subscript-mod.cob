@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb62-all-subscript-mod
-*> rules: [AR-15.3-14]
+*> rules: [AR-15.3-14, 2014-AR-15.3-p6]
 *> source-format: free
 *> portable: unverified
 *>---

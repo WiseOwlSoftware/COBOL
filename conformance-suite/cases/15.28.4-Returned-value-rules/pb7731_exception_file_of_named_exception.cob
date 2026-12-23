@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7731_exception_file_of_named_exception
       *> rules: [RV-15.28.4-1, RV-15.29.4-1, 2014-RV-15.25.2-1,
-      *>    2014-RV-15.26.2-1]
+      *>    2014-RV-15.26.2-1, 2014-RV-15.6-T22.19, 2014-RV-15.6-T22.20]
       *> accept: {from: 2014}
       *> portable: unverified
       *> source-format: fixed

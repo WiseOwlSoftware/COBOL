@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb252_native_carrier_boundary
-*> rules: [RV-15.76.4-1, RV-15.88.4-1, 2014-RV-15.71.3-1]
+*> rules: [RV-15.76.4-1, RV-15.88.4-1, 2014-RV-15.71.3-1,
+*>    2014-RV-15.6-T22.75]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

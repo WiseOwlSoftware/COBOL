@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-15_4-p4
-      *> rules: [2002-GR-15.4-p4]
-      *> accept: [2002]
+      *> rules: [2002-GR-15.4-p4, 2014-GR-15.5.3-p1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.4 p4 (Intrinsic functions). An output test: the

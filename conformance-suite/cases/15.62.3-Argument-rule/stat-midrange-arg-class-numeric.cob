@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: stat-midrange-arg-class-numeric
-*> rules: [AR-15.62.3-1, 2014-AR-15.58.2-1]
+*> rules: [AR-15.62.3-1, 2014-AR-15.58.2-1, 2014-RV-15.6-T22.52]
 *> source-format: free
 *> portable: unverified
 *>---

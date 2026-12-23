@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb870_start_first_last_relative_ecio_checked
       *> rules: [GR-14.9.41.4-11, GR-14.9.41.4-12, GR-9.1.14-1,
-      *>    GR-9.1.14-2, GR-9.1.14-3, GR-9.1.13.7-7]
-      *> accept: [2002, 2023]
+      *>    GR-9.1.14-2, GR-9.1.14-3, GR-9.1.13.7-7, 2014-GR-14.7.2-p1]
+      *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
       *> portable: unverified

@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.20-p2",
+ "rule-digest": "2cddacd77171",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_18-p2-2",
+ "notes": "Integer: 15_18-p2-2 passes it to MOD and INTEGER-OF-DATE (a numeric function is refused at an integer position, §2014:8.4.2.2.2 SR11)."
+}

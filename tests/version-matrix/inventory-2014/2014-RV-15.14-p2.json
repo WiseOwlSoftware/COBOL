@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-RV-15.14-p2",
+ "rule-digest": "327acfafb145",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/IntrinsicCatalog.cs#IntrinsicCatalog; src/WiseOwl.Cobol.Compiler/Binding/IntrinsicArgumentRules.cs#IntrinsicArgumentRules",
+ "test-ref": "conformance:cases/15@2002-Intrinsic-functions/2002-RV-15_13-p2",
+ "notes": "Alphanumeric: CHAR(67)(1:1) is reference-modified and moved to PIC X (a numeric or national typing is refused)."
+}

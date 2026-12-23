@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c11_invalid_key_ec_set
-      *> rules: [GR-9.1.14-1, 2014-GR-9.1.12-4]
+      *> rules: [GR-9.1.14-1, 2014-GR-9.1.12-4, 2014-GR-14.7.2-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

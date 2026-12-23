@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-testnumval-argument-classes
-      *> rules: [2002-AR-15.75.2-1, 2014-AR-15.86.2-1]
+      *> rules: [2002-AR-15.75.2-1, 2014-AR-15.86.2-1,
+      *>    2014-RV-15.6-T22.80]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

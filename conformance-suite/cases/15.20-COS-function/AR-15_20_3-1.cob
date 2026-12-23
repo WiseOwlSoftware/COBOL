@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_20_3-1
-      *> rules: [AR-15.20.3-1]
-      *> accept: {from: 2023}
+      *> rules: [AR-15.20.3-1, 2014-RV-15.17-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:15.20.3 AR1 (COS function). An output test: the program

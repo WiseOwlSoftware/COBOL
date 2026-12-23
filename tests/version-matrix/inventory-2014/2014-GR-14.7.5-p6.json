@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.7.5-p6",
+ "rule-digest": "67c997dc2e93",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/CorrespondingEmitter.cs#Deferred",
+ "test-ref": "conformance:cases/14.7@2014-Common-phrases-and-features-for-statements/2014-GR-14_7_5-p6; conformance:cases/14.6@2002-Common-phrases-and-features-for-statements/2002-GR-14_6_5-p6; conformance:cases/14.9.2-ADD/pb230_incompatible_corresponding",
+ "notes": "§2014:14.7.5 p6. Arms: MOVE (2002-GR-14_6_5-p6, pb230); ADD (pb230); SUBTRACT (this case: CAUGHT and B=  7)."
+}

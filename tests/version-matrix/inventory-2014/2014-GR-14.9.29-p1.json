@@ -1,0 +1,8 @@
+{
+ "rule-id": "2014-GR-14.9.29-p1",
+ "rule-digest": "86473a387c0b",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Lowering/Verbs/ReadEmitter.cs#EmitRead; src/WiseOwl.Cobol.Lowering/Verbs/KeyedIoEmitter.cs#EmitRead; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadShared; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#ReadKeyedShared",
+ "test-ref": "conformance:cases/14.8@2002-Statements/2002-GR-14_8_29-p1; conformance:cases/14.8.29@2002-READ-STATEMENT/g2_read_record_available",
+ "notes": "§2014:14.9.29 p1. Arms: sequential next record (AAA, BBB, CCC order); random specified record (g2 RND IX-D=D001 after a read of K002)."
+}
