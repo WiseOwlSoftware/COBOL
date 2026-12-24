@@ -32,13 +32,10 @@ using Core = CobolParserCore;
 /// <c>UsageInheritancePass</c>. So the pass sits right after it, beside the §2023:13.18.1.3 SR1 ALIGNED screen for the
 /// same reason.</para>
 ///
-/// <para><b>Why the subject is the entry that WROTE the clause.</b> <see cref="DataItem.OwnSign"/> is also written
-/// by the description copies — a TYPE subject assumes its template's clause (§2023:13.18.57.4 GR1) and a SAME AS
-/// subject a group-level clause of data-name-1's ancestor (§2023:13.18.49.4 GR5) — and neither is a SIGN clause the
-/// subject's entry specifies. The template is screened once where it is declared; re-screening its copy would
-/// report one source entry once per reference site, and screening a GR5-assumed ancestor clause on an
-/// alphanumeric subject would refuse legal source. So only the entries whose own written clauses hold a SIGN clause
-/// (<see cref="DataItem.Written"/>) are screened.</para>
+/// <para><b>The subject is the entry the clause is SPECIFIED for.</b> That is the entry that writes it, and the subject of a SAME AS clause
+/// that has it from data-name-1 or from a group above data-name-1 (§2023:13.18.49.4 GR1, GR5). A TYPE subject
+/// assumes its template's clause (§2023:13.18.57.4 GR1), and a copy reports only a fault its source does not have
+/// (<see cref="DataItem.FaultIsOfCopySource"/>).</para>
 /// </summary>
 public sealed partial class DataBinder
 {

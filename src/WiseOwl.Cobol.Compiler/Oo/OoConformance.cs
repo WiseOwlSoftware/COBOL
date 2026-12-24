@@ -281,6 +281,8 @@ public static class OoConformance
             yield return $"RETURNING: {cerr} vs {counterpart}";
         foreach (var rerr in RaisingMismatches(edition, m1, m2, counterpart))
             yield return rerr;
+        // A header item refused where it is written leaves no signature to compare (its report is the one).
+        if (m1.Binding!.HeaderItemRefused || m2.Binding!.HeaderItemRefused) yield break;
         if (m1.Binding!.Formals.Count != m2.Binding!.Formals.Count)
         {
             yield return $"{m1.Binding!.Formals.Count} formal(s) vs {counterpart}'s "

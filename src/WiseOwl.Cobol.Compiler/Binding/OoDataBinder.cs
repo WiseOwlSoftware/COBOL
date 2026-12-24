@@ -401,7 +401,9 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
             m.Binding!.Formals.Add(formal);
         }
         m.Binding!.Returning = header.Returning;
-        ScreenPropertyMethodHeader(m, definition, pd?.usingClause()?.usingParameter().Length ?? 0,
+        int usingCount = pd?.usingClause()?.usingParameter().Length ?? 0;
+        m.Binding!.HeaderItemRefused = header.Formals.Count != usingCount || m.HasReturning && header.Returning is null;
+        ScreenPropertyMethodHeader(m, definition, usingCount,
             m.Owner is { } owner ? $"class '{owner.DisplayName}'{(m.IsFactory ? " (FACTORY)" : "")}: " : "");
         // §2023:13.7.3 SR4: which of the method's linkage records its procedure division may reference — the ONE decision
         // the program/function arm takes at the same point (SR5 bars a FUNCTION's formals, so a method has none).
@@ -480,7 +482,7 @@ internal sealed class OoDataBinder(DataBinder data, OoUnitRole? role)
         }
         // The same of a header whose clauses are the ones the rule asks for and whose RETURNING item or one parameter the header
         // binding refused (a name no linkage entry declares, a type declaration): that report, at the header, is the one.
-        else if (get ? b.Returning is null : b.Formals.Count != 1) Edition.NoteEntryRefusalReported(m);
+        else if (b.HeaderItemRefused) Edition.NoteEntryRefusalReported(m);
 
         static bool IsActiveClassReference(DataItem? item) => item?.Pic?.ObjectRef is { Kind: ObjectRefKind.ActiveClass };
     }
