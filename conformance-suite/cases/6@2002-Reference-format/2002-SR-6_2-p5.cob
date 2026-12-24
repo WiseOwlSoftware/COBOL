@@ -1,32 +1,47 @@
       *>--- conformance-case
       *> id: 2002-SR-6_2-p5
-      *> rules: [2002-SR-6.2-p5]
-      *> accept: [2002]
+      *> rules: [2002-SR-6.2-p5, 2014-SR-6.3-p5, SR-6.3.1-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> §2002:6.2 p5 (Reference format). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by the review pass of the suite-2002 stage 1
-      *> (kb/Work PB7257), its verdict on the earlier test IMPLEMENTOR:
-      *> Margin R is immediately to the right of the rightmost character
-      *> position of the program-text area; what the text leaves to the
-      *> implementor, which this test does not show: "The rightmost
-      *> character position of the program-text area is a fixed position
-      *> defined by the implementor." This leaves open where margin R
-      *> falls, so only text kept within columns 8-72 is portable. The
-      *> test also DISPLAYs unedited numeric WS-NUM; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-000100 IDENTIFICATION DIVISION.
-000200 PROGRAM-ID. MARGINR.
-000300 DATA DIVISION.
-000400 WORKING-STORAGE SECTION.
-000500 01  WS-TEXT PIC X(11) VALUE "MARGIN R OK".
-000600 01  WS-NUM  PIC 9(3) VALUE 123.
-000700 01  WS-ED   PIC ZZ9.
-000800 PROCEDURE DIVISION.
-000900     DISPLAY WS-TEXT.
-001000     MOVE WS-NUM TO WS-ED.
-001100     DISPLAY WS-ED.
-001200     DISPLAY "AREA B TEXT".
-001300     STOP RUN.
+      *> §2002:6.2 p5: "Margin R is immediately to the right of the
+      *> rightmost character position of the program-text area. The
+      *> rightmost character position of the program-text area is a
+      *> fixed position defined by the implementor." §2002:6.2.4: "any
+      *> spaces at the end of the fixed-form continued line are part of
+      *> the literal", so a literal without its closing quotation mark
+      *> runs to margin R. Two literals that open in the same column
+      *> have the same length, whatever they hold before the break, and
+      *> one that opens four columns later is shorter by four. Neither
+      *> result depends on where the implementor puts margin R; it is
+      *> at column 72 or later, as every fixed-form program of the
+      *> suite assumes. The continued lines are short on purpose: a
+      *> compiler that takes the end of the line as the margin gets the
+      *> lengths 3 and 7.
+      *> The later texts have the same rule: §2014:6.3 p5, §2023:6.3.1
+      *> p5.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MARGR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  L1 PIC 9(4).
+       01  L2 PIC 9(4).
+       01  L3 PIC 9(4).
+       01  D PIC Z(3)9.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           COMPUTE L1 = FUNCTION LENGTH (                    "AB
+      -        "C")
+           COMPUTE L2 = FUNCTION LENGTH (                    "ABCDEF
+      -        "C")
+           COMPUTE L3 = FUNCTION LENGTH (                        "ABCDEF
+      -        "C")
+           IF L1 = L2
+               DISPLAY "SAME MARGIN, SAME LENGTH"
+           ELSE
+               DISPLAY "THE MARGIN MOVED WITH THE TEXT"
+           END-IF
+           COMPUTE D = L1 - L3
+           DISPLAY "FOUR COLUMNS LATER, SHORTER BY " D
+           STOP RUN.

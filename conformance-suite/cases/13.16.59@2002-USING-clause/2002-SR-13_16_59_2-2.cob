@@ -5,21 +5,13 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.59.2 SR2 (USING clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR2: identifier-1 shall be a permissible MOVE
-      *> sending operand to the screen item's PICTURE; WS-NUM 9(4) to
-      *> Z,ZZ9 is permitted, so the entry is valid; what the text leaves
-      *> to the implementor, which this test does not show: B.3 item 1:
-      *> 'the screen section, the screen format of the ACCEPT statement,
-      *> and the screen format of the DISPLAY statement are dependent on
-      *> the functionality of the processor'. Whether any screen I/O is
-      *> shown is left open, so only acceptance is portable (WiseOwl
-      *> COBOL's determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1);
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.59.2 SR2: "The category of the data item
+      *> referenced by identifier-1 shall be a permissible category as
+      *> a sending operand in a MOVE statement where the receiving
+      *> operand has the same PICTURE clause as the subject of the
+      *> entry." The legal side: an integer item is used by a
+      *> numeric-edited screen item, as MOVE allows. The test
+      *> 2002-SR-13_16_59_2-2-2 holds the refusal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. USINGT.
        DATA DIVISION.

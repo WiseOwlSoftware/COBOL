@@ -3,6 +3,6 @@
  "rule-digest": "7b909f2868b4",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Editions/CobolCharacterRepertoire.cs#CobolCharacterRepertoire",
- "test-ref": "conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_11-2",
- "notes": "§2002:C.2.1 Table 1 row 11 (Oriya) with §2002:8.1.2.1 GR4a: U+0B15, U+0B16 (within 0B13-0B28) and U+0B30 (within 0B2A-0B30) are extended letters accepted in user-defined words. The cited case's names are ASCII (X-KA, X-KHA, X-RA). CobolCharacterRepertoire's table holds the ranges."
+ "test-ref": "conformance:wiseowl/cases/C.2@2002-Rules/2002-GR-C_2_1-T1_11-2",
+ "notes": "§2002:C.2.1 Table 1 row 11 (Oriya) with §2002:8.1.2.1 GR4a: U+0B15, U+0B16 (within 0B13-0B28) and U+0B30 (within 0B2A-0B30) are extended letters accepted in user-defined words. The cited case's names are ASCII (X-KA, X-KHA, X-RA). CobolCharacterRepertoire's table holds the ranges. retired-witness: conformance:cases/C.2@2002-Rules/2002-GR-C_2_1-T1_11-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

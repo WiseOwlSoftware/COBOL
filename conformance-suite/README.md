@@ -23,7 +23,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
-| `harness/normalization-fixture.json` | The output normalization's cases: each input and the text both runners' normalizations make of it |
+| `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
 | `harness/computer-name-fixture.json` | The computer-name placeholder's cases: each source and what a substitution of `SUITE-COMPUTER` makes of it |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the computer-name it accepts (written over a test's `SUITE-COMPUTER`), how a diagnostic's line is read, file-name limits, crash codes |
 | `profiles/<compiler>.json` | What a compiler claims: its editions, the Annex A.4 modules and A.3 elements it supports (with the evidence; `versions` adds what another version of it provides), its Annex A.1 values, the words it reserves beyond the standard |
@@ -81,7 +81,9 @@ the tests pin.
   implementor determination), never copied from a run. `PROGRAM-ID`s are unique across both trees (.NET would serve a
   stale same-named assembly). UTF-8, no BOM, LF (`.gitattributes`); a library text may carry a UTF-16 or UTF-32 mark.
 - **The expectation.** An accepted test's `<id>.out` is its exact standard output, compared through
-  `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); a test that
+  `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); the `.out` of a
+  test that shows or accepts a screen holds its result lines, each found in order among the terminal's controls
+  (DESIGN-conformance-suite.md §3.3); a test that
   only proves translation ends in `STOP RUN` with an empty `.out`.
 - **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit

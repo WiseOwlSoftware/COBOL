@@ -5,22 +5,12 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.21.2 SR1 (FOREGROUND-COLOR clause). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR1: identifier-1 shall be described ... as an
-      *> unsigned integer data item. The permitted form (PIC 9, unsigned
-      *> integer) being accepted is the rule's portable effect; what the
-      *> text leaves to the implementor, which this test does not show:
-      *> B.3 item 1: "the screen section ... and the screen format of
-      *> the DISPLAY statement are dependent on the functionality of the
-      *> processor" leaves open whether and how a screen item is shown.
-      *> The test's DISPLAY of unedited numeric FG-COL is also
-      *> implementor-formed (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.21.2 SR1: "Identifier-1 shall be described in the
+      *> file, working-storage, local-storage, or linkage section as an
+      *> unsigned integer data item." The legal side: the color is an
+      *> unsigned integer item. The tests 2002-SR-13_16_21_2-1-2,
+      *> 2002-SR-13_16_21_2-1-3 and 2002-SR-13_16_21_2-1-4 hold the
+      *> refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FGCOL.
        DATA DIVISION.

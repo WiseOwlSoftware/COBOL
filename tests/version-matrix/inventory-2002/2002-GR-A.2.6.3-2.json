@@ -3,6 +3,6 @@
  "rule-digest": "32c85d8ef177",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Communication/MessageControlSession.cs#MessageControlSession.SendToDestinations",
- "test-ref": "conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-2-2",
- "notes": "§2002:A.2.6.3 GR2: each message begins at the next available position of a variable-length device, so two messages are two successive messages and the second does not overwrite the first. SEND HELLO and SEND WORLD to device DEV; DEV.out holds HELLO then WORLD (device model: docs/conformance/3.3 'Communication devices'). The cited case never executes SEND. MessageControlSession.SendToDestinations transmits each message in turn."
+ "test-ref": "conformance:wiseowl/cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-2-2",
+ "notes": "§2002:A.2.6.3 GR2: each message begins at the next available position of a variable-length device, so two messages are two successive messages and the second does not overwrite the first. SEND HELLO and SEND WORLD to device DEV; DEV.out holds HELLO then WORLD (device model: docs/conformance/3.3 'Communication devices'). The cited case never executes SEND. MessageControlSession.SendToDestinations transmits each message in turn. retired-witness: conformance:cases/A.2.6@2002-SEND-STATEMENT/2002-GR-A_2_6_3-2-2 (the test moved to the wiseowl tree, as its result is the implementor's)"
 }

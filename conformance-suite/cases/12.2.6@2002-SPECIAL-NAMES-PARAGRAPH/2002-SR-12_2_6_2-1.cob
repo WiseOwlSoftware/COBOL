@@ -5,21 +5,12 @@
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
-      *> §2002:12.2.6.2 SR1 (SPECIAL-NAMES paragraph). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: SR25: data-name-1 shall be an elementary unsigned
-      *> integer of 6 digits (or two 3-digit integers); the test uses
-      *> PIC 9(4) and DISPLAYs that numeric item; what the text leaves
-      *> to the implementor, which this test does not show: B.3: 'The
-      *> CURSOR and CRT STATUS clauses in the SPECIAL-NAMES paragraph,
-      *> the screen section ... are dependent on the functionality of
-      *> the processor' — whether a processor supports the clauses SR1
-      *> governs is open (WiseOwl COBOL's determination:
-      *> docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:12.2.6.2 SR1: "At the outer level of a source unit that
+      *> defines a class, the CURSOR and CRT STATUS clauses shall not
+      *> be specified." The legal side: the two clauses stand in a
+      *> program definition, where they are allowed. The tests
+      *> 2002-SR-12_2_6_2-1-2 and 2002-SR-12_2_6_2-1-3 hold the
+      *> refusals.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CRTPROG.
        ENVIRONMENT DIVISION.

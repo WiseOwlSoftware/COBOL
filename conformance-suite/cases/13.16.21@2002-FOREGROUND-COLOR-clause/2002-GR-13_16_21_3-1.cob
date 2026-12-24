@@ -1,44 +1,38 @@
-      *>--- conformance-case
-      *> id: 2002-GR-13_16_21_3-1
-      *> rules: [2002-GR-13.16.21.3-1]
-      *> accept: [2002]
-      *> requires: [A.4.2]
-      *> source-format: fixed
-      *>---
-      *> §2002:13.16.21.3 GR1 (FOREGROUND-COLOR clause). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test
-      *> IMPLEMENTOR: GR1: when a DISPLAY screen statement referencing
-      *> the screen item is executed, the content of identifier-1 shall
-      *> be in the range 0 to 7; GR2: it is the color number used for
-      *> display; what the text leaves to the implementor, which this
-      *> test does not show: B.3 item 1: the screen section and screen
-      *> DISPLAY 'are dependent on the functionality of the processor'.
-      *> How a colored screen item reaches the device (escape codes,
-      *> 'HELLO' on line 1) is left open. 14.9.11.4 GR1 also leaves the
-      *> DISPLAY form of numeric FG-COLOR (WiseOwl COBOL's
-      *> determination: docs/CONFORMANCE.md row 2002-DOC-B.3-1); by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. FGCOLR.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 FG-COLOR PIC 9 VALUE 0.
-       01 FG-OUT PIC Z9.
-       SCREEN SECTION.
-       01 COLOR-SCREEN.
-          05 LINE 1 COLUMN 1 VALUE "HELLO"
-             FOREGROUND-COLOR IS FG-COLOR.
-       PROCEDURE DIVISION.
-       MAIN-PARA.
-           MOVE 4 TO FG-COLOR
-           MOVE FG-COLOR TO FG-OUT
-           DISPLAY "FG=" FG-OUT
-           IF FG-COLOR >= 0 AND FG-COLOR <= 7
-               DISPLAY "FG IN RANGE"
-           ELSE
-               DISPLAY "FG OUT OF RANGE"
-           END-IF
-           STOP RUN.
+*>--- conformance-case
+*> id: 2002-GR-13_16_21_3-1
+*> rules: [2002-GR-13.16.21.3-1, 2002-GR-13.16.4.3-1, 2014-GR-13.18.23.3-1, GR-13.18.23.4-1, 2014-GR-13.18.4.3-1,
+*>    GR-13.18.4.4-1]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.16.21.3 GR1: "the content of the data item referenced by identifier-1 shall be in the range of 0 to 7" The
+*> rule for the background color, §2002:13.16.4.3 GR1, is the same. Each value from 0 to 7 is the foreground color of
+*> one DISPLAY and the background color of another, and all eight DISPLAY statements are successful. A compiler that
+*> refuses a value of the range at run time counts fewer than 8.
+*> The later texts have the same rule: §2014:13.18.23.3 GR1, §2023:13.18.23.4 GR1, §2014:13.18.4.3 GR1, §2023:13.18.4.4
+*> GR1.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. COLIN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  FG PIC 99 VALUE 0.
+01  BG PIC 99 VALUE 0.
+01  IN-RANGE PIC 99 VALUE 0.
+01  E PIC Z9.
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 VALUE " "
+        FOREGROUND-COLOR FG BACKGROUND-COLOR BG.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    PERFORM VARYING FG FROM 0 BY 1 UNTIL FG > 7
+        COMPUTE BG = 7 - FG
+        DISPLAY S1
+            NOT ON EXCEPTION ADD 1 TO IN-RANGE
+        END-DISPLAY
+    END-PERFORM
+    MOVE IN-RANGE TO E
+    DISPLAY "COLORS 0 TO 7 " E
+    STOP RUN.

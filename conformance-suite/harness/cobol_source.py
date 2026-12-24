@@ -1016,11 +1016,13 @@ class _Tree:
 
     def display_classes(self, i: int) -> set[str] | None:
         """What a DISPLAY of entry `i` shows: its class, or for a group (ISO 13.18.29.4 GR 3: alphanumeric unless a
-        GROUP-USAGE clause applies) what its storage holds; with what the storage it shares holds. None for a
-        condition-name."""
+        GROUP-USAGE clause applies) what its storage holds; with what the storage it shares holds. A screen item, a group
+        too, is of the one class of its own. None for a condition-name."""
         e = self.entries[i]
         if e.level == 88:
             return None
+        if e.screen:
+            return {SCREEN_CLASS}
         if e.level == 66:
             return self._renamed_classes(i)
         if self.is_group(i):
@@ -1745,7 +1747,8 @@ def display_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     whose output no expected stdout can hold. Each source unit's DISPLAY statements are judged by that unit's own
     data descriptions; a name the unit does not declare (a GLOBAL or EXTERNAL item of another) by every unit's. A name
     qualified by the groups that hold it (`NI OF G2`) is judged by the entries of that name those groups hold; a
-    qualifier that settles no entry leaves the name judged by every entry of it. Only a DISPLAY a run can execute is
+    qualifier that settles no entry leaves the name judged by every entry of it. The screen format of the statement is not
+    judged: a test that has it is compared by its result lines (§3.3). Only a DISPLAY a run can execute is
     judged (`reachable_procedure`): one no run reaches transfers nothing to the device."""
     units = source_units(tokens)
     issues: list[PortabilityIssue] = []
@@ -2370,7 +2373,8 @@ class _Read:
     """One operand of a relation condition, read from the tokens: whether it is nonnumeric, whether it is HIGH-VALUE or
     LOW-VALUE (the highest and lowest place of whatever the sequence is, so its order against any character is the same
     in every sequence), the characters of an alphanumeric literal, the character SPACE or QUOTE repeats (`figurative`) and
-    the name of an unqualified, unsubscripted data item (`name`). `national` is an operand of class national."""
+    the name of an unqualified, unsubscripted data item (`name`). `national` is an operand of class national. `operand` is
+    what the program writes: the literal, or the data-name without its qualifiers and subscripts."""
 
     nonnumeric: bool
     end_of_sequence: bool = False
@@ -2378,6 +2382,19 @@ class _Read:
     figurative: str | None = None
     name: str | None = None
     national: bool = False
+    operand: str | None = None
+
+
+@dataclass(frozen=True)
+class _SequenceRead:
+    """A read of a collating sequence that the characters' places do not settle: the token to report, what reads it, the
+    places the sequence fixes (`_Places`, which says whether the sequence is a locale's), and what it compares: for each comparison the operands
+    the program writes, none for a read whose operands no function can take."""
+
+    token: Token
+    what: str
+    sequence: _Places
+    compared: tuple[frozenset[str], ...] = ()
 
 
 def _qualified_start(tokens: list[Token], e: int) -> int:
@@ -2405,7 +2422,7 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
         if e > 0 and tokens[e - 1].kind == WORD and tokens[e - 1].upper == "ALL":
             return _Read(True)
         return _Read(True, literal=_characters(t),
-                     national=t.kind == NATIONAL)
+                     national=t.kind == NATIONAL, operand=t.text)
     if t.kind == NUMBER:
         return _Read(False)
     if t.kind == PUNCT and t.text == ")":
@@ -2427,7 +2444,7 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return _Read(True)   # a reference-modified item is alphanumeric (reference modification, §1985:IV.4.3.8.4)
         start = _qualified_start(tokens, k - 1)
         classes = lookup(tokens[start].upper, _qualifiers(tokens, start, k - 1))
-        return _Read(_is_nonnumeric_class(classes), national=classes == {NATIONAL_CLASS})
+        return _Read(_is_nonnumeric_class(classes), national=classes == {NATIONAL_CLASS}, operand=tokens[start].upper)
     if t.kind == WORD:
         word = t.upper
         if word in _CHARACTER_FIGURATIVES:
@@ -2442,7 +2459,8 @@ def _read_operand_ending(tokens: list[Token], e: int, lookup: Callable[..., set[
             return _Read(result in (ALPHANUMERIC_CLASS, NATIONAL_CLASS), national=result == NATIONAL_CLASS)
         start = _qualified_start(tokens, e)
         classes = lookup(tokens[start].upper, _qualifiers(tokens, start, e))
-        return _Read(_is_nonnumeric_class(classes), name=word if start == e else None, national=classes == {NATIONAL_CLASS})
+        return _Read(_is_nonnumeric_class(classes), name=word if start == e else None, national=classes == {NATIONAL_CLASS},
+                     operand=tokens[start].upper)
     return None
 
 
@@ -2524,14 +2542,14 @@ def _relation_settled(left: _Read, right: _Read, places: _Places, values: Callab
 
 
 def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None], places: _Places | None,
-                        values: Callable[[str], list[str] | None], national: _Places | None) -> list[Token]:
-    """The first tokens of the ordering relation conditions of `proc` that read the program collating sequence: a
+                        values: Callable[[str], list[str] | None], national: _Places | None) -> list[_SequenceRead]:
+    """The ordering relation conditions of `proc` that read the program collating sequence, each at its first token: a
     relation with a nonnumeric operand ("a comparison is made with respect to a specified collating sequence of
     characters", §1985:VI.6.3.1.1.2 p1), unless one operand is HIGH-VALUE or LOW-VALUE (the highest and lowest place of
     every sequence) or the places the sequence fixes order every pair of values the operands can hold (`_relation_settled`; None
     fixes every character's): `national` when an operand is of class national, for the national sequence orders the two
     (§2002:8.8.4.1.1.5 p1, §2002:8.8.4.1.1.8 p1), `places` otherwise."""
-    found: list[Token] = []
+    found: list[_SequenceRead] = []
     subject: _Read | None = None
     for start, end in _relation_operators(proc):
         left = _read_operand_ending(proc, start - 1, lookup)
@@ -2546,7 +2564,9 @@ def _ordering_relations(proc: list[Token], lookup: Callable[..., set[str] | None
         fixed = national if left.national or right.national else places
         if fixed is None or _relation_settled(left, right, fixed, values):
             continue
-        found.append(proc[start])
+        operands = (left.operand, right.operand)
+        found.append(_SequenceRead(proc[start], "an ordering relation condition", fixed,
+                                   () if None in operands else (frozenset(operands),)))
     return found
 
 
@@ -2889,9 +2909,9 @@ def _key_names(tokens: list[Token]) -> list[tuple[str, tuple[str, ...]]]:
 
 
 def _sort_reads_the_sequence(statement: list[Token], lookup: Callable[..., set[str] | None], environment: list[Token],
-                             program: _Places | None, values: Callable[[str], list[str] | None]) -> bool:
-    """Whether a SORT or MERGE statement orders a nonnumeric key by a sequence that does not settle the order of the
-    values the key can hold: "The program collating sequence established in the OBJECT-COMPUTER paragraph is applied to
+                             program: _Places | None, values: Callable[[str], list[str] | None]) -> _SequenceRead | None:
+    """The read of a SORT or MERGE statement that orders a nonnumeric key by a sequence that does not settle the order of the
+    values the key can hold, or None: "The program collating sequence established in the OBJECT-COMPUTER paragraph is applied to
     any nonnumeric merge or sort keys unless the COLLATING SEQUENCE phrase is specified in the respective SORT or MERGE
     statement" (§1985:VI.4.4.4 GR8), and the phrase's alphabet then orders them. A key the lint cannot class is a
     nonnumeric one. The order of the records is settled when the places the sequence fixes (`alphabet_places`) order every
@@ -2900,7 +2920,7 @@ def _sort_reads_the_sequence(statement: list[Token], lookup: Callable[..., set[s
     character settles every key."""
     keys = [name for name, q in _key_names(statement) if _is_nonnumeric_class(lookup(name, q)) or not lookup(name, q)]
     if not keys:
-        return False
+        return None
     ordering = program
     words = [t.upper for t in statement]
     for k in range(len(words) - 1):
@@ -2908,15 +2928,18 @@ def _sort_reads_the_sequence(statement: list[Token], lookup: Callable[..., set[s
             ordering = alphabet_places(environment, collating_alphabet(statement, k + 2))
             break
     if ordering is None:
-        return False
-    for name in keys:
+        return None
+
+    def settled(name: str) -> bool:
         held = values(name)
         if held is None:
-            return True
+            return False
         orders = [ordering.compare_values(x, y) for i, x in enumerate(held) for y in held[i + 1:]]
-        if None in orders or (0 in orders and "DUPLICATES" not in words):
-            return True
-    return False
+        return None not in orders and (0 not in orders or "DUPLICATES" in words)
+
+    unsettled = [name for name in keys if not settled(name)]
+    return _SequenceRead(statement[0], f"a {words[0]} on a nonnumeric key", ordering,
+                         tuple(frozenset({name}) for name in unsettled)) if unsettled else None
 
 
 def _range_settled(places: _Places, low: str, high: str, held: list[str] | None) -> bool:
@@ -2940,22 +2963,23 @@ def _range_settled(places: _Places, low: str, high: str, held: list[str] | None)
 
 
 def _thru_ranges_of_characters(tokens: list[Token], places: _Places | None, national: _Places | None,
-                               held: Callable[[int], list[str] | None], environment: list[Token]) -> list[Token]:
-    """The THRU and THROUGH words of `tokens` between two different alphanumeric or national literals whose range is not
+                               held: Callable[[int], list[str] | None], environment: list[Token]) -> list[_SequenceRead]:
+    """The reads at the THRU and THROUGH words of `tokens` between two different alphanumeric or national literals whose range is not
     settled (`_range_settled`) for the values `held` gives for the word at an index: the values they bound are the
     characters between the two in the sequence of the operands' class, `places` or `national` (None fixes every place), or
     of the alphabet an IN phrase after the range names (§2002:14.8.13.1; §2002:13.16.61.1)."""
-    def settled(j: int) -> bool:
+    def unsettled(j: int) -> _Places | None:
         low, high = _characters(tokens[j - 1]), _characters(tokens[j + 1])
         fixed = national if tokens[j - 1].kind == NATIONAL else places
         if (own := _sequence_named(tokens[j + 2:j + 4], environment)) is not None:
             fixed = alphabet_places(environment, own)
-        return fixed is None or low is not None and high is not None and _range_settled(fixed, low, high, held(j))
+        settled = fixed is None or low is not None and high is not None and _range_settled(fixed, low, high, held(j))
+        return None if settled else fixed
 
-    return [t for j, t in enumerate(tokens)
+    return [_SequenceRead(t, "a THRU range of nonnumeric literals", sequence) for j, t in enumerate(tokens)
             if t.kind == WORD and t.upper in _THRU and 0 < j < len(tokens) - 1
             and tokens[j - 1].kind in (ALPHANUMERIC, NATIONAL) and tokens[j + 1].kind == tokens[j - 1].kind
-            and tokens[j - 1].text != tokens[j + 1].text and not settled(j)]
+            and tokens[j - 1].text != tokens[j + 1].text and (sequence := unsettled(j)) is not None]
 
 
 def _sequence_named(sentence: list[Token], environment: list[Token]) -> str | None:
@@ -3019,23 +3043,59 @@ def _class_ranges_of_characters(environment: list[Token]) -> list[Token]:
     return found
 
 
-def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None]) -> list[Token]:
-    """The SEARCH words of the SEARCH ALL statements of `unit` that name a table's nonnumeric key. Its results are
+def _search_all_reads(unit: SourceUnit, lookup: Callable[..., set[str] | None], places: _Places | None) -> list[_SequenceRead]:
+    """The SEARCH ALL statements of `unit` that name a table's nonnumeric key, none when the program collating sequence fixes
+    every character (`places`). Its results are
     predictable only when "The data in the table is ordered in the same manner as described in the KEY IS phrase"
     (§1985:VI.6.22.4 GR3a), and the order of a nonnumeric key is the program collating sequence's, so what the search
     finds is the sequence's."""
     keys = {name for sentence in _sentences(unit.data) for name, q in _key_names(sentence)
             if _is_nonnumeric_class(lookup(name, q))}
     proc = unit.procedure
-    found: list[Token] = []
-    for j, t in enumerate(proc[:-1]):
+    found: list[_SequenceRead] = []
+    for j, t in enumerate(proc[:-1] if places is not None else ()):
         if t.kind == WORD and t.upper == "SEARCH" and proc[j + 1].kind == WORD and proc[j + 1].upper == "ALL":
             end = j + 2
             while end < len(proc) and proc[end].kind != PERIOD and not (proc[end].kind == WORD and proc[end].upper == "END-SEARCH"):
                 end += 1
-            if any(b.kind == WORD and b.upper in keys for b in proc[j:end]):
-                found.append(t)
+            if named := sorted({b.upper for b in proc[j:end] if b.kind == WORD and b.upper in keys}):
+                found.append(_SequenceRead(t, "a SEARCH ALL of a nonnumeric key", places,
+                                           tuple(frozenset({name}) for name in named)))
     return found
+
+
+def _locale_comparisons(proc: list[Token]) -> list[tuple[str, frozenset[str]]]:
+    """For each FUNCTION LOCALE-COMPARE of `proc` the locale it uses, the one its third argument names or the current one
+    (`_CURRENT_LOCALE`), and the two operands it compares as the program writes them (`_Read.operand`)."""
+    found: list[tuple[str, frozenset[str]]] = []
+    for j, t in enumerate(proc[:-1]):
+        if not (t.kind == WORD and t.upper == "FUNCTION" and proc[j + 1].upper == "LOCALE-COMPARE"):
+            continue
+        args, k, operands = _function_arguments(proc, j), 0, []
+        while k < len(args):
+            a = args[k]
+            if a.kind == WORD and a.upper == "FUNCTION":
+                operands.append("")   # a result, which no other statement of the program names
+                k = _function_span(args, k)[0]
+                continue
+            if a.kind in (WORD, ALPHANUMERIC, NATIONAL):
+                operands.append(a.upper if a.kind == WORD else a.text)
+            k += 1
+            while k + 1 < len(args) and args[k].kind == WORD and args[k].upper in ("OF", "IN"):
+                k += 2
+            k, refmod = skip_parens(args, k) if a.kind == WORD else (k, False)
+            if refmod:
+                operands[-1] = ""
+        found.append((operands[2] if len(operands) > 2 else _CURRENT_LOCALE, frozenset(operands[:2])))
+    return found
+
+
+def _judged_by_the_locale(read: _SequenceRead, comparisons: list[tuple[str, frozenset[str]]]) -> bool:
+    """Whether the sequence of `read` is a locale's and the program compares what `read` compares by FUNCTION LOCALE-COMPARE in
+    the same locale. Both use category LC_COLLATE of it (§2002:14.5.6 GR4, GR5, GR7), so the two agree whatever the order
+    of the locale is."""
+    return bool(read.sequence.locale is not None and read.compared) and all(
+        any(locale == read.sequence.locale and pair <= operands for locale, operands in comparisons) for pair in read.compared)
 
 
 #: The editions at which a program collating sequence bounds a THRU range that has no IN phrase. From 2002 "when there is no IN
@@ -3054,15 +3114,23 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
     implementor-defined collating sequence associated with the computer" (§1985:III.2 p180). A read is settled when the
     values it compares are literals or items only literals reach (`_literal_values`) and the places the sequence fixes
     (`program_places`, `alphabet_places`) order each pair of them, the same under every sequence a conforming
-    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read. A THRU
+    implementation may have; a sequence that fixes every character (STANDARD-1 or STANDARD-2) settles every read. No
+    character's place is fixed by a sequence that is a locale's (an alphabet that IS LOCALE); a read of it is settled when
+    the program judges what it compares by FUNCTION LOCALE-COMPARE (`_judged_by_the_locale`). A THRU
     range with no IN phrase is read by the implementor's sequence, whatever the program's is, when one of `editions`, those
     the test is accepted at, is 2002 or later (`_RANGE_IN_PROGRAM_SEQUENCE`).
     A CLASS clause's THRU range of alphanumeric literals (`_class_ranges_of_characters`) and a START by an ordering
     relation on a nonnumeric key (`_start_reads`) are read too: the native character set's and the file's collating
     sequence, which no PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
     (`reachable_procedure`)."""
-    why = ("it reads the program collating sequence in a way the program does not settle, the native sequence's "
-           "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
+    native = ("it reads the program collating sequence in a way the program does not settle, the native sequence's "
+              "(§1985:VI.4.4.4 GR6, GR8; §1985:VI.6.3.1.1.2 p1; §1985:C.2 item 83)")
+
+    def why(sequence: _Places) -> str:
+        return native if sequence.locale is None else (
+            f"it reads the collating sequence of {sequence.locale}, category LC_COLLATE, whose order no program can know, and no "
+            f"FUNCTION LOCALE-COMPARE in that locale compares the same operands (§2002:14.5.6 GR4, GR5, GR7)")
+
     issues: list[PortabilityIssue] = []
     own_range = set(editions) <= _RANGE_IN_PROGRAM_SEQUENCE
     units = source_units(tokens)
@@ -3071,11 +3139,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
         bounds = (places, national) if own_range else (alphabet_places(environment, None),) * 2
         values = _literal_values(units, k)
         proc = reachable_procedure(unit.procedure)
-        reads: list[tuple[Token, str]] = []
-        thru = "a THRU range of nonnumeric literals"
-        reads += [(t, "an ordering relation condition") for t in _ordering_relations(proc, lookup, places, values, national)]
-        reads += [(t, thru) for t in _thru_ranges_of_characters(
-            proc, *bounds, lambda j: _evaluate_subject_values(proc, j, values), environment)]
+        reads = _ordering_relations(proc, lookup, places, values, national)
+        reads += _thru_ranges_of_characters(proc, *bounds, lambda j: _evaluate_subject_values(proc, j, values), environment)
         owner: str | None = None
         for s in _sentences(unit.data):
             if (level := _level(s)) is not None and level != 88:
@@ -3083,19 +3148,20 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = ()) -> list[P
             elif level == 88:
                 own = _sequence_named(s, environment)
                 of_name, of_national = (alphabet_places(environment, own),) * 2 if own else bounds
-                reads += [(t, thru) for t in _thru_ranges_of_characters(
-                    s, of_name, of_national, lambda j, o=owner: values(o) if o is not None else None, environment)]
-        if places is not None:
-            reads += [(t, "a SEARCH ALL of a nonnumeric key") for t in _search_all_reads(unit, lookup)]
+                reads += _thru_ranges_of_characters(
+                    s, of_name, of_national, lambda j, o=owner: values(o) if o is not None else None, environment)
+        reads += _search_all_reads(unit, lookup, places)
         for j, t in enumerate(proc):
             if t.kind == WORD and t.upper in ("SORT", "MERGE") and j + 1 < len(proc) and proc[j + 1].kind == WORD:
-                if _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, places, values):
-                    reads.append((t, f"a {t.upper} on a nonnumeric key"))
+                read = _sort_reads_the_sequence(proc[j:_statement_after(proc, j)], lookup, environment, places, values)
+                reads += [read] if read is not None else []
+        comparisons = _locale_comparisons(proc)
         class_why = ("its THRU range holds the characters between two literals in the native character set, which the "
                      "program does not fix (§1985:VI.4.5.4 GR10)")
         issues += [PortabilityIssue(t.line, t.source, "a CLASS clause's THRU range of alphanumeric literals", class_why)
                    for t in _class_ranges_of_characters(environment)]
-        issues += [PortabilityIssue(t.line, t.source, what, why) for t, what in reads]
+        issues += [PortabilityIssue(r.token.line, r.token.source, r.what, why(r.sequence)) for r in reads
+                   if not _judged_by_the_locale(r, comparisons)]
         start_why = ("it compares by the collating sequence of the file, the implementor's, which no program collating "
                      "sequence changes, and the values the program puts in the key do not sort alike in ASCII and EBCDIC "
                      "(§1985:IX.4.7.4 GR4)")
@@ -3874,6 +3940,10 @@ def _alphabet_start(environment: list[Token], named: str) -> int | None:
     return None
 
 
+#: The locale of an alphabet that is LOCALE, and of a FUNCTION LOCALE-COMPARE, that names none.
+_CURRENT_LOCALE = "the current locale"
+
+
 class _Places:
     """The relative order of characters under one alphabet of literals, as far as the standard fixes it. "The order in
     which the literals appear in the ALPHABET clause specifies, in ascending sequence, the ordinal number of the character
@@ -3884,13 +3954,15 @@ class _Places:
     each listed character its place; `open_above` holds the characters that sit at or above a THROUGH phrase's end, which
     an unlisted character may fall below: the contiguous characters between the phrase's bounds are the native set's
     (GR4d.5), so where one of them falls is not fixed. `unsure` holds a character the clause lists twice, whose place the
-    standard does not give."""
+    standard does not give. `locale` is the locale whose sequence the alphabet is, its locale-name or `_CURRENT_LOCALE`, None
+    for a sequence that is no locale's; it fixes no place."""
 
     def __init__(self, rank: dict[str, int], open_above: frozenset[str] = frozenset(),
-                 unsure: frozenset[str] = frozenset()) -> None:
+                 unsure: frozenset[str] = frozenset(), locale: str | None = None) -> None:
         self.rank = rank
         self.open_above = open_above
         self.unsure = unsure
+        self.locale = locale
 
     def compare(self, a: str, b: str) -> int | None:
         """-1, 0 or 1 as the character `a` is below, at the place of or above `b` in every sequence that follows the
@@ -3927,8 +3999,8 @@ def program_places(environment: list[Token]) -> _Places | None:
 
 def alphabet_places(environment: list[Token], named: str | None) -> _Places | None:
     """The places the SPECIAL-NAMES ALPHABET clause of `named` fixes (`_Places`), None for a STANDARD-1 or STANDARD-2
-    alphabet (or a UCS-4, UTF-8 or UTF-16 one, §2002:12.2.6.3 GR8), which fixes every character's, and no place for NATIVE, an implementor-name, an alphabet the unit does not
-    define, or no name. The clause is read to its first element this reading does not follow: a numeric literal (the
+    alphabet (or a UCS-4, UTF-8 or UTF-16 one, §2002:12.2.6.3 GR8), which fixes every character's, and no place for NATIVE, an
+    implementor-name, an alphabet the unit does not define, no name, or an alphabet that is LOCALE, whose locale it gives. The clause is read to its first element this reading does not follow: a numeric literal (the
     native set's ordinal position, whose character the implementor gives), a figurative constant other than SPACE, a
     THROUGH phrase or ALSO group with a multi-character literal (one character each: §1985:VI.4.5.3 SR4b), or a
     THROUGH phrase and an ALSO phrase together. Characters listed after that element are left to the unlisted, above
@@ -3937,6 +4009,10 @@ def alphabet_places(environment: list[Token], named: str | None) -> _Places | No
         return _Places({})
     if start < len(environment) and environment[start].upper in ("STANDARD-1", "STANDARD-2", "UCS-4", "UTF-8", "UTF-16"):
         return None
+    if start < len(environment) and environment[start].upper == "LOCALE":
+        name = environment[start + 1] if start + 1 < len(environment) else None
+        named_one = name is not None and name.kind == WORD and name.upper not in _SPECIAL_NAMES_CLAUSES_STANDARD | _AFTER_SPECIAL_NAMES
+        return _Places({}, locale=name.upper if named_one else _CURRENT_LOCALE)
     body = environment[start:]
 
     def literal(k: int) -> str | None:
@@ -4200,6 +4276,8 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
             found = lookup(w, tuple(qualifiers)) or {UNKNOWN_CLASS}
             if refmod:
                 found = _reference_modified(found)
+            if found == {SCREEN_CLASS}:
+                break   # the screen format of the statement: what it shows is not compared (`requires.comparison`)
             bad = sorted(c for c in found if c not in PORTABLE_CLASSES)
             if bad:
                 issues.append(PortabilityIssue(t.line, t.source, t.text, _why(bad)))

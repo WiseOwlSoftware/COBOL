@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: wo2002-mcs-scheduled-first-receive
-      *> rules: [2002-GR-A.1.2.3-25, 2002-GR-A.1.2.3-28]
+      *> rules: [2002-GR-A.1.2.3-25, 2002-GR-A.1.2.3-28,
+      *>    2002-GR-A.1.2.3-23]
       *> accept: [2002]
       *> source-format: fixed
       *> requires: [communication-facility-removed-2014]
@@ -17,6 +18,9 @@
       *> section 3.3). mcs.json gives T1 ALPHA then BETA and T2 OTHER, so the
       *> first RECEIVE returns ALPHA with T1 in M-TERM and the second BETA.
       *> A program not scheduled shows spaces and status 21.
+      *> §2002:A.1.2.3 GR23: "This information does not come from the
+      *> terminal as part of the message." The name of the terminal is in
+      *> the CD, and the area holds the message alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W6MCS25.
        DATA DIVISION.
