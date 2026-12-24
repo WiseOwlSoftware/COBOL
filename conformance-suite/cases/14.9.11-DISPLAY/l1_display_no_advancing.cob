@@ -5,7 +5,6 @@
       *>     2014-GR-14.9.10.3-10]
       *> accept: {from: 85}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.11.4 GR10: GH and what follows the DISPLAY
       *> statements without the phrase start on lines of their own.
