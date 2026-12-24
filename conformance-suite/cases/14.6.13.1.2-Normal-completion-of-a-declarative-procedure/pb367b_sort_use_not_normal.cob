@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB367b - 14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is
       *> active does not complete normally, the SORT statement is terminated."
