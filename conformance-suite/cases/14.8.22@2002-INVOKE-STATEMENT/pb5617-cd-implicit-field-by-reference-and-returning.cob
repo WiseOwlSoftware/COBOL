@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5617-cd-implicit-field-by-reference-and-returning
-      *> rules: [2002-SR-14.8.22.2-14, 2002-GR-14.8.22.3-3, 2002-GR-14.8.22.3-8]
+      *> rules: [2002-SR-14.8.22.2-14, 2002-GR-14.8.22.3-8]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

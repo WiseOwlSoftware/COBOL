@@ -16,8 +16,9 @@
       *> each, which their clauses alone would forbid. FC and FE have
       *> the clause SHARING WITH ALL OTHER and no phrase: 00 each. FC
       *> opened with the phrase SHARING WITH NO OTHER then keeps FE
-      *> out, status 61 (§2002:9.1.12), and the USE procedure ends
-      *> the run unit.
+      *> out, status 61 (§2002:9.1.12). FA opened without a phrase
+      *> has its clause's SHARING WITH NO OTHER, and keeps FE out
+      *> too. The USE procedure of FE resumes after its OPEN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNSHR.
        ENVIRONMENT DIVISION.
@@ -67,8 +68,8 @@
        E-1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON FE.
        E-1-P.
-           DISPLAY "NO OTHER PHRASE KEEPS FE OUT " FE-ST
-           STOP RUN.
+           DISPLAY "  FE KEPT OUT " FE-ST
+           RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        MAIN-P.
@@ -87,6 +88,11 @@
            OPEN INPUT SHARING WITH NO OTHER FC
            DISPLAY "PHRASE NO OVER CLAUSE ALL " FC-ST
            OPEN INPUT FE
-           DISPLAY "FE OPENED"
-           CLOSE FC FE
+           DISPLAY "END OF PHRASE NO"
+           CLOSE FC
+           OPEN INPUT FA
+           DISPLAY "CLAUSE NO ALONE " FA-ST
+           OPEN INPUT FE
+           DISPLAY "END OF CLAUSE NO"
+           CLOSE FA
            STOP RUN.
