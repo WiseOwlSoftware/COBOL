@@ -7,6 +7,7 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Fails if the unsuccessful READ of the locked record moves the file position indicator.
       *> ISO §2023:14.9.30.4 GR10 a) and d) on the FORMAT-2 (random) READ —
       *> "If the record operation conflict condition exists as a result
       *> of the READ statement: a) The file position indicator is
@@ -197,7 +198,7 @@
            OPEN I-O RA.
            OPEN I-O RB.
            READ RB NEXT RECORD.
-           DISPLAY "R-N1=" STRB " RK=" KRB.
+           DISPLAY "R-N1=" STRB " RK=" KRB (1:).
            MOVE 4 TO KRA.
            READ RA WITH LOCK.
            DISPLAY "R-A =" STRA.
@@ -205,6 +206,6 @@
            READ RB.
            DISPLAY "R-R =" STRB.
            READ RB NEXT RECORD.
-           DISPLAY "R-N2=" STRB " RK=" KRB.
+           DISPLAY "R-N2=" STRB " RK=" KRB (1:).
            CLOSE RA.
            CLOSE RB.
