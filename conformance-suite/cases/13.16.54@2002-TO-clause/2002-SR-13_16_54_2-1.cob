@@ -18,6 +18,8 @@
        01 WS-SRC     PIC 9(3)  VALUE 42.
        01 WS-ED      PIC ZZZ9.
        01 WS-TXT     PIC X(5).
+       01 RESULT-LINE PIC X(60).
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 S-NUM LINE 1 COLUMN 1 PIC 9(3) TO WS-ED.
@@ -28,7 +30,15 @@
                ACCEPT SCR
            END-IF
            MOVE WS-SRC TO WS-ED
-           DISPLAY "[" WS-ED "]"
+           MOVE SPACES TO RESULT-LINE
+           STRING "[" WS-ED "]" DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
            MOVE "AB" TO WS-TXT
-           DISPLAY "[" WS-TXT "]"
+           MOVE SPACES TO RESULT-LINE
+           STRING "[" WS-TXT "]" DELIMITED BY SIZE
+               INTO RESULT-LINE
+           DISPLAY RESULT-GAP
+           DISPLAY RESULT-LINE
            STOP RUN.

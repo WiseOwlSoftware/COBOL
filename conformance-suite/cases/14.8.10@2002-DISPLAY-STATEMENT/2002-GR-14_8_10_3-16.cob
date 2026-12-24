@@ -27,6 +27,7 @@
        WORKING-STORAGE SECTION.
        01 WS-SW    PIC 9 VALUE 0.
        01 WS-FLAG  PIC X VALUE SPACE.
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR-1.
           05 LINE 1 COLUMN 1 VALUE "HELLO".
@@ -40,5 +41,6 @@
                        MOVE "N" TO WS-FLAG
                END-DISPLAY
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY "ACCEPTED"
            STOP RUN.

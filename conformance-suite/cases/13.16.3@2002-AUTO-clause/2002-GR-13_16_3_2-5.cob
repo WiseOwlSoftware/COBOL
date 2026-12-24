@@ -16,6 +16,7 @@
        WORKING-STORAGE SECTION.
        01  WS-IN    PIC X(3) VALUE "ABC".
        01  WS-FLAG  PIC X    VALUE "N".
+       01  RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01  SCR-1.
            05  LINE 1 COLUMN 1 PIC X(3) USING WS-IN AUTO.
@@ -24,6 +25,8 @@
            IF WS-FLAG = "Y"
                ACCEPT SCR-1
            END-IF
+           DISPLAY RESULT-GAP
            DISPLAY WS-IN
+           DISPLAY RESULT-GAP
            DISPLAY "AUTO ACCEPTED"
            STOP RUN.

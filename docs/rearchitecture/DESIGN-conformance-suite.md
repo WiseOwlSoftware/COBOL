@@ -334,6 +334,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   line out of order, a line cut in two and a line that is only a part of a printed one fail (`EXCEPTION` is not found in
   `NO EXCEPTION`). A line more in the output is not seen: a result line begins with a word that no screen item of the test
   shows, and a line that must not appear has a counterpart that must.
+- **A result line after a screen is one operand, after a gap.** A test compared by `result-lines` fails for its own rule, not
+  for the way it reports (kb/Work PB9019). So each result line is ONE operand: a line of a text and a value is built in the
+  alphanumeric item RESULT-LINE (`MOVE SPACES TO RESULT-LINE`, `STRING ... DELIMITED BY SIZE INTO RESULT-LINE`) and that item is
+  displayed, since a compiler that writes each operand at the start of the line leaves no whole line of several. And the
+  statement before each result line is `DISPLAY RESULT-GAP`, an item of 60 asterisks, a character no result line holds: a
+  terminal's driver sends only the characters that change, so where a line replaces another one its text comes out whole only when
+  every character of it differs (`LINE 99999 EXC` after `LINE 1 COLUMN 1 OK` came out as `99999 EXC`). `generate.py` refuses an
+  accepted test that shows a screen and has a DISPLAY of a line with more than one operand, or one with no `DISPLAY RESULT-GAP`
+  directly before it (`cobol_source.result_line_issues`, called by `program_reading.read`).
 - **The portability lint.** A portable test DISPLAYs only alphanumeric literals, alphanumeric items and numeric-edited
   items (a numeric item with a BLANK WHEN ZERO clause among them: "the category of the item is considered to be numeric
   edited", §1985:VI.5.4.4 GR2; in 2023 the clause "defines the item as numeric-edited", §2023:13.18.8.4 GR2) and alphanumeric function results; never an un-edited numeric item, a numeric function result, an arithmetic expression or a

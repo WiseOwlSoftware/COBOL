@@ -19,6 +19,7 @@
        01 WS-LIN  PIC 99  VALUE 5.
        01 WS-COL  PIC 999 VALUE 10.
        01 WS-FLAG PIC X   VALUE "N".
+       01 RESULT-GAP PIC X(60) VALUE ALL "*".
        SCREEN SECTION.
        01 SCR.
           05 VALUE "HI" LINE 1 COLUMN 1.
@@ -30,13 +31,17 @@
                              COLUMN NUMBER WS-COL
            END-IF
            IF WS-LIN = 6
+              DISPLAY RESULT-GAP
               DISPLAY "LINE OK"
            ELSE
+              DISPLAY RESULT-GAP
               DISPLAY "LINE BAD"
            END-IF
            IF WS-COL = 10
+              DISPLAY RESULT-GAP
               DISPLAY "COL OK"
            ELSE
+              DISPLAY RESULT-GAP
               DISPLAY "COL BAD"
            END-IF
            STOP RUN.

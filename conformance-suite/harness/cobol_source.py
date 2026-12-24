@@ -4211,6 +4211,45 @@ def _function_issue(t: Token, name: str, result: str) -> PortabilityIssue | None
     return PortabilityIssue(t.line, t.source, f"FUNCTION {name}", why)
 
 
+def _display_operands(tokens: list[Token], i: int) -> tuple[list[list[int]], int]:
+    """The operands of the DISPLAY statement at `tokens[i]`, and the index of the token that ends them. An operand is the
+    indexes its terms start at: one, or one for each literal of a concatenation expression, which is one operand of literals
+    (§2002:8.8.3.3 GR1)."""
+    operands: list[list[int]] = []
+    j = i + 1
+    while j < len(tokens) and (end := _display_term(tokens, j)) is not None:
+        operands.append([j])
+        j = end
+        while j + 1 < len(tokens) and tokens[j].text == "&" and (end := _display_term(tokens, j + 1)) is not None:
+            operands[-1].append(j + 1)
+            j = end
+    return operands, j
+
+
+def _display_term(tokens: list[Token], j: int) -> int | None:
+    """The index past the literal or identifier at `tokens[j]`, a data-name with its qualifiers, subscripts and reference
+    modification, or None where none starts."""
+    t = tokens[j]
+    if t.kind in (ALPHANUMERIC, NATIONAL, BOOLEAN, NUMBER):
+        return j + 1
+    if t.kind != WORD or t.upper in _DISPLAY_STOP or t.upper.startswith("END-"):
+        return None
+    if t.upper == "ALL" and j + 1 < len(tokens):
+        return j + 2
+    if t.upper in _FIGURATIVES or t.upper in ("NULL", "NULLS"):
+        return j + 1
+    if t.upper == "FUNCTION":
+        return _function_span(tokens, j)[0]
+    return skip_parens(tokens, _past_qualifiers(tokens, j + 1))[0]
+
+
+def _past_qualifiers(tokens: list[Token], k: int) -> int:
+    """The index past the qualifiers (`OF G`, `IN G`) at `tokens[k]`."""
+    while k + 1 < len(tokens) and tokens[k].upper in ("OF", "IN") and tokens[k + 1].kind == WORD:
+        k += 2
+    return k
+
+
 def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | None]) -> list[PortabilityIssue]:
     """The refused DISPLAY operands of one procedure division's tokens, `lookup` giving a data-name's classes."""
     issues: list[PortabilityIssue] = []
@@ -4219,70 +4258,76 @@ def _unit_display_issues(tokens: list[Token], lookup: Callable[..., set[str] | N
         if not (tokens[i].kind == WORD and tokens[i].upper == "DISPLAY"):
             i += 1
             continue
-        j = i + 1
-        while j < len(tokens):
-            t = tokens[j]
-            if t.kind in (PERIOD, DIRECTIVE):
-                break
-            if t.kind == ALPHANUMERIC:
-                j += 1
-                continue
-            if t.kind in (NATIONAL, BOOLEAN, NUMBER):
-                issues.append(PortabilityIssue(t.line, t.source, t.text, f"a {t.kind}"))
-                j += 1
-                continue
-            if t.text == "&" and j > i + 1:
-                j += 1  # a concatenation expression, whose operands are literals: each is judged as itself (§2002:8.8.3.3 GR1)
-                continue
+        operands, i = _display_operands(tokens, i)
+        terms = [j for operand in operands for j in operand]
+        if any(_term_classes(tokens, j, lookup) == {SCREEN_CLASS} for j in terms):
+            continue   # the screen format of the statement: what it shows is not compared (`requires.comparison`)
+        issues.extend(issue for j in terms if (issue := _display_term_issue(tokens, j, lookup)) is not None)
+        if i < len(tokens) and (t := tokens[i]).kind not in (PERIOD, DIRECTIVE):
             if t.kind != WORD:
-                issues.append(PortabilityIssue(t.line, t.source, t.text,
-                                           "not a literal or an identifier (an expression?)"))
-                break
-            w = t.upper
-            if w == "UPON":
+                issues.append(PortabilityIssue(t.line, t.source, t.text, "not a literal or an identifier (an expression?)"))
+            elif t.upper == "UPON":
                 issues.append(PortabilityIssue(t.line, t.source, "UPON",
-                                           "an implementor-defined device, not the standard display device"))
-                break
-            if w in _DISPLAY_STOP or w.startswith("END-"):
-                break
-            if w == "ALL" and j + 1 < len(tokens):
-                lit = tokens[j + 1]
-                if lit.kind != ALPHANUMERIC:
-                    issues.append(PortabilityIssue(lit.line, lit.source, "ALL " + lit.text,
-                                               "the ALL form of a " + lit.kind))
-                j += 2
+                                               "an implementor-defined device, not the standard display device"))
+    return issues
+
+
+def _term_classes(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> set[str]:
+    """The classes of what the data-name at `tokens[j]` shows; the empty set for a literal, a figurative constant and a
+    function-identifier."""
+    t = tokens[j]
+    if t.kind != WORD or t.upper in _FIGURATIVES or t.upper in ("ALL", "NULL", "NULLS", "FUNCTION"):
+        return set()
+    k = _past_qualifiers(tokens, j + 1)
+    found = lookup(t.upper, tuple(q.upper for q in tokens[j + 2:k:2])) or {UNKNOWN_CLASS}
+    return _reference_modified(found) if skip_parens(tokens, k)[1] else found
+
+
+def _display_term_issue(tokens: list[Token], j: int, lookup: Callable[..., set[str] | None]) -> PortabilityIssue | None:
+    """Why the literal or identifier at `tokens[j]` may not stand in a portable DISPLAY, or None."""
+    t = tokens[j]
+    if t.kind in (NATIONAL, BOOLEAN, NUMBER):
+        return PortabilityIssue(t.line, t.source, t.text, f"a {t.kind}")
+    if t.kind != WORD:
+        return None
+    if t.upper == "ALL" and j + 1 < len(tokens):
+        lit = tokens[j + 1]
+        return None if lit.kind == ALPHANUMERIC else PortabilityIssue(
+            lit.line, lit.source, "ALL " + lit.text, "the ALL form of a " + lit.kind)
+    if t.upper in ("NULL", "NULLS"):
+        return PortabilityIssue(t.line, t.source, t.text, "a pointer figurative constant")
+    if t.upper == "FUNCTION":
+        name = tokens[j + 1].text if j + 1 < len(tokens) else ""
+        return _function_issue(t, name, _function_result(tokens, j, lookup)[0])
+    bad = sorted(c for c in _term_classes(tokens, j, lookup) if c not in PORTABLE_CLASSES)
+    return PortabilityIssue(t.line, t.source, t.text, _why(bad)) if bad else None
+
+
+#: The item whose DISPLAY stands before each result line of a test that shows a screen (`result_line_issues`).
+RESULT_GAP = "RESULT-GAP"
+
+
+def result_line_issues(tokens: list[Token]) -> list[tuple[Token, str]]:
+    """How the procedure divisions in `tokens` (a compilation group, COPY already expanded) of a test that shows a screen write
+    a result line that a terminal may not show whole, each with its DISPLAY (§3.3, kb/Work PB9019). A result line is ONE
+    operand, and the statement before it is `DISPLAY RESULT-GAP`, a line of a character no result line has: a terminal's
+    driver sends only the characters that change, so a line written where another one stands comes out whole only when
+    every character of it differs. The screen format of DISPLAY writes no result line."""
+    issues: list[tuple[Token, str]] = []
+    units = source_units(tokens)
+    for unit, (lookup, _) in zip(units, _unit_lookups(units)):
+        proc = unit.procedure
+        for i, t in enumerate(proc):
+            if not (t.kind == WORD and t.upper == "DISPLAY"):
                 continue
-            if w in _FIGURATIVES:
-                j += 1
-                continue
-            if w in ("NULL", "NULLS"):
-                issues.append(PortabilityIssue(t.line, t.source, t.text, "a pointer figurative constant"))
-                j += 1
-                continue
-            if w == "FUNCTION":
-                result, k = _function_result(tokens, j, lookup)
-                issue = _function_issue(t, tokens[j + 1].text if j + 1 < len(tokens) else "", result)
-                if issue is not None:
-                    issues.append(issue)
-                j = k
-                continue
-            # An identifier: a data-name with its qualifiers, subscripts and reference modification.
-            k = j + 1
-            qualifiers: list[str] = []
-            while k + 1 < len(tokens) and tokens[k].upper in ("OF", "IN") and tokens[k + 1].kind == WORD:
-                qualifiers.append(tokens[k + 1].upper)
-                k += 2
-            k, refmod = skip_parens(tokens, k)
-            found = lookup(w, tuple(qualifiers)) or {UNKNOWN_CLASS}
-            if refmod:
-                found = _reference_modified(found)
-            if found == {SCREEN_CLASS}:
-                break   # the screen format of the statement: what it shows is not compared (`requires.comparison`)
-            bad = sorted(c for c in found if c not in PORTABLE_CLASSES)
-            if bad:
-                issues.append(PortabilityIssue(t.line, t.source, t.text, _why(bad)))
-            j = k
-        i = j
+            operands = _display_operands(proc, i)[0]
+            if len(operands) > 1:
+                issues.append((t, f"a DISPLAY of {len(operands)} operands: a result line is ONE operand, so build the line in an "
+                                  f"alphanumeric item (STRING ... INTO RESULT-LINE) and DISPLAY that item"))
+            elif operands and proc[i + 1].upper != RESULT_GAP and _term_classes(proc, i + 1, lookup) != {SCREEN_CLASS} and (
+                    [x.upper for x in proc[max(i - 2, 0):i]] != ["DISPLAY", RESULT_GAP]):
+                issues.append((t, f"a result line with no DISPLAY {RESULT_GAP} directly before it: the terminal may then send "
+                                  f"only the characters in which the line differs from the one it replaces"))
     return issues
 
 

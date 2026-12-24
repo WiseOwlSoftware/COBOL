@@ -82,8 +82,8 @@ the tests pin.
   stale same-named assembly). UTF-8, no BOM, LF (`.gitattributes`); a library text may carry a UTF-16 or UTF-32 mark.
 - **The expectation.** An accepted test's `<id>.out` is its exact standard output, compared through
   `CutRunner.Normalize` / `run.py`'s `normalize()` (LF, per-line trailing-space trim, no trailing newline); the `.out` of a
-  test that shows or accepts a screen holds its result lines, each found in order among the terminal's controls
-  (DESIGN-conformance-suite.md §3.3); a test that
+  test that shows or accepts a screen holds its result lines, each found in order among the terminal's controls, and the
+  program writes each as ONE operand directly after `DISPLAY RESULT-GAP` (DESIGN-conformance-suite.md §3.3); a test that
   only proves translation ends in `STOP RUN` with an empty `.out`.
 - **A standard input and an output file.** A test is run with its standard input closed (end of input) and judged on its
   standard output alone, so a rule that needs data from the input device, or whose effect shows only after the run unit
