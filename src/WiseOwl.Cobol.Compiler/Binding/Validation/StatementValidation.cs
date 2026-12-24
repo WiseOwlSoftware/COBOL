@@ -1461,6 +1461,23 @@ internal sealed class StatementValidation(DataBinder data)
         return false;
     }
 
+    /// <summary>What keeps a counter register out of a position that admits "an elementary item described implicitly or explicitly as usage display or
+    /// national" (INSPECT SR1 and SR2, STRING SR1): the usage of the register's implicit description, PAGE-COUNTER's and LINE-COUNTER's binary integer
+    /// (determination D-COUNTER-REGISTERS, docs/conformance/3). Null for LINAGE-COUNTER, which is usage display, and for any other operand.</summary>
+    internal static string? CounterOutsideDisplay(BoundOperand operand) =>
+        operand is BoundComputedOperand { Expr: var register } && AlgebraicRanges.CounterRegisterIsUsageDisplay(register) is false
+            ? $"is a counter register, an unsigned integer item of USAGE {UsageFamilies.UsageWord(AlgebraicRanges.CounterRegisterUsage(register)!.Value)}, which has no character image"
+            : null;
+
+    /// <summary>SR2's counter-register half (<see cref="CounterOutsideDisplay"/>).</summary>
+    public bool CheckInspectCounterUsage(BoundOperand register, string refText)
+    {
+        if (CounterOutsideDisplay(register) is not { } reason) return true;
+        data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT operand '{refText}' {reason}; it shall reference an elementary item "
+            + "described implicitly or explicitly as usage display or national " + InspectOperandUsageCitation);
+        return false;
+    }
+
     /// <summary>SR2's function-identifier half: identifier-3 … identifier-n "shall reference an
     /// elementary item described implicitly or explicitly as usage display or national", and a function-identifier is
     /// described by its §2023:15.2 type, so a numeric, integer, index or boolean function (the folded FUNCTION LENGTH
