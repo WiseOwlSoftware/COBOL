@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 15.70-ORD-function", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 15.70-ORD-function", "cause": "gnucobol-nonconformance", "citation": "§2023:15.70.4 RV1", "defects": ["PB3891", "PB8711", "PB8713", "PB8769"]}

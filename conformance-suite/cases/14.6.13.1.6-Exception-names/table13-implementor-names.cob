@@ -14,7 +14,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.4.9, A.4.11, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 Table 13: the exception-names of category
       *> Imp. 14.6.13.1.1 adds the suffix -IMP to "the end of all of

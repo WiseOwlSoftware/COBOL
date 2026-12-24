@@ -6,7 +6,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6: "Description - A brief description of what
       *> the exception condition means." Each statement of the main

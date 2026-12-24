@@ -4,7 +4,6 @@
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.2 (Exception condition handling). An output test:
       *> the program must translate and run at 2023 and DISPLAY exactly

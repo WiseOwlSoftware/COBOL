@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: invalid expression: boolean expected with logical operator", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: invalid expression: boolean expected with logical operator", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.2 p1", "defects": ["PB3879", "PB3892", "PB9380"]}
