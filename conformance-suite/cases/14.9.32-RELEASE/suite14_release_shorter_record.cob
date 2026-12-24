@@ -4,7 +4,6 @@
       *>     2014-GR-13.18.33.3-3, 2014-GR-13.4.5-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.32.4 GR6 is the same rule in 2023. Only the bytes
       *> within record-name-1 are shown; the others are undefined.
