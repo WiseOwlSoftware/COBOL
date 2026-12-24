@@ -3,6 +3,7 @@
 *> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6, 2002-GR-8.4.2.2.3-5,
 *>    GR-8.4.3.4.4-1, GR-14.9.4.4-3, GR-14.9.23.4-7]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8351. "Each argument-1 is evaluated at the beginning of the
