@@ -1810,15 +1810,6 @@
       "expected": "OVER LIMIT (KEY WORDS AND OPTIONAL WORDS)\nOVER LIMIT (KEY WORD ONLY)\nOVER LIMIT (SPECIAL CHARACTER WORD)\n"
     },
     {
-      "name": "reference_diagnostics_cbl3620_1",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
-      "expected": "ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol0001_1",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
       "edition": 85,
@@ -7813,6 +7804,15 @@
       "clean": true
     },
     {
+      "name": "reference_diagnostics_cobol3620_1",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY CUSTOMER-NAME\n           STOP RUN.\n",
+      "expected": "ADAMS\n",
+      "clean": true
+    },
+    {
       "name": "reference_diagnostics_cobol3710_1",
       "page": "docs/manual/reference/diagnostics/cobol3710.md",
       "edition": 85,
@@ -9362,19 +9362,6 @@
     }
   ],
   "diagnostic_examples": [
-    {
-      "name": "reference_diagnostics_cbl3620_0",
-      "page": "docs/manual/reference/diagnostics/cbl3620.md",
-      "edition": 85,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "CBL3620",
-          "severity": "error"
-        }
-      ]
-    },
     {
       "name": "reference_diagnostics_cobol0001_0",
       "page": "docs/manual/reference/diagnostics/cobol0001.md",
@@ -18329,6 +18316,19 @@
       "diagnostics": [
         {
           "code": "COBOL3473",
+          "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol3620_0",
+      "page": "docs/manual/reference/diagnostics/cobol3620.md",
+      "edition": 85,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. COPYMISS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       COPY CUSTREC.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL3620",
           "severity": "error"
         }
       ]
