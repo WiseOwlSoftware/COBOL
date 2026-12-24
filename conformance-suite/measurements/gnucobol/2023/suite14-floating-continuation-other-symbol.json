@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.3.5-Continuation-of-lines", "cause": "gnucobol-nonconformance", "citation": "§2023:6.3.5 p4", "defects": ["PB8573"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.3.5-Continuation-of-lines", "cause": "gnucobol-nonconformance", "citation": "§2023:6.3.5 p4", "defects": ["PB8573"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 6.3.5-Continuation-of-lines"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 6.3.5-Continuation-of-lines"}}}
