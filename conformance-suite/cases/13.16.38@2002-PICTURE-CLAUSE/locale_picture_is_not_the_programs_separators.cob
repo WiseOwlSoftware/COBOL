@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: locale_picture_is_not_the_programs_separators
       *> rules: [2002-GR-13.16.38.4-11, 2002-GR-13.16.38.4-12,
-      *>    2002-GR-13.16.38.3-15]
-      *> accept: [2002]
+      *>    2002-GR-13.16.38.3-15, 2014-GR-13.18.40.3-15,
+      *>    2014-GR-13.18.40.4-12]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.4 GR12: the decimal separator, the grouping
@@ -21,6 +23,8 @@
       *> leaves it otherwise as a MOVE of 42 does.
       *> Fails if the separators are those of the picture or of the
       *> DECIMAL-POINT clause.
+      *> The 2014 text has the same rules: §2014:13.18.40.4 GR11 and
+      *> GR12, §2014:13.18.40.3 GR15 and §2014:15.63.2 AR6.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCPIC.
        DATA DIVISION.

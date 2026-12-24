@@ -24,7 +24,8 @@
 *>    2014-GR-15.3.1.2.5-p3, 2014-GR-15.3.1.2.5-p4,
 *>    2014-GR-15.3.1.3-p2, 2014-GR-15.5.1-p1,
 *>    2014-GR-15.3.1.2.4.1-1, 2014-GR-15.3.1.2.4.1-2,
-*>    2014-AR-15.35.2-2, 2014-RV-15.35.3-1, 2014-AR-15.37.2-6]
+*>    2014-AR-15.35.2-2, 2014-RV-15.35.3-1, 2014-AR-15.37.2-6,
+*>    2014-GR-15.3.1.3-p1, 2014-GR-15.3.1.3-p4]
 *> accept: {from: 2014}
 *> source-format: free
 *>---
@@ -34,6 +35,10 @@
       *> Integer date 100000 is 1874-10-16, day 289 of 1874, the Friday
       *> of week 42; 3600 seconds are 01:00:00. An omitted offset is 0;
       *> 1439 minutes are 23:59.
+      *> §2014:15.3.1.3: "A basic combined date and time format consists
+      *> of a basic date format followed by an uppercase 'T' character
+      *> followed by a basic time format", and the T "appears in the
+      *> data associated with the format": the lines DT-B and DT-E.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14DTFM.
        DATA DIVISION.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-8_5_1_5_3-p3
-      *> rules: [2002-GR-8.5.1.5.3-p3]
-      *> accept: [2002]
+      *> rules: [2002-GR-8.5.1.5.3-p3, 2014-GR-8.5.1.5.3-p3]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:8.5.1.5.3 p3: "Alignment of elementary bit data items of
@@ -13,6 +13,7 @@
       *> byte, so the boolean value moved to E is the value F and G1
       *> hold, and the one moved to G is the value of E and F. An item
       *> aligned at another bit of the byte holds another value.
+      *> §2014:8.5.1.5.3 p3 is the same sentence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BITALIGN.
        DATA DIVISION.

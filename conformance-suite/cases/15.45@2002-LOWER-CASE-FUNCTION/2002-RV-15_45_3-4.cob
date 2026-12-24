@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_45_3-4
-      *> rules: [2002-RV-15.45.3-4]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.45.3-4, 2014-RV-15.53.3-6]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:15.45.3 4): "If there is no corresponding lowercase
@@ -24,6 +25,8 @@
       *> capital letter without a small one comes before the first
       *> code position with no character, so the test cannot do
       *> without that reading.
+      *> §2014:15.53.3 RV6 is the same rule, and §2014:12.3.6.3 GR7
+      *> gives the UCS-4 sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LWNONE.
        ENVIRONMENT DIVISION.

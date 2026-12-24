@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-AR-15_69_2-5
-      *> rules: [2002-AR-15.69.2-5]
-      *> accept: [2002]
-      *> requires: [A.3-25]
+      *> rules: [2002-AR-15.69.2-5, 2014-AR-15.79.2-6]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-25, A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:15.69.2 AR5: "Argument-4, if specified, shall be a
@@ -14,6 +14,7 @@
       *> EC-ORDER-NOT-SUPPORTED (§2002:15.69.3 RV2); which of two
       *> exceptions is raised is undefined (§2002:14.5.12.1), so
       *> either is right, and a value without an exception is wrong.
+      *> §2014:15.79.2 AR6 is the same rule.
            >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
            >>TURN EC-ORDER-NOT-SUPPORTED CHECKING ON
        IDENTIFICATION DIVISION.
