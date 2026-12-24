@@ -958,9 +958,9 @@ homes, each read mechanically, never from a hand list:
   The emitted `CloseFiles()` notes a close that completed on a file with an active report; `ProgramTable.Cancel` raises the notes
   through the nonfatal ambient gate `ReportNotTerminatedChecking` once the CANCEL's own effects are complete. An INITIAL
   program's return runs the same `CloseFiles()` and raises nothing.
-- **An EXIT / GOBACK `RAISING` ACTIVE-CLASS reference with a FACTORY disagreement** is a syntax error from COBOL-2014
-  (`DialectBehavior.ActiveClassRaisingAgreesOnFactory`); in COBOL-2002 it is bound as `EXCEPTION EC-OO-EXCEPTION` instead of the
-  object (`§2002:14.5.12.1.4` item 1).
+- **A `RAISING` ACTIVE-CLASS reference with a FACTORY disagreement** is a syntax error from COBOL-2014 in an EXIT statement and from
+  COBOL-2023 in GOBACK (`EcRaiseSite.ActiveClassFactoryAgreement`); before, it is bound as `EXCEPTION EC-OO-EXCEPTION` instead of
+  the object (`§2002:14.5.12.1.4` item 1, `§2014:14.6.12.1.4` item 1).
 
 `StatementRaiseDeclarations.DeclaredRaisableNames(BoundStatement, EcRaiseScope)` is the union (a desugar wrapper — a sequence, a receiver
 bracket, an implicit-statement series, an activation site — is transparent: its members' families add to its own), and
