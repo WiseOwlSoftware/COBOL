@@ -324,7 +324,7 @@ internal sealed class ProgramClassEmitter
         EmitType type = bridge.Kind switch
         {
             CallBridgeKind.Index => new PrimitiveType(Primitive.Int64),
-            CallBridgeKind.Backing => new PrimitiveType(Primitive.String),
+            CallBridgeKind.Backing => RuntimeRefs.Types.CharacterArea,
             CallBridgeKind.Address => RuntimeRefs.Types.ManagedPointer,
             CallBridgeKind.ArgumentArea => RuntimeRefs.Types.CellPointer,
             // the carrier's cell type is the formal's own crossing form, the one dispatch the container declares it with (a resident formal has no Place, so it classifies

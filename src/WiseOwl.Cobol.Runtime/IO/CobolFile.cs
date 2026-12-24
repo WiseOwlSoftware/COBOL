@@ -256,6 +256,13 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static int UseModeOf(string name, int declaredModes) => _reg.UseModeOf(name, declaredModes);
 
+    /// <summary>The EC-I-O checking that WHEN phrases naming an open mode enable for a file (ISO §2023:14.9.28.4 GR14, GR17): <paramref name="mask"/>, the names'
+    /// <c>ExceptionCatalog.IoBit</c> bits, when the file is in one of <paramref name="modes"/> or being opened in one by the rule that selects the phrase
+    /// (<see cref="UseModeOf"/>), and none otherwise. A statement's hook asks it before any procedure runs, which could change the mode.</summary>
+    [GeneratedCodeCallable]
+    public static int CheckedInModes(string name, int modes, int mask) =>
+        _reg.UseModeOf(name, modes) is >= 0 and var mode && (modes >> mode & 1) != 0 ? mask : 0;
+
     /// <summary>An OPEN statement begins on a file in <paramref name="mode"/> (§2023:14.9.49.4 GR6 b)–e), "in the process of being
     /// opened"): emitted before the OPEN, paired with <see cref="EndModeScope"/> after the statement's USE hook.</summary>
     [GeneratedCodeCallable]

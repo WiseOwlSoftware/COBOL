@@ -811,7 +811,10 @@ internal sealed class EmitBodyChecker : IEmitStmtVisitor<EmitBodyChecker.Unit>, 
     EmitType IEmitExprVisitor<EmitType>.Visit(Load n)
     {
         if (n.Place is ValuePlace) Report(n, "B14: the temporary that holds a value is loaded; the value is the expression itself");
-        return Place(n.Place, reading: true);
+        var type = Place(n.Place, reading: true);
+        if (type == RuntimeRefs.Types.CharacterArea)
+            Report(n, "B24: a character area is loaded as a value; the copy shares the characters a store writes in place, so an area is reached by its address and copied as its image");
+        return type;
     }
 
     EmitType IEmitExprVisitor<EmitType>.Visit(AddressOf n)

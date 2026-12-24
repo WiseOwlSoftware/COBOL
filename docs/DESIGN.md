@@ -539,7 +539,7 @@ The grammar gives `dataReference : cobolWord dataReferenceSuffix*`, and subscrip
 - **REDEFINES** is a byte-overlay with no clean typed form — resolved by the 4-tier model in §4 (this section just
   captures the clauses; §4 owns the semantics).
 - **Ref-mod as a RECEIVER:** C# strings are immutable → `CobolString.SpliceInto(field, s, l, value)` rebuilds the
-  string. (§7 owns the string runtime.)
+  string; an item held in a character area is stored into in place (§4.2). (§7 owns the string runtime.)
 - **OCCURS DEPENDING ON:** array at MAX; the length var bounds the live range; whole-group sending uses `[0..N)`,
   receiving uses MAX (ISO OCCURS GR7 — the ST146A lesson).
 - **Whole-group-as-alphanumeric:** a group has no scalar field — its image is the concatenation of leaf display
@@ -566,7 +566,7 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
 
 - **A — Alias** (identical PIC+USAGE, or RENAMES without THRU): one typed field; other names are pass-through
   properties (`WS_COUNT_ALIAS { get => WS_COUNTER; set => WS_COUNTER = value; }`).
-- **B — StringCanonical** (the whole class has a byte image): canonical = ONE `string` of class-max width under the
+- **B — StringCanonical** (the whole class has a byte image): canonical = ONE `CharacterArea` of class-max width under the
   char==byte convention, and each view is a typed `(offset, width)` accessor over it. ⛔ **A view's window holds the
   leaf's PINNED `NumericByteForm` BYTES, not its digits** (V59 — *bytes are not text*): zoned characters for
   DISPLAY, radix-2 two's complement for BINARY/COMP-5/BINARY-*, BCD for PACKED-DECIMAL, the big-endian IEEE
@@ -577,13 +577,24 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   (§2023:13.18.44.4 GR1 gives them one storage). **This is the dominant real case and covers the ENTIRE NIST path**
   (incl. SAME RECORD AREA / multi-01 FD classes with COMP leaves), and since the Step D arm-1 dissolution it also
   covers every MIXED-USAGE pun — float, COMP-5 and INDEX included.
-  <br>⚠ It once read "a fixed-point COMP/COMP-3 leaf's window IS its zoned digit image", with a classification-time
-  `SignKind` rewrite to `TrailingOverpunch`. That was the PRE-V59 representation; no such rewrite exists in the
-  binder now, and the bytes are not digits.
+  <br>⛔ **ONE FORM OF STORAGE FOR EVERY CLASS: `CharacterArea`** (kb/Work PB9240), whatever the class's size and wherever
+  it stands: a program's field, a method's local, a static, or a member of a record struct. A view's read copies its own
+  positions and its store writes them in place, so a loop over a redefined table is linear in the table; the area's image
+  as one string is composed when a statement takes the whole area and is kept until the next store; a store of the whole
+  area keeps the string it is given. `StorageCell` wraps the same struct, so every window rule is written once.
+  The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
+  its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
+  <br>**A long item stored into by reference modification has an area of its own.** `SliceStoredAreas` makes an elementary
+  alphanumeric item of `LeastPositions` (100) or more positions that some statement stores a slice of the one member of a
+  class, so the slice is stored in place (§2023:8.4.3.3.4 GR5: the slice is a subset of the item). The statements are read
+  before they bind (`StorageClaimScan.SliceStores`), as for ADDRESS OF, because the storage form is settled before a place
+  is built. The number is measured: below it, copying the item costs no more than keeping the area. An item that is a
+  table's own element, a national, boolean or numeric item, a group, a strongly-typed member and a formal are stored into
+  through a copy (kb/Work PB9245).
 - ~~**C — ByteCanonical**~~ — **DELETED (Step D).** The tier was reserved for puns observing a
   representation with "no fixed character image cross-view" (float, COMP-5, INDEX) and was to become a class-scoped
   `byte[]` canonical. It never needed to exist: once every numeric usage had a pinned `NumericByteForm`, those puns
-  became ordinary Tier-B byte windows over the one string backing. The enum member and `StorageForm.TierCWindow`
+  became ordinary Tier-B byte windows over the one character area. The enum member and `StorageForm.TierCWindow`
   are gone; the COMP-5 range concern is answered by the item owning its full container range (R10), decoded through
   the unsigned lanes rather than a Digits-wide window.
 - **D — Reject loud** (spec-forbidden/unmodelable: object/pointer/message-tag/strongly-typed SR12/14; OCCURS
@@ -850,7 +861,8 @@ banned substrate.)* See §14.8 for the `CobolString` vs `CobolStrings` roster sp
 
 - **Reference modification read:** `CobolString.RefMod(s, leftmost, length)` (1-based; length omitted → to end as
   `-1`); raises EC-BOUND-REF-MOD on out-of-range/zero (unless REF-MOD-ZERO-LENGTH on → `""`).
-- **Ref-mod write:** `RESULT = CobolString.SpliceInto(dst, leftmost, length, newSlice)` rebuilds the string;
+- **Ref-mod write:** `RESULT = CobolString.SpliceInto(dst, leftmost, length, newSlice)` rebuilds the string, and
+  `CharacterArea.StoreSlice` stores in place where the item is held in a character area (§4.2);
   positions evaluated once. Editing is NOT re-applied (spec NOTE 21209).
 - **INSPECT** marshals operands into parallel arrays and calls ONE method per statement (per comparison cycle —
   TALLYING/REPLACING share a single left-to-right cycle, ISO §2023:14.9.22.4 GR8). Counters/COUNT route through
@@ -1135,7 +1147,7 @@ ManagedRef<long>.Null
 
 > **DATA-POINTER carrier (the ALLOCATE backing).** DATA-POINTER
 > VALUES are a third concrete carrier, `CellPointer(StorageCell, byteOffset)` — a window position inside ONE
-> shared character-storage cell (`StorageCell` = the Tier-B string backing lifted onto the heap; EXTERNAL
+> shared character-storage cell (`StorageCell` = the Tier-B `CharacterArea` lifted onto the heap; EXTERNAL
 > records, ADDRESS-OF-taken items, and ALLOCATEd areas all use it). WHY not the closures: an accessor pair has
 > no address identity for §2023:8.8.4.2 STRUCTURAL pointer equality (two independent `ADDRESS OF X` must compare
 > EQUAL) and no byte offset for §2023:14.9.39 Format-10 arithmetic. `OverField`/`Cell` stay exactly what they are —

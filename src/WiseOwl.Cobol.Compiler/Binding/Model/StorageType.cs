@@ -32,7 +32,10 @@ public closed record StorageType
     /// <summary>A formal parameter's <c>ManagedPointer&lt;T&gt;</c> carrier, whose value is <paramref name="Value"/> (§2023:14.2.3 GR8).</summary>
     public sealed record CarrierPointer(StorageType Value) : StorageType;
 
-    /// <summary>The character string a cell's backing, or a Tier-B class's backing, holds.</summary>
+    /// <summary>A <c>CharacterArea</c>: the field of a Tier-B REDEFINES class that no cell backs (<see cref="RedefinesClass.BackingClrName"/>).</summary>
+    public sealed record Area : StorageType;
+
+    /// <summary>The character string that is the image of a cell's area.</summary>
     public static readonly StorageType Characters = new Scalar(Carrier.String);
 
     /// <summary>The type of ONE occurrence of <paramref name="item"/>: its record struct for a group, else its carrier.</summary>

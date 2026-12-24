@@ -126,16 +126,16 @@ public sealed class PlaceTreeTests
         Assert.Equal(("_IX_2", "_IX_3"), (printer.Print(bridged), printer.Print(tree.IndexCellPlace("_IX_3"))));
     }
 
-    /// <summary>⛔ A VIEW OF A CELL-BACKED AREA READS AND STORES ITS OWN POSITIONS THROUGH THE CELL (kb/Work PB9227; §2023:13.18.44.4 GR1): the statement names the cell
-    /// and the window, never the area's whole image, in each coding a window has. A REDEFINES class with no cell keeps its string field, spliced and stored back.</summary>
+    /// <summary>⛔ A VIEW READS AND STORES ITS OWN POSITIONS THROUGH THE CELL OR THE FIELD THAT HOLDS ITS AREA (kb/Work PB9227, PB9240; §2023:13.18.44.4 GR1): the statement names the holder
+    /// and the window, never the area's whole image, in each coding a window has.</summary>
     [Theory]
     [InlineData(PicCategory.Alphanumeric, "_scell_A.Window(3, 2)", "_scell_A.StoreWindow(3, 2, \"XY\");",
-        "CobolString.Window(_redef_A, 3, 2)", "_redef_A = CobolString.WindowInto(_redef_A, 3, 2, \"XY\");")]
+        "_redef_A.Window(3, 2)", "_redef_A.StoreWindow(3, 2, \"XY\");")]
     [InlineData(PicCategory.National, "_scell_A.NationalWindow(2, 1)", "_scell_A.StoreNationalWindow(2, 1, \"XY\");",
-        "NationalImage.ReadWindow(_redef_A, 2, 1)", "_redef_A = NationalImage.WriteWindow(_redef_A, 2, 1, \"XY\");")]
+        "_redef_A.NationalWindow(2, 1)", "_redef_A.StoreNationalWindow(2, 1, \"XY\");")]
     [InlineData(PicCategory.Boolean, "_scell_A.BitWindow(16, 3)", "_scell_A.StoreBitWindow(16, CobolBool.Store(\"XY\", 3, false));",
-        "CobolBits.ReadWindow(_redef_A, 16, 3)", "_redef_A = CobolBits.WriteWindow(_redef_A, 16, CobolBool.Store(\"XY\", 3, false));")]
-    public void AViewOfACell_ReadsAndStoresItsWindowThroughTheCell(PicCategory category, string cellRead, string cellStore, string fieldRead, string fieldStore)
+        "_redef_A.BitWindow(16, 3)", "_redef_A.StoreBitWindow(16, CobolBool.Store(\"XY\", 3, false));")]
+    public void AViewReadsAndStoresItsWindow_ThroughWhatHoldsItsArea(PicCategory category, string cellRead, string cellStore, string fieldRead, string fieldStore)
     {
         var (tree, b, printer, scope) = Make();
         using var family = scope;
@@ -150,7 +150,7 @@ public sealed class PlaceTreeTests
         };
         var cell = new AccessPath([TestSegments.RootField("_scell_A", new StorageType.Cell())]);
         var ofCell = new RedefViewPlace(cell.Add(CellBackingSegment.Instance), new PositionConstant(2), 2, item) { Coding = coding, Cell = cell };
-        var ofField = new RedefViewPlace(new AccessPath([TestSegments.RootField("_redef_A", StorageType.Characters)]), new PositionConstant(2), 2, item) { Coding = coding };
+        var ofField = new RedefViewPlace(new AccessPath([TestSegments.RootField("_redef_A", new StorageType.Area())]), new PositionConstant(2), 2, item) { Coding = coding };
         // the positions print with the conversions of their long arithmetic, which this test does not judge
         string Plain(string text) => text.Replace("2 + 1", "3").Replace("(int)((long)(2))", "2").Replace("(int)((long)(16))", "16");
         string Stored(Place place) => Plain(CSharpStmtPrinter.OneLine(tree.Write(place, b.Constant(new PrimitiveType(Primitive.String), "XY")), printer));

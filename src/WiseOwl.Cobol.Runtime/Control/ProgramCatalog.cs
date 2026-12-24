@@ -54,6 +54,9 @@ internal sealed class ProgramCatalog(RunUnit owner)
     /// <summary>The unit registered under <paramref name="path"/>, or null (also for a null path).</summary>
     public ProgramNode? Find(string? path) => path is not null && _byPath.TryGetValue(path, out var n) ? n : null;
 
+    /// <summary>Every registered program and function.</summary>
+    public IEnumerable<ProgramNode> Units => _byPath.Values;
+
     /// <summary>The unit registered under <paramref name="path"/>, which must be registered.</summary>
     public ProgramNode At(string path) => _byPath[path];
 
