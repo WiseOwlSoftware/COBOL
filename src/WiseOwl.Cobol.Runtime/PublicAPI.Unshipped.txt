@@ -2275,3 +2275,4 @@ static WiseOwl.Cobol.Runtime.Exceptions.ExceptionState.ArgumentsEvaluated<T>(int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
+static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
