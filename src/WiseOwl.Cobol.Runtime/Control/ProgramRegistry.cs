@@ -128,10 +128,15 @@ public static class ProgramRegistry
     [GeneratedCodeCallable]
     public static void Reset() => RunUnit.Begin();
 
-    /// <inheritdoc cref="ProgramTable.RegisterModule"/>
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action)"/>
     [GeneratedCodeCallable]
     public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register)
         => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register);
+
+    /// <inheritdoc cref="ProgramTable.RegisterModule(string, string, int, Action, Action[])"/>
+    [GeneratedCodeCallable]
+    public static void RegisterModule(string registrar, string runtimeVersion, int callAbi, Action register, Action[] references)
+        => RunUnit.Current.Programs.RegisterModule(registrar, runtimeVersion, callAbi, register, references);
 
     /// <inheritdoc cref="ProgramTable.Register"/>
     [GeneratedCodeCallable]
