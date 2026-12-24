@@ -5,7 +5,6 @@
 *>    SR-8.8.4.12.1-p2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:8.8.4.12 ABBREVIATED COMBINED RELATION CONDITIONS after the COBOL-2023 EXCLUSIVE-OR / XOR
       *> connective (kb/Work PB1390, PB1371, PB1392). §2023:8.8.4.12.2 lists AND, OR, EXCLUSIVE-OR and XOR as the
