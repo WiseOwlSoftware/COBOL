@@ -527,7 +527,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
         return Cobol85OperandForms.SolePrimary(terms[1])?.dataReference() is { } dref && dref.dataReferenceSuffix().Length == 0
                 && dref.cobolWord() is { } word && data.Symbols.Identify(word, NameClasses.Constant, report: false)?.Symbol
                     is { Category: PicCategory.Numeric, IntegerText: { } value } constant
-            ? (terms[0], (value, $"the constant-name '{constant.Name}', which stands for {value},"))
+            ? (terms[0], (constant.IsSigned ? constant.Text : value, $"the constant-name '{constant.Name}', which stands for {constant.Text},"))
             : null;
     }
 
@@ -536,7 +536,7 @@ internal sealed class SubscriptBinder(ReferenceResolver refs, DataBinder data)
     /// <c>T (N + 0)</c> over a data item is arithmetic-expression-1 and is not.</summary>
     private void ScreenIntegerAfterIndexName(Core.ArithmeticExpressionContext expr, (string Value, string Subject) integer)
     {
-        bool signed = integer.Value.StartsWith('-');
+        bool signed = integer.Value is ['+' or '-', ..];
         if ((!signed && !integer.Value.AsSpan().Trim('0').IsEmpty) || !refs.ReportOnce(expr)) return;
         using var _ = data.Edition.At(expr);
         string where = $"the subscript '{WrittenSource.Of(expr)}'";

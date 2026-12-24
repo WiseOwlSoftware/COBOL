@@ -3,6 +3,6 @@
  "rule-digest": "a4be894fb380",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ConstantLengthOperand.cs#BindConstantLength; src/WiseOwl.Cobol.Compiler/Binding/ConstantOperandEvaluator.cs#BindConstantArithmetic; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#ExpandPicConstants; src/WiseOwl.Cobol.Compiler/Binding/IntegerOperandConstants.cs#IntegerOperandValue",
- "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-3; conformance:cases/13.10-Constant/pb1227_constant_byte_length; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description",
+ "test-ref": "conformance:cases/13.10-Constant/GR-13_10_4-3; conformance:cases/13.10-Constant/pb1227_constant_byte_length; conformance:cases/13.10-Constant/pb2465_constant_length_completed_description; conformance:cases/5.5-Integer-operands/pb9186_constant_of_an_expression_is_unsigned",
  "notes": "§2014:13.10.3 GR3. Arms: arithmetic-expression-1 (C1 as OCCURS), data-name-2 (C2), data-name-1 (PIC X(K2), BUF Y): each an integer literal."
 }
