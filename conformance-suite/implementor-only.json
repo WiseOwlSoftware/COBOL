@@ -2525,6 +2525,30 @@
       "quote": "The implementor specifies the manner in which these boundaries are defined",
       "argument": "Status 34 needs a sequential file at its boundary, and where the boundary lies, or that there is one below the capacity of the machine, is the implementor's. A loop that writes until 34 has no portable end. The sibling 2002-GR-14.8.47.3-19 is ruled.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
+    },
+    "GR-14.9.27.4-3": {
+      "citation": "§2023:14.9.27.4 GR3",
+      "quote": "insufficient authority exists to open the file",
+      "argument": "The authority to open a file is given and taken away outside the program, by the operating system or the file's owner. No clause of the file control entry and no statement states or changes it, so no program can bring the case about; a run in which the authority exists is not the case named. The same as the upheld ruling of GR-14.9.10.4-16. The OPEN statement in a mode the file does not support is another cause of 37, a row of its own.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "GR-14.9.39.4-17": {
+      "citation": "§2023:14.9.39.4 GR17",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "2014-GR-14.9.35.3-17": {
+      "citation": "§2014:14.9.35.3 GR17",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
+    },
+    "2002-GR-14.8.35.3-14": {
+      "citation": "§2002:14.8.35.3 GR14",
+      "quote": "The effect of the SET statement on the program whose address is being stored in the program-pointer is implementor-defined",
+      "argument": "The effect of the SET statement on the program is the implementor's, and it may be none. No output of a program is excluded by the rule: a program that is loaded, initialized or left alone by the SET statement conforms alike. What a program can show, that the address is stored and that a CALL through it activates the program, is GR16 and the CALL statement. The rule forbids no source text. The duty to document the effect is the Annex A.1 (B.1) item, a documentation row.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-statements.jsonl"
     }
   }
 }

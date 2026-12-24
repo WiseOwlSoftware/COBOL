@@ -2,12 +2,13 @@
 *> id: pb460_set_program_pointer_effect
 *> rules: [GR-14.9.39.4-17, DOC-A.1-175, DOC-A.1-217, 2002-GR-14.8.35.3-14,
 *>    2014-DOC-A.1-156, 2014-DOC-A.1-199, 2014-GR-14.9.35.3-17]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
 *> NOT PORTABLE: the test witnesses an implementor-defined effect: "The effect of the SET statement on the program whose
-*>   address is being stored in the program-pointer is implementor-defined." (§2002:14.8.35.3 GR14; §2002:B.1 item 140).
+*>   address is being stored in the program-pointer is implementor-defined." (§2002:14.8.35.3 GR14; §2002:B.1 item 140;
+*>   §2014:14.9.35.3 GR17; §2023:14.9.39.4 GR17). The three rows are ruled implementor-only (conformance-suite/implementor-only.json).
       *> The witness for the implementor's documented choice of §2002:14.8.35.3 GR14 (an implementor-defined element,
       *> §2002:B.1 item 140 "SET statement (effect of SET on program whose address is being stored in a program-pointer)").
       *> THE DETERMINATION BEING WITNESSED: NONE - storing a program's address neither activates, loads, cancels nor
