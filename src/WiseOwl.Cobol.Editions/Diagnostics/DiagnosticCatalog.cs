@@ -8249,7 +8249,7 @@ public static class DiagnosticCatalog
         + "cannot be omitted: write END-PERFORM after the last statement the PERFORM repeats. A separator period inside the "
         + "PERFORM ends its sentence, so every statement before END-PERFORM is written without one.",
         "ISO §2023:14.9.28.2 · §2023:5.2.6.2",
-        Rule1985: "§1985:VI.6.21.2 · §1985:IV.2.1.4");
+        Rule1985: "§1985:VI.6.21.2 / §1985:IV.2.1.4");
 
     /// <summary>COBOL2994 — an inline method invocation written with an empty parenthesis pair, <c>O :: "M" ( )</c>.
     /// §2023:8.4.3.4.2 brackets the whole parenthesised group (so it may be omitted) but encloses the five
