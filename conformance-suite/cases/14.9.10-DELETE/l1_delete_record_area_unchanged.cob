@@ -2,10 +2,13 @@
       *> id: l1_delete_record_area_unchanged
       *> rules: [GR-14.9.10.4-8]
       *> accept: {from: 2023}
-      *> requires: [A.3-31, A.3-32]
+      *> requires: [A.3-31, A.3-32,
+      *>    A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Fails if DELETE changes the record area or the DEPENDING ON
+      *> item.
       *> ISO 14.9.10.4 GR8 - "The execution of a DELETE RECORD statement
       *> does not affect the content of the record area or the content
       *> of the data item referenced by the data-name specified in the
@@ -39,6 +42,14 @@
        01 WS-ST  PIC XX.
        01 WS-LEN PIC 9(2).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON
+               F.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
            OPEN OUTPUT F
            MOVE 8 TO WS-LEN
@@ -56,14 +67,14 @@
       *> GR14's bound check is on a record TO BE WRITTEN only.
            MOVE 99 TO WS-LEN
            READ F AT END CONTINUE END-READ
-           DISPLAY "READ=" WS-ST " " F-REC "] LEN=" WS-LEN
+           DISPLAY "READ=" WS-ST " " F-REC "] LEN=" WS-LEN (1:)
       *> Sentinels the DELETE must not disturb.
            MOVE "SENTINEL" TO F-REC
            MOVE 3 TO WS-LEN
            DELETE F RECORD
            DISPLAY "DEL=" WS-ST
            DISPLAY "AREA=" F-REC "]"
-           DISPLAY "DEP=" WS-LEN
+           DISPLAY "DEP=" WS-LEN (1:)
       *> Unsuccessful leg: no successful READ immediately precedes this
       *> DELETE, so it is '43' - and GR8 still holds.
            MOVE "SECOND" TO F-REC
@@ -71,6 +82,6 @@
            DELETE F RECORD
            DISPLAY "DEL2=" WS-ST
            DISPLAY "AREA2=" F-REC "]"
-           DISPLAY "DEP2=" WS-LEN
+           DISPLAY "DEP2=" WS-LEN (1:)
            CLOSE F
            STOP RUN.
