@@ -2,6 +2,7 @@
       *> id: g85_bf19_04-use-85
       *> rules: [1985-GR-XIII.2.3.4-2]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-18]
       *> source-format: fixed
       *>---
       *> kb/Work PB6888. The portable form of g85_bf19_04: the one critical status of the run (35 of the absent non-optional report

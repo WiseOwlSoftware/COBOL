@@ -2,6 +2,7 @@
       *> id: pb5202-report-code-set-sign-separate
       *> rules: [1985-SR-VII.3.4.3-1, 2014-FMT-13.4.4.1]
       *> accept: [85, 2014]
+      *> requires: [2014-A.3-21, 2014-A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB5202 - the accepted twin of

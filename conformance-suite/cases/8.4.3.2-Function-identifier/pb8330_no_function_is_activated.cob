@@ -2,6 +2,7 @@
 *> id: pb8330_no_function_is_activated
 *> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6, 2002-GR-8.4.2.2.3-5]
 *> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
 *> kb/Work PB8330. 2023:8.4.3.2.4 GR6a (2014:8.4.2.2.3 GR6a, 2002:8.4.2.2.3

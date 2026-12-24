@@ -2,6 +2,7 @@
 *> id: pb334_read_previous_sequential_2002
 *> rules: [GR-14.9.30.4-19, GR-14.9.30.4-21, 2014-GR-14.9.29.3-19]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-16, 2002-B.3-19, 2002-B.3-25, 2014-A.3-26, 2014-A.3-29, 2014-A.3-33]
 *> source-format: free
 *> portable: unverified
 *>---

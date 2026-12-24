@@ -2,6 +2,7 @@
 *> id: udf_returning_every_category
 *> rules: [GR-8.4.3.2.4-1, 2014-GR-8.4.2.2.3-1]
 *> accept: [2002, 2014]
+*> requires: [2002-B.3-5, 2014-A.3-16]
 *> source-format: free
 *> portable: unverified
 *>---

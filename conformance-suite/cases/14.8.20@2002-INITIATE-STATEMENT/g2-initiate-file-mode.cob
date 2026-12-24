@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.20.3-1, 2014-GR-14.6.12.1.5-T14.94,
       *>    2014-SR-13.8.3-p2]
       *> accept: [2002, 2014]
+      *> requires: [2002-B.3-18, 2014-A.3-28, 2014-A.4.10, 2014-A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:14.8.20.3 GR3 - "the INITIATE statement may be executed

@@ -2,6 +2,7 @@
       *> id: rv_method_resolution_returning_between
       *> rules: [GR-9.3.6-p9]
       *> accept: {from: 2014}
+      *> requires: [A.4.10, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 9.3.6 step 4: no method matches exactly and

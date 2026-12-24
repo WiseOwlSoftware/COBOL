@@ -2,6 +2,7 @@
       *> id: g85_bf28_02
       *> rules: [1985-SR-VIII.4.8.3-5, 1985-SR-VIII.4.8.3-6, 1985-GR-VIII.4.8.4-4]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-20]
       *> source-format: fixed
       *>---
       *> §1985:VIII.4.8.3 SR5 - mixed organization in one USE

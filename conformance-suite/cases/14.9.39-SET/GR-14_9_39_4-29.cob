@@ -2,6 +2,7 @@
       *> id: GR-14_9_39_4-29
       *> rules: [GR-14.9.39.4-29]
       *> accept: {from: 2023}
+      *> requires: [A.4.4, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:14.9.39.4 GR29 (SET statement). An output test: the

@@ -47,9 +47,9 @@ public sealed partial class DataBinder
     /// with SEPARATE CHARACTER optional (§2023:13.18.52.3 SR1 admits "a numeric report group description entry whose picture
     /// character-string contains the symbol 'S'" and §2023:13.18.52.4 GR5 gives the clause without SEPARATE an
     /// implementor-defined representation) and on a group entry ("an alphanumeric group item, national group item, or
-    /// strongly-typed group item"). ISO/IEC 1989:2002 Annex F.2 item 123 QUOTES both as COBOL-2002 introductions: "SIGN
+    /// strongly-typed group item"). §2002:F.2 item 123 QUOTES both as COBOL-2002 introductions: "SIGN
     /// clause in a report description entry. The SEPARATE phrase is no longer required in a report description entry
-    /// and the SIGN clause may be specified at the group level." (post-ballot text v200112.txt; item 115's bullet:
+    /// and the SIGN clause may be specified at the group level." (item 115's bullet:
     /// "SIGN clause does not require SEPARATE phrase in report section"). So at --std 85 an entry that writes a SIGN
     /// clause without SEPARATE, and a report group entry that is a GROUP and writes one, are each refused through its
     /// construct row. Asked ONCE per WRITTEN entry over the flat entry array (the <see cref="ReportEntryScreens.ScreenReportEntryClausePresence"/>

@@ -3,6 +3,7 @@
       *> rules: [2002-SR-13.16.33.2-9, 2014-SR-13.18.35.2-9,
       *>    2014-FMT-8.4.2.15.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.16.33.2 SR9 (LINE clause). An output test: the program

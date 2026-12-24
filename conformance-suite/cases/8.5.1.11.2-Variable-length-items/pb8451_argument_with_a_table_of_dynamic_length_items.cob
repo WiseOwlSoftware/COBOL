@@ -2,6 +2,7 @@
       *> id: pb8451_argument_with_a_table_of_dynamic_length_items
       *> rules: [GR-8.5.1.11.2-p1, GR-14.9.25.4-9]
       *> accept: {from: 2014}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

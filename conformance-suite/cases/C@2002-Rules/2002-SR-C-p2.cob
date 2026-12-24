@@ -2,6 +2,7 @@
       *> id: 2002-SR-C-p2
       *> rules: [2002-SR-C-p2, 2014-SR-B.1-p2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

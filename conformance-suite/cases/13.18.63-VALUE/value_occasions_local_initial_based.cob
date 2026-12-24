@@ -2,6 +2,7 @@
 *> id: value_occasions_local_initial_based
 *> rules: [GR-13.18.63.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-4]
 *> source-format: free
 *> portable: unverified
 *>---

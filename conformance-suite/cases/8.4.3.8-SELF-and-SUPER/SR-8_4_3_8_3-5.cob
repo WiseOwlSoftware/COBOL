@@ -2,6 +2,7 @@
       *> id: SR-8_4_3_8_3-5
       *> rules: [SR-8.4.3.8.3-5]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.8.3 SR5 (SELF and SUPER). An output test: the

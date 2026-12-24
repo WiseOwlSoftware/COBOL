@@ -2,6 +2,7 @@
 *> id: pb7919_locale_name_cd
 *> rules: [FMT-12.3.7.2, SR-8.3.2.1-1, 2014-FMT-12.3.6.1]
 *> accept: {from: 2014}
+*> requires: [A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,6 @@
       *> id: pb7915_national_numeric_edited_class_2002
       *> rules: [2002-GR-12.2.5.3-5, 2002-GR-12.2.5.3-7]
       *> accept: [2002]
-      *> requires: [A.4.9, A.4.12]
       *> source-format: fixed
       *> portable: unverified
       *>---

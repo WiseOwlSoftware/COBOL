@@ -3,6 +3,7 @@
       *> rules: [GR-14.6.4-1, 2014-GR-14.6.4-1, GR-14.6.4-p1,
       *>    2014-GR-14.6.4-p1]
       *> accept: {from: 2002}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> ISO §2023:14.6.4 (§2002:14.5.4): "The item identification

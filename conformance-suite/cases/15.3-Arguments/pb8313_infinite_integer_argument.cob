@@ -2,7 +2,7 @@
 *> id: pb8313_infinite_integer_argument
 *> rules: [AR-15.3-6, DOC-A.1-90, AR-15.36.3-1, AR-15.75.3-1, AR-15.100.3-1]
 *> accept: {from: 2002}
-*> requires: [A.3-22]
+*> requires: [A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

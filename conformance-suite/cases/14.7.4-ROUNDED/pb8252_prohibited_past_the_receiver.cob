@@ -2,7 +2,7 @@
       *> id: pb8252_prohibited_past_the_receiver
       *> rules: [GR-14.7.4.3-7, 2014-GR-14.7.3.2-7, DOC-A.1-70]
       *> accept: {from: 2014}
-      *> requires: [A.3-14]
+      *> requires: [A.3-14, A.3-22]
       *> source-format: fixed
       *> portable: unverified
       *>---

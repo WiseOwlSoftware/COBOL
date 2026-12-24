@@ -2,6 +2,7 @@
       *> id: interface_inherits_several_through_levels
       *> rules: [GR-9.3.10-p1]
       *> accept: {from: 2023}
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.3.10 p1 (GR-9.3.10-p1): "Interface

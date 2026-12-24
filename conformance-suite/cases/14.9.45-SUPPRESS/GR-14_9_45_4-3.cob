@@ -2,6 +2,7 @@
       *> id: GR-14_9_45_4-3
       *> rules: [GR-14.9.45.4-3, DOC-A.4.11-23]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:14.9.45.4 GR3 (SUPPRESS statement). An output test: the

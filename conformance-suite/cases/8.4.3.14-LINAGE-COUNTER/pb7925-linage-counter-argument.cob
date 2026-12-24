@@ -2,6 +2,7 @@
       *> id: pb7925-linage-counter-argument
       *> rules: [GR-8.4.3.14.4-1, SR-8.4.3.1.3-1]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> ISO §2023:8.4.3.14.4 GR1: LINAGE-COUNTER is an unsigned

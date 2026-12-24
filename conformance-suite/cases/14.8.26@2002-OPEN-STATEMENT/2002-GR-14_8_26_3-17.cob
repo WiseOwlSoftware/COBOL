@@ -2,6 +2,7 @@
       *> id: 2002-GR-14_8_26_3-17
       *> rules: [2002-GR-14.8.26.3-17]
       *> accept: [2002]
+      *> requires: [2002-B.3-16, 2002-B.3-18]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR17 (OPEN statement). An output test: the

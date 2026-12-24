@@ -3,6 +3,6 @@
  "rule-digest": "dd0f4e0ee4b8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineConverter.cs#LogicalLineConverter; src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#FixedFormConverter.ConvertLine",
- "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6-Reference-format/GR-6_5-8; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-4",
- "notes": "§2014:6.2.2 Table 1 row 3. Arms: quotation-hyphen continuation (W-A); apostrophe-hyphen continuation (W-B); a quotation-hyphen pair inside an apostrophe literal is data, not an indicator (probe only: it was displayed)."
+ "test-ref": "conformance:cases/6-Reference-format/pb1359_floating_continuation_free; conformance:cases/6-Reference-format/GR-6_5-8; conformance:cases/6.2.3-Floating-indicators/SR-6_2_3_2-4; conformance:cases/6.2.3-Floating-indicators/suite14_quotation_hyphen_of_other_symbol",
+ "notes": "§2014:6.2.2 Table 1 row 3. Arms: quotation-hyphen continuation (W-A); apostrophe-hyphen continuation (W-B); a quotation-hyphen pair inside an apostrophe literal is data, not an indicator (suite14_quotation_hyphen_of_other_symbol: it was displayed)."
 }

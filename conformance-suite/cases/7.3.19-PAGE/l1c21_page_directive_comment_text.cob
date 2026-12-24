@@ -3,6 +3,7 @@
       *> rules: [SR-7.3.19.3-1, 2002-SR-7.2.16.2-1, 2014-SR-7.3.17.2-1,
       *>    2014-GR-7.3.17.3-1, 2014-FMT-7.3.17.1]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.5]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.19.3 SR1 — PAGE comment-text-1 may hold any character

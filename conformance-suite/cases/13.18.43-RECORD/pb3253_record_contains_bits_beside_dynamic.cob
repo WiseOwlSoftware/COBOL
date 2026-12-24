@@ -2,6 +2,7 @@
 *> id: pb3253_record_contains_bits_beside_dynamic
 *> rules: [SR-13.18.43.3-3, GR-13.18.43.4-8, GR-13.18.43.4-4]
 *> accept: [2014]
+*> requires: [2014-A.4.4]
 *> source-format: free
 *> portable: unverified
 *>---

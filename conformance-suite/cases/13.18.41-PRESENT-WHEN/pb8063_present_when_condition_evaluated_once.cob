@@ -2,6 +2,7 @@
 *> id: pb8063_present_when_condition_evaluated_once
 *> rules: [GR-13.18.41.4-2, 2014-GR-13.18.41.3-2, 2002-GR-13.16.39.3-2]
 *> accept: {from: 2002}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

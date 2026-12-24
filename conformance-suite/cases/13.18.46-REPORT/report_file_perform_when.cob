@@ -2,6 +2,7 @@
 *> id: report_file_perform_when
 *> rules: [SR-13.18.46.3-3]
 *> accept: {from: 2023}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

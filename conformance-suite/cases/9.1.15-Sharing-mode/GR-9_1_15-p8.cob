@@ -2,7 +2,7 @@
 *> id: GR-9_1_15-p8
 *> rules: [GR-9.1.15-p8, GR-14.9.36.4-3, GR-14.9.7.4-4, GR-14.9.6.4-9]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-32, A.4.3]
+*> requires: [A.3-6, A.3-32, A.3-34, A.4.3, A.4.7]
 *> source-format: free
 *>---
 *> ISO 9.1.15, of a file subject to commit and rollback: "the file lock is removed by the COMMIT statement" when it was

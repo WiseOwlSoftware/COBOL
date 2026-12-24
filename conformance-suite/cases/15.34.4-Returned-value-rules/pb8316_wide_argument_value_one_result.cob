@@ -2,6 +2,7 @@
 *> id: pb8316_wide_argument_value_one_result
 *> rules: [RV-15.34.4-1, RV-15.35.4-1, RV-15.59.4-1]
 *> accept: {from: 2002}
+*> requires: [A.3-22]
 *> source-format: free
 *> portable: unverified
 *>---

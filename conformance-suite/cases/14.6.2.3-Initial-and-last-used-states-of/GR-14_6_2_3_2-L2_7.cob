@@ -3,6 +3,7 @@
       *> rules: [GR-14.6.2.3.2-L2.7, GR-14.6.2.3.2-p3,
       *>    2014-GR-14.6.2.1.2.1-L2.6]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:14.6.2.3.2 GRL2.7 (Initial and last-used states of data).

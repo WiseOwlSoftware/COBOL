@@ -2,6 +2,7 @@
       *> id: pb7767_standard_compare_symbols_level_3
       *> rules: [RV-15.85.4-5, 2014-RV-15.79.3-5, 2002-RV-15.69.3-5]
       *> accept: {from: 2002}
+      *> requires: [A.3-25]
       *> source-format: fixed
       *> portable: unverified
       *>---

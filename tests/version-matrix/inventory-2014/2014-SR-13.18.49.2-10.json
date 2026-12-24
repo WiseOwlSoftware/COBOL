@@ -3,6 +3,6 @@
  "rule-digest": "ecf281fbc187",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TypeExpansion.cs#TypeExpansion.ExpandSameAs",
- "test-ref": "conformance-test:SameAsTests.SameAsOfConstantRecord_Rejected1556; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-10",
- "notes": "§2014:13.18.49.2 SR10. The unit test compiles at 2014 and would stop seeing COBOL1556 if the check broke. Arms: CONSTANT RECORD target refused (that test); a plain level-1 target accepted (SR-13_18_49_3-10). CONSTANT RECORD is a level-1 clause, so the target's own entry is the whole description to test."
+ "test-ref": "conformance-test:SameAsTests.SameAsOfConstantRecord_Rejected1556; conformance:cases/13.18.49-SAME-AS/SR-13_18_49_3-10; conformance:cases/13.18.49-SAME-AS/suite14_same_as_record; conformance:cases/13.18.49-SAME-AS/suite14-same-as-constant-record",
+ "notes": "§2014:13.18.49.2 SR10. The unit test compiles at 2014 and would stop seeing COBOL1556 if the check broke. Arms: CONSTANT RECORD target refused (suite14-same-as-constant-record, and that test); a plain level-1 target accepted (SR-13_18_49_3-10). CONSTANT RECORD is a level-1 clause, so the target's own entry is the whole description to test."
 }

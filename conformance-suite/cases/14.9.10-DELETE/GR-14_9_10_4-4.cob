@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.10.4-4, 2014-GR-14.9.9.3-4, 2014-GR-14.9.9.3-5,
       *>    DOC-A.3-31]
       *> accept: {from: 2014}
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
       *>---
       *> §2023:14.9.10.4 GR4 (DELETE statement). An output test: the

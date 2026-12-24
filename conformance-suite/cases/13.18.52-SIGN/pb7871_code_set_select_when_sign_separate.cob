@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.52.3-3, 2002-SR-13.16.50.2-3,
       *>     2014-SR-13.18.52.2-3]
       *> accept: {from: 2002}
-      *> requires: [A.4.8]
+      *> requires: [A.3-27, A.4.8]
       *> source-format: fixed
       *>---
       *> kb/Work PB7871. §2023:13.18.52.3 SR3 (§2002:13.16.50.2 SR3,

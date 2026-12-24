@@ -2,6 +2,7 @@
       *> id: pb7235-default-dynamic-capacity-occurrence
       *> rules: [GR-13.18.17.4-1, GR-13.18.17.4-2, GR-13.18.64.4-3, GR-13.18.18.4-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.4, A.4.14]
       *> source-format: fixed
       *>---
       *> An element of a dynamic-capacity table (§2023:8.5.1.9) whose

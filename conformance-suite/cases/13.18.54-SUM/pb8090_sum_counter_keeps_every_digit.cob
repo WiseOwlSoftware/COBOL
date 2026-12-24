@@ -2,7 +2,7 @@
       *> id: pb8090_sum_counter_keeps_every_digit
       *> rules: [GR-13.18.54.4-3, 2014-GR-13.18.54.3-3]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.3-17, A.4.11]
       *> source-format: fixed
       *>---
       *> 13.18.54.4 GR3 (2014: 13.18.54.3 GR3): "The adding is

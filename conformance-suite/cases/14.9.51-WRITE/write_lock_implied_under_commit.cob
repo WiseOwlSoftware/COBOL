@@ -2,7 +2,7 @@
 *> id: write_lock_implied_under_commit
 *> rules: [GR-14.9.51.4-11]
 *> accept: {from: 2023}
-*> requires: [A.3-32, A.4.3, A.4.7]
+*> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
 *> source-format: free
 *> portable: unverified
 *>---

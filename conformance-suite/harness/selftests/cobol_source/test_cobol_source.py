@@ -352,6 +352,9 @@ def case_currency_symbol_is_no_national_picture_symbol(expect):
     ws = ["       WORKING-STORAGE SECTION.", "       01 W1 PIC N99.", "       01 W2 PIC NNN9.99."]
     expect.equal("with CURRENCY SIGN IS N the pictures are numeric-edited", _issues(ws, "W1", "W2", environment=env), [])
     expect.equal("without it PIC N is national", _issues(ws, "W1", "W2"), ["W1", "W2"])
+    national = env[:3] + ['           CURRENCY SIGN IS N"$" WITH PICTURE SYMBOL N"F".']
+    expect.equal("a national literal names the symbol too", _issues(
+        ["       WORKING-STORAGE SECTION.", "       01 W1 PIC F99."], "W1", environment=national), [])
 
 
 def case_function_results_are_judged_by_their_standard_type(expect):
@@ -793,6 +796,9 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
         "           ALPHABET A2 NATIVE", "           ALPHABET A3 IS \"A\" THRU \"Z\" ALSO \"a\"",
         "           SYMBOLIC CHARACTERS SYM1 SYM2 IS 5 6 SYM3 ARE 7", "           CLASS CL1 IS \"A\" THRU \"C\" \"X\"",
         "           CURRENCY SIGN IS \"#\"", "           DECIMAL-POINT IS COMMA."), [])
+    expect.equal("nor are the national literals of a CURRENCY SIGN clause and its PICTURE SYMBOL phrase", _system_issues(
+        ("2014",), _CONFIGURATION, "       SPECIAL-NAMES.", "           CURRENCY SIGN IS N\"$\" WITH PICTURE SYMBOL \"F\"",
+        "           CURRENCY SIGN IS \"EU\" WITH PICTURE SYMBOL N\"U\"."), [])
     expect.equal("an ALPHABET clause naming an implementor's code is refused",
                  _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
                  [("ALPHABET IS EBCDIC", 6)])

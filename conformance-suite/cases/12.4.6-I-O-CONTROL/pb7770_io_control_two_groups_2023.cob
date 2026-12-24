@@ -3,7 +3,7 @@
       *> rules: [FMT-12.4.6.2]
       *> accept: {from: 2023}
       *> constructs: [apply-commit-clause-2023]
-      *> requires: [A.4.3]
+      *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,6 +2,7 @@
       *> id: AR-15_68_3-7
       *> rules: [AR-15.68.3-7]
       *> accept: {from: 2023}
+      *> requires: [A.3-3]
       *> source-format: fixed
       *>---
       *> §2023:15.68.3 AR7 (NUMVAL-C function). An output test: the

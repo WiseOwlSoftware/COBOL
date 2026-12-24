@@ -2,6 +2,7 @@
       *> id: pb5871-padding-alphabetic-2002
       *> rules: [2002-SR-12.3.4.10.2-3]
       *> accept: [2002]
+      *> requires: [2002-B.3-9]
       *> source-format: fixed
       *>---
       *> kb/Work PB5871 - §2002:12.3.4.10.2 SR3: "Data-name-1 shall be a

@@ -2,7 +2,7 @@
 *> id: GR-9_1_13_10-1-record-area-after-71
 *> rules: [GR-9.1.13.10-1]
 *> accept: {from: 2023}
-*> requires: [A.3-32]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
 *> portable: unverified
 *>---

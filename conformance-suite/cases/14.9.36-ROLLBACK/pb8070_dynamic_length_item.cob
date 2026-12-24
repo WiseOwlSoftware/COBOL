@@ -2,7 +2,7 @@
 *> id: pb8070_dynamic_length_item
 *> rules: [GR-14.9.36.4-3, GR-12.4.6.3.4-1, GR-9.1.18.1-p1, GR-9.1.18.2-p1, GR-9.1.18.3-p1]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.4.3, A.4.5]
 *> source-format: free
 *> portable: unverified
 *>---

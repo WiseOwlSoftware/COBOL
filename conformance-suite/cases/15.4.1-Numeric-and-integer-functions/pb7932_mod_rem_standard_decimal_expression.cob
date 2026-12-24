@@ -3,6 +3,7 @@
 *> rules: [RV-15.4.1-1, RV-15.64.4-1, RV-15.77.4-1,
 *>    2014-RV-15.60.3-1]
 *> accept: {from: 2014}
+*> requires: [A.3-3]
 *> source-format: free
 *> portable: unverified
 *>---

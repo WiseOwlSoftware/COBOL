@@ -5,6 +5,7 @@
       *>    2014-FMT-11.9.5.1, 2014-GR-8.8.1.3.1.3.4-1,
       *>    2014-GR-14.7.3.2-1]
       *> accept: [2014]
+      *> requires: [2014-A.3-4, 2014-A.3-5, 2014-A.4.2]
       *> source-format: fixed
       *>---
       *> The 31-digit rounding of a standard intermediate data item

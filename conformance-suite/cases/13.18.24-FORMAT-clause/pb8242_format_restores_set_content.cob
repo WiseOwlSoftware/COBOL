@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.24.4-11, 2014-GR-13.18.24.3-11]
       *> accept: {from: 2014}
       *> constructs: [format-clause-2002]
-      *> requires: [A.3-23, A.4.8]
+      *> requires: [A.3-17, A.3-18, A.3-23, A.4.8]
       *> source-format: fixed
       *> portable: unverified
       *>---

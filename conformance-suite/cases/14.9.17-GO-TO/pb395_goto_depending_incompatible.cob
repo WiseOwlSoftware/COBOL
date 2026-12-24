@@ -2,6 +2,7 @@
 *> id: pb395_goto_depending_incompatible
 *> rules: [GR-14.9.17.4-2, 2002-GR-14.8.16.3-2, 2014-GR-14.9.16.3-2]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.17.4 GR2 (GO TO, Format 2), whole: "If the value of identifier-1 is 1, 2, …, or n, control is

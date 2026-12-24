@@ -2,6 +2,7 @@
 *> id: SR-8_4_6-parameterized-class
 *> rules: [SR-8.4.6.5-p2, SR-8.4.6.10-p1]
 *> accept: {from: 2023}
+*> requires: [A.4.10]
 *> source-format: free
 *> portable: unverified
 *>---

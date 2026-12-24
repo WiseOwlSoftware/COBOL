@@ -2,7 +2,7 @@
 *> id: pb8074_external_file_two_names_one_sequence
 *> rules: [GR-12.4.5.3-1, 2002-GR-12.3.4.3-1, 2014-GR-12.4.4.3-1]
 *> accept: {from: 2002}
-*> requires: [A.3-32]
+*> requires: [A.3-32, A.3-41]
 *> source-format: free
 *> portable: unverified
 *>---

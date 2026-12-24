@@ -2,6 +2,7 @@
 *> id: pb2689_vlg_element_measured_length
 *> rules: [2014-GR-8.5.1.6.3.5.2-p1]
 *> accept: [2014]
+*> requires: [2014-A.4.3]
 *> source-format: free
 *> portable: unverified
 *>---

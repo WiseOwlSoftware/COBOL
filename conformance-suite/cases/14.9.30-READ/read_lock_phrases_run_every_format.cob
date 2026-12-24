@@ -2,6 +2,7 @@
 *> id: read_lock_phrases_run_every_format
 *> rules: [FMT-14.9.30.2, GR-14.9.30.4-9, GR-14.9.30.4-22]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-39, A.4.7]
 *> source-format: free
 *>---
       *> 14.9.30.2 Formats 1 and 2, each bracket's alternatives on a manual-lock file. G holds the lock on record 2, so

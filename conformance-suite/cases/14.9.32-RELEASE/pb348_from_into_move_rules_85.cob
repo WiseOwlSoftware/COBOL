@@ -2,6 +2,7 @@
       *> id: pb348_from_into_move_rules_85
       *> rules: [SR-14.9.32.3-3, GR-14.9.32.4-4, GR-14.9.34.4-5]
       *> accept: [85, 2002]
+      *> requires: [2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> ISO 1989:2023 14.9.32.4 GR4 a), 14.9.51.4 GR5 a), 14.9.35.4 GR7 a) -- each makes a ... FROM

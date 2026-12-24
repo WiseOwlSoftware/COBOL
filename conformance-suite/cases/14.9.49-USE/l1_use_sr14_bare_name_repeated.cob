@@ -2,6 +2,7 @@
 *> id: l1_use_sr14_bare_name_repeated
 *> rules: [SR-14.9.49.3-14, 2002-SR-14.8.45.2-14, 2014-SR-14.9.45.2-14]
 *> accept: [2002, 2014]
+*> requires: [2014-A.4.11]
 *> source-format: free
 *>---
       *> ISO §2023:14.9.49.3 SR14 - "The same pair of exception-name-2 and file-name-2 shall not be

@@ -2,6 +2,7 @@
 *> id: pb1466_national_numeric_class_image
 *> rules: [GR-8.8.4.4.4-3]
 *> accept: [2002]
+*> requires: [2002-B.3-6]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,6 +2,7 @@
       *> id: pb7711_float_underflow_2002
       *> rules: [2002-GR-14.6.4-3, 2002-GR-14.6.4-L3.3]
       *> accept: [2002]
+      *> requires: [2002-B.3-5]
       *> source-format: fixed
       *>---
       *> A nonzero result that a resultant with an exponent can only

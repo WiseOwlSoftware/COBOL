@@ -3,6 +3,7 @@
       *> rules: [GR-13.18.64.4-5, DOC-A.4.11-20,
       *>    2014-GR-14.6.12.1.5-T14.102, 2014-GR-13.18.64.3-5]
       *> accept: {from: 2014}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.64.4 GR5 (VARYING clause). An output test: the

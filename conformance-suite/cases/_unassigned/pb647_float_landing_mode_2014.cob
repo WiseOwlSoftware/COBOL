@@ -2,6 +2,7 @@
 *> id: pb647_float_landing_mode_2014
 *> rules: [2014-DOC-A.3-8, 2014-FMT-11.9.5.1, 2014-GR-14.7.3.2-2]
 *> accept: [2014]
+*> requires: [2014-A.3-4, 2014-A.3-8]
 *> source-format: free
 *> portable: unverified
 *>---

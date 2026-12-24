@@ -2,6 +2,7 @@
       *> id: l1c26_rewrite_relative_invalid_key-bounds-use-85
       *> rules: [1985-GR-IX.4.6.4-12]
       *> accept: [85, 2002, 2014]
+      *> requires: [2002-B.3-16, 2002-B.3-19]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.6.4 GR12: "the I-O status of the file associated

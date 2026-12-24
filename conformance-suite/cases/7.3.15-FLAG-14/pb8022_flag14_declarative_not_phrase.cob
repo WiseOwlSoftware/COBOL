@@ -2,6 +2,7 @@
 *> id: pb8022_flag14_declarative_not_phrase
 *> rules: [GR-7.3.15.4-4]
 *> accept: {from: 2023}
+*> requires: [A.3-32, A.3-36]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -1686,7 +1686,7 @@ def _self_test(rc: int) -> int:
                                                      "computer-name": "-HOST"})
         (root / "adapters" / "bad.json").write_text(json.dumps(bad_adapter), encoding="utf-8", newline="\n")
         (root / "profiles" / "lax.json").write_text(json.dumps(
-            {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y"},
+            {"compiler": "lax", "editions": ["2002", "85"], "modules": {"A.4.99": "x", "A.3-1": "y", "2014-A.4.3": "z"},
              "implementor-defined": {"9": "three"}}), encoding="utf-8", newline="\n")
         (root / "baselines" / "orphan" / "85").mkdir(parents=True)
         (root / "baselines" / "orphan" / "85" / "ghost.json").write_text(json.dumps({"verdict": "MAYBE"}), encoding="utf-8",
@@ -1701,7 +1701,9 @@ def _self_test(rc: int) -> int:
         for needle in ("adapters/bad.json: compile uses {nope}", "adapters/bad.json: diagnostic is a regular expression",
                        "adapters/bad.json: computer-name is the computer-name the compiler accepts",
                        "profiles/lax.json: editions are listed in ascending order",
-                       "profiles/lax.json: A.4.99 is not an Annex A.4 module", "profiles/lax.json: modules names A.4.",
+                       "profiles/lax.json: A.4.99 is no optional module an edition's text lists",
+                       "profiles/lax.json: modules names A.4.<n>",
+                       "profiles/lax.json: 2014-A.4.3 is no optional module an edition's text lists, or is the same element as one of 2023",
                        "profiles/lax.json: item 9 is 'three'", "baselines/orphan/85/ghost.json: 'MAYBE'",
                        "baselines/orphan: a baseline of 'orphan', which has no adapter",
                        "baselines/retired.json: a file where a record of one file per test belongs"):

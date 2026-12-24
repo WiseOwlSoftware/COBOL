@@ -2,6 +2,7 @@
       *> id: SR-14_9_39_3-25
       *> rules: [SR-14.9.39.3-25]
       *> accept: {from: 2023}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:14.9.39.3 SR25 (SET statement). An output test: the

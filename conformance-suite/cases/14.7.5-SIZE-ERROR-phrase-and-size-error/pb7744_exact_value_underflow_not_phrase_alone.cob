@@ -2,6 +2,7 @@
 *> id: pb7744_exact_value_underflow_not_phrase_alone
 *> rules: [GR-14.7.5-4, GR-14.7.5-L3.5, 2014-GR-14.7.4-4]
 *> accept: {from: 2014}
+*> requires: [A.3-14, A.3-17, A.3-22, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

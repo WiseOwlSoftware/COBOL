@@ -2,6 +2,7 @@
 *> id: gr_8_5_1_9_6_1_implicit_overflow
 *> rules: [GR-8.5.1.9.6-1, 2014-GR-8.5.1.6.3.6-1, GR-8.5.1.9.3-p1, 2014-GR-8.5.1.6.3.2-p1]
 *> accept: {from: 2014}
+*> requires: [A.4.4, A.4.12]
 *> source-format: free
 *> portable: unverified
 *>---

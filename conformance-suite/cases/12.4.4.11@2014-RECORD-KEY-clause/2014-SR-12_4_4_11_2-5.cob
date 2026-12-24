@@ -2,6 +2,7 @@
       *> id: 2014-SR-12_4_4_11_2-5
       *> rules: [2014-SR-12.4.4.11.2-5]
       *> accept: [2014]
+      *> requires: [2014-A.3-34, 2014-A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

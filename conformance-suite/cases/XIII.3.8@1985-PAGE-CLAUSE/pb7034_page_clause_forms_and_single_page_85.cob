@@ -4,6 +4,7 @@
       *>     1985-SR-XIII.3.8.3-9, 1985-GR-XIII.3.8.4-3,
       *>    2014-GR-13.18.39.3-2, 2014-FMT-13.14.1]
       *> accept: [85, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> clause XIII.3.8.3 SR2 - integer-1 of PAGE has three digits at

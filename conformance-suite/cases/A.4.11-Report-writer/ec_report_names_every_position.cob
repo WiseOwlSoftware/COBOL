@@ -2,6 +2,7 @@
       *> id: ec_report_names_every_position
       *> rules: [DOC-A.4.11-25]
       *> accept: {from: 2023}
+      *> requires: [A.4.11, A.4.12]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 Annex A.4.11: the report writer exception names.

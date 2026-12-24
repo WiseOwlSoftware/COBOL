@@ -2,6 +2,7 @@
       *> id: paths_in_contained_and_separate_programs
       *> rules: [GR-9.1.15-p7]
       *> accept: {from: 2023}
+      *> requires: [A.4.7]
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:9.1.15 p7 (GR-9.1.15-p7): "Multiple

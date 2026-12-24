@@ -4,6 +4,7 @@
       *>    2014-DOC-A.3-31, 2014-FMT-14.9.47.1, 2014-SR-12.3.6.2-6,
       *>    2014-SR-14.9.47.2-16]
       *> accept: [85, 2014]
+      *> requires: [2014-A.3-31]
       *> source-format: fixed
       *> portable: unverified
       *>---

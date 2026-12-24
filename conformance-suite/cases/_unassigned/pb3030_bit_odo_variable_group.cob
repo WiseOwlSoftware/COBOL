@@ -2,6 +2,7 @@
       *> id: pb3030_bit_odo_variable_group
       *> rules: []
       *> accept: [2014]
+      *> requires: [2014-A.4.3, 2014-A.4.4]
       *> source-format: fixed
       *> portable: unverified
       *>---

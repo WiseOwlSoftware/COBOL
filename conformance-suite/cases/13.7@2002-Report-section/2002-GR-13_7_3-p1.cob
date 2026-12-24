@@ -3,6 +3,7 @@
       *> rules: [2002-GR-13.7.3-p1, 2014-GR-13.8.3-p1,
       *>    2014-GR-13.4.4-p2]
       *> accept: [2002, 2014]
+      *> requires: [2014-A.4.10]
       *> source-format: fixed
       *>---
       *> §2002:13.7.3 p1 (Report section). An output test: the program

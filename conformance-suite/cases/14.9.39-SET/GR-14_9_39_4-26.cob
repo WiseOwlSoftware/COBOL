@@ -3,6 +3,7 @@
       *> rules: [GR-14.9.39.4-26, 2014-FMT-14.9.35.1,
       *>    2014-GR-14.9.35.3-26]
       *> accept: {from: 2014}
+      *> requires: [A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:14.9.39.4 GR26 (SET statement). An output test: the

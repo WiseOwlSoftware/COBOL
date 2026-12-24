@@ -2,6 +2,7 @@
       *> id: pb7913_variable_elements_between_interfaces
       *> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-p3]
       *> accept: {from: 2014}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *> portable: unverified
       *>---

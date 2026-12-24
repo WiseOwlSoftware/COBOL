@@ -2,6 +2,7 @@
       *> id: SR-14_9_41_3-7
       *> rules: [SR-14.9.41.3-7, 2014-SR-14.9.37.2-7]
       *> accept: {from: 2014}
+      *> requires: [A.3-40]
       *> source-format: fixed
       *>---
       *> §2023:14.9.41.3 SR7 (START statement). An output test: the
