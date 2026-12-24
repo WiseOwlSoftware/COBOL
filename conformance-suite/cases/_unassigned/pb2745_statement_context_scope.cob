@@ -34,7 +34,7 @@
       *>     leaked before the fix).
       *>   lines 5-6 (the control: MAIN-P's MOVE, WITH LOCATION): "MOVE" and its
       *>     location in this implementation's form "<program>; <paragraph> OF
-      *>     <section>; <line>" (15.30.3 r2): "PB2745M; MAIN-P OF MAIN-S; 51".
+      *>     <section>; <line>" (15.30.3 r2): "PB2745M; MAIN-P OF MAIN-S; 59".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB2745M.
        DATA DIVISION.
