@@ -20,7 +20,12 @@
     "implementor-names (implementor_names.py): WiseOwl accepts any computer-name of the system-name formation it documents",
     "(docs/conformance/7/DOC-A.1-198.md), so the suite's placeholder SUITE-COMPUTER is a name it accepts and the staged source keeps it;",
     "the switch-, feature- and device-names are DOC-A.1-191, -190 and -189, the LOCALE clause's names and literals DOC-A.1-181, the",
-    "ordering tables D-ORDERING-TABLES. tr-TR and en-US differ in every category: the letters of i and I and their order, the currency and its separators, date, time."
+    "ordering tables D-ORDERING-TABLES. The RECORD DELIMITER names are BINARY-SEQUENTIAL and LINE-SEQUENTIAL; the first is the method",
+    "of an entry without the clause, so the placeholder is the second. en-US orders no surrogate code unit, and CHAR and CHAR-NATIONAL",
+    "give each of them.",
+    "termination: a run unit that ends normally exits 0, and one that STOP RUN WITH ERROR or a fatal exception condition ends exits 1",
+    "(docs/CONFORMANCE.md DOC-A.1-192, DOC-A.3-44 and D-FATAL-UNCHECKED).",
+    "tr-TR and en-US differ in every category: the letters of i and I and their order, the currency and its separators, date, time."
   ],
   "compiler": "wiseowl",
   "profile": "wiseowl",
@@ -40,7 +45,7 @@
                         "SUITE-LOCALE-NAME": "tr-TR",
                         "SUITE-LOCALE-MISSING": "\"xx-NOWHERE\"",
                         "SUITE-ORDER-TABLE": "\"ISO14651_2010_TABLE1\"",
-                        "SUITE-RECORD-DELIMITER": "BINARY-SEQUENTIAL",
+                        "SUITE-RECORD-DELIMITER": "LINE-SEQUENTIAL",
                         "SUITE-ENTRY-CONVENTION": "COBOL",
                         "SUITE-SEND-FEATURE": "C01",
                         "SUITE-LONGER-LC-TIME": "\"ko-KR\"",
@@ -55,6 +60,7 @@
            "-o", "{program}.dll"],
   "compile-server": {"command": ["{cobol}", "serve"], "operations": ["compile", "flag"]},
   "diagnostic": "^\\s*(?P<file>[^\\s(][^(]*)\\((?P<line>[0-9]+),[0-9]+\\): (?P<severity>[a-z]+) (?P<code>[A-Z]+[0-9]+):",
+  "termination": {"normal": [0], "error": [1]},
   "crash-exit-codes": [3762504530, 3221225477, 3221225725, 4294967295],
   "environment": {"WISEOWL_COBOL_USER_LOCALE": "INVARIANT", "WISEOWL_COBOL_SYSTEM_LOCALE": "INVARIANT", "WISEOWL_COBOL_MCS": "{work}"}
 }
