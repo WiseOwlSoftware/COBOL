@@ -2674,6 +2674,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // The dataDescriptionClauses presence guard folds into entry.Clauses() (empty when the body has no clause list).
             foreach (var clause in entry.Clauses())
             {
+                using var atClause = Edition.At(clause);   // a rule of a clause stands at the clause, not at the entry
                 if (compositionRefused != DataClauseKind.None && (clause.Kind() & compositionRefused) != 0)
                     continue;   // a clause SR12 / SR14 refused is dropped, never decoded (the placementRefused discipline)
                 if (clause.PictureText() is { } picText)
