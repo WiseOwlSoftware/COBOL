@@ -43,8 +43,8 @@ skill holds the detail.
 - **The register.** The fix sets the note's `status` and `closes_rows` (or `closes_rows: []` with a reason); inventory
   changes go through a `record_verdicts` batch; `python scripts/spec/work.py check` validates the register.
 - **Checks.** `dotnet test --filter "FullyQualifiedName~X"` runs targeted tests (a bare `~X` term matches nothing and
-  exits 0). `python scripts/semgrep/verify.py` reports findings its baseline lacks. `build-local` (the `gate` skill)
-  is the chunk lead's, run once on the integration branch, not yours.
+  exits 0). `python scripts/semgrep/verify.py` reports findings its baseline lacks. The whole
+  population is CI's: never run `build-local`.
 - **Review.** The four dimensions of `PROMPT.md` §4 are the review criteria (the `review` skill).
 - **Git.** Work in progress lives in commits; do not use `git stash` (the stash is shared by every
   worktree). `git add -A -- . ":!.claude/settings.local.json"` keeps the local settings file, which can hold secrets,

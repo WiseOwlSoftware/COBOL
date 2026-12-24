@@ -208,7 +208,7 @@ public static class FileStatusCode
 
     /// <summary>'9B' — the FOURTH implementor-defined I-O status (§2023:9.1.13.11 GR1; docs/CONFORMANCE.md DOC-A.1-110): an exception
     /// condition that evaluating an operand of the input-output statement set to exist (a BASED item with no address, a subscript out
-    /// of range) ended the statement before the connector was called, and no rule gives the condition a status. The statement is
+    /// of range) ended the statement before the medium was touched, and no rule gives the condition a status. The statement is
     /// unsuccessful and the medium is untouched. The exception condition is the operand's own; the status starts none.
     /// <para>Why not '30': a permanent error stays in effect for every later statement on the connector (Annex A.1 item 105), and nothing
     /// is wrong with the file. Why a letter: as for '9A'.</para></summary>
