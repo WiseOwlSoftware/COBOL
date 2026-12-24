@@ -38,7 +38,8 @@ repository. When one unit is externalized as the word, the entry names that one 
 ([COBOL2969](../cobol2969/)).
 
 To fix it, write the AS phrase that selects the unit you mean. The message lists one for each. Or give each unit a name of
-its own.
+its own. That is the only way to reach a class declared `AS ""`: a CLASS-ID paragraph may write the zero-length literal, and
+a REPOSITORY entry may not ([§2023:12.3.8.3 SR2](../../../standard/2023/clause-12/#12-3-8-3-sr2)).
 <!-- /hand:cause -->
 
 ## Example

@@ -65,10 +65,12 @@ internal static class RepositoryNameRule
         if (unit.Others.Count == 0) return;
         string kind = RepositoryIndexCache.KindWord(family);
         bool one = unit.Others.Count == 1;
+        string specifiers = Specifiers(family, word, unit);
         edition.Warning(DiagnosticCatalog.RepositoryWordNamesAnotherUnit,
             $"REPOSITORY {kind.ToUpperInvariant()} {word} names the {kind} externalized \"{unit.ExternalizedName}\" ({GeneralRule(family, edition.Edition)}: the externalized "
-            + $"name is taken first), but {Descriptions(unit)} also {(one ? "has" : "have")} the name {word}: {(one ? "it is" : "each is")} reachable only through a REPOSITORY entry "
-            + $"{Specifiers(family, word, unit)} ({SyntaxRule(family, edition.Edition)})");
+            + $"name is taken first), but {Descriptions(unit)} also {(one ? "has" : "have")} the name {word}: "
+            + (specifiers.Length == 0 ? "" : $"{(one ? "it is" : "each is")} reachable only through a REPOSITORY entry {specifiers} ({SyntaxRule(family, edition.Edition)})")
+            + Unselectable(unit, edition.Edition, specifiers.Length == 0 ? "" : ", except that "));
     }
 
     /// <summary>The refusal of a specifier that names no unit, at the edition's current position: COBOL1508 when units of different externalized
@@ -83,7 +85,7 @@ internal static class RepositoryNameRule
             edition.Error(DiagnosticCatalog.RepositoryWordNamesSeveralUnits,
                 $"REPOSITORY {kind.ToUpperInvariant()} {word} does not say which {kind} is meant: {Descriptions(unit)} have the name {word}, and no "
                 + $"{kind} is externalized \"{word}\" ({SyntaxRule(family, edition.Edition)}; {edition.Edition.Quoted()}); "
-                + $"write {Specifiers(family, word, unit)}");
+                + $"write {Specifiers(family, word, unit)}{Unselectable(unit, edition.Edition, "; ")}");
             return;
         }
         string group = family is RepositoryFamily.Program or RepositoryFamily.Function
@@ -97,8 +99,17 @@ internal static class RepositoryNameRule
 
     private static string Descriptions(SpecifiedUnit unit) => string.Join(" and ", unit.Others.Select(static u => u.Description));
 
+    /// <summary>The specifiers that select each of the others: none for a class externalized as the zero-length name (§2023:11.3.3 SR1), which
+    /// a specifier's literal cannot be (<see cref="Unselectable"/>).</summary>
     private static string Specifiers(RepositoryFamily family, string word, SpecifiedUnit unit) => string.Join(" or ",
-        unit.Others.Select(u => $"{RepositoryIndexCache.KindWord(family).ToUpperInvariant()} {word} AS \"{u.ExternalizedName}\""));
+        unit.Others.Where(static u => u.ExternalizedName.Length > 0).Select(u => $"{RepositoryIndexCache.KindWord(family).ToUpperInvariant()} {word} AS \"{u.ExternalizedName}\""));
+
+    /// <summary>What a report says, after <paramref name="lead"/>, when one of the others is externalized as the zero-length name; else nothing.</summary>
+    private static string Unselectable(SpecifiedUnit unit, EditionInfo edition, string lead) =>
+        unit.Others.Any(static u => u.ExternalizedName.Length == 0)
+            ? $"{lead}no REPOSITORY entry selects the one externalized \"\", since the literal of an entry shall not be zero-length ("
+                + $"{edition.CiteRuleFrom2002("§2002:8.3.1.2.1.2 SR1", "§2023:12.3.8.3 SR2", y2014: "§2014:12.3.7.2 SR2")})"
+            : "";
 
     /// <summary>The syntax rule that says what a specifier of <paramref name="family"/> names.</summary>
     private static string SyntaxRule(RepositoryFamily family, EditionInfo edition) => family switch

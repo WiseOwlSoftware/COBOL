@@ -41,7 +41,8 @@ program compiles.
 
 To fix it, make each word name one unit. Give the units names that differ from every other unit's externalized name (in
 the example, write `FUNCTION-ID. OLDRATE.`), or reach the other unit through a specifier with an AS phrase whose word
-nothing else answers to, such as `FUNCTION OLD AS "OLDRATE"`.
+nothing else answers to, such as `FUNCTION OLD AS "OLDRATE"`. No specifier can write the externalized name of a class
+declared `AS ""` ([§2023:12.3.8.3 SR2](../../../standard/2023/clause-12/#12-3-8-3-sr2)), so such a class needs a name of its own.
 <!-- /hand:cause -->
 
 ## Example
