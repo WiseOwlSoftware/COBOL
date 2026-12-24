@@ -584,13 +584,17 @@ and EVERY other view is a **computed accessor (a C# property)** over it. Never t
   area keeps the string it is given. `StorageCell` wraps the same struct, so every window rule is written once.
   The struct holds a reference to its characters, so ⛔ **an area is never copied as a value**: a record's content crosses by
   its image or its leaves, and the tree checker refuses a load of an area (rule B24, `DESIGN-emit-tree.md`).
-  <br>**A long item stored into by reference modification has an area of its own.** `SliceStoredAreas` makes an elementary
-  alphanumeric item of `LeastPositions` (100) or more positions that some statement stores a slice of the one member of a
-  class, so the slice is stored in place (§2023:8.4.3.3.4 GR5: the slice is a subset of the item). The statements are read
-  before they bind (`StorageClaimScan.SliceStores`), as for ADDRESS OF, because the storage form is settled before a place
-  is built. The number is measured: below it, copying the item costs no more than keeping the area. An item that is a
-  table's own element, a national, boolean or numeric item, a group, a strongly-typed member and a formal are stored into
-  through a copy (kb/Work PB9245).
+  <br>**A long item that statements treat part by part has an area of its own.** `PartwiseAreas` makes the one member of a
+  class of: an alphanumeric, national or boolean item (usage display or national) of `LeastPositions` (100) or more bytes
+  that a statement stores a slice of or strings into; a group of such items that a statement slices, strings into or
+  unstrings; and the group that a table of such elements fills alone. A part is then read and stored where it stands
+  (§2023:8.4.3.3.4 GR5: the slice is a subset of the item; §2023:14.9.43.4 GR7), by the kernels `PlaceTree.ViewInPlace` picks
+  for the view's coding, and an UNSTRING examines its sender there (`UnstringSender`). A formal reaches the argument's
+  area through its carrier (`TextViews`). The statements are read before they bind (`StorageClaimScan`), as for ADDRESS OF,
+  because the storage form is settled before a place is built. The number is measured: below it, copying the item costs no
+  more than keeping the area. A national item in an area is its bytes, so a move of the whole item decodes them. Bit items,
+  a table beside other items, a group that holds a number, strongly-typed members and a dynamic-length receiver of a STRING
+  are stored into through a copy (kb/Work PB9245).
 - ~~**C — ByteCanonical**~~ — **DELETED (Step D).** The tier was reserved for puns observing a
   representation with "no fixed character image cross-view" (float, COMP-5, INDEX) and was to become a class-scoped
   `byte[]` canonical. It never needed to exist: once every numeric usage had a pinned `NumericByteForm`, those puns

@@ -132,7 +132,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1505](cobol1505/) | error | A user-defined function is declared in the REPOSITORY paragraph but the compilation group holds neither a FUNCTION-ID… |
 | [COBOL1506](cobol1506/) | error | The number of arguments of a user-defined function activation differs from the number of its formal parameters, other… |
 | [COBOL1507](cobol1507/) | error | A function definition or prototype specifies no RETURNING phrase in its procedure division header (§2023:14.2.2 SR3… |
-| [COBOL1508](cobol1508/) | error | Two function definitions, or two function prototypes, of one compilation group share a user-function-name, which a… |
+| [COBOL1508](cobol1508/) | error | A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier without an AS phrase does not say which unit it names: two… |
 | [COBOL1511](cobol1511/) | error | A boolean expression, boolean COMPUTE or boolean relation breaks a rule of §2023:8.8.2, §2023:14.9.8 Format 2 or… |
 | [COBOL1512](cobol1512/) | error | The LOCK MODE clause specifies the MULTIPLE phrase for a file with sequential organization or sequential access. |
 | [COBOL1513](cobol1513/) | error | A function or program prototype and its definition share an externalized name but not a signature: the USING formals… |
@@ -646,7 +646,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL2966](cobol2966/) | error | A bare EXIT statement shares its sentence with another statement, is written inside another statement, or is in a… |
 | [COBOL2967](cobol2967/) | error | A Format 1 GO TO statement is followed by an imperative statement in the same consecutive sequence of imperative… |
 | [COBOL2968](cobol2968/) | error | A STOP statement is followed by an imperative statement in the same block of code, so that statement can never execute. |
-| [COBOL2969](cobol2969/) | warning | A REPOSITORY FUNCTION specifier names two different functions. |
+| [COBOL2969](cobol2969/) | warning | A REPOSITORY PROGRAM, FUNCTION, CLASS or INTERFACE specifier names two different units. |
 | [COBOL2972](cobol2972/) | error | A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register. |
 | [COBOL2973](cobol2973/) | error | An input-output statement (CLOSE, DELETE, OPEN, READ, REWRITE, START, UNLOCK or WRITE — the statements whose execution… |
 | [COBOL2974](cobol2974/) | error | A clause or statement that a syntax rule forbids for a file subject to an I-O-CONTROL APPLY COMMIT clause is written… |

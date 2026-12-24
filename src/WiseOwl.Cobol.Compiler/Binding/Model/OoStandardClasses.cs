@@ -107,6 +107,17 @@ public static class OoStandardClasses
     /// <see cref="BaseFactoryInterfaceClrName"/> is.</summary>
     public const string BaseInterfaceClrName = "IBaseInterface";
 
+    /// <summary>The identity of the class, or with <paramref name="isInterface"/> the interface, the implementation provides that a specifier states as
+    /// <paramref name="name"/>, by the name the standard gives it (ISO §2023:16.1, §2023:16.2) or by that identity; null when it is none.</summary>
+    internal static string? IdentityOf(string name, bool isInterface)
+    {
+        ReadOnlySpan<string> standard = isInterface ? [BaseInterfaceName, BaseFactoryInterfaceName] : [BaseName];
+        foreach (string own in standard)
+            if (Runtime.ExternalizedNames.Same(name, own) || Runtime.ExternalizedNames.Same(name, ReservedIdentityPrefix + own))
+                return ReservedIdentityPrefix + own;
+        return null;
+    }
+
     /// <summary>Build one compilation group's symbol for the standard class BASE, with its §2023:16.2 method rosters and the two
     /// interfaces its halves implement (§2023:16.2: "The implementation of the BASE class shall be described with an IMPLEMENTS
     /// clause that references the interface defined here").

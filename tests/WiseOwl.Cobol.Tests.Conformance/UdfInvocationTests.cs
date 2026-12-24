@@ -279,13 +279,11 @@ public sealed class UdfInvocationTests
     }
 
     /// <summary>Two FUNCTION-ID definitions with one name. ⛔ The diagnostic is COBOL2213, not
-    /// COBOL1508, which keys on the declared WORD and cites §2023:8.4.6.6, the
-    /// scope of function-prototype-NAMES, which says nothing about uniqueness. What makes THIS pair illegal is
+    /// COBOL1508, which refuses a REPOSITORY entry whose word several functions declare. What makes THIS pair illegal is
     /// that both definitions externalize one name — §2023:8.3.2.2: "Except for method-names and property-names,
     /// when two or more source elements identify something with the same externalized name, they refer to the
     /// same instance" — the same sentence two outermost PROGRAM definitions collide under, so one check
-    /// (COBOL2213) reports both. <see cref="DuplicateFunctionWord_UnderDifferentAsLiterals_1508"/> is what
-    /// keeps 1508 exercised on the clash §2023:8.4.6.7 genuinely owns.</summary>
+    /// (COBOL2213) reports both.</summary>
     [Fact]
     public void DuplicateFunctionId_2213()
     {
@@ -306,30 +304,65 @@ public sealed class UdfInvocationTests
         EditionHarness.AssertHasDiagnostic(errors, "COBOL2213");
     }
 
-    /// <summary>The clash §2023:8.4.6.7 owns and §2023:8.3.2.2 does not see: two function DEFINITIONS sharing the
-    /// declared WORD while externalizing DIFFERENT names. "A user-function-name may be referenced in the
-    /// REPOSITORY paragraph of any source element that follows that function definition within the compilation
-    /// group" — so the word itself has to resolve, and two definitions under it cannot. This is
-    /// the complement of <see cref="DuplicateFunctionId_2213"/>: neither check subsumes the other, and a
-    /// landing that folded 1508 away entirely would have dropped this case in silence.</summary>
-    [Fact]
-    public void DuplicateFunctionWord_UnderDifferentAsLiterals_1508()
+    /// <summary>Two function DEFINITIONS share the declared WORD while externalizing DIFFERENT names, which no rule forbids. "A
+    /// user-function-name may be referenced in the REPOSITORY paragraph of any source element that follows that function definition
+    /// within the compilation group" (§2023:8.4.6.7): an entry that follows both cannot say by the word which it means and is
+    /// refused (determination D-R3), and one that precedes the second means the first.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AFunctionWordUnderDifferentAsLiterals_IsRefusedWhereBothPrecedeTheEntry(bool bothPrecede)
     {
-        string src = Group("UDFT11B", "    COMPUTE WS-R = FUNCTION UDFDBL(WS-A).") + """
+        const string first = """
+            IDENTIFICATION DIVISION.
+            FUNCTION-ID. UDFDBL AS "UDFX1".
+            DATA DIVISION.
+            LINKAGE SECTION.
+            01 L-N PIC 9(4).
+            01 L-R PIC 9(4).
+            PROCEDURE DIVISION USING L-N RETURNING L-R.
+            P.
+                COMPUTE L-R = L-N * 2.
+                GOBACK.
+            END FUNCTION UDFDBL.
 
+            """;
+        const string second = """
             IDENTIFICATION DIVISION.
             FUNCTION-ID. UDFDBL AS "UDFX2".
             DATA DIVISION.
             LINKAGE SECTION.
+            01 L-N PIC 9(4).
             01 L-R PIC 9(4).
-            PROCEDURE DIVISION RETURNING L-R.
+            PROCEDURE DIVISION USING L-N RETURNING L-R.
             P.
+                COMPUTE L-R = L-N * 3.
                 GOBACK.
             END FUNCTION UDFDBL.
+
             """;
+        const string caller = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. UDFT11B.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                FUNCTION UDFDBL.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 WS-A PIC 9(4) VALUE 21.
+            PROCEDURE DIVISION.
+            MAIN.
+                DISPLAY FUNCTION UDFDBL(WS-A).
+                STOP RUN.
+            END PROGRAM UDFT11B.
+
+            """;
+        string src = bothPrecede ? first + second + caller : first + caller + second;
         var (ok, errors, _) = EditionHarness.CompileFull(src, 2002);
-        Assert.False(ok);
-        EditionHarness.AssertHasDiagnostic(errors, "COBOL1508");
+        Assert.Equal(!bothPrecede, ok);
+        if (bothPrecede) EditionHarness.AssertHasDiagnostic(errors, "COBOL1508");
+        else Assert.Equal("0042", EditionHarness.CompileAndRun(src, 2002).Stdout.Trim());
     }
 
     /// <summary>§2023:8.4.6.6: within a function definition its OWN user-function-name is referable with NO
