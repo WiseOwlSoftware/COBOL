@@ -192,7 +192,8 @@ internal sealed partial class OoEmitter
         if (selected is null || _frame is not { } frame || frame.Stack.SuperCallReaches(frame.Position, selected))
         {
             // the base call names the method of the type that defines what it reaches: the selected definition's (DeclaringTypeOf), or the declaring runtime type's
-            return b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args);
+            return Linked(b, b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args),
+                selected?.DisplayName ?? method.Name);
         }
         var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))

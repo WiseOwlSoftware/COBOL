@@ -2290,3 +2290,6 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
+static WiseOwl.Cobol.Runtime.MethodLink.Fault(System.Type! owner, string! link) -> string?
+static WiseOwl.Cobol.Runtime.MethodLink.NotFound(string! owner, string! method, string! fault) -> System.Exception!
+WiseOwl.Cobol.Runtime.MethodLink
