@@ -7,6 +7,7 @@
 *> accept: [2002, 2014]
 *> requires: [2002-B.3-16, 2002-B.3-18, 2002-B.3-28, 2014-A.3-26, 2014-A.3-28, 2014-A.4.6]
 *> source-format: free
+*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB322DSH.

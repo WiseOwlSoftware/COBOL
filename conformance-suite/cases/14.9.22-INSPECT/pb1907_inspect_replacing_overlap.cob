@@ -4,6 +4,7 @@
       *>    2014-GR-14.9.21.3-18]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB1907, docs/CONFORMANCE.md D-INS3. ISO 14.9.22.4 GR18
       *> and Annex A.2 item 21 e): an INSPECT REPLACING whose pattern,

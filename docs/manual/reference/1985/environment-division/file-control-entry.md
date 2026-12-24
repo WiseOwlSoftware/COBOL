@@ -348,7 +348,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-68 conformance-suite test(s) name a rule of this entry in their header:
+69 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/l1c11_select_clause_any_order`
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
@@ -356,6 +356,7 @@ CLOSE: 00
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
 - `conformance-suite/cases/12.4.5.14-RESERVE/l1c24_reserve_clause_forms`
 - `conformance-suite/cases/12.4.5.14-RESERVE/pb643_reserve_areas_all_organizations`
+- `conformance-suite/cases/12.4.5.14-RESERVE/suite14_reserve_areas`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/1985-FMT-IX_2_3_2`

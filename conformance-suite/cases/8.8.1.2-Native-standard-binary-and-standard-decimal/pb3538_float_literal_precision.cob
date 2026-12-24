@@ -3,6 +3,7 @@
       *> rules: [GR-8.8.1.2-3, GR-14.7.4.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB3538 branch review finding R3-1: a nested quotient
       *> is truncated at the documented native precision (CONFORMANCE.md

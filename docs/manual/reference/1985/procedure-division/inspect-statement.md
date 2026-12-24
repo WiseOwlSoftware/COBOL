@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_converting_overlap`
 - `conformance-suite/cases/14.9.22-INSPECT/pb1907_inspect_replacing_overlap`
@@ -414,5 +414,6 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5859-inspect-tallying-whole-counter`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb7030_inspect_tallying_replacing_85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb7198_inspect_replacing_before_and_after_85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/suite85_inspect_shared_storage`
 - `conformance-suite/wiseowl/cases/14.9.22-INSPECT/pb8184_inspect_overpunched_sign`
 <!-- /generated:proven-by -->

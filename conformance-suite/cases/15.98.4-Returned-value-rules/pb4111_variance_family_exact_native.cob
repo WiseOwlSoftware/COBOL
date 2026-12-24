@@ -5,6 +5,7 @@
       *>    GR-11.9.5.2-1, 2014-GR-11.9.4.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB4111 (docs/CONFORMANCE.md DOC-A.1-123): under NATIVE
       *> arithmetic VARIANCE, STANDARD-DEVIATION and PRESENT-VALUE

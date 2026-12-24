@@ -5,6 +5,7 @@
 *> accept: [2014]
 *> requires: [2014-A.4.4]
 *> source-format: free
+*> portable: unverified
 *>---
       *> kb/Work PB981 - determination D-FRA (docs/CONFORMANCE.md section 3): an FD/SD record that is a
       *> dynamic-length item or a variable-length group is an OUT-OF-LINE record. ISO 13.18.33.4 GR3 makes

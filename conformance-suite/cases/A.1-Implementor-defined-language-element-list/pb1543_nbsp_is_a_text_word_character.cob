@@ -3,6 +3,7 @@
       *> rules: [DOC-A.1-23, 2014-DOC-A.1-23]
       *> accept: {from: 2014}
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> EDITIONS. The rules below are the 2023 ones (2014 alike,
       *> §2014:7.2.1.4 3)). Before 2014 a text-word is a sequence of

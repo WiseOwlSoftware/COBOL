@@ -5,6 +5,7 @@
       *> accept: [2002, 2014]
       *> requires: [2014-A.3-40, 2014-A.4.11]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> kb/Work PB4623 - a function's returned value that leaves the
       *> binary64 range is ONE condition whether it is the whole

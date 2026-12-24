@@ -7,6 +7,7 @@
 *>    2014-RV-15.61.3-4]
 *> accept: [2002, 2014]
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO §2023:15.26 DISPLAY-OF / §2023:15.66 NATIONAL-OF — the sanctioned national<->alphanumeric
       *> repertoire conversions (COBOL-2002 intrinsics; P10 national wave; PB59 identity landing).
