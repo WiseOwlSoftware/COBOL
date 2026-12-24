@@ -1,0 +1,5 @@
+{"rule-digest": "d532f7de4c82d100",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_sequential_access_sequences", "test-digest": "194e7f46297f57f2", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

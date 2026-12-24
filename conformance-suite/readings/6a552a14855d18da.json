@@ -1,0 +1,5 @@
+{"rule-digest": "6a552a14855d18da",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "50a93870416f2b35",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_names_in_directives_and_outside", "test-digest": "24786cba9c99bd6c", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

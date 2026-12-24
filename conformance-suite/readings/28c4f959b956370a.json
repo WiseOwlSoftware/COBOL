@@ -1,0 +1,5 @@
+{"rule-digest": "28c4f959b956370a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_telugu_row", "test-digest": "5257ae210b337395", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

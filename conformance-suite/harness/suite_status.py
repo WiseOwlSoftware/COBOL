@@ -21,6 +21,9 @@ CCVS85 does not test, `crosswalk.applies`):
 
 `suite_slices.py` splits the rows, points, NIST and awaiting terms among the 85 suite's content slices (kb/Work PB7071).
 
+Beside the terms it prints the edition's strength (`strength.py`): how many of the witnessed rows a test is read to show. That is no
+term of the line.
+
 A term whose tool does not exist yet prints UNMEASURED, never 0. A tool that exists and cannot answer fails loudly
 (exit 2): so does a text-layer result that is not committed or no longer matches its inputs (STALE). The line reads `=== SUITE 85: COMPLETE ===` only when every term is a number and every number is zero;
 otherwise `=== SUITE 85: INCOMPLETE ...` with each term, and exit status 1.
@@ -185,6 +188,8 @@ def main(argv: list[str]) -> int:
         return 2
     for name in TERMS:
         print(f"  {name:<16} {detail[name]}")
+    import strength
+    print(f"  {'(strength)':<16} {strength.summary(strength.repository().strengths(args.edition))}")
     line = verdict_line(args.edition, terms)
     print(line)
     return 0 if line == f"=== SUITE {args.edition}: COMPLETE ===" else 1

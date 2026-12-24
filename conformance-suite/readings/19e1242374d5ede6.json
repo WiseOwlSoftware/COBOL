@@ -1,0 +1,5 @@
+{"rule-digest": "19e1242374d5ede6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "user_words_of_the_greek_row", "test-digest": "bf8fd70deeba48a1", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

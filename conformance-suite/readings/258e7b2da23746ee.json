@@ -1,0 +1,5 @@
+{"rule-digest": "258e7b2da23746ee",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_invalid_key_transfer_of_control", "test-digest": "47ecc3d30b91687b", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

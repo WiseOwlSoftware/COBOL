@@ -1,0 +1,5 @@
+{"rule-digest": "ef534c9d8e5d0b1e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_page_has_no_effect_on_the_program", "test-digest": "61c319622ca3a960", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

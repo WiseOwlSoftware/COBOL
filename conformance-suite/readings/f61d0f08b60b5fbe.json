@@ -1,0 +1,5 @@
+{"rule-digest": "f61d0f08b60b5fbe",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": ["rule"], "how": "read", "reader": "reread-B-verdicts"}]}

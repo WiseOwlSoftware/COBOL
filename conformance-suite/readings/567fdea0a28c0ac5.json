@@ -1,0 +1,5 @@
+{"rule-digest": "567fdea0a28c0ac5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_picture_separators_are_the_locales", "test-digest": "99a86693d899599e", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "5b45025bddd57933",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "alphanumeric_locale_incompatible_depends_on_the_characters", "test-digest": "9b95152afdc1ca8f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

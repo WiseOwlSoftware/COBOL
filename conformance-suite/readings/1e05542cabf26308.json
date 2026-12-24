@@ -1,0 +1,5 @@
+{"rule-digest": "1e05542cabf26308",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1390_abbreviated_tail_xor", "test-digest": "33ae47b862c004dc", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

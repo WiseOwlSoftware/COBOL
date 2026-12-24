@@ -1,0 +1,5 @@
+{"rule-digest": "0a78e8097499982f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
