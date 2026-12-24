@@ -4,7 +4,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Fails if the reference does not create the element, or creates it without its initial value.
       *> kb/Work PB8040. An argument passed BY REFERENCE is a receiving operand: "Identifier-2 is a receiving operand"
