@@ -3,7 +3,6 @@
 *> rules: [GR-14.7.8-p1, GR-14.7.8-p2, GR-14.7.8-1, GR-14.9.13.4-2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.7.8: "This specification applies to THROUGH phrases specified in the VALUE clause and the EVALUATE statement." "A
 *> THROUGH phrase specifies a range of values, literal-1 through literal-2." 1): "When the range of values is defined by
