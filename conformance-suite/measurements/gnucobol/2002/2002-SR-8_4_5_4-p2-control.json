@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected .", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected .", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.4 p2", "defects": ["PB8532"]}
