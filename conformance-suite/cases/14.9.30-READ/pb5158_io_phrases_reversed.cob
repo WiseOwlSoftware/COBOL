@@ -7,7 +7,6 @@
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5158. The input-output conditional phrases, each
       *> written NOT phrase first. ISO/IEC 1989:2002 Annex F.2 item
@@ -32,6 +31,12 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5158IO.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SF ASSIGN TO "PB5158SF.DAT".

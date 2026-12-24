@@ -176,6 +176,14 @@ def case_collating_constants_exclude_items_the_input_output_statements_write(exp
     expect.equal("a FILE STATUS item is not", found(" FILE STATUS IS FS."), ["FUNCTION ORD-MAX"])
 
 
+def case_an_invalid_key_phrase_after_a_display_is_no_operand(expect):
+    got = [i.operand for i in T.display_issues(_toks(
+        "       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P1.", "       PROCEDURE DIVISION.",
+        "           WRITE R NOT INVALID KEY DISPLAY 'NOT'", "               INVALID KEY DISPLAY 'INV' END-WRITE.",
+        "           STOP RUN."))]
+    expect.equal("the phrases in either order (§2023:14.9.51.2)", got, [])
+
+
 def case_collating_functions_are_portable_only_under_a_fixed_sequence(expect):
     # R2-2: ORD, CHAR, and ORD-MAX, ORD-MIN, MAX, MIN of arguments not all numeric read the program collating sequence,
     # the native one unless the program fixes it (§1985:VI.4.4.4 GR6; §1985:C.2 item 83; §1989:A.2.31.4 RV1).

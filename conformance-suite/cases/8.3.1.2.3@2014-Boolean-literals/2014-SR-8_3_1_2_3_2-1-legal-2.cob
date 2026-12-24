@@ -3,7 +3,6 @@
       *> rules: [2014-SR-8.3.1.2.3.2-1]
       *> accept: [2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.3.1.2.3.2 SR1 (Boolean literals). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -51,5 +50,9 @@
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFF" TO W
-           DISPLAY "[" W(8188:2) "]"
+           IF W(8188:2) = B"10"
+               DISPLAY "[10]"
+           ELSE
+               DISPLAY "?"
+           END-IF
            STOP RUN.
