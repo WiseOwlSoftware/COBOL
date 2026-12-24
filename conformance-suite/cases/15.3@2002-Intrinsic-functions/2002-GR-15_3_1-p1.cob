@@ -8,9 +8,13 @@
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995). The equality
+      *> of a function and its expression is the rule of standard
+      *> arithmetic; under native arithmetic both are approximations.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EQVEXP.
+       OPTIONS.
+           ARITHMETIC IS STANDARD.
        PROCEDURE DIVISION.
            IF FUNCTION MOD(-11, 5) =
               -11 - 5 * FUNCTION INTEGER(-11 / 5)
