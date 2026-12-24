@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.24.3-5, GR-8.1.4-p1]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.9.24.3 SR5 (MERGE statement). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the

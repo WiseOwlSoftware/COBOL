@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> A file SORT and a MERGE on a numeric key of USAGE NATIONAL, in every form
 *> of its sign.

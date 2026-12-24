@@ -4,7 +4,6 @@
       *>    2014-GR-14.9.35.3-8]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8120. ISO 14.9.39.4 GR8 (2002 14.8.35.3 GR7, 2014
       *> 14.9.35.3 GR8): each condition-name is a separate SET

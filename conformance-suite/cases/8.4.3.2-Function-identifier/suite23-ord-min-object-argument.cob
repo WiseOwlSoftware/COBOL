@@ -1,0 +1,36 @@
+*>--- conformance-case
+*> id: suite23-ord-min-object-argument
+*> rules: [SR-8.4.3.2.3-8]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: suite23_argument_classes_control
+*> source-format: free
+*>---
+*> §2023:8.4.3.2.3 SR8, a syntax rule: "Specific rules governing the
+*> number, class, category, and type of argument-1 are given for
+*> intrinsic functions in the definition of that intrinsic function in
+*> Clause 15, Intrinsic functions".
+*> §2023:15.72.3 AR1 is such a rule: argument-1 shall not be "of class
+*> boolean, message-tag, object, or pointer, nor shall it be a
+*> strongly-typed group item". OB is of class object.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ARGCLS23.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 AN PIC X(2) VALUE "AB".
+01 BO PIC 1(3) VALUE B"101".
+01 OB USAGE OBJECT REFERENCE.
+01 PT USAGE POINTER.
+01 TDEF TYPEDEF STRONG.
+  05 TF PIC X(2).
+01 SG TYPE TDEF.
+01 R PIC X(2).
+01 E PIC Z9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION MAX(AN AN) TO R
+    DISPLAY "MAX     " R
+    MOVE FUNCTION ORD-MAX(AN AN) TO E
+    DISPLAY "ORD-MAX " E
+    MOVE FUNCTION ORD-MIN(OB OB) TO E *> <<
+    DISPLAY "ORD-MIN " E
+    STOP RUN.

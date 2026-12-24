@@ -3,7 +3,6 @@
       *> rules: [SR-14.8.3.2-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.8.3.2 (SR-14.8.3.2-p2): "If either of the operands
       *> is a strongly-typed group item, both shall be of the same

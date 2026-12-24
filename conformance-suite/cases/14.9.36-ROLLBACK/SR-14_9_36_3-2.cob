@@ -4,16 +4,20 @@
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.9.36.3 SR2 (ROLLBACK statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.36.3 SR2: "This statement shall not be specified in the
+      *> input or output procedure of a MERGE or SORT statement." After the
+      *> SORT statement it is no part of either procedure and is allowed.
+      *> Fails if the compiler refuses it there, or if the run does not go on
+      *> after it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RBTEST.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SFILE ASSIGN TO "SORTWK".

@@ -5,7 +5,6 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.6.13.1.6 Table 13 gives EC-I-O-LINAGE,
       *> EC-I-O-LOGIC-ERROR (I-O status 4x), EC-I-O-PERMANENT-ERROR
@@ -21,7 +20,9 @@
       *> the SORT statement is terminated" (14.9.40.4 17)). In each leg
       *> the input procedure raises the nonfatal EC-USER-LEG; its
       *> declarative calls a program that meets the condition of the
-      *> leg and resumes in its own WHEN phrase. Legs 1 to 4 meet a
+      *> leg and resumes in its own WHEN phrase. RAISE meets it, so no
+      *> I-O status leaves the action to the implementor; the statuses
+      *> of the names are in table13-fatal-i-o. Legs 1 to 4 meet a
       *> fatal condition: the SORT ends and control goes to the
       *> statement after it. Leg 5 meets the nonfatal one: the SORT
       *> goes on. The reading: the scope of the declarative covers the
@@ -83,26 +84,15 @@
        END PROGRAM IOFATAL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IOSUB.
-       ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F ASSIGN TO "NOFILE13.DAT"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS FS.
        DATA DIVISION.
-       FILE SECTION.
-       FD  F.
-       01  FR       PIC X(4).
-       WORKING-STORAGE SECTION.
-       01  FS       PIC XX.
        LINKAGE SECTION.
        01  L        PIC X.
        PROCEDURE DIVISION USING L.
        P1.
            PERFORM
                EVALUATE L
-                   WHEN "1" OPEN INPUT F
-                   WHEN "2" CLOSE F
+                   WHEN "1" RAISE EXCEPTION EC-I-O-PERMANENT-ERROR
+                   WHEN "2" RAISE EXCEPTION EC-I-O-LOGIC-ERROR
                    WHEN "3" RAISE EXCEPTION EC-I-O-RECORD-CONTENT
                    WHEN "4" RAISE EXCEPTION EC-I-O-LINAGE
                    WHEN "5" RAISE EXCEPTION EC-I-O-RECORD-OPERATION

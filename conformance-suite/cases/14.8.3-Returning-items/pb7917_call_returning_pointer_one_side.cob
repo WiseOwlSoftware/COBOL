@@ -2,8 +2,8 @@
       *> id: pb7917_call_returning_pointer_one_side
       *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3]
       *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7917. The rule of the test
       *> pb7917_call_returning_one_side_checked asks whether a

@@ -5,7 +5,6 @@
 *> accept: {from: 2014}
 *> requires: [A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB367b - 14.9.40.4 GR17: "If a USE procedure invoked while a format 1 SORT statement is
       *> active does not complete normally, the SORT statement is terminated."
@@ -38,9 +37,11 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB367BSRTUSE.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           ALPHABET ISO-SEQ IS STANDARD-1.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER.
+    PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+SPECIAL-NAMES.
+    ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT S-IN ASSIGN TO "pb367b-sort-absent.dat"
@@ -68,12 +69,10 @@
        MAIN SECTION.
        MAIN-P.
            SORT SW-FILE ON ASCENDING KEY SW-KEY
-               COLLATING SEQUENCE IS ISO-SEQ
                USING S-IN
                OUTPUT PROCEDURE IS OUT-P.
            DISPLAY "AFTER-SORT".
            SORT SW-FILE ON ASCENDING KEY SW-KEY
-               COLLATING SEQUENCE IS ISO-SEQ
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT2-P.
            DISPLAY "DONE".

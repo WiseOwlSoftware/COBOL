@@ -3,7 +3,6 @@
       *> rules: [GR-14.8.4.3-p2]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.8.4.3: for external type declarations and their use
       *> the rules of 8 apply; here two declarations of one strong type

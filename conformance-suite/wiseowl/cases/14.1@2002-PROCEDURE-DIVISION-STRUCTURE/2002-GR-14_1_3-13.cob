@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_1_3-13
-*> rules: [2002-GR-14.1.3-13, 2002-GR-14.5.1-p5, 2014-GR-14.6.1-p5]
-*> accept: [2002, 2014]
+*> rules: [GR-14.2.3-13, 2002-GR-14.1.3-13, 2002-GR-14.5.1-p5, 2014-GR-14.6.1-p5]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -12,6 +12,7 @@
 *> can be activated. A CALL resolves only a COBOL program: with checking on, the CALL of a name no COBOL program has
 *> raises EC-PROGRAM-NOT-FOUND, and the run unit goes on. The rows of the run unit are ruled implementor-only
 *> (conformance-suite/implementor-only.json); this test pins the choice.
+*> §2023:14.2.3 GR13 has the same words.
 >>TURN EC-PROGRAM CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FOREIGN.

@@ -8,7 +8,6 @@
 *> accept: {from: 2002}
 *> requires: [A.3-43]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO/IEC 1989:2023 Annex A.3 item 43): "The capabilities of specifying a
       *> zero-length record for relative and sequential files, and of reading and
@@ -35,7 +34,7 @@
       *>    of data-name-1 (here 0), and GR14 a) sets EC-I-O-LOGIC-ERROR only when that
       *>    length is LESS THAN integer-2 or greater than integer-3. 0 is not less than
       *>    0, so the WRITE is successful and 9.1.13.2's '00' is the status.
-      *>  - LEN=0000: GR15 - "after the successful execution of a READ ... the contents
+      *>  - LEN=   0: GR15 - "after the successful execution of a READ ... the contents
       *>    of the data item referenced by data-name-1 will indicate the number of bytes
       *>    in the record just read." The record just read has zero bytes.
       *>  - Z=[          ] (ten SPACES), NOT the ten hyphens WS-Z held before the READ:
@@ -92,6 +91,7 @@
        01  WS-ST  PIC XX.
        01  WS-RK  PIC 9(4) VALUE 0.
        01  WS-LEN PIC 9(4) VALUE 0.
+       01  WS-LEN-E PIC ZZZ9.
        01  WS-Z   PIC X(10) VALUE ALL "-".
        PROCEDURE DIVISION.
        MAIN.
@@ -107,7 +107,8 @@
            READ SQ INTO WS-Z
                AT END DISPLAY "SQ ATEND"
            END-READ
-           DISPLAY "SQ R=" WS-ST " LEN=" WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "SQ R=" WS-ST " LEN=" WS-LEN-E
            DISPLAY "SQ Z=[" WS-Z "]"
            CLOSE SQ
 
@@ -123,7 +124,8 @@
            READ RL INTO WS-Z
                AT END DISPLAY "RL ATEND"
            END-READ
-           DISPLAY "RL R=" WS-ST " LEN=" WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "RL R=" WS-ST " LEN=" WS-LEN-E
            DISPLAY "RL Z=[" WS-Z "]"
            CLOSE RL
 

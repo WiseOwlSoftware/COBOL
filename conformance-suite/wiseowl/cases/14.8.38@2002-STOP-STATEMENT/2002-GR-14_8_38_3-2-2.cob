@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_8_38_3-2-2
-*> rules: [2002-GR-14.8.38.3-5, 2014-GR-14.9.38.3-5]
-*> accept: [2002, 2014]
+*> rules: [GR-14.9.42.4-5, 2002-GR-14.8.38.3-5, 2014-GR-14.9.38.3-5]
+*> accept: {from: 2002}
 *> source-format: free
 *> portable: unverified
 *>---
@@ -10,9 +10,10 @@
 *> WiseOwl COBOL's determination (docs/CONFORMANCE.md 2002-DOC-B.3-31 and 2002-DOC-B.1-156): no value is refused, the
 *> integer of the STATUS phrase becomes the exit code, and ERROR without one gives exit code 1. The exit status is not
 *> judged here (the tests of StopGobackExitCodeTests read it); the output shows that the statement with ERROR and a
-*> status, here 4294967296, which no operating system takes as it is, compiles and ends the run unit. Both rows are
+*> status, here 4294967296, which no operating system takes as it is, compiles and ends the run unit. The rows are
 *> ruled implementor-only (conformance-suite/implementor-only.json); this test pins the choice. That ERROR without a
 *> status gives an error termination is shown by stop_run_with_error, a test of the suite.
+*> §2023:14.9.42.4 GR5 has the same words.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. STOPERS.
 DATA DIVISION.
