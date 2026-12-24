@@ -1,10 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Compiler;
 using WiseOwl.Cobol.Compiler.Backend;
-using WiseOwl.Cobol.Editions;
-using WiseOwl.Cobol.Frontend.Preprocessor;
-using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
 
 namespace WiseOwl.Cobol.Tests.Conformance;
@@ -208,26 +204,6 @@ public sealed class SeparatelyCompiledExceptionTests
     private static readonly (string, string)[] RaisingModules =
         [("P9154E", ExceptionClass), ("P9154W", RaisingClass), ("P9154F", RaisingFunction), ("P9154Q", RaisingProgram)];
 
-    /// <summary>Compile each module alone, in order, into one directory, run the last and return what it displays.</summary>
-    private static string RunModules(int edition, BackendId? backend, params (string Name, string Source)[] modules)
-    {
-        string dir = ScratchDirectory.Create("separate-exception");
-        try
-        {
-            foreach (var (name, source) in modules)
-            {
-                string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-                var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
-                    SourceFormat: InitialReferenceFormat.Free), backend);
-                Assert.True(r.Success, name + ": " + string.Join("\n", r.Errors));
-            }
-            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, modules[^1].Name + ".dll"), dir);
-            Assert.True(exit == 0, stderr);
-            return CutRunner.Normalize(stdout);
-        }
-        finally { ScratchDirectory.Remove(dir); }
-    }
-
     private static string Lines(params string[] lines) => string.Join("\n", lines);
 
     /// <summary>Rule 3 for each kind of activation, on each back end and at each edition that has the directive: the element is left at the statement that activated, and
@@ -245,7 +221,7 @@ public sealed class SeparatelyCompiledExceptionTests
     public void UnderPropagateOn_AnObjectOfAnotherModule_IsPropagated(int edition, BackendId backend) =>
         Assert.Equal(Lines("P9154P STARTS", "DECLARATIVE FOR THE OBJECT", "MAIN ENDS"),
             // COBOL-2023 has no EXIT METHOD statement: the method ends with GOBACK there
-            RunModules(edition, backend, [.. RaisingModules.Select(m => edition < 2023 ? m : (m.Item1, m.Item2.Replace("EXIT METHOD", "GOBACK"))), ("P9154P", Between("INVOKE P9154W \"BOOM\" RETURNING N")), ("P9154M", MainForTheObject)]));
+            SeparateModules.Run(edition, backend, [.. RaisingModules.Select(m => edition < 2023 ? m : (m.Item1, m.Item2.Replace("EXIT METHOD", "GOBACK"))), ("P9154P", Between("INVOKE P9154W \"BOOM\" RETURNING N")), ("P9154M", MainForTheObject)]));
 
     /// <summary>The other activations rule 3 speaks of alike: whatever statement or operand activates the element of the other module.</summary>
     [Theory]
@@ -265,13 +241,13 @@ public sealed class SeparatelyCompiledExceptionTests
     [InlineData("PERFORM 2 TIMES CALL \"P9154Q\" DISPLAY \"IN THE LOOP\" END-PERFORM")]
     public void UnderPropagateOn_EveryActivation_Propagates(string statement) =>
         Assert.Equal(Lines("P9154P STARTS", "DECLARATIVE FOR THE OBJECT", "MAIN ENDS"),
-            RunModules(2014, null, [.. RaisingModules, ("P9154P", Between(statement)), ("P9154M", MainForTheObject)]));
+            SeparateModules.Run(2014, null, [.. RaisingModules, ("P9154P", Between(statement)), ("P9154M", MainForTheObject)]));
 
     /// <summary>Each element under PROPAGATE ON passes the object on, through several modules.</summary>
     [Fact]
     public void ThroughSeveralModules_TheObjectReachesTheDeclarative() =>
         Assert.Equal(Lines("P9154P STARTS", "P9154P2 STARTS", "P9154P3 STARTS", "DECLARATIVE FOR THE OBJECT", "MAIN ENDS"),
-            RunModules(2014, null, [.. RaisingModules, ("P9154P3", Between("CALL \"P9154Q\"", name: "P9154P3")), ("P9154P2", Between("CALL \"P9154P3\"", name: "P9154P2")),
+            SeparateModules.Run(2014, null, [.. RaisingModules, ("P9154P3", Between("CALL \"P9154Q\"", name: "P9154P3")), ("P9154P2", Between("CALL \"P9154P3\"", name: "P9154P2")),
                 ("P9154P", Between("CALL \"P9154P2\"")), ("P9154M", MainForTheObject)]));
 
     /// <summary>Rule 3's second sentence: "if no applicable class or interface is specified in the RAISING phrase of the procedure division header in the activating
@@ -279,20 +255,20 @@ public sealed class SeparatelyCompiledExceptionTests
     [Fact]
     public void UnderPropagateOn_WithNoApplicableClassInTheHeader_TheNameIsPropagated() =>
         Assert.Equal(Lines("P9154P STARTS", "DECLARATIVE FOR EC-OO-EXCEPTION", "MAIN ENDS"),
-            RunModules(2014, null, [.. RaisingModules, ("P9154P", Between("CALL \"P9154Q\"", raising: "")), ("P9154M", MainForTheName)]));
+            SeparateModules.Run(2014, null, [.. RaisingModules, ("P9154P", Between("CALL \"P9154Q\"", raising: "")), ("P9154M", MainForTheName)]));
 
     /// <summary>Rule 4: with no PROPAGATE ON the condition is EC-OO-EXCEPTION, whose checking the activating element does not enable, so it goes on and nothing
     /// reaches the main program.</summary>
     [Fact]
     public void WithoutPropagateOn_TheActivatingElementGoesOn() =>
         Assert.Equal(Lines("P9154P STARTS", "P9154P GOES ON", "MAIN ENDS"),
-            RunModules(2014, null, [.. RaisingModules, ("P9154P", Between("CALL \"P9154Q\"", propagate: false)), ("P9154M", MainForTheObject)]));
+            SeparateModules.Run(2014, null, [.. RaisingModules, ("P9154P", Between("CALL \"P9154Q\"", propagate: false)), ("P9154M", MainForTheObject)]));
 
     /// <summary>A method under PROPAGATE ON, the activating element of the class's own module.</summary>
     [Fact]
     public void AMethodUnderPropagateOn_PropagatesTheObject() =>
         Assert.Equal(Lines("METHOD STARTS", "DECLARATIVE FOR THE OBJECT", "MAIN ENDS"),
-            RunModules(2014, null, [.. RaisingModules,
+            SeparateModules.Run(2014, null, [.. RaisingModules,
                 ("P9154V", """
                     >>PROPAGATE ON
                     IDENTIFICATION DIVISION.
@@ -388,5 +364,5 @@ public sealed class SeparatelyCompiledExceptionTests
     [InlineData("INVOKE P9154C \"DESCRIBE\"", "C ABCDEFGHIJ", 10, "D RUNS")]
     public void AnExternalRecord_IsComparedWithTheDescriptionOfAnUncheckedModule(string activation, string displayed, int bytes, string outcome) =>
         Assert.Equal(Lines(displayed, displayed, outcome),
-            RunModules(2023, null, ("P9154B", UncheckedDescriber), ("P9154C", UncheckedDescribingClass), ("P9154D", CheckedDescriber(bytes)), ("P9154M", CheckingMain(activation))));
+            SeparateModules.Run(2023, null, ("P9154B", UncheckedDescriber), ("P9154C", UncheckedDescribingClass), ("P9154D", CheckedDescriber(bytes)), ("P9154M", CheckingMain(activation))));
 }

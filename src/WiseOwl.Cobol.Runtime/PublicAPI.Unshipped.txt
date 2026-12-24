@@ -2313,3 +2313,9 @@ WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.BeginArguments() -> int
 WiseOwl.Cobol.Runtime.Exceptions.ExceptionEngine.EndArguments(int outer) -> void
 WiseOwl.Cobol.Runtime.IO.CobolReport.CodeInForce(int positions) -> string!
 static WiseOwl.Cobol.Runtime.ProgramRegistry.ModuleNotAvailable(int standIn) -> System.Exception!
+WiseOwl.Cobol.Runtime.FunctionResult
+static WiseOwl.Cobol.Runtime.FunctionResult.Carrier(in WiseOwl.Cobol.Runtime.NumProfile item) -> WiseOwl.Cobol.Runtime.ManagedPointer<string!>!
+static WiseOwl.Cobol.Runtime.FunctionResult.IsNegative(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> bool
+static WiseOwl.Cobol.Runtime.FunctionResult.Parse(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSelector(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
+static WiseOwl.Cobol.Runtime.FunctionResult.ParseSending(WiseOwl.Cobol.Runtime.ManagedPointer<string!>! carrier, in WiseOwl.Cobol.Runtime.NumProfile item) -> System.Int128
