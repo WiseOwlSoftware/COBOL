@@ -35,15 +35,15 @@ internal sealed class HandlePageMedium(SafeFileHandle handle) : IPageMedium
     public void Write(uint page, ReadOnlySpan<byte> source)
     {
         try { RandomAccess.Write(handle, source[..PageHeader.PageSize], Offset(page)); }
-        catch (IOException e) when (HostFaultClassifier.IsFileSizeLimit(e)) { throw Refusal(e); }
+        catch (IOException e) when (Refusal(e, new RefusedWrite(handle, Offset(page) + PageHeader.PageSize)) is MediumSizeLimitException limit) { throw limit; }
     }
 
     /// <summary>What this medium hands the page layer for the host's refusal <paramref name="host"/> of a page write: the
     /// contract's <see cref="MediumSizeLimitException"/> when the host said the file cannot grow further
     /// (<see cref="HostFaultClassifier.IsFileSizeLimit"/>), else the refusal as the host raised it. A fault-injecting test medium
     /// above this one raises a host code through it, so the code is read in this one place.</summary>
-    internal static IOException Refusal(IOException host) =>
-        HostFaultClassifier.IsFileSizeLimit(host) ? new MediumSizeLimitException(host.Message, host) : host;
+    internal static IOException Refusal(IOException host, RefusedWrite? write = null) =>
+        HostFaultClassifier.IsFileSizeLimit(host, write) ? new MediumSizeLimitException(host.Message, host) : host;
 
     /// <inheritdoc/>
     public void Sync() => RandomAccess.FlushToDisk(handle);

@@ -2341,7 +2341,8 @@ answer that every organization's WRITE and REWRITE asks, in the connector, befor
    item 3; Annex A.1 item 108). `HostFaultClassifier.IsMediumBoundary` is the one classification of the host's refusal and
    `HostFaultClassifier.WriteStatus` maps it ('34', else '30'); `SequentialConnector.Write`, `WriteAdvancing` and
    `Rewrite` are the only three entry points a record reaches the medium through, and each wraps its body in
-   that one catch. A keyed store meets the host only at the CLOSE, whose failure is '30'. The READ side has the
+   that one catch. Windows refuses a write past the largest file of a volume with the code of any wrong request, so the
+   catch says where the refused write ended and `WindowsFileSizeLimit` compares it with the volume's largest file. A keyed store meets the host only at the CLOSE, whose failure is '30'. The READ side has the
    twin catch: `SequentialConnector.Read` and `StartFirstLast` are the only entry points that
    read the medium, and a host failure there is §2023:9.1.13.6 GR1's '30' with the file position invalidated
    (`ReadFailed`), never an escaping exception. An OPEN whose body failed releases its handles

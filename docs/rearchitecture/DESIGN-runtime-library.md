@@ -444,11 +444,13 @@ refuses the reader rule 2 admits; it is a second expression of the same table:
   the CLOSE.
 - **Every native call of the runtime is declared once, in `Interop/`.** `LibC`
   (`open`, `close`, `fsync`, `fcntl`, `statx`, `geteuid`) and `Kernel32` (`LockFileEx`, `UnlockFileEx`, `GetFileType`,
-  `GetFileInformationByHandleEx`, `CreateFileW`) are source-generated `[LibraryImport]` bindings with their string
-  marshalling and library search stated in the declaration (System32 for `kernel32`; `SafeDirectories` for `libc`, which
+  `GetFileInformationByHandleEx`, `GetVolumeInformationByHandleW`, `CreateFileW`) and `NtDll` (`NtQueryVolumeInformationFile`)
+  are source-generated `[LibraryImport]` bindings with their string
+  marshalling and library search stated in the declaration (System32 for `kernel32` and `ntdll`; `SafeDirectories` for `libc`, which
   on Unix only leaves the application directory out of the probe); `HostAbi.IsLinux64` is the one statement of the
   process shape the Linux-specific bindings assume (`fcntl`'s fixed signature and `LibC.Flock`, the `F_OFD_*` numbers,
   `statx`). The bindings are the host's words only: `OfdRegionLocks`, `WindowsByteRangeLocks`, `HostFileIdentity`,
+  `WindowsFileSizeLimit`,
   `HostFile.SyncDirectory` and `McsSocketDirectory` decide what an answer means. `LibC.Flock` states the native
   32-byte size (`Size = 32`): `fcntl` copies the whole `struct flock` back, so a shorter managed struct would be
   written past.
@@ -945,7 +947,7 @@ file holds after any later crash.)
    file, its HOLDINGS (decision 7).
 6. **The boundary of a relative or indexed file is the host's** (2.2.1.9): a WRITE or REWRITE answers '24' only when the
    record would take the store past the format's 2^32 pages or past a maximum file size the host REPORTS (`EFBIG`,
-   `ERROR_FILE_TOO_LARGE`); a DELETE that meets it answers §2023:9.1.13.6 GR1's '30' with no invalid key condition — item 4's '24' is an attempt to WRITE outside the boundaries, and §2023:14.9.10.4 GR3 and GR4 give a DELETE the invalid key condition only when the file does not contain the record (its tree and ledger rewrite can need a growth page); a medium that is full answers §2023:9.1.13.6 GR1's '30' at the STATEMENT, with the file as the
+   `ERROR_FILE_TOO_LARGE`, or `ERROR_INVALID_PARAMETER` for a page past the largest file of an NTFS or ReFS volume); a DELETE that meets it answers §2023:9.1.13.6 GR1's '30' with no invalid key condition — item 4's '24' is an attempt to WRITE outside the boundaries, and §2023:14.9.10.4 GR3 and GR4 give a DELETE the invalid key condition only when the file does not contain the record (its tree and ledger rewrite can need a growth page); a medium that is full answers §2023:9.1.13.6 GR1's '30' at the STATEMENT, with the file as the
    previous statement left it, never at a later CLOSE.
 7. **APPLY COMMIT, COMMIT and ROLLBACK are per-run-unit TRANSACTIONS with record-level before-images kept in the file**
    (2.2.1.10): a COMMIT is a promotion whose one durable write — the slot write and the sync that acknowledges it — carries
@@ -1571,8 +1573,9 @@ that handle positionally (`RandomAccess`), so no second handle is ever taken.
 physical relative or indexed file is the host file system's maximum file size, capped by the format at 2^32 pages of 4 096
 bytes (16 TiB). A WRITE or REWRITE whose record would take the store past that boundary is unsuccessful with I-O status '24'
 (§2023:14.9.51.4 GR33b relative, GR42 d) indexed; the invalid key condition exists, the INVALID KEY phrase runs, no record is
-released and the file is unchanged); the host's answer that the file cannot grow further (`EFBIG`, `ERROR_FILE_TOO_LARGE`) is the
-same boundary. The '24' is a record WRITE's or REWRITE's alone: a DELETE, an OPEN or a CLOSE whose pages meet the boundary
+released and the file is unchanged); the host's answer that the file cannot grow further (`EFBIG`, `ERROR_FILE_TOO_LARGE`, and on an
+NTFS or ReFS volume `ERROR_INVALID_PARAMETER` for a page past the largest file of the volume) is the same boundary. An NTFS volume
+with clusters of 4 KB has files of at most 17 592 185 978 880 bytes, 64 KB less than the format's cap. The '24' is a record WRITE's or REWRITE's alone: a DELETE, an OPEN or a CLOSE whose pages meet the boundary
 answers §2023:9.1.13.6 GR1's '30', since §2023:9.1.13.5 GR4's condition is an attempt to write a record outside the boundaries and
 §2023:14.9.10.4 gives DELETE none. A medium with no room for the statement's pages (`ENOSPC`, `EDQUOT`, `ERROR_DISK_FULL`, `ERROR_HANDLE_DISK_FULL`,
 `ERROR_DISK_QUOTA_EXCEEDED`) makes THAT statement unsuccessful with §2023:9.1.13.6 GR1's '30' and leaves the file as the previous

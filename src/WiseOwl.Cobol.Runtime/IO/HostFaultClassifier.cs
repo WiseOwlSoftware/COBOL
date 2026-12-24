@@ -1,7 +1,13 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using Microsoft.Win32.SafeHandles;
 
 namespace WiseOwl.Cobol.Runtime.IO;
+
+/// <summary>A write the host refused: the file and the offset its last byte would have ended at.</summary>
+/// <param name="File">The open file.</param>
+/// <param name="End">The offset past the last byte.</param>
+internal readonly record struct RefusedWrite(SafeFileHandle File, long End);
 
 /// <summary>
 /// ⛔ THE ONE PLACE A HOST FAILURE IS CLASSIFIED (the errno and HRESULT tables): whether an
@@ -73,7 +79,10 @@ public static class HostFaultClassifier
     /// <c>0x8007xxxx</c>; .NET on Unix surfaces the raw errno — <c>EFBIG</c> 27 and <c>ENOSPC</c> 28 on every
     /// Unix, <c>EDQUOT</c> 122 on Linux and 69 on the BSD family (macOS). The errno is a per-host fact, so it is
     /// asked HERE, once.</para></summary>
-    public static bool IsMediumBoundary(IOException failure) => IsFileSizeLimit(failure) || failure.HResult switch
+    public static bool IsMediumBoundary(IOException failure) => IsMediumBoundary(failure, null);
+
+    /// <summary><see cref="IsMediumBoundary(IOException)"/> of a refusal whose <paramref name="write"/> is known, which <see cref="IsFileSizeLimit"/> needs on Windows.</summary>
+    internal static bool IsMediumBoundary(IOException failure, RefusedWrite? write) => IsFileSizeLimit(failure, write) || failure.HResult switch
     {
         unchecked((int)0x80070027) or unchecked((int)0x80070070) or unchecked((int)0x8007050F) => true,
         int errno when !OperatingSystem.IsWindows() => errno == UnixNoSpace || errno == UnixQuotaExceeded,
@@ -84,10 +93,14 @@ public static class HostFaultClassifier
     /// because the FILE has reached the largest size the host allows — <c>ERROR_FILE_TOO_LARGE</c> (223) on Windows,
     /// <c>EFBIG</c> (27) on every Unix — rather than because the medium is full? A relative or indexed file's boundary is
     /// this answer and the paged format's own 2^32 pages (§2023:9.1.13.5 GR4's '24', Annex A.1 item 107,
-    /// docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9); a full medium there is §2023:9.1.13.6 GR1's '30'.</summary>
-    internal static bool IsFileSizeLimit(IOException failure) => failure.HResult switch
+    /// docs/rearchitecture/DESIGN-runtime-library.md §2.2.1.9); a full medium there is §2023:9.1.13.6 GR1's '30'.
+    /// <para>NTFS and ReFS have no word of their own for it: they refuse such a write with <c>ERROR_INVALID_PARAMETER</c> (87), as they refuse a request that is
+    /// wrong in itself. That code is this answer only when <paramref name="write"/> ends past the largest file of its volume
+    /// (<see cref="WindowsFileSizeLimit"/>), so a caller that writes says what it wrote.</para></summary>
+    internal static bool IsFileSizeLimit(IOException failure, RefusedWrite? write = null) => failure.HResult switch
     {
         unchecked((int)0x800700DF) => true,
+        unchecked((int)0x80070057) => OperatingSystem.IsWindows() && write is { } refused && WindowsFileSizeLimit.IsPassed(refused.File, refused.End),
         int errno when !OperatingSystem.IsWindows() => errno == UnixFileTooLarge,
         _ => false,
     };
@@ -118,6 +131,9 @@ public static class HostFaultClassifier
     /// <summary>The I-O status of a WRITE or REWRITE whose bytes the host refused to store: the
     /// medium's boundary ('34', §2023:9.1.13.6 GR3 — <see cref="IsMediumBoundary"/>) or, for any other
     /// host failure, §2023:9.1.13.6 GR1's '30' — never an escaping .NET exception.</summary>
-    public static string WriteStatus(IOException ex) =>
-        IsMediumBoundary(ex) ? FileStatusCode.PermanentBoundary : FileStatusCode.PermanentError;
+    public static string WriteStatus(IOException ex) => WriteStatus(ex, null);
+
+    /// <summary><see cref="WriteStatus(IOException)"/> of a refusal whose <paramref name="write"/> is known.</summary>
+    internal static string WriteStatus(IOException ex, RefusedWrite? write) =>
+        IsMediumBoundary(ex, write) ? FileStatusCode.PermanentBoundary : FileStatusCode.PermanentError;
 }

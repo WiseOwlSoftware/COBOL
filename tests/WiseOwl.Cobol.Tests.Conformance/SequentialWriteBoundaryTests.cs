@@ -12,7 +12,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// file-name ..., that declarative procedure will then be executed." Clause (c), no declarative: "the result is undefined", so nothing is asserted for it.
 /// <para>What the boundary IS belongs to the implementor, and docs/CONFORMANCE.md DOC-A.1-108 states it: the capacity of the host medium, answered at the WRITE with status 34 (§1985:VII.1.3.5 GRL2.3 b: "A permanent error exists because of a boundary violation; an attempt is made to
 /// write beyond the externally defined boundaries of a sequential file"). The one host medium that is full by construction is Linux's <c>/dev/full</c>, as in
-/// <see cref="ReportLineRefusalConformanceTests"/>; a host without it reports the test as skipped (<see cref="FullMediumTheoryAttribute"/>).</para>
+/// <see cref="ReportLineRefusalConformanceTests"/>; a host without it reports the test as skipped (<see cref="FullMediumTheoryAttribute"/>). On Windows the boundary that needs no full medium is the largest file of
+/// a volume (<see cref="LargestFile"/>, kb/Work PB9190), which OPEN EXTEND starts at.</para>
 /// <para>COBOL-2002 names the value: "the execution of the WRITE statement is unsuccessful and the I-O status value of the write file connector is set to '34'"
 /// (§2002:14.8.47.3 GR19; §2002:9.1.12.5 GR3). COBOL-2014 says the same: §2014:14.9.47.3 GR20, "the I-O status value of the write file
 /// connector is set to '34'", and §2014:9.1.12.5 GR3, a boundary violation is "an attempt is made to write outside the
@@ -67,5 +68,25 @@ public sealed class SequentialWriteBoundaryTests
         var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Fixed).CompileAndRun(Source);
         Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
         Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
+    }
+
+    /// <summary>The write past the largest file of a Windows volume, by a connector that shares the file with no other and, from COBOL-2002 on, by one that shares it with all.</summary>
+    [LargestFileTheory]
+    [InlineData(85, false)]
+    [InlineData(2002, false)]
+    [InlineData(2002, true)]
+    [InlineData(2014, false)]
+    [InlineData(2014, true)]
+    [InlineData(2023, false)]
+    [InlineData(2023, true)]
+    public void AWritePastTheLargestFile_SetsTheBoundaryStatus_RunsTheUseDeclarative_AndLeavesTheRecordAreaAlone(int edition, bool shared)
+    {
+        using var file = new LargestFile();
+        string assign = $"SELECT F ASSIGN TO\n                   \"{file.Path}\"\n                   ORGANIZATION IS SEQUENTIAL" + (shared ? "\n                   SHARING WITH ALL OTHER LOCK MODE IS AUTOMATIC" : "");
+        string source = Source.Replace("SELECT F ASSIGN TO \"/dev/full\" ORGANIZATION IS SEQUENTIAL", assign, StringComparison.Ordinal).Replace("OPEN OUTPUT F", "OPEN EXTEND F", StringComparison.Ordinal);
+        var (ok, stdout, detail) = new WiseOwlCobolCompiler(edition, InitialReferenceFormat.Free).CompileAndRun(source);
+        Assert.True(ok, $"WiseOwl COBOL failed: {detail}");
+        Assert.Equal("OPEN FS=00 USE=0\nWRITE FS=34 USE=1\nRECORD AREA UNAFFECTED", stdout.ReplaceLineEndings("\n").TrimEnd('\n'));
+        Assert.Equal(LargestFile.Bytes, new FileInfo(file.Path).Length);
     }
 }
