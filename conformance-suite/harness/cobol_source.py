@@ -2357,11 +2357,11 @@ class SpecialName:
 def _special_names_issues(entries: list[SpecialName], year: str, cite: Callable[[int], str]) -> list[PortabilityIssue]:
     """The implementor-names among `entries` that a portable test may not write: each entry `implementor-name-1 [IS]
     mnemonic-name` or its ON STATUS and OFF STATUS form but those of a placeholder, and each ALPHABET clause naming an
-    implementor-name."""
+    implementor-name but EBCDIC, which the test states in `requires` (`requires.EBCDIC`; generate.py refuses it otherwise)."""
     issues: list[PortabilityIssue] = []
     for entry in entries:
         t = entry.name
-        if entry.what == _CODE_NAME:
+        if entry.what == _CODE_NAME and t.upper != "EBCDIC":
             issues.append(PortabilityIssue(
                 t.line, t.source, f"ALPHABET IS {t.upper}",
                 f"{t.upper} is an implementor-name, whose character set a conforming {year} implementation "

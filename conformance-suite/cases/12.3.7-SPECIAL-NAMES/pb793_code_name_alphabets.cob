@@ -6,6 +6,7 @@
 *>    2014-DOC-A.1-164, 2014-FMT-12.3.6.1, 2014-RV-15.14.3-1,
 *>    2014-GR-14.7.1-p1]
 *> accept: {from: 2014}
+*> requires: [A.1-184-ebcdic]
 *> source-format: free
 *> portable: unverified
 *>---

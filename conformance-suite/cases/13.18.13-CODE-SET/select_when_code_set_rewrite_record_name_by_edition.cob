@@ -3,7 +3,7 @@
 *> rules: [GR-13.18.13.4-4, GR-13.18.51.4-2, 2014-GR-13.18.51.3-2]
 *> accept: {from: 2002}
 *> constructs: [select-when-clause-2002]
-*> requires: [A.3-27, A.3-32, A.3-35, A.4.8]
+*> requires: [A.1-184-ebcdic, A.3-27, A.3-32, A.3-35, A.4.8]
 *> source-format: free
 *> portable: unverified
 *>---

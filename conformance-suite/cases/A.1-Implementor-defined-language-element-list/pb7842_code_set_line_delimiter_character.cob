@@ -2,7 +2,7 @@
       *> id: pb7842_code_set_line_delimiter_character
       *> rules: [DOC-A.1-115, GR-14.9.51.4-23, GR-14.9.35.4-17]
       *> accept: {from: 2023}
-      *> requires: [A.3-27, A.3-32, A.3-35, A.3-37, A.4.13]
+      *> requires: [A.1-184-ebcdic, A.3-27, A.3-32, A.3-35, A.3-37, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

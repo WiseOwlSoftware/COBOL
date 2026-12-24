@@ -2,7 +2,7 @@
       *> id: pb7840_code_set_record_less_read_into
       *> rules: [GR-14.9.30.4-6, GR-13.18.13.4-2, 2014-GR-13.18.13.3-2]
       *> accept: {from: 2002}
-      *> requires: [A.3-27, A.4.13]
+      *> requires: [A.1-184-ebcdic, A.3-27, A.4.13]
       *> source-format: fixed
       *> portable: unverified
       *>---

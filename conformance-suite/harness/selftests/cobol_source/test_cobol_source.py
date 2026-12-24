@@ -1219,8 +1219,10 @@ def case_special_names_implementor_names_are_refused_and_standard_clauses_are_no
         ("2014",), _CONFIGURATION, "       SPECIAL-NAMES.", "           CURRENCY SIGN IS N\"$\" WITH PICTURE SYMBOL \"F\"",
         "           CURRENCY SIGN IS \"EU\" WITH PICTURE SYMBOL N\"U\"."), [])
     expect.equal("an ALPHABET clause naming an implementor's code is refused",
-                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."),
-                 [("ALPHABET IS EBCDIC", 6)])
+                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC-DE."),
+                 [("ALPHABET IS EBCDIC-DE", 6)])
+    expect.equal("but not EBCDIC, whose test states in `requires` that it assumes the name",
+                 _system_issues(("85",), _CONFIGURATION, "       SPECIAL-NAMES.", "           ALPHABET A1 IS EBCDIC."), [])
 
 
 def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):

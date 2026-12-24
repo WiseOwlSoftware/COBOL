@@ -2,7 +2,7 @@
       *> id: pb1542_code_set_line_sequential
       *> rules: [DOC-A.1-115, DOC-A.1-187]
       *> accept: {from: 2023}
-      *> requires: [A.3-27]
+      *> requires: [A.1-184-ebcdic, A.3-27]
       *> source-format: fixed
       *> portable: unverified
       *>---

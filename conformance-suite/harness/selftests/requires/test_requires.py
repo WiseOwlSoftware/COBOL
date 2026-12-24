@@ -199,7 +199,8 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                 found = re.search(lists[edition], specs[edition])
                 lead = rf"^\({n}\) " if edition == "85" else rf"^{n}\\\) "
                 text = re.search(rf"(?m){lead}(.*)$", found.group(0)) if found else None
-                if text is None or not re.search("record structure", text.group(1), re.I) or "report file" not in text.group(1).lower():
+                about = ("alphabet clause", "implementor-name" if edition == "85" else "code-name") if name == T.EBCDIC else ("record structure", "report file")
+                if text is None or any(a not in text.group(1).lower() for a in about):
                     wrong.append((name, edition, where))
             elif name.startswith("A.3-"):
                 if not m or not words(item(edition, m.group(1))) & words(item("2023", name[4:])):
@@ -353,6 +354,12 @@ def case_11_a_report_file_read_back_assumes_its_record_structure(expect):
     expect.equal("the form feed of a page is the author's to state, and stands after it",
                  T.with_requires("*> requires: [A.4.11, A.1-159-page]\n*> source-format: free\n", ["A.1-159"]).split("\n")[0],
                  "*> requires: [A.1-159, A.1-159-page, A.4.11]")
+    alphabet = "ENVIRONMENT DIVISION. CONFIGURATION SECTION. SPECIAL-NAMES. ALPHABET {} EBCDIC. PROCEDURE DIVISION. P. STOP RUN."
+    expect.equal("an ALPHABET clause that names EBCDIC assumes the code-name, at every edition and in each form", [
+                 T.needs(_stream(alphabet.format(f)), e, OPTIONAL) for f, e in (("E IS", "85"), ("E", "2002"), ("E FOR ALPHANUMERIC IS", "2014"), ("E ALPHANUMERIC", "2023"))],
+                 [[T.EBCDIC]] * 4)
+    expect.equal("another alphabet does not, nor does one whose name it is", [T.needs(_stream(alphabet.format(f)), "2023", OPTIONAL) for f in ("E IS NATIVE. EBCDIC IS", "EBCDIC IS NATIVE")],
+                 [[], []])
     case = SimpleNamespace(test_id="a", accept=("85",), tree="cases", requires=("A.4.11",), path="cases/F/a.cob", flag=None, defined=frozenset(),
                            stream=_stream(_program(report)), output_file=("r.txt", "a.exp"))
     expect.equal("a test that declares it as its output file and does not state the assumption", T.omitted(case, OPTIONAL), ["A.1-159"])
