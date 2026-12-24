@@ -55,6 +55,10 @@ internal sealed class ImportedOoSymbols(RepositoryIndexCache cache) : IOoImporte
         _cache.Searched(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
 
     /// <inheritdoc/>
+    public bool Publishes(string identity, bool isInterface) =>
+        _cache.Publishes(isInterface ? RepositoryFamily.Interface : RepositoryFamily.Class, identity);
+
+    /// <inheritdoc/>
     public ImportedSkeleton? Skeleton(string identity, bool isInterface)
     {
         if (_cache.ByName(isInterface ? RepositoryFamily.ParameterizedInterface : RepositoryFamily.ParameterizedClass, identity) is not { } hit) return null;

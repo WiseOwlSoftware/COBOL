@@ -1267,8 +1267,8 @@ record of it: (1) every type of a published class's derivation (the class's own 
 for each method it defines, a public non-virtual SUPER TARGET `__SUPER_<n>_<OWNER>_<METHOD>` (`NamingConvention.SuperTargetName`,
 OWNER the class's externalized name in its one upper-case spelling, `CobolNames.UpperFold`, written by the injective
 `DataItem.IdentifierCharacters`: `NamingConvention.SuperClassKey`, never the C# type name, which two modules' classes on one
-lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_4_BASE___New` and
-`__SUPER_4_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
+lineage may share) that runs the method's body, and the runtime's BASE renders `__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___New` and
+`__SUPER_44_WISEOWL_u002E_COBOL_u002E_RUNTIME_u002E_BASE___FactoryObject`; (2) every class that is not FINAL declares, in the type that renders its definitions,
 a `protected virtual` SUPER ENTRY `__SUPERCALL_<n>_<CLASS>_<METHOD>` (`NamingConvention.SuperEntryName`, CLASS the class's `SuperClassKey`) for each name of
 its `SuperSearches` and `FactorySuperSearches`, whose default body reaches the method its superclass resolves the name
 to, and every unqualified SUPER of the class calls it. What an importer overrides: a subclass in another module, as the

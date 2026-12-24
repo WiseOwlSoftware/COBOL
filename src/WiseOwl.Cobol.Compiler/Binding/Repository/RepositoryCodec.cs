@@ -176,7 +176,7 @@ internal static class RepositoryCodec
                 ? (import ? table.Names.ImportInterface(identity) : table.Names.FindInterfaceByExternalizedName(identity)) is { } iface
                     ? new IdentityName(iface.Name, iface.DescribedClrName) : null
                 : (import ? table.Names.ImportClass(identity) : table.Names.FindByExternalizedName(identity)) is { } cls
-                    ? new IdentityName(cls.Name, cls.DescribedClrName, cls.IsCarried) : null;
+                    ? new IdentityName(cls.Name, cls.DescribedClrName, cls.IsCarried, cls.Origin is OoSymbolOrigin.Standard) : null;
             if (name is { } found) names[(isInterface, identity)] = found;
             else unanswered.Add((isInterface, identity));
         }
@@ -498,7 +498,7 @@ internal static class RepositoryCodec
                     : null,
                 ObjectRef = FromPersisted(p.ObjectRefKind) is { } kind
                     ? new ObjectRefDescriptor(kind, importer?.Name ?? p.ObjectRefName, p.ObjectRefFactory, p.ObjectRefOnly,
-                        p.ObjectRefFormal, p.ObjectRefIdentity, importer?.ClrName, importer?.Carried ?? false)
+                        p.ObjectRefFormal, p.ObjectRefIdentity, importer?.ClrName, importer?.Carried ?? false, importer?.Standard ?? false)
                     : null,
             };
             return p.DigitPositions is { } digitPositions ? pic with { DigitPositions = digitPositions } : pic;
@@ -513,9 +513,10 @@ internal sealed class RepositoryRecordException(string message) : Exception(mess
 
 /// <summary>What the importing group calls a class or interface identity in its object-reference descriptions: the class table's
 /// key (<see cref="OoClassSymbol.Name"/>), for an imported class its full CLR name (<see cref="ObjectRefDescriptor.ClrName"/>), and
-/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>): like the CLR name a fact of the class
-/// table and not of the description, so the decoder takes it from here, never from the record's description.</summary>
-internal readonly record struct IdentityName(string Name, string? ClrName, bool Carried = false);
+/// whether the class is CARRIED (<see cref="ObjectRefDescriptor.Carried"/>) and is the standard class BASE, whose types are the runtime's and
+/// no module's (<see cref="ObjectRefDescriptor.Standard"/>): like the CLR name facts of the class
+/// table and not of the description, so the decoder takes them from here, never from the record's description.</summary>
+internal readonly record struct IdentityName(string Name, string? ClrName, bool Carried = false, bool Standard = false);
 
 /// <summary>A record bound into its throw-away forest (§2023:6.3): the formals and the returning item as a CALL's callee
 /// signature, the type declarations and the referenced prototypes as the record's tables decoded, and a class's or an
