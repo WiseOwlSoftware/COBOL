@@ -3,7 +3,7 @@
  "rule-digest": "1906864824b0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolIO.g4#inspectStatement",
- "test-ref": "conformance:cases/14.9.22-INSPECT/pb1125_inspect_printed_format_shapes",
+ "test-ref": "conformance:cases/14.9.22-INSPECT/pb1125_inspect_printed_format_shapes; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-converting-after-twice; conformance:cases/VI.6.18@1985-INSPECT-STATEMENT/r85-inspect-converting-before-twice",
  "notes": "§1985:VI.6.18.3 SR4: A second BEFORE or a second AFTER is rejected, one of each accepted.",
  "next": {
   "kind": "KEPT",

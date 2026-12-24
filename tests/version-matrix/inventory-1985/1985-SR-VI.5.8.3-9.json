@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.8.3-9",
  "rule-digest": "f9c7b5ce09ce",
- "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area",
+ "test-ref": "conformance:cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area; conformance:cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-global",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

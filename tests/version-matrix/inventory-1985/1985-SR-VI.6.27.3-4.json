@@ -3,7 +3,7 @@
  "rule-digest": "951610991de8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
- "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited",
+ "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-not-integer; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-count-scaled; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-not-integer; conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/r85-unstring-tallying-scaled",
  "notes": "§1985:VI.6.27.3 SR4: COUNT and TALLYING items must be integer numeric items without P.",
  "next": {
   "kind": "KEPT",

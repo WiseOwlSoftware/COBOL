@@ -162,7 +162,7 @@ separate record, is untouched.
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare`
@@ -177,5 +177,15 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-named-filler-and-unnamed-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-nested-condition-name-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-working-storage-85`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-across-a-lower-level`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-larger-below-level-01`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-a-redefinition`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-another-level`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-a-level-77-item`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-past-an-item-of-a-group`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-qualified`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
 <!-- /generated:proven-by -->

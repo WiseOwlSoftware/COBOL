@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.11.3-4",
  "rule-digest": "957122158ce4",
- "test-ref": "conformance:cases/13.18.45-RENAMES/pb93-renames-undefined-operand; conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/pb5870_renames_same_word_two_items_85",
+ "test-ref": "conformance:cases/13.18.45-RENAMES/pb93-renames-undefined-operand; conformance:cases/13.18.45-RENAMES/pb1283_renames_legal; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/pb5870_renames_same_word_two_items_85; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/1985-SR-VI_5_11_3-4; conformance:cases/13.18.45-RENAMES/pb7868-renames-level-66-entry; conformance:cases/13.18.45-RENAMES/pb7868-renames-thru-condition-name; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-01-entry; conformance:cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-77-entry",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

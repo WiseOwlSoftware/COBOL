@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.2.4.3-1",
  "rule-digest": "f2bc3914dec9",
- "test-ref": "conformance:cases/10.7-End-markers/pb988-function-definition-85; conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch",
+ "test-ref": "conformance:cases/10.7-End-markers/pb988-function-definition-85; conformance:cases/10.7-End-markers/pb988-end-program-name-mismatch; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-digits; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-reserved-word; conformance:cases/VI.2.4@1985-END-PROGRAM-HEADER/r85_end_program_name_is_a_user_word",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

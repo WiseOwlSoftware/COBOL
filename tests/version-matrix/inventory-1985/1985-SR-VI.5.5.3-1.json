@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.5.3-1",
  "rule-digest": "01543cf59596",
- "test-ref": "conformance:cases/13.16-Data-description/pb1280-redefines-after-picture; conformance:cases/13.16-Data-description/pb1280-redefines-after-global",
+ "test-ref": "conformance:cases/13.16-Data-description/pb1280-redefines-after-picture; conformance:cases/13.16-Data-description/pb1280-redefines-after-global; conformance:cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-data-name-after-picture",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

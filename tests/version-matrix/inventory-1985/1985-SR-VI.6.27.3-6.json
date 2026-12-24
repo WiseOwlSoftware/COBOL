@@ -3,7 +3,7 @@
  "rule-digest": "5155e26ef132",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#Reject",
- "test-ref": "conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_04",
+ "test-ref": "conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/g85_f14_04; conformance:cases/14.9.48-UNSTRING/pb88-unstring-count-without-delimited",
  "notes": "§1985:VI.6.27.3 SR6: DELIMITER IN and COUNT IN without DELIMITED BY rejected.",
  "next": {
   "kind": "KEPT",

@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.12.3-3",
  "rule-digest": "85c579f7204d",
- "test-ref": "conformance:cases/13.18.52-SIGN/pb536_code_set_group_sign",
+ "test-ref": "conformance:cases/13.18.52-SIGN/pb536_code_set_group_sign; conformance:cases/VI.5.12@1985-SIGN-CLAUSE/r85-code-set-with-overpunched-sign",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

@@ -78,6 +78,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 
 These rules of the entry are documented as not supported (the traceability inventory records why):
 
+- [§1985:VII.2.8.3 SR2](../../../../standard/1985/section-vii/#vii-2-8-3-sr2)
 - [§1985:VII.2.8.4 GR2](../../../../standard/1985/section-vii/#vii-2-8-4-gr2)
 <!-- /generated:specifics -->
 

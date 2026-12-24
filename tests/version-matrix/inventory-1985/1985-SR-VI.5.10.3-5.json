@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-5",
  "rule-digest": "58adbc8b8da0",
- "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1281_redefines_data_name_2_bare; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefinition-with-variable-occurrence-item; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-subscripted",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

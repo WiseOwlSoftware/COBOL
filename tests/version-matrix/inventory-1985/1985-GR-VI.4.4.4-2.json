@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-GR-VI.4.4.4-2",
  "rule-digest": "3f382c9ad365",
- "test-ref": "conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01",
+ "test-ref": "conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/g85_f06_01; conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_applies_to_contained_programs; conformance:cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/r85_collating_sequence_of_a_contained_sort",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

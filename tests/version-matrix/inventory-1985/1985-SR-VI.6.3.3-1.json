@@ -3,7 +3,7 @@
  "rule-digest": "3f00f408ad7e",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolExpressions.g4#succeedingCondition",
- "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or",
+ "test-ref": "conformance:cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or; conformance:cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-after-a-class-condition",
  "notes": "§1985:VI.6.3.3 SR1: An abbreviated condition may leave out the subject.",
  "next": {
   "kind": "KEPT",

@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-SR-VI.5.10.3-2",
  "rule-digest": "e65541335c7a",
- "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-level-77-target",
+ "test-ref": "conformance:cases/13.18.44-REDEFINES/pb1280-redefines-level-77-target; conformance:cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-another-level",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

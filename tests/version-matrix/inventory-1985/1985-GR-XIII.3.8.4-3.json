@@ -1,7 +1,7 @@
 {
  "rule-id": "1985-GR-XIII.3.8.4-3",
  "rule-digest": "8f8bf6ac5685",
- "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement",
+ "test-ref": "conformance:cases/13.18.35-LINE/pb484_report_line_placement; conformance:cases/XIII.3.8@1985-PAGE-CLAUSE/r85_report_without_page_clause_is_one_page",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

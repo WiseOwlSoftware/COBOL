@@ -63,6 +63,10 @@ values for integer-1 and integer-2 ([§1985:VII.3.3.3 GR5](../../../../standard/
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
+The conformance statement records these entries for this entry's COBOL-85 rules:
+
+- **DRV-1985-GR-VII.3.3.3-3** (signed derivation): unpopulatable-antecedent
+
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
