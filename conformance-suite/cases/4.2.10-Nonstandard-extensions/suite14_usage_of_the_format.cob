@@ -9,16 +9,16 @@
       *> extensions that are syntactically distinguishable." (At 2002
       *> the text requires no silence, §2002:3.1.8; the control is
       *> there what the flagged test is compared with.)
-      *> USAGE BINARY is standard, so the entry is no extension: the
-      *> program is accepted, and with the warning mechanism on, the
-      *> entry draws no diagnostic (the flagged test is judged against
-      *> that compilation). The output by itself shows nothing of the
-      *> rule; the two tests show it together.
+      *> USAGE DISPLAY is standard and required, so the entry is no
+      *> extension: the program is accepted, and with the warning
+      *> mechanism on, the entry draws no diagnostic (the flagged test
+      *> is judged against that compilation). The output by itself
+      *> shows nothing of the rule; the two tests show it together.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14EXTCT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  X PIC 9(4) USAGE BINARY.
+       01  X PIC 9(4) USAGE DISPLAY.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 1 TO X

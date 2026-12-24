@@ -20,7 +20,7 @@
       *> the extension has to indicate the entry as a violation of the
       *> general format (§2014:3.2.1; §2002:3.1.1; §2023:4.2.2). In
       *> both cases there is a diagnostic at the entry; only silence is
-      *> wrong. The control is the same program with USAGE BINARY.
+      *> wrong. The control is the same program with USAGE DISPLAY.
       *> What stays out of reach. For a compiler without the extension
       *> the diagnostic shows §2014:3.2.1 only. No portable program
       *> shows a standard element with a second, nonstandard behavior
