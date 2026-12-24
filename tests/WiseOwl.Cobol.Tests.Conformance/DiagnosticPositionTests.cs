@@ -481,7 +481,7 @@ public sealed class DiagnosticPositionTests : IDisposable
 
     /// <summary>The --nist CCVS placeholder substitution is a MAPPED stage: a placeholder and its
     /// substitute differ in length, and every token to the right of one keeps the column the programmer wrote it at. Each
-    /// arm of the stage is pinned with a ')' (a stray token the parser reports) written after the placeholder: the
+    /// arm of the stage is pinned with a ')' that closes nothing, written after the placeholder: the
     /// substitute LONGER than the placeholder (<c>XXXXX058</c> → <c>"CONTROL"</c>, 8 → 9), SHORTER (<c>XXXXX083</c> →
     /// <c>DOTNET</c>, 8 → 6), the SELECT-entry arm that rewrites inside a region (<c>XXXXP001</c> → <c>"TF001"</c>), a
     /// DELETED card (<c>XXXXX069</c>, 8 → 0), and a placeholder in COPY library text, which takes the copybook's
@@ -492,7 +492,7 @@ public sealed class DiagnosticPositionTests : IDisposable
         Write("nx.cob", Head + "       PROCEDURE DIVISION.\n           DISPLAY XXXXX058 W ) .\n           STOP RUN.\n");
         var (ok, lines) = Compile("nx.cob", edition: 85, nist: "NX");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("nx.cob(7,31): error COBOL2269"));   // longer: the ')' is in column 31
+        Assert.Contains(lines, d => d.Contains("nx.cob(7,31): error COBOL2995"));   // longer: the ')' is in column 31
 
         Write("ns.cob", "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. NS.\n       ENVIRONMENT DIVISION.\n"
             + "       CONFIGURATION SECTION.\n       OBJECT-COMPUTER. XXXXX083 ) .\n"   // shorter: the ')' is in column 34
@@ -501,20 +501,20 @@ public sealed class DiagnosticPositionTests : IDisposable
             + "       DATA DIVISION.\n       PROCEDURE DIVISION.\n           STOP RUN.\n");
         (ok, lines) = Compile("ns.cob", edition: 85, nist: "NS");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("ns.cob(5,34): error COBOL0001"));
-        Assert.Contains(lines, d => d.Contains("ns.cob(8,65): error COBOL0312"));
+        Assert.Contains(lines, d => d.Contains("ns.cob(5,34): error COBOL2995"));
+        Assert.Contains(lines, d => d.Contains("ns.cob(8,65): error COBOL2995"));
 
         Write("nd.cob", Head + "       PROCEDURE DIVISION.\n           DISPLAY XXXXX069 W ) .\n           STOP RUN.\n");
         (ok, lines) = Compile("nd.cob", edition: 85, nist: "ND");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("nd.cob(7,31): error COBOL2269"));   // deleted: the ')' STAYS in column 31
+        Assert.Contains(lines, d => d.Contains("nd.cob(7,31): error COBOL2995"));   // deleted: the ')' STAYS in column 31
 
         // the unit is COBOL-85, so COPY names its library text by a WORD (a literal name is COBOL-2002: VCR row 7.44)
         Write("NC.CPY", "           DISPLAY XXXXX058 W ) .\n");
         Write("nk.cob", Head + "       PROCEDURE DIVISION.\n           COPY NC.\n           STOP RUN.\n");
         (ok, lines) = Compile("nk.cob", edition: 85, nist: "NK");
         Assert.False(ok);
-        Assert.Contains(lines, d => d.Contains("NC.CPY(1,31): error COBOL2269"));
+        Assert.Contains(lines, d => d.Contains("NC.CPY(1,31): error COBOL2995"));
         Assert.DoesNotContain(lines, d => d.Contains("COBOL0900"));
     }
 
