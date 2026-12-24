@@ -34,9 +34,11 @@ python scripts/spec/cite.py --check "§2023:14.9.25.3 SR1" "<the text you are qu
 ```
 
 Other compilers (GnuCOBOL, IBM Enterprise COBOL, Micro Focus) and the NIST CCVS suite are useful evidence, but they
-are not authority. Where the standard leaves a choice to the implementor, the order of precedence is: the standard if
-it decides → GnuCOBOL → IBM Enterprise COBOL or Micro Focus. That choice is recorded in the conformance statement
-(`docs/conformance/`).
+are not authority. Where the standard leaves a choice to the implementor, WiseOwl COBOL chooses a reasonable
+definition. The choice weighs what users expect, what existing programs of GnuCOBOL, IBM Enterprise COBOL and Micro
+Focus rely on, the fit with .NET and with this compiler's design, and consistency with its other choices. Aligning
+with GnuCOBOL is considered each time and is often the best choice, but it is no fixed rule. The choice and its reason
+are recorded in the conformance statement (`docs/conformance/`).
 
 ## Contributor License Agreement
 

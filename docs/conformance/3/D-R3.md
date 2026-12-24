@@ -25,6 +25,8 @@
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_externalized_name_wins`,
   `conformance:cases/11.5-FUNCTION-ID/pb989_function_prototype_externalized_name`,
   `conformance:cases/8.3.2.2-User-defined-words/pb303_as_externalized_name`,
+  `conformance:wiseowl/cases/12.3.8-REPOSITORY/dr3_function_named_by_its_word`,
+  `conformance:wiseowl/cases/12.3.8-REPOSITORY/pb2103_function_word_in_repository`,
   `conformance:cases/12.3.8-REPOSITORY/pb7833-function-literal-names-nothing`,
   `conformance-test:RepositoryDetailsOrderTests.ExternalizedNameWins_AndTheFunctionThatOnlyTheWordNamesIsReported`,
   `conformance-test:RepositoryDetailsOrderTests.AnAsLiteralThatNamesTheOtherFunction_SelectsItWithoutAWarning`,

@@ -1540,11 +1540,11 @@ conflict it answers, and on the word-only case it has nothing to follow and ISO 
    `F AS "G"` of … is reachable only through a prototype `F AS "G"` (§2023:8.4.6.7)"). The rule is one rule wherever the
    two functions live; `--repository-check` is not involved (two different functions, not one signature in two
    states).
-Legal source is never rejected, so the goldens that write `FUNCTION PB303FN` for `AS "PB303FNX"`
-(`conformance-suite/cases/8.3.2.2-User-defined-words/pb303_as_externalized_name` and `…_2014`) and `FUNCTION W59HFN`
-for a prototype `AS "WiseOwl.Cobol.Runtime"`
-(`conformance-suite/cases/A.1-Implementor-defined-language-element-list/w59h_non_cobol_names_not_found`) keep their
-source and their expectations; new goldens
+Legal source is never rejected: the word alone is legal (SR10), and it is tested as this determination in
+`conformance-suite/wiseowl/cases/12.3.8-REPOSITORY/`: `dr3_function_named_by_its_word` (a prototype and a definition of the
+group), `pb2103_function_word_in_repository` (a function of the repository) and `doc163_class_and_interface_named_by_word`
+(the class and interface forms, §2023:12.3.8.4 GR6 and GR9). A portable test writes the AS phrase (`FUNCTION PB303FN AS
+"PB303FNX"`), because GR11 gives no details for the word and another compiler may determine otherwise. Goldens
 check REPO-13 in one group (`FX AS "F"` and `F AS "G"` both preceding `FUNCTION F`), REPO-13 across the repository (a
 repository "F" beside `F AS "G"`), the word reaching a later-compiled unit (`F AS "G"` in a library, `FUNCTION F` in a
 program compiled against it), and the group-only word case. REPO-1 for a function specifier cites SR10 only when NONE
