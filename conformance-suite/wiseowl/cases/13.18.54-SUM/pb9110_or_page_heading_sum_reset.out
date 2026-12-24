@@ -1,0 +1,10 @@
+heading prints 0
+V 0 S 0 T 0 U 0
+V 2 S 2 T 2 U 0
+V 3 S 5 T 5 U 0
+heading prints 5
+V 0 S 0 T 5 U 5
+V 4 S 4 T 9 U 5
+heading prints 4
+heading prints 0
+V 0 S 0 T 9 U 9

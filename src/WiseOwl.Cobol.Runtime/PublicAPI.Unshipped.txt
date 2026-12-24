@@ -475,6 +475,7 @@ WiseOwl.Cobol.Runtime.DialectBehavior.NextGroupNeedsLineNumber = 41 -> WiseOwl.C
 WiseOwl.Cobol.Runtime.DialectBehavior.NonfatalProcedureLeavesTheStatement = 97 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NotBeforeIsLedOperatorJoinsIt = 101 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumericComparandIsSizedInDigits = 105 -> WiseOwl.Cobol.Runtime.DialectBehavior
+WiseOwl.Cobol.Runtime.DialectBehavior.RelativeGroupLeavesSavedNextGroupInPlace = 106 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumericEditedValueZeroIsEdited = 99 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalCCurrencyContentRules = 12 -> WiseOwl.Cobol.Runtime.DialectBehavior
 WiseOwl.Cobol.Runtime.DialectBehavior.NumvalFExponentRules = 85 -> WiseOwl.Cobol.Runtime.DialectBehavior

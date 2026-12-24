@@ -1888,7 +1888,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>GR1 b)'s condition on the subordinates of the group at <paramref name="group"/> once the group holds all spaces: every subordinate
     /// elementary item is of usage display, and none is invalid on format with the spaces it then holds. A space is valid on format for an
-    /// alphanumeric or alphabetic item and invalid for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
+    /// alphanumeric or alphabetic item without a '9' position and invalid for one with a '9' and for a numeric or boolean one (<see cref="FormatTest"/>); an edited item's all-spaces content is
     /// valid exactly when its PICTURE admits it, which its own format test decides at run time, asked of its first occurrence (every occurrence
     /// holds the same spaces), each such test in <paramref name="edited"/>. False when b) cannot hold.</summary>
     private bool SpacesValidOnFormat(Place group, DataItem item, Operand operand, out List<BoundCondition> edited)
@@ -1899,7 +1899,7 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
             if (e.Pic is not { Usage: Usage.Display } pic) return false;
             if (!ItemCategory.IsEditedCategory(pic))
             {
-                if (pic.Category is PicCategory.Alphanumeric) continue;
+                if (pic.Category is PicCategory.Alphanumeric && PositionsOf(pic)?.Contains('9') is not true) continue;
                 return false;
             }
             if (PlaceCursor.OccurrencePositions(group) is not { } positions
@@ -1919,12 +1919,13 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
 
     /// <summary>Stage one's test for one elementary item (§2023:14.9.50.4 GR6 a: "compatibility with the PICTURE, SIGN, and USAGE clauses"): the content
     /// a numeric item holds is a number (the numeric class test, §2023:8.8.4.4.4 GR3n), an alphabetic item holds only letters and spaces (GR3 b) and a
-    /// boolean item only 0 and 1 (GR3 e); an edited item's content is one its PICTURE admits (<see cref="BoundPictureConformance"/>,
-    /// §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
+    /// boolean item only 0 and 1 (GR3 e); an edited item's content, and that of an alphanumeric item with 'A' or '9' positions, is one its PICTURE
+    /// admits (<see cref="BoundPictureConformance"/>, §2023:13.18.40.4 GR15, GR19). Null for an item every content suits.</summary>
     private static BoundCondition? FormatTest(Place place, DataItem item)
     {
         if (item.Pic is not { } pic) return null;
-        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place));
+        if (PositionsOf(pic) is { } positions) return new BoundPictureConformance(new BoundFieldOperand(place), positions);
+        if (ItemCategory.IsEditedCategory(pic)) return new BoundPictureConformance(new BoundFieldOperand(place), Positions: null);
         char? kind = pic.Category switch
         {
             PicCategory.Numeric when pic.IsClassNumeric => 'N',
@@ -1934,6 +1935,18 @@ internal sealed class ValidateBinder(BinderContext ctx, StatementBinder host)
         };
         return kind is { } k ? new BoundClassCondition(new BoundFieldOperand(place), k, Negated: false) : null;
     }
+
+    /// <summary>The symbols of a PICTURE whose character positions are checked one by one, independently of each other (§2023:13.18.40.4 GR15): an
+    /// alphanumeric-edited or national-edited picture, and an alphanumeric one with an 'A' or a '9' beside its other symbols (GR6 admits "a
+    /// combination of symbols from the set 'A', 'X', and '9'", and GR14 NOTE 1 has the 'A' differ from the 'X' "within the execution of a VALIDATE
+    /// statement"). Null for a picture all of one symbol, which a class test answers or every content suits, and for a numeric or numeric-edited one,
+    /// whose positions depend on each other.</summary>
+    private static string? PositionsOf(PicInfo pic) => pic switch
+    {
+        { IsCharacterEdited: true } => pic.EditMask,
+        { Category: PicCategory.Alphanumeric, IsAlphabetic: false, Clause.CharacterString: { } symbols } when symbols.AsSpan().ContainsAny('A', '9') => symbols,
+        _ => null,
+    };
 
     private void Unbuilt(string written, string why) =>
         ctx.Edition.Error(DiagnosticCatalog.ValidateOperandUnbuilt,
