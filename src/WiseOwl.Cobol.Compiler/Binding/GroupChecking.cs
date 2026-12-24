@@ -74,7 +74,8 @@ internal sealed class GroupChecking
 
 /// <summary>The exception-names that the WHEN phrases of a text's exception-checking PERFORM statements name, each of which GR14's implicit TURN enables over
 /// imperative-statement-1 (§2023:14.9.28.4 GR14). A name that is no exception-name is passed over here and refused where the statement is bound; an edition
-/// without the statement refuses it whole. A phrase that names a file or an open mode selects EC-I-O conditions (<c>ExceptionPerformBinder</c>).</summary>
+/// without the statement refuses it whole. A phrase that names a file or an open mode enables the EC-I-O conditions of that file or of the files in that mode
+/// (<see cref="TurnState.WithImplicitEnable"/>), so the group can enable EC-I-O.</summary>
 internal sealed class WhenPhraseNames : IRuleWalkParticipant
 {
     private readonly HashSet<string> _names = new(StringComparer.Ordinal);

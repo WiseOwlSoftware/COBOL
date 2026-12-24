@@ -381,7 +381,7 @@ public sealed class RunUnit
             try { ru.Terminate(); }
             catch (Exception failure)
             {
-                Console.Error.WriteLine($"WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: {failure.Message}");
+                RunUnitReport.Write($"WiseOwl COBOL: the run unit's implicit CLOSE at process exit failed: {failure.Message}");
             }
         }
     }

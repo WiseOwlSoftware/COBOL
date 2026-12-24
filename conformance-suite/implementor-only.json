@@ -1020,6 +1020,12 @@
       "argument": "The class is a 'condition that is specified by the implementor', an optional item (§2014:A.1 item 101): which condition gives it, and whether any does, no program text fixes. A test for the absence of 9x in a successful run shows nothing of the class.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
     },
+    "2014-GR-8.3.1.1.2.7-p1": {
+      "citation": "§2014:12.3.6.2 SR8",
+      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE accepts its mnemonic-name, which the rules of that statement state. It advances the page \"according to the rules specified by the implementor for that hardware device\" (§2014:14.9.47.3 GR22d), and the phrase is ignored where the physical file does not support vertical positioning (GR22). (b) RECORD DELIMITER takes a feature-name too, but \"Any method used shall not be reflected in the record area or the record size\" (§2014:12.4.4.10.3 GR1), so the records are the same whatever the name identifies. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the WRITE statement\" (§2014:12.3.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2014:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
+    },
     "2014-GR-8.3.1.2.1.3-5": {
       "citation": "§2014:8.3.1.2.1.3 GR5",
       "quote": "The implementor defines the result of specifying a hex-character-sequence-1 for which no corresponding character in that coded character set exists",
@@ -1632,12 +1638,6 @@
       "argument": "The paragraph names the fields so that other rules can refer to them. Their values are those of a locale, whose names the implementor allows (12.2.6.3 GR5), and their use is stated by the rules of editing and of LOCALE-DATE and LOCALE-TIME, which have rows of their own. A program cannot name a field.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-GR-8.3.1.1.2-p3": {
-      "citation": "§2002:12.2.6.2 SR8",
-      "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The rule binds the implementor's own lists of names: one name shall not be in two of them. The names are not in the text, so no program can write one in two roles, and a program that did would name something undefined on most implementations.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-8.3.1.1.2.1-p1": {
       "citation": "§2002:7.2.8.2 GR2b",
       "quote": "in a manner defined by the implementor",
@@ -1653,8 +1653,8 @@
     "2002-GR-8.3.1.1.2.7-p1": {
       "citation": "§2002:12.2.6.2 SR8",
       "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1",
-      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and WRITE and SEND then accept its mnemonic-name, which the rules of those statements state. What the feature does is \"according to the rules specified by the implementor for that hardware device\" (§2002:14.8.47.3 GR21d), and the phrase is ignored where the physical file does not support vertical positioning (GR21), so no output tells a name that identifies a feature from one that identifies nothing. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
+      "argument": "The paragraph is a definition: a feature-name \"identifies a feature of an input-output device\". A placeholder can supply the name, and no program shows what it identifies. (a) WRITE and SEND accept its mnemonic-name, which the rules of those statements state. WRITE advances the page \"according to the rules specified by the implementor for that hardware device\" (§2002:14.8.47.3 GR21d), and the phrase is ignored where the physical file does not support vertical positioning (GR21); SEND positions the characters \"according to the rules specified by the implementor for that feature and the associated communication device\" (§2002:A.2.6.3 GR15c). (b) RECORD DELIMITER takes a feature-name too, but \"Any method used shall not be reflected in the record area or the record size\" (§2002:12.3.4.11.3 GR1), so the records are the same whatever the name identifies. (c) The refusals follow from other rules: the mnemonic-name in another statement from \"Mnemonic-name-2 may be specified only in the SEND and WRITE statements\" (§2002:12.2.6.2 SR6), and the feature-name in the entry of a switch from the rule that a system-name is of one of the three types (§2002:8.3.1.1.2 p3). Neither says what the name identifies. An unknown name proves nothing: the text names none, and a word unknown on every implementation cannot be stated.",
+      "refuted": "conformance-suite/implementor-only-refutations/feature-name-rulings.jsonl"
     },
     "2002-GR-8.5.1.5.4-p2": {
       "citation": "§2002:8.5.1.5.4",
@@ -2001,12 +2001,6 @@
     "2002-GR-13.16.7.2-4": {
       "citation": "§2002:13.16.7.2 GR4",
       "quote": "The BLANK SCREEN clause in combination with the FOREGROUND-COLOR clause for the same screen item, or for a screen item to which it is subordinate, establishes the default foreground color to be used until the same combination is encountered specifying another foreground color",
-      "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
-    },
-    "2002-GR-13.16.7.2-5": {
-      "citation": "§2002:13.16.7.2 GR5",
-      "quote": "The BLANK clause is ignored during all phases of the execution of an ACCEPT screen statement",
       "argument": "(a) The rule says only how the screen looks or sounds. §2002:B.3 item 1 makes the screen facility depend on the functionality of the processor, and nothing in the language gives a program the content, the colors, the attributes or the sound of a screen: an ACCEPT screen returns only the values of the TO and USING items, the CRT status and the cursor locator, and a DISPLAY screen returns only whether it was successful. The conditions that make a DISPLAY unsuccessful (§2002:14.8.10.3 GR18) concern the line, the column, the length and an overlap, and this rule changes none of them. A program that runs on an implementation that breaks the rule therefore gets the same values. (b) It is a general rule about the effect of a clause that the format allows; it forbids no source text, so there is no violation to refuse.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-2.jsonl"
     },

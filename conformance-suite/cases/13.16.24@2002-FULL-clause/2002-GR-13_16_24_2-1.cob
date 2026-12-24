@@ -10,17 +10,17 @@
 *> screen item in that group that does not have the JUSTIFIED clause specified." An alphanumeric item satisfies the
 *> clause when "either the entire item shall contain spaces, or both the first and last character positions shall
 *> contain non-space characters" (§2002:13.16.24.2 GR3a). The first item gets AB and the enter key, which is
-*> rejected; CCC and the enter key follow. The JUSTIFIED item gets XY and the enter key, which ends its ACCEPT, so
-*> QQQ goes to the last ACCEPT. A compiler that does not apply the clause of the group ends the first ACCEPT with a
-*> part of the item empty; one that applies it to the JUSTIFIED item too puts a Q there. The standard input holds the
-*> keys of the operator; a line end is the enter key.
+*> rejected; CCC and the enter key follow. The JUSTIFIED item starts as spaces and gets XY and the enter key, which
+*> ends its ACCEPT, so QQQ goes to the last ACCEPT. A compiler that does not apply the clause of the group ends the
+*> first ACCEPT with a part of the item empty; one that applies it to the JUSTIFIED item too puts a Q there. The
+*> standard input holds the keys of the operator; a line end is the enter key.
 *> The later texts have the same rule: §2014:13.18.26.2 GR1, §2023:13.18.26.3 GR1.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FULLGRP.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01  WS-A PIC X(3) VALUE SPACES.
-01  WS-J PIC X(3) VALUE "???".
+01  WS-J PIC X(3) VALUE SPACES.
 01  WS-B PIC X(3) VALUE "???".
 01  R1 PIC X(4) VALUE "NONE".
 01  R2 PIC X(4) VALUE "NONE".
@@ -31,7 +31,7 @@ SCREEN SECTION.
 01  S1.
     05  G1 FULL.
         10  F1 LINE 1 COLUMN 1 PIC X(3) USING WS-A.
-        10  F2 LINE 2 COLUMN 1 PIC X(3) TO WS-J JUSTIFIED RIGHT.
+        10  F2 LINE 2 COLUMN 1 PIC X(3) USING WS-J JUSTIFIED RIGHT.
     05  F3 LINE 3 COLUMN 1 PIC X(3) TO WS-B.
 PROCEDURE DIVISION.
 MAIN-PARA.

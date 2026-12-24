@@ -92,7 +92,7 @@ public sealed record StatementLocal(StatementLocalRole Role, int Ordinal) : Meth
 /// <see cref="LocalRootSegment"/> over it (<c>PlaceBuilder.AddRoot</c>).</summary>
 public sealed record MethodDataLocal(DataItem Root) : MethodLocal;
 
-/// <summary>The ONE character-string backing of a METHOD's Tier-B REDEFINES class whose canonical is a level-1 method root
+/// <summary>The ONE character area of a METHOD's Tier-B REDEFINES class whose canonical is a level-1 method root
 /// (<see cref="RedefinesClass.BackingLocal"/>): the class's storage area, held by the activation as a local
 /// of the generated method exactly as the root's own storage would be (<see cref="MethodDataLocal"/>), every member a
 /// window over it.</summary>
