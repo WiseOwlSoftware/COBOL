@@ -32,6 +32,8 @@ public sealed class NegativeZeroPromotionTests
         01 U  PIC 99.
         01 B  PIC S99 COMP.
         01 K  PIC S9V9 PACKED-DECIMAL.
+        01 KN PIC S99 PACKED-DECIMAL.
+        01 V0 PIC S99 SIGN LEADING SEPARATE VALUE -0.
         01 L3 PIC S99 SIGN LEADING SEPARATE.
         01 L6 PIC S99 SIGN LEADING SEPARATE.
         """;
@@ -82,12 +84,12 @@ public sealed class NegativeZeroPromotionTests
     }
 
     /// <summary>OUT OF THE SET: a store that keeps every digit of a native sender (S99 into S99), a non-negative literal, an
-    /// unsigned receiver, and BINARY and PACKED-DECIMAL receivers (no sign holder: their sign is the value's) stay native.</summary>
+    /// unsigned receiver, and a BINARY receiver (two's complement has one zero) stay native.</summary>
     [Theory, MemberData(nameof(Editions))]
     public void StoresThatCannotHandANegativeZero_LeaveTheReceiverNative(int edition)
     {
-        var item = Bind(edition, "    MOVE S1 TO N. MOVE 100 TO L. MOVE S3 TO U.\n    MOVE S3 TO B. MOVE S3 TO K.");
-        foreach (string name in new[] { "N", "L", "U", "B", "K" })
+        var item = Bind(edition, "    MOVE S1 TO N. MOVE 100 TO L. MOVE S3 TO U.\n    MOVE S3 TO B. MOVE S1 TO KN. ADD S3 TO K.");
+        foreach (string name in new[] { "N", "L", "U", "B", "KN", "K" })
             Assert.False(Image(item(name)), name);
     }
 
@@ -114,5 +116,27 @@ public sealed class NegativeZeroPromotionTests
         var open = Bind(edition, "    MOVE S1 TO L. MOVE L TO M2.");
         Assert.False(Image(open("L")));
         Assert.False(Image(open("M2")));
+    }
+
+    /// <summary>A PACKED-DECIMAL item has a sign nibble apart from its digits (DOC-A.1-215), so it is in the set like a DISPLAY item, and
+    /// it hands the negative zero on.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void APackedReceiver_HoldsTheSendersSign(int edition)
+    {
+        var item = Bind(edition, "    MOVE S3 TO K. MOVE K TO KN. MOVE KN TO M.");
+        foreach (string name in new[] { "K", "KN", "M" })
+            Assert.True(Image(item(name)), name);
+    }
+
+    /// <summary>A literal written -0 is a signed literal whose sign is minus: "operational signs, which are associated with signed
+    /// numeric data items and signed numeric literals" (§1985:IV.4.3.5, §2023:8.5.1.5). A MOVE sends it and a VALUE clause
+    /// initializes to it.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void ALiteralNegativeZero_IsANegativeSender(int edition)
+    {
+        var item = Bind(edition, "    MOVE -0 TO L.");
+        Assert.True(Image(item("L")));
+        Assert.True(Image(item("V0")));
+        Assert.False(Image(item("L3")));
     }
 }

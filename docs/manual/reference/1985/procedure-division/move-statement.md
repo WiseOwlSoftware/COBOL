@@ -286,13 +286,14 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
 - `conformance-suite/cases/14.9.25-MOVE/pb6113-move-size-error-no-receiver`
 - `conformance-suite/cases/14.9.25-MOVE/pb6113-search-at-end-move-no-receiver`
 - `conformance-suite/cases/14.9.25-MOVE/pb6114-move-corr-then-section-header`
+- `conformance-suite/cases/14.9.25-MOVE/pb8560_literal_negative_zero`
 - `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-1`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3`
