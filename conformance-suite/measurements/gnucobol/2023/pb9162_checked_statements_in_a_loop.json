@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: USE AFTER EXCEPTION CONDITION is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.33.4 GR2"}

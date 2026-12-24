@@ -652,6 +652,11 @@ and an object reference (Format 5). A MOVE into a pointer clone stores nothing, 
 arms comparing a null intermediate. An address-identifier is never materialized: it is a
 unique item CREATED at the reference (§2023:8.4.3.11.4 GR1), with no storage an earlier store could change.
 
+A subject that is a data item is held as its CONTENT, by the pre-op `BoundHoldContent` (`SendingValueTemp.HoldSubject`): the copy reads no value, so a class condition on
+the subject raises nothing (§2023:14.9.13.3 SR8, §2023:14.6.13.2 GR1 to GR3). Where GR3a assigns the subject its value, because an object other than a partial expression
+uses it or none does, a `BoundHoldValue` of the held content follows, and content that is not valid raises there. A numeric-edited operand is held by the same copy wherever
+an operand is held, because a MOVE between numeric-edited items de-edits (§2023:14.9.25.4 GR5).
+
 **A group whose length is decided at run time freezes its EXTENT as well as its value.** A variable-length group (§2023:8.5.1.12) is cloned with its dynamic-length items and
 dynamic-capacity tables, and the group move that fills the clone gives each its current length or capacity (§2023:14.9.25.4 GR9, §2023:14.6.9.2). An
 `OCCURS DEPENDING` table has no length of its own to be given: a cloned DESCRIPTION has its maximum, so an intermediate cloned from an `OCCURS DEPENDING` group would hold the group's MAXIMUM
