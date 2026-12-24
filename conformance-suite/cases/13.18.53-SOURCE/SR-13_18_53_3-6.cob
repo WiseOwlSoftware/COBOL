@@ -3,7 +3,7 @@
       *> rules: [SR-13.18.53.3-6, DOC-A.4.11-16, 2014-FMT-13.18.53.1,
       *>    2014-SR-13.18.53.2-1, 2014-SR-13.18.53.2-6]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

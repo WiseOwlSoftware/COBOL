@@ -2,7 +2,7 @@
       *> id: 1985-GR-XIII_2_3_4-3
       *> rules: [1985-GR-XIII.2.3.4-3]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.2.3.4 GR3 (THE FILE CONTROL ENTRY). An output test:

@@ -2,7 +2,7 @@
 *> id: pb921_numeric_edited_value_formats
 *> rules: [SR-13.18.63.3-6]
 *> accept: {from: 2023}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *>---
       *> kb/Work PB921 - the OVER-REJECTION GUARD for the one ISO 13.18.63.3 SR6 edition screen, at the edition

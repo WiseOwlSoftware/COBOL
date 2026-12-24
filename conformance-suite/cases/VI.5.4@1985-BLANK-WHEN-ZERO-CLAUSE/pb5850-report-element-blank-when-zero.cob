@@ -2,7 +2,7 @@
       *> id: pb5850-report-element-blank-when-zero
       *> rules: [1985-SR-VI.5.4.3-1]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> output-file: {name: pb5850b.txt, expected: pb5850-report-element-blank-when-zero.exp}
       *>---

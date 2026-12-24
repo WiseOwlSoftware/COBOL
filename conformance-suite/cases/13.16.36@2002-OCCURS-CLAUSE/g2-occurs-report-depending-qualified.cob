@@ -2,6 +2,7 @@
       *> id: g2-occurs-report-depending-qualified
       *> rules: [2002-SR-13.16.36.2-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

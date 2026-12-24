@@ -4,6 +4,7 @@
       *>    2002-SR-13.16.14.2-8, 2002-SR-13.13.2-16,
       *>    2002-SR-13.16.33.2-6, 2002-GR-13.16.52.3-10]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR2: an entry whose condition-1 is false

@@ -2,7 +2,7 @@
       *> id: 2002-GR-13_16_51_3-2
       *> rules: [2002-GR-13.16.51.3-2, 2014-GR-13.18.53.3-2]
       *> accept: [2002, 2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.51.3 GR2 (SOURCE clause). An output test: the

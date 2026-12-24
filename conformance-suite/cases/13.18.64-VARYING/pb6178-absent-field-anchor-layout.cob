@@ -2,6 +2,7 @@
       *> id: pb6178-absent-field-anchor-layout
       *> rules: [GR-13.18.38.4-12, GR-13.18.64.4-4, GR-13.18.41.4-2]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -2,7 +2,7 @@
       *> id: pb7923-sum-property-and-function
       *> rules: [SR-13.18.54.3-5]
       *> accept: {from: 2002}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

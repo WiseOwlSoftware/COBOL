@@ -2,7 +2,7 @@
       *> id: suite14_implied_picture_national_length
       *> rules: [SR-13.15.3-14, 2014-SR-13.15.2-14]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2014:13.15.2 SR14c: "If the literal is national, 'PICTURE

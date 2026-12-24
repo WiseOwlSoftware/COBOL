@@ -1159,13 +1159,14 @@ def check_cases(reader: Reader) -> None:
             if name not in inputs.requirable:
                 reader.refuse(rel, 1, f"requires names {name!r}, not an Annex A.4 module `A.4.<n>` or an Annex A.3 "
                                       f"element `A.3-<n>` of the standard, nor a construct row whose `optionalIn` "
-                                      f"records the editions where its element is optional")
+                                      f"records the editions where its element is optional, nor a form of an implementor-defined "
+                                      f"item that a test may assume ({', '.join(requires.ASSUMED)})")
             elif placed and not any(requires.applies(name, e, inputs.optional) for e in placed):
                 reader.refuse(rel, 1, f"requires names {name!r}, an element optional or processor-dependent at none of the "
                                       f"test's editions ({', '.join(placed)}): a compiler has no choice to decline it there")
         if case.tree == "cases" and (missing := requires.omitted(case, inputs.optional)):
-            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional or processor-dependent at an edition of "
-                                  f"the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
+            reader.refuse(rel, 1, f"the program uses {', '.join(missing)}, optional, processor-dependent or (`A.1-<n>`) "
+                                  f"the implementor's to define at an edition of the test, and requires does not name {'it' if len(missing) == 1 else 'them'}: a compiler "
                                   f"that does not claim the element would fail the test (harness/requires.py --apply writes "
                                   f"the names)")
         _check_outputs(reader, case)
@@ -1794,7 +1795,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     optional = optional_constructs()
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
-        requirable=annex_names(spec) | frozenset(optional), optional=optional,
+        requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
         implementor_defined=a1, diagnostics=diagnostics,
         determined=determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,

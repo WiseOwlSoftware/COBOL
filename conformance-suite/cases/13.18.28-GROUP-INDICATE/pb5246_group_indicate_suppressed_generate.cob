@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.28.4-1, 2014-DOC-A.4.10-9, 2014-DOC-A.4.10-23,
       *>    2014-GR-13.18.28.3-1]
       *> accept: {from: 2014}
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *> portable: unverified
       *>---

@@ -27,6 +27,7 @@
     "A.4.13": "measured: WRITE FILE and REWRITE FILE translate and write the FROM operand at -std=cobol2014"
   },
   "elements": {
+    "A.1-159": "measured on 3.2.0, 3.3-dev r5825 and 4.0-early-dev r5825: a report of two pages is its print lines as text, each ended by X\"0A\", at every -std, and a program reads it byte by byte as a sequential file. A.1-159-page is not claimed: none of the three writes a form feed at a page (3.2.0 and 3.3-dev write the next page's first line at once, 4.0 fills the page with empty lines)",
     "A.3-9": "measured: DEFAULT ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO translates and a ROUNDED phrase rounds so at -std=cobol2014",
     "A.3-14": "measured: every phrase of ROUNDED MODE but NEAREST-EVEN translates and rounds 2.5 and -2.6 as the standard says at -std=cobol2014 (NEAREST-EVEN is missing from that dialect's word list: with -freserved=NEAREST-EVEN* it does too)",
     "A.3-15": "USAGE BINARY: a core cobc usage",

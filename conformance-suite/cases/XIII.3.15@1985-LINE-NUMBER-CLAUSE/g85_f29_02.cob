@@ -2,7 +2,7 @@
       *> id: g85_f29_02
       *> rules: [1985-GR-XIII.3.15.4-3, 1985-GR-XIII.3.15.4-4]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.15.4 GR3 - "An absolute line number specifies

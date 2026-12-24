@@ -4,7 +4,7 @@
 *>    2014-SR-13.18.54.2-1, 2014-SR-13.18.54.2-3, 2014-SR-13.18.54.2-8, 2014-GR-13.18.54.3-7, 2014-GR-13.18.54.3-2]
 *> accept: {from: 2014}
 *> output-file: {name: pb4552.txt, expected: pb4552_report_sum_upon_reset_rounded_file.txt}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -2,7 +2,7 @@
       *> id: g85_f10_02
       *> rules: [1985-SR-XIII.3.21.3-1, 1985-SR-XIII.3.21.3-2]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:XIII.3.21.3 SR1 - "The USAGE clause may be written in any

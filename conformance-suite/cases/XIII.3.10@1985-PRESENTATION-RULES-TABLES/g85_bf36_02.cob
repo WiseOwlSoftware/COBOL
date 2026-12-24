@@ -3,7 +3,7 @@
       *> rules: [1985-GR-XIII.3.10.8-4, 1985-GR-XIII.3.10.8-6,
       *>    1985-GR-XIII.3.10.8-p1, 2014-GR-13.18.37.3-4]
       *> accept: [85, 2014]
-      *> requires: [A.4.11]
+      *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---
       *  §1985:XIII.3.10.8 GR4 - body group first print line: a.

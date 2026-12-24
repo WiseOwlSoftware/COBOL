@@ -3,7 +3,7 @@
 *> rules: [SR-13.15.3-14, 2002-SR-13.13.2-14, 2014-SR-13.15.2-14]
 *> accept: {from: 2002}
 *> output-file: {name: PB8077SL.TXT, expected: pb8077_several_literals.txt}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

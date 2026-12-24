@@ -6,6 +6,7 @@
       *>    2002-GR-13.16.14.3-10, 2002-GR-13.13.3-3,
       *>    2002-SR-13.16.61.2-26]
       *> accept: [2002]
+      *> requires: [A.1-159]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.3: where each printable item stands on its

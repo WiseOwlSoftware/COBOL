@@ -2,7 +2,7 @@
 *> id: pb8211_report_refmod_constant
 *> rules: [SR-13.10.3-2, 2002-SR-13.9.2-2, 2014-SR-13.10.2-2, SR-13.18.16.3-1, 2002-SR-13.16.15.2-1]
 *> accept: {from: 2002}
-*> requires: [A.4.11]
+*> requires: [A.1-159, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

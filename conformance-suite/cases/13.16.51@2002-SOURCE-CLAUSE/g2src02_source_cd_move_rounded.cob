@@ -2,7 +2,7 @@
       *> id: g2src02_source_cd_move_rounded
       *> rules: [2002-SR-13.16.51.2-2, 2002-SR-13.16.51.2-5, 2002-GR-13.16.51.3-1]
       *> accept: [2002]
-      *> requires: [communication-facility-removed-2014]
+      *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed
       *>---
       *> SOURCE identifier-1 naming items of a record under a CD.
