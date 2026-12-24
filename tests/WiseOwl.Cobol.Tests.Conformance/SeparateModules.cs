@@ -18,17 +18,24 @@ internal static class SeparateModules
         string dir = ScratchDirectory.Create("separate-modules");
         try
         {
-            foreach (var (name, source) in modules)
-            {
-                string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
-                var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
-                    SourceFormat: InitialReferenceFormat.Free), backend);
-                Assert.True(r.Success, name + ": " + string.Join("\n", r.Errors));
-            }
-            var (exit, stdout, stderr) = CutRunner.RunExit(Path.Combine(dir, modules[^1].Name + ".dll"), dir);
+            var (exit, stdout, stderr) = RunIn(dir, edition, backend, null, modules);
             Assert.True(exit == 0, stderr);
             return CutRunner.Normalize(stdout);
         }
         finally { ScratchDirectory.Remove(dir); }
+    }
+
+    /// <summary>Compile each module alone, in order, into <paramref name="dir"/>, let <paramref name="beforeRun"/> change what is deployed there, and run the last.</summary>
+    public static (int Exit, string Stdout, string Stderr) RunIn(string dir, int edition, BackendId? backend, Action<string>? beforeRun, params (string Name, string Source)[] modules)
+    {
+        foreach (var (name, source) in modules)
+        {
+            string src = CompiledProgramCache.StageSource(Path.Combine(dir, name + ".cob"), source);
+            var r = CompiledProgramCache.Compile(new CompilerDriver.Options(src, EditionInfo.Of(edition), Path.Combine(dir, name + ".dll"),
+                SourceFormat: InitialReferenceFormat.Free), backend);
+            Assert.True(r.Success, name + ": " + string.Join("\n", r.Errors));
+        }
+        beforeRun?.Invoke(dir);
+        return CutRunner.RunExit(Path.Combine(dir, modules[^1].Name + ".dll"), dir);
     }
 }

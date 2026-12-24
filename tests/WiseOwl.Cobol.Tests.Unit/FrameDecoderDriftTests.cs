@@ -88,7 +88,7 @@ public sealed class FrameDecoderDriftTests
 
     [Theory]
     [MemberData(nameof(Damages))]
-    public void EveryReader_EndsTheDataAtTheSameFrame(Damage damage)
+    public void EveryReader_MeetsTheTornFrameAfterTheSameRecords(Damage damage)
     {
         string host = FileHarness.Tmp($"pb2754-{damage}");
         try
@@ -101,11 +101,19 @@ public sealed class FrameDecoderDriftTests
             // The record count and the backward-READ index.
             using (var fs = File.OpenRead(host))
             {
-                Assert.Equal(2, RecordFraming.CountFrames(fs));
-                Assert.Equal([0L, 9L], IndexedStarts(fs));
+                Assert.Equal(2, RecordFraming.CountFrames(fs, 0, TwoRecords.Length));
+                Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs));
+                var index = new FrameIndex();
+                Assert.True(index.TryStartOf(fs, 1, out long firstStart) && firstStart == 0);
+                Assert.True(index.TryStartOf(fs, 2, out long secondStart) && secondStart == 9);
+                Assert.Throws<TornRecordException>(() => index.TryStartOf(fs, 3, out _));
             }
 
-            // The forward READ delivers the same two records and then the end of the data.
+            // An OPEN EXTEND has no last record to follow (§2023:14.9.51.4 GR18): its whole-file check refuses it.
+            Assert.False(RecordFraming.StreamFramingParses(host, everyFrame: true));
+
+            // The forward READ delivers the same two records and then the permanent error: §2023:9.1.13.4 GR1's '10' needs that "no
+            // next or prior logical record exists in the physical file".
             var c = new SequentialConnector(host, 20, lineSequential: false, varyMin: 1, varyMax: 20);
             Assert.Equal("00", c.Open(FileOpenMode.Input));
             Assert.True(c.Read(previous: false, out string first));
@@ -113,7 +121,7 @@ public sealed class FrameDecoderDriftTests
             Assert.True(c.Read(previous: false, out string second));
             Assert.Equal("WORLD!", second.TrimEnd());
             Assert.False(c.Read(previous: false, out _));
-            Assert.Equal("10", c.Status);
+            Assert.Equal("30", c.Status);
             Assert.Equal("00", c.Close());
         }
         finally { FileHarness.TryDelete(host); }
@@ -131,8 +139,8 @@ public sealed class FrameDecoderDriftTests
             // the decoder's End, which the OPEN answers '39' (§2023:9.1.13.6 GR7).
             Assert.Equal(damage == Damage.TornWord, RecordFraming.StreamFramingParses(host));
             using var fs = File.OpenRead(host);
-            Assert.Equal(0, RecordFraming.CountFrames(fs));
-            Assert.Empty(IndexedStarts(fs));
+            Assert.Throws<TornRecordException>(() => RecordFraming.CountFrames(fs));
+            Assert.Throws<TornRecordException>(() => IndexedStarts(fs));
         }
         finally { FileHarness.TryDelete(host); }
     }

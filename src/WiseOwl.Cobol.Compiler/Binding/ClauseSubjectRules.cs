@@ -58,14 +58,19 @@ internal static class ClauseSubjectRules
                 + "whose usage is INDEX\")"
             : null;
 
-    /// <summary>The JUSTIFIED clause's subject rule (§2023:13.18.32.3 SR3; §1985:VI.5.6.3 SR3, and SR4 for an index data
-    /// item): an alphabetic, alphanumeric, boolean or national item.</summary>
+    /// <summary>The JUSTIFIED clause's subject rule (§2023:13.18.32.3 SR3; §1985:VI.5.6.3 SR3): an alphabetic, alphanumeric,
+    /// boolean or national item.</summary>
     public static string? JustifiedViolation(PicInfo pic, EditionInfo edition)
     {
+        // COBOL-85 states the index data item's refusal as a rule of its own; from 2002 the closed list of categories refuses it.
+        if (pic.Usage is Usage.Index && !edition.HasClassNational)
+            return "the JUSTIFIED clause must not be specified for an index data item (§1985:VI.5.6.3 SR4)";
         if (pic.Category is not (PicCategory.Alphanumeric or PicCategory.National or PicCategory.Boolean)
             || pic.EditMask is not null)
-            return "the JUSTIFIED clause may be specified only for a data item whose category is alphabetic, "
-                + $"alphanumeric, boolean, or national ({edition.CiteRule(pic.Usage is Usage.Index ? "§1985:VI.5.6.3 SR4" : "§1985:VI.5.6.3 SR3", "§2023:13.18.32.3 SR3",
+            return "the JUSTIFIED clause " + edition.Choose(
+                    "cannot be specified for any data item described as numeric or for which editing is specified",
+                    "may be specified only for a data item whose category is alphabetic, alphanumeric, boolean, or national")
+                + $" ({edition.CiteRule("§1985:VI.5.6.3 SR3", "§2023:13.18.32.3 SR3",
                     y2002: "§2002:13.16.30.2 SR3",
                     y2014: "§2014:13.18.32.2 SR3")}) — this item is of category "
                 + ItemCategory.CategoryName(pic);

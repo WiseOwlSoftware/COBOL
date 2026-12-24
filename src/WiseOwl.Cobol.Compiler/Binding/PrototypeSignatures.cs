@@ -313,14 +313,7 @@ internal static class PrototypeSignatures
         if (ActivationDescriptions.Of(item, classes: null, DescriptionReading) is not { } d) return "UNDESCRIBED " + item.CobolName;
         string own = d.Shape switch
         {
-            ActivationShape.ObjectReference => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
-            {
-                ObjectReferenceKind.Interface => "INTERFACE " + CobolNames.Fold(d.ObjectName ?? ""),
-                ObjectReferenceKind.ObjectClass => "CLASS " + CobolNames.Fold(d.ObjectName ?? "")
-                    + (d.Factory ? " FACTORY" : "") + (d.Only ? " ONLY" : ""),
-                ObjectReferenceKind.ActiveClass => "ACTIVE-CLASS" + (d.Factory ? " FACTORY" : ""),
-                var kind => kind.ToString(),
-            },
+            ActivationShape.ObjectReference => ObjectKey(d),
             ActivationShape.StrongGroup => "TYPE " + d.StrongType,
             ActivationShape.VariableLengthGroup => "VARIABLE GROUP",
             ActivationShape.AlphanumericGroup => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"GROUP {d.Positions}"),
@@ -335,4 +328,15 @@ internal static class PrototypeSignatures
         };
         return DescribedBySubordinates(item) ? own + " LAYOUT" + StrongTypeModel.ElementaryLayoutKey(item, DescriptionReading) : own;
     }
+
+    /// <summary>The key of an object reference's description: the kind, the folded class-name or interface-name, and the FACTORY and ONLY phrases (§2023:9.3.8.2.3 GR2; an ACTIVE-CLASS description its
+    /// FACTORY phrase alone).</summary>
+    public static string ObjectKey(ActivationDescription d) => "OBJECT " + (d.ObjectNameIsParameter ? "PARAMETER " : "") + d.ObjectKind switch
+    {
+        ObjectReferenceKind.Interface => "INTERFACE " + CobolNames.Fold(d.ObjectName ?? ""),
+        ObjectReferenceKind.ObjectClass => "CLASS " + CobolNames.Fold(d.ObjectName ?? "")
+            + (d.Factory ? " FACTORY" : "") + (d.Only ? " ONLY" : ""),
+        ObjectReferenceKind.ActiveClass => "ACTIVE-CLASS" + (d.Factory ? " FACTORY" : ""),
+        var kind => kind.ToString(),
+    };
 }

@@ -234,7 +234,7 @@ public sealed class ProgramTable
         // the run unit for and a host's boundary hands its activator (CallFromHost). Runtime-side so a fatal from ANY
         // runtime element reaches the surface, incl. a separately-compiled CALLed module (the settled SSOT §18.16
         // implementor choice).
-        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(e.Message); }
+        catch (Exception e) when (EndsRunUnitAbnormally(e) || e is CobolCallException) { AbnormalTermination(EndingText(e)); }
         finally
         {
             // §2023:14.6.11's runtime epilogue — item 2's implicit CLOSE of EVERY open file in the RUN UNIT (executed even
@@ -318,9 +318,17 @@ public sealed class ProgramTable
     /// unresumed fatal EC, §2023:14.6.13.1.3 GR7, or a runtime raise point such as a NULL BASED reference or an OO
     /// EC-OO-UNIVERSAL; <see cref="CobolImplementorFatalException"/> is an implementor-defined stop that raised NO
     /// exception condition (§2023:14.6.13.1.1 NOTE 3), which ends the run unit through the same boundary because a .NET stack
-    /// trace is not a diagnostic a COBOL programmer can act on. A <see cref="CobolCallException"/> is not one of them:
+    /// trace is not a diagnostic a COBOL programmer can act on. So does the CLR's report that code names what a deployed module does not have
+    /// (<see cref="CodeLoadFaults.IsAnotherVersion"/>). A <see cref="CobolCallException"/> is not one of them:
     /// each boundary decides it itself.</summary>
-    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException;
+    private static bool EndsRunUnitAbnormally(Exception e) => e is CobolFatalException or CobolImplementorFatalException || CodeLoadFaults.IsAnotherVersion(e);
+
+    /// <summary>What the report of the ending <paramref name="e"/> says.</summary>
+    private static string EndingText(Exception e) => e is BadImageFormatException
+        ? $"the file of a module that is deployed is damaged, so its code cannot be executed ({CodeLoadFaults.FaultText(e)})"
+        : CodeLoadFaults.IsAnotherVersion(e)
+        ? $"a module that is deployed is not the one another module of the run unit was compiled with, so the code that names it cannot be executed ({CodeLoadFaults.FaultText(e)})"
+        : e.Message;
 
     /// <summary>
     /// Execute one CALL (ISO §2023:14.9.4.4): resolve <paramref name="name"/> from <paramref name="callerPath"/> per
@@ -414,7 +422,7 @@ public sealed class ProgramTable
         _owner.NoteEnding(ending);   // §2023:14.6.12's file-only ROLLBACK for an abnormal ending (RunUnit.Terminate)
         _owner.EndForHost();
         throw new RunUnitEndedException(status, abnormal, abnormal
-            ? AbnormalTerminationReport(ending.Message)
+            ? AbnormalTerminationReport(EndingText(ending))
             : $"STOP RUN ended the run unit during the host's activation of '{ExternalizedNames.Form(name)}' (ISO §2023:14.9.42.4 GR6)");
     }
 
@@ -542,6 +550,12 @@ public sealed class ProgramTable
             // activator's NEXT, unrelated activation. Every emitted activating site (CallEmitter.EmitActivationReturned, the one
             // tail of the CALL and INVOKE lanes) asks it after its pickup; the host boundary asks it below.
         }
+        // The CLR compiles the program's statements where they are first executed, so what they name that a deployed module does not have is reported here, before the first of them:
+        // the program's code cannot be loaded, which is Create's answer.
+        catch (Exception e) when (transferred && CodeLoadFaults.IsAnotherVersion(e) && !CodeLoadFaults.HasStatements(inst.GetType()))
+        {
+            throw NotLoaded(n, e, notFoundEc, asFunction, rules);
+        }
         // ⛔ A FILTER, NEVER A CATCH-AND-RETHROW. A catch block runs on top of the stack the condition
         // was thrown from, so a `throw;` inside it starts a NESTED dispatch there: a condition crossing N activation
         // boundaries stacked N dispatches, and the EC-PROGRAM-RESOURCES of a recursion that had used the stack overflowed
@@ -593,16 +607,15 @@ public sealed class ProgramTable
     private static ICobolProgram Create(ProgramNode n, ICobolProgram? parent, string notFoundEc, bool function, CallSiteRules rules)
     {
         try { return n.Factory(parent); }
-        catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e))
-        {
-            throw new CobolCallException(
-                function
-                    ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
-                      + $"(ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
-                    : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
-                notFoundEc);
-        }
+        catch (Exception e) when (CodeLoadFaults.IsCodeLoadFailure(e)) { throw NotLoaded(n, e, notFoundEc, function, rules); }
     }
+
+    private static CobolCallException NotLoaded(ProgramNode n, Exception e, string notFoundEc, bool function, CallSiteRules rules) => new(
+        function
+            ? $"FUNCTION '{n.Name}': the code of the user-defined function could not be loaded: {CodeLoadFaults.FaultText(e)} "
+              + $"(ISO §2023:8.4.3.2.4 GR6b — {notFoundEc})"
+            : $"CALL '{n.Name}': the code of the program could not be loaded: {CodeLoadFaults.FaultText(e)} ({rules.NotFound})",
+        notFoundEc);
 
     /// <summary>The end of an INITIAL program's activation — on return, or when the range of a terminated format 1 SORT
     /// that activated it ends (§2023:14.9.40.4 GR17) — whose activation always starts from a fresh instance,

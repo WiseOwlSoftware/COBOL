@@ -205,11 +205,14 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
         ConstructRegistry.Check(Edition, new BagSink(diagnostics, At(file, line, column)), row.Id, row.Display);
     }
 
+    /// <summary>A syntax rule of the floating indicators, whose numbers every edition that has them shares.</summary>
+    private string Floating(string rule) => Edition.CiteRuleFrom2002($"§2002:6.1.2.1 {rule}", $"§2023:6.2.3.2 {rule}", y2014: $"§2014:6.2.2.1 {rule}");
+
     /// <summary>§2023:6.2.3.2 SR2: "The floating comment indicator of an inline comment shall be preceded by a
     /// separator space" — COBOL2495. The text from the indicator on is still taken as the comment.</summary>
     public void OnUnseparatedFloatingComment(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingCommentNotSeparated.Code,
-            "the floating comment indicator *> shall be preceded by a separator space (ISO §2023:6.2.3.2 SR2); write a "
+            $"the floating comment indicator *> shall be preceded by a separator space ({Floating("SR2")}); write a "
             + "space before it", At(file, line, column), default);
 
     /// <summary>§1985:IV.2.1.6: "The separator period, when used in the formats, has the status of a required word" — COBOL7166,
@@ -286,33 +289,33 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     public void OnFloatingOnFixedContinuation(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingContinuationOnFixedContinuation.Code,
             "a floating literal continuation indicator shall not be specified on a line that contains a fixed literal "
-            + "continuation indicator (ISO §2023:6.2.3.2 SR5)", At(file, line, column), default);
+            + $"continuation indicator ({Floating("SR5")})", At(file, line, column), default);
 
     /// <summary>§2023:6.2.3.2 SR4 — COBOL2687: a literal continued with both forms of continuation.</summary>
     public void OnTwoContinuationForms(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.LiteralContinuedTwoForms.Code,
             "a literal shall not be continued with more than one form of continuation: the fixed indicator and the "
-            + "floating indicator are both used on it (ISO §2023:6.2.3.2 SR4)", At(file, line, column), default);
+            + $"floating indicator are both used on it ({Floating("SR4")})", At(file, line, column), default);
 
     /// <summary>§2023:6.3.7.3 / §2023:6.4.4.3 — COBOL2689: an inline comment on a line that holds a floating literal
     /// continuation indicator.</summary>
     public void OnCommentAfterFloatingContinuation(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.FloatingContinuationComment.Code,
             "an inline comment shall not be written on a line that contains a floating literal continuation indicator "
-            + "(ISO §2023:6.3.7.3, §2023:6.4.4.3)", At(file, line, column), default);
+            + $"({Edition.CiteRuleFrom2002("§2002:6.2.6.2, §2002:6.3.3.2", "§2023:6.3.7.3, §2023:6.4.4.3", y2014: "§2014:6.3.6.2, §2014:6.4.3.2")})", At(file, line, column), default);
 
     /// <summary>§2023:6.4.2 — COBOL2690: the continued line or a continuation line of a literal holds no literal
     /// content.</summary>
     public void OnEmptyLiteralPart(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.LiteralContinuationPartEmpty.Code,
             "at least one character of the literal content shall be specified on the continued line and on each "
-            + "continuation line (ISO §2023:6.4.2)", At(file, line, column), default);
+            + $"continuation line ({Edition.CiteRuleFrom2002("§2002:6.3.1", "§2023:6.4.2", y2014: "§2014:6.4.1")})", At(file, line, column), default);
 
     /// <summary>§2023:7.3.3 SR2 — COBOL2691: a compiler directive written after program text on its line.</summary>
     public void OnDirectiveAfterProgramText(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DirectiveAfterProgramText.Code,
             "a compiler directive shall be preceded only by zero, one, or more space characters; write it on a line of "
-            + "its own (ISO §2023:7.3.3 SR2)", At(file, line, column), default);
+            + $"its own ({Edition.CiteRuleFrom2002("§2002:7.2.2 SR2", "§2023:7.3.3 SR2", y2014: "§2014:7.3.2 SR2")})", At(file, line, column), default);
 
     /// <summary>§2023:7.3.3 SR1 — COBOL2696: a continuation line (a fixed-form hyphen in column 7, or the line after a
     /// floating literal continuation indicator) follows a compiler directive line. It is not joined: the directive
@@ -320,7 +323,7 @@ public sealed class ReferenceFormatDiagnostics(int dialectLevel, bool permissive
     public void OnDirectiveContinued(string file, int line, int column)
         => diagnostics.ReportError(Editions.Diagnostics.DiagnosticCatalog.DirectiveContinued.Code,
             "this line continues the compiler directive on the line above; a compiler directive shall be specified on "
-            + "one line (ISO §2023:7.3.3 SR1)", At(file, line, column), default);
+            + $"one line ({Edition.CiteRuleFrom2002("§2002:7.2.2 SR1", "§2023:7.3.3 SR1", y2014: "§2014:7.3.2 SR1")})", At(file, line, column), default);
 
     /// <summary>§2023:6.1 SR3a — COBOL2653: a free-form line of more than 255 character positions.
     /// Every such line is reported, at the first position past the limit; it is then read in full.</summary>

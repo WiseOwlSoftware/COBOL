@@ -177,7 +177,7 @@ separate record, is untouched.
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-named-filler-and-unnamed-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-nested-condition-name-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb7029-redefines-working-storage-85`
-- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-across-a-lower-level`
+- `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/pb9231-redefines-across-lower-level-85`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-larger-below-level-01`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-a-redefinition`
 - `conformance-suite/cases/VI.5.10@1985-REDEFINES-CLAUSE/r85-redefines-of-an-item-with-occurs`
