@@ -145,14 +145,22 @@ internal sealed class DescriptionInheritance(DataBinder data)
     /// a copy is a fact of the description it reproduces, which is screened where it is written: a TYPEDEF template by
     /// this very walk (<see cref="UsageInheritancePass.Run"/>), a SAME AS source as a storage entry. Repeating it at the
     /// copy would report one defect once per reference and name the subject for the declaration. True when the entry's
-    /// description IS a copy (every clause of it — <see cref="DataItem.ClausesAreCopied"/> — or it is the subject whose TYPE clause
+    /// description IS a copy (every clause of it — <see cref="DataItem.CopySource"/> — or it is the subject whose TYPE clause
     /// composed it, which can write no USAGE or GROUP-USAGE of its own, §2023:13.16.3 SR14) and the clause reached it from
     /// nothing, or from an entry of the SAME copy (the subject or a member under it,
     /// <see cref="DataItem.ReferenceSite"/>). A clause that came from OUTSIDE the copy — a group the subject is
-    /// subordinate to — is a fact of its PLACEMENT, and the copy reports it: the declaration is legal on its own.</summary>
+    /// subordinate to — is a fact of its PLACEMENT, and the copy reports it: the declaration is legal on its own. So is the usage of
+    /// a SAME AS subject that is not its source's (<see cref="HasUsageOfSource"/>).</summary>
     private static bool AnsweredByTypeDeclaration(DataItem item, DataItem? source) =>
-        (item.ClausesAreCopied || item.TypeName is not null)
-        && (source is null || ReferenceEquals(source.ReferenceSite, item.ReferenceSite));
+        (item.CopySource is not null || item.TypeName is not null)
+        && (source is null ? item.SameAsSource is null || item.ClonedFrom is not null || HasUsageOfSource(item, item.SameAsSource)
+            : ReferenceEquals(source.ReferenceSite, item.ReferenceSite));
+
+    /// <summary>Is the usage a SAME AS clause leaves <paramref name="subject"/> with the one <paramref name="source"/>, data-name-1, has where
+    /// it stands? Only the USAGE clause of an alphanumeric or strongly-typed group travels with the description (§2023:13.18.49.4 GR3). The
+    /// usage a GROUP-USAGE clause implies does not, so a member of such a group and its copy can differ, and the source then answers
+    /// for no rule that joins the usage to the rest of the description.</summary>
+    internal static bool HasUsageOfSource(DataItem subject, DataItem source) => UsageHandedDownBy(subject) == UsageHandedDownBy(source);
 
     /// <summary>⛔ THE ONE "what an entry hands down" derivation of the §2023:13.18.60.4 GR1 walk: the entry's own (or
     /// implied) clause together with the representation entry bind synthesized for it, else whatever it inherited,
@@ -282,6 +290,8 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // usage's own Pending mark is consumed here so the picture-less-usage arm below does not double-report.
         if (item.GroupUsage is not GroupUsage.None)
         {
+            // Only an elementary entry hands the clause to a copy with no subordinates, so the entry that wrote it has the report.
+            using var answered = data.Edition.Muted(item.CopySource is not null);
             data.Edition.Error(DiagnosticCatalog.GroupUsageRule, $"data item '{name}': the GROUP-USAGE "
                 + "clause may be specified only if the subject of the entry is a group item — this entry has no "
                 + "subordinate entries (ISO " + data.Edition.Edition.CiteFrom2002("§2002:13.16.27.2 SR1", "§2023:13.18.29.3 SR1", y2014: "§2014:13.18.29.2 SR1") + ")");
@@ -296,22 +306,7 @@ internal sealed class DescriptionInheritance(DataBinder data)
         bool acquired = item.OwnUsage is null && item.Pending is PicPending.None && fromGroup.Effective is not null;
         Usage effective = item.OwnUsage ?? (acquired ? fromGroup.Effective!.Value : Usage.Display);
 
-        // §2023:13.16.3 SR10 — "The VALUE clause shall not be specified for data items of class index, message-tag,
-        // object, or pointer" — for the usage the item ACQUIRED. The class is the item's whichever way the usage
-        // reached it, so `01 G USAGE INDEX. 05 A VALUE 1.` is the same violation as `05 A USAGE INDEX VALUE 1.`,
-        // with the same diagnostic BindEntry reports for the written clause (the acquired spelling
-        // would compile clean and seed the index item). The value is dropped after the report, as there.
-        if (acquired && UsageFamilies.AdmitsNoValueLiteral(effective)
-            && (item.Writes(DataClauseKind.Value) || item.RawValue is not null || item.TableValues is not null))
-        {
-            data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{name}': the VALUE clause shall not "
-                + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "
-                + $"'{fromGroup.FromName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition)}; {data.Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
-                    y2002: "§2002:13.16.58.3 GR1",
-                    y2014: "§2014:13.18.60.3 GR1")})");
-            item.RawValue = null;
-            item.TableValues = null;
-        }
+        if (acquired) RefuseValueOfAcquiredUsage(item, effective, fromGroup.FromName);
 
         if (acquired) WithdrawImpliedPicture(item, effective);
 
@@ -366,34 +361,11 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // prohibit and nothing left to apply.
         if (acquired && !item.PicIsUsageSynthesized)
         {
-            // §2023:13.16.3 SR8: for the picture-less usages a PICTURE is prohibited, and the item's representation
-            // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
-            // spelling that writes the clause on this entry (BindEntry's SR8 screen) — the ONE thing GR1 forbids
-            // is that the two spellings differ.
-            // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and one this implementation does not
-            // provide by COBOL1564, there too; the leaf binds as the refused description the group's clause made
-            // (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430, PB8596).
-            if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.UsageRefused(effective, data.Edition))
-            {
-                var refused = fromGroup.Pictureless ?? PicInfo.Recovery();
-                item.Pic = DataDescriptionGates.OfUsage(effective) is { } gate ? PicInfo.RefusedByGate(refused, gate) : PicInfo.NotProvided(refused);
-                item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
-                return;
-            }
-            if (UsageFamilies.IsPictureless(effective))
-            {
-                (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
-                data.Edition.Error(sr8Rule, $"data item '{name}': {sr8Text} — the usage is the one written for the group "
-                    + $"item '{fromGroup.FromName ?? "FILLER"}' and applies to each elementary item in it "
-                    + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
-                        y2002: "§2002:13.16.58.3 GR1",
-                        y2014: "§2014:13.18.60.3 GR1") + ")");
-                item.Pic = fromGroup.Pictureless ?? PicInfo.Recovery();
-                item.PicIsUsageSynthesized = fromGroup.Pictureless is not null;
-                return;
-            }
-
-            ApplyEffectiveUsage(item, effective);
+            string From() => $" — the usage is the one written for the group item '{fromGroup.FromName ?? "FILLER"}' and applies to each elementary item in it "
+                + "(" + data.Edition.Edition.CiteRule("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
+                    y2002: "§2002:13.16.58.3 GR1",
+                    y2014: "§2014:13.18.60.3 GR1") + ")";
+            if (!TakeUsage(item, effective, fromGroup.Pictureless, From)) return;
         }
 
         // ── The USAGE clause's WITH NO SIGN phrase (ISO §2023:13.18.60.2), for BOTH spellings ─────────────────────
@@ -402,6 +374,60 @@ internal sealed class DescriptionInheritance(DataBinder data)
         // AFTER ApplyEffectiveUsage so the screened representation is the one the rule reads.
         if (item.OwnNoSign) ApplyEffectiveNoSign(item, fromGroupName: null);
         else if (acquired && fromGroup.NoSign) ApplyEffectiveNoSign(item, fromGroup.FromName ?? "FILLER");
+    }
+
+    /// <summary>The VALUE clause of an item that acquired <paramref name="effective"/> from the group <paramref name="groupName"/>, refused and dropped
+    /// where the usage admits none.</summary>
+    internal void RefuseValueOfAcquiredUsage(DataItem item, Usage effective, string? groupName)
+    {
+        // §2023:13.16.3 SR10 — "The VALUE clause shall not be specified for data items of class index, message-tag,
+        // object, or pointer" — for the usage the item ACQUIRED. The class is the item's whichever way the usage
+        // reached it, so `01 G USAGE INDEX. 05 A VALUE 1.` is the same violation as `05 A USAGE INDEX VALUE 1.`,
+        // with the same diagnostic BindEntry reports for the written clause (the acquired spelling
+        // would compile clean and seed the index item). The value is dropped after the report, as there.
+        if (!UsageFamilies.AdmitsNoValueLiteral(effective)
+            || !(item.Writes(DataClauseKind.Value) || item.RawValue is not null || item.TableValues is not null)) return;
+        data.Edition.Error(DiagnosticCatalog.ValueOnNonLiteralUsage, $"data item '{item.DisplayName}': the VALUE clause shall not "
+            + $"be specified with USAGE {UsageFamilies.UsageWord(effective)}, inherited from its group "
+            + $"'{groupName ?? "FILLER"}' ({UsageFamilies.NoValueClauseRule(effective, data.Edition.Edition)}; {data.Edition.Edition.Cite("§1985:VI.5.14.4 GR1", "§2023:13.18.60.4 GR1",
+                y2002: "§2002:13.16.58.3 GR1",
+                y2014: "§2014:13.18.60.3 GR1")})");
+        item.RawValue = null;
+        item.TableValues = null;
+    }
+
+    /// <summary>⛔ A PICTURE-BEARING ITEM TAKES A USAGE ITS OWN ENTRY DID NOT WRITE, as though the entry had written it: from the group it is
+    /// subordinate to (§2023:13.18.60.4 GR1), or from the group data-name-1 is subordinate to, for the subject of a SAME AS clause (§2023:13.18.49.4
+    /// GR3). <paramref name="pictureless"/> is the profile the group's clause synthesized for a picture-less usage, and
+    /// <paramref name="provenance"/> ends the report with where the usage came from. False when the item takes the usage's profile in place of its
+    /// PICTURE.</summary>
+    internal bool TakeUsage(DataItem item, Usage effective, PicInfo? pictureless, Func<string> provenance)
+    {
+        // §2023:13.16.3 SR8: for the picture-less usages a PICTURE is prohibited, and the item's representation
+        // comes from the usage. Identical verdict, identical recovery and identical diagnostic code to the
+        // spelling that writes the clause on this entry (BindEntry's SR8 screen) — the ONE thing GR1 forbids
+        // is that the two spellings differ.
+        // A usage the edition lacks is refused by its gate alone, at the group that wrote it, and one this implementation does not
+        // provide by COBOL1564, there too; the leaf binds as the refused description the group's clause made
+        // (the written spelling's DataDescriptionGates.UsageRefused arm; kb/Work PB7430, PB8596).
+        if (UsageFamilies.IsPictureless(effective) && DataDescriptionGates.UsageRefused(effective, data.Edition))
+        {
+            var refused = pictureless ?? PicInfo.Recovery();
+            item.Pic = DataDescriptionGates.OfUsage(effective) is { } gate ? PicInfo.RefusedByGate(refused, gate) : PicInfo.NotProvided(refused);
+            item.PicIsUsageSynthesized = pictureless is not null;
+            return false;
+        }
+        if (UsageFamilies.IsPictureless(effective))
+        {
+            (DiagnosticDescriptor sr8Rule, string sr8Text) = DataBinder.Sr8PicturelessVerdict(data.Edition.Edition, effective);
+            data.Edition.Error(sr8Rule, $"data item '{item.DisplayName}': {sr8Text}{provenance()}");
+            item.Pic = pictureless ?? PicInfo.Recovery();
+            item.PicIsUsageSynthesized = pictureless is not null;
+            return false;
+        }
+
+        ApplyEffectiveUsage(item, effective);
+        return true;
     }
 
     /// <summary>Apply a USAGE clause's <c>WITH NO SIGN</c> phrase to an elementary item — ISO §2023:13.18.40.3 SR31
