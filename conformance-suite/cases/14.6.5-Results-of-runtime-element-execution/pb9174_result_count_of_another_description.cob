@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb9174_result_count_of_another_description
-*> rules: [GR-14.6.5-p1, GR-14.6.5-p2, 2014-GR-14.6.5-p1, 2014-GR-14.6.5-p2, 2002-GR-14.5.5-p1, 2002-GR-14.5.5-p2]
+*> rules: [GR-14.6.5-p1, GR-14.6.5-p2, GR-8.4.3.4.4-1, 2014-GR-14.6.5-p1, 2014-GR-14.6.5-p2, 2014-GR-8.4.2.4.3-1, 2002-GR-14.5.5-p1, 2002-GR-14.5.5-p2,
+*>     2002-GR-8.4.2.4.3-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> "The result of the execution of a program, function, or method that specifies a RETURNING phrase in its procedure division header, is the content of
 *> the data item referenced by that RETURNING phrase" (§2023:14.6.5, §2014:14.6.5, §2002:14.5.5), so the length of the result is the length of the item
@@ -115,23 +115,32 @@ WORKING-STORAGE SECTION.
 01 F USAGE OBJECT REFERENCE FACTORY OF PB9174B.
 01 T PIC X(20).
 01 L PIC 99.
+01 LX PIC XX.
 PROCEDURE DIVISION.
     INVOKE PB9174B "NEW" RETURNING O
     SET I TO O
     SET F TO PB9174D
 *> the first activation of the run unit: no other has left a count
-    DISPLAY "[" I :: "GIVE" (3) "][" F :: "MAKE" (2) "]"
+    MOVE SPACES TO T
+    STRING I :: "GIVE" (3) "!" F :: "MAKE" (2) "!" DELIMITED BY SIZE INTO T
+    DISPLAY "[" T "]"
 *> after an activation with five occurrences
-    DISPLAY "[" PB9174B :: "MORE" (5) "][" I :: "GIVE" (2) "]"
-    DISPLAY "[" PB9174B :: "MORE" (5) "][" F :: "MAKE" (3) "]"
+    MOVE SPACES TO T
+    STRING PB9174B :: "MORE" (5) "!" I :: "GIVE" (2) "!" DELIMITED BY SIZE INTO T
+    DISPLAY "[" T "]"
+    MOVE SPACES TO T
+    STRING PB9174B :: "MORE" (5) "!" F :: "MAKE" (3) "!" DELIMITED BY SIZE INTO T
+    DISPLAY "[" T "]"
 *> the interface and the class give one result
     IF I :: "GIVE" (4) = O :: "GIVE" (4) DISPLAY "EQUAL" ELSE DISPLAY "NOT EQUAL" END-IF
     MOVE SPACES TO T
     STRING I :: "GIVE" (1) F :: "MAKE" (4) PB9174B :: "MORE" (2) "!" DELIMITED BY SIZE INTO T
     DISPLAY "[" T "]"
     MOVE FUNCTION LENGTH(I :: "GIVE" (4)) TO L
-    DISPLAY L
+    MOVE L TO LX
+    DISPLAY LX
     MOVE FUNCTION LENGTH(F :: "MAKE" (1)) TO L
-    DISPLAY L
+    MOVE L TO LX
+    DISPLAY LX
     STOP RUN.
 END PROGRAM PB9174.

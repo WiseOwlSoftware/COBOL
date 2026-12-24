@@ -81,8 +81,13 @@ internal static class OoSignatureNodes
     public static bool TakesResultLength(OoMethodSymbol m) => !m.HasRuntimeMember && m.Binding!.Returning is { } returning
         && (OoEmitter.OoVarGroupCarried(returning) || ActivationCrossing.LeafCarried(returning) || ActivationCrossing.MethodCrossesAsCharacters(returning));
 
-    /// <summary>The position of <see cref="ResultLengthParam"/> among the parameters of <paramref name="m"/>, whose C# method has <paramref name="count"/>.</summary>
-    public static int ResultLengthIndex(OoMethodSymbol m, int count) => m.TakesInvocation ? count - 2 : count - 1;
+    /// <summary>The position in <paramref name="parameters"/> of the trailing parameter <paramref name="name"/>, which the method has.</summary>
+    public static int TrailingIndex(ImmutableArray<ParameterDecl> parameters, string name)
+    {
+        for (int i = parameters.Length - 1; i >= 0; i--)
+            if (parameters[i].Name == name) return i;
+        throw new InvalidOperationException($"OoEmitter: a method of {parameters.Length} parameters has no '{name}'");
+    }
 
     /// <summary>The formals of <paramref name="m"/> as parameters: the carrier, the area and the omitted flag of each, then the receiver length, the question of the result's length and
     /// the invocation. With the method's repository

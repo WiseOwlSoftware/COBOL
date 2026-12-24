@@ -3,7 +3,6 @@
 *> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7, 2002-GR-13.16.36.3-7]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
 *> "If the value of the data item does not fall within the specified bounds, the EC-BOUND-ODO exception condition is set to exist" (§2023:13.18.38.4 GR7,
 *> §2014:13.18.38.3 GR7, §2002:13.16.36.3 GR7). The interface counts by the formal parameter and the method that runs by an item of the group, both counts are 3
@@ -58,10 +57,12 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE PB9174K.
 01 I USAGE OBJECT REFERENCE PB9174J.
+01 T PIC X(6).
 PROCEDURE DIVISION.
     INVOKE PB9174K "NEW" RETURNING O
     SET I TO O
-    DISPLAY "[" I :: "GIVE" (3) "]"
+    MOVE I :: "GIVE" (3) TO T
+    DISPLAY "[" T "]"
     DISPLAY "END"
     STOP RUN.
 END PROGRAM PB9174E.
