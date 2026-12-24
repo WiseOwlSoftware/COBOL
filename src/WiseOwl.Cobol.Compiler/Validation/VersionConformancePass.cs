@@ -1075,7 +1075,7 @@ internal sealed class VersionConformancePass
             : sender.inlineMethodInvocation() is { } invocation && invocation.refModPart().Length > 0;
 
         /// <summary>SEARCH and SEARCH ALL identifier-1 written with a subscript. ISO §2023:14.9.37.3 SR2 and SR3
-        /// permit the enclosing tables' subscripts; the 2002 text, the 2009 committee draft and the 2014 FCD 1.0 say
+        /// permit the enclosing tables' subscripts; §2002:14.8.34.2 SR1 and §2014:14.9.34.2 SR1 say
         /// "Identifier-1 shall not be subscripted or reference modified", so a subscript on identifier-1 is a COBOL-2023 permission
         /// (<see cref="Constructs.SearchIdentifier1EnclosingSubscript2023"/>). Recognition-based: whether a subscript is an
         /// enclosing table's or the searched level's (which COBOL2075 refuses at every edition) is the table's resolved arity,

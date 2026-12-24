@@ -7,6 +7,6 @@
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "2014 introduction (the 2009 CD's D.3 items 9 / 23; absent from the printed 2002 formats; kb/Work PB4311)",
+ "vcr": "2014 introduction (the 2009 CD's D.3 items 9 / 23; absent from the printed 2002 formats; kb/Work PB4311); 2014 edge: §2014:E.3 item 13 (LOWER-CASE) and §2014:E.3 item 37 (UPPER-CASE)",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. PB64T5CPR.\nENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    LOCALE TR IS \"tr-TR\".\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 S PIC X(4).\nPROCEDURE DIVISION.\nMAIN.\n    MOVE FUNCTION UPPER-CASE(\"i\" LOCALE TR) TO S.\n    STOP RUN.\n"
 }

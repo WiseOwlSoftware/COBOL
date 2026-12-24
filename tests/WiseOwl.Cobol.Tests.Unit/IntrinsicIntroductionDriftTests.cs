@@ -22,12 +22,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 /// new-function list with it, and why the wrong year then spread to three traceability rows
 /// (<c>SpecTraceabilityInventoryDriftTests.EveryFacility_ResolvesAndHoldsItsRowsBand</c> trusts the catalog) and
 /// to four goldens. <c>tests/version-matrix/intrinsic-introductions.json</c> commits the evidence — each edition's list
-/// with the passage it was read from, since the 2002 and 2009 drafts are not tracked in git — and this class holds the
+/// with the passage it was read from (the 2014 list is §2014:E.2 item 13) — and this class holds the
 /// catalog to it in both directions, so the next window cannot be mis-dated by a hand edit of one row.
 /// </para>
 /// <para>
-/// The 2023 list is the one this repository can re-derive: it is Annex E.2 item 13 of the specification, re-read on
-/// every run, so the committed list cannot drift from the text it quotes.
+/// The 2014 and 2023 lists are re-derived: each is Annex E.2 item 13 of its edition's text, re-read on every run, so
+/// the committed list cannot drift from the text it quotes.
 /// </para>
 /// </remarks>
 [Trait("Sweep", "tree")]
@@ -135,5 +135,32 @@ public sealed class IntrinsicIntroductionDriftTests
         Assert.True(fromSpec.Count >= 7, $"only {fromSpec.Count} names read from Annex E.2 item 13 - the bullet shape changed; fix the reader.");
         var committed = Load().Single(l => l.Edition == 2023).Functions;
         Assert.Equal(fromSpec.Order(StringComparer.Ordinal), committed.Order(StringComparer.Ordinal));
+    }
+
+    /// <summary>
+    /// The 2014 list is the 2014 text's own: §2014:E.2 item 13, "the following new intrinsic function names are prohibited
+    /// within the scope of that REPOSITORY paragraph as user-defined words", whose names the text prints one to a line, the
+    /// last closed by a period. Every function of it is windowed from 2014 and no other function is.
+    /// </summary>
+    [Fact]
+    public void The2014List_IsAnnexE2Item13_OfThe2014Text()
+    {
+        string[] lines = File.ReadAllLines(TestRepo.Specs("ISO_COBOL_2014.md"));
+        int at = Array.FindIndex(lines, l => l.Contains("FUNCTION ALL INTRINSIC and new intrinsic functions", StringComparison.Ordinal));
+        Assert.True(at >= 0, "Annex E.2 item 13 ('FUNCTION ALL INTRINSIC and new intrinsic functions') is not in specs/ISO_COBOL_2014.md - the heading changed; fix this guard, do not delete it.");
+        var name = new Regex(@"^\s+([A-Z][A-Z0-9-]*)[\\.]?\s*$", RegexOptions.CultureInvariant);
+        var fromSpec = new List<string>();
+        for (int i = at + 1; i < lines.Length && fromSpec.Count < 64; i++)
+        {
+            if (lines[i].Trim().Length == 0) continue;
+            if (name.Match(lines[i]) is not { Success: true } m) break;
+            fromSpec.Add(m.Groups[1].Value);
+        }
+        Assert.True(fromSpec.Count >= 11, $"only {fromSpec.Count} names read from §2014:E.2 item 13 - the list's shape changed; fix the reader.");
+        var committed = Load().Single(l => l.Edition == 2014).Functions;
+        Assert.Equal(fromSpec.Order(StringComparer.Ordinal), committed.Order(StringComparer.Ordinal));
+        foreach (string function in fromSpec)
+            Assert.True(IntrinsicCatalog.TryGet(function, out var sig) && sig.IntroducedIn == 2014,
+                $"{function} is a new intrinsic function of ISO/IEC 1989:2014 (§2014:E.2 item 13), so its window starts at 2014");
     }
 }

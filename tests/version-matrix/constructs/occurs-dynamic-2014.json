@@ -7,6 +7,6 @@
  "introducedIn": 2014,
  "removedIn": null,
  "expectDiagnostic": "COBOL0900",
- "vcr": "2014 introduction (§2023:13.18.38 Format 4 dynamic-capacity tables)",
+ "vcr": "2014 introduction (§2023:13.18.38 Format 4 dynamic-capacity tables); 2014 edge: §2014:E.3 item 16; an optional element at 2014, §2014:A.4.3",
  "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. OD.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W-TBL.\n   05 W-E PIC 9(3) OCCURS DYNAMIC FROM 2 TO 8.\nPROCEDURE DIVISION.\nMAIN.\n    DISPLAY \"OK\".\n    STOP RUN.\n"
 }
