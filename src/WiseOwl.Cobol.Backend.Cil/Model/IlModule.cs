@@ -179,8 +179,7 @@ public sealed class IlModule
     public IlFinishedModule Finish()
     {
         if (_finished is not null) return _finished;
-        IlModuleValidator.Validate(this);
-        _finished = new IlFinishedModule(this);
+        _finished = new IlFinishedModule(this, IlModuleValidator.Validate(this));
         return _finished;
     }
 
@@ -197,7 +196,8 @@ public sealed class IlModule
     /// <summary>The assembly's custom attributes, in order.</summary>
     public IReadOnlyList<IlAttribute> AssemblyAttributes => _assemblyAttributes;
 
-    /// <summary>The source documents, in first-use order.</summary>
+    /// <summary>The source documents a sequence point of this module may name, in first-use order. Marking a point asks for its document, and a statement
+    /// with no code leaves none, so the documents the PDB lists are the finished module's (<see cref="IlFinishedModule.Documents"/>).</summary>
     public IReadOnlyList<IlDocument> Documents => _documents;
 
     /// <summary>The assemblies referenced, in first-use order.</summary>
@@ -452,7 +452,7 @@ public sealed class IlFinishedModule
 {
     private readonly IlModule _module;
 
-    internal IlFinishedModule(IlModule module) => _module = module;
+    internal IlFinishedModule(IlModule module, IReadOnlyList<IlDocument> documents) => (_module, Documents) = (module, documents);
 
     /// <summary>The assembly's simple name.</summary>
     public string AssemblyName => _module.AssemblyName;
@@ -484,8 +484,9 @@ public sealed class IlFinishedModule
     /// <summary>The assembly's custom attributes, in order.</summary>
     public IReadOnlyList<IlAttribute> AssemblyAttributes => _module.AssemblyAttributes;
 
-    /// <summary>The source documents, in first-use order.</summary>
-    public IReadOnlyList<IlDocument> Documents => _module.Documents;
+    /// <summary>The source documents the bodies' sequence points name, in first-use order: what the PDB lists, as the C# compiler's does. A document the module
+    /// holds and no point names is a source file whose statements have no code (a library text whose one statement is CONTINUE).</summary>
+    public IReadOnlyList<IlDocument> Documents { get; }
 
     /// <summary>The assemblies referenced, in first-use order.</summary>
     public IReadOnlyCollection<IlAssemblyRef> AssemblyReferences => _module.AssemblyReferences;

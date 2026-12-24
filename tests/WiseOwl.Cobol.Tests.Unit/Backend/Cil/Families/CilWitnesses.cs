@@ -2945,6 +2945,34 @@ internal static class CilWitnesses
         END CLASS OLC.
         """), "§2023:13.18.42.4 GR1, §2023:13.18.42.4 GR2, §2023:11.7.3 SR3, §2023:9.3.6", "D=9\nC=1\nC=5\nD=9\n");
 
+    /// <summary>Statements that have no code (kb/Work PB8563): CONTINUE is "a no-operation statement" (§2023:14.9.9.1) and EXIT serves only to give a
+    /// procedure-name to a point in the program (§2023:14.9.14.4 GR1), first, last and alone in a paragraph and in each branch of a statement that holds them. The
+    /// program displays <c>A</c>, then <c>B</c> from the ELSE branch, and <c>C</c>; neither statement has a sequence point, since no code is its own.</summary>
+    public static readonly CilWitnessProgram StatementsWithNoCode = new("statements-with-no-code", 2023, Fixed("""
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. NOCODE.
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        01 V PIC X VALUE "V".
+        PROCEDURE DIVISION.
+        P1.
+            CONTINUE
+            DISPLAY "A"
+            IF V = "W" CONTINUE ELSE DISPLAY "B" END-IF
+            IF V = "V" CONTINUE END-IF
+            PERFORM 2 TIMES CONTINUE END-PERFORM
+            EVALUATE V WHEN "V" CONTINUE WHEN OTHER CONTINUE END-EVALUATE
+            PERFORM P2 THRU P3
+            CONTINUE.
+        P1B.
+            DISPLAY "C"
+            STOP RUN.
+        P2.
+            CONTINUE.
+        P3.
+            EXIT.
+        """), "CONTINUE is a no-operation statement (§2023:14.9.9.1)", "A\nB\nC\n");
+
     /// <summary>The accepted witnesses the IL emitter takes today: every family each one's tree holds is Converted.</summary>
     public static IReadOnlyList<CilWitnessProgram> Admitted => [.. All.Where(static w => w.Pending.Count == 0)];
 
@@ -2960,5 +2988,5 @@ internal static class CilWitnesses
          SequentialFile, IndexedAlternateKey, FileUseProcedure, RenamesStore, ValidateConditions, ValidateStatus, TableSort, NamesTimesAndTableSorts, NamesCallAndTableSort, NamesValidateVarying, SortProcedures, SortUsingGiving, ReportCounters, ReportSourceAndSum,
          OoForms, OoImport, OoMulti, OoLater, GroupsOfASecondSuperclass, PerformFormat3InAMethod, MethodUseDeclarative, ReferenceModifiedArgumentInAMethod, DynamicTableGroupArgument,
          ExternalDataMismatch, OoUniversalBase, OoFinalAndProperty, DynamicTableGroupMove,
-         SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed];
+         SwitchExpressions, TypePatterns, PropertyPatternFatal, CapturedIncrement, FormatGuardedStep, UnsignedWideSeed, StatementsWithNoCode];
 }
