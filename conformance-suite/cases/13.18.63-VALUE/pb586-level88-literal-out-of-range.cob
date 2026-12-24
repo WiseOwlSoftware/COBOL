@@ -1,23 +1,28 @@
 *>--- conformance-case
 *> id: pb586-level88-literal-out-of-range
-*> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2]
+*> rules: [SR-13.18.63.3-2, 2014-SR-13.18.63.2-2,
+*>    2002-SR-13.16.61.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb586-level88-literal-out-of-range-ok
 *> source-format: free
-*> portable: unverified
 *>---
-*> ISO 1989:2023 13.18.63.3 SR2 (ALL FORMATS) - "If the category of the subject of the entry is numeric,
-*> all literals in the VALUE clause shall be numeric and shall be permissible values within the range
-*> indicated by the PICTURE clause or the USAGE clause." A condition-name has its conditional variable's
-*> characteristics (13.18.63.4 GR19), so 12345 is outside PIC 9(2)'s range. MEASURED BEFORE: compiled clean
-*> at every edition - a condition-name that can never be true - while the format-1 twin
-*> 01 W2 PIC 9(2) VALUE 12345. was COBOL1625 (kb/Work PB586). The THROUGH-range end, the WHEN SET TO
-*> FALSE literal, SR3's sign and the report-section (format 4) literal are pinned by ValueClauseScreenTests.
+      *> §2023:13.18.63.3 SR2: "If the category of the subject of the entry
+      *> is numeric, all literals in the VALUE clause shall be numeric and
+      *> shall be permissible values within the range indicated by the
+      *> PICTURE clause or the USAGE clause. The values specified shall be
+      *> representable exactly in the subject of the entry, without
+      *> truncation of leading or trailing nonzero digits, except under the
+      *> following circumstances" (§2002:13.16.61.2 SR2 states the same and
+      *> adds that a position of the symbol P holds zero).
+      *> This leg: a condition-name value outside the range of PICTURE
+      *> 9(2).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB586L88RNG.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 W PIC 9(2).
-    88 C-BIG VALUE 12345.
+    88 C-BIG VALUE 12345. *> <<
 PROCEDURE DIVISION.
 MAIN.
-    IF C-BIG DISPLAY "BIG" END-IF
+    DISPLAY "DONE"
     STOP RUN.

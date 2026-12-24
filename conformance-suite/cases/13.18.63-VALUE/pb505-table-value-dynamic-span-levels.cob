@@ -1,29 +1,25 @@
 *>--- conformance-case
 *> id: pb505-table-value-dynamic-span-levels
 *> rules: [SR-13.18.63.3-23, 2014-SR-13.18.63.2-20]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb505-table-value-dynamic-span-levels-ok
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 13.18.63.3 SR23: "If the TO phrase is specified and an OCCURS clause with a DYNAMIC phrase
-      *> but no TO phrase is specified in the same entry or in any superordinate entry, the values of
-      *> subscript-1 and subscript-2 corresponding to all levels higher than that of the OCCURS clause,
-      *> if applicable, shall be equal".
-      *> T's own OCCURS DYNAMIC specifies no TO capacity, so its dimension has no ceiling and
-      *> 13.18.63.4 GR12's odometer can never carry OUT of it into G's - which is what FROM (1 1) TO
-      *> (2 3) asks it to do.  The rule had NO reachable population before kb/Work PB505 landed: its
-      *> antecedent needs more than one subscript position, and every such tuple was refused by the
-      *> landable-scope stage (COBOL0899), so a green test pinned the STAGE and SR23 looked covered.
-      *> MEASURED AT ALL FOUR EDITIONS: COBOL1946 is reported at every one.  SR23 carries no version
-      *> proviso; below 2014 the OCCURS DYNAMIC introduction gate (COBOL0900, and the format-2
-      *> VALUE's at 85) is reported ALONGSIDE it, not instead of it.
+      *> §2023:13.18.63.3 SR23: "If the TO phrase is specified and an
+      *> OCCURS clause with a DYNAMIC phrase but no TO phrase is specified
+      *> in the same entry or in any superordinate entry, the values of
+      *> subscript-1 and subscript-2 corresponding to all levels higher
+      *> than that of the OCCURS clause, if applicable, shall be equal"
+      *> (§2014:13.18.63.2 SR20 says the same.)
+      *> This leg: the level above the dynamic table has subscript-1 1 and
+      *> subscript-2 2.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB505N4.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 GG.
            05 G OCCURS 2.
-               10 T PIC X OCCURS DYNAMIC CAPACITY IN C1
-                   VALUE "A" FROM (1 1) TO (2 3).
+               10 T PIC X OCCURS DYNAMIC CAPACITY IN C1 VALUE "A" FROM (1 1) TO (2 3). *> <<
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY T(1 1)
