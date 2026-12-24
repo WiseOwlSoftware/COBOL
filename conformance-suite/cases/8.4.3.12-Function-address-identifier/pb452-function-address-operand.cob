@@ -3,7 +3,8 @@
 *> rules: [SR-8.4.3.12.3-1, SR-8.4.3.12.3-2, SR-14.9.39.3-20,
 *>    2014-FMT-8.4.2.12.1, 2014-SR-8.4.2.12.2-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb452-function-address-operand-control
 *>---
 *> ISO 1989:2023 8.4.3.12.3 SR1 - "Identifier-1 shall be of category alphanumeric or national." The braced
 *> operand of ADDRESS OF FUNCTION is `function-prototype-name-1 | identifier-1` and nothing else (measured on
@@ -31,6 +32,6 @@ WORKING-STORAGE SECTION.
 01 WS-N PIC 9(4).
 PROCEDURE DIVISION.
 MAIN.
-    SET FPD TO ADDRESS OF FUNCTION WS-N
+    SET FPD TO ADDRESS OF FUNCTION WS-N  *> <<
     STOP RUN.
 END PROGRAM NEGFP05.

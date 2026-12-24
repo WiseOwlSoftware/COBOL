@@ -9,6 +9,10 @@
       *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATLIT-C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC N(2).
        PROCEDURE DIVISION.
+           MOVE N"A" TO W.
            DISPLAY "OK".
            STOP RUN.

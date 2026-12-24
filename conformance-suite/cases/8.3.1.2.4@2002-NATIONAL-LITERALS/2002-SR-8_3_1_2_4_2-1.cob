@@ -12,6 +12,9 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATLIT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC N(2).
        PROCEDURE DIVISION.
-<<         DISPLAY "OK".
+<<         MOVE N"" TO W.
            STOP RUN.

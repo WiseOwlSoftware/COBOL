@@ -9,7 +9,7 @@
        PROGRAM-ID. CLGLUE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N PIC 9(3) VALUE 5.
+       01 N PIC X VALUE "Z".
        PROCEDURE DIVISION.
-<<         DISPLAY "OK".
+<<         DISPLAY "AB"N.
            STOP RUN.

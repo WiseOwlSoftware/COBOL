@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb388-set-object-ref-self-outside-method
-      *> rules: [SR-8.4.3.8.3-1, 2014-SR-8.4.2.8.2-1]
+      *> rules: [SR-8.4.3.8.3-1, 2002-SR-8.4.2.8.2-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb388-set-object-ref-self-outside-method-control
       *>---
       *> ISO §2023:8.4.3.8.3 SR1 — "This identifier format may be specified
       *> only in a method definition." SELF is the predefined object
@@ -32,5 +33,5 @@
        01 WS-OBJ USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET WS-OBJ TO SELF.
+<<         SET WS-OBJ TO SELF.
            GOBACK.

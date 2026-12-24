@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: gn1-data-address-receiving-initialize
-      *> rules: [SR-8.4.3.11.3-5, 2014-SR-8.4.2.11.2-6]
+      *> rules: [SR-8.4.3.11.3-5, 2002-SR-8.4.2.11.2-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: gn1-data-address-receiving-initialize-control
       *>---
       *> ISO §2023:8.4.3.11.3 SR5 — ADDRESS OF identifier-1 as the receiving
       *> operand of INITIALIZE.
@@ -33,6 +34,6 @@
        MAIN.
            SET P TO ADDRESS OF V
            SET ADDRESS OF W TO P
-           INITIALIZE ADDRESS OF W
+<<         INITIALIZE ADDRESS OF W
            DISPLAY W
            GOBACK.

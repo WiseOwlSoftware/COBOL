@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: l1c23-program-address-prototype-not-in-repository
-*> rules: [SR-8.4.3.13.3-3, 2014-SR-8.4.2.13.2-3]
+*> rules: [SR-8.4.3.13.3-3, 2002-SR-8.4.2.12.2-3]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: l1c23-program-address-prototype-not-in-repository-control
 *>---
       *> ISO §2023:8.4.3.13.3 SR3 — program-prototype-name-1 must be specified in the REPOSITORY paragraph
       *> Rule: "Program-prototype-name-1 shall be a program prototype specified in the REPOSITORY
@@ -19,7 +20,7 @@
        01  PP USAGE PROGRAM-POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           SET PP TO ADDRESS OF PROGRAM L1C23H
+           SET PP TO ADDRESS OF PROGRAM L1C23H  *> <<
            STOP RUN.
        END PROGRAM L1C23G.
 

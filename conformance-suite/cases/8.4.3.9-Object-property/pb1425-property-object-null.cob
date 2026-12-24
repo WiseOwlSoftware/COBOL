@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1425-property-object-null
-*> rules: [SR-8.4.3.9.3-2, FMT-8.4.3.9.2, 2014-SR-8.4.2.9.2-2]
+*> rules: [SR-8.4.3.9.3-2, FMT-8.4.3.9.2, 2002-SR-8.4.2.9.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1425-property-object-null-control
 *>---
       *> kb/Work PB1425 - ISO 8.4.3.9.3 SR2: "Identifier-1 shall be an object reference; neither a universal
       *>   object reference nor the predefined object reference NULL shall be specified." The object of the
@@ -20,11 +21,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE PB1425NC.
+       01 W PIC 9(5).
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1425NC "NEW" RETURNING O
-           DISPLAY BAL OF O
-           DISPLAY BAL OF NULL
+           CONTINUE
+           MOVE BAL OF NULL TO W  *> <<
            STOP RUN.
        END PROGRAM PB1425NN.
 

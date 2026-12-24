@@ -24,7 +24,7 @@
        WORKING-STORAGE SECTION.
        01 G.
          02 G2          OCCURS 3.
-           03 X         PIC 9 VALUE 4.
+           03 X         PIC X VALUE "4".
        PROCEDURE DIVISION.
-<<         DISPLAY "OK"
+<<         DISPLAY X (1, 2)
            STOP RUN.

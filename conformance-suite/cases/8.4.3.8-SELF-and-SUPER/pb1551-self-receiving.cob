@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1551-self-receiving
-*> rules: [SR-8.4.3.8.3-2, 2014-SR-8.4.2.8.2-2]
+*> rules: [SR-8.4.3.8.3-2, 2002-SR-8.4.2.8.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1551-self-receiving-control
 *>---
       *> kb/Work PB1551 - ISO 8.4.3.8.3 SR2: "This identifier format shall not
       *> be specified as a receiving operand." (cite.py: OK 8.4.3.8.3 2))
@@ -34,7 +35,7 @@
        01 N PIC 9(4).
        PROCEDURE DIVISION.
            SET O TO SELF
-           SET SELF TO O.
+           SET SELF TO O.  *> <<
        END METHOD M1.
        END OBJECT.
        END CLASS PB1551SC.

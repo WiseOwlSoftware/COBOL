@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: pb7805-property-of-an-elementary-item
-      *> rules: [SR-8.4.3.9.3-2, 2002-SR-8.4.2.9.2-2,
-      *>    2014-SR-8.4.2.9.2-2]
+      *> rules: [SR-8.4.3.9.3-2, 2002-SR-8.4.2.9.2-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7805-property-of-an-elementary-item-control
       *>---
       *> ISO SR2 of the object property (2002 and 2014 8.4.2.9.2, 2023
       *> 8.4.3.9.3): "Identifier-1 shall be an object reference". N is
@@ -20,9 +20,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  N PIC 9 VALUE 1.
+       01  W PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY BAL OF N.
+<<         MOVE BAL OF N TO W.
            STOP RUN.
        END PROGRAM PB7805N.
 

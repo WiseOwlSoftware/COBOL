@@ -20,8 +20,11 @@
        01 R1 PIC X(10).
        FD F2 LINAGE IS 20 LINES.
        01 R2 PIC X(10).
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(4).
        PROCEDURE DIVISION.
            OPEN OUTPUT F1 F2
-           IF LINAGE-COUNTER OF F1 = 1 DISPLAY "OK" END-IF
+           MOVE LINAGE-COUNTER OF F1 TO N
+           DISPLAY "OK"
            CLOSE F1 F2
            STOP RUN.
