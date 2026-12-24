@@ -43,12 +43,19 @@ does to a user's program. A fix flips its note's `status` in the same change.
 
 ## Tooling
 The gate and agent tooling that exist today (`scripts/build-local.ps1`, the skills, the agents) are means, not rules.
-Use them, change them or replace them as the goal requires. **Branches: one integration branch per conceptual chunk**
-(a suite edition, a defect class, a docs set, a tooling change), never mixed and never one per small fix; a defect a
-suite or inventory branch finds is fixed on that branch; parallel agents commit on sub-branches with targeted checks
-only, the lead merges them, gates once (`build-local`) and lands the chunk as one pull request at its milestone (the
-`gate` skill). An agent's bounded run is not a milestone: it ends in commits on the chunk branch, and the next run
-continues the same branch. Landing is a pull request set to auto-merge
+Use them, change them or replace them as the goal requires.
+
+**Land in rounds (owner's rule): get code to main; fix all the bugs found at once; get the fixes to main; repeat.**
+- Green work lands now. It never waits for another branch, for a repair of something else, or for the next review; a
+  defect found in it afterwards goes into the next round. A known regression stays out until it is fixed.
+- A round is every open fix, worked in parallel: agents commit on sub-branches with targeted checks only, the lead merges
+  what is ready into ONE round branch, and it lands as one pull request. What is not ready joins the next round. Never a
+  branch or pull request per small fix. Other kinds of work (tooling, a docs set, an edition's suite) keep a branch of
+  their own, one per conceptual chunk and never mixed, and land the same way.
+- Queue the pull request (the `gate` skill) as soon as the merged tree builds and the static checks pass; the local gate (`build-local`) runs
+  beside CI, not before it. A red in either is fixed in the round, and a red local gate takes the pull request out of the queue.
+
+Landing is a pull request set to auto-merge
 (`gh pr create`, then `gh pr merge <n> --auto`): GitHub's merge queue runs CI (`ci-gate`) on the merged tree and
 main moves only when it is green.
 
