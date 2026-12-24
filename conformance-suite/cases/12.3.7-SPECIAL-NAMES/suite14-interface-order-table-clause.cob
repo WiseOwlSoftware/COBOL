@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-3, 2014-SR-12.3.6.2-3]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_special_names_of_an_interface
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR3: "In an interface definition, the ALPHABET

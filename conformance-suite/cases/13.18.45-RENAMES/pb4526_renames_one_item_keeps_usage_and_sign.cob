@@ -2,6 +2,7 @@
 *> id: pb4526_renames_one_item_keeps_usage_and_sign
 *> rules: [GR-13.18.45.4-1, 2014-GR-13.18.45.3-1]
 *> accept: {from: 2014}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

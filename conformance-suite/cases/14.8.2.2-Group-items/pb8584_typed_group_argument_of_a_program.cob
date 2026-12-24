@@ -2,6 +2,7 @@
 *> id: pb8584_typed_group_argument_of_a_program
 *> rules: [SR-14.8.2.2-p2, SR-14.8.3.2-p2, 2014-SR-14.8.1.1-p2, 2014-SR-14.8.2.1-p2, 2002-SR-14.7.1.1-p2, 2002-SR-14.7.2.1-p2]
 *> accept: {from: 2002}
+*> requires: [A.3-23]
 *> source-format: free
 *> portable: unverified
 *>---

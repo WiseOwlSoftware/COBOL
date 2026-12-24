@@ -2,6 +2,7 @@
       *> id: SR-13_16_3-20
       *> rules: [SR-13.16.3-20]
       *> accept: {from: 2023}
+      *> requires: [A.4.14]
       *> source-format: fixed
       *>---
       *> §2023:13.16.3 SR20 (Data description entry). An output test:

@@ -6,6 +6,7 @@
       *>    2014-GR-14.9.47.3-10, 2014-GR-9.1.11-p1,
       *>    2014-GR-14.9.9.3-9, 2014-GR-14.9.29.3-19]
       *> accept: {from: 2014}
+      *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
       *> portable: unverified
       *>---

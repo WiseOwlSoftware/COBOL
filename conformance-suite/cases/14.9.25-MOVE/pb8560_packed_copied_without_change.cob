@@ -2,6 +2,7 @@
       *> id: pb8560_packed_copied_without_change
       *> rules: [2014-GR-14.9.24.3-6, GR-14.9.25.4-6]
       *> accept: {from: 2014}
+      *> requires: [A.3-23]
       *> source-format: fixed
       *> portable: unverified
       *>---

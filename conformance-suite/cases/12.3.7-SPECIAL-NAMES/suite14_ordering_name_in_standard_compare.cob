@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-9, 2014-SR-12.3.6.2-9, SR-12.3.7.3-11,
       *>    2014-SR-12.3.6.2-11]
       *> accept: {from: 2014}
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR9: "Ordering-name-1 may be specified only in

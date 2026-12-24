@@ -3,7 +3,7 @@
 *> rules: [GR-9.1.13.7-8, GR-14.9.51.4-3, 2014-GR-9.1.12.6-8, 2014-GR-14.9.47.3-1, 2002-GR-9.1.12.6-8,
 *>    2002-GR-14.8.47.3-1]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
+*> requires: [A.3-32, A.3-34, A.4.12]
 *> source-format: free
 *>---
 *> §2014:14.9.47.3 GR1: "If the access mode of the write file is sequential, the open mode of the write file connector shall

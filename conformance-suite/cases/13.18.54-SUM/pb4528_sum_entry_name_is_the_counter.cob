@@ -2,6 +2,7 @@
 *> id: pb4528_sum_entry_name_is_the_counter
 *> rules: [GR-13.18.54.4-5, 2014-GR-13.18.54.3-5]
 *> accept: {from: 2014}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

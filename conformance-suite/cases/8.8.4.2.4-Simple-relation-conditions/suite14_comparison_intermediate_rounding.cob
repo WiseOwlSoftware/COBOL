@@ -2,7 +2,7 @@
       *> id: suite14_comparison_intermediate_rounding
       *> rules: [2014-GR-8.8.4.1.1.3-p5, GR-8.8.4.2.4-p4]
       *> accept: {from: 2014}
-      *> requires: [A.3-3]
+      *> requires: [A.3-3, A.3-10]
       *> source-format: fixed
       *>---
       *> §2014:8.8.4.1.1.3 (§2023:8.8.4.2.4): "When standard-decimal

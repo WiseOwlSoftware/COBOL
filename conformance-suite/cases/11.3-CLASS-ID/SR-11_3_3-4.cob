@@ -2,7 +2,6 @@
       *> id: SR-11_3_3-4
       *> rules: [SR-11.3.3-4, 2014-SR-11.3.2-4, 2002-SR-11.2.2-4]
       *> accept: {from: 2002}
-      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:11.3.3 SR4 (CLASS-ID paragraph). An output test: the

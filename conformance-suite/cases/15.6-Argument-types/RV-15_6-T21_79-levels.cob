@@ -2,7 +2,7 @@
 *> id: RV-15_6-T21_79-levels
 *> rules: [RV-15.6-T21.79]
 *> accept: {from: 2023}
-*> requires: [A.3-25]
+*> requires: [A.3-25, A.4.9]
 *> source-format: free
 *> portable: unverified
 *>---

@@ -3,6 +3,7 @@
       *> rules: [2014-SR-8.8.4.1.3.2-1, SR-8.8.4.4.3-1]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_class_condition_operand_control
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2014:8.8.4.1.3.2 SR1: "Identifier-1 shall not reference a

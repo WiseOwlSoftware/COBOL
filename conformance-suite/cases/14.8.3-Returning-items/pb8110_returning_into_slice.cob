@@ -3,7 +3,6 @@
 *> rules: [2002-SR-14.7.2.1-p1, 2014-SR-14.8.2.1-p1, 2002-SR-14.7.2.2-L3.2, 2002-SR-14.7.2.2-L3.3, 2014-SR-14.8.2.2-L3.2,
 *>     2014-SR-14.8.2.2-L3.3, GR-14.8.3.3-L3.2, GR-14.8.3.3-L3.3, 2014-SR-14.9.22.2-5, SR-14.9.23.3-5, SR-14.9.4.3-25]
 *> accept: {from: 2002}
-*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB8110 - the receiving item of a RETURNING phrase that is reference-modified is the slice, not the

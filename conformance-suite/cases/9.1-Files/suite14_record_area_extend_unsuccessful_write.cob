@@ -2,6 +2,7 @@
       *> id: suite14_record_area_extend_unsuccessful_write
       *> rules: [GR-9.1.2-p1, 2014-GR-9.1.2-p1, 2002-GR-9.1.2-p1]
       *> accept: {from: 2002}
+      *> requires: [A.3-34]
       *> source-format: fixed
       *>---
       *> §2014:9.1.2 p1: "For files open in the extend or output mode,

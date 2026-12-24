@@ -4,6 +4,7 @@
 *>    2014-GR-13.18.64.3-1, 2014-GR-13.18.64.3-3, 2014-SR-13.18.64.2-1]
 *> accept: {from: 2014}
 *> output-file: {name: pb4550.txt, expected: pb4550_report_varying_after_source_file.txt}
+*> requires: [A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---

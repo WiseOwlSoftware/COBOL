@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-11, 2014-SR-12.3.6.2-11]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_ordering_name_in_standard_compare
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR11: "shall specify neither a

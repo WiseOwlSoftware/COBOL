@@ -3,6 +3,7 @@
       *> rules: [SR-12.3.7.3-2, 2014-SR-12.3.6.2-2]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_special_names_empty_in_object
+      *> requires: [A.3-25]
       *> source-format: fixed
       *>---
       *> §2014:12.3.6.2 SR2: "In a factory definition or instance

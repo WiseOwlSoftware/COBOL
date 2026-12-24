@@ -2,6 +2,7 @@
       *> id: suite14_options_paragraph_changes_rounding
       *> rules: [GR-11.9.1-p1, 2014-GR-11.9-p1]
       *> accept: {from: 2014}
+      *> requires: [A.3-9]
       *> source-format: fixed
       *>---
       *> §2014:11.9 p1: "The OPTIONS paragraph specifies information for

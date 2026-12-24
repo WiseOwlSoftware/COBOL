@@ -3,7 +3,6 @@
       *> rules: [SR-14.9.23.3-4, 2014-SR-14.9.22.2-4,
       *>    2002-SR-14.8.22.2-4]
       *> accept: {from: 2002}
-      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2014:14.9.22.2 SR4: "The value of literal-1 shall be the name

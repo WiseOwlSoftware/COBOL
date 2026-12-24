@@ -3,7 +3,7 @@
       *> rules: [GR-14.6.13.1.1-p6, 2014-GR-14.6.12.1-p5,
       *>    2002-GR-14.5.12.1-p5]
       *> accept: {from: 2002}
-      *> requires: [A.4.9, A.4.11, A.4.12, A.4.14]
+      *> requires: [A.3-25, A.4.9, A.4.11, A.4.12, A.4.14]
       *> source-format: fixed
       *>---
       *> §2014:14.6.12.1 p5: "The highest level, level-1, is the

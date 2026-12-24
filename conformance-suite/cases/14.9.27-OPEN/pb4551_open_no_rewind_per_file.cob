@@ -2,6 +2,7 @@
 *> id: pb4551_open_no_rewind_per_file
 *> rules: [FMT-14.9.27.2, SR-14.9.27.3-5, GR-14.9.27.4-11, 2014-SR-14.9.26.2-4, 2014-GR-14.9.26.3-9]
 *> accept: {from: 2014}
+*> requires: [A.3-33]
 *> source-format: free
 *> portable: unverified
 *>---
