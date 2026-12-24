@@ -10,6 +10,14 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The implementor defines the report writer logical record
+      *> structure (XIII.3.2.4 GR2), so the test does not read whole
+      *> records: it reads the file one character at a time and counts
+      *> how often the seven characters ABHELLO stand together, the
+      *> code in positions 1 and 2 and the print line from COLUMN 1
+      *> right after it. Two lines are generated: 2. A line with no
+      *> code, one with the code elsewhere and one not written all
+      *> give less.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CODETST.
        ENVIRONMENT DIVISION.
@@ -22,11 +30,14 @@
        FD  RPT-FILE
            RECORD CONTAINS 22 CHARACTERS
            REPORT IS RPT.
-       FD  IN-FILE
-           RECORD CONTAINS 22 CHARACTERS.
-       01  IN-REC.
-           05  IN-CODE PIC XX.
-           05  IN-REST PIC X(20).
+       FD  IN-FILE.
+       01  IN-REC PIC X.
+       WORKING-STORAGE SECTION.
+       01  WS-EOF PIC X VALUE "N".
+       01  WS-LAST PIC X(7) VALUE SPACES.
+       01  WS-SHIFT PIC X(6).
+       01  WS-N PIC 9 VALUE 0.
+       01  WS-N-E PIC Z9.
        REPORT SECTION.
        RD  RPT
            CODE "AB".
@@ -37,11 +48,24 @@
            OPEN OUTPUT RPT-FILE.
            INITIATE RPT.
            GENERATE DET.
+           GENERATE DET.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            OPEN INPUT IN-FILE.
-           READ IN-FILE
-               AT END DISPLAY "NO RECORD".
-           DISPLAY IN-CODE.
+           PERFORM UNTIL WS-EOF = "Y"
+               READ IN-FILE
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END PERFORM TAKE-CHARACTER
+               END-READ
+           END-PERFORM.
            CLOSE IN-FILE.
+           MOVE WS-N TO WS-N-E.
+           DISPLAY "LINES " WS-N-E.
            STOP RUN.
+       TAKE-CHARACTER.
+           MOVE WS-LAST(2:6) TO WS-SHIFT.
+           MOVE WS-SHIFT TO WS-LAST.
+           MOVE IN-REC TO WS-LAST(7:1).
+           IF WS-LAST = "ABHELLO"
+               ADD 1 TO WS-N
+           END-IF.

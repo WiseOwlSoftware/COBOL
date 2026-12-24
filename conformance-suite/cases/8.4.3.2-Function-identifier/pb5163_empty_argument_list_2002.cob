@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5163_empty_argument_list_2002
-      *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6, 2014-FMT-15.18.1]
+      *> rules: [FMT-8.4.3.2.2, SR-8.4.3.2.3-6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
@@ -15,7 +15,9 @@
       *>   RANDOM (5) starts the seed-5 sequence and RANDOM () returns
       *>   its next number, the same as RANDOM with no list at all
       *>   (§2023:15.75.3 AR5): SAME.
-      *>   CURRENT-DATE () is the 21-character date (§2023:15.21): 21.
+      *>   MAX (FUNCTION RANDOM () 5 3) is the NOTE's own form: the
+      *>   empty list is RANDOM's and MAX has three arguments. RANDOM
+      *>   is less than one, so the greatest is 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5163A.
        DATA DIVISION.
@@ -31,7 +33,7 @@
            COMPUTE R2 = FUNCTION RANDOM (5).
            COMPUTE R2 = FUNCTION RANDOM ().
            IF R1 = R2 DISPLAY "SAME" ELSE DISPLAY "DIFFERENT".
-           COMPUTE N = FUNCTION LENGTH (FUNCTION CURRENT-DATE ()).
+           COMPUTE N = FUNCTION MAX (FUNCTION RANDOM () 5 3).
            MOVE N TO N-E
            DISPLAY N-E.
            STOP RUN.

@@ -12,36 +12,30 @@
       *> outcome the rule requires. Placed from written and run by the
       *> PB5453 reader of lineage-reads-1985/s-17.json by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      * XIII.3.10.3 (1)-(3), XIII.3.10.2-p2: LINE NUMBER sequences
-      * 'A R' (RH), 'R' (DE) and 'NP R' (RF) are permissible.
-      * Expected (page/line/text of each non-blank line):
-      *   P1 L02 RH1 / P1 L03 RH2 (RH table rule 3a: absolute line)
-      *   P1 L06 DE1 (first body group, relative: FIRST DETAIL 6)
-      *   P2 L04 RF1 / P2 L05 RF2 (RF table rule 3c: NEXT PAGE, a
-      *   page of its own, absolute line 4, then +1)
+      *> XIII.3.10.3 (1)-(3), XIII.3.10.2-p2: LINE NUMBER sequences
+      *> 'A R' (RH), 'R' (DE) and 'NP R' (RF) are permissible.
+      *> What the test reads is LINE-COUNTER and PAGE-COUNTER, not the
+      *> report file: how the file holds a page advance and the lines
+      *> between two print lines is the implementor's (XIII.3.2.4 GR2).
+      *>   The report heading takes lines 2 and 3 of page 1.
+      *>   After GENERATE: page 1, line 6. The first body group with a
+      *>   relative LINE goes to the FIRST DETAIL line.
+      *>   After TERMINATE: page 2, line 5. NEXT PAGE puts RF on a page
+      *>   of its own from line 4 (RF rule 3c), RF2 is one line below
+      *>   (rule 4a), and a page advance adds 1 to PAGE-COUNTER
+      *>   (XIII.3.5.5 rule 5).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWSEQ.
        ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       SPECIAL-NAMES.
-           SYMBOLIC CHARACTERS SYM-LF SYM-CR SYM-FF ARE 11 14 13.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "rwseq.txt".
-           SELECT CHK ASSIGN TO "rwseq.txt".
        DATA DIVISION.
        FILE SECTION.
        FD  PRT REPORT IS R-1.
-       FD  CHK.
-       01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
-       01  WS-EOF  PIC X     VALUE "N".
-       01  WS-I    PIC 99    VALUE 0.
-       01  WS-LN   PIC 99    VALUE 0.
-       01  WS-PG   PIC 9     VALUE 1.
-       01  WS-LINE PIC X(10) VALUE SPACES.
-       01  WS-PG-E PIC X.
-       01  WS-LN-E PIC Z9.
+       01  PG-E PIC Z9.
+       01  LN-E PIC Z9.
        REPORT SECTION.
        RD  R-1 PAGE LIMIT 30 LINES HEADING 1 FIRST DETAIL 6
            LAST DETAIL 20 FOOTING 25.
@@ -62,41 +56,12 @@
            OPEN OUTPUT PRT.
            INITIATE R-1.
            GENERATE DE-1.
+           MOVE PAGE-COUNTER TO PG-E.
+           MOVE LINE-COUNTER TO LN-E.
+           DISPLAY "AFTER DE P" PG-E " L" LN-E.
            TERMINATE R-1.
+           MOVE PAGE-COUNTER TO PG-E.
+           MOVE LINE-COUNTER TO LN-E.
+           DISPLAY "AFTER RF P" PG-E " L" LN-E.
            CLOSE PRT.
-           OPEN INPUT CHK.
-           PERFORM UNTIL WS-EOF = "Y"
-               READ CHK
-                   AT END MOVE "Y" TO WS-EOF
-                   NOT AT END PERFORM TAKE-BYTE
-               END-READ
-           END-PERFORM.
-           CLOSE CHK.
-           IF WS-I > 0
-               PERFORM SHOW-LINE
-           END-IF.
            STOP RUN.
-       TAKE-BYTE.
-           IF CHK-REC = SYM-LF
-               PERFORM SHOW-LINE
-           ELSE
-               IF CHK-REC = SYM-FF
-                   PERFORM SHOW-LINE
-                   ADD 1 TO WS-PG
-                   MOVE 0 TO WS-LN
-               ELSE
-                   IF CHK-REC NOT = SYM-CR
-                       ADD 1 TO WS-I
-                       MOVE CHK-REC TO WS-LINE(WS-I:1)
-                   END-IF
-               END-IF
-           END-IF.
-       SHOW-LINE.
-           ADD 1 TO WS-LN.
-           IF WS-LINE NOT = SPACES
-               MOVE WS-PG TO WS-PG-E
-               MOVE WS-LN TO WS-LN-E
-               DISPLAY "P" WS-PG-E " L" WS-LN-E " " WS-LINE(1:3)
-           END-IF.
-           MOVE SPACES TO WS-LINE.
-           MOVE 0 TO WS-I.
