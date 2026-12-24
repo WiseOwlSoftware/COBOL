@@ -433,6 +433,14 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   are alike in the length it compares, for it selects "the first logical record whose key satisfies the comparison"
   (§2002:14.8.37.3 GR17e.1). The values come from one reading of every statement that stores (`_writes`): the
   literals, VALUE clauses and copies that reach an item (`_RecordContents`), the records of a USING file among them.
+  A relation of two strongly-typed groups reads an order for each pair of their elementary items, "in accordance with the rules for
+  comparison of elementary items" (§2023:8.8.4.2.12 p2): none for numeric items, that of their class for the others
+  (`_Tree.compared_classes`). A type declaration has no storage and describes the items that name it, those of a contained program too
+  where the declaration is GLOBAL (`SourceUnit.types`).
+- **The reader follows the reference format through the compilation group** (`cobol_text.ReferenceFormat`). SOURCE FORMAT, PUSH and
+  POP directives act in library text as in the program (§2023:7.3.22.1), and the handlers of an exception-checking PERFORM keep the
+  format at their first WHEN phrase and give it back at END-PERFORM (§2023:14.9.28.4 GR14). A sequence number read as an operand
+  would refuse a portable test.
 - **The screen format of DISPLAY is not judged by its items' classes**, since its text is not compared (`result-lines`,
   above).
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
