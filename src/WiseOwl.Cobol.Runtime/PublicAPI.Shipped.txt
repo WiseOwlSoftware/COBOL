@@ -2410,10 +2410,10 @@ static WiseOwl.Cobol.Runtime.CobolArgAdapt.VarGroupValue(WiseOwl.Cobol.Runtime.C
 static WiseOwl.Cobol.Runtime.CobolArgAdapt.WithValueSending(WiseOwl.Cobol.Runtime.CobolArg arg, System.Func<string!, string!>? storageImage = null) -> WiseOwl.Cobol.Runtime.CobolArg
 static WiseOwl.Cobol.Runtime.CobolBits.Pack(string! bits) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.Pack(string! bits, int count) -> string!
-static WiseOwl.Cobol.Runtime.CobolBits.ReadWindow(string! image, int startBit, int count) -> string!
+static WiseOwl.Cobol.Runtime.CobolBits.ReadWindow(string? image, int startBit, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.Slice(string! carrier, int offset, int count) -> string!
 static WiseOwl.Cobol.Runtime.CobolBits.Unpack(string! image, int count) -> string!
-static WiseOwl.Cobol.Runtime.CobolBits.WriteWindow(string! image, int startBit, string! bits) -> string!
+static WiseOwl.Cobol.Runtime.CobolBits.WriteWindow(string? image, int startBit, string! bits) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.And(WiseOwl.Cobol.Runtime.CobolBoolSized a, WiseOwl.Cobol.Runtime.CobolBoolSized b) -> WiseOwl.Cobol.Runtime.CobolBoolSized
 static WiseOwl.Cobol.Runtime.CobolBool.And(string? a, string? b) -> string!
 static WiseOwl.Cobol.Runtime.CobolBool.AndAll(WiseOwl.Cobol.Runtime.CobolBoolSized concrete, string! bits) -> WiseOwl.Cobol.Runtime.CobolBoolSized

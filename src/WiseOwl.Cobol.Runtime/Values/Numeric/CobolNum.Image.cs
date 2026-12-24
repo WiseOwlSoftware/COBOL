@@ -40,6 +40,19 @@ public static partial class CobolNum
         _ => throw NoByteImage(item),
     };
 
+    /// <summary>The image a subscripted reference to a number held as its image reads: <paramref name="image"/>, or zero's when the reference
+    /// selected no occurrence, whose image has no character (<see cref="CobolString.Window"/>). A number out of range counts as zero
+    /// however it is held (docs/conformance D-FATAL-UNCHECKED), and an occurrence's own image has a position at least.</summary>
+    [GeneratedCodeCallable]
+    public static string SelectedImage(string image, in NumProfile item) => image.Length != 0 ? image : ZeroImage(item);
+
+    private static string ZeroImage(in NumProfile item) => item.ByteForm switch
+    {
+        NumericByteForm.Ieee32 => FormatImageSingle(0f, item),
+        NumericByteForm.Ieee64 => FormatImageFloat(0d, item),
+        _ => FormatImage(Int128.Zero, item),
+    };
+
     /// <summary>⛔ THE 1985 AND 2002 NUMERIC STORE INTO AN IMAGE-CARRIED SIGN HOLDER (
     /// DESIGN-data-model §2.1.1). §1985:VI.6.19.4 GR4b.1 and §2002:14.8.24.3 GR4b.1: "When a signed numeric item is the
     /// receiving item, the sign of the sending operand is placed in the receiving item." The sign is the OPERAND's,
