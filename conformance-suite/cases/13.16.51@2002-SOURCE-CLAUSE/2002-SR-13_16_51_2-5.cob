@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_51_2-5
-      *> rules: [2002-SR-13.16.51.2-5]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.53.3-5, 2002-SR-13.16.51.2-5]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.53.3 SR5 keeps the rule. Fails if ROUNDED is
+      *> refused after an identifier: 1.25 is 1.3 with it and 1.2
+      *> without.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCRND.
        ENVIRONMENT DIVISION.

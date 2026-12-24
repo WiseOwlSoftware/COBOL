@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_51_2-3
-      *> rules: [2002-SR-13.16.51.2-3]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.53.3-3, 2002-SR-13.16.51.2-3]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.53.3 SR3 keeps the rule. Fails if ROUNDED is
+      *> refused after an expression: 10 / 4 is 3 with it and 2 without,
+      *> 7 / 4 is 1.8 and 1.7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCRND.
        ENVIRONMENT DIVISION.

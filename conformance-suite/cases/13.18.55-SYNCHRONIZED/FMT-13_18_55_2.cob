@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: FMT-13_18_55_2
-      *> rules: [FMT-13.18.55.2, 2014-FMT-13.16.1, 2014-SR-13.18.55.2-1,
-      *>    2014-SR-13.18.55.2-2, 2014-GR-13.18.55.3-3,
-      *>    2014-GR-13.18.55.3-4, 2014-GR-13.18.55.3-1]
+      *> rules: [SR-13.18.55.3-2, FMT-13.18.55.2, 2014-FMT-13.16.1,
+      *>    2014-SR-13.18.55.2-1, 2014-SR-13.18.55.2-2,
+      *>    2014-GR-13.18.55.3-3, 2014-GR-13.18.55.3-4,
+      *>    2014-GR-13.18.55.3-1]
       *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed
@@ -12,6 +13,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SYNC stands with and without LEFT or RIGHT, and SYNCHRONIZED
+      *> beside it. Fails if a compiler takes the word and not its
+      *> abbreviation (§2023:13.18.55.3 SR2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCTEST.
        DATA DIVISION.

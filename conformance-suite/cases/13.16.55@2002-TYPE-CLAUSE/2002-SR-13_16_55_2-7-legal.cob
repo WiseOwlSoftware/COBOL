@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_55_2-7-legal
-      *> rules: [2002-SR-13.16.55.2-7, 2014-SR-13.18.57.2-7]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.57.3-7, 2002-SR-13.16.55.2-7,
+      *>    2014-SR-13.18.57.2-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.55.2 SR7 (TYPE clause). An output test: the program
@@ -13,6 +14,8 @@
       *> test DISPLAYs W-AMT, an unedited numeric PIC 9(3) item, which
       *> the suite's portability rules forbid; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.57.3 SR7: an elementary type for an item of level
+      *> 77. Fails if it is refused, or W-AMT is not PIC 9(3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T1.
        DATA DIVISION.

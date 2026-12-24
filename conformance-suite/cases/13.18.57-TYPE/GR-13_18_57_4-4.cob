@@ -3,13 +3,13 @@
       *> rules: [GR-13.18.57.4-4, 2014-GR-13.18.57.3-4]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.57.4 GR4 (TYPE clause). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> Fails if B-ITEM is not based: SRC would keep DEF.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TBASED.
        DATA DIVISION.

@@ -3,7 +3,7 @@
       *> rules: [GR-13.18.43.4-17, GR-13.18.43.4-18,
       *>    2014-GR-13.18.43.3-17, 2014-GR-13.18.43.3-18,
       *>    2014-FMT-13.18.43.1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Format 3 of the RECORD clause: 5 and 10 are the sizes of the
@@ -14,6 +14,8 @@
       *> implementor's (GR17). A record of 5 characters and one of 10 are
       *> read back in order; of the first, only the five characters
       *> written are shown.
+      *> Fails if either of the two kinds of record loses what both
+      *> have: each record read back with its own characters, in order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14RFM3.
        ENVIRONMENT DIVISION.

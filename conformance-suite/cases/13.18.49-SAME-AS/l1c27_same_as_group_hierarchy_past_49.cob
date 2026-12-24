@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c27_same_as_group_hierarchy_past_49
       *> rules: [GR-13.18.49.4-2, 2014-GR-13.18.49.3-2]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.18.49.4 GR2 — SAME AS a group: names, hierarchy, levels
@@ -45,6 +45,8 @@
       *>   LENGTH OF S = 2 + 2 = 4 (same descriptions: X, X and 99); O
       *>   holds P, which holds only S, so LENGTH OF O = 4
       *>                                       -> "LS=04 LO=04"
+      *> Fails if the level-numbers past 49 of the copy are refused or
+      *> lose the hierarchy.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C27L.
        DATA DIVISION.

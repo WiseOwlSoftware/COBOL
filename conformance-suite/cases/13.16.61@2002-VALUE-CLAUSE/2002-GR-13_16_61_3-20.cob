@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_61_3-20
-      *> rules: [2002-GR-13.16.61.3-20, 2014-GR-13.18.63.3-21]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.63.4-25, 2002-GR-13.16.61.3-20,
+      *>    2014-GR-13.18.63.3-21]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -14,6 +15,8 @@
       *> subordinate to it shall hold a VALIDATE-STATUS clause
       *> referencing identifier-1 or an item subordinate to it; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.4 GR25 keeps the rule. Fails if the entry is not
+      *> applied at content validation, or sets another indicator.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALFMT5.
        DATA DIVISION.

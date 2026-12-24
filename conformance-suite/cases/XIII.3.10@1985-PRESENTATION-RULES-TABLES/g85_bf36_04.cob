@@ -1,11 +1,14 @@
       *>--- conformance-case
       *> id: g85_bf36_04
-      *> rules: [1985-GR-XIII.3.10.9-5, 1985-GR-XIII.3.10.9-p1,
-      *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.37.3-5]
-      *> accept: [85, 2014]
+      *> rules: [GR-13.18.37.4-5, 1985-GR-XIII.3.10.9-5,
+      *>    1985-GR-XIII.3.10.9-p1, 2014-GR-13.18.35.3-5,
+      *>    2014-GR-13.18.37.3-5]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:13.18.37.4 GR5 has the same two effects after a page
+      *> footing: R-P a), R-Q b).
       *  §1985:XIII.3.10.9 GR5 - page footing final LINE-COUNTER: a.
       *    absolute NEXT GROUP: "places the NEXT GROUP integer into
       *    LINE-COUNTER"; b. relative: "the sum of the NEXT GROUP

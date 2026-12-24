@@ -2,7 +2,7 @@
       *> id: pb6608_pointer_call_outermost
       *> rules: [GR-13.18.60.4-24, GR-14.9.4.4-3, GR-8.4.3.13.4-2,
       *>    SR-8.4.6.3-1, SR-8.4.6.3-3, 2014-GR-13.18.60.3-23]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.58.3 GR16: "For a COBOL program, the address is for
@@ -24,6 +24,8 @@
       *> or if the call by name skips the scope (the second shows
       *> OUTERMOST). The third line repeats the pointer call after the
       *> call by name, so a cached instance cannot stand in for either.
+      *> §2023:13.18.60.4 GR24: P holds the address of the outermost
+      *> program. Fails if the call through P reaches the contained one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6608M.
        DATA DIVISION.

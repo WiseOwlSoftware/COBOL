@@ -2,9 +2,12 @@
       *> id: pb1018_occurs_key_qualified
       *> rules: [SR-13.18.38.3-3, SR-14.9.37.3-8, 2014-SR-14.9.34.2-6,
       *>    2014-SR-13.18.38.2-3]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
+      *> §2023:13.18.38.3 SR3: the key is subordinate to the entry with
+      *> the OCCURS clause. Fails if K OF B is refused or another K is
+      *> the key.
        IDENTIFICATION DIVISION.
       *> kb/Work PB1018 - an OCCURS KEY data-name is resolved WITH its
       *> qualifiers (ISO 13.18.38.3 SR3; 8.4.2.2.3 SR1). The element E

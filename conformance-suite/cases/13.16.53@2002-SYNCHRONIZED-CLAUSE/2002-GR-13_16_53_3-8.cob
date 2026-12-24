@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_53_3-8
-      *> rules: [2002-GR-13.16.53.3-8]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.55.4-9, 2002-GR-13.16.53.3-8]
+      *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---
@@ -10,6 +10,11 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.55.4 GR9b: the filler the implementor generates is
+      *> included in "The size of any group item to which the FILLER
+      *> item belongs". Fails if the size of the group leaves out filler
+      *> generated before B: the last character of the group would not
+      *> be C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SYNCTST.
        DATA DIVISION.

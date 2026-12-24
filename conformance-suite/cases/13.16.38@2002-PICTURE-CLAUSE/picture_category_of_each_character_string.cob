@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: picture_category_of_each_character_string
-      *> rules: [2002-GR-13.16.38.3-1, 2002-GR-13.16.38.3-3,
-      *>    2002-GR-13.16.38.3-5, 2002-GR-13.16.38.3-8,
-      *>    2002-GR-13.16.38.3-9, 2014-GR-13.18.40.3-3,
-      *>    2014-GR-13.18.40.3-8, 2014-GR-13.18.40.3-9]
-      *> accept: [2002, 2014]
+      *> rules: [GR-13.18.40.4-8, 2002-GR-13.16.38.3-1,
+      *>    2002-GR-13.16.38.3-3, 2002-GR-13.16.38.3-5,
+      *>    2002-GR-13.16.38.3-8, 2002-GR-13.16.38.3-9,
+      *>    2014-GR-13.18.40.3-3, 2014-GR-13.18.40.3-8,
+      *>    2014-GR-13.18.40.3-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.38.3 GR3: the PICTURE clause gives the item
@@ -25,6 +26,8 @@
       *> Fails if an item is given another category.
       *> The 2014 text has the same rules: §2014:13.18.40.3 GR3, GR8
       *> and GR9, and §2014:14.9.19.3 for INITIALIZE.
+      *> §2023:13.18.40.4 GR8 keeps the rule: 111 is boolean. Fails if
+      *> it takes the operand of another category.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PICCAT.
        DATA DIVISION.

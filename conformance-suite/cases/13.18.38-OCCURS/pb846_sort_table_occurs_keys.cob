@@ -1,9 +1,9 @@
 *>--- conformance-case
 *> id: pb846_sort_table_occurs_keys
 *> rules: [GR-13.18.38.4-3, SR-14.9.40.3-15, GR-14.9.40.4-18, GR-14.9.40.4-19, GR-14.9.40.4-21,
-*>    GR-14.9.40.4-22, 2002-GR-14.8.36.3-17, 2002-GR-14.8.36.3-20,
-*>    2014-GR-14.9.36.3-18, 2014-GR-14.9.36.3-21, 2014-GR-14.9.36.3-22]
-*> accept: [2002, 2014]
+*>    GR-14.9.40.4-22, 2002-GR-14.8.36.3-17, 2002-GR-14.8.36.3-20, 2014-GR-14.9.36.3-18, 2014-GR-14.9.36.3-21,
+*>    2014-GR-14.9.36.3-22]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO/IEC 1989:2023 §2023:14.9.40 SORT Format 2 (table) with the KEY phrase OMITTED. kb/Work PB846.
@@ -23,6 +23,8 @@
       *>                   (KB,KA) = 1A 2B 3A 1B 2A 3B and displayed KA then KB.
       *>   X=A3A2A1B3B2B1  The same table sorted with the statement's OWN key phrase (GR2 — the arm GR21 does not
       *>                   replace): ASCENDING KA, DESCENDING KB. The table's KEY phrase plays no part.
+      *> §2023:13.18.38.4 GR3: TB has a DESCENDING and an ASCENDING key, in descending order of significance.
+      *> Fails if the second key is taken as the first, or a direction is not kept.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB846ST.
 ENVIRONMENT DIVISION.

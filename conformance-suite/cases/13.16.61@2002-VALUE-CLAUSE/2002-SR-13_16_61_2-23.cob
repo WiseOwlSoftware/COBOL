@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_61_2-23
-      *> rules: [2002-SR-13.16.61.2-23]
-      *> accept: [2002]
+      *> rules: [SR-13.18.63.3-31, 2002-SR-13.16.61.2-23]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.2 SR23 (VALUE clause). An output test: the
@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.3 SR31 keeps the rule for alphanumeric literals.
+      *> Fails if the range is not that of ALPHA-REV, where B is between
+      *> C and A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALALPH.
        ENVIRONMENT DIVISION.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-13_16_61_2-6-legal
-      *> rules: [2002-SR-13.16.61.2-6]
-      *> accept: [2002, 2014]
+      *> rules: [SR-13.18.63.3-10, 2002-SR-13.16.61.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.61.2 SR6 (VALUE clause). An output test: the
@@ -13,6 +13,8 @@
       *> test DISPLAYs boolean items B-ITEM and B-ONE, whose displayed
       *> form the portability rules exclude; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.63.3 SR10 keeps the rule. Fails if a boolean
+      *> literal is refused, or gives another value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BOOLVAL.
        DATA DIVISION.

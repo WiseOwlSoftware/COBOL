@@ -2189,6 +2189,12 @@
       "quote": "if such a capability exists within the operating system",
       "argument": "The indication goes to the operating system after the end of the run unit, is conditional on a capability of that system, and its form is not given. No program sees its own termination code.",
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-pd-common.jsonl"
+    },
+    "GR-13.18.24.4-10": {
+      "citation": "§2023:13.18.24.4 GR10",
+      "quote": "The implementor shall specify the representation produced as a result of processing the FORMAT clause",
+      "argument": "A duty on the implementor to document. The representation may even be the internal one, so nothing a program reads is excluded; the round trip a program can see is GR11, a row of its own. No source text violates it.",
+      "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-dd-clauses.jsonl"
     }
   }
 }
