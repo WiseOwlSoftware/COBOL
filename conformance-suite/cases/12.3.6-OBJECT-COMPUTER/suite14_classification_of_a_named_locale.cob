@@ -2,7 +2,7 @@
       *> id: suite14_classification_of_a_named_locale
       *> rules: [GR-12.3.6.4-8, RV-15.57.4-3, RV-15.97.4-3,
       *>    2014-GR-12.3.5.3-8, 2014-RV-15.53.3-3, 2014-RV-15.90.3-3,
-      *>    DOC-A.4.9-6, DOC-A.4.9-7, DOC-A.4.9-13]
+      *>    DOC-A.4.9-7, DOC-A.4.9-13]
       *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed
