@@ -1,10 +1,13 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_29_3-11
-      *> rules: [2002-GR-14.8.29.3-11]
-      *> accept: [2002]
+      *> rules: [GR-14.9.30.4-12, 2002-GR-14.8.29.3-11]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> §2023:14.9.30.4 GR12 is the same rule in 2023. Fails if the
+      *> READ with IGNORING LOCK has status 51 or no record.
       *> §2002:14.8.29.3 GR11: "If the IGNORING LOCK phrase is
       *> specified on the READ statement, the requested record is
       *> made available, even if it is locked." LA reads record 1
