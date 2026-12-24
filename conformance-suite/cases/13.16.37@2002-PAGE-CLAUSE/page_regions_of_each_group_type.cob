@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: page_regions_of_each_group_type
       *> rules: [2002-FMT-13.16.37.1, 2002-SR-13.16.37.2-2,
+      *>    2002-SR-13.16.37.2-3,
       *>    2002-GR-13.16.37.3-2]
       *> accept: [2002]
       *> source-format: fixed
