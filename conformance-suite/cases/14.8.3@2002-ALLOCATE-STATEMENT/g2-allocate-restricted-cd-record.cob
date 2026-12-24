@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.3.2 SR4 - "If data-name-2 references a restricted
       *> data-pointer, data-name-1 shall be specified and shall

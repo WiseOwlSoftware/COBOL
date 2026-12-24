@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.32]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-I-O-LOGIC-ERROR | Fatal | I-O
       *> status "4x". A READ of a file that is not open gives I-O

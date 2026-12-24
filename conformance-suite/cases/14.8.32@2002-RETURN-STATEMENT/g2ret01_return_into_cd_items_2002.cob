@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.32.2 SR3 - "The INTO phrase may be specified in a
       *>   RETURN statement: a) If only one record description is

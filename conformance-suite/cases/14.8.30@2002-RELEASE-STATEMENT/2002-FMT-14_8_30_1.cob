@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.30.1, 2014-FMT-14.9.30.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.30.1 (RELEASE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -3,7 +3,6 @@
 *> rules: [2002-GR-14.8.23.3-7]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR7 (cite.py --check): "shall not be in the open mode, otherwise the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MI1, a USING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and

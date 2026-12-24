@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.7.2 SR1 -- "Identifier-1 shall reference either an
       *> elementary numeric item or an elementary numeric-edited item."

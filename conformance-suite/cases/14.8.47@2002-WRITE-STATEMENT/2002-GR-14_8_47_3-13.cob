@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.47.3 GR13: "If the execution of a WRITE statement
       *> is unsuccessful, the write operation does not take place,

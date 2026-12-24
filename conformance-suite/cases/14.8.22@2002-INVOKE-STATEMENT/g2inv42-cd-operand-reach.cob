@@ -7,7 +7,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> INVOKE operands that are communication-section items at 2002:
       *> the record CR under CD CDOUT, the level-1 object reference and

@@ -6,7 +6,6 @@
 *> constructs: [format-clause-2002]
 *> requires: [A.4.8]
 *> source-format: free
-*> portable: unverified
 *>---
 *> 14.8.26.3 (2002) GR1: "The file connector referenced by file-name-1 shall not be open. If it is open, the execution of the OPEN statement is unsuccessful and the I-O status associated
 *> with file-name-1 is set to '41'." GR19: "If more than one file-name is specified in an OPEN statement, the result of executing this OPEN statement is the same as if a separate OPEN

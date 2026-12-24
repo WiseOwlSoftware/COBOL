@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.12.1.5-T14.33]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-I-O-PERMANENT-ERROR | Fatal |
       *> I-O status "3x". An OPEN INPUT of a file that is not present

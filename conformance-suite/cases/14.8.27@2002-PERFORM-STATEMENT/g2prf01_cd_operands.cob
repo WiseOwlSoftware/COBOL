@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> PERFORM operands that are communication-section items: the
       *> input CD's TEXT LENGTH TL and MESSAGE COUNT MC (integers of

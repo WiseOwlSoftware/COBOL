@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.12.1.5-T14.118]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14 row 107 (Exception conditions). An
       *> output test: the program must translate and run at 2002 and

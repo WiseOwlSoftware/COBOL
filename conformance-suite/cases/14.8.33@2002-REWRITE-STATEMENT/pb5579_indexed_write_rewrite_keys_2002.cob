@@ -10,7 +10,6 @@
 *> accept: [2002, 2014]
 *> requires: [A.3-32, A.3-34, A.3-35, A.3-39, A.4.13]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5579 - the plain WRITE and REWRITE rules of an INDEXED file at COBOL-2002, each read from the 2002 text
 *> (cite.py --check, each OK):

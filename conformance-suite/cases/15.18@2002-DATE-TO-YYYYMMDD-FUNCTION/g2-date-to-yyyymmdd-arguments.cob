@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.18.3 RV1 - the result is
       *>   YEAR-TO-YYYY(YY, argument-2, argument-3) * 10000 + mmdd,

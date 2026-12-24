@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.2.1.1-p2, 2014-GR-14.6.3-p7]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR9 - "An EXIT FUNCTION statement may be
       *>   specified only in a function procedure division." The granted

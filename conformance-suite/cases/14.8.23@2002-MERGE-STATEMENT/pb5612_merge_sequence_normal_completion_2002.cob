@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5612 (VCR row 7.133); the repro of the golden-2002-9
       *> integrator (the kb/Work PB5612 addendum of 2026-11-15).

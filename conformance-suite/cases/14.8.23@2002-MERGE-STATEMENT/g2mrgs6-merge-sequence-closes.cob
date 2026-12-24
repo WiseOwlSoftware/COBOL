@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.23.3-6]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR6 -- USING records out of KEY order: "the
       *> EC-SORT-MERGE-SEQUENCE exception condition is set to exist,

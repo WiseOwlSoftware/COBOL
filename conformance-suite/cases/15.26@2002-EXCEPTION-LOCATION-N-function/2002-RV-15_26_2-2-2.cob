@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.26.2 RV2 (EXCEPTION-LOCATION-N function). An output
       *> test: the program must translate and run at 2002 and DISPLAY

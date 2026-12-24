@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR16 (REWRITE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

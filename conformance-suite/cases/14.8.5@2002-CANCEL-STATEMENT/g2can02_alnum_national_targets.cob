@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.5.2 SR1 - "Identifier-1 shall be defined as an
       *> alphanumeric or national data item": WN (PIC N, national) and

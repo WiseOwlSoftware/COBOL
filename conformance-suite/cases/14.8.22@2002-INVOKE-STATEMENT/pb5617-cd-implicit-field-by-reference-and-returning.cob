@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB5617 - an output CD's TEXT LENGTH and STATUS KEY are
       *> implicitly described as "02 data-name PICTURE 9(4)" and

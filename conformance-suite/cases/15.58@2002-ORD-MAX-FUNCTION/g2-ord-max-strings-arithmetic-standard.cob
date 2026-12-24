@@ -4,7 +4,6 @@
       *>    2002-RV-15.58.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.58.3 RV1 - "the ordinal number that corresponds to
       *>   the position of the argument-1 having the greatest value"

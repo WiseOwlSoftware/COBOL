@@ -5,7 +5,6 @@
 *>    2002-RV-15.63.3-1, 2002-RV-15.64.3-1]
 *> accept: [2002]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5575, the run-time arm. ARITHMETIC IS STANDARD runs on the standard intermediate data item: "a precision of
 *> 32 decimal digits" in the range 10^-999 through 10^1000 - 10^968 (§2002:8.8.1.3.1.1), every sum, product and

@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR1 - identifier-1 "shall be defined as an
       *> alphanumeric, national, or program-pointer data item"; SR4 - BY

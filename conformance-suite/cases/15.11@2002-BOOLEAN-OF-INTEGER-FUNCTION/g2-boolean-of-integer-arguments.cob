@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.11.2 1): "Argument-1 shall be a positive integer."
       *> 2): "Argument-2 shall be a positive nonzero integer." Each

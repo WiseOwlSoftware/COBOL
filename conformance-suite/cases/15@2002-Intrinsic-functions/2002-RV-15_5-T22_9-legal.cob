@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.5-T22.9]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.5, table 22, CHAR-NATIONAL: an integer argument, a
       *> national result, "Character in position Int1 of the national

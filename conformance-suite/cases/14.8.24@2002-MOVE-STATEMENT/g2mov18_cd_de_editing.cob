@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.24.3 GR3 - "De-editing takes place only when the
       *>   sending operand is a numeric-edited data item and the

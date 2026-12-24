@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.6.3-10]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.6.3 GR10: the result of a CLOSE of several files
       *> "is the same as if a separate CLOSE statement had been

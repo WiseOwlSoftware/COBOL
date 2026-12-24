@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.3-15, A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.35.2 SR1 (format 1) - "Identifier-1 shall
       *>   reference a data item of class index or an integer data

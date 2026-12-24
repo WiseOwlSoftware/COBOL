@@ -4,7 +4,6 @@
       *>    2002-GR-14.8.19.3-6, 2014-FMT-14.9.19.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2ini01_cd_initialize_phrases: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

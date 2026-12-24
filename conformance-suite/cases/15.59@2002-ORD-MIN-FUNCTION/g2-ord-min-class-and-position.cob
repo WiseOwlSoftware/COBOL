@@ -7,7 +7,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-23]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.59.2 AR2 - "All arguments shall be of the same class
       *>   with the exception that mixing of arguments of alphabetic

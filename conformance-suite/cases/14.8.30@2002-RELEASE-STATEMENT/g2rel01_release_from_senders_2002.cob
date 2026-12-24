@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.30.2 SR3 - identifier-1 or literal-1 "shall be
       *>   valid as a sending operand in a MOVE statement specifying

@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.6.7-2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.6.7 GR2: "When the IN alphabet-name phrase is
       *> specified, the collating sequence used for range evaluation

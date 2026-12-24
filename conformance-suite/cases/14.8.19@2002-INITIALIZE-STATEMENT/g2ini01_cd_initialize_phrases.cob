@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> INITIALIZE whose identifier-1 is a group of an output CD's
       *> record (§2002:A.1.2.2 SR8: a CD with no optional clause is

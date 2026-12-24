@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.5, table 22, LOCALE-COMPARE: "A character
       *> indicating the result of comparing argument-1 to argument-2

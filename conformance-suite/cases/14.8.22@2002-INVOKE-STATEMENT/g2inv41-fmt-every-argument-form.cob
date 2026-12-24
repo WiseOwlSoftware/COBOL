@@ -3,7 +3,6 @@
       *> rules: [2002-FMT-14.8.22.1, 2014-FMT-14.9.22.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.1 - the INVOKE general format: INVOKE
       *> {class-name-1 | identifier-1} {identifier-2 | literal-1}

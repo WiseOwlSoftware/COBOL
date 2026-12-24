@@ -5,7 +5,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> MOVE format 1 whose operands are communication-section items
       *> (an input CD's SYMBOLIC QUEUE and TEXT LENGTH fields, and

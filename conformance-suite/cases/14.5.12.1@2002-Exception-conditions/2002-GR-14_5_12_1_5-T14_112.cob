@@ -4,7 +4,6 @@
       *>    2014-GR-14.6.12.1.5-T14.123]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.12.1.5 Table 14: EC-SORT-MERGE-SEQUENCE | Fatal |
       *> Sequence error on MERGE USING file. IN1 holds 2 then 1 and

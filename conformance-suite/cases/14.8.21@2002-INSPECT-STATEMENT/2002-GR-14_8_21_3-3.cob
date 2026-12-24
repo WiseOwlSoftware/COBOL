@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.8.21.3-3]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.3 GR3 b): an unsigned numeric or
       *> numeric-edited item "is inspected as though it had been

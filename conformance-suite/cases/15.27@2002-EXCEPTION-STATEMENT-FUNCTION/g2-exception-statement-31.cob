@@ -4,7 +4,6 @@
       *>    2014-RV-15.29.2-2, 2014-RV-15.29.2-3]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.27.2 RV1 - "the returned value is 31 spaces" (no
       *> exception raised, so no location was saved); RV2 - "the returned

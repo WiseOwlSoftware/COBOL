@@ -4,7 +4,6 @@
 *>    2014-GR-14.6.12.1.5-T14.119]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5612 (VCR row 7.133). §2002:14.8.23.3 GR12 (cite.py --check): "If the file is in an open mode, the EC-SORT-MERGE-FILE-OPEN exception condition is set to exist and the execution of the MERGE statement terminates".
 *> Here the MERGE names MO1, the GIVING file, while the program holds it open. EC-SORT-MERGE-FILE-OPEN is Fatal (Table 14) and

@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.21.2-4]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.2 SR4: when identifier-1 or any operand
       *> "references an elementary data item or literal of class

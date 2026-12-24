@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.36.2-1, 2014-SR-14.9.36.2-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
        >>TURN EC-USER-G2S1 EC-SORT-MERGE-ACTIVE CHECKING ON
       *> §2002:14.8.36.2 SR1 - "A SORT statement may appear anywhere

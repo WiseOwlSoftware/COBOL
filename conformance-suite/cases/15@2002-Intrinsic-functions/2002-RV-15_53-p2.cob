@@ -3,7 +3,6 @@
       *> rules: [2002-RV-15.53-p2, 2014-RV-15.61-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.53: "The type of the function is national." The
       *> result is compared with a national literal, moved to a

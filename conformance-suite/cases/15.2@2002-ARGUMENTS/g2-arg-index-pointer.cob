@@ -6,7 +6,6 @@
       *>    2014-AR-15.3-4, 2014-RV-15.55.3-1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:15.2 AR4 - "An index data item shall be specified": index
       *> data items given to MAX, MIN, ORD-MAX, ORD-MIN, LENGTH and

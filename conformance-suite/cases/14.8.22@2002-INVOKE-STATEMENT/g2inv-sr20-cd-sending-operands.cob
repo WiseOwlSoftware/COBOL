@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.22.2 SR20 - "Identifier-5 and any identifier
       *>   specified in arithmetic-expression-1 or boolean-expression-1

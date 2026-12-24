@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-39]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.1: the START format: FIRST, LAST, KEY with a
       *> relational operator and WITH LENGTH, INVALID KEY and NOT

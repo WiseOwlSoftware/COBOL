@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.8.23.2-5, 2014-SR-14.9.23.2-5]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.2 SR5: "Alphabet-name-1 shall reference an
       *> alphabet that defines an alphanumeric collating sequence."

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.39.2 SR1 - "All literals shall be described as
       *>   alphanumeric, boolean, or national literals, and all identifiers,

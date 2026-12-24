@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.21.2 SR3: a figurative constant as literal-1,
       *> literal-2 or literal-4 "refers to an implicit one character

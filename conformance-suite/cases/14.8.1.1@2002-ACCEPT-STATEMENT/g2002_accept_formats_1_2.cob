@@ -4,7 +4,6 @@
       *>    2014-SR-14.5.2.1-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.1.1 - the general formats of the ACCEPT statement.
       *> Format 1 (hardware): "ACCEPT identifier-1 [ FROM

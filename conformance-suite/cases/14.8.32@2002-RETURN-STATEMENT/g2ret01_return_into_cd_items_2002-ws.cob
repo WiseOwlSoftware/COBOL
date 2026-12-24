@@ -4,7 +4,6 @@
       *>    2014-SR-14.9.32.2-2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2ret01_return_into_cd_items_2002: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

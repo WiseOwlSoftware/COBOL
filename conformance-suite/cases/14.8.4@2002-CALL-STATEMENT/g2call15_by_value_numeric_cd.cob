@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR19 -- "If identifier-4 or its corresponding
       *> formal parameter is specified with a BY VALUE phrase,

@@ -5,7 +5,6 @@
       *>    2014-FMT-14.9.23.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.1: the MERGE format's phrases: ASCENDING and
       *> DESCENDING, the words ON and KEY optional, COLLATING

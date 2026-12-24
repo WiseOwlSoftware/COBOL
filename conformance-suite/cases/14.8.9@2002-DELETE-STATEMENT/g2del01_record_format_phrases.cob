@@ -6,7 +6,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-31, A.3-32, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.9.1 -- "DELETE file-name-1 RECORD [ retry-phrase ]"
       *> with the choice-bracketed INVALID KEY / NOT INVALID KEY

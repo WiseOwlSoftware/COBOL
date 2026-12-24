@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.25.2 SR2 - "Identifier-3 shall reference a data
       *>   item of category numeric or numeric-edited." Each GIVING

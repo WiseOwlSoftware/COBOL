@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.11.2 SR1 - "Identifier-1 and identifier-2 shall
       *> reference an elementary data item of category numeric."

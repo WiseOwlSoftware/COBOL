@@ -3,7 +3,6 @@
       *> rules: [2002-SR-14.7.2.2-L3.3, 2014-SR-14.8.2.2-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.7.2.2 SRL3.3 (Returning items). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.34.2 SR3 - "Identifier-2 shall reference a data
       *> item whose usage is index or a data item that is an integer."

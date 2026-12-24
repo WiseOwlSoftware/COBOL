@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.16.2 SR2 - "If a GO TO statement represented by
       *>   format 1 appears in a consecutive sequence of imperative
