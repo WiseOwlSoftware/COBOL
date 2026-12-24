@@ -16,6 +16,6 @@ internal sealed record RepositoryEntryOrigin(string Path, Guid Mvid, RepositoryU
     public override bool IsDefinitionCompiledHere => false;
 
     public override string Describe(string kind) =>
-        $"the {kind}{(Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? " prototype" : "")} "
+        $"the {(Kind is RepositoryUnitKind.ParameterizedClass or RepositoryUnitKind.ParameterizedInterface ? "parameterized " : "")}{kind}{(Kind is RepositoryUnitKind.ProgramPrototype or RepositoryUnitKind.FunctionPrototype ? " prototype" : "")} "
         + $"\"{ExternalizedName}\" of the repository entry '{Path}'";
 }

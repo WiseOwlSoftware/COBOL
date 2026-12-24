@@ -134,6 +134,190 @@ public sealed class RepositoryDetailsOrderTests
         Assert.Equal("0001", run.Stdout.Trim());
     }
 
+    /// <summary>The program twin of <see cref="TwoFunctionsOneWord"/>: P989W AS "P989Z" (word P989W) and P989WX AS "P989W".</summary>
+    private const string TwoProgramsOneWord = """
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989GO.
+        PROCEDURE DIVISION.
+            CALL "P989TWO"
+            STOP RUN.
+        END PROGRAM P989GO.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989W AS "P989Z".
+        PROCEDURE DIVISION.
+            DISPLAY "WORD"
+            GOBACK.
+        END PROGRAM P989W.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989WX AS "P989W".
+        PROCEDURE DIVISION.
+            DISPLAY "EXTERNALIZED"
+            GOBACK.
+        END PROGRAM P989WX.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989TWO.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            PROGRAM {0}.
+        PROCEDURE DIVISION.
+            CALL {1}
+            GOBACK.
+        END PROGRAM P989TWO.
+        """;
+
+    /// <summary>The class twin: CLASS-ID P989W AS "P989Z" and P989WX AS "P989W". P989W's own REPOSITORY names itself, a specifier that is
+    /// ignored (§2023:12.3.8.3 SR5), so it draws nothing.</summary>
+    private const string TwoClassesOneWord = """
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P989W AS "P989Z" INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS P989W.
+        IDENTIFICATION DIVISION.
+        FACTORY.
+        PROCEDURE DIVISION.
+        METHOD-ID. SAY.
+        PROCEDURE DIVISION.
+            DISPLAY "WORD".
+        END METHOD SAY.
+        END FACTORY.
+        END CLASS P989W.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P989WX AS "P989W" INHERITS FROM BASE.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE.
+        IDENTIFICATION DIVISION.
+        FACTORY.
+        PROCEDURE DIVISION.
+        METHOD-ID. SAY.
+        PROCEDURE DIVISION.
+            DISPLAY "EXTERNALIZED".
+        END METHOD SAY.
+        END FACTORY.
+        END CLASS P989WX.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989TWO.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS {0}.
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE {1} "SAY"
+            STOP RUN.
+        END PROGRAM P989TWO.
+        """;
+
+    /// <summary>The parameterized twin: the specifier names the definition an EXPANDS phrase expands (§2023:12.3.8.3 SR4).</summary>
+    private const string TwoParameterizedClassesOneWord = """
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P989W AS "P989Z" INHERITS FROM BASE USING T.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS T.
+        IDENTIFICATION DIVISION.
+        FACTORY.
+        PROCEDURE DIVISION.
+        METHOD-ID. SAY.
+        PROCEDURE DIVISION.
+            DISPLAY "WORD".
+        END METHOD SAY.
+        END FACTORY.
+        END CLASS P989W.
+        IDENTIFICATION DIVISION.
+        CLASS-ID. P989WX AS "P989W" INHERITS FROM BASE USING T.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS T.
+        IDENTIFICATION DIVISION.
+        FACTORY.
+        PROCEDURE DIVISION.
+        METHOD-ID. SAY.
+        PROCEDURE DIVISION.
+            DISPLAY "EXTERNALIZED".
+        END METHOD SAY.
+        END FACTORY.
+        END CLASS P989WX.
+        IDENTIFICATION DIVISION.
+        PROGRAM-ID. P989TWO.
+        ENVIRONMENT DIVISION.
+        CONFIGURATION SECTION.
+        REPOSITORY.
+            CLASS BASE
+            CLASS {0}
+            CLASS P989EX EXPANDS {1} USING BASE.
+        PROCEDURE DIVISION.
+        MAIN.
+            INVOKE P989EX "SAY"
+            STOP RUN.
+        END PROGRAM P989TWO.
+        """;
+
+    [Theory]   // D-R3 for the other kinds: step 1 wins and the unit that only the word names is reported once; an AS literal selects that unit, silently.
+    [InlineData(TwoProgramsOneWord, 2002, "§2002:12.2.7.3 GR10")]
+    [InlineData(TwoProgramsOneWord, 2014, "§2014:12.3.7.3 GR10")]
+    [InlineData(TwoProgramsOneWord, 2023, "§2023:12.3.8.4 GR10")]
+    [InlineData(TwoClassesOneWord, 2002, "§2002:12.2.7.3 GR6")]
+    [InlineData(TwoClassesOneWord, 2014, "§2014:12.3.7.3 GR6")]
+    [InlineData(TwoClassesOneWord, 2023, "§2023:12.3.8.4 GR6")]
+    [InlineData(TwoParameterizedClassesOneWord, 2002, "§2002:12.2.7.3 GR6")]
+    [InlineData(TwoParameterizedClassesOneWord, 2014, "§2014:12.3.7.3 GR6")]
+    [InlineData(TwoParameterizedClassesOneWord, 2023, "§2023:12.3.8.4 GR6")]
+    public void ExternalizedNameWins_ForEveryKindOfSpecifier(string template, int edition, string rule)
+    {
+        string source = string.Format(template, "P989W", "P989W");
+        var (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
+        Assert.True(ok, string.Join("\n", errors));
+        string warning = Assert.Single(warnings, w => w.Contains("COBOL2969", StringComparison.Ordinal));
+        Assert.Contains("P989Z", warning, StringComparison.Ordinal);
+        Assert.Contains(rule, warning, StringComparison.Ordinal);
+        var run = EditionHarness.CompileAndRun(source, edition);
+        Assert.True(run.Ok, run.Detail);
+        Assert.Equal("EXTERNALIZED", run.Stdout.Trim());
+
+        source = string.Format(template, "P989Q AS \"P989Z\"", "P989Q");
+        (ok, errors, warnings) = EditionHarness.CompileFull(source, edition);
+        Assert.True(ok, string.Join("\n", errors));
+        EditionHarness.AssertNoDiagnostic(warnings, "COBOL2969");
+        run = EditionHarness.CompileAndRun(source, edition);
+        Assert.True(run.Ok, run.Detail);
+        Assert.Equal("WORD", run.Stdout.Trim());
+    }
+
+    [Fact]   // SR14 admits a definition "specified PREVIOUSLY": the word of one that follows names nothing.
+    public void TheWordOfAProgramDefinitionThatFollows_NamesNothing()
+    {
+        const string source = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P989TWO.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            REPOSITORY.
+                PROGRAM P989W.
+            PROCEDURE DIVISION.
+                CALL P989W
+                STOP RUN.
+            END PROGRAM P989TWO.
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. P989W AS "P989Z".
+            PROCEDURE DIVISION.
+                GOBACK.
+            END PROGRAM P989W.
+            """;
+        var (ok, errors, _) = EditionHarness.CompileFull(source, 2002);
+        Assert.False(ok);
+        EditionHarness.AssertHasDiagnostic(errors, "COBOL5962");
+    }
+
     [Theory]   // §2023:10.6.2 SR3 PAIRS a prototype with a definition of its externalized name: one function, so nothing to report.
     [InlineData(2002)]
     [InlineData(2014)]

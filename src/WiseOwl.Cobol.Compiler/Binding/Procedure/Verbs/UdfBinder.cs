@@ -211,6 +211,7 @@ internal sealed class UdfBinder(BinderContext ctx, StatementBinder host)
         var callArgs = new List<BoundCallArg>(operands.Count);
         for (int i = 0; i < operands.Count; i++)
         {
+            using var _ = ctx.Edition.At(argCtxs[i]);
             if (operands[i] is not { } operand)
             {
                 // §2023:8.4.3.2.3 SR9: "If the word OMITTED is specified, the OPTIONAL phrase shall be specified for the

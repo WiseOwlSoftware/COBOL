@@ -1,5 +1,8 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+
 namespace WiseOwl.Cobol.Runtime;
 
 /// <summary>
@@ -23,7 +26,7 @@ public static class NationalImage
     public static string Bytes(string s)
     {
         var image = new char[s.Length * BytesPerNational];
-        for (int i = 0; i < s.Length; i++) Put(image, BytesPerNational * i, s[i]);
+        PutAll(image, s);
         return new string(image);
     }
 
@@ -36,6 +39,35 @@ public static class NationalImage
     {
         buf[at] = StorageByte.ToChar((byte)(c >> 8));
         buf[at + 1] = StorageByte.ToChar((byte)c);
+    }
+
+    /// <summary><see cref="Put"/> of every character of <paramref name="value"/>, from the start of <paramref name="image"/>, which holds them. Eight positions at a time while no
+    /// byte of them is <c>0xFF</c>, the one byte whose character is not its own code (<see cref="StorageByte.ToChar"/>).</summary>
+    private static void PutAll(Span<char> image, ReadOnlySpan<char> value)
+    {
+        int i = 0;
+        ref ushort from = ref MemoryMarshal.GetReference(MemoryMarshal.Cast<char, ushort>(value));
+        ref ushort to = ref MemoryMarshal.GetReference(MemoryMarshal.Cast<char, ushort>(image[..(value.Length * BytesPerNational)]));
+        for (; i <= value.Length - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
+        {
+            var characters = Vector128.LoadUnsafe(ref from, (nuint)i);
+            if (Vector128.EqualsAny(characters.AsByte(), Vector128<byte>.AllBitsSet))
+            {
+                for (int k = i; k < i + Vector128<ushort>.Count; k++) Put(image, BytesPerNational * k, value[k]);
+                continue;
+            }
+            var (first, second) = Vector128.Widen(characters);
+            Pair(first).StoreUnsafe(ref to, (nuint)(BytesPerNational * i));
+            Pair(second).StoreUnsafe(ref to, (nuint)(BytesPerNational * i + Vector128<ushort>.Count));
+        }
+        for (; i < value.Length; i++) Put(image, BytesPerNational * i, value[i]);
+
+        // the high-order byte's character at the lower address
+        static Vector128<ushort> Pair(Vector128<uint> character)
+        {
+            var (high, low) = (character >> 8, character & Vector128.Create(0xFFu));
+            return (BitConverter.IsLittleEndian ? high | (low << 16) : low | (high << 16)).AsUInt16();
+        }
     }
 
     /// <summary>Bytes per national character position — ISO §2023:13.18.60.4 GR8 leaves the size to the implementor
@@ -65,15 +97,46 @@ public static class NationalImage
     {
         if (startByte < 0) return "";   // no storage (CobolString.Window)
         var chars = new char[positions];
-        for (int i = 0; i < positions; i++)
-        {
-            int hi = startByte + BytesPerNational * i;
-            chars[i] = hi + 1 < image.Length
-                ? (char)((StorageByte.ImageByte(image[hi]) << 8) | StorageByte.ImageByte(image[hi + 1]))
-                : ' ';
-        }
+        int held = Math.Min(positions, Math.Max(0, image.Length - startByte) / BytesPerNational);
+        if (held > 0) TakeAll(image.Slice(startByte, held * BytesPerNational), chars, referenced: true);
+        chars.AsSpan(held).Fill(' ');
         return new string(chars);
     }
+
+    /// <summary>The characters of the byte pairs of <paramref name="image"/>, the inverse of <see cref="PutAll"/>. Eight positions at a time while every character is below U+0100,
+    /// so that it is its own byte. The content is <paramref name="referenced"/> when a statement takes these characters, and one with no byte image then sets EC-DATA-CONVERSION
+    /// (<see cref="StorageByte.ImageByte"/>); it is not when they are only sought through (<see cref="Examine"/>).</summary>
+    private static void TakeAll(ReadOnlySpan<char> image, Span<char> characters, bool referenced)
+    {
+        int i = 0, count = image.Length / BytesPerNational;
+        ref ushort from = ref MemoryMarshal.GetReference(MemoryMarshal.Cast<char, ushort>(image));
+        ref ushort to = ref MemoryMarshal.GetReference(MemoryMarshal.Cast<char, ushort>(characters));
+        for (; i <= count - Vector128<ushort>.Count; i += Vector128<ushort>.Count)
+        {
+            var first = Vector128.LoadUnsafe(ref from, (nuint)(BytesPerNational * i));
+            var second = Vector128.LoadUnsafe(ref from, (nuint)(BytesPerNational * i + Vector128<ushort>.Count));
+            if (((first | second) & Vector128.Create((ushort)0xFF00)) != Vector128<ushort>.Zero)
+            {
+                for (int k = i; k < i + Vector128<ushort>.Count; k++) characters[k] = referenced ? Take(image, k) : Examined(image, k);
+                continue;
+            }
+            Vector128.Narrow(Character(first.AsUInt32()), Character(second.AsUInt32())).StoreUnsafe(ref to, (nuint)i);
+        }
+        for (; i < count; i++) characters[i] = referenced ? Take(image, i) : Examined(image, i);
+
+        static char Take(ReadOnlySpan<char> image, int position) =>
+            (char)((StorageByte.ImageByte(image[BytesPerNational * position]) << 8) | StorageByte.ImageByte(image[BytesPerNational * position + 1]));
+
+        static Vector128<uint> Character(Vector128<uint> pair) =>
+            BitConverter.IsLittleEndian ? ((pair & Vector128.Create(0xFFu)) << 8) | (pair >> 16) : ((pair >> 16) << 8) | (pair & Vector128.Create(0xFFu));
+    }
+
+    /// <summary>The characters of the byte pairs of <paramref name="image"/>, for a search that may look past what its statement references: no exception condition is set.</summary>
+    internal static void Examine(ReadOnlySpan<char> image, Span<char> characters) => TakeAll(image, characters, referenced: false);
+
+    /// <summary>The character of the byte pair at zero-based <paramref name="position"/> of <paramref name="image"/>, as <see cref="Examine"/> takes it.</summary>
+    internal static char Examined(ReadOnlySpan<char> image, int position) =>
+        (char)((StorageByte.ToByte(image[BytesPerNational * position]) << 8) | StorageByte.ToByte(image[BytesPerNational * position + 1]));
 
     /// <summary>⛔ THE CHARACTER POSITIONS A FIXED WINDOW OF A RECORD IMAGE HOLDS: the read a caller that knows an item only as
     /// bytes at a place (a SORT or MERGE key, the data item an OCCURS DEPENDING ON table of a translated record depends on)
@@ -106,12 +169,19 @@ public static class NationalImage
     internal static void StoreWindow(Span<char> image, int startByte, int positions, string value)
     {
         if (startByte < 0) return;   // a store into no storage is lost (CobolString.Window)
-        for (int i = 0; i < positions; i++)
-        {
-            int hi = startByte + BytesPerNational * i;
-            if (hi + 1 >= image.Length) break;
-            Put(image, hi, i < value.Length ? value[i] : ' ');
-        }
+        int held = Math.Min(positions, Math.Max(0, image.Length - startByte) / BytesPerNational);
+        if (held <= 0) return;
+        var stored = image.Slice(startByte, held * BytesPerNational);
+        int taken = Math.Min(held, value.Length);
+        PutAll(stored, value.AsSpan(0, taken));
+        for (int i = taken; i < held; i++) Put(stored, BytesPerNational * i, ' ');
+    }
+
+    /// <summary>Store <paramref name="characters"/> in place from <paramref name="startByte"/> on; a position whose two bytes the area does not hold is not storage.</summary>
+    internal static void StoreCharacters(Span<char> image, int startByte, ReadOnlySpan<char> characters)
+    {
+        int held = Math.Min(characters.Length, Math.Max(0, image.Length - startByte) / BytesPerNational);
+        if (held > 0) PutAll(image.Slice(startByte, held * BytesPerNational), characters[..held]);
     }
 
     /// <summary>The national CONTENT a whole storage image becomes in a receiver whose length is the content's — a
