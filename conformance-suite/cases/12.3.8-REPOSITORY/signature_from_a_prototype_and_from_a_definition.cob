@@ -1,18 +1,16 @@
       *>--- conformance-case
       *> id: signature_from_a_prototype_and_from_a_definition
-      *> rules: [GR-8.13-p1, GR-8.13-p2]
+      *> rules: [GR-12.3.8.4-10]
       *> accept: {from: 2023}
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---
-      *> §2023:8.13: the external repository "contains all information
-      *> required for activating programs, functions, or methods",
-      *> among it the parameters, "the manner of receiving parameters
-      *> (by reference or by value) and whether they are optional or
-      *> not", and the returning item. "Whether the information is
-      *> taken from a prototype or a definition, the information stored
-      *> in the external repository about the signature of a program or
-      *> a function is the same."
+      *> §2023:12.3.8.4 GR10: the details for calling a program via a
+      *> program prototype come from its definition "specified
+      *> previously in the same compilation group" (GR10a), or from the
+      *> "program prototype definition specified in the same
+      *> compilation group" (GR10b), "and the details in the external
+      *> repository are ignored".
       *> C8BRP has a prototype before the caller and its definition
       *> after it; C8BRQ has only a definition, before the caller. Both
       *> have the same signature and the same statements. The CALL

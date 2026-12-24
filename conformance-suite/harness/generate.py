@@ -108,12 +108,12 @@ Problem = tuple[str, str]
 #: A `build` step's output base name: the assembly's file name without `.dll`.
 OUTPUT_BASE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ -]*$")
 #: wiseowl/options/ (§4): the WiseOwl compile options a WiseOwl test may need, and each one's values (the `cobol`
-#: command's --sign-encoding, --numeric-display, --flag-extensions, --repository-update, --repository-definitions,
+#: command's --sign-encoding, --numeric-display, --flag-extensions, --repository-update, --repository-check, --repository-definitions,
 #: --conformance-checking and --listing). Only a test of the wiseowl tree may name one. `listing` writes the program's text listing beside its assembly in the run directory
 #: (`<id>.lst`, the listing's default destination), where the program may read it (kb/Work PB5926: a WHEN-COMPILED value
 #: compared with the instant its listing's heading prints, §1989:A.2.46.3 RV3).
 WISEOWL_OPTIONS = {"sign-encoding": ("ibm", "ascii"), "numeric-display": ("decimal", "digits"), "flag-extensions": ("on", "off"),
-                   "repository-update": ("on", "off"), "repository-definitions": ("on", "off"),
+                   "repository-update": ("on", "off"), "repository-check": ("on", "off"), "repository-definitions": ("on", "off"),
                    "conformance-checking": ("on", "off"), "listing": ("on", "off")}
 #: The option a build STEP alone may name (the `cobol` command's --std): the edition that unit is compiled at, where the test's
 #: own edition is the one every other unit and the test's source compile at. Its values are the schema's editions. A whole
@@ -153,7 +153,7 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
-    "environment": "map", "libraries": "map", "termination": "scalar",
+    "environment": "map", "libraries": "map", "termination": "scalar", "compilations": "list",
 }
 #: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
 #: ones a WiseOwl test has a reason to set before its run.
@@ -169,11 +169,12 @@ ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 OUTPUT_FILE_KEYS = ("name", "expected")
 FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
-FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent", "directive")
+FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent", "directive", "repository")
 #: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
-#: program itself, so its test is a legal program that runs and draws a diagnostic at its marked line, which its control, the
-#: program without the directive or without the text it flags, does not draw at its own.
-ACCEPTED_KINDS = ("directive",)
+#: program itself, and that of the external repository (§2023:8.13 p4) by the test's compilation, so its test is a legal program
+#: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
+#: without what it flags, does not draw at its own.
+ACCEPTED_KINDS = ("directive", "repository")
 #: §3.2: only syntax rules and general formats may carry `flag: syntax` (a general rule needs `why`).
 SYNTAX_RULE_KINDS = ("SR", "FMT")
 SOURCE_FORMATS = ("fixed", "free")
@@ -247,6 +248,10 @@ class Case:
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
+    #: The compilations of a test that is several (§3.1 `compilations`), in order, the test's own source last: each `(declared file,
+    #: or None for the test's own source; whether it updates the external repository; whether it flags differences from it)`; None
+    #: for a test that is one compilation.
+    compilations: tuple[tuple[str | None, bool, bool], ...] | None = None
     #: A WiseOwl test's message servers (§3.1 `servers`, DESIGN-message-control.md §0 Q9): in the header's order, each `(server
     #: name as written, declared file)`; None for a test that starts none.
     servers: tuple[tuple[str, str], ...] | None = None
@@ -699,7 +704,7 @@ class Reader:
             files=files, libraries=libraries,
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
             portable=portable_value is None, marked_line=None, withdrawn_at=frozenset(withdrawn_at),
-            build=build, stdin=stdin, output_file=output_file, termination=self._termination(rel, h, accept),
+            build=build, compilations=self._compilations(rel, h, test_id, files, (*accept, *(flag.at if flag else ()))), stdin=stdin, output_file=output_file, termination=self._termination(rel, h, accept),
             servers=self._servers(rel, h, tree, test_id, files, build),
             environment=self._environment(rel, h, tree, accept))
         self.sources[test_id] = text
@@ -810,6 +815,34 @@ class Reader:
             return False
         return True
 
+    def _compilations(self, rel: Path, h: Header, test_id: str, files: Iterable[str],
+                      editions: Iterable[str]) -> tuple[tuple[str | None, bool, bool], ...] | None:
+        """A test's `compilations` (§3.1): an ordered list of steps `<declared file> [update] [check]`, `{self}` standing for the
+        test's own source, the last step. A word asks for its mechanism (`config.REPOSITORY_MECHANISMS`), and a step without it
+        asks for none: every step says both to the compiler."""
+        raw = self._shaped(rel, h, "compilations", "list")
+        if raw is None:
+            return None
+        line = h.lines["compilations"]
+        if "build" in h.lines:
+            self.refuse(rel, line, "compilations and build: a test states its compilations once (§3.1)")
+        if "85" in editions:
+            self.refuse(rel, line, "compilations at 85, whose text has no external repository (§2002:8.13)")
+        steps: list[tuple[str | None, bool, bool]] = []
+        for text in raw:
+            name, *asked = text.split() or [""]
+            if set(asked) - set(config.REPOSITORY_MECHANISMS) or len(set(asked)) != len(asked):
+                self.refuse(rel, line, f"compilations step {text!r}: a file, then {' and '.join(config.REPOSITORY_MECHANISMS)}, each at most once")
+            if name != SELF_STEP and name not in set(files):
+                self.refuse(rel, line, f"compilations step {text!r} names {name!r}, which is not a declared file of this test (`files`, §3.1)")
+            if name != SELF_STEP and Path(name).stem.casefold() == test_id.casefold():
+                self.refuse(rel, line, f"compilations step {text!r}: its program has the name of the test's own")
+            steps.append((None if name == SELF_STEP else name, *(m in asked for m in config.REPOSITORY_MECHANISMS)))
+        if len(steps) < 2 or [i for i, s in enumerate(steps) if s[0] is None] != [len(steps) - 1]:
+            self.refuse(rel, line, f"compilations lists at least one unit and then {SELF_STEP}, the test's own source, once")
+            return None
+        return tuple(steps)
+
     def _build(self, rel: Path, h: Header, tree: str, test_id: str,
                files: Iterable[str]) -> tuple[tuple[str | None, str | None], ...] | None:
         """A WiseOwl test's `build` (§3.1): an ordered flow list of compilation steps, each a declared file or
@@ -823,8 +856,8 @@ class Reader:
             return None
         line = h.lines["build"]
         if tree != "wiseowl":
-            self.refuse(rel, line, "build is a WiseOwl-only field: how separately compiled units find each other is "
-                                   "the implementor's (ISO 8.13), so no test of cases/ states it (§4)")
+            self.refuse(rel, line, "build is a WiseOwl-only field: a test of cases/ states its `compilations`, by the two "
+                                   "mechanisms of the external repository (ISO 8.13, §3.1)")
             return None
         if not raw:
             self.refuse(rel, line, "build lists at least one step")
@@ -1188,7 +1221,7 @@ def check_cases(reader: Reader) -> None:
                 reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
             if case.marked_line is not None and case.test_id not in marked_controls:
                 reader.refuse(rel, case.marked_line, "a marked line `<<` in a test that is not flagged and is the control of no "
-                                                     "`directive` test (§3.2)")
+                                                     f"test of kind {' or '.join(ACCEPTED_KINDS)} (§3.2)")
         # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
         placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
         for name in case.requires:
@@ -1427,10 +1460,12 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
                               f"flagged (§9)")
     if flag.kind in ACCEPTED_KINDS:
         if refused := [e for e in flag.at if e not in case.accept]:
-            reader.refuse(rel, 1, f"flag {flag.kind} at {', '.join(refused)}, where the test is not accepted: the directive "
+            reader.refuse(rel, 1, f"flag {flag.kind} at {', '.join(refused)}, where the test is not accepted: the mechanism "
                                   f"flags legal text (§3.2)")
         if "85" in flag.at:
-            reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no compiler directive (§3.2)")
+            reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no such mechanism (§3.2)")
+        if flag.kind == "repository" and not (case.compilations and case.compilations[-1][2]):
+            reader.refuse(rel, 1, "flag repository on a test whose own compilation does not ask for the check (`compilations`, §3.1)")
         if control.marked_line is None:
             reader.refuse(rel, 1, f"control {case.control} marks no line: the control of a `{flag.kind}` test marks the place at "
                                   f"which it draws no flag (§3.2)")
@@ -1482,7 +1517,16 @@ def applicability(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     return {"id": case.test_id, "flagged": case.flag is not None and edition in case.flag.at,
             "requires": [n for n in case.requires if requires.applies(n, edition, inputs.optional)],
             "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
-            **({"implementor-names": names} if names else {})}
+            **({"implementor-names": names} if names else {}),
+            **several(case)}
+
+
+def several(case: Case) -> dict[str, Any]:
+    """The `compilations` of a test's entry (§3.1), or nothing for a test that is one compilation."""
+    if case.compilations is None:
+        return {}
+    return {"compilations": [{"file": None if f is None else _posix(case.path.parent / f), "update": update, "check": check}
+                             for f, update, check in case.compilations]}
 
 
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
@@ -1495,6 +1539,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     }
     if "implementor-names" in asked:
         entry["implementor-names"] = asked["implementor-names"]
+    if "compilations" in asked:
+        entry["compilations"] = asked["compilations"]
     if case.build is not None:
         folder = case.path.parent
         entry["build"] = [{"file": None if f is None else _posix(folder / f), "output": out,
@@ -1566,7 +1612,8 @@ def manifests(cases: list[Case], inputs: Inputs,
         case = by_id[test_id]
         # What a runner needs to compile the refused program as the suite compiles it: its source, its reference
         # format and its declared files (a copybook it COPYs), never a re-read of its header.
-        wiseowl["diagnostics"][test_id] = {"source": _posix(case.path), "source-format": case.source_format,
+        # A refusal of a test of several compilations is its own source's: the units before it are compiled first.
+        wiseowl["diagnostics"][test_id] = {"source": _posix(case.path), "source-format": case.source_format, **several(case),
                                            "files": [_posix(case.path.parent / f) for f in case.files],
                                            "options": dict(inputs.options.get(test_id, {})),
                                            "refuse-at": list(entry["refuse-at"]), "expect": entry["expect"]}
@@ -1925,11 +1972,10 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
         reader.stale.append(Refusal(rel, 1, message))
     # What a recorded verdict says of the test's applicability is what its text, the profile and the adapter say now (§5).
     profiles = {name: p for name in measured if (p := config.load_profile(root / "profiles" / f"{name}.json")[0]) is not None}
-    names = {name: a.implementor_names for name in measured
-             if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
+    adapters = {name: a for name in measured if (a := config.load_adapter(root / "adapters" / f"{name}.json")[0]) is not None}
     judged = {e: [applicability(c, e, inputs) for c in reader.cases if c.tree == "cases" and measurements.judged_at(c, e)]
               for e in held_populations}
-    for rel, message in measurements.misapplied(measured, profiles, names, judged):
+    for rel, message in measurements.misapplied(measured, profiles, adapters, judged):
         reader.stale.append(Refusal(rel, 1, message))
     for rel, message in measurements.failure_records(measured, reader.cases):
         reader.stale.append(Refusal(rel, 1, message))
@@ -2063,6 +2109,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
+            "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
             "own": {"warn-at": ["2023"], "expect": "W1"}},
         determined=lambda r: r["rule-id"] in ("DOC-A.1-9", "DOC-A.1-10"), derived=lambda r: bool(r.get("derivation")),
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
@@ -2151,6 +2198,17 @@ def self_test() -> int:
             ["id: undirected", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "source-format: fixed"],
             _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/undirected.out": "OK ABC  0\n",
+        # Kind `repository` (§3.2) and `compilations` (§3.1): each step with what it asks for, and its files beside the test.
+        "cases/1.1.1-Rule/apart.cob": _fixed(
+            ["id: apart", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "flag: {kind: repository, at: {from: 2002}}", "control: together",
+             "files: [UNIT1.cbl]", "compilations: [\"UNIT1.cbl update\", \"{self} check\"]", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/apart.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/together.cob": _fixed(
+            ["id: together", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "files: [UNIT1.cbl]",
+             "compilations: [UNIT1.cbl, \"{self}\"]", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/together.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/UNIT1.cbl": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. UNIT1.\n",
         "cases/1.1.1-Rule/copying.cob": _fixed(["id: copying", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                 "files: [CPY1.cpy]", "source-format: fixed"],
                                                _PROGRAM[:4] + ["       COPY CPY1."] + _PROGRAM[4:]),
@@ -2254,6 +2312,10 @@ def self_test() -> int:
             check("arm: an A.1-valued test carries one expected output per enumerated value",
                   pe["valued"]["expected-output"] == {"9=one": "cases/1.1.1-Rule/valued.9=one.out",
                                                       "9=two": "cases/1.1.1-Rule/valued.9=two.out"}, pe["valued"])
+            steps = {t: ([(s["file"], s["update"], s["check"]) for s in pe[t]["compilations"]], pe[t].get("flag")) for t in ("apart", "together")}
+            check("arm: the compilations of a test reach its entry in order, with what each asks for",
+                  steps == {"apart": ([("cases/1.1.1-Rule/UNIT1.cbl", True, False), (None, False, True)], "repository"),
+                            "together": ([("cases/1.1.1-Rule/UNIT1.cbl", False, False), (None, False, False)], None)}, steps)
             directed = {t: {k: pe[t].get(k) for k in ("expect", "expected-output", "flag", "line", "control")}
                         for t in ("directed", "undirected")}
             check("arm: a `directive` test is an accepted entry with its flag, its marked line and its control, which carries its own line",
@@ -2742,7 +2804,7 @@ def self_test() -> int:
             "cases/1.1.1-Rule/dir-85.cob",
             _fixed(["id: dir-85", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: directive, at: [85]}",
                     "control: dir-ctl", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
-            "at 85, whose text has no compiler directive"),
+            "at 85, whose text has no such mechanism"),
         "a directive's control that marks no line": (
             "cases/1.1.1-Rule/dir-blind.cob",
             _fixed(["id: dir-blind", "rules: [GR-1.1.1-1]", "accept: [2002]", "flag: {kind: directive, at: [2002]}",
@@ -2906,6 +2968,12 @@ def self_test() -> int:
                                                      "a file plays one part in the run"),
                "stdin declared twice": ("rf-twice", ["stdin: fed.in", "stdin: fed.in"], _PROGRAM,
                                         "the field 'stdin' twice"),
+               "a compilation of an undeclared file": ("rf-undeclared", ["compilations: [GONE.cbl, \"{self}\"]"], _PROGRAM,
+                                                       "'GONE.cbl', which is not a declared file"),
+               "a compilation that asks for something else": ("rf-asks", ["files: [fed.in]", "compilations: [\"fed.in updates\", \"{self}\"]"],
+                                                              _PROGRAM, "a file, then update and check, each at most once"),
+               "a test's own compilation that is not the last": ("rf-first", ["files: [fed.in]", "compilations: [\"{self}\", fed.in]"],
+                                                                 _PROGRAM, "at least one unit and then {self}"),
                "a termination of no known kind": ("rf-ends", ["termination: abnormal"], _PROGRAM, "termination is normal or error, not 'abnormal'"),
                "an output file whose expected content is missing": (
                    "rf-nox", ["output-file: {name: R.DAT, expected: gone.exp}"], _PROGRAM,
@@ -2945,6 +3013,10 @@ def self_test() -> int:
         "a termination on a test no edition accepts": (
             "wiseowl/cases/1.1.1-Rule/rf-ends-unrun.cob",
             _fixed(["id: rf-ends-unrun", "rules: [GR-1.1.1-4]", "termination: error", "source-format: fixed"], _PROGRAM), "it is never run, so nothing ends"),
+        "compilations at 85": (
+            "wiseowl/cases/1.1.1-Rule/rf-85.cob",
+            _fixed(["id: rf-85", "rules: [GR-1.1.1-4]", "accept: {from: 85}", "files: [fed.in]", "compilations: [fed.in, \"{self}\"]",
+                    "source-format: fixed"], _PROGRAM), "compilations at 85, whose text has no external repository"),
         "a termination at an edition whose text asks for no indication": (
             "wiseowl/cases/1.1.1-Rule/rf-ends-85.cob",
             _fixed(["id: rf-ends-85", "rules: [GR-1.1.1-4]", "accept: {from: 85}", "termination: normal", "source-format: fixed"], _PROGRAM),

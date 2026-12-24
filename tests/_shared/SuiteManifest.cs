@@ -22,9 +22,11 @@ namespace WiseOwl.Cobol.Tests.Shared;
 /// flags its marked line (the flag kind <c>directive</c>, design §3.2), and null otherwise.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>
 /// <param name="Options">A WiseOwl test's WiseOwl compile options (<c>conformance-suite/wiseowl/options/</c>), by
-/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-definitions</c>, <c>listing</c>; empty for every other test.</param>
-/// <param name="Build">A multi-unit WiseOwl test's compilation steps in order (the test's own source among them, where its
-/// header's <c>build</c> puts it); null for a test that is one compilation (DESIGN-external-repository §17.1).</param>
+/// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-check</c>, <c>repository-definitions</c>, <c>listing</c>; for a portable test of several
+/// compilations, what its own one asks of the external repository; empty for every other test.</param>
+/// <param name="Build">The compilation steps of a multi-unit test in order: a WiseOwl test's <c>build</c> (its own source among them, where
+/// the header puts it) or a portable test's <c>compilations</c> (its own source last, design §3.1); null for a test that is one compilation
+/// (DESIGN-external-repository §17.1).</param>
 /// <param name="Servers">A WiseOwl test's message servers in the header's order: the run units the runner starts, each serving its name, before
 /// the test runs (DESIGN-message-control.md §0 Q9); null for a test that starts none.</param>
 /// <param name="Stdin">An accepted test's declared standard input (the header's <c>stdin</c>, design §3.1): the file the program's run is
@@ -75,12 +77,14 @@ internal enum OutputComparison
 internal sealed record SuiteOutputFile(string Name, string Expected);
 
 /// <summary>One compilation step of a multi-unit test (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's
-/// <c>build</c>).</summary>
+/// <c>build</c> or <c>compilations</c>).</summary>
 /// <param name="File">The declared unit this step compiles, relative to the suite root; null for the step that compiles the
 /// test's own source.</param>
 /// <param name="Output">The output's base name (the assembly's file name without <c>.dll</c>); null for the test's own
 /// source, whose output is the test's id.</param>
-/// <param name="Options">The step's WiseOwl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>).</param>
+/// <param name="Options">The step's WiseOwl compile options (<c>wiseowl/options/</c>, keyed <c>&lt;id&gt;/&lt;file&gt;</c>), or what a
+/// step of <c>compilations</c> asks of the two mechanisms of the external repository (§2023:8.13), as the adapter's <c>repository</c>
+/// names them for the <c>cobol</c> command.</param>
 internal sealed record SuiteBuildStep(string? File, string? Output, IReadOnlyDictionary<string, string> Options);
 
 /// <summary>One message server of a test (<c>conformance-suite/harness/generate.py#entry_for</c>, the manifest's <c>servers</c>): a declared unit whose main
@@ -94,10 +98,11 @@ internal sealed record SuiteServer(string Name, string File, string Output, IRea
 /// <summary>One of WiseOwl COBOL's refusals (<c>conformance-suite/wiseowl/diagnostics/</c>, carried into the
 /// wiseowl manifest): the editions at which WiseOwl refuses the program, and the code or message substring it
 /// reports. An entry that only warns is no refusal: the generator carries it as <see cref="SuiteTest.Warns"/> on the
-/// test's own entry.</summary>
+/// test's own entry. <c>Build</c> is that of the test (<see cref="SuiteTest.Build"/>): what is refused is its own source, after the units
+/// before it are compiled.</summary>
 internal sealed record SuiteRefusal(
     string Id, string Source, string SourceFormat, IReadOnlyList<string> Files, IReadOnlyList<string> RefuseAt,
-    string Expect, IReadOnlyDictionary<string, string> Options);
+    string Expect, IReadOnlyDictionary<string, string> Options, IReadOnlyList<SuiteBuildStep>? Build = null);
 
 /// <summary>
 /// ⛔ THE CONFORMANCE SUITE'S <c>wiseowl</c> MANIFEST, AS EVERY TEST PROJECT READS IT (DESIGN-conformance-suite.md §4,
@@ -189,10 +194,11 @@ internal sealed record WiseOwlManifest(
         var refusals = new Dictionary<string, SuiteRefusal>(StringComparer.Ordinal);
         foreach (JsonProperty r in doc.RootElement.GetProperty("diagnostics").EnumerateObject())
         {
+            IReadOnlyList<SuiteBuildStep>? compilations = Compilations(r.Value);
             refusals[r.Name] = new SuiteRefusal(r.Name, r.Value.GetProperty("source").GetString()!,
                 r.Value.GetProperty("source-format").GetString()!, Strings(r.Value.GetProperty("files")),
                 Strings(r.Value.GetProperty("refuse-at")), r.Value.GetProperty("expect").GetString()!,
-                Map(r.Value.GetProperty("options")));
+                compilations?[^1].Options ?? Map(r.Value.GetProperty("options")), compilations);
         }
         return new WiseOwlManifest(editions, refusals);
     }
@@ -206,6 +212,7 @@ internal sealed record WiseOwlManifest(
             "flag" => false,
             _ => throw new InvalidOperationException($"the wiseowl manifest's expect '{expect}' is neither accept nor flag"),
         };
+        IReadOnlyList<SuiteBuildStep>? compilations = Compilations(t);
         return new SuiteTest(
             t.GetProperty("id").GetString()!, t.GetProperty("clause").GetString()!, t.GetProperty("source").GetString()!,
             t.GetProperty("source-format").GetString()!, Strings(t.GetProperty("files")), Strings(t.GetProperty("requires")),
@@ -216,8 +223,8 @@ internal sealed record WiseOwlManifest(
                 : new Dictionary<string, string>(StringComparer.Ordinal),
             t.TryGetProperty("line", out JsonElement line) ? line.GetInt32() : 0,
             accepted && !t.TryGetProperty("control", out _) ? null : t.GetProperty("control").GetString()!,
-            t.GetProperty("in-suite").GetBoolean(), Map(t.GetProperty("options")),
-            t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : null,
+            t.GetProperty("in-suite").GetBoolean(), compilations?[^1].Options ?? Map(t.GetProperty("options")),
+            t.TryGetProperty("build", out JsonElement build) ? [.. build.EnumerateArray().Select(Step)] : compilations,
             t.TryGetProperty("servers", out JsonElement servers) ? [.. servers.EnumerateArray().Select(Server)] : null,
             t.TryGetProperty("stdin", out JsonElement stdin) ? stdin.GetString()! : null,
             t.TryGetProperty("output-file", out JsonElement outputFile)
@@ -243,6 +250,22 @@ internal sealed record WiseOwlManifest(
 
     private static SuiteBuildStep Step(JsonElement step) => new(
         step.GetProperty("file").GetString(), step.GetProperty("output").GetString(), Map(step.GetProperty("options")));
+
+    /// <summary>The steps of a portable test's <c>compilations</c>, its own source last, or null for a test that is one compilation.</summary>
+    private static IReadOnlyList<SuiteBuildStep>? Compilations(JsonElement test) =>
+        test.TryGetProperty("compilations", out JsonElement several) ? [.. several.EnumerateArray().Select(Compilation)] : null;
+
+    /// <summary>A step of a portable test's <c>compilations</c>: its output has the base name of its file, as <c>run.py</c> names it.</summary>
+    private static SuiteBuildStep Compilation(JsonElement step)
+    {
+        string? file = step.GetProperty("file").GetString();
+        string Asked(string mechanism) => step.GetProperty(mechanism).GetBoolean() ? "on" : "off";
+        return new(file, file is null ? null : Path.GetFileNameWithoutExtension(file), new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["repository-update"] = Asked("update"),
+            ["repository-check"] = Asked("check"),
+        });
+    }
 
     private static IReadOnlyDictionary<string, string> Map(JsonElement map) =>
         map.EnumerateObject().ToDictionary(o => o.Name, o => o.Value.GetString()!, StringComparer.Ordinal);

@@ -535,23 +535,22 @@ def unrecorded_verdicts(measured: Measured, populations: dict[str, set[str]]) ->
     return out
 
 
-def misapplied(measured: Measured, profiles: dict[str, config.Profile], names: dict[str, Mapping[str, str]],
+def misapplied(measured: Measured, profiles: dict[str, config.Profile], adapters: dict[str, config.Adapter],
                entries: dict[str, list[dict[str, Any]]]) -> list[tuple[str, str]]:
-    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter's `implementor-names`
-    (`names`) on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
+    """Every recorded verdict that disagrees with the test, the compiler's profile and its adapter on whether the test applies (`config.Profile.declines`), as `(the test's file, message)`: one of them changed
     after the run. `entries` is
     the tests of `cases/` judged at each edition (`generate.applicability`). A flagged test is NOT APPLICABLE too where its control
     did not compile, which only the run knows. Like a stale record it leaves the tree RED and the suites written, because `run.py`
     settles it."""
     out: list[tuple[str, str]] = []
     for compiler, (raw, _) in measured.items():
-        if compiler in FAILURES_ONLY or compiler not in profiles:
+        if compiler in FAILURES_ONLY or compiler not in profiles or compiler not in adapters:
             continue
         for version, edition, body in bodies(raw):
             profile = profiles[compiler].at(version or "")
             for entry in entries.get(edition, ()):
                 verdict = body["verdicts"].get(entry["id"])
-                why = profile.declines(edition, entry, names.get(compiler, {}))
+                why = profile.declines(edition, entry, adapters[compiler])
                 if verdict == "NOT APPLICABLE" and entry["flagged"]:
                     continue
                 if verdict is not None and (verdict == "NOT APPLICABLE") != (why is not None):

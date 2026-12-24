@@ -4,6 +4,7 @@ each failure kind, the record and its checks, the baseline it feeds and the coun
 import json
 import subprocess
 import sys
+import types
 from types import SimpleNamespace
 
 import selftest_cases
@@ -693,10 +694,12 @@ def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
                       {"id": "c", "requires": [], "words": ["EXTRA"]}, {"id": "d", "requires": ["A.4.11"], "words": []},
                       {"id": "e", "requires": [], "words": [], "flagged": True},
                       {"id": "f", "requires": [], "words": [], "implementor-names": ["SUITE-LOCALE"]},
-                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]}]}
+                      {"id": "g", "requires": [], "words": [], "implementor-names": ["SUITE-SWITCH"]},
+                      {"id": "h", "requires": [], "words": [], "compilations": []}]}
     entries["85"] = [{"flagged": False, **entry} for entry in entries["85"]]
-    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": {"SUITE-SWITCH": "SW1"}}, entries)
-    expect.equal("a PASS of a test the profile declines or whose name the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
+    found = T.misapplied(T.load_all(root), {"stub": profile}, {"stub": types.SimpleNamespace(
+        implementor_names={"SUITE-SWITCH": "SW1"}, repository=None)}, entries)
+    expect.equal("a PASS of a test the profile declines or whose name or repository the adapter lacks, and a NOT APPLICABLE of one that applies, but not "
                  "of a flagged one",
                  [p for p, _ in found], ["measurements/stub/85/a.json", "measurements/stub/85/b.json", "measurements/stub/85/f.json"])
     later = T.config.replace(profile, versions={"3.3": {"A.4.12": "measured"}})

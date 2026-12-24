@@ -62,7 +62,9 @@ Its expected stdout is `<id>.out`, `<id>.<edition>.out` where the standard's beh
 requires a compiler to diagnose carries `flag: {kind, at}`, names its `control` (the same program without the
 violation) and marks the diagnosed line: `<<` opening the sequence number area in fixed form, a closing `*> <<` in free
 form. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
-program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
+program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
+external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
+`repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
 
 ## Adding a test (the authoring guide)
 
@@ -214,7 +216,9 @@ windows picked by the commit's first-parent count, so every test runs that way w
 
 An adapter is configuration (`harness/config.py` documents every field). Its command templates fill `{source}`,
 `{program}`, `{work}`, `{std}`, `{source-format}`, `{python}` and the adapter's own `variables`; `{edition-options}` stands
-for the arguments `edition-options` lists for the test's edition. Its `implementor-names` give
+for the arguments `edition-options` lists for the test's edition, and `{repository-options}` for those of `repository`, which says how
+the compiler updates the external repository and flags differences from it; leave `repository` out where the compiler has neither
+mechanism, and the tests of several compilations are NOT APPLICABLE. Its `implementor-names` give
 the compiler's own computer-name, switch-name, device-name, locales and so on for the placeholders of
 `harness/implementor_names.py`; leave out one the compiler has no name for, and the tests that write it are NOT
 APPLICABLE. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. The

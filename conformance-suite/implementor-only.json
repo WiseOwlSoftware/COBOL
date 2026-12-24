@@ -1164,12 +1164,6 @@
       "refusal": ["external-names-in-two-cases"],
       "refuted": "conformance-suite/implementor-only-refutations/2023-rulings-clauses-4-8-older-rows.jsonl"
     },
-    "2014-GR-8.13-p3": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled",
-      "argument": "The mechanism is outside the source text: the form of it is the implementor's, to be documented (§2014:A.1 item 59), and no statement or directive reaches it, so no program shows that it exists or what it does. repository_update_on and repository_update_off pin WiseOwl's option.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-stage2-r1.jsonl"
-    },
     "2014-GR-8.8.1.5-p2": {
       "citation": "§2014:13.18.60.3 GR12",
       "quote": "The size and permitted range of values for these fields is defined by the implementor",
@@ -1740,12 +1734,6 @@
       "argument": "A permission for an implementation that lacks a graphic. The substitute is the implementor's, and an implementation with all graphics has none, so no source text can use one or be refused for it.",
       "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
     },
-    "2002-GR-8.13-p5": {
-      "citation": "§2002:8.13 p5",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named, and the user chooses whether it flags. With the flagging off a difference may pass and with it on it is reported, so neither outcome can be asked of a program.",
-      "refuted": "conformance-suite/implementor-only-refutations/2002-rulings-weak-1.jsonl"
-    },
     "2002-GR-8.2-p11": {
       "citation": "§2002:12.2.6.3 GR5",
       "quote": "The implementor specifies the allowable external-locale-names and the allowable content of literal-4",
@@ -2254,12 +2242,6 @@
       "citation": "§2014:8.5.1.5.4",
       "quote": "Each implementor who provides for special types of alignment shall specify the precise interpretations that are to be made",
       "argument": "The paragraph applies only to an implementor who provides special alignment, and asks him to describe it. An implementation may provide none; what a group with such items holds is what he describes, and every size and content of the implicit FILLER conforms. The value of a synchronized item is shown by 2014-GR-8.5.1.5.4-1.",
-      "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
-    },
-    "2014-GR-8.13-p4": {
-      "citation": "§2014:8.13",
-      "quote": "The implementor shall provide a mechanism that allows the user to specify whether to flag differences in prototypes and definitions",
-      "argument": "The mechanism is outside the source text and is not named; with it off a difference may pass, with it on it is reported, so neither outcome can be asked of a program. The effect needs an earlier compilation that updated the repository, and how one compilation finds the information of another is also the implementor's. The siblings 2014-GR-8.13-p3 and 2002-GR-8.13-p5 are ruled alike.",
       "refuted": "conformance-suite/implementor-only-refutations/2014-suites-100.jsonl"
     },
     "2014-GR-9.1.12-T1.6": {
