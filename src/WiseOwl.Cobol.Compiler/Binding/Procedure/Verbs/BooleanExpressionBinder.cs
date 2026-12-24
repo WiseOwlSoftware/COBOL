@@ -303,8 +303,8 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         BoundStringLiteral literal => literal.Value.Length,
         BoundBoolOperand { Expr: var expression } => BoolResultLength(expression),
         BoundComputedOperand { Expr: BoundIntrinsicCall call } => StaticBoolCallWidth(new BoundBoolCall(call)),
-        BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
         BoundFieldOperand { Place: RefModPlace slice } => slice.StaticLength(slice.StaticInnerPositions) ?? slice.StaticInnerPositions,
+        BoundFieldOperand { Place.Item: { IsAnyLength: true } or { IsDynamicLength: true } } => null,
         BoundFieldOperand { Place.Item.OperandPic: { Category: PicCategory.Boolean } pic } => pic.Length,
         _ => null,
     };

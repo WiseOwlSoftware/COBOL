@@ -279,6 +279,14 @@ public readonly struct CobolExact
     internal double AsBinary64() =>
         _isApproximation || _isFloatContent ? _binary64 : FloatResultant.FromExact(this, CobolRounding.NearestEven, single: false);
 
+    /// <summary>Has this value a binary64 to enter a product, a quotient or a power as (<paramref name="binary64"/>, <see cref="AsBinary64"/>)? False
+    /// for a finite value outside binary64's range: a nonzero one that rounds to zero, or one that rounds to an infinity.</summary>
+    internal bool HasBinary64(out double binary64)
+    {
+        binary64 = AsBinary64();
+        return _isApproximation || _isFloatContent || (binary64 != 0 || Sign == 0) && double.IsFinite(binary64);
+    }
+
     /// <summary>⛔ THE RESULT OF A BINARY64 EVALUATION, IN ITS KIND (docs/CONFORMANCE.md DOC-A.1-92b): a value derived
     /// from a float ITEM's content is itself a binary64's content (<see cref="FromBinary64"/>) and lands by its exact binary value;
     /// one derived from engine approximations alone is an approximation (<see cref="FromApproximation"/>) and lands by its shortest
@@ -295,10 +303,13 @@ public readonly struct CobolExact
     private static bool TryBinary64Operands(CobolExact a, CobolExact b, out double x, out double y)
     {
         (x, y) = (0, 0);
-        if (!a._isFloatContent && !b._isFloatContent) return false;
+        if (!IsBinary64Operation(a, b)) return false;
         (x, y) = (a.AsBinary64(), b.AsBinary64());
         return true;
     }
+
+    /// <summary>Does a float item's content own the operation of <paramref name="a"/> and <paramref name="b"/> (<see cref="TryBinary64Operands"/>)?</summary>
+    private static bool IsBinary64Operation(CobolExact a, CobolExact b) => a._isFloatContent || b._isFloatContent;
 
     /// <summary>The exact magnitude's binary64-rounding questions (<see cref="FloatResultant.FromExact"/>), on the arbitrary-precision form.</summary>
     internal CobolBig.Binary64Magnitude BinaryMagnitude() => AsBig().Magnitude();
@@ -358,7 +369,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact Mul(CobolExact a, CobolExact b)
     {
-        if (TryBinary64Operands(a, b, out double x, out double y)) return OfBinary64Operation(x * y, a.IsInfinite || b.IsInfinite);
+        if (IsBinary64Operation(a, b)) return OfBinary64Operation(CobolFloat.Multiply(a, b, SizeChecks.None), a.IsInfinite || b.IsInfinite);
         int precision = a._precision + b._precision;
         if (a.TryAt(a.Scale, out CobolWide left) && b.TryAt(b.Scale, out CobolWide right)
             && CobolWide.TryMul(left, right, out CobolWide product))
@@ -375,7 +386,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolExact DivTruncated(CobolExact a, CobolExact b, int receiverScale)
     {
-        if (TryBinary64Operands(a, b, out double x, out double y)) return OfBinary64Operation(CobolFloat.Div(x, y), a.IsInfinite || b.IsInfinite);
+        if (IsBinary64Operation(a, b)) return OfBinary64Operation(CobolFloat.Divide(a, b, SizeChecks.None), a.IsInfinite || b.IsInfinite);
         int precision = Math.Max(a._precision, b._precision);
         return TruncatedQuotient(a, b, CobolNum.NestedQuotientScale(receiverScale, precision), precision);
     }
@@ -396,8 +407,8 @@ public readonly struct CobolExact
     /// truncation can lie one unit below it (4.99999 for the binary64 quotient 5) and leave the remainder the difference.</para></summary>
     [GeneratedCodeCallable]
     public static CobolExact SubsidiaryQuotient(CobolExact a, CobolExact b, int scale) =>
-        !TryBinary64Operands(a, b, out double x, out double y) ? TruncatedQuotient(a, b, scale, scale)
-            : FromBinary64(CobolFloat.Div(x, y)) is var quotient && quotient.IsNonFinite(out _) ? quotient   // no digits to truncate
+        !IsBinary64Operation(a, b) ? TruncatedQuotient(a, b, scale, scale)
+            : FromBinary64(CobolFloat.Divide(a, b, SizeChecks.None)) is var quotient && quotient.IsNonFinite(out _) ? quotient   // no digits to truncate
             : TruncatedQuotient(quotient, From(1, 0), scale, scale);
 
     /// <summary>The quotient truncated toward zero at <paramref name="w"/> fraction digits, carrying <paramref name="precision"/>: exact
@@ -433,7 +444,7 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static CobolDec DivToOdd(CobolExact a, CobolExact b, CobolRounding intermediate, int floatSignificandDigits = 0)
     {
-        if (TryBinary64Operands(a, b, out double x, out double y)) return OfBinary64Operation(CobolFloat.Div(x, y), a.IsInfinite || b.IsInfinite).Image;
+        if (IsBinary64Operation(a, b)) return OfBinary64Operation(CobolFloat.Divide(a, b, SizeChecks.None), a.IsInfinite || b.IsInfinite).Image;
         if (intermediate == CobolRounding.Prohibited || floatSignificandDigits <= 32)
             return Quotient(a, b, intermediate, jam: intermediate != CobolRounding.Prohibited);
         CobolBig dividend = a.AsBig(), divisor = b.AsBig();
@@ -460,9 +471,9 @@ public readonly struct CobolExact
     [GeneratedCodeCallable]
     public static Int128 QuotientAtScale(CobolExact a, CobolExact b, int toScale, CobolRounding mode, bool checkedTransfer)
     {
-        if (TryBinary64Operands(a, b, out double x, out double y))
+        if (IsBinary64Operation(a, b))
         {
-            double quotient = CobolFloat.Div(x, y);
+            double quotient = CobolFloat.Divide(a, b, SizeChecks.None);
             return checkedTransfer ? CobolFloat.ToScaled(quotient, toScale, mode) : CobolFloat.ToScaledUnchecked(quotient, toScale, mode);
         }
         if (b.Sign == 0) throw CobolSizeError.ZeroDivide();
@@ -573,15 +584,7 @@ public readonly struct CobolExact
         if (!(b._isFloatContent || b._isApproximation || e._isFloatContent || e._isApproximation) && e.AsBig().TryIntegerExponent(out Int128 n))
             return Pow(b, n);
         bool floatItem = b._isFloatContent || e._isFloatContent;
-        double x = b._isFloatContent ? b._binary64 : b.ToDouble(), y = e._isFloatContent ? e._binary64 : e.ToDouble();
-        double r = (negativeBaseRealRoots, taken) switch
-        {
-            (true, SizeChecks.None) => CobolPower.Binary64(x, e),
-            (true, _) => CobolPower.Binary64Checked(x, e, taken),
-            (false, SizeChecks.None) => CobolPower.Binary64(x, y),
-            (false, _) => CobolPower.Binary64Checked(x, y, taken),
-        };
-        return OfBinary64Result(r, floatItem);
+        return OfBinary64Result(negativeBaseRealRoots ? CobolPower.Binary64(b, e, taken) : CobolPower.Binary64(b, e.AsBinary64(), taken), floatItem);
     }
 
     /// <summary>⛔ IS THIS VALUE p/q IN LOWEST TERMS WITH q ODD, AND IS p ODD: the one question §1985:VI.6.2.3 GR5c

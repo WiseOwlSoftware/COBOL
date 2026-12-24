@@ -30,7 +30,8 @@
   opposite an elementary item: one item would have two descriptions, and a slice `X(1:4)` would match a method that a whole item `PIC X(4)` does not.
   GnuCOBOL 3.2 gives no answer: its prototype conformance check reads identifier-1's description and ignores the modifier (measured).
   Pinned by, for (a), `conformance:cases/8.4.3.3-Reference-modification/pb9146_slice_into_any_length_function`,
-  `conformance:cases/14.9.4-CALL/pb9146_slice_into_any_length_nested`, `conformance:cases/14.9.23-INVOKE/pb9146_slice_into_any_length_method`; for (b)
+  `conformance:cases/14.9.4-CALL/pb9146_slice_into_any_length_nested`, `conformance:wiseowl/cases/14.9.4-CALL/pb9213_slice_of_any_length_item` (the slice of an ANY LENGTH item in each format of CALL),
+  `conformance:cases/14.9.23-INVOKE/pb9146_slice_into_any_length_method`; for (b)
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_slice_into_fixed_length_formal`,
   `conformance:wiseowl/cases/14.8.2.3.2-Elementary-items-passed-by-reference/pb9146_bit_and_national_slices`,
   `conformance:wiseowl/cases/9.3.6-Method-invocation/pb9146_slice_universal_evaluated_length`,
