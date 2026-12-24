@@ -8,8 +8,10 @@
       *>    2014-AR-15.47.2-3, 2014-AR-15.47.2-4,
       *>    2014-RV-15.47.3-1, 2014-RV-15.47.3-2,
       *>    2014-RV-15.47.3-3, 2014-RV-15.47.3-4,
-      *>    2014-RV-15.47.3-5, 2014-RV-15.47.3-6]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.47.3-5, 2014-RV-15.47.3-6,
+      *>    RV-15.51.4-2, RV-15.51.4-4,
+      *>    RV-15.51.4-5, RV-15.51.4-6]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
@@ -51,6 +53,8 @@
       *> Fails if "<" and ">" change places (RELATION), if an operand
       *> of all spaces is truncated to nothing (ONE-SPACE), or if a
       *> locale-name is ignored (ORDER).
+      *> §2023:15.51.4 RV2, RV4, RV5 and RV6 are RV2, RV4, RV5 and
+      *> RV6 of 2002 in the same words.
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCOMPALL.
