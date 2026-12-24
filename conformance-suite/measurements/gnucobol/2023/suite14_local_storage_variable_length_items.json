@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: LOCAL-STORAGE not allowed in nested programs", "cause": "gnucobol-nonconformance", "citation": "§2023:8.5.1.9.1 SR3"}

@@ -3,6 +3,6 @@
  "rule-digest": "79b85a5783df",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Parsing/CobolParserCoreBase.cs#CobolParserCoreBase.setAttributeAhead; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_20; conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight; conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
- "notes": "§2014:8.10. Reserving HIGHLIGHT everywhere would refuse T1_20; not recognizing it would lose the pinned diagnostics. Arms: screen description entry: a42-screen-highlight (COBOL1560 naming the clause); SET attribute statement: a42-set-attribute (SET SG ATTRIBUTE HIGHLIGHT ON, COBOL1707), both refused because screen handling is not claimed; user-defined word elsewhere: T1_20."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_20; conformance:wiseowl/cases/13.18.30-HIGHLIGHT/a42-screen-highlight; conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving HIGHLIGHT everywhere would refuse T1_20; not recognizing it would lose the pinned diagnostics. Arms: screen description entry: a42-screen-highlight (COBOL1560 naming the clause); SET attribute statement: a42-set-attribute (SET SG ATTRIBUTE HIGHLIGHT ON, COBOL1707), both refused because screen handling is not claimed; user-defined word elsewhere: T1_20. Also suite14_context_sensitive_words_as_names."
 }

@@ -3,6 +3,6 @@
  "rule-digest": "f9d878eb2266",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_39",
- "notes": "§2014:8.10. Reserving PARAGRAPH everywhere, or not recognizing it in the EXIT statement, would refuse T1_39. Arms: keyword in the EXIT statement: T1_39; user-defined word elsewhere: T1_39."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_39; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10. Reserving PARAGRAPH everywhere, or not recognizing it in the EXIT statement, would refuse T1_39. Arms: keyword in the EXIT statement: T1_39; user-defined word elsewhere: T1_39. Also suite14_context_sensitive_words_as_names."
 }

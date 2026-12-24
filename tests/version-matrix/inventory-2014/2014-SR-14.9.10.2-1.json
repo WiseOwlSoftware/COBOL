@@ -3,6 +3,6 @@
  "rule-digest": "b3ff9d8f8021",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/AcceptDisplayBinder.cs#BindDisplay",
- "test-ref": "conformance:cases/13.18.60-USAGE/l1-display-pointer-operand; conformance:cases/13.18.60-USAGE/l1-display-program-pointer-operand; conformance:cases/14.9.11-DISPLAY/l1-display-object-reference-operand; conformance:cases/14.9.11-DISPLAY/l1_display_admitted_classes",
- "notes": "§2014:14.9.10.2 SR1. Arms: class object (object-reference case, COBOL1694 would vanish); class pointer, data-pointer and program-pointer (their cases); admitted classes (l1_display_admitted_classes, matched at 2014); function-pointer is probe only (COBOL1694 at 2014)."
+ "test-ref": "conformance:cases/13.18.60-USAGE/l1-display-pointer-operand; conformance:cases/13.18.60-USAGE/l1-display-program-pointer-operand; conformance:cases/14.9.11-DISPLAY/l1-display-object-reference-operand; conformance:cases/14.9.11-DISPLAY/l1_display_admitted_classes; conformance:cases/14.9.11-DISPLAY/suite14_display_function_pointer_control; conformance:cases/14.9.11-DISPLAY/suite14-display-function-pointer",
+ "notes": "§2014:14.9.10.2 SR1. Arms: class object (object-reference case, COBOL1694 would vanish); class pointer, data-pointer and program-pointer (their cases); admitted classes (l1_display_admitted_classes, matched at 2014); function-pointer (COBOL1694): suite14_display_function_pointer_control and suite14-display-function-pointer."
 }

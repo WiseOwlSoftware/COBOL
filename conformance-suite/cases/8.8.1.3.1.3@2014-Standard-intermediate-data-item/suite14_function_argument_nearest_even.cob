@@ -13,13 +13,13 @@
       *> The even one ends in 2: 2.5 becomes 2, and -2.5 becomes -2,
       *> where the unrounded argument of INTEGER would give -3.
       *> INTEGER has no equivalent arithmetic expression, so its
-      *> argument is rounded to 31 digits. ABS has one (§2014:15.7), so
-      *> its argument keeps the 32 digits of 1 / K * K, 32 nines; the
-      *> difference from 31 nines is 9 units of the 32nd digit. A
-      *> rounded argument would give 10.
-      *> No function of §2014:15 has a rule that asks for another
-      *> rounding of its argument, so that exception of GR2 has no
-      *> case.
+      *> argument is rounded to 31 digits. The others keep the 32
+      *> digits of 1 / K * K, 32 nines, and the difference from 31
+      *> nines is 9 units of the 32nd digit, where a rounded argument
+      *> would give 10: ABS has an equivalent arithmetic expression
+      *> (§2014:15.7), MAX compares its arguments among themselves
+      *> (GR1), and the rules of SQRT (§2014:15.78.3 item 1) say that
+      *> "argument-1 is not rounded".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W8436136.
        OPTIONS.
@@ -46,4 +46,10 @@
            COMPUTE M = (FUNCTION ABS (1 / K * K)
                - .9999999999999999999999999999999) * 10 ** 32
            DISPLAY "ABS " M
+           COMPUTE M = (FUNCTION MAX (1 / K * K, 0)
+               - .9999999999999999999999999999999) * 10 ** 32
+           DISPLAY "MAX " M
+           COMPUTE M = (FUNCTION SQRT (1 / K * K)
+               - .9999999999999999999999999999999) * 10 ** 32
+           DISPLAY "SQRT " M
            STOP RUN.

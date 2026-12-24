@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.5-CANCEL", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.5-CANCEL", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.5.3 SR2"}

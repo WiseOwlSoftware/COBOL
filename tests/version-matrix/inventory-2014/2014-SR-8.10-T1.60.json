@@ -3,6 +3,6 @@
  "rule-digest": "2b1f49f2e5ee",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolWords.g4#cobolWord; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.Table.cs#ContextSensitiveWords.Entries; src/WiseOwl.Cobol.Editions/ContextSensitiveWords.cs#ContextSensitiveWords.Find",
- "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_45-2",
- "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 SECONDS prints ABC); keyword in the RETRY phrase (READ ... RETRY FOR 1 SECONDS prints XY). Probe: in RETRY FOR SECONDS SECONDS the first is the data item; CONTINUE AFTER (2023) is refused at 2014."
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/2002-SR-8_10-T1_45-2; conformance:cases/8.10-Context-sensitive-words/suite14_context_sensitive_words_as_names",
+ "notes": "§2014:8.10: a context-sensitive word is a keyword where the general format permits it, otherwise a user-defined word. Arms: user word (01 SECONDS prints ABC); keyword in the RETRY phrase (READ ... RETRY FOR 1 SECONDS prints XY). Probe: in RETRY FOR SECONDS SECONDS the first is the data item; CONTINUE AFTER (2023) is refused at 2014. Also suite14_context_sensitive_words_as_names."
 }
